@@ -14,8 +14,9 @@
  * - 開いたら焦点を板の頭へ移す（読み上げが板の名前から読む）
  */
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBoard4 } from "./layer4";
 import "./ui4.css";
 
 const CloseMark = () => (
@@ -65,6 +66,7 @@ export function WorldPanel4({
   tall?: boolean;
 }) {
   const ref = useFocusHead();
+  useBoard4("world");
   return createPortal(
     <>
       <div className="u4-scrim" onClick={onClose} aria-hidden="true" />
@@ -91,6 +93,7 @@ export function WorldPanel4({
  * 全画面。
  * @param title 見出し
  * @param onBack 戻る（島へ）
+ * @param backLabel 戻るボタンの読み上げ（島でなく、1つ前の一覧へ戻るとき）
  * @param help 見出しの右の「？」（`Help4`。1つだけ。§33.13）
  * @param id 撮影と確かめの目印（`data-screen`）
  * @param lead 見出しの字の前に置くもの（趣味の画面のアイコン。VU-20）
@@ -100,6 +103,7 @@ export function WorldPanel4({
 export function FullScreen4({
   title,
   onBack,
+  backLabel = "島へもどる",
   children,
   help,
   id,
@@ -109,6 +113,7 @@ export function FullScreen4({
 }: {
   title: string;
   onBack: () => void;
+  backLabel?: string;
   children: ReactNode;
   help?: ReactNode;
   id?: string;
@@ -117,10 +122,11 @@ export function FullScreen4({
   wide?: boolean;
 }) {
   const ref = useFocusHead();
+  useBoard4("full");
   return createPortal(
     <section className={wide ? "u4-full is-wide" : "u4-full"} role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
       <header className="u4-head">
-        <button type="button" className="u4-x" aria-label="島へもどる" onClick={onBack}>
+        <button type="button" className="u4-x" aria-label={backLabel} onClick={onBack}>
           <BackMark />
         </button>
         {lead}
@@ -153,4 +159,20 @@ export function Tabs4<T extends string>({ tabs, value, onChange, label }: { tabs
       ))}
     </div>
   );
+}
+
+/**
+ * 一覧 → 詳しい板 → 戻る、で一覧の送った位置に戻す（持ち物・図鑑。前は戻るたびに一番上へ飛び、下の品を続けて見られなかった）。
+ * @param detail 詳しい板を出しているか
+ * @return 中身を包む箱に付ける `ref` と、詳しい板を開く直前に呼ぶ `keep`
+ */
+export function useKeepScroll4(detail: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const top = useRef(0);
+  const body = () => ref.current?.closest<HTMLElement>(".u4-body") ?? null;
+  useLayoutEffect(() => {
+    const b = body();
+    if (b) b.scrollTop = detail ? 0 : top.current;
+  }, [detail]);
+  return { ref, keep: () => void (top.current = body()?.scrollTop ?? 0) };
 }

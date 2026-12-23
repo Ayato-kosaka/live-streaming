@@ -37,7 +37,7 @@ export type TipView = {
   /** 物語の欄（物語の部品の無い口は返さない）。`tips` は出した1行の名前 */
   story?: { tips?: readonly string[] };
   /** ペットの欄（ペットの部品の無い口は返さない）。`full.room` は1皿ぶんの空きがあるか */
-  pet?: { pets: readonly { id: string; full: { room: boolean } }[] };
+  pet?: { pets: readonly { id: string; name?: string; full: { room: boolean } }[] };
   /** キャラクターの書類を持つか（口が書類の有無だけを返す。古い答えでは欠ける） */
   card?: boolean;
 };

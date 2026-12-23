@@ -81,9 +81,9 @@ const BREAKS = [
   ["kit", "plots", "scene", "const bare = !here && bareYet;", "const bare = false;"],
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
   ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
-  ["gain", "gain", "notice", "const gain = held ? undefined : gains[0];", "const gain = gains[0];"],
+  ["gain", "gain", "notice", "const quiet = held || front.reading;", "const quiet = false;"],
   ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);", ""],
-  ["walk", "folk", "scene", "const ok = free || roomy(nx, ny, me.x, me.y);", "const ok = true;"],
+  ["walk", "folk", "scene", "const ok = (free || roomy(nx, ny, me.x, me.y)) && ", "const ok = true && "],
   ["home", "folk", "scene", "if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };", "return { x, y };"],
   ["farhud", "far", "css", '.gi-frame[data-v4]:not([data-view="near"]) .h4 {', '.gi-frame[data-v4][data-talk] .h4 {'],
   ["noatlas", "far", "live", '<Link className="gi-atlas" href="/island"', '<Link className="gi-map" href="/island"'],
@@ -157,7 +157,7 @@ function check(src, hud) {
   out.gain = (() => {
     const n = bare(src.notice);
     if (!n.includes("const [held, hold] = useState(false);")) return "知らせの部品に、祝いを待たせる口が無い";
-    if (!n.includes("const gain = held ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
+    if (!n.includes("const quiet = held || front.reading;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
     if (!n.includes("return { push, celebrate, hold, node };")) return "知らせの部品が hold を返さない";
     if (!isle.includes("useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);")) return "島の画面が、会話・全画面のあいだ祝いを待たせない";
     return true;
@@ -167,7 +167,7 @@ function check(src, hud) {
     if (!scene.includes("const FOLK_GAP_ME = AVATAR_H * 2;") || !scene.includes("const FOLK_GAP_KEEPER = AVATAR_H * 1.5;")) return "住人が空ける距離が決まっていない";
     const step = body(scene, "function stepFolk(");
     if (!step) return "stepFolk が見つからない";
-    if (!step.includes("const ok = free || roomy(nx, ny, me.x, me.y);")) return "住人が主人公・NPC の近くを行き先に選ぶ";
+    if (!step.includes("const ok = (free || roomy(nx, ny, me.x, me.y)) && (!talkF || footDist(nx, ny, talkF.x, talkF.y) >= TALK_ROOM);")) return "住人が主人公・NPC の近くを行き先に選ぶ";
     if (!step.includes("const free = f.keeper || f === folkNear;")) return "話そうとして近づいた住人まで離れていく";
     if (!scene.includes("if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };")) return "住人の家を、降り立つ点のすぐ近くに取る";
     if (!scene.includes("keeperAt.push([x, y]);")) return "NPC の立ち位置を住人が空ける相手にしていない";

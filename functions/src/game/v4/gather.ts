@@ -31,9 +31,11 @@
 
 import {addItem4, itemCount4, localOf} from "./bag";
 import {recoverMs, slotWait, type PointKind} from "./cooldown";
-import {rng, seedOf, spotsOf} from "./daily";
+import {spotsOf} from "./daily";
 import {K} from "./k.gen";
+import {learnCook4} from "./level";
 import {payStamina, staminaCost, staminaNow} from "./stamina";
+import {rng, seedOf} from "./seed";
 import {type Life4, type Local4} from "./shape";
 
 /** 採集ポイントの種類（V-D01-2）。並びは画面に返す順 */
@@ -395,6 +397,8 @@ export type PointState = {
 
 /**
  * ポイントの全部（出ているものと、戻るのを待っているもの）。
+ * **料理を覚えているあいだ（`learnCook4`）は、拾う食材ごとに1つは必ず出ている**（いちばん早く戻るものを、待たずに出す）。
+ * 小麦粉が島から無くなると、案内が別の食材を拾わせるか、9分待つかになり、導入の「料理を10回」が進まなかった（V-D01-3）
  * @param {Life4} s 書類
  * @param {string} island 章の島
  * @param {string} uid 本人
@@ -417,6 +421,13 @@ export function pointsOf(
       const id = pointId(kind, i);
       out.push({id, kind, spot, wait: slotWait(used[id], ms, now)});
     });
+    if (kind !== "pick" || learnCook4(s) === null) continue;
+    for (const pool of poolsOf(kind)) {
+      const own = out.filter((x) => x.kind === kind &&
+        pool.points.includes(parsePoint(x.id)?.i ?? -1));
+      const first = own.reduce((a, b) => (b.wait < a.wait ? b : a));
+      first.wait = 0;
+    }
   }
   return out;
 }
@@ -453,8 +464,9 @@ export function takePoint(
   const p = parsePoint(id);
   if (!p) return {why: "bad-request"};
   const ms = recoverMs("point", p.kind);
-  const l0 = localRead(s, island);
-  if (slotWait(l0?.points?.[id], ms, now) > 0) return {why: "not-now"};
+  if (pointsOf(s, island, uid, now).find((x) => x.id === id)?.wait !== 0) {
+    return {why: "not-now"};
+  }
   /* 拾うはスタミナを使わない（V-D01-2。K-12 の `pick` は 0 で固定）。揺する・掘るだけが払う */
   const cost = p.kind === "shake" ? staminaCost("shake") : 0;
   if (p.kind === "shake" && !payStamina(s, "shake", now)) {

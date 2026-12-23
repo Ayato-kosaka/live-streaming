@@ -10,7 +10,7 @@
  * - 2026-12-19: 全員を Ver.4 の島へ替えたのに、1枚だけ前の版の島のまま残った。前の見張りは絵の目録しか見ておらず、
  *   島が替わっても・物の置き場を動かしても緑だった
  *
- * ## 足（7本）
+ * ## 足（8本）
  *  1. print   焼いたときの指紋（島の定義の全部・地面の描き方・絵の目録・写っている絵の中身）が、いまのものと同じ
  *  2. files   1枚が2つとも在り、中身が控え（`cover.gen.ts` の `v`。絵の道に付く）と同じ
  *  3. layer   表紙に焼く島（`islands/cover.ts`）が、答えの無いときに描く島（`gate4.ts` の `COVER_LAYER`）と同じ版
@@ -19,7 +19,9 @@
  *             （表のロゴの箱で解くと、描いたあとに島が縦へ 18px 動いた）
  *  6. tap     隣の家に掛かった名札が、見えている札より広く、その家の押せる所を取らない（「あやとのこと」の札が、すぐ上の
  *             家の下半分を取り、家を押したのに別の面が開いた）
- *  7. small   札の無い家が、隣の札に隠れても、縦 48px は押せる（「住んでる人」が 390 で 44px・360 で 37px しか押せなかった。
+ *  7. logo    最初の1枚が使う看板の箱（`farLayout.ts` の表）が、画面の CSS（`hero.css` の `.hero-logo`）の箱と同じ
+ *             （看板の絵を替えた日に表だけ 9px 高くして、描いた瞬間に島と名札が縦へ 4.5px 動いた。2026-12-22）
+ *  8. small   札の無い家が、隣の札に隠れても、縦 48px は押せる（「住んでる人」が 390 で 44px・360 で 37px しか押せなかった。
  *             重い見張りの reachwatch でしか見えず、出す前に気づけなかった。2026-12-23）
  *
  * あわせて、巡回が「最初の1枚と描いたあとが違う」と言う判定（`cover_look.mjs` の `coverBad`）を、見本の数で確かめる。
@@ -107,11 +109,13 @@ const BASE = {
   read: disk,
   boot: String(far.bootMain),
   css: far.farCss,
+  far: far.farLayout,
+  hero: readFileSync(join(SITE, "app", "css", "hero.css"), "utf8"),
   src: { island: text("game/GameIsland.tsx"), live: text("game/GameLive.tsx"), fallen: text("fresh/Fallen.tsx") },
 };
 
-function legs({ def: d, gen, files: fs, read, src, boot, css }) {
-  const out = { print: "", files: "", layer: "", wire: "", sign: "", tap: "", small: "" };
+function legs({ def: d, gen, files: fs, read, src, boot, css, far: solve, hero }) {
+  const out = { print: "", files: "", layer: "", wire: "", sign: "", tap: "", logo: "", small: "" };
   const now = coverPrint(d, fs, read);
   if (now !== gen.print) out.print = `焼いたとき ${gen.print || "なし"}・いま ${now}`;
   if (!fs.length) out.print ||= "写っている絵の一覧が空";
@@ -131,6 +135,10 @@ function legs({ def: d, gen, files: fs, read, src, boot, css }) {
   delete hud.today;
   if (bootCss(boot, d) !== far.farCss(far.farLayout(I, W, H, hud), W, H, I, far.posterBoxes(d.poster))) out.sign = "章の名前の札の実測の箱で解いていない";
   out.tap = tapOver(css, d).slice(0, 3).join("／");
+  /* 看板の箱: スマホ・スマホの低い枠・広い枠・広い低い枠（`hero.css` に出てくる順）と、枠の大きさ */
+  const box = [...hero.matchAll(/\.gi-frame ~ \.hero-ui \.hero-logo \{[^}]*?width: (\d+)px;\s*height: (\d+)px;/g)].map((m) => `${m[1]}×${m[2]}`);
+  const tab = [[390, 664], [390, 540], [1280, 688], [1280, 600]].map(([w, h]) => solve(I, w, h).hud.logo).map((r) => `${r[2]}×${r[3]}`);
+  if (box.join() !== tab.join()) out.logo = `表 ${tab.join("・")}／CSS ${box.join("・")}`;
   out.small = tapShort(css, d).slice(0, 6).join("／");
   return out;
 }
@@ -151,6 +159,8 @@ const CONTROLS = {
   oldisle: ["print,layer", { ...BASE, def: gameIslandOf(def.key) }],
   /* 表紙が前の引きかたに戻った */
   unwire: ["wire", { ...BASE, src: { ...BASE.src, island: BASE.src.island.replaceAll("coverIslandOf(", "gameIslandOf(") } }],
+  /* 看板の絵を替えて、表の箱だけ高くした（2026-12-22 に起きたこと） */
+  tall: ["logo", { ...BASE, far: (i, w, h, hud) => { const o = far.farLayout(i, w, h, hud); o.hud.logo = o.hud.logo.map((v, k) => (k === 3 ? v + 9 : v)); return o; } }],
   /* 章の名前の札を測らず、表のロゴの箱で解く */
   nosign: ["sign", { ...BASE, boot: BASE.boot.replaceAll('".gi-sign"', '".none"') }],
   /* 札が掛かった家の側へも、押せる面を広げる（2026-12-23 に見つけたこと） */

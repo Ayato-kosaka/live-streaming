@@ -57,7 +57,7 @@ function body(src, head) {
 
 /** [名前, どのファイル, 切り出す頭（null なら全体）, 在るべき字] */
 const MUST = [
-  ["自動で歩くは、見わたしと引きでは歩かない（walkRoute）", "scene", "function walkRoute(", 'if (!route || looking || mode !== "near") return;'],
+  ["自動で歩くは、見わたしと引きでは歩かない（walkRoute）", "scene", "function walkRoute(", 'if (!route || looking || show || mode !== "near") return;'],
   ["自動で歩くは、ジョイスティック・矢印・着いたで止まる（stepMe）", "scene", "function stepMe(", "if (autoRoute && !me.target) {"],
   ["行き先が替わったら、前の行き先へ歩き続けない（setRoute）", "scene", "function setRoute(", "if (autoRoute) {\n      me.target = null;"],
   [
@@ -112,7 +112,7 @@ if (miss.length) bad++;
 /* 対照: 守りを1つずつ抜いた写し（字を1か所だけ書き換える）。どれも落ちること */
 const BREAK = [
   ["scene", '    if (mode === "near") return;\n    /* 引きで押しても', "    /* 引きで押しても"],
-  ["scene", 'if (!route || looking || mode !== "near") return;', "if (!route) return;"],
+  ["scene", 'if (!route || looking || show || mode !== "near") return;', "if (!route) return;"],
   ["scene", "if (autoRoute && !me.target) {", "if (false) {"],
   ["scene", "    if (autoRoute) {\n      me.target = null;", "    if (false) {\n      me.target = null;"],
   ["play", '!sheet && !talk && !props.menuOpen && zoom === "big" && (\n        <button type="button" className={action ? "play-auto', '!sheet && !talk && (\n        <button type="button" className={action ? "play-auto'],

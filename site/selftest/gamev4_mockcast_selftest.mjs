@@ -79,7 +79,7 @@ const CONTROLS = [
   /* Ver.4 の島の撮影の台が、前の固定の2匹に戻る */
   ["isle-slice", "isle", "Isle4.tsx", "const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());", "const MOCK_PETS4 = PETS.slice(1, 3).map((p) => p.id);"],
   /* 物語の人物の控えに、箱型の人形を借りる */
-  ["npc-sprite", "villager", "art.ts", '["npc-chef", K_PROP, 52, 26, { game: "npc-chef" }],', '["npc-chef", K_PROP, 52, 26, { sprite: "villager-male-c" }],'],
+  ["npc-sprite", "villager", "art.ts", '["npc-chef", K_NPC, 60, 30, { game: "npc-chef" }],', '["npc-chef", K_NPC, 60, 30, { sprite: "villager-male-c" }],'],
   /* ベンチに座る人に、箱型の人形を借りる（置かないのに先読みで読む） */
   ["sit-sprite", "villager", "art.ts", '["sit-a", K_PROP, 40, 26, { game: "sit-a" }],', '["sit-a", K_PROP, 40, 26, { sprite: "villager-female-b-sit" }],'],
   /* 絵の表に箱型の人形を戻す */

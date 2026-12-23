@@ -220,7 +220,7 @@ function shoot(p, v) {
   return p.act({ type: "photo.finish" });
 }
 
-/** 旅に出す（枠が空くまで待ち、帰っていれば受け取る） */
+/** 旅に出る（枠が空くまで待ち、帰っていれば受け取る） */
 function sendTrip(p, v, city) {
   const t = v.travel;
   if (t.trips.length >= t.slots) return takeTrip(p, v);
@@ -345,6 +345,12 @@ function obey(p, v) {
     case "k77:sellMedia":
     case "k77:lack:sell":
       return sell(p, v, step === "k77:sellMedia");
+    case "k77:lack:wait":
+      /* 旅の帰り・料理のでき上がりを待つあいだ、島で拾う（待つだけにしない。VC4）。拾えたら、少し進めてもう一度見る */
+      if (!NOW.reachable(v.gather).length) return p.wait(MIN);
+      return gather(p, v, () => true) && p.wait(MIN);
+    case "k77:lack:dish":
+      return cookOne(p, v);
     case "k77:lack:pick":
       return gather(p, v);
     case "k77:lack:dine":

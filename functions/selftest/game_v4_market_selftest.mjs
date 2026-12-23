@@ -215,6 +215,8 @@ function pricesOf(env, key) {
 }
 /** この見張りが組む手数料（K-58。切り捨て、最低1） */
 const feeOf = (env, total) => Math.max(1, Math.floor(total * env.K["K-58"].fee));
+/** 1つの出品が何回に分けて売れても、取る手数料の合計は「売れた合計」の手数料（V-B06-2） */
+const feeStep = (env, sold, n, price) => feeOf(env, (sold + n) * price) - (sold > 0 ? feeOf(env, sold * price) : 0);
 
 /** 島の中のコインの合計（人の書類 ＋ 出品に貯まった売り上げ） */
 function coinSum(p, uids) {
@@ -358,9 +360,9 @@ add("MK-3 2人で、出品 → 購入 → 受け取り → 期限切れの戻り
   const b2 = await p.post(BUYER, {type: "market.buy", key: food, qty: 3, maxStep: 0});
   need(b2.ok && b2.got.market.n === 2 && by(l1).left === 1, `「この段まで」を超えて買った（${JSON.stringify(b2.got)}）`);
   /* 受け取り: 売れた分から手数料を引いたもの */
-  /* 手数料は買い1回・出品1つごと: L2 は1個、L3 は1個と2個の2回 */
+  /* 手数料は出品1つごとに、売れた合計で1回分: L2 は1個、L3 は1個と2個に分かれて売れた3個 */
   const net = (n) => n * pr[0] - feeOf(env, n * pr[0]);
-  const want = net(1) + net(1) + net(2);
+  const want = net(1) + net(3);
   need(by(l2).proceeds === pr[0] - feeOf(env, pr[0]), `出品に貯まった売り上げが 値段 − 手数料 でない（${by(l2).proceeds}）`);
   need(p.coins(SELLER) === 100, "買う人の取引で、出した人の書類にコインが入った（G-94）");
   const c1 = await p.post(SELLER, {type: "market.claim"});
@@ -414,7 +416,7 @@ add("MK-4 売り買いはコインを生まない: 2人のコインと出品に�
     for (const l of p.listings()) {
       const was = before.find((x) => x.id === l.id);
       const n = (was?.left ?? 0) - l.left;
-      if (n > 0) fees += feeOf(env, n * l.price);
+      if (n > 0) fees += feeStep(env, was?.sold ?? 0, n, l.price);
     }
     need(coinSum(p, who) === c0 - fees, `買ったあとの合計が 手数料の分だけ減っていない（${coinSum(p, who)} / ${c0 - fees}）`);
     need(same(items(), it0), `買ったあとに品の数が変わった（${items()} / ${it0}）`);
@@ -605,7 +607,7 @@ add("MK-9 1人が同時に出しておけるのは K-58 の口数まで。受け
   }
   p.clock.t += K["K-58"].expiryHours * H + 1;
   const full = await p.post(SELLER, {type: "market.list", key: food, lot: 1, step: 0});
-  need(!full.ok && full.why === "listing-limit", `受け取らずに ${cap} 件を超えて出せた（${full.why}）`);
+  need(!full.ok && full.why === "claim-first", `受け取らずに ${cap} 件を超えて出せた・口数の上限と同じ理由で断った（${full.why}）`);
   const c = await p.post(SELLER, {type: "market.claim"});
   need(c.ok && c.got.market.n === cap, `受け取りで全部戻らない（${JSON.stringify(c.got)}）`);
   const again = await p.post(SELLER, {type: "market.list", key: food, lot: 1, step: 0});
@@ -682,6 +684,44 @@ add("MK-11 売り台は取引の外で読み、温かいインスタンスで30�
   return true;
 });
 
+/* ---------------- 分けて売れたときの手数料（V-B06-2） ---------------- */
+
+add("MK-12 1つの出品は、何回に分けて売れても、受け取る額がまとめて売れたときと同じ（売れた合計 − その手数料）。残りが戻ったときも、売れた分の合計で計算する（V-B06-2）", async (env) => {
+  const food = `m:${basicFood(env)}`;
+  const pr = pricesOf(env, food);
+  const LOT = 10;
+  const want = (n, step) => n * pr[step] - feeOf(env, n * pr[step]);
+  /* 1こずつ・まちまち・まとめて。どれも同じ受け取り */
+  for (const cut of [Array(LOT).fill(1), [3, 1, 4, 2], [LOT]]) {
+    for (const step of [0, pr.length - 1]) {
+      const p = place(env, {
+        [SELLER]: life(env, SELLER, {bag: {[food]: LOT}}),
+        [BUYER]: life(env, BUYER, {coins: 5000}),
+      });
+      await list(p, SELLER, food, LOT, step);
+      for (const qty of cut) {
+        const b = await p.post(BUYER, {type: "market.buy", key: food, qty, maxStep: step});
+        need(b.ok, `買えない（${b.why}）`);
+      }
+      const c = await p.post(SELLER, {type: "market.claim"});
+      need(c.ok && c.got.market.coins === want(LOT, step),
+        `値段 ${pr[step]} を ${cut.join("+")} で売ると、受け取りが ${c.got?.market?.coins}（まとめて売れたら ${want(LOT, step)}）`);
+    }
+  }
+  /* 途中まで売れて期限が来た出品も、売れた分の合計で計算する */
+  const p = place(env, {
+    [SELLER]: life(env, SELLER, {bag: {[food]: LOT}}),
+    [BUYER]: life(env, BUYER, {coins: 5000}),
+  });
+  await list(p, SELLER, food, LOT, 0);
+  for (let i = 0; i < 3; i++) await p.post(BUYER, {type: "market.buy", key: food, qty: 1, maxStep: 0});
+  p.clock.t += env.K["K-58"].expiryHours * H + 1;
+  const c = await p.post(SELLER, {type: "market.claim"});
+  need(c.ok && c.got.market.coins === want(3, 0) && p.bag(SELLER, food) === LOT - 3,
+    `3こだけ売れた出品の受け取りが違う（${JSON.stringify(c.got)}・手元 ${p.bag(SELLER, food)}）`);
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -692,10 +732,16 @@ const breaks = {
     red: ["MK-1"]},
   "mk-tier": {why: "いちばん低い段を、売店の買い取り値より下げる（段に 0.9 を掛ける）",
     patches: B("game/v4/market", "const p = Math.max(1, Math.round(base * t));", "const p = Math.max(1, Math.round(base * t * 0.9));"),
-    red: ["MK-2"]},
+    red: ["MK-2", "MK-12"]},
   "mk-fee0": {why: "手数料を引かない（売り買いがコインの出口にならない）",
     patches: B("game/v4/market", "return Math.max(1, Math.floor(total * Number(k_gen_1.K[\"K-58\"].fee)));", "return 0;"),
-    red: ["MK-2", "MK-3", "MK-4", "MK-5"]},
+    red: ["MK-2", "MK-3", "MK-4", "MK-5", "MK-12"]},
+  "mk-feeeach": {why: "手数料を、売れた1回ごとに切り捨てる（前の形。安い品を1こずつ売ると受け取りが減る）",
+    patches: B("game/v4/market", "marketFee4((l.sold + n) * l.price) -\n                (l.sold > 0 ? marketFee4(l.sold * l.price) : 0)", "marketFee4(n * l.price)"),
+    red: ["MK-3", "MK-4", "MK-12"]},
+  "mk-onefull": {why: "受け取り待ちの上限も、口数の上限と同じ理由で断る（前の形。画面が「受け取って」と言えない）",
+    patches: B("game/v4/parts/market", "why: \"claim-first\"", "why: \"listing-limit\""),
+    red: ["MK-9"]},
   "mk-order": {why: "同じ値段なら、あとに出したものから売る",
     patches: B("game/v4/market", "a.createdAt - b.createdAt ||", "b.createdAt - a.createdAt ||"),
     red: ["MK-3"]},

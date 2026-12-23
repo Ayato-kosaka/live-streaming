@@ -8,8 +8,8 @@
  * ## 足（4本）
  *
  *  1. sell   遊ぶ人の売店の画面（`screens/place/Store4.tsx`。検証用の `ShopBench.tsx` ではない）は食材・料理・メディア素材を
- *            買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・`shop.media` から組み（`sell4.ts`）、種類で分けずに1つの
- *            格子に並べ、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n: 1}`）を送る。1日の上限は3つで1つ。
+ *            買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・`shop.media` から組み（`sell4.ts`）、1つの格子に並べ（はじめは「すべて」。
+ *            品が増えた人には、種類の札で絞れるようにする。`useKinds4`）、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n}`。数を選ばなければ 1）を送る。1日の上限は3つで1つ。
  *            売ったら、品の種類（食材・料理・写真素材・動画素材）によらず知らせが出る（依頼1。第4話の手順「売店で売る」が売店で進む）
  *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
  *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
@@ -65,20 +65,20 @@ const CONTROLS = [
   ["nodish", "sell", "sell4.ts", "    ...(v.cook?.dishes ?? [])\n", "    ...([] as NonNullable<NonNullable<SellIn4[\"cook\"]>[\"dishes\"]>)\n"],
   ["mediaonly", "sell", "Store4.tsx", "  const rows = sellRows4(view as View4 & SellIn4)", "  const rows = sellRows4({ shop } as View4 & SellIn4)"],
   ["onlyfood", "sell", "Store4.tsx", "    .filter((x) => !!x.look.art);", "    .filter((x) => !!x.look.art && x.r.kind === \"food\");"],
-  ["nosoldline", "sell", "Store4.tsx", "    if (sold) notice({", "    if (sold && sold.coins > 99999) notice({"],
-  ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void act(sellBody4(x.r))}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void act(sellBody4(x.r))}"],
+  ["nosoldline", "sell", "Store4.tsx", "    if (paid) notice({", "    if (paid && paid.coins > 99999) notice({"],
+  ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void sell()}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void sell()}"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
   ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
   ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
   ["showhidden", "host", "Isle4.tsx", "  const shownAction = actionHidden ? null : action;", "  const shownAction = action;"],
-  ["keyhidden", "host", "Isle4.tsx", "  runAction.current = () => shownAction?.run();", "  runAction.current = () => action?.run();"],
+  ["keyhidden", "host", "Isle4.tsx", "    shownAction?.run();\n", "    action?.run();\n"],
   ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
   ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
   ["timeout", "route", "Isle4.tsx", "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
     '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
   ["order", "route", "Isle4.tsx",
-    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);",
-    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n    scene.current?.setSpots(spots);"],
+    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);",
+    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n    scene.current?.setSpots(spots);"],
   ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
   /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
   ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
@@ -201,10 +201,12 @@ function sellLeg(src, { sell }) {
     has(shop, "  const rows = sellRows4(view as View4 & SellIn4)", "売店の画面が、口の答え全体（クッキングの欄を含む）から売る行を組まない"),
     /\bkind\b/.test(rowsDef) ? "売店の画面が、売る行を品の種類で絞る（食材・料理・素材のどれかが並ばない）" : null,
     has(shop, '<ul className="u4-grid" aria-label="売る">', "売店の画面に売る品の格子が無い"),
-    has(shop, "{rows.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
-    has(shop, "disabled={busy} onClick={() => void act(sellBody4(x.r))}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
+    has(shop, "const kinds = useKinds4(rows, (x) => x.r.key);", "売店の画面が、売る行の全部を格子に渡さない"),
+    has(shop, "{kinds.shown.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
+    has(shop, "await act(sellBody4(x.r, n))", "売店の画面が、選んだ品と数を shop.sell で送らない"),
+    has(shop, "disabled={busy} onClick={() => void sell()}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
     /今日はおしまい|今日の分/.test(shop) ? "売店の画面に、1日の終わりを言う字が残っている" : null,
-    /if \(sold\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
+    /if \(paid\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
   );
 }
 
@@ -222,7 +224,7 @@ function hostLeg(src, { host }) {
     has(slot, "  hideAction: (on: boolean) => void;", "物語の層に渡すものに hideAction が無い"),
     has(isle, "    hideAction: setActionHidden,", "島の画面が物語の層に hideAction を渡さない"),
     has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
-    has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
+    has(isle, "  runAction.current = () => {\n    if (sheetRef.current || talkingRef.current || waiting) return;\n    shownAction?.run();\n  };", "隠しているあいだも決めるキーで決めるボタンが走る"),
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
     has(isle, '{shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (', "決めるボタンが、隠すかどうかを見ない"),
     has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
@@ -311,7 +313,7 @@ function routeLeg(src, { host }) {
   const r0 = isle.indexOf("const routeTo = useCallback(");
   const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
   return first(
-    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n  }, [spots, tick]);",
+    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n  }, [spots, tick]);",
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
     has(layer, "    if (waits) {\n      routed.current = !!routeKey && !!a;\n      return;\n    }", "行き方の道を歩いているあいだも、物語の層が道を引く・消す"),
     has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),

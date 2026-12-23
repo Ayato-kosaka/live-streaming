@@ -110,7 +110,7 @@ export type PlayProps = {
   /** 住人の候補（その章の名簿）。今日の顔ぶれはここで選ぶ */
   folk: { icon: string; days: number; score?: number }[];
   /** 描き手を呼んだきっかけの「押した」（島の枠の中の位置）。描けたら、そこへ歩く */
-  firstTap?: { x: number; y: number } | null;
+  firstTap?: { x: number; y: number; t?: number } | null;
   onReady: () => void;
   /** @deprecated 寄せ引きのボタンを、描き手につなぐ。+/− を無くすときに消す（interaction.md 5章） */
   bindZoom?: (fn: ((d: 1 | -1) => void) | null) => void;

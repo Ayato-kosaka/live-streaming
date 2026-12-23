@@ -275,6 +275,8 @@ async function before(env) {
   const rec = env.bal.ck.starterRecipe();
   p.poke(DOC, (s) => {
     for (const h of ["travel", "cook", "gourmet", "photo", "pet"]) s.hobbies[h] = {at: T0, by: "level"};
+    // 料理を覚え終えた人（こげない合図 K-84 にしない）
+    s.intro = {...(s.intro ?? {}), done: {...(s.intro?.done ?? {}), [env.K["K-77"].find((x) => x.ev.startsWith("n:cook:")).ev]: T0}, seen: {...(s.intro?.seen ?? {}), cook: 1}};
     s.residentXp = 5000;
     s.coins = 1000;
     for (const [f, n] of Object.entries(rec.uses)) s.bag[`m:${f}`] = (Number(s.bag[`m:${f}`]) || 0) + n * 3;

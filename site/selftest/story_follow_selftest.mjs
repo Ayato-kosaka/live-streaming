@@ -24,8 +24,8 @@
  *              一覧の行を押しても始まる。図鑑の行は「物語を見る」から言う
  *  9. landmark 名所が1つも建っていない島で撮る手順のあいだ、帯の補足が、なぜ進まないかと進みの見どころを言う（VS-14）。
  *              布をかぶった名所は、全部の区画で、印の所に着けば「布を外す」が出る（島の開きの口が読めないあいだも。記録 #405）
- * 10. home     帰ってきた旅（帰る時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「帰った旅を受け取る」で言う
- *              （本番で、帰った旅を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
+ * 10. home     届いた旅の荷物（届く時刻を過ぎた旅を含む）を数え、島の知らせの1行と、乗り場の前の「荷物を受け取る」で言う
+ *              （本番で、届いた荷物を受け取っていない人が遊んだ10人中6人いた。2026-12-21）
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -81,7 +81,8 @@ const CONTROLS = [
   /* 補足が場所・回数・数を出さない */
   ["table-talk", "table", HINT, "return w ? `${w}にいます` : null;", "return null;"],
   ["table-tap", "table", HINT, 'return s.taps > 1 ? `${at}「${s.label}」を${s.taps}回押す` : `${at}「${s.label}」を押す`;', "return null;"],
-  ["table-own", "table", HINT, "const got = `${name(x.food)} ${Math.min(x.have, x.n)}/${x.n}`;", "const got = name(x.food);"],
+  ["table-own", "table", HINT, "`${c.name} ${c.have}/${c.n}`", "c.name"],
+  ["table-market", "table", HINT, 'if (!x.at.includes("trip")) return', 'if (true) return'],
   ["table-store", "table", SCRIPT, 'act: "売店に入る"', 'act: "売店に寄る"'],
   /* 採集の案内に替えた帯の補足が、いくつ・どこでを出さない（#1934） */
   ["table-lead", "table", NOWTS, "  if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? \"拾えます\"}`;", "  if (!lead.any) return \"\";"],
@@ -90,7 +91,7 @@ const CONTROLS = [
   ["book-follow", "book", "Hobby4.tsx", "writeFollow(story);\n              close();", "close();"],
   ["book-shop", "book", "RecipeShop4.tsx", " onStory={toStory} />\n              ))}", " />\n              ))}"],
   /* 島の画面が追う物語を足さない・帯を押しても一覧を出さない・入った建物とそろった品で送らない */
-  ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0);", "const story = view0?.story;"],
+  ["wired-isle", "wired", "Isle4.tsx", "const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);", "const story = view0?.story;"],
   ["wired-band", "wired", "Layer4.tsx", 'open({ kind: "follow" })', "setRouteN((n) => n + 1)"],
   ["wired-enter", "wired", "Layer4.tsx", "const entered = story && board !== null ? enteredGo(story, board) : null;", "const entered = null as StepNow | null;"],
   /* 採集・満腹・名所・旅の案内に替えた帯に補足を出さない・行き方の別の道が着いて消えても印を引き直さない（#1934） */
@@ -102,9 +103,9 @@ const CONTROLS = [
   ["press-starts", "press", AIM, 'if (k === "memory" || k === "reward" || k === "own") return true;', ""],
   ["press-band", "press", "Layer4.tsx", 'if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });', ""],
   ["press-row", "press", "Layer4.tsx", 'if (st && startsHere(st)) return begin({ kind: "step", st });', ""],
-  ["press-full", "press", "Layer4.tsx", ' && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);', ";"],
-  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、どこでもできます";', 'export const ANYWHERE = "どこでも、下のボタンからできます";'],
-  ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK : ANYWHERE;", "const anywhere = ANYWHERE;"],
+  ["press-full", "press", "Layer4.tsx", ' && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);', ";"],
+  ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、";', 'export const ANYWHERE = "どこでも、下から";'],
+  ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK :", "const anywhere = false ? ANYWHERE_BOOK :"],
   /* 名所が建っていない島でも待ちを言わない（建っている島でも言う）・帯に出さない */
   ["landmark-ready", "landmark", NOWTS, "if (!story || !st || !photo || photo.ready) return false;", "if (!story || !st || !photo) return false;"],
   ["landmark-band", "landmark", "Layer4.tsx", "? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }", "? null"],
@@ -113,7 +114,7 @@ const CONTROLS = [
   ["landmark-act", "landmark", "Isle4.tsx", "      const at = plot4(pl.id, island?.open, veils);", '      const at = island?.open[pl.id] ? plot4(pl.id, island.open, veils) : "site";'],
   ["landmark-veil", "landmark", "Isle4.tsx", 'if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;', ""],
   ["landmark-aim", "landmark", "Layer4.tsx", "          : lmWait\n            ? null\n            : veil", "          : veil"],
-  /* 帰る時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
+  /* 届く時刻を過ぎた旅を数えない・乗り場の前のボタンが替わらない・知らせを出さない */
   ["home-time", "home", SIGNS, "x.ready || x.endsAt <= now", "x.ready"],
   ["home-act", "home", "Isle4.tsx", 'if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };', ""],
   ["home-tell", "home", "Isle4.tsx", "if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);", ""],
@@ -265,7 +266,8 @@ function check(m, text) {
   {
     const stories = { ...m.CHAPTER_STEPS };
     for (const id of Object.keys(m.CHAPTERS)) if (!stories[id]) stories[id] = server.itemSteps4(id);
-    const PLACE = /乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|どこでも|どこにいても|メニュー|休む場所|コンロ|旅で持ち帰る/;
+    const PLACE = /広場|乗り場|宿|台所|売店|市場|料理通り|展望|レシピ屋|編集所|ペットの家|採集|印のところ|印の所|島で|どこでも|ここを押す|メニュー|休む場所|コンロ|旅で持ち帰る/;
+    const em = (t) => Math.round([...t].reduce((x, c) => x + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0) * 10) / 10;
     let n = 0;
     for (const [ch, steps] of Object.entries(stories)) {
       for (const step of steps) {
@@ -280,6 +282,8 @@ function check(m, text) {
           continue;
         }
         ok("table", PLACE.test(`${act} ${hint}`), `${ch} ${step}: どこでするかが無い（${act}／${hint}）`);
+        /* 品をそろえる（数と手に入れ方の並び）と、店の決めるボタンの名前をそのまま言う手順は、押すと全文を出す */
+        if (s.kind !== "own" && !/の店に入る」/.test(hint)) ok("table", em(hint) <= m.HINT_EM, `${ch} ${step}: 補足が長く、幅 360 の1行に入らない（${em(hint)}字ぶん・${hint}）`);
         if (s.kind === "tap") ok("table", /回押す|を押す$/.test(hint), `${ch} ${step}: 押す回数が無い（${hint}）`);
         if (s.kind === "own") ok("table", /\d+\/\d+（/.test(hint), `${ch} ${step}: 品の数と手に入れ方が無い（${hint}）`);
       }
@@ -287,6 +291,14 @@ function check(m, text) {
     ok("table", n > 300, `数えた手順が ${n}（全部の物語の手順のはず）`);
     const bread = m.hintOf({ chapter: "recipe:hottarakashi-bread", step: "own:flour:2", until: null, needs: [{ food: "flour", n: 2, have: 0, at: ["store", "pick"] }] }, { name, now: NOW });
     ok("table", bread === "小麦 0/2（売店で買う・拾う）", `パンの小麦の補足が「${bread}」`);
+    /* 旅でしか採れない食材は市場も添え、まだ行けない街なら市場を先に、行けるようになるレベルを言う */
+    const ownHint = (need) => m.hintOf({ chapter: "recipe:okonomiyaki", step: "own:recipe:okonomiyaki", until: null, needs: [{ food: "cabbage", n: 2, have: 0, at: ["trip"], city: "timisoara", ...need }] }, { name: () => "キャベツ", now: NOW, city: () => "ティミショアラ" });
+    ok("table", ownHint({ level: 4 }) === "キャベツ 0/2（市場で買う・旅歩きのレベル4で行けるティミショアラへの旅で持ち帰る）", `まだ行けない街の食材の補足が「${ownHint({ level: 4 })}」`);
+    ok("table", ownHint({ trip: "shelf" }) === "キャベツ 0/2（市場で買う・レシピ屋でティミショアラの行き先を買って、旅で持ち帰る）", `行き先をまだ買っていない街の食材の補足が「${ownHint({ trip: "shelf" })}」`);
+    ok("table", ownHint({}) === "キャベツ 0/2（ティミショアラへの旅で持ち帰る・市場で買う）", `行ける街の食材の補足が「${ownHint({})}」`);
+    /* 同じ手に入れ方は1つにまとめ、そろったものは言わない（足りないものが、並んだ字に埋もれた） */
+    const many = m.hintOf({ chapter: "recipe:x", step: "own:recipe:x", until: null, needs: [{ food: "onion", n: 1, have: 1, at: ["shake"] }, { food: "tomato", n: 1, have: 0, at: ["store", "pick"] }, { food: "spice", n: 2, have: 1, at: ["store", "pick"] }] }, { name: (f) => f, now: NOW });
+    ok("table", many === "tomato 0/1・spice 1/2（売店で買う・拾う）", `足りない材料の補足が「${many}」`);
     ok("table", m.actOf({ chapter: "c7", step: "go:store", until: null }) === "売店に入る", "「売店に寄る」のまま（着いたあと何をするかが読めない）");
     /* 帯を採集・満腹・名所・旅の案内に替えたときの補足（#1934。第4話の料理の課題の「あまいものを拾う 2/10」に補足が無かった） */
     const lh = m.leadHint({ food: "honey", verb: "pick", need: "honey", any: false }, { short: [["honey", 1]] }, name);
@@ -294,17 +306,17 @@ function check(m, text) {
     const la = m.leadHint({ food: "tomato", verb: "pick", need: "honey", any: true }, { short: [["flour", 1], ["honey", 2]] }, name);
     ok("table", /あまいものあと2つ/.test(la) && /印/.test(la), `別の実りを指す帯の補足が「${la}」`);
     ok("table", lh.length <= 14 && la.length <= 18, `採集の案内の帯の補足が長く、スマホ縦の1行で切れる（${lh.length}字・${la.length}字）`);
-    ok("table", PLACE.test(m.FULL_HINT) && PLACE.test(m.TRIP_HINT) && /「布を外す」を押す/.test(m.VEIL_HINT), "満腹・旅・名所の案内の帯の補足に、どこでが無い");
+    ok("table", PLACE.test(m.FULL_HINT) && PLACE.test(`${m.TRIP_BAND} ${m.TRIP_HINT}`) && [m.FULL_HINT, m.TRIP_HINT, m.VEIL_HINT].every((x) => em(x) <= m.HINT_EM) && /「布を外す」を押す/.test(m.VEIL_HINT), "満腹・旅・名所の案内の帯の補足に、どこでが無い");
   }
 
   /* 6. book */
   {
     const b = stripComments(text["HobbyBook4.tsx"]);
-    ok("book", b.includes('<Bought4 rows={bought} label="準備中" onStory={onStory} />') && b.includes("const bought = bookBought4(h, v, Date.now());"), "図鑑に、買って受け取る前の中身の行が無い");
+    ok("book", b.includes('<Bought4 rows={bought} label="準備中" onStory={onStory} />') && b.includes("const bought = bookBought4(h, v, now4());"), "図鑑に、買って受け取る前の中身の行が無い");
     const h = stripComments(text["Hobby4.tsx"]);
     ok("book", /onStory=\{\(story\) => \{\s*writeFollow\(story\);\s*close\(\);/.test(h), "図鑑の「物語を見る」が、追う物語にして島に戻らない");
     const r = stripComments(text["RecipeShop4.tsx"]);
-    ok("book", r.includes("rows={bought[s.kind]} label={`${s.title}（準備中）`} onStory={toStory}") && /const toStory = \(story: string\) => \{\s*writeFollow\(story\);\s*onBack\(\);/.test(r) && r.includes("onClick={() => toStory(gotRow.story)}"), "レシピ屋の準備中の行に「物語を見る」が無い");
+    ok("book", r.includes("rows={boughtRows(s.kind)} label={`${s.title}（準備中）`} onStory={toStory}") && /const toStory = \(story: string\) => \{\s*writeFollow\(story\);\s*onBack\(\);/.test(r) && r.includes("onClick={() => toStory(gotRow.story)}"), "レシピ屋の準備中の行に「物語を見る」が無い");
     const f = stripComments(text["facility4.tsx"]);
     ok("book", /onStory && r\.story \?[^]*?onClick=\{\(\) => onStory\(r\.story!\)\}>\s*物語を見る/.test(f), "準備中の行の部品が「物語を見る」を描かない");
   }
@@ -312,7 +324,7 @@ function check(m, text) {
   /* 7. wired */
   {
     const i = stripComments(text["Isle4.tsx"]);
-    ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
+    ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
     const l = stripComments(text["Layer4.tsx"]);
     ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
@@ -333,7 +345,7 @@ function check(m, text) {
     const memory = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "memory").map((step) => ({ chapter: ch, step, until: null })))[0];
     const talk = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "talk").map((step) => ({ chapter: ch, step, until: null })))[0];
     const wait = Object.entries(stories).flatMap(([ch, ss]) => ss.filter((x) => m.stepOf(x)?.kind === "wait").map((step) => ({ chapter: ch, step })))[0];
-    ok("press", m.hintOf(reward, { name, now: NOW }) === m.ANYWHERE, `受け取る手順の補足が「${m.hintOf(reward, { name, now: NOW })}」`);
+    ok("press", m.hintOf(reward, { name, now: NOW }) === `${m.ANYWHERE}受け取れます` && m.hintOf(memory, { name, now: NOW }) === `${m.ANYWHERE}思い出がひらきます`, `受け取る手順の補足が「${m.hintOf(reward, { name, now: NOW })}」`);
     ok("press", m.hintOf(reward, { name, now: NOW, book: true }) === m.ANYWHERE_BOOK, "図鑑の準備中の行で、受け取る手順の補足が「ここを押すと」のまま（図鑑の行は押しても始まらない）");
     ok("press", m.bandStarts(reward, NOW) && m.bandStarts(memory, NOW), "受け取る・思い出の手順を、帯を押して始められない");
     ok("press", !m.bandStarts(talk, NOW) && !m.bandStarts({ chapter: "c3", step: "open:book", until: null }, NOW), "話す・画面を開く手順を、帯を押して始める（話すは相手のそば、開くは補足の全文を出すはず）");
@@ -341,7 +353,7 @@ function check(m, text) {
     ok("press", l.includes('if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });'), "帯を押しても、どこでもできる手順が始まらない");
     ok("press", l.includes('if (st && startsHere(st)) return begin({ kind: "step", st });'), "一覧の行を押しても、どこでもできる手順が始まらない");
     /* 補足が「ここを押すと」と言わない手順（品の数を言う品をそろえる・画面を開く）は、押すと補足の全文を出す（帯の補足が切れても読める） */
-    ok("press", l.includes('const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);'), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
+    ok("press", l.includes('const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);'), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
   }
 
   /* 9. landmark */
@@ -373,7 +385,7 @@ function check(m, text) {
       ok("landmark", m.plot4(p.id, null, new Map()) === "site" && m.plot4(p.id, { [p.id]: 1 }, new Map()) === "built" && m.plot4(p.id, null, new Map([[p.id, "story"]])) === "story", `${p.id} の予定地・建った名所・物語の途中を取り違える`);
     }
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("landmark", isle.includes('      const at = plot4(pl.id, island?.open, veils);\n      if (at === "site") return { label: "予定地を見る", run, tone: "main" };\n      if (at === "veil") return { label: "布を外す", run, tone: "main" };\n'), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
+    ok("landmark", isle.includes('      const at = plot4(pl.id, island?.open, veils);\n      if (at === "site") return { label: "予定地を見る", run, tone: "main" };\n      if (at === "veil") return { label: "布を外す", run, tone: "main", key: id };\n'), "決めるボタンの字が、予定地の様子（`plot4`）を見ない");
     ok("landmark", isle.includes('        const at = plot4(plot, island?.open, veils);\n        if (at === "veil") {\n') && isle.includes("landmark.unveil"), "「布を外す」を押したときの動きが、字と別の決まりを見る");
     ok("landmark", /待つ/.test(m.LANDMARK_WAIT_BAND) && !/撮る/.test(m.LANDMARK_WAIT_BAND), `待ちの帯が「${m.LANDMARK_WAIT_BAND}」`);
   }
@@ -382,10 +394,10 @@ function check(m, text) {
   {
     const i = stripComments(text["Isle4.tsx"]);
     const trips = [{ ready: false, endsAt: NOW - 1 }, { ready: true, endsAt: NOW + 60_000 }, { ready: false, endsAt: NOW + 60_000 }];
-    ok("home", m.tripsHome4(trips, NOW) === 2, `帰ってきた旅を ${m.tripsHome4(trips, NOW)} と数える（帰る時刻を過ぎた旅と ready の旅の2つのはず）`);
-    ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /帰って/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "帰ってきた旅の字が、どこで何をするかを言わない");
-    ok("home", i.includes('if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };'), "帰ってきた旅があっても、乗り場の前のボタンが「旅に出る」のまま");
-    ok("home", i.includes("if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);"), "旅が帰ってきても、島で知らせない");
+    ok("home", m.tripsHome4(trips, NOW) === 2, `届いた旅の荷物を ${m.tripsHome4(trips, NOW)} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
+    ok("home", /受け取/.test(m.TRIP_HOME_ACT4) && /乗り場/.test(m.TRIP_HOME_ACT4) && /荷物が届/.test(m.TRIP_HOME_LINE4) && /乗り場で受け取れます/.test(m.TRIP_HOME_LINE4), "届いた荷物の字が、どこで何をするかを言わない");
+    ok("home", i.includes('if (id === "busstop" && home > 0) return { label: TRIP_HOME_ACT4, run, tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
+    ok("home", i.includes("if (home > (before ?? 0)) tell(TRIP_HOME_LINE4);"), "荷物が届いても、島で知らせない");
   }
   return bad;
 }

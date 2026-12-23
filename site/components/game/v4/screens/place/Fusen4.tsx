@@ -21,6 +21,7 @@
  * - 2枚目からも貼れる（特典は付かない。V-A06-4）。そのことは「今日のぶん」と言う
  */
 
+import { Reading4 } from "../../ui/layer4";
 import { useEffect, useRef, useState } from "react";
 import { postSticky } from "@/lib/api";
 import { askRefusal } from "@/lib/ask";
@@ -28,6 +29,7 @@ import { useAuth } from "@/lib/auth";
 import { useDests } from "@/lib/dests";
 import { useLimits } from "@/lib/liveStats";
 import { holdBack } from "../../../backStack";
+import { InnerBack4 } from "../../ui/inner4";
 import { WorldPanel4 } from "../../ui/panel";
 import type { Fusen4View } from "./fields4";
 
@@ -277,8 +279,10 @@ export function FusenPad4({ dests, work, perk, onClose, onPosted }: { dests: Fus
 export function FusenDone4({ n, photos, coins, busy, onTake, onClose }: { n: number; photos: { key: string; src: string }[]; coins: number; busy: boolean; onTake: () => void; onClose: () => void }) {
   return (
     <>
+      <Reading4 />
       <div className="st4-got-scrim" onClick={onClose} aria-hidden="true" />
       <div className="st4-got fs4-done" role="dialog" aria-modal="true" aria-label="編集がぜんぶ終わった" data-got="fusen">
+        <InnerBack4 onClose={onClose} />
         <FusenMark4 size={76} />
         <h3>編集がぜんぶ終わった！</h3>
         <ul className="fs4-done-list" aria-label={`${n}本`}>

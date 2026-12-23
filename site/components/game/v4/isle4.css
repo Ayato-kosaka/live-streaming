@@ -81,14 +81,18 @@
     left: calc(var(--h4-band-left) + env(safe-area-inset-left));
     right: calc(var(--h4-band-right) + env(safe-area-inset-right));
   }
-  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段（島をながめるの下。左右 80 は左の列と右の「見わたす」を空ける）に出す */
-  .p4 .st4-tip { top: calc(var(--h4-tip-top) + env(safe-area-inset-top)); }
+  /* 案内鳥の1行（`Tips4`）は帯とスタミナに重ねず、その下の段（島をながめるの下。左右 80 は左の列と右の「見わたす」を空ける）に出す。
+     帯が背を伸ばしたときは、下の段と同じだけ下げる */
+  .p4 .st4-tip { top: max(calc(var(--h4-tip-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top))); }
 }
 /*
  * 画面の外の行き先を指す矢印（描き手 `scene.ts` の `routeArrow`。白い丸にオレンジの三角）を置く枠の、画面のふちからの余白。
  * 前はどのふちからも 34 に置いていて、左上では帯と「島をながめる」の丸の裏に隠れた（受入の撮影の審査 2026-12-16 `c1-folk-stand`）。
  * 縦持ちでは、上は帯・スタミナ・メニューの列の下、左は「島をながめる」「見わたす」の列の右、下は右下の操作のボタン
  * （「自動で歩く」と決めるボタン。背 64 と 52 の2段）とジョイスティックの上にする。28 と 18 は矢印の丸の半径 19 と、あいだ。
+ * 広い画面では、上は帯（上のまん中。背 82）の下、右はメニューと「見わたす」の列（幅 74）の左、下はボタンの2段の上、
+ * 左は「島をながめる」の列の右（レビュー 2026-12-22: 広い画面だけ余白が無く、帯と「見わたす」の丸の裏に隠れた）。
+ * 広い画面の数は、矢印の丸ととがりの半径 31 を足してある
  * 描き手は長さとして読む（`@property` で長さに登録する。登録できないブラウザでは 34 のまま）
  */
 @property --route-safe-top { syntax: "<length>"; inherits: true; initial-value: 34px; }
@@ -97,11 +101,48 @@
 @property --route-safe-left { syntax: "<length>"; inherits: true; initial-value: 34px; }
 @media (max-width: 639.98px) {
   .gi-frame[data-v4] {
-    --route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));
+    /* スタミナの札の、いま居る所の下（帯が背を伸ばすと札も下がる。上の決まりと同じ式） */
+    --route-safe-top: calc(max(var(--h4-st-top) + env(safe-area-inset-top, 0px), var(--st4-band-low, 0px) + 6px) + var(--h4-st-h) + 34px);
     --route-safe-right: calc(var(--h4-zoom-w) + 24px + env(safe-area-inset-right, 0px));
     --route-safe-bottom: calc(var(--gi-low) + 152px);
     --route-safe-left: calc(var(--h4-st-left) + 18px + env(safe-area-inset-left, 0px));
   }
 }
+@media (min-width: 640px) {
+  .gi-frame[data-v4] {
+    --route-safe-top: calc(118px + env(safe-area-inset-top, 0px));
+    --route-safe-right: calc(var(--h4-zoom-w) + 38px + env(safe-area-inset-right, 0px));
+    --route-safe-bottom: calc(var(--gi-low) + 168px);
+    --route-safe-left: calc(132px + env(safe-area-inset-left, 0px));
+  }
+}
+/* ボタンの字の塊（`.u4-ph`）は行の中に流す（`.play-act span` の箱の決まりを受けない） */
+.play-act > span span { display: inline; overflow: visible; }
+/* 決めるボタンの長い名前（「ネクストレベルニキと話す」）を、名前の途中で折らずに2行に収める */
+@media (max-width: 639.98px) { .p4 .play-act { padding: 0 14px; } }
+@media (max-width: 379px) { .p4 .play-act { padding: 0 10px; font-size: 15px; } }
+/* 横にしたスマホは縦が足りず、決めるボタンの上に積む「自動で歩く」が「見わたす」の名札に重なる。右下の列を下へ詰める */
+@media (min-width: 640px) and (max-width: 1023.98px) and (max-height: 460px) {
+  .p4 .play-act, .p4 .play-auto { bottom: 16px; }
+  .p4 .play-auto.is-up { bottom: 86px; }
+  .p4 .play-side { --side4: 16px; }
+}
 /* 住人と話しているあいだは HUD も隠す（枠の決まりと同じ） */
 .gi-frame[data-talk] .h4 { visibility: hidden; }
+
+/* 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、板の角に掛かる望遠鏡と「島をながめる」を引っこめる */
+body:has(.st4-isle:not(.is-talk)) .gi-frame :is(.gi-zoom, .gi-look) { visibility: hidden; }
+/* 布を外した名所のカード（`Isle4.tsx` の `landmark.unveil` のあと）。1つだけなので、行の小さい絵でなく、名所を大きく見せて下に名前を置く */
+.u4-gain li:has(.p4-unveil) { flex-direction: column; gap: 6px; padding: 14px 12px; text-align: center; }
+.u4-gain li:has(.p4-unveil) img { width: 190px; height: 190px; animation: p4-unveil 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+/* 横にしたスマホでは、2列に分けず、まん中に1つ。「とじる」までが1枚に収まる大きさにする */
+.u4-gain-lines:has(.p4-unveil) { grid-template-columns: minmax(0, 1fr); }
+@media (max-height: 460px) {
+  .u4-gain li:has(.p4-unveil) img { width: 132px; height: 132px; }
+}
+@keyframes p4-unveil {
+  from { opacity: 0; transform: translateY(18px) scale(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u4-gain li:has(.p4-unveil) img { animation: none; }
+}

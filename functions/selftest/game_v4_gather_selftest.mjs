@@ -168,8 +168,18 @@ function quiet(env, c = ctx()) {
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
   return me(env, s, c);
 }
-/** 画面に返す形の採集の欄 */
-const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gather;
+/** 料理を覚え終えた人（覚えているあいだは、拾う食材ごとに1つは必ず出ているので、戻りの時間が変わる。GA-12） */
+const grown = (env, s) => {
+  const count = env.lv.introSteps().find((x) => {
+    const k = env.lv.condOf(x.ev);
+    return k.kind === "count" && k.hobby === "cook";
+  });
+  s.intro.done[count.ev] = T0;
+  need(env.lv.learnCook4(s) === null, "見本の前提: 料理を覚え終えていない");
+  return s;
+};
+/** 画面に返す形の採集の欄。画面ぜんぶ（`view4`）を何百回も作ると重いので、その欄を直に読む。同じことは GA-1 が確かめる */
+const view = (env, s, c = ctx()) => env.ga.gatherView(s, c.world.island, c.uid, c.now);
 const gather = (p) => ({type: "gather", point: p.id ?? p});
 /** 同時に出ているポイントの数（K-08 から、この見張りが組む） */
 const wantN = (K, kind) => {
@@ -283,6 +293,7 @@ add("GA-1 押すと採れて持ち物に入る。1操作で終わり、ミニゲ
   const c = ctx();
   const s0 = quiet(env, c);
   const g = view(env, s0, c);
+  need(same(env.en.view4(s0, c, env.reg).gather, g), "画面ぜんぶ（view4）の採集の欄が、その欄だけの読み出しと違う");
   for (const kind of KINDS) {
     const p = g.points.find((x) => x.kind === kind);
     need(p, `${kind} のポイントが1つも出ていない`);
@@ -484,9 +495,28 @@ add("GA-6 採ったポイントは、K-09 の時刻より前に同じ点から�
   return true;
 });
 
+add("GA-12 料理を覚えているあいだは、拾う食材ごとに1つは必ず出ている（続けて採っても無くならない）。覚え終えたら K-09 で戻るのを待つ（V-D01-3・V-C03-14）", (env) => {
+  const foods = env.ga.GATHER_FOODS.pick.map((f) => f.food);
+  const out = (s, t) => new Set(view(env, s, ctx({now: t})).points.filter((p) => p.kind === "pick").map((p) => p.food));
+  let s = quiet(env);
+  need(env.lv.learnCook4(s) !== null, "見本の前提: 始めた人が料理を覚えているあいだでない");
+  for (const food of foods) {
+    for (let k = 0; k < 12; k++) {
+      const p = view(env, s, ctx()).points.find((x) => x.food === food);
+      need(p, `${food} を ${k} 回採ったら、島から無くなった`);
+      const r = act(env, s, gather(p), ctx());
+      need(r.ok, `出ている ${food} を採れない（${r.why}）`);
+      s = r.s;
+    }
+  }
+  need(out(s, T0).size === foods.length, "どれかの食材が1つも出ていない");
+  need(!out(grown(env, structuredClone(s)), T0).has("flour"), "覚え終えても、待たずに出る");
+  return true;
+});
+
 add("GA-7 戻る時間は種類（拾う・揺する）だけで決まり、食材で変わらない。時間短縮を受けない（V-D06-4・V-D06-6）", (env) => {
   const K = env.K;
-  let s = quiet(env);
+  let s = grown(env, quiet(env));
   const R = rand(9);
   const foods = {pick: new Set(), shake: new Set()};
   let t = T0;
@@ -821,7 +851,7 @@ add("SIM-1 採集とスタミナの式は試算と同じ: 食材の組（場所�
   const sim = SIM.simulate(k, persona, 1);
   const A = SIM.ASSUME;
   const take = Math.max(A.tick, Math.ceil(A.walkPick + A.actPick));
-  let s = quiet(env, ctx());
+  let s = grown(env, quiet(env, ctx()));
   /* 試算の「趣味を全部開いた人」と同じ島民経験値にする（スタミナの上限は島民レベルで決まる。K-74） */
   s.residentXp = sim.st.ixp;
   need(env.lv.residentLevel(s.residentXp) === sim.st.ilv && sim.st.ilv > 1,
@@ -1008,13 +1038,16 @@ add("GA-10 ポイントは同じ食材の場所のあいだでだけ移り、食
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
+  "ga-learn": {why: "料理を覚えているあいだも、全部の実りの戻りを待たせる（直す前）",
+    patches: B("game/v4/gather", "if (kind !== \"pick\" || (0, level_1.learnCook4)(s) === null)", "if (true)"),
+    red: ["GA-12"]},
   "ga-bag": {why: "採った食材を持ち物に入れない",
     patches: B("game/v4/gather", "(0, bag_1.addItem4)(s, island, `m:${f.food}`, n, now);", ""),
     red: ["GA-1", "GA-4"]},
   "ga-pickfree": {why: "拾うにもスタミナを使う",
     patches: B("game/v4/gather", "if (p.kind === \"shake\" && !(0, stamina_1.payStamina)(s, \"shake\", now)) {",
       "if (!(0, stamina_1.payStamina)(s, \"shake\", now)) {"),
-    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "SIM-1", "ST-7", "GA-10"]},
+    red: ["GA-12", "GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "SIM-1", "ST-7", "GA-10"]},
   "ga-overlap": {why: "戻る場所を、ほかのポイントの居る場所からも選び、読むときも重なりを直さない",
     patches: {"game/v4/gather": [["spots.filter((x) => !others.has(x));", "spots.filter((x) => true);"],
       ["if (Number.isInteger(v) && poolOf(kind, i).spots.includes(v) &&\n            !used.has(v)) {",
@@ -1025,11 +1058,11 @@ const breaks = {
       "const free = Array.from({ length: spotCount(kind) }, (_, x) => x).filter((x) => !others.has(x));"],
     ["if (Number.isInteger(v) && poolOf(kind, i).spots.includes(v) &&\n            !used.has(v)) {",
       "if (Number.isInteger(v) && v >= 0 && v < spotCount(kind) && !used.has(v)) {"]]},
-    red: ["GA-10"]},
+    red: ["GA-12", "GA-10"]},
   "ga-reroll": {why: "戻る場所を、決まった種でなく呼ぶたびに変わる数で選ぶ",
     /* Math.random だと、まれに偶然そろって赤にならない。呼ぶたびに進む決まった列にする（2026-12-13） */
     patches: B("game/v4/gather",
-      "const seed = (0, daily_1.seedOf)(`gather:${island}:${uid}:${pointId(kind, i)}:${backAt}`);",
+      "const seed = (0, seed_1.seedOf)(`gather:${island}:${uid}:${pointId(kind, i)}:${backAt}`);",
       "const seed = (globalThis.__gaRe = (Math.imul(globalThis.__gaRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0);"),
     red: ["GA-3"]},
   "ga-yield": {why: "1回の量を K-10 でなく2つにする",
@@ -1040,7 +1073,7 @@ const breaks = {
       "s.xp.travel += 5; return { ok: true, got: { gathered: r }, events: [r.kind] };"),
     red: ["GA-5"]},
   "ga-twice": {why: "戻る前の採集ポイントからも採れる",
-    patches: B("game/v4/gather", "> 0)\n        return { why: \"not-now\" };", "> 0 && false)\n        return { why: \"not-now\" };"),
+    patches: B("game/v4/gather", "!== 0) {\n        return { why: \"not-now\" };", "!== 0 && false) {\n        return { why: \"not-now\" };"),
     red: ["GA-6"]},
   "ga-food": {why: "小麦の出る場所だけ、戻りが1分遅い",
     patches: B("game/v4/gather", "l.points = Object.assign(Object.assign({}, l.points), { [id]: now });",

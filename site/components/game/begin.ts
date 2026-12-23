@@ -90,7 +90,7 @@ export function resumeWalk(): boolean {
 
 /** 描き手のうち、ここが使う口（`scene.ts` の `Scene`） */
 export type Run = {
-  where: () => { x: number; y: number; mode: "far" | "near" };
+  where: () => { x: number; y: number; mode: "far" | "near"; ready?: boolean };
   destroy: () => void;
 };
 
@@ -127,6 +127,9 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
   /** 作り直しているあいだの幕（描く画布が無い） */
   let veil: HTMLElement | null = null;
   const cover = (on: boolean) => {
+    /* 引き（表紙）では輪を見せず、止まった1枚を出し直す（`gameisle.css` の `.gi-world[data-lost]`） */
+    if (on) o.host.dataset.lost = "1";
+    else delete o.host.dataset.lost;
     if (!on) {
       veil?.remove();
       veil = null;
@@ -166,7 +169,15 @@ export function runScene<S extends Run>(o: RunOpts<S>): () => void {
         /* 幕を上げるのは、新しい画布に最初の1枚が描けてから（描く前の画布は真っ黒） */
         if (veil) {
           let n = 3;
-          const up = () => (!live() ? undefined : --n > 0 ? window.requestAnimationFrame(up) : cover(false));
+          const since = performance.now();
+          const up = () => {
+            if (!live()) return;
+            /* 引きでは止まった1枚を出してあるので、島がそろうまで替えない（上限つき） */
+            const w = s.where();
+            const wait = w.mode === "far" && w.ready === false && performance.now() - since < 8000;
+            if (--n > 0 || wait) window.requestAnimationFrame(up);
+            else cover(false);
+          };
           window.requestAnimationFrame(up);
         }
       },

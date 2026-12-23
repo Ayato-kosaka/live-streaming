@@ -7,7 +7,7 @@
  *
  * ## 出す（`dispatch`）
  *
- * - 都市（V-C02-2。並びは配信で行った順）と乗り物の4段（V-C01-2。時間は K-21）を選ぶ。どちらも旅歩きの
+ * - 都市（V-C02-2。並びは配信で行った順）と乗り物の4段（V-C01-2。時間は K-21。はじめての旅だけ K-83）を選ぶ。どちらも旅歩きの
  *   レベルで開く（K-25）。同時に出せるのは島の旅枠の数まで（V-C01-4。`trip-1` ははじめから在る）
  * - **持ち帰りは出発のときに全部決める**（V-C01-3・V-C01-6・V-E04-1）: 食材は都市ごとの山札（K-23 の枚数）から
  *   順にめくる（V-C02-6）。量とコインは乗り物の段で決まり（K-22）、都市によらない（V-C02-1）。旅歩きの
@@ -40,9 +40,9 @@ import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
 import {CHAPTER_ITEMS4, CITIES4, CITY_FOODS4, type City4} from "./content4";
 import {itemDone4, storyId4} from "./items";
-import {rng, seedOf} from "./daily";
 import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
+import {rng, seedOf} from "./seed";
 import {isObj, type Life4, type Trip4} from "./shape";
 
 /* ======================================================= 乗り物と都市 */
@@ -106,6 +106,18 @@ export function cityLevel(i: number): number {
 }
 
 /**
+ * **その食材を自分で手に入れるのに要る旅歩きのレベル**（旅でだけ持ち帰る地域の素材 = 都市の `regional`。採れる都市が
+ * いくつかあれば、いちばん低いレベル）。島で拾う・揺する・売店で買う食材は 1。
+ * @param {string} food 食材
+ * @return {number} レベル
+ */
+export function foodTravelLevel4(food: string): number {
+  const at = CITIES4.flatMap((c, i) =>
+    c.regional.includes(food) ? [cityLevel(i)] : []);
+  return at.length ? Math.min(...at) : 1;
+}
+
+/**
  * 乗り物の段を開く旅歩きのレベル（K-25 の `vehicles`）。
  * @param {Ride4} r 段
  * @return {number} レベル
@@ -121,6 +133,28 @@ export function rideLevel(r: Ride4): number {
  */
 export function rideMs(r: Ride4): number {
   return K["K-21"][r] * 60_000;
+}
+
+/**
+ * **はじめての旅か**（導入クエストの「旅に出る」の行動も、終えた記録もまだ無い。`intro`）。
+ * @param {Life4} s 書類
+ * @return {boolean} はじめてなら true
+ */
+export function firstTrip4(s: Life4): boolean {
+  return !(Number(s.intro?.seen?.dispatch) > 0) &&
+    s.intro?.done?.dispatch === undefined;
+}
+
+/**
+ * **その人の旅の時間**（ms）。はじめての旅だけは、どの乗り物でも K-83 の長さで帰る（第3話を読み終えるころに
+ * 帰り、第4話の1周で受け取れる。10分や1時間を待つだけにしない。決定の記録 0115）。
+ * @param {Life4} s 書類（出す前）
+ * @param {Ride4} r 段
+ * @return {number} ms
+ */
+export function tripMs4(s: Life4, r: Ride4): number {
+  return firstTrip4(s) ? Math.min(rideMs(r), K["K-83"].min * 60_000) :
+    rideMs(r);
 }
 
 /**
@@ -279,7 +313,7 @@ export type Dispatched = {
 };
 
 /**
- * **旅に出す。** 断るときは理由（`level` 開いていない都市か乗り物・`full` 旅枠が空いていない）。
+ * **旅に出る。** 断るときは理由（`level` 開いていない都市か乗り物・`full` 旅枠が空いていない）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} cityId 都市
  * @param {Ride4} ride 乗り物の段
@@ -329,7 +363,7 @@ export function dispatchTrip(
     drawn: deck.drawn + size.items, count: deck.count + 1}};
 
   const trip: Trip4 = {
-    city: city.id, ride, startedAt: now, endsAt: now + rideMs(ride),
+    city: city.id, ride, startedAt: now, endsAt: now + tripMs4(s, ride),
     haul: {items, coins: size.coins}, rare: null, hit,
     xp: K["K-26"][ride], buff: boarded ? "spelieve" : null, old: false,
   };
@@ -507,7 +541,8 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
       rares: {have: c.rares.length - raresLeft(c, s.rares).length,
         of: c.rares.length},
     })),
-    rides: RIDES4.map((r) => ({id: r, name: RIDE_NAMES[r], min: K["K-21"][r],
+    rides: RIDES4.map((r) => ({id: r, name: RIDE_NAMES[r],
+      min: tripMs4(s, r) / 60_000,
       lv: rideLevel(r), open: lv >= rideLevel(r)})),
     names: {
       foods: Object.fromEntries(

@@ -61,6 +61,21 @@
   opacity: 0.78;
 }
 
+/*
+ * 表紙が遊ぶ島のとき（`.hero` の中に島の枠）、島の海と、いちばん上の砂の帯のあいだ。前はページの地（夜は濃い紺）が
+ * 細い帯で透けて、昼の雪景色の下に意味の分からない線が1本入っていた（2026-12-22）。島の海と同じ色の水が、波の形で
+ * 砂へ打ち寄せるようにして1続きの浜辺にする。水の色は、島の絵の下ぎわの海（全景を撮って測った値）
+ */
+.hero:has(.gi-frame) ~ .isle-under { background: #39a8c7; }
+/* ページの上の余白（広い画面ほど広い）も同じ水にする。ここが地の色のままだと、波の上に紺の線が残る */
+.hero:has(.gi-frame) ~ .page.home { background: linear-gradient(#39a8c7, #39a8c7) 0 0 / 100% 40px no-repeat; }
+.hero:has(.gi-frame) ~ .page.home > .hchap:first-child > .hchap-foam {
+  top: -16px;
+  height: 36px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='36' viewBox='0 0 156 36'%3E%3Cpath d='M0 0H156V22C143 22 137 31 117 31S91 19 72 19 46 28 27 28 13 22 0 22Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 0H156V16C143 16 137 25 117 25S91 13 72 13 46 22 27 22 13 16 0 16Z' fill='%236fcbdf'/%3E%3Cpath d='M0 0H156V9C143 9 137 17 117 17S91 7 72 7 46 14 27 14 13 9 0 9Z' fill='%2339a8c7'/%3E%3C/svg%3E") 50% 0 / 156px 36px repeat-x;
+  opacity: 1;
+}
+
 /* 砂の帯。ここから下が「浜」。
    砂は docs/island-world.md 3.2 の色の表に無い。意味を持たせていない色で、
    島の地面そのもの。章ごとに色を変えないのは、変えた瞬間に
@@ -189,6 +204,9 @@
   box-shadow: 0 4px 10px -4px rgba(70, 96, 74, 0.4);
   rotate: -1.4deg;
 }
+.mei-face[data-gb-late] { width: 300px; aspect-ratio: 300 / 169; max-width: 100%; box-sizing: content-box; }
+.mei-face[data-gb-late] > img { display: none; }
+@media (scripting: none) { .mei-face[data-gb-late] > img { display: block; } }
 .mei-face img {
   display: block;
   width: 100%;

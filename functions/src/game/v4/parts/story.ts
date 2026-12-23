@@ -13,10 +13,11 @@
  * | `wait:` | 待ち終えた | 直前の手順の時刻＋待ち時間を、サーバーの時計が過ぎたか |
  * | `own:` | 品をそろえた | 袋の個数（袋は書かない） |
  * | `wear:<枠>` | 着せ替えで付けた（付け替えは `wear.set`） | 枠に料理・迎えた子が付いているか（`not-worn`） |
- * | `reward:recipe:` | レシピを受け取る | 物語で開くレシピを1つ開く |
+ * | `reward:recipe:` | レシピを受け取る | 物語で開くレシピを1つ開く（第3話は遠くの材料も1皿ぶん添える） |
  *
  * - K-77 の手順（`k77:`）・趣味の手順（`play:`）・`choose` は送らない。ほかの部品の行動と選ぶ段の書類から読む
- * - **行動（`events`）を出さない。** 島民経験値・コイン・袋・スタミナを動かさない（VS-12・VS-19）。第8話から先の話を
+ * - **行動（`events`）を出さない。** 島民経験値・コイン・袋・スタミナを動かさない（VS-12・VS-19）。袋に足すのは、
+ *   レシピに添える食材だけ（決定の記録 0115）。第8話から先の話を
  *   終えた報酬（K-82。VS-27）だけは、終えた記録を書いた章を `sealed` で受け口に渡し、
  *   `engine.ts` の `credit` が付ける。
  *   スタミナを書かないので、受け口の見張り（`staminaGuard`）の外の動きは無い
@@ -31,7 +32,7 @@
 
 import {defineOp, type Part4} from "../engine";
 import {
-  TIP_NAMES, isStepId, markTip, storyView, takeStep,
+  TIP_NAMES, isStepId, markTip, settleFoods4, storyView, takeStep,
 } from "../story";
 
 const stepOp = defineOp<{step: string; pick?: string}>({
@@ -66,5 +67,6 @@ const tipOp = defineOp<{tip: string}>({
 export const storyPart: Part4 = {
   name: "story",
   ops: [stepOp, tipOp],
+  settle: (s, now, world) => settleFoods4(s, world.island, now),
   view: (s) => storyView(s),
 };

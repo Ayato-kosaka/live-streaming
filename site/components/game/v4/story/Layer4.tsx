@@ -88,15 +88,20 @@ import {
 } from "./aim";
 import { foodName4 } from "../screens/place/look4";
 import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
+import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBack, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
 import "./story4.css";
 import Tips4 from "./Tips4";
+import { holdBack } from "../../backStack";
+import { now4 } from "../clock4";
+import { again4, useAuto4, type AutoEnd } from "./again4";
+import { usePress4 } from "../ui/press4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
+import { Ph4 } from "../ui/phrase4";
 import { redraws4, yields4 } from "../host4";
 import { storyLabel } from "./items";
-import MomentCard from "./Moment4";
+import MomentCard, { MomentChip } from "./Moment4";
 import { useMoments, type Shown4 } from "./useMoments";
 
 /** 開いている板 */
@@ -163,6 +168,15 @@ const FIRST_TALK = "talk:bird.c1";
 /** 案内鳥が飛んで来るあいだ（ミリ秒。動きを減らす設定では 0） */
 const FLY_MS = 900;
 
+/** スマホの帯の「すること」が1行に入る字の数（幅 360・15px。これより長いと2行になり、補足は帯を押したときに出す） */
+const BAND_EM = 13.6;
+const bandEm = (t: string) => [...t].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
+/** 読み終えた思い出の板を、答えを待たずに閉じるまで（ミリ秒。速い回線では、この前に次の板へ続く） */
+const MEM_WAIT_MS = 700;
+
+/** 画面が自分から送る手順が届かなかったときの1行（押すものが無いので「もう一度押して」と言わない） */
+const AUTO_WAIT = "電波が弱いようです。つながったら、続きが進みます。";
+
 /** 動きを減らす設定か */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -185,6 +199,13 @@ export default function Layer4(host: StoryHostFace4) {
 
   const auth = useAuth();
   const [panel, setPanel] = useState<Panel | null>(null);
+  /** いま開いている板（答えが来たときに見る） */
+  const panelRef = useRef(panel);
+  panelRef.current = panel;
+  /** 読み終えたが、まだ届いていない思い出の手順（`memRead`） */
+  const [read, setRead] = useState<StepNow | null>(null);
+  /** それが、1度は届かなかった（帯の「思い出を見る」を出し直す） */
+  const [readLate, setReadLate] = useState(false);
   const [busy, setBusy] = useState(false);
   /** 案内鳥が飛んで来ている（最初の会話・あいさつの前。VU-42） */
   const [flying, setFlying] = useState(false);
@@ -217,11 +238,15 @@ export default function Layer4(host: StoryHostFace4) {
   const seen = useRef(new Set<string>());
   /** 身に付ける手順の断りの一言を出した手順（1回だけ） */
   const lackSaid = useRef(new Set<string>());
+  /** 「つながったら、続きが進みます」と言った手順（1回だけ） */
+  const waitSaid = useRef(new Set<string>());
 
   const near = mode === "near";
   /** 板は、近景で、島の板が閉じていて、物語の欄が読めているときだけ出す（ログインしていない人のあいさつは物語の欄なし） */
+  /** 案内鳥の1行が出ているか（小さい写真と重ねない） */
+  const [tipOn, setTipOn] = useState(false);
   /* 手順を1つ済ませた直後は、その行動の思い出を先に出す（次の会話・次の手順の板は、閉じたあとに出る。VS-4-1） */
-  const [moment, momentDone] = useMoments(story, near, board);
+  const { card: moment, chip, done: momentDone } = useMoments(story, near, board, tipOn, panel !== null || !!host.covered);
   const shown: Panel | null = moment
     ? { kind: "moment", now: moment }
     : (story || panel?.kind === "greet") && near && board === null
@@ -255,7 +280,7 @@ export default function Layer4(host: StoryHostFace4) {
   const veil = veilLead(story, view ? towerOf(view) : null);
   /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない（`now.ts` の `landmarkWait`） */
   const lmWait = landmarkWait(story, view ? towerOf(view) : null);
-  /* 2つ目の街へ旅に出す手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
+  /* 2つ目の街へ旅に出る手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
      レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
   const trip = tripLead(story, view?.travel ?? null);
   /* なでる手順で、迎えた子がまだ家に来ていない: 帯・印はその子の物語の続きを指す（`now.ts` の `petLead`） */
@@ -284,8 +309,7 @@ export default function Layer4(host: StoryHostFace4) {
       return await hostRef.current.send({ type: "story.step", step: st.step, ...(pick === undefined ? {} : { pick }) });
     } catch {
       /* 届かなかった。板は開いたままなので、読み込み直さずにもう一度押せる（VU-44） */
-      say(whyLine("down", st, storyRef.current, Date.now()));
-      return null;
+      return { ok: false, why: "down" };
     } finally {
       sending.current = false;
       setBusy(false);
@@ -295,7 +319,25 @@ export default function Layer4(host: StoryHostFace4) {
   /** 断られた。島の画面の一言を、物語の言い方で置き換える */
   const refused = (r: Res4 & { ok: false }, st: StepNow) => {
     if (r.why === "wrong") setWrong(true);
-    say(whyLine(r.why, st, r.me?.story ?? story, Date.now()));
+    say(whyLine(r.why, st, r.me?.story ?? story, now4()));
+  };
+
+  /**
+   * 画面が自分から送る手順（着いた・建物に入った・品がそろった・身に付けた）。届かなかったら、間を空けて送り直す（`again4.ts`）。
+   * 押すものが無いので「もう一度押して」とは言わず、1回だけ「つながったら続きが進む」と言う
+   */
+  const auto = async (st: StepNow, ok: (r: Res4 & { ok: true }) => void, no: (r: Res4 & { ok: false }) => void = (r) => refused(r, st)): Promise<AutoEnd> => {
+    if (!layerSends(st.step)) return "done";
+    const r = await sendStep(st);
+    if (!r) return "busy";
+    if (r.ok) ok(r);
+    else if (again4(r.why)) {
+      const k = stepKey(st);
+      if (!waitSaid.current.has(k)) say(AUTO_WAIT);
+      waitSaid.current.add(k);
+      return "later";
+    } else no(r);
+    return "done";
   };
 
   /** 歩く手順の一言を、まだ出していなければ返す */
@@ -319,6 +361,8 @@ export default function Layer4(host: StoryHostFace4) {
     const line = got?.had ? hadLine(got.had) : doneLine(got);
     if (line) say(line);
     const next = r.me.story?.open.find((x) => x.chapter === st.chapter) ?? null;
+    /* 自分から送った手順の答えを待つあいだに、別の板を開いていたら、その板をかぶせ直さない（一言は、板を閉じたあとに島の帯で出る） */
+    if (!fromBoard && panelRef.current) return;
     const lead = unseenLead(next);
     if (lead) return open({ kind: "lines", lines: [lead] });
     /* 着いて送ったときは、板を開いていない（その間に開いた板を閉じない） */
@@ -347,6 +391,17 @@ export default function Layer4(host: StoryHostFace4) {
     if (!r) return;
     if (!r.ok) return refused(r, st);
     after(st, r, true);
+  };
+
+  /**
+   * 思い出の場面を読み終えた（「とじる」・Esc・端末の戻る）。**閉じるのに、通信を待たせない。** すぐ答えが来れば次の板へそのまま
+   * 続け、`MEM_WAIT_MS` を過ぎたら板だけ先に閉じ、読み終えたことはあとから届ける（下の `useAuto4`）。もう一度押したら、その場で
+   * 閉じる。前は答えが来るまで閉じず、電波が切れると「とじる」も戻るも効かないまま、思い出の板から出られなかった
+   */
+  const memRead = (st: StepNow) => {
+    if (read && stepKey(read) === stepKey(st)) return open(null);
+    setReadLate(false);
+    setRead(st);
   };
 
   /** 画面を開く（層からは送らない。板の部品が開いたときに送る） */
@@ -447,8 +502,11 @@ export default function Layer4(host: StoryHostFace4) {
   /* 話す手順の相手のそばに着いた（足あとと「自動で歩く」を消した。`atAim`）あいだは、`ARRIVE` から少し出ても
      （`ARRIVE` ＋ 24 まで。離れたと見るまで）その相手と話せる。着いたあとに住人に押されて `ARRIVE` の外へ出ると、足あとも
      「（名前）と話す」も出ず、帯だけが残った（続きからの通しのプレイ 2026-12-16。タカシおじさんの立ち位置から 66） */
+  /* 読み終えた思い出の答えを待つあいだは、もう一度「思い出を見る」と言わない（届かなかったと分かったら、開き直せるように出す） */
+  const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
+  const reading = !!readKey && !readLate;
   const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
-  const want0 = !shown && storyLed && near && board === null ? wantOf(storyLed, hereTalk) : null;
+  const want0 = !shown && storyLed && near && !reading && board === null ? wantOf(storyLed, hereTalk) : null;
   const want = wantOff(storyLed, here, want0) ? null : want0;
   let act: Act | null = null;
   if (want) {
@@ -599,8 +657,8 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 板の操作のあとの思い出の場面（VU-43）
 
-     帯の手順が、導入クエストの行動（旅に出す・食べ歩き…）から思い出の場面に替わったら、その場で場面を開く（板は島の画面が
-     閉じる。`now.ts` の `closeAfter`）。旅に出した直後の第2話の場面が、乗り場の板を閉じて決めるボタンを押すまで出なかった。
+     帯の手順が、導入クエストの行動（旅に出る・食べ歩き…）から思い出の場面に替わったら、その場で場面を開く（板は島の画面が
+     閉じる。`now.ts` の `closeAfter`）。旅に出た直後の第2話の場面が、乗り場の板を閉じて決めるボタンを押すまで出なかった。
      開き直したとき（前の帯が無い）は開かない */
 
   const bandNow = story ? bandStep(story) : null;
@@ -626,16 +684,17 @@ export default function Layer4(host: StoryHostFace4) {
   const signedOut = auth.user === null && !view;
   const fresh = !!story && story.step?.step === FIRST_TALK && story.done.length === 0;
   const startKey = near && board === null && !shown && pos ? (fresh ? "talk" : signedOut ? "greet" : "") : "";
-  const started = useRef(false);
+  /* 始めた種類ごとに1回（あいさつを出したあとにログインが確かめられた人にも、物語の最初の会話は出す） */
+  const started = useRef("");
   const storyRef = useRef(story);
   storyRef.current = story;
   useEffect(() => {
-    if (!startKey || started.current) return;
+    if (!startKey || started.current === startKey || started.current === "talk") return;
     const fly = reduced() ? 0 : FLY_MS;
     setFlying(true);
     const t = window.setTimeout(() => {
       setFlying(false);
-      started.current = true;
+      started.current = startKey;
       if (startKey === "greet") return open({ kind: "greet", i: 0 });
       const st = storyRef.current?.step;
       const s = stepOf(FIRST_TALK)!;
@@ -648,6 +707,12 @@ export default function Layer4(host: StoryHostFace4) {
     // 開くのは鍵（始める種類）が立ったときだけ。開く関数は描くたびに作り直す
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startKey]);
+
+  /* ログインが確かめられたら、ログインしていない人へのあいさつは閉じる */
+  const greeting = panel?.kind === "greet" && (!!auth.user || !!view);
+  useEffect(() => {
+    if (greeting) setPanel(null);
+  }, [greeting]);
 
   /* ------------------------------------------------------------ 開き直したとき（VU-44）
 
@@ -675,30 +740,42 @@ export default function Layer4(host: StoryHostFace4) {
 
   const arrived = story && near && board === null && !shown && pos ? arrivedGo(story, here) : null;
   const arrivedKey = arrived ? stepKey(arrived) : "";
-  const arrivedRef = useRef(arrived);
-  arrivedRef.current = arrived;
-  /** 送った歩く手順（同じ所にいるあいだは送り直さない。離れたら忘れる） */
-  const wentTo = useRef("");
-  useEffect(() => {
-    const st = arrivedRef.current;
-    if (!arrivedKey || !st) {
-      wentTo.current = "";
-      return;
+  /* 同じ所にいるあいだは送り直さない。離れたら忘れる */
+  useAuto4(arrivedKey, busy, () => auto(arrived!, (r) => after(arrived!, r, false)));
+
+  /* ------------------------------------------------------------ 思い出を読み終えた（板は閉じて、あとから届ける。`memRead`） */
+
+  const onRead = () => {
+    const p = panelRef.current;
+    return p?.kind === "memory" && stepKey(p.st) === readKey;
+  };
+  useAuto4(readKey, busy, async () => {
+    const st = read!;
+    const end = await auto(
+      st,
+      (r) => {
+        setRead(null);
+        after(st, r, onRead());
+      },
+      (r) => {
+        setRead(null);
+        if (onRead()) open(null);
+        refused(r, st);
+      },
+    );
+    if (end === "later") {
+      setReadLate(true);
+      if (onRead()) open(null);
     }
-    if (busy || wentTo.current === arrivedKey) return;
-    wentTo.current = arrivedKey;
-    void (async () => {
-      const r = await sendStep(st);
-      if (!r) {
-        wentTo.current = "";
-        return;
-      }
-      if (!r.ok) return refused(r, st);
-      after(st, r, false);
-    })();
-    // 送る関数は描くたびに作り直すので、鍵（着いた手順・送っている最中か）だけで見る
+    return end;
+  });
+  useEffect(() => {
+    if (!readKey) return;
+    const t = window.setTimeout(() => onRead() && open(null), MEM_WAIT_MS);
+    return () => window.clearTimeout(t);
+    // 閉じるのは、読み終えた思い出の鍵が立ったときに1回だけ
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arrivedKey, busy]);
+  }, [readKey]);
 
   /* ------------------------------------------------------------ 歩く手順の一言（層の板から進めた続きでないとき）
 
@@ -728,30 +805,7 @@ export default function Layer4(host: StoryHostFace4) {
      板は閉じない（`now.ts` の `closeAfter`）。次の手順の一言は板を閉じたあとに出る */
 
   const entered = story && board !== null ? enteredGo(story, board) : null;
-  const enteredKey = entered ? `${board}:${stepKey(entered)}` : "";
-  const enteredRef = useRef(entered);
-  enteredRef.current = entered;
-  const enteredSent = useRef("");
-  useEffect(() => {
-    const st = enteredRef.current;
-    if (!enteredKey || !st) {
-      enteredSent.current = "";
-      return;
-    }
-    if (busy || enteredSent.current === enteredKey) return;
-    enteredSent.current = enteredKey;
-    void (async () => {
-      const r = await sendStep(st);
-      if (!r) {
-        enteredSent.current = "";
-        return;
-      }
-      if (!r.ok) return refused(r, st);
-      after(st, r, false);
-    })();
-    // 送る関数は描くたびに作り直すので、鍵（入った建物と手順・送っている最中か）だけで見る
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enteredKey, busy]);
+  useAuto4(entered ? `${board}:${stepKey(entered)}` : "", busy, () => auto(entered!, (r) => after(entered!, r, false)));
 
   /* ------------------------------------------------------------ 品がそろった（品をそろえる手順を済ませる）
 
@@ -759,61 +813,31 @@ export default function Layer4(host: StoryHostFace4) {
      板を閉じて島に戻ったときに送る（買い物の途中で一言を重ねない） */
 
   const ownSt = story && near && board === null && !shown ? ownReady(story) : null;
-  const ownKey = ownSt ? stepKey(ownSt) : "";
-  const ownRef = useRef(ownSt);
-  ownRef.current = ownSt;
-  const ownSent = useRef("");
-  useEffect(() => {
-    const st = ownRef.current;
-    if (!ownKey || !st || busy || ownSent.current === ownKey) return;
-    ownSent.current = ownKey;
-    void (async () => {
-      const r = await sendStep(st);
-      if (!r) {
-        ownSent.current = "";
-        return;
-      }
-      if (!r.ok) return refused(r, st);
+  useAuto4(ownSt ? stepKey(ownSt) : "", busy, () =>
+    auto(ownSt!, (r) => {
       say("材料がそろいました。");
-      after(st, r, false);
-    })();
-    // 送る関数は描くたびに作り直すので、鍵（手順・送っている最中か）だけで見る
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownKey, busy]);
+      after(ownSt!, r, false);
+    }),
+  );
 
   const wearSt = story?.open.find((x) => kindOf(x.step) === "wear") ?? null;
   const wearKey = wearSt ? stepKey(wearSt) : "";
   const worn = (view as (View4 & WithWear) | null)?.book?.wear;
   const wearSig = `${worn?.item ?? ""}|${worn?.pet ?? ""}`;
   const filled = wearSt ? wearFilled(wearSt.step, worn) : false;
-  const wearRef = useRef(wearSt);
-  wearRef.current = wearSt;
-  const wearPrev = useRef<{ key: string; sig: string } | null>(null);
-  const wearDue = useRef(false);
-  useEffect(() => {
-    const st = wearRef.current;
-    const p = wearPrev.current;
-    if (!wearKey || !st) {
-      wearPrev.current = null;
-      wearDue.current = false;
-      return;
-    }
-    /* 手順が来たとき（もう付いていれば、その場で）と、付け替えたときに送る */
-    if (!p || p.key !== wearKey || p.sig !== wearSig) wearDue.current = true;
-    wearPrev.current = { key: wearKey, sig: wearSig };
-    if (!wearDue.current || !filled || busy) return;
-    wearDue.current = false;
-    void (async () => {
-      const r = await sendStep(st);
-      if (!r || r.ok) return;
-      if (r.why !== "not-worn") return refused(r, st);
-      if (lackSaid.current.has(wearKey)) return;
-      lackSaid.current.add(wearKey);
-      say(whyLine(r.why, st, r.me?.story ?? null, Date.now()));
-    })();
-    // 送る関数は描くたびに作り直すので、鍵（手順・着せ替え・送っている最中か）だけで見る
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wearKey, wearSig, filled, busy]);
+  /* 手順が来たとき（もう付いていれば、その場で）と、付け替えたときに送る */
+  useAuto4(wearKey && filled ? `${wearKey}|${wearSig}` : "", busy, () =>
+    auto(
+      wearSt!,
+      () => {},
+      (r) => {
+        if (r.why !== "not-worn") return refused(r, wearSt!);
+        if (lackSaid.current.has(wearKey)) return;
+        lackSaid.current.add(wearKey);
+        say(whyLine(r.why, wearSt!, r.me?.story ?? null, now4()));
+      },
+    ),
+  );
 
   /* ------------------------------------------------------------ キー（板を開いているあいだ）
 
@@ -822,9 +846,23 @@ export default function Layer4(host: StoryHostFace4) {
 
   const escRef = useRef<() => void>(() => {});
   escRef.current = () => {
-    if (shown?.kind === "memory") void step(shown.st);
+    if (shown?.kind === "memory") memRead(shown.st);
+    /* 済んだ手順の思い出は、`Moment4.tsx` が先に Esc を受ける。ここへ来るのは端末の戻る */
+    else if (shown?.kind === "moment") momentDone();
     else open(null);
   };
+  /*
+   * 端末の戻るも、Esc と同じくこの1枚だけを閉じる（VU-90。前は段を持たず、会話や思い出の写真を閉じようとすると島から表紙へ
+   * 出て、降り直すと同じ会話がまた始まった）。段は板が続くあいだ持ち続ける（`false`。思い出を送ったあとに次の板が続くとき、
+   * 段の無い板を出さない）
+   */
+  useEffect(() => {
+    if (!holding) return;
+    return holdBack(() => {
+      escRef.current();
+      return false;
+    }, "story");
+  }, [holding]);
   useEffect(() => {
     if (!holding) return;
     const key = (e: KeyboardEvent) => {
@@ -848,8 +886,12 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 描く */
 
+  /* 帯も、歩きながらもう片方の指で押せる（VU-90）。押したときにすることは、下で帯の中身を決めてから入れる */
+  const bandRun = useRef<() => void>(() => {});
+  const bandPress = usePress4(() => bandRun.current());
+
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
-  const tips = <Tips4 {...host} talking={shown !== null} />;
+  const tips = <Tips4 {...host} talking={shown !== null} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
   if (!story && !shown) return (
     <>
@@ -858,7 +900,7 @@ export default function Layer4(host: StoryHostFace4) {
     </>
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
-  const band0 = story && near && board === null && !shown && !flying ? bandOf(story) : null;
+  const band0 = story && near && board === null && !shown && !reading && !flying ? bandOf(story) : null;
   /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
   const names = view?.travel?.names?.foods;
   const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
@@ -866,10 +908,10 @@ export default function Layer4(host: StoryHostFace4) {
   /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66） */
   const bandSt = story ? bandStep(story) : null;
   const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
-  const hintOpt = { name: (f: string) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName };
+  const hintOpt = { name: (f: string) => foodName4(f, names), now: now4(), done: story?.done, city: cityName, back: tripBack(view?.travel ?? null, now4()) };
   /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
      言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
-  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);
+  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);
   /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
      物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
   const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
@@ -888,7 +930,7 @@ export default function Layer4(host: StoryHostFace4) {
                 ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
                 : story.lack
                   ? /* 物が無くて先にすることを指しているあいだは、足りないものを先に言う（VU-67） */
-                    { text: actOf(story.lack.st) ?? "", hint: `${story.lack.why}。${hintOf(story.lack.st, hintOpt) ?? ""}` }
+                    { text: actOf(story.lack.st) ?? "", hint: [story.lack.why, hintOf(story.lack.st, hintOpt)].filter(Boolean).join("。") }
                   : null;
   const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
   const plain = band !== null && band === band0;
@@ -906,14 +948,26 @@ export default function Layer4(host: StoryHostFace4) {
   const hintOfChoice = (c: FollowChoice) => {
     if (sub && c.id === subbed) return sub.hint;
     const st = story?.open.find((x) => x.chapter === c.id);
-    return st ? hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), done: story?.done, city: cityName }) : null;
+    return st ? hintOf(st, hintOpt) : null;
   };
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
+  bandRun.current = () => {
+    if (choices.length > 1) return open({ kind: "follow" });
+    if (leveling) return hostRef.current.open("daily");
+    /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、…」。
+       決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
+    if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
+    /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
+    setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
+    asked.current = true;
+    setRouteN((n) => n + 1);
+  };
 
   return (
     <>
       {tips}
       {bird}
+      {chip ? <MomentChip key={chip.key} shown={chip} /> : null}
       {band ? (
         <button
           type="button"
@@ -922,32 +976,25 @@ export default function Layer4(host: StoryHostFace4) {
           aria-live="polite"
           data-wait={band.wait ? "gather" : undefined}
           data-one={band.one ? "1" : undefined}
+          data-two={bandEm(band.text) > BAND_EM ? "1" : undefined}
           aria-haspopup={choices.length > 1 ? "dialog" : undefined}
           data-open={bandOpen === bandKeyNow && bandKeyNow ? "1" : undefined}
-          onClick={() => {
-            if (choices.length > 1) return open({ kind: "follow" });
-            if (leveling) return hostRef.current.open("daily");
-            /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、どこでもできます」。
-               決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
-            if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
-            /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
-            setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
-            asked.current = true;
-            setRouteN((n) => n + 1);
-          }}
+          {...bandPress}
         >
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <span className="st4-band-col">
-            {bandTitle ? (
+            {bandTitle || band.n ? (
               <small className="st4-band-t">
                 <span>{bandTitle}</span>
                 {choices.length > 1 ? <span className="st4-band-more">ほか{choices.length - 1}つ ›</span> : null}
+                {band.n ? <b className="st4-band-n">{band.n}</b> : null}
               </small>
             ) : null}
-            <p>{band.text}</p>
+            <p>
+              <Ph4 t={band.text} />
+            </p>
             {bandSub ? <small className="st4-band-h">{bandSub}</small> : null}
           </span>
-          {band.n ? <b className="st4-band-n">{band.n}</b> : null}
         </button>
       ) : null}
       {shown?.kind === "moment" ? (
@@ -962,7 +1009,7 @@ export default function Layer4(host: StoryHostFace4) {
             onTalk={talkNext}
             onSkip={talkSkip}
             onGreet={greetNext}
-            onStep={(st, pick) => void step(st, pick)}
+            onStep={(st, pick) => (kindOf(st.step) === "memory" ? memRead(st) : void step(st, pick))}
             onOpen={openBoard}
             onWear={openWear}
             onClose={() => open(null)}
@@ -970,8 +1017,8 @@ export default function Layer4(host: StoryHostFace4) {
             choiceHint={hintOfChoice}
             hint={(st) => {
               /* 板の中では「ここを押すと」は言わない（板の金のボタンがそれ） */
-              const h = hintOf(st, { name: (f) => foodName4(f, names), now: Date.now(), city: cityName });
-              return h === ANYWHERE ? null : h;
+              const h = hintOf(st, { name: (f) => foodName4(f, names), now: now4(), city: cityName });
+              return h?.startsWith(ANYWHERE) ? null : h;
             }}
             onFollow={(id) => {
               writeFollow(id);
@@ -1041,11 +1088,8 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
   onFollow: (id: string) => void;
   hint: (st: StepNow) => string | null;
 }) {
-  const close = (
-    <div className="lv4-row st4-end">
-      <button type="button" className="lv4-btn is-sub" onClick={onClose}>{ISLE_WORDS.close}</button>
-    </div>
-  );
+  const shut = <button type="button" className="lv4-btn is-sub" onClick={onClose}>{ISLE_WORDS.close}</button>;
+  const close = <div className="lv4-row st4-end">{shut}</div>;
   switch (p.kind) {
     case "moment":
       return null;
@@ -1112,7 +1156,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
       );
     case "memory": {
       const s = stepOf(p.st.step)!;
-      return s.kind === "memory" ? <MemoryCard key={p.st.step} m={s.memory} busy={busy} onDone={() => onStep(p.st)} /> : null;
+      return s.kind === "memory" ? <MemoryCard key={p.st.step} m={s.memory} busy={false} onDone={() => onStep(p.st)} /> : null;
     }
     case "open": {
       const s = stepOf(p.st.step)!;
@@ -1143,8 +1187,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
       let body: ReactNode = null;
       switch (s.kind) {
         case "tap":
-          body = <TapStep key={st.step} s={s} busy={busy} onDone={done} />;
-          break;
+          return <TapStep key={st.step} s={s} busy={busy} onDone={done} close={shut} />;
         case "quiz":
           body = <Quiz3 s={s} choices={st.choices ?? []} busy={busy} wrong={wrong} onPick={(pick) => onStep(st, pick)} />;
           break;
@@ -1153,14 +1196,17 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
           break;
         case "own":
         case "reward":
-          body = (
+          /* 押す所は1段に並べる（板が高くなると、受け取っている2人の顔が隠れる。記録 #425） */
+          return (
             <>
-              {s.kind === "own" && s.lead ? <Say line={s.lead} /> : null}
+              {s.lead ? <Say line={s.lead} /> : null}
               {s.kind === "own" && hint(st) ? <p className="st4-need">{hint(st)}</p> : null}
-              <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}>{s.act}</button>
+              <div className="st4-do">
+                {shut}
+                <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}><Ph4 t={s.act} /></button>
+              </div>
             </>
           );
-          break;
         default:
           body = null;
       }

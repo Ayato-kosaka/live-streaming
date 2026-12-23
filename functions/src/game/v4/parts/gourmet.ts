@@ -17,6 +17,8 @@
  *   （K-63 × `PLAY_CALLS`）で数える（V-X08-2。段5と同じ）。1回の呼び出しは K-34 の問題数 + 1 で、
  *   `PLAY_CALLS` に収まる。入店は始める呼び出しなので `game4-act`
  *
+ * 取引の頭（`settle`）で、空いた席に出ている料理を書類に決める（`holdSeats4`。V-C04-3）。
+ *
  * 画面に返す欄 `gourmet`（`gourmet.ts` の `gourmetView`）は、飲食店街の席（空きあり・準備中）と、遊んでいる1回の
  * いまの問い。正しい項目は、判定の済んだ問いの分だけ。
  */
@@ -28,6 +30,7 @@ import {
   enterShop,
   finishMeal,
   gourmetView,
+  holdSeats4,
   seatCount,
   type EnterReq,
 } from "../gourmet";
@@ -96,5 +99,7 @@ const finishOp = defineOp<Record<string, never>>({
 export const gourmetPart: Part4 = {
   name: "gourmet",
   ops: [enterOp, answerOp, finishOp],
+  /* 席に出ている料理を、操作が書類を動かす前に決める（食べ終える・レベルが上がる、で見えている店を替えない） */
+  settle: (s, now, world) => holdSeats4(s, world.island, s.uid, now),
   view: (s, c) => gourmetView(s, c.world.island, c.uid, c.now),
 };

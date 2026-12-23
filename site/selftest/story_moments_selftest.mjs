@@ -159,7 +159,7 @@ function check(w) {
         used.add(w.moments[`${ch}|${st}`] ? `${ch}|${st}` : st);
         return;
       }
-      const fine = isMem(st) || isMem(list[i + 1]) || st.startsWith("talk:") || (st.startsWith("reward:") && isMem(list[i - 1]));
+      const fine = isMem(st) || isMem(list.slice(i + 1).find((x) => !x.startsWith("talk:"))) || st.startsWith("talk:") || (st.startsWith("reward:") && isMem(list[i - 1]));
       ok("cover", fine, `${ch} の「${st}」に思い出が無い（tools/game/story/moments.tsv に1行足す）`);
     });
   }
@@ -236,20 +236,23 @@ function check(w) {
   const at = (chapter, step, done = []) => ({ chapter: "c4", ready: true, level: null, step: null, open: step ? [{ chapter, step, until: null }] : [], done });
   const title = (a, b) => w.moved(a, b).map((x) => w.pick(x)?.step ?? null).filter(Boolean);
   const cases = [
-    ["売店で売った", at("c4", "k77:sellShop"), at("c4", "go:market"), ["k77:sellShop"]],
+    ["売店で売った", at("c4", "k77:sellShop"), at("c4", "k77:receiveTrip"), ["k77:sellShop"]],
     ["最後の手順で章を終えた", at("c4", "choose"), at("c4", null, ["c4"]), ["choose"]],
     ["変わらない", at("c4", "k77:sellShop"), at("c4", "k77:sellShop"), []],
     ["古い答えで戻った", at("c4", "go:market"), at("c4", "k77:sellShop"), []],
     ["物語が始まっただけ", at("c4", null), at("c4", "talk:nextlevel.c4"), []],
     ["最初の読み込み", null, at("c4", "k77:sellShop"), []],
-    ["会話のあと、済んでいた買い物も越えた", at("c4", "talk:fred.c4"), at("c4", "k77:n:cook:40"), ["k77:buyRecipe"]],
+    ["拾ったあと、済んでいた行動も越えた", at("c1", "k77:pick"), at("c1", "talk:nextlevel.c1end"), ["k77:pick"]],
+    ["会話をはさんで次が思い出の場面なら、続けて出さない", at("c4", "go:market"), at("c4", "talk:fred.c4"), []],
+    ["会話のあとが行動なら、その場で出す", at("c4", "open:level"), at("c4", "choose"), ["open:level"]],
+    ["次が思い出の場面なら、続けて出さない", at("c4", "talk:fred.c4"), at("c4", "memory:recipe:raisin-walnut-bread.1"), []],
     ["思い出の場面を見た直後", at("c4", "memory:c4"), at("c4", "go:market"), []],
     ["物語だけの1枚", at("recipe:hottarakashi-bread", "go:market"), at("recipe:hottarakashi-bread", "own:flour:2"), ["go:market"]],
   ];
   for (const [name, a, b, want] of cases) ok("moved", same(title(a, b), want), `${name}: ${JSON.stringify(title(a, b))}（${JSON.stringify(want)} のはず）`);
   const album = pack.albumOf(at("c4", "go:market", ["c1", "c2", "c3"]));
   ok("moved", album.map((c) => c.id).join() === "c1,c2,c3,c4", `アルバムの物語が ${album.map((c) => c.id).join()}`);
-  ok("moved", album[3]?.pages.map((p) => p.step).join() === "memory:c4,k77:sellShop" && album[3]?.left > 0, "進めている物語のアルバムが、いまの手順の手前までになっていない");
+  ok("moved", album[3]?.pages.map((p) => p.step).join() === "memory:c4,k77:sellShop,k77:receiveTrip,memory:trip:tirana.2" && album[3]?.left > 0, "進めている物語のアルバムが、いまの手順の手前までになっていない");
   ok("moved", album[0]?.left === 0, "終えた物語に、これから貼る所が残る");
   ok("moved", pack.albumOf(at("c4", null, ["landmark:white-stairs"])).length === 1, "名所の物語（3手順）がアルバムに出ない");
 
@@ -266,6 +269,9 @@ function check(w) {
     ok("wire", w.tap(g, 3500) === true, `${gap} ミリ秒おきに押し続けた人が、2.5 秒たっても閉じられない`);
   }
   ok("wire", w.tap({ born: 1000, last: 0 }, 1460) === true, "ふつうに1回押した人が閉じられない");
+  ok("wire", /QUIET_MS = 30_000/.test(w.hook) && w.hook.includes("performance.now() - looked.current < QUIET_MS") && w.hook.includes('if (moved.some((x) => x.from.startsWith("memory:"))) looked.current = performance.now();'),
+    "思い出を閉じて30秒のうちに、次の1枚をまた大きく開く（決定の記録 0115）");
+  ok("wire", /chip \? <MomentChip/.test(w.layer), "続けて出る1枚を、小さく見せていない");
   ok("wire", w.card.includes("stopImmediatePropagation"), "Esc で、下の売店の板まで閉じる");
   ok("wire", w.hook.includes('new Set<Board4>(["store", "recipe"])'), "売店・レシピ屋の板の上に出していない");
   for (const [k, m] of Object.entries(w.moments)) {
@@ -285,12 +291,13 @@ const CONTROLS = [
   ["hand", "data", (w) => { w.table[3]["文1"] += "。"; }],
   ["quote", "facts", (w) => { const m = Object.entries(w.moments).find(([, x]) => x.quote); m[1].quote += "と言った"; w.table.find((r) => r["鍵"] === m[0])["一言"] = m[1].quote; }],
   ["day", "facts", (w) => { w.moments["go:edit"].date = "2026-01-01"; w.table.find((r) => r["鍵"] === "go:edit")["日付"] = "2026-01-01"; }],
-  ["again", "twice", (w) => { w.moments["go:recipe"].photo = w.moments["go:market"].photo; w.files.delete("go-recipe.webp"); }],
+  ["again", "twice", (w) => { w.moments["k77:buyRecipe"].photo = w.moments["go:market"].photo; w.files.delete("k77-buyRecipe.webp"); }],
   ["steps", "order", (w) => { w.items["recipe:biryani"].splice(2, 1); }],
   ["back", "moved", (w) => { w.moved = (a, b) => movedOf(a, b).map((x) => ({ ...x, to: null })); }],
   ["guard", "wire", (w) => { w.tap = () => true; }],
   ["burst", "wire", (w) => { w.tap = (g, now) => now - g.born >= 450; }],
   ["stuck", "wire", (w) => { w.tap = () => false; }],
+  ["quiet", "wire", (w) => { w.hook = w.hook.replace("performance.now() - looked.current < QUIET_MS", "false"); }],
   ["after", "wire", (w) => { w.layer = w.layer.replace("const shown: Panel | null = moment", "const shown: Panel | null = !panel && moment"); }],
 ];
 

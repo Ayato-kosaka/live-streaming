@@ -6,7 +6,7 @@ import { PLACES } from "@/components/island/layout";
 import { ART, bridgeArt, farmArt, hasGameArt, spriteArt, town4Art, townArt, type Art } from "./art";
 import type { HouseDef, IslandDef } from "./islands/types";
 import { newFacilities } from "./layout";
-import { GATHER_SIZE, PROP_SIZE4, gatherShape } from "./v4/town4";
+import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, gatherShape } from "./v4/town4";
 
 /** はじめに読む絵（同じ絵は1回。目録に無い鍵は入れない） */
 export function firstArts(def: IslandDef): Art[] {
@@ -50,6 +50,7 @@ export function firstArts(def: IslandDef): Art[] {
   for (const h of def.homes ?? []) add(town4Art(h.kind, h.h));
   for (const g of def.gatherSpots ?? []) {
     const fh = (GATHER_SIZE[gatherShape(g.ripe).shape] ?? [60, 50])[1];
+    if (g.ripe.startsWith("crop-")) add(town4Art(PLOT_BED, fh));
     add(town4Art(g.ripe, fh));
     add(town4Art(g.idle, fh));
   }

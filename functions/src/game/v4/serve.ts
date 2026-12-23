@@ -354,6 +354,8 @@ export type Served4 =
       wrote: boolean;
       /** 書類に残った、Ver.4 の一覧で読めない鍵の数（VM-5。口は誤りの記録に出す） */
       unknown: number;
+      /** キャラクターの札に写せなかったときの理由（操作は通っている。口は誤りの記録に出す） */
+      cardFailed?: string;
     };
 
 /** 取引に渡すもの */
@@ -563,9 +565,17 @@ export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
   const side = looks.length ?
     await readSide(db, null, r.route, looks, job.now, job.uid) : {};
   const c: Ctx4 = {...c1, side};
-  if (r.ok && r.wrote && job.act?.act.type === CARD_OP4) {
-    await syncCard4(db, {route: r.route, uid: job.uid, now: job.now,
-      card: job.card ?? null});
+  /* 札に写すのは別の取引。しくじっても、着せ替えは書類に残っているので、操作の答えは変えない（口が記録に残す）。
+     同じ操作の番号の送り直し（書類は書かない）でも写す（前に写しがしくじっていれば、ここで追いつく。
+     差が無ければ何も書かない） */
+  let cardFailed: string | null = null;
+  if (r.ok && job.act?.act.type === CARD_OP4) {
+    try {
+      await syncCard4(db, {route: r.route, uid: job.uid, now: job.now,
+        card: job.card ?? null});
+    } catch (e) {
+      cardFailed = e instanceof Error ? e.message : "?";
+    }
   }
   return {
     route: r.route,
@@ -575,6 +585,7 @@ export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
     me: view4(r.s, c, reg),
     wrote: r.wrote,
     unknown: unknownOfPlayer4(r.s as unknown as Json).length,
+    ...(cardFailed !== null ? {cardFailed} : {}),
   };
 }
 

@@ -5,7 +5,7 @@
  * 施設は行き先の表の名前と場所の絵、画面はメニューのアイコンを使う（新しい絵を作らない）
  */
 
-import { gameSize } from "../../art";
+import { gameSize, picSrc } from "../../art";
 import { PLACES4 } from "../district";
 import { BASIC4 } from "../Menu4";
 import type { Feature4 } from "../api4";
@@ -21,7 +21,7 @@ export const FEATURE4: Readonly<Record<Feature4, { name: string; art: string | n
   store: { name: PLACES4.store.name, art: placeArt4("store") },
   market: { name: PLACES4.market.name, art: placeArt4("market") },
   recipe: { name: PLACES4.recipe.name, art: placeArt4("recipe") },
-  rest: { name: "休む場所", art: gameSize("hammam")?.src ?? null },
+  rest: { name: "休む場所", art: picSrc("hammam") },
   edit: { name: PLACES4.edit.name, art: placeArt4("edit") },
   daily: { name: basic("daily"), art: iconSrc4("daily") },
   buffs: { name: "アプリの棚", art: gameSize("store-shelf")?.src ?? null },

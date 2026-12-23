@@ -671,6 +671,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
   const daily = s.daily && s.daily.day === today ? s.daily : null;
   const out: Json = {
     place: c.place,
+    /* 口の時計。画面は端末の時計でなく、これに合わせた時計で「帰ってきた・できた」を見る（VU-92） */
+    now: c.now,
     day: today,
     coins: s.coins,
     stamina: staminaView(s, c.now),

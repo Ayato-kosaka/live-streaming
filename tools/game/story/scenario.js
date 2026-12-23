@@ -39,7 +39,7 @@ window.SCENARIO = {
   world: { w: 2200, h: 1800, start: [1100, 1500] },
 
   places: [
-    { id: "busstop", name: "乗り場", sprite: "img/errand-coach.webp", x: 980, y: 1720, w: 280, foot: [260, 60], stand: [110, -70], act: "乗り場で旅に出す" },
+    { id: "busstop", name: "乗り場", sprite: "img/errand-coach.webp", x: 980, y: 1720, w: 280, foot: [260, 60], stand: [110, -70], act: "乗り場で旅に出る" },
     { id: "minibus", name: "乗り場", sprite: "img/errand-minibus.webp", x: 1265, y: 1730, w: 190, foot: [170, 50], stand: [0, -50], act: null },
     { id: "hostel", name: "宿", sprite: "img/residents-ohrid-house.webp", x: 900, y: 1130, w: 230, foot: [210, 80], stand: [0, 70], act: "宿へ入る" },
     { id: "store", name: "売店", sprite: "img/discount-store.webp", x: 1310, y: 1130, w: 230, foot: [210, 60], stand: [0, 70], act: "売店で売り買いする" },
@@ -227,7 +227,7 @@ window.SCENARIO = {
         ] },
         { t: "trip", place: "busstop", dest: "ティラナ", tier: "徒歩", seconds: 180,
           returns: [ { item: "tomato", n: 3 }, { item: "garlic", n: 1 }, { item: "olive", n: 1 } ],
-          obj: "乗り場から、歩きの旅に出す" },
+          obj: "乗り場から、歩きの旅に出る" },
         { t: "memory", card: {
           photo: "mem/market.webp", date: "2026年9月29日", place: "アルバニア・ティラナ",
           title: "「史上最悪のホステル」の翌朝",
@@ -1095,7 +1095,7 @@ window.SCENARIO = {
        都市は functions/src/game/v4/content4.ts の CITIES4 の6つ（並びも同じ）。trip:matka は表4-2 の例で、本番の行き先の表に無い。 */
     {
       id: "trip:tirana", kind: "trip", no: 1, title: "ティラナ", city: "tirana",
-      start: "はじめから開く行き先（第2話で初めて旅に出す）", in: "c2",
+      start: "はじめから開く行き先（第2話で初めて旅に出る）", in: "c2",
       note: "いまの行き先の表（K-25）では、ティラナとスコピエははじめから開く。第2話の思い出の場面は1つ（VS-4）のため、この物語を第2話に重ねるかは決まっていない（表4-4 の注）",
       steps: [
         { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [

@@ -15,7 +15,7 @@
  *  3. gather  採集の置き物と、遊ぶ人が立って採る所が、手前の家・施設の絵に隠れない（足元の線が手前の絵の矩形が、置き物の
  *             矩形にも、立つ所の主人公の矩形にも掛からない）。手前の屋根のすぐ上にも置かない（前に地面を `ROOF_CLEAR` 見せる）。
  *             手前の物は一般住宅・施設・街の入口の家と、名所の区画（建った日に描く）。名所の後ろの既知の残り
- *             （`PLOT_HIDDEN_KNOWN`）は無し。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）
+ *             （`PLOT_HIDDEN_KNOWN`）は無し。立つ所は車道の上でない（`phone-story-c3-cook-band`・`-near`）。城壁の門の石積みにも断ち切られない
  *  4. xray    手前の物に隠れた主人公は、物の濃さを変えずに、主人公の写しを重ねて見せる（前は手前の家・屋根・木が何枚も
  *             半透明で重なって崩れた。`phone-existing-cross`）
  *  5. wrap    会話の板は、語の中で折らない（「見るとい／いよ」）。言葉を塊に分け、塊は中で折らず、塊のあいだだけで折る
@@ -36,7 +36,7 @@
  *             （降りた直後の最初の会話は、近景への切り替えより先に渡る。撮影 2026-12-16 の `phone-new-field`）。渡さなければ、カメラは主人公を足元 `FOOT` に置いたままとみて測る
  *             （前は案内鳥の下半分が最初の会話の板に隠れた。受入の審査 2026-12-16）
  * 13. scale   人と物の縮尺（決定の記録 0095・`docs/island-design.md` 2章 表2-1）。物差しは主人公の背（`AVATAR_H`）。施設の主は
- *             0.65〜0.8 倍・案内鳥は 0.55〜0.65 倍。市場の屋台は、幕の下の縁（絵の背に対する割合 `EAVE`。絵の上に 5% 刻みの線を
+ *             0.9〜1.0 倍・案内鳥は 0.55〜0.65 倍。市場の屋台は、幕の下の縁（絵の背に対する割合 `EAVE`。絵の上に 5% 刻みの線を
  *             引いて読んだ）が 1.1 倍以上で、背は 1.8〜2.0 倍。いまの島の屋台の鍵は前の縮尺のまま（Ver.4 は `-v4` の鍵）。
  *             屋台はレシピ屋の戸口（x の左右 `DOOR_HALF`）と市場の札にかからず、隣どうしの重なりは幕の端（`STALL_OVERLAP`）まで。
  *             市場の立つ所は屋台の前
@@ -125,6 +125,8 @@ const BREAKS = [
   ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1160, 2340]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
   ["p17roof", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2030]),'],
+  /* 城壁の門の前の粉ひき小屋を、門の足元より奥（直す前の位置。門の石積みの袖が小屋の東半分を断ち切る）に戻す */
+  ["p1gate", "gather", "v4/island4.ts", 'g("pick", 1, "mill", "flour", [2558, 1734], [2590, 1695]),', 'g("pick", 1, "mill", "flour", [2632, 1698], [2632, 1670]),'],
   /* 広場の粉ひき小屋を、旧市街の路地の上（前の干し棚の位置。南の家並みの屋根と名所の区画に隠れる）に戻す */
   ["p6", "gather", "v4/island4.ts", 'g("pick", 6, "mill", "flour", [3570, 1930]),', 'g("pick", 6, "mill", "flour", onLane(LANE2, 3450)),'],
   /* 広場の巣箱を、名所の区画（旧市街のテラス）の後ろ（前の干し棚の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
@@ -132,7 +134,7 @@ const BREAKS = [
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
-  ["fade", "xray", "scene", "  const XRAY_A = 0.55;\n", "  const XRAY_A = 0.55;\n  const SEE_A = 0.45;\n"],
+  ["fade", "xray", "scene", "  const XRAY_A = 0.82;\n", "  const XRAY_A = 0.82;\n  const SEE_A = 0.45;\n"],
   /* 塊の中でも折る */
   ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
   /* ひらがなの語（助詞・送りがな・語尾）を前の塊に付けない */
@@ -145,12 +147,14 @@ const BREAKS = [
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
   ["npcroad", "npc", "v4/district.ts", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 96, TERMINAL_AT[1] - 8];", "const TAKASHI_AT: XY = [TERMINAL_AT[0] + 96, TERMINAL_AT[1] + 38];"],
-  /* 案内鳥を、大通りの車道の上（前の位置。中心線から 33）に戻す */
-  ["npcbird", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] + 22, LANDING_AT[1] + 82];"],
+  /* 降り立つ広場の口を車道に戻し、案内鳥の足もとへ寄せる（案内鳥が車道の上に立つ） */
+  ["npcbird", "npc", "v4/island4.ts", 'path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 190], [X_B2,', 'path("square-mouth", "avenue", "asphalt", [[X_B2 - 40, SQUARE.y + 190], [X_B2 - 40,'],
   /* 案内鳥を、乗り場の建物の背の後ろ（西。車道ではないが、乗り場の絵に隠れる）に立てる */
   ["npchide", "npc", "v4/district.ts", "const GUIDE_AT: XY = [LANDING_AT[0] + 1, LANDING_AT[1] + 81];", "const GUIDE_AT: XY = [LANDING_AT[0] - 60, LANDING_AT[1] + 81];"],
   /* 矢印の枠の上を、前の 34 に戻す（左上の矢印が帯と「島をながめる」の裏に入る） */
-  ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(var(--h4-st-top) + var(--h4-st-h) + 28px + env(safe-area-inset-top, 0px));", "--route-safe-top: 34px;"],
+  ["arrowcss", "arrow", "isle4css", "--route-safe-top: calc(max(var(--h4-st-top) + env(safe-area-inset-top, 0px), var(--st4-band-low, 0px) + 6px) + var(--h4-st-h) + 34px);", "--route-safe-top: 34px;"],
+  /* 広い画面の右の余白を戻す（「見わたす」の丸の裏に隠れる） */
+  ["arrowwide", "arrow", "isle4css", "--route-safe-right: calc(var(--h4-zoom-w) + 38px + env(safe-area-inset-right, 0px));", "--route-safe-right: 34px;"],
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
   ["arrowscene", "arrow", "scene", "const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;", "const fits = false;"],
   /* 縦の配信の枠を横（16:9）に戻す（左右の黒い帯が見える） */
@@ -204,8 +208,9 @@ const BREAKS = [
   /* バスの当たりを太くする（北の歩道までふさぐ） */
   ["coachwalk", "coach", "v4/island4.ts", "y: COACH[1] - 22, r: 46 }", "y: COACH[1] - 22, r: 110 }"],
   /* スキップを、板の上のふちから上へはみ出す前の置き場に戻す */
-  ["skipup", "skip", "storyCss", "  margin: 0 0 -16px auto;\n  min-width: 88px;\n  min-height: 40px;", "  margin: 0 0 22px auto;\n  min-width: 88px;\n  min-height: 48px;"],
+  ["skipup", "skip", "storyCss", "  top: 48px;\n  white-space: nowrap;\n  min-width: 88px;\n  min-height: 40px;", "  top: 2px;\n  white-space: nowrap;\n  min-width: 88px;\n  min-height: 48px;"],
   /* 本文をスキップの段の下から始めない（本文の1行目がスキップに重なる） */
+  ["skipslim", "skip", "storyCss", "    padding: 50px 14px 12px;", "    padding: 28px 14px 12px;"],
   ["skiptext", "skip", "storyCss", ".st4-talk {\n  position: relative;\n  padding: 50px 18px 14px;\n}", ".st4-talk {\n  position: relative;\n  padding: 30px 18px 14px;\n}"],
 ];
 const LEGS = ["body", "road", "gather", "xray", "wrap", "greet", "stand", "npc", "arrow", "memtall", "skip", "talkview", "scale", "bazaar", "front", "terminal", "coach"];
@@ -306,7 +311,7 @@ const STALL_OVERLAP = 14;
  */
 const READ4 = {
   "eatery-bazaar": { sha: "0b8d62636c0b", eave: 0.6 },
-  "eatery-newtown": { sha: "aee1a7d7cb40", door: false },
+  "eatery-newtown": { sha: "eaec25b5c0a0", door: false },
   "eatery-oldtown": { sha: "3c6bfb4f5dd9", door: false },
   "bus-terminal": { sha: "9474c81df0e7", bus: false },
   "errand-coach-v4": { sha: "082276cb577f", window: [0.43, 0.72] },
@@ -453,7 +458,17 @@ function check(src, M) {
           (r.z > g0.y && (hit(r, ...fix) || (r.x0 < fix[1] && r.x1 > fix[0] && r.y0 < g0.y + ROOF_CLEAR))) ||
           (r.z > g0.at[1] + 2 && (hit(r, ...me) || (r.x0 < me[1] && r.x1 > me[0] && r.y0 < g0.at[1] + ROOF_CLEAR))),
       );
-      if (block.some((r) => r.kind !== "plot")) bad.push(`${id}（手前の ${block.map((r) => r.id).join("・")}）`);
+      /* 門と城壁の石積み（`-gate`・`-wall` の飾り）に、置き物の幅の 1 割より多く断ち切られない（粉ひき小屋の東半分が門の袖に隠れた） */
+      const stone = def.decor.filter((d) => /^city-(gate|wall)$/.test(d.art) && d.y > g0.y).filter((d) => {
+        const e = A.gameSize(d.art);
+        const h = T4.PROP_SIZE4[d.art][1];
+        if (!e) return true;
+        const w = (e.w * h) / (e.h * e.anchor[1]);
+        const x0 = d.x - w * (d.flip ? 1 - e.anchor[0] : e.anchor[0]);
+        return Math.min(x0 + w, fix[1]) - Math.max(x0, fix[0]) > fw * 0.1 && d.y - h < fix[3];
+      });
+      if (stone.length) bad.push(`${id}（手前の ${stone.map((d) => d.art).join("・")}）`);
+      else if (block.some((r) => r.kind !== "plot")) bad.push(`${id}（手前の ${block.map((r) => r.id).join("・")}）`);
       else if (block.length) plotOnly.push(id);
       else if (L.onCarriage(def, g0.at[0], g0.at[1])) bad.push(`${id}（立つ所が車道）`);
     }
@@ -566,14 +581,19 @@ function check(src, M) {
     const block = /@media \(max-width: 639\.98px\) \{\s*\.gi-frame\[data-v4\] \{([^}]*)\}/.exec(css);
     if (!block) return "縦持ちの Ver.4 の枠に矢印の余白が無い";
     const vars = { ...H4.hudVars4(), "--gi-low": "16px" };
-    const val = (k) => {
-      const m = new RegExp(`--route-safe-${k}: ([^;]+);`).exec(block[1]);
+    const val = (k, from = block[1]) => {
+      const m = new RegExp(`--route-safe-${k}: ([^;]+);`).exec(from);
       if (!m) return NaN;
-      const expr = m[1].replace(/env\([^)]*\)\)?/g, "0px").replace(/var\((--[a-z0-9-]+)\)/g, (_, v) => vars[v] ?? "NaN").replace(/^calc\(|\)$/g, "");
-      if (!/^[\d.px +-]+$/.test(expr)) return NaN;
-      return expr.split("+").reduce((a, t) => a + parseFloat(t), 0);
+      /* 帯の下の端（`--st4-band-low`）は `Layer4.tsx` が測って入れる。CSS だけを見るここでは、書いてある既定の値で計算する */
+      const expr = m[1]
+        .replace(/env\([^)]*\)/g, "0px")
+        .replace(/var\((--[a-z0-9-]+)(?:,\s*([^)]+))?\)/g, (_, v, or) => vars[v] ?? or ?? "NaN")
+        .replace(/calc\(/g, "(")
+        .replace(/px/g, "");
+      if (!/^(?:max|[\d. (),+-])+$/.test(expr)) return NaN;
+      return Function("max", `return ${expr};`)(Math.max);
     };
-    const [t, r, b, l] = ["top", "right", "bottom", "left"].map(val);
+    const [t, r, b, l] = ["top", "right", "bottom", "left"].map((k) => val(k));
     if (![t, r, b, l].every(Number.isFinite)) return `矢印の余白を読めない（${[t, r, b, l]}）`;
     /* HUD の置き場（縦持ち 390×844。確かめる側の物差し: `hud4.ts` の HUD4 と、枠の CSS の決めた数） */
     const W = 390;
@@ -607,7 +627,16 @@ function check(src, M) {
         if (Math.hypot(dx, dy) < R && !under.includes(name)) under.push(name);
       }
     }
-    return under.length ? `矢印が ${under.join("・")} の裏に入る（枠 ${x0},${y0}〜${x1},${y1}）` : true;
+    if (under.length) return `矢印が ${under.join("・")} の裏に入る（枠 ${x0},${y0}〜${x1},${y1}）`;
+    /* 広い画面（PC 1280×800）。帯は上のまん中（下の端 82）。余白が無いと 34 のままで、帯と「見わたす」の裏に隠れた（2026-12-22） */
+    const wide = /@media \(min-width: 640px\) \{\s*\.gi-frame\[data-v4\] \{([^}]*)\}/.exec(css);
+    if (!wide) return "広い画面の Ver.4 の枠に矢印の余白が無い";
+    const [wt, wr, wb, wl] = ["top", "right", "bottom", "left"].map((k) => val(k, wide[1]));
+    if (![wt, wr, wb, wl].every(Number.isFinite)) return `広い画面の矢印の余白を読めない（${[wt, wr, wb, wl]}）`;
+    const RW = 31;
+    const need = { 上: 82 + RW, 右: h.zoom.width + RW, 下: low + 76 + 52 + RW, 左: h.look.width + RW };
+    const short = Object.entries({ 上: wt, 右: wr, 下: wb, 左: wl }).filter(([k, v]) => v < need[k]).map(([k]) => k);
+    return short.length ? `広い画面で、矢印が HUD の裏に入る（${short.join("・")} の余白が足りない）` : true;
   })();
 
   out.memtall = (() => {
@@ -648,7 +677,7 @@ function check(src, M) {
   })();
 
   out.skip = (() => {
-    /* 板（.st4-talk）の上のふちを 0 とした縦の位置で見る。頭の段は top から顔の背まで、スキップは頭の段の下のふちから margin の下だけ上 */
+    /* 板（.st4-talk）の上のふちを 0 とした縦の位置で見る。頭の段は top から、スキップは頭の段の中の top から（名札と幅を分け合わない） */
     const css = bare(src.storyCss);
     const px = (sel, prop) => {
       const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css);
@@ -657,33 +686,38 @@ function check(src, M) {
     };
     const headTop = parseFloat(px(".st4-talk-head", "top"));
     const pad = px(".st4-talk", "padding");
-    const margin = px(".st4-skip", "margin");
+    const skipTop = px(".st4-skip", "position") === "absolute" ? parseFloat(px(".st4-skip", "top")) : NaN;
+    /* 縦持ち（幅 639 以下）の板の余白。広い幅と別に書かれている */
+    const slim = /@media \(max-width: 639px\) \{\s*\.st4-talk \{\s*padding: (\d+)px/.exec(css);
     const h = parseFloat(px(".st4-skip", "min-height"));
-    if (!pad || !margin || !Number.isFinite(headTop) || !Number.isFinite(h)) return "会話の板・頭の段・スキップの置き場を読めない";
+    if (!pad || !slim || !Number.isFinite(skipTop) || !Number.isFinite(headTop) || !Number.isFinite(h)) return "会話の板・頭の段・スキップの置き場を読めない";
     if (!/<Face who=\{line\.who\} size=\{72\} \/>/.test(src.talkV4 ?? "")) return "顔の大きさ（72）を読めない";
-    const headBottom = headTop + 72;
-    const bottom = headBottom - parseFloat(margin.split(/\s+/)[2]);
-    const top = bottom - h;
+    const top = headTop + skipTop;
+    const bottom = top + h;
     if (top < 0) return `スキップが板の上のふちから ${-top}px 島の上へはみ出す`;
     if (h < 40) return `スキップの背 ${h}px が押せる大きさに足りない`;
-    if (parseFloat(pad.split(/\s+/)[0]) < bottom + 4) return `本文（板の上から ${parseFloat(pad)}px）がスキップ（〜${bottom}px）に重なる`;
+    const text = Math.min(parseFloat(pad), Number(slim[1]));
+    if (text < bottom + 4) return `本文（板の上から ${text}px）がスキップ（〜${bottom}px）に重なる`;
     return true;
   })();
 
   out.talkview = (() => {
     /*
-     * 会話の板（`story4.css`）の形。縦持ち（幅 639 以下）の字の大きさと余白で、板の背 = 縁 3 + 上の余白 28 + 本文 3行（16.5px・行 1.7）
+     * 会話の板（`story4.css`）の形。縦持ち（幅 639 以下）の字の大きさと余白で、板の背 = 縁 3 + 上の余白 50 + 本文 3行（16.5px・行 1.7）
      * と本文の上下 4 + 下の余白 12 + 縁 3。顔（72）は板の上のふちから 42 上へ出て、名札（字 15・左右 14）はその右で板の上のふちに乗る。
      * 字が替わったら、この物差しも替える
      */
     const css = bare(src.storyCss);
-    for (const need of ["  bottom: calc(16px + env(safe-area-inset-bottom));", "  border-width: 3px;", "    padding: 28px 14px 12px;", "    font-size: 16.5px;", "  min-height: calc(3 * 1.7em + 8px);", "  top: -42px;", "  margin: 0 0 30px;", "  padding: 4px 14px;"]) {
+    for (const need of ["  bottom: calc(16px + env(safe-area-inset-bottom));", "  border-width: 3px;", "    font-size: 16.5px;", "  min-height: calc(3 * 1.7em + 8px);", "  top: -42px;", "  margin: 0 0 30px;", "  padding: 4px 14px;"]) {
       if (!css.includes(need)) return `会話の板の物差し（${need.trim()}）が story4.css に無い（物差しを直す）`;
     }
     if (!/<Face who=\{line\.who\} size=\{72\} \/>/.test(src.talkV4 ?? "")) return "顔の大きさ（72）を読めない";
+    /* 上の余白は字から読む（スキップの下から始める高さ。足りるかは skip の足が見る） */
+    const padTop = Number(/^ {4}padding: (\d+)px 14px 12px;$/m.exec(css)?.[1]);
+    if (!padTop) return "縦持ちの会話の板の上の余白を読めない（物差しを直す）";
     const W = 390;
     const H = 664;
-    const boardH = 3 + 28 + (3 * 1.7 * 16.5 + 8) + 12 + 3;
+    const boardH = 3 + padTop + (3 * 1.7 * 16.5 + 8) + 12 + 3;
     /* 板の外の左右 12（縁の内 3）・顔は縁の内から 14・名札は顔の右 8 から */
     const covers = (name) => {
       const top = H - 16 - boardH;
@@ -762,7 +796,7 @@ function check(src, M) {
     for (const id of ["npc-chef", "npc-nextlevel", "npc-takashi", "npc-fred"]) {
       const z = size(id);
       if (!z) return `${id} の大きさを引けない`;
-      if (z.h < 0.65 * P || z.h > 0.8 * P) return `${id} の背 ${z.h.toFixed(1)} が主人公の背の 0.65〜0.8 倍の外`;
+      if (z.h < 0.9 * P || z.h > 1.0 * P) return `${id} の背 ${z.h.toFixed(1)} が主人公の背の 0.9〜1.0 倍の外`;
     }
     const bird = size("npc-guide");
     if (!bird || bird.h < 0.55 * P || bird.h > 0.65 * P) return `案内鳥の背 ${bird?.h.toFixed(1)} が主人公の背の 0.55〜0.65 倍の外`;

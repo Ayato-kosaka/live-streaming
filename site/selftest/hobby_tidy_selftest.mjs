@@ -9,13 +9,16 @@
  * 前の日から開いていた画面で、趣味の画面が2度落ちていた（`reading 'stars'`・`reading 'what'`）。口は先に新しくなり、
  * 「増えるもの」の新しい種類（料理 `dish`）を返したのに、古い画面はそれを知らなかった。種類を足すたびに同じことが起きる。
  *
- * ## 足（5本。本物の部品をその場で組み立て、画面ごと描く）
+ * ## 足（6本。本物の部品をその場で組み立て、画面ごと描く）
  *
  *  1. plain    ふつうの答えで、5つの趣味 × 全部の札が描ける（梯子・図鑑・島クエスト・お世話の中身が出る）
  *  2. kinds    知らない種類（増えるもの・能力・島クエストの行・図鑑の項目・料理の在りか）が混ざっても描ける。知っているものは出たまま
  *  3. holes    欄が欠けた・null・型の違う答えでも描ける
  *  4. gone     趣味の行そのものが無い答えでも、空の画面にせず、戻れる1枚を出す
  *  5. notice   レベルが上がったときの祝いの行（`hobbyGainRows4`）も、知らない種類で落ちない
+ *  6. where    届いた段でも、まだ買っていない行き先・レシピ、建っていない名所があれば「済み」と言わず「開いた」と、どうすると手に入るかを
+ *              出す。全部手にあれば「済み」。祝いの行は、レベルが届いてもまだ並ばないものを増えたと言わない（2026-12-22 の点検。
+ *              レベルだけで「済み」と出て、乗り場では鍵つきだった）
  *
  * 0=通った / 1=落ちた / 2=見張れない
  */
@@ -171,10 +174,43 @@ function legs(edit) {
       return `落ちた: ${e.message}`;
     }
   })();
+  out.where = (() => {
+    const step = (id, gains) => {
+      const v = good();
+      v.hobbies = v.hobbies.map((h) => (h.id === id ? { ...h, ladder: [{ level: 1, gains }, { level: 3, gains: [] }] } : h));
+      const html = draw(v, id, "mastery");
+      /* 見える字だけを読む（札の title 属性にも同じ言葉が入るので、消えていても合格になった） */
+      return html.slice(html.indexOf('data-state="done"'), html.indexOf('data-state="next"')).replace(/<[^>]*>/g, " ");
+    };
+    const city = (id, name, where) => ({ kind: "city", id, name, food: "tomato", ...(where ? { where } : {}) });
+    const cases = [
+      ["travel", [city("tirana", "ティラナ", "done"), city("skopje", "スコピエ", "shelf")], ["開いた", "レシピ屋で買える", "行ける"], ["済み"]],
+      ["travel", [city("tirana", "ティラナ", "done"), { kind: "ride", id: "bus", name: "市バス" }], ["済み"], ["開いた"]],
+      ["cook", [{ kind: "recipe", id: "biryani", where: "shelf" }], ["開いた", "レシピ屋で買える"], ["済み"]],
+      ["cook", [{ kind: "recipe", id: "okonomiyaki", where: "wait", travel: 4 }], ["開いた", "旅歩きのレベル4で並ぶ"], ["済み"]],
+      ["photo", [{ kind: "landmark", name: null, photo: null, where: "build" }], ["開いた", "島に建つと撮れる"], ["済み"]],
+      ["photo", [{ kind: "landmark", name: "塔", photo: "/x.webp", where: "shot" }], ["済み", "撮った"], ["開いた"]],
+      /* 在りかを返さない古い口: 落とさず、レベルの届いた段は前と同じ「済み」 */
+      ["travel", [city("skopje", "スコピエ")], ["済み"], ["開いた"]],
+    ];
+    try {
+      for (const [id, gains, yes, no] of cases) {
+        const html = step(id, gains);
+        const miss = yes.find((w) => !html.includes(w));
+        const more = no.find((w) => html.includes(w));
+        if (miss || more) return `${id} ${JSON.stringify(gains.map((g) => g.where ?? null))}: ${miss ? `「${miss}」が出ない` : `「${more}」が出る`}`;
+      }
+      const rows = lib.hobbyGainRows4({ id: "cook", open: true, by: null, level: 2, ladder: [{ level: 2, gains: [{ kind: "recipe", id: "biryani", where: "shelf" }, { kind: "recipe", id: "acqua-pazza", where: "wait", travel: 5 }] }] }, 1);
+      if (rows.length !== 1 || !String(rows[0].note).includes("レシピ屋で買えるレシピ")) return `祝いの行が ${JSON.stringify(rows)}`;
+      return true;
+    } catch (e) {
+      return `落ちた: ${e.message}`;
+    }
+  })();
   return out;
 }
 
-const LEGS = ["plain", "kinds", "holes", "gone", "notice"];
+const LEGS = ["plain", "kinds", "holes", "gone", "notice", "where"];
 const F = (n) => join(HOBBY, n);
 /** [名前, 落ちるはずの足, 書き換え] */
 const CONTROLS = [
@@ -182,6 +218,10 @@ const CONTROLS = [
   ["noelse", ["kinds", "notice"], { [F("hobby4.ts")]: [['  return { art: icon, label: "？？？", what: "増えるもの", shade: true };\n}', "  return undefined as never;\n}"]] }],
   ["notidy", ["kinds", "holes", "gone"], { [F("Hobby4.tsx")]: [["useMemo<HobbyView4>(() => tidyHobby4(view, Object.keys(QUEST4)), [view])", "view as unknown as HobbyView4"]] }],
   ["blank", ["gone"], { [F("Hobby4.tsx")]: [["  if (!row) {\n", "  if (!row) return null;\n  if (!row) {\n"]] }],
+  /* 直す前の形: レベルだけで「済み」と言う・どこで手に入るかを添えない・まだ並ばないものも増えたと言う */
+  ["alldone", ["where"], { [F("hobby4.ts")]: [["const got = s.gains.every(gainGot4);", "const got = true;"]] }],
+  ["noshort", ["where"], { [F("Hobby4.tsx")]: [["const where = gainShort4(g);", 'const where = "";']] }],
+  ["waitgain", ["where"], { [F("hobby4.ts")]: [[' && g.where === "wait"));', " && false));"]] }],
   ["rawnotice", ["notice"], { [F("hobby4.ts")]: [["const row = tidyRow4(raw);", "const row = raw;"]] }],
 ];
 

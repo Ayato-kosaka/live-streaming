@@ -1644,7 +1644,7 @@ export type FarmJob = Job & { crop: MaterialId; fert: boolean };
 export type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
 /** 持たせる位置と大きさの幅（G-27。本人が決める） */
 export const WEAR_RANGE = { x: [0, 1], y: [0, 1], s: [0.15, 0.6] } as const;
-export const WEAR_DEFAULT: Wear = { dish: null, x: 0.72, y: 0.58, s: 0.32, pet: null };
+export const WEAR_DEFAULT: Wear = { dish: null, x: 0.7, y: 0.68, s: 0.28, pet: null };
 /** 頭にのせる品の、既定の位置（`RareItem.place` が "head" の品を選んだときに画面が入れる） */
 export const WEAR_HEAD = { x: 0.5, y: 0.08, s: 0.34 } as const;
 

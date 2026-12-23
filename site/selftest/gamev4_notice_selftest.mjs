@@ -1,0 +1,212 @@
+/**
+ * **島の知らせが、1つずつ長く並ばず、まとまって出るか。断りの字が、口の断りの理由にすべて在るか。**（VU-45・VU-8）
+ *
+ *     node site/selftest/gamev4_notice_selftest.mjs
+ *     BREAK=nomerge node site/selftest/gamev4_notice_selftest.mjs   # 対照を1本だけ（終了コード 1）
+ *
+ * 起きたこと（2026-12-22 の点検）: 売店で続けて売ると「コイン +4」が1枚ずつ 1.5 秒で出て、店を出たあとも 20 秒続いた。
+ * 断りの字は、口の理由が増えても画面の表に足されず、塔の「もう終わっています」がコンロの字になっていた。
+ *
+ * 足:
+ *  1. merge  同じ種類の「◯◯ +n」は1枚のまま足し、同じ字も1枚のまま。番号は変えず、まとめた回数（`bump`）だけ増やす
+ *  2. cap    同時に見せるのは3枚まで・列は6枚まで（古い順に捨てる）。描き手が `SHOW_MAX` で切っている
+ *  3. why    口（`functions/src/game/v4/`）の断りの理由が、どれも画面の字の表に在る（在庫の無い字は「うまくいきませんでした」になる）
+ *  4. act    同じ理由の言い分け: コンロ・撮影・飲食店の「終わっている」と、食べるときの「いっぱい」が、別の字
+ *  5. wait   物語の待つ手順の断りが、待つものの名前から作られる（漬けている間に「生地」と言わない）
+ *
+ * 0=通った / 1=落ちた / 2=確かめられなかった
+ */
+
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const V4 = join(SITE, "components", "game", "v4");
+const FN = join(SITE, "..", "functions", "src", "game", "v4");
+const stop = (m) => {
+  console.log(`確かめられません: ${m}`);
+  process.exit(2);
+};
+let ts;
+try {
+  ts = createRequire(join(SITE, "package.json"))("typescript");
+} catch {
+  stop("typescript が無い（cd site && npm ci）");
+}
+const FILES = {
+  queue: "ui/noticeQueue.ts",
+  notice: "ui/notice.tsx",
+  reply: "screens/reply4.ts",
+  place: "screens/place/facility4.tsx",
+  pet: "screens/place/PetHouse4.tsx",
+  tower: "screens/place/Tower4.tsx",
+  eatery: "screens/place/Eatery4.tsx",
+  kitchen: "screens/place/Kitchen4.tsx",
+  aim: "story/aim.ts",
+  script: "story/script.ts",
+};
+const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(V4, p), "utf8")]));
+
+/** 口の断りの理由のうち、遊ぶ人の画面に出ないもの（理由つき） */
+const HIDDEN = {
+  trial: "検証用の画面だけの操作（遊ぶ人の画面には押す所が無い）",
+  cap: "着せ替えの保存数の歯止め。画面が先に数を絞る",
+  missing: "物語の材料の内訳の中の印。断りとして返さない",
+};
+
+const parse = (src) => ts.createSourceFile("x.tsx", src, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+const walk = (n, f) => (f(n), ts.forEachChild(n, (c) => walk(c, f)));
+const textOf = (n) => (n && (ts.isStringLiteralLike(n) ? n.text : ts.isIdentifier(n) ? n.text : null)) ?? null;
+
+/** 口の理由（`why: "…"` の字）と、その在りか */
+function serverWhys() {
+  const out = new Map();
+  const dirs = [FN];
+  while (dirs.length) {
+    const d = dirs.pop();
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) dirs.push(p);
+      else if (f.endsWith(".ts") && f !== "migrate.ts") {
+        walk(parse(readFileSync(p, "utf8")), (n) => {
+          if (ts.isPropertyAssignment(n) && textOf(n.name) === "why" && ts.isStringLiteralLike(n.initializer) && /^[a-z-]+$/.test(n.initializer.text)) {
+            out.set(n.initializer.text, relative(FN, p));
+          }
+        });
+      }
+    }
+  }
+  return out;
+}
+/** `const 名前 = { … }` の、鍵と字（入れ子は1段） */
+function tableOf(src, name) {
+  let got = null;
+  walk(parse(src), (n) => {
+    if (ts.isVariableDeclaration(n) && textOf(n.name) === name && n.initializer && ts.isObjectLiteralExpression(n.initializer)) {
+      got = Object.fromEntries(
+        n.initializer.properties.filter(ts.isPropertyAssignment).map((p) => [
+          textOf(p.name),
+          ts.isObjectLiteralExpression(p.initializer)
+            ? Object.fromEntries(p.initializer.properties.filter(ts.isPropertyAssignment).map((q) => [textOf(q.name), textOf(q.initializer)]))
+            : ts.isIdentifier(p.initializer)
+              ? { ref: p.initializer.text }
+              : textOf(p.initializer),
+        ]),
+      );
+    }
+  });
+  return got ?? stop(`表 ${name} が読めない`);
+}
+async function load(src) {
+  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
+}
+const need = (ok, m) => {
+  if (!ok) throw new Error(m);
+};
+
+const LEGS = {
+  async merge(s) {
+    const m = await load(s.queue);
+    let q = [];
+    let id = 0;
+    const add = (text) => (q = m.addNotice4(q, { text }, ++id));
+    for (let i = 0; i < 14; i++) add("コイン +4");
+    need(q.length === 1 && q[0].text === "コイン +56" && q[0].id === 1 && q[0].bump === 13, `14回売った知らせが ${q.length} 枚（${q.map((x) => x.text).join("・")}）`);
+    add("経験値 +10");
+    add("コイン +1,000");
+    need(q.length === 2 && q[0].text === "コイン +1,056", `まとめた数が違う（${q.map((x) => x.text).join("・")}）`);
+    add("材料が足りません。");
+    add("材料が足りません。");
+    need(q.length === 3 && q[2].bump === 1, "同じ字の知らせが2枚になる");
+    add("トマト +2 と たまご +1");
+    need(q.length === 4 && q[3].text === "トマト +2 と たまご +1", "数が2つ在る字を、まとめて壊した");
+  },
+  async cap(s) {
+    const m = await load(s.queue);
+    let q = [];
+    for (let i = 1; i <= 20; i++) q = m.addNotice4(q, { text: `知らせ${"あ".repeat(i)}` }, i);
+    need(m.SHOW_MAX === 3 && m.KEEP_MAX === 6 && q.length === 6 && q[5].id === 20, `列が ${q.length} 枚（見せる ${m.SHOW_MAX}）`);
+    need(s.notice.includes("shownNotices4(queue, !board)"), "描き手が shownNotices4 で切っていない");
+    const mix = [{text: "トマト +1"}, {text: "旅歩き +30"}, {text: "いまは、電波が弱いようです"}, {text: "コイン +4"}].map((x, i) => ({...x, id: i, bump: 0}));
+    need(m.shownNotices4(mix, false).length === 3, "板の上で3枚まで見せない");
+    /* 島の上は1段だけ: 短いもの2つまで。長い1行はそれだけ（積むと、まん中に立つ主人公が隠れる。記録 #425） */
+    need(m.shownNotices4(mix, true).map((x) => x.id).join() === "0,1" && m.shownNotices4(mix.slice(2), true).map((x) => x.id).join() === "2", "島の上の知らせが1段に収まらない");
+  },
+  async why(s) {
+    const known = new Set([
+      ...Object.keys(tableOf(s.reply, "WHY4")), ...Object.keys(tableOf(s.place, "WHY_PLACE")), ...Object.keys(tableOf(s.pet, "WHY")),
+      ...Object.keys(tableOf(s.tower, "WHY")), ...Object.keys(tableOf(s.eatery, "WHY")),
+    ]);
+    const all = serverWhys();
+    need(all.size > 30, `口の理由が ${all.size} しか読めない`);
+    const lost = [...all].filter(([w]) => !known.has(w) && !Object.hasOwn(HIDDEN, w)).map(([w, f]) => `${w}（${f}）`);
+    need(!lost.length, `画面の字の無い断り: ${lost.join("・")}`);
+  },
+  async act(s) {
+    const by = tableOf(s.reply, "WHY_ACT4");
+    const say = (type, why) => (by[type]?.ref ? tableOf(s.reply, by[type].ref) : by[type])?.[why];
+    const a = [say("cook.step", "no-play"), say("photo.shoot", "no-play"), say("gourmet.answer", "no-play")];
+    need(a.every(Boolean) && new Set(a).size === 3 && /コンロ/.test(a[0]) && !/コンロ/.test(a[1] + a[2]), `「終わっている」の言い分けが無い（${a.join("／")}）`);
+    need(/おなか/.test(say("dish.eat", "full") ?? "") && !/おなか/.test(tableOf(s.reply, "WHY4").full), "食べるときの「いっぱい」が、旅の字と同じ");
+    need(!Object.hasOwn(tableOf(s.place, "WHY_PLACE"), "no-play"), "施設の共通の字が、終わった1回をコンロの字で言う");
+    need(s.kitchen.includes('whyPlace4(why, "cook.step")') && s.tower.includes('whyPlace4(why, "photo.shoot")') && s.eatery.includes('whyPlace4(why, "gourmet.answer")'), "台所・塔・飲食店が、操作の種類を渡していない");
+  },
+  async wait(s) {
+    const at = s.aim.indexOf("export function waitingLine(");
+    if (at < 0) throw new Error("waitingLine が無い");
+    const fn = s.aim.slice(at, s.aim.indexOf("\n}\n", at) + 3);
+    const m = await load(`const STORY_WHY: Record<string, string> = ${JSON.stringify(tableOf(s.script, "STORY_WHY"))};\n${fn}`);
+    const want = { 一次発酵: "まだ、一次発酵の途中です。", 冷やす: "まだ、冷やしているところです。", 豆を浸す: "まだ、豆を浸しているところです。", 漬ける: "まだ、漬けているところです。", 蒸らす: "まだ、蒸らしているところです。", ねかせる: "まだ、ねかせているところです。" };
+    for (const [k, v] of Object.entries(want)) need(m.waitingLine(k) === v, `${k} → ${m.waitingLine(k)}`);
+    need(!/生地/.test(m.waitingLine(undefined)), "名前の無い待ちを、生地と言う");
+    need(s.aim.includes('waitingLine(scriptOf(st.step, "wait")?.label)'), "whyLine が、待つものの名前を渡していない");
+  },
+};
+
+const BREAKS = {
+  nomerge: ["同じ種類をまとめない（直す前）", "merge", "queue", "if (at >= 0) {", "if (at >= 0 && false) {"],
+  pile: ["島の上でも3枚積む（直す前）", "cap", "queue", "if (!isle) return", "if (true) return"],
+  nocap: ["列に限りを置かない（直す前）", "cap", "queue", "out.length > KEEP_MAX ?", "false ?"],
+  nowhy: ["口の理由の字を1つ落とす", "why", "reply", '  jewels: "ジュエルが足りません。",\n', ""],
+  stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'const WHY_PLACE: Record<string, string> = {', 'const WHY_PLACE: Record<string, string> = {\n  "no-play": "そのコンロは空いています。",'],
+  dough: ["待つ手順の断りを、いつも同じ字にする（直す前）", "wait", "aim", "const line = waitingLine(scriptOf(st.step, \"wait\")?.label);", 'const line = STORY_WHY["not-yet"];'],
+};
+async function run(s) {
+  const red = [];
+  for (const [k, f] of Object.entries(LEGS)) {
+    try {
+      await f(s);
+    } catch (e) {
+      red.push([k, e.message]);
+    }
+  }
+  return red;
+}
+const broken = ([, , file, a, b]) => {
+  if (SRC[file].split(a).length !== 2) stop(`対照の当て先が1つでない: ${a}`);
+  return { ...SRC, [file]: SRC[file].replace(a, () => b) };
+};
+const one = process.env.BREAK;
+if (one) {
+  if (!BREAKS[one]) stop(`BREAK=${one} は無い（${Object.keys(BREAKS).join("・")}）`);
+  const red = await run(broken(BREAKS[one]));
+  for (const [k, m] of red) console.log(`落ちた ${k}: ${m}`);
+  process.exit(red.length ? 1 : 0);
+}
+let bad = 0;
+const red = await run(SRC);
+for (const k of Object.keys(LEGS)) {
+  const m = red.find((x) => x[0] === k)?.[1];
+  console.log(m ? `落ちた ${k}: ${m}` : `ok     ${k}`);
+  if (m) bad++;
+}
+for (const [k, b] of Object.entries(BREAKS)) {
+  const got = (await run(broken(b))).map((x) => x[0]);
+  const ok = got.join() === b[1];
+  console.log(`${ok ? "ok    " : "落ちた"} 対照 ${k}（${b[0]}）→ 赤 ${got.join("・") || "なし"}`);
+  if (!ok) bad++;
+}
+process.exit(bad ? 1 : 0);

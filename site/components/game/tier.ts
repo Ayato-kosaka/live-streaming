@@ -44,7 +44,7 @@ export type TierSpec = {
 };
 
 export const TIERS: Readonly<Record<Tier, TierSpec>> = {
-  0: { res: 2, fps: 0, ground: "hi", groundBytes: 28e6, sharp: 6, sharpBytes: 40e6, snow: 1, folk: 10, walkers: 12, prebuild: true, canvas: false },
+  0: { res: 2, fps: 0, ground: "hi", groundBytes: 28e6, sharp: 6, sharpBytes: 36e6, snow: 1, folk: 10, walkers: 12, prebuild: true, canvas: false },
   1: { res: 1.5, fps: 0, ground: "hi", groundBytes: 20e6, sharp: 3, sharpBytes: 36e6, snow: 0.7, folk: 8, walkers: 8, prebuild: true, canvas: false },
   2: { res: 1, fps: 30, ground: "lo", groundBytes: 8e6, sharp: 0, sharpBytes: 0, snow: 0.4, folk: 5, walkers: 5, prebuild: false, canvas: false },
   3: { res: 1, fps: 30, ground: "lo", groundBytes: 8e6, sharp: 0, sharpBytes: 0, snow: 0, folk: 3, walkers: 3, prebuild: false, canvas: true },

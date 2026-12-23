@@ -31,3 +31,30 @@ export const foodPic4 = (id: string): string | null =>
  * @return 絵の場所（無ければ null）
  */
 export const rarePic4 = (id: string): string | null => gameSize(`rare-${id}`)?.src ?? null;
+
+/**
+ * 美食家の料理の写真（口が返す配信の写真の道）→ 料理がまん中に来るように正方形に切りそろえた写し
+ * （`tools/game/dine_thumb.py` が焼く。縦長の写真を小さいマスに入れると、料理が端に寄って何か読めなかった）
+ */
+const DINE_THUMB4: Readonly<Record<string, string>> = {
+  "/guide/albania/tirana/food-byrek-400.webp": "byrek",
+  "/travel/albania/tirana/sufllaqe-480.webp": "sufllaqe",
+  "/travel/albania/tirana/soup-480.webp": "qofte",
+  "/travel/north-macedonia/skopje/kosmos-cevapi-480.webp": "kebapi",
+  "/travel/north-macedonia/skopje/kosmos-beans-480.webp": "tavche",
+  "/guide/north-macedonia/skopje/food-doner-400.webp": "doner",
+  "/travel/north-macedonia/skopje/panpan-480.webp": "bakery",
+  "/travel/north-macedonia/skopje/stray-cats-soup-480.webp": "leca-chorba",
+  "/travel/bulgaria/sofia/banitsa-pie-480.webp": "banitsa",
+  "/travel/bulgaria/sofia/musaka-plate-480.webp": "musaka",
+  "/travel/bulgaria/sofia/mekitsa-plate-480.webp": "mekitsa",
+  "/travel/romania/bucharest/sarmale-plate-480.webp": "sarmale",
+  "/guide/romania/bucharest/food-papanasi-400.webp": "papanasi",
+};
+/**
+ * 品のマスに出す写真（美食家の料理は切りそろえた写し、ほかの写真はそのまま）。
+ * @param photo 口が返す写真の道
+ * @return 絵の場所（写真が無ければ null）
+ */
+export const mediaPic4 = (photo: string | null | undefined): string | null =>
+  photo ? (Object.hasOwn(DINE_THUMB4, photo) ? `/game/dine/${DINE_THUMB4[photo]}.webp` : photo) : null;

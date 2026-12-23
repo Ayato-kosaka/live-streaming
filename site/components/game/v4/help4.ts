@@ -16,6 +16,7 @@
  *
  * 持ち物（VU-31）と行き方（VU-38）の板にも「？」を1つ置く。字は遊び方の面の**同じ節から引く**（ここで書かない）:
  * 持ち物は「持ち物」の節、行き方は「困ったとき」の章の「行きたい場所が見つからない」の節（`HELP4_MORE`）。
+ * レシピ屋は「レシピ屋」の節（前はクッキングの「？」を借りていて、旅の行き先と美食家の料理を買う店なのに、料理の話だけが出た）。
  * 遊び方の節（`tip`）は V-X03-2 の画面だけに持たせたまま（`HELP4_BOARDS`。自己テストの「X03-2 画面」の表と同じ並び）。
  */
 
@@ -30,6 +31,7 @@ export const HELP4_BOARDS = TIP4_IDS;
 export const HELP4_MORE = {
   bag: { title: "持ち物", part: "bag" },
   route: { title: "行き方", part: "route" },
+  recipe: { title: "レシピ屋", part: "recipe" },
 } as const satisfies Record<string, { title: string; part: string }>;
 
 export type Help4Id = Tip4Id | keyof typeof HELP4_MORE;
@@ -78,6 +80,7 @@ export const HELP4_PLACE: Readonly<Record<Help4Id, string>> = {
   coop: "趣味の画面の島クエストの札",
   bag: "持ち物の画面の見出し",
   route: "行き方の画面の見出し",
+  recipe: "レシピ屋の画面の見出し",
 };
 
 /** 「？」ボタンの読み上げ名 */
