@@ -165,6 +165,10 @@ function resetCache() {
     grow: table(G.CROPS.map((c) => c.id), "farm", G.growMinutes),
     value: Object.fromEntries(slugs.map((s) => [s, G.dishValue(s)])),
     xp: Object.fromEntries(slugs.map((s) => [s, G.cookXp(s)])),
+    recipePrice: Object.fromEntries(slugs.map((s) => [s, G.recipePrice(s)])),
+    recipeLevel: Object.fromEntries(slugs.map((s) => [s, G.recipeLevel(s)])),
+    cropLevel: Object.fromEntries(G.CROPS.map((c) => [c.id, G.cropLevel(c.id)])),
+    seedPrice: Object.fromEntries(G.CROPS.map((c) => [c.id, G.seedPrice(c.id)])),
   };
 }
 const memo = (map, key, f) => {
@@ -430,8 +434,20 @@ function buyOne(w, p, key, now) {
   return false;
 }
 
-/** 残す数（作るのに要る材料・ご飯と材料の料理・植える作物）。残りを売る */
+/**
+ * 残す数（作るのに要る材料・ご飯と材料の料理・植える作物）。残りを売る。
+ * レシピ・種・かまどは増えるだけなので、数が同じなら前の答えのまま（開くたびに数え直さない）
+ */
 function keepOf(w, p) {
+  const at = `${p.recipes.size}:${p.seeds.size}:${openOf(w, "stove").length}`;
+  if (p.keepAt !== at) {
+    p.keepAt = at;
+    p.keep = countKeep(w, p);
+  }
+  return p.keep;
+}
+
+function countKeep(w, p) {
   const keep = {};
   if (p.T.only === "errand") return keep;
   if (p.T.only === "farm") {
@@ -461,10 +477,12 @@ function keepOf(w, p) {
 
 function sellSurplus(w, p, now) {
   const keep = keepOf(w, p);
-  const surplus = Object.entries(p.bag)
-    .map(([k, n]) => [k, n - (keep[k] ?? 0)])
-    .filter(([, n]) => n > 0)
-    .sort((a, b) => sellPrice(b[0]) - sellPrice(a[0]));
+  const surplus = [];
+  for (const k in p.bag) {
+    const n = p.bag[k] - (keep[k] ?? 0);
+    if (n > 0) surplus.push([k, n]);
+  }
+  surplus.sort((a, b) => sellPrice(b[0]) - sellPrice(a[0]));
   for (const [k, n0] of surplus) {
     let n = n0;
     const c = sellPrice(k);
@@ -572,7 +590,7 @@ function buyThings(w, p, now) {
   if (!p.T.noPets) {
     const pet = [...G.PETS].filter((x) => !p.pets.includes(x.id)).sort((a, b) => a.price - b.price)[0];
     const nr = nextRecipe(p);
-    if (pet && G.petLevel(pet.id) <= levelOf(p, "pet") && p.coins >= pet.price + (nr ? G.recipePrice(nr) : 0)) {
+    if (pet && G.petLevel(pet.id) <= levelOf(p, "pet") && p.coins >= pet.price + (nr ? C.recipePrice[nr] : 0)) {
       spend(w, p, pet.price, "pet");
       p.pets.push(pet.id);
       p.petState[pet.id] = { full: G.PET.full, sick: false };
@@ -584,8 +602,8 @@ function buyThings(w, p, now) {
   }
   for (;;) {
     const nr = nextRecipe(p);
-    if (!nr || G.recipeLevel(nr) > levelOf(p, "cook") || p.coins < G.recipePrice(nr)) break;
-    spend(w, p, G.recipePrice(nr), "recipe");
+    if (!nr || C.recipeLevel[nr] > levelOf(p, "cook") || p.coins < C.recipePrice[nr]) break;
+    spend(w, p, C.recipePrice[nr], "recipe");
     p.recipes.add(nr);
   }
   buySeeds(w, p);
@@ -593,9 +611,9 @@ function buyThings(w, p, now) {
 
 function buySeeds(w, p) {
   for (const c of C.crops) {
-    if (p.seeds.has(c) || G.cropLevel(c) > levelOf(p, "farm")) continue;
-    if (p.coins < G.seedPrice(c)) break;
-    spend(w, p, G.seedPrice(c), "seed");
+    if (p.seeds.has(c) || C.cropLevel[c] > levelOf(p, "farm")) continue;
+    if (p.coins < C.seedPrice[c]) break;
+    spend(w, p, C.seedPrice[c], "seed");
     p.seeds.add(c);
   }
 }

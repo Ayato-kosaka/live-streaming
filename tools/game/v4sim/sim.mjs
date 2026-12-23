@@ -690,20 +690,26 @@ function editBusy(st) { return st.edit.queue.length + st.edit.slots.filter(Boole
 
 /* ------------------------------------------------------------ 行動 */
 
+/* レシピは id と、食材の組（鍵と個数）で何万回も引くので、1度だけ並べておく（料理の表は回しているあいだ変わらない） */
+const RECIPE_OF = new Map(RECIPES.map((r) => [r.id, r]));
+const NEED_OF = new Map(RECIPES.map((r) => [r, Object.entries(r.foods)]));
+
 /** r を n 皿作れるだけの手持ちがあるか（食材は入れ替えがきかない） */
 function canMake(st, r, n = 1) {
-  for (const [f, q] of Object.entries(r.foods)) if ((st.inv.food[f] ?? 0) < q * n) return false;
+  for (const [f, q] of NEED_OF.get(r)) if ((st.inv.food[f] ?? 0) < q * n) return false;
   return r.reg === 0 || st.inv.reg[r.city] >= r.reg * n;
 }
 
 function canCook(st, notStarter) {
   if (!st.open.cook) return null;
+  const skip = notStarter ? v(st.k, "K-66").recipe : null;
   let best = null;
   for (const id of st.recipes) {
-    const r = RECIPES.find((x) => x.id === id);
-    if (notStarter && r.id === v(st.k, "K-66").recipe) continue;
-    const have = canMake(st, r);
-    if (have && (!best || r.tier > best.tier || (r.tier === best.tier && !st.dex.recipe.has(r.id)))) best = r;
+    const r = RECIPE_OF.get(id);
+    if (r.id === skip) continue;
+    // 手持ちを数えるのは、いまの1品より良いときだけ（答えは同じ。数えるほうが重い）
+    if (best && !(r.tier > best.tier || (r.tier === best.tier && !st.dex.recipe.has(r.id)))) continue;
+    if (canMake(st, r)) best = r;
   }
   return best;
 }
@@ -818,20 +824,22 @@ const doShake = (st) => take(st, ["shake"]);
 function shortFoods(st, onlyGather, batch) {
   const k = st.k;
   const staOk = stamina(st) >= v(k, "K-12").shake;
-  const out = new Set([...outPts(st, "pick"), ...(staOk ? outPts(st, "shake") : [])].map((p) => p.food));
+  const out = new Set();
+  for (const kind of staOk ? ["pick", "shake"] : ["pick"]) for (const p of st.pts[kind]) if (p.ready <= st.t) out.add(p.food);
   let best = null, bn = Infinity;
   for (const id of [...st.recipes].reverse()) {
-    const r = RECIPES.find((x) => x.id === id);
+    const r = RECIPE_OF.get(id);
     if (onlyGather ? r.reg > 0 : r.reg > 0 && st.inv.reg[r.city] < r.reg) continue;
     let n = 0;
-    for (const [f, q] of Object.entries(r.foods)) {
+    for (const [f, q] of NEED_OF.get(r)) {
       const lack = Math.max(0, q * batch - (st.inv.food[f] ?? 0));
       n += lack + (lack && !out.has(f) ? 1000 : 0);
+      if (n >= bn) break;   // もう、いまのいちばんより多い（足りない数は減らない）
     }
     if (n < bn) { bn = n; best = r; }
   }
   if (!best) return new Set();
-  return new Set(Object.entries(best.foods).filter(([f, q]) => q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
+  return new Set(NEED_OF.get(best).filter(([f, q]) => q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
 }
 
 /**
@@ -847,7 +855,7 @@ function shortFoods(st, onlyGather, batch) {
 function guidedCook(st) {
   const k = st.k, batch = stovesOf(k, st.persona.island.stoveTier);
   for (const id of st.recipes) {
-    const r = RECIPES.find((x) => x.id === id);
+    const r = RECIPE_OF.get(id);
     if (r.reg === 0 && canMake(st, r, batch)) return doCook(st, canCook(st));
   }
   const short = shortFoods(st, true, batch);

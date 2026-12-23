@@ -269,8 +269,17 @@ function rng(seed: number): () => number {
   };
 }
 
-/** 1周ぶんの山札（並べ替え済み）。周ごとに並びが変わる */
-function deckCycle(seed: number, cycle: number): MaterialId[] {
+/** 直前にめくった1周ぶん。1回のおつかいは同じ周を続けて何枚もめくるので、枚数ぶん並べ直さない */
+let lastDeck: { seed: number; cycle: number; cards: readonly MaterialId[] } | null = null;
+
+/** 1周ぶんの山札（並べ替え済み）。同じ種・同じ周なら、いつも同じ並び */
+function deckCycle(seed: number, cycle: number): readonly MaterialId[] {
+  if (lastDeck?.seed !== seed || lastDeck.cycle !== cycle) lastDeck = { seed, cycle, cards: shuffledDeck(seed, cycle) };
+  return lastDeck.cards;
+}
+
+/** 1周ぶんの山札を並べ替える。周ごとに並びが変わる */
+function shuffledDeck(seed: number, cycle: number): MaterialId[] {
   const cards: MaterialId[] = [];
   for (const m of MATERIALS) for (let i = 0; i < m.cards; i++) cards.push(m.id);
   const r = rng((seed ^ Math.imul(cycle + 1, 0x9e3779b1)) >>> 0);
