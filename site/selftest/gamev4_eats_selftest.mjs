@@ -11,6 +11,7 @@
  * | ids | 画面の店12軒・屋台の置き場と、口の表（`SHOP_OF4`・`CARTS4`）が、同じ id・同じ通り・同じ料理 |
  * | words | 店先のひとことが、問いの在庫の `intro`・`memory` の字のまま（言っていない言葉を作らない） |
  * | stands | どの店・屋台も、立つ所が足元の手前に在り、置き場の点が 1つずつ違う。歩いて着ける道が引ける |
+ * | car | 屋台の足元（左右の車輪まで）と、その前に立つ所が、車道と石段の上に無い（道をふさがない） |
  * | hold | 見えている店は、口が置き場を替えても、離れるまで元の所に在る（歩いて行く途中で消えない） |
  * | quiet | 開いている店の並びを、歩いて見つける前に画面へ出さない（決めるボタンの的は開いた店だけ・行き先の点は12軒とも同じ形） |
  * | gone | 前の全画面の板（`Eatery4`）と、その字の作り手（`eatAct4`）が残っていない |
@@ -131,6 +132,23 @@ const LEGS = {
     const near = all.flatMap((a, i) => all.slice(i + 1).filter((b) => Math.hypot(a.stand[0] - b.stand[0], a.stand[1] - b.stand[1]) < 76).map((b) => `${a.id}と${b.id}`));
     need(!near.length, `立つ所が近すぎる: ${near.join("・")}`);
   },
+  car(L) {
+    const { CARTS4, ISLAND4 } = L(join(V4, "district.ts"));
+    const roads = ISLAND4.paths.filter((p) => p.surface === "asphalt" || p.surface === "steps");
+    need(roads.length >= 10, `車道と石段が ${roads.length} 本`);
+    const gap = (x, y) =>
+      Math.min(
+        ...roads.flatMap((p) =>
+          p.pts.slice(1).map(([bx, by], i) => {
+            const [ax, ay] = p.pts[i];
+            const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+            return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) - p.w / 2;
+          }),
+        ),
+      );
+    const bad = CARTS4.filter((c) => [c.foot, c.stand, [c.foot[0] - 30, c.foot[1]], [c.foot[0] + 30, c.foot[1]]].some(([x, y]) => gap(x, y) < 0));
+    need(!bad.length, `車道か石段に掛かる屋台: ${bad.map((c) => c.id).join("・")}`);
+  },
   hold(L) {
     const { openOf4, near4 } = L(join(V4, "world/gourmet/store.ts"));
     const view = (at) => ({ gourmet: { open: true, canPay: true, sec: 20, play: null, streets: [{ id: "s1", name: "x", seats: [{ seat: 0, free: true, backAt: null, at, dish: { id: "sufllaqe", name: "x", shop: "x" } }] }] } });
@@ -162,6 +180,7 @@ const BREAKS = {
   id: ["ids", T("district.ts"), 'shop4("doner", "eat-doner", "eat:doner", ["doner"])', 'shop4("doner2", "eat-doner", "eat:doner", ["doner"])'],
   word: ["words", T("world/gourmet/table.ts"), "念願のムサカ", "世界一のムサカ"],
   far: ["stands", T("district.ts"), "stand: [c.at[0], c.at[1] + EAT_STAND]", "stand: [c.at[0], c.at[1] - EAT_STAND]"],
+  road: ["car", T("island4.ts"), "at: [3420, 2320]", "at: [3420, 2420]"],
   move: ["hold", T("world/gourmet/store.ts"), "near4.get(key) ?? x.at", "x.at"],
   all: ["quiet", T("world/gourmet/index.tsx"), "focus: opens.some((o) => o.at === s.at)", "focus: true"],
   board: ["gone", null, "", ""],
@@ -192,7 +211,7 @@ if (only) {
 let bad = run("").length;
 for (const [tag, [leg]] of Object.entries(BREAKS)) {
   const red = run(tag);
-  const ok = red.join() === leg;
+  const ok = red.join("・") === leg;
   if (!ok) bad += 1;
   console.log(`${ok ? "ok    " : "落ちた"} 対照 ${tag} → 赤 ${red.join("・") || "なし"}`);
 }

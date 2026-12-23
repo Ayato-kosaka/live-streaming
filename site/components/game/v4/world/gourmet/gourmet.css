@@ -89,7 +89,7 @@
 .ge-word[data-good] { color: #ffdc6a; }
 .ge-hint-b { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 224, 138, 0.2); color: #ffe08a; }
 .ge-hint { margin: -4px 4px 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; color: #ffeec2; }
-.ge-opts { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ge-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: dense; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ge-opts > li { display: grid; }
 .ge-opts > li[data-wide] { grid-column: span 2; }
 .ge-ask { --ge-h: 56px; }
@@ -109,6 +109,7 @@
   font-size: 16px;
   font-weight: 800;
   line-height: 1.3;
+  text-wrap: balance;
   text-align: center;
   transition: transform 0.1s ease-out, background 0.1s linear;
 }
@@ -130,8 +131,8 @@
   animation: wd-pop 0.24s cubic-bezier(0.2, 1.8, 0.4, 1) both;
 }
 .ge-opt[data-state="wrong"]::after { background: #c4503a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain; }
-.wd4 .ge-go { justify-self: stretch; min-width: 0; min-height: var(--ge-h); padding: 0 8px; border-radius: 18px; }
-.wd4 .ge-go:disabled { background: rgba(255, 250, 240, 0.16); color: rgba(255, 250, 240, 0.86); font-size: 16px; }
+.wd4 .ge-ask .ge-go { justify-self: stretch; min-width: 0; min-height: var(--ge-h); padding: 0 8px; border-radius: 18px; }
+.wd4 .ge-ask .ge-go:disabled { background: rgba(255, 250, 240, 0.16); color: rgba(255, 250, 240, 0.86); font-size: 16px; }
 .ge-oops { margin: 0; font-size: 15px; font-weight: 800; text-align: center; color: #ffd0b8; }
 .ge-oops.is-alone { position: absolute; left: 16px; right: 16px; bottom: calc(146px + env(safe-area-inset-bottom)); paint-order: stroke; -webkit-text-stroke: 4px #4a2f1b; color: #fff; }
 
@@ -224,7 +225,7 @@
   .ge-ask { --ge-h: 52px; }
 }
 @media (max-width: 360px) {
-  .wd4 .ge-opt { padding: 4px 8px; }
+  .wd4 .ge-opt { padding: 4px 6px; }
 }
 /* 横にしたスマホ・低い窓は、部屋の右に問いを置く */
 @media (max-height: 460px) {

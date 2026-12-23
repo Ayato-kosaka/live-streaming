@@ -420,17 +420,18 @@ export const EAT_SHOPS_SMALL: readonly EatShopRow[] = [
 const EATS_PARK_Y = 2672;
 /**
  * **屋台の置き場**（飲食店街の外。`back` は通りの奥・坂の上・橋のたもとで、珍しい料理だけが出る）。屋台は出ているあいだだけ
- * 近景に描く。立つ所は足元の 34 手前。口の表（`functions/src/game/v4/gourmet.ts` の `CARTS4`）と同じ id
+ * 近景に描く。立つ所は足元の 34 手前。手前の屋台は、台所・乗り場・売店・市場・塔のあいだを行き来する道の脇に置く（用事の途中で、
+ * たまたま目に入る。252通りの行き来で数えて、1つの屋台を2〜3割が見る。前の置き場は1割前後だった）。口の表（`functions/src/game/v4/gourmet.ts` の `CARTS4`）と同じ id
  */
 export const EAT_CARTS: readonly { id: string; street: string; at: XY; back?: true }[] = [
-  { id: "ring-1", street: "s1", at: [3650, 2010] },
+  { id: "ring-1", street: "s1", at: [3300, 1920] },
   { id: "ring-2", street: "s1", at: [2060, 1870], back: true },
-  { id: "old-1", street: "s2", at: [3014, 1400] },
-  { id: "old-2", street: "s2", at: [4560, 1395] },
+  { id: "old-1", street: "s2", at: [2860, 1480] },
+  { id: "old-2", street: "s2", at: [2500, 1570] },
   { id: "old-3", street: "s2", at: [1480, 2230], back: true },
-  { id: "new-1", street: "s3", at: [3900, 2035] },
-  { id: "new-2", street: "s3", at: [3180, 2725] },
-  { id: "new-3", street: "s3", at: [4900, 2540] },
+  { id: "new-1", street: "s3", at: [3420, 2320] },
+  { id: "new-2", street: "s3", at: [2640, 2330] },
+  { id: "new-3", street: "s3", at: [4340, 2330] },
   { id: "new-4", street: "s3", at: [5300, 2060] },
   { id: "new-5", street: "s3", at: [5400, 1190], back: true },
 ];

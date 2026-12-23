@@ -70,6 +70,9 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
   const band = useRef<{ fx: ReturnType<typeof scent4>; key: string; x: number; y: number } | null>(null);
   const still = useRef({ t: 0, done: "" });
   const ring = useRef(0);
+  /** 案内鳥の吹き出しの下の端（0.25秒ごとに測る） */
+  const tip = useRef(0);
+  const tipLow = useRef(-1);
   /** 店を出たあとの、次の気配（出るまでの秒 → 流れている秒） */
   const after = useRef<{ t: number; key: string | null } | null>(null);
   /** 灯りを点けて見せる店（場面のあいだ、暗いまま置く） */
@@ -201,7 +204,8 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     let bd = Infinity;
     for (const o of opens) {
       const d = dist(me, o.stand);
-      const seen = stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
+      /* 狭い画面では、扉に手が届いても店のまん中が画面の端に残る。届いたら、見つけたことにする（印より先に入る字を出さない） */
+      const seen = d < AIR4.door || stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
       if (d < AIR4.sound || seen) near4.set(o.key, o.at);
       else near4.delete(o.key);
       const shopView = map.get(o.at)?.open;
@@ -301,7 +305,16 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       const s = stage.safe();
       const w = e.offsetWidth / 2;
       const hh = e.offsetHeight;
-      e.style.transform = `translate(${Math.max(s.x0 + w, Math.min(stage.size().w - 8 - w, p.x)).toFixed(1)}px, ${Math.max(s.y0 + hh + 4, p.y - 6).toFixed(1)}px) translate(-50%, -100%)`;
+      let y = Math.max(s.y0 + hh + 4, p.y - 6);
+      /* 案内鳥が話しているあいだは、字どうしを重ねない。店の前の足もとへ下ろす */
+      tip.current -= dt;
+      if (tip.current <= 0) {
+        tip.current = 0.25;
+        const box = e.offsetParent?.getBoundingClientRect().top ?? 0;
+        tipLow.current = (document.querySelector(".st4-tip")?.getBoundingClientRect().bottom ?? -1) - box;
+      }
+      if (tipLow.current > y - hh) y = Math.max(stage.toScreen({ x: me.x, y: me.y }).y + 14, tipLow.current + 6) + hh;
+      e.style.transform = `translate(${Math.max(s.x0 + w, Math.min(stage.size().w - 8 - w, p.x)).toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     }
     const b = smellEl.current;
     if (b && ahead.current) {

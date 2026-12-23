@@ -170,7 +170,8 @@ export const FIGS = [
   { id: "story", device: "phone", state: "life", do: [["peek", "npc:takashi", 0.8], ["wait", 1500], ["press", "話す"], ["wait", 6000], ["shot"]] },
   { id: "travel", device: "phone", state: "life", do: [["board", "travel"], ["wait", 1200], ["shot"]] },
   { id: "cook", device: "phone", state: "life", do: [["board", "cook"], ["wait", 1200], ["shot"]] },
-  { id: "gourmet", device: "phone", state: "life", do: [["board", "gourmet"], ["wait", 1800], ["shot"]] },
+  /* 灯りのついた店の前（店は島の中に並ぶ。画面は開かない）。開く店は日で替わるので、焼いたら画を見る */
+  { id: "gourmet", device: "phone", state: "life", do: [["peek", "at:2395,2668", 0.8], ["wait", 2600], ["shot"]] },
   { id: "photo", device: "phone", state: "life", do: [["board", "photo"], ["wait", 1200], ["shot"]] },
   { id: "pet", device: "phone", state: "life", do: [["board", "pet"], ["wait", 1200], ["shot"]] },
   { id: "daily", device: "phone", state: "life", do: [["board", "daily"], ["wait", 1200], ["shot"]] },

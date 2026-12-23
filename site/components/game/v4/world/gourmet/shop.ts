@@ -207,9 +207,15 @@ export function shutShop4(stage: Stage4, o: { at: string; foot: XY; dish: string
   const [fx, fy] = o.foot;
   const lid = l.shut ? art(stage, l.shut, o.foot, l, fy + 0.2) : null;
   const w = l.win;
-  const small = Math.min(w.h * 0.5, 12);
-  const lamp = o.prep ? lamp4(stage, { x: fx + w.x, y: fy + 6 }, { r: 24, color: 0xffb648, windows: [{ x: fx + w.x + w.w * 0.22 - small / 2, y: fy + w.y - small / 2, w: small, h: small }], z: fy + 0.3 }) : null;
-  lamp?.power(0.8);
+  /* 四角く塗ると、窓に紙を貼ったように見える。奥で1つ点いている、丸いぼんやりした灯りにする（地面は照らさない） */
+  const lamp = o.prep ? new Graphics() : null;
+  if (lamp) {
+    const r = Math.min(w.h, w.w) * 0.52;
+    for (let i = 5; i > 0; i--) lamp.circle(0, 0, (r * i) / 5).fill({ color: 0xffb648, alpha: 0.13 });
+    lamp.circle(0, 0, r * 0.13).fill({ color: 0xfff0c0, alpha: 0.95 });
+    lamp.position.set(fx + w.x + w.w * 0.2, fy + w.y - w.h * 0.04);
+    stage.put(lamp, "things", fy + 0.3);
+  }
   const g = new Container();
   g.position.set(fx + w.x, fy + w.y);
   g.alpha = 0;
@@ -221,6 +227,7 @@ export function shutShop4(stage: Stage4, o: { at: string; foot: XY; dish: string
   let t = -1;
   let puffed = false;
   const stop = stage.tick((dt, now, _l, calm) => {
+    if (lamp && !calm) lamp.alpha = 0.86 + 0.14 * Math.sin(now * 0.0031 + fx);
     if (t < 0) return;
     t += dt;
     g.alpha = clamp(t / 0.3) * clamp((1.7 - t) / 0.4);
@@ -238,8 +245,7 @@ export function shutShop4(stage: Stage4, o: { at: string; foot: XY; dish: string
     },
     off() {
       stop();
-      lamp?.off();
-      for (const x of [lid, g]) if (x && !x.destroyed) x.destroy({ children: true } as never);
+      for (const x of [lid, g, lamp]) if (x && !x.destroyed) x.destroy({ children: true } as never);
     },
   };
 }

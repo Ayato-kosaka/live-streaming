@@ -52,8 +52,9 @@ const CSS = {
   screens: join(V4, "screens/screens4.css"),
   hobby: join(V4, "screens/hobby/hobby4.css"),
   place: join(V4, "screens/place/facility4.css"),
-  world: join(V4, "world/world4.css"),
+  /* 書き出しでは、共通の部品の字が遊びの字のあとに来る。同じ強さの条なら共通の側が勝つ */
   gourmet: join(V4, "world/gourmet/gourmet.css"),
+  world: join(V4, "world/world4.css"),
   wear: join(SITE, "components/wardrobe/wardrobe.css"),
 };
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, css, 元の字, 置き換える字] */
@@ -61,6 +62,7 @@ const CONTROLS = [
   ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { min-width: 0; white-space: nowrap; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
   ["star", "star", "ui4", "  right: 3px;\n  top: 3px;\n  min-width: 24px;", "  right: 3px;\n  bottom: 3px;\n  min-width: 24px;"],
   ["wear", "wear", "wear", "@media (max-height: 480px) and (min-width: 560px) {", "@media (max-height: 1px) {"],
+  ["wide", "quiz", "gourmet", ".wd4 .ge-ask .ge-go {", ".ge-go {"],
   ["quiz", "quiz", "gourmet", "  .ge-ask { --ge-h: 52px; }", "  .ge-ask { --ge-h: 92px !important; }"],
 ];
 
@@ -160,9 +162,9 @@ function measure(doc, leg, W, H) {
   }
   const o = [...doc.querySelectorAll(".ge-opt, .ge-go")];
   const box = rect(doc.querySelector(".ge-ask"));
-  const out = o.filter((e) => rect(e).bottom > H || rect(e).top < 0 || rect(e).right > W);
+  const out = o.filter((e) => rect(e).bottom > H || rect(e).top < 0 || rect(e).right > box.right - 4 || rect(e).left < box.left + 4);
   return [
-    o.length === 6 && !out.length ? "" : `画面に入らないマスが ${out.length}（${o.length} のうち）`,
+    o.length === 6 && !out.length ? "" : `板からはみ出すマスが ${out.length}（${o.length} のうち）`,
     o.every((e) => rect(e).height >= 48) ? "" : "マスが 48px より低い",
     o.every((e) => parseFloat(doc.defaultView.getComputedStyle(e).fontSize) >= 16) ? "" : "字が 16px より小さい",
     o.some((e) => e.scrollWidth > e.clientWidth + 1 || e.firstElementChild?.getClientRects()[0]?.left < rect(e).left) ? "選択肢の字がはみ出す" : "",
