@@ -78,14 +78,15 @@ function whiten(t: Texture): Texture | null {
 }
 
 /**
- * **型の決まらない影。** いくつかの形を重ねて、足元を霧に溶かす（何の形とも言えない影の塊になる）。
+ * **型の決まらない影。** 家と木の影を重ねて、足元を霧に溶かす（町か林か、行ってみるまで分からない塊になる）。
+ * 塔・城・階段・橋の形は混ぜない。混ぜると、その形に見えて別の名所が出る（うそになる）。
  * [形, まん中の x（0〜1）, 足元からの上がり, 幅（0〜1）, 背（0〜1）, 裏返す]
  */
 const HEAPS: Readonly<Record<string, readonly (readonly [string, number, number, number, number, boolean?])[]>> = {
-  any1: [["any", 0.56, 0, 0.9, 0.62, true], ["tower", 0.34, 0.1, 0.34, 0.9], ["dome", 0.62, 0, 0.7, 0.42]],
-  any2: [["dome", 0.36, 0, 0.62, 0.72], ["any", 0.66, 0, 0.68, 0.8, true], ["castle", 0.7, 0, 0.36, 0.98]],
-  any3: [["stairs", 0.3, 0, 0.56, 0.94, true], ["any", 0.7, 0, 0.6, 0.7], ["dome", 0.52, 0, 0.8, 0.5]],
-  any4: [["any", 0.32, 0, 0.62, 0.66], ["stairs", 0.66, 0, 0.62, 0.86], ["tower", 0.56, 0.2, 0.24, 0.8]],
+  any1: [["any", 0.54, 0, 0.96, 0.6, true], ["any", 0.42, 0.12, 0.6, 0.84], ["dome", 0.58, 0, 0.76, 0.36]],
+  any2: [["any", 0.28, 0, 0.56, 0.58], ["any", 0.68, 0, 0.64, 0.94, true], ["dome", 0.5, 0, 0.86, 0.3]],
+  any3: [["any", 0.2, 0, 0.42, 0.56, true], ["any", 0.5, 0, 0.52, 0.98], ["any", 0.82, 0, 0.38, 0.62, true], ["dome", 0.5, 0, 0.8, 0.3]],
+  any4: [["any", 0.3, 0, 0.6, 0.98], ["any", 0.74, 0, 0.52, 0.62, true], ["dome", 0.6, 0, 0.76, 0.32]],
 };
 function heap(parts: (typeof HEAPS)[string], sil: Readonly<Record<string, Texture>>, a: number): Texture | null {
   const cv = document.createElement("canvas");
@@ -165,10 +166,10 @@ export class Deck {
   /** 寄る・引く組（海・霧・影・名所） */
   readonly view = new Container();
   private sky = new Container();
-  private sea: Sprite | null = null;
   private fogs: { s: TilingSprite; v: number; y: number; h: number; a: number }[] = [];
   private thick: Sprite[] = [];
   private mid1: TilingSprite[] = [];
+  private points: { g: Graphics; y: number }[] = [];
   private spotsBox = new Container();
   private hero = new Container();
   private shore = new Container();
@@ -207,6 +208,8 @@ export class Deck {
     private stage: Stage4,
     private veils: readonly string[],
     private bare: boolean,
+    /** 撮れる影がまだ1つも無い（ランタンを並べず、布をかぶった名所を大きく見せる） */
+    private empty: boolean,
   ) {
     this.root.visible = false;
     this.root.eventMode = "none";
@@ -275,8 +278,12 @@ export class Deck {
       const k = Math.max((H * 1.12) / t.height, (W * 1.22) / t.width);
       s.scale.set(k);
       s.position.set(W / 2 - (t.width * k) / 2, horizon - t.height * k * 0.515);
-      this.sea = s;
       this.sky.addChildAt(s, 1);
+      /* カメラが寄ると絵の下の端が画面に入る。上下を返した1枚を継いで、海が途切れないようにする */
+      const under = new Sprite(t);
+      under.scale.set(k, -k);
+      under.position.set(s.x, s.y + t.height * k * 2 - 1);
+      this.sky.addChildAt(under, 1);
     });
 
     const fog = (into: Container, name: string, y: number, h: number, v: number, a: number, tint = 0xffffff, ratio = 4.25) => {
@@ -351,8 +358,21 @@ export class Deck {
     }
     /* 布をかぶった名所・予定地の柵。岸のまん中に、よく見えるように */
     const vs = this.veils.slice(0, 2);
-    vs.forEach((_, k) => stand("/game/plot/scaffold.webp", b.x + b.w * (vs.length > 1 ? 0.36 + k * 0.28 : 0.42), u * 0.785, u * (vs.length > 1 ? 0.13 : 0.155), 2));
-    if (this.bare) this.shore.addChild(fence(b.x + b.w * 0.42, u * 0.772, u * 0.001));
+    this.points = [];
+    vs.forEach((_, k) => {
+      const two = vs.length > 1;
+      const x = b.x + b.w * (this.empty ? (two ? 0.31 + k * 0.38 : 0.5) : two ? 0.36 + k * 0.28 : 0.42);
+      const h = u * (this.empty ? (two ? 0.2 : 0.24) : two ? 0.13 : 0.155);
+      stand("/game/plot/scaffold.webp", x, u * 0.785, h, 2);
+      if (!this.empty) return;
+      /* 「ここ」と上から指す印（触れると、降りて足あとが出る） */
+      const g = new Graphics();
+      g.poly([-15, -20, 15, -20, 0, 2]).fill(0xffd34d).stroke({ color: 0x5b3a15, width: 3.5, join: "round" });
+      g.position.set(x, u * 0.785 - h - 8);
+      this.shore.addChild(g);
+      this.points.push({ g, y: g.y });
+    });
+    if (this.bare) this.shore.addChild(fence(b.x + b.w * 0.5, u * 0.775, u * 0.0019));
 
     /* 床 */
     const floor = new Graphics();
@@ -396,6 +416,7 @@ export class Deck {
   }
 
   private lampRow(): void {
+    if (this.empty) return;
     const { W, H } = this;
     const b = bandOf(W, H);
     const n = Math.max(1, this.lampTo.length || 5);
@@ -987,6 +1008,7 @@ export class Deck {
       });
     });
 
+    for (const p of this.points) p.g.y = p.y - (calm ? 0 : Math.abs(Math.sin(this.t * 3.4)) * 9);
     const soon = this.lampTo.findIndex((v) => v < 1);
     this.lamps.forEach((l, i) => {
       const v = this.lampTo[i] ?? 0;

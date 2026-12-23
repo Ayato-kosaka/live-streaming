@@ -325,10 +325,13 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: "on" })?.kind === "shoot", "対照: 断られていなければ、塔は撮り、席を選ぶ段は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
   ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
   /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
-  for (const f of ["Eatery4.tsx", "Tower4.tsx"]) {
-    const src = readFileSync(join(root, "site/components/game/v4/screens/place", f), "utf8");
-    ok(/`スタミナが足りません\$\{/.test(src) && /className="pl4-foot-line"/.test(src), `${f}: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す`);
-  }
+  const at4 = (f) => readFileSync(join(root, "site/components/game/v4", f), "utf8");
+  const eat = at4("screens/place/Eatery4.tsx");
+  ok(/`スタミナが足りません\$\{/.test(eat) && /className="pl4-foot-line"/.test(eat), "Eatery4.tsx: スタミナの断りを、下の1行（pl4-foot-line）に「スタミナが足りません」で出す");
+  /* 塔からの眺めは板が無いので、上の1行（`Tell4` の wd-tell）で言う */
+  ok(at4("world/photo/play.ts").includes('if (!this.p.canPay) return this.deny(whyOf("stamina", "photo.start"));') && /stamina: "スタミナが足りません/.test(at4("screens/reply4.ts") + at4("screens/place/facility4.tsx")) && at4("world/photo/Photo4.tsx").includes("<Tell4 text={ui.tell} />"),
+    "world/photo/: スタミナの断りを、上の1行（wd-tell）に「スタミナが足りません」で出す");
+  ok(reader.includes('deck.querySelector(".wd-tell")') && reader.includes('getAttribute("data-took")') && at4("world/photo/Photo4.tsx").includes("data-took={took.current}"), "読み手は、塔の上の1行と、撮り終えた回数（data-took）を画面から読む");
   ok(reader.includes(".u4-full .pl4-foot-line") && reader.includes("/^スタミナが足りません/"), "読み手は、下の1行が「スタミナが足りません」で始まるかを見る");
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');
   ok(restAt0 > pmAt && restAt0 < goldAt, "休みに行く手は、板の金のボタンを2回まで押して閉じる決まりより先に見る");

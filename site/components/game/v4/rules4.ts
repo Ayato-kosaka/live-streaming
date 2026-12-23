@@ -64,7 +64,7 @@ export const RULES4_CHAPTERS: readonly Rules4Chapter[] = [
   {
     id: "photo",
     title: "名所写真家",
-    claim: "撮影の機会を使って、建った名所を引いて撮る。",
+    claim: "塔から見える影を1つ選び、3回撮って、いちばん良い1枚を残す。",
     ks: ["K-16", "K-39", "K-40", "K-79", "K-41"],
   },
   {

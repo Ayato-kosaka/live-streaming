@@ -83,7 +83,7 @@ export class Play4 {
     private host: Host,
   ) {
     this.p = p;
-    this.deck = new Deck(stage, (p.veils ?? []).filter((v) => v.state === "veil").map((v) => v.id), !p.ready);
+    this.deck = new Deck(stage, (p.veils ?? []).filter((v) => v.state === "veil").map((v) => v.id), !p.ready, p.pool === 0);
     this.deck.lampTo = this.lamps();
     this.deck.dropPrints();
     this.offs.push(stage.tick((dt) => this.step(dt)), stage.pointer((e) => this.touch(e)));
@@ -368,7 +368,9 @@ export class Play4 {
   private veil(p: Pt): boolean {
     const v = (this.p.veils ?? []).filter((x) => x.state === "veil");
     const { W, H } = this.deck;
-    if (!v.length || p.y < H * 0.62 || p.y > H * 0.8 || p.x < W * 0.26 || p.x > W * 0.74) return false;
+    const alone = this.p.pool === 0;
+    if (!v.length || p.y < H * (alone ? 0.5 : 0.62) || p.y > H * 0.8) return false;
+    if (!alone && (p.x < W * 0.26 || p.x > W * 0.74)) return false;
     const pick = v[v.length > 1 && p.x > W / 2 ? 1 : 0];
     const at = ISLAND4.plotSites.find((x) => x.id === pick.id)?.stand;
     if (!at) return false;

@@ -384,7 +384,7 @@ export const STATES = [
    * **塔からの眺めで撮る人**（VU-97。`world_film.mjs` の `PLAY=photo`）。`rich` の書類に、布を外して物語を終えた名所と
    * 残りの撮影の機会を置く。`photo` 名所8つ・機会5つ／`photo-two` 名所2つ／`photo-one` 機会1つ／`photo-dark` 機会0（1つが
    * もうすぐ戻る）／`photo-mid` 1枚撮った所で閉じた人／`photo-old` 影を選べる前の画面で始めた1回の途中／
-   * `photo-rare` いちばん手前に珍しい名所の影
+   * `photo-rare` いちばん手前に珍しい名所の影／`photo-none` 建った名所が1つも無い
    */
   ...[
     ["photo", "塔からの眺めで撮る人", {}],
@@ -393,6 +393,7 @@ export const STATES = [
     ["photo-dark", "撮影の機会を使い切った人", { used: 5 }],
     ["photo-mid", "1枚撮った所で閉じた人", { play: "mid" }],
     ["photo-rare", "手前に、珍しい名所の影が来ている人", { rare: true }],
+    ["photo-none", "名所がまだ1つも建っていない島で登った人", { lms: 0, lv: 1 }],
     ["photo-old", "影を選べる前の画面で始めた1回の途中の人", { play: "old" }],
   ].map(([id, label, o]) => ({
     id,
