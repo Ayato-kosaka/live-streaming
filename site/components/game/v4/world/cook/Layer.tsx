@@ -12,7 +12,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
 import { emit } from "../../act/bus";
 import { now4 } from "../../clock4";
-import { GATHER4 } from "../../district";
+import { GATHER4, placeOf } from "../../district";
 import { dishPic4, foodPic4 } from "../../pics";
 import { foodName4 } from "../../screens/place/look4";
 import { NPCS } from "../../story/script";
@@ -22,7 +22,7 @@ import { Pick4, type PickItem4 } from "../Pick4";
 import type { PlayProps4 } from "../plays";
 import type { P4, Stage4 } from "../stage";
 import { Name4, Tell4 } from "../Tell4";
-import { setAir4 } from "../tier4";
+import { atStove4, setAir4, setScene4 } from "../tier4";
 import { useTick4 } from "../World4";
 import { burst4, twinkle4 } from "../fx";
 import { keepLast, keepSeen, readLast, readSeen, setDesk } from "./desk";
@@ -274,6 +274,12 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       const art = face && face.kind !== "empty" ? dishPic4(face.dish) : null;
       const x = await st.collect(j.no);
       if (x) await serve(j.no, x, art);
+      else {
+        /* 受け取れなかった（電波が切れた）: 皿は台に残り、体が肩を落とす。わけは上の1行 */
+        r?.hop();
+        const m = stage.body("down", { ms: 700 });
+        await Promise.race([m.done, wait(700)]);
+      }
     },
     async sweep(j) {
       stage.face(stoveAt(j.no));
@@ -294,6 +300,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
 
   /** 皿が弧で飛び、受けて掲げる。星が1つずつ */
   const serve = async (no: number, x: Cooked4, art: string | null) => {
+    /* はじめて作れた皿は、見せ終わるまで場面にする（すぐに思い出の札が出て、1.5秒で皿が隠れていた） */
+    if (x.first && setScene4("cook", true)) window.setTimeout(() => setScene4("cook", false), 3400);
     if (art) await flyArt4(stage, art, shelfAt(no), hands, { h: 30, s: 0.4 });
     const long = x.first;
     const back = long ? stage.shot({ at: () => ({ x: stage.me().x, y: stage.me().y - 44 }), zoom: 1.5, ms: 260 }) : null;
@@ -314,7 +322,10 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   const gone = useRef(false);
   useEffect(() => {
     gone.current = false;
-    return () => void (gone.current = true);
+    return () => {
+      gone.current = true;
+      setScene4("cook", false);
+    };
   }, []);
   const run = useCallback(async () => {
     if (!free.current) return;
@@ -355,7 +366,16 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       const f = faceRef.current.find((x) => x.no === no);
       if (!f || live.current.away) return;
       if (f.kind === "cook") {
-        if (f.live && tapRef.current(no)) return add({ no, what: "tend" }, true);
+        if (f.live && tapRef.current(no)) {
+          add({ no, what: "tend" }, true);
+          /* 料理を選んでいる途中だった: 火を見たら、選んでいた台へ戻って続きを開く */
+          const back = pickRef.current;
+          if (back !== null) {
+            setPick(null);
+            add({ no: back, what: "pick" });
+          }
+          return;
+        }
         /* まだ煮えている。押したことは、鍋が跳ねて返す */
         return;
       }
@@ -370,6 +390,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     },
     [add, stage],
   );
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
   const tapRef = useRef(st.tap);
   tapRef.current = st.tap;
   useEffect(() => setDesk({ faces, press }));
@@ -409,7 +431,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   const start = (no: number, d: Dish4) => {
     setPick(null);
     if (!d.can) {
-      const at = d.lead ? GATHER4[d.lead.kind as keyof typeof GATHER4]?.[d.lead.spot] : null;
+      keepLast(d.id);
+      const at = d.lead ? GATHER4[d.lead.kind as keyof typeof GATHER4]?.[d.lead.spot] : d.need.length ? placeOf("store")?.at : null;
       if (!at) return;
       /* 押したら、すぐ歩き出す（道の印も出す。止まっても「自動で歩く」で続けられる） */
       route([at[0], at[1]]);
@@ -429,7 +452,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     });
   };
   const cur = list?.items.find((x) => x.id === sel) ?? null;
-  const items: PickItem4[] = (list?.items ?? []).map((d) => ({ id: d.id, art: dishPic4(d.id) ?? undefined, label: dishName(d.id), line: d.soon ? `${dishName(d.id)} — ${d.soon}` : dishName(d.id), dim: !d.can }));
+  const items: PickItem4[] = (list?.items ?? []).map((d) => ({ id: d.id, art: dishPic4(d.id) ?? undefined, label: dishName(d.id), line: d.soon ? `${dishName(d.id)} — ${d.soon}` : d.can || d.lead ? dishName(d.id) : `${dishName(d.id)} — 食材は、売店でも買えます`, dim: !d.can }));
 
   /* ------------------------------------------------------------ 描く */
 
@@ -439,7 +462,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   return (
     <>
       <Bubbles stage={stage} faces={faces} hot={warm ? hot : null} away={away} pick={pick} quiet={!!got} peek={peek} goldAt={goldAt} press={press} near={near} />
-      {pick !== null && list?.items.length ? (
+      {/* 火の合図のあいだは、選び口を引っ込めて「火を見る」に替える（選び口が、急ぐ火を覆っていた） */}
+      {pick !== null && list?.items.length && !cue ? (
         <>
           <Look stage={stage} no={pick} foods={cur?.can ? cur.need.map((x) => x.food) : []} />
           {cur?.need.length ? (
@@ -460,11 +484,11 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
             key={pick}
             title="作る料理をえらぶ"
             items={items}
-            first={list.first}
+            first={sel && list.items.some((x) => x.id === sel) ? sel : list.first}
             onSelect={setSel}
             act={(id) => {
               const d = list.items.find((x) => x.id === id);
-              return !d ? null : d.can ? "火にかける" : d.lead ? `${foodName4(d.lead.food, names)}を${d.lead.verb}` : null;
+              return !d ? null : d.can ? "火にかける" : d.lead ? (d.lead.any ? "食材を採りに行く" : `${foodName4(d.lead.food, names)}を${d.lead.verb}`) : d.need.length ? "売店へ行く" : null;
             }}
             onPick={(id) => {
               const d = list.items.find((x) => x.id === id);
@@ -542,6 +566,11 @@ function Bubbles({
   /** 前に立っている台（この台の泡だけ大きくする。隣の台の泡が、主人公の手元に被らない） */
   const [front, setFront] = useState(0);
   const frontRef = useRef(0);
+  const watch = !!front && !away && faces.some((f) => f.kind === "cook");
+  useEffect(() => {
+    atStove4(watch);
+    return () => atStove4(false);
+  }, [watch]);
   /** 煮えているあいだに、つぎに使える台（見えている空きが無いときだけ、いちばん近い1台を画面のふちで指す） */
   const [idle, setIdle] = useState(0);
   const idleRef = useRef(0);

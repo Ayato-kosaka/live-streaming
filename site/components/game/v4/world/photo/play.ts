@@ -36,9 +36,11 @@ export type Ui = {
   /** まだ撮れる名所が無く、布をかぶった名所がある（決めるボタンが「布を外しに行く」になる） */
   veil: boolean;
   tell: string | null;
+  /** 読み上げだけの1行（選んだ影） */
+  read: string;
   name: { name: string; stars: number; line: string; fresh: boolean } | null;
 };
-export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, tell: null, name: null };
+export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, tell: null, read: "", name: null };
 
 /** はじめて影の前に立った人への、ひとこと（選んだら消す） */
 const PICK = "気になる影に、触れてください。";
@@ -313,6 +315,7 @@ export class Play4 {
     const s = this.deck.spot(i);
     if (!s) return;
     if (!this.ui.picked || this.ui.tell === PICK) this.set({ picked: true, tell: this.ui.tell === PICK ? null : this.ui.tell });
+    this.set({ read: this.readOf(s) });
     this.deck.ring.t = 0;
     /* 輪がまだ出ていなければ、はじめから影の上に出す（画面の角から飛んでこないように） */
     if (this.deck.ring.show < 0.1) Object.assign(this.deck.ring, this.deck.mid(s));
@@ -402,6 +405,13 @@ export class Play4 {
     if (!alone && (p.x < W * 0.26 || p.x > W * 0.74)) return false;
     this.toVeil(v[v.length > 1 && p.x > W / 2 ? 1 : 0].id);
     return true;
+  }
+  /** 選んだ影を、見えない人にも伝える（遠さ・大きさ・きらめき・何番目か・残りの回数） */
+  private readOf(s: Spot): string {
+    const all = [...this.deck.spots].sort((a, b) => a.x - b.x);
+    const far = s.v.far === 1 ? "沖の" : s.v.far === -1 ? "手前の" : "";
+    const size = s.v.size > 2 ? "大きな" : s.v.size < 2 ? "小さな" : "";
+    return `${far}${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
   }
   /** 塔を降りて、布をかぶった名所へ歩き出す */
   private toVeil(id: string): void {

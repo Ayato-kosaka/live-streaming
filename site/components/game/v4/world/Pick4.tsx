@@ -105,9 +105,12 @@ export function Pick4({
         <p className="wd-pick-line" role="status">
           <Ph4 t={it?.line ?? it?.label ?? ""} />
         </p>
-        <button type="button" className="wd-go" disabled={!word || busy} {...go}>
-          {word ?? "えらべません"}
-        </button>
+        {/* することが無いものには、押せないボタンを出さない（わけは上の1行が言う） */}
+        {word ? (
+          <button type="button" className="wd-go" disabled={busy} {...go}>
+            {word}
+          </button>
+        ) : null}
       </div>
     </div>
   );

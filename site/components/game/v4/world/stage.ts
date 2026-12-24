@@ -158,7 +158,7 @@ export interface Stage4 {
 
 /** 描き手と `World4.tsx` のあいだだけの口（遊びは使わない） */
 export interface StageScope4 extends Stage4 {
-  /** 気配が届いているあいだ、物語の足あと・矢印を3割の濃さにする */
-  dim(on: boolean): void;
+  /** 気配が届いているあいだ、物語の足あと・矢印を3割の濃さにする。`off` は消す（選び口の皿に重なるとき） */
+  dim(on: boolean | "off"): void;
   dispose(): void;
 }

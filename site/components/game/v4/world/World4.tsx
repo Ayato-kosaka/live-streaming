@@ -17,7 +17,7 @@ import "./world4.css";
 /** 撮影の台の見本（`tools/sprites/world_film.mjs` の `PLAY=demo`）。本番の束には、読む道だけが入る */
 const Demo4 = dynamic(() => import("./Demo4"), { ssr: false });
 
-const NONE: World4Now = { scene: null, air: false, pick: false };
+const NONE: World4Now = { scene: null, air: false, pick: false, stove: false };
 /** いまの場面・気配・選び口（替わったときだけ描き直す） */
 export const useWorld4 = (): World4Now => useSyncExternalStore(onWorld4, worldNow4, () => NONE);
 
@@ -57,8 +57,8 @@ export default function World4({ scene, away, ...rest }: { scene: Scene | null }
     base?.hud(!now.scene);
   }, [base, now.scene]);
   useEffect(() => {
-    base?.dim(now.air && !now.scene);
-  }, [base, now.air, now.scene]);
+    base?.dim(now.scene ? false : now.pick ? "off" : now.air || now.stove);
+  }, [base, now.air, now.scene, now.pick, now.stove]);
   return (
     <div className="wd4" data-scene={now.scene ?? undefined} data-air={now.air ? "" : undefined}>
       {PLAYS4.filter((p) => p.ready).map((p) => (

@@ -81,6 +81,9 @@ export function Photo4({ stage, view, call, away, route }: PlayProps4) {
           {aim && ui.veil ? "布を外しに行く" : aim && !ui.picked ? "影を選ぶ" : "撮る"}
         </button>
       ) : null}
+      <p className="ph4-read" role="status" aria-live="polite">
+        {aim && ui.picked ? ui.read : ui.phase === "shoot" ? "枠が影に重なったら、撮ってください" : ""}
+      </p>
       {ui.tell ? <Tell4 text={ui.tell} /> : null}
       {ui.name ? <Name4 name={ui.name.name} stars={ui.name.stars} line={ui.name.line} fresh={ui.name.fresh} /> : null}
     </div>

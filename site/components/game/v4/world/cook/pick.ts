@@ -17,8 +17,8 @@ export type Dish4 = {
   /** 火にかけられる */
   can: boolean;
   need: Need4[];
-  /** 足りない材料を、いま島で採れる所（決めるボタンが、そこへの道を出す） */
-  lead: { food: string; verb: string; kind: string; spot: number } | null;
+  /** 足りない材料を、いま島で採れる所（決めるボタンが、そこへの道を出す）。どれも出ていなければ、いちばん近い採れる所（`any`） */
+  lead: { food: string; verb: string; kind: string; spot: number; any: boolean } | null;
   /** まだ作れないわけ（買って、受け取っていないレシピ） */
   soon: string | null;
 };
@@ -39,8 +39,8 @@ export function dishes4(v: View4, c: Cook4, last: string | null, has: (id: strin
     const need = Object.entries(r.uses).map(([food, n]) => ({ food, n, have: bag(food) }));
     const short = need.filter((x) => x.have < x.n).map((x): [string, number] => [x.food, x.n - x.have]);
     const lead = short.length ? gatherLead({ short }, reach, distFrom("kitchen")) : null;
-    const p = lead && !lead.any ? (lead.points[0] as { kind: string; spot: number } | undefined) : undefined;
-    return { id: r.id, can: r.can > 0, need, lead: p && lead?.verb ? { food: lead.food, verb: VERB_JA[lead.verb] ?? "拾う", kind: p.kind, spot: p.spot } : null, soon: null };
+    const p = lead ? (lead.points[0] as { kind: string; spot: number } | undefined) : undefined;
+    return { id: r.id, can: r.can > 0, need, lead: p && lead?.verb ? { food: lead.food, verb: VERB_JA[lead.verb] ?? "拾う", kind: p.kind, spot: p.spot, any: lead.any } : null, soon: null };
   });
   items.sort((a, b) => Number(b.can) - Number(a.can));
   const named = stepDish(v.story ?? null);

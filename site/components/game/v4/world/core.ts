@@ -384,7 +384,7 @@ export function makeCore4(h: CoreHost4) {
 
   const locks = new Set<symbol>();
   const huds = new Set<symbol>();
-  const dims = new Set<symbol>();
+  const dims = new Map<symbol, number>();
   let dim = 1;
   /** 高い所からの眺めを出している口（主人公はその手前に立つ） */
   let high: { owner: symbol } | null = null;
@@ -487,7 +487,7 @@ export function makeCore4(h: CoreHost4) {
     syncHud();
     stepFade(t);
     /* 場面・見せ場（帯とボタンを引っ込めた画）では足あとも消す */
-    const goal = shown ? 0 : dims.size && !h.busy() ? DIM : 1;
+    const goal = shown ? 0 : dims.size && !h.busy() ? Math.min(...dims.values()) : 1;
     dim = h.calm() ? goal : Math.abs(goal - dim) < 0.01 ? goal : dim + (goal - dim) * (1 - Math.exp(-dt * 6));
     if (!ticks.size) return;
     const lite = h.lite() || h.calm();
@@ -641,7 +641,7 @@ export function makeCore4(h: CoreHost4) {
         });
       },
       dim(on) {
-        if (on && !gone) dims.add(id);
+        if (on && !gone) dims.set(id, on === "off" ? 0 : DIM);
         else dims.delete(id);
       },
       dispose() {

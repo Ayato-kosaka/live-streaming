@@ -137,6 +137,9 @@ const LEGS = {
     t.setAir4("cook", true);
     if (t.mayScent4()) return "火の合図の上に、店の匂いが重なる";
     t.setAir4("cook", false);
+    t.atStove4(true);
+    if (t.mayScent4()) return "火にかけた台の前に、店の匂いが重なる";
+    t.atStove4(false);
     const pk = t.holdPick4();
     if (t.mayScent4()) return "選び口の上に、店の匂いが重なる";
     pk();

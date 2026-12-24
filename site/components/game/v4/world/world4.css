@@ -89,10 +89,8 @@ button.wd-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
   max-height: calc(33.3% - 12px);
   margin: 0 auto;
   padding: 10px 12px 12px;
-  border-radius: 26px;
-  background: rgba(50, 33, 16, 0.8);
   color: #fffaf0;
-  pointer-events: auto;
+  pointer-events: none;
   animation: wd-up 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .wd-pick[data-out] .wd-pick-box { animation: wd-down 0.2s ease-in both; }
@@ -113,6 +111,7 @@ button.wd-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
   border-radius: 50%;
   background: #fffdf6;
   color: #5b3a15;
+  box-shadow: 0 3px 5px rgba(57, 66, 95, 0.4);
   touch-action: pan-x;
   scroll-snap-align: center;
   transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
@@ -121,7 +120,10 @@ button.wd-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
 .wd-pick-it[data-on] { transform: scale(1.08); box-shadow: 0 0 0 4px #ffc94a; }
 .wd-pick-it[data-dim] > :is(img, svg) { opacity: 0.42; }
 .wd-pick-it > b { position: absolute; right: -2px; bottom: -2px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: #5b3a15; color: #fff; font-size: 13px; line-height: 22px; text-align: center; }
-.wd-pick-line { margin: 0; min-height: 24px; font-size: 16px; font-weight: 800; line-height: 1.45; text-align: center; }
+/* 板は敷かない（島と主人公の上に、皿と名前とボタンだけを浮かべる）。名前は縁取りで読ませる */
+.wd-pick-line { margin: 0; min-height: 26px; font-size: 18px; font-weight: 900; line-height: 1.45; text-align: center; paint-order: stroke; -webkit-text-stroke: 5px #4a2f1b; }
+.wd-pick-box > * { pointer-events: auto; }
+.wd-pick-box > .wd-pick-line { pointer-events: none; }
 .wd4 .wd-go {
   justify-self: center;
   min-width: 172px;
@@ -209,8 +211,6 @@ button.wd-tell { pointer-events: auto; cursor: pointer; }
 
 /* ---------------------------------------------------------------- 気配のあいだの「自動で歩く」（足あと・矢印は描き手が薄くする） */
 
-.gi-play .play-auto { transition: opacity 0.3s ease; }
-.gi-play:has(> .wd4[data-air]) > .play-auto { opacity: 0.3; }
 
 @media (prefers-reduced-motion: reduce) {
   .wd-pick-box, .wd-pick[data-out] .wd-pick-box, .wd-tell, .wd-name-1, .wd-name-2, .wd-stars > svg { animation-name: wd-fade; }

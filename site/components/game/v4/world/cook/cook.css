@@ -41,8 +41,6 @@
 .wd4 .ck-see[data-heat="3"] { background: linear-gradient(#ff8b6b 0 46%, #ee4a34); color: #fff; animation: play-pop 0.18s ease-out, ck-shake 0.28s linear infinite; }
 .ck-see[data-heat="3"] img { filter: brightness(0) invert(1); }
 .gi-frame:has(.ck-see) :is(.play-act:not(.ck-see), .play-auto) { visibility: hidden; }
-/* 選んでいるあいだに合図が来たら、泡と上の1行だけで知らせる（選び口の下に、もう1つボタンを出さない） */
-.gi-frame:has(.wd-pick) .ck-see { opacity: 0; visibility: hidden; }
 @keyframes ck-shake { 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }
 @media (prefers-reduced-motion: reduce) { .wd4 .ck-see[data-heat="3"], .ck-need > li { animation: none; } }
 /* 選んでいるあいだは、手に入れた物の札を出さない（材料の丸に重なって、数が読めない） */

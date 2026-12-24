@@ -3284,6 +3284,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   function stepWalkers(dt: number) {
     const show = mode === "near" || !!tr;
+    /* 遊び（コンロ・選び口・店の中）の最中は、通りすがりの人が主人公と台のあいだに入ったら、透かして通す */
+    const playing = !!core && (core.shooting() || core.dimmed() < 1);
     for (const v of walkers.values()) {
       if (v.fig.texture === Texture.EMPTY) continue;
       v.box.visible = show;
@@ -3312,7 +3314,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.aside += (goal - v.aside) * Math.min(1, dt * 6);
       if (Math.abs(v.aside) < 0.1 && !goal) v.aside = 0;
       v.box.x = v.x + v.aside;
-      v.box.alpha = over ? 0.6 : 1;
+      const pass = playing && Math.abs(v.x - me.x) < 120 && Math.abs(v.y - me.y) < 110;
+      const seen = pass ? 0.28 : over ? 0.6 : 1;
+      v.box.alpha += (seen - v.box.alpha) * Math.min(1, dt * 8);
       v.box.zIndex = over ? Math.min(v.y, me.y - 1) : v.y;
       if (moving || v.walking) {
         v.t += dt;
