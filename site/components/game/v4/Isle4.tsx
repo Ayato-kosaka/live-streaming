@@ -42,6 +42,7 @@
  * - **自動で歩く**（いまの G-128）・くらしが読めなかったときの読み直し・低い広い枠のメニューの一言
  */
 
+import Phrase from "@/components/ui/Phrase";
 import "../game.css";
 import "./level4.css";
 import { Ph4 } from "./ui/phrase4";
@@ -1698,7 +1699,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
               <p className="g-lead" role="status">{LINKING}</p>
             ) : (
               <>
-                <p className="g-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+                <p className="g-lead"><Phrase parts={["ログインすると、", "料理を作ったり、", "旅に出たりできます。"]} /></p>
                 <SignInGo4 />
               </>
             )}

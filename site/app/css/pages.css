@@ -1491,7 +1491,7 @@ a.chip:active, button.chip:active, .chip.link:active {
   color: var(--ink-2);
   box-shadow: none;
 }
-.signin-skip { margin: var(--sp-2) 0 0; font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
+.signin-skip { margin: var(--sp-4) 0 0; font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
 /* チャンネルが結べなかったときの1枚（`components/live/SignIn.tsx` の `ChannelFix`。/tip と /me）。
    字の柱は /tip の `.tip-lead` と同じ形。/me でも出るので、こちらに置く。
    紙（`.panel`）の中に置くので、`.panel p` より強く書く（弱いと字の大きさと余白が `.panel p` に戻る） */

@@ -25,6 +25,7 @@
  *   `components/live/SignIn.tsx` の `SignInNote`。同じ意味の字を2か所に書かない。standards 33.1）
  */
 
+import Phrase from "@/components/ui/Phrase";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
@@ -275,7 +276,7 @@ export default function Menu4({
 function MenuSignIn4() {
   return (
     <div className="m4-in g-signin" data-tile="signin">
-      <p className="m4-in-lead">ログインすると、料理を作ったり、旅に出たりできます。</p>
+      <p className="m4-in-lead"><Phrase parts={["ログインすると、", "料理を作ったり、", "旅に出たりできます。"]} /></p>
       <SignInGo4 />
     </div>
   );
