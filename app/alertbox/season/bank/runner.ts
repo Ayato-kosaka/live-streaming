@@ -114,6 +114,8 @@ export class Runner {
   private tilt: HTMLDivElement;
   private squash: HTMLDivElement;
   private bob: HTMLDivElement;
+  /** 足もとの影（だるまの手前の、地面の面に立っているときだけ） */
+  private shadow: HTMLDivElement;
   private imgs = {} as Record<PoseName, HTMLImageElement>;
   private treatEl: HTMLImageElement | null = null;
   private treatOn = false;
@@ -148,6 +150,10 @@ export class Runner {
     };
     this.pos = layer(null);
     this.pos.style.willChange = "transform";
+    this.shadow = layer(this.pos);
+    Object.assign(this.shadow.style, {
+      left: `${-L.face * 0.42}px`, top: `${-L.H * 0.012}px`, width: `${L.face * 0.84}px`, height: `${L.H * 0.026}px`, borderRadius: "50%", background: "rgba(24,52,14,0.45)",
+    } satisfies Partial<CSSStyleDeclaration>);
     this.hop = layer(this.pos);
     this.face = layer(this.hop);
     this.tilt = layer(this.face);
@@ -340,8 +346,13 @@ export class Runner {
     a?.cancel();
   }
 
+  private shade(on: boolean) {
+    this.shadow.style.visibility = on ? "visible" : "hidden";
+  }
+
   private setLane(l: keyof typeof LANE) {
     this.setDepth(l);
+    this.shade(l === "front");
     return this.L.H * LANE[l];
   }
 
@@ -407,6 +418,7 @@ export class Runner {
     const { m } = this;
     await done(this.sq([[1, 1], [1.14, 0.84], [1.14, 0.84]], 130, EASE.out), 130, m);
     this.show(o.air ?? "jump", false);
+    this.shade(false);
     const [x0, y0] = [this.x, this.y];
     const n = 14;
     const gy = (x: number, y: number) => groundY(this.L, x) + y;
@@ -430,6 +442,7 @@ export class Runner {
     this.y = toY;
     this.commit();
     this.show(o.land, false);
+    this.shade(toY === this.L.H * LANE.front);
     move?.cancel();
     this.puff(this.x, this.y, 0, 2);
     await done(this.sq([[1.18, 0.82], [0.95, 1.06], [1, 1]], 210), 210, m);
