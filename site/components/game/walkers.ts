@@ -30,7 +30,7 @@
 
 import { FIREBASE } from "@/lib/firebase";
 import { hereKey } from "@/lib/hereKey";
-import type { Held } from "@/lib/held";
+import { turnOf, type Held } from "@/lib/held";
 import type { Wear } from "@/content/game";
 import { RESIDENTS } from "@/content/residents";
 import type { Pose, WalkerIn } from "./scene";
@@ -136,6 +136,8 @@ type Val = {
   nullValue?: null;
 };
 const num = (v?: Val) => (v?.integerValue !== undefined ? Number(v.integerValue) : Number(v?.doubleValue));
+/** 書いてよい傾きか（0度は書かない。幅はルールの `wr` と同じ） */
+const tiltOk = (r: unknown): r is number => typeof r === "number" && r !== 0 && r >= -180 && r <= 180;
 const DIRS = new Set(["side", "front", "back"]);
 
 /** 送る数は丸める（ルールは数であることだけを見る。小数の長さで字数を食わない） */
@@ -165,6 +167,9 @@ function fieldsOf(m: WalkMark, gone: boolean): Record<string, Val> {
     f.wx = { doubleValue: r3(m.wear.x) };
     f.wy = { doubleValue: r3(m.wear.y) };
     f.ws = { doubleValue: r3(m.wear.s) };
+    /* 向き（#1979）。傾けず返さない品には書かない */
+    if (tiltOk(m.wear.r)) f.wr = { doubleValue: m.wear.r };
+    if (m.wear.f) f.wf = { booleanValue: true };
   }
   return f;
 }
@@ -271,6 +276,8 @@ export function restWalk(island: string, uid: string, token: () => Promise<strin
             wx: num(f.wx),
             wy: num(f.wy),
             ws: num(f.ws),
+            wr: num(f.wr),
+            wf: f.wf?.booleanValue,
             pet: f.pet?.stringValue ?? null,
             at: Date.parse(f.seenAt?.timestampValue ?? ""),
           });
@@ -299,6 +306,9 @@ type Raw = {
   wx: number;
   wy: number;
   ws: number;
+  /** 品の向き（無い・幅の外なら傾けない） */
+  wr?: number;
+  wf?: boolean;
   /** 連れているペット（無い・形の違う字なら持たない） */
   pet?: string | null;
   at: number;
@@ -308,12 +318,13 @@ export function rowOf(key: string, r: Raw): WalkRow | null {
   if (!r.icon || !Number.isFinite(r.x) || !Number.isFinite(r.y) || !Number.isFinite(r.at)) return null;
   const placed = Number.isFinite(r.wx) && Number.isFinite(r.wy) && Number.isFinite(r.ws);
   const item = { src: r.item, photo: r.photo };
+  const turn = { ...(tiltOk(r.wr) ? { r: r.wr } : {}), ...(r.wf ? { f: true } : {}) };
   /* 料理が先。料理のほかの品は、形の合うものだけ（形の違う道は捨てて、人は残す） */
   const wear: WalkWear | null =
     r.dish && placed
-      ? { dish: r.dish, x: r.wx, y: r.wy, s: r.ws }
+      ? { dish: r.dish, x: r.wx, y: r.wy, s: r.ws, ...turn }
       : walkItemOk(item) && placed
-        ? { dish: null, item: { src: item.src, photo: item.photo }, x: r.wx, y: r.wy, s: r.ws }
+        ? { dish: null, item: { src: item.src, photo: item.photo }, x: r.wx, y: r.wy, s: r.ws, ...turn }
         : null;
   return {
     key,
@@ -359,9 +370,9 @@ export function pickNear(rows: Iterable<WalkRow>, at: { x: number; y: number }, 
       y: r.y,
       left: r.left,
       walking: r.walking,
-      held: r.wear?.dish ? ({ dish: r.wear.dish, x: r.wear.x, y: r.wear.y, s: r.wear.s } as Held) : null,
+      held: r.wear?.dish ? ({ dish: r.wear.dish, x: r.wear.x, y: r.wear.y, s: r.wear.s, ...turnOf(r.wear) } as Held) : null,
       /* 料理のほかの品（Ver.4 の島だけ。印にあるときだけ渡す） */
-      ...(!r.wear?.dish && r.wear?.item ? { item: { ...r.wear.item, x: r.wear.x, y: r.wear.y, s: r.wear.s } } : {}),
+      ...(!r.wear?.dish && r.wear?.item ? { item: { ...r.wear.item, x: r.wear.x, y: r.wear.y, s: r.wear.s, ...turnOf(r.wear) } } : {}),
       /* 連れているペットは、印にあるときだけ渡す（いまの版の島の印には無いので、渡すものは前と同じ） */
       ...(r.pet ? { pet: r.pet } : {}),
     }));

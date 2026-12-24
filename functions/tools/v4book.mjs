@@ -1,5 +1,5 @@
 /**
- * **「ゲームの仕様」のページ（`/me/game-rules`）に出す一覧を、サーバーの表と関数から写す。**（V-X04-1・決定の記録 0130）
+ * **「ゲームの仕様」のページ（`/me/game-rules`）に出す一覧を、サーバーの表と関数から写す。**（V-X04-1・決定の記録 0132）
  *
  *   node functions/tools/v4book.mjs            # 写したものを出すだけ
  *   node functions/tools/v4book.mjs --write    # site/components/game/v4/book4.gen.ts に書く

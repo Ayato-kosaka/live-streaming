@@ -28,11 +28,11 @@
  * （`heldRect`・`containIn`・`WEAR_RANGE`）。連れて歩く子は、体の足もとの横に、持ち主の足の前へ少し重ねて立たせる（`petBox`）。
  * どちらを描くか（Ver.4 の写しか、いまの版の持つ料理か）は、名簿の1人ごとに `wearOf` が決める。
  */
-import { GAME_RECIPES, WEAR_RANGE, findPet, type Wear } from "../content/game";
+import { GAME_RECIPES, WEAR_RANGE, WEAR_TILT, findPet, type Wear } from "../content/game";
 
-import { heldRect, containIn, heldUnion, type Held, type Rect } from "./heldBox";
-export { heldRect, containIn, heldUnion };
-export type { Held, Rect };
+import { heldRect, containIn, heldUnion, turnCss, type Held, type Rect, type Turn } from "./heldBox";
+export { heldRect, containIn, heldUnion, turnCss };
+export type { Held, Rect, Turn };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
@@ -82,7 +82,7 @@ export function heldOf(raw: unknown): Held | null {
  * 手に持つ品の絵と位置（料理・外食・名所の写真・珍品）。位置と大きさは料理と同じ決まり（C-13）。
  * `photo` は外食と名所の写真（白い縁の1枚として持つ。縁の幅は `PHOTO_EDGE`）。
  */
-export type Carry = { src: string; photo: boolean; x: number; y: number; s: number };
+export type Carry = { src: string; photo: boolean; x: number; y: number; s: number } & Turn;
 
 /** 珍品の絵の鍵（`content/game.ts` の `RARE_ITEMS`・Ver.4 で足した珍品の `art`）。絵は `/game/item/<鍵>.webp` */
 const RARE_ART = /^rare-[a-z0-9][a-z0-9-]{0,63}$/;
@@ -103,7 +103,7 @@ export function rareSrc(art: string): string | null {
 }
 
 /**
- * 口から来た Ver.4 の品（`{hold: {kind, …}, x, y, s}`。`functions/src/islandCharacter.ts` の `wear4Of`）を、
+ * 口から来た Ver.4 の品（`{hold: {kind, …}, x, y, s, r?, f?}`。`functions/src/islandCharacter.ts` の `wear4Of`）を、
  * 重ねてよい形に直す。**少しでもおかしければ null（重ねない）。** 幅（`WEAR_RANGE`）の外も重ねない。
  */
 export function carryOf(raw: unknown): Carry | null {
@@ -121,8 +121,14 @@ export function carryOf(raw: unknown): Carry | null {
   }
   if (!src) return null;
   if (!within(o.x, WEAR_RANGE.x) || !within(o.y, WEAR_RANGE.y) || !within(o.s, WEAR_RANGE.s)) return null;
-  return { src, photo, x: o.x, y: o.y, s: o.s };
+  /* 向き（`r` 度・`f` 反転。#1979）。**無い品は欄ごと足さない**（前からの品の形も絵も変えない） */
+  if (o.r !== undefined && !within(o.r, WEAR_TILT)) return null;
+  if (o.f !== undefined && typeof o.f !== "boolean") return null;
+  return { src, photo, x: o.x, y: o.y, s: o.s, ...turnOf(o as Turn) };
 }
+
+/** 向きの欄だけを抜き出す（傾けず返さないなら、空） */
+export const turnOf = (t: Turn | null | undefined): Turn => ({ ...(t?.r ? { r: t.r } : {}), ...(t?.f ? { f: true } : {}) });
 
 /**
  * 島を歩く姿（描き手 `components/game/scene.ts`）に渡す、**料理のほかの手に持つ品**（珍品・外食・名所の写真）。
@@ -206,10 +212,10 @@ export function petBox(
 export function wearUnion(
   body: readonly [number, number, number, number],
   ar: number,
-  carry: { x: number; y: number; s: number } | null,
+  carry: ({ x: number; y: number; s: number } & Turn) | null,
   pet: PetAt | null,
 ): [number, number, number, number] {
-  const u = carry ? heldUnion(body, { dish: "", x: carry.x, y: carry.y, s: carry.s }, ar) : ([...body] as [number, number, number, number]);
+  const u = carry ? heldUnion(body, { dish: "", x: carry.x, y: carry.y, s: carry.s, r: carry.r }, ar) : ([...body] as [number, number, number, number]);
   if (!pet) return u;
   const p = petBox(body, ar, pet.side, pet.ar);
   const x0 = Math.min(u[0], p[0]);

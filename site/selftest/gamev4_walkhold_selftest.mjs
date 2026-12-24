@@ -25,6 +25,7 @@
  *            捨てて人は残す）、描き手へ渡す（`pickNear` の `item`）。料理の印・品の無い印は前と同じ形
  *  6. rules  ルール（`firestore.rules` の `gameWalk`）が `item`・`photo` を受け、道の形が読み手（`WALK_ITEM`・`walkItemOk`）と
  *            同じで、料理と一緒には受けない。いままでの欄はそのまま（足すだけ）
+ *  8. turn   品の傾きと左右の反転（#1979）が、口の着せ替え → 描き手・印まで通る。向きの無い品には欄を足さない
  *  7. drawn  描き手がほかの人の `item` を手に置く（住人と同じ置き方。写真は白い縁の1枚）
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
@@ -64,6 +65,7 @@ try {
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
   ["dishonly", ["kinds"], "walk", 'w.hold && w.hold.kind !== "dish" && ok.carry ? ok.carry(', "false ? ok.carry("],
+  ["noturn", ["turn"], "walk", "    ...turn(w),\n", ""],
   ["nodraw", ["scene"], "scene", ": w?.item ? { key: w.item.src", ": false ? { key: w.item.src"],
   ["nophoto", ["scene"], "scene", "want.photo ? needPhoto(want.src)", "false ? needPhoto(want.src)"],
   ["nopass", ["wire"], "isle", "wear: wearOf4(hold, WEAR_OK),", "wear: null,"],
@@ -82,6 +84,7 @@ const CONTROLS = [
 const GAME = {
   GAME_RECIPES: [{ slug: "banitsa" }],
   WEAR_RANGE: { x: [0, 1], y: [0, 1], s: [0.15, 0.6] },
+  WEAR_TILT: [-180, 180],
   findPet: (id) => (id === "cat" ? { id: "cat", art: "pet-cat" } : undefined),
 };
 
@@ -125,6 +128,22 @@ async function legs(src) {
     if (wearOf4(null, ok) !== null) return "着せ替えが無いのに null でない";
     return null;
   })();
+  /* 8. turn */
+  out.turn = (() => {
+    const { wearOf4, walkMark4 } = load(src.walk, {});
+    const { turnCss, turnGrow } = load(src.box, {});
+    const ok = { pet: () => false, dish: () => true };
+    const w = { x: 0.7, y: 0.6, s: 0.3, hold: { kind: "dish", recipe: "banitsa" } };
+    const got = wearOf4({ ...w, r: -45, f: true }, ok);
+    if (got?.r !== -45 || got?.f !== true) return `口の向きが描き手へ渡らない: ${JSON.stringify(got)}`;
+    const mark = walkMark4({ kind: "char", id: "c1" }, got)?.wear;
+    if (mark?.r !== -45 || mark?.f !== true) return `向きが印に載らない: ${JSON.stringify(mark)}`;
+    const plain = wearOf4(w, ok);
+    if ("r" in plain || "f" in plain) return "向きの無い品に欄を足している";
+    if (turnCss(plain) !== undefined || turnCss({ r: -45, f: true }) !== "rotate(-45deg) scaleX(-1)") return "CSS の向きの字が違う";
+    if (turnGrow(0) !== 1 || Math.abs(turnGrow(45) - Math.SQRT2) > 1e-9 || Math.abs(turnGrow(180) - 1) > 1e-9) return "傾けた正方形を囲む範囲が違う";
+    return null;
+  })();
   /* 2. scene */
   out.scene = (() => {
     const s = src.scene;
@@ -166,6 +185,7 @@ async function legs(src) {
     const W = load(src.walkers, {
       "@/lib/firebase": { FIREBASE: { projectId: "p", apiKey: "k" } },
       "@/lib/hereKey": { hereKey: async (u) => `k-${u}` },
+      "@/lib/held": load(src.held, { "../content/game": GAME, "./heldBox": load(src.box, {}) }),
       "@/content/residents": { RESIDENTS: [] },
     });
     const sent = [];
@@ -213,13 +233,13 @@ async function legs(src) {
     if (!m) return "ルールに gameWalk の印が無い";
     const body = m[1];
     const only = /hasOnly\(\[([^\]]*)\]\)/.exec(body)?.[1].replace(/\s+/g, " ") ?? "";
-    for (const k of ["icon", "x", "y", "dir", "left", "walking", "gone", "dish", "wx", "wy", "ws", "pet", "seenAt", "item", "photo"])
+    for (const k of ["icon", "x", "y", "dir", "left", "walking", "gone", "dish", "wx", "wy", "ws", "wr", "wf", "pet", "seenAt", "item", "photo"])
       if (!only.includes(`"${k}"`)) return `ルールが欄 ${k} を受けない（足すだけのはずが、欄が欠けた）`;
     const re = /d\.item\.matches\("([^"]+)"\)/.exec(body)?.[1];
     if (!re) return "ルールが item の道の形を見ていない";
     if (!body.includes('!d.item.matches(".*[.][.].*")')) return "ルールが道の .. を断らない";
     if (!/"item" in d\)[\s\S]{0,400}!\("dish" in d\)[\s\S]{0,80}d\.photo is bool/.test(body)) return "ルールが料理と一緒の品・写真かの欠けを断らない";
-    const W = load(src.walkers, { "@/lib/firebase": { FIREBASE: {} }, "@/lib/hereKey": { hereKey: async () => null }, "@/content/residents": { RESIDENTS: [] } });
+    const W = load(src.walkers, { "@/lib/firebase": { FIREBASE: {} }, "@/lib/hereKey": { hereKey: async () => null }, "@/lib/held": {}, "@/content/residents": { RESIDENTS: [] } });
     const rule = new RegExp(re);
     const samples = ["/game/item/rare-gear.webp", "/travel/north-macedonia/skopje/kosmos-cevapi-480.webp", "/game/lo/plot/x-built.webp", "/cards/a.JPG", "/a.jpeg", "//evil.example/a.webp", "/a/b.gif", "/.hidden.webp", `/${"a".repeat(205)}.webp`, "/a b.webp", "/a?x=1.webp"];
     for (const x of samples) {
@@ -231,9 +251,10 @@ async function legs(src) {
   /* 7. drawn */
   out.drawn = (() => {
     const s = src.scene;
-    if (!s.includes("item?: { src: string; photo: boolean; x: number; y: number; s: number } | null;")) return "描き手がほかの人の品（item）を受けない";
-    if (!s.includes("w.held ?? (w.item ? { dish: \"\", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo } : null)"))
+    if (!s.includes("item?: ({ src: string; photo: boolean; x: number; y: number; s: number } & Turn) | null;")) return "描き手がほかの人の品（item）を受けない";
+    if (!s.includes("w.held ?? (w.item ? { dish: \"\", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo, ...turnOf(w.item) } : null)"))
       return "描き手がほかの人の品を手に置かない";
+    if (!s.includes("h?.r !== o?.r || h?.f !== o?.f")) return "ほかの人の品の向きの変わり目を見分けない";
     if (!s.includes("h?.src !== o?.src")) return "ほかの人の持ち替えを見分けない";
     if (!s.includes("const src = h.src ?? sceneDish(h.dish);") || !s.includes("void (h.photo ? needPhoto(src) : need(src, 0.5))"))
       return "ほかの人の写真を白い縁の1枚にしない";

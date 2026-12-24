@@ -709,7 +709,7 @@ OBS とオーナー画面に返す1人（`functions/src/islandCharacter.ts` の 
 | 欄 | 形 | 何 |
 | --- | --- | --- |
 | `held` | 持つ料理か null | いまの版の持つ料理（`wearing.dish`。R55）。前の版のアラートが読むので、Ver.4 が写したあとも返し続ける |
-| `wear4` | `{item: {hold, x, y, s} \| null, pet: string \| null}` か null | 島のくらし Ver.4 の手に持つ品（料理・珍品・写真）と連れて歩く子（`wearing.item`・`wearing.pet`）。**Ver.4 がまだ写していない人は null**。写したあとは、品も子も無い人でも `{item: null, pet: null}` |
+| `wear4` | `{item: {hold, x, y, s, r?, f?} \| null, pet: string \| null}` か null | 島のくらし Ver.4 の手に持つ品（料理・珍品・写真）と連れて歩く子（`wearing.item`・`wearing.pet`）。`r` は傾き（度）、`f` は左右の反転で、傾けず返さない品には無い。**Ver.4 がまだ写していない人は null**。写したあとは、品も子も無い人でも `{item: null, pet: null}` |
 
 `wear4` は**写した人（`by`）と品の鍵（`key`）を返さない。** 形の崩れた品は持っていないことにする（写真は同じ置き場の道だけ）。形をそろえるのは `wear4Of` の1つで、`GET /me/wardrobe` の `wearing.wear4` も同じ関数から返す（自己テスト `wardrobe` の 9p）。どちらが正かは `docs/island-db.md` 3.3。
 
