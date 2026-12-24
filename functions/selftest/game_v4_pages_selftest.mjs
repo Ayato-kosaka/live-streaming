@@ -980,7 +980,7 @@ const checks = [
       const stat = e.gateTsx.split("\n").filter((l) => /^import /.test(l) && /Rules4|rulesPage4|gen"|content\//.test(l));
       if (stat.length || !/dynamic\(\(\) => import\("@\/components\/game\/v4\/Rules4"\), \{ ssr: false \}\)/.test(e.gateTsx)) return "表の束を先に読み込んでいる";
       if (/Rules4|rulesPage4/.test(codeOnly(e.rulesPageTsx))) return "面の器（page.tsx）が表を直接読み込んでいる";
-      if (!/robots: \{ index: false, follow: false \}/.test(codeOnly(e.rulesPageTsx))) return "noindex が無い";
+      if (!codeOnly(e.rulesPageTsx).includes("robots: { index: false, follow: false }")) return "noindex が無い";
       return /tablist|VERSIONS/.test(gate) ? "版の札が残っている" : true;
     },
   },
