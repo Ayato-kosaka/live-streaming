@@ -601,7 +601,7 @@ went(todos, "pyramid", [f"{WALK}@10950#place", f"{WALK}@11400#fact", f"{WALK}@11
 went(todos, "byrek", ["zjHZucyfrq8@2040#food", "zjHZucyfrq8@2670#food", "zjHZucyfrq8@2700#quote", "-XSFRIeEpSw@3240#fact"],
      "zjHZucyfrq8@2700#quote")
 
-went(eat_items, "sufllaqe", ["zjHZucyfrq8@4710#food", "cpOZCgtD4GI@1050#place", "cpOZCgtD4GI@1320#food", "cpOZCgtD4GI@1380#food",
+went(eat_items, "sufllaqe", ["cpOZCgtD4GI@1050#place", "cpOZCgtD4GI@1320#food", "cpOZCgtD4GI@1380#food",
                              "cpOZCgtD4GI@1920#price", "cpOZCgtD4GI@2070#food", "cpOZCgtD4GI@2370#fact", "xNWJQCt3SLc@2910#food",
                              "xNWJQCt3SLc@3930#food", "xNWJQCt3SLc@4170#food", "yk-by7R7iPA@2880#price", "yk-by7R7iPA@3605#food"],
      "cpOZCgtD4GI@1380#food")
@@ -625,12 +625,12 @@ own("transit", "中心の見どころは全部近くにあって、バスを使�
                "車内で兄さんがお金を受け取って、切符をくれました。",
     [f"{WALK}@6060#move", "yk-by7R7iPA@965#move"])
 own("pay", "支払いは現金ばかりの国だと感じました。カフェで最初は現金のみと言われましたが、粘るとカードリーダーが出てきて、カードで払えました。",
-    ["-XSFRIeEpSw@5520#fact", "HjSLfg57t7E@2490#caution"])
+    ["HjSLfg57t7E@2490#caution", "-XSFRIeEpSw@5520#fact"])
 own("sim", "事前に買ったヨーロッパ用のSIMにはアルバニアが入っていなくて、使えませんでした。SIMを買うのは現金でした。",
     ["HjSLfg57t7E@4320#caution", "zjHZucyfrq8@1680#fact"])
 own("safety", "泊まったホステルで、カバンを椅子に置いたまま料理をしていたら、カバンの中の携帯を盗まれました。寝ている間にポーチも盗まれて、"
               "1週間で2回目。歩道の信号が青でも、車が突っ込んでくることがあります。",
-    ["XKpFeM0mQ2I@480#caution", "xNWJQCt3SLc@660#caution", "yGEacTlskmY@600#caution", "2zJMCF5TfJ8@1775#caution"])
+    ["2zJMCF5TfJ8@1775#caution", "XKpFeM0mQ2I@480#caution", "xNWJQCt3SLc@660#caution", "yGEacTlskmY@600#caution"])
 basics["autumn"] = {"text": "9月の終わりから10月の初めは、朝から晩までずっと晴れていました。気温は26度ぐらいで、半袖で過ごせる暑さ。"
                             "雨が降り出したのは、10月8日でした。",
                     "facts": [fx(i) for i in ["-XSFRIeEpSw@150#fact", "cpOZCgtD4GI@660#fact", "2zJMCF5TfJ8@1925#fact",

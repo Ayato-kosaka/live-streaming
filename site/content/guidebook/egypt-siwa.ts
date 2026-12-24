@@ -528,14 +528,14 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "datecake"
    ],
    "went": {
-    "date": "2025-05-11",
+    "date": "2025-05-13",
     "scene": {
      "v": "DldXnHtl2RI",
      "t": 95,
      "date": "2025-05-13"
     },
     "story": [
-     "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。店先のデーツは、全部ゴリゴリ洗ってから食べました。"
+     "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。5月11日に店先で買ったデーツは、全部ゴリゴリ洗ってから食べました。"
     ]
    }
   }
@@ -843,7 +843,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.196957,
      "lon": 25.550101
     },
-    "line": "中心から3.1km",
+    "line": "中心から直線で約3.1km",
     "area": "cleo"
    },
    {
@@ -912,9 +912,9 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2025-05-10",
      "scene": {
-      "v": "cisSYeOGDUE",
-      "t": 390,
-      "date": "2025-05-11"
+      "v": "x6s9FF_lNlI",
+      "t": 1935,
+      "date": "2025-05-10"
      },
      "story": [
       "ファントムアイランドは、座る場所や飲み物が多くて、マンゴーの飲み物も美味しかったです。夕日の席は、水辺に決めました。"
@@ -924,7 +924,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.192554,
      "lon": 25.479378
     },
-    "line": "中心から3.9km"
+    "line": "中心から直線で約3.9km"
    },
    {
     "id": "saltpools",
@@ -1009,7 +1009,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.203957,
      "lon": 25.614722
     },
-    "line": "中心から9.4km"
+    "line": "中心から直線で約9.4km"
    },
    {
     "id": "lake",
@@ -1062,7 +1062,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.215498,
      "lon": 25.468973
     },
-    "line": "中心から5.1km"
+    "line": "中心から直線で約5.1km"
    },
    {
     "id": "atiq",
@@ -1153,7 +1153,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.201719,
      "lon": 25.544791
     },
-    "line": "中心から2.6km",
+    "line": "中心から直線で約2.6km",
     "area": "cleo"
    },
    {
@@ -1207,7 +1207,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.187676,
      "lon": 25.553346
     },
-    "line": "中心から3.7km",
+    "line": "中心から直線で約3.7km",
     "area": "cleo"
    },
    {
@@ -1278,7 +1278,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.127362,
      "lon": 25.439312
     },
-    "line": "中心から11km"
+    "line": "中心から直線で約11km"
    },
    {
     "id": "shuruf",
@@ -1326,7 +1326,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.182889,
      "lon": 25.743379
     },
-    "line": "中心から22km"
+    "line": "中心から直線で約22km"
    },
    {
     "id": "zeitun",
@@ -1374,7 +1374,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.176042,
      "lon": 25.733301
     },
-    "line": "中心から21km"
+    "line": "中心から直線で約21km"
    },
    {
     "id": "maraqi",
@@ -1441,7 +1441,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.238,
      "lon": 25.325
     },
-    "line": "中心から19km"
+    "line": "中心から直線で約19km"
    },
    {
     "id": "bilad",
@@ -1494,7 +1494,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.2284,
      "lon": 25.407
     },
-    "line": "中心から11km"
+    "line": "中心から直線で約11km"
    },
    {
     "id": "duheiba",
@@ -1532,7 +1532,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lat": 29.2336,
      "lon": 25.4384
     },
-    "line": "中心から8.6km"
+    "line": "中心から直線で約8.6km"
    },
    {
     "id": "museum",
@@ -2150,14 +2150,14 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2025-05-11",
+     "date": "2025-05-13",
      "scene": {
       "v": "DldXnHtl2RI",
       "t": 95,
       "date": "2025-05-13"
      },
      "story": [
-      "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。1kgで75円ほど、500gなら50円ほどでした。"
+      "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。5月11日に買ったデーツは、1kgで75円ほど、500gなら50円ほどでした。"
      ]
     }
    },
@@ -3791,6 +3791,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-04",
  "updated": "2026-12-24",
- "hash": "c122423d9fed9d21"
+ "hash": "33b844363da0db4c"
 }
 /* END GUIDE */;

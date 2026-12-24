@@ -15,7 +15,7 @@
 | 口調 | 案内鳥の字（一言・配信の題・外の出どころの題を除いた本文と、`<title>`・`description`）に、説明口調の語と画面の仕組みの説明が0 | `docs/guide-design.md` 5-1・CLAUDE.md「画面で、システムの仕様を説明しない」 |
 | 節の一言 | 本人の一言は**節（`<section>`）に1つまで** | `docs/island-misses.md` #323 の決めごと2 |
 | 場面 | 行った人の話（`data-went`）は場面のリンクを**1つだけ**持つ（値段の表の行・測った値の始まりと終わりは数えない）。外の事実（`data-src`）の中に場面のリンクを置かない | #323 の決めごと2（一文ごとにリンクを付けない） |
-| 出どころ | 外の事実（`data-src`）が、出どころのリンク（https・YouTube 以外）と見た日（`<time datetime>`）を持つ | `docs/country-guide.md` 1-2・#323 の決めごと1 |
+| 出どころ | 外の事実（`data-src`）が、出どころのリンク（https・YouTube 以外）と見た日（`<time datetime>`）を持つ。**頭の要約の札（`data-gb="sum"`）は、押した先の窓か表が面に在り、その中に出どころのリンクが在る**（札そのものには出どころの行が無いので、先で見る。額と口調は、札の字も本文と同じに読む） | `docs/country-guide.md` 1-2・#323 の決めごと1・`docs/adr/0129` |
 | 数 | 窓の数がソフィアの面の数以上（やりたいこと8・見たいもの22・食べたいもの23）。やりたいことの札の絵は全部 `do-<id>` の描いた絵。外す面は無い（下限より前に作ったスコピエも 2026-11-20 に届いた） | #1228（2026-11-19 あやと「ソフィアに比べて全体にしょぼい」「描いた絵と写真が混ざっている」）・`/city-guide` の下限 |
 
 ## 2026-11-14 に足した3本（節の一言・場面・出どころ）
@@ -576,6 +576,24 @@ def check_sections(art: Node, r: Report) -> None:
             seen = [x for x in n.walk() if x.tag == "time" and re.match(r"^\d{4}-\d\d-\d\d$", x.attrs.get("datetime", ""))]
             if not src or not seen:
                 r.ng("出どころ", f"外の事実に{'出どころのリンク' if not src else '見た日'}が無い: …{n.text()[:24]}…")
+    if "headsrc" not in BREAK:
+        check_head(art, r)
+
+
+def check_head(art: Node, r: Report) -> None:
+    """頭の要約の札（docs/adr/0129）は、押した先に出どころが在る"""
+    head = next((n for n in art.walk() if n.attrs.get("data-gb") == "sum"), None)
+    if head is None:
+        return
+    ids = {n.attrs["id"]: n for n in art.walk() if n.attrs.get("id")}
+    for a in (n for n in head.walk() if n.tag == "a"):
+        r.seen["頭の要約"] = r.seen.get("頭の要約", 0) + 1   # 無い街の1行は前のまま（0 を並べない）
+        to = ids.get(a.attrs.get("href", "").removeprefix("#"))
+        if to is None:
+            r.ng("出どころ", f"頭の要約の札の押した先が面に無い（{a.attrs.get('href')}）: …{a.text()[:24]}…")
+        elif not any(ext_title(x) for x in to.walk()):
+            r.ng("出どころ", f"頭の要約の札の押した先（{a.attrs.get('href')}）に、出どころのリンクが無い: …{a.text()[:24]}…")
+
 
 def check_tone(art: Node, head: dict, r: Report) -> None:
     def skip(n: Node) -> bool:

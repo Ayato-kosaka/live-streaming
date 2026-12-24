@@ -556,22 +556,21 @@ CLEO = [f"{BUS}@2340#place", f"{SL}@905#place", f"{HEAT}@2500#fact"]
 ORACLE = [f"{SL}@965#place", f"{SL}@1140#fact"]
 FATNAS = [f"{NEXT}@390#place", f"{SUN}@1630#move", f"{SUN}@1935#fact", f"{SUN}@1690#quote"]
 STARS = [f"{NEXT}@700#fact", f"{NEXT}@760#quote"]
-DATES = [f"{DATE}@95#food", f"{NEXT}@555#price", f"{NEXT}@580#price", f"{NEXT}@1280#caution"]
 OLIVES = [f"{NEXT}@640#price", f"{NEXT}@650#caution", f"{NEXT}@840#food", f"{NEXT}@1180#fact"]
 
 went(see, "saltpools", LAKE, f"{SW}@455#quote")
 went(see, "aghurmi", ORACLE, f"{SL}@965#place")
 went(see, "cleopatra", CLEO, f"{BUS}@2340#place")
-went(see, "fatnas", FATNAS[:3], f"{NEXT}@390#place")
+went(see, "fatnas", FATNAS[:3], f"{SUN}@1935#fact")
 
 went(todos, "saltpool", LAKE, f"{SW}@455#quote")
 went(todos, "oracle", ORACLE, f"{SL}@965#place")
 went(todos, "cleopatra", CLEO, f"{BUS}@2340#place")
 went(todos, "fatnas", FATNAS, f"{SUN}@1690#quote")
 went(todos, "camp", STARS, f"{NEXT}@700#fact")
-went(todos, "dates", DATES, f"{DATE}@95#food")
+went(todos, "dates", [f"{DATE}@95#food"], f"{DATE}@95#food")
 
-went(eat_items, "dates", DATES, f"{DATE}@95#food")
+went(eat_items, "dates", [f"{DATE}@95#food"], f"{DATE}@95#food")
 went(eat_items, "olives", OLIVES, f"{NEXT}@840#food")
 went(eat_items, "juice", [f"{FOOD}@1490#food", f"{SUN}@1805#food", f"{SUN}@1930#food"], f"{SUN}@1805#food")
 went(eat_items, "feteer", [f"{DATE}@1410#food"], f"{DATE}@1410#food")
@@ -661,9 +660,9 @@ compose = {
         "todo/fatnas": {"story": {"text": "夕日の席は、水辺に決めました。川は少し臭かったけれど、この場所がとても気に入りました。",
                                   "facts": [f"{SUN}@1630#move", f"{SUN}@1935#fact"]}},
         "todo/camp": {"story": {"text": "砂漠の星は見えましたが、思っていた教科書のような星空ではなく、月が明るかったです。", "facts": [f"{NEXT}@700#fact"]}},
-        "todo/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。店先のデーツは、全部ゴリゴリ洗ってから食べました。",
+        "todo/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。5月11日に店先で買ったデーツは、全部ゴリゴリ洗ってから食べました。",
                                  "facts": [f"{DATE}@95#food", f"{NEXT}@1280#caution"]}},
-        "eat/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。1kgで75円ほど、500gなら50円ほどでした。",
+        "eat/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。5月11日に買ったデーツは、1kgで75円ほど、500gなら50円ほどでした。",
                                 "facts": [f"{DATE}@95#food", f"{NEXT}@555#price", f"{NEXT}@580#price"]}},
         "eat/olives": {"story": {"text": "瓶入りのオリーブは、あまり美味しくなくて、トルコのほうが美味しいと感じました。蓋が壊れていて、傾けると中の液体が全部出てきます。",
                                  "facts": [f"{NEXT}@840#food", f"{NEXT}@650#caution"]}},

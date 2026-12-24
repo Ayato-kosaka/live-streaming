@@ -3379,8 +3379,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/bulgaria-sofia-went.ts",
-    "line": 259,
-    "sec": "259行目"
+    "line": 278,
+    "sec": "278行目"
    }
   ]
  },
@@ -3403,7 +3403,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/bulgaria-sofia.ts",
-    "line": 352,
+    "line": 417,
     "sec": "id: banitsa"
    }
   ]
@@ -3818,18 +3818,18 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    },
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    },
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    }
   ]
  },
@@ -3853,8 +3853,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    }
   ]
  },
@@ -3971,8 +3971,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/bulgaria-sofia-went.ts",
-    "line": 276,
-    "sec": "276行目"
+    "line": 295,
+    "sec": "295行目"
    }
   ]
  },
@@ -4035,8 +4035,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/bulgaria-sofia-went.ts",
-    "line": 276,
-    "sec": "276行目"
+    "line": 295,
+    "sec": "295行目"
    }
   ]
  },

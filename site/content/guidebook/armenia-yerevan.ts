@@ -1028,7 +1028,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.140305,
      "lon": 44.538147
     },
-    "line": "中心から4.7km"
+    "line": "中心から直線で約4.7km"
    },
    {
     "id": "opera",
@@ -1073,7 +1073,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2026-04-25",
+     "date": "2026-05-19",
      "scene": {
       "v": "2u4HfAvQdsI",
       "t": 200,
@@ -1396,7 +1396,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.161597,
      "lon": 44.478547
     },
-    "line": "中心から3.4km"
+    "line": "中心から直線で約3.4km"
    },
    {
     "id": "garni",
@@ -1447,7 +1447,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.112341,
      "lon": 44.730219
     },
-    "line": "中心から20km"
+    "line": "中心から直線で約20km"
    },
    {
     "id": "geghard",
@@ -1493,7 +1493,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.140327,
      "lon": 44.81839
     },
-    "line": "中心から26km"
+    "line": "中心から直線で約26km"
    },
    {
     "id": "symphony",
@@ -1544,7 +1544,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.115054,
      "lon": 44.741141
     },
-    "line": "中心から21km"
+    "line": "中心から直線で約21km"
    },
    {
     "id": "etchmiadzin",
@@ -1595,7 +1595,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.16184,
      "lon": 44.291116
     },
-    "line": "中心から19km"
+    "line": "中心から直線で約19km"
    },
    {
     "id": "hripsime",
@@ -1641,7 +1641,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.16698,
      "lon": 44.309558
     },
-    "line": "中心から17km"
+    "line": "中心から直線で約17km"
    },
    {
     "id": "zvartnots",
@@ -1697,7 +1697,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.160031,
      "lon": 44.336343
     },
-    "line": "中心から15km"
+    "line": "中心から直線で約15km"
    },
    {
     "id": "khorvirap",
@@ -1743,7 +1743,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 39.878388,
      "lon": 44.57635
     },
-    "line": "中心から34km"
+    "line": "中心から直線で約34km"
    },
    {
     "id": "sevanavank",
@@ -1804,7 +1804,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 40.563984,
      "lon": 45.010808
     },
-    "line": "中心から60km"
+    "line": "中心から直線で約60km"
    },
    {
     "id": "noravank",
@@ -1862,7 +1862,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "lat": 39.684823,
      "lon": 45.233039
     },
-    "line": "中心から82km"
+    "line": "中心から直線で約82km"
    }
   ],
   "far": [
@@ -2098,9 +2098,9 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-04-21",
      "scene": {
-      "v": "YFxoJhKOasQ",
-      "t": 3300,
-      "date": "2026-05-22"
+      "v": "k-3fN6Ynsok",
+      "t": 5200,
+      "date": "2026-04-21"
      },
      "story": [
       "スーパーでは、ラヴァシュを1枚ずつ量り売りで買えます。パンがおいしくて、毎日のようにスーパーで買って食べていました。街のパン屋では、ラヴァシュを機械を使って伸ばして焼いていました。"
@@ -4071,6 +4071,6 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-11-23",
  "updated": "2026-12-24",
- "hash": "49e96a5ac21182bd"
+ "hash": "cf82954ade068fef"
 }
 /* END GUIDE */;

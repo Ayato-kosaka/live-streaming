@@ -2267,14 +2267,6 @@
    "went": {
     "facts": [
      {
-      "id": "5cWmE-KqHLA@14310#place",
-      "ref": "04-25 3:58:30",
-      "video": "5cWmE-KqHLA",
-      "t": 14310,
-      "kind": "place",
-      "url": "https://www.youtube.com/watch?v=5cWmE-KqHLA&t=14310s"
-     },
-     {
       "id": "2u4HfAvQdsI@200#place",
       "ref": "05-19 0:03:20",
       "video": "2u4HfAvQdsI",
@@ -3723,10 +3715,10 @@
      ]
     },
     "scene": {
-     "id": "YFxoJhKOasQ@3300#quote",
-     "video": "YFxoJhKOasQ",
-     "t": 3300,
-     "url": "https://www.youtube.com/watch?v=YFxoJhKOasQ&t=3300s"
+     "id": "k-3fN6Ynsok@5200#food",
+     "video": "k-3fN6Ynsok",
+     "t": 5200,
+     "url": "https://www.youtube.com/watch?v=k-3fN6Ynsok&t=5200s"
     }
    },
    {

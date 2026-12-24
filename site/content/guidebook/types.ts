@@ -7,6 +7,9 @@ import type { IconName } from "@/components/ui/icons";
  *
  *   表紙 → 目次 → どんな街 → やりたいことN選 → 見たい → 食べたい → 買いたい → 基本情報
  *
+ * 目次のすぐ下に要約の4枚（行き方・何日いる？・お金・治安）が入るのは、`basics.guides` に `days` の窓を持つ街だけ
+ * （`docs/adr/0129`。条件は `heading.ts` の `hasDays`）。持たない街は、前の4枚が基本情報の頭に在る。
+ *
  * 部品は `components/guidebook/`。**街ごとの字は1つもそちらに書かない**——ここの形を満たせば、
  * どの街も同じ面になる。
  *
@@ -267,7 +270,7 @@ export type Guide = {
   icon: IconName;
   title: string;
   lead: string;
-  /** 本文の段落。見出しつき */
+  /** 本文の段落。見出しつき（「何日いる？」の窓は「1日目」。無ければ空） */
   parts: { h: string; text: string }[];
   /** ことばの一覧（ひとこと現地語だけ） */
   words?: { local: Local; jp: string }[];
@@ -276,7 +279,14 @@ export type Guide = {
   went?: Went;
 };
 
-/** 基本情報の頭の4枚。押すと `to` へ（窓の id か、面の中の錨） */
+/**
+ * 要約の4枚。押すと `to` へ（窓の id か、面の中の錨）。**置き場と中身は街で2つ**（`docs/adr/0129`）:
+ *
+ * | 街 | 置き場 | `id` の順 | `to` |
+ * | --- | --- | --- | --- |
+ * | `days` の窓を持つ | 目次のすぐ下 | `access` `days` `budget` `safety` | `#guide-airport` `#guide-days` `#budget` `#guide-safety` |
+ * | 持たない | 基本情報の頭 | 旬の季節・治安・予算・移動 | 街ごと |
+ */
 export type Summary = {
   id: string;
   icon: IconName;
@@ -295,7 +305,7 @@ export type BudgetRow = { label: string; what: string; eur: [number, number]; sr
  */
 export type BudgetDay = { label: string; parts: { label: string; yen: number; at: Scene }[] };
 
-/** 小さな出費の目安（現地のお金と円。外の出どころ） */
+/** お金の目安の1行（外の出どころ）。`local` は単位まで書いた字（「18ラリ」。街の通貨でない額は元の通貨のまま「25ユーロ」）、`yen` は「1,120円」 */
 export type BudgetExtra = { label: string; local: string; yen: string; src: Src[] };
 
 export type Climate = {
@@ -369,7 +379,7 @@ export type Guidebook = {
   basics: {
     summary: Summary[];
     guides: Guide[];
-    /** 季節の窓（旬の季節の札から開く。行事も入る） */
+    /** 季節の窓（行事も入る）。開く札は、要約の「旬の季節」。`days` を持つ街では実用ガイドの並びの終わり */
     season: Guide;
     budget: {
       rows: BudgetRow[];

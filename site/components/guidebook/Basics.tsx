@@ -2,16 +2,21 @@ import type { ReactNode } from "react";
 
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/Icon";
+import { hasDays } from "@/content/guidebook/heading";
 import type { Guide, Guidebook } from "@/content/guidebook/types";
 
+import { SumCards } from "./HeadSum";
 import Sheet from "./Sheet";
 import { WentBox } from "./Videos";
-import { Ext, MapsLink, Sec, SrcLine, jpDate, sheetId } from "./parts";
+import { Ext, MapsLink, Sec, SrcLine, jpDate, readingOf, sheetId, tsu } from "./parts";
 
 /**
  * 8 基本情報。**上から、要約の4枚 → 旅の実用ガイド（押すと窓）→ 1日の予算・持ち物・気候 → 困ったとき。**
  * 前の面は17件を1つの畳みに入れていた。読む人が探すのは「いくら」「どう動く」「危なくないか」なので、
  * その答えを先に4枚で見せて、詳しくは窓に入れる。
+ *
+ * **「何日いる？」の窓を持つ街（`hasDays`）は、要約の4枚が目次のすぐ下に在る**（`HeadSum.tsx`・`docs/adr/0129`）。ここには出さず、
+ * 4枚から外れた「季節」の窓の札を実用ガイドの並びの終わりに足す（札が無いと、季節の窓を開く所がどこにも無くなる）
  */
 export default function Basics({ g, n, article }: { g: Guidebook; n: number; article?: { href: string; title: string } }) {
   const b = g.basics;
@@ -23,24 +28,20 @@ export default function Basics({ g, n, article }: { g: Guidebook; n: number; art
   const hiMax = Math.max(...b.climate.months.map((m) => m.hi));
   const loMin = Math.min(...b.climate.months.map((m) => m.lo));
   const span = hiMax - loMin;
+  const head = hasDays(g);
+  const extras = b.budget.extras ?? [];
+  const days = b.budget.days ?? [];
+  /* 日ごとの表（1日ぶんの目安か、あやとの1日）が在るか。無い街の表は「1日」の額ではない */
+  const daily = b.budget.rows.length > 0 || days.length > 0;
+  const spent = daily || extras.length > 0 || b.budget.tips.length > 0 || !!b.budget.note || !!article;
+  const guides = head ? [...b.guides, b.season] : b.guides;
   return (
     <Sec id="basics" n={n} icon="info" title="行く前に知っておくこと">
-      <ul className="gb-sum">
-          {b.summary.map((s) => (
-            <li key={s.id}>
-              <a href={s.to}>
-                <Icon name={s.icon} size={28} />
-                <span className="gb-sum-l">{s.label}</span>
-                <b>{s.value}</b>
-                <i>{s.lead}</i>
-              </a>
-            </li>
-          ))}
-        </ul>
+      {!head && <SumCards g={g} />}
 
       <h3 className="gb-sub">旅の実用ガイド</h3>
       <ul className="gb-guides">
-        {b.guides.map((x) => (
+        {guides.map((x) => (
           /* `#words` は前の面（`/bulgaria#words`）の錨。札に持たせて、移った先でも同じ所に着く */
           <li key={x.id} id={x.id === "words" ? "words" : undefined}>
             <a href={`#${sheetId("guide", x.id)}`}>
@@ -53,48 +54,23 @@ export default function Basics({ g, n, article }: { g: Guidebook; n: number; art
       </ul>
 
       <div className="gb-budget" id="budget">
-        <h3 className="gb-sub">
-          <Icon name="wallet" size={20} />
-          1日の予算
-        </h3>
-        {b.budget.days && b.budget.days.length > 0 && <Days g={g} />}
-        {b.budget.extras && b.budget.extras.length > 0 && (
-          <Ext>
-            <table className="gb-table">
-              <caption>乗り物と小さな出費の目安</caption>
-              <thead>
-                <tr>
-                  <th scope="col">何に</th>
-                  <th scope="col">{g.rate.unit}</th>
-                  <th scope="col">円</th>
-                </tr>
-              </thead>
-              <tbody>
-                {b.budget.extras.map((x) => (
-                  <tr key={x.label}>
-                    <th scope="row">
-                      <b>{x.label}</b>
-                    </th>
-                    <td>{x.local.replace(g.rate.unit, "")}</td>
-                    <td>{x.yen.replace(/円$/, "")}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {b.budget.rate && <p className="gb-note">{b.budget.rate}</p>}
-            <SrcLine src={dedupe([...b.budget.extras.flatMap((x) => x.src), ...(b.budget.rateSrc ?? [])])} of="小さな出費の目安" />
-          </Ext>
+        {/* 中身の無い街（表も記事も無い）は見出しを出さない。要約の札の行き先（#budget）には、円に直したレートの1文だけが残る */}
+        {spent ? (
+          <h3 className="gb-sub">
+            <Icon name="wallet" size={20} />
+            {head ? "お金の目安" : "1日の予算"}
+          </h3>
+        ) : (
+          b.budget.rate && (
+            <Ext>
+              <p className="gb-note">{b.budget.rate}</p>
+              <SrcLine src={b.budget.rateSrc ?? []} of="円に直したレート" />
+            </Ext>
+          )
         )}
-        {article && (
-          <a className="gb-live gb-article" href={article.href}>
-            <Icon name="coin" size={24} />
-            <span>
-              {article.title}
-              <i>あやとが払った額を、品ごとに</i>
-            </span>
-            <Icon name="right" size={14} />
-          </a>
-        )}
+        {days.length > 0 && <Days g={g} />}
+        {/* 1日の額が先、品ごとの目安が後（1日いくらを知りたくて来る人の答えを、表の下に沈めない） */}
+        {b.budget.rows.length > 0 && extras.length > 0 && <h4 className="gb-h4">1日にかかるお金</h4>}
         {b.budget.rows.length > 0 && (
           <table className="gb-table">
             <caption>
@@ -128,8 +104,49 @@ export default function Basics({ g, n, article }: { g: Guidebook; n: number; art
             </tfoot>
           </table>
         )}
+        {extras.length > 0 && (daily || !head) && <h4 className="gb-h4">{head ? "乗り物・入場料の目安" : "乗り物と小さな出費の目安"}</h4>}
+        {extras.length > 0 && (
+          <Ext>
+            <table className="gb-table">
+              {/* 表の題は、すぐ上の見出しが言っている。読み上げにだけ渡す */}
+              <caption className="sr-only">{head ? "かかるお金の目安" : "乗り物と小さな出費の目安"}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">何に</th>
+                  <th scope="col">{g.rate.unit}</th>
+                  <th scope="col">円</th>
+                </tr>
+              </thead>
+              <tbody>
+                {extras.map((x) => (
+                  <tr key={x.label}>
+                    <th scope="row">
+                      <b>{x.label}</b>
+                    </th>
+                    <td>{x.local.replace(g.rate.unit, "")}</td>
+                    <td>{x.yen.replace(/円$/, "")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {b.budget.rate && <p className="gb-note">{b.budget.rate}</p>}
+            <SrcLine src={dedupe([...extras.flatMap((x) => x.src), ...(b.budget.rateSrc ?? [])])} of={head ? "お金の目安" : "小さな出費の目安"} />
+          </Ext>
+        )}
+        {/* 日ごとの表が在る街は、話もその箱の中（`Days`） */}
+        {!days.length && b.budget.note && <WentBox w={b.budget.note} of="払った額" label={null} />}
+        {article && (
+          <a className="gb-live gb-article" href={article.href}>
+            <Icon name="coin" size={24} />
+            <span>
+              {article.title}
+              <i>あやとが払った額を、品ごとに</i>
+            </span>
+            <Icon name="right" size={14} />
+          </a>
+        )}
         {b.budget.tips.length > 0 && (
-          <Fold title="安く済ませるコツ" note={`${b.budget.tips.length}つ`}>
+          <Fold title="安く済ませるコツ" note={tsu(b.budget.tips.length)}>
             <ul className="gb-tips">
               {b.budget.tips.map((t, i) => (
                 <li key={i}>
@@ -238,7 +255,7 @@ function GuideSheet({ x }: { x: Guide }) {
             {x.words.map((w) => (
               <li key={w.local.text}>
                 <b lang={w.local.lang}>{w.local.text}</b>
-                <i>{[w.local.roman, w.local.kana].filter(Boolean).join("／")}</i>
+                <i>{readingOf(w.local)}</i>
                 <span>{w.jp}</span>
               </li>
             ))}
@@ -264,9 +281,15 @@ function Days({ g }: { g: Guidebook }) {
   });
   const total = (d: (typeof days)[number]) => d.parts.reduce((a, p) => a + p.yen, 0);
   const note = g.basics.budget.note;
+  /* いつの額か。場面の日付から（前は「2026年10月」を字で書いていて、ほかの街にも同じ月が出るところだった） */
+  const months = [...new Set(parts.map((p) => p.at.date.slice(0, 7)))].sort();
+  const ym = (s: string, y = true) => `${y ? `${Number(s.slice(0, 4))}年` : ""}${Number(s.slice(5))}月`;
+  const first = months[0];
+  const last = months[months.length - 1];
+  const when = first === last ? ym(first) : `${ym(first)}〜${ym(last, first.slice(0, 4) !== last.slice(0, 4))}`;
   const body = (
     <table className="gb-table is-days">
-      <caption>あやとが払った額（2026年10月）</caption>
+      <caption>あやとが払った額（{when}）</caption>
       <thead>
         <tr>
           <th scope="col">何に</th>

@@ -78,24 +78,43 @@
     },
     "todo/xmas": {
       "card": "xmas-market",
-      "facts": ["zDHHuafmP1A@10320#caution", "zDHHuafmP1A@11050#food", "aGOz5otlEs8@1170#food", "aGOz5otlEs8@1230#place"],
+      "facts": ["zDHHuafmP1A@10320#caution", "zDHHuafmP1A@11050#food", "aGOz5otlEs8@1170#food", "aGOz5otlEs8@1230#place", "tr_YBmyLGUc@750#fact", "tr_YBmyLGUc@7200#food", "tr_YBmyLGUc@7260#caution", "tr_YBmyLGUc@7290#price", "tr_YBmyLGUc@10260#price", "tr_YBmyLGUc@10380#caution"],
       "scene": "zDHHuafmP1A@11050#food",
       "story": [
         {
-          "text": "開いた初日の夜は準備が間に合っておらず、ホットチョコの店は閉まっていました。昼に通ると、ソーセージの屋台とツリーの飾りがよく見えました。",
+          "text": "開いた初日の夜は準備が間に合っておらず、ホットチョコの店は閉まっていました。11月17日の昼に通ると、ソーセージの屋台とツリーの飾りがよく見えました。",
           "facts": ["zDHHuafmP1A@10320#caution", "aGOz5otlEs8@1170#food", "aGOz5otlEs8@1230#place"]
+        },
+        {
+          "text": "11月20日、ブルガリア最後の日は、国で1番大きいというマーケットへ。ノンアルと何回も言って買った3ユーロのホットワインは、匂いも味もアルコール入りでした。5ユーロのメリーゴーランドは大人気で、列は1時間半ほどと分かりました。",
+          "facts": ["tr_YBmyLGUc@750#fact", "tr_YBmyLGUc@7200#food", "tr_YBmyLGUc@7260#caution", "tr_YBmyLGUc@7290#price", "tr_YBmyLGUc@10260#price", "tr_YBmyLGUc@10380#caution"]
         }
       ],
-      "article": "xmas"
+      "article": "xmas-hotwine"
+    },
+    "todo/mehana": {
+      "facts": ["aGOz5otlEs8@5675#caution", "aGOz5otlEs8@5890#caution"],
+      "scene": "aGOz5otlEs8@5675#caution",
+      "story": [
+        {
+          "text": "行こうとしたブルガリア料理の店は昼休憩で、営業は11時から15時と17時から20時半。Googleマップでは開いている表示で、中休みが反映されていませんでした。",
+          "facts": ["aGOz5otlEs8@5675#caution", "aGOz5otlEs8@5890#caution"]
+        }
+      ],
+      "article": "nevsky"
     },
     "see/zhenski-pazar": {
       "card": "zhenski-pazar",
-      "facts": ["jnKVIXn4qQs@1175#place", "jnKVIXn4qQs@1350#fact", "jnKVIXn4qQs@1500#fact", "jnKVIXn4qQs@1800#quote", "jnKVIXn4qQs@1920#fact", "2EKBYEnv850@480#place", "aGOz5otlEs8@6005#place"],
+      "facts": ["jnKVIXn4qQs@1175#place", "jnKVIXn4qQs@1350#fact", "jnKVIXn4qQs@1500#fact", "jnKVIXn4qQs@1530#price", "jnKVIXn4qQs@1800#quote", "jnKVIXn4qQs@1920#fact", "2EKBYEnv850@480#place", "aGOz5otlEs8@6005#place"],
       "scene": "jnKVIXn4qQs@1800#quote",
       "story": [
         {
           "text": "紅茶やスパイスが瓶で量り売りされていて、お土産屋の並びは想像以上でした。北マケドニアやアルバニアの市場より清潔だと感じました。",
           "facts": ["jnKVIXn4qQs@1350#fact", "jnKVIXn4qQs@1800#quote", "jnKVIXn4qQs@1500#fact"]
+        },
+        {
+          "text": "奥のケバブ屋のチキンケバブは、ミディアムで3ユーロ、600円ぐらいでした。",
+          "facts": ["jnKVIXn4qQs@1530#price"]
         }
       ],
       "article": "yogurt"
@@ -103,10 +122,10 @@
     "see/serdica": {
       "card": "serdica",
       "facts": ["jnKVIXn4qQs@3810#place", "2EKBYEnv850@5050#fact", "2EKBYEnv850@5070#quote"],
-      "scene": "2EKBYEnv850@5050#fact",
+      "scene": "jnKVIXn4qQs@3810#place",
       "story": [
         {
-          "text": "地下道に入ると、急にローマ時代の遺跡が現れます。セルディカは、ソフィアの元の名前です。",
+          "text": "温泉かと思った石の遺構は、古代ローマの街セルディカの遺跡でした。セルディカは、ソフィアの元の名前です。11月16日は、地下道に入ると、急にローマ時代の遺跡が現れました。",
           "facts": ["2EKBYEnv850@5050#fact", "jnKVIXn4qQs@3810#place"]
         }
       ],
@@ -128,19 +147,19 @@
       "scene": "aGOz5otlEs8@2290#quote",
       "story": [
         {
-          "text": "大きくてかっこいい大聖堂。中は画面いっぱいのシャンデリアで、正教会では珍しいステンドグラスもありました。",
-          "facts": ["aGOz5otlEs8@2225#place", "aGOz5otlEs8@2290#quote", "aGOz5otlEs8@2370#fact"]
+          "text": "大きくてかっこいい大聖堂。中は画面いっぱいのシャンデリアで、正教会では珍しいステンドグラスもありました。2階は入口が閉じていて、上がれませんでした。",
+          "facts": ["aGOz5otlEs8@2225#place", "aGOz5otlEs8@2290#quote", "aGOz5otlEs8@2370#fact", "aGOz5otlEs8@2650#caution"]
         }
       ],
       "article": "nevsky"
     },
     "see/vitosha-blvd": {
-      "facts": ["2EKBYEnv850@5310#place", "2EKBYEnv850@5470#fact", "2EKBYEnv850@6465#quote"],
+      "facts": ["2EKBYEnv850@5310#place", "2EKBYEnv850@5470#fact", "2EKBYEnv850@6370#price", "2EKBYEnv850@6465#quote"],
       "scene": "2EKBYEnv850@6465#quote",
       "story": [
         {
-          "text": "聖ネデリャ教会の前から始まる歩行者の通り。路面の店が並び、何でもそろう商店街のようでした。",
-          "facts": ["2EKBYEnv850@5310#place", "2EKBYEnv850@5470#fact", "2EKBYEnv850@6465#quote"]
+          "text": "聖ネデリャ教会の前から始まる歩行者の通り。路面の店が並び、何でもそろう商店街のようでした。チキンケバブが900円で、結構高いと感じました。",
+          "facts": ["2EKBYEnv850@5310#place", "2EKBYEnv850@5470#fact", "2EKBYEnv850@6465#quote", "2EKBYEnv850@6370#price"]
         }
       ],
       "article": "hotspring"
@@ -180,12 +199,12 @@
       "article": "banitsa"
     },
     "eat/musaka": {
-      "facts": ["aGOz5otlEs8@6005#place", "aGOz5otlEs8@6155#price", "aGOz5otlEs8@6245#price", "aGOz5otlEs8@6370#food", "aGOz5otlEs8@6525#quote"],
+      "facts": ["aGOz5otlEs8@6005#place", "aGOz5otlEs8@6065#price", "aGOz5otlEs8@6155#price", "aGOz5otlEs8@6245#price", "aGOz5otlEs8@6370#food", "aGOz5otlEs8@6525#quote"],
       "scene": "aGOz5otlEs8@6370#food",
       "story": [
         {
-          "text": "女性市場の中の「ピストル36」で、3ユーロのムサカ。肉じゃがの分厚いオムレツのような味でした。",
-          "facts": ["aGOz5otlEs8@6005#place", "aGOz5otlEs8@6245#price", "aGOz5otlEs8@6370#food"]
+          "text": "女性市場の中の「ピストル36」で、3ユーロのムサカ。肉じゃがの分厚いオムレツのような味でした。お惣菜は100g単位の値段で、4ユーロぐらいのお任せで頼みました。",
+          "facts": ["aGOz5otlEs8@6005#place", "aGOz5otlEs8@6065#price", "aGOz5otlEs8@6155#price", "aGOz5otlEs8@6245#price", "aGOz5otlEs8@6370#food"]
         }
       ],
       "article": "nevsky"
@@ -203,12 +222,12 @@
       "article": "xmas"
     },
     "eat/mekitsa": {
-      "facts": ["KjB_aBsTIf0@2280#food", "KjB_aBsTIf0@2640#caution", "KjB_aBsTIf0@2700#quote"],
+      "facts": ["KjB_aBsTIf0@2280#food", "KjB_aBsTIf0@2640#caution", "KjB_aBsTIf0@2700#quote", "KjB_aBsTIf0@6750#price"],
       "scene": "KjB_aBsTIf0@2700#quote",
       "story": [
         {
-          "text": "揚げパン専門店で、目の前で揚げてもらった蜂蜜ナッツのメキツァ。蜂蜜がデロンデロンで、奥から給食の揚げパンの味がしました。",
-          "facts": ["KjB_aBsTIf0@2280#food", "KjB_aBsTIf0@2640#caution", "KjB_aBsTIf0@2700#quote"]
+          "text": "揚げパン専門店で、目の前で揚げてもらった蜂蜜ナッツのメキツァ。蜂蜜がデロンデロンで、奥から給食の揚げパンの味がしました。コーヒーと合わせて900円ほどです。",
+          "facts": ["KjB_aBsTIf0@2280#food", "KjB_aBsTIf0@2640#caution", "KjB_aBsTIf0@2700#quote", "KjB_aBsTIf0@6750#price"]
         }
       ],
       "article": "mekitsa"
