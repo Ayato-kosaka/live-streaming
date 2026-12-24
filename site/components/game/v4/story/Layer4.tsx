@@ -911,7 +911,10 @@ export default function Layer4(host: StoryHostFace4) {
   const hintOpt = { name: (f: string) => foodName4(f, names), now: now4(), done: story?.done, city: cityName, back: tripBack(view?.travel ?? null, now4()) };
   /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
      言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
-  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);
+  const startsHere = (st: StepNow | null | undefined): st is StepNow => !!st && bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);
+  /* 帯の手順の代わりに指している、物語の手順（無ければ null）。補足はこの手順のものを出すので、押して始めるのもこの手順にする
+     （前は補足だけが替わり、押すと帯の手順の側を見ていた。「ここを押すと、受け取れます」の行を押しても何も起きなかった） */
+  const subSt: StepNow | null = !story || lead || full || lmWait ? null : veil ? (veil.kind === "step" ? veil.st : null) : trip ? (trip.kind === "step" ? trip.st : null) : pet ? pet : (story.lack?.st ?? null);
   /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
      物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
   const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
@@ -945,9 +948,10 @@ export default function Layer4(host: StoryHostFace4) {
   const subbed = sub && bandSt ? bandSt.chapter : null;
   const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c)) : [];
   /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
+  const stepOfChoice = (id: string): StepNow | null => (sub && id === subbed ? subSt : (story?.open.find((x) => x.chapter === id) ?? null));
   const hintOfChoice = (c: FollowChoice) => {
     if (sub && c.id === subbed) return sub.hint;
-    const st = story?.open.find((x) => x.chapter === c.id);
+    const st = stepOfChoice(c.id);
     return st ? hintOf(st, hintOpt) : null;
   };
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
@@ -956,7 +960,8 @@ export default function Layer4(host: StoryHostFace4) {
     if (leveling) return hostRef.current.open("daily");
     /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、…」。
        決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
-    if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
+    const go = plain ? bandSt : subSt;
+    if (startsHere(go)) return begin({ kind: "step", st: go });
     /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
     setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
     asked.current = true;
@@ -1023,8 +1028,8 @@ export default function Layer4(host: StoryHostFace4) {
             onFollow={(id) => {
               writeFollow(id);
               /* 選んだ物語の次が、どこでもできる手順なら、そのまま始める（一覧の行の補足「ここを押すと、どこでもできます」） */
-              const st = story?.open.find((x) => x.chapter === id);
-              if (st && startsHere(st)) return begin({ kind: "step", st });
+              const st = stepOfChoice(id);
+              if (startsHere(st)) return begin({ kind: "step", st });
               open(null);
               asked.current = true;
               setRouteN((n) => n + 1);

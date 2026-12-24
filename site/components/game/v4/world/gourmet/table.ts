@@ -12,7 +12,10 @@ export const AIR4 = {
   sound: 650,
   scent: 550,
   bell: 330,
+  /** 扉の前（立つ点から）。ここまで来たら、画を店の正面に収め、ひとことを出す */
   door: 110,
+  /** 同じ匂いが、濃いまま流れている長さ（秒。過ぎたら薄れる） */
+  wear: 14,
   /** 絵を置く・片づける近さ */
   build: 820,
   drop: 1000,
@@ -113,21 +116,11 @@ export function look4(at: string, rare: boolean): Look4 {
 /** 店か屋台の置き場（`at` の字から。無い字は null） */
 export const placeAt4 = (at: string) => SHOPS4.find((s) => s.at === at) ?? CARTS4.find((c) => c.at === at) ?? null;
 
-/** 席に着いたときの部屋の色（店ごと。屋台は外の席なので無い） */
-export const ROOM4: Readonly<Record<string, { wall: number; trim: number; floor: number }>> = {
-  sufllaqe: { wall: 0xf6dfb5, trim: 0x8d4fb5, floor: 0xb67a44 },
-  byrek: { wall: 0xf7dcae, trim: 0xd9583a, floor: 0xb8763f },
-  gjelltore: { wall: 0xf3e3bd, trim: 0x3f8a5c, floor: 0xa86d3d },
-  kosmos: { wall: 0xf4d3a2, trim: 0xb9492f, floor: 0x9d6337 },
-  panpan: { wall: 0xf6e2b8, trim: 0x3a69c4, floor: 0xb27a45 },
-  doner: { wall: 0xf5d2a0, trim: 0xb8622b, floor: 0x96592f },
-  chorba: { wall: 0xe9dfc8, trim: 0x3b6fc0, floor: 0xa06c40 },
-  cafe: { wall: 0xf3e6c4, trim: 0x1f9a98, floor: 0xb58049 },
-  banitsa: { wall: 0xfbe6a8, trim: 0xd89a2c, floor: 0xb87d42 },
-  mekitsa: { wall: 0xfbdde2, trim: 0xd9628f, floor: 0xb8804c },
-  papanasi: { wall: 0xefe0f4, trim: 0x8a5ac2, floor: 0xad7645 },
-  musaka: { wall: 0xf2e5c0, trim: 0x2c977f, floor: 0xa9703c },
+/** 店の足元の広さ（`reach.ts` が読む）。もとからある建物の1階の店は、間口の半分だけ（隣の扉の前まで取らない） */
+export const footOf4 = (at: string, foot: readonly [number, number]): { at: readonly [number, number]; w: number; d: number } => {
+  const l = look4(at, false);
+  return at.startsWith("cart:") ? { at: foot, w: l.w, d: 30 } : { at: foot, w: l.w > 120 ? l.w * 0.5 : l.w, d: 38 };
 };
 
-/** 席の寸法（扉の前の立つ所から測る）。`me` 主人公・`table` 机・`plate` 皿の幅・`desk` 机の背・`front` 部屋の手前のふち */
-export const SEAT4 = { w: 154, h: 118, front: 20, me: -30, table: 26, plate: 48, desk: 44 } as const;
+/** 席の寸法（扉の前の立つ所から測る）。`me` 主人公・`table` 机・`plate` 皿の幅・`desk` 机の背・`front` 画に入れる手前のふち・`h` 画に入れる背 */
+export const SEAT4 = { w: 134, h: 116, front: 16, me: -30, table: 27, plate: 42, desk: 44 } as const;

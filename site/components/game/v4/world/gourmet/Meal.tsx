@@ -1,14 +1,17 @@
 "use client";
 
 /**
- * **店に入って、席に着き、食べながら答え、写真を撮って、店を出る。**（VU-95 の段5〜9）
+ * **店に入って、席に着き、料理を撮り、食べながら店の人に答えて、店を出る。**（VU-95 の段5〜9）
  *
- * 島の景色のまま進む（全画面の板を開かない）。問いの進め方は `useAsk4`（時計・選び・送る）、星は口が決める（V-C05-11）
+ * 島の景色のまま進む（板を開かない）。後ろに見えるのは、いま入ったその店の、開いた扉と灯り。店の人は扉の奥から吹き出しで聞き、
+ * 答えは皿のまわりの木札。答えるたびに**先に体と皿が返す**（ひと口食べて、皿の中身が減る）。問いの進め方は `useAsk4`
+ * （時計・選び・送る）、星は口が決める（V-C05-11）
  */
 
 import { useEffect, useRef, useState } from "react";
 import type { Body4, Res4, View4 } from "../../api4";
 import { mediaPic4 } from "../../pics";
+import { InnerBack4 } from "../../ui/inner4";
 import { brName4 } from "../../ui/ItemCell4";
 import { whyPlace4 } from "../../screens/place/facility4";
 import { eateryOf, type Ask4, type Dined4 } from "../../screens/place/fields4";
@@ -24,20 +27,17 @@ import { useTick4 } from "../World4";
 import { room4, type Room4 } from "./room";
 import { mark4, puffs4 } from "./shop";
 import type { Open4 } from "./store";
-import { SEAT4 } from "./table";
+import { DISH4, SEAT4 } from "./table";
 
-/** 段: 席に着く・食べながら答える・撮る・写真になる・名前と星・店を出る */
-type Step = "sit" | "eat" | "shoot" | "print" | "show" | "out";
+/** 段: 席に着く・撮る・写真になる・食べながら答える・平らげる・名前と星・店を出る */
+type Step = "sit" | "shoot" | "print" | "eat" | "last" | "show" | "out";
 
-/** 撮らずに待ったとき、ひとりでにシャッターが切れるまで（秒） */
-const AUTO_SHOT = 2;
 /** 白く光って、写真に固まるまで（ミリ秒） */
-const PRINT_MS = 900;
+const PRINT_MS = 1250;
+/** 最後のひと口から、名前と星まで（ミリ秒） */
+const LAST_MS = 1150;
 /** 名前と星を見せておく長さ（ミリ秒。初めての料理は、思い出の1行のぶん長い。押せば進む） */
 const SHOW_MS = { first: 6200, again: 2600 } as const;
-/** この字数を超える選択肢は、横に2マス使う */
-const LONG = 18;
-
 /** `2026-09-03` → 2026年9月3日 */
 const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 const nap = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
@@ -83,22 +83,35 @@ export default function Meal({
 
   /** 横にしたスマホ・低い窓（`gourmet.css` の `max-height: 460px` と同じ境）は、左に部屋、右に問いと名前 */
   const low = () => stage.size().h <= 460;
-  /** 部屋と主人公が、画面の上半分（低い窓は左の 44%）に大きく入る寄り */
+  /** 主人公と皿と店の扉が、吹き出しと木札のあいだ（低い窓は左の 39%）に大きく入る寄り */
   const seatShot = (ms: number, on: "seat" | "dish" = "seat") => {
     const { w, h } = stage.size();
     const near = near0.current;
-    const s = Math.min((w - 8) / SEAT4.w, (h * 0.44) / (SEAT4.h + 6));
+    const s = Math.min((w - 8) / SEAT4.w, (h * 0.5) / SEAT4.h);
     /* 撮るときは、皿へもう一歩寄る（狙っている、が画でわかる） */
-    if (on === "dish") cam.current = stage.shot({ at: { x: shop.stand[0] + SEAT4.table * 0.62, y: shop.stand[1] - 26 }, zoom: (s * 1.42) / near, fy: 0.36, ms });
-    else if (low()) cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: Math.min((w * 0.44 - 16) / SEAT4.w, (h * 0.9) / SEAT4.h) / near, fx: 0.22, ms });
-    else cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: s / near, fy: 0.29, ms });
+    if (on === "dish") cam.current = stage.shot({ at: { x: shop.stand[0] + SEAT4.table * 0.62, y: shop.stand[1] - 26 }, zoom: (s * 1.42) / near, fy: 0.42, ms });
+    else if (low()) cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: Math.min((w * 0.39 - 12) / SEAT4.w, (h * 0.9) / SEAT4.h) / near, fx: 0.2, ms });
+    else cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: s / near, fy: 0.42, ms });
   };
   const near0 = useRef(stage.scale());
+
+  /** 席にもどったとき、もう答えてある数（1つでも答えていれば、写真は撮ってある） */
+  const done0 = shop.resume ? (play?.steps.length ?? 0) : 0;
+  /** 皿の残り: 1問につき、ひと口。最後のひと口（全部答えたあと）のぶんを、皿に見える大きさで残す */
+  const leftOf = (n: number, total: number) => 1 - (n / Math.max(1, total)) * 0.62;
+  const sitDown = () => (body.current = stage.body("sit", { seat: false, hold: null, ms: Infinity, to: { x: room.current!.plate.x, y: seatAt.y } }));
+  /** 匙を運んで、ひと口食べる。食べ終えたら、座り直す */
+  const munch = () => {
+    const m = (body.current = stage.body("eat", { seat: false, hold: null, to: { x: room.current!.plate.x, y: seatAt.y } }));
+    void m.done.then(() => body.current === m && ["eat", "last"].includes(live.current.step) && sitDown());
+  };
+  /** 座ったままの返事: 首をかしげる（ちがった）・大きく笑う（ぜんぶ合っていた） */
+  const react = (k: "hmm" | "yum") => (body.current = stage.body(k, { seat: false, hold: null, to: { x: room.current!.plate.x, y: seatAt.y } }));
 
   /* ------------------------------------------------------------ 席に着く */
   useEffect(() => {
     let gone = false;
-    const r = room4(stage, { foot: shop.foot, stand: shop.stand, room: shop.at.startsWith("shop:") ? shop.at.slice(5) : null, photo });
+    const r = room4(stage, { foot: shop.foot, stand: shop.stand, photo, left: done0 ? leftOf(done0, play!.total) : 1 });
     room.current = r;
     emit({ id: "door", door: "bell" });
     seatShot(520);
@@ -109,7 +122,7 @@ export default function Meal({
       await nap(40);
       for (let i = 0; i < 3 && !gone && Math.hypot(stage.me().x - seatAt.x, stage.me().y - seatAt.y) > 7; i++) await stage.goTo(seatAt);
       if (gone) return;
-      body.current = stage.body("sit", { seat: false, hold: null, ms: Infinity, to: { x: r.plate.x, y: seatAt.y } });
+      sitDown();
       emit({ id: "sit" });
       const [res] = await Promise.all([sent, nap(420)]);
       if (gone) return;
@@ -122,7 +135,7 @@ export default function Meal({
       r.serve(() => {
         emit({ id: "plate" });
         puffs4(stage, { x: r.plate.x, y: r.plate.y - 6 }, shop.stand[1] + 2, 0.7);
-        window.setTimeout(() => !gone && setStep((s) => (s === "sit" ? "eat" : s)), 260);
+        window.setTimeout(() => !gone && setStep((s) => (s === "sit" ? (done0 ? "eat" : "shoot") : s)), 260);
       });
     })();
     return () => {
@@ -153,24 +166,61 @@ export default function Meal({
   const all = !!mark && mark.right.length === mark.picked.length && mark.right.every((i) => mark.picked.includes(i));
   const judged = mark ? `${play?.id}:${mark.i}` : "";
   const good = all || (mark?.pts ?? 0) > 0;
-  /* 1問答えるたびに、ひと口食べる */
+  /* 1問答えるたびに、体が返す。合っていれば笑ってから、ちがえば首をかしげてから、ひと口食べる */
   useEffect(() => {
     if (!judged || step !== "eat") return;
-    room.current?.bite();
-    emit({ id: "bite" });
-    const id = window.setTimeout(() => {
-      mark4(stage, good ? "good" : "miss", 62);
-      emit({ id: good ? "right" : "wrong" });
-    }, 300);
-    return () => window.clearTimeout(id);
+    const m = react(good ? "yum" : "hmm");
+    if (good) mark4(stage, "good", 62);
+    emit({ id: good ? "right" : "stir", near: 1 });
+    let gone = false;
+    const bite = () => {
+      if (gone) return;
+      gone = true;
+      if (live.current.step !== "eat") return;
+      room.current?.bite(leftOf(play!.steps.length, play!.total));
+      munch();
+      emit({ id: "bite" });
+    };
+    void m.done.then(bite);
+    return () => {
+      /* 食べる前に「つぎへ」を押した人の皿も、減らす */
+      if (!gone && live.current.step === "eat") room.current?.bite(leftOf(play!.steps.length, play!.total));
+      gone = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 答え合わせに入ったときに1度だけ
   }, [judged]);
-  /* 全部答えてから離れた人は、撮るところから */
+  /* 全部答えてから離れた人は、最後のひと口から */
   useEffect(() => {
-    if (step === "eat" && play && ask.phase === "finish") setStep("shoot");
-  }, [step, play, ask.phase]);
+    if (step === "eat" && play && ask.phase === "finish") void finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 食べる段に入ったときに1度だけ
+  }, [step, !!play, ask.phase]);
 
-  /* ------------------------------------------------------------ 撮る */
+  /* ------------------------------------------------------------ 平らげる */
+  const ending = useRef(false);
+  /** 最後のひと口 → 星が決まる → 名前と星 */
+  const finish = async () => {
+    if (ending.current) return;
+    ending.current = true;
+    setOops(null);
+    setStep("last");
+    room.current?.bite(0);
+    munch();
+    emit({ id: "bite" });
+    const [r] = await Promise.all([live.current.call({ type: "gourmet.finish" }), nap(LAST_MS)]);
+    ending.current = false;
+    if (!r.ok) {
+      setOops(whyPlace4(r.why, "gourmet.finish"));
+      if (r.why === "no-play") leave(false);
+      return;
+    }
+    setDined((r.got?.dined as Dined4 | undefined) ?? { dish: shop.dish.id, star: 0, first: false, item: "" });
+    body.current = stage.body("lift", { hold: null, ms: Infinity });
+    const h = stage.size().h;
+    cam.current = stage.shot({ at: { x: stage.me().x + 16, y: stage.me().y - 30 }, zoom: Math.min(1.9, (h * 0.0033) / near0.current), fx: low() ? 0.24 : 0.5, fy: low() ? 0.76 : 0.66, ms: 420 });
+    setStep("show");
+  };
+
+  /* ------------------------------------------------------------ 撮る（料理が来たら、まず1枚） */
   useEffect(() => {
     if (step !== "shoot") return;
     const r = room.current;
@@ -181,35 +231,21 @@ export default function Meal({
     seatShot(420, "dish");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 撮る段に入ったときに1度だけ
   }, [step, stage]);
-  const snapping = useRef(false);
-  const snap = async () => {
-    if (snapping.current || live.current.step !== "shoot") return;
-    snapping.current = true;
+  /** 撮る。押すまで待つ（ひとりでには切れない） */
+  const snap = () => {
+    if (live.current.step !== "shoot") return;
     emit({ id: "snap" });
-    setOops(null);
     setStep("print");
     room.current?.shine(false);
-    const [r] = await Promise.all([live.current.call({ type: "gourmet.finish" }), nap(PRINT_MS)]);
-    snapping.current = false;
-    if (!r.ok) {
-      setOops(whyPlace4(r.why, "gourmet.finish"));
-      if (r.why === "no-play") return leave(false);
-      return setStep("shoot");
-    }
-    setDined((r.got?.dined as Dined4 | undefined) ?? { dish: shop.dish.id, star: 0, first: false, item: "" });
-    room.current?.clear();
-    body.current = stage.body("lift", { hold: null, ms: Infinity });
-    const h = stage.size().h;
-    cam.current = stage.shot({ at: { x: stage.me().x + 16, y: stage.me().y - 30 }, zoom: Math.min(1.9, (h * 0.0033) / near0.current), fx: low() ? 0.24 : 0.5, fy: low() ? 0.76 : 0.66, ms: 420 });
-    setStep("show");
+    window.setTimeout(() => {
+      if (live.current.step !== "print") return;
+      seatShot(380);
+      sitDown();
+      setStep("eat");
+    }, PRINT_MS);
   };
-  const waited = useRef(0);
   useTick4(stage, (dt) => {
     const s = live.current.step;
-    if (s === "shoot" && !live.current.away && !snapping.current && !oops) {
-      waited.current += dt;
-      if (waited.current > AUTO_SHOT) void snap();
-    } else if (s !== "print") waited.current = 0;
     /* 撮れた写真: 皿の上で固まり、主人公の手の上へ */
     const e = print.current;
     const r = room.current;
@@ -257,68 +293,59 @@ export default function Meal({
   /* 段が替わった直後の押しは読まない（続けて押した指で、最後の答え合わせと、料理の名前と星を読まずに飛ばさない） */
   const steady = useSteady4(`${step}:${step === "eat" ? `${ask.phase}:${ask.q?.i}` : ""}`);
   const go = usePress4(() => {
-    if (ask.phase === "review") return ask.more ? ask.toNext() : void (steady() && setStep("shoot"));
+    if (step === "last") return void finish();
+    if (ask.phase === "review") return ask.more ? ask.toNext() : void (steady() && finish());
     if (ask.picked.length) void ask.answer();
   });
-  const shut = usePress4(() => void snap());
+  const shut = usePress4(snap);
   const next = usePress4(() => step === "show" && steady() && leave(true));
   const stand = usePress4(() => leave(false));
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || live.current.away || live.current.step !== "eat") return;
-      e.stopPropagation();
-      leave(false);
-    };
-    window.addEventListener("keydown", f, true);
-    return () => window.removeEventListener("keydown", f, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 席を立つだけ
-  }, []);
-
   const q = step === "eat" ? ask.q : null;
-  const longs = q ? q.opts.filter((t) => [...t].length > LONG).length : 0;
-  const cells = (q?.opts.length ?? 0) + longs;
-  const word = mark ? (all ? "ぜんぶ正解！" : mark.pts > 0 ? "おしい！" : "ざんねん…") : null;
+  const word = !mark ? null : all ? "ぜんぶ正解！" : mark.pts > 0 ? "おしい！" : null;
+  /** 店の人の言葉。答えたあとは、配信の答えを先に言う（まちがいを責める字は出さない） */
+  const talk = q ? (mark ? q.hint : q.q) : step === "shoot" ? (DISH4[shop.dish.id]?.call ?? "") : null;
+  const back = (): void | false => {
+    if (step === "show") return leave(true);
+    if (step === "sit" || step === "last" || leaving.current) return false;
+    leave(false);
+  };
 
   return (
     <div className="ge-meal" data-step={step} data-away={away ? "" : undefined}>
-      {step === "eat" && !away ? (
+      {step !== "out" ? <InnerBack4 onClose={back} /> : null}
+      {(step === "eat" || step === "shoot") && !away ? (
         <button type="button" className="ge-stand" aria-label="席を立つ" {...stand}>
           <Mark4 k="back" size={22} />
         </button>
       ) : null}
-      {q ? (
-        <section className="ge-ask" data-rows={Math.ceil((cells + (cells % 2 ? 1 : 2)) / 2)} data-review={mark ? "" : undefined} aria-live="polite">
-          <span className="ge-bar" aria-hidden="true">
-            <span ref={bar} />
-          </span>
-          <div className="ge-q">
-            {word ? (
-              <p className="ge-word" data-good={good ? "" : undefined}>
-                {word}
-              </p>
-            ) : (
-              <p className="ge-qt">
-                <Ph4 t={q.q} />
-              </p>
-            )}
-            {ask.phase === "ask" && !ask.hint ? (
-              <button type="button" className="ge-hint-b" aria-label="ヒント" onClick={ask.openHint}>
-                <Mark4 k="bulb" size={24} />
-              </button>
-            ) : null}
-          </div>
-          {ask.hint || mark ? (
-            <p className="ge-hint">
-              <Ph4 t={q.hint} />
-            </p>
+      {talk ? (
+        <div className="ge-talk" data-review={mark ? "" : undefined} key={step === "shoot" ? "dish" : `${judged || q?.i}`} role="status">
+          {step === "shoot" ? <b>お待たせしました</b> : word ? <b data-good="">{word}</b> : null}
+          <p>
+            <Ph4 t={talk} />
+          </p>
+          {q && !mark ? <small>{ask.hint ? <Ph4 t={q.hint} /> : q.pick === 1 ? "どれか1つ" : "当てはまるものを、ぜんぶ"}</small> : null}
+          {limit > 0 && q && !mark ? (
+            <span className="ge-bar" aria-hidden="true">
+              <span ref={bar} />
+            </span>
           ) : null}
-          <ul className="ge-opts">
+          {q && ask.phase === "ask" && !ask.hint ? (
+            <button type="button" className="ge-hint-b" aria-label="ヒント" onClick={ask.openHint}>
+              <Mark4 k="bulb" size={24} />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {q ? (
+        <section className="ge-ask" data-review={mark ? "" : undefined} aria-live="polite">
+          <ul className="ge-opts" key={q.i}>
             {q.opts.map((t, i) => {
               const on = mark ? mark.picked.includes(i) : ask.picked.includes(i);
               const ok = !!mark?.right.includes(i);
               const state = mark ? (ok ? (on ? "hit" : "missed") : on ? "wrong" : "off") : on ? "on" : undefined;
               return (
-                <li key={`${q.i}:${i}`} data-wide={[...t].length > LONG ? "" : undefined}>
+                <li key={`${q.i}:${i}`}>
                   <button
                     type="button"
                     className="ge-opt"
@@ -328,22 +355,20 @@ export default function Meal({
                     disabled={!!mark || ask.waiting}
                     onClick={() => ask.toggle(i)}
                   >
-                    <span>
-                      <Ph4 t={t} />
-                    </span>
+                    <Ph4 t={t} />
                   </button>
                 </li>
               );
             })}
-            <li data-wide={cells % 2 ? undefined : ""}>
-              <button type="button" className="wd-go ge-go" disabled={ask.waiting || (!mark && !ask.picked.length)} {...go}>
-                {mark ? (ask.more ? "つぎへ" : "写真を撮る") : ask.picked.length ? "これ！" : "ぜんぶ選んでね"}
-              </button>
-            </li>
           </ul>
-          {oops ? <p className="ge-oops">{oops}</p> : null}
         </section>
       ) : null}
+      {(q || (step === "last" && oops)) && !away ? (
+        <button type="button" className="play-act is-main ge-go" disabled={!!q && (ask.waiting || (!mark && !ask.picked.length))} {...go}>
+          <span>{!q ? "もう一度" : mark ? (ask.more ? "つぎへ" : "平らげる") : "これ！"}</span>
+        </button>
+      ) : null}
+      {oops ? <p className="ge-oops">{oops}</p> : null}
       {step === "shoot" ? (
         <>
           <span ref={finder} className="ge-finder" aria-hidden="true">
@@ -355,7 +380,6 @@ export default function Meal({
           <button type="button" className="ge-shutter" aria-label="写真を撮る" {...shut}>
             <Mark4 k="camera" size={34} />
           </button>
-          {oops ? <p className="ge-oops is-alone">{oops}</p> : null}
         </>
       ) : null}
       {step === "print" || step === "show" ? (

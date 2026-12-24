@@ -16,7 +16,7 @@
  * | title | 360×640 | 趣味5つの題（Lv10・「？」つき）が1行で、見出しの行からはみ出さない |
  * | star | 360×640 | ★5・99こ のマスで、星と個数が重ならない |
  * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
- * | quiz | 740×360・360×640 | 食べながらの問いが、いちばん長い組でも、送らずに全部見えて押せる（選択肢は 48px 以上・字は 16px。縦持ちでは画面の下の6割まで） |
+ * | quiz | スマホの縦横・PC の7つの幅 | 食べながらの問いが、在庫の全部の問いのいちばん長い組でも、画面の外に切れず、吹き出し・決めるボタンに重ならない（木札は 48px 以上・字は 16px 以上。縦持ちでは、あいだに皿と主人公が見える） |
  */
 
 import { execFileSync } from "node:child_process";
@@ -47,6 +47,7 @@ try {
 
 const CSS = {
   tokens: join(SITE, "app/css/tokens.css"),
+  game: join(SITE, "components/game/game.css"),
   ui4: join(V4, "ui/ui4.css"),
   help: join(V4, "help4.css"),
   screens: join(V4, "screens/screens4.css"),
@@ -62,8 +63,8 @@ const CONTROLS = [
   ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { min-width: 0; white-space: nowrap; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
   ["star", "star", "ui4", "  right: 3px;\n  top: 3px;\n  min-width: 24px;", "  right: 3px;\n  bottom: 3px;\n  min-width: 24px;"],
   ["wear", "wear", "wear", "@media (max-height: 480px) and (min-width: 560px) {", "@media (max-height: 1px) {"],
-  ["wide", "quiz", "gourmet", ".wd4 .ge-ask .ge-go {", ".ge-go {"],
-  ["quiz", "quiz", "gourmet", "  .ge-ask { --ge-h: 52px; }", "  .ge-ask { --ge-h: 92px !important; }"],
+  ["wide", "quiz", "gourmet", ".ge-opts > li { min-width: 0; max-width: 100%;", ".ge-opts > li { flex: none; white-space: nowrap;"],
+  ["quiz", "quiz", "gourmet", "gap: 9px 8px; margin: 0;", "gap: 60px 8px !important; margin: 0;"],
 ];
 
 /** `@/` と相対の道を引いて、TS を CommonJS に落として読む。css は読まない。`swap` は差し替える字（ファイル → 字） */
@@ -100,6 +101,9 @@ function loader(swap) {
 const h = React.createElement;
 const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/%3E";
 
+/** 美食家の問いの在庫（サーバーの側の正本の写し。正しい項目も入っている） */
+const stockOf = (load) => load(join(SITE, "../functions/src/game/v4/quiz.gen.ts")).QUIZ_STOCK4;
+
 /** 足ごとの画面（[足, 幅, 背, 中身]） */
 function scenes(load) {
   const { FullScreen4 } = load(join(V4, "ui/panel.tsx"));
@@ -114,16 +118,13 @@ function scenes(load) {
   /* 着せ替え: 見本の段と品の並びの骨組み（`WearPanel.tsx` の class のまま） */
   const cells = Array.from({ length: 9 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 3, star: 3, onClick: nop }))}</li>`).join("");
   out.push(["wear", 740, 360, `<div class="u4-panel" style="position:static;width:560px;height:290px;margin:36px auto 0;padding:16px;overflow:hidden"><div style="height:52px"></div><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:220px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div>`]);
-  const rows = (q, opts) => {
-    const wide = (t) => [...t].length > 18;
-    const cells = opts.length + opts.filter(wide).length;
-    const n = Math.ceil((cells + (cells % 2 ? 1 : 2)) / 2);
-    return `<div class="wd4" style="position:absolute;inset:0"><div class="ge-meal"><section class="ge-ask" data-rows="${n}" style="animation:none"><span class="ge-bar"><span></span></span><div class="ge-q"><p class="ge-qt">${q}</p><button class="ge-hint-b"></button></div><ul class="ge-opts">${opts.map((t) => `<li${wide(t) ? ' data-wide=""' : ""}><button class="ge-opt"><span>${t}</span></button></li>`).join("")}<li${cells % 2 ? "" : ' data-wide=""'}><button class="wd-go ge-go">これ！</button></li></ul></section></div></div>`;
-  };
-  /* 在庫でいちばん長い問い（37字）と、横に2マス使う選択肢が2つある組・無い組 */
-  const long = rows("料".repeat(37), ["手".repeat(30), "肉".repeat(27), "カチカヴァル", "モッツァレラのチーズ", "リコッタ"]);
-  const plain = rows("この料理に使われているチーズは、どれ？", ["カチカヴァル", "モッツァレラ", "フェタ", "ゴーダ", "リコッタ"]);
-  for (const b of [long, plain]) out.push(["quiz", 740, 360, b], ["quiz", 360, 640, b], ["quiz", 390, 664, b]);
+  /* 食べながらの問い: 在庫の全部の問いを、いちばん長い組（正しい項目の長い2つ＋ちがう項目の長い3つ）で並べる。字の折れ方も本物と同じ部品 */
+  const { Ph4 } = load(join(V4, "ui/phrase4.tsx"));
+  const long = (a, n) => [...a].sort((x, y) => [...y].length - [...x].length).slice(0, n);
+  const ph = (t) => html(h(Ph4, { t }));
+  const qs = stockOf(load).map((q) => ({ id: q.id, q: ph(q.q), hint: ph(q.hint), opts: [...long(q.right, 2), ...long(q.wrong, 3)].map(ph) }));
+  const frame = `<div class="wd4" style="position:absolute;inset:0;--gi-low:16px"><div class="ge-meal"><div class="ge-talk" style="animation:none"><p></p><small>当てはまるものを、ぜんぶ</small><span class="ge-bar"><span></span></span><button class="ge-hint-b"></button></div><section class="ge-ask"><ul class="ge-opts"></ul></section><button class="play-act is-main ge-go" style="animation:none"><span>これ！</span></button></div></div><script type="application/json" id="stock">${JSON.stringify(qs).replaceAll("<", "\\u003c")}</script>`;
+  for (const [w, hh] of [[360, 640], [390, 664], [390, 844], [430, 932], [740, 360], [844, 390], [1280, 720]]) out.push(["quiz", w, hh, frame]);
   return out;
 }
 const HOBBIES = ["旅歩き", "クッキング", "美食家", "名所写真家", "ペット"];
@@ -160,16 +161,29 @@ function measure(doc, leg, W, H) {
       rect(last).right > rect(tabs).right + 1 || last.scrollWidth > last.clientWidth + 1 ? "札の字が切れる" : "",
     ].filter(Boolean);
   }
-  const o = [...doc.querySelectorAll(".ge-opt, .ge-go")];
-  const box = rect(doc.querySelector(".ge-ask"));
-  const out = o.filter((e) => rect(e).bottom > H || rect(e).top < 0 || rect(e).right > box.right - 4 || rect(e).left < box.left + 4);
-  return [
-    o.length === 6 && !out.length ? "" : `板からはみ出すマスが ${out.length}（${o.length} のうち）`,
-    o.every((e) => rect(e).height >= 48) ? "" : "マスが 48px より低い",
-    o.every((e) => parseFloat(doc.defaultView.getComputedStyle(e).fontSize) >= 16) ? "" : "字が 16px より小さい",
-    o.some((e) => e.scrollWidth > e.clientWidth + 1 || e.firstElementChild?.getClientRects()[0]?.left < rect(e).left) ? "選択肢の字がはみ出す" : "",
-    box.top >= (W < H ? H * 0.4 : 0) ? "" : `問いの箱が上に伸びすぎ（${Math.round(box.top)}px）`,
-  ].filter(Boolean);
+  const stock = JSON.parse(doc.getElementById("stock").textContent);
+  const px = (e) => parseFloat(doc.defaultView.getComputedStyle(e).fontSize);
+  const talk = doc.querySelector(".ge-talk"), go = rect(doc.querySelector(".ge-go"));
+  const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const why = new Map();
+  const say = (k, id) => why.set(k, [...(why.get(k) ?? []), id]);
+  for (const q of stock) {
+    talk.querySelector("p").innerHTML = q.q;
+    const ul = doc.querySelector(".ge-opts");
+    ul.innerHTML = q.opts.map((t) => `<li style="animation:none"><button class="ge-opt" style="transform:none">${t}</button></li>`).join("");
+    const o = [...ul.querySelectorAll(".ge-opt")];
+    const r = o.map(rect);
+    const t = rect(talk);
+    if (r.some((x) => x.left < 4 || x.right > W - 4)) say("木札が画面の横からはみ出す", q.id);
+    if (o.some((e) => e.scrollWidth > e.clientWidth + 1)) say("木札の字がはみ出す", q.id);
+    if (r.some((x) => x.height < 47.5)) say("木札が 48px より低い", q.id);
+    if (o.some((e) => px(e) < 16) || px(talk.querySelector("p")) < 16) say("字が 16px より小さい", q.id);
+    if (r.some((x, k) => hit(x, t) || hit(x, go) || r.some((y, m) => m > k && hit(x, y)))) say("木札が、吹き出し・決めるボタン・ほかの木札に重なる", q.id);
+    if (t.top < 0 || Math.max(go.bottom, ...r.map((x) => x.bottom)) > H) say("画面の上か下にはみ出す", q.id);
+    /* 縦持ちは、吹き出しと木札のあいだに、皿と主人公が見える */
+    if (W < H && Math.min(...r.map((x) => x.top)) - t.bottom < H * 0.21) say("皿と主人公の見える高さが足りない", q.id);
+  }
+  return [...why].map(([k, ids]) => `${k}（${ids.length}問: ${ids.slice(0, 6).join("・")}）`);
 }
 
 function run(swap, shot) {

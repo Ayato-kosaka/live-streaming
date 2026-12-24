@@ -14,6 +14,8 @@
  * | car | 屋台の足元（左右の車輪まで）と、その前に立つ所が、車道と石段の上に無い（道をふさがない） |
  * | hold | 見えている店は、口が置き場を替えても、離れるまで元の所に在る（歩いて行く途中で消えない） |
  * | quiet | 開いている店の並びを、歩いて見つける前に画面へ出さない（決めるボタンの的は開いた店だけ・行き先の点は12軒とも同じ形） |
+ * | reach | 開いた店と屋台は、裏・左右・正面のどこから着いても「入る」が出る。それより先に、住人やほかの点を選ばない |
+ * | row | 小さな店は、通りごとに軒を寄せて並ぶ（1軒だけ離れない）。公園の通りは、小道の両わきに2軒ずつ |
  * | gone | 前の全画面の板（`Eatery4`）と、その字の作り手（`eatAct4`）が残っていない |
  */
 
@@ -165,7 +167,35 @@ const LEGS = {
     const v = { gourmet: { open: true, canPay: true, sec: 20, play: null, streets: [{ id: "s1", name: "x", seats: [{ seat: 0, free: true, backAt: null, at: "shop:sufllaqe", dish: { id: "sufllaqe", name: "x", shop: "料理通りのスフラキの店" } }] }] } };
     const spots = g.spots(v);
     need(spots.length === 12 && spots.filter((s) => s.focus).map((s) => s.id).join() === "eat:ring", `的が ${spots.filter((s) => s.focus).map((s) => s.id).join("・")}`);
-    need(g.act("eat:ring", v)?.label === "料理通りのスフラキの店に入る" && g.act("eat:byrek", v) === null, "閉まった店に、入るボタンが出る");
+    need(g.act("eat:ring", v)?.label === "入る" && g.act("eat:byrek", v) === null, "閉まった店に、入るボタンが出る");
+  },
+  reach(L) {
+    const { SHOPS4, CARTS4 } = L(join(V4, "district.ts"));
+    const { footOf4 } = L(join(V4, "world/gourmet/table.ts"));
+    const { shopReach4 } = L(join(V4, "world/gourmet/reach.ts"));
+    const bad = [];
+    for (const s of [...SHOPS4, ...CARTS4]) {
+      const f = footOf4(s.at, s.foot);
+      /* 歩いて着ける、いちばん近い所: 正面・左右の壁ぎわ・裏の壁ぎわ */
+      const at = { 正面: s.stand, 左: [f.at[0] - f.w / 2 - 20, f.at[1]], 右: [f.at[0] + f.w / 2 + 20, f.at[1]], 裏: [f.at[0], f.at[1] - f.d - 18] };
+      for (const [k, [x, y]] of Object.entries(at)) if (!(shopReach4(f, s.stand, { x, y }) < 1)) bad.push(`${s.id}の${k}`);
+      if (shopReach4(f, s.stand, { x: s.stand[0] + 260, y: s.stand[1] }) < 1) bad.push(`${s.id}から遠いのに出る`);
+    }
+    need(!bad.length, `「入る」が出ない: ${bad.join("・")}`);
+    const { isleOrder } = L(join(V4, "story/aim.ts"));
+    need(typeof isleOrder === "function", "決めるボタンの順が無い");
+  },
+  row(L) {
+    const { EAT_SHOPS_SMALL } = L(join(V4, "island4.ts"));
+    const by = {};
+    for (const r of EAT_SHOPS_SMALL) (by[r.street] ??= []).push(r);
+    for (const [k, v] of Object.entries(by)) {
+      need(v.length >= 2, `${k} に店が1軒だけ離れている`);
+      const xs = v.map((r) => r.x).sort((a, b) => a - b);
+      need(xs.slice(1).every((x, i) => x - xs[i] <= 190), `${k} の店が離れすぎる（${xs.join("・")}）`);
+    }
+    const park = by["eats-park"].map((r) => r.x);
+    need(park.filter((x) => x < 2120).length === 2 && park.filter((x) => x > 2120).length === 2, `公園の通りが、小道の両わきに2軒ずつでない（${park.join("・")}）`);
   },
   gone() {
     need(!existsSync(join(V4, "screens/place/Eatery4.tsx")) && !existsSync(join(V4, "screens/place/eatery4.css")), "前の板が残っている");
@@ -177,12 +207,14 @@ const L0 = {};
 const T = (f) => join(V4, f);
 /** [名前, 赤くなるはずの足, ファイル, 元の字, 置き換える字] */
 const BREAKS = {
-  id: ["ids", T("district.ts"), 'shop4("doner", "eat-doner", "eat:doner", ["doner"])', 'shop4("doner2", "eat-doner", "eat:doner", ["doner"])'],
+  id: ["ids", T("district.ts"), 'shop4("doner", "eat-doner", "eat:doner", ["doner"])', 'shop4("doner", "eat-doner", "eat:doner", ["donner"])'],
   word: ["words", T("world/gourmet/table.ts"), "念願のムサカ", "世界一のムサカ"],
   far: ["stands", T("district.ts"), "stand: [c.at[0], c.at[1] + EAT_STAND]", "stand: [c.at[0], c.at[1] - EAT_STAND]"],
   road: ["car", T("island4.ts"), "at: [3420, 2320]", "at: [3420, 2420]"],
   move: ["hold", T("world/gourmet/store.ts"), "near4.get(key) ?? x.at", "x.at"],
-  all: ["quiet", T("world/gourmet/index.tsx"), "focus: opens.some((o) => o.at === s.at)", "focus: true"],
+  all: ["quiet", T("world/gourmet/index.tsx"), "focus: open, ", "focus: true, "],
+  narrow: ["reach", T("world/gourmet/reach.ts"), "SHOP_REACH4 = 78", "SHOP_REACH4 = 14"],
+  lone: ["row", T("island4.ts"), 'x: 1935, y: 2632', 'x: 1765, y: 2632'],
   board: ["gone", null, "", ""],
 };
 

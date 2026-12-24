@@ -1287,6 +1287,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       askedIsSpot: !!askedId && (askedId === focus || (askedId.startsWith("plot:") && !!focus?.startsWith("plot:"))),
       /* 乗り場・台所の戸口に立つ人は、遊び場に届いているあいだは譲る（`keepers.ts` の `yields`。下の `sideTalk`） */
       folk: folkNear && mode === "near" && !(focus && keeperOf(folkNear.icon)?.yields) ? { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" } : null,
+      shop: focus && ownerOf4(focus)?.id === "gourmet" ? spotAction(focus) : null,
       spot: focus ? spotAction(focus) : null,
       anywhere: claim,
     });

@@ -59,5 +59,5 @@ export function openOf4(v: View4): Open4[] {
 /** 層がすること（決めるボタンから） */
 export const doing4: { enter: ((spot: string) => void) | null } = { enter: null };
 
-/** 決めるボタンの字 */
-export const actWord4 = (o: Open4): string => (o.resume ? "席にもどる" : `${o.dish.shop}に入る`);
+/** 決めるボタンの字（店の名前は、店先の看板が言う） */
+export const actWord4 = (o: Open4): string => (o.resume ? "席にもどる" : "入る");

@@ -45,12 +45,13 @@ export type OwnDish4 = {
 };
 
 /** 1問（口は字だけを返す） */
-export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: string[] };
+/** 問い1つ。`pick` は当てはまる項目の数（1つを選ぶか、ぜんぶ選ぶか。前の口は返さない） */
+export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: string[]; pick?: number };
 
 export type Eatery4View = {
   open: boolean;
   canPay: boolean;
-  /** 1問の時計（秒。K-34） */
+  /** 1問の時計（秒。K-34。はじめての1軒は 0 で、数えない。V-C05-12） */
   sec: number;
   streets: {
     id: string;
