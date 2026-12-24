@@ -45,7 +45,7 @@ export type ErrandNow4 = {
   n: string | null;
   hint: string | null;
   /** 採集なら、いま要る食材と、あといくつ（`errandBand4`） */
-  short?: readonly [string, number];
+  short?: readonly (readonly [string, number])[];
 };
 
 /** 持っている数 */
@@ -63,6 +63,16 @@ function goText(goal: Goal4): string {
 function pickText(view: View4 | null, food: string): string {
   const verb = view?.gather?.points?.find((p) => p.food === food)?.verb ?? "pick";
   return SAY4[verb]({ name: foodName4(food, view?.travel?.names?.foods) });
+}
+
+/** まだ足りない食材と、あといくつ */
+const left = (view: View4 | null, want: Readonly<Record<string, number>>): [string, number][] => Object.entries(want).flatMap(([f, n]) => (have(view, f) < n ? [[f, n - have(view, f)] as [string, number]] : []));
+
+/** 材料を集めるあいだの帯（いま採る食材・その数・ほかに要る食材） */
+function pickBand(view: View4 | null, short: readonly (readonly [string, number])[], food: string): Pick<ErrandNow4, "text" | "n" | "hint"> {
+  const rest = short.filter(([f]) => f !== food).map(([f]) => foodName4(f, view?.travel?.names?.foods));
+  const has = have(view, food);
+  return { text: pickText(view, food), n: `${has}/${has + (short.find(([f]) => f === food)?.[1] ?? 0)}`, hint: rest.length ? `ほかに、${rest.join("・")}` : null };
 }
 
 /**
@@ -85,7 +95,7 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
       title: "デイリー依頼",
       text: look.what,
       n: t.need > 1 ? `${t.n}/${t.need}` : null,
-      ...(go.goal.place === "gather" && go.goal.foods?.length ? { short: go.lack ? ([go.lack.food, go.lack.n] as const) : ([go.goal.foods[0], t.need - t.n] as const) } : {}),
+      ...(go.goal.place === "gather" ? { short: go.goal.want ? left(view, go.goal.want) : (go.goal.foods ?? []).map((f) => [f, t.need - t.n] as const) } : {}),
       hint: go.lack ? lackLine4(foodName4(go.lack.food, view.travel?.names?.foods), go.lack.n) : askWait4(view, t, now4())?.ready ? "受け取れます" : null,
     };
   }
@@ -93,33 +103,28 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
   if (view && e.goal.place.startsWith("plot:") && !veiledOf4(view).includes(e.goal.place.slice(5))) return null;
   const { want, then } = e.goal;
   if (!want) return { goal: e.goal, stay: false, title: "行き方", text: goText(e.goal), n: null, hint: null };
-  const short = Object.entries(want).filter(([f, n]) => have(view, f) < n);
+  const short = left(view, want);
   if (!short.length) return then ? { goal: { place: then }, stay: false, title: "行き方", text: goText({ place: then }), n: null, hint: "材料がそろいました" } : null;
-  const [food, n] = short[0];
-  return {
-    goal: { place: "gather", foods: short.map(([f]) => f) },
-    stay: true,
-    title: "行き方",
-    text: pickText(view, food),
-    n: `${have(view, food)}/${n}`,
-    short: [food, n - have(view, food)],
-    hint: short.length > 1 ? `ほかに、${short.slice(1).map(([f]) => foodName4(f, view?.travel?.names?.foods)).join("・")}` : null,
-  };
+  return { goal: { place: "gather", foods: short.map(([f]) => f) }, stay: true, title: "行き方", ...pickBand(view, short, short[0][0]), short };
 }
 
 /**
- * **帯に出す用事。** 要る食材が島に1つも実っていなくて、道が別の食材を指しているあいだは、その食材を言う（採ると、空いた所に実る。
- * V-D01-3。物語の帯の `leadBand`・`leadHint` と同じ言い方）。前は「あまいものを拾う」のまま、足あとも決めるボタンもスパイスを指した。
+ * **帯に出す用事。** 帯・足あと・決めるボタンは、いつも同じ食材を言う。道はいちばん近いポイントを指すので、並びの先頭の食材とは
+ * 限らない（「小麦を拾う」のまま、ボタンが「あまいものを拾う」になった）。要る食材が島に1つも実っていないあいだは、道が指すほかの
+ * 食材を言う（採ると、空いた所に実る。V-D01-3。物語の帯の `leadBand`・`leadHint` と同じ言い方）。
  * @param job 用事の、いま
  * @param view くらし
  * @param aimed いまの的
  * @return 帯に出す用事
  */
 export function errandBand4(job: ErrandNow4 | null, view: View4 | null, aimed: Aimed4 | null): ErrandNow4 | null {
-  const p = job?.short && aimed?.spot ? view?.gather?.points?.find((x) => `g:${x.id}` === aimed.spot) : null;
-  if (!job?.short || !p || job.goal.foods?.includes(p.food)) return job;
-  const [food, n] = job.short;
+  const p = job?.short?.length && aimed?.spot ? view?.gather?.points?.find((x) => `g:${x.id}` === aimed.spot) : null;
+  if (!job?.short || !p || p.food === job.short[0][0]) return job;
   const name = (f: string) => foodName4(f, view?.travel?.names?.foods);
+  const mine = job.short.find(([f]) => f === p.food);
+  /* 料理の依頼の材料は、帯が依頼の字のまま、補足が材料を言う */
+  if (mine) return job.title === "行き方" ? { ...job, ...pickBand(view, job.short, p.food) } : { ...job, hint: lackLine4(name(p.food), mine[1]) };
+  const [food, n] = job.short[0];
   const lead = { food: p.food, verb: p.verb, need: food, any: true };
   return { ...job, text: leadBand(lead, name), n: null, hint: leadHint(lead, { short: [[food, n]] }, name) };
 }

@@ -41,6 +41,7 @@ const CONTROLS = [
   ["text-band", "text", "errand", "text: look.what,", 'text: "行き方",'],
   ["text-plot", "text", "errand", 'if (goal.place.startsWith("plot:"))', "if (false)"],
   ["text-other", "text", "errand", "if (!job?.short || !p ||", "if (true || !p ||"],
+  ["text-near", "text", "errand", "if (mine) return", "if (mine) return job; if (mine) return"],
   ["order-talk", "order", "aim", "return c.errand ?? c.here ??", "return c.here ?? c.errand ??"],
   ["wait-block", "wait", "goal", "!mine && t && t.trips.length >= t.slots", "false && t"],
   ["wait-edit", "wait", "goal", 'type === "edit" ?', "false ?"],
@@ -125,6 +126,11 @@ function check(m, isle) {
     const b = m.errandBand4(job, view, on9);
     ok("text", b?.text === "スパイスを拾う" && b.n === null && b.hint?.includes(`トマトあと${n}つ`), `道が別の食材を指しているのに、帯が要る食材を拾えと言う（${JSON.stringify(b)}）`);
   }
+  /* 2つ要るとき、道は近いほうを指す。帯もそちらを言う（「小麦を拾う」のまま、ボタンが「あまいものを拾う」になった） */
+  const two = { bag: { items: [{ key: "m:tomato", n: 1 }] }, gather: { points: [{ id: "p9", food: "spice", verb: "pick" }, { id: "p1", food: "tomato", verb: "pick" }] } };
+  const both = m.errandNow4({ goal: { place: "gather", foods: ["tomato", "spice"], want: { tomato: 3, spice: 1 }, then: "kitchen" } }, two);
+  const near = m.errandBand4(both, two, on9);
+  ok("text", both?.text === "トマトを拾う" && near?.text === "スパイスを拾う" && near.n === "0/1" && near.hint === "ほかに、トマト", `2つ要るとき、道と違う食材を言う（${JSON.stringify(near)}）`);
   ok("text", m.errandBand4(t1, pick(1), aimed) === t1, "要る食材を指しているのに、帯の字を替える");
   const go = (place) => m.errandNow4({ goal: { place } }, null);
   ok("text", go("recipe")?.text === "レシピ屋へ行く", `行き先の名前を言わない（${go("recipe")?.text}）`);
