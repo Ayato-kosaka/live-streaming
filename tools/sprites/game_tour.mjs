@@ -816,6 +816,8 @@ export const SCENES = [
   { id: "guest-field", label: "ログインしていない人：島に降りた直後", states: ["guest"], fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "guest-overview", label: "ログインしていない人：島全体の俯瞰", states: ["guest"], do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "guest-menu", label: "ログインしていない人：メニュー（ログインの入口）", states: ["guest"], do: [["menu"], ["wait", 600], ["shot"]] },
+  { id: "guest-place", label: "ログインしていない人：遊びの場所を押したとき（その場のログイン）", states: ["guest"], do: [["tile", "cook"], ["wait", 800], ["shot"]] },
+  { id: "guest-wear", label: "ログインしていない人：着せ替え", states: ["guest"], do: [["tile", "wear"], ["wait", 800], ["shot"]] },
   { id: "level", label: "島民レベル", do: [["tile", "level"], ["wait", 800], ["sheetShots"]] },
   /* デイリー依頼はメニューの基本4の1枚（VU-16・VU-28。島民レベルの板の中ではない） */
   { id: "daily", label: "デイリー依頼", do: [["tile", "daily"], ["wait", 800], ["sheetShots"]] },
