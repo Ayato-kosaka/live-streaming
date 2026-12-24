@@ -42,7 +42,13 @@ const cut = (from, to = "") => (s) => s.replaceAll(from, to);
 const RULES = [
   ["表紙から入れる", HOME, door, cut(TIP_HREF, 'href="/cards"')],
   ["表紙では Doneru の並び（LINKS）のすぐ下に在る", HOME,
-    (s) => /LINKS\.map\([\s\S]*?<\/div>\s*(\{\s*\}\s*)?<Link[^>]*href=\{hrefOf\("\/tip"\)\}/.test(s), cut("LINKS.map(", "NONE.map(")],
+    /* 並びを描いたあと、はじめに出てくる島の中への札が応援所 */
+    (s) => {
+      const list = s.indexOf("LINKS.map(");
+      const next = s.indexOf("<Link ", list);
+      return list > 0 && next > 0 && door(s.slice(next, s.indexOf(">", next) + 1));
+    },
+    cut("LINKS.map(", "NONE.map(")],
   ["足もと（全部の面）から入れる", FOOT, (s) => door(footOf(s)), cut(TIP_HREF, 'href="/"')],
   ["/friends から入れる", FRIENDS, door, cut(TIP_HREF, 'href="/me"')],
   ["/friends に Doneru も残っている", FRIENDS, (s) => s.includes("href={doneru.href}"), cut("href={doneru.href}")],
@@ -52,9 +58,9 @@ const RULES = [
   ["索引（sitemap と /all）に出す面になっている", PAGES,
     (s) => fields(readMap(s, "MEMBERS").find(([k]) => k === "/tip")?.[1] ?? "").listed === "true",
     cut('"/tip": { listed: true', '"/tip": { listed: false')],
-  ["/all の1行が在る", DIR, (s) => /"\/tip": \{ note:/.test(s), cut('"/tip": { note:', '"/x": { note:')],
+  ["/all の1行が在る", DIR, (s) => s.includes('"/tip": { note:'), cut('"/tip": { note:', '"/x": { note:')],
   ["llms.txt に載っている", LLMS, (s) => s.includes('line(TIP_PLACE, "/tip"'), cut('line(TIP_PLACE, "/tip"', "line(TIP_PLACE, SITE.url")],
-  ["応援所の面が、検索を断っていない", PAGE, (s) => s.includes('path: "/tip"') && !/robots\s*:/.test(s),
+  ["応援所の面が、検索を断っていない", PAGE, (s) => s.includes('path: "/tip"') && !s.includes("robots:"),
     cut('path: "/tip"', 'robots: { index: false }, path: "/tip"')],
 ];
 

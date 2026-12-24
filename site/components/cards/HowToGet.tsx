@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { TIP_PLACE } from "@/content/tip";
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import Say from "@/components/ui/Say";
 import { say } from "@/content/nights";
+import { TIP_PLACE } from "@/content/tip";
+import Phrase from "@/components/ui/Phrase";
 
 /**
  * もらいかた。**カードの壁のいちばん下に置く1枚。**
@@ -97,7 +98,7 @@ const STEPS: Step[] = [
   {
     icon: "tip",
     title: "その日に、投げ銭する",
-    line: `スパチャでも、Doneru でも、${TIP_PLACE}でも。`,
+    line: <Phrase parts={["スパチャでも、", "Doneru でも、", `${TIP_PLACE}でも。`]} />,
   },
   {
     icon: "photo",
