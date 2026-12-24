@@ -377,6 +377,19 @@ describe("本物の CharFit", () => {
     expect(rare.find((n) => n.props["data-held"] === "photo")).toBeUndefined();
   });
 
+  it("R4b 品の傾きと左右の反転（#1979）は、写真にも珍品にも掛かる。向きの無い品には transform を付けない", async () => {
+    const at = { src: "/guide/a/b-400.webp", photo: true, x: 0.7, y: 0.6, s: 0.34 };
+    const gear = { ...at, src: "/game/item/rare-gear.webp", photo: false };
+    const one = async (carry: typeof at & { r?: number; f?: boolean }) =>
+      (await draw(<CharFit url="/c/tall.webp" width={W} height={H} carry={carry} pet={null} />)).find(
+        (n) => n.props["data-held"] === "photo" || n.props.testID === "held-item"
+      )!;
+    expect(styleOf(await one(at)).transform).toBeUndefined();
+    expect(styleOf(await one(gear)).transform).toBeUndefined();
+    expect(styleOf(await one({ ...at, r: -45, f: true })).transform).toBe("rotate(-45deg) scaleX(-1)");
+    expect(styleOf(await one({ ...gear, r: -45, f: true })).transform).toEqual([{ rotate: "-45deg" }, { scaleX: -1 }]);
+  });
+
   it("R5 子の絵を測り終わるまでは全体を出さない（体だけ先に出して、子が来た瞬間に縮ませない）。読めない子は出さず、体は出す", async () => {
     DELAY["/game/pet/kuro-bell.webp"] = 60;
     NAT["/game/pet/kuro-bell.webp"] = [171, 160];
