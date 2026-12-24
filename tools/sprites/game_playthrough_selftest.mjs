@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -97,6 +97,8 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   const loop = tour.slice(tour.indexOf("if (t.long && (!now || bandWaits(s.band)) && !s.story && !s.sheet && me?.story) {"));
   ok(/const did = await dailyRound\(t, sec\(\)\);[\s\S]{0,400}?idleFrom = Date\.now\(\);[\s\S]{0,60}?continue;/.test(loop.slice(0, 700)),
     "デイリー依頼の1手のあとは止まりの時計を戻す（章の待ちのあいだの遊ぶ人の手を「進まない」に数えない）");
+  ok(waitAsks("暗殺者のパスタを作る・あと40", ["パプリカを拾う", "暗殺者のパスタを作る"]) && waitAsks("じゃがいもを掘る", ["じゃがいもを掘る"]), "待つ帯の補足が、開いた画面のまだの依頼を名前で言えば通す");
+  ok(!waitAsks("あと40", ["パプリカを拾う"]) && !waitAsks("トマトを拾う・あと40", ["パプリカを拾う"]) && !waitAsks(null, ["パプリカを拾う"]) && !waitAsks("トマトを拾う", []), "対照: 数だけ・画面に無い依頼・補足が無い・画面が開かないときは通さない");
   const back = tour.indexOf("if (talkNow && x.errand) {");
   ok(back > tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {") && back < tour.indexOf("if (t.watch && s.auto && (await watchWalk(t, now, s))) {") && tour.split("x.errand").length === 2,
     "行き方の用事をやめるのは、人と話す手順だけ（ほかの手順でやめると、帯とボタンの食い違いを見逃す。記録 #437）");

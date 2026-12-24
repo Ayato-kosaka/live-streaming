@@ -3881,6 +3881,19 @@ function actFits(step, act) {
 }
 
 /**
+ * **島民レベルを待つ帯の補足が、いま終えられる依頼を名前で言っているか**（「暗殺者のパスタを作る・あと40」。`story/script.ts` の `waitHint`）。
+ * 帯を押して開いたデイリー依頼の、まだの依頼のどれかと同じ字か。前の補足は「デイリー依頼でたまる」で、その字を探していた
+ * @param {string | null | undefined} hint 補足
+ * @param {string[]} cards 開いた画面の、まだの依頼の字
+ * @return {boolean} 言っているか
+ */
+export function waitAsks(hint, cards) {
+  const flat = (x) => String(x ?? "").replace(/\s/g, "");
+  const ask = flat(hint).replace(/・?あと[\d,]+$/, "");
+  return ask.length > 0 && cards.some((c) => flat(c) === ask);
+}
+
+/**
  * **帯が、いまの手順の代わりに物語の続きの会話を指していて、決めるボタンがその人と話すか**（帯と決めるボタンが同じ「（名前）と話す」）。
  * 第5話「2つ目の街へ旅に出る」で行ける街が1つのあいだ、帯はレシピ屋で買った行き先の物語の「タカシおじさんと話す」を指す
  * （`story/now.ts` の `tripLead`。撮れる名所が0のときの名所の物語の続きも同じ形）。いまの手順は導入クエストのままなので、
@@ -5238,9 +5251,9 @@ async function textPlay(t, route) {
     if (levelWaits(band.text)) {
       /* 待つあいだに何をすればよいかが、画面の字で分かるか（VS-3・VU-43）。補足のとおり帯を押すと、デイリー依頼の画面が開く */
       if (R.daily && tryOnce("waitpress")) {
-        const asks = /デイリー依頼/.test(hint0 ?? band.hint ?? "");
         await clickBand();
         const s1 = await textLook(page);
+        const asks = waitAsks(hint0 ?? band.hint, await page.$$eval(".dl5-card:not(.is-done) .dl5-what", (l) => l.map((x) => { const c = x.cloneNode(true); c.querySelectorAll(".dl5-lack, button").forEach((y) => y.remove()); return c.textContent ?? ""; })).catch(() => []));
         if (R.shots) await snapOnce(`sheet|${s1.sheet?.title}`);
         if (!asks || s1.sheet?.title !== "デイリー依頼") {
           tp.stalls.push({ sec: sec(), why: "待ちの帯から、続きの開きかた（デイリー依頼）へ行けない", band: band.text, hint: band.hint ?? null, title: band.title ?? null, act: s.act, sheet: s1.sheet?.title ?? null, file: "" });
