@@ -10,8 +10,10 @@
  *
  * 足:
  *  1. fit    どの品の名前も、切れ目で分けた1かたまりが6字まで（360 の幅のマス・12px）で、6字ずつ詰めて3行まで
- *  2. css    名前を出す箱が、切れ目のほかで折らない（`word-break: keep-all`）。ゲームの仕様のページの表も同じ切れ目を使う
- *  3. dine   クイズの料理の写真が、どれも切りそろえた写しの表に在り、写しの絵が置いてある（`tools/game/dine_thumb.py`）
+ *  2. title  物語の題も、切れ目で分けた1かたまりが7字まで（ゲームの仕様のページの1列目。360 の幅で字の置き場が 112px・14px）
+ *            （2026-12-24 の点検: 題だけ切れ目を通らず「ネクストレベ／ル」と折れていた）
+ *  3. css    名前を出す箱が、切れ目のほかで折らない（`word-break: keep-all`）。ゲームの仕様のページの表も同じ切れ目を使う
+ *  4. dine   クイズの料理の写真が、どれも切りそろえた写しの表に在り、写しの絵が置いてある（`tools/game/dine_thumb.py`）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -44,6 +46,7 @@ const SRC = {
   hobby: readFileSync(join(V4, "screens/hobby/hobby4.css"), "utf8"),
   rules: readFileSync(join(V4, "rules4.css"), "utf8"),
   rulesTsx: readFileSync(join(V4, "Rules4.tsx"), "utf8"),
+  rulesPage: readFileSync(join(V4, "rulesPage4.ts"), "utf8"),
 };
 
 /** 画面に名前が出る品（料理・都市・食材・外食・珍品・名所・アプリ） */
@@ -78,12 +81,17 @@ async function split(src) {
   const js = ts.transpileModule(got.join("\n"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
 }
+/** 物語の題（面が読む写しと同じもの） */
+const book = ts.transpileModule(readFileSync(join(V4, "book4.gen.ts"), "utf8"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText;
+const TITLES = (await import(`data:text/javascript;base64,${Buffer.from(book).toString("base64")}`)).BOOK4.chapters.map((c) => c.title);
+if (!TITLES.length) stop("物語の題が1つも読めない");
 const need = (ok, m) => {
   if (!ok) throw new Error(m);
 };
 /** 字の幅（全角1・半角の数字と英字は0.6） */
 const width = (s) => [...s].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
 const MAX = 6;
+const TITLE_MAX = 7;
 /** CSS の、その選び手の1つ目の塊 */
 const rule = (css, sel) => {
   const i = css.indexOf(`${sel} {`);
@@ -109,11 +117,19 @@ const LEGS = {
     }
     need(!bad.length, bad.join("・"));
   },
+  async title(s) {
+    const { brName4 } = await split(s.cell);
+    const bad = TITLES.flatMap((t) => brName4(t).split(/[\n\u200b ）]/).filter((x) => width(x) > TITLE_MAX).map((x) => `${t}（「${x}」）`));
+    need(!bad.length, bad.join("・"));
+    need(s.rulesPage.includes("c.only ? { item: { t: c.only } }"), "行き先の一覧の食材が、切れ目を通らない（スマホで「ルーマニアのは／ちみつ」と折れる）");
+    need(s.rulesPage.includes("b.chapters.map((c) => [{ item: { t: c.title } }"), "物語の題が、切れ目を通らない（スマホで「ネクストレベ／ル」と折れる）");
+  },
   async css(s) {
-    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["eatery", ".ea4-own b"], ["eatery", ".ea4-name b"], ["hobby", ".hb5-cell-name"], ["rules", ".r4-name > span"]]) {
+    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["eatery", ".ea4-own b"], ["eatery", ".ea4-name b"], ["hobby", ".hb5-cell-name"], ["rules", ".r4-name > span"], ["rules", ".r4-item > span"]]) {
       need(rule(s[file], sel).includes("word-break: keep-all"), `${sel} が、語の途中でも折る`);
     }
     need(s.rulesTsx.includes("{brName4(c.item.t)}"), "ゲームの仕様のページの表の名前に、切れ目が無い（スマホで「ティミショア／ラ」と折れる）");
+    need(s.rulesTsx.includes("{wrapName4(x.t)}"), "ゲームの仕様のページの品の並びに、切れ目が無い（スマホで「ルーマニアのは／ちみつ」と折れる）");
   },
   async dine(s) {
     const map = Object.fromEntries(readMap(s.pics, "DINE_THUMB4"));
@@ -126,6 +142,8 @@ const BREAKS = {
   nosplit: ["切れ目を入れない（直す前）", "fit", "cell", "アクア|", ""],
   autowrap: ["名前の箱を、どこでも折れるようにする（直す前）", "css", "hobby", "word-break: keep-all;\n  overflow-wrap: anywhere;\n}", "overflow-wrap: anywhere;\n}"],
   rulesname: ["ゲームの仕様のページの表の名前に、切れ目を入れない（直す前）", "css", "rulesTsx", "{brName4(c.item.t)}", "{c.item.t}"],
+  rulesitem: ["ゲームの仕様のページの品の並びに、切れ目を入れない（直す前）", "css", "rulesTsx", "{wrapName4(x.t)}", "{x.t}"],
+  rulestitle: ["物語の題を、字のまま出す（直す前）", "title", "rulesPage", "[{ item: { t: c.title } }", "[c.title"],
   nothumb: ["写しの表から1品落とす", "dine", "pics", '  "/travel/north-macedonia/skopje/panpan-480.webp": "bakery",\n', ""],
 };
 async function run(s) {

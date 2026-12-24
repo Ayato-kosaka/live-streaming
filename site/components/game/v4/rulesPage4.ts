@@ -316,7 +316,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       id: "cities", title: "行き先の一覧", list: true,
       note: buyNote("行き先", "旅に行けます"),
       cols: [L("行き先"), R("行けるレベル"), R("値段", "コイン"), L("ここだけの食材")],
-      rows: b.cities.map((c) => [{ item: { t: c.name }, sub: c.given ? `${c.given}でもらう` : undefined }, lv(c.level), c.price === null ? null : { n: c.price }, c.only]),
+      rows: b.cities.map((c) => [{ item: { t: c.name }, sub: c.given ? `${c.given}でもらう` : undefined }, lv(c.level), c.price === null ? null : { n: c.price }, c.only ? { item: { t: c.only } } : null]),
     },
     {
       id: "rare-rate", title: "珍品が当たる確率（旅1回）", short: "珍品が当たる", sum: "rows",
@@ -686,7 +686,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     {
       id: "chapters", title: "物語の一覧", list: true,
       cols: [L("話"), R("開く島民レベル"), R("終えたとき", "経験値"), R("終えたとき", "コイン")],
-      rows: b.chapters.map((c) => [c.title, lv(c.level), c.xp === null ? null : { n: c.xp }, c.coins === null ? null : { n: c.coins }]),
+      rows: b.chapters.map((c) => [{ item: { t: c.title } }, lv(c.level), c.xp === null ? null : { n: c.xp }, c.coins === null ? null : { n: c.coins }]),
     },
     {
       id: "intro", title: "はじめのうちの手順と経験値", first: 10,

@@ -12,7 +12,7 @@ import { layout4 } from "./rules4";
 import { page4, pct4, sums4, text4, type Cell4, type Chapter4, type Item4, type Jump4, type Pic4, type Table4 } from "./rulesPage4";
 import { FEATURE4 } from "./screens/feature4";
 import { rideArt4 } from "./screens/place/look4";
-import { brName4 } from "./ui/ItemCell4";
+import { brName4, wrapName4 } from "./ui/ItemCell4";
 import "./rules4.css";
 
 /**
@@ -51,7 +51,7 @@ function Pic({ p, size }: { p?: Pic4; size: number }) {
 const Item = ({ x }: { x: Item4 }) => (
   <span className="r4-item">
     <Pic p={x.pic} size={24} />
-    <span>{x.t}{x.n === undefined ? null : <b>×{x.n}</b>}</span>
+    <span>{wrapName4(x.t)}{x.n === undefined ? null : <b>×{x.n}</b>}</span>
   </span>
 );
 

@@ -218,6 +218,8 @@
 .r4-brief i { display: block; font-style: normal; white-space: nowrap; }
 .r4-items { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 150px; }
 .r4-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+/* 狭い欄で折るときも、名前と同じ切れ目でだけ折る（「ルーマニアの／はちみつ」） */
+.r4-item > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .r4-item b { margin-left: 3px; white-space: nowrap; }
 
 .r4-more {
@@ -257,6 +259,10 @@
   .r4-card { padding: var(--sp-3); }
   .r4-t th, .r4-t td { padding: 8px 6px; }
   .r4-t tr > th:first-child { max-width: 142px; }
+  /* 1列目は「ティミショアラ」、右の欄は「ブルガリアの」が1行で入る幅にして、360px でも横に送らせない */
+  .r4-t tr > th:has(.r4-name) { min-width: 115px; }
+  .r4-t tr > th:has(.r4-name img) { min-width: 142px; }
+  .r4-t td:has(.r4-name) { min-width: 94px; font-size: 13px; }
   .r4-name img { width: 30px; height: 30px; }
   .r4-name .r4-brief { display: block; }
   /* 品の並びは、残る1列目の隣にちょうど収まる幅で折る（1列目 142px と、左右の余白を引く） */
