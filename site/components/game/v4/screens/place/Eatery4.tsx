@@ -117,6 +117,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
   const art = eateryArt(street ?? streets[0]?.id ?? null);
+  const shopArt = placeArt4("recipe");
   const head = (body: ReactNode, main?: ReactNode) => (
     <PlaceScreen4 top={`${phase}:${q?.i}`} place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
       {body}
@@ -196,6 +197,20 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                   </button>
                 </li>
               ))}
+              {/* まだ買っていない料理が棚に在るとき、手持ちの隣に並べる。下の通りの見出しまで送らないと見えず、「レベルが上がっても店が
+                  1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #431） */}
+              {onRoute && view.shelf?.gourmet?.length ? (
+                <li>
+                  <button type="button" className="ea4-own is-shop" onClick={() => onRoute("recipe")}>
+                    {shopArt ? <img src={shopArt} alt="" width={56} height={56} loading="lazy" draggable={false} /> : null}
+                    <span>
+                      <b>ほかの料理</b>
+                      <small>レシピ屋で買えるよ</small>
+                      <em>道を出す</em>
+                    </span>
+                  </button>
+                </li>
+              ) : null}
             </ul>
           </section>
         ) : null}

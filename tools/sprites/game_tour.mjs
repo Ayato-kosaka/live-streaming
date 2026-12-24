@@ -3023,6 +3023,26 @@ const DAILY_PICK = { edit: "k77:enqueue" };
 export const bandWaits = (band) => band === "島に名所が建つのを待つ";
 
 /**
+ * 帯が島民レベルを待つ1行か（「島民レベル6で、第8話へ」「島民レベル3で、つぎの趣味」）。字は画面の `waitChapterLine`・`waitChooseLine`
+ * （`story/script.ts`）が作る。前はここに古い字（「島民レベル n になると」）を書き写していて、画面の字が替わった夜に、待ちの帯で
+ * 押すものが無いと止まった（夜の長い回 2026-12-23 #1977）。自己テストが、画面の式の答えをここへ通す
+ * @param {string | null | undefined} band 帯の字
+ * @return {boolean} 待ちか
+ */
+export const levelWaits = (band) => /^島民レベル\s*\d+\s*で、/.test(String(band ?? ""));
+
+/**
+ * 板の一番の操作のボタン。脇のボタン（`.is-sub`。「レシピ屋への道を出す」など）は、一番の操作が無いときだけ。文書の順の先頭を押すと、
+ * 店の「この店に入る」より上にある脇のボタンで店を離れ、第5話の「食べる」で止まった（夜の長い回 2026-12-23 #1977）
+ * @param {import("playwright-core").Page} page 画面
+ * @return {Promise<import("playwright-core").ElementHandle | null>} ボタン
+ */
+async function goldOf(page) {
+  const any = `:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story])`;
+  return (await page.$(any.replaceAll("):not(:disabled)", "):not(.is-sub):not(:disabled)"))) ?? page.$(any);
+}
+
+/**
  * **日をまたぐ長い回の1手**（`MODE=long`）。物語の章が島民レベルを待っているあいだ（帯の手順が無い）、遊ぶ人と同じく
  * デイリー依頼の画面を開いて見て（日に1回）、済んでいない依頼を1つずつ画面の操作でこなす（採集はポイントへ歩いて拾う・
  * 揺する。ほかは行き方でその施設へ歩いて決めるボタン。板の中は通しの板の押しかたのまま）。こなせる依頼が無くなったら、
@@ -3183,7 +3203,7 @@ async function dailyBoard(t, s) {
       return "品を選ぶ";
     }
   }
-  const gold = left("gold", 2) ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story])`) : null;
+  const gold = left("gold", 2) ? await goldOf(page) : null;
   const text = gold ? ((await gold.textContent()) ?? "").trim() : "";
   if (gold) await gold.click().catch(() => {});
   else await op(t, ["close"]).catch(() => {});
@@ -3518,7 +3538,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
       sheetTries.set(k, n + 1);
       /* 準備中の行の「物語を見る」は追う物語を替える脇のボタン（VU-66）。押すと帯がその物語に向き、通しのプレイの手順の物差しとずれる。
          買った直後の帯の同じボタン（`data-story`。記録 #413）も同じ */
-      const gold = n < 2 ? await page.$(`:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story])`) : null;
+      const gold = n < 2 ? await goldOf(page) : null;
       if (gold) await gold.click().catch(() => {});
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);
@@ -4157,7 +4177,7 @@ async function textLook(page) {
           cells: inSheet("button[aria-pressed]").map((b) => ({ label: b.getAttribute("aria-label") ?? tx(b), on: b.getAttribute("aria-pressed") === "true", off: b.disabled, shelf: b.closest("ul")?.getAttribute("aria-label") ?? null })),
           buttons: inSheet("button:not([role=tab]):not([aria-pressed])")
             .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q"))
-            .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn") })),
+            .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn"), sub: b.matches(".is-sub") })),
           stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
           places: inSheet(".rt5-place b").map((b) => tx(b)),
@@ -4617,7 +4637,7 @@ async function textPlay(t, route) {
     doHere = hint0 ?? "";
     /* ---- 3. 施設の板 */
     /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
-    if (s.sheet && (t.long || R.daily) && t.dailyNow && /島民レベル\s*\d+\s*になると/.test(bandText)) {
+    if (s.sheet && (t.long || R.daily) && t.dailyNow && levelWaits(bandText)) {
       const what = await dailyBoard(t, w);
       idleFrom = Date.now();
       if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
@@ -4890,7 +4910,8 @@ async function textPlay(t, route) {
         }
       }
       /* 金のボタン（板の一番の操作）を2回まで */
-      const gold = sh.buttons.find((b) => !b.off && b.gold && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|コイン不足/.test(b.text));
+      const golds = sh.buttons.filter((b) => !b.off && b.gold && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|コイン不足/.test(b.text));
+      const gold = golds.find((b) => !b.sub) ?? golds[0];
       if (gold && hit(sh.title, text) && tryOnce(`gold|${sk}`, 2)) {
         await pressText(page, SEL.sheet, "button", gold.text);
         await sleep(1000);
@@ -5006,11 +5027,11 @@ async function textPlay(t, route) {
         continue;
       }
     }
-    /* 島民レベルを待つ（帯が「島民レベル n になると…」）: 長い回はデイリー依頼（例外）。PR の回は、最低の手順を過ぎていれば終える */
-    if (/島民レベル\s*\d+\s*になると/.test(band.text ?? "")) {
+    /* 島民レベルを待つ（帯が「島民レベル n で、…」。`levelWaits`）: 長い回はデイリー依頼（例外）。PR の回は、最低の手順を過ぎていれば終える */
+    if (levelWaits(band.text)) {
       /* 待つあいだに何をすればよいかが、画面の字で分かるか（VS-3・VU-43）。補足のとおり帯を押すと、デイリー依頼の画面が開く */
       if (R.daily && tryOnce("waitpress")) {
-        const asks = /押すとデイリー依頼/.test(hint0 ?? band.hint ?? "");
+        const asks = /デイリー依頼/.test(hint0 ?? band.hint ?? "");
         await clickBand();
         const s1 = await textLook(page);
         if (R.shots) await snapOnce(`sheet|${s1.sheet?.title}`);
