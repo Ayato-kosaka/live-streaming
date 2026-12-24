@@ -339,7 +339,7 @@ export default function Meal({
       ) : null}
       {q ? (
         <section className="ge-ask" data-review={mark ? "" : undefined} aria-live="polite">
-          <ul className="ge-opts" key={q.i}>
+          <ul className="ge-opts" key={q.i} data-one={q.pick === 1 ? "" : undefined}>
             {q.opts.map((t, i) => {
               const on = mark ? mark.picked.includes(i) : ask.picked.includes(i);
               const ok = !!mark?.right.includes(i);

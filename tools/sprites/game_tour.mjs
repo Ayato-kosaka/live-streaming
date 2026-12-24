@@ -2772,7 +2772,9 @@ export function placeMove(p) {
   if (p.phase === "done") return { kind: "leave" };
   if (p.phase !== "ask") return { kind: "next" };
   if (!p.hint && p.hintButton) return { kind: "hint" };
-  const want = quizPicks(p.opts.map((o) => o.text), p.hint);
+  /* 「どれか1つ」の問いは、選ぶと前の選択と入れ替わる。2つ選ぼうとすると、いつまでも「これ！」に届かない（2026-12-24、字だけの
+     プレイの `dish` が 243 秒で止まった） */
+  const want = quizPicks(p.opts.map((o) => o.text), p.hint).slice(0, p.one ? 1 : undefined);
   const i = p.opts.findIndex((o, k) => o.on !== want.includes(k));
   return i >= 0 ? { kind: "toggle", i } : { kind: "answer" };
 }
@@ -2843,6 +2845,7 @@ async function lookPlace(page) {
         q: (sec && talk?.querySelector("p"))?.textContent.trim() ?? null,
         hint: vis(h) ? h.textContent.replace(/\s+/g, " ").trim() : null,
         hintButton: vis(talk?.querySelector(".ge-hint-b")),
+        one: !!sec?.querySelector(".ge-opts[data-one]"),
         opts: [...(sec?.querySelectorAll(".ge-opts .ge-opt") ?? [])].map((o) => ({ text: o.textContent.trim(), on: o.getAttribute("aria-pressed") === "true" })),
       };
     })
@@ -4148,6 +4151,8 @@ export function sameWord(label, band) {
 export function textHits(label, text) {
   const h = String(text ?? "");
   if (!h) return false;
+  /* 飲食店のボタンは「入る」だけ（店の名前は店先の看板が出す）。補足が「お店に入る」と言っているときだけ、その店のこと */
+  if (DAILY_ACT.dine.test(String(label ?? "").trim())) return /お店に入る/.test(h);
   if (textRuns(label).some((r) => [...r].some((_, k, cs) => k + 1 < cs.length && h.includes(cs[k] + cs[k + 1])))) return true;
   /* 末尾の動詞（漢字1字＋送りがな。「拾う」「揺する」）が帯に出れば当たる。どの手順にも出る動詞（話す・入る・行く・見る…）は数えない */
   const verb = /\p{Script=Han}\p{Script=Hiragana}{1,2}$/u.exec(String(label ?? "").trim())?.[0];

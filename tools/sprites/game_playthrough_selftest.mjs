@@ -301,6 +301,20 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(JSON.stringify(quizPicks(["無料で食べられた", "客は誰も頼んでいなかった"], "白っぽい乳のソースがたっぷり。")) === "[0]", "ヒントと重なる項目が無ければ、はじめの項目を1つ選ぶ（何も選ばずに答えない）");
   ok(JSON.stringify(quizPicks(["お寿司のよう", "おにぎりのよう", "甘いクレープ"], "甘いクレープのようだった")) === "[2]", "対照: ひらがなだけの重なり（「のよう」）では選ばない");
   ok(JSON.stringify(placeMove({ ...ask({ hint: HINT, hintButton: false }), right: [0, 2] })) === JSON.stringify(placeMove(ask({ hint: HINT, hintButton: false }))), "口の正しい項目を渡しても、選ぶ項目は変わらない（画面の字だけで選ぶ）");
+  {
+    /* 「どれか1つ」の問いを、画面と同じ入れ替わりで最後まで押す（ヒントに重なる項目が2つあっても「これ！」に届く） */
+    const run = (one) => {
+      let on = -1;
+      for (let i = 0; i < 6; i++) {
+        const m = placeMove(ask({ phase: "ask", hint: "昨日のパンみたいなチョコのパン", hintButton: false, one, opts: ["チョコのパン", "昨日のパン", "お茶"].map((text, k) => ({ text, on: k === on })) }));
+        if (m?.kind === "answer") return true;
+        if (m?.kind === "toggle") on = m.i;
+      }
+      return false;
+    };
+    ok(run(true), "「どれか1つ」の問いで、ヒントに重なる項目が2つあっても、1つに決めて「これ！」を押す");
+    ok(!run(false), "対照: 1つだけ選ぶ問いだと読めなければ、押し替え続けて「これ！」に届かない");
+  }
   ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove(ask({ phase: "review", opts: [] }))?.kind === "next", "答え合わせは下のボタン（つぎへ・写真を撮る）");
   ok(placeMove({ place: "diner", phase: "shoot" })?.kind === "snap", "全部答えたら、丸いボタンで料理を撮る（撮った時に食べ終える）");
   ok(placeMove({ place: "diner", phase: "done" })?.kind === "leave" && placeMove({ place: "diner", phase: "wait" })?.kind === "wait", "料理の名前と星が出たら画面を押して店を出る。席に着く途中・写真ができる途中は待つ");
@@ -439,6 +453,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.textHits("宿の台所に入る", "宿の台所へ行く 印のところまで行くと、続きが始まります"), "字: 建物の名前（台所）が帯に出れば押す");
   ok(T.textHits("市場をのぞく", "市場をのぞく 印のところで「市場をのぞく」を押す"), "字: 市場は、決めるボタンの字がそのまま帯に出る");
   ok(!T.textHits("話す", "案内鳥と話す"), "対照: 住人の「話す」を、案内鳥と話す手順と取り違えない");
+  ok(T.textHits("入る", "料理通りで食べて、動画の素材を手に入れる 料理通りで、灯りのついたお店に入る"), "字: 補足が「お店に入る」と言っていれば、飲食店の「入る」を押す");
+  ok(!T.textHits("入る", "売店に入る") && !T.textHits("入る", "案内鳥と話す"), "対照: ほかの建物に入る手順・話す手順では、通りがかりの飲食店に入らない");
   ok(!T.textHits("売店に入る", "レシピ屋でレシピを1つ買う"), "対照: 「入る」だけの重なりでは別の建物に入らない");
   ok(!T.textHits("なでる", "迎えた子をなでる") && T.sameWord("なでる", "迎えた子をなでる"), "字: ひらがなだけの名前（なでる）も、帯にそのまま入っていれば押す");
   ok(!T.sameWord("遊ぶ", "迎えた子をなでる") && !T.sameWord("お風呂", "迎えた子をなでる") && !T.sameWord("話す", "案内鳥と話す"), "対照: 帯に無い名前・短い動詞だけでは押さない");
