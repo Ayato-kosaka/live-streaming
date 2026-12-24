@@ -49,7 +49,7 @@ for (const f of ["Station4", "Kitchen4", "RecipeShop4", "Store4", "MarketPlace4"
 /** 対照: [名前, 赤くなるはずの足, ファイル, 外す字, 入れる字] */
 const BREAKS = [
   ["bench", "wire", "Isle4.tsx", 'import Station4 from "./screens/place/Station4";', 'import Station4 from "./TravelBench";'],
-  ["sheet", "wire", "Isle4.tsx", "return (id satisfies HobbyBoard4, null);", "return null;"],
+  ["sheet", "wire", "Isle4.tsx", "return (own satisfies never, null);", "return null;"],
   ["noroute", "wire", "Isle4.tsx", "<Store4 {...at} />", "<Store4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />"],
   ["norecipe", "wire", "signs4.ts", '  recipe: "recipe",\n  edit: "edit",\n', '  recipe: "cook",\n  edit: "edit",\n'],
   ["benchpet", "wire", "Isle4.tsx", 'import PetHouse4 from "./screens/place/PetHouse4";', 'import PetHouse4 from "./PetBench";'],
