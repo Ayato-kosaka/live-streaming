@@ -37,6 +37,7 @@ description: 街のガイドの面（ガイドブック型。`/travel/<国>/<街
 | 買いたいもの | **9** | `guide_book_check.py` の表 |
 | 店 | **9**。品と結ぶのは、その店のいまの献立・品書きに載っている品だけ（結べない品は `unknown` へ） | 同じ |
 | どんな街の問い | **2〜3** | `tools/sprites/guidebook.mjs` の問いの数 |
+| 頭の要約（目次のすぐ下。[`docs/adr/0129`](../../../docs/adr/0129-city-guide-answers-under-toc.md)） | 実用ガイドに「何日いる？」の窓を持つ街は **4枚**（行き方・何日いる？・お金・治安。順も固定）。窓は1日ずつ **2日ぶん以上**、お金の目安の表は **5行以上**。窓を持たない街は前の4枚のまま。**次に作る街は窓を持つ形で作る**（欄の書きかたは [`briefs/materials.md`](./briefs/materials.md)） | `guide_book_check.py`・`guidebook.mjs` の頭の要約 |
 | 字 | ソフィアの面の本文（「行った」を除く）が目安 | `guidebook.mjs` の字の量（`BASE_PAGE=/travel/bulgaria/sofia`） |
 | 小さな町（人口10万人未満。出どころつきで `cities.json` の `pop` に持つ） | 見たいもの・店の下限は求めない（出どころで確かめられた全部。やりたいこと・食べたいもの・買いたいものは上の表のまま）。`pop` が無い・出どころが無い・10万以上は上の表のまま | `guide_watch.py` の「数」・`guide_book_check.py` の表（線は `guide_book_check.small_town`）。決まりは [`docs/adr/0046-small-town-bounds.md`](../../../docs/adr/0046-small-town-bounds.md) |
 

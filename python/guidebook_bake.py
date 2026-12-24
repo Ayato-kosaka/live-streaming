@@ -68,6 +68,11 @@ import guide_photos as gp  # noqa: E402  借りた写真の置き場の道は1�
 from maps_link import search as maps_search  # noqa: E402  Google マップの道は1か所で組む
 import ts_read  # noqa: E402  `site/content/*.ts` を字で読むのは1本だけ
 
+#: **頭の要約の4枚**（docs/adr/0129）。鍵・札の名前・押した先。どの街も同じ順と同じ先なので、組み立てには書かない（書くなら同じ字）。
+#: 使うのは材料の `basics.guide` に `days`（何日いる？）を持つ街だけ。鍵と順は `guide_book_check.py` も同じ表を読む
+HEAD_SUM = (("access", "行き方", "#guide-airport"), ("days", "何日いる？", "#guide-days"),
+            ("budget", "お金", "#budget"), ("safety", "治安", "#guide-safety"))
+
 ROOT = gb.ROOT
 CONTENT = ROOT / "site/content/guidebook"
 PUBLIC = ROOT / "site/public"
@@ -112,6 +117,31 @@ def has_src(x) -> bool:
 
 def text_of(x) -> str:
     return x.get("text", "").strip() if isinstance(x, dict) else ""
+
+
+def has_days(g: dict) -> bool:
+    """材料に「何日いる？」の窓を持つ街か（頭の要約の4枚になる街。面の側は `heading.ts` の `hasDays`）"""
+    return any(x.get("key") == "days" for x in (g.get("basics") or {}).get("guide") or [])
+
+
+def extra_local(x: dict, unit: str) -> str:
+    """お金の目安の1行の、現地の額の字。街の通貨でない行は `unit` を持つ（前はいつも街の通貨を付けて「25ユーロリラ」になった）"""
+    return f"{x.get('local', x.get('den'))}{x.get('unit') or unit}"
+
+
+def sourced(x) -> list[str]:
+    """外の出どころ（`src`）を持つ入れ物の、字の全部。分からないもの（unknown）と台本の注（_meta）は見ない"""
+    out: list[str] = []
+    if isinstance(x, list):
+        for y in x:
+            out += sourced(y)
+    elif isinstance(x, dict):
+        if has_src(x):
+            out += [v for k, v in x.items() if isinstance(v, str) and k != "key"]
+        for k, v in x.items():
+            if k not in ("src", "coord_src", "unknown", "_meta"):
+                out += sourced(v)
+    return out
 
 
 class Book:
@@ -196,6 +226,24 @@ class Book:
         bad = gf.numbers_in(text) - gf.numbers_in(source)
         if bad:
             self.err(where, f"「{text}」の数 {sorted(bad)} が、材料の字に無い")
+
+    def check_description(self, desc: str, xs: list[dict], counts: set[str]) -> None:
+        """面の説明（検索結果の一文）の数。**結んだ facts の行か、数えた数か、出どころの在る材料の字に在る数だけ**（docs/adr/0129）。
+
+        材料の字とは**数と、すぐ後ろの字の組**で比べる（「2時間」の 2 を、材料の「2ユーロ」で通さない）。
+        「何日いる？」を持つ街は、額か所要を2つ以上書く（`docs/guide-design.md` 6章）
+        """
+        bud = self.g["basics"]["budget"].get("extras") or []
+        unit = self.rate()["unit"]
+        said = sourced(self.g) + [f"{extra_local(x, unit)}・{x['yen']}円" for x in bud]
+        have = {p for t in said for p in gf.number_units(t)}
+        loose = {n for n, _ in gf.number_units(desc)} - {n for n, u in gf.number_units(desc) if (n, u) not in have}
+        self.check_numbers(desc, xs, "description", extra=counts | loose)
+        if has_days(self.g):
+            units = sorted({unit, "円", "ユーロ", "時間", "分", *(x["unit"] for x in bud if x.get("unit"))}, key=len, reverse=True)
+            hits = re.findall(gf.NUM.pattern + r"\s*(?:" + "|".join(map(re.escape, units)) + ")", gf.norm(desc))
+            if len(hits) < 2:
+                self.err("description", f"額か所要を2つ以上書く（{len(hits)}つ。何日いる？を持つ街の決まり）")
 
     # ------------------------------------------------------------ 出どころ・写真
     @staticmethod
@@ -285,6 +333,11 @@ class Book:
             self.err(where, f"場面「{sc['id']}」がこの項目の行った行に無い")
         if at is None:
             return None
+        # 行った箱は、頭に日付、下に場面のリンクを出す。別の日になっていると、読む人には話の日が分からない（2026-12-24。5つの街で見つけた）
+        first = min(r["date"] for r in rows)
+        if at["date"] != first:
+            self.err(where, f"行った箱の頭の日付（{first}）と、場面の日付（{at['date']}）が違う。場面をいちばん早い日の行にするか、"
+                            "結ぶ行をその日にしぼる（ほかの日の話は、字の中に日付を書いて story の facts に結ぶ）")
         story: list[str] = []
         # 行った日の話を1枚の記事に厚く書いた項目（`compose.items[].article`。記事の台本は `<国>/<街>/<話>.json`）は、
         # 窓には組み立ての要約だけを残して「続きを読む」で記事へ繋ぐ（あやと 2026-11-19「がっつり書いた行ったは、
@@ -312,7 +365,7 @@ class Book:
                 story.insert(0, s["text"])
             else:
                 story.append(s["text"])
-        out: dict = {"date": min(r["date"] for r in rows), "scene": self.scene(at)}
+        out: dict = {"date": first, "scene": self.scene(at)}
         # その日のカードは、札の絵ではなく窓の中の行った箱に（あやと 2026-11-19）。日は行った日のどれか
         card = comp.get("card") or (x.get("photo") or {}).get("card_name")
         if card:
@@ -453,7 +506,7 @@ class Book:
                 d = km((sq["lat"], sq["lon"]), (s["lat"], s["lon"]))
                 if d >= FAR_KM:
                     k = round(d, 1) if d < 10 else round(d)
-                    it["line"] = f"中心から{k:g}km"
+                    it["line"] = f"中心から直線で約{k:g}km"  # 座標から測った直線。道のりは出どころの字の側に在る
                     far.append({"id": s["key"], "name": re.sub(r"（.*?）$", "", s["name"]), "what": "", "maps": s.get("maps", ""), "km": k})
             items.append(it)
         return items, far
@@ -606,9 +659,13 @@ class Book:
             if not lead:
                 self.err(w, "札の1行（compose.json の guides の lead）が無い")
                 lead = ""
-            self.check_short(lead, " ".join(text_of(p) for p in pts) + " ".join(p.get("ja", "") for p in g.get("phrases") or []), w)
+            for p in own:
+                if p.get("h"):
+                    self.err(w, f"行った話に小見出し「{p['h']}」（小見出しは外の出どころの字だけ。話は行った箱に入る）")
+            self.check_short(lead, " ".join(f"{p.get('h', '')} {text_of(p)}" for p in pts)
+                             + " ".join(p.get("ja", "") for p in g.get("phrases") or []), w)
             x = {"id": g["key"], "icon": c.get("icon", ""), "title": g["title"], "lead": lead,
-                 "parts": [{"h": "", "text": text_of(p)} for p in ext],
+                 "parts": [{"h": p.get("h", ""), "text": text_of(p)} for p in ext],
                  "src": self.src(*[p.get("src") for p in ext], g.get("phrases_src"))}
             if g["key"] == "safety":
                 wa = (self.g["basics"].get("emergency") or {}).get("water")
@@ -629,7 +686,11 @@ class Book:
 
     def season(self) -> dict:
         b = self.g["basics"]
-        s = next(x for x in b["summary"] if x["key"] == "season")
+        # 季節の材料は `basics.season`。前の4枚の街は、要約の「旬の季節」がそのまま窓の字（要約から外した街が、窓まで失くさないように分けた）
+        s = b.get("season") or next((x for x in b["summary"] if x["key"] == "season"), None)
+        if not s:
+            self.err("season", "季節の字（材料の basics.season）が無い")
+            s = {"text": "", "src": []}
         parts = [{"h": "歩きやすい季節", "text": s["text"]}, {"h": "祝日", "text": b["holidays"]["text"]},
                  {"h": "時差", "text": b["time"]["text"]}]
         lead = (self.c.get("season") or {}).get("lead", "")
@@ -644,10 +705,24 @@ class Book:
                 x["went"] = wt
         return x
 
+    def behind(self, key: str) -> str:
+        """頭の要約の札を押した先（窓か表）に在る字。札の数が、押した先にも在るかを見る"""
+        b = self.g["basics"]
+        if key == "budget":
+            unit = self.rate()["unit"]
+            bud = b["budget"]
+            return " ".join([*(f"{x['label']} {extra_local(x, unit)} {x['yen']}円" for x in bud.get("extras") or []),
+                             *(f"{d['label']} {d['total_yen']}円" for d in bud.get("days") or [])])
+        gkey = {"access": "airport"}.get(key, key)
+        g = next((x for x in b["guide"] if x["key"] == gkey), {})
+        comp = (self.c.get("guides") or {}).get(gkey) or {}
+        return " ".join([comp.get("lead", ""), *(f"{p.get('h', '')} {text_of(p)}" for p in g.get("points") or [] if has_src(p))])
+
     def basics(self) -> dict:
         b = self.g["basics"]
         comp = self.c.get("summary") or {}
         summary = []
+        head = {k: (label, to) for k, label, to in HEAD_SUM} if has_days(self.g) else {}
         for s in b["summary"]:
             c = comp.get(s["key"])
             w = f"basics.summary({s['key']})"
@@ -657,8 +732,16 @@ class Book:
             self.check_short(c["value"] + " " + c["lead"], s["text"], w)
             if c["icon"] not in self.b.icons:
                 self.err(w, f"絵「{c['icon']}」が IconName に無い")
-            summary.append({"id": s["key"], "icon": c["icon"], "label": c.get("label", s["title"]), "value": c["value"],
-                            "lead": c["lead"], "to": c["to"]})
+            if head:
+                # 頭の要約（docs/adr/0129）。札の名前と押した先は、どの街も同じ
+                label, to = head.get(s["key"], ("", ""))
+                for k, want in (("label", label), ("to", to)):
+                    if c.get(k, want) != want:
+                        self.err(w, f"頭の要約の {k} は「{want}」（「{c[k]}」。組み立てには書かなくてよい）")
+                self.check_short(c["value"] + " " + c["lead"], self.behind(s["key"]), f"{w} の押した先")
+            else:
+                label, to = c.get("label", s["title"]), c["to"]
+            summary.append({"id": s["key"], "icon": c["icon"], "label": label, "value": c["value"], "lead": c["lead"], "to": to})
         bud = b["budget"]
         days = []
         for d in bud.get("days") or []:
@@ -677,7 +760,7 @@ class Book:
                 self.err(f"basics.budget({d['label']})", "内訳の足し算が合計と合わない")
             days.append({"label": d["label"], "parts": parts})
         unit = self.rate()["unit"]
-        extras = [{"label": x["label"], "local": f"{x.get('local', x.get('den'))}{unit}", "yen": f"{x['yen']}円",
+        extras = [{"label": x["label"], "local": extra_local(x, unit), "yen": f"{x['yen']}円",
                    "src": self.src(x.get("src"))} for x in bud.get("extras") or []]
         note = None
         if bud.get("note") and not has_src(bud["note"]):
@@ -774,8 +857,7 @@ class Book:
                 self.err("cover", "表紙の写真が無い（組み立ての cover.card か、材料の cover.photo）")
         counts = {"todo": len(todo), "see": len(see), "eat": len(g["eat"]["items"])}
         desc = c["description"]["text"].format(**counts)
-        self.check_numbers(desc, self.rows_of(c["description"].get("facts"), "description"), "description",
-                           extra={str(v) for v in counts.values()})
+        self.check_description(desc, self.rows_of(c["description"].get("facts"), "description"), {str(v) for v in counts.values()})
         if len(desc) > 120:
             self.err("description", f"120字まで（{len(desc)}字）")
         for sec, key in (c.get("say") or {}).items():

@@ -873,7 +873,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.798045,
      "lon": 20.469188
     },
-    "line": "中心から3.2km",
+    "line": "中心から直線で約3.2km",
     "area": "sava"
    },
    {
@@ -1082,7 +1082,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.805105,
      "lon": 20.4707
     },
-    "line": "中心から2.6km",
+    "line": "中心から直線で約2.6km",
     "area": "sava"
    },
    {
@@ -1155,7 +1155,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.788019,
      "lon": 20.452314
     },
-    "line": "中心から4km"
+    "line": "中心から直線で約4km"
    },
    {
     "id": "stmark",
@@ -1505,7 +1505,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.849309,
      "lon": 20.411248
     },
-    "line": "中心から4.2km",
+    "line": "中心から直線で約4.2km",
     "area": "zemun"
    },
    {
@@ -1552,7 +1552,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.848124,
      "lon": 20.410728
     },
-    "line": "中心から4.1km",
+    "line": "中心から直線で約4.1km",
     "area": "zemun"
    },
    {
@@ -1596,7 +1596,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.784437,
      "lon": 20.381037
     },
-    "line": "中心から6.9km"
+    "line": "中心から直線で約6.9km"
    },
    {
     "id": "msu",
@@ -1859,7 +1859,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 45.252155,
      "lon": 19.863828
     },
-    "line": "中心から66km"
+    "line": "中心から直線で約66km"
    },
    {
     "id": "karlovci",
@@ -1910,7 +1910,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 45.203046,
      "lon": 19.933834
     },
-    "line": "中心から59km"
+    "line": "中心から直線で約59km"
    }
   ],
   "far": [
@@ -4056,6 +4056,6 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-11-22",
  "updated": "2026-12-24",
- "hash": "033488c82673123b"
+ "hash": "d9ebda46532ed078"
 }
 /* END GUIDE */;

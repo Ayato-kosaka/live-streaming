@@ -1054,7 +1054,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 44.46719,
      "lon": 26.078127
     },
-    "line": "中心から4.3km"
+    "line": "中心から直線で約4.3km"
    },
    {
     "id": "village",
@@ -1107,7 +1107,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 44.471581,
      "lon": 26.077914
     },
-    "line": "中心から4.8km"
+    "line": "中心から直線で約4.8km"
    },
    {
     "id": "park",
@@ -1155,7 +1155,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 44.473553,
      "lon": 26.089427
     },
-    "line": "中心から4.8km"
+    "line": "中心から直線で約4.8km"
    },
    {
     "id": "ceausescu",
@@ -1208,7 +1208,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 44.468877,
      "lon": 26.092324
     },
-    "line": "中心から4.2km"
+    "line": "中心から直線で約4.2km"
    },
    {
     "id": "bran",
@@ -1259,7 +1259,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 45.515077,
      "lon": 25.367237
     },
-    "line": "中心から134km"
+    "line": "中心から直線で約134km"
    },
    {
     "id": "national-art",
@@ -1365,7 +1365,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 44.454423,
      "lon": 26.083983
     },
-    "line": "中心から2.9km"
+    "line": "中心から直線で約2.9km"
    },
    {
     "id": "cismigiu",
@@ -1595,7 +1595,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 45.360085,
      "lon": 25.542733
     },
-    "line": "中心から112km"
+    "line": "中心から直線で約112km"
    },
    {
     "id": "snagov",
@@ -1638,7 +1638,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
      "lat": 44.729703,
      "lon": 26.175741
     },
-    "line": "中心から34km"
+    "line": "中心から直線で約34km"
    }
   ],
   "far": [
@@ -3540,7 +3540,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-19",
- "updated": "2026-12-08",
- "hash": "56ef728ecf2354a6"
+ "updated": "2026-12-24",
+ "hash": "68244f34d3e191d8"
 }
 /* END GUIDE */;

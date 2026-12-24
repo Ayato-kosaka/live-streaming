@@ -33,7 +33,7 @@ export default function SpotsLd({ g, path }: { g: Guidebook; path: string }) {
           name: it.name,
           lat: it.geo!.lat,
           lon: it.geo!.lon,
-          alternateName: [it.local?.text, it.local?.roman].filter((x): x is string => !!x),
+          alternateName: [...new Set([it.local?.text, it.local?.roman])].filter((x): x is string => !!x),
           description: it.body || undefined,
           /* 窓の写真（借りた写真か、行った日のあやと島カード）。描いた絵や色の札は場所そのものではないので渡さない。
              カードも渡すのは、行った所の写真が借りた写真に置き換わる（ソフィア 2026-11-19）ので、渡さないと名札から絵が消えるから */

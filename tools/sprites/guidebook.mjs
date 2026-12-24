@@ -16,6 +16,8 @@
  *   …  BREAK=title node tools/sprites/guidebook.mjs    # 対照: 題と h1 を前の「〈街〉観光でやりたいこと8選」に戻す（題と表紙の字で落ちる）
  *   …  BREAK=share node tools/sprites/guidebook.mjs    # 対照: og:image を題を焼いた絵に、記事の絵を表紙の1枚に戻す（共有の絵で落ちる）
  *   …  BREAK=writer node tools/sprites/guidebook.mjs   # 対照: 書き手の枠を抜く（書き手で落ちる）
+ *   …  BREAK=sum node tools/sprites/guidebook.mjs      # 対照: 要約の4枚を、もう片方の置き場へ動かす（頭の要約で落ちる）
+ *   …  BREAK=sumline node tools/sprites/guidebook.mjs  # 対照: 要約の値を長い字に、ひとことの最後の行を1字に、表の1行目を長い字にする（札の折り返しと、狭い幅の横あふれで落ちる）
  *
  * 終了コード 0＝通った / 1＝見つかった / 2＝数えるものが無い（面が開けない・窓が1つも無い）。
  *
@@ -23,7 +25,7 @@
  *
  * | | |
  * | --- | --- |
- * | 節の並び | #1228 の表の順（表紙 → 目次 → どんな街 → やりたいこと → 見たい → 食べたい → 買いたい → 基本情報 → この街の動画） |
+ * | 節の並び | #1228 の表の順（表紙 → 目次 → どんな街 → やりたいこと → 見たい → 食べたい → 買いたい → 基本情報 → この街の動画）。「何日いる？」の窓のある街は、目次の次に頭の要約 |
  * | 横あふれ | 390 と 1440 で 0。**窓を開いた状態でも** |
  * | 窓の中身が HTML に在る | 書き出した HTML（JS を動かす前）に、窓の数だけ `<dialog>` があり、題の字が入っている |
  * | ハッシュで直に開く | `#do-<id>` で着くと、その窓が開いていて、フォーカスが窓の中 |
@@ -35,7 +37,9 @@
  * | やりたいこと | 390 と 1440 で、**どの札も同じ大きさ・4:3・縦1列**（あやと 2026-11-16「すべてのカードを同じサイズ・比率に統一し、縦1列に並べたい」）・札の字が70字まで・絵が描けている（絵の無い札は色の地） |
  * | 札の印 | 面に見えている札（やりたいこと・見たい・食べたい・買いたい）の印が**その国ならでは・値段・季節（と「行った」）だけ**。豚・酒の印は窓の中だけ（一覧の凡例も無い）。「イラスト」「必見」の札が無い。札の読み上げの名前に「豚肉あり」「アルコールあり」が無い（あやと 2026-11-16・`docs/island-misses.md` #328） |
  * | 題と表紙の字 | `<title>` と h1 が「〈街〉観光ガイド」で始まり、「やりたいこと◯選」が無い（あやと 2026-11-18 #1228「この面は『やりたいこと8選』の面ではない」）。題を焼いた表紙（`is-titled`）は、絵の上に字を重ねない（暗幕の字が無い） |
- * | 書き手 | 記事の面と同じ書き手の枠（`Writer`）が在り、署名が「あやと島案内鳥」。行った街（表紙に「あやとが◯日いた」）は「あやとが◯〜に行った」の行も（検索の上位の 71% が書き手を見せている。`docs/seo.md` 7章） |
+ * | 頭の要約 | 要約の4枚が面に1組だけ。**「何日いる？」の窓（`#guide-days`）のある街は目次のすぐ下に**、行き方・何日いる？・お金・治安の順で、押した先が面に在り、390px で上の端が面の上から `SUM_TOP` px 以内。季節の窓を開く札が実用ガイドに在る。**窓の無い街は基本情報の頭に**（`docs/adr/0129`）。お金の見出し（`#budget` の h3）の下に、表か話か記事が在る |
+ * | 札の折り返し | **360 と 390 で**、要約の値が1行・ひとこと（要約と実用ガイドの札）の最後の行が3字以上。止めるのは「何日いる？」の窓のある街だけで、窓の無い街は数を出すだけ。横あふれと、お金の表のはみ出しは、どの街も止める |
+ * | 書き手 | 記事の面と同じ書き手の枠（`Writer`）が在り、署名が「あやと島案内鳥」。行った街（表紙に「あやとが◯日いた」）は「あやとが◯に行った」の行も（検索の上位の 71% が書き手を見せている。`docs/seo.md` 7章） |
  * | 共有の絵 | 描いた表紙のある街で、og:image が**字の無い**表紙を切った 1200x630（`-cover-1200x630.jpg`）。記事の構造化データの絵が**字の無い** 16:9・4:3・1:1 の3枚で、どれも横 1200px 以上（配ったファイルの寸法を読む）。題を焼いた絵は面の表紙に残す（Google は og:image と構造化データの絵に字の多い絵を避けるよう言っている。`docs/island-misses.md` #332 の決めごと3） |
  * | どんな街 | 問いと答え（「歴史は？」）が**2〜3組**・問いが「？」で終わる・答えに出どころの行。**大きな数の札（前の `gb-about-num`）と「よく言われること」が無い**。お金・言葉の問いが無い（基本情報と同じ話。あやと 2026-11-18） |
  * | エリアの札 | 描いたエリア地図の上の名前の札が、**390 と 1440 で互いに重ならず、絵の外にはみ出さない**（ソフィアの「中心・セルディカ」と「ネフスキー大聖堂まわり」が 390px で重なった。2026-11-15） |
@@ -67,6 +71,10 @@ const OUT = process.env.OUT || "/tmp/guidebook-shots";
 const WM = process.env.WM_CACHE || "/tmp/guidebook-wm";
 const EXE = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
 const ORDER = ["cover", "toc", "about", "todo", "see", "eat", "buy", "basics", "videos"];
+/** 頭の要約の押した先。どの街も同じ（`python/guidebook_bake.py` の `HEAD_SUM`） */
+const SUM_TO = ["#guide-airport", "#guide-days", "#budget", "#guide-safety"];
+/** 390px で、頭の要約の上の端が面の上から何 px 以内か（`docs/adr/0129`。題と目次の下で、2画面目に答えが見える線） */
+const SUM_TOP = 1100;
 const url = (port, path, hash = "") => `http://127.0.0.1:${port}${path}.html${hash}`;
 
 mkdirSync(OUT, { recursive: true });
@@ -450,8 +458,132 @@ function headCheck(raw) {
 }
 
 /**
+ * **要約の4枚**（`components/guidebook/HeadSum.tsx`。`docs/adr/0129`）。置き場は街で2つで、「何日いる？」の窓が在るかで決まる。
+ * 街が材料に窓を足したのに面の並べ忘れ（`page.tsx` の `<HeadSum>`）で4枚が消える、を捕まえるのもここ。
+ *
+ * 対照: `BREAK=sum` で、4枚をもう片方の置き場へ動かす（頭に在る街は基本情報へ、基本情報に在る街は目次の下へ）
+ */
+async function sumCheck(p) {
+  if (process.env.BREAK === "sum")
+    await p.evaluate(() => {
+      const sum = document.querySelector(".gb-sum");
+      if (!sum) return;
+      const head = sum.closest('[data-gb="sum"]');
+      if (head) {
+        document.querySelector("#basics .gb-guides").before(sum);
+        head.remove();
+      } else document.querySelector('[data-gb="toc"]').after(sum);
+    });
+  const r = await p.evaluate(() => {
+    const sums = [...document.querySelectorAll(".gb-sum")];
+    const box = document.querySelector('[data-gb="sum"]');
+    const cards = [...(sums[0]?.querySelectorAll("a") ?? [])].map((a) => ({
+      to: a.getAttribute("href"),
+      blank: ![".gb-sum-l", "b", "i"].every((s) => a.querySelector(s)?.textContent.trim()),
+      label: a.querySelector(".gb-sum-l")?.textContent.trim() ?? "",
+    }));
+    const budget = document.getElementById("budget");
+    return {
+      days: !!document.getElementById("guide-days"),
+      sums: sums.length,
+      inHead: !!box?.querySelector(".gb-sum"),
+      afterToc: !!box && box.previousElementSibling?.getAttribute("data-gb") === "toc",
+      inBasics: !!document.querySelector("#basics .gb-sum"),
+      top: box ? Math.round(box.getBoundingClientRect().top + window.scrollY) : null,
+      cards,
+      lost: cards.map((c) => c.to).filter((to) => !to?.startsWith("#") || !document.getElementById(to.slice(1))),
+      season: !!document.querySelector('#basics .gb-guides a[href="#guide-season"]'),
+      budgetH: budget?.querySelector("h3")?.textContent.trim() ?? "",
+      budgetIn: !!budget?.querySelector("table, [data-went], .gb-article"),
+    };
+  });
+  if (r.sums !== 1) fail(`要約の4枚が面に ${r.sums} 組ある（1組だけ）`);
+  if (r.cards.length !== 4) fail(`要約が ${r.cards.length} 枚（4枚）`);
+  if (r.cards.some((c) => c.blank)) fail("要約の札に、名前・答え・ひとことのどれかが無い");
+  if (r.lost.length) fail(`要約の札の押した先が面に無い: ${r.lost.join(" ")}`);
+  if (r.budgetH && !r.budgetIn) fail(`お金の見出し「${r.budgetH}」の下が空（中身が無ければ見出しごと出さない）`);
+  if (r.days) {
+    if (!r.inHead || !r.afterToc) fail("「何日いる？」の窓のある街なのに、要約が目次のすぐ下に無い（page.tsx の <HeadSum>）");
+    if (r.inBasics) fail("要約が基本情報の頭にも残っている（目次のすぐ下だけに置く）");
+    const to = r.cards.map((c) => c.to);
+    if (JSON.stringify(to) !== JSON.stringify(SUM_TO)) fail(`頭の要約の順が違う（${to.join(" ")}。${SUM_TO.join(" ")} の順）`);
+    if (r.top !== null && r.top > SUM_TOP) fail(`390px で頭の要約の上の端が ${r.top}px（${SUM_TOP}px 以内）`);
+    if (!r.season) fail("季節の窓を開く札が、実用ガイドに無い");
+    notes.push(`頭の要約: 上の端 ${r.top}px・${r.cards.map((c) => c.label).join(" → ")}／お金の見出し「${r.budgetH || "無し"}」`);
+  } else {
+    if (r.inHead || !r.inBasics) fail("「何日いる？」の窓の無い街なのに、要約が基本情報の頭に無い");
+    notes.push(`要約: 基本情報の頭（何日いる？の窓が無い街）・${r.cards.map((c) => c.label).join(" → ")}`);
+  }
+}
+
+/**
+ * **札の字の折り返しと、狭い幅の横あふれ**（`docs/guide-design.md` ★6「頭の要約」）。値が2行に割れた札と、最後の行に1〜2字だけ
+ * 残ったひとことは、390px の1枚の絵を見ても気づきにくいので、行の数と最後の行の字の数を画面で数える。
+ *
+ * 対照: `BREAK=sumline` で、値を長い字に・ひとことの最後の行を1字に・お金の表の1行目を長い字にする
+ */
+async function lineCheck(p, width) {
+  if (process.env.BREAK === "sumline")
+    await p.evaluate(() => {
+      const a = document.querySelector(".gb-sum a");
+      const td0 = document.querySelector("#budget .gb-table tbody td");
+      window.__gbLine = [a.querySelector("b"), a.querySelector("i"), td0].filter(Boolean).map((e) => [e, e.innerHTML]);
+      a.querySelector("b").textContent = "空港バスで約1時間30分";
+      a.querySelector("i").innerHTML = "空港から旧市街の広場まで<br>。";
+      const td = document.querySelector("#budget .gb-table tbody td");
+      if (td) td.textContent = "150.00〜1,500.00リラ（およそ500〜5,000円）";
+    });
+  const r = await p.evaluate(() => {
+    /** 字を1つずつ測って、行ごとの字の数を返す */
+    const lines = (el) => {
+      const rows = [];
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        for (let k = 0; k < n.length; k++) {
+          const g = document.createRange();
+          g.setStart(n, k);
+          g.setEnd(n, k + 1);
+          const b = g.getBoundingClientRect();
+          if (!b.width) continue;
+          const last = rows[rows.length - 1];
+          if (last && Math.abs(last.y - b.top) < 6) last.n += 1;
+          else rows.push({ y: b.top, n: 1 });
+        }
+      }
+      return rows.map((x) => x.n);
+    };
+    const wide = document.documentElement.clientWidth;
+    return {
+      days: !!document.getElementById("guide-days"),
+      over: document.documentElement.scrollWidth - wide,
+      vals: [...document.querySelectorAll(".gb-sum b")].map((e) => ({ t: e.textContent, l: lines(e) })),
+      leads: [...document.querySelectorAll(".gb-sum i, .gb-guides i")].map((e) => ({ t: e.textContent, l: lines(e) })),
+      tables: [...document.querySelectorAll("#budget table")].map((t) => {
+        const b = t.getBoundingClientRect();
+        const box = t.parentElement.getBoundingClientRect();
+        return Math.max(0, Math.round(b.right - Math.min(box.right, wide)), t.scrollWidth - t.clientWidth);
+      }),
+    };
+  });
+  /* 崩した字は戻す（面が横に広がったままだと、あとの押す検査が別の理由で止まる） */
+  if (process.env.BREAK === "sumline") await p.evaluate(() => window.__gbLine.forEach(([e, h]) => { e.innerHTML = h; }));
+  if (r.over > 0) fail(`${width}px で横あふれ ${r.over}px`);
+  if (r.tables.some((x) => x > 1)) fail(`${width}px でお金の表が枠からはみ出す（${r.tables.join("・")}px）`);
+  if (!r.vals.length || !r.leads.length) fail(`${width}px で、数える札の字が無い`);
+  const tall = r.vals.filter((x) => x.l.length !== 1);
+  const orphan = r.leads.filter((x) => x.l.length > 1 && x.l[x.l.length - 1] < 3);
+  const say = [
+    ...tall.map((x) => `値が${x.l.length}行「${x.t}」`),
+    ...orphan.map((x) => `ひとことの最後の行が${x.l[x.l.length - 1]}字「${x.t}」`),
+  ];
+  if (r.days) for (const s of say) fail(`${width}px で${s}`);
+  notes.push(`札の折り返し ${width}px: 値 ${r.vals.length}・ひとこと ${r.leads.length}・直す所 ${say.length}${!r.days && say.length ? `（窓の無い街なので止めない: ${say.join("／")}）` : ""}`);
+}
+
+/**
  * **書き手の枠**（書き出した HTML）。記事の面と同じ枠（`components/travel/article/Writer.tsx`）が在り、署名が「あやと島案内鳥」
- * （視聴者さんに見せる所で別の名を名乗らない）。行った街（表紙に「あやとが◯日いた」）は、配信の facts の日から「あやとが◯〜に行った」。
+ * （視聴者さんに見せる所で別の名を名乗らない）。行った街（表紙に「あやとが◯日いた」）は、配信の facts の日から「あやとが◯年◯月◯日に行った」
+ * （日の後ろに「〜」を付けない。街を出たあとも居るように読める。2026-12-24）。
  *
  * 対照: `BREAK=writer` で枠を抜く
  */
@@ -465,7 +597,7 @@ function writerCheck(raw) {
   const para = (cls) => html.match(new RegExp(`<p class="${cls}">([\\s\\S]*?)</p>`))?.[1]?.replace(/<[^>]+>/g, "") ?? "";
   const went = /class="gb-cover-stay"/.test(raw);
   const line = para("ta-writer-went");
-  if (went && !/あやとが.+〜に行った/.test(line)) fail("行った街なのに、書き手の枠に「あやとが◯〜に行った」が無い");
+  if (went && !/あやとが\d+年\d+月\d+日に行った/.test(line)) fail(`行った街なのに、書き手の枠に「あやとが◯年◯月◯日に行った」が無い（${line || "行が無い"}）`);
   notes.push(`書き手: ${para("ta-writer-by") || "—"}${line ? `／${line}` : ""}`);
 }
 
@@ -571,8 +703,10 @@ async function main() {
     await p.waitForLoadState("networkidle").catch(() => {});
     await settle(p, 800);
     const chars = await p.evaluate(() => document.querySelector("main").innerText.replace(/\s/g, "").length);
+    await sumCheck(p);
     const order = await p.evaluate(() => [...document.querySelectorAll("[data-gb]")].map((e) => e.getAttribute("data-gb")));
     const seq = order.filter((x) => ORDER.includes(x));
+    /* 頭の要約は節ではないので、節の並びとは別に、目次の次かだけを見る（`sumCheck`） */
     if (JSON.stringify(seq) !== JSON.stringify(ORDER)) fail(`節の並びが違う: ${seq.join(" → ")}`);
     const domDialogs = await p.evaluate(() => document.querySelectorAll("dialog.gb-dlg").length);
     if (domDialogs !== rawDialogs.length) fail(`窓の数が HTML（${rawDialogs.length}）と画面（${domDialogs}）で違う`);
@@ -595,11 +729,16 @@ async function main() {
     await pinCheck(p, 390);
     await mapCheck(p, 390);
     await todoCheck(p, 390);
+    for (const w of [360, 390]) {
+      await p.setViewportSize({ width: w, height: 844 });
+      await settle(p, 200);
+      await lineCheck(p, w);
+    }
     await p.evaluate(() => window.scrollTo(0, 0));
     await settle(p, 300);
     for (const id of order) {
       const el = await p.$(`[data-gb="${id}"]`);
-      if (el) await el.screenshot({ path: join(OUT, `${String(ORDER.indexOf(id) + 1).padStart(2, "0")}-${id}.png`) });
+      if (el) await el.screenshot({ path: join(OUT, `${id === "sum" ? "02b" : String(ORDER.indexOf(id) + 1).padStart(2, "0")}-${id}.png`) });
     }
     await p.locator(".gb-amap").screenshot({ path: join(OUT, "areamap-390.png") });
     await p.locator(".gb-todo > li:first-child").screenshot({ path: join(OUT, "todo-first-390.png") });
