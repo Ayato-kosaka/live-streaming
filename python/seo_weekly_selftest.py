@@ -7,6 +7,10 @@
     BREAK=swallow python3 python/seo_weekly_selftest.py   # 読めなかった API を「行が無い」として飲み込む
     BREAK=frag    python3 python/seo_weekly_selftest.py   # 面の錨（#see-…）を別の面として数える
 
+    BREAK=flowzero python3 python/seo_weekly_selftest.py  # 9節: まだ数えていない日を 0人と書く
+    BREAK=flownone python3 python/seo_weekly_selftest.py  # 9節: 読めなかったのを「まだ数えていない」と書く
+    BREAK=flowhole python3 python/seo_weekly_selftest.py  # 9節: 書類の無い日を黙って 0人にする
+
 終了コード 0=通った / 1=落ちた / **2=数えるものが無い**（`docs/island-standards.md` §15）。
 
 **外に出ない。** 手元の口（127.0.0.1）に偽の Search Console・偽の本番の sitemap・偽の GitHub を立てる。
@@ -24,6 +28,8 @@
 | 鍵なし | 鍵が読めない | 数を1つも書かず、終了コード 2 |
 | 検査 403 | URL 検査が 403 | 1回で止め、載った面の節を「読めなかった」に |
 | 書く | dry-run でない | 偽の GitHub に1コメント（印つき） |
+| 出た人… | Firestore の `islandFlow` に、数え始めの日を変えて書類を置く・403 を返す・1日抜く | 9節が「まだ数えていない」「0人」「読めなかった」を書き分け、率と面の種類・上位の面を出す |
+| 来かたの表 | — | `island_flow.SOURCES` の鍵と並びが口（`functions/src/flow.ts`）と同じ |
 | 合否 | seo_audit の出力に × の行 | 「外れた」を名指し |
 
 ## 対照
@@ -55,6 +61,8 @@ class Fake:
         self.posts: list[dict] = []
         self.inspects = 0
         self.origin = ""
+        # 日 → {land: …, out: …}（人数。口 `POST /flow` が書く形）
+        self.flow: dict[str, dict] = {}
 
     # 週の判定は startDate で（この週は 2026-11-09 始まり。対照の today=2026-11-18）
     def rows(self, body: dict) -> list[dict]:
@@ -144,6 +152,10 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
                 return self._send(200, {"sitemap": [{"path": f"{fake.origin}/sitemap.xml",
                                                       "lastDownloaded": "2026-11-18T03:00:00Z", "errors": "0",
                                                       "warnings": "0", "contents": [{"submitted": "4"}]}]})
+            if "/documents/islandFlow?" in p:
+                if "flow403" in fake.mode:
+                    return self._send(403, {"error": {"message": "Missing or insufficient permissions."}})
+                return self._send(200, {"documents": [{"name": f"x/islandFlow/{d}"} for d in sorted(fake.flow)[:1]]})
             if "/issues/1262/comments" in p:
                 if "issue500" in fake.mode:
                     return self._send(500, {"message": "no"})
@@ -166,6 +178,12 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
                 if "sa403" in fake.mode:
                     return self._send(403, {"error": {"message": "User does not have sufficient permission"}})
                 return self._send(200, {"rows": fake.rows(body)} if fake.rows(body) else {})
+            if p.endswith("/documents:batchGet"):
+                def val(v):
+                    return {"mapValue": {"fields": {k: val(x) for k, x in v.items()}}} if isinstance(v, dict) else {"integerValue": str(v)}
+                return self._send(200, [
+                    {"found": {"name": n, "fields": {"day": {"stringValue": d}, "updatedAt": {"integerValue": "1"}, **{k: val(x) for k, x in fake.flow[d].items()}}}}
+                    if (d := n.rsplit("/", 1)[1]) in fake.flow else {"missing": n} for n in body["documents"]])
             if p.endswith("/urlInspection/index:inspect"):
                 fake.inspects += 1
                 if "insp403" in fake.mode:
@@ -184,6 +202,7 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
 def load(base: str):
     os.environ["SEO_WEEKLY_API_BASE"] = base
     os.environ["GITHUB_API_URL"] = base
+    os.environ["SEO_WEEKLY_FS_BASE"] = base
     sys.path.insert(0, str(HERE))
     import importlib
 
@@ -207,6 +226,24 @@ def load(base: str):
             except m.Unread:
                 return []
         m.Console.query = swallow
+    import island_flow
+    f = importlib.reload(island_flow)
+    if brk == "flowzero":
+        sec = f.section
+        f.section = lambda first, docs, now, prev, table: sec(prev[0], docs, now, prev, table)
+    if brk == "flowhole":
+        sec2 = f.section
+        f.section = lambda first, docs, now, prev, table: sec2(
+            first, {**{d: {} for d in f._span(prev) + f._span(now)}, **docs}, now, prev, table)
+    if brk == "flownone":
+        rd = f.read
+
+        def quiet(call, days):
+            try:
+                return rd(call, days)
+            except m.Unread:
+                return None, {}
+        f.read = quiet
     if brk == "age":
         m.OLD_DAYS = -999
     if brk == "judge":
@@ -355,6 +392,46 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     txt, act, un = brand([[], [], []], pic)
     leg("0件は圏外でない", "圏外" not in txt and "1位に出ていない" not in act and un, f"{txt} {act}")
 
+    # 9節。検索・AI から着いた人が YouTube へ出たか
+    S, X = "/travel/bulgaria/sofia", "/kitchen/x"
+    one = {"land": {"search": {S: 3, X: 1}, "ai": {S: 1}, "youtube": {"/": 9}}, "out": {"search": {S: 1}, "ai": {S: 1}}}
+
+    def flow(days, mode=frozenset()):
+        fake.mode, fake.flow = set(mode), {f"2026-11-{d:02d}": one for d in days}
+        code, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+        i = out.find("### 9.")
+        return code, out, out[i:out.find("<!--", i)]
+    _, _, txt = flow(range(1, 16))
+    leg("出た人の率", "| **検索と AI** | 35 | 14 | 40% | 35 → 14（40%） |" in txt and "| 検索 | 28 | 7 | 25% |" in txt
+        and "まだ数えていない" not in txt and "書類の無い日" not in txt, txt[:400])
+    leg("出た人が0人", "| そのほかのサイト | 0 | 0 | — | 0 → 0（—） |" in txt and "| YouTube | 63 | 0 | 0% |" in txt, txt[:600])
+    leg("着いた面", "| 街 | 1 | 28 | 14 | 50% |" in txt and "| 料理 | 1 | 7 | 0 | 0% |" in txt
+        and f"| `{S}` | 21 | 7 | 14 | 50% |" in txt, txt[-900:])
+    code, _, txt = flow([])
+    leg("まだ数えていない", code == 0 and "**まだ数えていない**" in txt and "| 0" not in txt and "読めなかった" not in txt, f"{code} {txt}")
+    code, _, txt = flow([20])
+    leg("この週のあとから", code == 0 and "**まだ数えていない**（数え始めは 2026-11-20）" in txt and "|" not in txt, f"{code} {txt}")
+    _, _, txt = flow(range(12, 16))
+    leg("週の途中から", "この週のうち 3日は**まだ数えていない**" in txt and "| **検索と AI** | 20 | 8 | 40% | まだ数えていない |" in txt, txt[:500])
+    _, _, txt = flow(range(5, 16))
+    leg("前週の途中から", "20 → 8（40%）・途中から |" in txt, txt[:500])
+    _, _, txt = flow([1, 9, 10, 12, 13, 14, 15])
+    leg("書類の無い日", "書類の無い日が 1日ある**（11/11）" in txt, txt[:300])
+    _, _, txt = flow([1, 2, *range(9, 16)])
+    leg("前週に書類の無い日", "| 5 → 2（40%）・書類の無い日 6日 |" in txt and "書類の無い日が" not in txt, txt[:600])
+    _, _, txt = flow([1, *range(9, 16)])
+    leg("前週が全部無い", "| **検索と AI** | 35 | 14 | 40% | 書類なし |" in txt and "0 → 0" not in txt, txt[:600])
+    code, _, txt = flow(range(1, 9))
+    leg("この週が全部無い", code == 0 and "**書類が1枚も無い**（11/9〜11/15）" in txt and "|" not in txt and "この週は 0人" not in txt, f"{code} {txt}")
+    code, out, txt = flow(range(1, 16), {"flow403"})
+    leg("出た人が読めない", code == 1 and "**読めなかった**" in txt and "まだ数えていない" not in txt and "|" not in txt
+        and "YouTube へ出た人（Firestore）: HTTP 403" in out, f"{code} {txt}")
+    fake.flow = {}
+    import ts_read
+    import island_flow
+    want = ts_read._strings_in(ts_read.array_body((HERE.parent / "functions/src/flow.ts").read_text(encoding="utf-8"), "FLOW_SOURCES"))
+    leg("来かたの表", bool(want) and want == list(island_flow.SOURCES), f"{want}")
+
     fake.mode = {"sa403"}
     code, out = run(m, fake, ["--dry-run"])
     row = next((ln for ln in out.splitlines() if ln.startswith("| ソフィア 観光 マップ／地図 |")), "")
@@ -408,7 +485,7 @@ def main() -> int:
     if brk:
         # 対照: 外した守りに対応する足が落ちていれば「見張りは効いている」
         want = {"norm": "束ねる", "zero": "行なし", "swallow": "読めない", "frag": "錨", "age": "4週未満",
-                "judge": "判定が無い"}[brk]
+                "judge": "判定が無い", "flowzero": "まだ数えていない", "flownone": "出た人が読めない", "flowhole": "書類の無い日"}[brk]
         print(f"\n対照 BREAK={brk}: 「{want}」が" + ("落ちた（見張りは効いている）" if want in bad else "**落ちなかった**"))
         return 0 if want in bad else 1
     if bad:
@@ -417,14 +494,15 @@ def main() -> int:
     # 対照を子で回す（守りを外すと、その足が落ちること）
     import subprocess
     fails = []
-    for b in ("norm", "zero", "swallow", "frag", "age", "judge"):
+    drills = ("norm", "zero", "swallow", "frag", "age", "judge", "flowzero", "flownone", "flowhole")
+    for b in drills:
         r = subprocess.run([sys.executable, __file__], env={**os.environ, "BREAK": b}, capture_output=True, text=True)
         if r.returncode != 0:
             fails.append(b)
     if fails:
         print(f"\n対照で落ちなかった: {', '.join(fails)}（見張りが空回りしている）")
         return 1
-    print(f"\n{len(res)}本とも通った。対照6つは、それぞれ外した守りの足が落ちた")
+    print(f"\n{len(res)}本とも通った。対照{len(drills)}つは、それぞれ外した守りの足が落ちた")
     return 0
 
 

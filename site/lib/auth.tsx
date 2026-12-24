@@ -242,6 +242,15 @@ function rememberedOwner(uid: string): boolean | null {
   }
 }
 
+/** この端末が、あやとのものか（前に口が返した答え）。ログインの道具が届く前に、その場で分かる。数に入れない印に使う（`lib/flow.ts`） */
+export function rememberedAsOwner(): boolean {
+  try {
+    return JSON.parse(localStorage.getItem(OWNER) || "null")?.admin === true;
+  } catch {
+    return false;
+  }
+}
+
 function forgetOwner() {
   try {
     localStorage.removeItem(OWNER);

@@ -57,6 +57,7 @@ LEGACY_NAMED = {
     "python/legacy_hosting.py": "古いドメイン用の設定を作り、数える",
     "python/legacy_hosting_selftest.py": "この見張り",
     "site/lib/handoff.ts": "手元の記録を取りに行く先",
+    "site/lib/flow.ts": "古いドメインと1往復して戻った人を、新しく着いたことにしない（ADR 0125）",
     "public/handoff.html": "受け渡しの面の説明",
     "tools/sprites/handoff.mjs": "引き継ぎの試し（本番のホスト名のまま）",
     ".github/workflows/legacy_preview.yml": "プレビューの説明",
