@@ -13,7 +13,8 @@
  *   アラートが読む欄。切り替えのあとにアラートが新しい2欄を読むまで、いまの絵を保つ。R55）
  */
 
-import {canWear4, holdArt4, petShown4, type Hold4} from "./bookview";
+import {canWear4, holdArt4, petShown4, turn4, type Hold4}
+  from "./bookview";
 import {type Json} from "./engine";
 import {isObj, type Life4} from "./shape";
 
@@ -28,6 +29,8 @@ export type Card4 = {
   x: number;
   y: number;
   s: number;
+  r?: number;
+  f?: boolean;
 };
 
 /**
@@ -41,7 +44,7 @@ export function alertCard4(s: Life4): Card4 {
     w.item : null;
   const pet = petShown4(s, w.pet) ? w.pet as string : null;
   return {item, hold: item ? holdArt4(item) : null, pet,
-    x: w.x, y: w.y, s: w.s};
+    x: w.x, y: w.y, s: w.s, ...turn4(w)};
 }
 
 /** キャラクターの書類の `wearing.item` に写す形 */
@@ -51,6 +54,9 @@ export type CardItem4 = {
   x: number;
   y: number;
   s: number;
+  /** 傾き（度）と左右の反転（傾けず返さないなら欄が無い） */
+  r?: number;
+  f?: boolean;
   at: string;
   by: string;
 };
@@ -63,7 +69,7 @@ export type CardPatch4 = {
 };
 
 /**
- * キャラクターの書類に写すかを決める。**品・位置・大きさ・ペットが同じなら書かない**（写した時刻と
+ * キャラクターの書類に写すかを決める。**品・位置・大きさ・向き・ペットが同じなら書かない**（写した時刻と
  * 写した人は比べない）。`wearing.dish` には触らない（R55）。
  * @param {Json} had キャラクターの書類
  * @param {Life4} s 本人の人ごとの書類
@@ -82,10 +88,11 @@ export function planCard4(
   const was = isObj(w.item) ? w.item : null;
   const item: CardItem4 | null = card.item && card.hold ?
     {key: card.item, hold: card.hold, x: card.x, y: card.y, s: card.s,
-      at, by: uid} : null;
+      ...turn4(card), at, by: uid} : null;
   const sameItem = item === null ? was === null :
     was !== null && was.key === item.key && was.x === item.x &&
-    was.y === item.y && was.s === item.s;
+    was.y === item.y && was.s === item.s &&
+    (was.r ?? 0) === (item.r ?? 0) && (was.f === true) === !!item.f;
   const samePet = (typeof w.pet === "string" ? w.pet : null) === card.pet;
   if (sameItem && samePet) return null;
   return {"wearing.item": item, "wearing.pet": card.pet, updatedAt: at};

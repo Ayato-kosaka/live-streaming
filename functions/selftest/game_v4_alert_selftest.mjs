@@ -15,6 +15,7 @@
  * - AL-3 本物の引き当てを差した Ver.4 の口で、持つ人の `wear.set` が札（`wearing.item`・`wearing.pet`）に写り、
  *   いまの版の `wearing.dish` と `outfit` は残る（R55）。名簿（`shapeFull`）の `wear4` に品と子が出て、`held` も残る。
  *   キャラクターを持たない人の `wear.set` は、キャラクターの書類に1字も書かない（V-A02-4）
+ * - AL-3b 品の傾きと左右の反転（#1979）が札と名簿に写り、戻せば欄ごと消える
  * - AL-4 名簿は、崩れた写し（外の道の写真・`..`・知らない種類・崩れた子の id）を出さない。写した人（uid）と品の鍵は
  *   返さない。Ver.4 がまだ写していない書類は `wear4: null`（アラートはいまの料理を描く）
  * - AL-5 写しは本人のくらしの書類だけを読み、図鑑に載っていない品・迎えていない子は写さない（送られた値を使わない）
@@ -176,6 +177,30 @@ add("AL-3 本物の引き当てで、持つ人の `wear.set` が札に写る（�
   return true;
 });
 
+add("AL-3b 品の傾き `r` と左右の反転 `f`（#1979）が、書類・画面の答え・札・名簿に写る。送らなければいまのまま、0度・返さないに戻せば欄ごと消える（前からの形と同じ）。幅の外・字は断る", async (env) => {
+  const {call} = await live(env);
+  const post = async (extra) => {
+    const r = await call("POST", "/game/v4/act", "Bearer a", wear("r:gear", null, extra));
+    const w = env.f.docs.get(CHAR_A).v.wearing?.item ?? {};
+    const out = env.IC.shapeFull("selftestalertaaaaaaaa", env.f.docs.get(CHAR_A).v).wear4?.item ?? {};
+    return {ok: r.status === 200 && r.body.ok, w, out, body: r.body};
+  };
+  const a = await post({x: 0.3, y: 0.6, s: 0.3});
+  need(a.ok && !("r" in a.w) && !("f" in a.w) && !("r" in a.out) && !("f" in a.out), `向きを送っていないのに欄がある: ${JSON.stringify(a)}`);
+  const b = await post({r: -45, f: true});
+  need(b.ok && b.w.r === -45 && b.w.f === true && b.out.r === -45 && b.out.f === true && b.w.x === 0.3, `向きが写らない: ${JSON.stringify(b)}`);
+  const c = await post({x: 0.4});
+  need(c.ok && c.out.r === -45 && c.out.f === true && c.out.x === 0.4, `送らない向きが変わった: ${JSON.stringify(c)}`);
+  for (const bad of [{r: 181}, {r: -181}, {r: "45"}, {r: null}, {f: 1}, {f: "true"}]) {
+    const d = await post(bad);
+    need(!d.ok && d.w.r === -45, `形の違う向きを受けた: ${JSON.stringify(bad)}`);
+  }
+  const e = await post({r: 0, f: false});
+  need(e.ok, `戻せない: ${JSON.stringify(e.body)}`);
+  need(!("r" in e.w) && !("f" in e.w), `戻したのに欄が残る: ${JSON.stringify(e.w)}`);
+  return true;
+});
+
 add("AL-4 名簿は崩れた写しを出さない（外の道・`//`・`..` の写真・知らない種類・崩れた絵の鍵や子の id）。写した人と品の鍵は返さない。Ver.4 がまだ写していない書類は `wear4: null`", async (env) => {
   const shape = (wearing) => env.IC.shapeFull("selftestalertaaaaaaaa", {channelId: "x", wearing});
   const pos = {x: 0.5, y: 0.5, s: 0.3, at: "2026-12-01T00:00:00.000Z", by: "uid-secret", key: "o:secret-key"};
@@ -262,7 +287,10 @@ const breaks = {
     red: ["AL-2"]},
   "al-nopath": {why: "書類の道を返さない（持つ人の札に写らない）",
     patches: B("wardrobe", "return id ? islandCharacter_1.CHARACTERS.doc(id).path : null;", "return null;"),
-    red: ["AL-2", "AL-3", "AL-5", "AL-6"]},
+    red: ["AL-2", "AL-3", "AL-3b", "AL-5", "AL-6"]},
+  "al-noturn": {why: "品の向き（傾き・左右の反転）を札に写さない（#1979）",
+    patches: B("game/v4/alert4", "(0, bookview_1.turn4)(card)", "{}"),
+    red: ["AL-3b"]},
   "al-dish": {why: "Ver.4 の写しで、いまの版の料理（wearing.dish）を消す",
     patches: B("game/v4/alert4", "\"wearing.pet\": card.pet, updatedAt", "\"wearing.pet\": card.pet, \"wearing.dish\": null, updatedAt"),
     red: ["AL-3"]},

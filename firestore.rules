@@ -355,6 +355,7 @@ service cloud.firestore {
        手に持つ料理のほかの品（item・photo。Ver.4 の珍品・外食・名所の写真。#1909 の残り）は、同じ置き場の画像の道だけを受ける
        （`/` の次が英数字・`_`・`-`、200字まで、`..` を含まない、拡張子は webp・png・jpg・jpeg。外の道 `//…` は通さない。
        `components/game/walkers.ts` の `WALK_ITEM`）。料理と一緒には持たない。置き方（wx・wy・ws）を添える。
+       品の向き（wr は傾きの度、wf は左右の反転。#1979）は、置き方と一緒のときだけ受ける。
        見た目だけの欄なので通行証とは突き合わせない。足すだけの欄で、いままでの印（item の無い印）はそのまま通る */
     match /gameWalk/{island}/walkers/{uid} {
       function shape() {
@@ -363,7 +364,7 @@ service cloud.firestore {
           && request.auth.uid == uid
           && island.matches("^[a-z]{1,20}$")
           && d.keys().hasOnly(["icon", "x", "y", "dir", "left", "walking", "gone",
-                               "dish", "item", "photo", "wx", "wy", "ws", "pet", "seenAt"])
+                               "dish", "item", "photo", "wx", "wy", "ws", "wr", "wf", "pet", "seenAt"])
           && d.keys().hasAll(["icon", "x", "y", "dir", "left", "walking", "gone", "seenAt"])
           && d.seenAt == request.time
           && d.icon is string
@@ -381,6 +382,8 @@ service cloud.firestore {
               && d.photo is bool
               && d.wx is number && d.wy is number && d.ws is number))
           && (!("photo" in d) || "item" in d)
+          && (!("wr" in d) || (d.wr is number && d.wr >= -180 && d.wr <= 180 && "ws" in d))
+          && (!("wf" in d) || (d.wf is bool && "ws" in d))
           && (!("pet" in d) || (d.pet is string && d.pet.matches("^[a-z0-9-]{1,30}$")));
       }
       function slow() {

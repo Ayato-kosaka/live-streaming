@@ -159,6 +159,18 @@ await sleep(1100);
 await t("料理と品を一緒に", "deny", () => put("uidA", fields("iconA", { dish: { stringValue: "banitsa" }, item: { stringValue: "/game/item/rare-gear.webp" }, photo: { booleanValue: false }, ...at }), A));
 await sleep(1100);
 await t("写真かだけ", "deny", () => put("uidA", fields("iconA", { photo: { booleanValue: true } }), A));
+/* 品の向き（#1979）。傾きは度、左右の反転は真偽。置き方と一緒のときだけ */
+const gear = { item: { stringValue: "/game/item/rare-gear.webp" }, photo: { booleanValue: false }, ...at };
+await sleep(1100);
+await t("品を傾けて左右を返す", "ok", () => put("uidA", fields("iconA", { ...gear, wr: { doubleValue: -45 }, wf: { booleanValue: true } }), A));
+await sleep(1100);
+await t("料理を傾ける（整数の度）", "ok", () => put("uidA", fields("iconA", { dish: { stringValue: "banitsa" }, ...at, wr: { integerValue: "90" } }), A));
+await sleep(1100);
+await t("傾きが幅の外", "deny", () => put("uidA", fields("iconA", { ...gear, wr: { doubleValue: 181 } }), A));
+await sleep(1100);
+await t("反転が真偽でない", "deny", () => put("uidA", fields("iconA", { ...gear, wf: { stringValue: "true" } }), A));
+await sleep(1100);
+await t("品が無いのに傾き", "deny", () => put("uidA", fields("iconA", { wr: { doubleValue: 45 } }), A));
 /* 島を広げたので、位置は 20,000 まで受ける（地図の担当の広げた島。決定の記録 0068 の第2版） */
 await sleep(1100);
 await t("広げた島の奥（19,500）", "ok", () => put("uidA", fields("iconA", { x: { doubleValue: 19500 }, y: { doubleValue: 19500 } }), A));

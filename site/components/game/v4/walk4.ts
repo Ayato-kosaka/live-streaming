@@ -15,10 +15,13 @@
  *   種類の ID で載せる（ルールの `gameWalk` の `pet`。英小文字・数字・ハイフンの30字まで。読み方は表8-15）
  */
 
-import type { Carry, Wear4 } from "@/lib/held";
+import type { Carry, Turn, Wear4 } from "@/lib/held";
 
 /** Ver.4 の島の印の置き場（`gameWalk/{WALK_ISLAND4}/walkers/{uid}`）。仮の名前（V-X07-6） */
 export const WALK_ISLAND4 = "balkansvfour";
+
+/** 品の向き（傾き・左右の反転。#1979）。傾けず返さないなら欄を足さない */
+const turn = (w: Turn): Turn => ({ ...(w.r ? { r: w.r } : {}), ...(w.f ? { f: true } : {}) });
 
 /**
  * 書く印の絵と手に持つもの・連れているペット（書かない人は null）。
@@ -35,9 +38,9 @@ export function walkMark4(
   return {
     icon: look.id,
     wear: wear?.dish
-      ? { dish: wear.dish, x: wear.x, y: wear.y, s: wear.s }
+      ? { dish: wear.dish, x: wear.x, y: wear.y, s: wear.s, ...turn(wear) }
       : wear?.item
-        ? { dish: null, item: { src: wear.item.src, photo: wear.item.photo }, x: wear.x, y: wear.y, s: wear.s }
+        ? { dish: null, item: { src: wear.item.src, photo: wear.item.photo }, x: wear.x, y: wear.y, s: wear.s, ...turn(wear) }
         : null,
     pet: wear?.pet ?? null,
   };
@@ -49,6 +52,9 @@ export type WearIn4 = {
   x: number;
   y: number;
   s: number;
+  /** 品の向き（傾きの度・左右の反転）。前からの答えには無い */
+  r?: number;
+  f?: boolean;
   /** 手に持つ絵（口の `Hold4`。料理 `{kind: "dish", recipe}`・珍品 `{kind: "rare", art}`・外食と名所 `{kind: "media", photo, …}`） */
   hold?: { kind: string; recipe?: string; art?: string; photo?: string } | null;
 };
@@ -77,6 +83,7 @@ export function wearOf4(
     x: w.x,
     y: w.y,
     s: w.s,
+    ...turn(w),
     pet: w.pet && ok.pet(w.pet) ? w.pet : null,
   };
 }

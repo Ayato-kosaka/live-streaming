@@ -32,16 +32,18 @@ let src = readFileSync(join(SITE, "components", "game", "walkers.ts"), "utf8");
 src = src
   .replace(/from "@\/lib\/firebase"/, 'from "./firebase.js"')
   .replace(/from "@\/lib\/hereKey"/, 'from "./hereKey.js"')
+  .replace(/import \{ turnOf, type Held \} from "@\/lib\/held"/, 'import { turnOf } from "./held.js"')
   .replace(/from "@\/content\/residents"/, 'from "./residents.js"')
   .replace(/^import type .*$/gm, "");
-src = `type Held = { dish: string; x: number; y: number; s: number };
-type Wear = { dish: string | null; x: number; y: number; s: number };
+src = `type Held = { dish: string; x: number; y: number; s: number; r?: number; f?: boolean };
+type Wear = { dish: string | null; x: number; y: number; s: number; r?: number; f?: boolean };
 type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: "far" | "near" };
 type WalkerIn = { key: string; icon: string; x: number; y: number; left: boolean; walking: boolean; held: Held | null };
 ${src}`;
 writeFileSync(join(dir, "walkers.ts"), src);
 writeFileSync(join(dir, "firebase.ts"), 'export const FIREBASE = { projectId: "p", apiKey: "k" };\n');
 writeFileSync(join(dir, "hereKey.ts"), "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n");
+writeFileSync(join(dir, "held.ts"), "export const turnOf = (t: { r?: number; f?: boolean }) => ({ ...(t.r ? { r: t.r } : {}), ...(t.f ? { f: true } : {}) });\n");
 /* 見本の歩く人の絵を選ぶ名簿の身代わり（`mockBotIcons`。ここでは見本の人を歩かせない） */
 writeFileSync(join(dir, "residents.ts"), 'export const RESIDENTS: { icon?: string; days: number; score: number }[] = [{ icon: "r1", days: 1, score: 0.5 }];\n');
 execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "walkers.ts"), join(dir, "firebase.ts"), join(dir, "hereKey.ts"), join(dir, "residents.ts")], {stdio: "inherit"});
@@ -86,6 +88,17 @@ ok("2 絵の無い印は捨てる", W.rowOf("k", {...base, icon: undefined}) ===
 ok("2 位置が数でない印は捨てる", W.rowOf("k", {...base, x: NaN}) === null);
 ok("2 時刻の無い印は捨てる", W.rowOf("k", {...base, at: NaN}) === null);
 ok("2 知らない向きは正面", W.rowOf("k", {...base, dir: "up"})?.dir === "front");
+{
+  const worn = {...base, dish: "x", wx: 0.5, wy: 0.5, ws: 0.3};
+  const r = W.rowOf("k", {...worn, wr: -30, wf: true})?.wear;
+  ok("2b 品の傾きと左右の反転（#1979）を読む", r?.r === -30 && r?.f === true, JSON.stringify(r));
+  const n = W.rowOf("k", {...worn, wr: NaN})?.wear;
+  ok("2b 向きの無い印は、欄ごと無い（前からの印と同じ形）", !!n && !("r" in n) && !("f" in n), JSON.stringify(n));
+  const b = W.rowOf("k", {...worn, wr: 999})?.wear;
+  ok("2b 幅の外の傾きは、傾けない（人も品も残す）", !!b && !("r" in b), JSON.stringify(b));
+  const near = W.pickNear([W.rowOf("k", {...worn, wr: -30, wf: true})], {x: 0, y: 0})[0]?.held;
+  ok("2b 描き手まで向きが届く", near?.r === -30 && near?.f === true, JSON.stringify(near));
+}
 ok("2 料理の数が欠けたら持たない", W.rowOf("k", {...base, dish: "x", wx: 0.5, wy: 0.5, ws: NaN})?.wear === null);
 
 /* 3〜6: 2人を回す */

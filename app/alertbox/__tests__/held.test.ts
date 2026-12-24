@@ -87,4 +87,13 @@ describe("料理を持った絵の置き方", () => {
     expect(within.content.width).toBeCloseTo(plain.content.width);
     expect(within.content.height).toBeCloseTo(plain.content.height);
   });
+
+  it("傾けた料理も箱からはみ出さない（傾けた正方形を囲む範囲で収める。#1979）。0度は前と1pxも変わらない", () => {
+    const held = { dish: "biryani", x: 1, y: 0.5, s: 0.6 };
+    const at = fitHeld(fit, { ...held, r: 45, f: true }, 664, 900);
+    const more = (at.dish.width * (Math.SQRT2 - 1)) / 2;
+    const box = { left: at.dish.left - more, top: at.dish.top - more, width: at.dish.width + more * 2, height: at.dish.height + more * 2 };
+    expect(inside(box, 664, 900)).toBe(true);
+    expect(fitHeld(fit, { ...held, r: 0, f: false }, 664, 900)).toEqual(fitHeld(fit, held, 664, 900));
+  });
 });

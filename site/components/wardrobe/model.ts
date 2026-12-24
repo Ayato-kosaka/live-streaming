@@ -12,7 +12,7 @@
  * - 品の絵の道はアラートと同じ関数（`dish4Src`・`rareSrc`・写真の道）で引く。見本とアラートで別の絵を出さない
  */
 
-import { WEAR_DEFAULT, WEAR_RANGE, findPet, findRare } from "@/content/game";
+import { WEAR_DEFAULT, WEAR_RANGE, WEAR_TILT, findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { carryOf, dish4Src, petSrc, rareSrc, type Carry } from "@/lib/held";
 import type { View4 } from "@/components/game/v4/api4";
@@ -41,8 +41,8 @@ export type PetOne = {
   full: { v: number; max: number; low: boolean };
 };
 
-/** いまの着せ替え（品の鍵・子の id・品の位置と大きさ） */
-export type WearNow = { item: string | null; pet: string | null; x: number; y: number; s: number };
+/** いまの着せ替え（品の鍵・子の id・品の位置と大きさ・傾き `r`〈度〉と左右の反転 `f`） */
+export type WearNow = { item: string | null; pet: string | null; x: number; y: number; s: number; r: number; f: boolean };
 
 /** 口の答えのうち、ここが読む欄（`View4` に型の無い欄） */
 type BookItem = { key: string | null; at: number | null; name?: string; art?: { photo?: unknown }; wear?: true; items?: BookItem[] };
@@ -135,6 +135,8 @@ export function clampWear(k: "x" | "y" | "s", v: number): number {
  * いまの着せ替え。口が返さなければ、何も付けていない形（位置と大きさは既定）。
  * @param view 口の答え
  */
+/** 傾きを幅（`WEAR_TILT`）の中の整数の度にする */
+export const clampTilt = (v: number): number => Math.round(Math.min(WEAR_TILT[1], Math.max(WEAR_TILT[0], Number.isFinite(v) ? v : 0))) || 0;
 export function wearNowOf(view: View4 | null): WearNow {
   const w = (view as Shape | null)?.book?.wear ?? null;
   return {
@@ -143,6 +145,8 @@ export function wearNowOf(view: View4 | null): WearNow {
     x: clampWear("x", typeof w?.x === "number" ? w.x : WEAR_DEFAULT.x),
     y: clampWear("y", typeof w?.y === "number" ? w.y : WEAR_DEFAULT.y),
     s: clampWear("s", typeof w?.s === "number" ? w.s : WEAR_DEFAULT.s),
+    r: clampTilt(typeof w?.r === "number" ? w.r : 0),
+    f: w?.f === true,
   };
 }
 
@@ -152,11 +156,11 @@ export function wearNowOf(view: View4 | null): WearNow {
  * @param w 位置と大きさ
  */
 export function carryAt(one: HoldOne | null, w: WearNow): Carry | null {
-  return one ? carryOf({ hold: one.hold, x: w.x, y: w.y, s: w.s }) : null;
+  return one ? carryOf({ hold: one.hold, x: w.x, y: w.y, s: w.s, r: w.r, f: w.f }) : null;
 }
 
 /** 2つの着せ替えが同じか（送るかどうか） */
-export const sameWear = (a: WearNow, b: WearNow) => a.item === b.item && a.pet === b.pet && a.x === b.x && a.y === b.y && a.s === b.s;
+export const sameWear = (a: WearNow, b: WearNow) => a.item === b.item && a.pet === b.pet && a.x === b.x && a.y === b.y && a.s === b.s && a.r === b.r && a.f === b.f;
 
 /** 断られたときの一言（着せ替えの理由。`BookBench` と同じ字） */
 export const WEAR_WHY: Record<string, string> = {
