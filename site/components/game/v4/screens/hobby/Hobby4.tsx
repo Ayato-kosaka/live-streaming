@@ -64,6 +64,8 @@ export default function Hobby4(props: HobbyScreenProps4) {
 
 /** その趣味をする所 */
 const AT: Record<Hobby4, PlaceId4> = { travel: "busstop", cook: "kitchen", gourmet: "diner", photo: "tower", pet: "petshop" };
+/** 島クエストの札だけ、進める所が違うもの（美食家は編集所の机が増え、進むのはショートを仕上げたとき） */
+const QUEST_AT: Partial<Record<Hobby4, PlaceId4>> = { gourmet: "edit" };
 /** 読めなかったときの1行 */
 const LOST = "いま読み込めませんでした。少し待ってから開き直してください。";
 /** 案内の道に要るもの（`ui/guide4.tsx`） */
@@ -124,7 +126,7 @@ function HobbyScreen({ view, id, tab: asked, close, api, onRoute }: HobbyScreenP
           迎えた子のいないお世話（その場の案内が道を出す）では出さない */}
       {inner || (tab === "care" && !v.pet?.pets.length) ? null : (
         <div className="hb5-go" data-go={id}>
-          {row.open ? <GoBtn4 go={{ to: AT[id] }} {...road} /> : tab === "mastery" ? <GoBtn4 go={{ home: true }} {...road} /> : <GuideTo4 g={{ why: "locked", hobby: id }} {...road} />}
+          {row.open ? <GoBtn4 go={{ to: (tab === "quest" ? QUEST_AT[id] : null) ?? AT[id] }} {...road} /> : tab === "mastery" ? <GoBtn4 go={{ home: true }} {...road} /> : <GuideTo4 g={{ why: "locked", hobby: id }} {...road} />}
         </div>
       )}
     </FullScreen4>
