@@ -4,7 +4,7 @@
  *   npx jest app/alertbox/__tests__/run.test.tsx
  *
  * 守りたいのは8つ。
- *   1. 期間は 1/1 0:00〜2/1 0:00（JST）。いまは live: false（試し見 ?theme=jan2027 だけで出る）。期間の外は豚
+ *   1. 期間は 1/1 0:00〜2/1 0:00（JST）。期間の前は12月、あとは豚。投げ銭の演出7段の動画を持つ
  *   2. 置いてある部品（run.json・ピポの切り絵）が読めて、絵が全部あり、大きさが表と同じ。欠けていれば読まない
  *   3. 大きさは豚と同じ物差しで 1.6 倍。だるまは枠の高さの約6割、ピポの背は約45%で、頭に乗っても枠に入る
  *   4. 字は3行とも地面の面の中。いまの額がいちばん大きい。だるまも、手前を走るピポも、字に掛からない
@@ -77,21 +77,19 @@ const pngSize = (f: string) => {
 const widths = (L: RunLayout) => ({ label: L.font.label * 4, amount: L.font.amount * (6 * 0.6 + 0.3 + 1), target: L.font.target * (2 + 0.3 + 6 * 0.6 + 0.3 + 1) });
 
 describe("1. 期間と、配信に出すか", () => {
-  it("1/1 0:00〜2/1 0:00（JST）。いまは live: false で、試し見 ?theme=jan2027 だけで出る", () => {
-    expect([jan.from, jan.until, jan.live]).toEqual(["2027-01-01T00:00", "2027-02-01T00:00", false]);
-    expect(themeAt(jst("2027-01-15T12:00:00"))).toBeNull();
+  it("1/1 0:00 から 1/31 23:59 まで（JST）配信に出る。前は12月、2/1 からは豚。試し見でも出る", () => {
+    expect([jan.from, jan.until]).toEqual(["2027-01-01T00:00", "2027-02-01T00:00"]);
+    expect(jan.live).not.toBe(false);
+    expect(themeAt(jst("2026-12-31T23:59:00"))?.id).toBe("christmas");
+    expect(themeAt(jst("2027-01-01T00:00:00"))?.id).toBe("jan2027");
+    expect(themeAt(jst("2027-01-31T23:59:00"))?.id).toBe("jan2027");
+    expect(themeAt(jst("2027-02-01T00:00:00"))).toBeNull();
     expect(themeFromParam("jan2027")?.id).toBe("jan2027");
   });
-  it("live を外せば 1/1 0:00 から 1/31 23:59 まで出て、前は12月、2/1 からは豚", () => {
-    const on = THEMES.map((t) => (t.id === "jan2027" ? { ...t, live: true } : t));
-    expect(themeAt(jst("2026-12-31T23:59:00"), on)?.id).toBe("christmas");
-    expect(themeAt(jst("2027-01-01T00:00:00"), on)?.id).toBe("jan2027");
-    expect(themeAt(jst("2027-01-31T23:59:00"), on)?.id).toBe("jan2027");
-    expect(themeAt(jst("2027-02-01T00:00:00"), on)).toBeNull();
-  });
-  it("貯金箱はだるまだけを持つ（ほかの貯金箱・7段の動画を持たない）", () => {
+  it("貯金箱はだるまだけを持ち、投げ銭の演出は1月の7段の動画", () => {
     expect(jan.runBank).toEqual({ kind: "run", dir: "/alert/themes/jan2027" });
-    expect([jan.castleBank, jan.xmasBank, jan.rigBank, jan.fxVideo]).toEqual([undefined, undefined, undefined, undefined]);
+    expect([jan.castleBank, jan.xmasBank, jan.rigBank]).toEqual([undefined, undefined, undefined]);
+    expect([jan.fxVideo?.dir, jan.fxVideo?.live, jan.fxVideo?.tiers.length]).toEqual(["/alert/themes/jan2027/fx", true, 7]);
     expect(jan.tiers).toHaveLength(1);
   });
 });

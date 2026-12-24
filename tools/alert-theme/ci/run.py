@@ -96,7 +96,7 @@ def is_live(t, now):
 # 貯金箱の字に濃さを測る目印（`data-ink-role`）を持つ貯金箱の種類（themes.ts のテーマの欄の名前）。
 # この種類の貯金箱を持つテーマだけ、banksize の shard で alert-bankink.mjs を回す（ハロウィンの rigBank は目印を持たない）。
 # 目印を付けた貯金箱の種類を足したら、ここにも足す
-BANK_INK_KINDS = ("castleBank", "xmasBank")
+BANK_INK_KINDS = ("castleBank", "xmasBank", "runBank")
 
 
 def read_themes():
