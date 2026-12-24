@@ -157,15 +157,21 @@ export function browserStore(): Store {
 /**
  * **遊んでいる時間の時計。** 画面が見えているあいだだけ進む（V-X08-4: 離れているあいだ、時間を進めない）。
  * `running` のあいだ毎フレーム `onFrame(t)` を呼ぶ（React の外で絵を動かすため）。見えなくなったら `onHide(t)` を1回呼んで止まる。
- * `base` は再開したときの、ここまで遊んだ時間
+ * `base` は再開したときの、ここまで遊んだ時間。
+ *
+ * **1つの遊びの中で段（問いなど）ごとに数え直すときは、`turn` に段の鍵を渡す**（鍵が替わると、`base` から数え直す）。
+ * 止めた・段の替わった時計は、片づけ（効果の後始末）が回る前でも `onFrame` を呼ばない。React は描いたあとの片づけを次の1コマより
+ * 後に回すことがあり、前は、使い切った前の問いの時間のまま新しい問いの `onFrame` が1回走って、答えていない2問目が時間切れで送られた
  */
 export function useGameClock({
   running,
+  turn = "",
   base,
   onFrame,
   onHide,
 }: {
   running: boolean;
+  turn?: string;
   base: number;
   onFrame: (t: number) => void;
   onHide: (t: number) => void;
@@ -175,8 +181,12 @@ export function useGameClock({
   const hide = useRef(onHide);
   frame.current = onFrame;
   hide.current = onHide;
+  /** いま回っていてよい段（止まっていれば null）。描いた時点で替わるので、片づけを待たない */
+  const want = useRef<string | null>(null);
+  want.current = running ? turn : null;
   useEffect(() => {
     if (!running) return;
+    const mine = turn;
     let origin = performance.now();
     let from = base;
     let id = 0;
@@ -185,7 +195,7 @@ export function useGameClock({
     clock.current = now;
     const loop = () => {
       if (!live) return;
-      frame.current(now());
+      if (want.current === mine) frame.current(now());
       id = requestAnimationFrame(loop);
     };
     const away = () => {
@@ -219,8 +229,8 @@ export function useGameClock({
       window.removeEventListener("pagehide", away);
       window.removeEventListener("pageshow", back);
     };
-    /* 1回の中の再開は、この中で数える。base は始めたとき・開き直したときだけ読む */
+    /* 1回の中の再開は、この中で数える。base は始めたとき・開き直したとき・段が替わったときだけ読む */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
+  }, [running, turn]);
   return clock;
 }

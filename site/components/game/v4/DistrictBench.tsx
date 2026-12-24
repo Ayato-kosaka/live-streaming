@@ -3,7 +3,7 @@
 /**
  * **島のくらし Ver.4 の確かめ台の、島の地区の欄。**（#1775。`/me/game-v4` だけが使う）
  *
- * Ver.4 の島の配置（`district.ts`・`island4.ts`）を、いまの島の引きの絵（`poster.wide`）の上に重ねて見せる。
+ * Ver.4 の島の配置（`district.ts`・`island4.ts`）を、同じ島の引きの絵（`poster.wide`。表紙の止まった1枚）の上に重ねて見せる。
  * 地区（バザール・新市街・旧市街）・飲食店街・基本採集の場所・展望台・休む場所・宿と宿の台所（コンロの置き場）・
  * 乗り場・売店・市場・レシピ屋・編集所・ペットの家。島に立つ NPC（`keepers.ts`。乗り場のタカシおじさんと案内鳥・
  * 宿の台所のシェフおじ・宿の前のネクストレベルニキ・レシピ屋のフレッド）は、Ver.4 の島の表の立ち位置に絵で立たせる。
@@ -26,6 +26,7 @@ import { ART, K_PROP, gameSize, materialArt, smallSrc } from "../art";
 import { keepersOn } from "../keepers";
 import { makeGeo, WALK_SPEED } from "../layout";
 import { BALKANS } from "../islands/balkans";
+import { posterSrc } from "../islands/cover";
 import type { XY } from "../islands/types";
 import type { Api4, Body4, Res4, View4 } from "./api4";
 import { clock, foodName } from "./GatherBench";
@@ -349,7 +350,7 @@ export default function DistrictBench({ v, busy, setBusy, api, setView }: Props)
       <div ref={wrapRef} className="ds4-map" style={{ aspectRatio: `${bw} / ${bh}`, maxWidth: `calc(68vh * ${(bw / bh).toFixed(3)})` }}>
         <svg ref={svgRef} viewBox={`${bx} ${by} ${bw} ${bh}`} role="img" aria-label={`${view.name}の地図`} onClick={onMap}>
           {D.poster ? (
-            <image href={D.poster.wide.src} x={D.poster.wide.x0} y={D.poster.wide.y0} width={D.poster.wide.w}
+            <image href={posterSrc(D.poster.wide.src)} x={D.poster.wide.x0} y={D.poster.wide.y0} width={D.poster.wide.w}
               height={D.poster.wide.h} preserveAspectRatio="none" className="ds4-poster" />
           ) : null}
           {DISTRICTS4.map((d) => (

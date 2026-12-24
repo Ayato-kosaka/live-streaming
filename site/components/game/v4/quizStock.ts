@@ -1313,7 +1313,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2142,
+    "line": 2152,
     "sec": "id: kebapi"
    },
    {
@@ -1379,7 +1379,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2142,
+    "line": 2152,
     "sec": "id: kebapi"
    }
   ]
@@ -1403,12 +1403,12 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2150,
+    "line": 2160,
     "sec": "id: kebapi"
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2142,
+    "line": 2152,
     "sec": "id: kebapi"
    }
   ]
@@ -1746,7 +1746,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2125,
+    "line": 2135,
     "sec": "id: tavche"
    }
   ]
@@ -1772,7 +1772,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2076,
+    "line": 2086,
     "sec": "id: tavche"
    }
   ]
@@ -1797,12 +1797,12 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2076,
+    "line": 2086,
     "sec": "id: tavche"
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2084,
+    "line": 2094,
     "sec": "id: tavche"
    }
   ]
@@ -2021,7 +2021,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2080,
+    "line": 2090,
     "sec": "id: tavche"
    }
   ]
@@ -2116,7 +2116,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2495,
+    "line": 2505,
     "sec": "id: doner"
    }
   ]
@@ -2140,7 +2140,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2495,
+    "line": 2505,
     "sec": "id: doner"
    }
   ]
@@ -2507,7 +2507,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2301,
+    "line": 2311,
     "sec": "id: bakery"
    }
   ]
@@ -2894,7 +2894,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2594,
+    "line": 2604,
     "sec": "id: leca-chorba"
    }
   ]
@@ -3039,7 +3039,7 @@ export const QUIZ_STOCK: readonly StockQuestion[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2620,
+    "line": 2630,
     "sec": "id: leca-chorba"
    }
   ]

@@ -34,9 +34,13 @@ sys.path.insert(0, "/home/ubuntu/cdp")
 from cdp import tab, up  # noqa: E402
 
 PROPERTY = "sc-domain:ayato-arigato.com"
+# 引っ越す前の家。Google は旧い表紙を 2026-09-05 に読んだきりで、301（2026-11-17）を知らないまま
+# 「正規のページ」として持ち続けていた（2026-12-23）。**旧い URL は旧いプロパティからしか検査できない**
+OLD_HOME = "https://live-streaming-d3cac.web.app/"
 BTN = ["REQUEST INDEXING", "Request indexing", "インデックス登録をリクエスト"]
 DONE = ["Indexing requested", "インデックス登録をリクエスト済み", "priority crawl queue", "優先クロール キュー", "優先クロールキュー"]
-QUOTA = ["Quota exceeded", "割り当て", "上限に達し"]
+# 画面の実物は「Quota Exceeded」（2026-12-23）。大文字小文字が違うだけで「4分で読めなかった」になったので、小文字で比べる
+QUOTA = ["quota exceeded", "daily quota", "割り当て", "上限に達し"]
 STATES = ["URL is on Google", "URL is not on Google", "URL is unknown to Google",
           "URL は Google に登録されています", "URL が Google に登録されていません", "URL は Google に認識されていません"]
 SIGNIN = ["Sign in", "ログイン"]
@@ -53,8 +57,9 @@ def main(urls: list[str]) -> int:
     up("ytstudio", "https://search.google.com/search-console")
     t = tab("ytstudio")
     code = 0
-    home = f"https://search.google.com/search-console?resource_id={urllib.parse.quote(PROPERTY, safe='')}"
     for n, u in enumerate(urls):
+        prop = OLD_HOME if u.startswith(OLD_HOME) else PROPERTY
+        home = f"https://search.google.com/search-console?resource_id={urllib.parse.quote(prop, safe='')}"
         # 検査の頁へ URL で直に行くと 404 だった（2026-11-18）。人と同じく、頭の「Inspect any URL」の欄に打って Enter
         t.go(home, wait=8)
         box = ("[...document.querySelectorAll('input')].find(i => /Inspect any URL|URL を検査|URL の検査/"
@@ -104,7 +109,7 @@ def main(urls: list[str]) -> int:
             if any(x in b for x in DONE):
                 res = "リクエスト済み"
                 break
-            if any(x in b for x in QUOTA):
+            if any(x in b.lower() for x in QUOTA):
                 res = "上限（今日はもう押せない）"
                 break
             time.sleep(2)

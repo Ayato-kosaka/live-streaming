@@ -93,8 +93,14 @@ def is_live(t, now):
     return frm is not None and frm <= now and (until is None or now < until)
 
 
+# 貯金箱の字に濃さを測る目印（`data-ink-role`）を持つ貯金箱の種類（themes.ts のテーマの欄の名前）。
+# この種類の貯金箱を持つテーマだけ、banksize の shard で alert-bankink.mjs を回す（ハロウィンの rigBank は目印を持たない）。
+# 目印を付けた貯金箱の種類を足したら、ここにも足す
+BANK_INK_KINDS = ("castleBank", "xmasBank")
+
+
 def read_themes():
-    """themes.ts の THEMES を [{id, from, until, fxVideo}] で。TS を字で読むのは python/ts_read.py だけ"""
+    """themes.ts の THEMES を [{id, from, until, fxVideo, bankInk}] で。TS を字で読むのは python/ts_read.py だけ"""
     sys.path.insert(0, str(ROOT / "python"))
     from ts_read import array_body, code_only, fields, nested_body, objects  # noqa: PLC0415
 
@@ -102,7 +108,10 @@ def read_themes():
     out = []
     for o in objects(array_body(src, "THEMES")):
         f = fields(o)
-        out.append({"id": f.get("id", ""), "from": f.get("from", ""), "until": f.get("until", ""), "fxVideo": bool(nested_body(o, "fxVideo").strip())})
+        out.append({
+            "id": f.get("id", ""), "from": f.get("from", ""), "until": f.get("until", ""), "fxVideo": bool(nested_body(o, "fxVideo").strip()),
+            "bankInk": any(nested_body(o, k).strip() for k in BANK_INK_KINDS),
+        })
     if not out:
         raise SystemExit("themes.ts の THEMES が読めない（置き場か形が変わった？）。ALERT_THEME で名指しする")
     return out
@@ -135,14 +144,14 @@ def season(fresh=False):
             dated = {t["id"]: t for t in read_themes()}
         except SystemExit:
             dated = {}
-        picked = [{"id": x, "fxVideo": True, "from": dated.get(x, {}).get("from", ""), "until": dated.get(x, {}).get("until", "")} for x in named]
+        picked = [{"id": x, "fxVideo": True, "from": dated.get(x, {}).get("from", ""), "until": dated.get(x, {}).get("until", ""), "bankInk": dated.get(x, {}).get("bankInk", False)} for x in named]
     else:
         picked = pick_themes(read_themes(), now)
     fx_env = os.environ.get("ALERT_FX", "")
     themes = []
     for t in picked:
         fx = fx_env or ("full" if t["fxVideo"] else "")
-        themes.append({"theme": t["id"], "fx": "" if fx == "-" else fx, "live": is_live(t, now)})
+        themes.append({"theme": t["id"], "fx": "" if fx == "-" else fx, "live": is_live(t, now), "bankInk": bool(t.get("bankInk"))})
     # いちばん先に始まったもの（いま配信に出ているもの）を、同じ秒の一覧と対照に使う。無ければ豚
     first = themes[0] if themes else {"theme": "none", "fx": ""}
     return {"themes": themes, "theme": first["theme"], "fx": first["fx"], "now": now.isoformat(timespec="minutes")}
@@ -445,6 +454,20 @@ def live(name, s, log, out, js=None):
     return {"exit": code, "runs": got}
 
 
+def bank_ink(s, base, log, out, control=False):
+    """貯金箱の字（いまの額・目標額・旅の名前）の濃さ（alert-bankink.mjs。地は合成の4枚 × 溜まり 0・50・100・120%）。
+    目印を持つ貯金箱のテーマだけ（`BANK_INK_KINDS`）。字体はスマホと同じ（--phone-font）。2026-12-21・#1936"""
+    themes = [t["theme"] for t in s["themes"] if t.get("bankInk")]
+    if not themes:
+        return {"exit": None, "na": "字の目印を持つ季節の貯金箱が無い"}
+    o = out / ("bankink-ctl" if control else "bankink")
+    o.mkdir(parents=True, exist_ok=True)
+    extra = ["--fills", "50", "--control", "flat"] if control else []
+    cmd = node("alert-bankink.mjs", "--base", base, "--bg-dir", IN / "bg", "--themes", ",".join(themes[:1] if control else themes), "--phone-font", *extra, "--out", o, "--json", o / "out.json")
+    code, _ = sh(cmd, log, cwd=SPRITES, timeout=900)
+    return {"exit": code, "tool": load(o / "out.json")}
+
+
 def controls(s, base, log, out):
     """壊すと落ちるか（どれも 1 で落ちるのが正しい）。いちばん先のテーマの段4（1,500円）で1本ずつ"""
     t = {"theme": s["theme"], "fx": s["fx"]}
@@ -480,6 +503,10 @@ def controls(s, base, log, out):
             cmd = [*cmd, "--out", o]
         code, _ = sh([*cmd, "--json", o / "out.json"], log, cwd=SPRITES)
         got[kind] = {"exit": code, "tool": load(o / "out.json")}
+    # 貯金箱の字の色を縁取りに近い暗い赤にする（字の目印を持つ季節の貯金箱があるときだけ。#1936）
+    bi = bank_ink(s, base, log, out, control=True)
+    if bi.get("exit") is not None:
+        got["bankink"] = bi
     # 本物の通知の道を、元の形（1.5 秒で諦める・手元に持たない）に戻した JS で回す。出なかった件が出て 1 で落ちること
     if t["fx"]:
         o = out / "live"
@@ -548,7 +575,7 @@ def browser_shard(name, s, base, log, out):
         if not s["themes"]:
             return {"exit": None, "na": "季節のテーマが無い（豚だけ）"}
         code, _ = sh(node("alert-banksize.mjs", "--base", base, "--themes", ",".join(t["theme"] for t in s["themes"]), "--json", out / "out.json"), log, cwd=SPRITES)
-        return {"exit": code, "tool": load(out / "out.json")}
+        return {"exit": code, "tool": load(out / "out.json"), "ink": bank_ink(s, base, log, out)}
     if name == "media":
         return media(s, base, log, out)
     raise ValueError(f"知らない shard: {name}")

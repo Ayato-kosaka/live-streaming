@@ -1,0 +1,617 @@
+{
+ "chestnut-cart": {
+  "job": "chestnut-cart",
+  "v": 1,
+  "prompt_sha": "dbc86deb47",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b099a-0930-83ee-bf11-1fdb8411b620",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": "s3-chestnut-cart",
+  "refs": [
+   "ref-art-market-stall-veg-8f9ee476.png"
+  ],
+  "file": "/game/prop/chestnut-cart.webp",
+  "w": 859,
+  "h": 904,
+  "anchor": [
+   0.497,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 8,
+  "obj_h_raw": 1195,
+  "need_h": 864.0,
+  "scale": 0.723,
+  "bytes": 87838,
+  "shadow": {
+   "px": 46939,
+   "q95_before": 116,
+   "scale": 0.991
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1195px / 要 864px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 13.2%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 118px（物の 0.01%。湯気・煙なら目で見る）・白い縁 0/11140（0.00%）・穴 9（73962px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.39・彩度 0.70・影 64.0・影の重心 +119px（右が +）・色 #565975・黄土の上で 中央値 34.3 段・90%点 46.5 段暗く（線 10・25。46939px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.2°・右 -0.4°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 37px（背の 3.1%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "city-tirana": {
+  "job": "city-tirana",
+  "v": 1,
+  "prompt_sha": "458a0ba36d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b0b12-27c4-83ee-b9d2-f143daa96e89",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": null,
+  "refs": [
+   "ref-art-white-stairs_built-8888d68e.png",
+   "ref-art-tree-fir-snow-db5af4e1.png"
+  ],
+  "file": "/game/prop/city-tirana.webp",
+  "w": 1069,
+  "h": 1048,
+  "anchor": [
+   0.481,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 48,
+  "obj_h_raw": 1196,
+  "need_h": 1000.0,
+  "scale": 0.8361,
+  "bytes": 85118,
+  "shadow": {
+   "px": 26325,
+   "q95_before": 204,
+   "scale": 0.564
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1196px / 要 1000px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 16.5%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 56px（物の 0.01%。湯気・煙なら目で見る）・白い縁 112/6456（1.73%）・穴 12（2704px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.004・暗5% 0.63・彩度 0.17・影 26.6・影の重心 +293px（右が +）・色 #5C6380・黄土の上で 中央値 23.0 段・90%点 48.3 段暗く（線 10・25。23721px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 +6.6°・右 -10.7°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 10px（背の 0.8%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-olive-idle": {
+  "job": "gather-olive-idle",
+  "v": 1,
+  "prompt_sha": "c000e052da",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b07eb-5ab8-83ee-b93a-f510f6287550",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-gather-olive-ripe",
+  "refs": [],
+  "file": "/game/prop/gather-olive-idle.webp",
+  "w": 781,
+  "h": 946,
+  "anchor": [
+   0.671,
+   0.965
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1264,
+  "need_h": 896.0,
+  "scale": 0.7089,
+  "bytes": 51610,
+  "shadow": {
+   "px": 37601,
+   "q95_before": 236,
+   "scale": 0.487
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1264px / 要 896px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 24.4%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 1px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/6973（0.00%）・穴 2（3682px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 0.114・暗5% 0.41・彩度 0.29・影 47.2・影の重心 +262px（右が +）・色 #4F5877・黄土の上で 中央値 26.2 段・90%点 50.6 段暗く（線 10・25。33588px）・外れ: 縁が暗い（輪郭線に見える）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 +31.2°・右 +0.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-olive-ripe": {
+  "job": "gather-olive-ripe",
+  "v": 1,
+  "prompt_sha": "ed972283e4",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b07eb-5ab8-83ee-b93a-f510f6287550",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-gather-olive-ripe",
+  "refs": [
+   "ref-art-gather-olive-ripe-d4489bf1.png",
+   "ref-art-tree-fir-snow-db5af4e1.png"
+  ],
+  "file": "/game/prop/gather-olive-ripe.webp",
+  "w": 777,
+  "h": 944,
+  "anchor": [
+   0.472,
+   0.968
+  ],
+  "cutout": false,
+  "specks_dropped": 15,
+  "obj_h_raw": 1254,
+  "need_h": 896.0,
+  "scale": 0.7145,
+  "bytes": 60770,
+  "shadow": {
+   "px": 35326,
+   "q95_before": 108,
+   "scale": 1.065
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1254px / 要 896px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 23.4%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 174px（物の 0.02%。湯気・煙なら目で見る）・白い縁 0/7946（0.00%）・穴 2（4126px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.36・彩度 0.30・影 43.7・影の重心 +266px（右が +）・色 #58607B・黄土の上で 中央値 24.4 段・90%点 43.8 段暗く（線 10・25。35326px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.0°・右 +0.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-spice-idle": {
+  "job": "gather-spice-idle",
+  "v": 1,
+  "prompt_sha": "dc11afe56a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b08da-45e8-83ee-9c91-c18b257143b1",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-gather-spice-ripe",
+  "refs": [],
+  "file": "/game/prop/gather-spice-idle.webp",
+  "w": 1218,
+  "h": 474,
+  "anchor": [
+   0.317,
+   0.954
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 623,
+  "need_h": 432.0,
+  "scale": 0.6934,
+  "bytes": 81636,
+  "shadow": {
+   "px": 17361,
+   "q95_before": 238,
+   "scale": 0.483
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 623px / 要 432px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 5.9%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 9370px（物の 1.17%。湯気・煙なら目で見る）・白い縁 0/5690（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.45・彩度 0.58・影 13.7・影の重心 +53px（右が +）・色 #6A6B83・黄土の上で 中央値 23.5 段・90%点 49.7 段暗く（線 10・25。15133px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -2.5°・右 -1.9°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "gather-spice-ripe": {
+  "job": "gather-spice-ripe",
+  "v": 1,
+  "prompt_sha": "e3827f9483",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b08da-45e8-83ee-9c91-c18b257143b1",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-gather-spice-ripe",
+  "refs": [
+   "ref-art-gather-spice-ripe-d0202c52.png"
+  ],
+  "file": "/game/prop/gather-spice-ripe.webp",
+  "w": 890,
+  "h": 460,
+  "anchor": [
+   0.315,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 848,
+  "need_h": 432.0,
+  "scale": 0.5094,
+  "bytes": 74534,
+  "shadow": {
+   "px": 21227,
+   "q95_before": 237,
+   "scale": 0.485
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 848px / 要 432px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 6.3%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 3434px（物の 0.35%。湯気・煙なら目で見る）・白い縁 0/6249（0.00%）・穴 0（0px。目で見る）・離れた粒 5"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.42・彩度 0.63・影 14.2・影の重心 +204px（右が +）・色 #646781・黄土の上で 中央値 25.3 段・90%点 51.0 段暗く（線 10・25。18643px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 -4.1°・右 -2.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "pot-fir": {
+  "job": "pot-fir",
+  "v": 1,
+  "prompt_sha": "a5cd0f4c00",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b099a-0930-83ee-bf11-1fdb8411b620",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": "s3-chestnut-cart",
+  "refs": [
+   "ref-art-tree-fir-lights-b121d31f.png"
+  ],
+  "file": "/game/prop/pot-fir.webp",
+  "w": 303,
+  "h": 488,
+  "anchor": [
+   0.485,
+   0.969
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1188,
+  "need_h": 464.0,
+  "scale": 0.3906,
+  "bytes": 18486,
+  "shadow": {
+   "px": 21194,
+   "q95_before": 116,
+   "scale": 0.991
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1188px / 要 464px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 18.5%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 582px（物の 0.11%。湯気・煙なら目で見る）・白い縁 17/4545（0.37%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.004・暗5% 0.33・彩度 0.47・影 57.0・影の重心 +195px（右が +）・色 #58607E・黄土の上で 中央値 26.2 段・90%点 46.1 段暗く（線 10・25。21194px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +5.8°・右 -6.5°（戸口の向きは目で見る）・車輪と脚の接地の線 +0.5°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "snowman": {
+  "job": "snowman",
+  "v": 1,
+  "prompt_sha": "2bd27c35dc",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b099a-0930-83ee-bf11-1fdb8411b620",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": "s3-chestnut-cart",
+  "refs": [
+   "ref-art-tree-fir-snow-db5af4e1.png"
+  ],
+  "file": "/game/prop/snowman.webp",
+  "w": 388,
+  "h": 489,
+  "anchor": [
+   0.478,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 10,
+  "obj_h_raw": 1216,
+  "need_h": 464.0,
+  "scale": 0.3816,
+  "bytes": 18574,
+  "shadow": {
+   "px": 33549,
+   "q95_before": 115,
+   "scale": 1.0
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1216px / 要 464px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 13.3%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 22/5656（0.39%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.024・暗5% 0.39・彩度 0.18・影 57.5・影の重心 +222px（右が +）・色 #565F7C・黄土の上で 中央値 19.0 段・90%点 44.7 段暗く（線 10・25。33549px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +4.5°・右 -7.4°（戸口の向きは目で見る）・車輪と脚の接地の線 -1.1°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "tree-berry-snow": {
+  "job": "tree-berry-snow",
+  "v": 1,
+  "prompt_sha": "c2bd80bc22",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b0680-78ec-83ee-b3ad-7bcf045dc4b2",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-tree-olive-snow",
+  "refs": [
+   "ref-art-tree-plum-2e15bb23.png"
+  ],
+  "file": "/game/prop/tree-berry-snow.webp",
+  "w": 571,
+  "h": 684,
+  "anchor": [
+   0.475,
+   0.955
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1263,
+  "need_h": 640.0,
+  "scale": 0.5067,
+  "bytes": 35252,
+  "shadow": {
+   "px": 47895,
+   "q95_before": 175,
+   "scale": 0.657
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1263px / 要 640px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 19.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 19/6314（0.30%）・穴 2（2591px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 -0.008・暗5% 0.23・彩度 0.62・影 157.0・影の重心 +145px（右が +）・色 #4E5A78・黄土の上で 中央値 22.1 段・90%点 46.5 段暗く（線 10・25。44990px）・外れ: 暗く沈んでいる"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 +62.0°・右 -56.9°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "tree-cypress-snow": {
+  "job": "tree-cypress-snow",
+  "v": 1,
+  "prompt_sha": "f1392ed440",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b0680-78ec-83ee-b3ad-7bcf045dc4b2",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-tree-olive-snow",
+  "refs": [
+   "ref-art-tree-poplar-bae14c1b.png"
+  ],
+  "file": "/game/prop/tree-cypress-snow.webp",
+  "w": 331,
+  "h": 881,
+  "anchor": [
+   0.492,
+   0.969
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1781,
+  "need_h": 842.1,
+  "scale": 0.4728,
+  "bytes": 22994,
+  "shadow": {
+   "px": 33425,
+   "q95_before": 228,
+   "scale": 0.504
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1781px / 要 842px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 13.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5686（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.008・暗5% 0.28・彩度 0.54・影 96.1・影の重心 +154px（右が +）・色 #515E79・黄土の上で 中央値 19.4 段・90%点 47.9 段暗く（線 10・25。29306px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +10.1°・右 -4.7°（戸口の向きは目で見る）・車輪と脚の接地の線 +0.6°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ },
+ "tree-olive-snow": {
+  "job": "tree-olive-snow",
+  "v": 1,
+  "prompt_sha": "8573ef9bc0",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2b0680-78ec-83ee-b3ad-7bcf045dc4b2",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-tree-olive-snow",
+  "refs": [
+   "ref-art-tree-olive-81dc067b.png",
+   "ref-art-tree-fir-snow-db5af4e1.png"
+  ],
+  "file": "/game/prop/tree-olive-snow.webp",
+  "w": 543,
+  "h": 676,
+  "anchor": [
+   0.473,
+   0.964
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1323,
+  "need_h": 640.0,
+  "scale": 0.4837,
+  "bytes": 29996,
+  "shadow": {
+   "px": 46770,
+   "q95_before": 162,
+   "scale": 0.71
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1323px / 要 640px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 23.0%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 100px（物の 0.01%。湯気・煙なら目で見る）・白い縁 17/6834（0.25%）・穴 2（6882px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.008・暗5% 0.38・彩度 0.18・影 99.9・影の重心 +192px（右が +）・色 #525C7B・黄土の上で 中央値 21.2 段・90%点 46.1 段暗く（線 10・25。44634px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +7.3°・右 -53.6°（戸口の向きは目で見る）・車輪と脚の接地の線 -1.9°（あいだに線より下の列なし）で通す"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   }
+  }
+ }
+}

@@ -24,7 +24,9 @@ import "@/app/css/gameisle.css";
 import { PLACES } from "@/components/island/layout";
 import { UI } from "@/content/voice";
 import { farBoot, farCss, farIn, farLayout, posterBoxes, type FarBootX, type FarIn, type Hud, type HudKey } from "./farLayout";
-import { gameIslandOf } from "./islands";
+import { COVER_ART } from "./cover.gen";
+import { EARLY_WALK } from "./early";
+import { coverIslandOf, posterSrc } from "./islands/cover";
 import type { IslandDef } from "./islands/types";
 import GameLive, { type LookMap } from "./GameLive";
 
@@ -125,13 +127,17 @@ export default function GameIsland({
   /** 章の島の面では、島の名前の札がこの面の見出し（h1）になる（`IsleStage.tsx` と同じ） */
   sign?: { name: string; note: string };
 }) {
-  const def = gameIslandOf(island);
+  /* 焼くのは、描き手が描く版と同じ島（Ver.4）。名札・カメラ・止まった1枚・小さい地図がぜんぶここから出る */
+  const def = coverIslandOf(island);
   if (!def) return null;
   const inp = farIn(def);
   /* 章の島の面には看板の一言の板と今日の島が無い（ロゴの箱に章の名前の札が座る） */
   const drop: HudKey[] = cover ? [] : ["say", "today"];
   const x: FarBootX = { posters: posterBoxes(def.poster), drop };
-  const base = `${solved(inp, BASE_PHONE[0], BASE_PHONE[1], x)}@media (min-width:640px){${solved(inp, BASE_WIDE[0], BASE_WIDE[1], x)}}`;
+  /* 絵が届く前の下地（島ぜんぶを縮めた、にじんだ1枚。字の中に入れて運ぶので、いちばんはじめから出る。遅い回線では、絵が上から
+     少しずつ届くあいだ、画面の下半分が海の色だけだった。記録 #425） */
+  const blur = `.gi-poster img{background:url(${COVER_ART.blur.phone}) 0 0/100% 100% no-repeat}@media(min-width:431px){.gi-poster img{background-image:url(${COVER_ART.blur.wide})}}`;
+  const base = `${blur}${solved(inp, BASE_PHONE[0], BASE_PHONE[1], x)}@media (min-width:640px){${solved(inp, BASE_WIDE[0], BASE_WIDE[1], x)}}`;
 
   return (
     <>
@@ -140,9 +146,9 @@ export default function GameIsland({
       <GameLive island={def.key} folk={folk} cover={cover} box={def.far.box} look={lookMap(def)}>
         <picture className="gi-poster">
           {/* 431px からは島ぜんぶの1枚（431〜639 の縦長の窓も、スマホの1枚では覆えない） */}
-          <source media="(min-width: 431px)" srcSet={def.poster.wide.src} />
+          <source media="(min-width: 431px)" srcSet={posterSrc(def.poster.wide.src)} />
           <img
-            src={def.poster.phone.src}
+            src={posterSrc(def.poster.phone.src)}
             alt=""
             width={Math.round(def.poster.phone.w * def.poster.phone.res)}
             height={Math.round(def.poster.phone.h * def.poster.phone.res)}
@@ -179,6 +185,8 @@ export default function GameIsland({
       {/* 描画の前に枠を測って解いた CSS の置き場（`farBoot` と `GameLive` が書く） */}
       <style id="gi-far" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
       <script dangerouslySetInnerHTML={{ __html: farBoot(inp, x) }} />
+      {/* 束が届く前に押された「島を歩く」を覚えておく（`GameLive.tsx` が、動き出したら降りる） */}
+      <script dangerouslySetInnerHTML={{ __html: EARLY_WALK }} />
     </>
   );
 }

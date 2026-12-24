@@ -66,7 +66,6 @@ import {addItem4, localOf} from "./bag";
 import {firstDex} from "./book";
 import {audioGuideLeft, spendBuff} from "./buff";
 import {mapState, recoverMs, sizeOf, takeFromMap} from "./cooldown";
-import {rng} from "./daily";
 import {pickIndex, type Rarity4} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
@@ -75,6 +74,7 @@ import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, playsLeft, stepPlay, type StepOut} from "./play";
 import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
+import {rng} from "./seed";
 import {type Life4, type Play4} from "./shape";
 
 /** 1回の機会で撮る回数（V-C06-3） */
@@ -206,6 +206,18 @@ export function landmarkPool4(
     .filter((m) => lv >= unlockLv(m.order))
     .map((m) => ({m, w: L.weights[m.rarity] *
       (1 + L.newerWeightBonus * m.order)}));
+}
+
+/**
+ * **名所を撮れるか**（名所写真家が開いていて、撮る対象の候補が1つでもある。`photoView` の `pool` と同じ式）。
+ * デイリーの撮影を出してよいか（V-G02-5）がこれを読む。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @return {boolean} 撮れれば true
+ */
+export function canShoot4(s: Life4, world: World4): boolean {
+  return !!s.hobbies?.photo &&
+    landmarkPool4(world, photoLevel(s), unveiledOf4(s, world)).length > 0;
 }
 
 /** 影の大きさ（撮っているあいだに見せる手がかり。正体は見せない。V-C06-2） */

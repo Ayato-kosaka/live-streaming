@@ -53,6 +53,8 @@ import {handleAlertLog} from "./alertLog";
    **Cloud Logging に1行書くだけで、Firestore には書かない**（1日の枠の
    `takeQuota` だけ借りる）。uid は合言葉からだけ読む（`verifiedUid` を渡す）。 */
 import {handleClientLog} from "./clientLog";
+/* 1日の回数を1つ数える中身（`takeQuota`）。島のくらしの口だけ、数えられなかったときに通す */
+import {countOne, type QuotaDb} from "./quota";
 /* 締め切った宛先の表(#225)。**島の表（`site/content/themes.ts`）の写し**で、
    `functions/tools/shutthemes.mjs` が組み立てる。手で直さない。 */
 import {SHUT_THEMES} from "./shutThemes";
@@ -1184,27 +1186,24 @@ const isCid = (v: unknown): boolean =>
  * @param {string} cid ブラウザが持つ端末ID
  * @param {string} kind 種別(idea / note)
  * @param {number} limit 1日あたりの上限
+ * @param {boolean} onFail 数えられなかったときの答え（ふだんは断る）
  * @return {Promise<boolean>} 上限内なら true
  */
 async function takeQuota(
   cid: string,
   kind: string,
   limit: number,
+  onFail = false,
 ): Promise<boolean> {
-  const ref = RATE.doc(`${kind}_${today()}_${cid}`);
-  try {
-    return await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      const n = (snap.exists ? (snap.data()?.n as number) : 0) ?? 0;
-      if (n >= limit) return false;
-      const at = Date.now();
-      tx.set(ref, {n: n + 1, kind, day: today(), updatedAt: at}, {merge: true});
-      return true;
-    });
-  } catch (e) {
-    logger.error("takeQuota failed", e);
-    return false;
-  }
+  const day = today();
+  return countOne(
+    db as unknown as QuotaDb,
+    RATE.doc(`${kind}_${day}_${cid}`),
+    {kind, day},
+    limit,
+    onFail,
+    (e) => logger.error("takeQuota failed", e),
+  );
 }
 
 /**
@@ -1490,25 +1489,28 @@ async function listStickies(q: {
  * **ショートの提案の付せんの特典の印**（島のくらし Ver.4。V-A06-4・K-73。#1769）。
  *
  * 公開の付箋が貼れたあとに1回呼ぶ。ショートのテーマに貼ったログインした人の、Ver.4 の
- * 試しの書類に「その日に貼った」の印だけを書く（`game/v4/tip4.ts`。字・名前・リンク・
- * 絵・宛先は写さない）。**付箋の振る舞い（貼れる・見える・返す形）は変えない**:
+ * 書類に「その日に貼った」の印だけを書く（`game/v4/tip4.ts`。字・名前・リンク・
+ * 絵・宛先は写さない）。**付箋の振る舞い（貼れる・見える）は変えない**:
  * 読み込みも書き込みも、しくじったら記録に1行出して黙る（付箋は貼れたまま）。
+ * 返すのは「この1枚に特典が付いたか」だけ（答えの `perk`。貼った面が「編集がぜんぶ
+ * 終わる」と言ってよいかに使う）。
  *
  * `game/` の下は、ここで要るときだけ読む（ほかの口の起動を重くしない。`/game/` の口と同じ）。
  * @param {string} theme 宛先の id
  * @param {string} uid 貼った人
  * @param {number} now 貼った時刻
+ * @return {Promise<boolean>} 特典が付いたか
  */
 async function noteShortTip(
   theme: string,
   uid: string,
   now: number,
-): Promise<void> {
+): Promise<boolean> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const tip: typeof import("./game/v4/tip4") = require("./game/v4/tip4");
-    if (!tip.isShortTheme4(theme)) return;
-    await tip.markTip4(
+    if (!tip.isShortTheme4(theme)) return false;
+    return await tip.markTip4(
       db as unknown as import("./game/v4/tip4").TipDb,
       uid,
       theme,
@@ -1516,6 +1518,7 @@ async function noteShortTip(
     );
   } catch (e) {
     logger.warn("short tip mark failed", String(e));
+    return false;
   }
 }
 
@@ -2893,7 +2896,9 @@ export const islandApi = onRequest(
             {
               whoIs,
               ownerUid,
-              takeQuota,
+              /* 数えられなかっただけで遊びを断らない（決定の記録 0106） */
+              takeQuota: (who, kind, limit) =>
+                takeQuota(who, kind, limit, true),
               syncHeld: syncHeldDish,
               hasCharacter,
               walkPass,
@@ -4485,8 +4490,11 @@ export const islandApi = onRequest(
         /* ショートの提案の付箋の特典の印（島のくらし Ver.4。V-A06-4）。
            **貼れたあとに書く。** しくじっても付箋は貼れたまま（`noteShortTip`）。
            非公開の付箋とログインしていない人には書かない（書類を引く人が居ない） */
-        if (!priv && who) await noteShortTip(theme, who.uid, now);
+        const perk =
+          !priv && who ? await noteShortTip(theme, who.uid, now) : false;
         res.json({
+          /* ショートの提案の特典が付いたときだけ（ゲームの編集がぜんぶ終わる） */
+          ...(perk ? {perk: true} : {}),
           note: {
             id: ref.id,
             theme,

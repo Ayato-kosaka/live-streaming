@@ -437,7 +437,8 @@ export const postSticky = (
   },
   token?: string | null,
 ) =>
-  req<{ note: Sticky }>("/stickies", {
+  /* `perk` は、ショートのテーマに貼って、島のくらしの特典（編集がぜんぶ終わる）が付いたときだけ */
+  req<{ note: Sticky; perk?: true }>("/stickies", {
     method: "POST",
     headers: auth(token),
     body: JSON.stringify({ ...p, cid: clientId() }),

@@ -725,9 +725,9 @@ compose = {
     "cards": {},
     "say": {"see": "peace", "todo": "food"},
     "items": {
-        "todo/cable": {"story": {"text": "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。"
+        "todo/cable": {"story": {"text": "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。払ったのは350円。150円ぐらいと思っていたのに、謎のカードも買わされました。"
                                          "極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。",
-                                 "facts": ["B-q2T09qPig@3760#place", "B-q2T09qPig@3900#price", "B-q2T09qPig@4560#caution", "B-q2T09qPig@4650#place"]},
+                                 "facts": ["B-q2T09qPig@3760#place", "B-q2T09qPig@3900#price", "B-q2T09qPig@4270#price", "B-q2T09qPig@4560#caution", "B-q2T09qPig@4650#place"]},
                        "article": "ropeway"},
         "see/kartlis": {"story": {"text": "自由の女神像のような、マザー・オブ・ジョージア。大きいのですが、見えるのは後ろ姿だけで、正面を見るにはドローン撮影が必要みたいです。"
                                           "像の奥の教会まで行ってみると、行き止まりでした。",

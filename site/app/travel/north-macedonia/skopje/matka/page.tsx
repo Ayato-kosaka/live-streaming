@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, Streams, Toc, Writer } from "@/components/travel/article/Article";
+import { Before, Body, Head, NextRead, Points, SceneButton, Sec, Sources, photosOf, Streams, Toc, Writer } from "@/components/travel/article/Article";
 import { jpDate } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
@@ -12,7 +12,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「マトカ渓谷に行ってきた」。#1228。行った日の話を厚く書く1枚（あやと 2026-11-19「マトカ渓谷の行ったがかなり寂しい。
+ * 記事「マトカ渓谷に行ってきた【2026年10月】スコピエからの行き方・ボート・帰りのバス」。#1228。行った日の話を厚く書く1枚（あやと 2026-11-19「マトカ渓谷の行ったがかなり寂しい。
  * がっつり書いた行ったは、モーダルではなくページ遷移でもいい」）。街のガイドの窓には要約と「続きを読む」だけを残す。
  *
  * ## 誰が、何を調べて読むか
@@ -51,7 +51,7 @@ export default function SkopjeMatkaPage() {
     if (!s) throw new Error(`skopje/matka/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
     return s;
   });
-  const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
+  const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
   const n = A.sections.length + 2;
 
   return (
@@ -75,6 +75,7 @@ export default function SkopjeMatkaPage() {
           published={A.published}
           updated={A.updated}
         />
+        {A.before && <Before b={A.before} />}
 
         {/* 先に答え → 目次。行けるかだけ知りたい人は、答えの箱で帰れるように */}
         <Sec id={A.answer.id} n={1} icon={A.answer.icon} h={A.answer.h} answer={A.answer.text} className="ta-first">
@@ -109,7 +110,7 @@ export default function SkopjeMatkaPage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} before={!!A.before} />
       </article>
     </PageShell>
   );

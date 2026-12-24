@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-36）と、その対照（`BREAKS`）。**
+ * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-42）と、その対照（`BREAKS`）。**
  *
  * - 制約1つ = 何を測るか・どの遊ぶ人の型か・合格の範囲・根拠・測る関数（`measure`）
  * - 型（`PERSONAS`）は、数値の仕様 `docs/island-game-v4-balance.md` 0章の定義をそのまま写す
@@ -51,6 +51,8 @@ export const PERSONAS = {
   P6p: { label: "撮影を先に回す人（2時間）", sessions: S120, days: 4, policy: "photoMax", island: ISLANDS.base, start: "allOpen" },
   P6G: { label: "採集だけを回す人（2時間）", sessions: S120, days: 4, policy: "gatherMax", island: ISLANDS.base, start: "allOpen" },
   P2ad: { label: "30分×1日1回・広告を1日3回", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true, ads: true },
+  P2st: { label: "30分×1日1回・ショートの案の付せんを毎日貼る", sessions: S30, days: 30, policy: "balanced", island: ISLANDS.base, choice: "gourmet", daily: true, sticky: true },
+  P3st: { label: "2時間つづけて・ショートの案の付せんを毎日貼る", sessions: S120, days: 14, policy: "balanced", island: ISLANDS.base, choice: "photo", daily: true, sticky: true },
   P8: { label: "8時間休まず（連打の上限の確かめ）", sessions: [{ at: 600, len: 480 }], days: 2, policy: "balanced", island: ISLANDS.max, start: "allOpen" },
 };
 
@@ -79,7 +81,10 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const inTotal = (st) => sum(st.ledger.in) - (st.ledger.in.starter ?? 0);
 const firstEvent = (st, ev) => st.events.find((e) => e.ev === ev)?.t ?? null;
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
+const f1 = (x) => x.toFixed(1);
 const f2 = (x) => x.toFixed(2);
+/** 島民レベル lv → lv+1 に要る島民経験値（K-78。`sim.mjs` の `islandLevel` と同じ読み） */
+const ixpNeed = (k, lv) => { const { need, growAfter } = v(k, "K-78"); return need[lv - 1] ?? need[need.length - 1] + growAfter * (lv - need.length); };
 const worst = (arr, f) => arr.reduce((a, b) => (f(b) > f(a) ? b : a));
 
 /** モンテカルロの期待値（種は固定） */
@@ -218,14 +223,18 @@ export const CHECKS = [
   },
   {
     id: "BAL-06", axis: "待ちのバランス",
-    title: "ミニゲームの1日の上限は、人が遊ぶ量では届かない",
-    persona: "P8", metric: "8時間休まず遊んだ日のミニゲームの開始回数（クッキング・入店・撮影の合計）",
-    pass: "K-63 が、その回数の 1.2倍以上",
-    basis: "V-B09-3（機械の連打だけを止める）。人の遊びを止めない",
-    ks: ["K-63"],
+    title: "ミニゲームを1日に始められる回数は、24時間休まず押し続けても届かない",
+    persona: "P8", metric: "24時間、1秒に1回の呼び出しを続けたときに始められる回数（いちばん呼び出しの少ない1回で割る）と、8時間休まず遊んだ日の開始回数",
+    pass: "K-63 が、24時間の回数を上回る",
+    basis: "V-X08-7（遊ぶ量を1日で止めない。オーナー 2026-12-22）。機械の連打だけを止める",
+    ks: ["K-63", "K-68", "K-34"],
     measure(ctx) {
       const m = Math.max(...ctx.run("P8").map((r) => (r.st.starts.cook + r.st.starts.dine + r.st.starts.photo) / PERSONAS.P8.days));
-      return { value: `8時間で ${Math.round(m)} 回・上限 ${v(ctx.k, "K-63")}`, ok: v(ctx.k, "K-63") >= 1.2 * m };
+      /* 1回の呼び出しの数: 始める + 段 + 終える（クッキングは合図ごとに出す・押すの2回、撮影は3回撮る） */
+      const calls = 2 + Math.min(2 * Math.min(...v(ctx.k, "K-68").signalsByLevel), v(ctx.k, "K-34").questions, 3);
+      const day = Math.floor(86400 / calls);
+      const cap = v(ctx.k, "K-63");
+      return { value: `24時間で ${day} 回（8時間の型は ${Math.round(m)} 回）・歯止め ${cap}`, ok: cap > day && day > m * 3 };
     },
   },
 
@@ -869,14 +878,41 @@ export const CHECKS = [
   },
   {
     id: "BAL-41", axis: "編集所",
-    title: "ショートの提案の付せんの特典は、1人1日1件で、広告1回ぶんを超えない",
-    persona: "計算", metric: "1日に特典が付く付せんの件数・1日の特典で早まる編集の分 ÷ 広告1回で早まる分（K-65）",
-    pass: "1件・1.0 以下",
-    basis: "あやと（2026-12-12、U-01「特典は1人1日1件まで。それ以上貼るのは自由」）・原則3（投げ銭や意見で差をつけすぎない）",
-    ks: ["K-73", "K-65"],
+    title: "ショートの提案の付せんの特典は、1人1日1回で、貼らない人を置いていかない",
+    persona: "P2 と P2st・P3 と P3st", metric: "1日に特典が付く回数・毎日貼る人（編集がぜんぶ終わる）の新しいコインの、貼らない人に対する上乗せ（30分の型の30日・2時間の型の14日）",
+    pass: "1回・どちらも 10% 以下",
+    basis: "あやと（2026-12-22「全短縮でいい」）・原則3（全員無料。貼るのに投げ銭は要らないが、貼らない人が遅れすぎない）。報酬の量は変えず待ちだけを終わらせる（V-B08-9）ので、差は受け取りが早まる分に留まる。10% は運営の線（広告を毎日上限まで見る人の線 25%〈BAL-05〉より小さく置く）",
+    ks: ["K-73", "K-42", "K-44"],
     measure(ctx) {
-      const n = v(ctx.k, "K-73"), q = (n.perDay * n.editMin) / v(ctx.k, "K-65").adMin;
-      return { value: `${n.perDay}件・${f2(q)}`, ok: n.perDay === 1 && q <= 1 };
+      const n = v(ctx.k, "K-73").perDay;
+      const gain = (a, b) => ctx.run(a).reduce((s, r) => s + inTotal(r.st), 0) / ctx.run(b).reduce((s, r) => s + inTotal(r.st), 0) - 1;
+      const g = [gain("P2st", "P2"), gain("P3st", "P3")];
+      return { value: `${n}回・${g.map((x) => `${x < 0 ? "" : "+"}${pct(x)}`).join("・")}`, ok: n === 1 && g.every((x) => x <= 0.1) };
+    },
+  },
+  {
+    id: "BAL-42", axis: "章と移行",
+    title: "第8話は、第7話のおよそ3日後に開き、その先は4〜5日ごとに1話を足せる",
+    persona: "P2", metric: "①30分の型（デイリーあり）で、第7話の導入クエストを終えてから第8話が開くまでの日数（何日後の日に開くか） ②第8話が開いてから先の、島民レベルが1つ上がる間隔（レベル7〜9。1話ぶんの報酬 K-82 を引いて数える）",
+    pass: "① 2〜4日後 ② 3.5〜5.5日",
+    basis: "あやと（2026-12-12、ST5「A」。1日30分の人で第7話のおよそ3日後から、4〜5日ごとに1話になる開く条件）・VS-18・VS-27・決定の記録 0107。線は「およそ3日」「4〜5日」に、種ごとの揺れ（日の切れ目で1日・半日）を足した",
+    ks: ["K-78", "K-82", "K-06"],
+    measure(ctx) {
+      let lo = Infinity, hi = 0, perDay = 0, n = 0;
+      for (const r of ctx.run("P2")) {
+        const end = firstEvent(r.st, "intro:petCare"), at = firstEvent(r.st, "story:c8");
+        const d = end === null || at === null ? Infinity : Math.floor(at / DAY) - Math.floor(end / DAY);
+        lo = Math.min(lo, d); hi = Math.max(hi, d);
+        if (at !== null) { perDay += (r.st.dailyXp - r.st.story.c8xp) / (PERSONAS.P2.days - at / DAY); n++; }
+      }
+      perDay /= n;
+      const xp = v(ctx.k, "K-82").c8.xp;
+      const gaps = [6, 7, 8].map((lv) => (ixpNeed(ctx.k, lv) - xp) / perDay);
+      const g0 = Math.min(...gaps), g1 = Math.max(...gaps);
+      return {
+        value: `① ${hi === Infinity ? "開かない" : lo === hi ? `${lo}日後` : `${lo}〜${hi}日後`} ② ${f1(g0)}〜${f1(g1)}日`,
+        ok: lo >= 2 && hi <= 4 && g0 >= 3.5 && g1 <= 5.5,
+      };
     },
   },
 ];
@@ -893,7 +929,7 @@ export const BREAKS = {
   "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 12分に", apply: (k) => { k["K-16"].value.recoverMin = 12; } },
   "BAL-04": { kind: "線", note: "K-64 の idleMaxShort を -0.01 に（5分・30分の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMaxShort = -0.01; } },
   "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDay = 30; } },
-  "BAL-06": { kind: "値", note: "K-63 を 100回に", apply: (k) => { k["K-63"].value = 100; } },
+  "BAL-06": { kind: "値", note: "K-63 を 500回に（2026-12-22 までの値）", apply: (k) => { k["K-63"].value = 500; } },
   "BAL-07": { kind: "値", note: "K-08 出ている採集の場所を、いつも全部にする（採集だけを回す人が旅より得になる）。2026-12-12 の並べたコンロと旅歩きの上乗せが重なり、拾う採集の戻りを縮める壊し方は BAL-25 ③ も落とすようになり、旅の持ち帰りを半分にする壊し方は 2026-12-13 に物語で開く2レシピを入れてから BAL-04 も一緒に落ちるようになったので、採集の側を太らせる形に替えた。2026-12-16 に拾う採集の戻りを 9分にしてから（K-09）、全部にすると BAL-25 ③ も落ちるようになったので 0.9 にした", apply: (k) => { k["K-08"].value.activeShare = 0.9; } },
   "BAL-08": { kind: "値", note: "K-22 ミニ旅行のコインを 250 に（いちばん短い旅が、1分あたりバスより得になる）。2026-12-13 に物語で開く2レシピを入れてから、バスの持ち帰りを減らす壊し方では BAL-02・BAL-04 も一緒に落ちるようになったので、反対の側（ミニ旅行を太らせる）から壊す形に替えた", apply: (k) => { k["K-22"].value.coins.mini = 250; } },
   "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },
@@ -901,7 +937,7 @@ export const BREAKS = {
   "BAL-11": { kind: "値", note: "K-58 手数料を 0 に", apply: (k) => { k["K-58"].value.fee = 0; } },
   "BAL-12": { kind: "値", alsoFails: ["BAL-15"], note: "K-45 写真の編集の基礎を 26 に・K-22 の旅のコインを3割減らす（名所写真家の割合が5割を超える）。BAL-15 も一緒に落ちる（写真の1分の稼ぎが外食の2倍を超えるため。外食の1問を 16.7秒に延ばしてから結びついた）。2026-12-13 に物語で開く2レシピを入れてから、25・1割減では 48.8% で5割に届かなくなったので強めた。写真の側だけを太らせると BAL-15・BAL-16 が、旅の側だけを細らせると BAL-07 が先に落ちるので、2つを組んで壊す。2026-12-16 に拾う採集の戻りを 9分にしてから（K-09）、徒歩の旅のコインまで減らすと BAL-07 も落ちるので、減らすのはバス・ミニ旅行・FlixBus だけにした", apply: (k) => { k["K-45"].value.base.photo = 26; for (const x of ["bus", "mini", "flix"]) k["K-22"].value.coins[x] = Math.round(k["K-22"].value.coins[x] * 0.7); } },
   "BAL-13": { kind: "値", alsoFails: ["BAL-25"], note: "K-33 レシピと K-47 ペットの値段を 1/10 に。BAL-25 も一緒に落ちる（2026-12-20 に導入クエストの料理を10回にしてから〈決定の記録 0102〉、30分の型が自由に遊び始めるのが早まり、レシピが安いと趣味の Lv6 に 6.9日で届くため）", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 10); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 10); } },
-  "BAL-14": { kind: "値", note: "K-47 はじめのペットを 4000 に。2026-12-16 に試算を本物の採集に直してから、6000 ではペットを迎えない分ほかの趣味が伸び、BAL-25 ④ も落ちる（いちばん早い趣味 88.9日）ようになったので 4000 にした", apply: (k) => { k["K-47"].value.byOrder[0] = 4000; } },
+  "BAL-14": { kind: "値", alsoFails: ["BAL-42"], note: "K-47 はじめのペットを 4000 に。BAL-42 も一緒に落ちる（ペットを迎えるのが遅れて第7話の終わりが延び、その間に島民レベルが第8話に届く）。2026-12-16 に試算を本物の採集に直してから、6000 ではペットを迎えない分ほかの趣味が伸び、BAL-25 ④ も落ちる（いちばん早い趣味 88.9日）ようになったので 4000 にした", apply: (k) => { k["K-47"].value.byOrder[0] = 4000; } },
   "BAL-15": { kind: "値", alsoFails: ["BAL-02"], note: "K-70 はじめの島のコンロを 8台に（クッキングが1分あたり稼ぎすぎる）。BAL-02 との結びつきを申告している（導入クエストの料理の課題の案内は、コンロの台数ぶんの材料がそろうまで採集を指す〈`now.ts` の dishShort〉ので、8台ぶんを待つあいだ手が止まりうる。2026-12-16 に試算を本物の採集に直したときに申告した。決定の記録 0094 のあとの実行では BAL-02 は 30秒のままで、一緒には落ちない）", apply: (k) => { k["K-70"].value.byTier[0] = 8; } },
   "BAL-16": { kind: "値", note: "K-15 空席の戻りを 4分に（外食の上限が時間だけで決まる）。2026-12-17 にはじめのコンロを1台にし、料理の売値（K-56）を 1.4 に戻してから、3分では BAL-35 ① の5つ目が線の端（14日目）にかかるようになったので、狙いの1つだけが落ちる 4分に弱めた（決定の記録 0097）", apply: (k) => { k["K-15"].value.recoverMin = 4; } },
   "BAL-17": { kind: "値", alsoFails: ["BAL-12"], note: "K-57 地域の素材の買い取りを 40・K-22 徒歩とバスのコインを 5・15 に（1日2回だけ開く人だけが得をする）。BAL-12 との結びつきを申告している（地域の素材の買い取りが上がり、30分の型の稼ぎの中で旅の割合が5割を超えるため。旅歩きの上乗せ（levelBonus）と、外食の1問を 16.7秒に延ばしたのが重なった 2026-12-12 の値で一緒に落ちた。2026-12-13 の実行から後は一緒には落ちず、決定の記録 0094 のあとの実行の BAL-12 は最大 42.0%）", apply: (k) => { k["K-57"].value.buyback.regional = 40; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
@@ -922,13 +958,14 @@ export const BREAKS = {
   "BAL-32": { kind: "値", note: "K-59 人数の係数を 2 に（人数の2乗で条件が増え、5人の島で名所が7日で開かない）。2026-12-20 に係数を 1.0 にしてから（決定の記録 0102）、1.5 では5人の名所が 4.4日で線の内に残るので強めた", apply: (k) => { k["K-59"].value.alpha = 2; } },
   "BAL-33": { kind: "値", note: "K-60 計画の基準を全部 1/20 に", apply: (k) => { for (const p of k["K-60"].value.projects) p.base /= 20; } },
   "BAL-34": { kind: "値", note: "K-77 料理の回数の手順を前の 25回に戻す（導入クエストが長く、はじめての日の2時間で段2 を終えるのに45分を超える）。2026-12-20 に線を「導入クエストは短く終わり、3つ目は島民経験値で届く」に改めたので（決定の記録 0102）、導入クエストの長さの側から壊す形に替えた", apply: (k) => { k["K-77"].value.find((s) => /^n:cook:\d+$/.test(s.ev)).ev = "n:cook:25"; } },
-  "BAL-35": { kind: "値", note: "K-06 デイリー1件の島民経験値を 120 に（4つ目・5つ目が早く開きすぎる）", apply: (k) => { k["K-06"].value.xp = 120; } },
+  "BAL-35": { kind: "値", alsoFails: ["BAL-42"], note: "K-06 デイリー1件の島民経験値を 60 に（4つ目・5つ目が早く開きすぎる）。BAL-42 も一緒に落ちる（第8話が開く日と、その先の間隔も、同じデイリーの島民経験値で決まる）", apply: (k) => { k["K-06"].value.xp = 60; } },
   "BAL-36": { kind: "値", note: "K-61 既定の星を 4 に", apply: (k) => { k["K-61"].value = 4; } },
   "BAL-37": { kind: "値", note: "K-72 満腹の減りを1時間 8 に", apply: (k) => { k["K-72"].value.lossPerHour = 8; } },
-  "BAL-38": { kind: "値", alsoFails: ["BAL-16", "BAL-02", "BAL-04"], note: "K-14 料理の回復を食材1つ 1 に（スタミナが尽き、2時間で集まる素材が減る）。BAL-16 も一緒に落ちる（2時間の型の1時間の稼ぎが下がり、外食の上限の比が上がるため）。BAL-02・BAL-04 も一緒に落ちる（導入クエストの料理の課題のあいだは、作った料理を食べてから揺する・掘るで手を埋めるので、回復が細ると手が止まる。2026-12-16 に試算を本物の採集に直してから結びついた）", apply: (k) => { k["K-14"].value.perIngredient = 1; } },
+  "BAL-38": { kind: "値", alsoFails: ["BAL-16", "BAL-02", "BAL-04", "BAL-35"], note: "K-14 料理の回復を食材1つ 1 に（スタミナが尽き、2時間で集まる素材が減る）。BAL-16 も一緒に落ちる（2時間の型の1時間の稼ぎが下がり、外食の上限の比が上がるため）。BAL-02・BAL-04 も一緒に落ちる（導入クエストの料理の課題のあいだは、作った料理を食べてから揺する・掘るで手を埋めるので、回復が細ると手が止まる。2026-12-16 に試算を本物の採集に直してから結びついた）。BAL-35 も一緒に落ちる（この壊し方では5つ目の趣味が1日ほど早く開く。前から 11〜12日目に早まっていて、2026-12-23 に採集の置き場を動かして 10〜11日目になり、線の下の端 11日目を越えた。素の値は 12日目で線の内）", apply: (k) => { k["K-14"].value.perIngredient = 1; } },
   "BAL-39": { kind: "値", note: "K-68 Lv6 のレシピの合図を 10 に（ハートピアの Lv11 の数。並べた台数で追いつけない）", apply: (k) => { k["K-68"].value.signalsByLevel[5] = 10; } },
   "BAL-40": { kind: "値", note: "K-76 日の切れ目を 4時に（いまの島のくらしの形）", apply: (k) => { k["K-76"].value.hourJst = 4; } },
-  "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3件に", apply: (k) => { k["K-73"].value.perDay = 3; } },
+  "BAL-42": { kind: "値", note: "K-78 Lv5→6 を前の 1100 に戻す（第8話が第7話の6〜7日後になる）", apply: (k) => { k["K-78"].value.need[4] = 1100; } },
+  "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3回に", apply: (k) => { k["K-73"].value.perDay = 3; } },
 };
 
 /** 制約を全部測る */

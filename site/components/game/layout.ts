@@ -130,6 +130,11 @@ export const SPAN_H_NEAR = 200;
 export const FOOT_TALK = 0.5;
 /** 引きの倍率の下限（px/単位。G-131）。建物2倍で、0.20 でも家は約 60px */
 export const FAR_MIN = 0.2;
+/**
+ * スマホで、街の9軒が横幅に入らない島（Ver.4 の島は東西 2,080 単位）を、入るまで引くときの下限（G-82「スマホでは街の9軒が
+ * ぜんぶ入る」）。390 で 0.18 前後・360 で 0.16 前後・320 で 0.145 前後になる
+ */
+export const FAR_MIN_PHONE = 0.14;
 /** 広い枠で島ぜんぶを入れるときの外周の余白（8%） */
 export const FAR_MARGIN = 1.08;
 /** スマホの引きで、川と石の橋を入れるために西へ寄せる上限（単位）。島ごとの値は `IslandDef.far.westLean` */
@@ -156,6 +161,10 @@ export const FAR_PLATE = {
   lift: 4,
   /** 札のまん中から家の札の点までの長さの上限と、引き出し線を引く長さ */
   maxLead: 108,
+  /** 札が、どの絵にも掛からない所を探してよい長さ。近くに無ければ札の無い建物の屋根に掛け、札の付いた家には artLap まで掛ける */
+  nearLead: 34,
+  artLap: 18,
+  stray: 20,
   leadLine: 24,
   /** 遊びの場所の小さい札（広い枠だけ）の字と高さ */
   placePx: 13,
@@ -486,6 +495,8 @@ export function makeGeo(def: IslandDef) {
   }
   /** その橋をいま渡れるか（初日の橋か、予定地が建った橋） */
   const isOpen = (b: GeoBridge) => b.dayOne || (!!b.plot && !!open[b.plot]);
+  /** その予定地が建っているか（建った橋の予定地は、足元を歩ける。`grid.ts` が読む） */
+  const isBuilt = (plot: string) => !!open[plot];
   /** 開いている橋の板の帯の上か。両端を結ぶ線から walkW/2 以内 */
   function onBridge(x: number, y: number): boolean {
     for (const b of bridges) {
@@ -856,6 +867,7 @@ export function makeGeo(def: IslandDef) {
     inBank,
     bridges,
     isOpen,
+    isBuilt,
     onBridge,
     onPier,
     setOpen,
@@ -892,4 +904,109 @@ export function newFacilities(def: IslandDef): [string, HouseDef][] {
 /** 家の足元 [左, 上, 右, 下]（足元は y − d .. y、戸口は南の y） */
 export function footOf(h: { x: number; y: number; footprint: { w: number; d: number } }): Rect {
   return [h.x - h.footprint.w / 2, h.y - h.footprint.d, h.x + h.footprint.w / 2, h.y];
+}
+
+/** 通れない円（縦は 2 倍に測るので、見た目は縦の半径が `r` の半分の楕円） */
+export type Round = { x: number; y: number; r: number };
+/**
+ * 建物の足元の円。**足元の矩形から1つもはみ出さない**（`w` × `d`、前のふちが `y`）。
+ * 前は正面へ最大 28 ふくらんでいて、ふくらみと矩形の角に主人公が挟まり、正面に沿って斜めに歩くと、76 棟のうち 68 棟の前で
+ * ぴたりと止まった（宿の中庭 (3330,1541)。レビュー 2026-12-23・記録 #425）
+ */
+export function footRounds(x: number, y: number, w: number, d: number): Round[] {
+  const r = Math.min(72, w * 0.46, d);
+  const out = [{ x, y: y - r / 2, r }];
+  /* 奥行きのある家は奥にもう1つ（家のうしろへ入りこまない） */
+  if (d > r) out.push({ x, y: y - d + r / 2, r });
+  return out;
+}
+
+/** 正面から当たったときに、横へ回り込む先を探す長さ（単位）と、その先で前へ進めるかを見る長さ */
+const ROUND_LOOK = 34;
+const ROUND_AHEAD = 6;
+/**
+ * **スティックで歩く1歩。** 進めるならそのまま、壁なら壁に沿って滑り、円なら外へ押し出す。それでも進めないときは、
+ * 進む向きの左右 `ROUND_LOOK` の内に抜けられる所があれば、近いほうへ少しずつ寄る（木や立て札の真正面・建物の角で止まらない）。
+ * 抜けられる所が無い（広い壁に真っすぐ向かっている）なら、その場に残る
+ * @param dx 進む向き（長さ1）
+ * @param step この1歩の長さ
+ * @param go 抜け道を探すか（自動で歩く道は、詰まったら道を引き直すので探さない）
+ */
+export function walkStep(
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  step: number,
+  rounds: readonly Round[],
+  walkable: (x: number, y: number) => boolean,
+  go = true,
+): { x: number; y: number } {
+  let nx = x + dx * step;
+  let ny = y + dy * step;
+  if (!walkable(nx, ny)) {
+    if (walkable(nx, y)) ny = y;
+    else if (walkable(x, ny)) nx = x;
+    else {
+      nx = x;
+      ny = y;
+    }
+  }
+  for (const o of rounds) {
+    const ax = nx - o.x;
+    const ay = (ny - o.y) * 2;
+    const d = Math.hypot(ax, ay);
+    if (d < o.r && d > 0.001) {
+      nx = o.x + (ax / d) * o.r;
+      ny = o.y + (ay / d) * o.r * 0.5;
+    }
+  }
+  if (!walkable(nx, ny)) {
+    nx = x;
+    ny = y;
+  }
+  if (!go || Math.hypot(nx - x, ny - y) >= step * 0.3) return { x: nx, y: ny };
+  const near = rounds.filter((o) => Math.abs(o.x - x) < o.r + 60 && Math.abs(o.y - y) < o.r + 60);
+  const free = (a: number, b: number) => walkable(a, b) && near.every((o) => Math.hypot(a - o.x, (b - o.y) * 2) >= o.r - 0.01);
+  /** 横へ `s` の側に寄って、前が空くまでの長さ。途中がふさがっていれば無限 */
+  const gap = (s: number): number => {
+    for (let k = 2; k <= ROUND_LOOK; k += 2) {
+      const a = x - dy * s * k;
+      const b = y + dx * s * k;
+      if (!free(a, b)) return Infinity;
+      if (free(a + dx * ROUND_AHEAD, b + dy * ROUND_AHEAD)) return k;
+    }
+    return Infinity;
+  };
+  const r = gap(1);
+  const l = gap(-1);
+  if (r === Infinity && l === Infinity) return { x: nx, y: ny };
+  /* 円に押されて少し横へずれていたら、同じ側へ（左右を行き来して、その場で震えない） */
+  const slip = (nx - x) * -dy + (ny - y) * dx;
+  const side = Math.abs(slip) > step * 0.01 ? Math.sign(slip) : 0;
+  const s = side > 0 && r < Infinity ? 1 : side < 0 && l < Infinity ? -1 : r <= l ? 1 : -1;
+  const q = Math.min(step * 0.7, Math.min(r, l));
+  const a = x - dy * s * q;
+  const b = y + dx * s * q;
+  return free(a, b) ? { x: a, y: b } : { x: nx, y: ny };
+}
+
+/** 決めるボタンの的の候補。`q` は近さ ÷ 届く距離（1 未満で届く）、`led` は案内（行き方・物語の印）の行き先か */
+export type SpotNear = { id: string; q: number; led: boolean };
+/** この割合より近い遊び場は、案内の行き先が届いていても先にする（その扉の真ん前に立っている） */
+const SPOT_AT_DOOR = 0.12;
+/**
+ * **決めるボタンの的を1つ選ぶ。** 案内の行き先が届く距離に在れば、ほかの遊び場のほうが近くてもそれを選ぶ。
+ * 前は近いほうを選んでいて、レシピ屋のとなりのトマトの畑へ着いても「レシピ屋に入る」が出た（記録 #425）。
+ * ほかの遊び場の扉の真ん前に立っているときだけは、その遊び場（案内のあいだ、となりの店に入れなくならない）
+ */
+export function pickSpot<T extends SpotNear>(list: readonly T[]): T | null {
+  let best: T | null = null;
+  let led: T | null = null;
+  for (const s of list) {
+    if (!best || s.q < best.q) best = s;
+    if (s.led && (!led || s.q < led.q)) led = s;
+  }
+  if (!led || !best || (best !== led && best.q < SPOT_AT_DOOR && led.q > SPOT_AT_DOOR)) return best;
+  return led;
 }

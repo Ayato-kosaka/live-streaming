@@ -18,6 +18,12 @@
    "w": 1760,
    "h": 1508,
    "of": "0f6d498cd23c"
+  },
+  "xs": {
+   "src": "/game/xs/house/about-ayato-house.webp",
+   "w": 563,
+   "h": 483,
+   "of": "0f6d498cd23c"
   }
  },
  "acqua-pazza": {
@@ -83,6 +89,12 @@
    "src": "/game/md/house/apps-workshop.webp",
    "w": 1714,
    "h": 1440,
+   "of": "1e95e66433d1"
+  },
+  "xs": {
+   "src": "/game/xs/house/apps-workshop.webp",
+   "w": 548,
+   "h": 461,
    "of": "1e95e66433d1"
   }
  },
@@ -168,6 +180,12 @@
    "w": 1850,
    "h": 1580,
    "of": "781f07b40891"
+  },
+  "xs": {
+   "src": "/game/xs/facility/bus-terminal.webp",
+   "w": 592,
+   "h": 506,
+   "of": "781f07b40891"
   }
  },
  "cafe-block": {
@@ -188,6 +206,12 @@
    "src": "/game/md/facility/cafe-block.webp",
    "w": 1684,
    "h": 1830,
+   "of": "f52ac989f21d"
+  },
+  "xs": {
+   "src": "/game/xs/facility/cafe-block.webp",
+   "w": 539,
+   "h": 585,
    "of": "f52ac989f21d"
   }
  },
@@ -211,6 +235,12 @@
    "w": 2348,
    "h": 1544,
    "of": "d889404cf880"
+  },
+  "xs": {
+   "src": "/game/xs/plot/canyon-boathouse-before.webp",
+   "w": 752,
+   "h": 494,
+   "of": "d889404cf880"
   }
  },
  "canyon-boathouse:built": {
@@ -231,6 +261,12 @@
    "src": "/game/md/plot/canyon-boathouse-built.webp",
    "w": 2348,
    "h": 1544,
+   "of": "aec3d94fd516"
+  },
+  "xs": {
+   "src": "/game/xs/plot/canyon-boathouse-built.webp",
+   "w": 752,
+   "h": 494,
    "of": "aec3d94fd516"
   }
  },
@@ -255,6 +291,12 @@
    "w": 2348,
    "h": 1544,
    "of": "d889404cf880"
+  },
+  "xs": {
+   "src": "/game/xs/plot/canyon-boathouse-before.webp",
+   "w": 752,
+   "h": 494,
+   "of": "d889404cf880"
   }
  },
  "cheese-olive-focaccia": {
@@ -265,6 +307,21 @@
    0.456,
    0.978
   ]
+ },
+ "chestnut-cart": {
+  "src": "/game/prop/chestnut-cart.webp",
+  "w": 859,
+  "h": 904,
+  "anchor": [
+   0.497,
+   0.977
+  ],
+  "md": {
+   "src": "/game/md/prop/chestnut-cart.webp",
+   "w": 237,
+   "h": 250,
+   "of": "cc69313bb72c"
+  }
  },
  "chicken": {
   "src": "/game/material/chicken.webp",
@@ -293,6 +350,12 @@
    "src": "/game/md/facility/chicken-coop.webp",
    "w": 1349,
    "h": 1434,
+   "of": "1981cd401936"
+  },
+  "xs": {
+   "src": "/game/xs/facility/chicken-coop.webp",
+   "w": 432,
+   "h": 459,
    "of": "1981cd401936"
   }
  },
@@ -361,6 +424,12 @@
    "w": 1692,
    "h": 1744,
    "of": "f4ef93fa59b6"
+  },
+  "xs": {
+   "src": "/game/xs/plot/city-arch-before.webp",
+   "w": 541,
+   "h": 558,
+   "of": "f4ef93fa59b6"
   }
  },
  "city-arch:built": {
@@ -381,6 +450,12 @@
    "src": "/game/md/plot/city-arch-built.webp",
    "w": 1692,
    "h": 1744,
+   "of": "96ea1701d4a0"
+  },
+  "xs": {
+   "src": "/game/xs/plot/city-arch-built.webp",
+   "w": 541,
+   "h": 558,
    "of": "96ea1701d4a0"
   }
  },
@@ -405,6 +480,12 @@
    "w": 1692,
    "h": 1744,
    "of": "f4ef93fa59b6"
+  },
+  "xs": {
+   "src": "/game/xs/plot/city-arch-before.webp",
+   "w": 541,
+   "h": 558,
+   "of": "f4ef93fa59b6"
   }
  },
  "city-gate": {
@@ -425,6 +506,12 @@
    "src": "/game/md/facility/city-gate.webp",
    "w": 1372,
    "h": 894,
+   "of": "0a4efd412856"
+  },
+  "xs": {
+   "src": "/game/xs/facility/city-gate.webp",
+   "w": 439,
+   "h": 286,
    "of": "0a4efd412856"
   }
  },
@@ -447,7 +534,22 @@
    "w": 1704,
    "h": 1568,
    "of": "f18637f14633"
+  },
+  "xs": {
+   "src": "/game/xs/house/city-timisoara.webp",
+   "w": 545,
+   "h": 502,
+   "of": "f18637f14633"
   }
+ },
+ "city-tirana": {
+  "src": "/game/prop/city-tirana.webp",
+  "w": 1069,
+  "h": 1048,
+  "anchor": [
+   0.481,
+   0.974
+  ]
  },
  "city-wall": {
   "src": "/game/facility/city-wall.webp",
@@ -456,7 +558,13 @@
   "anchor": [
    0.471,
    0.964
-  ]
+  ],
+  "md": {
+   "src": "/game/md/facility/city-wall.webp",
+   "w": 653,
+   "h": 467,
+   "of": "94a38d6d0ac4"
+  }
  },
  "cobble-street:before": {
   "src": "/game/plot/cobble-street-before.webp",
@@ -478,6 +586,12 @@
    "w": 2394,
    "h": 1565,
    "of": "0dea1f8728c1"
+  },
+  "xs": {
+   "src": "/game/xs/plot/cobble-street-before.webp",
+   "w": 766,
+   "h": 501,
+   "of": "0dea1f8728c1"
   }
  },
  "cobble-street:built": {
@@ -498,6 +612,12 @@
    "src": "/game/md/plot/cobble-street-built.webp",
    "w": 2394,
    "h": 1565,
+   "of": "1f49519a76be"
+  },
+  "xs": {
+   "src": "/game/xs/plot/cobble-street-built.webp",
+   "w": 766,
+   "h": 501,
    "of": "1f49519a76be"
   }
  },
@@ -521,6 +641,12 @@
    "src": "/game/md/plot/cobble-street-before.webp",
    "w": 2394,
    "h": 1565,
+   "of": "0dea1f8728c1"
+  },
+  "xs": {
+   "src": "/game/xs/plot/cobble-street-before.webp",
+   "w": 766,
+   "h": 501,
    "of": "0dea1f8728c1"
   }
  },
@@ -553,6 +679,12 @@
    "w": 2593,
    "h": 1952,
    "of": "d49acbfdacd7"
+  },
+  "xs": {
+   "src": "/game/xs/plot/column-theatre-before.webp",
+   "w": 830,
+   "h": 624,
+   "of": "d49acbfdacd7"
   }
  },
  "column-theatre:built": {
@@ -574,6 +706,12 @@
    "src": "/game/md/plot/column-theatre-built.webp",
    "w": 2593,
    "h": 1952,
+   "of": "3c8c5f6e67a7"
+  },
+  "xs": {
+   "src": "/game/xs/plot/column-theatre-built.webp",
+   "w": 830,
+   "h": 624,
    "of": "3c8c5f6e67a7"
   }
  },
@@ -598,6 +736,12 @@
    "w": 2593,
    "h": 1952,
    "of": "d49acbfdacd7"
+  },
+  "xs": {
+   "src": "/game/xs/plot/column-theatre-before.webp",
+   "w": 830,
+   "h": 624,
+   "of": "d49acbfdacd7"
   }
  },
  "cooked-dishes-mehana": {
@@ -618,6 +762,12 @@
    "src": "/game/md/house/cooked-dishes-mehana.webp",
    "w": 1686,
    "h": 1533,
+   "of": "cdd4b8bea334"
+  },
+  "xs": {
+   "src": "/game/xs/house/cooked-dishes-mehana.webp",
+   "w": 540,
+   "h": 491,
    "of": "cdd4b8bea334"
   }
  },
@@ -673,7 +823,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-carrot-ripe.webp",
+   "w": 460,
+   "h": 315,
+   "of": "c4c41626e7b4"
+  }
  },
  "crop-garlic": {
   "src": "/game/material/crop-garlic.webp",
@@ -700,7 +856,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-garlic-ripe.webp",
+   "w": 460,
+   "h": 315,
+   "of": "954ab328322d"
+  }
  },
  "crop-leek": {
   "src": "/game/material/crop-leek.webp",
@@ -745,7 +907,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-onion-ripe.webp",
+   "w": 460,
+   "h": 315,
+   "of": "e03e6ea041fb"
+  }
  },
  "crop-paprika": {
   "src": "/game/material/crop-paprika.webp",
@@ -763,7 +931,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-paprika-grow.webp",
+   "w": 460,
+   "h": 315,
+   "of": "c704cebd1859"
+  }
  },
  "crop-paprika-ripe": {
   "src": "/game/prop/crop-paprika-ripe.webp",
@@ -772,7 +946,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-paprika-ripe.webp",
+   "w": 460,
+   "h": 315,
+   "of": "154b11dda09c"
+  }
  },
  "crop-potato": {
   "src": "/game/material/crop-potato.webp",
@@ -799,7 +979,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-potato-ripe.webp",
+   "w": 460,
+   "h": 315,
+   "of": "691d5c443742"
+  }
  },
  "crop-tomato": {
   "src": "/game/material/crop-tomato.webp",
@@ -817,7 +1003,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-tomato-grow.webp",
+   "w": 460,
+   "h": 315,
+   "of": "6feb8094401d"
+  }
  },
  "crop-tomato-ripe": {
   "src": "/game/prop/crop-tomato-ripe.webp",
@@ -826,7 +1018,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/crop-tomato-ripe.webp",
+   "w": 460,
+   "h": 315,
+   "of": "b7ca0d6da21f"
+  }
  },
  "crop-wheat": {
   "src": "/game/material/crop-wheat.webp",
@@ -883,6 +1081,12 @@
    "w": 2672,
    "h": 1408,
    "of": "ae4070f2fd6c"
+  },
+  "xs": {
+   "src": "/game/xs/facility/discount-store.webp",
+   "w": 855,
+   "h": 451,
+   "of": "ae4070f2fd6c"
   }
  },
  "drip-coffee:before": {
@@ -905,6 +1109,12 @@
    "w": 1405,
    "h": 1536,
    "of": "92f18d25d1da"
+  },
+  "xs": {
+   "src": "/game/xs/plot/drip-coffee-before.webp",
+   "w": 450,
+   "h": 492,
+   "of": "92f18d25d1da"
   }
  },
  "drip-coffee:built": {
@@ -925,6 +1135,12 @@
    "src": "/game/md/plot/drip-coffee-built.webp",
    "w": 1405,
    "h": 1536,
+   "of": "5e5a1beb7a4e"
+  },
+  "xs": {
+   "src": "/game/xs/plot/drip-coffee-built.webp",
+   "w": 450,
+   "h": 492,
    "of": "5e5a1beb7a4e"
   }
  },
@@ -949,6 +1165,12 @@
    "w": 1405,
    "h": 1536,
    "of": "92f18d25d1da"
+  },
+  "xs": {
+   "src": "/game/xs/plot/drip-coffee-before.webp",
+   "w": 450,
+   "h": 492,
+   "of": "92f18d25d1da"
   }
  },
  "eatery-bazaar": {
@@ -958,7 +1180,13 @@
   "anchor": [
    0.472,
    0.997
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/eatery-bazaar.webp",
+   "w": 268,
+   "h": 594,
+   "of": "98ad8c66636a"
+  }
  },
  "eatery-newtown": {
   "src": "/game/prop/eatery-newtown.webp",
@@ -967,7 +1195,13 @@
   "anchor": [
    0.521,
    0.971
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/eatery-newtown.webp",
+   "w": 472,
+   "h": 236,
+   "of": "e18a92e1ef76"
+  }
  },
  "eatery-oldtown": {
   "src": "/game/prop/eatery-oldtown.webp",
@@ -976,7 +1210,13 @@
   "anchor": [
    0.485,
    0.981
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/eatery-oldtown.webp",
+   "w": 451,
+   "h": 233,
+   "of": "979a03b4001b"
+  }
  },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
@@ -1048,7 +1288,13 @@
   "anchor": [
    0.494,
    0.979
-  ]
+  ],
+  "md": {
+   "src": "/game/md/facility/errand-post.webp",
+   "w": 278,
+   "h": 539,
+   "of": "5cf1b8d04290"
+  }
  },
  "errand-tram": {
   "src": "/game/facility/errand-tram.webp",
@@ -1084,7 +1330,13 @@
   "anchor": [
    0.472,
    0.959
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/farm-plot-empty.webp",
+   "w": 460,
+   "h": 315,
+   "of": "77b4fdedc39c"
+  }
  },
  "farm-plot-ripe": {
   "src": "/game/prop/farm-plot-ripe.webp",
@@ -1160,6 +1412,12 @@
    "w": 2276,
    "h": 2452,
    "of": "2b50d8886546"
+  },
+  "xs": {
+   "src": "/game/xs/plot/ferris-wheel-before.webp",
+   "w": 728,
+   "h": 785,
+   "of": "2b50d8886546"
   }
  },
  "ferris-wheel:built": {
@@ -1181,6 +1439,12 @@
    "src": "/game/md/plot/ferris-wheel-built.webp",
    "w": 2276,
    "h": 2452,
+   "of": "fae85b54d1ac"
+  },
+  "xs": {
+   "src": "/game/xs/plot/ferris-wheel-built.webp",
+   "w": 728,
+   "h": 785,
    "of": "fae85b54d1ac"
   }
  },
@@ -1204,6 +1468,12 @@
    "src": "/game/md/plot/ferris-wheel-before.webp",
    "w": 2276,
    "h": 2452,
+   "of": "2b50d8886546"
+  },
+  "xs": {
+   "src": "/game/xs/plot/ferris-wheel-before.webp",
+   "w": 728,
+   "h": 785,
    "of": "2b50d8886546"
   }
  },
@@ -1241,7 +1511,13 @@
   "anchor": [
    0.459,
    0.969
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-hive-idle.webp",
+   "w": 315,
+   "h": 310,
+   "of": "cec92241ac52"
+  }
  },
  "gather-hive-ripe": {
   "src": "/game/prop/gather-hive-ripe.webp",
@@ -1250,7 +1526,13 @@
   "anchor": [
    0.484,
    0.974
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-hive-ripe.webp",
+   "w": 324,
+   "h": 308,
+   "of": "e61329322a99"
+  }
  },
  "gather-mill-idle": {
   "src": "/game/prop/gather-mill-idle.webp",
@@ -1259,7 +1541,13 @@
   "anchor": [
    0.486,
    0.967
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-mill-idle.webp",
+   "w": 322,
+   "h": 311,
+   "of": "cac017087097"
+  }
  },
  "gather-mill-ripe": {
   "src": "/game/prop/gather-mill-ripe.webp",
@@ -1268,25 +1556,43 @@
   "anchor": [
    0.486,
    0.969
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-mill-ripe.webp",
+   "w": 322,
+   "h": 310,
+   "of": "adaa0c2c8a50"
+  }
  },
  "gather-olive-idle": {
   "src": "/game/prop/gather-olive-idle.webp",
-  "w": 704,
-  "h": 935,
+  "w": 781,
+  "h": 946,
   "anchor": [
-   0.46,
-   0.959
-  ]
+   0.47,
+   0.965
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-olive-idle.webp",
+   "w": 429,
+   "h": 520,
+   "of": "a6f89b2b19f0"
+  }
  },
  "gather-olive-ripe": {
   "src": "/game/prop/gather-olive-ripe.webp",
-  "w": 797,
-  "h": 930,
+  "w": 777,
+  "h": 944,
   "anchor": [
-   0.471,
-   0.967
-  ]
+   0.472,
+   0.968
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-olive-ripe.webp",
+   "w": 427,
+   "h": 519,
+   "of": "aef2ed10ddf6"
+  }
  },
  "gather-rack-idle": {
   "src": "/game/prop/gather-rack-idle.webp",
@@ -1295,7 +1601,13 @@
   "anchor": [
    0.485,
    0.954
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-rack-idle.webp",
+   "w": 473,
+   "h": 315,
+   "of": "7c3560f9aba6"
+  }
  },
  "gather-rack-ripe": {
   "src": "/game/prop/gather-rack-ripe.webp",
@@ -1304,7 +1616,13 @@
   "anchor": [
    0.473,
    0.963
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-rack-ripe.webp",
+   "w": 462,
+   "h": 312,
+   "of": "bc9784018770"
+  }
  },
  "gather-shake-tree": {
   "src": "/game/prop/gather-shake-tree.webp",
@@ -1317,21 +1635,33 @@
  },
  "gather-spice-idle": {
   "src": "/game/prop/gather-spice-idle.webp",
-  "w": 455,
-  "h": 500,
+  "w": 1218,
+  "h": 474,
   "anchor": [
-   0.484,
-   0.978
-  ]
+   0.49,
+   0.954
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-spice-idle.webp",
+   "w": 480,
+   "h": 187,
+   "of": "461b6493f9e3"
+  }
  },
  "gather-spice-ripe": {
   "src": "/game/prop/gather-spice-ripe.webp",
-  "w": 486,
-  "h": 500,
+  "w": 890,
+  "h": 460,
   "anchor": [
-   0.47,
-   0.98
-  ]
+   0.49,
+   0.967
+  ],
+  "md": {
+   "src": "/game/md/prop/gather-spice-ripe.webp",
+   "w": 478,
+   "h": 247,
+   "of": "b5c11227ed00"
+  }
  },
  "gazebo": {
   "src": "/game/facility/gazebo.webp",
@@ -1340,7 +1670,13 @@
   "anchor": [
    0.488,
    0.977
-  ]
+  ],
+  "md": {
+   "src": "/game/md/facility/gazebo.webp",
+   "w": 847,
+   "h": 902,
+   "of": "ad99241440fb"
+  }
  },
  "goods-xmas-chalet": {
   "src": "/game/house/goods-xmas-chalet.webp",
@@ -1360,6 +1696,12 @@
    "src": "/game/md/house/goods-xmas-chalet.webp",
    "w": 1814,
    "h": 1387,
+   "of": "71e2fd0cf4c4"
+  },
+  "xs": {
+   "src": "/game/xs/house/goods-xmas-chalet.webp",
+   "w": 580,
+   "h": 444,
    "of": "71e2fd0cf4c4"
   }
  },
@@ -1382,6 +1724,12 @@
    "w": 1380,
    "h": 1366,
    "of": "0f1959ceb08b"
+  },
+  "xs": {
+   "src": "/game/xs/facility/hammam.webp",
+   "w": 441,
+   "h": 437,
+   "of": "0f1959ceb08b"
   }
  },
  "han": {
@@ -1402,6 +1750,12 @@
    "src": "/game/md/facility/han.webp",
    "w": 2064,
    "h": 1496,
+   "of": "978c5656d76c"
+  },
+  "xs": {
+   "src": "/game/xs/facility/han.webp",
+   "w": 661,
+   "h": 479,
    "of": "978c5656d76c"
   }
  },
@@ -1425,6 +1779,12 @@
    "w": 2714,
    "h": 1704,
    "of": "566722a32bd4"
+  },
+  "xs": {
+   "src": "/game/xs/plot/hill-fortress-before.webp",
+   "w": 868,
+   "h": 545,
+   "of": "566722a32bd4"
   }
  },
  "hill-fortress:built": {
@@ -1446,6 +1806,12 @@
    "src": "/game/md/plot/hill-fortress-built.webp",
    "w": 2714,
    "h": 1704,
+   "of": "41c8e3df5eda"
+  },
+  "xs": {
+   "src": "/game/xs/plot/hill-fortress-built.webp",
+   "w": 868,
+   "h": 545,
    "of": "41c8e3df5eda"
   }
  },
@@ -1470,6 +1836,12 @@
    "w": 2714,
    "h": 1704,
    "of": "566722a32bd4"
+  },
+  "xs": {
+   "src": "/game/xs/plot/hill-fortress-before.webp",
+   "w": 868,
+   "h": 545,
+   "of": "566722a32bd4"
   }
  },
  "home-new-1": {
@@ -1490,6 +1862,12 @@
    "src": "/game/md/house/home-new-1.webp",
    "w": 2076,
    "h": 1662,
+   "of": "9e8c0f19684f"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-1.webp",
+   "w": 664,
+   "h": 532,
    "of": "9e8c0f19684f"
   }
  },
@@ -1512,6 +1890,12 @@
    "w": 2188,
    "h": 1671,
    "of": "269642e402a3"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-2.webp",
+   "w": 700,
+   "h": 535,
+   "of": "269642e402a3"
   }
  },
  "home-new-3": {
@@ -1532,6 +1916,12 @@
    "src": "/game/md/house/home-new-3.webp",
    "w": 2233,
    "h": 1800,
+   "of": "5e076eb464b0"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-3.webp",
+   "w": 715,
+   "h": 576,
    "of": "5e076eb464b0"
   }
  },
@@ -1554,6 +1944,12 @@
    "w": 2184,
    "h": 1884,
    "of": "0655d3a32dc0"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-4.webp",
+   "w": 699,
+   "h": 603,
+   "of": "0655d3a32dc0"
   }
  },
  "home-new-5": {
@@ -1574,6 +1970,12 @@
    "src": "/game/md/house/home-new-5.webp",
    "w": 1674,
    "h": 1654,
+   "of": "c72317a19838"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-5.webp",
+   "w": 536,
+   "h": 529,
    "of": "c72317a19838"
   }
  },
@@ -1596,6 +1998,12 @@
    "w": 2504,
    "h": 2008,
    "of": "525ad2a9fd73"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-6.webp",
+   "w": 801,
+   "h": 642,
+   "of": "525ad2a9fd73"
   }
  },
  "home-new-7": {
@@ -1616,6 +2024,12 @@
    "src": "/game/md/house/home-new-7.webp",
    "w": 1932,
    "h": 1650,
+   "of": "441e92a54c44"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-new-7.webp",
+   "w": 618,
+   "h": 528,
    "of": "441e92a54c44"
   }
  },
@@ -1638,6 +2052,12 @@
    "w": 892,
    "h": 1214,
    "of": "45fa15cb84ac"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-1.webp",
+   "w": 285,
+   "h": 388,
+   "of": "45fa15cb84ac"
   }
  },
  "home-old-2": {
@@ -1658,6 +2078,12 @@
    "src": "/game/md/house/home-old-2.webp",
    "w": 1280,
    "h": 1347,
+   "of": "f2fa7edb2aa3"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-2.webp",
+   "w": 410,
+   "h": 431,
    "of": "f2fa7edb2aa3"
   }
  },
@@ -1680,6 +2106,12 @@
    "w": 1272,
    "h": 1368,
    "of": "f40f08389feb"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-3.webp",
+   "w": 407,
+   "h": 438,
+   "of": "f40f08389feb"
   }
  },
  "home-old-4": {
@@ -1700,6 +2132,12 @@
    "src": "/game/md/house/home-old-4.webp",
    "w": 1250,
    "h": 1446,
+   "of": "2fa7a9383d73"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-4.webp",
+   "w": 400,
+   "h": 463,
    "of": "2fa7a9383d73"
   }
  },
@@ -1722,6 +2160,12 @@
    "w": 1290,
    "h": 1418,
    "of": "5abb0a2e96dc"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-5.webp",
+   "w": 413,
+   "h": 454,
+   "of": "5abb0a2e96dc"
   }
  },
  "home-old-6": {
@@ -1742,6 +2186,12 @@
    "src": "/game/md/house/home-old-6.webp",
    "w": 1211,
    "h": 1417,
+   "of": "5617cb57cd13"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-6.webp",
+   "w": 388,
+   "h": 453,
    "of": "5617cb57cd13"
   }
  },
@@ -1764,6 +2214,12 @@
    "w": 1150,
    "h": 1322,
    "of": "3bae68b2be07"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-7.webp",
+   "w": 368,
+   "h": 423,
+   "of": "3bae68b2be07"
   }
  },
  "home-old-8": {
@@ -1784,6 +2240,12 @@
    "src": "/game/md/house/home-old-8.webp",
    "w": 1166,
    "h": 1328,
+   "of": "e8356b1b8b1b"
+  },
+  "xs": {
+   "src": "/game/xs/house/home-old-8.webp",
+   "w": 373,
+   "h": 425,
    "of": "e8356b1b8b1b"
   }
  },
@@ -1816,6 +2278,12 @@
    "w": 3051,
    "h": 1557,
    "of": "40513e97c66a"
+  },
+  "xs": {
+   "src": "/game/xs/plot/honey-fair-before.webp",
+   "w": 976,
+   "h": 498,
+   "of": "40513e97c66a"
   }
  },
  "honey-fair:built": {
@@ -1836,6 +2304,12 @@
    "src": "/game/md/plot/honey-fair-built.webp",
    "w": 3051,
    "h": 1557,
+   "of": "1f38c1f22e67"
+  },
+  "xs": {
+   "src": "/game/xs/plot/honey-fair-built.webp",
+   "w": 976,
+   "h": 498,
    "of": "1f38c1f22e67"
   }
  },
@@ -1859,6 +2333,12 @@
    "src": "/game/md/plot/honey-fair-before.webp",
    "w": 3051,
    "h": 1557,
+   "of": "40513e97c66a"
+  },
+  "xs": {
+   "src": "/game/xs/plot/honey-fair-before.webp",
+   "w": 976,
+   "h": 498,
    "of": "40513e97c66a"
   }
  },
@@ -1935,6 +2415,12 @@
    "w": 1486,
    "h": 1536,
    "of": "0b63a109eec2"
+  },
+  "xs": {
+   "src": "/game/xs/house/legends-rotunda.webp",
+   "w": 476,
+   "h": 492,
+   "of": "0b63a109eec2"
   }
  },
  "light-bookstore:before": {
@@ -1956,6 +2442,12 @@
    "src": "/game/md/plot/light-bookstore-before.webp",
    "w": 1628,
    "h": 1737,
+   "of": "8254836849fd"
+  },
+  "xs": {
+   "src": "/game/xs/plot/light-bookstore-before.webp",
+   "w": 521,
+   "h": 556,
    "of": "8254836849fd"
   }
  },
@@ -1979,6 +2471,12 @@
    "w": 1628,
    "h": 1737,
    "of": "0b1aa808b807"
+  },
+  "xs": {
+   "src": "/game/xs/plot/light-bookstore-built.webp",
+   "w": 521,
+   "h": 556,
+   "of": "0b1aa808b807"
   }
  },
  "light-bookstore:plan": {
@@ -2001,6 +2499,12 @@
    "src": "/game/md/plot/light-bookstore-before.webp",
    "w": 1628,
    "h": 1737,
+   "of": "8254836849fd"
+  },
+  "xs": {
+   "src": "/game/xs/plot/light-bookstore-before.webp",
+   "w": 521,
+   "h": 556,
    "of": "8254836849fd"
   }
  },
@@ -2150,6 +2654,12 @@
    "w": 3233,
    "h": 1657,
    "of": "96bbac99b7e8"
+  },
+  "xs": {
+   "src": "/game/xs/plot/mineral-baths-before.webp",
+   "w": 1035,
+   "h": 530,
+   "of": "96bbac99b7e8"
   }
  },
  "mineral-baths:built": {
@@ -2171,6 +2681,12 @@
    "src": "/game/md/plot/mineral-baths-built.webp",
    "w": 3233,
    "h": 1657,
+   "of": "78c53ee1bbc7"
+  },
+  "xs": {
+   "src": "/game/xs/plot/mineral-baths-built.webp",
+   "w": 1035,
+   "h": 530,
    "of": "78c53ee1bbc7"
   }
  },
@@ -2195,6 +2711,12 @@
    "w": 3233,
    "h": 1657,
    "of": "96bbac99b7e8"
+  },
+  "xs": {
+   "src": "/game/xs/plot/mineral-baths-before.webp",
+   "w": 1035,
+   "h": 530,
+   "of": "96bbac99b7e8"
   }
  },
  "mountain-cookie-stand:before": {
@@ -2217,6 +2739,12 @@
    "w": 2284,
    "h": 1541,
    "of": "45504cc3d59e"
+  },
+  "xs": {
+   "src": "/game/xs/plot/mountain-cookie-stand-before.webp",
+   "w": 731,
+   "h": 493,
+   "of": "45504cc3d59e"
   }
  },
  "mountain-cookie-stand:built": {
@@ -2237,6 +2765,12 @@
    "src": "/game/md/plot/mountain-cookie-stand-built.webp",
    "w": 2284,
    "h": 1541,
+   "of": "c0fe2fa8113e"
+  },
+  "xs": {
+   "src": "/game/xs/plot/mountain-cookie-stand-built.webp",
+   "w": 731,
+   "h": 493,
    "of": "c0fe2fa8113e"
   }
  },
@@ -2260,6 +2794,12 @@
    "src": "/game/md/plot/mountain-cookie-stand-before.webp",
    "w": 2284,
    "h": 1541,
+   "of": "45504cc3d59e"
+  },
+  "xs": {
+   "src": "/game/xs/plot/mountain-cookie-stand-before.webp",
+   "w": 731,
+   "h": 493,
    "of": "45504cc3d59e"
   }
  },
@@ -2407,6 +2947,12 @@
    "w": 1434,
    "h": 1772,
    "of": "0efc3ac3efb0"
+  },
+  "xs": {
+   "src": "/game/xs/facility/office-studio.webp",
+   "w": 459,
+   "h": 567,
+   "of": "0efc3ac3efb0"
   }
  },
  "okonomiyaki": {
@@ -2438,6 +2984,12 @@
    "w": 2264,
    "h": 1539,
    "of": "90a7aedbeb8f"
+  },
+  "xs": {
+   "src": "/game/xs/plot/oldtown-terrace-before.webp",
+   "w": 724,
+   "h": 492,
+   "of": "90a7aedbeb8f"
   }
  },
  "oldtown-terrace:built": {
@@ -2458,6 +3010,12 @@
    "src": "/game/md/plot/oldtown-terrace-built.webp",
    "w": 2264,
    "h": 1539,
+   "of": "a28cc74fa032"
+  },
+  "xs": {
+   "src": "/game/xs/plot/oldtown-terrace-built.webp",
+   "w": 724,
+   "h": 492,
    "of": "a28cc74fa032"
   }
  },
@@ -2481,6 +3039,12 @@
    "src": "/game/md/plot/oldtown-terrace-before.webp",
    "w": 2264,
    "h": 1539,
+   "of": "90a7aedbeb8f"
+  },
+  "xs": {
+   "src": "/game/xs/plot/oldtown-terrace-before.webp",
+   "w": 724,
+   "h": 492,
    "of": "90a7aedbeb8f"
   }
  },
@@ -2638,6 +3202,12 @@
    "w": 1424,
    "h": 1440,
    "of": "2f56bf8aab0e"
+  },
+  "xs": {
+   "src": "/game/xs/facility/pet-shop.webp",
+   "w": 456,
+   "h": 461,
+   "of": "2f56bf8aab0e"
   }
  },
  "plot-scaffold": {
@@ -2647,6 +3217,15 @@
   "anchor": [
    0.479,
    0.982
+  ]
+ },
+ "pot-fir": {
+  "src": "/game/prop/pot-fir.webp",
+  "w": 303,
+  "h": 488,
+  "anchor": [
+   0.485,
+   0.969
   ]
  },
  "queue-diner:before": {
@@ -2669,6 +3248,12 @@
    "w": 2226,
    "h": 1542,
    "of": "cd81e5b1fd4b"
+  },
+  "xs": {
+   "src": "/game/xs/plot/queue-diner-before.webp",
+   "w": 712,
+   "h": 494,
+   "of": "cd81e5b1fd4b"
   }
  },
  "queue-diner:built": {
@@ -2689,6 +3274,12 @@
    "src": "/game/md/plot/queue-diner-built.webp",
    "w": 2226,
    "h": 1542,
+   "of": "7102f5fcb5cf"
+  },
+  "xs": {
+   "src": "/game/xs/plot/queue-diner-built.webp",
+   "w": 712,
+   "h": 494,
    "of": "7102f5fcb5cf"
   }
  },
@@ -2713,6 +3304,12 @@
    "w": 2226,
    "h": 1542,
    "of": "cd81e5b1fd4b"
+  },
+  "xs": {
+   "src": "/game/xs/plot/queue-diner-before.webp",
+   "w": 712,
+   "h": 494,
+   "of": "cd81e5b1fd4b"
   }
  },
  "raisin-walnut-bread": {
@@ -2722,6 +3319,24 @@
   "anchor": [
    0.481,
    0.975
+  ]
+ },
+ "rare-bananacake": {
+  "src": "/game/item/rare-bananacake.webp",
+  "w": 360,
+  "h": 426,
+  "anchor": [
+   0.49,
+   0.979
+  ]
+ },
+ "rare-boza": {
+  "src": "/game/item/rare-boza.webp",
+  "w": 360,
+  "h": 417,
+  "anchor": [
+   0.768,
+   0.976
   ]
  },
  "rare-carousel": {
@@ -2742,6 +3357,15 @@
    0.977
   ]
  },
+ "rare-donabe": {
+  "src": "/game/item/rare-donabe.webp",
+  "w": 360,
+  "h": 254,
+  "anchor": [
+   0.49,
+   0.969
+  ]
+ },
  "rare-dragon-shaver": {
   "src": "/game/item/rare-dragon-shaver.webp",
   "w": 360,
@@ -2751,6 +3375,15 @@
    0.98
   ]
  },
+ "rare-ferriswheel": {
+  "src": "/game/item/rare-ferriswheel.webp",
+  "w": 360,
+  "h": 433,
+  "anchor": [
+   0.494,
+   0.979
+  ]
+ },
  "rare-gear": {
   "src": "/game/item/rare-gear.webp",
   "w": 360,
@@ -2758,6 +3391,15 @@
   "anchor": [
    0.501,
    0.978
+  ]
+ },
+ "rare-kutsu": {
+  "src": "/game/item/rare-kutsu.webp",
+  "w": 360,
+  "h": 311,
+  "anchor": [
+   0.279,
+   0.974
   ]
  },
  "rare-papanasi": {
@@ -2797,6 +3439,12 @@
    "w": 1133,
    "h": 1526,
    "of": "3580b8af2295"
+  },
+  "xs": {
+   "src": "/game/xs/facility/recipe-shop.webp",
+   "w": 363,
+   "h": 488,
+   "of": "3580b8af2295"
   }
  },
  "requests-board": {
@@ -2818,6 +3466,12 @@
    "w": 1768,
    "h": 1386,
    "of": "17578df025fb"
+  },
+  "xs": {
+   "src": "/game/xs/house/requests-board.webp",
+   "w": 566,
+   "h": 443,
+   "of": "17578df025fb"
   }
  },
  "residents-ohrid-house": {
@@ -2838,6 +3492,12 @@
    "src": "/game/md/house/residents-ohrid-house.webp",
    "w": 926,
    "h": 1636,
+   "of": "7156a83e5c52"
+  },
+  "xs": {
+   "src": "/game/xs/house/residents-ohrid-house.webp",
+   "w": 296,
+   "h": 524,
    "of": "7156a83e5c52"
   }
  },
@@ -2889,6 +3549,12 @@
    "w": 2786,
    "h": 1650,
    "of": "73d48aee50c2"
+  },
+  "xs": {
+   "src": "/game/xs/plot/river-galleon-before.webp",
+   "w": 892,
+   "h": 528,
+   "of": "73d48aee50c2"
   }
  },
  "river-galleon:built": {
@@ -2910,6 +3576,12 @@
    "src": "/game/md/plot/river-galleon-built.webp",
    "w": 2786,
    "h": 1650,
+   "of": "2389922c526a"
+  },
+  "xs": {
+   "src": "/game/xs/plot/river-galleon-built.webp",
+   "w": 892,
+   "h": 528,
    "of": "2389922c526a"
   }
  },
@@ -2933,6 +3605,12 @@
    "src": "/game/md/plot/river-galleon-before.webp",
    "w": 2786,
    "h": 1650,
+   "of": "73d48aee50c2"
+  },
+  "xs": {
+   "src": "/game/xs/plot/river-galleon-before.webp",
+   "w": 892,
+   "h": 528,
    "of": "73d48aee50c2"
   }
  },
@@ -2974,6 +3652,12 @@
    "w": 1988,
    "h": 1539,
    "of": "c6b8580914c8"
+  },
+  "xs": {
+   "src": "/game/xs/plot/sarmale-diner-before.webp",
+   "w": 636,
+   "h": 492,
+   "of": "c6b8580914c8"
   }
  },
  "sarmale-diner:built": {
@@ -2994,6 +3678,12 @@
    "src": "/game/md/plot/sarmale-diner-built.webp",
    "w": 1988,
    "h": 1539,
+   "of": "5c232a212226"
+  },
+  "xs": {
+   "src": "/game/xs/plot/sarmale-diner-built.webp",
+   "w": 636,
+   "h": 492,
    "of": "5c232a212226"
   }
  },
@@ -3018,6 +3708,12 @@
    "w": 1988,
    "h": 1539,
    "of": "c6b8580914c8"
+  },
+  "xs": {
+   "src": "/game/xs/plot/sarmale-diner-before.webp",
+   "w": 636,
+   "h": 492,
+   "of": "c6b8580914c8"
   }
  },
  "seed-shed": {
@@ -3038,6 +3734,12 @@
    "src": "/game/md/facility/seed-shed.webp",
    "w": 1532,
    "h": 1438,
+   "of": "ac26513dc509"
+  },
+  "xs": {
+   "src": "/game/xs/facility/seed-shed.webp",
+   "w": 490,
+   "h": 460,
    "of": "ac26513dc509"
   }
  },
@@ -3060,6 +3762,12 @@
    "w": 1610,
    "h": 1260,
    "of": "0af38b9df6c4"
+  },
+  "xs": {
+   "src": "/game/xs/facility/shop-old-1.webp",
+   "w": 515,
+   "h": 403,
+   "of": "0af38b9df6c4"
   }
  },
  "shop-old-2": {
@@ -3080,6 +3788,12 @@
    "src": "/game/md/facility/shop-old-2.webp",
    "w": 1051,
    "h": 1351,
+   "of": "55f488295c21"
+  },
+  "xs": {
+   "src": "/game/xs/facility/shop-old-2.webp",
+   "w": 336,
+   "h": 432,
    "of": "55f488295c21"
   }
  },
@@ -3102,7 +3816,22 @@
    "w": 1436,
    "h": 1460,
    "of": "89aa3e877e69"
+  },
+  "xs": {
+   "src": "/game/xs/facility/shorts-studio.webp",
+   "w": 459,
+   "h": 467,
+   "of": "89aa3e877e69"
   }
+ },
+ "snowman": {
+  "src": "/game/prop/snowman.webp",
+  "w": 388,
+  "h": 489,
+  "anchor": [
+   0.478,
+   0.967
+  ]
  },
  "space-capsule:before": {
   "src": "/game/plot/space-capsule-before.webp",
@@ -3124,6 +3853,12 @@
    "w": 1837,
    "h": 1647,
    "of": "8d5023883955"
+  },
+  "xs": {
+   "src": "/game/xs/plot/space-capsule-before.webp",
+   "w": 588,
+   "h": 527,
+   "of": "8d5023883955"
   }
  },
  "space-capsule:built": {
@@ -3144,6 +3879,12 @@
    "src": "/game/md/plot/space-capsule-built.webp",
    "w": 1837,
    "h": 1647,
+   "of": "992a19583a90"
+  },
+  "xs": {
+   "src": "/game/xs/plot/space-capsule-built.webp",
+   "w": 588,
+   "h": 527,
    "of": "992a19583a90"
   }
  },
@@ -3167,6 +3908,12 @@
    "src": "/game/md/plot/space-capsule-before.webp",
    "w": 1837,
    "h": 1647,
+   "of": "8d5023883955"
+  },
+  "xs": {
+   "src": "/game/xs/plot/space-capsule-before.webp",
+   "w": 588,
+   "h": 527,
    "of": "8d5023883955"
   }
  },
@@ -3199,6 +3946,12 @@
    "w": 3352,
    "h": 1552,
    "of": "924f83b96c14"
+  },
+  "xs": {
+   "src": "/game/xs/plot/spice-market-before.webp",
+   "w": 1073,
+   "h": 497,
+   "of": "924f83b96c14"
   }
  },
  "spice-market:built": {
@@ -3219,6 +3972,12 @@
    "src": "/game/md/plot/spice-market-built.webp",
    "w": 3352,
    "h": 1552,
+   "of": "36dca1a91240"
+  },
+  "xs": {
+   "src": "/game/xs/plot/spice-market-built.webp",
+   "w": 1073,
+   "h": 497,
    "of": "36dca1a91240"
   }
  },
@@ -3243,6 +4002,12 @@
    "w": 3352,
    "h": 1552,
    "of": "924f83b96c14"
+  },
+  "xs": {
+   "src": "/game/xs/plot/spice-market-before.webp",
+   "w": 1073,
+   "h": 497,
+   "of": "924f83b96c14"
   }
  },
  "statue-bridge:before": {
@@ -3265,6 +4030,12 @@
    "src": "/game/md/plot/statue-bridge-before.webp",
    "w": 2266,
    "h": 1547,
+   "of": "30b2511c16e1"
+  },
+  "xs": {
+   "src": "/game/xs/plot/statue-bridge-before.webp",
+   "w": 725,
+   "h": 495,
    "of": "30b2511c16e1"
   }
  },
@@ -3289,6 +4060,12 @@
    "w": 2266,
    "h": 1547,
    "of": "dc1f7c5eb569"
+  },
+  "xs": {
+   "src": "/game/xs/plot/statue-bridge-built.webp",
+   "w": 725,
+   "h": 495,
+   "of": "dc1f7c5eb569"
   }
  },
  "statue-bridge:plan": {
@@ -3311,6 +4088,12 @@
    "src": "/game/md/plot/statue-bridge-before.webp",
    "w": 2266,
    "h": 1547,
+   "of": "30b2511c16e1"
+  },
+  "xs": {
+   "src": "/game/xs/plot/statue-bridge-before.webp",
+   "w": 725,
+   "h": 495,
    "of": "30b2511c16e1"
   }
  },
@@ -3361,7 +4144,13 @@
    0.471,
    0.954
   ],
-  "state": "closed"
+  "state": "closed",
+  "md": {
+   "src": "/game/md/stove/stove-1-closed.webp",
+   "w": 345,
+   "h": 397,
+   "of": "449037866c5d"
+  }
  },
  "stove-1:open": {
   "src": "/game/stove/stove-1-open.webp",
@@ -3371,7 +4160,13 @@
    0.468,
    0.953
   ],
-  "state": "open"
+  "state": "open",
+  "md": {
+   "src": "/game/md/stove/stove-1-open.webp",
+   "w": 356,
+   "h": 394,
+   "of": "4b77e01d051f"
+  }
  },
  "stove-2:closed": {
   "src": "/game/stove/stove-2-closed.webp",
@@ -3532,6 +4327,12 @@
    "w": 786,
    "h": 1682,
    "of": "4bfc8579b5c3"
+  },
+  "xs": {
+   "src": "/game/xs/house/streams-clock-tower.webp",
+   "w": 251,
+   "h": 538,
+   "of": "4bfc8579b5c3"
   }
  },
  "string-lights": {
@@ -3572,6 +4373,12 @@
    "w": 2253,
    "h": 1546,
    "of": "a451b06c2984"
+  },
+  "xs": {
+   "src": "/game/xs/plot/terrace-cafe-before.webp",
+   "w": 721,
+   "h": 495,
+   "of": "a451b06c2984"
   }
  },
  "terrace-cafe:built": {
@@ -3592,6 +4399,12 @@
    "src": "/game/md/plot/terrace-cafe-built.webp",
    "w": 2253,
    "h": 1546,
+   "of": "45ca611b9109"
+  },
+  "xs": {
+   "src": "/game/xs/plot/terrace-cafe-built.webp",
+   "w": 721,
+   "h": 495,
    "of": "45ca611b9109"
   }
  },
@@ -3616,6 +4429,12 @@
    "w": 2253,
    "h": 1546,
    "of": "a451b06c2984"
+  },
+  "xs": {
+   "src": "/game/xs/plot/terrace-cafe-before.webp",
+   "w": 721,
+   "h": 495,
+   "of": "a451b06c2984"
   }
  },
  "tirana-block": {
@@ -3636,6 +4455,12 @@
    "src": "/game/md/facility/tirana-block.webp",
    "w": 974,
    "h": 1708,
+   "of": "4aa08bb79472"
+  },
+  "xs": {
+   "src": "/game/xs/facility/tirana-block.webp",
+   "w": 312,
+   "h": 546,
    "of": "4aa08bb79472"
   }
  },
@@ -3667,7 +4492,22 @@
    "w": 972,
    "h": 2792,
    "of": "d448ceed824f"
+  },
+  "xs": {
+   "src": "/game/xs/facility/tower.webp",
+   "w": 311,
+   "h": 893,
+   "of": "d448ceed824f"
   }
+ },
+ "tree-berry-snow": {
+  "src": "/game/prop/tree-berry-snow.webp",
+  "w": 571,
+  "h": 684,
+  "anchor": [
+   0.475,
+   0.955
+  ]
  },
  "tree-birch-snow": {
   "src": "/game/prop/tree-birch-snow.webp",
@@ -3676,6 +4516,15 @@
   "anchor": [
    0.457,
    0.975
+  ]
+ },
+ "tree-cypress-snow": {
+  "src": "/game/prop/tree-cypress-snow.webp",
+  "w": 331,
+  "h": 881,
+  "anchor": [
+   0.492,
+   0.969
   ]
  },
  "tree-fir-lights": {
@@ -3712,6 +4561,15 @@
   "anchor": [
    0.501,
    0.957
+  ]
+ },
+ "tree-olive-snow": {
+  "src": "/game/prop/tree-olive-snow.webp",
+  "w": 543,
+  "h": 676,
+  "anchor": [
+   0.473,
+   0.964
   ]
  },
  "tree-plum": {
@@ -3778,6 +4636,12 @@
    "w": 1476,
    "h": 1431,
    "of": "cabe4deac1fe"
+  },
+  "xs": {
+   "src": "/game/xs/facility/vet-clinic.webp",
+   "w": 472,
+   "h": 458,
+   "of": "cabe4deac1fe"
   }
  },
  "walked-countries-han": {
@@ -3799,6 +4663,12 @@
    "w": 1529,
    "h": 1686,
    "of": "72aae870cd8a"
+  },
+  "xs": {
+   "src": "/game/xs/house/walked-countries-han.webp",
+   "w": 489,
+   "h": 540,
+   "of": "72aae870cd8a"
   }
  },
  "wardrobe-house": {
@@ -3819,6 +4689,12 @@
    "src": "/game/md/facility/wardrobe-house.webp",
    "w": 2121,
    "h": 1440,
+   "of": "ad626c6292fa"
+  },
+  "xs": {
+   "src": "/game/xs/facility/wardrobe-house.webp",
+   "w": 679,
+   "h": 461,
    "of": "ad626c6292fa"
   }
  },
@@ -3851,6 +4727,12 @@
    "w": 1823,
    "h": 1754,
    "of": "84c597845397"
+  },
+  "xs": {
+   "src": "/game/xs/plot/white-stairs-before.webp",
+   "w": 583,
+   "h": 561,
+   "of": "84c597845397"
   }
  },
  "white-stairs:built": {
@@ -3872,6 +4754,12 @@
    "src": "/game/md/plot/white-stairs-built.webp",
    "w": 1823,
    "h": 1754,
+   "of": "4d2c1f0f2f23"
+  },
+  "xs": {
+   "src": "/game/xs/plot/white-stairs-built.webp",
+   "w": 583,
+   "h": 561,
    "of": "4d2c1f0f2f23"
   }
  },
@@ -3896,6 +4784,12 @@
    "w": 1823,
    "h": 1754,
    "of": "84c597845397"
+  },
+  "xs": {
+   "src": "/game/xs/plot/white-stairs-before.webp",
+   "w": 583,
+   "h": 561,
+   "of": "84c597845397"
   }
  },
  "xmas-market-big:before": {
@@ -3918,6 +4812,12 @@
    "src": "/game/md/plot/xmas-market-big-before.webp",
    "w": 2482,
    "h": 1770,
+   "of": "56ced4a5ce5a"
+  },
+  "xs": {
+   "src": "/game/xs/plot/xmas-market-big-before.webp",
+   "w": 794,
+   "h": 566,
    "of": "56ced4a5ce5a"
   }
  },
@@ -3942,6 +4842,12 @@
    "w": 2482,
    "h": 1770,
    "of": "d169913cf06d"
+  },
+  "xs": {
+   "src": "/game/xs/plot/xmas-market-big-built.webp",
+   "w": 794,
+   "h": 566,
+   "of": "d169913cf06d"
   }
  },
  "xmas-market-big:plan": {
@@ -3964,6 +4870,12 @@
    "src": "/game/md/plot/xmas-market-big-before.webp",
    "w": 2482,
    "h": 1770,
+   "of": "56ced4a5ce5a"
+  },
+  "xs": {
+   "src": "/game/xs/plot/xmas-market-big-before.webp",
+   "w": 794,
+   "h": 566,
    "of": "56ced4a5ce5a"
   }
  },
@@ -3988,6 +4900,12 @@
    "w": 2178,
    "h": 1546,
    "of": "3a73995a3cd7"
+  },
+  "xs": {
+   "src": "/game/xs/plot/xmas-market-theatre-before.webp",
+   "w": 697,
+   "h": 495,
+   "of": "3a73995a3cd7"
   }
  },
  "xmas-market-theatre:built": {
@@ -4011,6 +4929,12 @@
    "w": 2178,
    "h": 1546,
    "of": "2f40b7c91659"
+  },
+  "xs": {
+   "src": "/game/xs/plot/xmas-market-theatre-built.webp",
+   "w": 697,
+   "h": 495,
+   "of": "2f40b7c91659"
   }
  },
  "xmas-market-theatre:plan": {
@@ -4033,6 +4957,12 @@
    "src": "/game/md/plot/xmas-market-theatre-before.webp",
    "w": 2178,
    "h": 1546,
+   "of": "3a73995a3cd7"
+  },
+  "xs": {
+   "src": "/game/xs/plot/xmas-market-theatre-before.webp",
+   "w": 697,
+   "h": 495,
    "of": "3a73995a3cd7"
   }
  },
@@ -4065,6 +4995,12 @@
    "w": 1806,
    "h": 1539,
    "of": "d94e327e98a0"
+  },
+  "xs": {
+   "src": "/game/xs/plot/yogurt-shop-before.webp",
+   "w": 578,
+   "h": 492,
+   "of": "d94e327e98a0"
   }
  },
  "yogurt-shop:built": {
@@ -4085,6 +5021,12 @@
    "src": "/game/md/plot/yogurt-shop-built.webp",
    "w": 1806,
    "h": 1539,
+   "of": "d4babdf6cd98"
+  },
+  "xs": {
+   "src": "/game/xs/plot/yogurt-shop-built.webp",
+   "w": 578,
+   "h": 492,
    "of": "d4babdf6cd98"
   }
  },
@@ -4108,6 +5050,12 @@
    "src": "/game/md/plot/yogurt-shop-before.webp",
    "w": 1806,
    "h": 1539,
+   "of": "d94e327e98a0"
+  },
+  "xs": {
+   "src": "/game/xs/plot/yogurt-shop-before.webp",
+   "w": 578,
+   "h": 492,
    "of": "d94e327e98a0"
   }
  }

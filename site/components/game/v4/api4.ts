@@ -11,6 +11,7 @@
 
 import { API_BASE } from "@/lib/api";
 import { newOp } from "../api";
+import { syncClock4 } from "./clock4";
 
 /** 趣味（Ver.4 の5つ） */
 export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
@@ -18,6 +19,8 @@ export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
 /** 口が返す形（`engine.ts` の `view4`） */
 export type View4 = {
   place: "trial" | "live";
+  /** 口の時計の、いま（画面の時計を合わせる。`clock4.ts`。前の口は返さない） */
+  now?: number;
   day: string;
   coins: number;
   /** `nextAt` は次の1つが戻る時刻（満タンなら null）。`restAt` は島の休む場所で休み始めた時刻（休んでいなければ null） */
@@ -58,7 +61,10 @@ export type View4 = {
 export type Shelf4 = {
   cook: { id: string; level: number; price: number }[];
   travel: { id: string; name: string; level: number; price: number }[];
-  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number }[];
+  /** 美食家の料理（`photo` は料理の写真。料理の記録に絵の無い料理も、これで棚に並ぶ） */
+  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number; photo?: string; street?: string }[];
+  /** 買って、まだ受け取っていない料理（準備中の行の名前と絵。前の口は返さない） */
+  gourmetBought?: { id: string; name: string; photo: string; street?: string }[];
 };
 
 /** 島民レベルの画面の「使えるようになる機能」の鍵（`level.ts` の `Feature4`） */
@@ -100,8 +106,8 @@ export type BagItem4 = {
   media?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
   /** 珍品の絵の鍵（絵の表に無い新しい珍品） */
   rareArt?: string | null;
-  /** どこで手に入れたか（都市・配信の日付） */
-  from?: { city?: string; src?: { date: string; v: string } };
+  /** どこで手に入れたか（都市・配信の日付。珍品は、配信でそこであったことの1行 `line` も。V-E04-3） */
+  from?: { city?: string; src?: { date: string; v: string }; line?: string };
   /** 手に持てる品なら、着せ替えの品の鍵 */
   hold?: string;
 };
@@ -117,12 +123,14 @@ export type StoryStep4 = {
   /** 3択の問いなら、選択肢（正解は返らない） */
   choices?: string[];
   /** 品をそろえる手順なら、要る食材ごとの数・持っている数・手に入れ方（`story.ts` の `OwnNeed4`。古い口は返さない） */
-  needs?: { food: string; n: number; have: number; at: string[]; city?: string }[];
+  needs?: { food: string; n: number; have: number; at: string[]; city?: string; level?: number; trip?: string }[];
+  /** 買った中身の物語なら、終えるまでに残っている手順の数（いまの手順を含む。古い口は返さない） */
+  left?: number;
 };
 
 /** 物語の欄（`story.ts` の `StoryView4`） */
 export type Story4 = {
-  /** いまのメインの章（第7話まで終えていれば null） */
+  /** いまのメインの章（最後の話まで終えていれば null） */
   chapter: string | null;
   /** その章が始まっているか（段の趣味が開いていなければ false） */
   ready: boolean;
@@ -132,6 +140,8 @@ export type Story4 = {
   step: StoryStep4 | null;
   /** 「つぎの趣味を選ぶ」が島民レベルを待っているなら、選べるようになる島民レベル（決定の記録 0102。古い口は返さない） */
   chooseAt?: number | null;
+  /** 島民レベルを待っているなら、届くまでにあといくつの島民経験値が要るか（古い口は返さない） */
+  left?: number | null;
   /** 始まっていて、まだ終えていない章（パンを含む）と、それぞれのいまの手順 */
   open: StoryStep4[];
   /** 終えた章 */
@@ -226,6 +236,8 @@ export type Progress4 = {
   levels: number[];
   coins: number;
   unlocked: Hobby4[];
+  /** 終えた話の報酬（第8話から先。VS-27） */
+  chapter?: { id: string; xp: number; coins: number };
 };
 
 /** 断られた理由 */
@@ -243,10 +255,19 @@ type Token = () => Promise<string | null>;
 const WAIT_MS = 12000;
 const RETRY_MS = [700, 2000];
 
+/** 合言葉を待つ上限を付ける（電波の谷では、合言葉の取り直しも返ってこない。待ち続けると、やり直しにも進めない） */
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((ok, no) => {
+    const timer = setTimeout(() => no(new Error("timeout")), ms);
+    p.then(ok, no).finally(() => clearTimeout(timer));
+  });
+}
+
 async function call(path: string, init: RequestInit, token: Token): Promise<{ status: number; body: Res4 | null }> {
-  const t = await token();
+  const t = await within(token(), WAIT_MS);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), WAIT_MS);
+  const sent = Date.now();
   try {
     const res = await fetch(`${API_BASE}/game/v4${path}`, {
       ...init,
@@ -256,6 +277,7 @@ async function call(path: string, init: RequestInit, token: Token): Promise<{ st
     let body: Res4 | null = null;
     try {
       body = (await res.json()) as Res4;
+      syncClock4(body?.me?.now, sent, Date.now());
     } catch {
       body = null;
     }
@@ -292,7 +314,7 @@ export type Api4 = {
 
 /**
  * 本物の口。
- * @param token 合言葉（押すたびに取り直す）
+ * @param token 合言葉（押すたびに取り直す）。取れなかったときは投げる（届かなかったのと同じにやり直す。null は合言葉なしで聞く）
  * @return 口
  */
 export function realApi4(token: Token): Api4 {

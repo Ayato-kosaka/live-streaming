@@ -22,7 +22,7 @@
  *  6. v3     いまの版の島を変えない: いまの版の層・メニュー・道具が Ver.4 の部品を読まない。印の置き場と赤い点の覚えの
  *            置き場が、いまの版と別
  *
- * TS は**その場で tsc に通して**動かす（`gamev4_island_selftest.mjs` と同じ手）。写しを置かない。
+ * TS は**その場で JS に直して**動かす（`gamev4_island_selftest.mjs` と同じ手）。写しを置かない。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -30,16 +30,15 @@
  * 赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
@@ -71,7 +70,7 @@ const CONTROLS = [
   ["v3key", "walk", "Isle4.tsx", "restWalk(WALK_ISLAND4, authUid, auth.token)", "restWalk(GAME_ISLAND, authUid, auth.token)"],
   ["noself", "walk", "Isle4.tsx", "    scene.current?.setSelf(charId);\n", ""],
   ["nopet", "pet", "walk4.ts", "    pet: w.pet && ok.pet(w.pet) ? w.pet : null,", "    pet: null,"],
-  ["walkdist", "pet", "Isle4.tsx", "    /* 休む場所（近づいて休む・離れると立つ。V-D03-4） */", '    void api.act({ type: "pet.walk", d: 1 });\n    /* 休む場所（近づいて休む・離れると立つ。V-D03-4） */'],
+  ["walkdist", "pet", "Isle4.tsx", "  /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */", '  const walked = () => void api.act({ type: "pet.walk", d: 1 });'],
   ["firstshow", "purse", "money4.ts", "  if (!was) return null;", "  if (!was) was = { coins: 0, jewels: 0 };"],
   ["nohold", "purse", "Isle4.tsx", "usePurse4(view, !!sheet || !!talk)", "usePurse4(view, false)"],
   ["coinfirst", "purse", "purse4.tsx",
@@ -84,8 +83,8 @@ const CONTROLS = [
   ["nomenudot", "dot", "Menu4.tsx", '            {dot && <i className="gm-tile-dot" aria-hidden="true" />}\n', ""],
   ["nohuddot", "dot", "Isle4.tsx", "        dot={dots.any}\n", "        dot={false}\n"],
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
-  ["noauto", "extra", "Isle4.tsx", "        onRoute: (r) => setRouteNow(r),\n", ""],
-  ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["signin", "closed"]);', 'const NO_RETRY = new Set(["signin"]);'],
+  ["noauto", "extra", "Isle4.tsx", "        onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),\n", ""],
+  ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["closed"]);', 'const NO_RETRY = new Set<string>();'],
   ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
   ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
 ];
@@ -93,7 +92,7 @@ const LEGS = ["walk", "pet", "purse", "dot", "extra", "v3"];
 
 /* ---------------------------------------------------------------- 組み立て */
 
-/** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
+/** TS のファイルを JS に直して読む（`tsout.mjs`）（型の文句は数えない。組み立てられたものだけ読む） */
 function compile(files) {
   const work = mkdtempSync(join(tmpdir(), "gv4gaps-"));
   const out = join(work, "out");
@@ -118,11 +117,8 @@ function compile(files) {
       files: Object.keys(files).map((n) => join(work, "src", n)),
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句はここでは数えない（tsc 2本が見る） */
-  }
+  /* 型の文句はここでは数えない（tsc 2本が見る） */
+  emitProject(join(work, "tsconfig.json"));
   const req = createRequire(join(work, "x.js"));
   const mods = {};
   try {
@@ -337,13 +333,13 @@ function extraLeg(src) {
   const a = retry.exec(isle)?.[1];
   const b = retry.exec(play)?.[1];
   return first(
-    has(isle, "onRoute: (r) => setRouteNow(r),", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
+    has(isle, "onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
     has(isle, "scene.current?.walkRoute()", "自動で歩くのボタンが道を歩かない"),
     /\{route && !route\.auto && mode === "near" && !sheet && !talk && !held && !props\.menuOpen/.test(isle)
       ? null
       : "自動で歩くを、歩いている途中・板・会話・メニュー・物語が止めているあいだにも出す",
     !a || a !== b ? `読み直す間がいまの版と違う（${a} / ${b}）` : null,
-    /const NO_RETRY = new Set\(\["signin", "closed"\]\);/.test(isle) ? null : "待っても替わらない断り（signin・closed）まで読み直す、または読み直さない断りが違う",
+    /const NO_RETRY = new Set\(\["closed"\]\);/.test(isle) ? null : "待っても替わらない断り（closed。signin は、ログインしている人の合言葉が電波のせいで取れないときなので読み直す）まで読み直す、または読み直さない断りが違う",
     has(isle, "const retry = !!why && !NO_RETRY.has(why);", "くらしが読めなかったときに読み直さない"),
     has(isle, "extra={tagline}", "低い広い枠のメニューの一言を渡さない"),
     has(menu, '{extra && <div className="gm-today">{extra}</div>}', "メニューが一言を描かない"),

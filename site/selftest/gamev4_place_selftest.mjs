@@ -52,10 +52,10 @@ const BREAKS = [
   ["menustudio", "wire", "Isle4.tsx", "const openBoard = useCallback((id: Board4) => {\n", "const openBoard = useCallback((id: Board4) => {\n    if (id === \"bag\") return setSheet({ kind: \"studio\" });\n"],
   ["select", "words", "place/Station4.tsx", "<ul className=\"st4-pick is-ride\"", "<select className=\"st4-pick\"></select><ul className=\"st4-pick is-ride\""],
   ["selectpet", "words", "place/PetHouse4.tsx", '<ul className="u4-grid pt5-dishes">', '<select className="pt5-dishes"></select><ul className="u4-grid pt5-dishes">'],
-  ["inner", "words", "place/Station4.tsx", "旅から帰ってきたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
+  ["inner", "words", "place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
   ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
-  ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m.pics", "pics: undefined"],
+  ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m?.pics", "pics: undefined"],
 ];
 const LEGS = ["wire", "words", "kitchen", "sell", "pics"];
 
@@ -112,10 +112,12 @@ function check(src) {
     if (!spot[1].includes('recipe: "recipe",')) return "レシピ屋の戸口がレシピ屋の板を開かない";
     if (/\bcookAt\b/.test(bare(isle))) return "台所とレシピ屋を、着いた戸口を覚える状態で分けている（板の名前で分ける）";
     /* ショート編集所は島の戸口（seedShed）からだけ開き、編集所の画面を描く（VU-16） */
-    const opens = bare(isle).split('setSheet({ kind: "studio" })').length - 1;
+    /* ログインを確かめている途中に戸口で押した人は、確かめられたら続きが開く（`then`。押し直させない）。その1つは戸口の続きとして数えない */
+    const code = bare(isle).replace('if (s.then === "studio") setSheet({ kind: "studio" });', "");
+    const opens = code.split('setSheet({ kind: "studio" })').length - 1;
     if (opens !== 1) return `ショート編集所を開く所が ${opens} か所（島の戸口の1か所だけのはず）`;
-    const shed = bare(isle).indexOf('id === "seedShed"');
-    const open = bare(isle).indexOf('setSheet({ kind: "studio" })');
+    const shed = code.indexOf('id === "seedShed"');
+    const open = code.indexOf('setSheet({ kind: "studio" })');
     if (shed < 0 || open < shed || open - shed > 400) return "ショート編集所が、島の戸口（seedShed）から開かない";
     if (!/import EditRoom4 from "\.\/screens\/place\/EditRoom4";/.test(isle) || !body.includes("<EditRoom4 ")) return "ショート編集所が EditRoom4 を描かない";
     return true;
@@ -149,7 +151,7 @@ function check(src) {
   out.pics = (() => {
     const s = bare(src["place/MarketPlace4.tsx"] ?? "");
     const look = bare(src["place/look4.ts"] ?? "");
-    if (!/pics: m\.pics/.test(s)) return "市場が口の素材の絵（pics）を使わない";
+    if (!/pics: m\?\.pics/.test(s)) return "市場が口の素材の絵（pics）を使わない";
     if (!/more\?\.pics\?\.\[key\]/.test(look)) return "品の絵の引き方が、口の素材の絵を見ない";
     return true;
   })();

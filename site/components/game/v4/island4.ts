@@ -61,6 +61,37 @@ const NEW_GAP = 100;
 /** 立つ所は戸口の前（新市街 34・旧市街は路地が細いので 26） */
 const STAND_NEW = 34;
 const STAND_OLD = 26;
+/**
+ * **絵に描いてある扉の、建物のまん中からのずれ**（単位。東が正。表に無い建物の扉はまん中）。
+ *
+ * 施設に入る所（決めるボタンが出る点・行き方の行き先・自動で歩く先）は、いつも絵の扉の前に置く（`stand4`）。前は建物の
+ * まん中か、秒の要件に合わせた建物の外の点に置いていて、売店は扉から左上へ 325 離れた歩道（乗り場の主の立つ所の隣）、乗り場も
+ * 同じ歩道、ペットの家は 155 東の角が入口だった。建物の前に立っても何も出ない（利用者の付箋 2026-12-22）。
+ * 値は書き出した島の絵で測った（倍率2で建物の正面を撮り、扉のまん中を読む）。絵を差し替えたら測り直す
+ */
+export const DOOR_DX4: Readonly<Record<string, number>> = {
+  /* 平屋の西の端の両開きの扉（まん中は待合室の窓） */
+  "bus-terminal": -111,
+  "pet-shop": 32,
+  "recipe-shop": 41,
+  "office-studio": -60,
+  "shop-skopje-1": -84,
+  "shop-skopje-2": -52,
+  "tirana-block": -46,
+  /* 街の入口の家（鍵は絵） */
+  "residents-ohrid-house": -16,
+  "cooked-dishes-mehana": -23,
+  "apps-workshop": -31,
+};
+/**
+ * 絵の扉の前の立つ所
+ * @param id 建物（`DOOR_DX4` の鍵）
+ * @param x 建物のまん中
+ * @param door 戸口の y
+ * @param off 戸口から立つ所まで
+ * @return 立つ所
+ */
+const stand4 = (id: string, x: number, door: number, off: number): XY => [x + (DOOR_DX4[id] ?? 0), door + off];
 
 /** 地区ごとの並べ方の決まり（VU-53）。旧市街は足元の線を路地に沿って揺らしてよい（align を数えない） */
 export const TOWN_RULES: Record<TownZone, TownRule> = {
@@ -170,7 +201,7 @@ const house = (street: string, x: number, y: number, w: number, d: number, h: nu
   h,
   art,
   footprint: { w, d },
-  stand: [x, y + stand],
+  stand: stand4(art, x, y, stand),
   signAnchor: sign,
   nearSignAnchorY: sign === "below" ? y + 4 : y - 130,
   sprite: "hut-home",
@@ -200,7 +231,7 @@ const facility = (id: string, zone: TownZone, kind: string, street: string, x: n
   y,
   h,
   footprint: { w, d },
-  stand: [x, y + stand],
+  stand: stand4(id, x, y, stand),
   street,
   band,
   tint: 0,
@@ -253,10 +284,13 @@ const STORE_W = 310;
 const STORE_X = X_B2 + W_AV2 / 2 + 50 + STORE_W / 2;
 const LEGENDS_X = TERMINAL_X - TERMINAL_W / 2 - NEW_GAP - 125;
 const [GOODS_X, BOARD_X] = row(STORE_X + STORE_W / 2 + NEW_GAP, [320, 310]);
-/** 乗り場と売店の立つ所（広場の南の口の両わき。建物の背の脇で、広場から見える所） */
-const MOUTH_Y = 2105;
-const TERMINAL_STAND: XY = [X_B2 - W_AV2 / 2 + 20, MOUTH_Y];
-const STORE_STAND: XY = [X_B2 + W_AV2 / 2 - 20, MOUTH_Y];
+/**
+ * 島に降り立つ所（広場の南の口の西の歩道。バスを降りた所で、広場も建物の背も見える）。乗り場の入口はここではなく、
+ * バスターミナルの扉の前（`TERMINAL_STAND`）
+ */
+const LANDING: XY = [X_B2 - W_AV2 / 2 + 20, 2105];
+/** 乗り場の入口（バスターミナルの扉の前） */
+const TERMINAL_STAND: XY = stand4("bus-terminal", TERMINAL_X, S_DOOR, STAND_NEW);
 /** 東の通りの北側（広場の東の口の外）: 料理の思い出の食堂・アプリの工房 */
 const [KITCHEN_X, APPS_X] = row(3960, [300, 300]);
 
@@ -308,7 +342,7 @@ const BAZAAR_X0 = 1720;
 const BAZAAR_X1 = 2790;
 const BAZAAR_DOOR = Y_BAZAAR - W_ALLEY / 2 - 8;
 /** レシピ屋（市場の通りの北側の東のはし。城壁の門の石段の西どなりで、門を下りれば宿の中庭。いまの絵） */
-const RECIPE: HouseDef = house("bazaar", 2610, BAZAAR_DOOR, 210, 150, 290, "recipe-shop", "roof", STAND_OLD + 8);
+const RECIPE: HouseDef = { ...house("bazaar", 2610, BAZAAR_DOOR, 210, 150, 290, "recipe-shop"), stand: stand4("recipe-shop", 2610, BAZAAR_DOOR, STAND_OLD + 8) };
 /** スコピエの1階の店（飲食店街 s2）。市場の通りの北側の西のはし、石段の両わき（石段を上がると浴場の中庭。V-D05-5） */
 const SKOPJE_SHOPS: [number, number][] = [
   [1850, 130],
@@ -336,8 +370,8 @@ const BAZAAR_YARD = { x: 2065, y: 1632, rx: 230, ry: 56 } as const;
 const REST_OLD_AT: XY = [1950, 1632];
 
 /* ---------------------------------------------------------------- 新市街 */
-/** 売店（広場の南の口の東。いまの絵）。立つ所は口の東の歩道 */
-const STORE: HouseDef = { ...house("boulevard", STORE_X, S_DOOR, STORE_W, 150, 270, "discount-store"), stand: STORE_STAND };
+/** 売店（広場の南の口の東。いまの絵）。扉はまん中 */
+const STORE: HouseDef = house("boulevard", STORE_X, S_DOOR, STORE_W, 150, 270, "discount-store");
 /** 公園（砂利。あずまや）。島の外へ出る大通りの南、川沿いの路地の続きの小道が抜ける */
 const PARK: AreaDef = { id: "park", x: 1990, y: 2640, rx: 290, ry: 100, surface: "gravel" };
 const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
@@ -348,13 +382,11 @@ const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
  */
 const CAFE_X = 1880;
 /*
- * ペットの家の立つ所は、戸口の前の東の角（前庭が西の南北の大通り avenue-w の歩道に出る所）。物語の料理通りを境目の広場の
- * 飲食店街へ移したので（決定の記録 0094 の 5）、戸口のまん中に立つと料理通りから 16.2 秒・奥の店から 15.7 秒になり、
- * 表2-2 の「料理通りから歩いて行ける」（15 秒。VU-57）を越えた。料理通りから 15 秒の内に入るのは avenue-w から東だけで、
- * 建物を東へずらすと西のカフェとの間が新市街の間の上限 125 を越えるので、建物は公園の脇（VU-57）のまま、立つ所だけを角へ寄せる
+ * ペットの家の立つ所は扉の前。前は料理通りから 15 秒の内に入れるために、建物の 155 東の角（扉の見えない歩道）へ寄せていた。
+ * 歩く秒より、扉の前に立ったら入れることを先にする（利用者の付箋 2026-12-22。VU-57 の表の秒を改めた）
  */
-const PET_STAND: XY = [X_B1 - W_AV2 / 2 - 5, S_DOOR + 22];
-const PET_SHOP: HouseDef & { site: string } = { ...house("boulevard", X_RIVER_LANE + W_LANE / 2 + 10 + 125, S_DOOR, 250, 160, 280, "pet-shop"), stand: PET_STAND, site: "park" };
+const PET_X = X_RIVER_LANE + W_LANE / 2 + 10 + 125;
+const PET_SHOP: HouseDef & { site: string } = { ...house("boulevard", PET_X, S_DOOR, 250, 160, 280, "pet-shop"), stand: stand4("pet-shop", PET_X, S_DOOR, STAND_NEW), site: "park" };
 
 /**
  * 名所写真家の塔（旧市街のすその段の上。宿の棟とティラナの集合住宅のあいだの石段を上がった所で、広場を見下ろす。VU-57）と
@@ -378,14 +410,14 @@ const FACILITIES: HomeDef[] = [
   /* 浴場（斜面の路地）。前庭の中庭は市場の通りの店の背に隠れるので、旧市街の休む場所は市場の通りの南の中庭に置く（決定の記録 0096） */
   facility("hammam", "old", "hammam", "old-lane-2", HAMMAM_X, Math.round(yAt(LANE2, HAMMAM_X) - W_LANE / 2 - 8), HAMMAM_W, 95, 260, "old", "rest-oldtown", STAND_OLD),
   /* スコピエの1階の店（飲食店街 s2）。東の店の背は 250（前は 260 で、屋根が北どなりの浴場の戸口に立つ主人公の足にかかった。決定の記録 0096） */
-  ...SKOPJE_SHOPS.map(([x, w], i) => facility(`shop-skopje-${i + 1}`, "old", `shop-old-${i + 1}`, "bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 10, "old", "eat:oldtown", STAND_OLD + 8)),
+  ...SKOPJE_SHOPS.map(([x, w], i) => facility(`shop-skopje-${i + 1}`, "old", `shop-old-${i + 1}`, "bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 10, "old", i ? `eat:oldtown:${i + 1}` : "eat:oldtown", STAND_OLD + 8)),
   /* ティラナの塗った集合住宅（飲食店街 s1 の1階。環状の大通りの北側、塔の石段の東どなり） */
   facility("tirana-block", "new", "tirana-block", "ring", TIRANA_X, N_DOOR, TIRANA_W, 160, 330, "new", "eat:ring"),
   /* ショート編集所（新市街の大通りの事務所の1階）。東の南北の大通りの東どなり */
   facility("office-studio", "new", "office-studio", "boulevard", X_B3 + W_AV2 / 2 + 50 + 130, S_DOOR, 260, 150, 340, "new", "seedShed"),
   /* 大通りのカフェ（飲食店街 s3。ソフィアとブカレスト）。公園の向かい（休む場所のあずまやから歩いてすぐ。V-D05-5） */
   facility("cafe-block", "new", "cafe-block", "boulevard", CAFE_X, S_DOOR, 320, 110, 350, "new", "eat:newtown"),
-  /* バスターミナル（乗り場）。立つ所は広場の南の口の西の歩道 */
+  /* バスターミナル（乗り場）。立つ所は扉の前 */
   { ...facility("bus-terminal", "new", "bus-terminal", "boulevard", TERMINAL_X, S_DOOR, TERMINAL_W, 150, 300, "facility", "busstop"), stand: TERMINAL_STAND },
   /* 公園のあずまや（休む場所） */
   facility("gazebo", "new", "gazebo", "park-path", PARK.x, PARK.y - 10, 130, 70, 190, "pavilion", "rest-newtown", 44),
@@ -496,10 +528,12 @@ const PLOT_SITES: PlotSite[] = [
   plot("galleon-quay", "river-galleon", "river", 760, 2940, 480, 110, 320, { stand: [760, 2986], sign: [1020, 2994] }),
   /* 海沿いの大通り: 円柱の劇場・観覧車・劇場前の市・スケート場の大きな市 */
   /* 円柱の劇場の背は 355（前は 380 で、屋根の端が北の大通りの伝説の円堂の戸口に立つ主人公の頭にかかった。決定の記録 0096） */
-  plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 355),
-  plot("seafront", "ferris-wheel", "waterfront-park", X_B2 + W_AV2 / 2 + 60 + 195, SEA_DOOR, 390, 170, 480),
-  plot("seafront", "xmas-market-theatre", "square-facing", X_B2 + W_AV2 / 2 + 60 + 390 + NEW_GAP + 180, SEA_DOOR, 360, 160, 300),
-  plot("seafront", "xmas-market-big", "beach", X_B3 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 340),
+  plot("seafront", "column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 346),
+  /* 売店・グッズの店の扉の前（この並びの北）に立つ人を隠さないよう、背の低い2つの市を西、いちばん背の高い観覧車を東の外れに
+     置く（前は観覧車が売店の真南で、売店の入口を扉の前へ移すと輪が足元に掛かった。2026-12-22） */
+  plot("seafront", "xmas-market-big", "beach", X_B2 + W_AV2 / 2 + 30 + 210, SEA_DOOR, 420, 170, 340),
+  plot("seafront", "xmas-market-theatre", "square-facing", X_B2 + W_AV2 / 2 + 30 + 420 + NEW_GAP + 180, SEA_DOOR, 360, 160, 300),
+  plot("seafront", "ferris-wheel", "waterfront-park", X_B3 + W_AV2 / 2 + 60 + 295, SEA_DOOR, 390, 170, 480),
   /* 新市街の東の通り: サルマーレの食堂（ブカレストの大通りの食堂） */
   plot("east-street", "sarmale-diner", "old-town-street", X_B3 + W_AV2 / 2 + 60 + 165, EAST_DOOR, 330, 150, 300),
   /* 北東の丘の原: はちみつ祭り・宇宙カプセル */
@@ -522,7 +556,10 @@ const PATHS: PathDef[] = [
   path("square-w", "alley", "sidewalk", [[X_B1, Y_SQUARE_W], [2930, Y_SQUARE_W], [SQUARE.x - SQUARE.rx + 30, SQUARE.y + 35]], W_ALLEY, "new"),
   /* 南北の大通り（西は環状の大通りから海へ。まん中は広場の南の口から。東は環状の大通りの東の角から） */
   path("avenue-w", "avenue", "asphalt", [[X_B1, Math.round(yAt(RING, X_B1))], [X_B1, Y_SEA]], W_AV2, "new"),
-  path("avenue-c", "avenue", "asphalt", [[X_B2, SQUARE.y + 60], [X_B2, Y_SEA]], W_AV2, "new"),
+  /* まん中の大通りは島の外へ出る大通りで終わり、そこから広場までは人の歩く石畳（広場の南の口）。前は車道が広場まで入り、
+     島に降りて最初に見えるのが灰色の車道だった（レビュー 2026-12-22） */
+  path("square-mouth", "avenue", "cobble-ochre", [[X_B2, SQUARE.y + 190], [X_B2, Y_BLVD - W_AV / 2]], W_AV2, "new"),
+  path("avenue-c", "avenue", "asphalt", [[X_B2, Y_BLVD], [X_B2, Y_SEA]], W_AV2, "new"),
   path("avenue-e", "avenue", "asphalt", [[X_B3, 1700], [X_B3, Y_SEA]], W_AV2, "new"),
   /* 旧市街: 市場の通り・3本の路地（等高線に沿って曲がる） */
   path("bazaar", "alley", "cobble-rough", [[1590, Y_BAZAAR], [BAZAAR_X1, Y_BAZAAR]], W_ALLEY, "old"),
@@ -564,7 +601,7 @@ const PATHS: PathDef[] = [
 
 /* ---------------------------------------------------------------- 面（広場・中庭・小さな広場） */
 const AREAS: AreaDef[] = [
-  { id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "sidewalk" },
+  { id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "cobble-ochre" },
   { id: "kitchen-courtyard", x: COURT.x, y: COURT.y, rx: COURT.rx, ry: COURT.ry, surface: "cobble-rough" },
   /* 境目の広場の休む場所（塔の石段の下の東の小さな前庭。ティラナの店の西どなりで、広場を見下ろす） */
   { id: "rest-ring", x: TOWER_X, y: 1650, rx: 55, ry: 26, surface: "sidewalk" },
@@ -578,11 +615,14 @@ const AREAS: AreaDef[] = [
   { id: "old-square-w", x: 2650, y: Math.round(yAt(LANE2, 2650) + 62), rx: 86, ry: 38, surface: "cobble-rough" },
   { id: "old-square-c", x: STEP_X.mid, y: Math.round(yAt(LANE2, STEP_X.mid) + 64), rx: 80, ry: 36, surface: "cobble-rough" },
   /* 市場の裏庭（香辛料の棚）と、旧市街のすその菜園の中庭 */
-  { id: "market-yard", x: 2440, y: 1600, rx: 220, ry: 50, surface: "cobble-rough" },
+  /* 店の前の庭・市場の庭・市場の通りのあいだに残っていた、角の立った細い雪を石畳で埋める */
+  { id: "bazaar-join", x: 2052, y: 1596, rx: 222, ry: 72, surface: "cobble-rough" },
+  { id: "market-join", x: 2230, y: 1562, rx: 150, ry: 56, surface: "cobble-rough" },
+  { id: "market-yard", x: 2440, y: 1590, rx: 220, ry: 60, surface: "cobble-rough" },
   { id: "old-garden", x: 1990, y: 1880, rx: 150, ry: 48, surface: "cobble-rough" },
   /* 公園と、乗り場の車寄せ（広場の南の口） */
   PARK,
-  { id: "terminal-apron", x: X_B2, y: MOUTH_Y + 25, rx: 100, ry: 55, surface: "sidewalk" },
+  { id: "terminal-apron", x: X_B2, y: LANDING[1] + 45, rx: 200, ry: 130, surface: "cobble-ochre" },
   /* 東の外れの粉ひき小屋の前庭 */
   { id: "mill-yard", x: 5760, y: 2190, rx: 140, ry: 50, surface: "packed-snow" },
 ];
@@ -743,7 +783,13 @@ const HOMES: HomeDef[] = [...FACILITIES, ...fillHomes(SLOTS, 1404).filter((h) =>
  * `at` は遊ぶ人が立って採る点（道か面の上）、`x`・`y` は置き物の足元
  */
 export type GatherRow4 = Omit<GatherSpotDef, "ripe" | "idle"> & { food: string };
-const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], food: string, at: XY, foot: XY = [at[0], at[1] - 26]): GatherRow4 => ({
+/**
+ * 置き物の足元を、立つ点から何単位奥に置くか。背のある置き物（粉ひき小屋・巣箱）は深めに置く: 浅いと、北から来た主人公が
+ * 置き物の絵の中（足元の線の奥）で「着いた」ことになり、小屋に隠れたまま採っていた（レビュー 2026-12-22。着く近さは
+ * `scene.ts` の `ARRIVE_STOP` 48 で、縦は 1.4 倍に測るので、35 より奥なら絵の裏では着かない）
+ */
+const BEHIND: Record<GatherRow4["group"], number> = { mill: 40, hive: 36, olive: 26, garden: 30, rack: 36, spice: 32, field: 28 };
+const g = (kind: "pick" | "shake", spot: number, group: GatherRow4["group"], food: string, at: XY, foot: XY = [at[0], at[1] - BEHIND[group]]): GatherRow4 => ({
   kind,
   spot,
   group,
@@ -769,11 +815,14 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * **小麦粉とはちみつの場所を、料理の使う量に合わせて増やし、台所のそばに置いた**（口の `SPOT_FOODS` の注記。
    * 導入クエストの「料理を40回」の分析 2026-12-16: 小麦粉とはちみつが島の端の3か所ずつにしかなく、1皿 約5分かかった）。
    * 城壁の門と名残の壁の南の前（門をくぐって環状の大通りへ出たところ）。前は門の北（2,715・1,630）で、門と壁が拾う主人公の
-   * 88% を隠した。門の北のほかの点も、門と壁の絵の背にかかる（決定の記録 0096）
+   * 88% を隠した。門の北のほかの点も、門と壁の絵の背にかかる（決定の記録 0096）。次は門のま下（2,720）で、小屋の屋根に門の柱が
+   * 刺さって見えた。門の西どなりの壁の前へ寄せても、足元が門の足元（1,679）より奥だと、門の石積みの袖（絵の幅 267）が小屋の東半分を
+   * 縦に断ち切った（レビュー 2026-12-22）ので、門と
+   * となりの並木（1,694）より手前（1,695）に立てる
    */
-  g("pick", 1, "mill", "flour", [2720, 1698]),
+  g("pick", 1, "mill", "flour", [2558, 1734], [2590, 1695]),
   g("pick", 2, "garden", "tomato", [2730, 1491]),
-  g("pick", 3, "garden", "paprika", [4160, 1391]),
+  g("pick", 3, "garden", "paprika", [4160, 1391], [4152, 1361]),
   g("pick", 4, "garden", "tomato", [4820, 1411]),
   /*
    * 拾う 5・6: 宿の前の広場の粉ひき小屋（小麦粉）、7: 同じ広場の巣箱（はちみつ）。宿の中庭の口から環状の大通りを渡った
@@ -796,12 +845,12 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * 東どなり。前は x 5,800 で、14 の小屋の屋根が 15 で拾う主人公の脚にかかった（決定の記録 0096）
    */
   g("pick", 14, "mill", "flour", [5751, 2233]),
-  g("pick", 15, "mill", "flour", [5830, 2140]),
+  g("pick", 15, "mill", "flour", [5830, 2140], [5830, 2110]),
   g("pick", 16, "mill", "flour", [5660, 2575]),
   /* 拾う 17・19: 境目と旧市街の中庭の菜園（トマト。広場の南西の角で乗り場のそば。VU-43・下の路地のまん中）／18: パプリカの干し棚（北の家並みの東のはし） */
   g("pick", 17, "garden", "tomato", [3200, 1990]),
   g("pick", 18, "rack", "paprika", [4650, 1662]),
-  g("pick", 19, "garden", "tomato", [3870, 1395]),
+  g("pick", 19, "garden", "tomato", [3870, 1395], [3873, 1365]),
   /* 揺する 0〜3: 南の海沿いの大通りの南の歩道のふちのオリーブの林 */
   g("shake", 0, "olive", "olive", [2250, Y_SEA + 118], [2250, Y_SEA + 103]),
   g("shake", 1, "olive", "olive", [3350, Y_SEA + 118], [3350, Y_SEA + 103]),
@@ -810,7 +859,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
   /* 掘る 4〜7: 町の外れの畑（川の西・東の外れ・南東の海沿い）。5 は道から 60 の内（地区の配置の D-3） */
   g("shake", 4, "field", "potato", [1060, 2300]),
   g("shake", 5, "field", "carrot", [1160, 2340]),
-  g("shake", 6, "field", "onion", [5860, 2200]),
+  g("shake", 6, "field", "onion", [5860, 2200], [5888, 2172]),
   g("shake", 7, "field", "garlic", [5480, Y_SEA + 118]),
   /*
    * 掘る 8〜9: 新市街と境目の集合住宅の家庭菜園（島の外へ出る大通りの北のふちの前庭・広場の西の角で宿のそば）。
@@ -819,7 +868,7 @@ export const GATHER_ROWS4: GatherRow4[] = [
    * 胸から足までにかかった。東や西へ寄せると、試算の歩く秒が変わって待ちのバランス（BAL-02）の端が落ちた（決定の記録 0096）
    */
   g("shake", 8, "field", "potato", [4290, 2360]),
-  g("shake", 9, "field", "carrot", [2960, 1930]),
+  g("shake", 9, "field", "carrot", [2960, 1930], [2968, 1902]),
 ];
 /** 採集の置き物の絵（実っている姿・採ったあとの姿）。食材ごと。絵が届くまでは畑と作物の絵で仮に描く */
 const GATHER_ART: Record<string, [string, string]> = {
@@ -880,10 +929,10 @@ const DECOR_R4: Record<string, number> = {
   "tree-fir-lights": 18,
   "tree-birch-snow": 14,
   "tree-poplar-winter": 12,
-  "tree-poplar": 12,
+  "tree-cypress-snow": 12,
   "tree-walnut-bare": 20,
-  "tree-plum": 14,
-  "tree-olive": 16,
+  "tree-berry-snow": 14,
+  "tree-olive-snow": 16,
   "lamp-gas-snow": 8,
   "bench-snow": 18,
   "rest-bench": 18,
@@ -901,6 +950,9 @@ const DECOR_R4: Record<string, number> = {
   "court-stove-closed": 0,
   "npc-kittens": 0,
   "flower-box": 6,
+  "chestnut-cart": 26,
+  snowman: 12,
+  "pot-fir": 9,
   cheshma: 16,
 };
 const prop = (zone: string, art: string, x: number, y: number, flip = false, spot?: string): PropDef => ({
@@ -961,11 +1013,11 @@ const EATERY_FRONT: PropDef[] = [
 
 /**
  * 乗り場の前に停めるバス（Ver.4 の絵 `errand-coach-v4`。背は主人公の約 2.2 倍・長さ 330。`art.ts` の `H4`。決定の記録 0095）。
- * 島の外へ出る大通りの車道の、乗り場の建物の前に停める（車体の上の端が乗り場の足元より下に見え、乗り場の1階を隠さない所）。
+ * 島の外へ出る大通りの車道の、乗り場の建物の前に停める（車体の上の端が、乗り場の扉の前に立つ人の足元より下に見える所。`gamev4_heroview_selftest.mjs`）。
  * 車体の当たりは、車体の長さに並べた円（足元の楕円。縦は描き手の物差しで半分）で、北の歩道（大通りの縁から 26）と南の車線の
  * 端は空ける。前の端（東）と南北の大通りの縁のあいだに、主人公が立てる
  */
-const COACH: XY = [TERMINAL_X, Y_BLVD + 15];
+const COACH: XY = [TERMINAL_X, Y_BLVD + 41];
 const COACH_BLOCKS: { x: number; y: number; r: number }[] = Array.from({ length: 7 }, (_, i) => ({ x: COACH[0] - 112 + i * 42, y: COACH[1] - 22, r: 46 }));
 
 /* ---------------------------------------------------------------- 島の定義を組む */
@@ -982,8 +1034,9 @@ const HILLS: HillDef[] = [
       [3300, 860], [3000, 866], [2700, 862], [2400, 868], [2100, 872], [1900, 878],
     ],
   },
-  { id: "fortress-knoll", kind: "rock-knoll", height: 90, blocks: false, poly: [[420, 1150], [400, 1000], [460, 870], [600, 790], [780, 780], [930, 850], [990, 980], [970, 1140]] },
-  { id: "east-hill", kind: "snow-meadow-knoll", height: 95, blocks: false, poly: [[5250, 1060], [5320, 900], [5580, 800], [5900, 810], [6130, 900], [6220, 1060]] },
+  { id: "fortress-knoll", kind: "rock-knoll", height: 90, blocks: false, poly: [[420, 1150], [400, 1000], [460, 870], [600, 790], [780, 780], [930, 850], [990, 980], [970, 1128], [850, 1166], [700, 1180], [550, 1170]] },
+  /* 東の丘は、頂（足元の線から 95 上）まで岸の内に収める。前は岸の外の海の上へ出て、全景で白い台形が海に浮いて見えた（レビュー 2026-12-22） */
+  { id: "east-hill", kind: "snow-meadow-knoll", height: 95, blocks: false, poly: [[5170, 1060], [5205, 950], [5320, 880], [5470, 905], [5590, 975], [5660, 1060]] },
 ];
 
 const BRIDGES: BridgeDef[] = [
@@ -1053,8 +1106,8 @@ function base(): IslandDef {
     hotSpring: null,
     centerpiece: { x: SQUARE.x, y: SQUARE.y - 40, w: 124, h: 230, r: 50, art: "xmas-tree-plaza" },
     square: SQUARE,
-    /* 初めて降りる所は乗り場（バスターミナルの前。VU-42・VU-57） */
-    spawn: { x: TERMINAL_STAND[0], y: TERMINAL_STAND[1] + 20 },
+    /* 初めて降りる所は、バスターミナルのわきの歩道（広場の南の口。VU-42・VU-57） */
+    spawn: { x: LANDING[0], y: LANDING[1] + 20 },
     town: TOWN,
     recipe: RECIPE,
     market: {
@@ -1078,7 +1131,7 @@ function base(): IslandDef {
       stand: [INN_X, COURT.y + 35],
     },
     /* 野鳥冒険は外した（VU-59）。欄は型のために残し、桟橋の幅を 0 にして歩けなくする。描き手は `noErrand` で描かない */
-    errand: { x: TERMINAL_STAND[0], y: TERMINAL_STAND[1], stand: TERMINAL_STAND, posts: [TERMINAL_STAND, TERMINAL_STAND], pier: { from: TERMINAL_STAND, to: TERMINAL_STAND, w: 0 } },
+    errand: { x: LANDING[0], y: LANDING[1], stand: LANDING, posts: [LANDING, LANDING], pier: { from: LANDING, to: LANDING, w: 0 } },
     noErrand: true,
     plotSites: PLOT_SITES,
     reservedSites: [],
@@ -1089,7 +1142,7 @@ function base(): IslandDef {
     petShop: PET_SHOP,
     store: STORE,
     /* ショート編集所（事務所の1階。絵は型で描く `office-studio`）。種の小屋・動物病院・鶏小屋・畑は外した（VU-59） */
-    seedShed: house("boulevard", HOMES.find((h) => h.id === "office-studio")!.x, S_DOOR, 260, 150, 340, "office-studio"),
+    seedShed: { ...house("boulevard", HOMES.find((h) => h.id === "office-studio")!.x, S_DOOR, 260, 150, 340, "office-studio"), stand: HOMES.find((h) => h.id === "office-studio")!.stand },
     vet: null,
     coop: null,
     farm: null,
@@ -1102,7 +1155,8 @@ function base(): IslandDef {
       { area: "park", x: PARK.x, y: PARK.y + 30, rx: 200, ry: 50, max: 1 },
       { area: "old-lane-2", x: 3300, y: yAt(LANE2, 3300) + 8, rx: 500, ry: 10, max: 1 },
     ],
-    far: { box: [280, 240, 6260, 3440], westLean: 0 },
+    /* 伝説の円堂の札は足元に出す（すぐ北に「あやとのこと」の家が在り、屋根の上に札の入る隙間が無い） */
+    far: { box: [280, 240, 6260, 3440], westLean: 0, below: ["legends"] },
     ground: [],
     blocks: COACH_BLOCKS,
     decor: [],
@@ -1122,9 +1176,10 @@ function base(): IslandDef {
     townRules: TOWN_RULES,
     townArea: TOWN_AREA,
     gatherSpots: GATHER_SPOTS,
+    /* 最初の1枚の窓。スマホは、街が横幅いっぱいに入る全景（幅 320〜430 のどれでも世界の x 2,550〜4,740）に余白を足した範囲 */
     poster: {
-      phone: { src: "/game/poster/balkans-phone.webp", x0: 2170, y0: 0, w: 2160, h: 3480, res: 0.5 },
-      wide: { src: "/game/poster/balkans-wide.webp", x0: 0, y0: 0, w: 6440, h: 3480, res: 0.36 },
+      phone: { src: "/game/poster/balkans-phone.webp", x0: 2520, y0: 0, w: 2260, h: 3480, res: 0.49 },
+      wide: { src: "/game/poster/balkans-wide.webp", x0: 0, y0: 0, w: 6440, h: 3480, res: 0.33 },
     },
   };
 }
@@ -1165,9 +1220,9 @@ const HERO_HALF = 21;
  * 手前から抜くときに使う（`hidesStand`）
  */
 const TREE_BOX: Readonly<Record<string, [number, number]>> = {
-  "tree-olive": [136, 158],
-  "tree-plum": [141, 158],
-  "tree-poplar": [72, 158],
+  "tree-olive-snow": [132, 158],
+  "tree-berry-snow": [138, 158],
+  "tree-cypress-snow": [62, 158],
   "tree-poplar-winter": [68, 235],
   "tree-linden-lights": [154, 190],
   "tree-fir-snow": [131, 173],
@@ -1192,8 +1247,9 @@ function heroStands(): XY[] {
     REST_OLD_AT,
     [TOWER_X, 1650],
     [REST_NEW.x, REST_NEW.y],
-    TERMINAL_STAND,
-    [TERMINAL_STAND[0], TERMINAL_STAND[1] + 20],
+    LANDING,
+    [LANDING[0], LANDING[1] + 20],
+    ...Object.values(EAT_DOORS).flat(),
     ...GATHER_ROWS4.map((r) => r.at),
     ...PLOT_SITES.map((p) => p.stand),
   ];
@@ -1224,12 +1280,13 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const busFront = (x: number, y: number) => y > COACH[1] && y - COACH[1] < 120 && COACH_BLOCKS.some((b) => Math.abs(x - b.x) < b.r);
   for (const y0 of [Y_BLVD + W_AV / 2 + 20, Y_SEA + W_AV / 2 + 20]) {
     for (let x = 1760; x < 5900; x += 150) {
-      if (free(x, y0, 4) && clearOf(x, y0, 14) && !busFront(x, y0)) placed.push(prop("street-trees", "tree-poplar", x, y0, placed.length % 2 === 1));
+      if (free(x, y0, 4) && clearOf(x, y0, 14) && !busFront(x, y0)) placed.push(prop("street-trees", "tree-cypress-snow", x, y0, placed.length % 2 === 1));
     }
   }
   /* 街灯（広場の東西の角・市場の通り） */
   for (const [x, y] of [
-    [SQUARE.x - SQUARE.rx - 25, SQUARE.y - 40],
+    /* 西の街灯は、にんじんの畑（掘る 9。x 2960）と巣箱（拾う 7。x 3120）のあいだの奥。前は畑のま上で、にんじんが柱に隠れた */
+    [SQUARE.x - SQUARE.rx + 48, SQUARE.y - 76],
     [SQUARE.x + SQUARE.rx + 25, SQUARE.y - 40],
     [1980, Y_BAZAAR + 52],
     [2280, Y_BAZAAR + 52],
@@ -1242,6 +1299,20 @@ function decorOf(geo: Geo4 | null): PropDef[] {
     prop("town-square", "cheshma", SQUARE.x - 330, SQUARE.y),
   );
   /*
+   * 降り立つ点のまわりの冬の市（島に降りて最初に見える1枚）。スマホの近景に入るのは、降り立つ点から左右 82・奥へ 174・手前へ 107 だけ
+   * なので、色のある物をその中に置く: 左の奥に電飾の樅、右の奥に焼き栗の屋台、左の手前に雪だるま。
+   * まん中は空ける。樅は、奥の広場のツリーと重ならない側（西）で、奥の採集の場所に立つ人を隠さない所に置く
+   */
+  placed.push(
+    prop("landing", "tree-fir-lights", LANDING[0] - 65, LANDING[1] - 17),
+    prop("landing", "chestnut-cart", LANDING[0] + 76, LANDING[1] - 38),
+    prop("landing", "snowman", LANDING[0] - 74, LANDING[1] + 26),
+    prop("landing", "pot-fir", LANDING[0] - 122, LANDING[1] - 30),
+    prop("landing", "pot-fir", LANDING[0] + 160, LANDING[1] - 30),
+    prop("landing", "lamp-gas-snow", LANDING[0] - 124, LANDING[1] + 40),
+    prop("landing", "lamp-gas-snow", LANDING[0] + 234, LANDING[1] + 40),
+  );
+  /*
    * 休む場所のベンチ（市場の通りの南の中庭・塔の石段の下・公園のあずまやの脇）。ベンチと井戸は、休む場所のまん中に立つ主人公の
    * 手前（足元が南）で主人公の絵の枠（左右 21）にかからない所に置く（決定の記録 0096）。旧市街の井戸は奥（北）に置く（前は
    * まん中の 20 手前で、主人公の足から腰までを隠す置き場だった）。塔の下のベンチは左右 45 から 56 へ（端が主人公の脚にかかった）
@@ -1251,11 +1322,11 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   const restRing = AREAS.find((a) => a.id === "rest-ring")!;
   placed.push(prop("rest-ring", "rest-bench", restRing.x - REST_RING_BENCH, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + REST_RING_BENCH, restRing.y + 6, true));
   placed.push(prop("rest-newtown", "rest-bench", PARK.x - 150, PARK.y + 20), prop("rest-newtown", "rest-bench", PARK.x + 60, PARK.y + 20, true));
-  /* 公園の木（すもも。小道と面のふちを避ける） */
+  /* 公園の木（赤い実の木。小道と面のふちを避ける） */
   for (const [dx, dy] of [[-250, -30], [-110, -70], [150, -70], [260, -10], [120, 130], [-70, 130]] as XY[]) {
     const x = PARK.x + dx;
     const y = PARK.y + dy;
-    if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-plum", x, y, dx > 0));
+    if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-berry-snow", x, y, dx > 0));
   }
   /* 市場の屋台・飲食店街の店構え・バスターミナルのバス */
   /* 宿の中庭のコンロ（はじめの段の数だけ開いた姿、残りは布をかぶせた姿。押すと宿の台所へ） */
@@ -1292,7 +1363,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
         if (TOWN_AREA.some((p) => inPoly(tx, ty, p))) continue;
         if (!free(tx, ty, 22) || !clearOf(tx, ty, 18)) continue;
         if (r() < 0.12) continue;
-        const art = ty > 3000 && tx > 1500 ? "tree-olive" : KINDS[Math.floor(r() * KINDS.length)];
+        const art = ty > 3000 && tx > 1500 ? "tree-olive-snow" : KINDS[Math.floor(r() * KINDS.length)];
         placed.push(prop("woods", art, tx, ty, r() < 0.5));
       }
     }
@@ -1324,10 +1395,18 @@ export const TOWN_AREAS: readonly (readonly XY[])[] = TOWN_AREA;
 export const COURTYARD = COURT;
 export const STOVES_AT: readonly XY[] = STOVE_SLOTS;
 export const TERMINAL_AT: XY = TERMINAL_STAND;
+/** 島に降り立つ所（案内鳥のそば） */
+export const LANDING_AT: XY = LANDING;
 export const TOWER_AT: XY = FACILITIES.find((f) => f.id === "tower")!.stand;
 export const FACILITY_HOMES: readonly HomeDef[] = FACILITIES;
 export const OLD_GATE: XY = [STEP_X.gate, yAt(RING, STEP_X.gate)];
 export const NEW_CROSS: XY = [X_B1, Y_BLVD];
+/** 飲食店街ごとの、店の扉の前（決めるボタン・行き方の行き先。店が2軒の通りは2つ） */
+export const EAT_DOORS: Readonly<Record<"oldtown" | "ring" | "newtown", readonly XY[]>> = {
+  oldtown: SKOPJE_SHOPS.map(([x], i) => stand4(`shop-skopje-${i + 1}`, x, BAZAAR_DOOR, STAND_OLD + 8)),
+  ring: [stand4("tirana-block", TIRANA_X, N_DOOR, STAND_NEW)],
+  newtown: [stand4("cafe-block", CAFE_X, S_DOOR, STAND_NEW)],
+};
 export const EAT_FRONTS = { oldtown: SKOPJE_SHOPS.map(([x]) => [x, BAZAAR_DOOR + STAND_OLD + 8] as XY), ring: [-55, 55].map((dx) => [TIRANA_X + dx, N_DOOR + STAND_NEW] as XY), newtown: [-60, 60].map((dx) => [CAFE_X + dx, S_DOOR + STAND_NEW] as XY) };
 export const REST_OLD = AREAS.find((a) => a.id === "rest-oldtown")!;
 export const REST_RING = AREAS.find((a) => a.id === "rest-ring")!;

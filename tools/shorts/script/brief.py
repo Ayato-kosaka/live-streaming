@@ -28,15 +28,23 @@
 
 前は帳面からカード48枚・方針・書く形・当て表を毎回組み、⑥の1枚は 162,225字だった（カード 60,241・書く形 28,738・材料 46,026）。
 指摘が1つ増えるたびに1枚が勝手に長くなり、作文者は当て表を埋めることに力を使って、目的（何も知らない人がストレスなく続きを見たくなる1分）が埋もれた。
-いまは**頼む文 6,000字・見本 3,000字・材料 8,000字・合わせて 2万字**を道具が数え、1つでも越えたら渡さない（どこが何字かを出して止まる）。
+いまは**頼む文 6,000字・題の型 1,000字・見本 3,000字・材料 8,000字・合わせて 2万字**を道具が数え、1つでも越えたら渡さない（どこが何字かを出して止まる）。
+題の型（2026-12-21、帳面 F-122）は `references/title_study_2026-12.md` の「バズる題の型3つ」の節で、無いうちは帳面 F-122 の決まり。同じ見出しが2つあれば後ろ（追記の節）。
+題の型の終わりに、この回の肩書きの言い方を1行足す（帳面 F-119 の A/B テスト。台帳 posted.json の順番で次の候補、`--head` で名指し。`persona_ab.py`）。
 頼む文と見本はリポジトリの固定のファイルで、変えるときはチケットで（前後はコミットに残る）。帳面は記録で、1枚に写さない。
 材料は使う区間の字幕だけ（チャットの本文は入れない。読み上げた書き込みは伏せる。F-048）。
 
 ## 批評役の1枚（前の関所。2026-11-26 から流れでは使わず、視聴者役と事実の確かめ役に分けた）
 
-作文者と**同じカード**を入れる。批評役は当てた ID を全部 `checked` に並べ、欠けたら `critic_gate.py` が ✕ にする。
+帳面の原稿の段の項目を**全部の ID で**カードにする。批評役は当てた ID を全部 `checked` に並べ、欠けたら `critic_gate.py` が ✕ にする。
 いま見ている原稿の行を引いている直しの例だけは、伏せる（例との一致で落とす・通すのを避ける。`quotes_script`）。
-`--video` で配信の字幕を入れる（#1014、帳面 F-047。作文者が根拠に挙げた時刻の前後30秒か `--range`）。
+`--video` で配信の字幕を入れる（#1014、帳面 F-047。作文者が根拠に挙げた時刻の前後30秒か `--range`。行の中の言った秒の印は外す）。
+
+**帳面が増えても伸びにくい形にしてある**（2026-12-22、帳面 F-085）。前は全部の項目を決まりと直しの全文で入れ、教会の回で 49,983字
+（上限 50,000字の17字手前）・クリスマスマーケットの回は 54,331字で作れず、帳面に1項目足すたびに CI が赤になった（#1922・#1927）。
+いまは、決まりの全文は残し、直しの例は1項目1つ・画・音・投稿と当てる場所に批評役も書く段も無い項目は見出しの1行・
+決まりがほかの項目へ移った項目は1行・「あやとの目で直す」の例は種類ごとに1つ（直した・残した）。項目を1つ足して伸びるのは、
+その題と決まりと最初の例の字だけ。上限は上げない。
 画が「確認中」の行（1次の原稿）には【画は確認中】の印を付ける（`critic_gate.py` が F-014 の当たりを △ にする。その回に無い画を当てにした行は ✕）。
 
 ## 字幕の中の、本人が読み上げた書き込み
@@ -92,6 +100,7 @@ sys.path.insert(0, str(HERE))
 import critic_viewer as viewer_mod  # noqa: E402
 import ledger as ledger_mod  # noqa: E402
 import lint as lint_mod  # noqa: E402
+import persona_ab  # noqa: E402
 sys.path.insert(0, str(ROOT / "python"))
 import stream_text  # noqa: E402  字幕の行の中の、言った秒の印（‹h:mm:ss›）
 
@@ -131,35 +140,106 @@ def card_ids(led=None) -> list:
     return [it.id for it in ledger_mod.script_items(led)]
 
 
-def cards(led=None, avoid: list | None = None, first: dict | None = None) -> str:
-    """約束のカード。帳面の決まり（する／しない）と直す前 → 直した後を、**1字も切らずに**入れる。
+# 批評役の1枚のカードの形（2026-12-22、帳面 F-085）。
+# 前は全部の項目を決まりと直しの全文で入れ、1枚は上限 50,000字の17字手前まで来ていた（教会の回 49,983字。クリスマスマーケットの回は
+# 54,331字で作れなかった）。帳面に1項目足すたびに CI が赤になった（#1922・#1927）。決まりの全文は残し、次の3つを畳む:
+# - 直しの例は1項目1つ（帳面の最初の例。2つ目からは「ほか N 例は帳面」と数だけ）。例は決まりの読みかたを見せるためで、数を並べても当たりは増えない
+# - 画・音・投稿の項目は見出しの1行だけ（ID は残す。批評役は画も音も当てない。F-123。字に効く所は lint が見て、見出しに lint の名前を書く）
+# - 当てる場所に批評役も書く段も無い項目（lint・check・人の目が当てる）も、見出しの1行だけ。当てる所は帳面が決めている
+# - 決まりが丸ごとほかの項目に移った項目（決まりの欄が「→ F-NNN」だけ）は、見出しの1行に移り先を書くだけ
+FOLD_CATS = ("画", "音", "投稿")
+MOVED = re.compile(r"^→\s*((?:F-\d{3}|X\d+)(?:・(?:F-\d{3}|X\d+))*)")
+_OPEN, _CLOSE = "「『（(【", "」』）)】"
+_NTH = re.compile(r"\s+-\s+\d+回目[:：]\s*")
 
-    `avoid`（いま見る原稿の行）を引いている直しの例は、批評役の1枚では伏せる。
+
+def examples(fix: str) -> list:
+    """直す前 → 直した後の欄を、例ごとに分ける。区切りは括弧の外の「／」「。」と「 - N回目:」。
+
+    1例は「→」を1つ含む塊。「→」の無い切れ端は、頭にあれば次と（「A（…）／C（…）→ p2 …」の A）、
+    例のあとにあればその例と（「…→ 17行。「…」を削った」の添え書き）合わせる。
+    """
+    s, parts, cur, depth, i = flat(fix), [], "", 0, 0
+    while i < len(s):
+        ch = s[i]
+        depth += ch in _OPEN
+        depth = max(0, depth - (ch in _CLOSE))
+        m = _NTH.match(s, i) if depth == 0 else None
+        if depth == 0 and (ch in "／。" or m):
+            parts.append((cur + ("。" if ch == "。" else "")).strip())
+            cur, i = "", (m.end() if m else i + 1)
+            continue
+        cur += ch
+        i += 1
+    parts.append(cur.strip())
+    out, acc = [], ""
+    for p in (p for p in parts if p):
+        if "→" not in p and not acc and out:
+            out[-1] = f"{out[-1]}{'' if out[-1].endswith('。') else '／'}{p}"
+            continue
+        acc = f"{acc}{'' if not acc or acc.endswith('。') else '／'}{p}"
+        if "→" in acc:
+            out.append(acc)
+            acc = ""
+    if acc:
+        out.append(acc)
+    return [o.rstrip("。") for o in out]
+
+
+def headline_only(it) -> bool:
+    """批評役の1枚で見出しだけにする項目か（画・音・投稿か、当てる場所に批評役も書く段も無い）。"""
+    return it.category in FOLD_CATS or not ("批評役" in it.place or ledger_mod.WRITE in it.place)
+
+
+def cards(led=None, avoid: list | None = None, first: dict | None = None) -> str:
+    """約束のカード。帳面の決まり（する／しない）は**1字も切らずに**、直しの例は帳面の最初の1つを入れる。
+
+    `avoid`（いま見る原稿の行）を引いている直しの例は、批評役の1枚では伏せる（欄のどの例が引いていても伏せる）。
     **その原稿の行が帳面に「ダメな例」として載っていると、批評役は決まりではなく例との一致で落とす。**
     対照（銅像 p2 は帳面 F-039・F-040 の例そのもの）が答えを見て落ちるので、雛形の良し悪しを測れなくなる。
 
     `first`（帳面の ID → あやとの書き直しで直された か所の数。`rewrite_counts`）を渡すと、多い順に先頭へ並べ、見出しに数を書く。
     2026-11-13 に数えると、あやとの書き直しの差57か所のうち34か所は、カードがもうある決まりだった（`rewrite_diff_2026-11-13.md`）。
     41枚を帳面の順に同じ重さで並べると、いちばん外している F-008 は5枚目に埋もれる。
+
+    画・音・投稿の項目・当てる場所に批評役も書く段も無い項目（`headline_only`）と、決まりがほかの項目に移った項目（`MOVED`）は、見出しの1行だけ。
     """
-    out = []
+    out, heads_only = [], []
     items = ledger_mod.script_items(led)
     if first:
         pos = {it.id: i for i, it in enumerate(items)}
         items = sorted(items, key=lambda it: (-first.get(it.id, 0), pos[it.id]))
+    own_ids = {o.id for o in ledger_mod.OWN}
     for it in items:
-        own = it.id in {o.id for o in ledger_mod.OWN}   # 帳面の外の約束
-        times = f"・{it.times}回言われた" if it.times > 1 else ""
-        fixed = f"・あやとの書き直しで{first[it.id]}か所直された" if first and first.get(it.id) else ""
-        head = f"### {it.id} {it.title}（{it.category}{times}{fixed}{'・帳面の外の約束' if own else ''}）"
-        fix = flat(it.fields.get("直す前 → 直した後", ""))
-        if avoid and quotes_script(fix, avoid):
-            fix = "（いま見る原稿の行を引いているので、この1枚では伏せた。決まりで当てる）"
-        body = [head, "", f"- **決まり**: {flat(it.fields.get('決まり', ''))}",
-                f"- **{'直した例' if own else 'あやとの直し'}**: {fix}"]
+        rule = flat(it.fields.get("決まり", ""))
+        notes = [it.category]
+        if it.times > 1:
+            notes.append(f"{it.times}回言われた")
+        if first and first.get(it.id):
+            notes.append(f"あやとの書き直しで{first[it.id]}か所直された")
+        if it.id in own_ids:
+            notes.append("帳面の外の約束")
         if it.lint:
-            body.append(f"- **機械の守り**: lint の {'・'.join(sorted(it.lint))}（lint の結果に出る）")
-        out.append("\n".join(body))
+            notes.append(f"lint {'・'.join(sorted(it.lint))}")
+        head = f"### {it.id} {it.title}（{'・'.join(notes)}）"
+        moved = MOVED.match(rule)
+        if moved:
+            out.append(f"{head} → 決まりは {moved.group(1)} に移った")
+            continue
+        if headline_only(it):
+            heads_only.append(head)
+            continue
+        fix = flat(it.fields.get("直す前 → 直した後", ""))
+        exs = examples(fix)
+        if avoid and quotes_script(fix, avoid):
+            ex = "（いま見る原稿の行を引いているので、この1枚では伏せた。決まりで当てる）"
+        else:
+            ex = (exs[0] if exs else fix) + ("（ほかの例は帳面）" if len(exs) > 1 else "")
+        out.append(f"{head}\n{rule}\n- 直し: {ex}")
+    if heads_only:
+        out.append("見出しだけの項目（画・音・投稿と、当てる場所が lint・検査・人の目の項目。決まりの全文は帳面。"
+                   "見出しと lint の結果で当てる）:\n\n"
+                   + "\n".join(heads_only))
     return "\n\n".join(out)
 
 
@@ -338,7 +418,7 @@ def retouch_block(videos: list, data: tuple | None = None, per_kind: int = 3, av
         i += 1
         lines.append(f"{i}. **残す — 削りすぎ**（作文者が削って、戻させた字・{len(loose)}か所）: 短くするために、筋に要る段"
                      "（何をした・なぜ）と助詞（を・は・から）を消さない。収まらなければ、出来事の切れ目で分けるか、35字までの1行のままにする")
-        lines.extend(f"   - {_kept(p)}" for p in loose)
+        lines.extend(f"   - {_kept(p)}" for p in _pick(loose, per_kind))
     if last_cut < 0:
         put_loose()
     for j, k in enumerate(order):
@@ -356,17 +436,16 @@ def retouch_block(videos: list, data: tuple | None = None, per_kind: int = 3, av
 
 
 def critic_retouch(videos: list, avoid: list, data: tuple | None = None) -> str:
-    """批評役の1枚の「あやとの目で直す」（作文者と同じ節）。いま見る原稿の行を引く例と、この回の組は伏せる。
+    """批評役の1枚の「あやとの目で直す」。いま見る原稿の行を引く例と、この回の組は伏せる。例は種類ごとに1つ（直した・残した）。
 
     1回目（2026-11-13）は作文者の1枚にしか無く、批評役はあやとの直しの向きを知らないまま、作文者の原稿を通していた。
+    例を種類ごとに3つ並べていた頃は 6,800字あり、批評役の1枚が上限の手前まで来た（2026-12-22、帳面 F-085）。向きは種類の言い方で伝わる。
+    「残した」の読みかたは `retouch_block` の頭に1度だけ書く（前はここと2か所で同じ説明をしていた）。
     """
-    return ("### あやとの目で直す（ほかの回で、あやとがこちらの原稿を書き直した所。作文者にも同じ節を渡している）\n\n"
-            "あやとが書き直すときに毎回する直しなので、この原稿の行に同じ直しが要るかを当てる。\n\n"
-            "- 帳面の ID が付いた種類に当たる行は、そのカードの当たりとして `ledger` に挙げる。「帳面に無い」種類は落とす理由にせず、"
-            "`fixes` に直し案だけ書く\n"
-            "- **「残した」と同じ形の行を、消す側で挙げない。** 消す種類に見えても、その行が無いと次の行か題の約束に渡れない行は、"
-            "あやとが残してきた。行を消す直し案を出す前に、残した例と比べる\n\n"
-            + retouch_block(videos, data, avoid=avoid))
+    return ("### あやとの目で直す（ほかの回で、あやとがこちらの原稿を書き直した所）\n\n"
+            "帳面の ID が付いた種類に当たる行は、そのカードの当たりとして `ledger` に挙げる。「帳面に無い」種類は落とす理由にせず、"
+            "`fixes` に直し案だけ書く。**「残した」と同じ形の行を、消す側で挙げない**（行を消す直し案を出す前に、残した例と比べる）。\n\n"
+            + retouch_block(videos, data, per_kind=1, avoid=avoid))
 
 
 def beats(codes: list) -> str:
@@ -1008,7 +1087,10 @@ def critic_source(video, ranges: list, rows: list, extra: list | tuple = ()) -> 
             continue
         how = "まとめ役が渡した区間" if given.get(v) else f"spec の why・src に書いた時刻の前後{PAD}秒"
         note = f"。{masked_note(n)}" if n else ""
-        blocks.append((v, tr, f"自動字幕（{rel(tr)}、30秒ごと。言った秒は行の中の ‹h:mm:ss›。{how}{note}）:\n\n```\n" + "\n".join(got) + "\n```"))
+        # 行の中の言った秒の印（‹h:mm:ss›）は外す。批評役が見るのは出来事と言い方が配信にあるかで、秒は事実の確かめ役が見る。
+        # 印はクリスマスマーケットの回で字幕の 36%（3,645字）を占めていた（2026-12-22、帳面 F-085）。伏せ字は印のある字で当て終えている
+        got = [stream_text.unmark(g) for g in got]
+        blocks.append((v, tr, f"自動字幕（{rel(tr)}、30秒ごと。{how}{note}）:\n\n```\n" + "\n".join(got) + "\n```"))
     if len(blocks) == 1 and not extra:
         return blocks[0][2]
     parts = [f"### {v}" + (f"（{stream_title(tr)}）" if tr else "") + "\n\n" + body for v, tr, body in blocks]
@@ -1091,7 +1173,12 @@ def build_critic(script: Path, spec: Path | None, refs: list, about: str, video=
 # いまは道具が3つと合計を数え、上限を越えたら渡さない（どこが何字かを出して止まる）。頼む文を変えるのはチケットで、前後はコミットに残す。
 
 PAIRS_TMPL = REFS / "writer_pairs.md"
-WRITER_MAX = {"頼む文": 6000, "見本": 3000, "材料": 8000}
+WRITER_MAX = {"頼む文": 6000, "題の型": 1000, "見本": 3000, "材料": 8000}
+# 題の型（2026-12-21 #1403 の書き置き、帳面 F-122「題は数字で見極めた型で3案」）。調べ担当の表の「バズる題の型3つ」の節を
+# そのまま差し込む。表が無いうちは帳面 F-122 の決まり（帳面で伸びた形の3つ）。1,000字を越える節は渡さない（表の側で詰める）
+TITLE_STUDY = REFS / "title_study_2026-12.md"
+TITLE_HEAD = re.compile(r"^(#+)\s.*バズる題の型3つ")
+TITLE_FALLBACK = re.compile(r"表が無いうちは帳面の3つ:\s*(.+?)。どの案も")   # 帳面 F-122 の決まりの、型の3つ
 WRITER_TOTAL = 20000
 WRITER_PAD = 30   # spec・plan に書いた時刻の前後に足す秒（30秒ごとの字幕なら前後1行ずつ）
 
@@ -1114,12 +1201,13 @@ SHEET_MAX = {
     "edit": 20000,     # = EDIT_MAX（#1011）
     "viewer": 6000,    # 頼む文 3,000 ＋ 題の札と原稿の行と画の短い説明
     "fact": 20000,     # 頼む文 2,000 ＋ 原稿 ＋ 字幕（16,000 まで）。F-101 の「合わせて2万字」
-    # 批評役（流れでは使わない前の関所）はカードを全文で入れるので、ほかより大きい。越えたら、カードか字幕を削る
+    # 批評役（流れでは使わない前の関所）はカードの決まりを全文で入れるので、ほかより大きい。越えたら、カードの形か字幕を削る
+    # （2026-12-22 に畳んで、本物の2回で 37,000〜38,500字。帳面 F-085）
     "critic": 50000,
 }
 # 機械の関所の名前。帳面の当てる場所が `brief:<名前>` で名指す（`ledger.py --check` がこの鍵を引いて、在るかを見る）
 GATES = {
-    "writer_size": "作文者の1枚: 頼む文 6,000・見本 3,000・材料 8,000・合わせて 2万字を1つでも越えたら渡さない",
+    "writer_size": "作文者の1枚: 頼む文 6,000・題の型 1,000・見本 3,000・材料 8,000・合わせて 2万字を1つでも越えたら渡さない",
     "edit_size": "本編集の1枚: 2万字を越えたら渡さない（節ごとの字数を出す）",
     "critic_size": "批評役の1枚: 5万字を越えたら渡さない",
     "viewer_size": "視聴者役の1枚: 6,000字を越えたら渡さない",
@@ -1129,6 +1217,7 @@ GATES = {
     "read_mask": "字幕の中の、本人が読み上げた視聴者さんの書き込みを伏せる（帳面 F-048）",
     "tool_calls": "本編集の雛形に書いた道具と引数が、いまの道具に在る（無ければ作らない）",
     "viewer_pass": "本編集の1枚: 今の原稿の指紋つきの視聴者役の返事（viewer*.txt）が無い・ストレス1以上の行が残るなら作らない（帳面 F-100）",
+    "pick_order": "本編集の1枚の素材の節に、画の選びかた（原稿は変えない・その物が写る → 綺麗 → 画質の足切り）を決まりとして入れる（帳面 F-123）",
     "material_order": "本編集の1枚の素材の節の頭に、素材の順番（あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ）を決まりとして入れる（帳面 F-094）",
     "voice_emotion": "声に渡す字の雛形（--voice-lines）: 行ごとの気持ちの欄 emotion を置き、spec の行の気持ちは tts_text の頭の [印] にする（字幕には入れない。帳面 F-107）",
 }
@@ -1215,24 +1304,62 @@ def buckets(lines: list, step: int = 30) -> list:
     return out
 
 
-def writer_sizes(prompt: str, pairs: str, mat: str) -> dict:
-    return {"頼む文": len(prompt), "見本": len(pairs), "材料": len(mat)}
+def title_types(study: Path | None = None, led=None) -> str:
+    """作文者の1枚の「題の型」（F-122）。表の「バズる題の型3つ」の見出しの下から、同じ深さの次の見出しまで。無ければ帳面 F-122 の決まり。
+    同じ見出しが2つ以上あれば**いちばん後ろ**（日付の付いた表は本文を直さず、追記の節で入れ替える。2026-12-21 夜に型Bを入れ替えた）。"""
+    p = study or TITLE_STUDY
+    lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+    for i in range(len(lines) - 1, -1, -1):
+        m = TITLE_HEAD.match(lines[i])
+        if not m:
+            continue
+        body = []
+        for x in lines[i + 1:]:
+            h = re.match(r"^(#+)\s", x)
+            if h and len(h.group(1)) <= len(m.group(1)):
+                break
+            body.append(x)
+        if "\n".join(body).strip():
+            return "\n".join(body).strip() + f"\n\n（出どころ: `{p.name}`）"
+    it = (led or ledger_mod.load()).items.get("F-122")
+    rule = flat(it.fields.get("決まり", "")) if it else ""
+    # 決まりの全文（約400字）のうち、書きかた（名乗り・根拠・◎）は頼む文の「書く前に決める」3 に在る。型の3つだけを渡す
+    m = TITLE_FALLBACK.search(rule)
+    body = re.sub(r"\s*(?=[②③])", "\n", m.group(1)) if m else rule
+    return f"（数字の表 `{p.name}` の節がまだ無いので、帳面 F-122 の3つ）\n{body}"
+
+
+def writer_sizes(prompt: str, pairs: str, mat: str, titles: str = "") -> dict:
+    return {"頼む文": len(prompt), "題の型": len(titles), "見本": len(pairs), "材料": len(mat)}
 
 
 def size_line(sizes: dict, total: int) -> str:
     return "・".join(f"{k} {v:,}字（上限 {WRITER_MAX[k]:,}）" for k, v in sizes.items()) + f"・合わせて {total:,}字（上限 {WRITER_TOTAL:,}）"
 
 
+def assign_head(hid: str | None = None, rows: list | None = None) -> dict:
+    """この回の肩書きの言い方（F-119 の A/B テスト）。既定は台帳 posted.json の順番で次の候補。--head で名指しもできる。"""
+    if hid:
+        h = persona_ab.by_id(hid)
+        if h is None:
+            raise ValueError(f"--head {hid} は言い方の候補（persona_ab.json）に無い: " + "・".join(x["id"] for x in persona_ab.heads()))
+        return h
+    return persona_ab.next_head(rows)
+
+
 def build_writer(video, ranges: list, about: str, chat: bool, extra: list, spec: Path | None = None,
-                 plan: Path | None = None, prompt: Path | None = None, pairs: Path | None = None) -> tuple:
-    """作文者の1枚と、節ごとの字数。上限（WRITER_MAX・WRITER_TOTAL）を1つでも越えたら止まる（ValueError に字数）。"""
+                 plan: Path | None = None, prompt: Path | None = None, pairs: Path | None = None,
+                 study: Path | None = None, head: str | None = None, rows: list | None = None) -> tuple:
+    """作文者の1枚と、節ごとの字数。上限（WRITER_MAX・WRITER_TOTAL）を1つでも越えたら止まる（ValueError に字数）。
+    題の型の終わりに、この回に割り当てた肩書きの言い方を1行足す（3案ともその言い方で。spec の head に id。lint の T-HEAD）。"""
     if chat:
         raise ValueError("作文者の1枚にチャットの本文は入れない（視聴者の書き込みで話を動かさない。帳面 F-048）。--chat を外す")
     tmpl = fixed_text(prompt or WRITER_TMPL)
     ex = fixed_text(pairs or PAIRS_TMPL).strip("\n")
     mat = material(video, ranges, about, extra, spec, plan)
-    sizes = writer_sizes(tmpl, ex, mat)
-    text = fill(tmpl, {"PAIRS": ex, "MATERIAL": mat})
+    tt = title_types(study) + "\n\n" + persona_ab.brief_line(assign_head(head, rows))
+    sizes = writer_sizes(tmpl, ex, mat, tt)
+    text = fill(tmpl, {"TITLES": tt, "PAIRS": ex, "MATERIAL": mat})
     over = [k for k, v in sizes.items() if v > WRITER_MAX[k]]
     if over or len(text) > WRITER_TOTAL:
         hint = "（材料は --spec か --plan で使う区間に切るか、--range を狭める）" if "材料" in over or len(text) > WRITER_TOTAL else ""
@@ -1574,8 +1701,16 @@ MATERIAL_ORDER = ("- **素材の順番（F-094）:** あやとが渡した動画
 SING_LINE = "- あやとが歌う場面のカットには `sing: true` を付ける。声は切らずに聞かせ、山の動きで終える（F-110）"
 
 
+# 画の選びかた（帳面 F-123。あやと 2026-12-21 チャット「原稿と映像がぴったり合わなくてもいいから…映像を、なるべく綺麗な、
+# なるべくそのものに合ってるもので画質が悪すぎないものを決めた優先の順に選ぶ」）。原稿は先に決まっていて、画は後から当てる。
+# 足切りの画質は品質チェックの sharpness・hook_picture が測る
+PICK_ORDER = ("- **画の選びかた（F-123）:** 原稿は決まっている。行の字は画に合わせて変えない。1カットずつ "
+              "① その行の物・場面が写る → ② 綺麗 → ③ 画質が悪すぎない（足切り。`sharpness`）の順に選ぶ。"
+              "①が無ければ同じ回の近い画（F-104 の `shows` に写っている物を書く）")
+
+
 def material_block(vdir: Path, spec: dict | None, excerpt: str, scratch: str | None) -> str:
-    parts = [MATERIAL_ORDER, SING_LINE]
+    parts = [MATERIAL_ORDER, PICK_ORDER, SING_LINE]
     if spec and spec.get("_note"):
         parts.append(f"- 時間軸（spec の `_note`）: {short(str(spec['_note']), 700)}")
     ids = stream_ids(vdir, spec)
@@ -1842,6 +1977,9 @@ def main() -> int:
     w.add_argument("--plan", help="材料を、この企画（plan.md）に書いた時刻の前後30秒に切る")
     w.add_argument("--prompt", help="頼む文を差し替える（試すとき。既定は references/writer_prompt.md）")
     w.add_argument("--pairs", help="見本を差し替える（試すとき。既定は references/writer_pairs.md）")
+    w.add_argument("--titles", help="題の型の表を差し替える（既定は references/title_study_2026-12.md の「バズる題の型3つ」。無ければ帳面 F-122）")
+    w.add_argument("--head", help="肩書きの言い方を名指す（persona_ab.json の id）。既定は台帳 posted.json の順番で次。"
+                                  "週にまとめて書くときは、同じ言い方が続かないようにここで回す")
     w.add_argument("--chat", action="store_true", help="使わない（作文者の1枚にチャットの本文は入れない。帳面 F-048）。渡すと止まる")
     c = sub.add_parser("critic", help="批評役へ（関所）")
     c.add_argument("script")
@@ -1907,7 +2045,7 @@ def main() -> int:
         else:
             text, sizes = build_writer(a.video, a.range, a.about, a.chat, a.extra, Path(a.spec) if a.spec else None,
                                        Path(a.plan) if a.plan else None, Path(a.prompt) if a.prompt else None,
-                                       Path(a.pairs) if a.pairs else None)
+                                       Path(a.pairs) if a.pairs else None, Path(a.titles) if a.titles else None, a.head)
             print(size_line(sizes, len(text)), file=sys.stderr)
     except (OSError, KeyError, ValueError) as e:
         print(f"作れない: {e}", file=sys.stderr)

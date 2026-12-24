@@ -425,7 +425,7 @@ function initState(k, persona, R) {
     ledger: { in: {}, out: {} },
     counts: { cook: 0, trip: 0, dine: 0, photo: 0, gather: 0, edit: 0 },
     // 趣味を遊んだ回数（導入クエストの段の終わりの "n:" の条件で読む。U-13 の C）。実装の PLAY_EV と同じ行動を数える:
-    // 旅歩き＝旅に出す・クッキング＝作れた・美食家＝入って食べた・名所写真家＝撮れた・ペット＝世話
+    // 旅歩き＝旅に出る・クッキング＝作れた・美食家＝入って食べた・名所写真家＝撮れた・ペット＝世話
     plays: { travel: 0, cook: 0, gourmet: 0, photo: 0, pet: 0 },
     rarity: { common: 0, uncommon: 0, rare: 0 },
     tripLens: { walk: 0, bus: 0, mini: 0, flix: 0 },
@@ -436,6 +436,7 @@ function initState(k, persona, R) {
     starts: { cook: 0, dine: 0, photo: 0 },
     tripCities: new Set(), lastCity: -1,
     ads: { day: -1, used: 0 },
+    sticky: { day: -1, used: 0 },
     shopCook: { coinsIn: 0, coinsOut: 0 },
     unlockDay: {},
     events: [],
@@ -566,7 +567,7 @@ const introNow = (st) => {
 /**
  * **物語で開くレシピ**（V-C03-7・物語の仕様 VS-13・VS-15・VS-19・VS-20。実装 `functions/src/game/v4/story.ts` の章の骨組み `STORY`）。
  * レシピ屋に並ばず（`buyRecipe`）、コインを動かさず、島民経験値も出さない。開いている回の1歩ごとと、開いた回の頭に見る。
- * - 第3話（`story: "c3"`）: 第2話（初めて旅に出す。`dispatch`）を終え、クッキングが開いていれば始まり、頭の3手順
+ * - 第3話（`story: "c3"`）: 第2話（初めて旅に出る。`dispatch`）を終え、クッキングが開いていれば始まり、頭の3手順
  *   （台所へ歩く・シェフおじと話す・レシピを受け取る）ですぐ開く
  * - 第3話を終えるのは、料理を作る・食べる・旅から受け取る（`cook`・`eat`・`receiveTrip`）を全部したとき。
  *   間の画面だけの手順（図鑑を開く・作った料理を着せ替えに付ける）は、作ったあとならいつでも済むので待たない
@@ -578,6 +579,7 @@ const introNow = (st) => {
 function storyTick(st) {
   const S = st.story;
   if (st.open.gourmet) giveChapterDish(st);
+  chapterTick(st);
   if (S.c3 === undefined && st.open.cook && st.seen.has("dispatch")) S.c3 = openStory(st, "c3");
   if (S.c3 === undefined) return;
   if (S.c3done === undefined && ["cook", "eat", "receiveTrip"].every((e) => st.seen.has(e))) S.c3done = st.t;
@@ -593,6 +595,25 @@ function storyTick(st) {
   if (S.knead === undefined) { if ((st.inv.food.flour ?? 0) >= 2) S.knead = st.t; return; }
   if (S.lid === undefined) { if (st.t >= S.knead + STORY_WAIT_SEC.ferment) S.lid = st.t; return; }
   if (st.t >= S.lid + STORY_WAIT_SEC.rest) S.bread = openStory(st, "bread");
+}
+
+/**
+ * **第8話から先の話**（VS-27・K-82。実装 `functions/src/game/v4/story.ts` の `needMet`・`engine.ts` の `credit`）。前の話を終えて
+ * 島民レベルが届いたら始まる（`story:c8.open`）。終えたことにするのは、始まったその回のうち（会話・歩く・1回の行動は、
+ * 導入クエストの手順と同じく秒を数えない。VS-12）。終えたら島民経験値とコインを1度だけ付ける。
+ * 第7話の終わりは、導入クエストの最後の手順（`petCare`）を終えた時刻
+ * @param {object} st 遊ぶ人
+ */
+function chapterTick(st) {
+  if (!st.open.pet || !st.seen.has("petCare") || st.introAt < v(st.k, "K-77").length) return;
+  for (const [id, r] of Object.entries(v(st.k, "K-82"))) {
+    if (st.story[id] !== undefined) continue;
+    if (st.ilv < r.level) return;
+    openStory(st, id);
+    st.story[id] = st.t; st.story[`${id}xp`] = st.dailyXp;
+    st.coins += r.coins; add(st, "in", "chapter", r.coins);
+    gainIxp(st, r.xp);
+  }
 }
 
 /** 章が渡す料理（`STREETS` の頭の通りの普通の1皿。実装のスフラキに当たる） */
@@ -644,6 +665,25 @@ function enqueue(st) {
   }
   E.maxQueue = Math.max(E.maxQueue, E.queue.length + E.slots.filter(Boolean).length);
   return n;
+}
+
+/**
+ * ショートの提案の付せんの特典（K-73。決定の記録 0111）: 編集所に入っている素材の編集が、いまぜんぶ終わる。
+ * `sticky` の型は、1日 K-73 の回数だけ、閉じる前（その日の素材を全部入れたあと。いちばん得な時機）に貼る。
+ * 空なら貼らない（実装は1回分を取っておき、次に入れた素材に使う）
+ */
+function useSticky(st) {
+  if (!st.persona.sticky) return false;
+  const d = gameDay(st.k, st.t);
+  if (st.sticky.day !== d) st.sticky = { day: d, used: 0 };
+  if (st.sticky.used >= v(st.k, "K-73").perDay || !editBusy(st)) return false;
+  const E = st.edit;
+  E.done = [...(E.done ?? []), ...E.slots.filter(Boolean).map((x) => x.item), ...E.queue];
+  E.slots = E.slots.map(() => null);
+  E.queue = [];
+  E.lastDone = st.t;
+  st.sticky.used++;
+  return true;
 }
 
 function editBusy(st) { return st.edit.queue.length + st.edit.slots.filter(Boolean).length; }
@@ -801,7 +841,7 @@ function shortFoods(st, onlyGather, batch) {
  * - 作れなければ、足りない食材（shortFoods）のポイントのうち、いちばん近いものを採る
  * - 足りない食材のポイントが1つも出ていなくて、1皿でも作れれば作りに行く。作れなければ、出ているいちばん近いポイントを採る
  *   （代わりの採集）
- * 旅に出す・受け取るへは案内しない（`aim.ts` の storyAsks が求めない。乗り場はふさがないが、案内に従う人は寄らない）ので、
+ * 旅に出る・受け取るへは案内しない（`aim.ts` の storyAsks が求めない。乗り場はふさがないが、案内に従う人は寄らない）ので、
  * この課題のあいだは旅を回さない
  */
 function guidedCook(st) {
@@ -980,7 +1020,7 @@ function dispatch(st, len) {
   daily(st, "trip");
   intro(st, "dispatch");
   if (st.tripCities.size >= 2 && firstCity) intro(st, "trip2city");
-  // 「もう一度旅に出す」は名前のとおり2本目から数える（実装 `functions/src/game/v4/travel.ts` の `dispatchTrip` と同じ。
+  // 「もう一度旅に出る」は名前のとおり2本目から数える（実装 `functions/src/game/v4/travel.ts` の `dispatchTrip` と同じ。
   // 移行の文書の表2-9）
   if (again) intro(st, "dispatch2");
   return ASSUME.dispatch;
@@ -1035,8 +1075,7 @@ function shopDay(st) {
 }
 
 function sellTo(st, coins, key, hobby) {
-  const s = shopDay(st), cap = v(st.k, "K-57").buybackCapPerDay;
-  if (s.buyback + coins > cap) return false;
+  const s = shopDay(st);
   s.buyback += coins; st.coins += coins; add(st, "in", key, coins);
   if (hobby) st.hobbyCoins[hobby] += coins;
   return true;
@@ -1187,7 +1226,7 @@ function choose(st, t1, nextGap) {
     const r = canCook(st, true); if (r) return doCook(st, r);
   }
   // 料理の課題のあいだは、案内（台所と採集ポイントだけを指す）に従う。案内に何も出ないとき（出ているポイントが無く、
-  // 作れる皿も無い）だけ、開いているほかの趣味（旅に出す・受け取る。デイリーで先に開いた趣味）をする
+  // 作れる皿も無い）だけ、開いているほかの趣味（旅に出る・受け取る。デイリーで先に開いた趣味）をする
   const cookStep = now && /^n:cook:/.test(now) && st.open.cook;
   if (cookStep) { const s = guidedCook(st); if (s) return s; }
   // 1. 受け取る
@@ -1344,6 +1383,7 @@ export function simulate(k, persona0, seed) {
     receiveTrips(st);
     while (st.open.travel && st.trips.includes(null) && dispatch(st, chooseLen(st, nextGap - st.t)));
     enqueue(st);
+    while (useSticky(st)) { receiveEdits(st); enqueue(st); }
     m.unqueued = st.inv.media.length;
     while (adoptPet(st));
     storyTick(st);

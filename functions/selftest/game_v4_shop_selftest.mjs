@@ -83,7 +83,7 @@ function envOf(patches) {
     holder,
     K: one("game/v4/k.gen").K,
     day: one("game/v4/day"),
-    daily: one("game/v4/daily"),
+    seed: one("game/v4/seed"),
     st: one("game/v4/stamina"),
     tr: one("game/v4/travel"),
     go: one("game/v4/gourmet"),
@@ -213,7 +213,10 @@ function quiet(env, {open = ["travel", "gourmet", "photo"], coins = 5000, c = ct
   if (travelLv) s.xp = {...s.xp, travel: K["K-51"].cum[travelLv - 1]};
   const out = me(env, s, c);
   out.hobbies = Object.fromEntries(open.map((h) => [h, {at: c.now, by: "level"}]));
-  return out;
+  /* 美食家を開いた人の席の料理を、先に決めておく（決めるのは次の読み。断った操作の「書かない」に混ぜない） */
+  const set = me(env, out, c);
+  set.hobbies = out.hobbies;
+  return set;
 }
 /** 画面に返す形の売店の欄 */
 const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).shop;
@@ -328,13 +331,13 @@ add("BF-1 バフはあやとの3つのアプリ（apps.ts の slug）で、売�
 
 add("BF-2 スペリーブは使ったあとに出発する旅1回に付き、珍品の当たりの確率を K-20 倍にする。珍品の残っていない都市への旅には付かず次まで残り、付いた旅を受け取るまで効く（V-D04-2）", (env) => {
   const K = env.K;
-  const {tr, daily, bf} = env;
+  const {tr, seed: sd, bf} = env;
   const mult = K["K-20"].spelieveRareMult;
   const c = ctx();
   let s = buyUse(env, quiet(env, {travelLv: capLv(K)}), "spelieve", c);
   need(same(s.buffs.spelieve, {at: T0, left: 1, trip: null}), `使ったスペリーブの形が違う: ${JSON.stringify(s.buffs.spelieve)}`);
   /* ティラナの珍品を全部持っている → 付かない */
-  s.rares = {"dragon-shaver": 1};
+  s.rares = Object.fromEntries(tr.findCity("tirana").rares.map((x) => [x, 1]));
   let r = act(env, s, {type: "trip.go", city: "tirana", ride: "walk"}, c);
   need(r.ok && r.s.trips["trip-1"].buff === null && same(r.s.buffs.spelieve, {at: T0, left: 1, trip: null}),
     "珍品を全部持っている都市への旅にスペリーブが付いた");
@@ -361,7 +364,7 @@ add("BF-2 スペリーブは使ったあとに出発する旅1回に付き、珍
   const p = K["K-24"].flix;
   let seed = 0;
   for (let x = 1; x < 20000 && !seed; x++) {
-    const roll = tr.rareRoll4("skopje", daily.seedOf(`deck:skopje:${x}`), 0);
+    const roll = tr.rareRoll4("skopje", sd.seedOf(`deck:skopje:${x}`), 0);
     if (roll >= p && roll < p * mult) seed = x;
   }
   need(seed, "見本の前提が崩れた（境の引きが見つからない）");
@@ -412,7 +415,8 @@ add("BF-4 なに食べよは美食家のバフで、K-20 回の入店のぶん�
     const seat = gview(env, m.s, c).streets.find((x) => x.id === m.where.street).seats[m.where.seat];
     if (i < uses) {
       need(used === now - seatMs(K), `${i + 1} 回目: 席を「戻る時間ぶん前に使った」と書かない`);
-      const next = go.streetDishes(ISL, ME, st, m.s.local[ISL].seats[m.where.street], lv, now)[m.where.seat];
+      const next = go.streetDishes(ISL, ME, st, m.s.local[ISL].seats[m.where.street], lv, now,
+        go.ownedDishes4(m.s), go.freshDishes4(m.s))[m.where.seat];
       need(seat.free && seat.backAt === null && seat.dish?.id === next.id,
         `${i + 1} 回目: 使った席がすぐ次の店で埋まらない`);
       need((m.s.buffs.nanitabeyo?.left ?? 0) === uses - i - 1, `${i + 1} 回目のあとの残りが違う`);
@@ -546,7 +550,7 @@ add("SH-1 売店は食材とアプリのバフを売り、食材・料理・動�
   const v = view(env, s);
   need(same(v.foods.map((f) => f.food).sort(), [...new Set(basic)].sort()), "売店に並ぶ食材が基本の食材と違う");
   need(v.foods.every((f) => f.price === K["K-57"].sale.basic), "食材の値段が K-57 の販売値と違う");
-  need(v.bought.cap === K["K-57"].saleCapPerDay && v.sold.cap === K["K-57"].buybackCapPerDay, "1日の上限が K-57 と違う");
+  need(K["K-57"].saleCapPerDay === undefined && K["K-57"].buybackCapPerDay === undefined, "K-57 に1日の上限が残っている（決定の記録 0106 の続き）");
   let n = 0;
   for (const f of v.foods) {
     const before = s.coins;
@@ -599,7 +603,7 @@ add("SH-2 動画素材は売店で安く直接売れ、編集に回したほう�
   return true;
 });
 
-add("SH-3 売店で買った食材で作って売るだけでは儲からない: 全レシピ×全星で料理の買い取り値 ≦ 材料の販売値。同じ品の買い取り値 ≦ 販売値、市場のいちばん低い段 ≧ 買い取り値、1日の上限で止まる（V-B07-3・V-B09-3）", (env) => {
+add("SH-3 売店で買った食材で作って売るだけでは儲からない: 全レシピ×全星で料理の買い取り値 ≦ 材料の販売値。同じ品の買い取り値 ≦ 販売値、市場のいちばん低い段 ≧ 買い取り値。1日に何個でも買える（V-B07-3・V-B09-3）", (env) => {
   const K = env.K;
   const {ck, sh, pc} = env;
   /* 同じ品の買い取り値は販売値を超えない */
@@ -625,20 +629,14 @@ add("SH-3 売店で買った食材で作って売るだけでは儲からない:
   need(closed > 0 && needsTrip > 0, `見本の前提が崩れた（売店の材料だけのレシピ ${closed}・旅の素材が要るレシピ ${needsTrip}）`);
   /* 市場のいちばん低い段は、売店の買い取り値を下回らない（K-58 は買い取り値の倍率） */
   need(Math.min(...K["K-58"].tiers) >= 1, "市場のいちばん低い段が、売店の買い取り値を下回る");
-  /* 1日の上限: 販売は買った食材の数、買い取りは受け取ったコイン */
-  const cap = K["K-57"].saleCapPerDay;
-  need(cap > 0 && K["K-57"].buybackCapPerDay > 0, "1日の上限が無い");
-  const s = quiet(env, {coins: 100_000});
-  const fit = act(env, s, buy("m:flour", cap));
-  need(fit.ok && fit.s.stall.n === cap, "上限ちょうどまで買えない");
-  const over = act(env, fit.s, buy("m:flour", 1));
-  need(!over.ok && over.why === "limit" && !over.write, `1日の上限を超えて買えた（${over.why}）`);
-  const next = ctx({now: T0 + DAY});
-  const tmr = act(env, me(env, fit.s, next), buy("m:flour", 1), next);
-  need(tmr.ok && tmr.s.stall.n === 1, "日が替わっても上限が戻らない");
-  /* バフは食材の上限に数えない（売れないので輪にならない） */
-  const bb = act(env, fit.s, buy("b:spelieve", 1));
-  need(bb.ok && bb.s.stall.n === cap, "バフを食材の上限で数えた");
+  /* 1日の上限は無い（決定の記録 0106 の続き。前は1日60個で「今日はおしまい」になった）。輪は値段の差だけで閉じる */
+  let s = quiet(env, {coins: 100_000});
+  for (let i = 0; i < 10; i++) {
+    const r = act(env, s, buy("m:flour", 20));
+    need(r.ok, `1日に ${(i + 1) * 20} 個目の食材が買えない（${r.why}）`);
+    s = r.s;
+  }
+  need(s.stall.n === 200, "買った数の記録が合わない");
   return true;
 });
 
@@ -727,7 +725,7 @@ add("SIM-1 なに食べよの式は試算と同じ: 試算の doDine（なに食
 add("SIM-2 スペリーブの式は試算と同じ: 出発の当たりは 引き < K-24 × K-20（試算の rp *= spelieveRareMult）。K-19・K-20 の写しは正本と同じで、バフの買い得の制約 BAL-29 が通る", (env) => {
   const k = KSRC.cloneK();
   const K = env.K;
-  const {tr, daily} = env;
+  const {tr, seed: sd} = env;
   for (const id of ["K-19", "K-20", "K-24"]) need(same(k[id].value, K[id]), `${id} の写しが正本と違う`);
   const mult = k["K-20"].value.spelieveRareMult;
   let hits = 0;
@@ -737,7 +735,7 @@ add("SIM-2 スペリーブの式は試算と同じ: 出発の当たりは 引き
       const s = buyUse(env, quiet(env, {travelLv: capLv(K), c}), "spelieve", c);
       const r = act(env, s, {type: "trip.go", city: "skopje", ride}, c);
       need(r.ok, `種${seed} ${ride}: 出せない`);
-      const roll = tr.rareRoll4("skopje", daily.seedOf(`deck:skopje:${seed}`), 0);
+      const roll = tr.rareRoll4("skopje", sd.seedOf(`deck:skopje:${seed}`), 0);
       const rp = k["K-24"].value[ride] * mult;
       need(r.s.trips["trip-1"].hit === roll < rp, `種${seed} ${ride}: 当たりが試算の式と違う（引き ${roll.toFixed(4)}・確率 ${rp}）`);
       if (r.s.trips["trip-1"].hit) hits += 1;
@@ -818,8 +816,8 @@ const breaks = {
   "sh-loop": {why: "基本の食材の販売値を、料理にして売ると儲かる値まで下げる（K-57 を読まず 5 に）",
     patches: B("game/v4/shop", "return typeof p === \"number\" && p > 0 ? p : null;", "return typeof p === \"number\" && p > 0 ? 5 : null;"),
     red: ["SH-1", "SH-3"]},
-  "sh-cap": {why: "売店で買う食材に、1日の上限を置かない",
-    patches: B("game/v4/shop", "if (!app && used + n > k_gen_1.K[\"K-57\"].saleCapPerDay)", "if (false)"),
+  "sh-cap": {why: "直す前: 売店で買う食材を、1日60個で止める",
+    patches: B("game/v4/shop", "const used = boughtToday(s, now);", "const used = boughtToday(s, now); if (!app && used + n > 60) return { why: \"limit\" };"),
     red: ["SH-3"]},
   "sh-regional": {why: "地域の素材も、基本の食材の販売値で売る",
     patches: B("game/v4/shop", "const p = sale[(0, cook_1.foodClass)(food)];", "const p = sale.basic;"),

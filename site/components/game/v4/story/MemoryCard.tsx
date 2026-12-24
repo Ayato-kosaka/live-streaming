@@ -22,6 +22,8 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { memoryArts, memoryThumb, pillarboxed, THUMB_MIN_W } from "./memoryArt";
 import { Say } from "./Talk";
+import { useReading4 } from "../ui/layer4";
+import { useTapGuard } from "./tapGuard";
 import { dateLabel, MEMORY_PHOTO, memoryHref, timeLabel, type Memory } from "./script";
 import "./memory4.css";
 
@@ -33,6 +35,10 @@ type Props = {
 
 export default function MemoryCard({ m, busy, onDone }: Props) {
   const [play, setPlay] = useState(false);
+  /* 開いているあいだ、行動の知らせ（コイン・経験値）は待つ（題と一言の真上に重なって読めなかった） */
+  useReading4();
+  /* 前の板のボタンを続けて押していた指で、見る前に閉じない（`Moment4.tsx` と同じ） */
+  const tap = useTapGuard();
   /* いま試している画（読めなければ次へ。最後の題の絵は読み込みが無い） */
   const arts = memoryArts(m);
   const [at, setAt] = useState(0);
@@ -132,7 +138,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
             {(m.links ?? []).map((l) => (
               <li key={l.href}>
                 {l.href.startsWith("/") ? (
-                  <a href={l.href}>{l.label}</a>
+                  <a href={l.href} target="_blank" rel="noopener">{l.label}</a>
                 ) : (
                   <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
                 )}
@@ -142,7 +148,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
         </figcaption>
       </figure>
       <div className="lv4-row st4-end">
-        <button type="button" className="lv4-btn is-gold" disabled={busy} onClick={onDone}>とじる</button>
+        <button type="button" className="lv4-btn is-gold" disabled={busy} onClick={() => tap() && onDone()}>とじる</button>
       </div>
     </div>
   );

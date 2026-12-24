@@ -41,7 +41,13 @@
 .hb5-lv b { font-size: 44px; line-height: 1; }
 .hb5-lvstate { display: grid; gap: 6px; min-height: 56px; align-content: center; justify-items: start; }
 .hb5-lvstate .u4-meter { width: 100%; }
+/* いちばん上の札は、中身の幅で（PC は列いっぱいに伸びていた） */
+.hb5-lvstate > .u4-done { justify-self: center; }
 .hb5-state-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
+/* まだ始めていない趣味（Lv0）: 始め方の1行（VU-24） */
+.hb5-start { display: grid; gap: 2px; margin: 0; }
+.hb5-start b { color: var(--u4-head); font-size: 15px; font-weight: 900; }
+.hb5-start span { color: rgba(91, 63, 21, 0.78); font-size: 13px; font-weight: 700; line-height: 1.45; }
 
 .hb5-gains {
   display: grid;
@@ -65,10 +71,13 @@
 .hb5-gain-art { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 18px; background: var(--u4-ground-2); }
 .hb5-gain-art > img { width: 68px; height: 68px; object-fit: contain; }
 .hb5-gain-art > img.is-shade,
-.hb5-chip > img.is-shade { filter: brightness(0) opacity(0.25); }
+.hb5-chip > img.is-shade { filter: grayscale(1) opacity(0.4); }
+/* 星は枠（80）に3つまで並ぶ。4つは2つずつ、5つは3つと2つの2段に折る（1段のままだと5つで枠の左右にはみ出した） */
+.hb5-gain-art > .u4-stars { flex-wrap: wrap; justify-content: center; gap: 2px; width: 72px; }
+.hb5-gain-art > .u4-stars:has(> :nth-child(4):last-child) { width: 48px; }
 .hb5-gain-txt { display: grid; gap: 2px; }
 .hb5-gain-what { color: var(--u4-head); font-size: 13px; font-weight: 900; }
-.hb5-gain-label { color: var(--u4-ink); font-size: 16px; font-weight: 900; line-height: 1.35; }
+.hb5-gain-label { color: var(--u4-ink); font-size: 16px; font-weight: 900; line-height: 1.35; word-break: auto-phrase; }
 
 .hb5-ladder { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hb5-step {
@@ -87,14 +96,20 @@
 .hb5-step.is-later .hb5-chips { opacity: 0.6; }
 .hb5-step-lv { color: var(--u4-head); font-size: 13px; font-weight: 900; text-align: center; }
 .hb5-step-lv b { font-size: 20px; }
+.hb5-step-lv.is-span b { display: block; font-size: 16px; line-height: 1.2; white-space: nowrap; }
 .hb5-step-st { display: flex; justify-content: center; }
 .hb5-step-st .u4-done { font-size: 13px; }
 .hb5-next { padding: 4px 12px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 14px; font-weight: 900; }
+.hb5-opened { color: var(--u4-main); font-size: 14px; font-weight: 900; }
 .hb5-later { color: var(--u4-ink); font-size: 13px; font-weight: 800; opacity: 0.7; }
 .hb5-chips { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
-.hb5-chips.is-none { color: var(--u4-ink); opacity: 0.4; font-weight: 800; }
-.hb5-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; }
-.hb5-chip > img { flex: none; width: 28px; height: 28px; object-fit: contain; }
+.hb5-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+/* 伸びる能力の図（能力ごとに違う形。色は役割の主の色） */
+.hb5-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--u4-ground-2); color: var(--u4-main); }
+.hb5-gain-art > .hb5-mark { width: 72px; height: 72px; background: none; }
+.hb5-step.is-later .hb5-mark, .hb5-step.is-next .hb5-mark { background: rgba(0, 96, 128, 0.1); }
+.hb5-chip > img { flex: none; width: 36px; height: 36px; object-fit: contain; }
+.hb5-chip-where { display: block; color: var(--u4-head); font-size: 11px; font-weight: 800; }
 
 /* ---------------------------------------------------------------- 図鑑（VU-22） */
 
@@ -113,19 +128,28 @@
   font-weight: 800;
   line-height: 1.3;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.hb5-cell-name.is-shadow { opacity: 0.45; }
+@media (max-width: 379px) { .hb5-cell-name { font-size: 12px; } }
+/* 名前は3行まで（切れ目は `ItemCell4.tsx` の `brName4`）。題が配信の題のままの長い料理（「あやとの◯◯」）が「あやとの…」で切れて、どれも同じ名前に見えた */
+.hb5-cell-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.hb5-cell-name.is-how { display: block; color: #7a5a26; font-size: 12px; line-height: 1.25; }
+.hb5-how-part { display: inline-block; }
 .hb5-groups { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .hb5-group { padding: 10px; border-radius: 18px; background: var(--u4-ground-2); }
 .hb5-group-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 8px; font-size: 16px; }
 .hb5-group-h b { color: var(--u4-ink); font-weight: 900; }
 .hb5-group-h span { color: var(--u4-head); font-size: 14px; font-weight: 900; }
-.hb5-group.is-shadow .hb5-group-h b { opacity: 0.45; }
+.hb5-group.is-shadow .hb5-group-h b { opacity: 0.7; }
 .hb5-group .u4-cell { background: #fff; }
 .hb5-petrow { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: start; gap: 10px; }
 .hb5-grid.is-one { grid-template-columns: 1fr; }
+/* PC の8列（`ui4.css` の `.is-wide .u4-grid`）が、子1匹だけの格子にも効いて、絵が 11px に縮んでいた */
+/* 組の中は、どの幅でも4つ並び（組が2列に並ぶ PC で8列にすると、マスが小さくなりすぎる） */
+.u4-full.is-wide .hb5-group .hb5-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.u4-full.is-wide .hb5-group .hb5-grid.is-one { grid-template-columns: 1fr; }
 .hb5-tricks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hb5-tricks > li {
   padding: 6px 12px;
@@ -138,6 +162,33 @@
 }
 .hb5-tricks > li.is-shadow { background: transparent; opacity: 0.5; }
 .hb5-tricks.is-big { justify-content: center; }
+.hb5-tricks-n { margin: 0; align-self: center; color: var(--u4-ink); font-size: 14px; font-weight: 800; opacity: 0.75; }
+/* まだのもの: 名前の分かるものは淡い絵、分からないものは手に入れ方ごとの1枚（線の絵・残りの数・手に入れ方） */
+.u4-cell.is-dark { background: rgba(122, 90, 38, 0.07); box-shadow: inset 0 0 0 2px rgba(122, 90, 38, 0.14); cursor: default; }
+.u4-cell.is-dark > img { filter: grayscale(0.75) opacity(0.5); }
+.hb5-h.is-dark { margin-top: 18px; }
+.hb5-h.is-dark > small { margin-left: 10px; color: #7a5a26; font-size: 14px; font-weight: 800; }
+.hb5-cell-name.is-how { margin-top: 1px; }
+/* まだ1つも載っていない図鑑（手に入る所の絵を大きく） */
+.hb5-first { display: grid; justify-items: center; margin-top: 10px; padding: 0 0 18px; overflow: hidden; border-radius: 22px; background: linear-gradient(180deg, #e3f3fb 0%, #f4f6ea 54%, var(--u4-ground-2) 100%); }
+.hb5-first-art { display: grid; place-items: end center; width: 100%; height: 210px; background: radial-gradient(ellipse 50% 12% at 50% 93%, rgba(91, 63, 21, 0.16), transparent 70%); }
+.hb5-first-art > img { width: auto; height: auto; max-width: 82%; max-height: 184px; margin-bottom: 8px; object-fit: contain; }
+.hb5-first > p { display: grid; justify-items: center; gap: 4px; margin: 12px 0 0; }
+.hb5-first b { color: var(--u4-head); font-size: 20px; font-weight: 900; }
+.hb5-first span { font-size: 15px; font-weight: 800; }
+.hb5-rest { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 134px), 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.hb5-rest > li { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; border-radius: 14px; background: rgba(122, 90, 38, 0.07); color: #7a5a26; }
+.hb5-rest > li > svg { flex: none; width: 44px; height: 44px; opacity: 0.8; }
+.hb5-rest > li > span { display: grid; gap: 1px; min-width: 0; }
+.hb5-rest b { color: var(--u4-ink); font-size: 16px; font-weight: 900; line-height: 1.25; }
+.hb5-rest small { font-size: 12px; font-weight: 800; line-height: 1.3; }
+.hb5-group .hb5-rest > li { background: rgba(255, 255, 255, 0.6); padding: 6px 8px; gap: 8px; }
+.hb5-group .hb5-rest > li > svg { width: 34px; height: 34px; }
+.hb5-group-h > img { align-self: center; width: 40px; height: 40px; object-fit: contain; }
+.hb5-group-h > b { flex: 1 1 auto; }
+.hb5-group.is-shadow .hb5-group-h > img { filter: grayscale(0.75) opacity(0.55); }
+.u4-cell.is-unknown { background: rgba(122, 90, 38, 0.07); box-shadow: inset 0 0 0 2px rgba(122, 90, 38, 0.14); color: rgba(122, 90, 38, 0.55); cursor: default; }
+.u4-cell.is-unknown > svg { width: 62%; height: 62%; }
 
 .hb5-detail { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .hb5-detail .bg5-big.is-photo { overflow: hidden; }
@@ -191,6 +242,8 @@
 }
 .hb5-qnext-art { display: grid; place-items: center; flex: none; width: 88px; height: 88px; border-radius: 16px; background: var(--u4-ground-2); }
 .hb5-qnext-art > img { max-width: 80px; max-height: 80px; object-fit: contain; }
+.hb5-qnext-art[data-look="desk"] { overflow: hidden; }
+.hb5-qnext-art[data-look="desk"] > img { width: 80px; height: 90px; max-width: none; max-height: none; transform: translate(-39px, -28px) scale(2.5); }
 .hb5-qnext-name { color: var(--u4-ink); font-size: 18px; font-weight: 900; }
 .hb5-needs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .hb5-needs > li {
@@ -208,7 +261,9 @@
 .hb5-qmeter { padding: 0 4px; }
 .hb5-qmeter .u4-meter { width: 100%; }
 .hb5-qwait { margin: 0; color: var(--u4-ink); font-size: 15px; font-weight: 700; }
-.hb5-qall { display: flex; justify-content: center; margin: 24px 0 0; }
+.hb5-qall { display: grid; justify-items: center; gap: 12px; margin: 20px 0 0; text-align: center; }
+.hb5-qall > img { width: min(60%, 220px); height: 150px; object-fit: contain; }
+.hb5-qall > p { margin: 0; font-size: 16px; font-weight: 800; }
 
 /* ---------------------------------------------------------------- お世話（ペット） */
 
@@ -249,7 +304,9 @@
   .hb5-lvstate { width: 100%; justify-items: stretch; }
   .hb5-step { padding-top: 12px; padding-bottom: 12px; }
   .hb5-chip { font-size: 14px; }
-  .hb5-chip > img { width: 36px; height: 36px; }
+  .hb5-chip > img { width: 44px; height: 44px; }
+  .hb5-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb5-petrow { grid-template-columns: 112px minmax(0, 1fr); }
   .hb5-quest { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 0 32px; align-items: start; }
   .hb5-quest > .hb5-qhead { grid-column: 1; grid-row: 1 / span 3; flex-direction: column; text-align: center; padding: 28px 24px; }
   .hb5-quest > .hb5-qhead .hb5-qhead-art { width: 160px; height: 160px; }
@@ -258,3 +315,13 @@
   .hb5-quest > .hb5-sec:first-of-type { margin-top: 0; }
   .hb5-pets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 布をかぶった名所の外し方の1行（島クエストの札。決定の記録 0105） */
+.hb5-qveil { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 14px; font-weight: 800; line-height: 1.45; }
+
+/* 写真の品（料理・名所）は縦長・横長のまま来るので、角丸の正方形に切りそろえる（絵の品は今のまま。2026-12-22） */
+.hb5-gain-art > img.is-photo { object-fit: cover; border-radius: 14px; }
+.hb5-chip > img.is-photo { object-fit: cover; border-radius: 9px; }
+
+/* 次に使う所の1行（VU-94。図鑑の詳しい板） */
+.hb5-where { margin: 4px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; }

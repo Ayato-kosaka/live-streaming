@@ -12,8 +12,10 @@
  * - 動きを減らす設定の人には、はじめから全文を出す
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gameSize } from "../../art";
+import { useReading4 } from "../ui/layer4";
+import { phrases4 } from "../ui/phrase4";
 import { ISLE_WORDS, NPCS, type Line, type Who } from "./script";
 
 /** 人物の表の1行のうち、顔を切り出すのに読む所（`face` は [左, 上, 一辺]。元の絵の px） */
@@ -50,20 +52,39 @@ export function Face({ who, size = 56 }: { who: Who; size?: number }) {
 }
 
 /**
- * 台詞の字を、強調の語（`em`）で切って並べる。`upto` 字までだけ出す（1字ずつ出すとき）。
+ * 台詞の字を、語の塊（`phrase4.tsx`）と強調の語（`em`）で切って並べる。`upto` 字までだけ見せる（1字ずつ出すとき）。
+ * **まだ見せない字も、見えない姿で先に置く。** 行の数と折れる所がはじめから決まり、行が増えるたびに字が上へ跳ねない
+ * （レビュー 2026-12-23・記録 #425）
  * @param line 台詞
  * @param upto 出す字の数（省くと全部）
  * @return 字と強調
  */
 export function Words({ line, upto }: { line: Line; upto?: number }) {
-  const parts = splitEm(line.text, line.em ?? []);
+  const show = upto ?? line.text.length;
+  /* 強調の語の切れ目 */
+  const ems: { from: number; to: number }[] = [];
+  let at = 0;
+  for (const p of splitEm(line.text, line.em ?? [])) {
+    if (p.em) ems.push({ from: at, to: at + p.text.length });
+    at += p.text.length;
+  }
   const out: ReactNode[] = [];
-  let left = upto ?? line.text.length;
-  for (const [i, p] of parts.entries()) {
-    if (left <= 0) break;
-    const t = p.text.slice(0, left);
-    left -= t.length;
-    out.push(p.em ? <em key={i} className="st4-em">{t}</em> : <span key={i}>{t}</span>);
+  let from = 0;
+  for (const p of phrases4(line.text)) {
+    const to = from + p.length;
+    /* 塊の中の切れ目: 強調の語のはじめと終わり・見せる字の終わり */
+    const cuts = [...new Set([from, to, show, ...ems.flatMap((e) => [e.from, e.to])])].filter((c) => c >= from && c <= to).sort((a, b) => a - b);
+    out.push(
+      <span key={from} className={[...p].length <= 13 ? "u4-ph" : undefined}>
+        {cuts.slice(1).map((c, i) => {
+          const a = cuts[i];
+          const t = line.text.slice(a, c);
+          const cls = [ems.some((e) => a >= e.from && c <= e.to) ? "st4-em" : "", a >= show ? "is-yet" : ""].filter(Boolean).join(" ");
+          return cls.startsWith("st4-em") ? <em key={a} className={cls}>{t}</em> : <span key={a} className={cls || undefined}>{t}</span>;
+        })}
+      </span>,
+    );
+    from = to;
   }
   return <>{out}</>;
 }
@@ -133,12 +154,16 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
   onSkip: (() => void) | null;
   end?: ReactNode;
 }) {
+  useReading4();
   const npc = NPCS[line.who];
   const len = line.text.length;
   const [n, setN] = useState(() => (reducedMotion() ? len : 0));
+  const from = useRef(0);
   useEffect(() => {
     if (n >= len) return;
-    const t = window.setTimeout(() => setN((x) => Math.min(len, x + 1)), TYPE_MS);
+    /* 出始めてからの時間で字の数を決める。1回に1字ずつ足すと、混んだ端末では遅れたぶんが積もり、20字に8秒かかった */
+    from.current ||= performance.now();
+    const t = window.setTimeout(() => setN((x) => Math.min(len, Math.max(x + 1, Math.floor((performance.now() - from.current) / TYPE_MS)))), TYPE_MS);
     return () => window.clearTimeout(t);
   }, [n, len]);
   const full = n >= len;
@@ -157,8 +182,9 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
           </button>
         ) : null}
       </div>
-      {/* 本文の箱そのものが押せるもの（Enter・Space でも押せるよう、板の金のボタンとして数える） */}
-      <button type="button" className="st4-talk-text is-gold" onClick={press} aria-label={full ? ISLE_WORDS.next : line.text}>
+      {/* 本文の箱そのものが押せるもの（Enter・Space でも押せるよう、板の金のボタンとして数える）。押すのは送りだけなので、続けて
+          押した指をいつでも読む（`data-quick4`。`ui/tap4.ts`） */}
+      <button type="button" className="st4-talk-text is-gold" data-quick4="" onClick={press} aria-label={full ? ISLE_WORDS.next : line.text}>
         <span className="st4-talk-words">
           <Words line={line} upto={n} />
         </span>

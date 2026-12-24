@@ -4,7 +4,7 @@
  * V-C04-7、物語の仕様 VS-19 表4-0。決定の記録 0092）。
  *
  * - クッキング: レシピ（章が渡すレシピを除く）。並ぶ幅はクッキングの習熟度（いまの
- *   G-113 の形。`cook.ts` の `shelf`）。値段は K-33 の `byTier`。買うと
+ *   G-113 の形。`cook.ts` の `shelf`）と、材料の採れる街に届く旅歩きのレベル。値段は K-33 の `byTier`。買うと
  *   `recipe:<料理>` の物語
  * - 旅歩き: 行き先の街（章が渡す頭の都市を除く）。並ぶ幅は旅歩きの習熟度（K-25 の
  *   `cities`）。値段は K-33 の `trip`（都市の並びの順）。買うと `trip:<都市>` の物語
@@ -20,10 +20,17 @@
  */
 
 import {PETS} from "../rules.gen";
-import {CHAPTER_ITEMS4, CITIES4} from "./content4";
-import {RECIPES4, recipePrice4, shelf} from "./cook";
+import {CHAPTER_ITEMS4, CITIES4, type City4} from "./content4";
+import {
+  RECIPES4,
+  recipePrice4,
+  recipeTravel4,
+  shelf,
+  type Recipe4,
+} from "./cook";
 import {
   RARITY4,
+  STREETS4,
   gourmetLevel,
   servable,
   streetOf,
@@ -34,6 +41,7 @@ import {
   itemDone4,
   itemStarted4,
   type ItemKind4,
+  startedItems4,
   shelfReady4,
   startItem4,
   storyId4,
@@ -42,7 +50,7 @@ import {K} from "./k.gen";
 import {type World4} from "./level";
 import {hobbyLevel4} from "./mastery";
 import {builtOf, landmarks4} from "./photo";
-import {QUIZ_DISHES4} from "./quiz.gen";
+import {QUIZ_DISHES4, type QuizDish4} from "./quiz.gen";
 import {type Life4} from "./shape";
 import {cityLevel, cityOwned4} from "./travel";
 
@@ -88,25 +96,192 @@ export function tripShelf4(s: Life4): TripShelf4[] {
       price: tripPrice4(i)}));
 }
 
-/** 美食家の棚の1つ */
+/** 美食家の料理の表の1行（レシピ屋に並ぶ料理と、章が渡す料理） */
+export type DishRow4 = {d: QuizDish4; rarity: Rarity4; level: number;
+  price: number; street: string; chapter: boolean};
+
+/**
+ * **美食家の料理の表**（飲食店街に出る料理の全部。出会える習熟度は K-37 の `unlockLv`。V-C04-4・V-C04-7）。
+ * レシピ屋の美食家の棚（`dishShelf4`）と、美食家の画面の「レベルごとに増えるもの」（`hobbyview.ts` の
+ * `gourmetAt`）は、どちらもこの1本から作る（2026-12-21 の指摘: 画面の Lv1 に「？？？」が4つ並ぶのに、棚には1品も無かった）。
+ * 飲食店街に入らない料理・問いの在庫が下限に届かない料理（V-C05-8）は入れない。章が渡す料理（`CHAPTER_ITEMS4`）は
+ * `chapter` の印を付けて入れる（棚には並べない。V-C03-7）。
+ * @return {DishRow4[]} 並び（出会える習熟度の低い順、同じなら表の順）
+ */
+export function dishTable4(): DishRow4[] {
+  if (!DISH_TABLE4) DISH_TABLE4 = buildDishTable4();
+  return DISH_TABLE4;
+}
+
+/** 料理の表の控え（表と在庫は動かないので1回だけ組む。梯子はレベルごとに読む） */
+let DISH_TABLE4: DishRow4[] | null = null;
+
+/**
+ * 料理の表を組む（`dishTable4` が1回だけ呼ぶ）。
+ * @return {DishRow4[]} 並び
+ */
+function buildDishTable4(): DishRow4[] {
+  const need = K["K-37"].unlockLv as Readonly<Record<Rarity4, number>>;
+  const out: (DishRow4 & {i: number})[] = [];
+  QUIZ_DISHES4.forEach((d, i) => {
+    const r = RARITY4[d.id];
+    const st = streetOf(d);
+    if (!r || !st || !servable(d.id)) return;
+    out.push({d, i, rarity: r, level: need[r], price: dishPrice4(r),
+      street: st.id, chapter: chapterGiven4({kind: "dish", id: d.id})});
+  });
+  return out.sort((a, b) => a.level - b.level || a.i - b.i)
+    .map((x) => ({d: x.d, rarity: x.rarity, level: x.level, price: x.price,
+      street: x.street, chapter: x.chapter}));
+}
+
+/**
+ * 料理1つの、本人から見た在りか（`Where4`。美食家の画面の「増えるもの」に、どこで手に入るかを添える）。
+ * @param {Life4} s 書類
+ * @param {DishRow4} row 表の1行
+ * @param {number} lv 美食家の習熟度
+ * @return {Where4} 在りか
+ */
+export function dishWhere4(s: Life4, row: DishRow4, lv: number): Where4 {
+  const story = storyId4("dish", row.d.id);
+  if (itemDone4(s, story)) return "done";
+  if (itemStarted4(s, story)) return "story";
+  if (row.chapter) return "chapter";
+  return row.level <= lv && shelfReady4(s, story) ? "shelf" : "later";
+}
+
+/**
+ * レシピ屋で買う中身1つの、本人から見た在りか。趣味の画面の「増えるもの」が、レベルが上がっただけで手に入ったように
+ * 言わないために添える（買うまで使えないものに「済み」と出て、もらえていない不具合に見えた。2026-12-22 の点検）。
+ * - `done`: 持っている（物語を終えた・章が渡した）
+ * - `story`: 買って、物語のとちゅう
+ * - `chapter`: 章の物語で受け取る（レシピ屋には並ばない）
+ * - `shelf`: いまレシピ屋に並んでいる
+ * - `wait`: その趣味のレベルは届いたが、まだ並ばない（材料の採れる街に旅歩きのレベルが届いていない・
+ *   前の物語を待つ）
+ * - `later`: その趣味のレベルが上がるとレシピ屋に並ぶ
+ */
+export type Where4 = "done" | "story" | "chapter" | "shelf" | "wait" | "later";
+
+/** レシピ1つの在りか（`travel` は、旅歩きのレベルが足りないときの、要るレベル） */
+export type RecipeWhere4 = {where: Where4; travel?: number};
+
+/**
+ * レシピ1つの在りか。旅歩きのレベルが足りないときは、要るレベルを `travel` に添える。
+ * @param {Life4} s 書類
+ * @param {Recipe4} r レシピ
+ * @param {number} lv クッキングの習熟度（始めていなければ 0）
+ * @return {RecipeWhere4} 在りか
+ */
+export function recipeWhere4(
+  s: Life4,
+  r: Recipe4,
+  lv: number,
+): RecipeWhere4 {
+  const story = storyId4("recipe", r.id);
+  if ((s.recipes ?? []).includes(r.id) || itemDone4(s, story)) {
+    return {where: "done"};
+  }
+  if (itemStarted4(s, story)) return {where: "story"};
+  if (r.story) return {where: "chapter"};
+  const need = recipeTravel4(r);
+  const far = need > hobbyLevel4(s, "travel");
+  const where: Where4 = r.tier > lv ? "later" :
+    far || !shelfReady4(s, story) ? "wait" : "shelf";
+  return far ? {where, travel: need} : {where};
+}
+
+/**
+ * 行き先1つの在りか（章が渡す頭の都市は、はじめから `done`。`cityOwned4`）。
+ * @param {Life4} s 書類
+ * @param {number} i 都市の並びの番号
+ * @param {number} lv 旅歩きの習熟度（始めていなければ 0）
+ * @return {Where4} 在りか
+ */
+export function tripWhere4(s: Life4, i: number, lv: number): Where4 {
+  const id = CITIES4[i].id;
+  if (cityOwned4(s, id)) return "done";
+  const story = storyId4("trip", id);
+  if (itemStarted4(s, story)) return "story";
+  return cityLevel(i) > lv ? "later" : shelfReady4(s, story) ? "shelf" : "wait";
+}
+
+/**
+ * 食材の採れる街と、本人がそこへ行けるか。`where` は、行ける街なら無し。行けない街なら、その行き先の在りか
+ * （`tripWhere4`。`shelf` はレシピ屋で買える・`story` は買ってお話のとちゅう・`later` は旅歩きのレベルがまだ）
+ */
+export type FoodCity4 = {city: string; name: string; level: number;
+  where?: Where4};
+
+/**
+ * **その食材を採りに行く街**（採れる街のうち、もう行ける街。無ければ、いちばん早く行けるようになる街）。レベルだけを見て
+ * 「◯◯への旅で持ち帰る」と案内すると、行き先をまだ買っていない人が乗り場の鍵で止まる（2026-12-22 の点検）。
+ * @param {Life4} s 書類
+ * @param {string} food 食材
+ * @return {FoodCity4 | null} 街（どの街でも採れない食材は null）
+ */
+export function foodCity4(s: Life4, food: string): FoodCity4 | null {
+  const lv = hobbyLevel4(s, "travel");
+  const at = CITIES4.map((c: City4, i) => ({c, i, level: cityLevel(i)}))
+    .filter(({c}) => c.regional.includes(food))
+    .sort((a, b) => a.level - b.level || a.i - b.i);
+  if (!at.length) return null;
+  const can = at.find(({c, level}) => level <= lv && cityOwned4(s, c.id));
+  const {c, i, level} = can ?? at[0];
+  return {city: c.id, name: c.name, level,
+    ...(can ? {} : {where: tripWhere4(s, i, lv)})};
+}
+
+/**
+ * 美食家の棚の1つ（`photo` は料理の写真。画面の絵はこれを使う。`street` はその料理の出る飲食店街の名前。
+ * 買う前と買った直後に「どこの店で食べられるか」を出す）
+ */
 export type DishShelf4 = {id: string; name: string; city: string;
-  rarity: Rarity4; level: number; price: number};
+  rarity: Rarity4; level: number; price: number; photo: string;
+  street: string};
+
+/** 買って、まだ受け取っていない料理1つ */
+export type DishBought4 = {id: string; name: string; photo: string;
+  street: string};
+
+/**
+ * 飲食店街の名前（表に無ければ空の字）。
+ * @param {string} id 飲食店街
+ * @return {string} 名前
+ */
+const streetName4 = (id: string): string =>
+  STREETS4.find((x) => x.id === id)?.name ?? "";
 
 /**
  * **美食家の棚**（あやとが配信で食べた料理。並ぶ幅は美食家の習熟度 K-37 の `unlockLv`。V-C04-4・V-C04-7）。
- * 飲食店街に入らない料理・問いの在庫が下限に届かない料理（V-C05-8）は並べない。
+ * 料理の表（`dishTable4`）のうち、在りかが `shelf` のものだけ。
  * @param {Life4} s 書類
  * @return {DishShelf4[]} 並び（出会える習熟度の低い順、同じなら表の順）
  */
 export function dishShelf4(s: Life4): DishShelf4[] {
   const lv = gourmetLevel(s);
-  const need = K["K-37"].unlockLv as Readonly<Record<Rarity4, number>>;
-  return QUIZ_DISHES4.map((d, i) => ({d, i, r: RARITY4[d.id]}))
-    .filter(({d, r}) => !!r && need[r] <= lv && !!streetOf(d) &&
-      servable(d.id) && shelfReady4(s, storyId4("dish", d.id)))
-    .sort((a, b) => need[a.r] - need[b.r] || a.i - b.i)
-    .map(({d, r}) => ({id: d.id, name: d.name, city: d.city, rarity: r,
-      level: need[r], price: dishPrice4(r)}));
+  return dishTable4().filter((row) => dishWhere4(s, row, lv) === "shelf")
+    .map(({d, rarity, level, price, street}) => ({id: d.id, name: d.name,
+      city: d.city, rarity, level, price, photo: d.photo,
+      street: streetName4(street)}));
+}
+
+/**
+ * **買って、まだ受け取っていない料理**（レシピ屋の「準備中」の行の名前と絵。VU-61 の注）。
+ * @param {Life4} s 書類
+ * @return {DishBought4[]} 買った順
+ */
+export function dishBought4(s: Life4): DishBought4[] {
+  const out: DishBought4[] = [];
+  for (const story of startedItems4(s)) {
+    if (!story.startsWith("dish:") || itemDone4(s, story)) continue;
+    const d = QUIZ_DISHES4.find((x) => `dish:${x.id}` === story);
+    if (d) {
+      out.push({id: d.id, name: d.name, photo: d.photo,
+        street: streetName4(streetOf(d)?.id ?? "")});
+    }
+  }
+  return out;
 }
 
 /* ======================================================= 物語の一覧 */
@@ -215,6 +390,8 @@ export type ShelfView4 = {
   cook: {id: string; level: number; price: number}[];
   travel: TripShelf4[];
   gourmet: DishShelf4[];
+  /** 買って、まだ受け取っていない料理（名前と絵。準備中の行） */
+  gourmetBought: DishBought4[];
 };
 
 /**
@@ -228,5 +405,6 @@ export function shelfView4(s: Life4): ShelfView4 {
       ({id: r.id, level: r.tier, price: recipePrice4(r)})) : [],
     travel: s.hobbies?.travel ? tripShelf4(s) : [],
     gourmet: s.hobbies?.gourmet ? dishShelf4(s) : [],
+    gourmetBought: s.hobbies?.gourmet ? dishBought4(s) : [],
   };
 }

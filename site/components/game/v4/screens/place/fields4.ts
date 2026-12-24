@@ -29,6 +29,20 @@ export type Dish4 = {
   rarity: "common" | "uncommon" | "rare";
 };
 
+/** 持っている料理1つ（口の `gourmet.dishes`。どの通りの店で食べられるかと、いまの様子） */
+export type OwnDish4 = {
+  id: string;
+  name: string;
+  photo: string;
+  street: string;
+  streetName: string;
+  eaten: boolean;
+  /** いま出ている席（出ていなければ null） */
+  seat: number | null;
+  /** 席がどれも使ったあとなら、次に空く時刻 */
+  backAt: number | null;
+};
+
 /** 1問（口は字だけを返す） */
 export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: string[] };
 
@@ -42,6 +56,8 @@ export type Eatery4View = {
     name: string;
     seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null }[];
   }[];
+  /** 持っている料理（前の口は返さない） */
+  dishes?: OwnDish4[];
   play: {
     id: string;
     dish: Dish4 & { intro: string; memory: string };
@@ -110,6 +126,8 @@ export type PetHouse4View = {
   open: boolean;
   cap: number;
   have: number;
+  /** 次に飼える数が増えるペットのレベル（もう増えなければ null） */
+  capAt?: number | null;
   /** 次に迎えるコイン（いまは迎えられなければ null） */
   price: number | null;
   shop: { id: string; name: string; from: string; art: string; adopted: boolean }[];
@@ -128,6 +146,17 @@ export type MediaRef4 = { photo: string; card: boolean; v: string; date: string;
 /** 素材1つ */
 export type Line4 = { key: string; kind: "video" | "photo"; name: string; star: number; media?: MediaRef4 | null };
 
+/** ショートの案の付箋の特典（`studio.ts` の `EditView4` の `tip`。V-A06-4） */
+export type Fusen4View = {
+  /** 今日、特典の付いた付箋の数（1日 `perDay` 回まで） */
+  today: number;
+  perDay: number;
+  /** 編集所が空のときに貼って、取っておいてある1回があるか */
+  held: boolean;
+  /** 特典で仕上がって、まだ受け取っていない分 */
+  swept: { at: number; n: number } | null;
+};
+
 export type EditRoom4View = {
   /** 列に入れておける数と、いま入っている数 */
   cap: number;
@@ -138,6 +167,7 @@ export type EditRoom4View = {
   lastAt: number | null;
   done: { n: number; coins: number; items: (Line4 & { n: number; coins: number })[] };
   media: (Line4 & { n: number })[];
+  tip: Fusen4View;
 };
 
 export const editRoomOf = (v: View4) => (v as View4 & { edit?: EditRoom4View }).edit;

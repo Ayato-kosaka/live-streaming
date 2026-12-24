@@ -1,0 +1,98 @@
+# 一歩ごとの思い出（物語の仕様 docs/island-game-v4-story.md VS-4-1・決定の記録 0110）の元の表。ここを直して、道具で焼く:
+#   python3 tools/game/story/moments.py          台本（site/components/game/v4/story/moments.data.ts）を焼く
+#   python3 tools/game/story/moments.py --photos 写真（site/public/game/album/ と、memory_photos.tsv の分）を切り直す
+# 鍵: 手順の id。同じ手順をいくつもの物語が使うときは <物語の id>|<手順の id>
+# 秒: 配信の文字起こし（streams/）でその出来事が話されている所。facts.json の行の頭か、文字起こしの行の頭
+# 一言: あやとの言葉。文字起こしに一字一句あるものだけ。無ければ空ける
+# 写真: card:<日>_<写真の id>（公開のあやと島カード）か stream:<動画>.<コマ>（配信の画面）。視聴者さんの名前・チャット・顔が写らないもの
+# 焦点: 5:4 に切るときの縦の中心か、横,縦 の中心（0〜1）。寄り: 1 より大きいと寄って切る
+鍵	日付	場所	題	文1	文2	一言	動画	秒	写真	焦点	寄り
+talk:nextlevel.c1end	2026-09-28	アルバニア・ティラナ	1泊1400円の宿	アルバニアで最初に泊まったのは、1泊1400円ぐらいのホステルでした。	着いたその日に、まず3泊することにしています。		zjHZucyfrq8	600	stream:zjHZucyfrq8.maxres3	0.44	1.0
+k77:pick	2026-11-13	ブルガリア・ソフィア	青空の市場で買い出し	目当ての「女性市場」に着きました。	ドライフルーツやスパイスが、量り売りでずらりと並んでいたそうです。		jnKVIXn4qQs	1175	card:2026-11-13_CsBbDZ8gJpn2tQeXi1bs	0.62	1.0
+k77:shake	2026-10-20	北マケドニア・スコピエ	まっ赤になった並木	3日前は3割ほどだった並木の色づきが、この日はほぼまっ赤でした。	カメラを向けると、紅葉が黒くなってなかなか映りません。		DNLVmUpew48	4770	card:2026-10-20_nXIoLQUDB7Mu5aQ65EY3	0.35	1.0
+k77:cook	2026-09-29	アルバニア・ティラナ	台所があれば、十分	この宿には台所があって、シャワーからはお湯が出ました。	コンロの火も付くので、これで十分だと話しています。		-XSFRIeEpSw	330	stream:-XSFRIeEpSw.maxres1	0.36	1.0
+k77:eat	2026-10-26	北マケドニア・スコピエ	最近は、毎日3人前	ピザを焼いて食べた日の話です。	最近は毎日3人前ぐらい食べていて、前の日もカレーを3人前作って1人で食べたそうです。		814E2V_257A	6370	card:2026-10-26_P6XWS7fkSXZJ7Az4HU8X	0.5	1.0
+open:book	2026-11-03	北マケドニア・スコピエ	生地を3つ、くらべる	作り方を変えて、パンを3つこねました。	写真に書きこみながらくらべて、小麦粉1kgを1日で使い切っています。		yNA44SQbYjM	930	card:2026-11-03_L5wxP71kWDKspGfqpGPX	0.45	1.0
+wear:dish	2026-10-12	アルバニア・ティラナ	バスを待つあいだの一本	乗り場で、焼いたパンにポテトを詰めたケバブを買いました。	出発まで25分しかなく、間に合うか心配しながらの一本です。	ビッグマックソースみたいな感じで美味しい	yk-by7R7iPA	3610	card:2026-10-12_1Zq233DoN191y1XGz0Mz	0.55	1.0
+talk:chef.c3end	2026-11-18	ブルガリア・ソフィア	動画を見て気づいたこと	ビリヤニを作り終えたあとに、作り方の動画を見ました。	そこで初めて、トマトを入れ忘れていたことに気づきます。		sOvaH0tBzSg	7140	card:2026-11-18_Hu8uroK3KLb1yQUt5i0S	0.5	1.0
+k77:receiveTrip	2026-10-12	アルバニア・ティラナ	つぎの国へ向かう乗り場	市バスを降りて、広いバスターミナルに着きました。	スコピエ行きを探すと、小さなミニバスだと教えてもらいます。		yk-by7R7iPA	2615	card:2026-10-12_UmZ1SC4EW7HsILH1RlLD	0.45	1.0
+k77:sellShop	2026-10-12	北マケドニア・スコピエ	ビルの中の、安い店	着いた日に、街でいちばん安いと噂のスーパーへ行きました。	100円ぐらいのチョコが並ぶ棚を見て、うれしそうです。	アルバニアより安いよ	NY9pzYrA-5o	1230	stream:NY9pzYrA-5o.maxres3	0.4	1.0
+go:market	2026-10-13	北マケドニア・スコピエ	何でも売っている市場	傘も、爪切りも、スニーカーも売っている、とても広い市場がありました。	安いダウンベストの前では、買うかどうか迷っています。		donehL4hO68	510	stream:donehL4hO68.maxres2	0.4	1.0
+k77:buyRecipe	2026-11-06	北マケドニア・スコピエ	店の味を、自分の台所で	前の日に食堂で飲んだレンズ豆のスープが、とてもおいしかったそうです。	帰ってから、さっそく自分でも作ってみました。		O2rMcC78ADg	3510	card:2026-11-05_vIkDiKD82nJqeLPkUD49	0.62	1.0
+k77:n:cook:40	2026-11-02	北マケドニア・スコピエ	焼きたてを、おすそわけ	焼き上がったパンの匂いに、おじさんがつられてやって来ました。	分けてあげると、喜んでもらえたそうです。		nRsDFgZmBqQ	5160	card:2026-11-02_ztF5wcb2mKnm1ItquWMX	0.5	1.0
+open:level	2026-11-18	ブルガリア・ソフィア	前より、うまくなった日	いちど失敗したビリヤニに、もう一度挑んだ日です。	味はしっかり染みて、前の回にくらべたら大成功でした。	すごい大成功です	sOvaH0tBzSg	6720	card:2026-11-18_ZzQN8kdAd7QPxHPjKVDm	0.4	1.0
+choose	2026-10-26	北マケドニア・スコピエ	ご飯か、景色か	旅のあいだは、ほとんど毎日自炊をしています。	お金をかけるならどちら、という話になりました。	飯よりも景色の方が大事やと思うんよ	814E2V_257A	6190	card:2026-10-26_NADst9AomiOhSBtV06rR	0.5	1.0
+go:diner	2026-10-14	北マケドニア・スコピエ	すぐに出てくる食堂	行列の食堂の席に着くと、すぐにパンが出てきました。	頼んだ料理もあっという間で、牛丼屋さんより早いと驚いています。		UQdkUSro9Ck	4080	card:2026-10-14_yHoYcDCtjqI9s9Z6cEQX	0.55	1.0
+go:tower	2026-10-15	北マケドニア・スコピエ	いちばん大きな噴水	広場に、像の立つ大きな噴水がありました。	今まで見た噴水の中で、いちばん大きいかもしれないと話しています。		CKJvprUMOgA	690	card:2026-10-15_NyAueLDpF5CO4pLNWqwj	0.4	1.0
+go:rest	2026-10-19	北マケドニア・スコピエ	キャロットケーキで、ひと休み	歩きまわった日に、カフェでひと休みしました。	キャロットケーキとコーヒーで、合わせて750円ぐらいです。	めっちゃヨーロッパ感じるわ	misSMBhPlkc	3690	card:2026-10-19_qoyVwjUKbVwTeiAOmom0	0.6	1.0
+go:edit	2026-10-04	アルバニア・ティラナ	7年使ったパソコン	7年ぐらい使ってきたパソコンが、壊れてしまいました。	画面が、1行おきに暗くなってしまったそうです。		da7K3qD5NmI	2430	stream:da7K3qD5NmI.maxres2	0.4	1.0
+k77:enqueue	2026-10-18	北マケドニア・スコピエ	撮れ高の多い一日	丘の砦と夕日と、激辛のケバブ。いろいろあった日です。	その日のふりかえりで、自分を「撮れ高モンスター」と呼んでいます。		TDArug_te90	10980	card:2026-10-18_GugKAbGMIpH8hP8dWASP	0.45	1.0
+k77:receiveEdit	2026-11-05	北マケドニア・スコピエ	地図に、映りこむ	街を歩いて撮影している、地図の会社の人を見つけました。	しばらく一緒に歩いて、映りこんでいます。	北マケドニアのGoogleマップに僕映ります	rrGvgfbFNIc	1950	card:2026-11-05_oZwb3peQMGb1EtLtTCmQ	0.45	1.0
+k77:trip2city	2026-11-21	ブルガリア・ソフィア	2分前に、出発	つぎの国へ向かうバスは、時間の2分前に走りだしました。	席は広く、窓も大きくて、とても快適だったそうです。	もう出発したよ	A_cJ9CNM0G8	4800	card:2026-11-21_66xzlrUqgzGA1zNeIOo0	0.5	1.0
+open:daily	2026-10-01	アルバニア・ティラナ	毎日23km、歩く	毎日23kmも歩くので、靴はすぐに傷んでしまいます。	つま先に穴の開いた靴の代わりを、この日に探しました。		C1dzddgQr30	4080	stream:C1dzddgQr30.maxres3	0.4	1.0
+k77:media2	2026-09-29	アルバニア・ティラナ	大きなモスクの中へ	街の大きなモスクに、入ってみました。	床いっぱいのカーペットがきれいだったと話しています。		-XSFRIeEpSw	8250	card:2026-09-29_tBw031JY3tzkTMh4sddl	0.45	1.0
+k77:sellMedia	2026-10-03	アルバニア・ティラナ	階段の上から見た夕日	大きな階段の上で、日が沈むのを待ちました。	山に隠れたあと、空が赤く染まっていきます。		hK0SwIeAxg0	11460	card:2026-10-03_cpzoBQPQ3wATVmpRWq7b	0.4	1.0
+open:buffs	2026-10-21	北マケドニア・スコピエ	棚の写真を、AIに見せる	店の棚で、ドライイーストが見つかりません。	スマホで写真を撮ってAIに見せ、どんな小袋で、どのあたりにあるかを教わりました。		0upPnKMc5po	4260	stream:0upPnKMc5po.maxres1	0.42	1.0
+k77:cook2	2026-11-27	ルーマニア・ブカレスト	初めてのクスクス	クスクスを作るのは、この日が初めてです。	苦労しながらも、トマトのスープと一緒においしく食べました。	大成功やな	9znUNPkikBQ	7710	card:2026-11-27_6WGrG8qgMixV47we2RJY	0.5	1.0
+go:store	2026-11-01	北マケドニア・スコピエ	猫のおやつを選ぶ	店で、猫にあげるおやつを探しました。	75円のものと100円ぐらいのものが並び、ドイツのものに決めています。		EKTCLeoiQMA	3960	stream:EKTCLeoiQMA.maxres3	0.48	1.0
+go:diner-back	2026-11-05	北マケドニア・スコピエ	裏通りの、いちばん奥	目当ての店は、旧市街の裏通りの奥にありました。	入口が分かりにくくて、路地をうろうろしています。		rrGvgfbFNIc	2280	card:2026-11-05_IOsm2pUZ9kJ3Cm0Fxrzr	0.5	1.0
+go:petshop	2026-11-01	北マケドニア・スコピエ	猫を好きになりたい	動物が得意ではないあやとが、野良猫に会いに行くと決めた日です。	雨の中を、猫を探して歩きました。	野良猫好きになりたいよ	EKTCLeoiQMA	3330	stream:EKTCLeoiQMA.maxres2	0.4	1.0
+k77:adoptPet	2026-11-05	北マケドニア・スコピエ	猫が、ほしくなった日	兄弟の野良猫におやつをあげた帰り道です。	すっかり、猫がほしくなっていました。	欲しいな	rrGvgfbFNIc	7020	stream:rrGvgfbFNIc.maxres1	0.42	1.0
+k77:petCare	2026-11-01	北マケドニア・スコピエ	台所の椅子にいた猫	前に泊まった宿の台所で、猫が椅子に寝そべっていました。	どいてもらおうとしつこくしたら、猫パンチをされたそうです。		EKTCLeoiQMA	5710	stream:EKTCLeoiQMA.maxresdefault	0.4	1.0
+wear:pet	2026-11-01	北マケドニア・スコピエ	にゃんこマスターを目指して	雨の中で猫を探しながら、口ずさんだ一言です。	この日は、猫のたまり場に1匹もいませんでした。	僕はにゃんこマスターになります	EKTCLeoiQMA	4715	stream:EKTCLeoiQMA.maxres1	0.4	1.0
+recipe:hottarakashi-bread|go:market	2026-10-29	北マケドニア・スコピエ	ディスカウントスーパーへ	ほったらかしパンの買い出しです。	にんにくは傷んだものもあるので、色をよく見て選びます。	明らかに色がおかしいやん	urwD3EmjTxs	795	stream:urwD3EmjTxs.maxres3	0.45	1.0
+own:flour:2	2026-10-29	北マケドニア・スコピエ	強力粉は、1kgで75円	強力粉を買いました。1kgで75円ぐらいです。	袋から粉が漏れていないか、確かめてから選んでいます。		urwD3EmjTxs	1290	stream:urwD3EmjTxs.maxres2	0.5	1.0
+recipe:hottarakashi-bread|go:kitchen	2026-10-29	北マケドニア・スコピエ	200度を超えないと点かない	宿のオーブンには、くせがありました。	200度を超えないと、電源が点かないのです。		urwD3EmjTxs	6990	stream:urwD3EmjTxs.maxresdefault	0.5	1.0
+quiz:water	2026-11-18	ブルガリア・ソフィア	コップ1杯に、水1杯	お米を炊いた日も、はかりの代わりはコップでした。	お米をコップ1杯に、水もコップ1杯。1対1で合わせます。		sOvaH0tBzSg	975	stream:sOvaH0tBzSg.maxres2	0.41	1.0
+tap:knead	2026-10-30	北マケドニア・スコピエ	こねすぎて、ガムみたい	オリーブ入りの生地を、こねすぎてしまいました。	ガムのようにのびて、台所がベタベタになったそうです。		C_AABuDPw1c	1230	stream:C_AABuDPw1c.maxres3	0.3	1.0
+wait:ferment	2026-10-29	北マケドニア・スコピエ	待たずに焼いたら	生地をふくらませずに、そのまま焼いてみた日です。	味はよかったけれど、おせんべいのようになりました。		urwD3EmjTxs	7680	card:2026-10-29_pLpvVpgs1fXyfBd7Nj18	0.5	1.0
+wait:rest	2026-10-30	北マケドニア・スコピエ	生地を抱いて、寝る	寒い夜で、オリーブの生地がなかなかふくらみません。	あやとは、生地を抱きかかえて一緒に寝ることにしました。		nb2Cg9rmlM0	1410	card:2026-10-30_qDWMMlHjx7LP1eeGEwsP	0.45	1.0
+recipe:choco-cheesecake|go:market	2026-10-08	アルバニア・ティラナ	チーズ屋さんめぐり	ケーキに使うチーズを探して、街のチーズ屋さんを回りました。	1軒目も2軒目も、クリームチーズはないと言われます。		0BqO781Gq2Q	4770	stream:0BqO781Gq2Q.maxres2	0.5	1.0
+own:recipe:choco-cheesecake	2026-10-08	アルバニア・ティラナ	340円のクリームチーズ	さらに別のチーズ屋さんで、やっとクリームチーズを見つけました。	スーパーでは1000円するものが、340円だったそうです。		0BqO781Gq2Q	4980	stream:0BqO781Gq2Q.maxres3	0.5	1.0
+recipe:choco-cheesecake|go:kitchen	2026-10-09	アルバニア・ティラナ	今日は、チーズケーキの日	宿の台所で、チーズケーキを作ります。	材料をコップで混ぜるつもりでいたら、大きなボールがいると教わって慌てました。		yGEacTlskmY	1890	stream:yGEacTlskmY.maxres1	0.42	1.0
+tap:recipe:choco-cheesecake.7	2026-10-09	アルバニア・ティラナ	土台は、コーンフレーク	土台には、コーンフレークを60gぐらい入れます。	砕いて、チョコのペーストで固めて、その上にチーズの生地をのせる作戦です。		yGEacTlskmY	2700	stream:yGEacTlskmY.maxres2	0.45	1.0
+wait:recipe:choco-cheesecake.10	2026-10-09	アルバニア・ティラナ	冷やすあいだに、コーヒー	ケーキを冷やすあいだに、目の前の店へコーヒーを買いに行きました。	甘いケーキに合わせて、いちばん苦そうなものを選んでいます。		yGEacTlskmY	5790	card:2026-10-09_oYdo9TnBIIQulkdx3DC5	0.35	1.0
+recipe:chicken-cream-stew|go:market	2026-10-15	北マケドニア・スコピエ	激安スーパーで買い出し	激安のスーパーで、シチューの材料を探します。	この前食べたクッキーが、とてもおいしかったという話もしています。		CKJvprUMOgA	5400	stream:CKJvprUMOgA.maxres1	0.36	1.0
+own:recipe:chicken-cream-stew	2026-10-15	北マケドニア・スコピエ	小麦粉は、1kg	小麦粉、野菜、バター、牛乳。全部で1000円ぐらいでした。	1kgの小麦粉は、使い切らないと毎日パンの生活になりそうです。		CKJvprUMOgA	7740	stream:E2oGYjnVQSA.maxres2	0.66	1.0
+recipe:chicken-cream-stew|go:kitchen	2026-10-16	北マケドニア・スコピエ	寝坊から始まった日	この日は、朝の打ち合わせも配信も寝坊してしまいました。	15分ほど遅れて、シチュー作りが始まります。		E2oGYjnVQSA	7830	stream:E2oGYjnVQSA.maxres1	0.4	1.0
+tap:recipe:chicken-cream-stew.7	2026-10-16	北マケドニア・スコピエ	牛乳を入れすぎた	バターと小麦粉のルーに、牛乳を足していきます。	途中で、どばっと入れすぎてしまいました。	入れすぎた	E2oGYjnVQSA	4830	card:2026-10-16_80g0WbqsSBWfXj567YR2	0.5	1.0
+own:recipe:cheese-olive-focaccia	2026-10-21	北マケドニア・スコピエ	いちばん高い買い物	オリーブに、800gのチーズに、ドライイースト。	会計は1300円ぐらいで、これまででいちばん高い食材だそうです。	過去一の高級食材	0upPnKMc5po	6240	stream:0upPnKMc5po.maxres2	0.45	1.0
+tap:recipe:cheese-olive-focaccia.5	2026-10-22	北マケドニア・スコピエ	小麦粉で、排水溝が	生地をこねたあとに、困ったことが起きました。	小麦粉で、宿の排水溝が詰まってしまったのです。		VusdZVyjgjQ	6720	stream:VusdZVyjgjQ.maxresdefault	0.42	1.0
+wait:recipe:cheese-olive-focaccia.6	2026-10-22	北マケドニア・スコピエ	外にある冷蔵庫	この宿の冷蔵庫は、建物の外に置いてありました。	さわると、びっくりするほど冷たいそうです。		VusdZVyjgjQ	12390	stream:VusdZVyjgjQ.maxres1	0.4	1.0
+tap:recipe:cheese-olive-focaccia.7	2026-10-22	北マケドニア・スコピエ	オリーブに、種	買ったオリーブには、種が入っていました。	ところどころ傷んでいるものも、まざっていたそうです。		VusdZVyjgjQ	4890	stream:VusdZVyjgjQ.maxres3	0.42	1.0
+recipe:olive-margherita|go:store	2026-10-26	北マケドニア・スコピエ	ピザの生地が、3枚で150円	ピザの材料を買いに、スーパーへ行きました。	見つけた生地は、3枚入りで150円ぐらいに見えたそうです。		814E2V_257A	1060	stream:814E2V_257A.maxres3	0.55	1.0
+own:recipe:olive-margherita	2026-10-26	北マケドニア・スコピエ	買い物だけで30分	店の中は電波が弱くて、配信がなかなか進みません。	買うだけで、30分が過ぎてしまいました。		814E2V_257A	1690	stream:814E2V_257A.maxres1	0.45	1.0
+tap:recipe:olive-margherita.4	2026-10-26	北マケドニア・スコピエ	弱火にできないコンロ	宿のコンロは火が強すぎて、弱火にできません。	焦げそうになって、トマトのジュースを先に入れました。		814E2V_257A	3125	stream:814E2V_257A.maxresdefault	0.4	1.0
+own:recipe:ajillo	2026-10-29	北マケドニア・スコピエ	ピーマンを、翻訳で確かめる	野菜の名前が読めないので、翻訳アプリで調べました。	ピーマンだと分かって、かごに入れています。		urwD3EmjTxs	870	stream:urwD3EmjTxs.maxres3	0.45	1.0
+tap:recipe:ajillo.5	2026-10-30	北マケドニア・スコピエ	パン2個で、50円	アヒージョに合わせるパンも、自分で焼きました。	材料費は、2個で50円ほどだと数えています。		28Tcc0c5sNE	6100	card:2026-10-30_lpSDhPME5WSFTxNEWiEM	0.5	1.0
+recipe:tavce-gravce|go:diner	2026-11-09	北マケドニア・スコピエ	もう一度、食べに行きたい	前に食堂で食べた豆の料理が、忘れられません。	クリームでも入っているようだったと、もう一度行きたがっています。		WiSPWzjqZZA	6240	card:2026-10-14_JCFVkTJnD55TkW2Zz0Fd	0.7	1.0
+own:recipe:tavce-gravce	2026-11-06	北マケドニア・スコピエ	白いいんげん豆は、180円	白いいんげん豆は180円ぐらいで、少し高く感じたそうです。	ほかにも材料をそろえて、会計は珍しく1000円を超えました。		O2rMcC78ADg	6360	stream:O2rMcC78ADg.maxres1	0.4	1.0
+wait:recipe:tavce-gravce.5	2026-11-06	北マケドニア・スコピエ	豆は、寝る前に水へ	豆は8時間以上、水につけておきます。	その晩、寝る前につけておくことにしました。		O2rMcC78ADg	7440	stream:O2rMcC78ADg.maxres3	0.4	1.0
+tap:recipe:tavce-gravce.8	2026-11-09	北マケドニア・スコピエ	鉄の持ち手	鍋の持ち手は、鉄でできていました。	このままオーブンに入れてよいのか、分からずに迷っています。		WiSPWzjqZZA	1530	stream:WiSPWzjqZZA.maxres2	0.33	1.0
+own:recipe:biryani	2026-11-13	ブルガリア・ソフィア	瓶に入ったスパイス	市場の店に、スパイスやお茶の瓶が数えきれないほど並んでいました。	コリアンダーの粉は、100gで0.4ユーロです。		jnKVIXn4qQs	1350	card:2026-11-13_8YwCCFEEpxs9VEJq7xKU	0.4	1.0
+recipe:biryani|go:kitchen	2026-11-18	ブルガリア・ソフィア	火の強い、宿のコンロ	宿の台所は人がいっぱいで、4つのコンロのうち3つが使われていました。	火がとても強くて、弱火がありません。	火力えぐくて一瞬で焦げます	sOvaH0tBzSg	2340	stream:sOvaH0tBzSg.maxres1	0.4	1.0
+tap:recipe:biryani.7	2026-11-18	ブルガリア・ソフィア	鶏肉は、1日寝かせて	鶏肉を、ヨーグルトと4つのスパイスに漬けました。	前の日から、しっかり1日寝かせてあります。		sOvaH0tBzSg	1530	card:2026-11-18_PeWgjtyxnEvFhzbjQC85	0.55	1.0
+wait:recipe:biryani.8	2026-11-18	ブルガリア・ソフィア	お米が、多すぎた	前の回は、お米を8人前ぐらい入れていました。	待つあいだに計算しなおして、やっと気づいています。		sOvaH0tBzSg	1140	stream:sOvaH0tBzSg.maxres3	0.41	1.0
+tap:recipe:biryani.9	2026-11-18	ブルガリア・ソフィア	炊いている途中で	ふたをして、炊きはじめたあとのことです。	コンソメを入れ忘れていたことに気づきました。	コンソメ入れるの忘れてた	sOvaH0tBzSg	4680	card:2026-11-18_Ze3jUNMRU9lOZSIjAN78	0.5	1.0
+recipe:chicken-couscous|go:market	2026-11-27	ルーマニア・ブカレスト	買い忘れて、もう一度	前の日に買い物をしたのに、クスクスと鶏肉を買い忘れていました。	もう一度、店へ買いに行きます。		9znUNPkikBQ	60	stream:9znUNPkikBQ.maxres1	0.42	1.0
+own:recipe:chicken-couscous	2026-11-27	ルーマニア・ブカレスト	残っていた玉ねぎ	野菜は量り売りで、大きくてきれいな玉ねぎは先に取られていました。	残っていたのは、小さなものばかりです。		9znUNPkikBQ	1680	stream:9znUNPkikBQ.maxres2	0.45	1.0
+recipe:chicken-couscous|go:kitchen	2026-11-27	ルーマニア・ブカレスト	うまくいくか、不安	クスクスを作るのは苦手だと、はじめから弱気です。	うまくいくかどうか、不安がっていました。	僕ができるわけないやん	9znUNPkikBQ	240	stream:9znUNPkikBQ.maxres3	0.44	1.0
+tap:recipe:chicken-couscous.7	2026-11-27	ルーマニア・ブカレスト	トマトペーストが、まだ	野菜の前に入れるはずのトマトペーストを、入れ忘れていました。	気づいてから、30gぐらい入れて炒めています。	緊急事態	9znUNPkikBQ	4140	card:2026-11-27_6WGrG8qgMixV47we2RJY	0.5	1.0
+wait:recipe:chicken-couscous.8	2026-11-27	ルーマニア・ブカレスト	お湯のはずが、水	クスクスを戻すときに、お湯ではなく水を入れてしまいました。	捨てて、もう一度沸かしなおしています。		9znUNPkikBQ	5310	stream:9znUNPkikBQ.maxres3	0.52	1.0
+recipe:chicken-sukiyaki|go:market	2026-12-02	ルーマニア・ブカレスト	白滝の代わりは、春雨	すき焼きの材料を、ルーマニアでそろえました。	白滝の代わりに選んだのは、乾いた春雨です。		sM7InNg3vA0	279	stream:sM7InNg3vA0.maxres2	0.45	1.0
+own:recipe:chicken-sukiyaki	2026-12-02	ルーマニア・ブカレスト	牛肉は、鶏肉の5倍	牛肉は、鶏肉の5倍ぐらいの値段でした。	それで、鶏肉のすき焼きに決めています。		sM7InNg3vA0	2619	card:2026-12-02_PgEW51SgXZHMZBuwhsQk	0.55	1.0
+recipe:chicken-sukiyaki|go:kitchen	2026-12-02	ルーマニア・ブカレスト	ほどけない春雨	乾いた春雨は、束になってびっしりくっついていました。	ほぐすのに、ずいぶん苦労しています。	こんなにくっついてんの	sM7InNg3vA0	940	stream:sM7InNg3vA0.maxres3	0.4	1.0
+tap:recipe:chicken-sukiyaki.9	2026-12-02	ルーマニア・ブカレスト	しょうゆの味が、強すぎた	味見をしたら、しょうゆの味が強すぎました。	はちみつを足して、味をまとめています。	醤油入れすぎたかもしれん	sM7InNg3vA0	4733	card:2026-12-02_joFFqxskVvDT9HNzhaKk	0.5	1.0
+own:recipe:chicken-curry	2026-12-03	ルーマニア・ブカレスト	日本と同じ、カレーのルー	日本で売っているのと同じカレーのルーを、日本のスーパーで見つけました。	箱の字は英語です。		PVvrm5ddR3M	814	card:2026-12-03_VPSNUQIcq2AAcQ8EW5yw	0.42	1.0
+recipe:chicken-curry|go:kitchen	2026-12-03	ルーマニア・ブカレスト	炊飯器のない台所	フレッドの家の台所には、炊飯器がありません。	ご飯は、鍋で炊くことにしました。		PVvrm5ddR3M	843	card:2026-12-03_2sQpR8VUGAfZhcRxaTx2	0.5	1.0
+tap:recipe:chicken-curry.8	2026-12-03	ルーマニア・ブカレスト	隠し味は、はちみつ	ルーを入れたあとに、隠し味のはちみつを入れました。	辛口のルーなのに、食べると甘めの味だったそうです。		PVvrm5ddR3M	3842	stream:PVvrm5ddR3M.maxres1	0.36	1.0
+reward:recipe:chicken-curry	2026-12-03	ルーマニア・ブカレスト	フレッドの、ひと口目	ひと口食べたフレッドは、うますぎると喜びました。	いちばん好きな日本食屋さんのカレーより、おいしかったそうです。		PVvrm5ddR3M	4858	card:2026-12-03_evNtjlXUfiAzOoMXsYts	0.72	1.0
+recipe:okonomiyaki|go:busstop	2026-11-12	北マケドニア・スコピエ	緑のバスのはずが	緑の大きなバスが来ると思って待っていました。	やって来たのは、小さなミニバスです。		4izd3enURM8	510	stream:4izd3enURM8.maxres2	0.4	1.0
+own:recipe:okonomiyaki	2026-06-12	ジョージア・トビリシ	お好み焼きの材料	キャベツ1玉に、1kgの小麦粉。	ジョージアの店で買える材料だけで、お好み焼きを作ります。		7msFTwtmLrE	510	stream:7msFTwtmLrE.maxres2	0.62	1.0
+wait:recipe:okonomiyaki.7	2026-06-11	ジョージア・トビリシ	水あめみたいなソース	前の日に、ソースだけを先に作ってみました。	甘くてすっぱい、フルーツのソースのようになったそうです。		SuG4RSzvQ0U	3750	stream:SuG4RSzvQ0U.maxres1	0.4	1.0
+tap:recipe:okonomiyaki.10	2026-06-12	ジョージア・トビリシ	油が、ない	いざ焼こうとしたら、油がありません。	宿のオーナーに分けてもらって、やっと焼きはじめました。	油がないやんか	7msFTwtmLrE	6330	stream:7msFTwtmLrE.maxres3	0.45	1.0
+recipe:acqua-pazza|go:busstop	2026-08-06	ジョージア・カズベキ	山をながめながら	コーヒーを飲みながら、山をながめました。	きれいな山が多いと話しています。		jwh1FeaQwzE	510	stream:jwh1FeaQwzE.maxres1	0.4	1.0
+recipe:acqua-pazza|go:kitchen	2026-08-07	ジョージア・カズベキ	250円の、ごちそう	魚だけで、250円ほどしました。	あやとにとっては、ごちそうです。		dkmw3DHDMX4	1115	stream:dkmw3DHDMX4.maxres1	0.36	1.0
+tap:recipe:acqua-pazza.10	2026-08-07	ジョージア・カズベキ	煮つまっていく鍋	ふたをして煮るうちに、水がどんどん減っていきました。	味が濃くなって、スープというよりソースのようです。	ソースみたいになってるよ	dkmw3DHDMX4	3990	stream:dkmw3DHDMX4.maxres3	0.6	1.0
+c8|go:tower	2026-10-18	北マケドニア・スコピエ	丘の上の、無料の城塞	街を見わたせる丘の城塞まで、歩いて行きました。	入り口を見つけると、料金はかからず、そのまま中に入れました。		TDArug_te90	2220	card:2026-10-18_ZD5XZHieGZS0sP1WWIHH	0.42	1.0
+play:photo	2026-11-20	ブルガリア・ソフィア	スケート場ごしに、1枚	最後の日に、いちばん大きいクリスマスマーケットへ行きました。	本物のツリーを見つけて、スケート場ごしに写真を撮っています。	アイスケート越しのクリスマスツリー。めっちゃかっこいい。	tr_YBmyLGUc	8010	card:2026-11-20_zKuIpvITizY1sFaXndEh	0.5	1.0

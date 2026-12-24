@@ -9,9 +9,9 @@
  * 見るのは、画面の仕様（`docs/island-game-v4-screens.md`）の VU-39・VU-63、仕組みの仕様（`docs/island-game-v4.md`）の
  * V-X03-2・V-X04-1、物語の仕様（`docs/island-game-v4-story.md`）の VS-25。
  *
- * - **VU-39 遊び方の面**（`site/components/game/v4/play4.ts`・`site/app/play/page.tsx`）: 10の章の並び・字に旧版の字と数が
- *   無い・版を分ける定数が無い（VU-63）・章と節ごとに図の置き場が在り、借りた絵を使わない・島のくらしの一時停止を
- *   解く前に、全部の置き場に絵が在る
+ * - **VU-39 遊び方の面**（`site/components/game/v4/play4.ts`・`site/app/play/page.tsx`）: 9つの章の並び・字に旧版の字と数が
+ *   無い・版を分ける定数が無い（VU-63）・どの章にも絵（挿し絵・旅の写真の組・画面の写し）が在り、借りた絵を使わない・
+ *   島のくらしの一時停止を解く前に、画面の写しと挿し絵の全部の置き場に絵が在る（困ったときの章だけは字だけでよい）
  * - **VU-39 「？」の字は遊び方の節から引く**（`help4.ts`）: 「？」の字が遊び方の節の字と同じ・どの「？」も遊び方の
  *   1つの節に在る・V-X03-2 の画面を全部持つ・旧版の字（畑・種・肥料・病気・病院代など）が無い・2〜3文で数を書かない・
  *   内輪の言葉が無い。どの「？」も Ver.4 の画面のどこかの見出しに置いてある（画面の作り直しで置き場が替わっても、
@@ -126,8 +126,8 @@ const X03_2_BOARDS = [
  * 図鑑の画面の「？」で通っていた）
  */
 const ON_PLAYER = ["travel", "cook", "level", "daily", "wear", "shop", "market"];
-/** VU-39 の章（はじめかた・歩きかた・メニュー・5つの趣味・島民レベル・デイリー依頼・持ち物・着せ替え・物語・島の地区） */
-const VU39_CHAPTERS = ["start", "walk", "menu", "hobby", "level", "daily", "bag", "wear", "story", "district"];
+/** VU-39 の章（この島のこと・はじめの一歩・5つの趣味・島の過ごし方・旅の思い出・ショート編集所・みんなで育てる・島のくらしの道具・困ったとき） */
+const VU39_CHAPTERS = ["about", "start", "hobby", "day", "memory", "studio", "together", "tools", "help"];
 
 /**
  * いまの版（Ver.3）にしか無い字。`site/components/game/words.ts` の `HELP`・`HOBBY_HELP`・`WHY` から。
@@ -164,8 +164,8 @@ function hits(text, list) {
 
 /** 章と節を平らにする（章 → 節の順） */
 const sectionsOf = (play) => play.flatMap((c) => [
-  {where: `章 ${c.id}`, title: c.title, lines: c.lines, tip: c.tip, fig: c.fig},
-  ...(c.parts ?? []).map((p) => ({where: `節 ${c.id}/${p.id}`, title: p.title, lines: p.lines, tip: p.tip, fig: p.fig})),
+  {where: `章 ${c.id}`, title: c.title, lines: c.lines, tip: c.tip, fig: c.fig, art: c.art},
+  ...(c.parts ?? []).map((p) => ({where: `節 ${c.id}/${p.id}`, title: p.title, lines: p.lines, tip: p.tip, fig: p.fig, art: p.art, catch4: p.catch4})),
 ]);
 const joinLines = (lines) => lines.map((l) => l.join("")).join("");
 
@@ -191,14 +191,14 @@ const checks = [
   },
   {
     key: "one",
-    name: "VU-39 1か所: 「？」の字と名前は遊び方の節と同じで、どの「？」も遊び方のちょうど1つの節に在る",
+    name: "VU-39 1か所: 「？」の字と名前（画面の札の名前が違うものは TIP4_NAME）は遊び方の節と同じで、どの「？」も遊び方のちょうど1つの節に在る",
     run: (e) => {
       const secs = sectionsOf(e.play).filter((x) => x.tip);
       for (const id of X03_2_BOARDS) {
         const at = secs.filter((x) => x.tip === id);
         if (at.length !== 1) return `「？」${id} が遊び方の ${at.length} か所に在る`;
         if (e.help[id] !== joinLines(at[0].lines)) return `「？」${id} の字が、遊び方の ${at[0].where} と違う（2か所で書いている）`;
-        if (e.names[id] !== at[0].title) return `「？」${id} の名前が、遊び方の ${at[0].where} の題と違う`;
+        if (e.names[id] !== (e.tipName[id] ?? at[0].title)) return `「？」${id} の名前が、遊び方の ${at[0].where} の題と違う`;
       }
       return true;
     },
@@ -406,7 +406,7 @@ const checks = [
   },
   {
     key: "chapters",
-    name: "VU-39 章: 遊び方の面が VU-39 の10の章をこの順で持ち、どの段落も「。」で終わる",
+    name: "VU-39 章: 遊び方の面が VU-39 の9つの章をこの順で持ち、どの段落も「。」で終わる",
     run: (e) => {
       const ids = e.play.map((c) => c.id);
       if (ids.join() !== VU39_CHAPTERS.join()) return `章の並び: ${ids.join("・")}`;
@@ -424,7 +424,7 @@ const checks = [
     name: "VU-39 字: 遊び方の章・節・題・一文に、いまの版の字が無く、数は「5つ」だけ",
     run: (e) => {
       const all = [
-        ...sectionsOf(e.play).map((x) => [x.where, `${x.title}\n${joinLines(x.lines)}`]),
+        ...sectionsOf(e.play).map((x) => [x.where, `${x.title}\n${(x.catch4 ?? []).join("")}\n${joinLines(x.lines)}`]),
         ["題", e.playHead.join("\n")],
       ];
       for (const [where, text] of all) {
@@ -449,22 +449,34 @@ const checks = [
   },
   {
     key: "figs",
-    name: "VU-39 図: 章と節ごとに図の置き場（名前と何を撮るか）が在り、借りた絵を使わず、一時停止を解く前に全部の置き場に絵が在る",
+    name: "VU-39 絵: どの章にも絵が在り、写しと挿し絵の置き場に代わりの字が在って重ならず、借りた絵を使わず、一時停止を解く前に全部の置き場に絵が在る",
     run: (e) => {
-      const figs = [e.hero, ...sectionsOf(e.play).map((x) => x.fig)];
+      const secs = sectionsOf(e.play);
       const ids = new Set();
-      for (const [i, f] of figs.entries()) {
-        if (!f || typeof f.id !== "string" || !/^[a-z0-9-]+$/.test(f.id)) return `図の置き場の名前が無い（${i} 番目）`;
-        if (!f.shot?.trim()) return `図 ${f.id} に、何を撮るかが無い`;
-        if (ids.has(f.id)) return `図の置き場 ${f.id} が2つ`;
+      for (const f of secs.map((x) => x.fig).filter(Boolean)) {
+        if (typeof f.id !== "string" || !/^[a-z0-9-]+$/.test(f.id)) return `写しの置き場の名前が無い（${f.id}）`;
+        if (!f.shot?.trim()) return `写し ${f.id} に、何が写っているかが無い`;
+        if (ids.has(f.id)) return `写しの置き場 ${f.id} が2つ`;
         ids.add(f.id);
       }
+      const arts = new Set();
+      for (const a of [e.hero, ...secs.map((x) => x.art).filter(Boolean)]) {
+        if (!a?.alt?.trim()) return `挿し絵 ${a?.id} に、代わりの字が無い`;
+        if (arts.has(a.id)) return `挿し絵 ${a.id} が2か所`;
+        arts.add(a.id);
+      }
+      for (const p of e.play.flatMap((c) => c.pairs ?? [])) if (!p.photo?.trim() || !p.game?.trim()) return `旅の写真の組 ${p.id} に、代わりの字が無い`;
+      /* 絵の無い章を作らない。困ったときは、答えを探しに来た人が読む章なので字だけでよい */
+      const bare = e.play.filter((c) => c.id !== "help" && !c.art && !c.fig && !c.pairs?.length && !(c.parts ?? []).some((p) => p.art || p.fig));
+      if (bare.length) return `絵の無い章: ${bare.map((c) => c.id).join("・")}`;
+      const steps = e.play.flatMap((c) => (c.shape === "steps" || c.shape === "cards" ? c.parts.filter((p) => !p.fig).map((p) => p.id) : []));
+      if (steps.length) return `画面の写しの無い手順・趣味: ${steps.join("・")}`;
       for (const [file, src] of [["page.tsx", e.page], ["play4.ts", e.play4Src]]) {
         const m = src.match(BORROWED);
         if (m) return `${file} が借りた絵を使う: ${m[0]}`;
       }
-      const miss = [...ids].filter((id) => !e.figHave.has(id));
-      if (!e.paused && miss.length) return `一時停止を解くのに、絵の無い図の置き場が ${miss.length} 個: ${miss.join("・")}`;
+      const miss = [...[...ids].filter((id) => !e.figHave.has(id)), ...e.arts.filter((id) => !e.artHave.has(id)).map((id) => `挿し絵 ${id}`)];
+      if (!e.paused && miss.length) return `一時停止を解くのに、絵の無い置き場が ${miss.length} 個: ${miss.join("・")}`;
       return true;
     },
   },
@@ -549,6 +561,9 @@ const PAUSED = (() => {
 /** 図の置き場に絵が在るもの（`site/public/play/fig/<id>.webp`） */
 const FIG_HAVE = new Set(PLAY4.play4Figs().map((f) => f.id)
   .filter((id) => existsSync(join(SITE, "public/play/fig", `${id}.webp`))));
+/** 挿し絵の置き場に絵が在るもの（`site/public/play/art/<id>.webp`） */
+const ART_HAVE = new Set(PLAY4.play4Arts().filter((id) => existsSync(join(SITE, "public/play/art", `${id}.webp`))));
+console.log(`# 遊び方の挿し絵: 置き場 ${PLAY4.play4Arts().length} 個のうち、絵が在るのは ${ART_HAVE.size} 個`);
 console.log(`# 遊び方の図: 置き場 ${PLAY4.play4Figs().length} 個のうち、絵が在るのは ${FIG_HAVE.size} 個` +
   `（島のくらしの一時停止 ${PAUSED ? "中。解く前に全部そろえる" : "は解いている。全部そろっていなければ赤"}）`);
 
@@ -597,6 +612,9 @@ async function envOf(patches) {
     play4Src: V4SRC["play4.ts"],
     paused: PAUSED,
     figHave: new Set(FIG_HAVE),
+    arts: PLAY4.play4Arts(),
+    artHave: new Set(ART_HAVE),
+    tipName: {...PLAY4.TIP4_NAME},
     rules: RULES,
     k4: K4,
     k: K,
@@ -626,15 +644,15 @@ async function envOf(patches) {
   switch (patches.tag) {
     case "h-board": env.boards = env.boards.filter((id) => id !== "market"); delete env.help.market; break;
     case "h-place": delete env.place.studio; break;
-    case "t-two": env.help.cook = env.help.cook.replace("料理ができる。", "料理ができあがる。"); break;
+    case "t-two": env.help.cook = env.help.cook.replace("お手伝い。", "手伝います。"); break;
     case "t-dup": {
       const p = part("hobby", "cook");
-      chapter("level").parts = [{...p, id: "cook2", fig: {...p.fig, id: "cook2"}}];
+      chapter("memory").parts = [{...p, id: "cook2", art: undefined, fig: {...p.fig, id: "cook2"}}];
       /* 足した節の図にも絵が在ることにする（一時停止を解いたあとも、狙いの「1か所」だけを赤くする） */
       env.figHave = new Set([...env.figHave, "cook2"]);
       break;
     }
-    case "h-old": env.help.pet = env.help.pet.replace("いっしょに島を歩く。", "いっしょに島を歩き、病気のときは病院へ。"); break;
+    case "h-old": env.help.pet = env.help.pet.replace("いっしょに島を歩きます。", "いっしょに島を歩き、病気のときは病院へ。"); break;
     case "h-old-farm": env.help.shop = env.help.shop.replace("売店では食材を買えて", "売店では畑の食材を買えて"); break;
     case "h-count": env.help.cook = env.help.cook.replace("ときどき", "1品につき2回"); break;
     case "h-long": env.help.level += "島のみんなで見せ合える。"; break;
@@ -685,14 +703,16 @@ async function envOf(patches) {
       break;
     case "p-order": [env.play[1], env.play[2]] = [env.play[2], env.play[1]]; break;
     case "p-dot": {
-      const c = chapter("story");
+      const c = chapter("memory");
       c.lines = [[...c.lines[0].slice(0, -1), "思い出が見られる"], ...c.lines.slice(1)];
       break;
     }
-    case "p-old": chapter("walk").lines = [...chapter("walk").lines, ["畑でも採れる。"]]; break;
-    case "p-count": chapter("bag").lines = [...chapter("bag").lines, ["1日に10回まで売れる。"]]; break;
+    case "p-old": part("start", "gather").lines = [...part("start", "gather").lines, ["畑でも採れる。"]]; break;
+    case "p-count": part("tools", "bag").lines = [...part("tools", "bag").lines, ["1日に10回まで売れる。"]]; break;
     case "p-switch": env.playTs += "\nexport const PLAY_VER" + "SION = 4 as 3 | 4;\n"; break;
-    case "p-fig": chapter("start").fig = undefined; break;
+    case "p-fig": part("start", "land").fig = undefined; break;
+    case "p-art": chapter("memory").art = undefined; break;
+    case "p-miss": env.paused = false; env.artHave.delete("cover"); break;
     case "p-borrow":
       if (!env.page.includes("<Fig fig={fig} />")) throw new Error("細工が当たらない: <Fig fig={fig} />");
       env.page = env.page.replace("<Fig fig={fig} />", '<Stand k="kitchen-plaza" x={0.5} y={0.9} w={0.8} ar={1.6} />');
@@ -743,14 +763,16 @@ const breaks = {
   "o-retry": {why: "not-now で断られても忘れて送り直す", red: [C["s-once"]]},
   "o-board": {why: "売店の画面が open:shop（物語に無い名前）を送る", red: [C["s-board"]]},
   "o-story": {why: "物語の骨組みから open:level を外した", red: [C["s-board"]]},
-  "p-order": {why: "歩きかたの章とメニューの章を入れ替えた", red: [C.chapters]},
-  "p-dot": {why: "物語の章の段落を「。」で終えない", red: [C.chapters]},
-  "p-old": {why: "歩きかたの章に畑を足した", red: [C.words]},
-  "p-count": {why: "持ち物の章に回数を書いた", red: [C.words]},
+  "p-order": {why: "はじめの一歩の章と5つの趣味の章を入れ替えた", red: [C.chapters]},
+  "p-dot": {why: "旅の思い出の章の段落を「。」で終えない", red: [C.chapters]},
+  "p-old": {why: "はじめの一歩の「拾ってみる」に畑を足した", red: [C.words]},
+  "p-count": {why: "持ち物の節に回数を書いた", red: [C.words]},
   "p-switch": {why: "遊び方の字に版を分ける定数を戻した", red: [C.version]},
-  "p-fig": {why: "はじめかたの章の図の置き場を外した", red: [C.figs]},
+  "p-fig": {why: "「島に降りる」の手順の写しの置き場を外した", red: [C.figs]},
+  "p-art": {why: "旅の思い出の章から絵を外した", red: [C.figs]},
+  "p-miss": {why: "一時停止を解いたのに、扉の絵が無い", red: [C.figs]},
   "p-borrow": {why: "遊び方の面の図を、島の絵の写し（建物）に戻した", red: [C.figs]},
-  "p-open": {why: "一時停止を解いたのに、はじめかたの図の絵が無い", red: [C.figs]},
+  "p-open": {why: "一時停止を解いたのに、島に降りた直後の写しの絵が無い", red: [C.figs]},
   "r-twice": {why: "K-02 を2つの章に載せた", red: [C["r-layout"]]},
   "r-ghost": {why: "写しに無い K-01（外した K）を章に載せた", red: [C["r-layout"]]},
   "r-need": {why: "表の先の伸びを1つ多くした", red: [C["r-formula"]]},

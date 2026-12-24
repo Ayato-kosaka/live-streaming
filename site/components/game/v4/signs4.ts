@@ -27,6 +27,36 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
   seedShed: `${name("edit")}に入る`,
 };
 
+/**
+ * 飲食店の前の決めるボタン（通りの街の名前を含む。「ティラナの店に入る」。前は3つの通りとも「店に入る」で、いまどの通りに
+ * いるのか分からなかった）。通りの名前のままだと「ソフィアとブカレストの通りの店に入る」が縦持ちの操作台に掛かるので、「の通り」は略す
+ * @param street 通りの名前（`EATS4` の `name`）
+ * @return 字
+ */
+export const eatAct4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
+
+/** 乗り場の前の決めるボタン（届いた旅の荷物があるとき。`Isle4.tsx`） */
+export const TRIP_HOME_ACT4 = `${name("busstop")}で、荷物を受け取る`;
+
+/** 旅の荷物が届いたときの島の知らせの1行（`Isle4.tsx`。旅から帰ってくるのは自分で、待つのは荷物。決定の記録 0122） */
+export const TRIP_HOME_LINE4 = `旅の荷物が届きました。${name("busstop")}で受け取れます`;
+
+/** 宿の台所の前の決めるボタン（できあがった料理があるとき。`Isle4.tsx`） */
+export const DISH_UP_ACT4 = `${name("kitchen")}で、料理を受け取る`;
+
+/** 火にかけた料理ができたときの島の知らせの1行（`Isle4.tsx`。台所の画面が「できたら知らせるよ」と言う） */
+export const DISH_UP_LINE4 = `料理ができました。${name("kitchen")}で受け取れます`;
+
+/**
+ * 届いて、まだ受け取っていない荷物の数（口の `ready`、または届く時刻を過ぎた旅。乗り場の画面の「届きました」と同じ読み）
+ * @param trips 口の旅歩きの欄の旅（荷物を待っているものと、届いたもの）
+ * @param now いま
+ * @return 数
+ */
+export function tripsHome4(trips: readonly { ready: boolean; endsAt: number }[] | null | undefined, now: number): number {
+  return (trips ?? []).filter((x) => x.ready || x.endsAt <= now).length;
+}
+
 /** 行き先 → 描き手の遊び場の鍵（施設の前の決めるボタンが出る所。建物の無い行き先は無い） */
 export const PLACE_SPOT4: Readonly<Partial<Record<PlaceId4, string>>> = {
   busstop: "busstop",
@@ -52,8 +82,8 @@ const REST_NAME4: Readonly<Record<string, string>> = { "rest-oldtown": "浴場",
 export const FAR_NAME4: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(PLACE_SPOT4).map(([id, spot]) => [spot, name(id as PlaceId4)])),
   inn: name("hostel"),
-  /* 飲食店の建物は3つの地区とも料理通り（行き先の表の料理通りは、境目の広場の1か所だけを指す） */
-  ...Object.fromEntries(EATS4.map((e) => [`eat:${e.district}`, name("diner")])),
+  /* 飲食店の建物は通りの名前（飲食店の画面の見出し・行き方・決めるボタンと同じ字） */
+  ...Object.fromEntries(EATS4.flatMap((e) => e.doors.map((d) => [d.id, e.name]))),
   ...REST_NAME4,
 };
 

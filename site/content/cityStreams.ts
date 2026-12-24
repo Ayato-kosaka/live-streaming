@@ -3488,6 +3488,18 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "title": "アルバニアで髭剃り探しにいこ！",
         "date": "2026-10-11"
       }
+    ],
+    "シュコドラ": [
+      {
+        "videoId": "vPRclj4cT2E",
+        "title": "🇦🇱アルバニアに着いたので少し休憩",
+        "date": "2026-12-22"
+      },
+      {
+        "videoId": "l6gYCmWA9ck",
+        "title": "🇦🇱アルバニア着いたから散策しよ！",
+        "date": "2026-12-23"
+      }
     ]
   },
   "north-macedonia": {
@@ -3892,6 +3904,26 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "J5ECgOf4KSA",
         "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
         "date": "2026-12-20"
+      },
+      {
+        "videoId": "Qyjl2ClEjE4",
+        "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+        "date": "2026-12-21"
+      },
+      {
+        "videoId": "FA-JvBJgVIQ",
+        "title": "🇭🇷クロアチアからバスでアルバニア行きます",
+        "date": "2026-12-22"
+      },
+      {
+        "videoId": "vPRclj4cT2E",
+        "title": "🇦🇱アルバニアに着いたので少し休憩",
+        "date": "2026-12-22"
+      },
+      {
+        "videoId": "l6gYCmWA9ck",
+        "title": "🇦🇱アルバニア着いたから散策しよ！",
+        "date": "2026-12-23"
       }
     ]
   }

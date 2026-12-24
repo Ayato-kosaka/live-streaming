@@ -110,6 +110,7 @@ function envOf(patches) {
     tr: one("game/v4/travel"),
     ph: one("game/v4/photo"),
     sh: one("game/v4/shop"),
+    sf: one("game/v4/shelf"),
     pet: one("game/v4/pet"),
     al: one("game/v4/alert4"),
     it: one("game/v4/items"),
@@ -622,10 +623,10 @@ add("BK-5 載ったものは載った時刻の新しい順に先頭、まだの�
     ...rest0.map((k) => (own.has(k.slice(2)) ? k : null))];
   need(same(cook.items.map((x) => x.key), want), `料理の並び: ${cook.items.map((x) => x.key).slice(0, 5)}`);
   need(cook.got === 3 && cook.of === rs.length, `料理の数: ${cook.got}/${cook.of}`);
-  /* 失敗の印は、もとの並び（持っている順・値段の順）の、その料理の位置に付く。影絵には開き方（how）だけ足してよい */
+  /* 失敗の印は、もとの並び（持っている順・値段の順）の、その料理の位置に付く。影絵には開き方（how と、要る旅歩きのレベル travel）だけ足してよい */
   const shadows = cook.items.filter((y) => y.at === null);
   shadows.forEach((x, i) => {
-    const allow = x.own ? ["key", "at", "own", "failed"] : ["key", "at", "failed", "how"];
+    const allow = x.own ? ["key", "at", "own", "failed"] : ["key", "at", "failed", "how", "travel"];
     const extra = Object.keys(x).filter((k) => !allow.includes(k));
     need(!extra.length, `影絵に ${extra} が付いた（${i}）`);
     need(!!x.failed === (rest0[i] === `d:${failed}`), `失敗の記録の印が違う（${rest0[i]}）`);
@@ -717,7 +718,7 @@ add("BK-7 画面に返す形に、図鑑の集めた数と分母・最高品質�
   return true;
 });
 
-add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは shop）（#384 ⑭・V-C03-7）", (env) => {
+add("BK-8 料理の部は、開いたレシピと開いていないレシピを分けて返す: 持っているがまだ作っていないレシピは鍵と own を返し（名前・星・出典は返さない）、持っていないレシピは鍵を返さず、開き方だけを返す（物語で開くレシピは story、ほかは在りか。「レシピ屋で買える」の shop は、いま棚に並ぶものだけ）。ほかの部の影絵にも、手に入れ方だけを付け、外食の shop も棚に並ぶものだけにする（#384 ⑭・V-C03-7）", (env) => {
   const s = life(env);
   const rs = env.ck.RECIPES4;
   const story = new Set(Object.keys(env.c4.CHAPTER_ITEMS4.recipe));
@@ -735,8 +736,51 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   const locked = cook.items.filter((x) => x.key === null);
   need(locked.length === rs.filter((r) => !own.has(r.id) && s.dex?.[`d:${r.id}`] === undefined).length, `開いていないレシピの数: ${locked.length}`);
   const storyN = locked.filter((x) => x.how === "story").length;
-  const shopN = locked.filter((x) => x.how === "shop").length;
-  need(storyN === story.size && shopN === locked.length - story.size, `開き方: 物語 ${storyN}・店 ${shopN}`);
+  need(storyN === story.size && locked.every((x) => x.how), `開き方: 物語 ${storyN}・無し ${locked.filter((x) => !x.how).length}`);
+  /* 「レシピ屋で買える」の数は、いつでもレシピ屋の棚の数と同じ（前は、棚が空でも13マスが「レシピ屋で買える」だった。2026-12-22 の点検） */
+  const T = env.K["K-51"].cum;
+  const darkOf = (x, id) => view(env, x).book.parts.find((p) => p.id === id).items.filter((i) => i.key === null);
+  const book = (x) => darkOf(x, "cook");
+  const n = (xs, how) => xs.filter((x) => x.how === how).length;
+  for (const cookLv of [1, 2, 4]) {
+    for (const trip of [1, 3, 4, 6]) {
+      const x = {...life(env), xp: {cook: T[cookLv - 1], travel: T[trip - 1]}};
+      const dark = book(x);
+      need(n(dark, "shop") === env.ck.shelf(x).length, `クッキング Lv${cookLv}・旅歩き Lv${trip}: 図鑑の「買える」${n(dark, "shop")}／棚 ${env.ck.shelf(x).length}`);
+      /* 材料の街の旅歩きのレベルを待つものは、要るレベルを添える（どのレシピかは言わない） */
+      need(dark.filter((i) => i.travel).every((i) => i.how === "wait" && i.travel > trip), `Lv${cookLv}・${trip}: 要るレベルの付きかたが違う（${JSON.stringify(dark.find((i) => i.travel))}）`);
+    }
+  }
+  need(book({...life(env), xp: {}}).some((i) => i.travel), "旅歩きのレベルを待つレシピが、要るレベルを返さない");
+  /* 買って物語のとちゅうのものを「買える」と言わない */
+  const bought = {...life(env), xp: {cook: T[1], travel: T[5]}};
+  const one = env.ck.shelf(bought)[0].id;
+  const after = book({...bought, story: {done: {}, ...bought.story, items: [...(bought.story?.items ?? []), `recipe:${one}`]}});
+  need(n(after, "bought") === 1 && n(after, "shop") === n(book(bought), "shop") - 1, `買ったレシピの開き方: とちゅう ${n(after, "bought")}・買える ${n(after, "shop")}`);
+  /* どの部の影絵にも、手に入れ方を付ける（料理だけに付けていたので、ほかの図鑑は「？？？」が並ぶだけだった） */
+  const WAYS = {dine: ["story", "bought", "shop", "later"], sight: ["shot"], trip: ["trip", "rare"], pet: ["adopt"]};
+  const parts = view(env, s).book.parts;
+  /* 見本の人は全部の料理を受け取っている。受け取って、まだ食べていない料理は影絵にせず、名前を返す（VU-94）。影絵は、はじめたばかりの人で見る */
+  const mine = parts.find((p) => p.id === "dine").items.filter((x) => x.at === null);
+  need(mine.length > 0 && mine.every((x) => x.own && x.key && x.name && !x.how), `受け取った料理が影絵のまま（${JSON.stringify(mine.find((x) => !x.own))}）`);
+  const none = view(env, {...s, story: env.en.fresh4(ME, T0, ISL).story}).book.parts;
+  for (const [id, ways] of Object.entries(WAYS)) {
+    const part = (id === "dine" ? none : parts).find((p) => p.id === id);
+    need(!!part, `図鑑の部 ${id} が無い`);
+    const dark = part.items.flatMap((x) => (id === "trip" ? x.items : [x])).filter((x) => x.at === null);
+    need(dark.length > 0 && dark.every((x) => ways.includes(x.how)), `${id} の影絵に、手に入れ方が無い（${JSON.stringify(dark.find((x) => !ways.includes(x.how)))}）`);
+  }
+  /* 外食の「買える」も、美食家の棚に並んでいる数だけ */
+  for (const lv of [1, 2, 4]) {
+    /* 見本の人は全部の料理を受け取っているので、物語の欄をはじめたばかりの人のものに替える */
+    const x = {...life(env), xp: {gourmet: T[lv - 1]}, story: env.en.fresh4(ME, T0, ISL).story};
+    const shelf = env.sf.dishShelf4(x);
+    need(n(darkOf(x, "dine"), "shop") === shelf.length, `美食家 Lv${lv}: 図鑑の「買える」${n(darkOf(x, "dine"), "shop")}／棚 ${shelf.length}`);
+    if (lv > 1) continue;
+    need(shelf.length > 0 && n(darkOf(x, "dine"), "later") > 0, `見本の前提（いま買える料理と、まだ並ばない料理がある）が崩れた（${shelf.length}・${JSON.stringify(darkOf(x, "dine").map((i) => i.how))}）`);
+    const y = darkOf({...x, story: {done: {}, ...x.story, items: [...(x.story?.items ?? []), `dish:${shelf[0].id}`]}}, "dine");
+    need(n(y, "bought") === 1 && n(y, "shop") === shelf.length - 1, `買った料理の開き方: とちゅう ${n(y, "bought")}・買える ${n(y, "shop")}`);
+  }
   return true;
 });
 
@@ -984,7 +1028,16 @@ const breaks = {
     patches: B("game/v4/bookview", "        if (x.own)", "        if (false && x.own)"),
     red: ["BK-8"]},
   "bk-how": {why: "開いていないレシピの開き方を、どれも「レシピ屋で買う」にする",
-    patches: B("game/v4/bookview", "it.how = r.story ? \"story\" : \"shop\";", "it.how = \"shop\";"),
+    patches: B("game/v4/bookview", "it.how = HOW_OF4[w.where];", "it.how = \"shop\";"),
+    red: ["BK-8"]},
+  "bk-shelf": {why: "直す前: 棚に並んでいなくても、章が渡さないレシピは全部「レシピ屋で買える」と言う",
+    patches: B("game/v4/bookview", "it.how = HOW_OF4[w.where];", "it.how = r.story ? \"story\" : \"shop\";"),
+    red: ["BK-8"]},
+  "bk-how2": {why: "料理のほかの部の影絵に、手に入れ方を付けない（直す前）",
+    patches: B("game/v4/bookview", "if (it.at === null)\n        it.how = how;", "if (false)\n        it.how = how;"),
+    red: ["BK-8"]},
+  "bk-dine": {why: "棚に並んでいない外食の料理も「レシピ屋で買える」と言う（直す前）",
+    patches: B("game/v4/bookview", "withHow(it, HOW_OF4[where])", "withHow(it, where === \"chapter\" ? \"story\" : \"shop\")"),
     red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * **時間短縮のボタン（施設の画面の型）。**（V-C01-6・V-D06-6。乗り場の出ている旅に置く。編集所も同じ部品で置ける）
+ * **時間短縮のボタン（施設の画面の型）。**（V-C01-6・V-D06-6。乗り場の、待っている荷物に置く。編集所も同じ部品で置ける）
  *
  * 決まりと送るものは確かめ台の `Boost.tsx` と同じ（口が返す `boost` の数をそのまま出し、ここで数え直さない）:
  * ジュエルで、いますぐ終える（`boost.jewel`）・広告（見本）の券を出す（`boost.ticket`）→ 口の決めた時間がたったら
@@ -31,7 +31,7 @@ export default function Hurry4({
   aim: Aim4;
   /** いますぐ終えるのに使うジュエル（口が返した数） */
   cost: number;
-  /** ジュエルのボタンの字（「いますぐ帰ってくる」） */
+  /** ジュエルのボタンの字（「いますぐ届く」） */
   label: string;
   busy: boolean;
   send: (body: Body4) => Promise<Res4>;
@@ -60,7 +60,7 @@ export default function Hurry4({
   return (
     <div className="st4-hurry">
       {have > 0 ? (
-        <button type="button" className="u4-btn is-sub" disabled={busy || !can} onClick={() => void send({ type: "boost.jewel", ...aim })}>
+        <button type="button" className="u4-btn is-sub" data-spend4="" disabled={busy || !can} onClick={() => void send({ type: "boost.jewel", ...aim })}>
           <img src={UI_ART.jewel} alt="" width={20} height={20} draggable={false} />
           <span>
             {cost}で{label}

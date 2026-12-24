@@ -13,14 +13,14 @@
 import { appBySlug } from "@/content/apps";
 import { recipeBySlug } from "@/content/recipes";
 import { MATERIALS } from "@/content/game";
-import { gameSize } from "../../../art";
+import { gameSize, picSrc } from "../../../art";
 import type { BagItem4, Ride4, View4 } from "../../api4";
-import { dishPic4, foodPic4 } from "../../pics";
+import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { iconSrc4, itemLook4 } from "../table4";
 
 /** 都市 → 絵の目録の鍵 */
 export const CITY_ART4: Readonly<Record<string, string>> = {
-  tirana: "white-stairs:built",
+  tirana: "city-tirana",
   skopje: "statue-bridge:built",
   sofia: "mineral-baths:built",
   bucharest: "light-bookstore:built",
@@ -33,7 +33,7 @@ export const CITY_ART4: Readonly<Record<string, string>> = {
  * @param id 都市
  * @return 絵の場所（無ければ null）
  */
-export const cityArt4 = (id: string | null): string | null => (id && CITY_ART4[id] ? (gameSize(CITY_ART4[id])?.src ?? null) : null);
+export const cityArt4 = (id: string | null): string | null => (id && CITY_ART4[id] ? picSrc(CITY_ART4[id]) : null);
 
 /** 乗り物 → 絵の目録の鍵（`/` で始まるものはそのまま） */
 export const RIDE_ART4: Readonly<Record<Ride4, string>> = {
@@ -82,5 +82,5 @@ export function lookOf4(key: string, view: View4, more?: { names?: Record<string
     const app = appBySlug(id);
     return { name: app?.name ?? id, art: app?.logo ?? null, star: 0 };
   }
-  return { name: more?.names?.[key] ?? id, art: more?.pics?.[key] ?? null, star };
+  return { name: more?.names?.[key] ?? id, art: mediaPic4(more?.pics?.[key]), star };
 }

@@ -85,17 +85,17 @@ const KNOWN = new Set([
  * 対照: [名前, 落ちるはずの立つ所（表の id）, ファイル（TS の鍵）, 外す字, 入れる字]。どれも決定の記録 0096 の直しを1つ外す
  */
 const BREAKS = [
-  ["bazaar-homes", ["facility:shop-skopje-1", "facility:shop-skopje-2", "rest-oldtown"], "v4/island4.ts", `...fillHomes(SLOTS, 1404).filter((h) => h.street !== "old-lane-0")]`, `...fillHomes(SLOTS, 1404)]`],
+  ["bazaar-homes", ["facility:shop-skopje-2", "eat:oldtown:0", "eat:oldtown:1", "rest-oldtown"], "v4/island4.ts", `...fillHomes(SLOTS, 1404).filter((h) => h.street !== "old-lane-0")]`, `...fillHomes(SLOTS, 1404)]`],
   ["rest-old", ["rest-oldtown", "facility:hammam"], "v4/island4.ts", `{ id: "rest-oldtown", x: REST_OLD_AT[0], y: REST_OLD_AT[1],`, `{ id: "rest-oldtown", x: HAMMAM_X - 30, y: Math.round(yAt(LANE2, HAMMAM_X) + W_LANE / 2 + 35),`],
   ["well", ["rest-oldtown"], "v4/island4.ts", `"courtyard-well", restOld.x, restOld.y - 34)`, `"courtyard-well", restOld.x, restOld.y + 20)`],
   ["ring-bench", ["rest-ring"], "v4/island4.ts", `const REST_RING_BENCH = 56;`, `const REST_RING_BENCH = 45;`],
   ["plot-trees", ["plot:river-galleon", "plot:space-capsule", "plot:hill-fortress"], "v4/island4.ts", `    ...PLOT_SITES.map((p) => p.stand),\n  ];`, `  ];`],
   ["boathouse", ["plot:canyon-boathouse"], "v4/island4.ts", `const BOATHOUSE_STAND_DX = -40;`, `const BOATHOUSE_STAND_DX = 0;`],
-  ["pick1", ["pick1"], "v4/island4.ts", `"flour", [2720, 1698])`, `"flour", [2715, 1630])`],
-  ["shake9", ["shake9"], "v4/island4.ts", `"carrot", [2960, 1930])`, `"carrot", [2960, 1905])`],
-  ["pick15", ["pick15"], "v4/island4.ts", `"flour", [5830, 2140])`, `"flour", [5800, 2140])`],
+  ["pick1", ["pick1"], "v4/island4.ts", `"flour", [2558, 1734], [2590, 1695])`, `"flour", [2715, 1630], [2715, 1604])`],
+  ["shake9", ["shake9"], "v4/island4.ts", `[SQUARE.x - SQUARE.rx + 48, SQUARE.y - 76]`, `[SQUARE.x - SQUARE.rx - 20, SQUARE.y - 28]`],
+  ["pick15", ["pick15"], "v4/island4.ts", `"flour", [5830, 2140], [5830, 2110])`, `"flour", [5800, 2140], [5800, 2114])`],
   ["legends-h", ["town:about"], "v4/island4.ts", `S_DOOR, 250, 150, 274, "legends-rotunda")`, `S_DOOR, 250, 150, 300, "legends-rotunda")`],
-  ["theatre-h", ["town:legends"], "v4/island4.ts", `"column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 355)`, `"column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 380)`],
+  ["theatre-h", ["town:legends", "facility:bus-terminal"], "v4/island4.ts", `"column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 346)`, `"column-theatre", "square-facing", X_B1 + W_AV2 / 2 + 60 + 210, SEA_DOOR, 420, 170, 380)`],
   ["sea-h", ["town:board"], "v4/island4.ts", `const SEA_H_MAX = 345;`, `const SEA_H_MAX = 400;`],
   ["skopje-h", ["facility:hammam"], "v4/island4.ts", `"bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 10,`, `"bazaar", x, BAZAAR_DOOR, w, 110, 240 + i * 20,`],
 ];

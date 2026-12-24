@@ -277,6 +277,10 @@ export type Fill4 = {id: string; n: number; price: number; fee: number};
 /**
  * **買う人の注文を出品に割り当てる。いちばん安く・いちばん早く出されたものから**（G-43）。
  * 自分の出品・期限の過ぎたもの・段より高いものは飛ばす。
+ *
+ * **手数料は、その出品の売れた累計で計算する**（累計の手数料から、前までの累計の手数料を引いた分を取る）。何回に分けて
+ * 売れても、ぜんぶまとめて売れたときと同じになる。前は売れた1回ごとに切り捨てと最低1を当て、4コインの品10こが
+ * 1こずつ売れると、画面の「ぜんぶ売れたら 36」に対して受け取りが 30 になった。
  * @param {Listing4[]} cands 候補（同じ品）
  * @param {number} qty 欲しい数
  * @param {number} maxPrice この値段まで
@@ -302,7 +306,9 @@ export function fill4(
   for (const l of order) {
     if (want <= 0) break;
     const n = Math.min(l.left, want);
-    fills.push({id: l.id, n, price: l.price, fee: marketFee4(n * l.price)});
+    fills.push({id: l.id, n, price: l.price,
+      fee: marketFee4((l.sold + n) * l.price) -
+        (l.sold > 0 ? marketFee4(l.sold * l.price) : 0)});
     want -= n;
   }
   const bought = fills.reduce((a, f) => a + f.n, 0);

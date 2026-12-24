@@ -69,6 +69,7 @@ import {
   syncUnlocks,
   type World4,
 } from "./level";
+import {chapterGate, noteStory} from "./story";
 import {
   DATA_VERSION,
   HOBBIES4,
@@ -143,7 +144,11 @@ export type Put4 = {col: SideCol4; id: string; data: Json};
 
 /** 部品の `run` が返す結果 */
 export type Done4 =
-  | {ok: true; got?: Json; events?: string[]; puts?: Put4[]}
+  | {
+      ok: true; got?: Json; events?: string[]; puts?: Put4[];
+      /** 終えた記録を書いた章（物語の部品だけ。報酬は `credit` が付ける。VS-27） */
+      sealed?: string[];
+    }
   /**
    * 断っても書くもの（`puts`）は、人の書類を変えない片付けだけ（期限の過ぎた出品を売り台から
    * 下げる。G-44）。書いた回は、口が同じ操作を1度だけやり直す（`serve.ts`）
@@ -425,6 +430,8 @@ export type Progress4 = {
   coins: number;
   /** 開いた趣味（1行の知らせ。V-A05-5） */
   unlocked: Hobby4[];
+  /** 終えた話の報酬（第8話から先。K-82。VS-27） */
+  chapter?: {id: string; xp: number; coins: number};
 };
 
 /**
@@ -456,21 +463,37 @@ function settleProgress(s: Life4, c: Ctx4, p: Progress4): void {
 
 /**
  * **行動を数える。** 導入クエストの数えとデイリーの進み（達成したら K-06 をその場で）を付け、
- * 続けて手順と解放を進める。島民経験値の入口はこの2つだけ（V-A04-2）。
+ * 続けて手順と解放を進める。行動は、物語の趣味の手順（`play:`。VS-27）にも数える。
+ * 島民経験値の入口は、メインストーリー（導入クエストと、第8話から先の話を終えた報酬 K-82）とデイリー（V-A04-2）。
+ * 話を終えた報酬は、この操作で章の記録を書いた章（`sealed`）に付ける。記録は1度しか書かれないので、2度は付かない。
  * @param {Life4} s 書類（書き換える）
  * @param {string[]} events 行動
  * @param {Ctx4} c 文脈
+ * @param {string[]} sealed この操作で終えた記録を書いた章
  * @return {Progress4} 進んだもの
  */
 export function credit(
   s: Life4,
   events: readonly string[],
   c: Ctx4,
+  sealed: readonly string[] = [],
 ): Progress4 {
   const p = noProgress();
   const lv0 = residentLevel(s.residentXp);
+  for (const id of sealed) {
+    const r = chapterGate(id);
+    if (!r) continue;
+    p.chapter = {id, xp: r.xp, coins: r.coins};
+    s.coins = (Number(s.coins) || 0) + r.coins;
+    p.coins += r.coins;
+    const g = gainResident(s, r.xp);
+    p.xp += g.xp;
+    p.levels.push(...g.levels);
+    p.coins += g.coins;
+  }
   for (const ev of events) {
     noteEvent(s, ev);
+    noteStory(s, ev, c.now);
     const t = dailyHit(s, ev, c.op, c.now);
     if (!t) continue;
     p.daily.push(t.id);
@@ -615,7 +638,7 @@ export function act4(
   const guard = def.trialOnly ? null :
     staminaGuard(def.stamina, s, work, c.now);
   if (guard) return headOnly(false, {why: guard});
-  const p = credit(work, r.events ?? [], c);
+  const p = credit(work, r.events ?? [], c, r.sealed ?? []);
   for (const h of Object.keys(work.hobbies ?? {}) as Hobby4[]) {
     if (!before.has(h) && !p.unlocked.includes(h)) p.unlocked.push(h);
   }
@@ -648,6 +671,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
   const daily = s.daily && s.daily.day === today ? s.daily : null;
   const out: Json = {
     place: c.place,
+    /* 口の時計。画面は端末の時計でなく、これに合わせた時計で「帰ってきた・できた」を見る（VU-92） */
+    now: c.now,
     day: today,
     coins: s.coins,
     stamina: staminaView(s, c.now),
@@ -668,8 +693,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
     /* キャラクターを持つかだけ（書類の道は返さない。#1810） */
     card: c.card === true,
     /*
-     * 趣味の画面の習熟度の札（VU-21）: 経験値の進み（5つとも）と、開いた趣味のレベルの梯子
-     * （`hobbyview.ts`）。画面は式を組み直さない
+     * 趣味の画面の習熟度の札（VU-21）: 経験値の進みとレベルの梯子（5つとも。まだ開いていない趣味の画面も
+     * 開けるので、梯子も返す。VU-24・決定の記録 0105。`hobbyview.ts`）。画面は式を組み直さない
      */
     hobbies: HOBBIES4.map((h) => ({
       id: h,
@@ -677,7 +702,7 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       by: s.hobbies?.[h]?.by ?? null,
       level: level4(Number(s.xp?.[h]) || 0),
       ...hobbyXp4(s, h),
-      ...(s.hobbies?.[h] ? {ladder: hobbyLadder4(s, h, c.world)} : {}),
+      ladder: hobbyLadder4(s, h, c.world),
     })),
     choice: choosable(s, c.world),
     intro: {

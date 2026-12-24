@@ -5,7 +5,7 @@
  *     node site/selftest/story_now_selftest.mjs
  *     BREAK=dish-named node site/selftest/story_now_selftest.mjs   # 守りを1つ外した写しで回す → 1
  *
- * ## 何を見ているか（足は8本）
+ * ## 何を見ているか（足は10本）
  *
  *  1. dish   台所の板の「作る料理」の最初の選び: 手順が名指す料理（第3話の「コンロで料理を作る」は教わったばかりの
  *            暗殺者のパスタ。台本の `dish` は第3話の章で受け取るレシピと同じ）を、ほかに新しいレシピがあっても選ぶ。名指しが
@@ -22,7 +22,7 @@
  *            物語の先生の一言・ほかの章の会話を借りない手順、HUD とメニューの印
  *  5. close  板の中の操作で手順が進んだら板を閉じるか: 次が思い出の場面・終えた手順が食べる → 閉じる。料理を作り終えた・
  *            手順が替わらない → 閉じない。島の画面の2つの送り口がこれを通し、物語の層が思い出の場面をその場で開く
- *            （旅に出した直後の第2話の場面が、乗り場の板を閉じるまで出なかった）
+ *            （旅に出た直後の第2話の場面が、乗り場の板を閉じるまで出なかった）
  *  6. need   採集の案内は、いま要る食材（手順やレシピが求めるもの。`shortNow`・`needFoods`）のポイントへ導く: 小麦粉が要る
  *            料理の手順では小麦粉の場所へ、はちみつが要る手順でははちみつの場所へ（宿にもっと近いほかの食材の場所があっても）。
  *            要る食材が決まらない手順（第1話の「拾う」）だけ、食材を問わず宿に近いもの。物語の層・島の画面の「いまやること」・
@@ -33,11 +33,18 @@
  *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。展望台の画面は、撮れる名所が0なら
  *            「のぞく」を押せなくし、布の所へ行く1行を出す（押すと `no-landmark` で断られていた。V-F01-1・G-155）
  *
- *  8. trip   第5話「2つ目の街へ旅に出す」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
+ *  8. trip   第5話「2つ目の街へ旅に出る」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
  *            行ける。V-C02-2・決定の記録 0092・表4-4 の注）なら、帯・印・「いまやること」・求める施設は乗り場でなくレシピ屋を指し、
  *            レシピ屋の板は買える最初の行き先を選んだ形で開く。買った行き先の物語の途中なら、その物語の次の手順（タカシおじさんと
  *            話す）を指し、そばに着けば決めるボタンを借りる（帯の手順ではない会話として返さない）。**対照: 選べる街が2つになったら
  *            乗り場**。長い回（2026-12-16・版 609dd33c）は、施設のボタンが乗り場だけに絞られてレシピ屋に入れず、ここで止まった（絞りは 2026-12-20 に外した）
+ *
+ *  9. pet    第7話「迎えた子をなでる」（`k77:petCare`）で、迎えた子の物語がまだ終わっておらず家にいないなら、帯・印・「いまやること」は
+ *            その子の物語の次の手順（案内鳥と話す）を指す。家に1匹でもいれば、なでる手順のまま（記録 #408）
+ *
+ *  10. wait  旅の荷物・料理のでき上がり・編集のでき上がりを待つ手順は、届く・できるまで「待つあいだ、島で拾う」に替わり、残りの時間を言う。
+ *            帰れば・できれば元の手順に戻り、鍋の合図が残っているあいだ・空いたコンロがある料理の回数の手順は替えない。
+ *            台所と乗り場は、待つほかにすることが無いあいだ、押せないボタンでなく「島に戻る」を出す（決定の記録 0115）
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`story_layer_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が
  * URL の印（`?ctl=名前`）の付いた組だけ字を置き換えて読む。画面の部品は、字がそのまま在るかだけを見る。
@@ -66,6 +73,8 @@ const TEXT = {
   "Isle4.tsx": join(GAME, "v4", "Isle4.tsx"),
   "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
   "Tower4.tsx": join(GAME, "v4", "screens", "place", "Tower4.tsx"),
+  "GameWear.tsx": join(GAME, "..", "wardrobe", "GameWear.tsx"),
+  "WearPanel.tsx": join(GAME, "..", "wardrobe", "WearPanel.tsx"),
 };
 const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
 /** 対照が字を置き換える TS（`components/game/` からの道） */
@@ -78,6 +87,11 @@ const TS_SRC = { [NOW]: readFileSync(join(GAME, NOW), "utf8"), [SCRIPT]: readFil
 const CONTROLS = [
   /* 手順が名指す料理を見ない（移行者のほったらかしパンが、第3話のパスタより先に選ばれる） */
   ["dish-named", "dish", NOW, "if (named && recipes.some((r) => r.id === named)) return named;", ""],
+  /* 旅の荷物・鍋の合図・空いたコンロを見ない、できたことを島で知らせない（待ちの案内） */
+  ["wait-trip", "wait", NOW, "荷物が届くまで、${left}` } : null;", "荷物が届くまで、${left}` } && null : null;"],
+  ["wait-call", "wait", NOW, ": r.play.next ? null : seen", ": seen"],
+  ["wait-free", "wait", NOW, 'if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;', ""],
+  ["wait-tell", "wait", "Isle4.tsx", "return tell(DISH_UP_LINE4)", "return"],
   /* 第3話の「コンロで料理を作る」から、作る料理の名指しを外す */
   ["dish-script", "dish", SCRIPT, 'act: "コンロで料理を作る", dish: "assassins-pasta" }', 'act: "コンロで料理を作る" }'],
   /* 教わった順で並べない（表の順の作れる最初の1品＝パンになる） */
@@ -134,11 +148,11 @@ const CONTROLS = [
   ["bag-full", "bag", NOW, "return boardStepOf(story)?.board === \"bag\" && !!stamina && stamina.v >= stamina.max;", "return false;"],
   /* 満タンでも、物語の層が決めるボタンで持ち物を開く */
   ["bag-full-unwired", "bag", "Layer4.tsx", "board === null && !full) {", "board === null) {"],
-  /* 次が思い出の場面でも板を閉じない（旅に出した直後の場面が乗り場の板の裏に隠れる） */
+  /* 次が思い出の場面でも板を閉じない（旅に出た直後の場面が乗り場の板の裏に隠れる） */
   ["close-memory", "close", NOW, '  if (kindOf(b.step) === "memory") return true;\n', ""],
   /* 板の部品の送り口（料理・旅の受け取り）が、板を閉じる判断を通さない */
   ["close-layer", "close", "Layer4.tsx", 'kindOf(st.step) !== "memory") return;', 'kindOf(st.step) === "nothing") return;'],
-  ["close-unwired", "close", "Isle4.tsx", "        reply(prev, r);\n        leaveFor(prev, r);\n        return r;\n      },", "        reply(prev, r);\n        return r;\n      },"],
+  ["close-unwired", "close", "Isle4.tsx", "          reply(prev, r);\n          leaveFor(was, r);\n", "          reply(prev, r);\n"],
   /* 採集の行き先が、要る食材を見ない（食材を問わず宿にいちばん近いポイント＝小麦粉の場所へ。はちみつが要るのに） */
   ["need-aim", "need", AIM, 'const fit = need.length ? pick((p) => need.includes(foodOf(p) ?? "")) : null;', "const fit = null;"],
   /* 料理の手順でも、要る食材の採集へ導かない（料理の手順の行き先は台所のまま。足りない材料があっても） */
@@ -149,12 +163,13 @@ const CONTROLS = [
   ["need-route", "need", NOW, "  return nearestOf(fit.length ? fit : points, x, y);", "  return nearestOf(points, x, y);"],
   /* 物語の層・島の画面の「いまやること」が、要る食材を渡さない */
   ["need-layer", "need", "Layer4.tsx", "    need: needFoods(short),\n", "\n"],
-  ["need-isle", "need", "Isle4.tsx", "    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;", "    const a = st ? aimOf(st, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? []) : null;"],
+  ["need-isle", "need", "Isle4.tsx", "    const a = st1 ? aimOf(st1, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;", "    const a = st1 ? aimOf(st1, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? []) : null;"],
   /* 撮れる名所が0でも、展望台を指したまま（帯「展望台から、島の名所を撮る」→ 押すと断られる） */
   ["veil-pool", "veil", NOW, "if (!story || !st || !photo?.ready || photo.pool !== 0) return null;", "if (!story || !st || !photo?.ready || photo.pool !== -1) return null;"],
   /* 布を外して物語の途中なのに、物語の続きでなく（無い）布の所を探して、何も指さない */
   ["veil-story", "veil", NOW, '    if (next) return { kind: "step", st: next };\n', ""],
   /* 第5話で美食家を選んだ人の「選んだ趣味を1回やる」（店で食べる）まで、布の所へ引く */
+  ["veil-play", "veil", NOW, ' || st.step === "play:photo"', ""],
   ["veil-chapter", "veil", NOW, '(st.step === "k77:media1" && st.chapter === "c5p")', '(st.step === "k77:media1")'],
   /* 物語の層の帯・印が、案内を通さない（展望台を指したまま） */
   ["veil-layer", "veil", "Layer4.tsx", "          : veil\n            ? veilAim(veil, here, story.done)\n", "          : false\n            ? veilAim(veil, here, story.done)\n"],
@@ -170,19 +185,31 @@ const CONTROLS = [
   ["trip-asks", "trip", AIM, "const a = to ?? aimOf(st, here, story.done);", "const a = aimOf(st, here, story.done);"],
   /* 物語の層の印が、案内を通さない（乗り場を指したまま） */
   ["trip-layer", "trip", "Layer4.tsx", "            : trip\n              ? tripAim(trip, here, story.done)\n", "            : false\n              ? tripAim(trip, here, story.done)\n"],
-  /* 物語の層の帯が、案内を通さない（帯は「2つ目の街へ旅に出す」のまま） */
-  ["trip-band", "trip", "Layer4.tsx", "? { text: tripBand(trip), n: null }", "? { text: band0?.text ?? \"\", n: null }"],
+  /* 物語の層の帯が、案内を通さない（帯は「2つ目の街へ旅に出る」のまま） */
+  ["trip-band", "trip", "Layer4.tsx", "? { text: tripBand(trip), hint:", "? { text: band0?.text ?? \"\", hint:"],
   /* 物語の続きの会話を、帯の手順ではない会話として返す（帯が「タカシおじさんと話す」なのに、そばで決めるボタンが出ない） */
   ["trip-want", "trip", "Layer4.tsx", "const want = wantOff(storyLed, here, want0) ? null : want0;", "const want = wantOff(story, here, want0) ? null : want0;"],
   /* 島の画面の求める施設が、案内を通さない（乗り場を先に出す） */
-  ["trip-isle", "trip", "Isle4.tsx", "const to = trip ? tripAim(trip, here4, story.done) : null;", "const to = null;"],
+  ["trip-isle", "trip", "Isle4.tsx", "const to = trip ? tripAim(trip, here4, story.done) : petSt ? aimOf(petSt, here4, story.done) : null;", "const to = petSt ? aimOf(petSt, here4, story.done) : null;"],
   /* 島の画面の「いまやること」が、案内を通さない（乗り場へ歩く） */
   ["trip-now", "trip", "Isle4.tsx", "      : trip\n        ? tripAim(trip, { district: district.current", "      : false\n        ? tripAim(trip, { district: district.current"],
+  /* 迎えた子がまだ家にいないのに、なでる手順のまま（ペットの家へ行っても、なでるボタンが無い。記録 #408） */
+  ["pet-lead", "pet", NOW, '  return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;', "  return null;"],
+  /* 連れて歩く手順で、着せ替えが「姿」の札で開く（子を選ぶところが見えない） */
+  ["pet-wear", "pet", NOW, '?.step === "wear:pet";', '?.step === "wear:none";'],
+  ["pet-wear-tab", "pet", "WearPanel.tsx", 'petFirst ? "pet" : "look"', '"look"'],
+  /* 家に子がいて、もうなでられるのに、2匹目の物語へ引く */
+  ["pet-home", "pet", NOW, "|| !pet || pet.pets.length) return null;", "|| !pet) return null;"],
+  /* 物語の層の印・帯・決めるボタンと、島の画面が、案内を通さない */
+  ["pet-layer", "pet", "Layer4.tsx", "aimOf(pet ?? bandStep(story), here, story.done)", "aimOf(bandStep(story), here, story.done)"],
+  ["pet-band", "pet", "Layer4.tsx", '{ text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }', "null"],
+  ["pet-want", "pet", "Layer4.tsx", "trip.st : pet;", "trip.st : null;"],
+  ["pet-now", "pet", "Isle4.tsx", "const st1 = petLead(v?.story, v ? petHouseOf(v) : null) ?? st;", "const st1 = st;"],
   /* レシピ屋の板が、行き先を選んだ形で開かない（何も選ばず、一番の操作「買う」が出ない） */
   ["trip-shop", "trip", "RecipeShop4.tsx", '    if (trip) return { kind: "trip", id: trip };\n', ""],
 ];
 
-const LEGS = ["dish", "store", "bag", "only", "close", "need", "veil", "trip"];
+const LEGS = ["dish", "store", "bag", "only", "close", "need", "veil", "trip", "pet", "wait"];
 
 /* ======================================================= 組み立て */
 
@@ -495,7 +522,7 @@ function check(m, text) {
     ok("close", m.closeAfter(c3("k77:cook"), c3("talk:nextlevel.c3")) === false, "料理を作り終えたときに、台所の板を閉じる（遊んでいる板をふさぐ）");
     ok("close", m.closeAfter(c2("k77:dispatch"), c2("k77:dispatch")) === false, "手順が替わらないのに板を閉じる");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("close", (isle.match(/leaveFor\(prev, r\);/g) ?? []).length === 2 && isle.includes("closeAfter(prev?.story ?? null, r.me?.story ?? null)"), "島の画面の2つの送り口（施設の板・板の部品の口）が、板を閉じる判断を通さない");
+    ok("close", (isle.match(/leaveFor\(was, r\);/g) ?? []).length === 2 && isle.includes("closeAfter(prev?.story ?? null, r.me?.story ?? null)"), "島の画面の2つの送り口（施設の板・板の部品の口）が、板を閉じる判断を通さない");
     const layer = stripComments(text["Layer4.tsx"]);
     /* 字の並びで見る（TS を正規表現で読まない。`tools/sprites/tsread_selftest.mjs`） */
     const memGuard = layer.indexOf('kindOf(st.step) !== "memory") return;');
@@ -534,14 +561,17 @@ function check(m, text) {
     const flour = aimFor({ honey: 1 }, farFlour);
     ok("need", flour.need.join() === "flour", `はちみつ 1 を持ってパンを作る手順で、要る食材が 小麦粉 でない（${flour.need.join() || "なし"}）`);
     ok("need", foodAt(flour.a) === "flour", `小麦粉が要る料理の手順で、${foodAt(flour.a) ?? "行き先の無い"}の場所へ導く（宿にもっと近いはちみつの巣箱がある）`);
-    /* 要る食材が決まらない手順（第1話の「拾う」）は、食材を問わず宿にいちばん近いもの */
+    /* 第1話の「拾う」は、第3話のパスタに使うトマトのうち宿にいちばん近いもの（決定の記録 0115）。トマトが出ていなければ、食材を問わない */
     const c1pick = storyAt("c1", "k77:pick");
     const all = pts();
     const any = m.aimOf(m.bandStep(c1pick), { district: null, points: all, need: m.needFoods(m.shortNow({ story: c1pick, gather: { have, points: all } }, cook)) }, []);
-    const nearest = all
+    const nearestPick = (points) => points
       .filter((p) => p.kind === "pick")
       .reduce((a, b) => (Math.hypot(D.GATHER4.pick[b.spot][0] - near[0], D.GATHER4.pick[b.spot][1] - near[1]) < Math.hypot(D.GATHER4.pick[a.spot][0] - near[0], D.GATHER4.pick[a.spot][1] - near[1]) ? b : a));
-    ok("need", !!any && any.at[0] === D.GATHER4.pick[nearest.spot][0] && any.at[1] === D.GATHER4.pick[nearest.spot][1], "要る食材が決まらない第1話の「拾う」で、宿にいちばん近い拾うポイントへ導かない");
+    const atSpot = (a, p) => !!a && a.at[0] === D.GATHER4.pick[p.spot][0] && a.at[1] === D.GATHER4.pick[p.spot][1];
+    ok("need", atSpot(any, nearestPick(all.filter((p) => p.food === "tomato"))), "第1話の「拾う」で、パスタに使うトマトの場所へ導かない");
+    const noTomato = pts((p) => p.food !== "tomato");
+    ok("need", atSpot(m.aimOf(m.bandStep(c1pick), { district: null, points: noTomato, need: [] }, []), nearestPick(noTomato)), "トマトが出ていない第1話の「拾う」で、宿にいちばん近い拾うポイントへ導かない");
     /* 行き方の「採集の場所」も、要る食材のポイントのうち近いもの */
     const at = m.nearestGatherAt(pts(), near[0], near[1], ["honey"]);
     ok("need", foodAt(at ? { at } : null) === "honey", "行き方の「採集の場所」が、要る食材（はちみつ）でなく近いほかの食材の場所を指す");
@@ -563,10 +593,11 @@ function check(m, text) {
     const same = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
     const c5p = storyAt("c5p", "k77:media1", ["c1", "c2", "c3", "c4"]);
     const c6p = storyAt("c6", "k77:media2", ["c1", "c2", "c3", "c4", "c5g"]);
+    const c8 = storyAt("c8", "play:photo", ["c1", "c2", "c3", "c4", "c5g", "c6", "c7"]);
     const veiled = { ready: true, pool: 0, veils: [{ id: lm, state: "veil" }] };
     const opened = { ready: true, pool: 1, veils: [] };
     ok("veil", !!lm && !!site, "台本に名所の物語がある島の名所の置き場が見つからない（見本が組めない）");
-    for (const [name, story] of [["第5話〈名所写真家〉の撮る手順", c5p], ["第6話の残りの趣味（名所写真家）", c6p]]) {
+    for (const [name, story] of [["第5話〈名所写真家〉の撮る手順", c5p], ["第6話の残りの趣味（名所写真家）", c6p], ["第8話の撮る手順", c8]]) {
       /* 布を外す前: 布をかぶった名所の立つ点。帯は「名所の布を外しに行く」 */
       const v = m.veilLead(story, veiled);
       const a = v ? m.veilAim(v, HERE0, story.done) : null;
@@ -590,7 +621,7 @@ function check(m, text) {
     ok("veil", m.veilLead(storyAt("c6", "k77:media2", ["c1", "c2", "c3", "c4", "c5p"]), veiled) === null, "名所写真家を選んだ人の第6話（店で食べる）で、布の所へ引く");
     /* 画面: 物語の層の帯・印と、島の画面の「いまやること」が案内を通し、展望台は撮れる名所が0なら「のぞく」を押せない */
     const layer = stripComments(text["Layer4.tsx"]);
-    ok("veil", layer.includes("const veil = veilLead(story, view ? towerOf(view) : null);") && layer.includes("          : veil\n            ? veilAim(veil, here, story.done)\n") && layer.includes("? { text: veilBand(veil), n: null }"),
+    ok("veil", layer.includes("const veil = veilLead(story, view ? towerOf(view) : null);") && layer.includes("          : veil\n            ? veilAim(veil, here, story.done)\n") && layer.includes("? { text: veilBand(veil), hint:"),
       "物語の層の帯・印が、撮れる名所が0のときの案内を通さない");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("veil", isle.includes("const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;") && isle.includes("      routeTo(to.route);"), "島の画面の「いまやること」が、撮れる名所が0のときの案内を通さない");
@@ -605,7 +636,7 @@ function check(m, text) {
     const spotOf = (p) => SPOT[p];
     const recipe = D.placeOf("recipe").at;
     const takashi = m.standOf("takashi");
-    /* 長い回（2026-12-16・版 609dd33c）の止まった形: 第5話（美食家）の「2つ目の街へ旅に出す」。乗り場で選べるのはティラナだけ（スコピエ・ソフィアは影絵） */
+    /* 長い回（2026-12-16・版 609dd33c）の止まった形: 第5話（美食家）の「2つ目の街へ旅に出る」。乗り場で選べるのはティラナだけ（スコピエ・ソフィアは影絵） */
     const at = storyAt("c5g", "k77:trip2city", ["c1", "c2", "c3", "c4"]);
     const one = { cities: [{ id: "tirana", open: true }, { id: "skopje", open: false }, { id: "sofia", open: false }] };
     const two = { cities: [{ id: "tirana", open: true }, { id: "skopje", open: true }, { id: "sofia", open: false }] };
@@ -638,17 +669,74 @@ function check(m, text) {
     ok("trip", w?.kind === "talk" && w.st.step === talk.step && !m.wantOff(led, nearT, w), "物語の続きのタカシおじさんのそばで、決めるボタン「タカシおじさんと話す」を借りない");
     /* 画面: 物語の層の帯・印・決めるボタン、島の画面の施設のボタン・求める施設・「いまやること」、レシピ屋の最初の選びが案内を通す */
     const layer = stripComments(text["Layer4.tsx"]);
-    ok("trip", layer.includes("const trip = tripLead(story, view?.travel ?? null);") && layer.includes("            : trip\n              ? tripAim(trip, here, story.done)\n") && layer.includes("? { text: tripBand(trip), n: null }"),
+    ok("trip", layer.includes("const trip = tripLead(story, view?.travel ?? null);") && layer.includes("            : trip\n              ? tripAim(trip, here, story.done)\n") && layer.includes("? { text: tripBand(trip), hint:"),
       "物語の層の帯・印が、行ける街が1つのときの案内を通さない");
-    ok("trip", layer.includes('const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : null;') && layer.includes("wantOf(storyLed, hereTalk)") && layer.includes("const want = wantOff(storyLed, here, want0) ? null : want0;"),
+    ok("trip", layer.includes('const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : ') && layer.includes("wantOf(storyLed, hereTalk)") && layer.includes("const want = wantOff(storyLed, here, want0) ? null : want0;"),
       "物語の層の決めるボタンが、物語の続きの手順を帯の手順として借りない");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("trip", isle.includes("const trip = tripLead(story, view?.travel ?? null);") && isle.includes("const to = trip ? tripAim(trip, here4, story.done) : null;") && isle.includes("storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl], to)"),
+    ok("trip", isle.includes("const trip = tripLead(story, view?.travel ?? null);") && isle.includes("const to = trip ? tripAim(trip, here4, story.done) : petSt ? aimOf(petSt, here4, story.done) : null;") && isle.includes("storyAsks(story, act, here4, (pl) => PLACE_SPOT[pl], to)"),
       "島の画面の施設のボタン・求める施設が、行ける街が1つのときの案内を通さない");
     ok("trip", isle.includes("const trip = v?.story ? tripLead(v.story, v.travel ?? null) : null;") && isle.includes("      : trip\n        ? tripAim(trip, { district: district.current"),
       "島の画面の「いまやること」が、行ける街が1つのときの案内を通さない");
     const shop = stripComments(text["RecipeShop4.tsx"]);
     ok("trip", shop.includes("tripStart(view.story ?? null, view.travel, rows.trip, view.coins)") && shop.includes('    if (trip) return { kind: "trip", id: trip };\n'), "レシピ屋の画面が、最初の選びに tripStart を使っていない");
+  }
+  /* 9. pet: 第7話の「迎えた子をなでる」で、迎えた子の物語がまだ終わっていない（記録 #408） */
+  {
+    const at = storyAt("c7", "k77:petCare", ["c1", "c2", "c3", "c4", "c5g", "c6"]);
+    const talk = step("pet:pipo-castle", "talk:bird.pet:pipo-castle.1");
+    const mid = { ...at, open: [...at.open, talk] };
+    const none = { pets: [] };
+    const s = m.petLead(mid, none);
+    ok("pet", s?.step === talk.step, "迎えた子の物語の途中なのに、その物語の次の手順を指さない");
+    ok("pet", m.petLead(mid, { pets: [{ id: "kuro" }] }) === null, "家に子がいてなでられるのに、2匹目の物語へ引く");
+    ok("pet", m.petLead(at, none) === null && m.petLead({ ...storyAt("c7", "k77:adoptPet", at.done), open: mid.open }, none) === null && m.petLead(mid, null) === null, "ほかの手順・物語の無いときに、案内を出す");
+    ok("pet", m.wearPetFirst(storyAt("c7", "wear:pet", at.done)) && !m.wearPetFirst(at) && !m.wearPetFirst(storyAt("c3", "wear:dish", ["c1", "c2"])) && !m.wearPetFirst(null), "連れて歩く手順だけ、着せ替えを「いっしょに歩く子」の札で開く、になっていない");
+    ok("pet", stripComments(text["GameWear.tsx"]).includes("petFirst={wearPetFirst(view?.story)}") && stripComments(text["WearPanel.tsx"]).includes('useState<Tab>(item ? "hold" : petFirst ? "pet" : "look")'), "着せ替えの板が、最初の札に wearPetFirst を使っていない");
+    const bird = m.standOf("bird");
+    const nearB = { near: (p) => p[0] === bird[0] && p[1] === bird[1], focus: null, pos: bird, district: null, points: [] };
+    const led = s ? { ...mid, step: s } : mid;
+    const w = m.wantOf(led, nearB);
+    ok("pet", w?.kind === "talk" && w.st.step === talk.step && !m.wantOff(led, nearB, w), "案内鳥のそばで、決めるボタン「案内鳥と話す」を借りない");
+    const layer = stripComments(text["Layer4.tsx"]);
+    ok("pet", layer.includes("const pet = petLead(story, view ? petHouseOf(view) : null);") && layer.includes("aimOf(pet ?? bandStep(story), here, story.done)") && layer.includes('{ text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }') && layer.includes("trip.st : pet;"),
+      "物語の層の帯・印・決めるボタンが、迎えた子の物語への案内を通さない");
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("pet", isle.includes("const st1 = petLead(v?.story, v ? petHouseOf(v) : null) ?? st;") && isle.includes("petSt ? aimOf(petSt, here4, story.done) : null;"), "島の画面が、迎えた子の物語への案内を通さない");
+  }
+  /* 10. wait: 待つあいだに、次にすることを出す（決定の記録 0115） */
+  {
+    const T = 1_800_000_000_000;
+    const MIN = 60_000;
+    const led = (story, v, now = T) => {
+      const st = m.bandStep(m.withLack(story, v, now, T));
+      return st ? `${st.chapter}:${st.step}` : null;
+    };
+    const why = (story, v, now = T) => m.withLack(story, v, now, T)?.lack?.why ?? "";
+    const trip = storyAt("c4", "k77:receiveTrip", ["c1", "c2", "c3"]);
+    const out = (...ends) => ({ travel: { cities: [], trips: ends.map((e) => ({ ready: false, endsAt: T + e })) } });
+    ok("wait", led(trip, out(9 * MIN, 3 * MIN)) === "c4:k77:lack:wait" && /3分/.test(why(trip, out(9 * MIN, 3 * MIN))), "荷物が届くまで、残り時間と「待つあいだ、島で拾う」を出さない");
+    ok("wait", led(trip, out(3 * MIN), T + 3 * MIN) === "c4:k77:receiveTrip", "荷物が届いても、受け取りの手順に戻らない");
+    ok("wait", led(trip, { travel: { cities: [], trips: [] } }) === "c4:k77:receiveTrip", "旅が出ていないのに待たせる");
+    const pot = (o) => ({ play: { durMs: 60_000, clock: 20_000, next: null, done: false, ...o } });
+    const cook = storyAt("c3", "k77:cook", ["c1", "c2"]);
+    const many = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);
+    const at = (row) => ({ cook: { row } });
+    ok("wait", led(cook, at([pot({})])) === "c3:k77:lack:wait" && led(many, at([pot({})])) === "c4:k77:lack:wait", "火にかけて島に戻った人に、待つあいだにすることを出さない");
+    const up = m.withLack(cook, at([pot({})]), T + 40_000, T);
+    ok("wait", led(cook, at([pot({})]), T + 40_000) === "c3:k77:lack:dish" && led(many, at([pot({}), pot({ done: true })])) === "c4:k77:lack:dish", "料理ができているのに、受け取ることを言わない（もう1品作るのだと読む）");
+    ok("wait", m.actOf(m.bandStep(up)) === "できた料理を受け取る" && m.aimOf(m.bandStep(up), { district: null, points: [] })?.route === "kitchen" && up.lack.why === "", "できた料理の受け取りの帯・行き先が違う");
+    ok("wait", led(cook, at([pot({ failed: true, done: true })])) === "c3:k77:cook", "こげた鍋だけなのに「できた料理を受け取る」と言う");
+    ok("wait", led(cook, at([pot({ next: { i: 1, at: 30_000 } })])) === "c3:k77:cook", "鍋の合図が残っているのに、台所から離す（合図の手前で鍋が待ち、できあがらない）");
+    ok("wait", led(many, at([pot({}), { play: null }])) === "c4:k77:n:cook:40", "空いたコンロがあるのに、次の1品へ案内しない");
+    ok("wait", m.dishesUp([pot({}), pot({ done: true })], T, T) === 1 && m.dishesUp([pot({}), pot({ done: true })], T, T + 40_000) === 2, "できあがった料理の数が合わない");
+    const edit = storyAt("c5g", "k77:receiveEdit", ["c1", "c2", "c3", "c4"]);
+    const room = (o) => ({ edit: { media: [], busy: [{ endsAt: T + 5 * MIN }], done: { n: 0 }, ...o } });
+    ok("wait", led(edit, room({})) === "c5g:k77:lack:wait" && led(edit, room({ done: { n: 1 } })) === "c5g:k77:receiveEdit" && led(edit, room({}), T + 5 * MIN) === "c5g:k77:receiveEdit", "編集を待つあいだ・できたあとの案内が違う");
+    const kc = stripComments(text["Kitchen4.tsx"]);
+    ok("wait", kc.includes("pots.length && (!empty || !canStart)") && kc.includes("pots.some((f) => f.calls)") && kc.includes("できたら知らせるよ。島で待っていてね"), "台所が、火にかけているあいだ「島に戻る」を出さない（合図が残っているときの言い分けが無い）");
+    const isle = stripComments(text["Isle4.tsx"]);
+    ok("wait", isle.includes("return tell(DISH_UP_LINE4)") && isle.includes('if (id === "kitchen" && dishUp > 0) return { label: DISH_UP_ACT4, run, tone: "main" };'), "料理ができたことを、島で知らせない");
   }
   return bad;
 }

@@ -70,7 +70,6 @@ const WHY: Record<string, string> = {
   "no-landmark": "まだ、遠くに何も見えません",
   "no-chance": "天候が悪くて、いまはよく見えません",
   stamina: "スタミナが足りません",
-  limit: "今日はもう遊べません",
   locked: "名所写真家がまだ開いていません",
   "bad-request": "うまく届きませんでした。もう一度押してください",
 };
@@ -241,7 +240,7 @@ export default function PhotoBench({ v, busy, setBusy, api, setView }: Props) {
               <V4Icon name="camera" size={30} />
             </span>
             <div className="gv4-ghead-main">
-              <b>展望台</b>
+              <b>展望の塔</b>
               <Stars n={p.cap} size={14} label={`星${p.cap}まで`} />
             </div>
             {play ? (
@@ -374,7 +373,7 @@ export default function PhotoBench({ v, busy, setBusy, api, setView }: Props) {
             ) : null}
             {phase === "done" ? (
               <button type="button" className="gv4-go" onClick={() => setDone(null)}>
-                展望台に戻る
+                展望の塔に戻る
               </button>
             ) : null}
           </div>

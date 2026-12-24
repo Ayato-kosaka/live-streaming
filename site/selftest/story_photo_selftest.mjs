@@ -48,10 +48,10 @@ const PHOTO_DIR = join(PUBLIC, "game", "story");
 
 /**
  * **写真がまだ無い場面**（場面の id。`memory:` を除いたもの）。写真を足したら、ここから外す。空になれば全部の場面に写真がある。
- * 2026-12-13 は11場面とも無い: 配信の画面を撮る EC2 の Chrome に、そのセッションから届かなかった（AWS の鍵が無い）。
- * 映像の取り込み（Actions の yt-dlp）は 12/10 から止まっている（#1811）
+ * 2026-12-22 に c3・c5g・c5p・c6・bread3 と中身の物語の 45 場面へ、公開のあやと島カードと配信のコマから入れた（出所は
+ * `tools/game/story/memory_photos.tsv`）。残りは、その場面に合う写真がまだ無い（YouTube のその配信の画を出す）
  */
-const NO_PHOTO_YET = ["c1", "c2", "c3", "c4", "c5g", "c5p", "c6", "c7", "bread1", "bread2", "bread3"];
+const NO_PHOTO_YET = ["c1", "c2", "c4", "c7", "c8", "bread1", "bread2"];
 
 /** 中身の物語の思い出の場面の手順の id（`memory:<物語の id>.<番号>`） */
 const ITEM_MEMORY = /^memory:((?:recipe|trip|dish|landmark|pet):[a-z0-9][a-z0-9-]*)\.(\d+)$/;

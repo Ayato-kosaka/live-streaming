@@ -37,7 +37,7 @@
  * 道具の側の対照なので、**折った回が 1 で落ちること**まで見る
  * （通る回だけだと、何も見ていない対照でも通る）。
  */
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -69,40 +69,35 @@ function give(code, why) {
    **折った回（`BREAK=shift`。表を1日ずらす）が 1 で落ちることも見る**——
    通る回だけだと、何も見ていない対照でも通る */
 console.log("# 焼く道具の対照（calbake.py --drill）");
-const drill = (env) => {
-  try {
-    execFileSync("python3", [BAKER, "--drill"], {
-      env: { ...process.env, ...env },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    return { code: 0, out: "" };
-  } catch (e) {
-    return { code: e.status ?? -1, out: `${e.stdout ?? ""}${e.stderr ?? ""}` };
-  }
-};
-const plain = drill({ BREAK: "" });
+/* 5回とも道具を1から起こすだけで、互いに何も渡さない。並べて起こし、答えは下で順に見る */
+const drill = (env) => new Promise((done) => {
+  execFile("python3", [BAKER, "--drill"], {
+    env: { ...process.env, ...env },
+    maxBuffer: 64 * 1024 * 1024,
+  }, (e, stdout, stderr) => {
+    done(e ? { code: typeof e.code === "number" ? e.code : -1, out: `${stdout ?? ""}${stderr ?? ""}` } : { code: 0, out: "" });
+  });
+});
+const [plain, shifted, unsigned, dimmed, tworows] =
+  await Promise.all(["", "shift", "sign", "signdim", "signrows"].map((x) => drill({ BREAK: x })));
 if (plain.code === 2 || plain.code === -1) {
   give(2, `calbake.py --drill が数えられなかった（終了コード ${plain.code}）\n${plain.out.slice(-800)}`);
 }
 check("calbake.py --drill が通る（2027年の12か月の曜日を含む）", plain.code === 0,
   `終了コード ${plain.code}\n${plain.out.slice(-800)}`);
-const shifted = drill({ BREAK: "shift" });
 check("表を1日ずらすと calbake.py --drill が 1 で落ちる", shifted.code === 1,
   `終了コード ${shifted.code}`);
 /* 絵の右下の一言（#786）。**重ねたことにして重ねない回**が落ちることを見る——
    一言を描く道が黙って空振りしても、通る回だけでは区別がつかない */
-const unsigned = drill({ BREAK: "sign" });
 check("一言を重ねないと calbake.py --drill が 1 で落ちる", unsigned.code === 1,
   `終了コード ${unsigned.code}`);
 /* 一言はふちの無い細い字なので、**地に溶けても重ねたことにはなる**（画素は動く）。
    影を消して字を薄めた回が、字と地の比で落ちることを見る */
-const dimmed = drill({ BREAK: "signdim" });
 check("一言が地に溶けると calbake.py --drill が 1 で落ちる", dimmed.code === 1,
   `終了コード ${dimmed.code}`);
 /* 一言は1行（あやと 2026-10-13「1行にしたい」）。**12月を改行で2行に戻した回**が、
    表の決まりで落ちることを見る。字の出す道が投げて 1 になったのを「拾えた」と読まないように、
    落ちた理由の字まで見る */
-const tworows = drill({ BREAK: "signrows" });
 check("一言を2行に戻すと calbake.py --drill が 1 で落ちる（1行の決まり）",
   tworows.code === 1 && tworows.out.includes("暦12月の一言に改行がある"),
   `終了コード ${tworows.code}\n${tworows.out.slice(-400)}`);

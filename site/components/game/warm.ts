@@ -13,53 +13,40 @@
  */
 
 import { AYATO_WALK_SRC } from "@/lib/ayatoArt";
-import { PLACES } from "@/components/island/layout";
-import { ART, bridgeArt, hasGameArt, loOf, spriteArt, townArt, type Art } from "./art";
+import { baseOf } from "./art";
+import { startTier } from "./begin";
+import { firstArts } from "./firstArt";
 import { gameIslandOf } from "./islands";
-import type { HouseDef } from "./islands/types";
-import { newFacilities } from "./layout";
+import { sNear } from "./layout";
+import { TIERS } from "./tier";
+import { ISLAND4 } from "./v4/district";
+import { guessOf } from "./v4/gate4";
+import { GROUND4_PRINT, GROUND4_TILES } from "./v4/ground4.gen";
 
-/** 描き手がはじめに必ず読む絵の道（`scene.ts` の `first` と同じ並び） */
+/**
+ * 描き手がはじめに必ず読む絵の道（`firstArt.ts`）。温めるのは、答えが来る前に描く見込みの島（`gate4.ts` の `guessOf`）の絵と地面。
+ * 前は端末の覚えが `v4` のときだけ Ver.4 の絵を温め、初めて来た人には、もう誰も歩かない前の版の島の絵を取らせていた
+ */
 export function firstArtSrcs(island: string): string[] {
-  const def = gameIslandOf(island);
+  const v4 = typeof window !== "undefined" && guessOf() === "v4";
+  const def = v4 ? ISLAND4 : gameIslandOf(island);
   if (!def) return [];
   const out = new Set<string>();
-  /* 建物の絵は、描き手が最初に読む小さい写し（`loOf`）を温める。元の絵は近景で近づいてから読む */
-  const add = (a: Art | null | undefined) => {
-    if (a?.src) out.add(loOf(a.src)?.src ?? a.src);
-  };
-  const keys = [
-    ...def.ground.map((g) => g.art),
-    ...def.decor.map((d) => d.art),
-    ...def.trees.kinds,
-    ...def.trees.smallKinds,
-    ...(def.centerpiece ? [def.centerpiece.art] : []),
-    "rock-a",
-    "rock-b",
-    "errand-post",
-    "errand-bird",
-    "errand-bird-fly",
-    "signpost-flags",
-    "sit-a",
-    "sit-b",
-  ];
-  for (const k of keys) add(ART[k]);
-  const houses: HouseDef[] = [
-    ...PLACES.filter((p) => def.town[p.id]).map((p) => def.town[p.id]),
-    def.recipe,
-    ...(def.wardrobe ? [def.wardrobe] : []),
-    ...(def.petShop ? [def.petShop] : []),
-    ...(def.store ? [def.store] : []),
-    ...newFacilities(def)
-      .filter(([, h]) => hasGameArt(h.art))
-      .map(([, h]) => h),
-  ];
-  for (const h of houses) {
-    add(townArt(h));
-    if (h.prop && !h.prop.sprite.startsWith("@")) add(spriteArt(h.prop.sprite, h.prop.h));
-  }
-  for (const b of def.bridges) add(bridgeArt(b.id));
+  const spec = TIERS[startTier()];
+  /* 建物の絵は、描き手が最初に読む写し（`baseOf`。`scene.ts` の `pxMax` と同じ式）を温める。細かい絵は近景で近づいてから読む */
+  const near = typeof window === "undefined" ? Infinity : sNear(window.innerWidth, window.innerHeight);
+  const res = typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, spec.res);
+  for (const a of firstArts(def)) out.add(baseOf(a.src, near * 1.1 * res)?.src ?? a.src);
   out.add(AYATO_WALK_SRC);
+  if (v4) {
+    /* 島ぜんぶの地面の1枚と、降り立つ点のまわりの板（`scene.ts` の `stepBaked` と同じ道と選び方） */
+    const at = (name: string) => out.add(`/game/ground/v4/${name}.webp?v=${GROUND4_PRINT}`);
+    at("far-lo");
+    const lv = spec.ground === "hi" && near * res > 1.7 ? "hi" : "lo";
+    const i = Math.floor(def.spawn.x / 256);
+    const j = Math.floor(def.spawn.y / 256);
+    for (let dj = -2; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (GROUND4_TILES[j + dj]?.[i + di] === "1") at(`${lv}/${i + di}-${j + dj}`);
+  }
   return [...out];
 }
 

@@ -18,13 +18,15 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { now4 } from "../../clock4";
 import { placeOf } from "../../district";
 import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
 import type { Body4, Res4 } from "../../api4";
 import { Stars4 } from "../../ui/state";
-import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { PlaceScreen4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
+import { useSteady4 } from "./steady4";
 import { clock4, towerOf, type Shot4 } from "./fields4";
 import "./tower4.css";
 
@@ -33,7 +35,7 @@ const WHY: Record<string, string> = {
   "no-landmark": "まだ、遠くに何も見えません。",
   "no-chance": "天候が悪くて、いまはよく見えません。",
 };
-const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
+const whyOf = (why: string) => WHY[why] ?? whyPlace4(why, "photo.shoot");
 
 /** 1回撮ったときの一言 */
 const SHOT_WORD = (star: number | null) => (star === null ? "ぶれた…" : star >= 5 ? "ぴったり！" : star >= 3 ? "いい感じ！" : "とれた");
@@ -57,25 +59,90 @@ function Shape({ size, x, y, w }: { size: number; x: number; y: number; w: numbe
   );
 }
 
-/** 塔からの景色（空・遠くの山・海・近くの丘。島の色のトークン） */
+/** 塔からの景色に立つもの（島の絵の部品をそのまま使う。[絵, 左, 足元, 高さ]。奥から手前の順） */
+const STAND4: readonly (readonly [string, number, number, number])[] = [
+  ["/game/prop/tree-birch-snow.webp", 28, 262, 54],
+  ["/game/xs/house/home-old-3.webp", 316, 268, 58],
+  ["/game/xs/house/home-old-1.webp", 58, 278, 60],
+  ["/game/prop/tree-fir-snow.webp", 276, 270, 46],
+  ["/game/prop/tree-fir-snow.webp", 366, 288, 74],
+  ["/game/prop/tree-fir-snow.webp", 112, 284, 44],
+  ["/game/prop/tree-fir-snow.webp", -8, 296, 84],
+];
+
+/**
+ * 塔からの景色。空・雪の山・向こう岸・海・手前の雪の丘。遠くは空の色に溶かし、手前には島の家と木の絵を立てる
+ * （単色の図形だけの景色は、島の絵と並べて見劣りした）。名所の影は向こう岸に立つ（影の足元は `Shape` がもやに溶かす）
+ */
 function Land() {
   return (
     <svg className="tw4-land" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="tw4-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7cc6ff" />
-          <stop offset="0.7" stopColor="#d6efff" />
-          <stop offset="1" stopColor="#fff3d6" />
+          <stop offset="0" stopColor="#6db9f2" />
+          <stop offset="0.38" stopColor="#b4dcf8" />
+          <stop offset="0.66" stopColor="#fdf0dc" />
+        </linearGradient>
+        <radialGradient id="tw4-sun">
+          <stop offset="0" stopColor="#fffdf0" />
+          <stop offset="0.26" stopColor="#fff6cf" />
+          <stop offset="0.32" stopColor="#fff2c0" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#fff2c0" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="tw4-cloud" cx="0.5" cy="0.35" r="0.6">
+          <stop offset="0.35" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="tw4-peak" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8fb0d2" />
+          <stop offset="1" stopColor="#d5e3ef" />
+        </linearGradient>
+        <linearGradient id="tw4-shore" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#eaf3fa" />
+          <stop offset="1" stopColor="#b9d3e6" />
+        </linearGradient>
+        <linearGradient id="tw4-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8fd3ee" />
+          <stop offset="1" stopColor="#2f93cf" />
+        </linearGradient>
+        <linearGradient id="tw4-snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#c9dcf0" />
         </linearGradient>
       </defs>
       <rect width="400" height="300" fill="url(#tw4-sky)" />
-      <circle cx="320" cy="70" r="26" fill="#fff6c7" opacity="0.9" />
-      <path d="M0 196 60 150l40 22 62-52 70 50 50-30 64 40 54-26v42H0z" fill="#a9c6dd" />
-      <path d="M0 206 80 178l60 16 80-30 90 28 90-14v30H0z" fill="#8db6cf" />
-      <rect y="214" width="400" height="22" fill="var(--sea-mid, #2ea5ef)" />
-      <rect y="214" width="400" height="4" fill="var(--sea-shelf, #94f4f0)" opacity="0.7" />
-      <path d="M0 300V244c50-18 110-20 170-6 60-16 140-20 230 2v60z" fill="var(--grass2, #64de6a)" />
-      <path d="M0 300v-34c70-14 140-8 210 6 70-12 130-12 190 0v28z" fill="var(--grass, #52cc5e)" />
+      <circle cx="316" cy="62" r="84" fill="url(#tw4-sun)" />
+      <g fill="url(#tw4-cloud)">
+        <ellipse cx="92" cy="58" rx="46" ry="15" />
+        <ellipse cx="116" cy="49" rx="30" ry="17" />
+        <ellipse cx="232" cy="92" rx="38" ry="11" />
+        <ellipse cx="252" cy="86" rx="22" ry="12" />
+        <ellipse cx="372" cy="104" rx="40" ry="12" />
+      </g>
+      {/* 雪の山（日なたと日かげの2面） */}
+      <g strokeLinejoin="round" strokeWidth="5">
+        <path d="M-20 200 58 120l34 34 62-66 58 62 42-36 44 42 46-34 80 78z" fill="url(#tw4-peak)" stroke="url(#tw4-peak)" />
+        <path d="M58 120 40 140l12-4 6 8 9-7 11 7zM154 88l-27 29 13-5 9 10 12-12 10 8 12-1zM254 114l-15 13 10-2 7 7 8-7 11 5zM344 122l-20 15 13-3 8 7 9-6 11 4z" fill="#fff" stroke="#fff" strokeWidth="3" />
+        <path d="M154 88l58 62 0 50h-50l-14-60z" fill="#7d9fc4" opacity="0.26" />
+        <path d="M58 120l34 34 0 46H70L54 156z" fill="#7d9fc4" opacity="0.22" />
+        <path d="M344 122l80 78h-60l-24-44z" fill="#7d9fc4" opacity="0.2" />
+      </g>
+      {/* 向こう岸 */}
+      <path d="M0 224v-42c40-12 78-6 116-12 44-7 76-10 118-3 54 8 104 2 166 10v47z" fill="url(#tw4-shore)" />
+      <g fill="#86a9bd" opacity="0.7">
+        <path d="M22 188l5-14 5 14zM33 190l4-11 4 11zM83 183l5-14 5 14zM300 184l5-15 5 15zM312 186l4-11 4 11zM352 186l5-14 5 14zM374 188l4-12 4 12z" />
+      </g>
+      <rect y="217" width="400" height="51" fill="url(#tw4-sea)" />
+      <path d="M0 217h400v3c-70 3-130-1-200 1-70 2-130 0-200-1z" fill="#fff" opacity="0.75" />
+      <g stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity="0.7">
+        <path d="M132 227h16M158 233h10M206 226h22M240 235h14M186 239h18M262 228h10M96 230h12" />
+      </g>
+      {/* 手前の雪の丘 */}
+      <path d="M0 300v-52c46-18 100-16 150-4 40 10 76 12 116 2 48-12 92-12 134-2v56z" fill="url(#tw4-snow)" />
+      {STAND4.map(([src, x, foot, h], i) => (
+        <image key={i} href={src} x={x} y={foot - h} width={h} height={h} preserveAspectRatio="xMidYMax meet" />
+      ))}
+      <path d="M0 300v-14c60-12 120-4 180 2 76 6 150-10 220-2v14z" fill="#fff" opacity="0.92" />
     </svg>
   );
 }
@@ -86,6 +153,8 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
   const [snap, setSnap] = useState<{ n: number; x: number; y: number; star: number | null | undefined } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
+  /** 1枚の答えを待っているあいだ（動く枠を隠し、止めた枠だけを残す。前は枠が動き続け、押したのに撮れていないように見えた） */
+  const [pend, setPend] = useState(false);
   const lastT = useRef(0);
   /** 最後に撮っていた影（終えた直後、光が消えるまで景色に残す） */
   const lastShape = useRef({ size: 2, x: 0.5, y: 0.52 });
@@ -94,6 +163,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
   const shots = play?.shots ?? [];
   const full = !!play && shots.length >= play.total;
   const phase = done ? (snap ? "hold" : "done") : !play ? "deck" : full && !snap ? "finish" : "shoot";
+  const steady = useSteady4(phase);
   if (play) lastShape.current = { size: play.size, x: play.cam.target.x, y: play.cam.target.y };
 
   /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。塔だけの断りを足す） */
@@ -116,15 +186,15 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     lastT.current = base;
   }, [base, play?.id]);
   useEffect(() => {
-    if (!snap) return;
+    if (!snap || pend) return;
     const id = window.setTimeout(() => setSnap(null), 900);
     return () => window.clearTimeout(id);
-  }, [snap]);
+  }, [snap, pend]);
   /* 撮影の機会が戻る時刻に、読み直す */
   const due = p && !play ? p.chances.nextAt : null;
   useEffect(() => {
     if (!due) return;
-    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - Date.now() + 500)));
+    const timer = window.setTimeout(() => void api.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
     return () => window.clearTimeout(timer);
   }, [api, due]);
 
@@ -135,7 +205,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     </PlaceScreen4>
   );
   if (!p) return null;
-  if (!p.open) return head(<p className="pl4-empty">名所写真家を始めると、ここから名所を撮れるよ。</p>);
+  if (!p.open) return head(<Soon4 view={view} hobby="photo" />, soonMain4(onBack));
 
   const finish = async () => {
     const r = await send({ type: "photo.finish" });
@@ -145,9 +215,10 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     e?.preventDefault();
     if (!play || full || sending.current) return;
     const t = Math.round(game.current());
-    /* 撮った直後は、続けて押しても撮らない（押しまちがいで回を減らさない） */
-    if (shots.length && t < lastT.current + p.look.freezeMs) return;
+    /* 撮った直後は、続けて押しても撮らない（押しまちがいで回を減らさない）。「のぞく」を続けて押した指でも、1枚目を撮らない */
+    if (shots.length ? t < lastT.current + p.look.freezeMs : !steady()) return;
     sending.current = true;
+    setPend(true);
     lastT.current = t;
     place(t);
     const at = camAt(play.cam, p.look, t);
@@ -169,6 +240,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
       }
     } finally {
       sending.current = false;
+      setPend(false);
     }
   };
 
@@ -211,7 +283,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           )}
         </div>
       </>,
-      <button type="button" className="u4-btn" onClick={() => setDone(null)}>
+      <button type="button" className="u4-btn" onClick={() => steady() && setDone(null)}>
         もう一度ながめる
       </button>,
     );
@@ -235,7 +307,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           : !p.canPay
             ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}`
             : p.playsLeft < 1
-              ? "今日はたくさん撮ったね。続きはまた明日。"
+              ? whyPlace4("quota")
               : null;
 
   return head(
@@ -249,7 +321,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
         {phase === "deck" && !blind && !weather ? <Shape size={2} x={0.5} y={0.52} w={look.frame.w * 0.7} /> : null}
         {phase === "deck" && (weather || blind) ? <div className="tw4-fog" aria-hidden="true" /> : null}
         {phase === "shoot" && play ? (
-          <div ref={frameRef} className="tw4-frame" style={frameStyle(play.cam.target.x, play.cam.target.y)} aria-hidden="true">
+          <div ref={frameRef} className="tw4-frame" style={{ ...frameStyle(play.cam.target.x, play.cam.target.y), visibility: pend ? "hidden" : undefined }} aria-hidden="true">
             <i />
             <i />
             <i />
@@ -257,7 +329,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           </div>
         ) : null}
         {snap ? (
-          <div key={`g${snap.n}`} className="tw4-frame is-ghost" style={frameStyle(snap.x, snap.y)} aria-hidden="true">
+          <div key={`g${snap.n}`} className={snap.star === undefined ? "tw4-frame is-ghost is-held" : "tw4-frame is-ghost"} style={frameStyle(snap.x, snap.y)} aria-hidden="true">
             <i />
             <i />
             <i />
@@ -307,8 +379,11 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           <button
             type="button"
             className="u4-btn"
+            data-spend4=""
             disabled={busy || blind || weather || !p.canPay || p.playsLeft < 1}
             onClick={() => {
+              /* 「もう一度ながめる」と同じ所に出る（続けて押した指で、次の機会とスタミナを使わない） */
+              if (!steady()) return;
               setDone(null);
               void send({ type: "photo.start" });
             }}
@@ -318,7 +393,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           </button>
         ) : null}
         {phase === "shoot" || phase === "hold" ? (
-          <button type="button" className="tw4-shutter" onPointerDown={(e) => void shoot(e)} aria-label="撮る" disabled={phase !== "shoot"}>
+          <button type="button" className="tw4-shutter" data-quick4="" onPointerDown={(e) => void shoot(e)} onClick={(e) => e.detail === 0 && void shoot(e)} aria-label="撮る" disabled={phase !== "shoot"}>
             <span />
           </button>
         ) : null}

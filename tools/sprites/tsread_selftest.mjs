@@ -510,10 +510,23 @@ const ALLOW = {
     1,
     "`functions/src` の TS を**1行だけ当てて書き替える**仕込み（字面の手術）。焼き込みは読まない",
   ],
+  "functions/selftest/game_v4_studio_selftest.mjs": [
+    1,
+    "`functions/src/game/v4/studio.ts` を**1行だけ当てて書き替える**仕込み（字面の手術。素材の鍵 `v:…` の形）。焼き込みは読まない",
+  ],
+  "site/selftest/gamev4_wearself_selftest.mjs": [
+    1,
+    "着せ替えの部品（`.tsx`）が姿を `wearSelfOf` で決めているかの1行を当てる。焼き込みは読まない",
+  ],
   "site/selftest/popdepth_selftest.mjs": [1, "CSS の変数を読む（TS ではない）"],
   "site/selftest/gamev4_walkview_selftest.mjs": [
+    4,
+    "`isle4.css` の `@property --route-safe-*` の宣言・思い出の場面の縦の配信の枠の `aspect-ratio`・物語の板の頭の段とスキップの置き場（セレクタの塊と、その中の1つの宣言）を読む（CSS。TS ではない）",
+  ],
+  "tools/sprites/gameposter_selftest.mjs": [
     2,
-    "`isle4.css` の `@property --route-safe-*` の宣言と、思い出の場面の縦の配信の枠の `aspect-ratio` を読む（CSS。TS ではない）",
+    "表紙の CSS の題の絵の箱（`.gi-frame ~ .hero-ui .hero-logo` の幅と高さ）を、並べ方の表と突き合わせる1本と、" +
+      "対照で絵の目録（`art.json`）の幅を1だけ書き替える1本（CSS と JSON。TS ではない）",
   ],
   "tools/sprites/fontfaces.mjs": [
     3,

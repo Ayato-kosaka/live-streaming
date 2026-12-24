@@ -3253,7 +3253,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      },
      {
       "h": "",
-      "text": "空港の公式のタクシーは中心まで2,200〜2,500レク（約4,270〜4,850円）。電話やアプリで呼ぶ電気自動車のタクシーは1,100〜1,300レク（約2,140〜2,520円。2025年7月）。"
+      "text": "空港の公式のタクシーは中心まで約2,200レク（約4,270円）で、20〜25分。電話やアプリで呼ぶ電気自動車のタクシーは1,100〜1,300レク（約2,140〜2,520円。2025年7月）。"
      }
     ],
     "src": [
@@ -3266,6 +3266,11 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Tirana International Airport Nënë Tereza」",
       "url": "https://en.wikivoyage.org/wiki/Tirana_International_Airport_N%C3%ABn%C3%AB_Tereza",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "ティラナ国際空港「By Taxi」",
+      "url": "https://www.tirana-airport.com/en/transport-and-directions/13/By-Taxi",
+      "seen": "2026-12-24"
      }
     ],
     "went": {
@@ -3280,7 +3285,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      ],
      "more": {
       "href": "/travel/albania/tirana/airport",
-      "title": "ティラナ空港からバスで市街へ出てきた【2026年9月】"
+      "title": "ティラナ空港から市内へバスで出てきた【2026年9月】"
      }
     }
    },
@@ -3652,13 +3657,13 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     {
      "label": "空港から中心まで公式のタクシー",
-     "local": "2,200〜2,500レク",
-     "yen": "4,270〜4,850円",
+     "local": "2,200レク",
+     "yen": "4,270円",
      "src": [
       {
-       "name": "Wikivoyage「Tirana International Airport Nënë Tereza」",
-       "url": "https://en.wikivoyage.org/wiki/Tirana_International_Airport_N%C3%ABn%C3%AB_Tereza",
-       "seen": "2026-11-23"
+       "name": "ティラナ国際空港「By Taxi」",
+       "url": "https://www.tirana-airport.com/en/transport-and-directions/13/By-Taxi",
+       "seen": "2026-12-24"
       }
      ]
     },
@@ -3927,7 +3932,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-23",
- "updated": "2026-12-08",
- "hash": "7e32dcb04f1a9070"
+ "updated": "2026-12-24",
+ "hash": "c8158609a1eac4cb"
 }
 /* END GUIDE */;

@@ -197,6 +197,11 @@ export type Local4 = {
   spots?: Record<string, number>;
   /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
   seats: Record<string, number[]>;
+  /**
+   * 飲食店街 → 席の番号の順に、その席に出ている料理の id（決まっていない席・使った席は空の字）。その席を使うまで
+   * 変えない（`gourmet.ts` の `holdSeats4`。足した欄。無い書類は、いま見えている料理が次の取引で入る）
+   */
+  seatDish?: Record<string, string[]>;
   shots: Record<string, number>;
 };
 
@@ -280,12 +285,18 @@ export type Life4 = {
     lanes: Record<string, {key: ItemKey4; startedAt: number; endsAt: number}>;
     done: {key: ItemKey4; at: number}[];
     /**
-     * 進める分の残り（ms。時間短縮と付せんの特典。処理中の枠が無いあいだだけ残る。段8で足した欄。
-     * 無ければ 0）
+     * 進める分の残り（ms。時間短縮。処理中の枠が無いあいだだけ残る。段8で足した欄。無ければ 0）
      */
     boost?: number;
-    /** 付せんの特典を付けた日と、その日に付けた件数（K-73。段8で足した欄） */
+    /** 付せんの特典を付けた日と、その日に付けた回数（K-73。段8で足した欄） */
     tip?: {day: string; n: number};
+    /**
+     * まだ使っていない付せんの特典（貼ったゲームの日）。編集所が空のときに貼った1回分だけを取っておき、
+     * 次に入れた素材の全部に使う（V-A06-4・決定の記録 0111）
+     */
+    sweep?: string;
+    /** 付せんの特典で仕上がり、まだ受け取っていない分の時刻と本数（受け取ると消える） */
+    swept?: {at: number; n: number};
     /**
      * 付せんの口が書く印（ゲームの日 → その日に貼った数。K-73 の `perDay` まで。`tip4.ts`）。
      * 取引の頭で特典に換え、過ぎた日の分は消す（段8で足した欄）

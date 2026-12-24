@@ -7,7 +7,7 @@
  * 素材を予約の列に入れる（`edit.add`）・始まる前の分を持ち物に戻す（`edit.back`）・できた分をまとめて受け取る（`edit.take`）。
  *
  * - 並ぶ時刻は、口が返した「始めた時刻・終わる時刻」だけから出す（画面で数え直さない。V-B08-4）
- * - 1本の時間・同時に進む本数・予約の上限・報酬・付せんの特典の分は、口が返した数をそのまま出す（ここに値を書き写さない）
+ * - 1本の時間・同時に進む本数・予約の上限・報酬・付せんの特典は、口が返した数をそのまま出す（ここに値を書き写さない）
  * - 編集中の1本があれば、時間短縮のボタン（`Boost`。ジュエル・広告）を出す（V-B08-9）
  *
  * 遊ぶ島の画面ではない。運営とテスターが、決まりどおりに列が進んで受け取れるかを本物の口で見るための台。
@@ -38,7 +38,7 @@ export type Edit4 = {
   done: { n: number; coins: number; items: (Line & { n: number; coins: number })[] };
   media: (Line & { n: number; coins: number; direct: number })[];
   boostMin: number;
-  tip: { today: number; perDay: number; min: number };
+  tip: { today: number; perDay: number; held: boolean; swept: { at: number; n: number } | null };
 };
 
 const KIND: Record<Kind, string> = { video: "動画素材", photo: "写真素材" };
@@ -182,13 +182,14 @@ export default function StudioBench({ v, busy, onSend }: Props) {
 
       <div className="st4-tip">
         <p className="st4-tip-t">
-          島の付せんで、ショートのテーマに提案を貼ると、編集が{span(e.tip.min)}早まります（1日{e.tip.perDay}件まで）。
+          島の付せんで、ショートのテーマに提案を貼ると、入っている素材の編集がぜんぶ終わります（1日{e.tip.perDay}回）。
         </p>
         <p className="lv4-sub">
           今日の特典 {e.tip.today} / {e.tip.perDay}
+          {e.tip.held ? "・次に入れた素材で使う1回あり" : ""}
           {e.boostMin > 0 ? `・次の編集に使う短縮 ${span(e.boostMin)}` : ""}
         </p>
-        <a className="st4-link" href="/stickies">島の付せんへ</a>
+        <a className="st4-link" href="/board">島の付せんへ</a>
       </div>
     </section>
   );

@@ -2,8 +2,8 @@
  * **売店で売れるもの**（V-B07-1「売店は、食材・料理・メディア素材を買い取る」。#1810 の依頼1）。
  *
  * 口の答えの `cook.foods`・`cook.dishes`（買い取り値は、クッキングの板と同じ `parts/cook.ts` の `sellPrice`）と
- * `shop.media` を、売店の板（`ShopBench.tsx`）の行にする。送るのはどれも `shop.sell`（`{key, n}`）で、1日の上限
- * （K-57 の `buybackCapPerDay`）は3つで1つ。物語の第4話の手順「売店で、あまったものを売る」（K-77 の `sellShop`）は、
+ * `shop.media` を、売店の板（`ShopBench.tsx`）の行にする。送るのはどれも `shop.sell`（`{key, n}`）。1日の
+ * 上限は無い（V-X08-7）。物語の第4話の手順「売店で、あまったものを売る」（K-77 の `sellShop`）は、
  * 素材をまだ持っていない時期に来るので、食材と料理が売店で売れないと先へ進めない。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く（自己テスト `gamev4_storyasks_selftest.mjs` が tsc に通して読む）。
@@ -44,23 +44,33 @@ export function sellRows4(v: SellIn4): SellRow4[] {
   ];
 }
 
-/**
- * 1つ売るときに送る中身（クッキングの板と同じ `shop.sell`）。
- * @param row 行
- * @return 送る中身
- */
-export function sellBody4(row: { key: string }): { type: "shop.sell"; key: string; n: number } {
-  return { type: "shop.sell", key: row.key, n: 1 };
-}
+/** 1回に売れる数の上限（口の `shop.sell` が受ける `n` の上限と同じ） */
+export const SELL_MAX4 = 999;
 
 /**
- * 1つ売れるか（その日の買い取りの上限を超えない）。
- * @param row 行
- * @param sold その日に受け取ったコインと上限
- * @return 売れるなら true
+ * 選んだ数を、いま売れる数の中に収める（売ったあとに持っている数が減っても、減った数で止まる）。
+ * @param n 選んだ数
+ * @param have 持っている数
+ * @return 1 から持っている数まで
  */
-export function canSell4(row: { n: number; value: number }, sold: { coins: number; cap: number }): boolean {
-  return row.n > 0 && sold.coins + row.value <= sold.cap;
+export const sellCount4 = (n: number, have: number): number => Math.max(1, Math.min(Math.floor(n) || 1, have, SELL_MAX4));
+
+/**
+ * 「ぜんぶ」を出してよいか。食材と自分の料理だけ。食べた店の写真・撮った名所の写真は図鑑や編集所の素材で、まとめて手放すと
+ * 取り返せない思い出なので、数を選んで売るところまでにする。
+ * @param row 行
+ * @return 出すか
+ */
+export const sellAll4 = (row: Pick<SellRow4, "kind">): boolean => row.kind !== "media";
+
+/**
+ * 売るときに送る中身（クッキングの板と同じ `shop.sell`）。
+ * @param row 行
+ * @param n 売る数（既定は1つ）
+ * @return 送る中身
+ */
+export function sellBody4(row: { key: string }, n = 1): { type: "shop.sell"; key: string; n: number } {
+  return { type: "shop.sell", key: row.key, n: Math.max(1, Math.min(Math.floor(n) || 1, SELL_MAX4)) };
 }
 
 /**

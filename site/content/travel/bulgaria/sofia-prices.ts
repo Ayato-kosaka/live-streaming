@@ -10,12 +10,12 @@ import type { GuideArticle } from "@/components/travel/article/types";
 export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
 {
  "slug": "prices",
- "title": "ソフィアの物価【2026年11月】ブルガリアで見た実際の値段11品",
+ "title": "ブルガリアの物価【2026年11月】首都ソフィアで見た実際の値段11品",
  "h1": [
-  "ソフィアの物価【2026年11月】",
-  "ブルガリアで見た実際の値段11品"
+  "ブルガリアの物価【2026年11月】",
+  "首都ソフィアで見た実際の値段11品"
  ],
- "description": "2026年11月、ブルガリアのソフィアにいた配信者あやとの物価の記録。ホステルは1,500円、市場のチキンケバブは3ユーロ（約600円）、バニツァは3.6ユーロ（638円）。北マケドニアより高い。",
+ "description": "ブルガリアの物価は EU でいちばん低いのに、北マケドニアから入ると高く感じた。2026年11月の首都ソフィアで、ホステルは1,500円、市場のチキンケバブは3ユーロ、パン屋のバニツァは3.6ユーロ（638円）。配信者あやとの記録。",
  "lead": "ソフィアに6日ほどいて、市場・パン屋・モールで値段を見て回った。先に答えると、北マケドニアより高い。",
  "cover": null,
  "items": 11,
@@ -145,7 +145,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     "text": "屋根裏の25人部屋のホステルで1,500円。この値段にしては当たりだった。"
    }
   ],
-  "note": "円は、あやとがその場で円に直して言った額。値札はユーロだった。"
+  "note": "円は、あやとがその場で円に直して言った額。値札はユーロだった。3ユーロを約600円、15ユーロを約3,000円と言ったのは、そのときの率より高めの換算。"
  },
  "sections": [
   {
@@ -391,7 +391,8 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "keyword": {
     "title": "値札のユーロ、円にすると？",
     "lines": [
-     "あやとは値札のユーロを、その場で円に直して言っていた。バニツァの3.6ユーロは638円。"
+     "あやとは値札のユーロを、その場で円に直して言っていた。バニツァの3.6ユーロは638円で、欧州中央銀行の率（2026年11月13日、1ユーロ＝176.83円）で出る額とほぼ同じ。",
+     "3ユーロを約600円、15ユーロを約3,000円と言ったのは、高めの換算。同じ率なら約530円と約2,650円になる。"
     ],
     "ext": [
      {
@@ -399,13 +400,90 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
       "src": "https://trade.ec.europa.eu/access-to-markets/en/news/bulgaria-adopts-euro-1-january-2026",
       "name": "EU の Access2Markets「Bulgaria adopts the euro on 1 January 2026」",
       "seen": "2026-11-19"
+     },
+     {
+      "text": "2026年11月13日の参照レートは1ユーロ＝176.83円（この率で計算すると、3ユーロは約530円、15ユーロは約2,650円）。",
+      "src": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-jpy.en.html",
+      "name": "欧州中央銀行の参照レート（ユーロと円）",
+      "seen": "2026-12-24"
      }
     ]
    }
   }
  ],
+ "before": {
+  "title": "行く前に知りたいブルガリアの物価",
+  "rows": [
+   {
+    "head": "物価",
+    "text": "ブルガリアの物価は、EU でいちばん低い。2025年は EU 平均より37%低く、平均を100とするとブルガリアは63.2、日本は92.1。それでも北マケドニアから入ると、高く感じる。"
+   },
+   {
+    "head": "外食",
+    "text": "ソフィアで見た値段は、市場のチキンケバブもムサカも3ユーロ。投稿を集めた Numbeo（2026年12月14日）では、手ごろな店の食事が15ユーロ、カプチーノが3.24ユーロ。"
+   },
+   {
+    "head": "スーパー",
+    "text": "同じ Numbeo で、牛乳1Lが1.76ユーロ、卵12個が3.86ユーロ。あやとが見たボザは、1Lで約150円。"
+   },
+   {
+    "head": "宿",
+    "text": "ソフィアのホステルは、屋根裏の25人部屋で1,500円。"
+   },
+   {
+    "head": "交通",
+    "text": "ソフィアの地下鉄は1回0.80ユーロ、1日券は2ユーロ、72時間券は7.60ユーロ（2026年1月1日からの額）。街なかには路面電車も走る。"
+   },
+   {
+    "head": "円換算",
+    "text": "旅の途中の2026年11月13日は、1ユーロ＝176.83円。3ユーロは約530円、15ユーロは約2,650円になる。"
+   },
+   {
+    "head": "お金",
+    "text": "2026年1月1日からユーロ。レフで書かれた古い値段は、1.95583で割るとユーロになる。"
+   }
+  ],
+  "ext": [
+   {
+    "text": "2025年の消費財・サービスの物価の水準は、EU の国の中でブルガリアがいちばん低く、EU 平均より37%低い。",
+    "src": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Comparative_price_levels_of_consumer_goods_and_services",
+    "name": "Eurostat「Comparative price levels of consumer goods and services」（2026年12月17日のデータ）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "家計の最終消費支出の物価水準（2025年、EU 平均＝100）は、ブルガリア63.2、日本92.1。",
+    "src": "https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table",
+    "name": "Eurostat の物価水準の表（prc_ppp_ind_1）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "ソフィアの値段（2026年12月14日更新）。手ごろな店の食事15.00ユーロ、カプチーノ3.24ユーロ、牛乳1L 1.76ユーロ、卵12個 3.86ユーロ。過去12か月に359人が入れた3,620件から。",
+    "src": "https://www.numbeo.com/cost-of-living/in/Sofia?displayCurrency=EUR",
+    "name": "Numbeo「Cost of Living in Sofia」（利用者の投稿の集計）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "2026年1月1日からの券。地下鉄の1回券0.80ユーロ、1日券2ユーロ、72時間券7.60ユーロ。",
+    "src": "https://www.metropolitan.bg/en/information-for-citizens/trip-cards-sofia-metro",
+    "name": "ソフィア地下鉄（Metropolitan）の券の案内",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "2026年11月13日の参照レートは1ユーロ＝176.83円（この率で計算すると、3ユーロは約530円、15ユーロは約2,650円）。",
+    "src": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-jpy.en.html",
+    "name": "欧州中央銀行の参照レート（ユーロと円）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "ブルガリアは2026年1月1日にユーロを導入。レフは1ユーロ＝1.95583レフの固定の率で置き換わった。",
+    "src": "https://trade.ec.europa.eu/access-to-markets/en/news/bulgaria-adopts-euro-1-january-2026",
+    "name": "EU の Access2Markets「Bulgaria adopts the euro on 1 January 2026」",
+    "seen": "2026-12-24"
+   }
+  ]
+ },
  "published": "2026-11-19",
- "updated": "2026-12-05",
- "hash": "49aa6a4557dee59e"
+ "updated": "2026-12-24",
+ "hash": "3a9f7dcab083a5cc"
 }
 /* END GUIDE */;

@@ -16,20 +16,21 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { useAuth } from "@/lib/auth";
 import { pausedFor } from "@/components/game/pause";
+import { charImg } from "@/lib/charImg";
 import { outfitPic, type ShelfHook } from "@/components/me/Wardrobe";
 import "./wardrobe.css";
 
 const PageWear = lazy(() => import("./PageWear"));
 
-/** キャラクターの棚に絵があるか（1枚でも。いまの姿として見せる） */
-const hasLook = (shelf: ShelfHook) => shelf.s.st === "ok" && shelf.s.w.outfits.length > 0;
+/** キャラクターを持つ人か（棚に絵を足していない人も、姿は在る） */
+const hasLook = (shelf: ShelfHook) => shelf.s.st === "ok";
 
-/** いま着ている絵（無ければ棚の1枚目） */
+/** いま着ている絵（無ければ棚の1枚目。棚に絵の無い人は、そのキャラクターの1枚） */
 function wornPic(shelf: ShelfHook, w: 128 | 256): string | null {
   if (shelf.s.st !== "ok") return null;
   const os = shelf.s.w.outfits;
   const o = os.find((x) => x.id === (shelf.s.st === "ok" ? shelf.s.w.wearing.outfit : "")) ?? os[0];
-  return o ? outfitPic(o, w) : null;
+  return (o && outfitPic(o, w)) || charImg(shelf.s.who, w);
 }
 
 /** 島のくらしを開いているか（画面が出てから読む） */
@@ -43,10 +44,13 @@ function useGameOpen(): boolean {
 export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "tip" }) {
   const [open, setOpen] = useState(false);
   const gameOpen = useGameOpen();
+  const { me, meRead, linking } = useAuth();
   const look = hasLook(shelf);
   const show = at === "tip" ? look : look || gameOpen;
   if (!show) return null;
   const pic = wornPic(shelf, at === "tip" ? 128 : 256) ?? AYATO_SRC;
+  /* 誰の姿か決まるまでは、絵の場所だけ空けておく（あやとの姿を先に見せない） */
+  const waiting = me?.channelId ? shelf.s.st === "wait" : meRead === "wait" || linking;
   return (
     <>
       {at === "tip" ? (
@@ -56,7 +60,7 @@ export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "
         </button>
       ) : (
         <button type="button" className="wd-door" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <img src={pic} alt="" />
+          {waiting ? <span className="wd-door-blank" aria-hidden="true" /> : <img src={pic} alt="" />}
           <span className="wd-door-t">
             <b>着せ替え</b>
             {/* 狭い幅で語の途中で折れないよう、ひとまとまりずつ折る */}

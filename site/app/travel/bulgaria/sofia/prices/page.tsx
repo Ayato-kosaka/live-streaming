@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import {
+  Before,
   Body,
   Days,
   Head,
@@ -12,6 +13,7 @@ import {
   SceneButton,
   Sec,
   Sources,
+  photosOf,
   Streams,
   Toc,
   Writer,
@@ -27,7 +29,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「ソフィアの物価」。#1262。型はスコピエの物価（`../../../north-macedonia/skopje/prices/page.tsx`）と同じ。
+ * 記事「ブルガリアの物価【2026年11月】」。#1262。型はスコピエの物価（`../../../north-macedonia/skopje/prices/page.tsx`）と同じ。
  *
  * - **読む人**: スコピエかブカレストからソフィアへ入る前の個人旅行者。外食・宿・服がいくらか、
  *   北マケドニアより高いのかを知りたい
@@ -71,7 +73,7 @@ export default function SofiaPricesPage() {
     return s;
   });
   const stay = stayOf(cited.map((s) => s.date));
-  const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
+  const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
   const n = A.sections.length + 2;
 
   return (
@@ -95,6 +97,7 @@ export default function SofiaPricesPage() {
           published={A.published}
           updated={A.updated}
         />
+        {A.before && <Before b={A.before} />}
 
         {/* 先に答え → 目次。値段だけ知りたい人は、答えの箱で帰れるように */}
         <Sec id={A.answer.id} n={1} icon={A.answer.icon} h={A.answer.h} answer={A.answer.text} className="ta-first">
@@ -134,7 +137,7 @@ export default function SofiaPricesPage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} before={!!A.before} />
       </article>
     </PageShell>
   );

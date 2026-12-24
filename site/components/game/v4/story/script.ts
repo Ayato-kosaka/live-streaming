@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の物語の台本**（第1話〜第7話・レシピの物語「ほったらかしパン」・中身の物語〈レシピ・行き先・料理・
+ * **島のくらし Ver.4 の物語の台本**（第1話〜第8話・レシピの物語「ほったらかしパン」・中身の物語〈レシピ・行き先・料理・
  * 名所・ペット。決定の記録 0092・表4-3〜表4-7〉）。
  * 決まりは `docs/island-game-v4-story.md`（VS-1〜VS-24）。台詞と思い出の場面は、試作の台本
  * `tools/game/story/scenario.js` から写し、品名と場所の名前だけを本番に合わせた（VS-24）。
@@ -54,6 +54,8 @@ export const CHAPTERS: Readonly<Record<string, ChapterScript>> = {
   c5p: { no: "第5話", branch: "名所写真家", title: "夕日の大階段" },
   c6: { no: "第6話", title: "最後の1席" },
   c7: { no: "第7話", title: "弟頑張れ" },
+  /* 第8話から先は、サーバーの章の骨組みと並べて1行ずつ足す（VS-27） */
+  c8: { no: "第8話", title: "今まで見た夕日の中で一番" },
   "recipe:hottarakashi-bread": { no: "レシピの物語", title: "ほったらかしパン" },
   /* 中身の物語（決定の記録 0092・表4-3〜表4-7。題は台本 `tools/game/story/scenario.js` の章の題） */
   "recipe:choco-cheesecake": { no: "レシピの物語", title: "チョコチーズケーキ" },
@@ -145,7 +147,7 @@ export type Memory = {
   at: number;
   /**
    * 写真の公開の道（`/game/story/memory-<場面の id>.webp`。例 `/game/story/memory-c1.webp`）。
-   * あやとの配信の画面の `at` の前後から撮った1枚で、視聴者さんの名前・アイコン・チャット・投げ銭の札が
+   * その日の公開のあやと島カードか、あやとの配信の画面の1枚で（出所は `tools/game/story/memory_photos.tsv`）、視聴者さんの名前・アイコン・チャット・投げ銭の札が
    * 写っていないものだけを置く（VS-4）。無い場面は、写真の代わりに時刻の札を出す
    */
   photo?: string;
@@ -171,7 +173,7 @@ export type StepScript =
   /** 品をそろえる */
   | { kind: "own"; act: string; lack: string; lead?: Line }
   /** 物語で開くレシピを受け取る（VS-15・VS-20） */
-  | { kind: "reward"; act: string; recipe: string }
+  | { kind: "reward"; act: string; recipe: string; lead?: Line }
   /** 画面を開く（図鑑・島民レベル・デイリー・アプリの棚。`act` は「〇〇を開く」） */
   | { kind: "open"; act: string; lead?: Line }
   /** 着せ替えで付ける（付いているかはサーバーが見る。`lack` は付いていないときの一言） */
@@ -200,38 +202,24 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     title: "空港の床で一晩、そして朝のバス",
     quotes: ["体中が冷え切ってる", "奇跡的にバスに乗れました"],
     video: "HjSLfg57t7E", at: 390,
-    links: [{ label: "記事「ティラナ空港からバスで市街へ」", href: "/travel/albania/tirana/airport" }],
+    links: [{ label: "記事「ティラナ空港から市内へバスで」", href: "/travel/albania/tirana/airport" }],
   } },
-  "go:hostel": { kind: "go", act: "宿の台所へ行く",
-    lead: { who: "bird", text: "まずは宿の台所へ行こう。乗り場から歩いてすぐだよ", em: ["宿の台所"] } },
-  "talk:nextlevel.c1": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
-    { who: "nextlevel", text: "朝ごはん、まだでしょ。宿のまわりに、拾えるものが落ちてるよ" },
-  ] },
   /* 帯は島で名前の見える場所で言う（宿の戸口は行き方に出さない。VU-38）。拾う所は宿と乗り場のあいだで、乗り場に近い（VU-43） */
   "k77:pick": { kind: "guide", act: "乗り場の近くで、落ちているものを拾う" },
   "k77:shake": { kind: "guide", act: "木を揺するか、土を掘る" },
   "talk:nextlevel.c1end": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
+    { who: "nextlevel", text: "やあ、新しい人だね。この宿へようこそ" },
+    { who: "nextlevel", text: "もう拾ってきたの？ いいね。いま拾ったぶんも、島の名所が建つ力になるんだ" },
     { who: "nextlevel", text: "ここで暮らすなら、乗り場にも顔を出しておくといいよ。みんなをタカシって呼ぶおじさんがいるんだ", em: ["乗り場", "タカシ"] },
   ] },
 
   /* ───────── 第2話 結構好きかもしれん ───────── */
-  "go:busstop": { kind: "go", act: "乗り場へ行く" },
   "talk:takashi.c2": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "やあ、タカシ！ ……ん？ 日本の人は、みんなタカシだろう？" },
     { who: "takashi", text: "わしはジョージアから、いろんな国を回ってきた。旅はいいぞ", em: ["ジョージア"] },
-    { who: "takashi", text: "まずは近くの街まで、旅に出してごらん。何を持ち帰るかは、帰ってのお楽しみだ" },
+    { who: "takashi", text: "まずは近くの街まで、旅に出てごらん。買ったものは、あとから荷物で届くからな" },
   ] },
-  /* 章が渡す行き先ティラナの物語の場面（第2話の場面とは別に数え、行き先を渡す手順のところに置く。VS-4・表4-4 の注） */
-  "memory:trip:tirana.2": { kind: "memory", memory: {
-    date: "2026-09-28", place: "アルバニア・ティラナ",
-    title: "朝焼けの首都",
-    quotes: ["日本の田舎って言われても分からへんねん"],
-    video: "HjSLfg57t7E", at: 1620,
-    links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
-  } },
-  "k77:dispatch": { kind: "guide", act: "乗り場から、はじめての旅に出す" },
+  "k77:dispatch": { kind: "guide", act: "乗り場から、はじめての旅に出る" },
   "memory:c2": { kind: "memory", memory: {
     date: "2026-09-29", place: "アルバニア・ティラナ",
     title: "「史上最悪のホステル」の翌朝",
@@ -239,18 +227,19 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "-XSFRIeEpSw", at: 60,
   } },
   "talk:takashi.c2end": { kind: "talk", who: "takashi", lines: [
-    { who: "takashi", text: "いい顔になったな、タカシ。旅は、帰りを待つのも楽しいもんだ" },
+    { who: "takashi", text: "いい顔になったな、タカシ。旅の荷物は、届くのを待つのも楽しいもんだ" },
     { who: "takashi", text: "宿の台所に、料理の好きなおやじがいる。会ってみるといい", em: ["宿の台所"] },
   ] },
 
   /* ───────── 第3話 暗殺者のパスタ ───────── */
-  "go:kitchen": { kind: "go", act: "宿の台所へ行く" },
   "talk:chef.c3": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "おっ、新入りか。この台所は、わしの城みたいなもんだ" },
     { who: "chef", text: "お近づきのしるしに、あやとがティラナで作ってたパスタを教えよう。フライパン1つで、麺を揚げて作るんだ", em: ["ティラナ"] },
     { who: "chef", text: "鍋がときどき呼ぶから、そのとき1回押すんだ" },
   ] },
-  "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピを教わる", recipe: "暗殺者のパスタ" },
+  "reward:recipe:assassins-pasta": { kind: "reward", act: "レシピと材料をもらう", recipe: "暗殺者のパスタ",
+    /* 渡す材料はサーバーの `REWARD_FOODS4`（1皿ぶんのオリーブとスパイス。決定の記録 0115） */
+    lead: { who: "chef", text: "オリーブとスパイスは、島の端まで行かないと採れん。1皿ぶん、持っていきな", em: ["オリーブ", "スパイス"] } },
   /* 章が渡す暗殺者のパスタの物語の場面（第3話の場面とは別に数え、レシピを渡す手順のところに置く。VS-4・表4-3 の注） */
   "memory:recipe:assassins-pasta.5": { kind: "memory", memory: {
     date: "2026-10-06", place: "アルバニア・ティラナ",
@@ -265,43 +254,43 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     quotes: ["え、これどうすればいいの?"],
     video: "GRd0d7d7Ngg", at: 1890,
   } },
-  "talk:nextlevel.c3": { kind: "talk", who: "nextlevel", lines: [
-    { who: "nextlevel", text: "わっ、いいにおい。ひと皿もらっていいの？" },
-    { who: "nextlevel", text: "……うまい！ 人と食べるごはんって、いいね" },
-  ] },
   "memory:c3": { kind: "memory", memory: {
     date: "2026-10-06", place: "アルバニア・ティラナ",
     title: "火力の弱いコンロで、約1か月ぶりのクッキング",
     quotes: ["強烈うまい", "すごい刺激が強いです。美味しいですね"],
-    video: "GRd0d7d7Ngg", at: 3750,
+    video: "GRd0d7d7Ngg", at: 3750, photo: "/game/story/memory-c3.webp",
     links: [{ label: "料理のページ「暗殺者のパスタ」", href: "/kitchen/assassins-pasta" }],
   } },
+  "talk:nextlevel.c3": { kind: "talk", who: "nextlevel", lines: [
+    { who: "nextlevel", text: "わっ、いいにおい。ひと皿もらっていいの？" },
+    { who: "nextlevel", text: "……うまい！ 人と食べるごはんって、いいね" },
+  ] },
   "k77:eat": { kind: "guide", act: "自分の分も食べて、元気をつけよう" },
   "open:book": { kind: "open", act: "図鑑を開く",
     lead: { who: "chef", text: "作った料理は図鑑に載るんだ。あやとが作った回の配信も見られるぞ" } },
   "wear:dish": { kind: "wear", act: "着せ替えで、作った料理を手に持つ",
     lack: "まだ料理を手に持っていません。着せ替えで料理を付けてから、もう一度押してください。",
     lead: { who: "nextlevel", text: "そのパスタ、持って歩いたら、みんな振り向くよ" } },
-  "k77:receiveTrip": { kind: "guide", act: "旅から帰ってきたら、乗り場で受け取る" },
   /* はじめの配りもののレシピ（レーズンくるみパン）の物語の場面。始めた人の書類で渡してあり、渡す手順は無い。
-     「初めて料理を作る」の札のある第3話に、パスタの流れのあとまとめて置く（VS-4・VS-16・表4-3。決定の記録 0094） */
+     第4話の、パン好きのフレッドに会ったとき・みんなにふるまったあと・章の終わりに1つずつ置く（VS-4・VS-16・表4-3。
+     決定の記録 0115） */
   "memory:recipe:raisin-walnut-bread.1": { kind: "memory", memory: {
     date: "2026-11-01", place: "北マケドニア・スコピエ",
     title: "パンの話が止まらない夜",
     quotes: ["えぐい趣味見つかったわ"],
-    video: "EKTCLeoiQMA", at: 7230,
+    video: "EKTCLeoiQMA", at: 7230, photo: "/game/story/memory-recipe-raisin-walnut-bread-1.webp",
   } },
   "memory:recipe:raisin-walnut-bread.3": { kind: "memory", memory: {
     date: "2026-11-02", place: "北マケドニア・スコピエ",
     title: "生まれて初めてのロースト",
     quotes: ["ローストしちゃいました。ロースト。もうローストが何かようわかってへんけど"],
-    video: "nRsDFgZmBqQ", at: 510,
+    video: "nRsDFgZmBqQ", at: 510, photo: "/game/story/memory-recipe-raisin-walnut-bread-3.webp",
   } },
   "memory:recipe:raisin-walnut-bread.6": { kind: "memory", memory: {
     date: "2026-11-02", place: "北マケドニア・スコピエ",
     title: "外はカリカリの焼き上がり",
     quotes: ["めちゃくちゃうまい。めちゃくちゃ美味しいわ"],
-    video: "nRsDFgZmBqQ", at: 4980,
+    video: "nRsDFgZmBqQ", at: 4980, photo: "/game/story/memory-recipe-raisin-walnut-bread-6.webp",
     links: [{ label: "料理のページ「レーズンくるみパン」", href: "/kitchen/raisin-walnut-bread" }],
   } },
   "talk:chef.c3end": { kind: "talk", who: "chef", lines: [
@@ -323,13 +312,21 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lead: { who: "nextlevel", text: "ピカピカだ。これは……ネクストレベル！" },
   } },
   "k77:sellShop": { kind: "guide", act: "売店で、あまったものを売る" },
-  /* 市場はパンの章でも歩く（同じ場所。第4話とパンが同時に市場の前なら、1度着けば両方とも済む） */
-  "go:market": { kind: "go", act: "市場へ行く", by: {
-    c4: { who: "nextlevel", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
+  "k77:receiveTrip": { kind: "guide", act: "旅の荷物を受け取る" },
+  /* 章が渡す行き先ティラナの物語の場面（章の場面とは別に数え、ティラナへ出した旅を受け取った手順のすぐあとに置く。VS-4・表4-4 の注・決定の記録 0115） */
+  "memory:trip:tirana.2": { kind: "memory", memory: {
+    date: "2026-09-28", place: "アルバニア・ティラナ",
+    title: "朝焼けの首都",
+    quotes: ["日本の田舎って言われても分からへんねん"],
+    video: "HjSLfg57t7E", at: 1620,
+    links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
+  } },
+  /* 市場はパンの章でも寄る。着いただけでは済まず、中を1度見たら済む（`aim.ts` の `LOOK_IN`。第4話とパンが同時に市場の前なら、
+     1度見れば両方とも済む） */
+  "go:market": { kind: "go", act: "市場をのぞく", by: {
+    c4: { who: "bird", text: "市場では、ほかの人が出した材料が買えるし、作った料理も並べられるよ" },
     "recipe:hottarakashi-bread": { who: "fred", text: "まずは小麦だね。市場まで歩いて、買っておいで" },
   } },
-  "go:recipe": { kind: "go", act: "レシピ屋へ行く",
-    lead: { who: "nextlevel", text: "レシピ屋にも行ってみなよ。旅先の料理を集めてる人がいるんだ" } },
   "talk:fred.c4": { kind: "talk", who: "fred", lines: [
     { who: "fred", text: "いらっしゃい。ここはレシピ屋。旅先の料理を、1枚ずつ集めてるんだ" },
     { who: "fred", text: "気になるレシピがあったら、持っていってね" },
@@ -345,8 +342,8 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     lead: { who: "nextlevel", text: "こんなに作ったら、腕が上がったね。島民レベルが上がると、新しい趣味を1つ始められるよ" } },
   "talk:nextlevel.c4end": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "みんな大喜びだったよ。すっかり宿の一員だね" },
-    { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。つぎに覚える趣味を決めよう" },
-    { who: "nextlevel", text: "ぼくは料理通りへ、案内鳥は展望台へ案内できるよ" },
+    { who: "nextlevel", text: "旅も料理も、島の『趣味』なんだ。島になじんだら、つぎの趣味を選ぼう" },
+    { who: "nextlevel", text: "ぼくは料理通りへ、案内鳥は展望の塔へ案内できるよ" },
   ] },
   choose: { kind: "guide", act: "つぎに始める趣味を、美食家か名所写真家から1つ選ぶ" },
 
@@ -356,7 +353,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "nextlevel", text: "空いてる席で食べると、店の人が料理のことを聞いてくるよ" },
   ] },
   /* 美食家の章の始まりに渡すスフラキ（章が渡す料理。第6話で美食家が開く人は第6話で同じ手順。表4-7・決定の記録 0094） */
-  "reward:dish:sufllaqe": { kind: "reward", act: "料理を飲食店街に出す", recipe: "スフラキ（ピタパンの包み）" },
+  "reward:dish:sufllaqe": { kind: "reward", act: "料理を料理通りのお店に出す", recipe: "スフラキ（ピタパンの包み）" },
   "memory:dish:sufllaqe.2": { kind: "memory", memory: {
     date: "2026-09-30", place: "アルバニア・ティラナ",
     title: "肉いっぱいのスフラキ",
@@ -367,13 +364,13 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "go:diner": { kind: "go", act: "料理通りの店へ行く" },
   "k77:media1": { kind: "guide", act: "選んだ趣味を1回やる", by: {
     c5g: "空いている席で食べて、問いに答える",
-    c5p: "展望台から、島の名所を撮る",
+    c5p: "展望の塔から、島の名所を撮る",
   } },
   "memory:c5g": { kind: "memory", memory: {
     date: "2026-09-30", place: "アルバニア・ティラナ",
     title: "チキンとポテトが入ったスフラキ",
     quotes: ["115点ぐらいだと思います"], note: "ビッグマックを100点として",
-    video: "cpOZCgtD4GI", at: 2100,
+    video: "cpOZCgtD4GI", at: 2100, photo: "/game/story/memory-c5g.webp",
     links: [{ label: "記事「ティラナのスフラキ」", href: "/travel/albania/tirana/sufllaqe" }],
   } },
   "go:rest": { kind: "go", act: "近くの休む場所へ行く", by: {
@@ -387,7 +384,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "おう、タカシ。この島にも、だいぶ慣れてきたな" },
     { who: "takashi", text: "そろそろ、もう少し遠くの街へも行ってみないか" },
   ] },
-  "k77:trip2city": { kind: "guide", act: "2つ目の街へ旅に出す" },
+  "k77:trip2city": { kind: "guide", act: "2つ目の街へ旅に出る" },
   "open:daily": { kind: "open", act: "今日のデイリーを開く",
     lead: { who: "takashi", text: "島のみんなの頼まれごとも、気が向いたら手伝ってやってくれ。島民レベルが上がって、次の趣味が開くぞ" } },
   "talk:nextlevel.c5end": { kind: "talk", who: "nextlevel", lines: [
@@ -396,15 +393,15 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
 
   /* ───────── 第5話（名所写真家）夕日の大階段 ───────── */
   "talk:bird.c5p": { kind: "talk", who: "bird", lines: [
-    { who: "bird", text: "広場の展望台から見える名所は、島のみんなで建てたものなんだ" },
+    { who: "bird", text: "旧市街の展望の塔から見える名所は、島のみんなで建てたものなんだ" },
     { who: "bird", text: "あやとも、ティラナで白い大階段を見に行ったんだよ。いまなら夕日の時間だね" },
   ] },
-  "go:tower": { kind: "go", act: "広場の展望台へ行く" },
+  "go:tower": { kind: "go", act: "旧市街の展望の塔へ行く" },
   "memory:c5p": { kind: "memory", memory: {
     date: "2026-10-03", place: "アルバニア・ティラナ",
     title: "ピラミッドの白い大階段",
     quotes: ["うわ、綺麗な綺麗な色。何これ?すげえ", "白い階段似合うな"],
-    video: "hK0SwIeAxg0", at: 10980,
+    video: "hK0SwIeAxg0", at: 10980, photo: "/game/story/memory-c5p.webp",
     links: [{ label: "記事「ティラナの中心を歩いて回ってきた」", href: "/travel/albania/tirana/walk" }],
   } },
   "talk:bird.c5end": { kind: "talk", who: "bird", lines: [
@@ -414,7 +411,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第6話 最後の1席 ───────── */
   "talk:nextlevel.c6": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "まだやってない趣味も、1回やってみなよ" },
-    { who: "nextlevel", text: "料理通りの奥の店も、展望台からのながめも、どっちもいいところだよ" },
+    { who: "nextlevel", text: "料理通りの奥の店も、展望の塔からのながめも、どっちもいいところだよ" },
   ] },
   "k77:media2": { kind: "guide", act: "まだやっていない趣味を1回やる（店で食べるか、名所を撮る）" },
   "k77:sellMedia": { kind: "guide", act: "撮った素材を、売店で売る" },
@@ -426,12 +423,12 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "黄色い2番の市バスでターミナルまで行って、スコピエ行きの、最後の1席に乗れたんだと" },
     { who: "takashi", text: "わしらも、もう一度出かけようじゃないか" },
   ] },
-  "k77:dispatch2": { kind: "guide", act: "もう一度、旅に出す" },
+  "k77:dispatch2": { kind: "guide", act: "もう一度、旅に出る" },
   "memory:c6": { kind: "memory", memory: {
     date: "2026-10-12", place: "アルバニア・ティラナ → 北マケドニア・スコピエ",
     title: "スコピエ行きの最後の1席",
     quotes: ["最後の1席になんとか間に合った"],
-    video: "yk-by7R7iPA", at: 4200,
+    video: "yk-by7R7iPA", at: 4200, photo: "/game/story/memory-c6.webp",
   } },
   "talk:takashi.c6end": { kind: "talk", who: "takashi", lines: [
     { who: "takashi", text: "世界は狭いぞ、タカシ。わしもいつか、スコピエで会うかもしれん" },
@@ -473,6 +470,29 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "bird", text: "よかったね。おなかがすいたら、作った料理をあげてね" },
   ] },
 
+  /* ───────── 第8話 今まで見た夕日の中で一番（表3-1-3。2026-10-16 スコピエの緊急配信） ───────── */
+  "talk:bird.c8": { kind: "talk", who: "bird", lines: [
+    { who: "bird", text: "あやとがスコピエにいた日の話、してもいい？" },
+    { who: "bird", text: "配信を終えて、ひと息ついてたら、空が真っ赤になってきたんだって" },
+    { who: "bird", text: "ぼくたちも、旧市街の展望の塔へ行ってみよう。遠くまでよく見えるよ" },
+  ] },
+  "play:photo": { kind: "guide", act: "展望の塔から、島の名所を1枚撮る" },
+  "talk:nextlevel.c8": { kind: "talk", who: "nextlevel", lines: [
+    { who: "nextlevel", text: "おっ、撮ってきたんだ。見せて見せて。……これは、ネクストレベル！" },
+    { who: "nextlevel", text: "きれいなものって、だれかに見せたくなるよね" },
+    { who: "nextlevel", text: "あやともあの日、急いで配信をつけたんだよ" },
+  ] },
+  "memory:c8": { kind: "memory", memory: {
+    date: "2026-10-16", place: "北マケドニア・スコピエ",
+    title: "配信を終えたあとの、6分だけの緊急配信",
+    quotes: ["今まで見た夕日の中で一番すごいよ", "18時か。こんなにすごいのか"],
+    video: "WJ8KEi1V-no", at: 0,
+  } },
+  "talk:bird.c8end": { kind: "talk", who: "bird", lines: [
+    { who: "bird", text: "あの夕日は、5分くらいで沈んじゃったんだって。見られてよかったね" },
+    { who: "bird", text: "また夕日を見に行こうって、あやとも言ってたよ" },
+  ] },
+
   /* ───────── レシピの物語 ほったらかしパン ───────── */
   "talk:fred.bread": { kind: "talk", who: "fred", lines: [
     { who: "fred", text: "いらっしゃい。あやとがスコピエの宿で焼いたパンの話、聞いた？" },
@@ -507,7 +527,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-30", place: "北マケドニア・スコピエ",
     title: "焼き上がり",
     quotes: ["マジでパン屋さんすぎる", "ガチで嬉しいねんけど"],
-    video: "28Tcc0c5sNE", at: 3330,
+    video: "28Tcc0c5sNE", at: 3330, photo: "/game/story/memory-bread3.webp",
     links: [
       { label: "料理のページ「ほったらかしパン」", href: "/kitchen/hottarakashi-bread" },
       { label: "ショート「海外ホステルでの、はかり無しの量り方」", href: "https://www.youtube.com/shorts/y2b07xe2-nk" },
@@ -515,6 +535,9 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   } },
   "reward:recipe:hottarakashi-bread": { kind: "reward", act: "レシピを受け取る", recipe: "ほったらかしパン" },
 
+  /* レシピの物語が歩く先（第1〜4話には、着くだけの手順を置かない。決定の記録 0115） */
+  "go:busstop": { kind: "go", act: "乗り場へ行く" },
+  "go:kitchen": { kind: "go", act: "宿の台所へ行く" },
   /* ───────── 中身の物語（決定の記録 0092・VS-19・VS-21。表4-3〜表4-7） ─────────
      手順の id と並びはサーバーの `functions/src/game/v4/itemsteps.ts`。台詞と思い出の場面は台本 `tools/game/story/scenario.js` の
      同じ番号の手順から写した（VS-24。品を渡す手順は、渡す相手と話す手順として台本の台詞を持つ）。歩く手順（`go:`）はメインの章と
@@ -553,7 +576,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-09", place: "アルバニア・ティラナ",
     title: "コーヒーと一切れ",
     quotes: ["想像の500倍うまいです"],
-    video: "yGEacTlskmY", at: 6870,
+    video: "yGEacTlskmY", at: 6870, photo: "/game/story/memory-recipe-choco-cheesecake-12.webp",
     links: [{ label: "料理のページ「チョコチーズケーキ」", href: "/kitchen/choco-cheesecake" }],
   } },
   "reward:recipe:choco-cheesecake": { kind: "reward", act: "レシピを受け取る", recipe: "チョコチーズケーキ" },
@@ -586,7 +609,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-16", place: "北マケドニア・スコピエ",
     title: "できあがりの味見",
     quotes: ["あのお店の味です。完全に。"],
-    video: "E2oGYjnVQSA", at: 6750,
+    video: "E2oGYjnVQSA", at: 6750, photo: "/game/story/memory-recipe-chicken-cream-stew-11.webp",
     links: [{ label: "料理のページ「チキンクリームシチュー」", href: "/kitchen/chicken-cream-stew" }],
   } },
   "reward:recipe:chicken-cream-stew": { kind: "reward", act: "レシピを受け取る", recipe: "チキンクリームシチュー" },
@@ -619,7 +642,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-22", place: "北マケドニア・スコピエ",
     title: "夜更けの焼き上がり",
     quotes: ["マジで見た目はハンバーグ。中身はヨーロッパライ麦パン。"],
-    video: "VusdZVyjgjQ", at: 13410,
+    video: "VusdZVyjgjQ", at: 13410, photo: "/game/story/memory-recipe-cheese-olive-focaccia-11.webp",
     links: [{ label: "料理のページ「チーズオリーブフォカッチャ」", href: "/kitchen/cheese-olive-focaccia" }],
   } },
   "reward:recipe:cheese-olive-focaccia": { kind: "reward", act: "レシピを受け取る", recipe: "チーズオリーブフォカッチャ" },
@@ -634,7 +657,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-26", place: "北マケドニア・スコピエ",
     title: "ピザ職人の掛け声をまねて",
     quotes: ["バーイ。バーイしました。バーイ。バーイできました"],
-    video: "814E2V_257A", at: 4590,
+    video: "814E2V_257A", at: 4590, photo: "/game/story/memory-recipe-olive-margherita-6.webp",
   } },
   "talk:chef.recipe:olive-margherita.7": { kind: "talk", who: "chef", lines: [
     { who: "chef", text: "ほう。店の窯から出てきたみたいだな" },
@@ -643,7 +666,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-26", place: "北マケドニア・スコピエ",
     title: "焼き上がり",
     quotes: ["お店みたいでしょ?これ見て。めちゃくちゃうまそう。"],
-    video: "814E2V_257A", at: 5430,
+    video: "814E2V_257A", at: 5430, photo: "/game/story/memory-recipe-olive-margherita-8.webp",
   } },
   "tap:recipe:olive-margherita.9": { kind: "tap", act: "自分の分を食べる", label: "食べる", taps: 1 },
   "memory:recipe:olive-margherita.10": { kind: "memory", memory: {
@@ -683,7 +706,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-30", place: "北マケドニア・スコピエ",
     title: "焼きたてのパンにつけて",
     quotes: ["小麦の甘味がふわってって、めちゃくちゃ幸せな気分です"],
-    video: "28Tcc0c5sNE", at: 5910,
+    video: "28Tcc0c5sNE", at: 5910, photo: "/game/story/memory-recipe-ajillo-10.webp",
     links: [{ label: "料理のページ「アヒージョ」", href: "/kitchen/ajillo" }],
   } },
   "reward:recipe:ajillo": { kind: "reward", act: "レシピを受け取る", recipe: "アヒージョ" },
@@ -714,7 +737,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-09", place: "北マケドニア・スコピエ",
     title: "できあがりの一口",
     quotes: ["めちゃくちゃパプリカパウダーの味がする"],
-    video: "WiSPWzjqZZA", at: 5610,
+    video: "WiSPWzjqZZA", at: 5610, photo: "/game/story/memory-recipe-tavce-gravce-10.webp",
     links: [{ label: "料理のページ「白インゲンのトマトグラタン」", href: "/kitchen/tavce-gravce" }],
   } },
   "reward:recipe:tavce-gravce": { kind: "reward", act: "レシピを受け取る", recipe: "白インゲンのトマトグラタン" },
@@ -749,7 +772,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-18", place: "ブルガリア・ソフィア",
     title: "リベンジの炊き上がり",
     quotes: ["お店の味や", "米の硬さ完璧"],
-    video: "sOvaH0tBzSg", at: 6270,
+    video: "sOvaH0tBzSg", at: 6270, photo: "/game/story/memory-recipe-biryani-11.webp",
     links: [{ label: "料理のページ「ビリヤニ」", href: "/kitchen/biryani" }],
   } },
   "reward:recipe:biryani": { kind: "reward", act: "レシピを受け取る", recipe: "ビリヤニ" },
@@ -774,14 +797,14 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-27", place: "ルーマニア・ブカレスト",
     title: "ふたを開けたら",
     quotes: ["大失敗じゃね?"],
-    video: "9znUNPkikBQ", at: 6570,
+    video: "9znUNPkikBQ", at: 6570, photo: "/game/story/memory-recipe-chicken-couscous-10.webp",
   } },
   "tap:recipe:chicken-couscous.11": { kind: "tap", act: "スープと一緒に食べる", label: "食べる", taps: 1 },
   "memory:recipe:chicken-couscous.12": { kind: "memory", memory: {
     date: "2026-11-27", place: "ルーマニア・ブカレスト",
     title: "スープと一緒に",
     quotes: ["お店の味はめちゃくちゃうまい"],
-    video: "9znUNPkikBQ", at: 7560,
+    video: "9znUNPkikBQ", at: 7560, photo: "/game/story/memory-recipe-chicken-couscous-12.webp",
     links: [{ label: "料理のページ「チキンクスクス」", href: "/kitchen/chicken-couscous" }],
   } },
   "reward:recipe:chicken-couscous": { kind: "reward", act: "レシピを受け取る", recipe: "チキンクスクス" },
@@ -794,7 +817,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-29", place: "ルーマニア・ブカレスト",
     title: "クリスマスマーケットで",
     quotes: ["なんかルーマニアのお兄さんが話しかけてくれました"],
-    video: "AaHIlPiYMdI", at: 7140,
+    video: "AaHIlPiYMdI", at: 7140, photo: "/game/story/memory-recipe-chicken-sukiyaki-2.webp",
   } },
   "own:recipe:chicken-sukiyaki": { kind: "own", act: "材料をそろえる", lack: "材料がまだそろっていません。玉ねぎは掘る。鶏肉・お米は旅、ルーマニアのはちみつはブカレストへの旅で持ち帰る。そろえてから、もう一度押してください。" },
   "talk:fred.recipe:chicken-sukiyaki.5": { kind: "talk", who: "fred", lines: [
@@ -819,7 +842,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-12-02", place: "ルーマニア・ブカレスト",
     title: "ひと口目",
     quotes: ["はっきり言って、正直言ってめっちゃ美味しいです"],
-    video: "sM7InNg3vA0", at: 6750,
+    video: "sM7InNg3vA0", at: 6750, photo: "/game/story/memory-recipe-chicken-sukiyaki-11.webp",
     links: [{ label: "料理のページ「鶏肉のすき焼き」", href: "/kitchen/chicken-sukiyaki" }],
   } },
   "reward:recipe:chicken-sukiyaki": { kind: "reward", act: "レシピを受け取る", recipe: "鶏肉のすき焼き" },
@@ -932,7 +955,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-12", place: "北マケドニア・スコピエ",
     title: "バスで7時間、着いた街",
     quotes: ["なんかいい街です。平和です"],
-    video: "NY9pzYrA-5o", at: 900,
+    video: "NY9pzYrA-5o", at: 900, photo: "/game/story/memory-trip-skopje-2.webp",
     links: [{ label: "街の案内「スコピエ」", href: "/travel/north-macedonia/skopje" }],
   } },
   "reward:trip:skopje": { kind: "reward", act: "行き先を受け取る", recipe: "スコピエ" },
@@ -971,7 +994,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-12-06", place: "ルーマニア・ティミショアラ",
     title: "乗り換えの朝、クリスマスマーケットの電飾",
     quotes: ["かわいらしい街なんかちょっとドイツっぽい感じがするね"],
-    video: "j1xXGb6KfDc", at: 1260,
+    video: "j1xXGb6KfDc", at: 1260, photo: "/game/story/memory-trip-timisoara-2.webp",
     links: [{ label: "街の案内「ティミショアラ」", href: "/travel/romania/timisoara" }],
   } },
   "reward:trip:timisoara": { kind: "reward", act: "行き先を受け取る", recipe: "ティミショアラ" },
@@ -1047,7 +1070,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-03", place: "アルバニア・ティラナ",
     title: "てっぺんで夕日を待つ",
     quotes: ["なんかこれが今ベストな綺麗さな気もする"],
-    video: "hK0SwIeAxg0", at: 11820,
+    video: "hK0SwIeAxg0", at: 11820, photo: "/game/story/memory-landmark-white-stairs-3.webp",
     links: [{ label: "旅の記事", href: "/travel/albania/tirana/walk" }],
   } },
   "reward:landmark:white-stairs": { kind: "reward", act: "名所を撮れるようにする", recipe: "ピラミッドの白い大階段" },
@@ -1059,7 +1082,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-12", place: "北マケドニア・スコピエ",
     title: "川に浮かぶ木の帆船",
     quotes: ["かっこいい船あるやん"],
-    video: "NY9pzYrA-5o", at: 2910,
+    video: "NY9pzYrA-5o", at: 2910, photo: "/game/story/memory-landmark-river-galleon-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje" }],
   } },
   "reward:landmark:river-galleon": { kind: "reward", act: "名所を撮れるようにする", recipe: "川に浮かぶ木の帆船" },
@@ -1071,7 +1094,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-14", place: "北マケドニア・スコピエ",
     title: "行列の食堂に並ぶ",
     quotes: ["噂のコスモスにやってきました。でもめっちゃ並んでるね"],
-    video: "UQdkUSro9Ck", at: 3390,
+    video: "UQdkUSro9Ck", at: 3390, photo: "/game/story/memory-landmark-queue-diner-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/kosmos" }],
   } },
   "reward:landmark:queue-diner": { kind: "reward", act: "名所を撮れるようにする", recipe: "行列の食堂" },
@@ -1083,7 +1106,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-15", place: "北マケドニア・スコピエ",
     title: "銅像だらけの広場",
     quotes: ["今まで見た広場の中でいっちゃん銅像多い"],
-    video: "CKJvprUMOgA", at: 1320,
+    video: "CKJvprUMOgA", at: 1320, photo: "/game/story/memory-landmark-statue-bridge-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/square" }],
   } },
   "reward:landmark:statue-bridge": { kind: "reward", act: "名所を撮れるようにする", recipe: "銅像の橋" },
@@ -1095,7 +1118,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-17", place: "北マケドニア・スコピエ",
     title: "白い石の門と紅葉",
     quotes: ["このマジこの広場綺麗やな"],
-    video: "hk39U7ZEKCQ", at: 4890,
+    video: "hk39U7ZEKCQ", at: 4890, photo: "/game/story/memory-landmark-city-arch-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/square" }],
   } },
   "reward:landmark:city-arch": { kind: "reward", act: "名所を撮れるようにする", recipe: "凱旋門" },
@@ -1107,7 +1130,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-18", place: "北マケドニア・スコピエ",
     title: "城塞の頂上から",
     quotes: ["すごい景色だね"],
-    video: "TDArug_te90", at: 2400,
+    video: "TDArug_te90", at: 2400, photo: "/game/story/memory-landmark-hill-fortress-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/kale" }],
   } },
   "reward:landmark:hill-fortress": { kind: "reward", act: "名所を撮れるようにする", recipe: "丘の砦" },
@@ -1119,7 +1142,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-24", place: "北マケドニア・マトカ渓谷",
     title: "ダムの上から見た渓谷",
     quotes: ["これがダムになっててやばい"],
-    video: "eHBAnQF56-E", at: 9210,
+    video: "eHBAnQF56-E", at: 9210, photo: "/game/story/memory-landmark-canyon-boathouse-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/matka" }],
   } },
   "reward:landmark:canyon-boathouse": { kind: "reward", act: "名所を撮れるようにする", recipe: "渓谷の船着き場" },
@@ -1131,7 +1154,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-27", place: "北マケドニア・スコピエ",
     title: "並木道のおしゃれ地区",
     quotes: ["おしゃれ地区に着きました"],
-    video: "_XzkJJIvpOE", at: 2490,
+    video: "_XzkJJIvpOE", at: 2490, photo: "/game/story/memory-landmark-terrace-cafe-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/debar-maalo" }],
   } },
   "reward:landmark:terrace-cafe": { kind: "reward", act: "名所を撮れるようにする", recipe: "並木のテラスカフェ" },
@@ -1155,7 +1178,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-07", place: "北マケドニア・スコピエ",
     title: "土曜の大市場",
     quotes: ["マーケットすごいことになってるよ"],
-    video: "XcZ21zrUY3g", at: 2610,
+    video: "XcZ21zrUY3g", at: 2610, photo: "/game/story/memory-landmark-spice-market-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje" }],
   } },
   "reward:landmark:spice-market": { kind: "reward", act: "名所を撮れるようにする", recipe: "スパイスとオリーブの大市場" },
@@ -1167,7 +1190,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-08", place: "北マケドニア・スコピエ（ヴォドノ山）",
     title: "山の中腹で、ひと休み",
     quotes: ["山ん中のちっちゃいコンビニで休憩楽しいね"],
-    video: "qAXRe3qQyvo", at: 4980,
+    video: "qAXRe3qQyvo", at: 4980, photo: "/game/story/memory-landmark-mountain-cookie-stand-3.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/vodno" }],
   } },
   "reward:landmark:mountain-cookie-stand": { kind: "reward", act: "名所を撮れるようにする", recipe: "山の中腹のクッキー屋台" },
@@ -1179,7 +1202,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-13", place: "ブルガリア・ソフィア",
     title: "飲むヨーグルトの店",
     quotes: ["めっちゃいっぱいヨーグルトあるよ"],
-    video: "jnKVIXn4qQs", at: 5370,
+    video: "jnKVIXn4qQs", at: 5370, photo: "/game/story/memory-landmark-yogurt-shop-3.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/yogurt" }],
   } },
   "reward:landmark:yogurt-shop": { kind: "reward", act: "名所を撮れるようにする", recipe: "ヨーグルトの店" },
@@ -1191,7 +1214,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-14", place: "ブルガリア・ソフィア",
     title: "劇場前のクリスマスマーケット",
     quotes: ["多分着きました。クリスマスマーケット"],
-    video: "zDHHuafmP1A", at: 9390,
+    video: "zDHHuafmP1A", at: 9390, photo: "/game/story/memory-landmark-xmas-market-theatre-3.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/xmas" }],
   } },
   "reward:landmark:xmas-market-theatre": { kind: "reward", act: "名所を撮れるようにする", recipe: "劇場前のクリスマスマーケット" },
@@ -1203,7 +1226,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-16", place: "ブルガリア・ソフィア",
     title: "街の下にわく温泉",
     quotes: ["あったかいよ。めっちゃめっちゃあったかい"],
-    video: "2EKBYEnv850", at: 1110,
+    video: "2EKBYEnv850", at: 1110, photo: "/game/story/memory-landmark-mineral-baths-3.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/hotspring" }],
   } },
   "reward:landmark:mineral-baths": { kind: "reward", act: "名所を撮れるようにする", recipe: "黄色い湯の館" },
@@ -1215,7 +1238,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-17", place: "ブルガリア・ソフィア",
     title: "赤い壁と白い柱の劇場",
     quotes: ["この劇場めっちゃかっこよくね"],
-    video: "aGOz5otlEs8", at: 870,
+    video: "aGOz5otlEs8", at: 870, photo: "/game/story/memory-landmark-column-theatre-3.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia" }],
   } },
   "reward:landmark:column-theatre": { kind: "reward", act: "名所を撮れるようにする", recipe: "柱の劇場" },
@@ -1227,7 +1250,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-20", place: "ブルガリア・ソフィア",
     title: "スケート場越しのツリー",
     quotes: ["すごいもんが見えてきてるやんか"],
-    video: "tr_YBmyLGUc", at: 5070,
+    video: "tr_YBmyLGUc", at: 5070, photo: "/game/story/memory-landmark-xmas-market-big-3.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/xmas-hotwine" }],
   } },
   "reward:landmark:xmas-market-big": { kind: "reward", act: "名所を撮れるようにする", recipe: "スケート場のクリスマスマーケット" },
@@ -1239,7 +1262,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-23", place: "ルーマニア・ブカレスト",
     title: "囲いのあるテラス席",
     quotes: ["冬でもあの外でご飯食べれる"],
-    video: "43BT1vLo_ZA", at: 1890,
+    video: "43BT1vLo_ZA", at: 1890, photo: "/game/story/memory-landmark-oldtown-terrace-3.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest" }],
   } },
   "reward:landmark:oldtown-terrace": { kind: "reward", act: "名所を撮れるようにする", recipe: "旧市街の冬のテラス食堂" },
@@ -1251,7 +1274,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-24", place: "ルーマニア・ブカレスト",
     title: "風邪の日のドリップコーヒー",
     quotes: ["いいやんか。いい匂いしてるよ"],
-    video: "vXYYLJy1Uyc", at: 3840,
+    video: "vXYYLJy1Uyc", at: 3840, photo: "/game/story/memory-landmark-drip-coffee-3.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest" }],
   } },
   "reward:landmark:drip-coffee": { kind: "reward", act: "名所を撮れるようにする", recipe: "ドリップコーヒーの店" },
@@ -1263,7 +1286,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-25", place: "ルーマニア・ブカレスト",
     title: "光の本屋",
     quotes: ["あ、これやん。本屋さんあったよ"],
-    video: "YLda-SgcF6k", at: 2100,
+    video: "YLda-SgcF6k", at: 2100, photo: "/game/story/memory-landmark-light-bookstore-3.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest" }],
   } },
   "reward:landmark:light-bookstore": { kind: "reward", act: "名所を撮れるようにする", recipe: "光の本屋" },
@@ -1275,7 +1298,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-29", place: "ルーマニア・ブカレスト",
     title: "観覧車に乗る",
     quotes: ["今から登っていきますね"],
-    video: "AaHIlPiYMdI", at: 8610,
+    video: "AaHIlPiYMdI", at: 8610, photo: "/game/story/memory-landmark-ferris-wheel-3.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/nightlife" }],
   } },
   "reward:landmark:ferris-wheel": { kind: "reward", act: "名所を撮れるようにする", recipe: "観覧車" },
@@ -1299,7 +1322,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-12-04", place: "ルーマニア・ブカレスト",
     title: "登録2000人のお祝いの店",
     quotes: ["これです。ルーマニア料理店"],
-    video: "NecEObN9ZA0", at: 3390,
+    video: "NecEObN9ZA0", at: 3390, photo: "/game/story/memory-landmark-sarmale-diner-3.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest" }],
   } },
   "reward:landmark:sarmale-diner": { kind: "reward", act: "名所を撮れるようにする", recipe: "サルマーレの食堂" },
@@ -1311,7 +1334,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-12-07", place: "セルビア・ベオグラード",
     title: "石畳の坂道",
     quotes: ["ちょっと石畳みになってるやん"],
-    video: "L0B8yAUmF04", at: 1980,
+    video: "L0B8yAUmF04", at: 1980, photo: "/game/story/memory-landmark-cobble-street-3.webp",
     links: [{ label: "旅の記事", href: "/travel/serbia/belgrade" }],
   } },
   "reward:landmark:cobble-street": { kind: "reward", act: "名所を撮れるようにする", recipe: "石畳の飲み屋通り" },
@@ -1329,7 +1352,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "zjHZucyfrq8", at: 2700,
     links: [{ label: "街の案内「ティラナ」", href: "/travel/albania/tirana" }],
   } },
-  "reward:dish:byrek": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ほうれん草のパイ（ビュレク）" },
+  "reward:dish:byrek": { kind: "reward", act: "料理をティラナの通りに出す", recipe: "ほうれん草のパイ（ビュレク）" },
   /* dish:qofte（ミートボールのスープ） */
   "talk:nextlevel.dish:qofte.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ティラナの大衆食堂ジェルトレで、あやとはミートボールのスープを頼んだんだ" },
@@ -1339,10 +1362,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-07", place: "アルバニア・ティラナ",
     title: "大衆食堂のミートボールのスープ",
     quotes: ["ミートボールっていう言葉にやられてこのスープにしましたね"],
-    video: "3zGkoi8FuwM", at: 3870,
+    video: "3zGkoi8FuwM", at: 3870, photo: "/game/story/memory-dish-qofte-2.webp",
     links: [{ label: "旅の記事", href: "/travel/albania/tirana/gjelltore" }],
   } },
-  "reward:dish:qofte": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ミートボールのスープ" },
+  "reward:dish:qofte": { kind: "reward", act: "料理をティラナの通りに出す", recipe: "ミートボールのスープ" },
   /* dish:kebapi（ケバピ（チェバピ）） */
   "talk:nextlevel.dish:kebapi.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "スコピエの食堂コスモスは、行列のできる人気の店なんだ" },
@@ -1352,10 +1375,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-14", place: "北マケドニア・スコピエ",
     title: "行列の食堂のケバピ",
     quotes: ["あのソーセージみたいな感じで肉汁がわって広がる感じ"],
-    video: "UQdkUSro9Ck", at: 4290,
+    video: "UQdkUSro9Ck", at: 4290, photo: "/game/story/memory-dish-kebapi-2.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/kosmos" }],
   } },
-  "reward:dish:kebapi": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ケバピ（チェバピ）" },
+  "reward:dish:kebapi": { kind: "reward", act: "料理をスコピエの通りに出す", recipe: "ケバピ（チェバピ）" },
   /* dish:tavche（タヴチェ・グラフチェ） */
   "talk:nextlevel.dish:tavche.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "タヴチェ・グラフチェは、北マケドニアの豆の煮込みだよ" },
@@ -1365,10 +1388,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-14", place: "北マケドニア・スコピエ",
     title: "豆の良さが分かった日",
     quotes: ["これ当たり。すごい当たり"],
-    video: "UQdkUSro9Ck", at: 4470,
+    video: "UQdkUSro9Ck", at: 4470, photo: "/game/story/memory-dish-tavche-2.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/kosmos" }],
   } },
-  "reward:dish:tavche": { kind: "reward", act: "料理を飲食店街に出す", recipe: "タヴチェ・グラフチェ" },
+  "reward:dish:tavche": { kind: "reward", act: "料理をスコピエの通りに出す", recipe: "タヴチェ・グラフチェ" },
   /* dish:doner（ドネル・ケバブ） */
   "talk:nextlevel.dish:doner.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "スコピエの旧市街で、あやとはチキンのドネルを買って、城塞で夕日を待ちながら食べたんだ" },
@@ -1381,7 +1404,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     video: "TDArug_te90", at: 10260,
     links: [{ label: "街の案内「スコピエ」", href: "/travel/north-macedonia/skopje" }],
   } },
-  "reward:dish:doner": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ドネル・ケバブ" },
+  "reward:dish:doner": { kind: "reward", act: "料理をスコピエの通りに出す", recipe: "ドネル・ケバブ" },
   /* dish:bakery（パンパンのパン） */
   "talk:nextlevel.dish:bakery.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "宿が急に閉まって引っ越した日、祝日で店が閉まるなか、パン屋のパンパンは開いてたんだ" },
@@ -1391,10 +1414,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-10-23", place: "北マケドニア・スコピエ",
     title: "自分で焼いたパンとくらべて",
     quotes: ["ちょっとばかし負けてるかもしれん。少しね"],
-    video: "vZ2O8pabk1g", at: 10740,
+    video: "vZ2O8pabk1g", at: 10740, photo: "/game/story/memory-dish-bakery-2.webp",
     links: [{ label: "旅の記事", href: "/travel/north-macedonia/skopje/panpan" }],
   } },
-  "reward:dish:bakery": { kind: "reward", act: "料理を飲食店街に出す", recipe: "パンパンのパン" },
+  "reward:dish:bakery": { kind: "reward", act: "料理をスコピエの通りに出す", recipe: "パンパンのパン" },
   /* dish:leca-chorba（レンズ豆のスープ（チョルバ）） */
   "talk:nextlevel.dish:leca-chorba.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "スコピエの旧市街の裏通りに、口コミがほとんど星5の食堂があったんだ" },
@@ -1404,10 +1427,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-05", place: "北マケドニア・スコピエ",
     title: "星5ばかりの隠れた食堂",
     quotes: ["あ、こんな味なんや。なるほどね。僕が作ったやつと全然違うわ"],
-    video: "rrGvgfbFNIc", at: 3330,
+    video: "rrGvgfbFNIc", at: 3330, photo: "/game/story/memory-dish-leca-chorba-2.webp",
     links: [{ label: "街の案内「スコピエ」", href: "/travel/north-macedonia/skopje" }],
   } },
-  "reward:dish:leca-chorba": { kind: "reward", act: "料理を飲食店街に出す", recipe: "レンズ豆のスープ（チョルバ）" },
+  "reward:dish:leca-chorba": { kind: "reward", act: "料理をスコピエの通りに出す", recipe: "レンズ豆のスープ（チョルバ）" },
   /* dish:banitsa（バニツァ） */
   "talk:nextlevel.dish:banitsa.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "バニツァは、ブルガリアのチーズのパイだよ" },
@@ -1417,10 +1440,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-15", place: "ブルガリア・ソフィア",
     title: "パン屋のバニツァ",
     quotes: ["ゴロゴロチーズが美味しいです。びっくり"],
-    video: "hJ6vFAGX3rI", at: 2550,
+    video: "hJ6vFAGX3rI", at: 2550, photo: "/game/story/memory-dish-banitsa-2.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/banitsa" }],
   } },
-  "reward:dish:banitsa": { kind: "reward", act: "料理を飲食店街に出す", recipe: "バニツァ" },
+  "reward:dish:banitsa": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "バニツァ" },
   /* dish:musaka（ムサカ） */
   "talk:nextlevel.dish:musaka.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ソフィアの女性市場の食堂は、料理を100gずつ量って売ってくれるんだ" },
@@ -1430,10 +1453,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-17", place: "ブルガリア・ソフィア",
     title: "念願のムサカ",
     quotes: ["多分これ作れるよ。これ多分ね、家でも作れると思う"],
-    video: "aGOz5otlEs8", at: 6570,
+    video: "aGOz5otlEs8", at: 6570, photo: "/game/story/memory-dish-musaka-2.webp",
     links: [{ label: "街の案内「ソフィア」", href: "/travel/bulgaria/sofia" }],
   } },
-  "reward:dish:musaka": { kind: "reward", act: "料理を飲食店街に出す", recipe: "ムサカ" },
+  "reward:dish:musaka": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "ムサカ" },
   /* dish:mekitsa（メキツァ（揚げパン）） */
   "talk:nextlevel.dish:mekitsa.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "メキツァは、ブルガリアの揚げパンだよ" },
@@ -1443,10 +1466,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-11-19", place: "ブルガリア・ソフィア",
     title: "給食の揚げパンの味",
     quotes: ["日本の揚げパンってよく似てるわ"],
-    video: "KjB_aBsTIf0", at: 2730,
+    video: "KjB_aBsTIf0", at: 2730, photo: "/game/story/memory-dish-mekitsa-2.webp",
     links: [{ label: "旅の記事", href: "/travel/bulgaria/sofia/mekitsa" }],
   } },
-  "reward:dish:mekitsa": { kind: "reward", act: "料理を飲食店街に出す", recipe: "メキツァ（揚げパン）" },
+  "reward:dish:mekitsa": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "メキツァ（揚げパン）" },
   /* dish:sarmale（サルマーレ） */
   "talk:nextlevel.dish:sarmale.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "チャンネル登録2000人のお祝いに、あやとはブカレストでサルマーレを食べたんだ。フレッドも一緒だったんだって" },
@@ -1456,10 +1479,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-12-04", place: "ルーマニア・ブカレスト",
     title: "2000人のお祝いのサルマーレ",
     quotes: ["ロールキャベツをもうちょっと獣っぽくした感じの味かもしれん"],
-    video: "NecEObN9ZA0", at: 4560,
+    video: "NecEObN9ZA0", at: 4560, photo: "/game/story/memory-dish-sarmale-2.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/sarmale" }],
   } },
-  "reward:dish:sarmale": { kind: "reward", act: "料理を飲食店街に出す", recipe: "サルマーレ" },
+  "reward:dish:sarmale": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "サルマーレ" },
   /* dish:papanasi（パパナシ（揚げドーナツ）） */
   "talk:nextlevel.dish:papanasi.1": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "ルーマニアの最後の日、あやとは雪のブカレストを歩いて、パパナシを食べに行ったんだ" },
@@ -1469,10 +1492,10 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     date: "2026-12-05", place: "ルーマニア・ブカレスト",
     title: "ルーマニアの最後の日のパパナシ",
     quotes: ["普段やってこなかった組み合わせで、あの、美味しいですね。うわ、うまいわ"],
-    video: "1wQXy-RaWN4", at: 3480,
+    video: "1wQXy-RaWN4", at: 3480, photo: "/game/story/memory-dish-papanasi-2.webp",
     links: [{ label: "旅の記事", href: "/travel/romania/bucharest/papanasi" }],
   } },
-  "reward:dish:papanasi": { kind: "reward", act: "料理を飲食店街に出す", recipe: "パパナシ（揚げドーナツ）" },
+  "reward:dish:papanasi": { kind: "reward", act: "ソフィアとブカレストの通りに出す", recipe: "パパナシ（揚げドーナツ）" },
 };
 
 /**
@@ -1495,7 +1518,7 @@ export const TIPS: Readonly<Record<string, string>> = {
 /** **断られたときの一言**（相手に分かる言葉で、次にすることを出す。仕組みの話はしない） */
 export const STORY_WHY: Readonly<Record<string, string>> = {
   "not-now": "先に済ませることがあるみたいです。もう一度見てから進めてください。",
-  "not-yet": "生地は、まだふくらんでいる途中です。",
+  "not-yet": "まだ、待っている途中です。",
   wrong: "ちがうみたい。ヒントを見て、もう一度選んでください。",
   "no-item": "まだそろっていません。",
   "not-worn": "まだ付いていません。着せ替えで付けてから、もう一度押してください。",
@@ -1527,7 +1550,7 @@ export const ISLE_WORDS = {
 export const GREET: readonly Line[] = [
   { who: "bird", text: "おはよう。ここはあやと島。いまは、バルカンの島なんだ", em: ["あやと島", "バルカン"] },
   { who: "bird", text: "ぼくは案内鳥。あやとが旅した街のものが、少しずつこの島に集まってくるよ", em: ["案内鳥"] },
-  { who: "bird", text: "ログインすると、ここから島のくらしが始まるよ。いっしょに歩こう" },
+  { who: "bird", text: "ログインすると、ここから島のくらしが始まるよ。右上のメニューから入ってね" },
 ];
 
 /**
@@ -1568,7 +1591,17 @@ export function talkAct(who: Who): string {
  * @return 字
  */
 export function waitChooseLine(level: number): string {
-  return `島民レベル ${level} になると、つぎの趣味を選べます`;
+  return `島民レベル${level}で、つぎの趣味`;
+}
+
+/**
+ * 島民レベルを待っているあいだの帯の補足（VU-43。あといくつで届くかと、何をすればたまるか。帯を押すとデイリー依頼の画面が開く。
+ * スマホの帯は補足が1行20字ほどで切れるので、4桁の数でも収まる字にする）
+ * @param left 届くまでに要る島民経験値（口の `left`。返さない口では null）
+ * @return 字
+ */
+export function waitHint(left: number | null | undefined): string {
+  return left ? `あと${left.toLocaleString("ja-JP")}・デイリー依頼でたまる` : "デイリー依頼でたまる";
 }
 
 /**
@@ -1579,7 +1612,7 @@ export function waitChooseLine(level: number): string {
  */
 export function waitChapterLine(chapter: string, level: number | null): string {
   const no = CHAPTERS[chapter]?.no ?? chapterLabel(chapter);
-  return level !== null ? `島民レベル ${level} になると、${no}が始まります` : `前の話を読み終えると、${no}が始まります`;
+  return level !== null ? `島民レベル${level}で、${no}へ` : `前の話を読み終えると、${no}が始まります`;
 }
 
 /**
@@ -1592,6 +1625,20 @@ export function chapterLabel(id: string): string {
   if (!c) return id;
   return c.branch ? `${c.no}（${c.branch}）${c.title}` : `${c.no} ${c.title}`;
 }
+
+/**
+ * **物が無くて帯の手順ができないあいだ、先にすること**（VU-67。`now.ts` の `lackOf`）。章の骨組みに無い、画面だけの案内で、
+ * 口へは送らない。料理が無い・撮る素材が無いときは、章の手順（`k77:cook`・`k77:media1`）の字をそのまま使う
+ */
+export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "guide" }>>> = {
+  "k77:lack:dine": { kind: "guide", act: "料理通りで食べて、動画の素材を手に入れる" },
+  "k77:lack:sell": { kind: "guide", act: "売店で売って、コインをためる" },
+  "k77:lack:pick": { kind: "guide", act: "売れるものを、島で拾う" },
+  /* 出した旅がまだ帰らないあいだ（`now.ts` の `lackOf`。乗り場で待たせず、島で遊べることを1つ指す。VU-66） */
+  "k77:lack:wait": { kind: "guide", act: "待つあいだ、島で拾う" },
+  /* 火にかけた料理ができて、まだ受け取っていない（「コンロで料理を作る」のままだと、もう1品作るのだと読む） */
+  "k77:lack:dish": { kind: "guide", act: "できた料理を受け取る" },
+};
 
 /**
  * 案内の一言（章で言い方が変わる手順は、その章の一言）。
@@ -1618,7 +1665,7 @@ export function goLead(s: Extract<StepScript, { kind: "go" }>, chapter: string):
  * @param m 思い出の場面
  * @return URL
  */
-export function memoryHref(m: Memory): string {
+export function memoryHref(m: Pick<Memory, "video" | "at">): string {
   return `https://www.youtube.com/watch?v=${m.video}&t=${m.at}s`;
 }
 

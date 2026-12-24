@@ -34,6 +34,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -113,7 +114,9 @@ async function script(src) {
   if (built.has(src)) return built.get(src);
   const dir = mkdtempSync(join(tmpdir(), "sface-"));
   writeFileSync(join(dir, "script.ts"), src);
-  execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, join(dir, "script.ts")], { stdio: "inherit" });
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (built.size) emitFiles([join(dir, "script.ts")]);
+  else execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, join(dir, "script.ts")], { stdio: "inherit" });
   const m = await import(pathToFileURL(join(dir, "script.js")).href);
   built.set(src, m);
   return m;

@@ -33,10 +33,10 @@ export type GameApi = {
   act(body: ActBody): Promise<ActResult>;
   trade(body: MarketBody): Promise<ActResult>;
   /**
-   * 本人のキャラクターの絵の id（`charImg` の鍵）。持っていない・読めないときは null。
+   * 本人のキャラクターの絵の id（`charImg` の鍵）。持っていないときは null、届かなかったときは undefined。
    * 引くのは `/me` と同じ口（`getMyWardrobe`。引き当てはサーバー）
    */
-  character(): Promise<string | null>;
+  character(): Promise<string | null | undefined>;
 };
 
 /** 1回の操作の番号。押すたびに新しく作る */
@@ -134,11 +134,11 @@ export function realApi(token: Token): GameApi {
     async character() {
       try {
         const t = await token();
-        if (!t) return null;
+        if (!t) return undefined;
         const r = await getMyWardrobe(t);
         return r.character?.id ?? null;
       } catch {
-        return null;
+        return undefined;
       }
     },
   };

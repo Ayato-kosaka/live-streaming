@@ -123,9 +123,7 @@ function drawnOf(def, geo, opt) {
   for (const [id, h] of houses) {
     const b = boxOf(ARTS.townArt(h), h.x, h.y, `house:${id}`);
     if (b) boxes.push(b);
-    const r = Math.min(72, h.footprint.w * 0.46);
-    obs.push({ x: h.x, y: h.y - 8, r });
-    if (h.footprint.d > 50) obs.push({ x: h.x, y: h.y - h.footprint.d / 2, r });
+    obs.push(...LAY.footRounds(h.x, h.y, h.footprint.w, h.footprint.d));
     if (h.prop && h.prop.sprite !== "@antenna") {
       const pb = boxOf(ARTS.spriteArt(h.prop.sprite, h.prop.h), h.x + h.prop.dx, h.y + h.prop.dy, `prop:${id}`);
       if (pb) boxes.push(pb);
@@ -324,8 +322,8 @@ function check(opt) {
   ok("one", Number.isFinite(ARRIVE) && Number.isFinite(cut) && cut > 0 && cut < ARRIVE, "描き手に ARRIVE と、ARRIVE から引く ARRIVE_STOP が無い");
   /* 島の画面は足元を縦横 8 の遊びで受け取る（測る物差しで hypot(8, 8×1.4)）。止まった所で必ず ARRIVE の内に入ること */
   ok("one", cut >= Math.hypot(8, 8 * 1.4), `止まる近さ ${STOP} が、足元の遊びを越えて ARRIVE ${ARRIVE} の内に入らない`);
-  const route = scene.slice(scene.indexOf("function drawRoute("), scene.indexOf("function drawRoute(") + 1200);
-  ok("one", /< ARRIVE_STOP\) \{\s*const was = [^;]+;\s*setRoute\(null\);/.test(route) && !/REACH \* 0\.6/.test(scene), "足あとが ARRIVE_STOP で消えない（別の数で消えている）");
+  const route = scene.slice(scene.indexOf("function drawRoute("), scene.indexOf("function drawRoute(") + 1800);
+  ok("one", /< ARRIVE_STOP\) \{\s*const was = [^;]+;\s*const to = goal;\s*setRoute\(null\);/.test(route) && !/REACH \* 0\.6/.test(scene), "足あとが ARRIVE_STOP で消えない（別の数で消えている）");
   ok("one", /const REACH = ARRIVE;/.test(isle) && /import \{[^}]*\bARRIVE\b[^}]*\} from "\.\.\/scene"/.test(isle), "島の画面の話す・着くの近さが、描き手の ARRIVE から引かれていない");
   /*
    * NPC へ歩くと、相手の横（KEEPER_SIDE だけ左右）に止まる。真南に止まると主人公の絵が相手を隠す（Q2 2026-12-16）。

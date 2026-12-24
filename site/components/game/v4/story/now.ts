@@ -14,6 +14,8 @@
 
 import { COOKING, actOf, aimOf, bandStep, kindOf, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
+import { waitLeft } from "./left";
+import { sellRows4, type SellIn4 } from "../sell4";
 import { GATHER4, ISLAND4, placeOf } from "../district";
 
 /* ======================================================= 1. 島に行き先を持たない手順 */
@@ -159,6 +161,7 @@ export function storeStart(story: StoryNow | null | undefined, rows: readonly Se
   /* 物語の手順で売店の品を買わせない（物語の仕様 表3-1 の注「第3話の材料と第7話の売店は、寄るだけの手順」）。足りない材料は採集へ（`dishShort`） */
   const st = story ? bandStep(story) : null;
   if (st?.step === "k77:sellShop") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
+  if (st?.step === "k77:lack:sell") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
   if (st?.step === "k77:sellMedia") return { tab: "sell", pick: rows.find((r) => r.kind === "media")?.key ?? null };
   return { tab: "buy", pick: null };
 }
@@ -179,7 +182,7 @@ export function bagStart(story: StoryNow | null | undefined, dishes: readonly st
 
 /**
  * **板の中の操作で帯の手順が進んだあと、板を閉じて島に戻すか。**
- * - 次の手順が思い出の場面（旅に出した直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
+ * - 次の手順が思い出の場面（旅に出た直後の第2話・食べ歩きの第5話・2度目の旅の第6話）→ 閉じる（場面は島の上に出る）
  * - 終えた手順が、板でする手順（食べる）→ 閉じる（次の手順の帯と決めるボタンが島に出る）
  * - 終えた手順が、建物に入って済んだ歩く手順 → 閉じない（入った店で、これから買い物をする）
  * - ほか（料理を作り終えた・画面を開いた…）→ 閉じない（遊んでいる板をふさがない）
@@ -416,6 +419,40 @@ export function leadBand(lead: { food: string; verb: string | null; any: boolean
   return `${name(lead.food)}を${VERB_JA[lead.verb] ?? "拾う"}`;
 }
 
+/** 採れる言い方（補足の「〜できます」の形） */
+const CAN_JA: Readonly<Record<string, string>> = { pick: "拾えます", shake: "揺すれます", dig: "掘れます" };
+
+/**
+ * **帯の補足（足りない食材を採る）**（#1934・`docs/island-standards.md` §36.19「どこで・何を・いくつ」）。帯の字は「（食材）を
+ * （動き）」の1行だけなので、補足に、いくつ要るかと、どこで採るか（採集の場所の印）を出す（スマホ縦で、右の数「2/10」と並んでも1行に収める。帯の字が何を採るかを言う）。前は採集の案内に替えた帯は
+ * 補足を出さず、第4話の料理の課題の「あまいものを拾う 2/10」で、字だけでは次に何をすればよいか分からなかった。
+ * 足りない食材と別のポイントを指すとき（`any`）は、そこで採ると空いた所に実りが出ることを言う（台所の板の `leadLine` と同じ）。
+ * 採れるポイントが1つも無いあいだ（待つ帯）は、待つ手順の補足と同じ言い方
+ * @param lead `gatherLead` の答え
+ * @param short `dishShort` の答え（足りない数）
+ * @param name 食材の名前
+ * @return 補足
+ */
+export function leadHint(
+  lead: { food: string; verb: string | null; need: string; any: boolean },
+  short: { short: readonly [string, number][] } | null | undefined,
+  name: (food: string) => string,
+): string {
+  if (!lead.verb) return "待つあいだも、島で遊べます";
+  const n = short?.short.find(([f]) => f === lead.need)?.[1] ?? 1;
+  if (!lead.any) return `あと${n}つ。印の所で${CAN_JA[lead.verb] ?? "拾えます"}`;
+  return `${name(lead.need)}あと${n}つ。印で採ると出ます`;
+}
+
+/** 元気が満タンで食べられないあいだの帯の補足（揺する・掘るのポイントへ案内する。`eatFull`） */
+export const FULL_HINT = "印のところでできます";
+
+/** 撮れる名所が0のあいだの帯「名所の布を外しに行く」の補足（布をかぶった名所の前で、決めるボタンが「布を外す」になる） */
+export const VEIL_HINT = "名所の前で「布を外す」を押す";
+
+/** 行ける街が1つのあいだの帯「レシピ屋で行き先を買う」の補足（レシピ屋の棚の名前。`RecipeShop4.tsx`） */
+export const TRIP_HINT = "「旅歩きの行き先」の棚で買えます";
+
 /**
  * 台所の板の1行（足りない食材を採る）。帯と同じ1つを指す
  * @param lead `gatherLead` の答え
@@ -517,6 +554,16 @@ export function wearStart(story: StoryNow | null | undefined, keys: readonly str
 }
 
 /**
+ * **着せ替えの板を「いっしょに歩く子」の札で開くか。** 第7話「迎えた子を連れて歩く」（`wear:pet`）の手順だけ。前は「姿」の札で開き、
+ * 子を選ぶところが見えなかった（第3話の料理は、選んだ形で開く。`wearStart`。記録 #408）。子は自分で選ぶ
+ * @param story 物語の欄
+ * @return その札で開くか
+ */
+export function wearPetFirst(story: StoryNow | null | undefined): boolean {
+  return (story ? bandStep(story) : null)?.step === "wear:pet";
+}
+
+/**
  * **物語の先生の一言（終えた会話の最後の1行）を、決めるボタンに借りないか。** 帯の手順が板でする手順（食べる）か、島に
  * 行き先を持つ導入クエストの行動・行き先の手順（レシピを買う・市場へ行く…）なら借りない。決めるボタンは、いまの手順の
  * 1つだけ（VU-43）。第4話「レシピを買う」で、レシピ屋の前に立つフレッドの「フレッドと話す」が決めるボタンに残り、
@@ -565,6 +612,40 @@ export function wantOff(story: StoryNow | null | undefined, here: Here, w: { kin
 /** 口の名所写真家の欄のうち、ここが読む所（`photo.ts` の `photoView`。`screens/place/fields4.ts` の `Tower4View`） */
 export type PhotoNow = { ready: boolean; pool?: number; veils?: readonly { id: string; state: "veil" | "story" }[] };
 
+/**
+ * 名所が1つも建っていない島で、撮る手順を待つあいだの帯の補足（VS-14。U-11 のご回答 C）。撮る手順は名所が建つまで進まないので、
+ * なぜ進まないかと、どこで進みを見られるか（撮る趣味の画面の島クエスト）を言う。前は補足が「展望の塔でできます」のままで、
+ * 塔に行っても「まだ、遠くに何も見えない」と出るだけだった（字だけの通しのプレイ 2026-12-21）
+ */
+export const LANDMARK_WAIT = "島のみんなで名所を建てています。建つと撮れます（進みはメニューの「名所写真家」の島クエストで見られます）";
+
+/** 同じあいだの帯の1行（展望台へは行かせない。行っても「まだ、遠くに何も見えない」と出るだけ） */
+export const LANDMARK_WAIT_BAND = "島に名所が建つのを待つ";
+
+/**
+ * **島の名所を撮る手順か**: 第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`・第8話から先の
+ * `play:photo`（VS-27）
+ * @param st 帯の手順
+ * @param done 終えた章
+ * @return 撮る手順か
+ */
+export function shoots(st: StepNow, done: readonly string[]): boolean {
+  return (st.step === "k77:media1" && st.chapter === "c5p") || (st.step === "k77:media2" && done.includes("c5g")) || st.step === "play:photo";
+}
+
+/**
+ * **撮る手順が、島に名所が建つのを待っているか**（VS-14）。帯の手順が名所写真家で撮る手順（`shoots`）で、口の
+ * 名所写真家の欄が「島に名所が建っていない」（`ready` が偽）と言うとき
+ * @param story 物語の欄
+ * @param photo 口の名所写真家の欄
+ * @return 待っているか
+ */
+export function landmarkWait(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): boolean {
+  const st = story ? bandStep(story) : null;
+  if (!story || !st || !photo || photo.ready) return false;
+  return shoots(st, story.done);
+}
+
 /** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
 export const VEIL_BAND = "名所の布を外しに行く";
 
@@ -573,7 +654,7 @@ export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { ki
 
 /**
  * **撮る手順で、撮れる名所が0のときの案内**（V-F01-1・決定の記録 0092。オーナーの指摘 ⑫「何をすればよいか分からない」）。
- * 帯の手順が名所写真家で撮る手順（第5話〈名所写真家〉の `media1`・第5話で美食家を選んだ人の第6話の `media2`）で、島に名所が
+ * 帯の手順が名所写真家で撮る手順（`shoots`）で、島に名所が
  * 建っているのに撮れる名所（口の `pool`。本人が布を外して物語を終えた名所）が0なら、展望台では撮れない（`no-landmark`）。
  * 展望台を指したままにせず、帯・印・「いまやること」は次の1つを指す（VU-43「次にやることはいつも1つ」）:
  * - 布を外して物語の途中の名所があれば、その物語の次の手順（物語の続きは帯から進める。`Isle4.tsx` の予定地を押したとき）
@@ -586,8 +667,7 @@ export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { ki
 export function veilLead(story: StoryNow | null | undefined, photo: PhotoNow | null | undefined): VeilLead | null {
   const st = story ? bandStep(story) : null;
   if (!story || !st || !photo?.ready || photo.pool !== 0) return null;
-  const shoot = (st.step === "k77:media1" && st.chapter === "c5p") || (st.step === "k77:media2" && story.done.includes("c5g"));
-  if (!shoot) return null;
+  if (!shoots(st, story.done)) return null;
   const veils = photo.veils ?? [];
   for (const v of veils) {
     const next = v.state === "story" ? story.open.find((x) => x.chapter === `landmark:${v.id}`) : undefined;
@@ -620,10 +700,26 @@ export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "n
   return v.kind === "veil" ? { route: v.at, at: v.at } : aimOf(v.st, here, done);
 }
 
-/* ======================================================= 9. 2つ目の街へ旅に出す手順で、行ける街が1つのとき（レシピ屋へ） */
+/* ======================================================= 9. 2つ目の街へ旅に出る手順で、行ける街が1つのとき（レシピ屋へ） */
 
-/** 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities`。`open` は持っていて、旅歩きのレベルも届いている街） */
-export type TravelNow = { cities: readonly { id: string; open: boolean }[] };
+/**
+ * 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities` と `trips`。`open` は持っていて、旅歩きのレベルも届いて
+ * いる街。`trips` は待っている荷物）
+ */
+export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null };
+
+/**
+ * **待っている旅の荷物のうち、いちばん早く届く時刻**（1つでも届いている・待っている荷物が無いなら null）。荷物の受け取りの手順で、
+ * 残り時間を言うのに使う（VU-66）
+ * @param travel 口の旅歩きの欄
+ * @param now いま
+ * @return 時刻
+ */
+export function tripBack(travel: TravelNow | null | undefined, now: number): number | null {
+  const trips = travel?.trips ?? [];
+  if (!trips.length || trips.some((t) => t.ready || t.endsAt <= now)) return null;
+  return Math.min(...trips.map((t) => t.endsAt));
+}
 
 /** 行ける街が1つで、レシピ屋へ案内するときの帯の1行（乗り場の影絵を押したときの知らせ「レシピ屋で行き先を買うと行けます」と同じ言葉） */
 export const TRIP_BAND = "レシピ屋で行き先を買う";
@@ -632,7 +728,7 @@ export const TRIP_BAND = "レシピ屋で行き先を買う";
 export type TripLead = { kind: "shop" } | { kind: "step"; st: StepNow };
 
 /**
- * **2つ目の街へ旅に出す手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
+ * **2つ目の街へ旅に出る手順で、行ける街が1つのときの案内**（V-C02-2・決定の記録 0092・物語の仕様 表4-4 の注「スコピエを含む
  * ほかの行き先はレシピ屋で買う」）。帯の手順が第5話の `k77:trip2city` で、乗り場で選べる街（口の `open`）が1つ以下なら、乗り場では
  * 2つ目の街へ出せない（ほかの街は影絵で、選んであるのは行ったことのあるティラナ）。乗り場を指したままにせず、帯・印・「いまやること」・
  * 物語の求める施設（`Isle4.tsx` の `askedId`）は次の1つを指す（VU-43「次にやることはいつも1つ」。撮れる名所が0のときの `veilLead` と同じ形）:
@@ -692,4 +788,185 @@ export function tripStart(
 ): string | null {
   if (tripLead(story, travel)?.kind !== "shop") return null;
   return (shelf.find((r) => r.price <= coins) ?? shelf[0])?.id ?? null;
+}
+
+/* ======================================================= 10. なでる手順で、迎えた子がまだ家に来ていないとき（その子の物語へ） */
+
+/** 口のペットの欄のうち、ここが読む所（`fields4.ts` の `PetHouse4View` の `pets`。連れて帰った子だけが入る） */
+export type PetNow = { pets: readonly unknown[] };
+
+/**
+ * **なでる手順で、迎えた子がまだ家にいないときの案内**（V-C09-1・物語の仕様 VS-19 表4-0）。迎えるとその子の物語が始まり、終えると連れて
+ * 帰る。それまでペットの家に「うちの子」は無く、なでるボタンも出ない。第7話の帯が「迎えた子をなでる／ペットの家でできます」の
+ * ままで、ペットの家に入っても何もできなかった（字だけのプレイ 2026-12-22。記録 #408）。帯・印・「いまやること」は、その子の
+ * 物語の次の手順を指す（VU-43「次にやることはいつも1つ」。`veilLead`・`tripLead` と同じ形）。
+ * 家に1匹でもいる（前から遊んでいる人）・口がペットの欄を返さない・ほかの手順のときは null
+ * @param story 物語の欄
+ * @param pet 口のペットの欄
+ * @return 迎えた子の物語の次の手順（無ければ null）
+ */
+export function petLead(story: StoryNow | null | undefined, pet: PetNow | null | undefined): StepNow | null {
+  const st = story ? bandStep(story) : null;
+  if (!story || st?.step !== "k77:petCare" || !pet || pet.pets.length) return null;
+  return story.open.find((x) => x.chapter.startsWith("pet:")) ?? null;
+}
+
+/**
+ * 帯の手順の代わりに物語の続きの手順（布を外した名所・買った行き先・迎えた子の物語）を指すあいだの、物語の欄。決めるボタンを
+ * 借りる判断もその手順を帯の手順として見る（追う物語を選んでいても、物が無くて先にすることを指していても、続きの手順が先）
+ * @param story 物語の欄
+ * @param next 続きの手順（無ければ null）
+ * @return 物語の欄
+ */
+export function ledStory<S extends StoryNow>(story: S | null, next: StepNow | null | undefined): S | null {
+  return story && next ? { ...story, lack: { st: next, why: "" } } : story;
+}
+
+/* ======================================================= 11. 物が無くて、帯の手順ができないとき（VU-67） */
+
+/** コンロに載っている1品のうち、できあがりの時刻を見積もるのに読む所（`useStoves4.ts` の `CookPlay4`） */
+export type PotNow = { durMs: number; clock: number; next: unknown; failed?: boolean; done: boolean };
+/** コンロの並び */
+export type PotRow = readonly { play?: PotNow | null }[] | null | undefined;
+
+/**
+ * **火にかけた料理が、できあがる時刻**（コンロ1台に1つ）。できている品は `seen`、合図がまだ残っている品は null（島にいるあいだ、
+ * 鍋は合図の手前で待っていて、できあがらない。K-80）、こげた品は `seen`（片づけに行ける）
+ * @param row 口のコンロの並び
+ * @param seen その並びを受け取った時刻（口の `clock` は、そのときの調理の時計）
+ * @return 時刻
+ */
+export function potsAt(row: PotRow, seen: number): (number | null)[] {
+  return (row ?? []).flatMap((r) => (r.play ? [r.play.done || r.play.failed ? seen : r.play.next ? null : seen + Math.max(0, r.play.durMs - r.play.clock)] : []));
+}
+
+/**
+ * できあがった料理（こげていないもの）が、受け取られずにコンロに載っているか。片づけるだけの鍋は「受け取る」と言わない
+ * @param row 口のコンロの並び
+ * @param seen その並びを受け取った時刻
+ * @param now いま
+ * @return 載っているか
+ */
+export function dishReady(row: PotRow, seen: number, now: number): boolean {
+  return dishesUp((row ?? []).filter((r) => !r.play?.failed), seen, now) > 0;
+}
+
+/**
+ * できあがって、まだ受け取っていない料理の数（島の知らせと、台所の前の決めるボタンが読む）
+ * @param row 口のコンロの並び
+ * @param seen その並びを受け取った時刻
+ * @param now いま
+ * @return 数
+ */
+export function dishesUp(row: PotRow, seen: number, now: number): number {
+  return potsAt(row, seen).filter((t) => t !== null && t <= now).length;
+}
+
+/** 口の欄のうち、ここが読む所（`api4.ts` の `View4`。読み込みの順でどれが無くてもよい） */
+export type LackView = Omit<SellIn4, "cook"> & {
+  /** 台所の欄（売れる料理と、火にかけた料理のでき上がり） */
+  cook?: NonNullable<SellIn4["cook"]> & { row?: PotRow };
+  coins?: number;
+  bag?: { items: readonly { tab: string; n: number }[] } | null;
+  hobbies?: readonly { id: string; open: boolean }[] | null;
+  /** 編集所の欄（持っている素材と、編集中の枠・できた分） */
+  edit?: { media: readonly { n: number }[]; busy?: readonly { endsAt: number }[]; done?: { n: number } } | null;
+  shelf?: { cook: readonly { price: number }[]; travel: readonly { price: number }[] } | null;
+  travel?: TravelNow | null;
+  pet?: { price: number | null } | null;
+};
+
+/** 棚のいちばん安い値（空なら 0。売り切れは帯の手順のまま） */
+const cheap = (rows: readonly { price: number }[] | null | undefined) => (rows?.length ? Math.min(...rows.map((r) => r.price)) : 0);
+
+/**
+ * 帯の手順に要る物が手もとに無いなら、先にすること1つ（あれば null）。何が無いか（`why`）を添える
+ * @param st 手順
+ * @param v 口の欄
+ * @param now いま（荷物の届く時刻・料理のできる時刻と比べる）
+ * @param seen 口の欄を受け取った時刻
+ * @return 先にする手順と、足りないもの
+ */
+function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: string; chapter?: string; why: string } | null {
+  /** コインが足りなければ、売店で売る（「買う」と書かない。売店の「買う」の札と取り違える） */
+  const coin = (price: number | null | undefined, what: string) => {
+    const n = (price ?? 0) - (v.coins ?? Infinity);
+    return n > 0 ? { step: "k77:lack:sell", why: `${what}まで、あと${n}コイン` } : null;
+  };
+  /** 素材が無ければ、店で食べる（必ず動画の素材が1つ手に入る）。美食家が開いていない人は名所を撮る */
+  const media = (what: string) => {
+    if (!v.edit || v.edit.media.some((x) => x.n > 0)) return null;
+    const dine = !!v.hobbies?.find((h) => h.id === "gourmet")?.open;
+    return { ...(dine ? { step: "k77:lack:dine" } : { step: "k77:media1", chapter: "c5p" }), why: `${what}素材が、手もとにありません` };
+  };
+  switch (st.step) {
+    case "k77:eat":
+      return v.bag && !v.bag.items.some((x) => x.tab === "dish" && x.n > 0) ? { step: "k77:cook", why: "食べる料理が、手もとにありません" } : null;
+    case "k77:enqueue":
+      return media("編集所に入れる");
+    case "k77:sellMedia":
+      return media("売る");
+    case "k77:cook":
+    case "k77:cook2":
+    case "k77:n:cook:40": {
+      /* 火にかけて島に戻った: できあがるまで台所を指さず、島で拾うを指す（拾ったものは次の料理になる）。料理の回数の手順は、
+         空いたコンロがあれば次の1品を作りに行ける */
+      const row = v.cook?.row ?? [];
+      /* できた料理が待っている: 「料理を作る」と言わず、受け取りを言う（知らせを見逃した人が、もう1品作るのだと読んだ） */
+      if (dishReady(row, seen, now)) return { step: "k77:lack:dish", why: "" };
+      const pots = potsAt(row, seen);
+      if (!pots.length || pots.some((t) => t === null || t <= now)) return null;
+      if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;
+      const left = waitLeft(Math.min(...(pots as number[])), now);
+      return left ? { step: "k77:lack:wait", why: `料理ができるまで、${left}` } : null;
+    }
+    case "k77:receiveTrip": {
+      /* 荷物がまだ届かない: 乗り場へ行かせて待たせず、島で拾うを指す（拾ったものは、次の「売店で売る」と料理に使う） */
+      const left = waitLeft(tripBack(v.travel, now), now);
+      return left ? { step: "k77:lack:wait", why: `荷物が届くまで、${left}` } : null;
+    }
+    case "k77:receiveEdit": {
+      /* 編集がまだできない: 編集所の前で待たせない（旅の荷物と同じ） */
+      const ends = v.edit?.done?.n ? [] : (v.edit?.busy ?? []).map((x) => x.endsAt);
+      const left = ends.length ? waitLeft(Math.min(...ends), now) : null;
+      return left ? { step: "k77:lack:wait", why: `編集ができるまで、${left}` } : null;
+    }
+    case "k77:sellShop":
+    case "k77:lack:sell":
+      return v.cook && v.shop && !sellRows4(v).length ? { step: "k77:lack:pick", why: "売れるものが、手もとにありません" } : null;
+    case "k77:buyRecipe":
+      return coin(cheap(v.shelf?.cook), "レシピ");
+    case "k77:trip2city":
+      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : null;
+    case "k77:adoptPet":
+      return coin(v.pet?.price, "ペット");
+    default:
+      return null;
+  }
+}
+
+/**
+ * **物が無くてできない帯の手順を、先にすることに替える**（VU-67）。料理を売り切った人の「自分の分も食べて」、素材を売った人の
+ * 「編集所に素材を入れる」、コインの無い人の「レシピを1つ買う」は、指す場所へ行っても何もできず、次に何をするかも出なかった
+ * （記録 #409）。帯・印・決めるボタン・「いまやること」・売店の最初の札が同じ1つを指すよう、島の画面が物語の欄に1回だけ足す
+ * @param story 物語の欄（追う物語を当てたあと。`follow.ts` の `withFollow`）
+ * @param v 口の欄
+ * @param now いま（荷物の届く時刻・料理のできる時刻と比べる）
+ * @param seen 口の欄を受け取った時刻
+ * @return 物語の欄（替えるものが無ければそのまま）
+ */
+export function withLack<S extends StoryNow>(story: S | null | undefined, v: LackView | null | undefined, now: number = Date.now(), seen: number = now): S | null {
+  if (!story || !v) return story ?? null;
+  const st0 = bandStep(story);
+  if (!st0) return story;
+  let st = st0;
+  let why = "";
+  /* 先にすることにも物が要ることがある（コインが無い → 売る → 売れるものが無い → 拾う） */
+  for (let i = 0; i < 3; i++) {
+    const next = lackOf(st, v, now, seen);
+    if (!next) break;
+    why ||= next.why;
+    st = { chapter: next.chapter ?? st0.chapter, step: next.step, until: null };
+  }
+  return st === st0 ? story : { ...story, lack: { st, why } };
 }

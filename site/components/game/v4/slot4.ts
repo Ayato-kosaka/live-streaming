@@ -47,6 +47,8 @@ export type Board4 =
   | "photo"
   /** ペットの家 */
   | "pet"
+  /** アルバム（世界を残す板。物語の仕様 VS-4-1。`story/Album4.tsx`） */
+  | "album"
   /** 趣味の画面（全画面。VU-20。中身は次の段の `HobbyScreen4`） */
   | HobbyBoard4;
 
@@ -102,6 +104,8 @@ export type WearScreenProps4 = {
    * （歩いているのは自分のキャラクターなのに、着せ替えがあやとの姿、を起こさない。`components/wardrobe/self.ts`）
    */
   self?: string | null;
+  /** 歩く姿がまだ決まっていないか（決まるまで、着せ替えはあやとの姿を見せない） */
+  selfWait?: boolean;
 };
 
 /*
@@ -125,6 +129,8 @@ export type StoryHost4 = {
   focus: string | null;
   /** 開いている板（開いていなければ null） */
   board: Board4 | null;
+  /** 板のほかに、島の上に何かが開いているか（メニュー・住人との会話・名所の板…）。小さい写真を重ねないために読む */
+  covered?: boolean;
   /** 場所の ID から場所を引く（`district.ts` の `placeOf`。台本の `go:<ID>` の ID） */
   placeOf: (id: string) => Place4 | null;
   /** 場所の ID か、点（ワールド座標）に、いま主人公が着いているか（遊び場の届く近さ） */
@@ -143,6 +149,12 @@ export type StoryHost4 = {
    * null で消す。着いたら消える（いまの G-128 と同じ）
    */
   route: (to: string | readonly [number, number] | null) => void;
+  /**
+   * いま島に引いてある行き方の行き先（`host4.ts` の `routing4`。だれが引いた道かを含む。無ければ null）。物語の層は、行き方の一覧から引いた別の道が
+   * 着いて消えたとき、帯の手順の印を引き直すのに使う（#1934。台所へ行き方で歩いて着くと、帯「あまいものを拾う」の印も
+   * 「自動で歩く」も戻らず、字だけでは進めなかった）
+   */
+  routing?: string | null;
   /** 島の上の帯に1行出す（3秒ほどで消える） */
   say: (text: string) => void;
   /**

@@ -35,29 +35,32 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { rememberVisit } from "@/components/today/visit";
 import { GAME_PAUSED } from "@/content/game";
-import { useOwner } from "@/lib/auth";
+import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
-import { doorBack, holdBack, replaceUrl } from "./backStack";
-import { posterOf } from "./local";
+import { doorBack, holdBack, replaceUrl, rootBack } from "./backStack";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
-import { liteLevel } from "./guard";
-import { retryImport } from "./retry";
+import { mayPrebuild, resumeWalk } from "./begin";
+import { takeEarlyWalk } from "./early";
+import { checkStale, renew } from "@/lib/fresh";
+import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
+import { usePress4 } from "./v4/ui/press4";
+import Ride from "./v4/arrive/Ride";
+import { useRide } from "./v4/arrive/useRide";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
 import type { Mode } from "./scene";
 
-/* 歩く画面の束。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
-const PlayLayer = dynamic(() => retryImport(() => import("./PlayPick")), { ssr: false });
+/* 歩く画面の束（取りにいって落ちたときの取り直しは、サイトの全部の束と同じ `@/lib/fresh` の `steadyAll`）。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
+const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
 
 type Folk = { icon: string; days: number; score?: number };
 
 /** HUD の実測を 1.6 の表と同じとみなす差（px。7.3 の受け入れと同じ） */
 const HUD_SLACK = 2;
-
 
 /**
  * 要素の箱を、枠の左上からの px で。**offset の連なりで測る**（ロゴの入りの動きの transform に引きずられない）。
@@ -418,12 +421,13 @@ export default function GameLive({
   const [woke, setWoke] = useState(false);
   /** 描き手が描き終わったか（止まった1枚を下げる） */
   const [live, setLive] = useState(false);
-  const [poster, setPoster] = useState<"phone" | "wide" | null>(null);
 
   /** 頼んだ段（描き手へ渡す）。いつも全景で始め、覚えない */
   const [want, setWant] = useState<Mode>("far");
   /** 描き手が動き始めた段（`data-view`）。HUD の出し入れはこれだけを見る */
   const [view, setView] = useState<Mode>("far");
+  const viewRef = useRef(view);
+  viewRef.current = view;
   /** 近景へ降ろす遊び場の鍵（戻るで帰ってきた扉の前）。降りきったら消す */
   const [pendingAt, setPendingAt] = useState<string | null>(null);
   /** 全景の解（`farLayout`） */
@@ -439,11 +443,17 @@ export default function GameLive({
   const [said, setSaid] = useState("");
   /** 押したボタンで段を替えたときだけ、終わりで焦点を移す（読み込みや描き手の都合では焦点を動かさない） */
   const focusNext = useRef<"surface" | "walk" | null>(null);
+  /** 島をながめる。歩きながら、もう片方の指でも押せる（VU-90） */
+  const lookPress = usePress4(() => {
+    /* 物語の札・会話が出ているあいだは、島を離れない */
+    if (document.querySelector(".st4-isle")) return;
+    focusNext.current = "walk";
+    setWant("far");
+  });
   /** `<script>` が残した解く関数と数（無ければ束を取りにいく） */
   const fns = useRef<FarBoot | null>(null);
   const chapter = !cover;
 
-  /* 歩く画面が続けて落ちた端末（`guard.ts` の段 3）は、描き手を起こさない。表紙の止まった島と入口の札のまま（0076） */
   /*
    * **島のくらしを止めているか**（`content/game.ts` の `GAME_PAUSED`。緊急停止 2026-12-13）。止めているあいだは、どの道からも
    * 描き手（`PlayPick` から先。いまの版・Ver.4 とも）を起こさず、束も取りにいかない。押す・起こす・先読みの度に読む。
@@ -455,33 +465,34 @@ export default function GameLive({
   openRef.current = open;
   const paused = useCallback(() => !openRef.current, []);
   const wake = useCallback(() => {
-    if (!paused() && liteLevel() < 3) setWoke(true);
+    if (!paused()) setWoke(true);
   }, [paused]);
   /**
    * 「島を歩く」の箱に、止めているあいだの札を出すか（焼いた HTML は旗のまま。あやとと手元の配りだけ、画面が出てから島を歩くに戻す）
    */
   const [pausedView, setPausedView] = useState(GAME_PAUSED);
   useEffect(() => setPausedView(!open), [open]);
-  /** 歩く画面を作らない段（`guard.ts` の 3）。ボタンは箱を残したまま隠す（全景の札の解が変わらないように） */
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(liteLevel() >= 3), []);
 
   /*
-   * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2） ----
+   * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2・決定の記録 0109） ----
    * 近景を頼んだのに、まだ描き手が動き始めていないあいだが「じゅんび中」。押した瞬間にボタンを進みの輪と字に替えて
-   * 二度押しを止め、0.5 秒を超えたら島の絵の上に暗転の幕を出す（押せたことが分かるように。待ちが長い端末だけに出す）
+   * 二度押しを止め、島に着くまでの場面（`v4/arrive/Arrive.tsx`。バスで島へ向かう）を出す。
+   * いつ出して、いつ消すかは `v4/arrive/useRide.ts`
    */
   const busy = want === "near" && view !== "near";
-  const [dim, setDim] = useState(false);
   useEffect(() => {
-    if (!busy) {
-      setDim(false);
-      return;
-    }
-    setSaid(UI.walkBusy);
-    const t = window.setTimeout(() => setDim(true), 500);
-    return () => window.clearTimeout(t);
+    if (busy) setSaid(UI.walkBusy);
   }, [busy]);
+  const auth = useAuth();
+  const ride = useRide({ busy, live, uid: auth.user === undefined ? undefined : (auth.user?.uid ?? null), token: auth.token });
+  /* 場面の「トップへ戻る」で戻ったら、場面が消えたところで、押した札へ目当てを戻す（表紙のままで `view` は動かない） */
+  const rideBack = useRef(false);
+  const riding = ride !== null;
+  useEffect(() => {
+    if (riding || !rideBack.current) return;
+    rideBack.current = false;
+    frame.current?.querySelector<HTMLElement>(".gi-walk")?.focus({ preventScroll: true });
+  }, [riding]);
 
   /*
    * 戻るで歩く画面の扉の段へ帰ってきた（扉からページへ出て、端末の戻るで戻った）なら、表紙を経ずに扉の前へ降りる
@@ -489,7 +500,13 @@ export default function GameLive({
    */
   useEffect(() => {
     /* 止めているあいだは、戻るの扉の印も `?walk=1` も読まない（古い履歴や紹介の面のリンクから降りない） */
-    if (paused() || liteLevel() >= 3) return;
+    if (paused()) return rootBack();
+    /* 歩いている途中で落ちた・読み直された: 表紙に戻さず、同じ所から続ける（`begin.ts`。0108） */
+    if (resumeWalk()) {
+      setWoke(true);
+      setWant("near");
+      return;
+    }
     const at = doorBack();
     if (at) {
       setWoke(true);
@@ -498,7 +515,8 @@ export default function GameLive({
       return;
     }
     const u = new URL(window.location.href);
-    if (u.searchParams.get("walk") !== "1") return;
+    /* 表紙から始める。読み直しで残った近景・板の段は、履歴から下ろす（戻るが空振りしない） */
+    if (u.searchParams.get("walk") !== "1") return rootBack();
     u.searchParams.delete("walk");
     /* 道から外す（読み直しで、もう一度歩く画面を起こさない）。Next.js の印は落とさない（落とすと、板を × で閉じたときに
        ページが読み直されて表紙へ戻る。`backStack.ts` の `replaceUrl`） */
@@ -508,6 +526,11 @@ export default function GameLive({
     setWant("near");
   }, [open]);
 
+  /* 束が届く前に押されていたら、いま押されたのと同じに島へ降りる（`early.ts`） */
+  useEffect(() => {
+    if (takeEarlyWalk() && !paused()) walkBtn.current?.click();
+  }, [paused]);
+
   /*
    * 表紙を見ているあいだ、手の空いた時間に、歩く画面の束（描き手と板）と最初の一画面ぶんの絵を先読みする（`warm.ts`）。
    * マウスのある広い画面は、もう描き手を起こしにいくので要らない。回線を節約している端末では取りにいかない
@@ -515,8 +538,7 @@ export default function GameLive({
   const wokeRef = useRef(woke);
   wokeRef.current = woke;
   useEffect(() => {
-    /* 歩く画面が端末の中で落ちたことのある端末（`guard.ts` の段 2 から）は、押すまで作らない */
-    if (wokeRef.current || paused() || liteLevel() >= 2) return;
+    if (wokeRef.current || paused()) return;
     let idle = 0;
     let stop: (() => void) | null = null;
     let alive = true;
@@ -535,10 +557,11 @@ export default function GameLive({
         });
         void Promise.all([bundle, art])
           .then(() => {
-            if (!alive || wokeRef.current) return;
+            /* 記憶の少ない端末（`tier.ts`）は、束と絵を取っておくだけにして、作るのは押されてから */
+            if (!alive || wokeRef.current || !mayPrebuild()) return;
             idle = ric ? ric(wake, { timeout: 2500 }) : window.setTimeout(wake, 600);
           })
-          /* 先読みが落ちても何もしない（押したときに取り直す。`./retry.ts`） */
+          /* 先読みが落ちても何もしない（押したときに取り直す。`lib/fresh.ts`） */
           .catch(() => {});
       }).catch(() => {});
     };
@@ -577,6 +600,34 @@ export default function GameLive({
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
   }, [island, wake, open]);
 
+  /* 枠の中が送られたら 0 に戻す（`overflow: clip` を持たない端末。`gameisle.css` の `.gi-frame`） */
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const back = () => {
+      if (el.scrollLeft) el.scrollLeft = 0;
+      if (el.scrollTop) el.scrollTop = 0;
+    };
+    back();
+    el.addEventListener("scroll", back, { passive: true });
+    return () => el.removeEventListener("scroll", back);
+  }, []);
+  /* キーボードで動いているあいだだけ、島の面の焦点の輪を見せる（`gameisle.css` の `.gi-surface:focus-visible`） */
+  useEffect(() => {
+    const html = document.documentElement;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Tab") html.setAttribute("data-gi-keys", "1");
+    };
+    const press = () => html.removeAttribute("data-gi-keys");
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("pointerdown", press, true);
+    return () => {
+      window.removeEventListener("keydown", key, true);
+      window.removeEventListener("pointerdown", press, true);
+      press();
+    };
+  }, []);
+
   /*
    * ---- 全景を解く（interaction.md 2.4） ----
    * 枠は描画の前の `<script>` と同じく `getBoundingClientRect` で測る（端数まで同じにする。86svh は 725.84px のように割れる）。
@@ -594,11 +645,10 @@ export default function GameLive({
     const t = f.F(f.I, W, H).hud;
     for (const k of f.X.drop) delete t[k];
     const m = measure(fr, chapter);
-    const keys = Object.keys(t) as HudKey[];
-    const same =
-      keys.length === Object.keys(m).length && keys.every((k) => !!m[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK));
+    /* 表との差が HUD_SLACK までの箱は、表の値で解く（最初の1枚と同じ答えにする）。1つだけ違う面で、ほかの箱の端数まで効かせない */
+    for (const k of Object.keys(m) as HudKey[]) if (t[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK)) m[k] = t[k];
     /* 引きでは遊びの場所の札を出さない（G-129）。案内の行き先も札にしない */
-    const out = f.F(f.I, W, H, same ? t : m, null);
+    const out = f.F(f.I, W, H, m, null);
     writeFar(f.C(out, W, H, f.I, f.X.posters));
     setFar(out);
   }, [chapter]);
@@ -613,8 +663,8 @@ export default function GameLive({
     }
     /* ブラウザで描いた面（`GameGate`・面の移り）は `<script>` が走らない。解く束をあとから取る */
     let alive = true;
-    Promise.all([import("./farLayout"), import("./islands")]).then(([m, isl]) => {
-      const def = isl.gameIslandOf(island);
+    Promise.all([import("./farLayout"), import("./islands/cover")]).then(([m, isl]) => {
+      const def = isl.coverIslandOf(island);
       if (!alive || !def) return;
       fns.current = {
         F: m.farLayout,
@@ -623,6 +673,11 @@ export default function GameLive({
         X: { posters: m.posterBoxes(def.poster), drop: chapter ? ["say"] : [] },
       };
       solve();
+    }).catch(() => {
+      /* 解く束が届かない。配り直しで消えていたのなら新しい画面へ（表紙が出たばかりで、失うものは無い） */
+      void checkStale(0).then((old) => {
+        if (old && alive) renew();
+      });
     });
     return () => {
       alive = false;
@@ -727,18 +782,9 @@ export default function GameLive({
     if (cover) rememberVisit();
   }, [cover]);
 
-  /* 最初の1枚を作る道具（`tools/sprites/gameposter.mjs`）だけが使う。本番の面では開かない（`local.ts`） */
-  useEffect(() => {
-    const p = posterOf();
-    if (p) {
-      setPoster(p);
-      setWoke(true);
-    }
-  }, []);
-
   /* マウスのある広い画面は、画面が落ち着いたら待たずに島を動かす */
   useEffect(() => {
-    if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || liteLevel() >= 2) return;
+    if (paused() || !window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || !mayPrebuild()) return;
     let idle = 0;
     const go = () => {
       const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -766,11 +812,11 @@ export default function GameLive({
    * 描き手が描けるまでに全景で押された所（最初の1回だけ）。描けたら同じ所を押したことにして、区画なら板、店ならお知らせを返す
    * （表紙の絵を押して何も起きない、を残さない。G-155・記録 #372）。指で送った・引いたは押したに数えない（click だけ）
    */
-  const [firstTap, setFirstTap] = useState<{ x: number; y: number } | null>(null);
+  const [firstTap, setFirstTap] = useState<{ x: number; y: number; t: number } | null>(null);
   const onTap = (e: MouseEvent<HTMLDivElement>) => {
     if (live || near || firstTap || e.button > 0) return;
     const r = e.currentTarget.getBoundingClientRect();
-    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top });
+    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() });
   };
 
   const onReady = useCallback(() => setLive(true), []);
@@ -800,11 +846,10 @@ export default function GameLive({
       className="gi-frame"
       ref={frame}
       data-live={live ? "1" : undefined}
-      data-poster={poster ?? undefined}
       data-view={view}
+      data-ride={ride && !ride.out ? "1" : undefined}
       data-full={full ? "1" : undefined}
       data-talk={talk ? "1" : undefined}
-      data-still={still ? "1" : undefined}
     >
       <div className="gi-world" ref={host} />
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
@@ -839,12 +884,18 @@ export default function GameLive({
         }}
         onClick={() => {
           holdFrames(250);
-          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように）。歩く画面を作らない段も同じ */
-          if (busy || liteLevel() >= 3) return;
+          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
+          if (busy) return;
           focusNext.current = "surface";
+          /* 先に押した所より、いま頼んだ「島を歩く」。表紙で押した建物の板やページが、島に着いてから開かない */
+          setFirstTap(null);
           /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
              同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */
           setWant("near");
+          /* 開いたまま配り直されていたら、降りる前に新しい版へ替える（降りてから落ちるより先に。0113） */
+          void checkStale().then((old) => {
+            if (old && viewRef.current !== "near") renew(true);
+          });
           if (wokeRef.current) return;
           let called = false;
           const go = () => {
@@ -862,19 +913,24 @@ export default function GameLive({
       </button>
       )}
 
-      {/* 0.5 秒を超えて待つときだけ、島の絵の上に暗転の幕。HUD（じゅんび中のボタン・時計）は幕の上に残る。字は読み上げの1行が持つ */}
-      <div className="gi-veil" data-on={dim ? "1" : undefined} aria-hidden="true">
-        <span className="gi-veil-ring" />
-      </div>
+      {/* 島に着くまでの場面（バスで島へ向かう）。画面いっぱいに、HUD の上へ出す */}
+      {ride && (
+        <Ride
+          view={ride}
+          live={live}
+          frame={frame}
+          onBack={() => {
+            setWant("far");
+            rideBack.current = true;
+          }}
+        />
+      )}
 
       {/* 島をながめる（近景の左上。メニューと左右対称）。丸の中は島の小さい地図と自分の点 */}
       <button
         type="button"
         className="gi-look"
-        onClick={() => {
-          focusNext.current = "walk";
-          setWant("far");
-        }}
+        {...lookPress}
       >
         <span className="gi-look-face" aria-hidden="true">
           <LookArt map={look} />
@@ -944,15 +1000,15 @@ export default function GameLive({
 
       {/* 止めているあいだは、何かの道で起きても描き手を置かない（束を取りにいかない） */}
       {woke && els && !pausedView && (
-        /* 歩く画面が描けなかったとき（束を取り直しても落ちた・描画の例外）に、ページごと真っ白にしない。
-           「読み込み直す」を出す（2026-12-19。`./retry.ts`） */
-        <Guard name="島" whole>
+        /* 歩く画面が描けなかったとき（束を取り直しても落ちた・描画の例外）に、ページごと真っ白にしない。島の絵の上に
+           「ひらきなおす」を出す（2026-12-19・決定の記録 0113）。表紙を見ているあいだに先に作りはじめて落ちたのなら、
+           表紙はそのまま使えるので何も出さず、「島を歩く」を押したときに出す */
+        <Guard name="島" fallen={want === "near" || near ? <Fallen walk /> : null}>
         <PlayLayer
           island={island}
           els={els}
           folk={folk}
           firstTap={firstTap}
-          poster={poster}
           onReady={onReady}
           mode={want}
           pendingAt={pendingAt}

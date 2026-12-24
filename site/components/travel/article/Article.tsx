@@ -13,7 +13,7 @@ import { JsonLd, videoLd } from "@/lib/jsonld";
 import { streamPart } from "@/lib/streamPart";
 
 import { hms, jpDate, md, videoUrl, watchUrl } from "./scene";
-import type { ArticleSection, ArticleShort, Block, Day, Ext, Photo, PriceRow, Quote, Scene } from "./types";
+import type { ArticleSection, ArticleShort, Block, Day, Ext, GuideArticle, Photo, PriceRow, Quote, Scene } from "./types";
 
 /**
  * 旅のガイドの記事（`/travel/<国>/<街>/<話>`）の部品。型は `docs/guide-design.md` の ★ の章と 3章。
@@ -124,7 +124,10 @@ export function Head({
   return (
     <header className="ta-head">
       <h1>
-        <span className="ta-h1-main">{main}</span>
+        {/* 「【2026年12月】」の途中で折らない */}
+        <span className="ta-h1-main">
+          {main.split(/(【[^】]*】)/).map((x) => (x.startsWith("【") ? <span key={x} className="ta-h1-when">{x}</span> : x))}
+        </span>
         {sub.map((s) => (
           <span key={s} className="ta-h1-sub">
             {s}
@@ -365,6 +368,38 @@ export function Keyword({ k }: { k: NonNullable<ArticleSection["keyword"]> }) {
   );
 }
 
+/**
+ * 行く前に知りたいこと（料金・時間・行き方）。検索で来た人は、旅の話より先にこれを探している。
+ * 出どころは枠の下に畳まずに並べる（いつ見た値段かが、値段と同じところで読めるように）
+ */
+export function Before({ b }: { b: NonNullable<GuideArticle["before"]> }) {
+  return (
+    <section className="ta-before" aria-labelledby="before-h">
+      <h2 id="before-h" className="ta-before-h">
+        {b.title}
+      </h2>
+      {/* 額は外の出どころが正（`tg-ext` は見張りの印） */}
+      <div className="tg-ext">
+        <Pairs pairs={b.rows} />
+      </div>
+      {/* 出どころは名前だけ。**畳んでおく**（街のガイドの `guidebook/Sources.tsx` と同じ形）。
+          並べると、スマートフォンで画面1枚ぶん本文が遠くなる */}
+      <Fold title="出どころ" note={`${b.ext.length}件`}>
+        <ul className="ta-before-src">
+          {b.ext.map((e) => (
+            <li key={e.src}>
+              <a href={e.src} target="_blank" rel="noopener noreferrer" data-quote="src">
+                {e.name}
+              </a>
+              （<time dateTime={e.seen}>{jpDate(e.seen)}</time>に見た）
+            </li>
+          ))}
+        </ul>
+      </Fold>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- 面の終わり */
 
 /** この記事の配信。場面をよく引いた回を先に。**題はそのまま**（`tg-vids` は見張りの印）。同じ日に同じ題が2本ある回は、題の外に「この日の何本目か」（`lib/streamPart.ts`） */
@@ -473,17 +508,40 @@ export function NextRead({ items }: { items: { href: string; title: string; note
 /** 書き手の枠は `Writer.tsx`（街のガイドでも使う）。記事の面は前のとおりここから読む */
 export { default as Writer } from "./Writer";
 
+/** 記事に出す写真ぜんぶ（表紙と本文） */
+export function photosOf(a: GuideArticle): Photo[] {
+  const body = a.sections.flatMap((s) => s.body.flatMap((b) => ("photo" in b ? [b.photo] : [])));
+  return a.cover ? [a.cover, ...body] : body;
+}
+
+/**
+ * 写真の出どころの1行。**在る写真に合わせて言う。** 前は全部の記事が「あやとがその日に撮ったもの」と出していて、
+ * 借りた写真だけの記事 60本で、作者の名前のすぐ下に嘘が並んでいた（2026-12-24。本番の記事119本で数えた）
+ *
+ * 字は、記事の面がもう引いている書体の中から選んである。「それぞれの下に名前を書いた作者」と書くと、
+ * 60本がこの1行のために書体をもう 21〜39KB 引いた
+ */
+function photoLine(photos: Photo[]): string | null {
+  const lent = photos.filter((p) => "page" in p).length;
+  if (!photos.length) return null;
+  if (!lent) return "写真は、あやとがその日に撮ったもの";
+  if (lent === photos.length) return "写真は、ほかの人が撮ったもの";
+  return "写真は、「あやと撮影」のほかは、ほかの人が撮ったもの";
+}
+
 /** 出どころの一覧 */
-export function Sources({ ext }: { ext: Ext[] }) {
+/** `before` は「行く前に」の枠の在る記事。値段の出どころが配信だけではないので、そう書き分ける */
+export function Sources({ ext, photos, before }: { ext: Ext[]; photos: Photo[]; before?: boolean }) {
+  const line = photoLine(photos);
   return (
     <section className="ta-sources" aria-labelledby="sources-h">
       <h2 id="sources-h" className="ta-end-h">
         出どころ
       </h2>
       <ul>
-        <li>写真は、あやとがその日に撮ったもの</li>
-        <li>値段・本人の一言・場面は、あやとの YouTube の配信</li>
-        {ext.map((e) => (
+        {line && <li>{line}</li>}
+        <li>{before ? "旅の記録の" : ""}値段・本人の一言・場面は、あやとの YouTube の配信</li>
+        {ext.filter((e, i) => ext.findIndex((x) => x.src === e.src) === i).map((e) => (
           <li key={e.src}>
             <a href={e.src} target="_blank" rel="noopener noreferrer" data-quote="src">
               {e.name}

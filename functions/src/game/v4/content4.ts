@@ -44,7 +44,10 @@ export type City4 = {
    * 地域の素材（鶏肉・ミルクとチーズ・お米のどれか。`regionalB` の枚数）
    */
   regional: readonly [string, string];
-  /** その都市の珍品（V-C02-3。少なくとも1つ） */
+  /**
+   * その都市の珍品（V-C02-3。1つか2つ。数値の試算は2つと置く）。**受け取るのは、まだ持っていないものを
+   * この並びの順に**（V-E04-1）なので、足しても、もう持っている人はその次の品をもらう
+   */
   rares: readonly string[];
   /** 配信で行った日（並びの出どころ。V-C02-2） */
   from: string;
@@ -59,22 +62,23 @@ export type City4 = {
 export const CITIES4: readonly City4[] = [
   {id: "tirana", name: "ティラナ",
     pick: ["flour", "tomato", "spice"], shake: ["olive", "garlic"],
-    regional: ["albanian-cheese", "milk"], rares: ["dragon-shaver"],
+    regional: ["albanian-cheese", "milk"], rares: ["kutsu", "dragon-shaver"],
     from: "2026-09-28〜10-11 アルバニア",
     src: {date: "2026-09-28", v: "zjHZucyfrq8"}},
   {id: "skopje", name: "スコピエ",
     pick: ["paprika", "tomato", "spice"], shake: ["onion", "potato"],
-    regional: ["white-beans", "chicken"], rares: ["gear"],
+    regional: ["white-beans", "chicken"], rares: ["gear", "donabe"],
     from: "2026-10-12〜11-11 北マケドニア",
     src: {date: "2026-10-12", v: "yk-by7R7iPA"}},
   {id: "sofia", name: "ソフィア",
     pick: ["spice", "paprika", "flour"], shake: ["onion", "carrot"],
-    regional: ["bulgarian-yogurt", "rice"], rares: ["strawberry-yogurt"],
+    regional: ["bulgarian-yogurt", "rice"],
+    rares: ["boza", "strawberry-yogurt"],
     from: "2026-11-12〜11-20 ブルガリア",
     src: {date: "2026-11-12", v: "4izd3enURM8"}},
   {id: "bucharest", name: "ブカレスト",
     pick: ["honey", "spice", "tomato"], shake: ["carrot", "onion"],
-    regional: ["romanian-honey", "chicken"], rares: ["papanasi"],
+    regional: ["romanian-honey", "chicken"], rares: ["papanasi", "ferriswheel"],
     from: "2026-11-21〜12-05 ルーマニア",
     src: {date: "2026-11-21", v: "A_cJ9CNM0G8"}},
   {id: "timisoara", name: "ティミショアラ",
@@ -84,7 +88,8 @@ export const CITIES4: readonly City4[] = [
     src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
   {id: "belgrade", name: "ベオグラード",
     pick: ["honey", "flour", "tomato"], shake: ["garlic", "olive"],
-    regional: ["danube-fish", "rice"], rares: ["commemorative-mic"],
+    regional: ["danube-fish", "rice"],
+    rares: ["commemorative-mic", "bananacake"],
     from: "2026-12-06〜12-12 セルビア",
     src: {date: "2026-12-07", v: "L0B8yAUmF04"}},
 ];
@@ -129,22 +134,53 @@ export const CITY_FOODS4: readonly CityFood4[] = [
  */
 export type NewRare4 = {
   id: string; name: string; city: string; art: string | null; from: string;
+  /** 受け取りと持ち物で、品の絵に添える1行（配信であったこと。V-E04-3） */
+  line: string;
   /** 元になった配信（`from` の日付と動画。図鑑の出典。V-E03-5） */
   src: StreamSrc4;
 };
 
-/** **新しい珍品**（ブカレスト・ティミショアラ・ベオグラード。前の3都市は、いまの珍品を置く） */
+/**
+ * **新しい珍品**。はじめの3つは、いまの珍品の無い都市（ブカレスト・ティミショアラ・ベオグラード）に置いた。
+ * 後の5つは、月末配信の流行語（大賞とノミネート）と、その都市の配信で盛り上がった物から足した
+ * （オーナーの依頼 2026-12-22・決定の記録 0112）。選び方: 配信で実際にあった「物」・人の名前の品は作らない・
+ * 1都市2つまで。毎月の流行語から足す手順はスキル `monthly-review`
+ */
 export const NEW_RARES4: readonly NewRare4[] = [
   {id: "papanasi", name: "パパナシ", city: "bucharest", art: "rare-papanasi",
+    line: "ルーマニアの最後の日に、お店で食べた揚げドーナツ",
     from: "2026-12-05 ルーマニアの最後の日に、パパナシの店で食べた（1wQXy-RaWN4）",
     src: {date: "2026-12-05", v: "1wQXy-RaWN4"}},
   {id: "carousel", name: "回転木馬", city: "timisoara", art: "rare-carousel",
+    line: "乗り換えの待ち時間に歩いた、クリスマスマーケットの回転木馬",
     from: "2026-12-06 クリスマスマーケットで、ブルガリアで見たのと同じ回転木馬を見た（j1xXGb6KfDc）",
     src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
   {id: "commemorative-mic", name: "2000人記念のマイク", city: "belgrade",
     art: "rare-commemorative-mic",
+    line: "チャンネル登録2,000人の記念に、買いに行ったマイク",
     from: "2026-12-09 チャンネル登録2,000人の記念に、マイクを買いに行った（aarhUj-otyI）",
     src: {date: "2026-12-09", v: "aarhUj-otyI"}},
+  {id: "boza", name: "ボザ", city: "sofia", art: "rare-boza",
+    line: "麦の飲みもの。飲んでみたら、甘酒の味がした",
+    from: "2026-11-14 麦を発酵させたブルガリアの飲みもの。飲んだら、甘酒の味がした。11月の流行語大賞（zDHHuafmP1A）",
+    src: {date: "2026-11-14", v: "zDHHuafmP1A"}},
+  {id: "kutsu", name: "ぼくのくつ", city: "tirana", art: "rare-kutsu",
+    line: "みんなと靴屋を回って決めた、セールの靴",
+    from: "2026-10-01 みんなと靴屋を回って、セールの靴に決めた。10月の流行語大賞（C1dzddgQr30）",
+    src: {date: "2026-10-01", v: "C1dzddgQr30"}},
+  {id: "donabe", name: "豆の土鍋", city: "skopje", art: "rare-donabe",
+    line: "市場を歩きまわってさがした、豆の料理の土鍋",
+    from: "2026-11-07 豆の料理の器をさがして市場を歩きまわり、見つからなかった。11月の流行語（XcZ21zrUY3g）",
+    src: {date: "2026-11-07", v: "XcZ21zrUY3g"}},
+  {id: "ferriswheel", name: "観覧車", city: "bucharest", art: "rare-ferriswheel",
+    line: "クリスマスマーケットで乗った、海外でははじめての観覧車",
+    from: "2026-11-29 クリスマスマーケットで、海外でははじめて観覧車に乗った（AaHIlPiYMdI）",
+    src: {date: "2026-11-29", v: "AaHIlPiYMdI"}},
+  {id: "bananacake", name: "バナナケーキ", city: "belgrade",
+    art: "rare-bananacake",
+    line: "誕生日の配信で、みんなに祝われながら食べたケーキ",
+    from: "2026-12-07 誕生日を、カフェのバナナケーキで祝ってもらった（L0B8yAUmF04）",
+    src: {date: "2026-12-07", v: "L0B8yAUmF04"}},
 ];
 
 /**
@@ -157,6 +193,13 @@ export const RARE_SRC4: Readonly<Record<string, StreamSrc4>> = {
   "dragon-shaver": {date: "2026-10-09", v: "yGEacTlskmY"},
   "gear": {date: "2026-11-07", v: "XcZ21zrUY3g"},
   "strawberry-yogurt": {date: "2026-11-13", v: "jnKVIXn4qQs"},
+};
+
+/** **いまの珍品に添える1行**（配信であったこと。V-E04-3。新しい珍品は `NEW_RARES4` の `line`） */
+export const RARE_LINE4: Readonly<Record<string, string>> = {
+  "dragon-shaver": "盗まれたひげそりの代わりに、市場でさがして買った1台",
+  "gear": "市場で売っていた車のギアに、みんなで盛り上がった",
+  "strawberry-yogurt": "乳製品のお店で買った、いちご味の飲むヨーグルト",
 };
 
 /* ======================================================= レシピ（BAL-09） */
@@ -244,7 +287,7 @@ export const CHAPTER_ITEMS4: Readonly<{
   },
   trip: {
     "tirana": {chapter: "c2",
-      from: "第2話 結構好きかもしれん。乗り場のタカシおじさんと、はじめて旅に出す（表3-1）"},
+      from: "第2話 結構好きかもしれん。乗り場のタカシおじさんと、はじめて旅に出る（表3-1）"},
   },
   dish: {
     "sufllaqe": {chapter: "c5g",

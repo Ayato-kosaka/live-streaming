@@ -13,13 +13,16 @@ import { useAuth } from "@/lib/auth";
 import { onLocal } from "@/components/game/local";
 import { useMyShelf } from "@/components/me/Wardrobe";
 import type { WearScreenProps4 } from "@/components/game/v4/slot4";
+import { wearPetFirst } from "@/components/game/v4/story/now";
 import WearPanel from "./WearPanel";
+import { useSelfRead } from "./useSelfChar";
 
-export default function GameWear({ view, item, api, close, self }: WearScreenProps4) {
+export default function GameWear({ view, item, api, close, self, selfWait }: WearScreenProps4) {
   const { user, me } = useAuth();
   /* 撮影の台（`?v4mock=1`）は、ログインしていなくても島の画面が遊べる。板もそれに合わせる */
   const mock = useMemo(() => onLocal() && new URLSearchParams(window.location.search).has("v4mock"), []);
-  const shelfOn = !!user && !!me?.channelId;
+  const read = useSelfRead();
+  const shelfOn = !!read.me?.channel;
   const shelf = useMyShelf(shelfOn);
   const who = mock || user ? "in" : user === undefined ? "wait" : "out";
   return (
@@ -30,10 +33,14 @@ export default function GameWear({ view, item, api, close, self }: WearScreenPro
       act={api.act}
       shelf={shelfOn ? shelf : null}
       item={item}
+      petFirst={wearPetFirst(view?.story)}
       name={me?.nickname || user?.name || null}
       onClose={close}
       signIn={false}
       self={self ?? null}
+      selfWait={!!selfWait}
+      me={read.me}
+      onSelfRetry={read.again}
     />
   );
 }

@@ -34,6 +34,8 @@
  *     配信に出ないので、付けるとジュエルだけを売ることになる。G-52）
  * 17. 案内の最後の段（`tutorial.end`。運営の決定 6-5）は、はじめのジュエルの残りで払える用事を
  *     1つ終わらせ、なお残る分を0にそろえる。ほかのジュエルは減らさない。2度目は何も変えない
+ * 18. 運営のジュエルは、切り替えのあと（目印が `v4`）も付けられ、Ver.4 の口（`/game/v4/me`）の残りに見える。
+ *     版の前に付けた分と同じ台帳。付けられるのはあやとだけのまま。止めているあいだは付けない
  *
  * 1〜14 は、はじめのジュエルを使い切った人で確かめる（`start`。数を混ぜない）。
  *
@@ -628,9 +630,63 @@ const checks = [
         `2度目で動いた ${why(k2)} ${JSON.stringify(j2)}`;
     },
   },
+  {
+    name: "18 運営のジュエルは、切り替えのあとも付けられて Ver.4 の残りに見える。あやとだけ・同じ番号は1回・止めているあいだは付けない",
+    run: async (E) => {
+      const SW = "gameConfig/switch";
+      const mode = (m) => E.poke(SW, (v) => {
+        v.mode = m;
+      });
+      /* 切り替えの前に付けた分（同じ台帳に残っていること） */
+      const g0 = await E.grant(UID.a, 3, {op: "op-v4-before", source: "operator"});
+      if (!g0.body?.ok) return `切り替えの前に付けられない ${why(g0)}`;
+      mode("v4");
+      const left4 = async () => {
+        const r = await E.call("GET", "/game/v4/me", "Bearer a");
+        return r.status === 200 ? r.body.me?.boost?.jewels?.n : why(r);
+      };
+      const n0 = await left4();
+      if (n0 !== 3) return `Ver.4 の口に、前の分が見えない（見本） ${n0}`;
+      const at = E.mark();
+      const no = await E.grant(UID.a, 5, {tok: "Bearer a"});
+      const anon = await E.call("POST", "/game/jewels", undefined,
+        {op: "op-v4-anon", uid: UID.a, n: 5, source: "operator"});
+      if (no.status !== 403 || anon.status !== 403 || E.wrote(at) !== 0) {
+        return `あやとでない人が付けた ${why(no)} / ${why(anon)}`;
+      }
+      const g1 = await E.grant(UID.a, 5, {op: "op-v4-grant", source: "operator"});
+      const g2 = await E.grant(UID.a, 5, {op: "op-v4-grant", source: "operator"});
+      if (g1.body.granted !== 5 || g2.body.granted !== 0 || g2.body.already !== true) {
+        return `${why(g1)} / ${why(g2)}`;
+      }
+      const n1 = await left4();
+      if (n1 !== 8) return `付けた分が Ver.4 の口に見えない ${n1}`;
+      /* 付けても、Ver.4 の書類の形はそのまま（版と、くらしの中身が変わらない） */
+      if (E.doc(E.pid(UID.a))?.v !== 4) return `書類の版が変わった ${E.doc(E.pid(UID.a))?.v}`;
+      for (const m of ["stop", "check"]) {
+        mode(m);
+        const w = E.mark();
+        const r = await E.grant(UID.a, 5);
+        if (r.status !== 503 || r.body.why !== "maintenance" || E.wrote(w) !== 0) {
+          return `${m} で付いた ${why(r)}`;
+        }
+      }
+      return true;
+    },
+  },
 ];
 
 const breaks = {
+  v4closed: {
+    why: "切り替えのあとは、運営のジュエルを断る（前の形。補てんの道が無い）",
+    patches: {"game/http": [["!(grant && gate === \"v4\")", "true"]]},
+    red: [checks[17].name],
+  },
+  v4tx: {
+    why: "口は通すが、付ける取引が切り替えのあとを断る",
+    patches: {"game/store": [["=== \"paused\")\n        throw new GamePaused();", "!== \"v3\")\n        throw new GamePaused();"]]},
+    red: [checks[17].name],
+  },
   tutorialend: {
     why: "案内の最後の段で、はじめのジュエルの残りを0にそろえない",
     patches: {"game/reducer": [[
@@ -734,7 +790,7 @@ const breaks = {
   opgate: {
     why: "誰でもジュエルを付けられる",
     patches: {"game/http": [["if (!owner) {", "if (false) {"]]},
-    red: [checks[8].name],
+    red: [checks[8].name, checks[17].name],
   },
   adage: {
     why: "出してすぐの広告の券でも進める",

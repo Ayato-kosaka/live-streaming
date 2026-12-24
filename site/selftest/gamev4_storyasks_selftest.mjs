@@ -8,35 +8,35 @@
  * ## 足（4本）
  *
  *  1. sell   遊ぶ人の売店の画面（`screens/place/Store4.tsx`。検証用の `ShopBench.tsx` ではない）は食材・料理・メディア素材を
- *            買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・`shop.media` から組み（`sell4.ts`）、種類で分けずに1つの
- *            格子に並べ、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n: 1}`）を送る。1日の上限は3つで1つ。
+ *            買い取る（V-B07-1）。行は口の `cook.foods`・`cook.dishes`・`shop.media` から組み（`sell4.ts`）、1つの格子に並べ（はじめは「すべて」。
+ *            品が増えた人には、種類の札で絞れるようにする。`useKinds4`）、選んで押すとクッキングの板と同じ `shop.sell`（`{key, n}`。数を選ばなければ 1）を送る。1日の上限は3つで1つ。
  *            売ったら、品の種類（食材・料理・写真素材・動画素材）によらず知らせが出る（依頼1。第4話の手順「売店で売る」が売店で進む）
  *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
  *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
  *  3. route  点を行き先にした印は、点を描き手に渡したあとで引く（`setTimeout` に頼らない）。最初の印が出る・行き先が替わったら
- *            前の点を指さない・描き手ができる前の頼みも捨てない・着いたあとに点が替わっても引き直さない（依頼4。04:01）
+ *            前の点を指さない・描き手ができる前の頼みも捨てない・着いたあとに点が替わっても引き直さない（依頼4。04:01）。
+ *            行き方の一覧から引いた道を歩いているあいだは、物語の層が道を上書きしない（記録 #408）
  *  4. pet    ほかの人の印の `pet`（英小文字・数字・ハイフン 30 字まで）を読み、近い順の人に渡し、描き手は Ver.4 の島だけで描く。
  *            いまの版の島は1画素も変えない（印に `pet` が無ければ渡すものは前と同じ・描き手は `v4` が無ければ描かない）。
  *            書く側: Ver.4 の島の書く印に連れている子を載せ、形の合う字だけを `gameWalk` に書き（ルールが受ける形。PR #1835）、
  *            連れる子を替えたら止まっていても書き直す。いまの版の層の書く印は前と同じ（ペットを載せない）
  *
- * TS は**その場で tsc に通して**動かす（`gamev4_islegaps_selftest.mjs` と同じ手）。写しを置かない。
+ * TS は**その場で JS に直して**動かす（`gamev4_islegaps_selftest.mjs` と同じ手）。写しを置かない。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
  * `BREAK=<名前>` で、その写しだけで回して終了コード 1 を返す。名前なしで回すと、全部の対照が狙った足だけを赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
@@ -47,6 +47,7 @@ const SRC = {
   /* 遊ぶ人の売店（2026-12-15 から。前は検証用の `ShopBench.tsx` を読んでいた） */
   "Store4.tsx": read(join(V4, "screens", "place", "Store4.tsx")),
   "slot4.ts": read(join(V4, "slot4.ts")),
+  "Layer4.tsx": read(join(V4, "story", "Layer4.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
   "walk4.ts": read(join(V4, "walk4.ts")),
   "scene.ts": read(join(GAME, "scene.ts")),
@@ -63,19 +64,24 @@ const CONTROLS = [
   ["nodish", "sell", "sell4.ts", "    ...(v.cook?.dishes ?? [])\n", "    ...([] as NonNullable<NonNullable<SellIn4[\"cook\"]>[\"dishes\"]>)\n"],
   ["mediaonly", "sell", "Store4.tsx", "  const rows = sellRows4(view as View4 & SellIn4)", "  const rows = sellRows4({ shop } as View4 & SellIn4)"],
   ["onlyfood", "sell", "Store4.tsx", "    .filter((x) => !!x.look.art);", "    .filter((x) => !!x.look.art && x.r.kind === \"food\");"],
-  ["nosoldline", "sell", "Store4.tsx", "    if (sold) notice({", "    if (sold && sold.coins > 99999) notice({"],
-  ["nocap", "sell", "sell4.ts", "  return row.n > 0 && sold.coins + row.value <= sold.cap;", "  return row.n > 0;"],
+  ["nosoldline", "sell", "Store4.tsx", "    if (paid) notice({", "    if (paid && paid.coins > 99999) notice({"],
+  ["daycap", "sell", "Store4.tsx", "disabled={busy} onClick={() => void sell()}", "disabled={busy || shop.sold.coins >= 300} onClick={() => void sell()}"],
   ["mutesold", "sell", "sell4.ts", '  if (key.startsWith("m:")) return { kind: "food", id: key.slice(2) };\n', ""],
+  ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
+  ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
   ["showhidden", "host", "Isle4.tsx", "  const shownAction = actionHidden ? null : action;", "  const shownAction = action;"],
-  ["keyhidden", "host", "Isle4.tsx", "  runAction.current = () => shownAction?.run();", "  runAction.current = () => action?.run();"],
+  ["keyhidden", "host", "Isle4.tsx", "    shownAction?.run();\n", "    action?.run();\n"],
   ["loudstory", "host", "Isle4.tsx", "        take(r, storyOp4(body.type));", "        take(r);"],
   ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
   ["timeout", "route", "Isle4.tsx", "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
     '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
   ["order", "route", "Isle4.tsx",
-    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);",
-    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n    scene.current?.setSpots(spots);"],
+    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);",
+    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n    scene.current?.setSpots(spots);"],
   ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
+  /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
+  ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
+  ["ownroute", "route", "Isle4.tsx", "    route: (to) => routeTo(to, false),", "    route: routeTo,"],
   ["v3pet", "pet", "scene.ts", "  const walkerPets = !!opts.v4;", "  const walkerPets = true;"],
   ["badpet", "pet", "walkers.ts", "    ...(r.pet && WALK_PET.test(r.pet) ? { pet: r.pet } : {}),", "    ...(r.pet ? { pet: r.pet } : {}),"],
   ["nopick", "pet", "walkers.ts", "      ...(r.pet ? { pet: r.pet } : {}),\n    }));", "    }));"],
@@ -108,7 +114,7 @@ function walk4Src(src) {
   return `type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };\n${src.replace(/^import type .*$/gm, "")}`;
 }
 
-/** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
+/** TS のファイルを JS に直して読む（`tsout.mjs`）（型の文句は数えない。組み立てられたものだけ読む） */
 function compile(files) {
   const work = mkdtempSync(join(tmpdir(), "gv4asks-"));
   const out = join(work, "out");
@@ -133,11 +139,8 @@ function compile(files) {
       files: Object.keys(files).map((n) => join(work, "src", n)),
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句はここでは数えない（tsc 2本が見る） */
-  }
+  /* 型の文句はここでは数えない（tsc 2本が見る） */
+  emitProject(join(work, "tsconfig.json"));
   const req = createRequire(join(work, "x.js"));
   const mods = {};
   try {
@@ -184,8 +187,6 @@ function sellLeg(src, { sell }) {
   }
   const media = sell.sellRows4({ ...v, shop: { media: [{ key: "f:white-stairs:3", kind: "photo", dish: "white-stairs", name: "白い階段", star: 3, n: 1, value: 50 }] } });
   if (!same(media.map((r) => r.kind), ["food", "dish", "media"])) return `素材の行が食材と料理のあとに並ばない（${media.map((r) => r.kind)}）`;
-  if (!sell.canSell4({ n: 1, value: 30 }, { coins: 270, cap: 300 })) return "上限ちょうどまでの1つを売れない";
-  if (sell.canSell4({ n: 1, value: 31 }, { coins: 270, cap: 300 })) return "1日の買い取りの上限を超えて売れる";
   const kinds = ["m:egg", "d:assassins-pasta:2", "v:shopska:1", "f:white-stairs:3"].map((k) => sell.soldOf4(k)?.kind);
   if (!same(kinds, ["food", "dish", "video", "photo"])) return `売った1行の種類が読めない（${kinds}）`;
   const shop = src["Store4.tsx"];
@@ -196,10 +197,12 @@ function sellLeg(src, { sell }) {
     has(shop, "  const rows = sellRows4(view as View4 & SellIn4)", "売店の画面が、口の答え全体（クッキングの欄を含む）から売る行を組まない"),
     /\bkind\b/.test(rowsDef) ? "売店の画面が、売る行を品の種類で絞る（食材・料理・素材のどれかが並ばない）" : null,
     has(shop, '<ul className="u4-grid" aria-label="売る">', "売店の画面に売る品の格子が無い"),
-    has(shop, "{rows.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
-    has(shop, "const ok = canSell4(x.r, shop.sold);", "売店の画面が、1日の買い取りの上限を見ない"),
-    has(shop, "disabled={busy || !ok} onClick={() => void act(sellBody4(x.r))}", "売店の画面が、選んだ品を押して shop.sell を送らない・上限で押せなくならない"),
-    /if \(sold\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
+    has(shop, "const kinds = useKinds4(rows, (x) => x.r.key);", "売店の画面が、売る行の全部を格子に渡さない"),
+    has(shop, "{kinds.shown.map(({ r, look }) => (", "売店の画面が、売る行を格子に並べない"),
+    has(shop, "await act(sellBody4(x.r, n))", "売店の画面が、選んだ品と数を shop.sell で送らない"),
+    has(shop, "disabled={busy} onClick={() => void sell()}", "売店の画面が、選んだ品を押して shop.sell を送らない・1日の数で押せなくする（上限は無い。V-X08-7）"),
+    /今日はおしまい|今日の分/.test(shop) ? "売店の画面に、1日の終わりを言う字が残っている" : null,
+    /if \(paid\) notice\(\{/.test(shop) ? null : "売ったときの知らせが、品の種類によらず出ない",
   );
 }
 
@@ -217,7 +220,7 @@ function hostLeg(src, { host }) {
     has(slot, "  hideAction: (on: boolean) => void;", "物語の層に渡すものに hideAction が無い"),
     has(isle, "    hideAction: setActionHidden,", "島の画面が物語の層に hideAction を渡さない"),
     has(isle, "  const shownAction = actionHidden ? null : action;", "隠しているあいだも決めるボタンを出す"),
-    has(isle, "  runAction.current = () => shownAction?.run();", "隠しているあいだも決めるキーで決めるボタンが走る"),
+    has(isle, "  runAction.current = () => {\n    if (sheetRef.current || talkingRef.current || waiting) return;\n    shownAction?.run();\n  };", "隠しているあいだも決めるキーで決めるボタンが走る"),
     /\{action && !sheet/.test(isle) ? "隠したボタンとは別に、決めるボタンを描く所がある" : null,
     has(isle, '{shownAction && !sheet && !talk && zoomBtn.zoom === "big" && (', "決めるボタンが、隠すかどうかを見ない"),
     has(isle, "        take(r, storyOp4(body.type));", "物語の操作の断りに、島の画面が字を出す"),
@@ -286,19 +289,82 @@ function routeLeg(src, { host }) {
   const s4 = fakeScene();
   s4.setSpots([{ id: "kitchen", x: 50, y: 60 }]);
   if (host.routeAfterSpots4(s4, s4.spots, "kitchen") !== null || s4.route?.id !== "kitchen") return "遊び場の鍵の行き先を引かない";
+  /* 帯の相手への道（点）を、行き方の「採集の場所」（点）・台所（遊び場の鍵）が上書きし、着いて消えた。描き手の鍵は点どうしで同じ */
+  for (const id of [G, "kitchen"]) {
+    if (!host.redraws4(host.routing4({ id }, true), host.routing4(null, true))) return `行き方で引いた道（${id}）が着いて消えても、帯の印を引き直さない（「自動で歩く」が戻らない）`;
+    if (host.redraws4(host.routing4({ id }, false), null)) return `物語の層が引いた道（${id}）が着いて消えたのに引き直す（着いた所でまた印を出す）`;
+    if (host.redraws4(host.routing4({ id }, true), host.routing4({ id }, true))) return "行き方の道を歩いている途中で、帯の印を引き直す";
+  }
+  if (host.redraws4(null, null)) return "道が無いままなのに引き直す";
+  /* 相手のそばから行き方で別の所へ歩く途中: 物語の層は道に手を出さない。手順が替わった・帯を押したら帯の道を引く（記録 #408） */
+  for (const id of [G, "kitchen"]) {
+    if (!host.yields4(host.routing4({ id }, true), "c2:talk", "c2:talk", false)) return `行き方の道（${id}）を歩いている途中で、帯の相手への道に上書きする（行きたい所へ着けない）`;
+    if (host.yields4(host.routing4({ id }, true), "c2:talk", "c2:go", false)) return "手順が替わっても、帯の道を引かない";
+    if (host.yields4(host.routing4({ id }, true), "c2:talk", "c2:talk", true)) return "帯を押しても、帯の道を引かない";
+    if (host.yields4(host.routing4({ id }, false), "c2:talk", "c2:talk", false)) return "物語の層が引いた道なのに、次の道を引かない";
+  }
+  if (host.yields4(null, "c2:talk", "c2:talk", false)) return "道が無いのに、帯の道を引かない";
+  const layer = src["Layer4.tsx"];
   const isle = src["Isle4.tsx"];
   const r0 = isle.indexOf("const routeTo = useCallback(");
   const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
   return first(
-    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current);\n  }, [spots, tick]);",
+    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n  }, [spots, tick]);",
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
+    has(layer, "    if (waits) {\n      routed.current = !!routeKey && !!a;\n      return;\n    }", "行き方の道を歩いているあいだも、物語の層が道を引く・消す"),
     has(routeTo, "    routeWant.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
     /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
+    has(isle, "    route: (to) => routeTo(to, false),\n    routing: routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),
+    has(isle, "onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),", "描き手の道に、だれが引いたかを付けていない"),
     has(isle, "if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });", "足す点の鍵が、待つ行き先の鍵（GOAL4）と違う"),
   );
 }
 
 /* ---------------------------------------------------------------- 4. pet */
+
+/** walkers.ts の字 → 書き手の足の答え（落ちた理由。通れば null） */
+const wrote = new Map();
+
+/**
+ * 歩く姿の書き手を、本物の時計で動かす
+ * @param W 組み立てた walkers.ts
+ * @return 落ちた理由（通れば null）
+ */
+async function writerLeg(W) {
+  /* 歩く姿の書き手: 印のペットを送り、連れる子を替えたら、止まっていてもすぐ書き直す */
+  globalThis.window = { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id), addEventListener() {}, removeEventListener() {} };
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  const puts = [];
+  let mark = { icon: "c1", wear: null, pet: "kuro" };
+  const link = { self: async () => "me", put: async (m) => (puts.push(m), true), gone() {}, read: async () => [] };
+  const stopWalk = W.startWalk({
+    link,
+    pose: () => ({ x: 10, y: 10, dir: "front", left: false, walking: false, mode: "near" }),
+    mark: () => mark,
+    show: () => {},
+    now: () => Date.now(),
+    host: {},
+  });
+  const waitFor = async (cond, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (cond()) return true;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return cond();
+  };
+  try {
+    if (!(await waitFor(() => puts.length >= 1, 3000))) return "歩く姿の書き手が、印を書かない（身代わりが壊れている）";
+    if (puts[0].pet !== "kuro") return `歩く姿の書き手が、連れているペットを印に載せない（${JSON.stringify(puts[0])}）`;
+    await new Promise((r) => setTimeout(r, W.WALK.writeMs + 100));
+    mark = { ...mark, pet: null };
+    if (!(await waitFor(() => puts.length >= 2, 2500))) return "連れる子を外しても、止まっているあいだ印を書き直さない（ほかの人の画面に前の子が残る）";
+    if (puts[1].pet !== null) return `外したペットを印に載せ続ける（${JSON.stringify(puts[1])}）`;
+  } finally {
+    stopWalk();
+  }
+  return null;
+}
 
 async function petLeg(src, { walkers, walk4 }) {
   const W = walkers;
@@ -344,38 +410,10 @@ async function petLeg(src, { walkers, walk4 }) {
   const wear = { dish: null, x: 0.7, y: 0.6, s: 0.3, pet: "kuro" };
   if (walk4.walkMark4({ kind: "char", id: "c1" }, wear)?.pet !== "kuro") return "Ver.4 の島の書く印に、連れているペットが載らない";
   if (walk4.walkMark4({ kind: "char", id: "c1" }, { ...wear, pet: null })?.pet !== null) return "ペットを連れていない人の書く印に、ペットが載る";
-  /* 歩く姿の書き手: 印のペットを送り、連れる子を替えたら、止まっていてもすぐ書き直す */
-  globalThis.window = { setInterval: (f, ms) => setInterval(f, ms), clearInterval: (id) => clearInterval(id), addEventListener() {}, removeEventListener() {} };
-  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
-  const puts = [];
-  let mark = { icon: "c1", wear: null, pet: "kuro" };
-  const link = { self: async () => "me", put: async (m) => (puts.push(m), true), gone() {}, read: async () => [] };
-  const stopWalk = W.startWalk({
-    link,
-    pose: () => ({ x: 10, y: 10, dir: "front", left: false, walking: false, mode: "near" }),
-    mark: () => mark,
-    show: () => {},
-    now: () => Date.now(),
-    host: {},
-  });
-  const waitFor = async (cond, ms) => {
-    const t0 = Date.now();
-    while (Date.now() - t0 < ms) {
-      if (cond()) return true;
-      await new Promise((r) => setTimeout(r, 50));
-    }
-    return cond();
-  };
-  try {
-    if (!(await waitFor(() => puts.length >= 1, 3000))) return "歩く姿の書き手が、印を書かない（身代わりが壊れている）";
-    if (puts[0].pet !== "kuro") return `歩く姿の書き手が、連れているペットを印に載せない（${JSON.stringify(puts[0])}）`;
-    await new Promise((r) => setTimeout(r, W.WALK.writeMs + 100));
-    mark = { ...mark, pet: null };
-    if (!(await waitFor(() => puts.length >= 2, 2500))) return "連れる子を外しても、止まっているあいだ印を書き直さない（ほかの人の画面に前の子が残る）";
-    if (puts[1].pet !== null) return `外したペットを印に載せ続ける（${JSON.stringify(puts[1])}）`;
-  } finally {
-    stopWalk();
-  }
+  /* 書き手の足は本物の秒で待つ（1回1.7秒）。読むのは walkers.ts だけなので、同じ字なら同じ答えを使う */
+  if (!wrote.has(src["walkers.ts"])) wrote.set(src["walkers.ts"], await writerLeg(W));
+  const w = wrote.get(src["walkers.ts"]);
+  if (w) return w;
   const scene = src["scene.ts"];
   const isle = src["Isle4.tsx"];
   return first(

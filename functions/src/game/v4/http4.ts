@@ -12,7 +12,8 @@
  *   （`gameTrial`）だけ。ほかの人は `closed`（403）。保守中は `maintenance`（503）
  * - 形の違う要求（知らない操作・形の違う本文・試しだけの操作を本番で）は、1日の枠を使わず
  *   何も書かない（G-95）。HTTP の番号はいまの口と同じ（`signin` 401・`closed` 403・
- *   `bad-request` 400・`limit` 429）。遊びの決まりで断ったもの（`locked`・`not-now`）は 200
+ *   `bad-request` 400）。機械の連打の歯止めは `quota` 429 で、売店の1日の数の
+ *   `limit` と分ける（V-X08-7）。遊びの決まりで断ったもの（`locked`・`not-now`）は 200
  * - **キャラクターの書類の道**（`Job4.card`。V-A06-1・移行の文書 表8-7）: `me` と `act` の両方で、
  *   キャラクターを持つ人にだけ渡す（画面に返すくらしの `card` が true になり、本番の行き先の
  *   `wear.set` のあとに札へ写す。切り替えの前の試しでは写さない＝`serve.ts` の `syncCard4`）。
@@ -47,13 +48,18 @@ import {type Db} from "./store";
 export const PLAY_CALLS = 16;
 
 /**
+ * **遊ぶ量を1日で止めない**（オーナー 2026-12-22。V-X08-7・決定の記録 0106）。
+ * ここに残すのは、壊れた画面や道具が口を叩き続けたときの歯止めだけで、人が届く数に
+ * しない。1日は 86,400 秒なので、24時間休まず1秒に1回押し続けても届かない数にする
+ * （`game4-play` は K-63 の 25,000回 × 16）。
+ *
  * 1人1日の枠（`islandRate` の `kind`）。いまの口（`game-me`・`game-act`）と分ける。
  * 段の呼び出し（操作の `inPlay`）は `game4-act` を使わず、`game4-play`（K-63 × `PLAY_CALLS`）で
  * 数える。始める呼び出しは `game4-act` で数え、1回の数は K-63 で数える（段5）
  */
 export const V4_QUOTA = {
-  "game4-me": 1500,
-  "game4-act": 800,
+  "game4-me": 100000,
+  "game4-act": 100000,
   "game4-play": K["K-63"] * PLAY_CALLS,
 } as const;
 
@@ -160,7 +166,7 @@ export async function handleV4(
   const kind = !isAct ? "game4-me" :
     parsed?.def.inPlay ? "game4-play" : "game4-act";
   if (!(await deps.takeQuota(who.uid, kind, V4_QUOTA[kind]))) {
-    refuse(res, 429, "limit");
+    refuse(res, 429, "quota");
     return true;
   }
 
@@ -184,6 +190,9 @@ export async function handleV4(
   }
   if (out.unknown > 0) {
     logger.warn(`game4: unknown keys in a player doc (${out.unknown})`);
+  }
+  if (out.cardFailed !== undefined) {
+    logger.warn(`game4: card sync failed (${out.cardFailed})`);
   }
   if (!out.ok) {
     refuse(res, out.why === "bad-request" ? 400 : 200, out.why ?? "?", out.me);

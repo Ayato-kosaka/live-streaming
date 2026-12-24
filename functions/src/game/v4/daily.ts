@@ -10,8 +10,8 @@
  * - 型ごとの量の幅は K-07。**1件は K-07 の `maxMin` 分以内、合計は `totalMaxMin` 分以内**に
  *   収める（V-G02-5 の「長い拘束」を求めない）。縮めても合計に収まらない依頼は、まだ出していない
  *   基本採集の種類に替え、替えられなければ外す（同じ種類を重ねない）
- * - 出すのは、そのときの状態で達成できる型だけ（開いている趣味・建っている名所・迎えた
- *   ペット・持っているレシピ。V-G02-5）
+ * - 出すのは、そのときの状態で達成できる型だけ（開いている趣味・本人が撮れる名所・飲食店街で出会える
+ *   持っている料理・編集に入れる素材・迎えたペット・持っているレシピ。V-G02-5）
  * - 1件の報酬はコインと島民経験値（K-06）。島民経験値は、3つ目より先の趣味を開く主な入口になる
  *   （V-A05-3・V-G02-8。報酬を付けるのは `engine.ts` の `credit`）
  * - 進みは、その日のデイリーを作ったあとの行動だけを数える。1つの行動は、条件に合う依頼の
@@ -22,8 +22,11 @@
  */
 
 import {day4} from "./day";
+import {canDine4} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
+import {canShoot4} from "./photo";
+import {rng, seedOf} from "./seed";
 import {type DailyTask4, type Life4} from "./shape";
 
 /** 依頼の型（V-G02-6。K-07 の鍵） */
@@ -153,7 +156,25 @@ export function rangeOf(kind: Kind): [number, number] {
 }
 
 /**
- * その種類の依頼を、いまの状態の人に出してよいか（V-G02-5）。
+ * 編集に入れられる素材・編集所に入れてある素材の数（これから外食や撮影をしなくても受け取れる本数）。
+ * @param {Life4} s 書類
+ * @return {number} 数
+ */
+function mediaOf(s: Life4): number {
+  let n = 0;
+  for (const [key, k] of Object.entries(s.bag ?? {})) {
+    if (/^[vf]:/.test(key)) n += Math.max(0, Math.floor(Number(k) || 0));
+  }
+  const e = s.edit;
+  return n + (e?.queue?.length ?? 0) + Object.keys(e?.lanes ?? {}).length +
+    (e?.done?.length ?? 0);
+}
+
+/**
+ * その種類の依頼を、いまの状態の人に出してよいか（V-G02-5）。外食は、いまの習熟度で飲食店街に出る料理を持っている
+ * とき、撮影は、本人が撮れる名所（布を外して物語を終え、習熟度が届いた名所）があるときだけ。編集は、そのどちらかが
+ * できるか、受け取れる素材が量の幅の多いほうまでそろっているとき。趣味が開いているだけで出すと、席がずっと「準備中」の人・
+ * 撮れる名所の無い人に、その日のうちに終えられない依頼が出た。
  * @param {Kind} kind 種類
  * @param {Life4} s 書類
  * @param {World4} world 島の様子
@@ -161,7 +182,7 @@ export function rangeOf(kind: Kind): [number, number] {
  */
 export function kindOk(kind: Kind, s: Life4, world: World4): boolean {
   const h = s.hobbies ?? {};
-  const [lo] = rangeOf(kind);
+  const [lo, hi] = rangeOf(kind);
   if (kind.type === "gather" && lo > spotsOf(kind.target)) return false;
   if (taskMin(kind, lo) > K["K-07"].maxMin) return false;
   switch (kind.type) {
@@ -172,47 +193,18 @@ export function kindOk(kind: Kind, s: Life4, world: World4): boolean {
   case "cook":
     return !!h.cook && Array.isArray(s.recipes) && s.recipes.length > 0;
   case "dine":
-    return !!h.gourmet;
+    return canDine4(s, world.island);
   case "photo":
-    return !!h.photo && world.landmarks > 0;
+    return canShoot4(s, world);
   case "edit":
-    return !!h.gourmet || (!!h.photo && world.landmarks > 0);
+    return canDine4(s, world.island) || canShoot4(s, world) ||
+      ((!!h.gourmet || !!h.photo) && mediaOf(s) >= hi);
   default:
     return !!h.pet && Array.isArray(s.pets) && s.pets.length > 0;
   }
 }
 
 /* ------------------------------------------------------- 作る */
-
-/**
- * 字から 32 ビットの種（FNV-1a）。
- * @param {string} str 字
- * @return {number} 種
- */
-export function seedOf(str: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
-}
-
-/**
- * 種から引く乱数（mulberry32。同じ種なら同じ並び）。
- * @param {number} seed 種
- * @return {Function} 0 以上 1 未満を返す関数
- */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** その日のデイリー（表1-8） */
 export type Daily4 = {day: string; at: number; tasks: DailyTask4[]};

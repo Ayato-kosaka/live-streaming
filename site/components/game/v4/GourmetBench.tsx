@@ -22,8 +22,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Api4, Body4, Res4, View4 } from "./api4";
 import { clock } from "./GatherBench";
-import { Stars, V4Defs, V4Icon, useGameClock } from "./ui";
+import { Stars, V4Defs, V4Icon } from "./ui";
 import { Head4 } from "./Help4";
+import { useAsk4 } from "./screens/place/useAsk4";
 import "./v4.css";
 import "./gourmet4.css";
 
@@ -67,9 +68,6 @@ type Gourmet4 = {
 /** 食事を終えた結果（`gourmet.ts` の `Dined4`） */
 type Dined4 = { dish: string; star: number; pts: number; max: number; xp: number; first: boolean; item: string };
 
-/** いま出ている問い（口は字だけを返す） */
-type Ask4 = NonNullable<NonNullable<Gourmet4["play"]>["next"]>;
-
 type Props = {
   v: View4;
   busy: boolean;
@@ -84,7 +82,6 @@ const WHY: Record<string, string> = {
   seat: "その席は、いま準備中です",
   gone: "その席に出ている店が変わりました。もう一度選んでください",
   stamina: "スタミナが足りません",
-  limit: "今日はもう遊べません",
   locked: "美食家がまだ開いていません",
 };
 
@@ -92,24 +89,11 @@ const day = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日
 
 export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) {
   const g = (v as View4 & { gourmet?: Gourmet4 }).gourmet;
-  const [picked, setPicked] = useState<number[]>([]);
-  const [hint, setHint] = useState(false);
-  /** 答え合わせを見せている問い（答えた直後） */
-  const [review, setReview] = useState<number | null>(null);
   const [done, setDone] = useState<{ r: Dined4; dish: Dish4 & { intro: string; memory: string } } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const pickedRef = useRef<number[]>([]);
-  const sending = useRef(false);
-  /** 時間が来て送った問い（1問に1度だけ送る） */
-  const fired = useRef<number | null>(null);
-  /** 答え合わせに描く問い（答えたあとは口が次の問いを返すので、答えた問いの字はここに控える） */
-  const reviewQ = useRef<Ask4 | null>(null);
   const barRef = useRef<HTMLSpanElement>(null);
-  pickedRef.current = picked;
 
   const play = g?.play ?? null;
-  const next = play?.next ?? null;
-  const phase = done ? "done" : !play ? "street" : review !== null ? "review" : next ? "ask" : "finish";
   const limit = (g?.sec ?? 0) * 1000;
 
   const send = async (body: Body4): Promise<Res4> => {
@@ -124,31 +108,17 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
     }
   };
 
-  const answer = async () => {
-    if (!next || sending.current) return;
-    sending.current = true;
-    reviewQ.current = next;
-    try {
-      const r = await send({ type: "gourmet.answer", i: next.i, picked: pickedRef.current });
-      if (r.ok) setReview(next.i);
-    } finally {
-      sending.current = false;
-    }
-  };
-
-  useGameClock({
-    running: phase === "ask" && limit > 0,
-    base: 0,
-    onFrame: (t) => {
+  const ask = useAsk4({
+    play,
+    limit,
+    send,
+    onLeft: (left) => {
       const bar = barRef.current;
-      if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - t / limit).toFixed(4)})`;
-      if (t >= limit && next && fired.current !== next.i) {
-        fired.current = next.i;
-        void answer();
-      }
+      if (bar) bar.style.transform = `scaleX(${left.toFixed(4)})`;
     },
-    onHide: () => {},
   });
+  const { q, picked, hint } = ask;
+  const phase = done ? "done" : !play ? "street" : ask.phase;
 
   /* 準備中の席が戻る時刻に、読み直す */
   const due = g?.streets.flatMap((s) => s.seats.map((x) => x.backAt ?? Infinity)).reduce((a, b) => Math.min(a, b), Infinity);
@@ -166,29 +136,15 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
 
   const enter = async (street: string, seat: number, dish: string) => {
     setDone(null);
-    setReview(null);
-    setPicked([]);
-    setHint(false);
     await send({ type: "gourmet.enter", street, seat, dish });
-  };
-
-  const toNext = () => {
-    setReview(null);
-    setPicked([]);
-    setHint(false);
   };
 
   const finish = async () => {
     if (!play) return;
     const dish = play.dish;
     const r = await send({ type: "gourmet.finish" });
-    if (r.ok && r.got?.dined) {
-      setReview(null);
-      setDone({ r: r.got.dined as Dined4, dish });
-    }
+    if (r.ok && r.got?.dined) setDone({ r: r.got.dined as Dined4, dish });
   };
-
-  const toggle = (i: number) => setPicked((xs) => (xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i]));
 
   const head = (
     <p className="lv4-sub gm4-meta">
@@ -206,9 +162,9 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
   }
 
   /* 答え合わせの問い（口が返した、判定の済んだ段。正しい項目の番号は判定のあとにだけ届く） */
-  const step = review !== null ? (play?.steps.find((s) => s.i === review) ?? null) : null;
-  const rq = step && reviewQ.current?.i === step.i ? reviewQ.current : null;
-  const shown = phase === "ask" ? next : null;
+  const step = phase === "review" ? (play?.steps.find((s) => s.i === q?.i) ?? null) : null;
+  const rq = step ? q : null;
+  const shown = phase === "ask" ? q : null;
 
   return (
     <section className="lv4-card gm4" aria-labelledby="gm4-h">
@@ -280,7 +236,7 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
               </div>
               {play && phase !== "done" ? (
                 <span className="gv4-count">
-                  {Math.min(play.total, (review ?? next?.i ?? play.total - 1) + 1)} / {play.total}
+                  {Math.min(play.total, (q?.i ?? play.total - 1) + 1)} / {play.total}
                 </span>
               ) : null}
             </header>
@@ -304,7 +260,7 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
                     return (
                       <li key={i}>
                         <button type="button" className={`gv4-opt ${on ? "is-on" : ""}`} aria-pressed={on}
-                          disabled={busy} onClick={() => toggle(i)}>
+                          disabled={busy} onClick={() => ask.toggle(i)}>
                           <span className="gv4-opt-box" aria-hidden />
                           <span>{t}</span>
                         </button>
@@ -375,19 +331,19 @@ export default function GourmetBench({ v, busy, setBusy, api, setView }: Props) 
               {phase === "ask" ? (
                 <>
                   {!hint ? (
-                    <button type="button" className="gv4-go is-sub" onClick={() => setHint(true)}>
+                    <button type="button" className="gv4-go is-sub" onClick={ask.openHint}>
                       <V4Icon name="bulb" /> ヒント
                     </button>
                   ) : null}
-                  <button type="button" className="gv4-go is-gold" disabled={busy} onClick={() => void answer()}>
+                  <button type="button" className="gv4-go is-gold" disabled={busy} onClick={() => void ask.answer()}>
                     こたえる
                   </button>
                 </>
               ) : null}
               {phase === "review" ? (
                 <button type="button" className="gv4-go is-gold" disabled={busy}
-                  onClick={() => (next ? toNext() : void finish())}>
-                  {next ? "つぎの問題" : "けっかを見る"}
+                  onClick={() => (ask.more ? ask.toNext() : void finish())}>
+                  {ask.more ? "つぎの問題" : "けっかを見る"}
                 </button>
               ) : null}
               {phase === "finish" ? (
