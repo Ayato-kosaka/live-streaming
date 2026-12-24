@@ -42,6 +42,7 @@
  * - **自動で歩く**（いまの G-128）・くらしが読めなかったときの読み直し・低い広い枠のメニューの一言
  */
 
+import Phrase from "@/components/ui/Phrase";
 import "../game.css";
 import "./level4.css";
 import { Ph4 } from "./ui/phrase4";
@@ -82,6 +83,7 @@ import { now4 } from "./clock4";
 import { makeOrder4 } from "./order4";
 import { restNext4 } from "./rest4";
 import { usePress4 } from "./ui/press4";
+import { SignInGo4 } from "./ui/SignInGo4";
 import { LockMark4 } from "./ui/state";
 import { guardTaps4 } from "./ui/tap4";
 import { Sending4, beginSend4 } from "./ui/sending4";
@@ -1893,7 +1895,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
             ) : sheet.lost ? (
               /* 途中で切れた人は、まだログインしているように見えてメニューに入口が出ない。その場で入り直せるようにする */
               <MenuSignIn4
-                lead="もう一度ログインすると、続きから遊べます。"
+                lead={["もう一度ログインすると、", "続きから遊べます。"]}
                 onIn={() => {
                   void reload();
                   goThen();
@@ -1901,22 +1903,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
               />
             ) : (
               <>
-                {/* ログインのボタンは、メニューの上の段の1か所だけ（決定の記録 0101・G-86）。ここからは、押せばそこが開く */}
-                <p className="g-lead">
-                  {[...SIGNIN_PARTS4, "メニューからログインできます。"].map((t) => (
-                    <span key={t} style={{ display: "inline-block" }}>{t}</span>
-                  ))}
-                </p>
-                <button
-                  type="button"
-                  className="u4-btn"
-                  onClick={() => {
-                    setSheet(null);
-                    up.current.setMenuOpen(true);
-                  }}
-                >
-                  メニューを開く
-                </button>
+                <p className="g-lead"><Phrase parts={[...SIGNIN_PARTS4]} /></p>
+                <SignInGo4 />
               </>
             )}
           </div>

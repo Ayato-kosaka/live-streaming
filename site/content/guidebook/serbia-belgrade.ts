@@ -343,7 +343,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
    "title": "要塞から2つの川の合流を眺めたい！",
    "lead": "サヴァ川がドナウ川に注ぐ崖の上の公園",
    "what": "ベオグラード要塞とカレメグダン公園を歩き、崖の上からサヴァ川とドナウ川の合流を見下ろす。紀元前3世紀にケルト人の部族スコルディスキが築いた「シンギドゥヌム」が街の始まり。のちにローマの軍団が、合流点の丘に陣を置いた。要塞をめぐる戦いは100回を超え、壊されるたびに直されてきた。1979年に国の特に重要な文化財になった、街でいちばん人が訪れる名所。",
-   "how": "要塞と公園には24時間、ただで入れる。中に軍事博物館・教会・動物園がある。崖の上からは、合流点と、その先の大戦争島（ヴェリコ・ラトノ島）が見える。",
+   "how": "要塞と公園にはただで入れる。中に軍事博物館・教会・動物園がある。公園は一晩中開いているが、要塞の上の町の門は、0時30分〜4時30分に閉まる（2026年6月から）。崖の上からは、合流点と、その先の大戦争島（ヴェリコ・ラトノ島）が見える。",
    "time": "夕暮れどきの眺めがとくに美しい。",
    "money": "要塞の中の軍事博物館は大人350ディナール。",
    "tip": "観光案内所は、要塞の入口のそばのクネズ・ミハイロ通り56番、市立図書館の中。毎日9〜20時。カレメグダン公園の人混みでは、スリの被害が多い。バッグは体の前に抱える。",
@@ -374,6 +374,11 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "name": "Wikivoyage「Belgrade」",
      "url": "https://en.wikivoyage.org/wiki/Belgrade",
      "seen": "2026-11-22"
+    },
+    {
+     "name": "ベオグラード要塞 公式サイト「見学者へのお知らせ」（2026年6月1日、セルビア語）",
+     "url": "https://www.beogradskatvrdjava.co.rs/obavestenje-za-posetioce-beogradske-tvrdjave/",
+     "seen": "2026-12-24"
     },
     {
      "name": "地球の歩き方「セルビアの基本情報と観光ガイド」",
@@ -721,7 +726,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "入る",
-      "text": "24時間、ただで入れる。中に軍事博物館・教会・動物園がある"
+      "text": "ただで入れる。中に軍事博物館・教会・動物園がある。上の町の門は、0時30分〜4時30分に閉まる"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Kalemegdan+Beograd",
@@ -738,6 +743,11 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Belgrade」",
       "url": "https://en.wikivoyage.org/wiki/Belgrade",
       "seen": "2026-11-22"
+     },
+     {
+      "name": "ベオグラード要塞 公式サイト「見学者へのお知らせ」（2026年6月1日、セルビア語）",
+      "url": "https://www.beogradskatvrdjava.co.rs/obavestenje-za-posetioce-beogradske-tvrdjave/",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -863,7 +873,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.798045,
      "lon": 20.469188
     },
-    "line": "中心から3.2km",
+    "line": "中心から直線で約3.2km",
     "area": "sava"
    },
    {
@@ -1072,7 +1082,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.805105,
      "lon": 20.4707
     },
-    "line": "中心から2.6km",
+    "line": "中心から直線で約2.6km",
     "area": "sava"
    },
    {
@@ -1105,7 +1115,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      },
      {
       "label": "行きかた",
-      "text": "トロリーバス40番か41番"
+      "text": "トロリーバス40番かバス41Aで、停留所「Muzej Jugoslavije」"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Jugoslavije+Beograd",
@@ -1126,6 +1136,16 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-11-22"
      },
      {
+      "name": "busevi.rs「Line 41A」（市の会社とは別の、時刻の案内）",
+      "url": "https://busevi.rs/en/linija-41a",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "busevi.rs「Line 40」",
+      "url": "https://busevi.rs/en/linija-40",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "Wikimedia Commons（ファイルのページ）",
       "url": "https://commons.wikimedia.org/wiki/File:Muzej_Jugoslavije_003.jpg",
       "seen": "2026-11-22"
@@ -1135,7 +1155,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.788019,
      "lon": 20.452314
     },
-    "line": "中心から4km"
+    "line": "中心から直線で約4km"
    },
    {
     "id": "stmark",
@@ -1485,7 +1505,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.849309,
      "lon": 20.411248
     },
-    "line": "中心から4.2km",
+    "line": "中心から直線で約4.2km",
     "area": "zemun"
    },
    {
@@ -1532,7 +1552,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.848124,
      "lon": 20.410728
     },
-    "line": "中心から4.1km",
+    "line": "中心から直線で約4.1km",
     "area": "zemun"
    },
    {
@@ -1576,7 +1596,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 44.784437,
      "lon": 20.381037
     },
-    "line": "中心から6.9km"
+    "line": "中心から直線で約6.9km"
    },
    {
     "id": "msu",
@@ -1839,7 +1859,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 45.252155,
      "lon": 19.863828
     },
-    "line": "中心から66km"
+    "line": "中心から直線で約66km"
    },
    {
     "id": "karlovci",
@@ -1890,7 +1910,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
      "lat": 45.203046,
      "lon": 19.933834
     },
-    "line": "中心から59km"
+    "line": "中心から直線で約59km"
    }
   ],
   "far": [
@@ -4035,7 +4055,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-22",
- "updated": "2026-12-08",
- "hash": "8e20cb5ba6093cd6"
+ "updated": "2026-12-24",
+ "hash": "d9ebda46532ed078"
 }
 /* END GUIDE */;

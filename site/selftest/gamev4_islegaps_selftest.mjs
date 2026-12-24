@@ -48,6 +48,12 @@ const SRC = {
   "walk4.ts": read(join(V4, "walk4.ts")),
   "purse4.tsx": read(join(V4, "purse4.tsx")),
   "signs4.ts": read(join(V4, "signs4.ts")),
+  "game.css": read(join(GAME, "game.css")),
+  "line4.tsx": read(join(V4, "ui", "line4.tsx")),
+  "line4.css": read(join(V4, "ui", "line4.css")),
+  "sending4.tsx": read(join(V4, "ui", "sending4.tsx")),
+  "Tips4.tsx": read(join(V4, "story", "Tips4.tsx")),
+  "Layer4.tsx": read(join(V4, "story", "Layer4.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
   "Menu4.tsx": read(join(V4, "Menu4.tsx")),
   "PlayLayer.tsx": read(join(GAME, "PlayLayer.tsx")),
@@ -77,6 +83,10 @@ const CONTROLS = [
   ["coinfirst", "purse", "purse4.tsx",
     '            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
     '            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
+  /* コインの +N を、上の1行の置き場から外す（同じ段に出る案内鳥の1行の字の上に乗る。記録 #432） */
+  ["overtip", "purse", "purse4.tsx", '<Line4 from="purse">', "<div>"],
+  ["notiproom", "purse", "Tips4.tsx", '<Line4 from="tip">', "<div>"],
+  ["sendover", "purse", "sending4.tsx", '<Line4 from="net">', "<div>"],
   ["nofirst", "dot", "fresh4.ts", "    if (v === undefined || now[id] < v) {", "    if (now[id] < (v ?? 0)) {"],
   ["lvdot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = h.open ? 1 + h.level : 0;"],
   ["dailydot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = (h.open ? 1 : 0) + (v.daily?.tasks ?? []).filter((t) => !t.done).length;"],
@@ -196,6 +206,10 @@ function petLeg(src, { walk }) {
 
 /* ---------------------------------------------------------------- 3. purse */
 
+/** Ver.4 の +N の置き場の決まりが持つ、縦の位置の行 */
+const toastTops = (css) =>
+  css.split(".gi-frame[data-v4] .gm-toast {").slice(1).flatMap((x) => x.slice(0, x.indexOf("}")).split(";").map((l) => l.trim()).filter((l) => l.startsWith("top" + ":")));
+
 function purseLeg(src, { money }) {
   const v = (coins, jewels) => ({ coins, ...(jewels === undefined ? {} : { boost: { jewels: { n: jewels, debt: 0, nextExpiry: null } } }) });
   const p0 = money.purseOf4(v(100, 5));
@@ -221,6 +235,16 @@ function purseLeg(src, { money }) {
     has(isle, "<PurseBand4 purse={purse} />", "Ver.4 の島が +N を描かない"),
     j < 0 || c < 0 || j > c ? "並びがジュエル、コインでない（G-152）" : null,
     has(band, 'role="status" aria-live="polite"', "+N の読み上げの場所が無い"),
+    /* 上の段に出る字どうしが重ならない（記録 #432）。置き場は、案内鳥の1行・小さい写真の下 */
+    toastTops(src["game.css"]).length ? "+N の高さを game.css が決まった数で決める（1行の背に合わせて下がらない）" : null,
+    /* どれも「上の1行の置き場」（`ui/line4.tsx`）に上から順に積む。自分の置き場を持つと、また重なる */
+    has(src["line4.tsx"], 'const ORDER = ["net", "tip", "chip", "purse", "notice"] as const;', "上の1行を積む順に、通信・案内鳥の1行・小さい写真・+N の順で並んでいない"),
+    has(src["line4.css"], ".l4-in { display: flex; flex-direction: column;", "上の1行が、縦に積まれない"),
+    has(band, '<Line4 from="purse">', "+N が、上の1行の置き場に積まれない（案内鳥の1行の字の上に乗る）"),
+    has(src["Tips4.tsx"], '<Line4 from="tip">', "案内鳥の1行が、上の1行の置き場に積まれない"),
+    has(src["Layer4.tsx"], '<Line4 from="chip">', "小さい写真が、上の1行の置き場に積まれない"),
+    has(src["sending4.tsx"], '<Line4 from="net">', "通信の1行が、上の1行の置き場に積まれない"),
+    has(src["line4.css"], '.l4-in[data-line="tip"]:not(:empty) ~ .l4-in[data-line="purse"] { align-items: flex-start; }', "縦持ちで案内鳥の1行の下に出る +N が、主人公の頭に掛かる"),
   );
 }
 

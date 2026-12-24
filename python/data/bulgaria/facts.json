@@ -1,5 +1,5 @@
 {
- "lead": "ソフィアは、ローマ時代の遺跡が地下鉄の改札の真横に転がっている首都です。街の真ん中に温泉が湧き、その蛇口はいまも無料で開放されていて、地元の人がポリタンクを提げて並んでいます。正教会・モスク・シナゴーグ・カトリック聖堂が徒歩数分の中に固まって建っている一角があり、街の人はそこを「寛容のトライアングル」と呼びます。見どころは中心の半径1kmにほぼ全部収まっていて、南を向けば標高2,290mのヴィトシャ山が街の背に立っています。",
+ "lead": "ソフィアは、ローマ時代の遺跡が地下鉄の改札の真横に転がっている首都です。街の真ん中に温泉が湧き、その蛇口は無料で開放されていて、地元の人がポリタンクを提げて並んでいます。正教会・モスク・シナゴーグ・カトリック聖堂が徒歩数分の中に固まって建っている一角があり、街の人はそこを「寛容のトライアングル」と呼びます。見どころは中心の半径1kmにほぼ全部収まっていて、南を向けば標高2,290mのヴィトシャ山が街の背に立っています。",
  "rate_note": "この紙の円換算は 1ユーロ＝177円（2026年11月6日時点の実勢レート）で計算しています。ブルガリアは2026年1月1日にユーロを導入し、レフ（лв）は固定レート 1ユーロ＝1.95583レフ で置き換わりました。古い記事のレフ表示は、このレートで割ればユーロになります。",
  "center": {
   "lat": 42.6967,
@@ -51,7 +51,7 @@
   },
   {
    "title": "寛容のトライアングル",
-   "body": "聖ネデリャ教会（正教）、バーニャ・バシ・モスク（イスラム）、ソフィア・シナゴーグ（ユダヤ教／南東ヨーロッパ最大、1909年開堂）が、歩いて数分の範囲に並んで建っている。この一角は「寛容のトライアングル」と呼ばれ、いまはカトリックの聖ヨシフ大聖堂を足して4つで数えることが多い。見学するときは肌を出しすぎない服装で。",
+   "body": "聖ネデリャ教会（正教）、バーニャ・バシ・モスク（イスラム）、ソフィア・シナゴーグ（ユダヤ教／南東ヨーロッパ最大、1909年開堂）が、歩いて数分の範囲に並んで建っている。この一角は「寛容のトライアングル」と呼ばれ、カトリックの聖ヨシフ大聖堂を足して4つと数えることもある。見学するときは肌を出しすぎない服装で。",
    "src": "https://en.wikipedia.org/wiki/Sofia"
   }
  ],
@@ -59,7 +59,7 @@
   {
    "n": "49",
    "unit": "本",
-   "cap": "市内に湧いている鉱泉・温泉の数。中心の蛇口はいまも無料",
+   "cap": "市内に湧いている鉱泉・温泉の数。中心の蛇口は無料",
    "src": "https://en.wikipedia.org/wiki/Sofia"
   },
   {
@@ -71,7 +71,7 @@
   {
    "n": "0.80",
    "unit": "ユーロ",
-   "cap": "市内交通の1回券（約140円）。地下鉄・トラム・バス共通で、乗り換えもこれ1枚",
+   "cap": "市内交通の1回の運賃（約140円）。カードのタッチなら、30分以内は地下鉄・トラム・バスを乗り継げる",
    "src": "https://www.metrosofia.com/en/sofia-airport"
   },
   {
@@ -119,22 +119,22 @@
   },
   {
    "title": "両替・カード",
-   "body": "ユーロ圏なので、日本からユーロ現金を持って行くか、現地ATMで引き出すのがふつう。カードはよく通り、地下鉄の改札もタッチ決済で直接入れる。同じカードで1日に何回乗っても上限2.00ユーロ（約350円）で止まる、とする案内が複数あるが、公式の告知としては確認できていないので現地で確かめたい。小さな食堂・市場・公衆トイレでは現金が要る場面がある。",
+   "body": "ユーロ圏なので、日本からユーロの現金を持って行くか、現地のATMで引き出すのがふつう。カードはよく通り、地下鉄の改札にもタッチ決済で直接入れる。小さな食堂・市場・公衆トイレでは現金が要る場面がある。",
    "src": "https://metroeasy.com/sofia-metro.html"
   },
   {
    "title": "手数料無料のATM",
-   "body": "あやとは UniCredit Bulbank の ATM で、Wise のカードから手数料なしで下ろせた（2026年11月の実測）。Euronet の ATM は避ける——両替のレートで1〜1.5割持っていかれる。どの ATM でも、画面に「自分の通貨で請求しますか」と出たら必ず「ユーロで」を選ぶ。その場の両替（DCC）はレートが悪い。銀行の名前が出ている ATM を選ぶのが基本。",
+   "body": "Euronet の ATM は避ける——両替のレートで1〜1.5割持っていかれる。どの ATM でも、画面に「自分の通貨で請求しますか」と出たら必ず「ユーロで」を選ぶ。その場の両替（DCC）はレートが悪い。銀行の名前が出ている ATM を選ぶのが基本。",
    "src": "https://wise.com/gb/blog/atms-in-bulgaria"
   },
   {
    "title": "物価の目安",
-   "body": "クラウドソースの物価データ（2026年11月20日更新）で、安い店の食事1人15ユーロ（約2,700円）、中級店の2人前菜〜デザート60ユーロ（約10,600円）、生ビール1パイント3.50ユーロ（約620円）、カプチーノ3.24ユーロ（約570円）、レストランの水（小瓶）1.53ユーロ（約270円）。あくまで投稿の平均で、同じページのコメント欄には「実際はもっと高い」という書き込みもある。",
+   "body": "クラウドソースの物価データ（2026年12月14日更新）で、安い店の食事1人15ユーロ（約2,700円）、中級店の2人前菜〜デザート60ユーロ（約10,600円）、生ビール1パイント3.50ユーロ（約620円）、カプチーノ3.24ユーロ（約570円）、レストランの水（小瓶）1.51ユーロ（約270円）。あくまで投稿の平均で、同じページのコメント欄には「実際はもっと高い」という書き込みもある。",
    "src": "https://www.numbeo.com/cost-of-living/in/Sofia"
   },
   {
    "title": "いちばん安いスーパー",
-   "body": "ディスカウント系は Lidl・Kaufland・Billa の3つで、どれも中心部にある。あやとは Lidl を使った（2026年11月）。どれがいちばん安いかは出どころによって割れていて、Kaufland をいちばん安いとするガイドもあれば、Lidl のほうが少し高いとするものもある。野菜と果物だけは、スーパーより青空市場（女性市場）のほうが安い、というのはどの出どころも一致している。Fantastico と小さな専門店は、輸入ものとオーガニックで2〜4割高い。",
+   "body": "ディスカウント系は Lidl・Kaufland・Billa の3つで、どれも中心部にある。どれがいちばん安いかは出どころによって割れていて、Kaufland をいちばん安いとするガイドもあれば、Lidl のほうが少し高いとするものもある。野菜と果物だけは、スーパーより青空市場（女性市場）のほうが安い、というのはどの出どころも一致している。Fantastico と小さな専門店は、輸入ものとオーガニックで2〜4割高い。",
    "src": "https://internationalsupermarketnews.com/europes-cheapest-supermarkets-in-2025-a-country-by-country-comparison/"
   },
   {
@@ -144,12 +144,12 @@
   },
   {
    "title": "市内の移動",
-   "body": "地下鉄・トラム・バス・トロリーバスが同じ1回券0.80ユーロ（約140円）で、地下鉄は券1枚で全路線を乗り換えられる。1日券2.00ユーロ（約350円）、24時間券3.00ユーロ（約530円）、72時間券7.60ユーロ（約1,340円）。見どころのほとんどは徒歩圏に固まっているので、実際には歩きとトラムで足りる。路面電車は古い車両が残っていて、それ自体が名物。",
-   "src": "https://www.novinite.com/articles/236189/Public+Transport+in+Sofia%3A+Tickets+Now+%E2%82%AC0.80%2C+Annual+Pass+%E2%82%AC185"
+   "body": "券売機と窓口で買う地下鉄の1回券は0.80ユーロ（約140円）で、トラムやバスには乗り継げない。銀行カードを改札か車内の機械にタッチしても0.80ユーロ（約140円）で、こちらは最初のタッチから30分以内なら地下鉄・トラム・バスを乗り継げる（乗るたびに同じカードを当てる）。60分まで乗り継げる券は1.10ユーロ（約190円）。1日券2.00ユーロ（約350円）、24時間券3.00ユーロ（約530円）、72時間券7.60ユーロ（約1,350円）は、交通カード（Sofia City Card か Ultralight）に入れて使う。夜の便にも使えるのは、24時間券と72時間券。見どころのほとんどは徒歩圏に固まっているので、歩きとトラムで足りる。路面電車は古い車両が残っていて、それ自体が名物。",
+   "src": "https://www.metropolitan.bg/en/information-for-citizens/trip-cards-sofia-metro"
   },
   {
    "title": "空港から市内",
-   "body": "地下鉄M4の「Sofia Airport」駅がターミナル2の建物のすぐ横にあり、中心まで約20分・0.80ユーロ（約140円）。始発は平日5:26、終電23:49（土日祝は5:27〜23:33）。この時間外はタクシーになる。空港の到着ロビーにはOK Supertransのカウンターがあるが、名前の似た業者が高額を取る話があるので、カウンター経由かBolt等の配車アプリにする。",
+   "body": "地下鉄M4の「Sofia Airport」駅がターミナル2の建物のすぐ横にあり、中心まで約20分・0.80ユーロ（約140円）。改札はカードのタッチで入れる。ターミナル1に着いたら、無料のシャトルバスでターミナル2へ。始発は平日5:26・終電23:49、土日祝は5:27〜23:33。地下鉄の無い夜は、夜行バスのN4がターミナル2と1を通り、中心のバッテンベルク広場で止まる（2025年7月の発表では1時間おき）。タクシーは名前の似た業者が高額を取る話があるので、到着ロビーの OK Supertrans のカウンターか、Bolt などの配車アプリで。",
    "src": "https://www.metrosofia.com/en/sofia-airport"
   },
   {
@@ -159,17 +159,27 @@
   },
   {
    "title": "治安",
-   "body": "全体としては落ち着いている。都市部でスリなどの軽犯罪があり、近寄らないほうがよい区画もある、という程度の注意で足りる。夜の中心部は人通りがあり、歩ける。緊急時の番号はEU共通の112。",
-   "src": "https://ca-voir.com/bulgaria-tourism-featured-jp/"
+   "body": "外務省の危険情報は出ていない（2026年12月24日）。日本人の被害でいちばん多いのは、スリと置き引き。バスやトラムの車内と教会などの観光地で数人に囲まれてバッグから、繁華街で背中のリュックから、レストランで椅子に掛けたバッグから、駅の券売機で買うあいだに足もとの荷物から盗られる。",
+   "src": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html"
+  },
+  {
+   "title": "流しのタクシーと夜の街",
+   "body": "流しのタクシーでは、空港と中心部で法外な額の請求がある。深夜の国立文化宮殿（NDK）のまわりと中心部の公園には麻薬の売人が集まるので、近寄らない。",
+   "src": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html"
+  },
+  {
+   "title": "緊急の番号",
+   "body": "警察・救急・消防は、どれも 112。",
+   "src": "https://www.gov.uk/foreign-travel-advice/bulgaria/getting-help"
   },
   {
    "title": "旅行者として気をつける法律",
-   "body": "夜に騒ぐと警察が来る。酔って騒ぐ・大声・公共の場での立ち小便は、その場で逮捕か罰金になりうる（英国と豪州の渡航情報が、どちらも名指しで書いている）。屋内の公共の場は2012年から全面禁煙で、飲食店・バー・公共交通・ホテルすべてが対象。顔を覆うもの（目出し帽・ニカブ）は公共の場で違法で、罰金がある。街によっては路上での飲酒そのものが条例で禁止され罰金になる（プロヴディフ・ルセ）。緊急は 112。",
+   "body": "夜に騒ぐと警察が来る。酔って騒ぐ・大声・公共の場での立ち小便は、その場で逮捕か罰金になりうる（英国と豪州の渡航情報が、どちらも名指しで書いている）。屋内の公共の場は2012年から全面禁煙で、飲食店・バー・公共交通・ホテルすべてが対象。顔を覆うもの（目出し帽・ニカブ）は公共の場で違法で、罰金がある。街によっては路上での飲酒そのものが条例で禁止され罰金になる（プロヴディフ・ルセ）。",
    "src": "https://www.gov.uk/foreign-travel-advice/bulgaria/safety-and-security"
   },
   {
    "title": "水道水",
-   "body": "ソフィアの水道水は飲める。水道会社は年8,000検体・14万件超の検査をしていると公表していて、EUでも上位の水質とする報道もある。ただし、これらは事業者側の発信が中心。気になるなら瓶の水を買えばよいが、街なかの飲用の水飲み場も使われている。中心部には温泉の蛇口が別にあり、そちらは無料で飲める（熱いので、持ち帰って冷ます人が多い）。",
+   "body": "外務省は、老朽化した水道管が多いとして、水道水を飲むのを勧めていない（2026年4月23日更新）。一方、水道会社は検査を重ねていて重金属は出ていないとし、EUの中でも上位の水質だと報じられた（2018年6月）。飲むのは瓶の水で。水道水を飲むなら、沸かしてから。中心部の温泉の蛇口は水道とは別で、無料で汲める。",
    "src": "https://www.bnt.bg/en/a/quality-of-drinking-water-of-sofia-among-the-highest-in-the-eu"
   },
   {
@@ -179,7 +189,7 @@
   },
   {
    "title": "電源とプラグ",
-   "body": "230V、プラグはCタイプとFタイプ（丸ピン2本）。日本の100V機器はそのままでは使えないので、変換プラグと、必要なら変圧器を持つ。配信機材は入力電圧の表示（100-240V）を出発前に確認しておく。",
+   "body": "230V、プラグはCタイプとFタイプ（丸ピン2本）。日本の100V機器はそのままでは使えないので、変換プラグと、必要なら変圧器を持つ。充電器は、入力電圧の表示（100-240V）を出発前に確かめる。",
    "src": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
   },
   {
@@ -194,8 +204,8 @@
   },
   {
    "title": "ビザ",
-   "body": "日本からの観光はビザ不要。180日のうち最大90日まで滞在できる。入国後の滞在登録は宿がやってくれる。",
-   "src": "https://ca-voir.com/bulgaria-tourism-featured-jp/"
+   "body": "日本からの観光は、90日以内ならビザ不要。シェンゲン圏なので、180日のうち最大90日を、圏内のほかの国の日数と合わせて数える。パスポートは、出国する予定の日から3か月以上残っていて、10年以内に発行されたもの。初めて圏内に入る国境では、EES（出入域システム）の顔写真と指紋の登録がある。前もっての手続きは要らない。",
+   "src": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html"
   }
  ],
  "spots": [
@@ -252,11 +262,11 @@
    "rank": 1,
    "lat": 42.699367,
    "lon": 23.323681,
-   "what": "1913年築、マヨリカ焼のタイルで飾られた旧公衆浴場。いまは浴場としては営業しておらず、建物がソフィア歴史博物館になっている。見どころは建物そのものと、横に並ぶ温泉の蛇口。地元の人がポリタンクを持って列を作り、無料で汲んでいく。",
-   "how": "蛇口は無料で、いつでも湯が出ている。博物館は火〜日の10:00〜18:00、月曜休みとする案内が複数ある。",
+   "what": "1913年築、マヨリカ焼のタイルで飾られた旧公衆浴場。浴場としては営業しておらず、建物がソフィア歴史博物館になっている。見どころは建物そのものと、横に並ぶ温泉の蛇口。地元の人がポリタンクを持って列を作り、無料で汲んでいく。",
+   "how": "無料の蛇口は3か所。中央市場のそばのイスカル通り、バーニャ・バシ・モスクの入口の左、浴場の建物の正面。博物館は火〜日の10:00〜18:00、月曜休みとする案内が複数ある。",
    "walk": "中心から徒歩5〜6分（約350m）",
    "stay": "蛇口だけなら10分、博物館を入れて1時間30分",
-   "advice": "月曜は博物館が閉まる（蛇口は開いている）。湯はかなり熱いので、空のペットボトルで汲んで冷ましてから飲む人が多い。",
+   "advice": "月曜は博物館が閉まる（蛇口は開いている）。湯はかなり熱い。汲んでみるなら、空のペットボトルを持っていく。",
    "src": "https://audiala.com/en/bulgaria/sofia/regional-history-museum---sofia"
   },
   {
@@ -388,7 +398,7 @@
    "lat": 42.697833,
    "lon": 23.322139,
    "what": "14世紀の小さな教会。地下鉄セルディカ駅のコンコースから階段を上がった、地面より一段低い位置にぽつんと建っている。中は石の箱のようで、フレスコがよく残っている。オスマン期に目立たないよう低く作られたとされる。",
-   "how": "入口は地下通路の側。有料（小額）。",
+   "how": "入口は地下通路の側。",
    "walk": "中心から徒歩2分（約140m）",
    "stay": "15分",
    "advice": "地上からは見落としやすい。地下通路の側から入る。中は狭く、団体が入ると数分待つ。",
@@ -451,8 +461,8 @@
    "how": "庭園は自由。劇場内部は公演チケットか、ガイド見学で。",
    "walk": "中心から徒歩8分（約500m）",
    "stay": "20分（公演を観るなら2〜3時間）",
-   "advice": "毎年11月中旬ごろから、この市庭園にドイツ・クリスマスマーケットが立つ。滞在が重なれば、ここが夜のいちばんの行き先になる。",
-   "src": "https://sofiaglobe.com/?p=125427"
+   "advice": "毎年11月中旬〜12月下旬は、この市庭園にドイツ・クリスマスマーケットが立つ（2026年は11月14日〜12月21日）。",
+   "src": "https://sofiaglobe.com/2026/11/09/german-christmas-market-in-sofias-city-garden-to-open-on-november-14/"
   },
   {
    "name": "国立文化宮殿（NDK）",
@@ -466,7 +476,7 @@
    "how": "広場は自由。市内中心から歩ける。",
    "walk": "中心から徒歩20分（約1.3km）",
    "stay": "30分",
-   "advice": "建物の中は催しがないと閑散としている。目的は外観と広場なので、日が落ちる前に。ヴィトシャ大通りを南へ歩いていけば必ず着く。",
+   "advice": "建物の中は催しがないと閑散としている。目的は外観と広場なので、日が落ちる前に。ヴィトシャ大通りを南へ歩いた突き当たり。冬は、前の公園に屋台とスケート場の並ぶ Sofia Christmas Fest が立つ（2026年は11月20日〜12月28日）。",
    "src": "https://en.wikipedia.org/wiki/National_Palace_of_Culture"
   },
   {
@@ -523,11 +533,11 @@
    "lat": 42.134379,
    "lon": 23.339551,
    "what": "世界遺産。山あいに建つ、縞模様のアーチと極彩色のフレスコで埋まった中庭を持つブルガリア最大の修道院。",
-   "how": "ソフィアから片道およそ2時間。日帰りツアーか、バス＋乗り継ぎ。",
-   "walk": "中心から南へ約120km。車・バスで片道2時間",
+   "how": "修道院まで行く路線バスは無い。ソフィアからは、日帰りツアーかシャトルバス（片道2〜3時間）。FlixBus の停留所も修道院にある。自力なら、ブラゴエヴグラトまでバスで行き、そこからタクシー。",
+   "walk": "中心から南へ約120km",
    "stay": "現地で2〜3時間（移動を含めて丸1日）",
-   "advice": "1日がかりになるので、他の予定と同じ日に入れない。冬は山道の天候に左右される。内部は撮影が制限され、肌を出した服装では入れない。",
-   "src": "https://www.wikidata.org/wiki/Q207945"
+   "advice": "本堂は6:30から開き、秋から復活祭までは17:00、春から秋は19:00ごろに閉まる。展示は8:30〜16:30（教会歴史博物館は夏だけ19:30まで）。冬は山道の天候に左右される。内部は撮影が制限され、肌を出した服装では入れない。",
+   "src": "https://rilskimanastir.org/bg/kak-da-stignem/"
   }
  ],
  "food": [
@@ -550,7 +560,7 @@
    "rank": 1,
    "what": "薄いパイ生地に白チーズと卵を挟んで焼いた、朝の定番。長ネギ入り、かぼちゃ入り（тиквеник）などがある。これに後述のボザを合わせるのが地元の朝食。",
    "where": "ペカルナ（пекарна＝パン屋）ならどこでも。ソフィアでは Rainbow Factory、Furna、ヴィトシャ大通り近くの Sweet and Salty が名前を挙げられる。朝の焼きたてを狙う。",
-   "price": "パン屋で1〜2ユーロ（約180〜350円）。取材記事（ユーロ導入前）は1.2レフ＝約0.6ユーロなので、いまは上がっている",
+   "price": "パン屋で1〜2ユーロ（約180〜350円）。大聖堂のまわりなど観光客の多い所では3〜4ユーロ（約530〜700円）",
    "src": "https://authenticfoodquest.com/best-sofia-food-bulgaria/"
   },
   {
@@ -605,7 +615,7 @@
    "rank": 2,
    "what": "伝統的な丸い陶器の器で煮込み、オーブンで焼いた料理の総称。ひき肉・ベーコン・じゃがいもを煮て卵を落としたものなど。日本の土鍋料理に近い。",
    "where": "メハナ（механа）の定番。煮込みはメハナ、焼き物はスカラ専門店、と覚えておくと外さない。",
-   "price": "いまのメハナでは8〜13ユーロ（約1,400〜2,300円）。取材記事（ユーロ導入前）は8〜10レフ＝約4〜5ユーロ",
+   "price": "メハナでは8〜13ユーロ（約1,400〜2,300円）。取材記事（ユーロ導入前）は8〜10レフ＝約4〜5ユーロ",
    "src": "https://ca-voir.com/bulgarian-food-jp/"
   },
   {
@@ -805,7 +815,7 @@
   {
    "what": "トロヤン焼きの陶器",
    "cyr": "троянска керамика",
-   "why": "中部の町トロヤンの伝統の陶器。土地の粘土から育った焼き物で、いまは手作りの品が土産として売られている。マグや小皿なら手荷物に入る。",
+   "why": "中部の町トロヤンの伝統の陶器。土地の粘土から育った焼き物で、手作りの品が土産として売られている。マグや小皿なら手荷物に入る。",
    "where": "土産物屋、工芸品の店。",
    "price": "マグ・小皿で5〜15ユーロ（約900〜2,700円）",
    "src": "https://en.wikipedia.org/wiki/Troyan"
@@ -862,9 +872,15 @@
  "events": [
   {
    "what": "ドイツ・クリスマスマーケット（ソフィア市庭園）",
-   "when": "毎年11月中旬〜12月下旬",
-   "body": "イヴァン・ヴァゾフ国立劇場前の市庭園（アレクサンダル・バッテンベルク広場）に立つクリスマスマーケット。前年は11月14日に開き、12月21日まで、15回目の開催だった。木の小屋が並び、ホットワインとソーセージが出る。11月の滞在と重なる可能性がいちばん高い行事。開く日は毎年動くので、現地の告知を確かめる。",
-   "src": "https://sofiaglobe.com/?p=125427"
+   "when": "毎年11月中旬〜12月下旬。2026年は11月14日〜12月21日",
+   "body": "イヴァン・ヴァゾフ国立劇場の前の市庭園に立つ、2011年に始まった、街でいちばん古いクリスマスマーケット。ホットワインと食べもの、手仕事の品、子どもの遊びがある。始まる日は年で動く。",
+   "src": "https://sofiaglobe.com/2026/11/09/german-christmas-market-in-sofias-city-garden-to-open-on-november-14/"
+  },
+  {
+   "what": "Sofia Christmas Fest（国立文化宮殿の前）",
+   "when": "2026年は11月20日〜12月28日",
+   "body": "国立文化宮殿（NDK）の前の公園に、屋台の並ぶ市・スケート場・メリーゴーランドが立つ、冬の催し。毎日11時から22時まで。2026年で5回目。スケート場は45分ずつの入れ替えで、靴も借りられる。",
+   "src": "https://sofiachristmasfest.bg/"
   },
   {
    "what": "バーバ・マルタとマルテニツァ",
@@ -1052,10 +1068,12 @@
   "https://bg.wikipedia.org/wiki/%D0%A8%D0%B5%D0%B2%D0%B8%D1%86%D0%B0": "2026-11-23",
   "https://bg.wikipedia.org/wiki/%D0%A8%D0%BA%D0%B5%D0%BC%D0%B1%D0%B5_%D1%87%D0%BE%D1%80%D0%B1%D0%B0": "2026-11-23",
   "https://bg.wikipedia.org/wiki/%D0%A8%D0%BE%D0%BF%D1%81%D0%BA%D0%B0_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%B0": "2026-11-23",
+  "https://bnrnews.bg/en/post/136995/sofia-municipality-launches-night-bus-service-from-airport-to-city-centre": "2026-12-24",
   "https://bnrnews.bg/en/post/387631/sofias-city-garden-hosts-the-traditional-german-christmas-market": "2026-11-23",
   "https://bnrnews.bg/en/post/408705/increase-in-price-of-taxi-services-in-sofia": "2026-11-23",
-  "https://boyanachurch.info/en/visitors-information-en/": "2026-11-23",
+  "https://boyanachurch.info/en/visitors-information-en/": "2026-12-24",
   "https://ca-voir.com/bulgarian-food-jp/": "2026-11-23",
+  "https://council.sofia.bg/documents/d/guest/soa25-vk08-5390-kuzmov": "2026-12-24",
   "https://en.wikipedia.org/wiki/Banya_Bashi_Mosque": "2026-11-23",
   "https://en.wikipedia.org/wiki/Bulgarian_cuisine": "2026-11-23",
   "https://en.wikipedia.org/wiki/Bulgarian_yogurt": "2026-11-23",
@@ -1064,6 +1082,7 @@
   "https://en.wikipedia.org/wiki/Martenitsa": "2026-11-23",
   "https://en.wikipedia.org/wiki/National_Palace_of_Culture": "2026-11-23",
   "https://en.wikipedia.org/wiki/Public_holidays_in_Bulgaria": "2026-11-23",
+  "https://en.wikipedia.org/wiki/Rila_Monastery": "2026-12-24",
   "https://en.wikipedia.org/wiki/Rose_Festival,_Bulgaria": "2026-11-23",
   "https://en.wikipedia.org/wiki/Saint_Alexander_Nevsky_Cathedral,_Sofia": "2026-11-23",
   "https://en.wikipedia.org/wiki/Saint_Nedelya_Cathedral,_Sofia": "2026-11-23",
@@ -1072,36 +1091,55 @@
   "https://en.wikipedia.org/wiki/Troyan": "2026-11-23",
   "https://en.wikipedia.org/wiki/Vitosha_Boulevard": "2026-11-23",
   "https://freesofiatour.com/blog/how-to-get-to-vitosha-mountain/": "2026-11-23",
-  "https://historymuseum.org/en/prices-and-working-time/": "2026-11-23",
+  "https://global.flixbus.com/bus-routes/bus-skopje-sofia": "2026-12-24",
+  "https://global.flixbus.com/bus-routes/bus-sofia-bucharest": "2026-12-24",
+  "https://global.flixbus.com/bus/rila-monastery": "2026-12-24",
+  "https://historymuseum.org/en/prices-and-working-time/": "2026-12-24",
   "https://internationalsupermarketnews.com/europes-cheapest-supermarkets-in-2025-a-country-by-country-comparison/": "2026-11-23",
   "https://inyourpocket.com/Bulgaria/sofia/venues/embassy-of-japan": "2026-11-23",
   "https://metroeasy.com/sofia-metro.html": "2026-11-23",
   "https://naim.bg/en/content/category/300/80/": "2026-11-23",
-  "https://nationalgallery.bg/visiting/museum-of-christian-art/": "2026-11-23",
+  "https://nationalgallery.bg/visiting/museum-of-christian-art/": "2026-12-24",
   "https://nationaltheatre.bg/bg/buy-now/preferencialni-ceni": "2026-11-23",
   "https://ndk.bg/": "2026-11-23",
+  "https://rilskimanastir.org/bg/kak-da-stignem/": "2026-12-24",
+  "https://rilskimanastir.org/bg/museums/": "2026-12-24",
+  "https://rilskimanastir.org/bg/museums/ikonna-galeriia/": "2026-12-24",
+  "https://rilskimanastir.org/bg/museums/khrel-ova-kula/": "2026-12-24",
+  "https://rilskimanastir.org/bg/museums/tc-rkovno-istoricheski-muzei/": "2026-12-24",
+  "https://rilskimanastir.org/bg/za-kontakt/": "2026-12-24",
+  "https://sofiachristmasfest.bg/": "2026-12-24",
+  "https://sofiaglobe.com/2026/11/09/german-christmas-market-in-sofias-city-garden-to-open-on-november-14/": "2026-12-24",
   "https://sofiaglobe.com/?p=125427": "2026-11-23",
   "https://sofiahistorymuseum.bg/images/pdf/akbg.pdf": "2026-11-23",
   "https://sofiahistorymuseum.bg/images/pdf/mbg.pdf": "2026-11-23",
   "https://sofiahistorymuseum.bg/images/pdf/stsbg.pdf": "2026-11-23",
   "https://trade.ec.europa.eu/access-to-markets/en/news/bulgaria-adopts-euro-1-january-2026": "2026-11-23",
   "https://www.across-magazine.com/revitalization-how-kaufland-is-developing-a-market-hall-into-the-new-tourism-magnet-of-sofia/": "2026-11-23",
+  "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_171.html": "2026-12-24",
+  "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html": "2026-12-24",
+  "https://www.bnt.bg/en/a/quality-of-drinking-water-of-sofia-among-the-highest-in-the-eu": "2026-12-24",
+  "https://www.bookaway.com/routes/bulgaria/sofia-to-rila-monastery": "2026-12-24",
   "https://www.bta.bg/bg/museums/1132067-muzey-na-rilskata-sveta-obitel-rilski-manastir": "2026-11-23",
+  "https://www.gov.uk/foreign-travel-advice/bulgaria/getting-help": "2026-12-24",
   "https://www.gov.uk/foreign-travel-advice/bulgaria/safety-and-security": "2026-11-23",
-  "https://www.inyourpocket.com/bulgaria/sofia/articles/our-top-5-gifts-to-bring-back-from-bulgaria": "2026-11-23",
+  "https://www.hostelworld.com/hostels/europe/bulgaria/sofia/": "2026-12-24",
+  "https://www.inyourpocket.com/bulgaria/sofia/articles/our-top-5-gifts-to-bring-back-from-bulgaria": "2026-12-24",
   "https://www.inyourpocket.com/bulgaria/sofia/articles/top-annual-festivals-in-bulgaria": "2026-11-23",
   "https://www.inyourpocket.com/sofia/presidency_77212v": "2026-11-23",
   "https://www.maff.go.jp/aqs/tetuzuki/product/aq2.html": "2026-11-23",
   "https://www.meiji.co.jp/corporate/pressrelease/2022/0420_01/index.html": "2026-11-23",
-  "https://www.metrosofia.com/en/sofia-airport": "2026-11-23",
+  "https://www.metropolitan.bg/en/information-for-citizens/trip-cards-sofia-metro": "2026-12-24",
+  "https://www.metrosofia.com/en/sofia-airport": "2026-12-24",
   "https://www.mofa.go.jp/mofaj/annai/zaigai/list/europe/bulgaria.html": "2026-11-23",
   "https://www.novinite.com/articles/226204/Sofia+Mayor+Reveals+Funding+Options+for+Vitosha+Lifts+Modernization+Project": "2026-11-23",
   "https://www.novinite.com/articles/236189/Public+Transport+in+Sofia%3A+Tickets+Now+%E2%82%AC0.80%2C+Annual+Pass+%E2%82%AC185": "2026-11-23",
-  "https://www.numbeo.com/cost-of-living/in/Sofia": "2026-11-23",
+  "https://www.numbeo.com/cost-of-living/in/Sofia": "2026-12-24",
+  "https://www.obilet.com/bg/bus-ticket/sofia-rila_monastery": "2026-12-24",
   "https://www.openstreetmap.org/?mlat=42.696398&mlon=23.324578": "2026-11-23",
   "https://www.openstreetmap.org/?mlat=42.698457&mlon=23.322083": "2026-11-23",
   "https://www.rexby.com/planinkabg/t/things-to-know-before-visiting-bulgaria-1": "2026-11-23",
-  "https://www.sofia-escape.com/guides/banitsa-and-street-food/": "2026-11-23",
+  "https://www.sofia-escape.com/guides/banitsa-and-street-food/": "2026-12-24",
   "https://www.sofiasynagogue.com/en/events/a-new-cultural-experience-in-the-heart-of-sofia-interactive-audio-guide-at-the-sofia-synagogue/": "2026-11-23",
   "https://www.wikidata.org/wiki/Q1766560": "2026-11-23",
   "https://www.wikidata.org/wiki/Q207945": "2026-11-23",

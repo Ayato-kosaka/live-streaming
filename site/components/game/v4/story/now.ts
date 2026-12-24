@@ -691,7 +691,7 @@ export function veilAim(v: VeilLead, here: AimHere, done: readonly string[] = []
 
 /**
  * 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities` と `trips`。`open` は持っていて、旅歩きのレベルも届いて
- * いる街。`trips` は待っている荷物）
+ * いる街。`trips` は待っている荷物・`slots` は同時に待てる数）
  */
 export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null; slots?: number };
 
@@ -906,6 +906,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number, done: reado
       return tired("photo");
     case "k77:dispatch":
     case "k77:dispatch2":
+    case "play:dispatch":
       return away();
     case "k77:eat":
       return v.bag && !v.bag.items.some((x) => x.tab === "dish" && x.n > 0) ? { step: "k77:cook", why: "食べる料理が、手もとにありません" } : null;

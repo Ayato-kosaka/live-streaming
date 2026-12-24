@@ -121,13 +121,23 @@ export function Credit({ pic, of }: { pic?: Pic; of: string }) {
   );
 }
 
+/** 「つ」で数える数。**10 からは「個」**（「10つ」とは言わない） */
+export const tsu = (n: number) => (n < 10 ? `${n}つ` : `${n}個`);
+
+/**
+ * 現地の字の横に添える読み（ローマ字／かな）。**現地の字と同じ字は出さない**——ラテン文字の国はローマ字が現地の字そのもので、
+ * 同じ字が2回並んでいた（材料の `roman` に現地の字が入っている品も同じ。2026-12-24 バトゥミ）
+ */
+export const readingOf = (l: Local) => [l.roman, l.kana].filter((x) => x && x !== l.text).join("／");
+
 /** 現地のつづり。`lang` を付ける（読み上げが現地の読みになる） */
 export function LocalName({ l, full }: { l?: Local; full?: boolean }) {
   if (!l) return null;
+  const reading = full ? readingOf(l) : "";
   return (
     <span className="gb-local">
       <span lang={l.lang}>{l.text}</span>
-      {full && (l.roman || l.kana) && <i>{[l.roman, l.kana].filter(Boolean).join("／")}</i>}
+      {reading && <i>{reading}</i>}
     </span>
   );
 }

@@ -85,8 +85,42 @@ SRC = {
     "loud": ("トビリシ(グルジア)観光:見どころ・やること25選（2026年11月16日更新）", "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/"),
     "mofa": ("外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
              "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html"),
-    "nbg": ("ジョージア国立銀行の為替レート（2026年12月10日）", "https://nbg.gov.ge/en/monetary-policy/currency"),
+    "nbg": ("ジョージア国立銀行の為替レート（2026年12月24日）", "https://nbg.gov.ge/en/monetary-policy/currency"),
+    "mfage": ("ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+              "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod"),
+    "gemfa": ("ジョージア外務省（在スロベニア大使館）「Travel insurance」", "https://slovenia.mfa.gov.ge/en/samogzauro_dazgveva"),
+    "apt": ("トビリシ国際空港（公式）「Bus」", "https://www.tbilisiairport.com/en-EN/bus/page/bus"),
+    "wltr": ("wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）", "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/"),
+    "wlday": ("wander-lush「15 Best Day Trips from Tbilisi」（2026年10月17日更新）", "https://wander-lush.org/best-day-trips-from-tbilisi-georgia/"),
+    "wlsig": ("wander-lush「How to Travel From Tbilisi to Sighnaghi or Telavi in 2026」（2026年7月20日更新）", "https://wander-lush.org/tbilisi-to-sighnaghi-telavi/"),
+    "wlkaz": ("wander-lush「How to Travel From Tbilisi to Kazbegi in 2026」（2026年9月26日更新）", "https://wander-lush.org/tbilisi-to-kazbegi/"),
+    "wlbath": ("wander-lush「Tbilisi Sulfur Baths Guide」（2026年2月18日更新）", "https://wander-lush.org/tbilisi-georgia-gulos-thermal-spa-bath-blog-review/"),
+    "skpr": ("Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）", "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/"),
+    "skcab": ("Sakhva Travel「Tbilisi Cable Car」（2026年9月17日更新）", "https://sakhva-travel.com/en/blog/tbilisi-cable-car/"),
+    "skbot": ("Sakhva Travel「Tbilisi Botanical Garden 2026」（2026年9月17日更新）", "https://sakhva-travel.com/en/blog/botanical-garden-tbilisi/"),
+    "mdnar": ("Madloba「Narikala Fortress」（2026年12月19日時点の案内）", "https://madloba.info/en/tbilisi/castles/narikala-fortress"),
+    "tlnar": ("TripLinkHub「Narikala Fortress」", "https://www.triplinkhub.com/en/georgia/tbilisi/places/narikala-fortress"),
+    "mddry": ("Madloba「The Dry Bridge flea market in Tbilisi」（2026年10月3日に確認の案内）", "https://madloba.info/en/faq/shopping-and-souvenirs/dry-bridge-flea-market/"),
+    "wldry": ("wander-lush「Dry Bridge Market」（2023年1月26日更新）", "https://wander-lush.org/dry-bridge-market-tbilisi-flea-market/"),
+    "mdfun": ("Madloba「Tbilisi funicular」（2026年10月3日に確認の案内）", "https://madloba.info/en/faq/sights-and-tours/tbilisi-funicular/"),
+    "visas": ("VisasNews「A Long Weekend in Tbilisi」（2026年9月28日）",
+              "https://visasnews.com/en/a-long-weekend-in-tbilisi-for-a-relaxed-two-or-three-day-city-break/"),
+    "law": ("ジョージアの法令集「労働法典」30条（祝日）", "https://matsne.gov.ge/en/document/view/1155567"),
+    "hol27": ("PB Services「Georgia’s 2027 Working Calendar」（2026年12月17日更新）", "https://pbservices.ge/blog/georgias-2027-working-calendar/"),
 }
+# 2026-12-24 に開き直した出どころの、見た日（ほかは SEEN のまま）
+SEEN_AT = {k: "2026-12-24" for k in (
+    "nbg", "mofa", "loud", "mfage", "gemfa", "apt", "wltr", "wlday", "wlsig", "wlkaz", "wlbath", "skpr", "skcab", "skbot",
+    "mdnar", "tlnar", "mddry", "wldry", "mdfun", "visas", "law", "hol27")}
+
+
+def s(*keys: str) -> list:  # noqa: F811（道具の `s` に、鍵ごとの見た日を足したもの）
+    return [{"name": SRC[k][0], "url": SRC[k][1], "seen": SEEN_AT.get(k, SEEN)} for k in keys]
+
+
+def t(text: str, *keys: str) -> dict:  # noqa: F811
+    return {"text": text, "src": s(*keys)}
+
 
 # 現地の名前の出どころ（OpenStreetMap の点の名前）
 _GEO = json.load(open(HERE / "geo.json", encoding="utf-8"))
@@ -136,7 +170,8 @@ see = [
      "rank": 1, "what": t("旧市街とクラ川を見下ろす丘の上の要塞。4世紀に砦が築かれ、いまの城壁の多くは16〜17世紀のもの。下の庭に、1996〜97年に建て直した聖ニコライ教会がある。", "nar"),
      "went": False, **at("narikala"),
      "info": [{"label": "行き方", "text": "リケ公園から、2012年に開いたロープウェイで上れる。1台に8人まで乗れる", "src": s("tbl")},
-              {"label": "景色", "text": "城壁の上から、街を360度見わたせる", "src": s("euro")}],
+              {"label": "中に入れる？", "text": "修復工事が続き、2026年12月19日時点の案内では一時閉鎖。城壁には登れない。一部だけ入れないと書く案内もあるので、行く前に確かめる", "src": s("mdnar", "tlnar")},
+              {"label": "景色", "text": "上りのゴンドラから、旧市街の瓦屋根・クラ川・平和橋・メテヒ教会が見下ろせる", "src": s("skcab")}],
      "maps": maps("Narikala Fortress"), "links": {"todo": ["cable", "oldtown"]},
      "photo": photo("narikala", "丘の上に残るナリカラ要塞の城壁と旧市街")},
     {"key": "baths", "town": "tbilisi", "name": "硫黄温泉（アバノトゥバニ）", "local": loc("აბანოთუბანი", "Abanotubani", "o_baths"),
@@ -176,7 +211,8 @@ see = [
      "photo": photo("kartlis", "丘の上に立つカルトリの母の像")},
     {"key": "botanical", "town": "tbilisi", "name": "国立植物園", "local": loc("ეროვნული ბოტანიკური ბაღი", "Erovnuli botanikuri bagi", "o_botanical"),
      "rank": 3, "what": t("ナリカラ要塞のふもとの谷に広がる、161haの植物園。4,500をこえる分類群の植物を集めている。正門はナリカラ要塞の麓にある。", "bot"),
-     "went": False, **at("botanical"), "info": [], "maps": maps("National Botanical Garden of Georgia"), "links": {"todo": ["cable"]},
+     "went": False, **at("botanical"),
+     "info": [{"label": "入場料", "text": "大人4ラリ（約250円）", "src": s("skbot")}], "maps": maps("National Botanical Garden of Georgia"), "links": {"todo": ["cable"]},
      "photo": photo("botanical", "谷あいに広がる国立植物園")},
     {"key": "rike", "town": "tbilisi", "name": "リケ公園", "local": loc("რიყის პარკი", "Rikis park", "o_rike"),
      "rank": 3, "what": t("クラ川の左岸の公園。平和橋で旧市街とつながり、2012年からここのロープウェイ乗り場とナリカラ要塞のあいだを、ゴンドラが結んでいる。", "pbr", "tbl"),
@@ -200,7 +236,10 @@ see = [
      "photo": photo("museum", "ルスタヴェリ通りの国立博物館の建物")},
     {"key": "drybridge", "town": "tbilisi", "name": "ドライブリッジの蚤の市", "local": loc("მშრალი ხიდი", "Mshrali khidi", "o_drybridge"),
      "rank": 1, "what": t("クラ川ぞいの「乾いた橋」とそのまわりにひらく蚤の市。宝石・古道具・古い剣・楽器・電化製品が並び、値切るのがふつう。旅行者に人気で、値段は高めと書かれている。", "wvt"),
-     "went": False, **at("drybridge"), "info": [], "maps": maps("Dry Bridge Market"), "links": {"todo": ["rustaveli"]},
+     "went": False, **at("drybridge"),
+     "info": [{"label": "ひらく日", "text": "毎日。店がいちばん多いのは週末", "src": s("mddry")},
+              {"label": "時間", "text": "10〜17時ごろ。2023年の案内なので、目安に", "src": s("wldry")},
+              {"label": "払いかた", "text": "現金のラリ。カードが使える店は少ない", "src": s("mddry")}], "maps": maps("Dry Bridge Market"), "links": {"todo": ["rustaveli"]},
      "photo": photo("drybridge", "古道具が並ぶドライブリッジの蚤の市")},
     {"key": "kashveti", "town": "tbilisi", "name": "カシュヴェティ教会", "local": loc("ქაშვეთის წმინდა გიორგის სახელობის ტაძარი", "Kashvetis tsminda giorgis sakhelobis tadzari", "o_kashveti"),
      "rank": 3, "what": t("ルスタヴェリ通り9番の教会。11世紀のサムタヴィシ教会を手本に、1904〜1910年に建てた。", "wvt"),
@@ -213,7 +252,8 @@ see = [
     {"key": "mtatsminda", "town": "tbilisi", "name": "ムタツミンダ公園", "local": loc("მთაწმინდის პარკი", "Mtatsmindis parki", "o_mtatsminda"),
      "rank": 1, "what": t("ムタツミンダ山の上の公園。標高770mの、トビリシでいちばん高い所にあり、観覧車・ジェットコースター・回転ブランコなどがある。町から、1905年に作られたケーブルカーで上れる。", "mtp"),
      "went": False, **at("mtatsminda"),
-     "info": [{"label": "行き方", "text": "ケーブルカーは、チョンカゼ通りと公園を結ぶ。上り下りの高さは約300m", "src": s("tbl", "mtp")}],
+     "info": [{"label": "行き方", "text": "ルスタヴェリ通りの科学アカデミーの裏からロープウェイで4分あまり。チョンカゼ通りからはケーブルカー", "src": s("wltr", "mdfun")},
+              {"label": "運賃", "text": "どちらも片道12ラリ（約750円）。ほかに公園のカードが2ラリ（約130円）", "src": s("wltr")}],
      "maps": maps("Mtatsminda Park"), "links": {"todo": ["mtatsminda"]},
      "photo": photo("mtatsminda", "ムタツミンダ公園から見下ろす街")},
     {"key": "pantheon", "town": "tbilisi", "name": "ムタツミンダ霊園", "local": loc("მთაწმინდის პანთეონი", "Mtatsmindis panteoni", "o_pantheon"),
@@ -246,38 +286,50 @@ see = [
      "photo": photo("chronicle", "丘の上に立ち並ぶジョージアの年代記の柱")},
     {"key": "jvari", "town": "mtskheta", "name": "ジュヴァリ修道院", "local": loc("ჯვრის მონასტერი", "Jvris monasteri", "o_jvari"),
      "rank": 1, "what": t("ムツヘタを見下ろす標高656mの岩山に建つ、6世紀の修道院。クラ川とアラグヴィ川が出会う所にあり、ほとんど建てた当時のまま残る。1994年に世界遺産になった。", "jva"),
-     "went": False, **at("jvari"), "info": [], "maps": maps("Jvari Monastery", "mtskheta"), "links": {"todo": ["mtskheta"]},
+     "went": False, **at("jvari"),
+     "info": [{"label": "行き方", "text": "ムツヘタの町からタクシーで往復約40ラリ（約2,500円）。上で待つ時間も込み", "src": s("wlday")}], "maps": maps("Jvari Monastery", "mtskheta"), "links": {"todo": ["mtskheta"]},
      "photo": photo("jvari", "山の上に建つジュヴァリ修道院")},
     {"key": "svetitskhoveli", "town": "mtskheta", "name": "スヴェティツホヴェリ大聖堂", "local": loc("სვეტიცხოვლის საკათედრო ტაძარი", "Svetitskhovlis sakatedro tadzari", "o_svetitskhoveli"),
      "rank": 1, "what": t("ムツヘタの大聖堂で、いまの建物は1010〜1029年に完成した。ジョージアで、至聖三者大聖堂に次ぐ2番目に大きい教会。キリストの衣が埋まっていると伝わり、歴代の王が葬られた。世界遺産。", "sve"),
-     "went": False, **at("svetitskhoveli"), "info": [], "maps": maps("Svetitskhoveli Cathedral", "mtskheta"), "links": {"todo": ["mtskheta"]},
+     "went": False, **at("svetitskhoveli"),
+     "info": [{"label": "行き方", "text": "トビリシのディドゥベ駅から乗合バンで45〜60分、2ラリ（約130円）。大聖堂の近くで降りる", "src": s("wlday")}], "maps": maps("Svetitskhoveli Cathedral", "mtskheta"), "links": {"todo": ["mtskheta"]},
      "photo": photo("svetitskhoveli", "ムツヘタのスヴェティツホヴェリ大聖堂")},
     {"key": "sighnaghi", "town": "sighnaghi", "name": "シグナギ", "local": loc("სიღნაღი", "Sighnaghi", "o_sighnaghi"),
      "rank": 2, "what": t("東のカヘティ地方の、ジョージアでいちばん小さい町のひとつ。ワインの産地のまん中にあり、パステルの家と石畳の細い道がならぶ。急な丘の上からアラザニの谷が見わたせる。", "sig"),
-     "went": False, **at("sighnaghi"), "info": [], "maps": maps("Sighnaghi", "sighnaghi"), "links": {"todo": ["wine"]},
+     "went": False, **at("sighnaghi"),
+     "info": [{"label": "行き方", "text": "サムゴリ駅の隣のナヴトルギのバスターミナルから、乗合バンで約2〜2.5時間、15ラリ（約940円）", "src": s("wlsig")}], "maps": maps("Sighnaghi", "sighnaghi"), "links": {"todo": ["wine"]},
      "photo": photo("sighnaghi", "丘の上から見下ろすシグナギの町")},
 ]
 
 # ------------------------------------------------------------------ やりたいこと
 todos = [
-    todo("cable", "ロープウェイでナリカラ要塞へ上りたい！", "リケ公園から、ゴンドラで丘の上へ", {
+    todo("cable", "ロープウェイでナリカラの丘へ上りたい！", "リケ公園から、ゴンドラで丘の上へ", {
         "what": [t("リケ公園の乗り場から、ロープウェイでナリカラ要塞の丘へ上る。", "tbl")],
-        "why": [t("要塞の城壁の上から、街を360度見わたせる。", "euro"),
+        "why": [t("ゴンドラから、旧市街の瓦屋根とクラ川、崖の上のメテヒ教会が見下ろせる。", "skcab"),
                 t("丘の下に植物園、反対側に硫黄温泉があり、上り下りで両方に寄れる。", "nar")],
         "how": [t("平和橋でクラ川をわたって、リケ公園へ。2012年から、公園と要塞のあいだをゴンドラが結んでいる。1台に8人まで乗れる。", "tbl", "pbr"),
                 t("急な坂を歩いて上ることもできる。ロープウェイのほうが楽とされる。", "wvt")],
-        "tips": [t("要塞の下の庭に、1996〜97年に建て直した聖ニコライ教会がある。", "nar")],
-        "route": [t("丘の上にカルトリの母の像が立つ。要塞から植物園へ、谷を下りる道もある。", "kde", "bot")],
-    }, link_see=["narikala", "rike", "kartlis", "botanical"], ph="do"),
-    todo("baths", "硫黄温泉に入りたい！", "名前の由来になった湯が、いまも湧く", {
+        "time": [t("乗っているのは1.5〜2分。", "skcab")],
+        "money": [t("片道2.5ラリ（約160円）。", "wltr", "skcab"),
+                  t("交通カードのメトロマネー（2ラリ・約130円）を買っておけば確実。リケ公園の乗り場でも買える。", "wltr", "skcab")],
+        "tips": [t("要塞は修復工事が続き、2026年12月19日時点の案内では一時閉鎖。城壁には登れないので、街はゴンドラと丘の上から眺める。", "mdnar", "tlnar")],
+        "route": [t("上の駅から尾根を5分ほど歩くと、カルトリの母の像が立つ。", "skcab"),
+                  t("像のある丘の上には、植物園の入口もある。", "wvt")],
+    }, link_see=["narikala", "rike", "kartlis", "botanical"], ph="do", marks=[{"kind": "price", "text": "片道 2.5ラリ", "src": s("wltr")}]),
+    todo("baths", "硫黄温泉に入りたい！", "名前の由来になった湯がわく、旧市街の温泉街", {
         "what": [t("温泉街アバノトゥバニの硫黄の湯に入る。", "aba")],
         "why": [t("「トビリシ」は「暖かい場所」の意味で、硫黄の温泉が多いことが名前のもとになった。", "tbl"),
                 t("13世紀の終わりには、65の浴場があったと記録されている。", "aba"),
                 t("詩人のプーシキンも、この湯が気に入っていた。", "euro")],
-        "how": [t("アバノトゥバニは、ナリカラ要塞のふもと、クラ川の東岸にある。", "aba")],
-        "tips": [t("沐浴の中心は、硫黄をたっぷりふくんだ天然の蒸気。", "euro")],
+        "how": [t("アバノトゥバニは旧市街の側、ナリカラ要塞のふもとにある。", "aba", "euro"),
+                t("5番浴場の大衆浴場は予約がいらない。個室は、電話かサイトで先に予約する店が多い。", "wlbath")],
+        "money": [t("大衆浴場は、5番浴場で男性10ラリ（約630円）・女性6ラリ（約380円）。", "wlbath"),
+                  t("個室は1室1時間の貸し切り。安い部屋で、5番浴場が120ラリ（約7,500円）、チュレリ・アバノが130ラリ（約8,100円）、グロズ・サーマル・スパが150ラリ（約9,400円）から。70〜90ラリ（約4,400〜5,600円）からの店もある。", "wlbath"),
+                  t("あかすり（キサ）は10〜30ラリ（約630〜1,880円）で、係の人に現金で払う。", "wlbath")],
+        "tips": [t("水着・タオル・スリッパ・飲み水を持っていく。大衆浴場は男女別で、裸がふつう。", "wlbath"),
+                 t("クイーンズ・バスは、2026年2月18日の案内では改装のため休業だった。", "wlbath")],
         "route": [t("温泉のあとは、そのまま旧市街の教会めぐりへ歩ける。", "euro")],
-    }, link_see=["baths"], ph="do"),
+    }, link_see=["baths"], ph="do", marks=[{"kind": "price", "text": "大衆浴場 6ラリ〜", "src": s("wlbath")}]),
     todo("oldtown", "旧市街を歩きたい！", "橋と教会と人形劇場がひしめく路地", {
         "what": [t("平和橋をわたって旧市街へ入り、教会・橋・人形劇場をたどる。", "pbr", "wvt")],
         "why": [t("今日でも、メテヒ教会・アンチスハティ大聖堂・硫黄温泉・シオニ大聖堂などを訪ねられる。", "euro"),
@@ -290,18 +342,24 @@ todos = [
     todo("mtatsminda", "ムタツミンダでケーブルカーに乗りたい！", "標高770mの公園で、観覧車と街の景色", {
         "what": [t("ケーブルカーでムタツミンダ山の公園へ上る。", "mtp")],
         "why": [t("公園は標高770m、トビリシでいちばん高い所にある。観覧車・ジェットコースター・回転ブランコなどが並ぶ。", "mtp")],
-        "how": [t("ケーブルカーは1905年に作られた。チョンカゼ通りから公園まで、長さは501m、傾きは28〜33度。", "mtp", "tbl")],
-        "time": [t("上り下りの高さは約300m。", "tbl")],
+        "how": [t("上がり方は2つ。ケーブルカーは、ルスタヴェリ通りの上のチョンカゼ通り22番から。", "mdfun"),
+                t("ロープウェイは、ルスタヴェリ通りの科学アカデミーの裏から。34年止まっていて、2024年10月18日に再開した。", "wltr")],
+        "time": [t("夏は11〜23時、冬は12〜22時。ロープウェイは4分あまり。", "wltr")],
+        "money": [t("ケーブルカーもロープウェイも片道12ラリ（約750円）。ほかに公園のカードが2ラリ（約130円）。", "wltr"),
+                  t("ケーブルカーを10〜12ラリと書く案内（2026年10月3日に確認）もある。", "mdfun")],
+        "tips": [t("交通カードのメトロマネーと銀行のカードは、改札で使えない。公園のカードを乗り場の窓口で買う。", "wltr")],
         "route": [t("山の斜面に、作家や学者が眠る霊園と、マモダヴィティ教会がある。", "pan"),
                   t("丘の上に、1972年に建った高さ274.5mのテレビ塔が立つ。", "tvt")],
-    }, link_see=["mtatsminda", "pantheon", "tvtower"], ph="do"),
+    }, link_see=["mtatsminda", "pantheon", "tvtower"], ph="do", marks=[{"kind": "price", "text": "片道 12ラリ", "src": s("wltr")}]),
     todo("rustaveli", "ルスタヴェリ通りを歩きたい！", "自由広場から、オペラ劇場と蚤の市まで", {
         "what": [t("自由広場から、ルスタヴェリ通りを歩く。", "rus")],
         "why": [t("約1.5km続く、トビリシのいちばんの大通り。国会・オペラ劇場・劇場・博物館などがまわりに集まる。", "rus"),
                 t("自由広場には、2006年に竜を退治する聖ゲオルギオスの記念碑が建った。", "fre")],
-        "how": [t("通りの途中に、ムーア風のオペラ・バレエ劇場と、11世紀の教会を手本にしたカシュヴェティ教会が建つ。", "opr", "wvt")],
-        "tips": [t("ドライブリッジの蚤の市は、毎週土曜と書かれているが、近ごろは日没まで毎日ひらいているらしい。値切るのがふつう。", "wvt")],
-        "route": [t("国立博物館の本館の4階に、ソ連の占領をあつかう展示がある。", "wvt")],
+        "how": [t("空港からの337番バスが、自由広場とルスタヴェリ通りを通る。", "apt")],
+        "tips": [t("ドライブリッジの蚤の市は毎日ひらき、店がいちばん多いのは週末。現金のラリを持っていく。", "mddry"),
+                 t("値切るのがふつう。", "wvt")],
+        "route": [t("通りの途中に、ムーア風のオペラ・バレエ劇場と、11世紀の教会を手本にしたカシュヴェティ教会が建つ。", "opr", "wvt"),
+                  t("国立博物館の本館の4階に、ソ連の占領をあつかう展示がある。", "wvt")],
     }, link_see=["rustaveli", "freedom", "museum", "kashveti", "opera", "drybridge"], ph="do"),
     todo("food", "ヒンカリとハチャプリを食べ歩きたい！", "ねじった包みと、チーズのパン", {
         "what": [t("ジョージアの定番、ヒンカリ（肉汁の包み）とハチャプリ（チーズのパン）を食べ比べる。", "khink", "khacha")],
@@ -316,16 +374,24 @@ todos = [
         "what": [t("トビリシの北約20kmのムツヘタへ日帰りで行き、2つの教会を見る。", "mtk")],
         "why": [t("5世紀までの約1000年、イベリア王国の中心だった。ムツヘタの歴史的建造物は、1994年に世界遺産になった。", "mtk"),
                 t("ジュヴァリ修道院は6世紀の建物で、ほとんど建てた当時のまま残る。", "jva")],
-        "how": [t("ムツヘタは、クラ川とアラグヴィ川が出会う所にある。", "mtk")],
+        "how": [t("ディドゥベ駅から乗合バンで。約20分おきに出て、大聖堂の近くに着く。", "wlday"),
+                t("山の上のジュヴァリ修道院へは、ムツヘタの町からタクシーで。", "wlday")],
+        "time": [t("乗合バンで45〜60分。半日でも行ける。", "wlday")],
+        "money": [t("乗合バンは2ラリ（約130円）。修道院へのタクシーは往復約40ラリ（約2,500円）で、上で待つ時間も込み。", "wlday")],
+        "tips": [t("夏の帰りの最終は、20時30分ごろ。", "wlday")],
         "route": [t("山の上のジュヴァリ修道院から、ムツヘタの町と、スヴェティツホヴェリ大聖堂が見下ろせる。", "jva")],
-    }, link_see=["jvari", "svetitskhoveli"], ph="do"),
+    }, link_see=["jvari", "svetitskhoveli"], ph="do",
+       marks=[{"kind": "price", "text": "片道 2ラリ", "src": s("wlday")}]),
     todo("wine", "シグナギでワインの産地を歩きたい！", "パステルの町と、クヴェヴリのワイン", {
         "what": [t("東のカヘティ地方の町シグナギへ行き、ジョージアのワインを味わう。", "sig", "gwine")],
         "why": [t("カヘティは、ジョージアでいちばん知られたワインの産地。クヴェヴリ（土の甕）で造る昔ながらの方法は、2013年にユネスコの無形文化遺産に入った。", "gwine"),
                 t("白ワインのツィナンダリは、カヘティのテラヴィとクヴァレリで作られるルカツィテリとムツヴァネのブレンド。", "gwine")],
-        "how": [t("シグナギは急な丘の上にあり、アラザニの谷が見わたせる。", "sig")],
-        "tips": [t("ジョージアは「ワインのゆりかご」と呼ばれる。", "wvt")],
-    }, link_see=["sighnaghi"], link_eat=["wine"], ph="do"),
+        "how": [t("地下鉄サムゴリ駅の隣のナヴトルギのバスターミナルから、乗合バンで。1日6本。", "wlsig")],
+        "time": [t("片道約2〜2.5時間。帰りの最終は18時。", "wlsig")],
+        "money": [t("15ラリ（約940円）。運転手に現金で払う。", "wlsig")],
+        "tips": [t("席が埋まると早く出るので、30分前に着く。ツノリ（Tsnori）止まりの車もあるので、行き先を聞いてから乗る。", "wlsig")],
+        "route": [t("町は急な丘の上にあり、アラザニの谷が見わたせる。", "sig")],
+    }, link_see=["sighnaghi"], link_eat=["wine"], ph="do", marks=[{"kind": "price", "text": "片道 15ラリ", "src": s("wlsig")}]),
 ]
 
 # ------------------------------------------------------------------ 食べたいもの
@@ -504,23 +570,34 @@ catch = [
 # ------------------------------------------------------------------ 基本情報
 basics = {
     "summary": [
-        {"key": "season", "title": "旬の季節", "text": "歩きやすいのは5〜6月と9〜10月。平年の最高気温は5月23.7℃・6月28.5℃・9月26.2℃・10月20.0℃。7〜8月は31℃台で、1月は最高6.9℃・最低−0.6℃。", "src": s("tbl")},
-        {"key": "safety", "title": "治安", "text": "外務省は、タクシーの料金トラブル、野犬、荒い運転に注意するよう呼びかけている。", "src": s("mofa")},
-        {"key": "budget", "title": "予算", "text": "通貨はラリ。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。", "src": s("nbg")},
-        {"key": "transit", "title": "移動", "text": "地下鉄・バス・乗合バン（マルシュルートカ）のほか、ロープウェイとケーブルカーがある。Bolt と Yandex.Go の配車アプリも使える。", "src": s("tbl", "wvt")},
+        {"key": "access", "title": "行き方", "text": "空港から市内へは337番の市バスで1ラリ（約60円）。バスの無い深夜は配車アプリで。", "src": s("apt", "wltr", "nbg")},
+        {"key": "days", "title": "何日いる？", "text": "街だけなら2日。ムツヘタなどの日帰りを足すなら3〜4日。", "src": s("visas", "loud", "wlday")},
+        {"key": "budget", "title": "お金", "text": "1日の目安は、節約して80ラリ（約5,000円）、ふつうで200ラリ（約12,500円）。飛行機と日帰りの代金は別。", "src": s("skpr", "nbg")},
+        {"key": "safety", "title": "治安", "text": "外務省は、ルスタヴェリ通りや旧市街のスリとひったくり、タクシーの料金トラブル、野犬に注意するよう呼びかけている。", "src": s("mofa")},
     ],
+    "season": {"text": "歩きやすいのは5〜6月と9〜10月。平年の最高気温は5月23.7℃・6月28.5℃・9月26.2℃・10月20.0℃。7〜8月は31℃台で、1月は最高6.9℃・最低−0.6℃。", "src": s("tbl")},
     "guide": [
-        {"key": "airport", "title": "空港から街へ", "points": [
-            t("ショタ・ルスタヴェリ・トビリシ国際空港（TBS）は、街の中心から東へ17km。", "wvt"),
-            t("空港では、客引きのタクシーが数倍の料金を言うトラブルが書かれている。配車アプリを使うほうが安い。", "wvt"),
-            t("ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。降りるときに数倍の料金を言われるトラブルが多い。", "mofa")]},
+        {"key": "airport", "title": "トビリシへの行きかた", "points": [
+            {"h": "空港から市バス", **t("到着ホールの前から337番。1ラリ（約60円）で、自由広場とルスタヴェリ通りを通って中央駅へ。銀行のカードをかざすと1.5ラリ（約90円）と書く案内もある。", "apt", "wltr")},
+            {"h": "バスの時間", **t("空港発は7〜23時ごろ、市内発は6〜22時ごろ。深夜に着く日はバスが無い。", "apt", "wltr")},
+            {"h": "空港から配車アプリ", **t("ショタ・ルスタヴェリ・トビリシ国際空港（TBS）は、街の中心から東へ17km。Bolt で25〜35ラリ（約1,560〜2,190円）が目安。", "wvt", "skpr")},
+            {"h": "客引きのタクシー", **t("空港では、降りるときに数倍の料金を言われるトラブルが多い。外務省も、配車アプリなら防げると案内している。", "mofa")},
+            {"h": "入国に要るもの", **t("2026年1月1日から、旅行者は入国のときに健康・傷害の保険の証書が要る。日本の人は、1年以内ならビザがいらない。", "gemfa", "mfage", "mofa")}]},
+        {"key": "days", "title": "何日いる？", "points": [
+            {"h": "1日目", **t("自由広場から旧市街を歩き、アバノトゥバニの硫黄温泉へ。夜は川ぞいの散歩か、中心部で夕食。", "visas")},
+            {"h": "2日目", **t("リケ公園からゴンドラでナリカラの丘へ。街の中心に戻って、ムタツミンダ公園へ上る。", "visas")},
+            {"h": "3日目", **t("ムツヘタへ半日。乗合バンで45〜60分、2ラリ（約130円）。戻ったら、ドライブリッジの蚤の市とルスタヴェリ通り。", "wlday", "visas")},
+            {"h": "4日目", **t("遠出をもう1つ。ワインの町シグナギは15ラリ（約940円）で約2〜2.5時間、山のカズベキは20ラリ（約1,250円）で約3〜4時間。", "wlsig", "wlkaz")}]},
         {"key": "transit", "title": "街の中の足", "points": [
-            t("トビリシには、地下鉄・市バス・乗合バン・タクシー・ロープウェイ・ケーブルカーがある。", "tbl"),
-            t("ロープウェイは、リケ公園とナリカラ要塞を結ぶ。ケーブルカーは、チョンカゼ通りとムタツミンダ公園を結ぶ。", "tbl", "mtp"),
-            t("歩道は荒れた所が多い。横断歩道でも、車は歩行者に道をゆずらない。", "wvt"),
-            t("乗合バンは整備の悪い車や荒い運転の人もいる。夜は避ける。", "mofa")]},
+            {"h": "地下鉄と市バス", **t("1回1ラリ（約60円）。地下鉄は毎日6〜24時、市バスは7〜24時。", "wltr")},
+            {"h": "払いかた", **t("交通カード「メトロマネー」は2ラリ（約130円）で、90分以内の乗り継ぎは無料。銀行のカードやスマホをかざしても乗れて、1回約1.5ラリ（約90円）。1日券は3ラリ（約190円。1日20回までと書く案内がある）で、別の「トラベルカード」（2ラリ）に入れる。", "wltr", "apt")},
+            {"h": "番号が4・5で始まるバス", **t("小型のバス。1ラリで、運転席の向かいの機械に、交通カードか銀行のカードをかざす。", "wltr")},
+            {"h": "ロープウェイとケーブルカー", **t("リケ公園からナリカラの丘へは片道2.5ラリ（約160円）。ムタツミンダ公園へは、ルスタヴェリ通りからのロープウェイとチョンカゼ通りからのケーブルカーがあり、どちらも片道12ラリ（約750円）。", "wltr", "mdfun")},
+            {"h": "歩くとき", **t("歩道は荒れた所が多い。横断歩道でも、車は歩行者に道をゆずらない。", "wvt")},
+            {"h": "乗合バン", **t("整備の悪い車や荒い運転の人もいる。夜は避ける。", "mofa")}]},
         {"key": "pay", "title": "払いかたとチップ", "points": [
-            t("通貨はラリ（GEL）。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。", "nbg"),
+            t("通貨はラリ（GEL）。1ラリは約62.6円（2026年12月24日のジョージア国立銀行のレート）。", "nbg"),
+            t("1日の予算の目安は、節約して80ラリ（約5,000円）、ふつうで200ラリ（約12,500円）。旅行会社の案内（2026年9月17日更新）の額で、飛行機と日帰りの代金は別。", "skpr"),
             t("両替所の売値と買値の差は、主な通貨で1%未満。", "wvt"),
             t("大きな町のレストランは、10%のサービス料を付けることが多い。品書きに書いていないこともあるので、聞いて確かめる。", "wvge"),
             t("30,000ラリ相当額以上の現金は、出入国のときに申告する。", "mofa")]},
@@ -529,10 +606,13 @@ basics = {
             t("出発前に、アプリで eSIM を設定することもできる。", "wvge"),
             t("宿・運転手・レストランとの連絡は、WhatsApp が多い。", "wvge")]},
         {"key": "safety", "title": "治安のコツ", "points": [
-            t("野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。", "mofa"),
+            {"h": "スリとひったくり", **t("スリは、子どもの物乞いが何人かで声をかけ、気を取られた隙に財布を抜き取る手口。ルスタヴェリ通り、シオニ大聖堂やメイダン広場の近くで起きている。声をかけられても、立ち止まらずに離れる。", "mofa")},
+            t("ひったくりと路上強盗は、人けの少ない路地と夜に多い。かばんは前に抱え、明るく人の多い道を選ぶ。", "mofa"),
+            {"h": "誘いと宿", **t("話しかけてきた人に誘われた店で、高額を請求される被害がある。ルスタヴェリ駅とアヴラバリ駅のまわりに多い。知らない店へは、誘われても行かない。", "mofa")},
+            t("安いホステルでは、同じ部屋の客などに現金やパソコンを盗まれた例がある。貴重品を部屋に残さない。", "mofa"),
+            {"h": "野犬と車", **t("野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。", "mofa")},
             t("運転は荒く、信号を守らない車も多い。歩くときも、車に気をつける。", "mofa"),
-            t("コテ・アフハジ通りのまわりの店は、観光客向けで、ほかの2倍以上の値と書かれている。", "wvt"),
-            t("水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。", "mofa")]},
+            {"h": "観光客向けの店", **t("コテ・アフハジ通りのまわりの店は、観光客向けで、ほかの2倍以上の値と書かれている。", "wvt")}]},
         {"key": "phrases", "title": "ジョージア語のひとこと", "phrases": [
             {"local": "გამარჯობა", "roman": "gamarjoba", "kana": "ガマルジョバ", "ja": "こんにちは"},
             {"local": "დილა მშვიდობისა", "roman": "dila mshvidobisa", "kana": "ディラ・ムシュヴィドビサ", "ja": "おはようございます"},
@@ -546,13 +626,33 @@ basics = {
             {"local": "ნახვამდის", "roman": "nakhvamdis", "kana": "ナフヴァムディス", "ja": "さようなら"}],
          "phrases_src": s("wvph")},
     ],
-    "budget": {"days": [], "extras": []},
+    "budget": {"days": [], "extras": [
+        {"kind": "day", "label": "1日の目安（節約）", "local": "80", "yen": "5,000", "src": s("skpr", "nbg")},
+        {"kind": "day", "label": "1日の目安（ふつう）", "local": "200", "yen": "12,500", "src": s("skpr", "nbg")},
+        {"kind": "access", "label": "空港から市内への337番バス", "local": "1", "yen": "60", "src": s("apt", "nbg")},
+        {"kind": "access", "label": "空港から市内への配車アプリ（Bolt）", "local": "25〜35", "yen": "1,560〜2,190", "src": s("skpr", "nbg")},
+        {"kind": "move", "label": "地下鉄・市バス1回", "local": "1", "yen": "60", "src": s("wltr", "nbg")},
+        {"kind": "move", "label": "地下鉄・市バスの1日券", "local": "3", "yen": "190", "src": s("wltr", "nbg")},
+        {"kind": "move", "label": "リケ公園〜ナリカラの丘のゴンドラ（片道）", "local": "2.5", "yen": "160", "src": s("wltr", "nbg")},
+        {"kind": "move", "label": "ムタツミンダ公園へ上る（片道）", "local": "12", "yen": "750", "src": s("wltr", "nbg")},
+        {"kind": "move", "label": "ムツヘタへの乗合バン（片道）", "local": "2", "yen": "130", "src": s("wlday", "nbg")},
+        {"kind": "move", "label": "シグナギへの乗合バン（片道）", "local": "15", "yen": "940", "src": s("wlsig", "nbg")},
+        {"kind": "fee", "label": "国立植物園（大人）", "local": "4", "yen": "250", "src": s("skbot", "nbg")},
+        {"kind": "fee", "label": "硫黄温泉の大衆浴場（5番浴場）", "local": "6〜10", "yen": "380〜630", "src": s("wlbath", "nbg")},
+        {"kind": "fee", "label": "硫黄温泉の個室（5番浴場の安い部屋。1室1時間）", "local": "120", "yen": "7,500", "src": s("wlbath", "nbg")},
+        {"kind": "food", "label": "ヒンカリ1個", "local": "1〜1.5", "yen": "60〜90", "src": s("skpr", "nbg")},
+        {"kind": "food", "label": "アジャルリ・ハチャプリ（舟形）", "local": "10〜14", "yen": "630〜880", "src": s("skpr", "nbg")},
+        {"kind": "food", "label": "カフェの昼ごはん", "local": "15〜25", "yen": "940〜1,560", "src": s("skpr", "nbg")},
+        {"kind": "stay", "label": "ホステルのベッド1泊", "local": "25〜40", "yen": "1,560〜2,500", "src": s("skpr", "nbg")},
+        {"kind": "stay", "label": "3つ星のホテル1泊", "local": "120〜200", "yen": "7,500〜12,500", "src": s("skpr", "nbg")}]},
     "packing": [
+        # 保険の字は、ジョージアの3つの街（トビリシ・バトゥミ・カズベキ）で同じ
+        {"key": "insurance", "text": "海外旅行の保険の証書。2026年1月1日から、旅行者は健康・傷害の保険に入ることが義務になった。補償は30,000ラリ以上で、滞在の全期間をカバーすること。"
+                                     "証書は英語かジョージア語、紙か電子で見せる。医療機器は十分でなく、英語が通じる病院はほとんどない。", "src": s("gemfa", "mfage", "mofa")},
         {"key": "passport", "text": "パスポートを持っていく。日本の人は、ビザなしで1年まで滞在できる。", "src": s("mofa")},
         {"key": "coat", "text": "冬の上着。1月の平年の最高気温は6.9℃、最低は−0.6℃。", "src": s("tbl")},
         {"key": "boots", "text": "歩きやすい靴。旧市街とナリカラ要塞は坂が多く、歩道は荒れた所もある。", "src": s("wvt")},
-        {"key": "bottle", "text": "水のボトル。水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。", "src": s("mofa")},
-        {"key": "insurance", "text": "海外旅行の保険。医療機器は十分でなく、英語が通じる病院はほとんどない。", "src": s("mofa")}],
+        {"key": "bottle", "text": "水のボトル。水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。", "src": s("mofa")}],
     "climate": {"where": "トビリシ（1991〜2020年の平年値）", "src": s("tbl"), "months": [
         {"month": f"{i + 1}月", "high": h, "low": lo, "rain_mm": mm} for i, (h, lo, mm) in enumerate([
             (6.9, -0.6, 16.4), (8.4, 0.2, 18.2), (13.2, 4.0, 29.1), (18.6, 8.4, 63.8), (23.7, 13.2, 82.9), (28.5, 17.3, 84.0),
@@ -563,16 +663,15 @@ basics = {
                     "tel": "（国番号995）32-275-2111", "url": "https://www.ge.emb-japan.go.jp/itprtop_ja/index.html",
                     "text": "大使館は、トビリシにある。", "src": s("mofa"), "maps": maps_link.search("Embassy of Japan in Georgia", "Tbilisi")},
         "water": t("水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。", "mofa")},
-    "holidays": t("1980年に、ソ連で初めて公認のロック・フェスティバルがトビリシで開かれた。祭りの日は現地で確かめる。", "tbl"),
+    "holidays": t("祝日は1月1・2・7・19日、3月3・8日、4月9日、5月9・12・17・26日、8月28日、10月14日、11月23日と、復活祭の金曜から月曜（2027年は4月30日〜5月3日）。", "law", "hol27"),
     "time": {"text": "ジョージアは UTC+4 で、日本より5時間遅い。", "src": s("tbl")},
 }
 
 unknown = [
-    {"what": "ロープウェイ・ケーブルカー・ムタツミンダ公園の入場の運賃と運行時間", "why": "Wikivoyage の値段は日付が無い（公園の入場カード2ラリ・ケーブルカー片道10ラリ）。2024年以降の出どころが見つからなかった"},
-    {"what": "硫黄温泉の入浴料と、いま開いている浴場", "why": "2024年以降の値段の出どころが見つからなかった。浴場ごとの営業は、行く前に確かめる"},
-    {"what": "ドライブリッジの蚤の市がひらく日", "why": "Wikivoyage は「毎週土曜、近ごろは日没まで毎日らしい」と書くだけで、更新日が無い"},
-    {"what": "空港バス337番の運賃と運行時間", "why": "Wikivoyage の書き込みは2022〜2023年。2024年以降の出どころが見つからなかった"},
-    {"what": "地下鉄・市バスの運賃と、使うカード", "why": "2024年以降の出どころが見つからなかった。予算の欄に運賃を載せていない"},
+    {"what": "ドライブリッジの蚤の市がひらく時間", "why": "10〜17時と書くのは2023年1月26日更新の案内。2026年に確かめた案内（10月3日）は、毎日ひらくことだけを書いて時間が無い"},
+    {"what": "ナリカラ要塞がいつ、どこまで開くか", "why": "2026年12月19日時点の案内（Madloba）は「一時閉鎖」と「一部が閉じていることがある」を並べて書く。TripLinkHub は日付なしで「上の要塞は閉鎖」。市の発表は、2023年11月の記事の「2025年6月に終わる予定」までしか見つからなかった"},
+    {"what": "ムタツミンダ公園の公式の運賃", "why": "公式のサイト（park.ge）が開けなかった。12ラリは wander-lush（2026年10月21日更新）、10〜12ラリは Madloba（10月3日）"},
+    {"what": "硫黄温泉の大衆浴場の女性の料金", "why": "wander-lush（2026年2月18日更新）は5番浴場を男性10・女性6ラリと書き、読んだ人の2023年の書き込みは男女とも10ラリ"},
     {"what": "ジョージア国立博物館の入館料と開館日", "why": "Wikivoyage の値段は2018年10月の更新。2024年以降の出どころが見つからなかった"},
     {"what": "店の品書きの値段", "why": "wander-lush は店ごとの品の名前だけを挙げ、値段を書いていない。店は品の名前だけを載せた（品書きの全部ではない）"},
     {"what": "店の営業時間といまも開いているか", "why": "wander-lush は2026年12月2日の更新だが、店の営業時間は載っていない。カフェ・ダフナは2か所の店がある（旧市街とドライブリッジのそば）。座標はドライブリッジのそばの店の点"},
@@ -580,7 +679,6 @@ unknown = [
     {"what": "カルチュラリウム・ハシェリア・ギオルゴビストヴェ・ゴビの座標", "why": "wander-lush は店の名前を挙げるが、OpenStreetMap で点が見つからず、店に入れていない。ほかの9軒は点が見つかった"},
     {"what": "デゼルテリ市場の営業時間", "why": "Wikivoyage の更新は2019年10月。営業時間の出どころが見つからなかった"},
     {"what": "ファブリカがいま開いているか", "why": "Wikivoyage の更新は2022年10月。2024年以降の出どころが見つからなかった"},
-    {"what": "ムツヘタ・シグナギへの乗合バン（マルシュルートカ）の運賃と時刻", "why": "Wikivoyage の値段は2018年の更新（シグナギ行きはサムゴリ駅から）。2024年以降の出どころが見つからなかった"},
     {"what": "ガブリアゼ人形劇場の時計塔の仕組みと見られる時刻", "why": "出どころが、劇場の名前と住所（シャヴテリ通り13番）だけで、時計塔の説明を書いていない。見たいものの文は、劇場の紹介だけにした"},
     {"what": "ジョージアの年代記への行き方", "why": "Wikivoyage は景色と作りだけを書き、行き方が無い。トビリシ湖のそばの丘とだけ書いた"},
 ]
@@ -636,20 +734,20 @@ went(see, "metekhi", [f"{PEACE}@13000#place", f"{PEACE}@13300#place", f"{PEACE}@
      f"{PEACE}@13300#place")
 went(see, "peace", [f"{PEACE}@9430#place", f"{PEACE}@9520#quote", f"{PEACE}@10320#fact"], f"{PEACE}@9520#quote")
 went(see, "mtatsminda", [f"{HILL}@4350#move", f"{HILL}@4590#caution", f"{HILL}@6120#place", f"{HILL}@6300#place"], f"{HILL}@6300#place")
-went(see, "tvtower", ["NCb2zLT5s2A@1560#place", f"{HILL}@6330#place"], f"{HILL}@6330#place")
+went(see, "tvtower", [f"{HILL}@6330#place"], f"{HILL}@6330#place")
 went(see, "drybridge", ["woTaKTXvVSk@1185#fact", "woTaKTXvVSk@1270#fact", "woTaKTXvVSk@1400#fact", "woTaKTXvVSk@1450#fact"],
      "woTaKTXvVSk@1270#fact")
 
 went(todos, "cable", [f"{ROPE}@3760#place", f"{ROPE}@3900#price", f"{ROPE}@4560#caution", f"{ROPE}@4650#place", f"{ROPE}@4780#move"],
      f"{ROPE}@4650#place")
 went(todos, "oldtown", ["fSYAepSlDLI@4650#fact", "fSYAepSlDLI@4710#fact", f"{PEACE}@10770#caution", f"{PEACE}@10800#fact",
-                        f"{PEACE}@10830#food"], f"{PEACE}@10800#fact")
+                        f"{PEACE}@10830#food"], "fSYAepSlDLI@4710#fact")
 went(todos, "mtatsminda", [f"{HILL}@4350#move", f"{HILL}@4590#caution", f"{HILL}@6120#place", f"{HILL}@6480#caution"],
      f"{HILL}@6120#place")
-went(todos, "food", ["DEtaZ7dq2j4@2670#price", "DEtaZ7dq2j4@3240#price", f"{PEACE}@6040#price", f"{HACHA}@9480#quote", f"{HACHA}@9510#food"],
+went(todos, "food", [f"{HACHA}@9480#quote", f"{HACHA}@9510#food", f"{HACHA}@9570#quote"],
      f"{HACHA}@9480#quote")
 
-went(eat_items, "khinkali", ["XvM9McCVK48@1810#place", "8FwBXXD97Ik@4740#place", "8FwBXXD97Ik@4860#food"], "8FwBXXD97Ik@4860#food")
+went(eat_items, "khinkali", ["XvM9McCVK48@1810#place", "8FwBXXD97Ik@4740#place", "8FwBXXD97Ik@4860#food"], "XvM9McCVK48@1810#place")
 went(eat_items, "shkmeruli", [f"{PEACE}@6040#price", f"{PEACE}@6180#food"], f"{PEACE}@6180#food")
 went(eat_items, "churchkhela", [f"{CHURCH}@1770#fact", f"{CHURCH}@3720#fact", f"{CHURCH}@3840#food"], f"{CHURCH}@3840#food")
 
@@ -662,15 +760,31 @@ def own(key: str, text: str, ids: list) -> None:
     g["points"].append({"text": text, "facts": [fx(i) for i in ids]})
 
 
-own("transit", "バスは1回60円ぐらいでした。5から始まるバスは乗り方が難しく、現金払い。手を上げて乗ったバスは、クレジットカードで払えました。"
-               "22番は降ろしてくれないので、乗らないほうがいいです。",
-    ["Pnbi01M0t0I@1740#price", "IGZMcJAIkyE@280#caution", "IGZMcJAIkyE@780#move", "DEtaZ7dq2j4@1300#caution"])
+# 話は日付の順に置く（行った箱の頭の日付と場面は、いちばん上の話の日）
+own("transit", "2025年7月26日に乗った22番のバスは、15分ほど遅れて来て、Googleマップとは違うルートを走りました。降車ボタンを押しても止まらず、見かねた人が運転手に声をかけてくれて、赤信号で降りました。",
+    ["DEtaZ7dq2j4@220#move", "DEtaZ7dq2j4@270#caution"])
+own("transit", "アルメニア行きのバスは、2026年4月8日に、アルメニアの旗があるオフィスで予約しました。2,500円ちょっとで、朝から夕方まで何便も出ています。"
+               "国境をバスごと越えて、5時間ぐらいかかるらしいです。駅のまわりで乗り場を聞くと、人によって逆の方向を指されました。",
+    ["Jlw1LU4mc10@4120#price", "Jlw1LU4mc10@3400#place", "Jlw1LU4mc10@3500#move", "Jlw1LU4mc10@3550#move", "Jlw1LU4mc10@3975#move",
+     "Jlw1LU4mc10@2820#caution"])
+own("transit", "バスは1回60円ぐらいでした。5から始まるバスは現金払いだと話していたのに、2026年9月1日に待っていた551番は、手を上げて乗って、クレジットカードで払えました。"
+               "車内はめっちゃ狭くて結構揺れます。ドアは勝手に開かず、自分で開けました。",
+    ["IGZMcJAIkyE@780#move", "Pnbi01M0t0I@1740#price", "IGZMcJAIkyE@280#caution", "IGZMcJAIkyE@480#move", "IGZMcJAIkyE@810#caution", "IGZMcJAIkyE@870#caution"])
 own("pay", "財布を忘れた日も、クレジットカードで払えました。",
     ["P42mKwqpTLM@2700#caution"])
 own("sim", "SIMは物理SIMで、月1,000円で使い放題です。5月26日の配信では、毎日のようにSIMが切れていました。",
     ["Ub1u-839v48@3600#fact", "Ub1u-839v48@3900#price", "Ub1u-839v48@3930#caution"])
+own("safety", "2026年4月に野良犬に襲われて、本当に怖かったです。7月には、大きな野良犬がソーセージの匂いにつられて寄ってきました。"
+              "夜は街灯の多い街中を歩いて、人通りの少ない所にはなるべく行かないようにしていました。",
+    ["Jlw1LU4mc10@700#caution", "d8UwWnFhjwY@13200#caution", "Jlw1LU4mc10@650#caution"])
 own("safety", "トビリシは事故が多く、毎日のように事故現場を見ました。人も多く明るく、犬も少ない道が、いちばん安心して散歩できるコースです。",
     ["tAzhhh0cZMg@2140#caution", "tAzhhh0cZMg@2380#caution", "yab3DX7lsRM@4140#move"])
+
+# 払った額・見た額の話（お金の目安の表の下の箱）
+basics["budget"]["note"] = {
+    "text": "2026年4月に泊まっていたホステルは1泊500円で、2ヶ月住んでいました。同じ年の夏、マーケットのトマトは1kgで90円、りんごは1個30円ぐらいでした。"
+            "店のハチャプリは6月に700円ぐらいで、高いと思いました。",
+    "facts": [fx(i) for i in ("Jlw1LU4mc10@4850#stay", "K3Ox6Yf0LWc@4200#stay", "anL82TSPG4c@6040#price", "Pnbi01M0t0I@3090#price", "B-q2T09qPig@2480#price")]}
 
 
 book = {
@@ -680,7 +794,7 @@ book = {
         "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ（Wikivoyage の2023年以前の値段は unknown へ）。確かめきれないものは unknown へ",
         "行った": "行った街（2025-07〜2026-09）。行った箱は配信の facts から肉付けした（上の「行った」。品は骨組みのまま、facts から品を作らない）",
         "店": "店に結ぶ品は、wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）が店ごとに挙げた品だけ。店のいまの品書きそのものではない（unknown に書いた）",
-        "円": "円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
+        "円": "円は100円＝1.5976ラリ・1ユーロ＝2.7608ラリ（2026年12月24日のジョージア国立銀行のレート。1ラリ＝約62.6円）で直し、10円で丸めた",
         "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ムツヘタ・シグナギ・ジョージアの年代記は見どころマップの外（矢印）",
         "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
         "選んだ問い": "どんな街の問いは、日本語の頁がトビリシを語る3つ。「硫黄温泉」（eurasia.travel・ほか）・「カルトリの母の記念碑」（eurasia.travel・ほか「母なるグルジア像」）。あわせて、名前の意味（Wikipedia）",
@@ -689,8 +803,8 @@ book = {
     },
     "city": {"key": "georgia/tbilisi", "name": "トビリシ", "town": "tbilisi",
              "local": {"text": "თბილისი", "lang": "ka", "roman": "Tbilisi", "src": s("o_town")}},
-    "rate": {"text": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
-             "src": s("nbg"), "unit": "ラリ", "eur_local": 2.8128, "eur_jpy": 175.28, "date": "2026-12-10"},
+    "rate": {"text": "1ラリは約62.6円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.5976ラリ・1ユーロ＝2.7608ラリ（2026年12月24日のジョージア国立銀行のレート）で直した。",
+             "src": s("nbg"), "unit": "ラリ", "eur_local": 2.7608, "eur_jpy": 172.81, "date": "2026-12-24"},
     "cover": {"catch": catch, "photo": photo("narikala", "丘の上に残るナリカラ要塞の城壁と旧市街")},
     "about": about,
     "todo": todos,
@@ -712,7 +826,7 @@ compose = {
         "題": "「トビリシ観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
     "title": "トビリシ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
-    "description": {"text": "ジョージアの首都トビリシの観光ガイド。見どころマップと、やりたいこと{todo}つ（ロープウェイでナリカラ要塞へ、硫黄温泉、旧市街、ムタツミンダ、ムツヘタへ日帰り）、ヒンカリとハチャプリ。",
+    "description": {"text": "ジョージアの首都トビリシの観光ガイド。空港から市内はバスで1ラリ（約60円）、世界遺産のムツヘタへは乗合バンで45〜60分。何日いるか、1日の予算、硫黄温泉の値段、治安、食べたいものまで。",
                     "facts": []},
     "persona": [
         "コーカサスを周る20〜30代の個人旅行者。トビリシに何日いて何を見るか、日帰りでどこへ行くか決めかねている（いちばん大事な読み手）",
@@ -725,9 +839,9 @@ compose = {
     "cards": {},
     "say": {"see": "peace", "todo": "food"},
     "items": {
-        "todo/cable": {"story": {"text": "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。"
+        "todo/cable": {"story": {"text": "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。払ったのは350円。150円ぐらいと思っていたのに、謎のカードも買わされました。"
                                          "極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。",
-                                 "facts": ["B-q2T09qPig@3760#place", "B-q2T09qPig@3900#price", "B-q2T09qPig@4560#caution", "B-q2T09qPig@4650#place"]},
+                                 "facts": ["B-q2T09qPig@3760#place", "B-q2T09qPig@3900#price", "B-q2T09qPig@4270#price", "B-q2T09qPig@4560#caution", "B-q2T09qPig@4650#place"]},
                        "article": "ropeway"},
         "see/kartlis": {"story": {"text": "自由の女神像のような、マザー・オブ・ジョージア。大きいのですが、見えるのは後ろ姿だけで、正面を見るにはドローン撮影が必要みたいです。"
                                           "像の奥の教会まで行ってみると、行き止まりでした。",
@@ -747,22 +861,22 @@ compose = {
                                              "上の遊園地には、バケツから水が落ちるプールとペンギンがありました。",
                                      "facts": ["q30MlzefQ8c@4350#move", "q30MlzefQ8c@4590#caution", "q30MlzefQ8c@6300#place"]},
                            "article": "hill"},
-        "see/tvtower": {"story": {"text": "テレビ塔は、配信ではジョージアで一番の観光名所として、東京タワーだと紹介しました。"
-                                          "遊園地の中に立っていて、下から見たのは、9月6日が初めてでした。",
+        "see/tvtower": {"story": {"text": "配信ではジョージアで一番の観光名所として、東京タワーだと紹介してきた塔です。"
+                                          "遊園地の中に立っていて、下から見たのは、この日が初めてでした。",
                                   "facts": ["NCb2zLT5s2A@1560#place", "q30MlzefQ8c@6330#place"]}},
         "see/drybridge": {"story": {"text": "絵の蚤の市で、ザクロの絵を見て感動しました。観光地では、ChatGPTで描いたような絵が高く売られているのをよく見ますが、"
                                             "ここの絵はちゃんと描いてあって、心に刺さります。どの絵も欲しいのに、飾る家がありません。パリのモンマルトルの丘より感動しました。",
                                     "facts": ["woTaKTXvVSk@1185#fact", "woTaKTXvVSk@1270#fact", "woTaKTXvVSk@1400#fact", "woTaKTXvVSk@1450#fact"]}},
-        "todo/oldtown": {"story": {"text": "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。テラス街は高めで、キャッチも多いです。"
+        "todo/oldtown": {"story": {"text": "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。6月28日に歩いたテラス街は高めで、キャッチも多め。"
                                            "夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。",
                                    "facts": ["fSYAepSlDLI@4650#fact", "fSYAepSlDLI@4710#fact", "anL82TSPG4c@10770#caution", "anL82TSPG4c@10800#fact", "anL82TSPG4c@10830#food"]}},
         "todo/mtatsminda": {"story": {"text": "展望デッキを見つけて、深夜3時の花火はここから見ると決めました。ところが、遊園地で道草を食いすぎて、時間がなくなって焦りました。",
                                       "facts": ["q30MlzefQ8c@6120#place", "q30MlzefQ8c@6480#caution"]},
                             "article": "hill"},
-        "todo/food": {"story": {"text": "ハチャプリは、店によって800円、1,100円もしました。別の店のメニューでも700円ぐらいで、高いと思いました。"
-                                        "8月29日に食べた焼きたてのチーズのハチャプリは、顔ぐらいの大きさがありました。",
-                                "facts": ["DEtaZ7dq2j4@2670#price", "DEtaZ7dq2j4@3240#price", "anL82TSPG4c@6040#price", "F7iiCj2EXXg@9480#quote", "F7iiCj2EXXg@9510#food"]}},
-        "eat/khinkali": {"story": {"text": "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。専門店はポスターに描かれている店でした。"
+        "todo/food": {"story": {"text": "焼きたてのチーズのハチャプリは、顔ぐらいの大きさ。チーズがトロトロに溶けていました。"
+                                        "ほかの店のハチャプリは、2025年7月に800円や1,100円、2026年6月に700円ぐらいで、高いと思いました。",
+                                "facts": ["F7iiCj2EXXg@9480#quote", "F7iiCj2EXXg@9510#food", "F7iiCj2EXXg@9570#quote", "DEtaZ7dq2j4@2670#price", "DEtaZ7dq2j4@3240#price", "anL82TSPG4c@6040#price"]}},
+        "eat/khinkali": {"story": {"text": "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。7月19日に見つけた専門店は、ポスターに描かれている店でした。"
                                            "ただ、食べたことのあるヒンカリは、肉があまりおいしくないと感じました。",
                                    "facts": ["XvM9McCVK48@1810#place", "8FwBXXD97Ik@4740#place", "8FwBXXD97Ik@4860#food"]}},
         "eat/shkmeruli": {"story": {"text": "ハチャプリは700円ぐらいで高いので、私ならシュクメルリにします。",
@@ -780,17 +894,18 @@ compose = {
               "mtatsminda": {"color": "#d9ccf5", "plan": [1, 2, 1]}, "chugureti": {"color": "#bfe3d0", "plan": [2, 1, 2]},
               "turtle": {"color": "#bcd9f2", "plan": [1, 1, 1]}},
     "summary": {
-        "season": {"icon": "sun", "value": "5〜6月・9〜10月", "lead": "平年の最高気温が20.0〜28.5℃", "to": "#guide-season"},
-        "safety": {"icon": "key", "value": "タクシーに注意", "lead": "料金トラブルと野犬と荒い運転", "to": "#guide-safety"},
-        "budget": {"icon": "currency", "label": "通貨のめやす", "value": "1ラリ＝約62円", "lead": "2026年12月10日のレート", "to": "#budget"},
-        "transit": {"icon": "cablecar", "value": "ロープウェイあり", "lead": "地下鉄・バスにケーブルカーも", "to": "#guide-transit"},
+        "access": {"icon": "bus", "value": "市バスで1ラリ", "lead": "空港から337番。約60円"},
+        "days": {"icon": "suitcase", "value": "2〜4日", "lead": "街だけなら2日"},
+        "budget": {"icon": "wallet", "value": "1日 80ラリ〜", "lead": "約5,000円。飛行機は別"},
+        "safety": {"icon": "key", "value": "スリに注意", "lead": "旧市街とルスタヴェリ通り"},
     },
     "guides": {
-        "airport": {"icon": "plane", "lead": "空港は街の東17km。配車アプリで"},
-        "transit": {"icon": "tram", "lead": "地下鉄・バス・ロープウェイ。乗合バンは夜を避ける"},
+        "airport": {"icon": "plane", "lead": "空港から市バス1ラリ、配車アプリ25〜35ラリ"},
+        "days": {"icon": "suitcase", "lead": "街で2日、日帰りを足して4日"},
+        "transit": {"icon": "tram", "lead": "地下鉄もバスも1ラリ。銀行のカードでも乗れる"},
         "pay": {"icon": "currency", "lead": "通貨はラリ。両替の差は小さい"},
         "sim": {"icon": "sim", "lead": "eSIM を出発前に。連絡は WhatsApp"},
-        "safety": {"icon": "key", "lead": "野犬と運転とタクシーに気をつける"},
+        "safety": {"icon": "key", "lead": "スリと料金トラブルと野犬に気をつける"},
         "phrases": {"icon": "phrase"},
     },
     "season": {"lead": "歩きやすいのは5〜6月と9〜10月"},

@@ -25,6 +25,10 @@
 @media (min-width: 640px) {
   .l4[data-at="isle"] { top: max(14px, calc(var(--st4-band-low, 0px) + 10px - env(safe-area-inset-top))); right: 104px; left: 104px; }
 }
+/* 縦持ちで案内鳥の1行の下に +N が並ぶと、まん中では主人公の頭に掛かる（記録 #432） */
+@media (max-width: 639.98px) {
+  .l4[data-at="isle"] .l4-in[data-line="tip"]:not(:empty) ~ .l4-in[data-line="purse"] { align-items: flex-start; }
+}
 /* 板・会話・思い出・祝いの上 */
 .l4[data-at="board"],
 .l4[data-at="top"] {

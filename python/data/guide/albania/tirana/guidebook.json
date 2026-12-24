@@ -4209,14 +4209,6 @@
     "went": {
      "facts": [
       {
-       "id": "zjHZucyfrq8@4710#food",
-       "ref": "09-28 1:18:30",
-       "video": "zjHZucyfrq8",
-       "t": 4710,
-       "kind": "food",
-       "url": "https://www.youtube.com/watch?v=zjHZucyfrq8&t=4710s"
-      },
-      {
        "id": "cpOZCgtD4GI@1050#place",
        "ref": "09-30 0:17:30",
        "video": "cpOZCgtD4GI",
@@ -5564,8 +5556,13 @@
       ]
      },
      {
-      "text": "空港の公式のタクシーは中心まで2,200〜2,500レク（約4,270〜4,850円）。電話やアプリで呼ぶ電気自動車のタクシーは1,100〜1,300レク（約2,140〜2,520円。2025年7月）。",
+      "text": "空港の公式のタクシーは中心まで約2,200レク（約4,270円）で、20〜25分。電話やアプリで呼ぶ電気自動車のタクシーは1,100〜1,300レク（約2,140〜2,520円。2025年7月）。",
       "src": [
+       {
+        "name": "ティラナ国際空港「By Taxi」",
+        "url": "https://www.tirana-airport.com/en/transport-and-directions/13/By-Taxi",
+        "seen": "2026-12-24"
+       },
        {
         "name": "Wikivoyage「Tirana International Airport Nënë Tereza」",
         "url": "https://en.wikivoyage.org/wiki/Tirana_International_Airport_N%C3%ABn%C3%AB_Tereza",
@@ -5709,20 +5706,20 @@
       "text": "支払いは現金ばかりの国だと感じました。カフェで最初は現金のみと言われましたが、粘るとカードリーダーが出てきて、カードで払えました。",
       "facts": [
        {
-        "id": "-XSFRIeEpSw@5520#fact",
-        "ref": "09-29 1:32:00",
-        "video": "-XSFRIeEpSw",
-        "t": 5520,
-        "kind": "fact",
-        "url": "https://www.youtube.com/watch?v=-XSFRIeEpSw&t=5520s"
-       },
-       {
         "id": "HjSLfg57t7E@2490#caution",
         "ref": "09-28 0:41:30",
         "video": "HjSLfg57t7E",
         "t": 2490,
         "kind": "caution",
         "url": "https://www.youtube.com/watch?v=HjSLfg57t7E&t=2490s"
+       },
+       {
+        "id": "-XSFRIeEpSw@5520#fact",
+        "ref": "09-29 1:32:00",
+        "video": "-XSFRIeEpSw",
+        "t": 5520,
+        "kind": "fact",
+        "url": "https://www.youtube.com/watch?v=-XSFRIeEpSw&t=5520s"
        }
       ]
      }
@@ -5823,6 +5820,14 @@
       "text": "泊まったホステルで、カバンを椅子に置いたまま料理をしていたら、カバンの中の携帯を盗まれました。寝ている間にポーチも盗まれて、1週間で2回目。歩道の信号が青でも、車が突っ込んでくることがあります。",
       "facts": [
        {
+        "id": "2zJMCF5TfJ8@1775#caution",
+        "ref": "10-02 0:29:35",
+        "video": "2zJMCF5TfJ8",
+        "t": 1775,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=2zJMCF5TfJ8&t=1775s"
+       },
+       {
         "id": "XKpFeM0mQ2I@480#caution",
         "ref": "10-05 0:08:00",
         "video": "XKpFeM0mQ2I",
@@ -5845,14 +5850,6 @@
         "t": 600,
         "kind": "caution",
         "url": "https://www.youtube.com/watch?v=yGEacTlskmY&t=600s"
-       },
-       {
-        "id": "2zJMCF5TfJ8@1775#caution",
-        "ref": "10-02 0:29:35",
-        "video": "2zJMCF5TfJ8",
-        "t": 1775,
-        "kind": "caution",
-        "url": "https://www.youtube.com/watch?v=2zJMCF5TfJ8&t=1775s"
        }
       ]
      }
@@ -5949,13 +5946,13 @@
     },
     {
      "label": "空港から中心まで公式のタクシー",
-     "local": "2,200〜2,500",
-     "yen": "4,270〜4,850",
+     "local": "2,200",
+     "yen": "4,270",
      "src": [
       {
-       "name": "Wikivoyage「Tirana International Airport Nënë Tereza」",
-       "url": "https://en.wikivoyage.org/wiki/Tirana_International_Airport_N%C3%ABn%C3%AB_Tereza",
-       "seen": "2026-11-23"
+       "name": "ティラナ国際空港「By Taxi」",
+       "url": "https://www.tirana-airport.com/en/transport-and-directions/13/By-Taxi",
+       "seen": "2026-12-24"
       }
      ]
     },

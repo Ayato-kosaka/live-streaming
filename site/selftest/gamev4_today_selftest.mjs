@@ -98,7 +98,7 @@ async function run(ctl) {
   const lead = (step, chapter, v, done) => m.withLack(story(step, chapter, done), v, NOW_AT, NOW_AT)?.lack?.st?.step ?? null;
   const cities = [{ id: "a", open: true }, { id: "b", open: true }];
   const trips = (...ends) => ({ level: 1, slots: 1, cities, trips: ends.map((e, i) => ({ slot: `s${i}`, city: "a", endsAt: e, ready: e <= NOW_AT })) });
-  for (const step of ["k77:dispatch", "k77:dispatch2", "k77:trip2city"]) {
+  for (const step of ["k77:dispatch", "k77:dispatch2", "play:dispatch", "k77:trip2city"]) {
     ok("away", lead(step, "c2", { travel: trips(NOW_AT + 600_000) }) === "k77:lack:wait", `${step}: 枠がふさがっているのに ${lead(step, "c2", { travel: trips(NOW_AT + 600_000) })}`);
     ok("away", lead(step, "c2", { travel: trips(NOW_AT - 1) }) === "k77:lack:trip", `${step}: 荷物が届いているのに受け取りを言わない`);
     ok("away", lead(step, "c2", { travel: trips() }) === null, `${step}: 枠が空いているのに替えた`);

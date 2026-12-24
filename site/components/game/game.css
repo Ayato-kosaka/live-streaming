@@ -943,7 +943,7 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 @keyframes g-rare-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .g-haul-rare { animation: none; } }
 .g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.g-signin .signin-warn { margin: 0; }
+.g-signin .signin-note { margin: 0; }
 
 .g-wear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .g-wear-stage {

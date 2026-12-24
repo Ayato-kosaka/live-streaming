@@ -27,6 +27,10 @@
 実用ガイド6つ・ひとこと10個）・好みの印を付けない（`mark` `like` `syrup` を置かない。#1228 の返事）・
 いまのハブの項目を全部引き継いでいる（`from_hub`）・CSV が材料と同じ、を見る。
 
+6. **要約の4枚とお金の目安（`docs/adr/0129`）** — 要約は前の4枚（旬の季節・治安・予算・移動）か、頭の要約の4枚（行き方・何日いる？・お金・治安）のどちらかで、
+   順も決まっている。頭の要約と、実用ガイドの「何日いる？」の窓（`days`）は対で要る。窓は日ごとに1つで、時刻つきの順路にしない。
+   お金の目安の行の円は、面のレートで直した額の ±3%（どの街も）。`days` を持つ街は、行の種類（`kind`）・並び・5行以上も見る
+
 ## 対照
 
 `python/guide_book_check_selftest.py` が、本物の材料を1か所ずつ壊した写しを当てて、その札だけで落ちるかを見る。
@@ -44,6 +48,10 @@ import sys
 import urllib.parse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guide_facts as gf  # noqa: E402  数の読みかたは1か所
+from guidebook_bake import HEAD_SUM, extra_local, has_days  # noqa: E402  頭の要約の鍵と順は、焼く道具と同じ表を読む
+
 ROOT = Path(__file__).resolve().parent.parent
 FACT_KEYS = ("text", "what", "why", "tone")
 NO_PREF = ("mark", "like", "syrup")
@@ -56,6 +64,17 @@ SMALL_TOWN_POP = 100_000
 #: 座標の枠（南, 北, 西, 東）は国の表（`python/data/guide/cities.json`）の街の `bbox` と、日帰りの遠出の `bbox`。
 #: 外の座標は打ち間違いか、別の街。前はスコピエとマトカ渓谷の枠をここに決め打ちしていた（#1292）
 GUIDE_KEYS = ("airport", "transit", "pay", "sim", "safety", "phrases")
+#: 「何日いる？」の窓を持つ街の実用ガイド（docs/adr/0129）。行き方の次に1枚入る
+GUIDE_KEYS_DAYS = ("airport", "days", *GUIDE_KEYS[1:])
+#: 要約の4枚。`days` の窓を持つ街は頭の要約（行き方・何日いる？・お金・治安）、持たない街は前の4枚
+SUM_OLD = ("season", "safety", "budget", "transit")
+SUM_HEAD = tuple(k for k, _, _ in HEAD_SUM)
+#: お金の目安の表の行の種類と、並べる順（面には出さない。`days` の窓を持つ街だけ要る）
+EXTRA_KINDS = {"day": "1日の目安", "access": "行き方", "move": "街の中の足", "fee": "入場料", "food": "食事", "stay": "宿"}
+#: 時刻の字（「10:30」「9時」。「2時間」は所要なので数えない）。1つの日に2つ以上並ぶと、時刻つきの順路
+CLOCK = re.compile(r"\d{1,2}:\d{2}|\d{1,2}時(?!間)")
+#: 円の直しの許す幅（面のレートとの差）。小さい額は10円の丸めで3%を超えるので、5円までは丸めと読む
+YEN_OFF, YEN_ROUND = 0.03, 5
 #: 自由に使えるライセンスだけ。NC（営利不可）・ND（改変不可）・fair use は落とす（docs/country-guide.md 1-2-1）
 #: 国ごとの移植版（「CC BY-SA 3.0 ro」のように末尾に国の2字）も同じ許諾なので通す。NC・ND は今までどおり落とす
 LIC_OK = re.compile(r"^(CC0|PD|CC BY \d\.\d( [a-z]{2})?|CC BY-SA \d\.\d( [a-z]{2})?)$")
@@ -390,8 +409,9 @@ class Book:
                     self.err(f"eat({it.get('key')})", f"種類「{k}」が kinds に無い")
         guide = (d.get("basics") or {}).get("guide") or []
         keys = [g.get("key") for g in guide]
-        if tuple(keys) != GUIDE_KEYS:
-            self.err("basics.guide", f"実用ガイドは {'・'.join(GUIDE_KEYS)} の6つ（{keys}）")
+        days = has_days(d)
+        if tuple(keys) != (GUIDE_KEYS_DAYS if days else GUIDE_KEYS):
+            self.err("basics.guide", f"実用ガイドは {'・'.join(GUIDE_KEYS)} の6つ（何日いる？ = days を足すなら airport の次。{keys}）")
         for g in guide:
             if g.get("key") == "phrases":
                 ph = g.get("phrases") or []
@@ -406,8 +426,13 @@ class Book:
                     if not ((p.get("local") or p.get("mk")) and all(p.get(k) for k in ("roman", "kana", "ja"))):
                         self.err("basics.guide(phrases)", f"ひとことの欄が欠けている（{p}）")
         summary = (d.get("basics") or {}).get("summary") or []
-        if [s.get("key") for s in summary] != ["season", "safety", "budget", "transit"]:
-            self.err("basics.summary", "要約は 旬の季節・治安・予算・移動 の4枚")
+        got = tuple(s.get("key") for s in summary)
+        if days and got != SUM_HEAD:
+            self.err("basics.summary", f"何日いる？（days の窓）を持つ街の要約は 行き方・何日いる？・お金・治安 の4枚をこの順で（{'・'.join(SUM_HEAD)}。{list(got)}）")
+        elif not days and got != SUM_OLD:
+            self.err("basics.summary", "要約は 旬の季節・治安・予算・移動 の4枚（行き方・何日いる？・お金・治安 にするなら、実用ガイドに days の窓が要る）")
+        if days:
+            self.check_days(d["basics"])
         clim = (d.get("basics") or {}).get("climate") or {}
         if len(clim.get("months") or []) != 12 or not clim.get("src"):
             self.err("basics.climate", "月ごとの気温と雨は12か月と出どころ")
@@ -420,6 +445,24 @@ class Book:
         for u in d.get("unknown") or []:
             if not (u.get("what") and u.get("why")):
                 self.err("unknown", f"分からないものには what と why（{u}）")
+
+    def check_days(self, b: dict) -> None:
+        """「何日いる？」の窓を持つ街だけの決まり（docs/adr/0129）"""
+        w = "basics.guide(days)"
+        pts = next(g for g in b["guide"] if g.get("key") == "days").get("points") or []
+        if len(pts) < 2:
+            self.err(w, f"何日いる？は、1日目から1日ずつの割り振り（{len(pts)}つ）")
+        for i, p in enumerate(pts):
+            if not p.get("src"):
+                self.err(w, f"「{str(p.get('text'))[:20]}…」に外の出どころが無い（割り振りはガイドの字。体験は書かない）")
+            if not p.get("h"):
+                self.err(w, f"「{str(p.get('text'))[:20]}…」に小見出し（h。「1日目」）が無い")
+            elif p["h"] in [q.get("h") for q in pts[:i]]:
+                self.err(w, f"小見出し「{p['h']}」が2つ在る（日ごとに1つ）")
+            if len(CLOCK.findall(gf.norm(str(p.get("text", ""))))) >= 2:
+                self.err(w, f"「{p.get('h')}」が時刻つきの順路になっている（何をする日かだけを書く。docs/guide-design.md 9章 #8）")
+        if not (b.get("season") or {}).get("text"):
+            self.err("basics.season", "季節の窓の字（basics.season）が無い（要約から旬の季節を外した街は、ここに置く）")
 
     def stores(self, sec: str) -> list[tuple[dict, dict]]:
         out = []
@@ -451,6 +494,52 @@ class Book:
         for x in b.get("extras") or []:
             if not x.get("src"):
                 self.err("basics.budget.extras", f"「{x.get('label')}」に出どころが無い")
+            self.check_yen(x)
+        if has_days(self.d):
+            self.check_extras(b.get("extras") or [])
+
+    def check_yen(self, x: dict) -> None:
+        """お金の目安の1行の円が、面のレート（材料の `rate`）で直した額か。ほかの通貨の行は、その通貨の円（`rate.others`）で見る"""
+        w = "basics.budget.extras"
+        r = self.d.get("rate") or {}
+        home, unit = r.get("unit", "デナル"), x.get("unit")
+        per_eur = r.get("eur_local", r.get("eur_mkd"))
+        if unit in (None, "", home):
+            per = r["eur_jpy"] / per_eur if r.get("eur_jpy") and per_eur else None
+        elif unit == "ユーロ":
+            per = r.get("eur_jpy")
+        else:
+            o = (r.get("others") or {}).get(unit) or {}
+            per = o.get("jpy")
+            if per:
+                self.check_src(o.get("src"), f"rate.others({unit})")
+        if not per:
+            self.err(w, f"「{x.get('label')}」の円の元のレートが無い（{unit or home}。ほかの通貨は rate.others の「{unit}」に jpy と src）")
+            return
+        local, yen = ([float(gf.numval(m.group())) for m in gf.NUM.finditer(gf.norm(str(v)))] for v in (x.get("local", x.get("den")), x.get("yen")))
+        if not local or len(local) != len(yen):
+            self.err(w, f"「{x.get('label')}」の現地の額（{extra_local(x, home)}）と円（{x.get('yen')}）の数が揃わない")
+            return
+        for a, y in zip(local, yen):
+            if abs(y - a * per) > max(a * per * YEN_OFF, YEN_ROUND):
+                self.err(w, f"「{x.get('label')}」の円がレートと合わない（{a:g}{unit or home} は約{a * per:,.0f}円。書いた字は {y:,.0f}円）")
+
+    def check_extras(self, xs: list[dict]) -> None:
+        """何日いる？を持つ街のお金の目安の表。行の種類（`kind`）と並びと下限（docs/guide-design.md ★6「お金の目安の表」）"""
+        w = "basics.budget.extras"
+        kinds = [x.get("kind") for x in xs]
+        bad = [x.get("label") for x in xs if x.get("kind") not in EXTRA_KINDS]
+        if bad:
+            self.err(w, f"行の種類（kind）は {'・'.join(EXTRA_KINDS)} のどれか（{bad}）")
+            return
+        order = list(EXTRA_KINDS)
+        if kinds != sorted(kinds, key=order.index):
+            self.err(w, f"行の順は {' → '.join(EXTRA_KINDS.values())}（{[EXTRA_KINDS[k] for k in kinds]}）")
+        n = {k: kinds.count(k) for k in order}
+        # 入場料の無い街（カズベキ）は、教会までの車のような現地の足2行で受ける
+        if len(xs) < 5 or not n["access"] or not n["move"] or not (n["food"] or n["stay"]) or (n["fee"] < 2 and n["move"] < 2):
+            self.err(w, "お金の目安は5行以上で、行き方・街の中の足・食事か宿を1行ずつと、入場料2行（入場料の無い街は街の中の足を2行）"
+                        f"（{'・'.join(f'{EXTRA_KINDS[k]}{v}' for k, v in n.items())}）")
 
     def check_photos(self) -> None:
         def each(x, where):

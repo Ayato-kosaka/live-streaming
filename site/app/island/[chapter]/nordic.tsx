@@ -35,6 +35,8 @@ import {
 import { GUIDE_CHAPTERS } from "./guide/chapters";
 import MAP from "@/content/nordic/map.json";
 import { LINKS } from "@/content/site";
+import { hrefOf } from "@/content/kinds";
+import { TIP_PLACE } from "@/content/tip";
 import "./themes.css";
 
 const MOVE: Record<string, string> = {
@@ -406,10 +408,17 @@ export default function NordicTrip() {
             <p key={i}>{t}</p>
           ))}
         </div>
-        <a className="carry-go" href={doneru.href} target="_blank" rel="noopener noreferrer">
-          投げ銭で応援する（Doneru）
-          <Icon name="external" size={14} />
-        </a>
+        <div className="carry-gos">
+          <a className="carry-go" href={doneru.href} target="_blank" rel="noopener noreferrer">
+            投げ銭で応援する（Doneru）
+            <Icon name="external" size={14} />
+          </a>
+          {/* 島で受ける投げ銭。同じ貯金箱に入る（2026-12-24。決定の記録 0035） */}
+          <Link prefetch={false} className="carry-go" href={hrefOf("/tip")}>
+            {TIP_PLACE}で応援する
+            <Icon name="right" size={14} />
+          </Link>
+        </div>
       </section>
     </>
   );

@@ -33,11 +33,11 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "title": "カズベキ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
- "description": "ジョージアの山の町カズベキ（ステパンツミンダ）の観光ガイド。見どころマップと、やりたいこと8つ（ゲルゲティ三位一体教会まで歩く、ジュタの谷、グダウリ、ジョージア軍用道路）、ヒンカリとハチャプリ。",
+ "description": "ジョージアの山の町カズベキ（カズベギ）の観光ガイド。トビリシから20ラリ・約3〜4時間、ゲルゲティ三位一体教会へは歩いて片道1〜2時間。見どころマップとやりたいこと8つ、1泊2日の回り方、予算と治安。",
  "rate": {
   "unit": "ラリ",
-  "yen": 62.32,
-  "date": "2026-12-10"
+  "yen": 62.59,
+  "date": "2026-12-24"
  },
  "about": {
   "cards": [
@@ -76,7 +76,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
@@ -91,7 +91,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     "id": "town",
     "name": "ステパンツミンダ",
     "color": "#ffd98a",
-    "lead": "広場のまわりに、郷土史の博物館と食堂、民宿が集まる山の町",
+    "lead": "広場のまわりに、食堂と民宿が集まる山の町",
     "see": [],
     "plan": [
      2,
@@ -107,7 +107,12 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Madloba「Stepantsminda Historical Museum」（2026年12月24日更新）",
+      "url": "https://madloba.info/en/region-mtskheta-mtianeti/museums/history-museum-in-stepantsminda",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「სტეფანწმინდა」",
@@ -135,7 +140,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
-    "body": "カズベク山とゲルゲティ三位一体教会はここから見える。",
+    "body": "カズベク山とゲルゲティ三位一体教会はここから見える。郷土史の博物館は休館中（2026年12月）。",
     "local": {
      "text": "სტეფანწმინდა",
      "lang": "ka",
@@ -194,7 +199,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikipedia「Darial Gorge」",
@@ -227,10 +232,10 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "title": "ゲルゲティ三位一体教会まで歩きたい！",
    "lead": "標高2,170m、カズベク山を背にした教会へ",
    "what": "町から丘の上のゲルゲティ三位一体教会まで、歩いて上る。カズベク山を背に立つ14世紀の教会で、町のいちばんの名所。中世には聖ニノの十字架が隠された。いまはトビリシのシオニ教会にある。",
-   "how": "道は4つ。車道は約6kmで約2時間、いちばんなだらかな小道は約1時間45分、急な道は約1時間（冬は通れない）。",
-   "time": "片道1〜2時間で、400m以上を上る。一年じゅう歩ける。",
-   "money": "教会は入場無料。",
-   "tip": "教会の中は禁煙・撮影禁止で、きちんとした服装が要る。教会に入るときは、女性は髪をスカーフで隠すか、腰に巻いてスカートのようにする決まりが一般的。",
+   "how": "道は4つ。車道は約6kmで約2時間、比較的楽な小道は約1時間45分、急な道は約1時間（冬は通れない）。4つめは川ぞいの道で、はじめは平らなまま、山を回り込みながら少しずつ上る。歩かないなら、広場から4WDのタクシーで10〜15分。",
+   "time": "片道1〜2時間で、400m以上を上る。一年じゅう歩けるが、冬は雪が積もる。カズベク山の頂上がすっきり見えるのは、たいてい午前10時ごろまで。",
+   "money": "教会は入場無料。町からのタクシーは往復で、1台50〜100ラリ（約3,130〜6,260円）、1人なら15〜25ラリ（約940〜1,560円）が目安。案内によって額に幅があるので、待ち時間も入れた額を、乗る前に決める。",
+   "tip": "教会の中は禁煙・撮影禁止。男性は長ズボン。女性は肩とひざ、髪をおおう。入口にスカーフが用意されている。女性は、布を腰に巻いてスカートのようにする決まりも多い。",
    "route": "教会の裏の稜線を越えると、ゲルゲティ氷河の入口へ続く。",
    "see": [
     "gergeti",
@@ -240,7 +245,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Wikivoyage「Kazbegi」",
      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia「Gergeti Trinity Church」",
@@ -253,16 +258,49 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
+     "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+     "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+     "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+     "seen": "2026-12-24"
+    },
+    {
      "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
      "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
      "seen": "2026-12-11"
     },
     {
+     "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+     "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+     "seen": "2026-12-24"
+    },
+    {
      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     }
-   ]
+   ],
+   "went": {
+    "date": "2026-08-09",
+    "scene": {
+     "v": "o3QVUx15mg4",
+     "t": 7710,
+     "date": "2026-08-09"
+    },
+    "story": [
+     "前の年は入り方が分からなくて入れなかった教会の中に、2026年8月9日は入れました！入口には服装の決まりがあって、帽子と短パンはだめ。女性は長ズボンもだめで、ロングスカートなら入れます。教会の近くには、トイレもありました。",
+     "下りで失敗。来た道と違う方へ進んで、急斜面を体育座りで下りて、体力を8割使いました。朝の雨で地面が濡れていて、馬も滑るほど。地元の人に道を教わって、下りられました。"
+    ],
+    "say": "今日は楽勝な山登りかと思ってた"
+   }
   },
   {
    "id": "khinkali",
@@ -271,7 +309,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "what": "ねじった生地に肉と香辛料を包んで煮た、ジョージアのヒンカリを食べる。起こりは、ジョージア東部の山の地方。ペシャヴィ・ヘヴスレティ・ムティウレティの人びとが作ってきたとされる。ステパンツミンダでは、必ず食べたい料理に挙がる。",
    "how": "ほとんどの食堂と民宿で食べられる。",
    "time": "",
-   "money": "",
+   "money": "1個1.5ラリ（約90円）が目安。",
    "tip": "手でつかみ、最初のひと口で汁をすすって、破れないようにする。フォークは使わない。上のねじった所は食べず、皿に残す。食べた数を数えるため。",
    "route": "",
    "see": [],
@@ -289,12 +327,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
      "url": "https://georgia.travel/kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "MileHacker「Best restaurants in Kazbegi」",
      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+     "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+     "seen": "2026-12-24"
     }
    ],
    "eat": [
@@ -309,9 +357,9 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "lead": "ダリアリ渓谷の滝とハート形の湖",
    "what": "ダリアリ渓谷にあるグヴェレティの滝へ行く。渓谷には、滝のほかにハート形の湖もあり、キャンプ場に決められた所もある。",
    "how": "ステパンツミンダは、ダリアリ渓谷の約10km南にある。渓谷にはジョージア軍用道路が通る。",
-   "time": "",
+   "time": "滝までは往復で約4km、約1時間。",
    "money": "",
-   "tip": "ロシアとの国境周辺地域について、外務省は不要不急の渡航を止めるよう呼びかけている（2025年2月10日）。出かける前に最新の情報を見る。",
+   "tip": "ロシアとの国境周辺地域について、外務省は「レベル2（不要不急の渡航中止）」を出している（2025年2月10日）。出かける前に最新の情報を見る。",
    "route": "",
    "see": [
     "gveleti",
@@ -321,7 +369,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
      "url": "https://georgia.travel/kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia「Stepantsminda」",
@@ -334,9 +382,14 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
+     "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+     "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+     "seen": "2026-12-24"
+    },
+    {
      "name": "外務省 海外安全ホームページ（ジョージア 危険情報。2025年2月10日）",
      "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_200.html",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -345,9 +398,9 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "title": "ジュタの谷を歩きたい！",
    "lead": "スノ谷の奥の村で、山歩き",
    "what": "スノ谷の奥にあるジュタ村とその谷を歩く。景色のいい山歩きで知られる。",
-   "how": "日帰りでも、登山口までの車が要る。ステパンツミンダからジープで上る。道は「長くてかなり怖い」が、行く価値があるとされる。",
-   "time": "町からジュタまで約15.5km。",
-   "money": "",
+   "how": "日帰りでも、登山口までの車が要る。ステパンツミンダからジープで上る。道は「長くてかなり怖い」が、行く価値があるとされる。2026年は、村の手前2.6kmで道が閉じている。工事は2026年いっぱいの予定。閉じた所からは歩くか、地元の車に乗る。",
+   "time": "町からジュタまで約15.5km。閉じた所から谷を歩くと、往復約13kmで4.5〜5時間。歩ける季節は6〜10月。",
+   "money": "閉じた所から村までの地元の車は40ラリ（約2,500円）。",
    "tip": "",
    "route": "手前のスノ村には、17世紀のスノ城がある。",
    "see": [
@@ -357,12 +410,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Wikivoyage「Kazbegi」",
      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "wander-lush「Juta, Georgia Hike」（2026年6月11日更新）",
+     "url": "https://wander-lush.org/juta-georgia-hike/",
+     "seen": "2026-12-24"
     },
     {
      "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
      "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia「Kazbegi National Park」",
@@ -379,7 +442,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "how": "トビリシの北約120km。トビリシのディドゥベ駅から、マルシュルートカが約1時間おきに出る。",
    "time": "シーズンは12月から4月。リフトは10時〜16時（暖かい時期は9時〜17時）に動く。",
    "money": "",
-   "tip": "パラグライダーやスピードライディングは、経験のある案内人がつく。",
+   "tip": "パラグライダーやスピードライディングは、経験のある案内人がつく。カズベキから行くときは、途中のジュヴァリ峠が11〜2月に雪崩の危険で閉まることがある。",
    "route": "ヘリスキーや、カズベク山一帯のスキーツアーもある。",
    "see": [
     "gudauri"
@@ -394,6 +457,11 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "name": "Wikivoyage「Gudauri」",
      "url": "https://en.wikivoyage.org/wiki/Gudauri",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+     "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -405,7 +473,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "how": "途中に、アナヌリの要塞・ジュヴァリ峠（標高2,379m）・ロシア・ジョージア友好記念碑がある。",
    "time": "トビリシから車で約2時間55分。",
    "money": "",
-   "tip": "車の運転が荒く、道に穴があいている。夜や、路面が凍る冬の移動は避ける。",
+   "tip": "車の運転が荒く、道に穴があいている。夜や、路面が凍る冬の移動は避ける。ジュヴァリ峠は11〜2月、雪崩の危険で数時間、ときには1〜3日閉まる。冬は日程に余裕を持つ。",
    "route": "私営のタクシーで、アナヌリの教会とロシア・ジョージア友好記念碑に寄る人もいる。",
    "see": [
     "jvari",
@@ -426,17 +494,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
      "url": "https://georgia.travel/kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+     "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikivoyage「Kazbegi」",
      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -458,7 +531,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Wikivoyage「Kazbegi」",
      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia「Mount Kazbek」",
@@ -468,7 +541,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
      "url": "https://georgia.travel/kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -479,7 +552,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "what": "ステパンツミンダは民宿が多い。泊まって、夕食を宿で食べる。民宿の家庭料理の夕食は、お得で、いちばん満足しやすいとされる。町のレストランは数が少なく、民宿の食事のほうが手軽で安いとされる。",
    "how": "年配の宿主が、着いたマルシュルートカを迎えに来ることがある。",
    "time": "",
-   "money": "",
+   "money": "民宿は1泊19〜30ドル（約3,070〜4,850円）が目安。",
    "tip": "安い民宿は、川の向こう側に多い。",
    "route": "",
    "see": [],
@@ -487,12 +560,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Wikivoyage「Kazbegi」",
      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "MileHacker「Best restaurants in Kazbegi」",
      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+     "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+     "seen": "2026-12-24"
     }
    ],
    "eat": [
@@ -534,7 +617,11 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      },
      {
       "label": "行き方",
-      "text": "町から歩いて片道1〜2時間（400m以上を上る）。タクシーで上ることもできる"
+      "text": "町から歩いて片道1〜2時間（400m以上を上る）。広場からの車なら10〜15分で、往復は1台50〜100ラリ（約3,130〜6,260円）が目安"
+     },
+     {
+      "label": "服装",
+      "text": "男性は長ズボン。女性は肩とひざ、髪をおおう。入口にスカーフが用意されている"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Gergeti+Trinity+Church+Stepantsminda",
@@ -556,7 +643,27 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+      "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「გერგეთის სამების ეკლესია」",
@@ -622,7 +729,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「მყინვარწვერი - Казбек」",
@@ -639,7 +746,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.696941,
      "lon": 44.518111
     },
-    "line": "中心から9.2km"
+    "line": "中心から直線で約9.2km"
    },
    {
     "id": "gveleti",
@@ -664,7 +771,12 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "ダリアリ渓谷にある滝。同じ渓谷にハート形の湖もあり、キャンプ場に決められた所もある。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "歩く",
+      "text": "往復で約4km、約1時間"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Gveleti+Waterfall+Dariali",
     "todo": [
      "gveleti"
@@ -673,7 +785,12 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「გველეთის ჩანჩქერი」",
@@ -690,7 +807,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.704829,
      "lon": 44.61758
     },
-    "line": "中心から4.7km"
+    "line": "中心から直線で約4.7km"
    },
    {
     "id": "dariali",
@@ -735,7 +852,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 危険情報。2025年2月10日）",
       "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「დარიალის ხეობა」",
@@ -752,7 +869,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.736217,
      "lon": 44.636671
     },
-    "line": "中心から8.3km"
+    "line": "中心から直線で約8.3km"
    },
    {
     "id": "juta",
@@ -781,6 +898,14 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "label": "行き方",
       "text": "日帰りで行くには、登山口までの車が要る。ステパンツミンダからジープで行く"
+     },
+     {
+      "label": "通行止め",
+      "text": "2026年は、村の手前2.6kmで道が閉じている。工事は2026年いっぱいの予定で、地元の車が村まで40ラリ（約2,500円）で運ぶ"
+     },
+     {
+      "label": "歩く",
+      "text": "閉じた所から往復約13kmで、4.5〜5時間。歩ける季節は6〜10月"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Juta+Valley",
@@ -791,12 +916,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
       "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "wander-lush「Juta, Georgia Hike」（2026年6月11日更新）",
+      "url": "https://wander-lush.org/juta-georgia-hike/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「ჯუთა」",
@@ -813,7 +948,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.578289,
      "lon": 44.742106
     },
-    "line": "中心から14km"
+    "line": "中心から直線で約14km"
    },
    {
     "id": "truso",
@@ -837,8 +972,12 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:2024-08-03_Truso_Valley_2.jpg"
      }
     },
-    "body": "カズベキ国立公園の中の、高い所にある谷で、テレク川の源。ほとんどの村は無人になり、いま住むのは29人ほど（多くは季節だけ）。",
+    "body": "カズベキ国立公園の中の、高い所にある谷で、テレク川の源。ほとんどの村は無人になり、住む人は29人ほど（多くは季節だけ）とされる。",
     "facts": [
+     {
+      "label": "歩く",
+      "text": "奥まで行くと約21km。途中で登録があるので、パスポートを持っていく"
+     },
      {
       "label": "注意",
       "text": "谷の入口で検問があり、書類を見せる必要がある。国境が近く、2018年にはロシアの国境警備隊が、ハイキング中のジョージアの旅行者5人を拘束した"
@@ -849,7 +988,12 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikipedia「Truso Valley」",
       "url": "https://en.wikipedia.org/wiki/Truso_Valley",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「თრუსოს ხეობა」",
@@ -866,7 +1010,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.619413,
      "lon": 44.349948
     },
-    "line": "中心から23km"
+    "line": "中心から直線で約23km"
    },
    {
     "id": "friendship",
@@ -932,7 +1076,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.492275,
      "lon": 44.452905
     },
-    "line": "中心から23km"
+    "line": "中心から直線で約23km"
    },
    {
     "id": "jvari",
@@ -957,7 +1101,12 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "ジョージア軍用道路でいちばん高い所で、標高2,379m。クレストヴィ峠とも呼ばれる。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "冬",
+      "text": "11〜2月は、雪崩の危険で数時間、ときには1〜3日閉まる"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Pass+Gudauri",
     "todo": [
      "military"
@@ -974,6 +1123,11 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      },
      {
+      "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "OpenStreetMap「ჯვრის უღელტეხილი」",
       "url": "https://www.openstreetmap.org/node/308521444",
       "seen": "2026-12-11"
@@ -988,7 +1142,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.504463,
      "lon": 44.453732
     },
-    "line": "中心から22km"
+    "line": "中心から直線で約22km"
    },
    {
     "id": "travertine",
@@ -1022,7 +1176,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「ჯვრის უღელტეხილის ტრავერტინის ბუნების ძეგლი」",
@@ -1039,7 +1193,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.531887,
      "lon": 44.471268
     },
-    "line": "中心から19km"
+    "line": "中心から直線で約19km"
    },
    {
     "id": "gudauri",
@@ -1100,7 +1254,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lat": 42.476558,
      "lon": 44.477029
     },
-    "line": "中心から24km"
+    "line": "中心から直線で約24km"
    }
   ],
   "far": [
@@ -1259,7 +1413,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -1899,7 +2053,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    {
     "id": "goodfood",
     "name": "カズベギ・グッド・フード（家庭料理の店）",
-    "what": "家庭的なジョージア料理の店。品書きにヒンカリ・ハチャプリ・ロビオ・プハリ、スープのハルチョ。",
+    "what": "家庭的なジョージア料理の店。品書きにヒンカリ・ハチャプリ・ロビオ・プハリ、スープのハルチョ。開いているかは、行く前に地図で確かめる。",
     "maps": "https://www.google.com/maps/search/?api=1&query=Kazbegi+Good+Food+Stepantsminda",
     "src": [
      {
@@ -2193,84 +2347,128 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
  "basics": {
   "summary": [
    {
-    "id": "season",
-    "icon": "sun",
-    "label": "旬の季節",
-    "value": "6〜9月",
-    "lead": "平年の最高気温が16.4〜20.2℃",
-    "to": "#guide-season"
+    "id": "access",
+    "icon": "bus",
+    "label": "行き方",
+    "value": "乗合バン 20ラリ",
+    "lead": "トビリシから3〜4時間",
+    "to": "#guide-airport"
+   },
+   {
+    "id": "days",
+    "icon": "suitcase",
+    "label": "何日いる？",
+    "value": "1泊2日",
+    "lead": "日帰りは教会と道の途中",
+    "to": "#guide-days"
+   },
+   {
+    "id": "budget",
+    "icon": "wallet",
+    "label": "お金",
+    "value": "車で50ラリ〜",
+    "lead": "教会まで1台の往復。歩けば無料",
+    "to": "#budget"
    },
    {
     "id": "safety",
     "icon": "border",
     "label": "治安",
-    "value": "国境が近い",
-    "lead": "外務省はレベル2を出している",
+    "value": "国境はレベル2",
+    "lead": "トビリシなどはレベル1",
     "to": "#guide-safety"
-   },
-   {
-    "id": "budget",
-    "icon": "wallet",
-    "label": "乗り物の目安",
-    "value": "トビリシへ15ラリ",
-    "lead": "広場からマルシュルートカで",
-    "to": "#budget"
-   },
-   {
-    "id": "transit",
-    "icon": "bus",
-    "label": "移動",
-    "value": "マルシュルートカ",
-    "lead": "朝は1時間おき、最終は18時",
-    "to": "#guide-transit"
    }
   ],
   "guides": [
    {
     "id": "airport",
     "icon": "bus",
-    "title": "トビリシから行く",
-    "lead": "トビリシのディドゥベ駅からマルシュルートカで",
+    "title": "トビリシからの行き帰り",
+    "lead": "マルシュルートカで約3〜4時間、20ラリ",
     "parts": [
      {
-      "h": "",
-      "text": "トビリシから車で約2時間55分、クタイシから約5時間30分、バトゥミから約7時間40分。"
+      "h": "マルシュルートカ（乗合バン）",
+      "text": "トビリシのディドゥベ駅の乗り場から、約3〜4時間。1人20ラリ（約1,250円）で、現金だけ（2026年9月26日更新の案内）。15ラリ（約940円）と書く案内もある（2026年3月26日）。"
+     },
+     {
+      "h": "ディドゥベを出る時間",
+      "text": "8〜13時は1時間おき、そのあとは14時30分・15時30分・17時・18時・19時が目安。席が埋まりしだい出るので、30〜45分前に着いておく。終わりの数便は、人が少ないと出ないことがある。"
+     },
+     {
+      "h": "大きな荷物",
+      "text": "別に5ラリ（約310円）かかることがある。"
+     },
+     {
+      "h": "タクシーと貸切の車",
+      "text": "乗り合いのタクシーは1席30〜60ラリ（約1,880〜3,760円）。貸切の車は、GoTrip で190ラリ（約11,890円）から。ディドゥベ駅で頼む車は1台150〜200ラリ（約9,390〜12,520円）と書く案内もある。"
      },
      {
       "h": "",
-      "text": "トビリシのディドゥベ駅から、マルシュルートカ（乗合バン）がほぼ1時間おきに出る。ほとんどは16時前。約2時間45分で、途中で10〜15分休む。"
+      "text": "車だけなら約2時間55分。クタイシからは約5時間30分、バトゥミからは約7時間40分。"
      },
      {
-      "h": "",
-      "text": "ステパンツミンダからトビリシへは、広場から出る。朝は7時から12時まで1時間おき、午後は13時30分・15時30分・18時（最終）。15ラリ（約930円）で、大きな荷物は別に5ラリ（約310円）。1年じゅうは走らないと注意書きがある（2025年4月）。"
+      "h": "冬の峠",
+      "text": "11〜2月は、途中のジュヴァリ峠が雪崩の危険で数時間、ときには1〜3日閉まる。冬は遅くとも14時30分の便に乗る。"
+     },
+     {
+      "h": "トビリシへ帰る",
+      "text": "町の中心のバス停から、ディドゥベ駅まで約2.5〜3時間。20ラリ（約1,250円）で、現金だけ。7〜12時は1時間おき、そのあとは13時30分・14時・15時30分・17時・18時が目安で、夏のほかは終わりの便が減る（2026年5月11日更新の案内）。"
+     },
+     {
+      "h": "帰りの席",
+      "text": "席は約15人ぶん。前の日に切符は買えないが、宿から運転手に電話して、席を頼んでもらう手がある。30〜45分前に着いておく。冬は14時までに出る。"
+     },
+     {
+      "h": "入国に要るもの",
+      "text": "2026年1月1日から、旅行者は健康・傷害保険の証書が要る。日本の人は、1年以内ならビザがいらない。"
      }
     ],
     "src": [
      {
+      "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+      "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
-      "name": "Wikivoyage「Kazbegi」",
-      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "name": "wander-lush「Kazbegi to Tbilisi」（2026年5月11日更新）",
+      "url": "https://wander-lush.org/kazbegi-to-tbilisi/",
+      "seen": "2026-12-24"
      },
      {
-      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
-      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-      "seen": "2026-12-11"
+      "name": "ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+      "url": "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-24"
      }
     ],
     "went": {
-     "date": "2026-08-16",
+     "date": "2026-08-02",
      "scene": {
-      "v": "X9_x5stfZ7s",
-      "t": 150,
-      "date": "2026-08-16"
+      "v": "v1PRwv1CWO0",
+      "t": 5220,
+      "date": "2026-08-02"
      },
      "story": [
-      "雨の日のバス停には時刻表が無くて、1時間に1回出発とだけ言われました。1本目は満席で乗れず、待ったすえ、誰かが席を譲ってくれて乗れました。"
+      "2026年8月2日の行きは、ディドゥベを11時に出るバスでした。長いバスはトイレが心配なので、水分はなるべく取らずに乗ります。満席の車内は暑くて、休憩所にも止まらず、2時間半ほどで町に着きました。8月16日は、雨の日のカズベキのバス停で待ちました。時刻表が無くて、1時間に1回出発とだけ言われました。1本目は満席で乗れず、待ったすえ、誰かが席を譲ってくれて乗れました。"
      ],
      "more": {
       "href": "/travel/georgia/kazbegi/bus",
@@ -2279,25 +2477,89 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     }
    },
    {
+    "id": "days",
+    "icon": "suitcase",
+    "title": "何日いる？",
+    "lead": "1泊で教会と朝の山、2〜3泊で滝や谷も",
+    "parts": [
+     {
+      "h": "1日目",
+      "text": "トビリシから約3〜4時間で町へ。広場のまわりを歩いて、丘の上の教会とカズベク山を見上げる。"
+     },
+     {
+      "h": "2日目",
+      "text": "朝のうちにゲルゲティ三位一体教会へ。歩いて片道1〜2時間。山の頂上がすっきり見えるのは、たいてい午前10時ごろまで。1泊なら、下りてから昼すぎの便で帰る。"
+     },
+     {
+      "h": "3日目",
+      "text": "もう1泊するなら、グヴェレティの滝（往復約4km・約1時間）か、ジュタの谷かトルソ渓谷の山歩き。"
+     },
+     {
+      "h": "泊まる数",
+      "text": "1泊でも教会までは行ける。滝や谷も歩くなら2泊。案内は、1〜2泊か2〜3泊をすすめている。"
+     },
+     {
+      "h": "日帰りなら",
+      "text": "車の中だけで6〜7時間かかる。行けるのは、教会と道の途中の見どころくらい。"
+     }
+    ],
+    "src": [
+     {
+      "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「Kazbegi to Tbilisi」（2026年5月11日更新）",
+      "url": "https://wander-lush.org/kazbegi-to-tbilisi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+      "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+      "seen": "2026-12-24"
+     }
+    ]
+   },
+   {
     "id": "transit",
     "icon": "taxi",
     "title": "町の中の足",
     "lead": "町は歩ける。タクシーは乗る前に値段を決める",
     "parts": [
      {
-      "h": "",
+      "h": "歩く",
       "text": "町は歩けるが、傾いた斜面で、舗装されていない所もある。宿が上のほうなら、重い荷物はタクシーで。"
      },
      {
-      "h": "",
-      "text": "配車アプリの Bolt が町で使える。"
+      "h": "教会までのタクシー",
+      "text": "広場から10〜15分。往復で1台50〜100ラリ（約3,130〜6,260円）、1人なら15〜25ラリ（約940〜1,560円）が目安（2026年の3つの案内の幅）。"
      },
      {
-      "h": "",
-      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。多くの場合、降りるときに数倍の料金を言われるトラブルが起きている。"
+      "h": "配車アプリ",
+      "text": "Bolt が町で使える。"
      },
      {
-      "h": "",
+      "h": "値段の決めかた",
+      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。降りるときに数倍の料金を言われるトラブルが起きている。"
+     },
+     {
+      "h": "夜と冬",
       "text": "マルシュルートカは整備の悪い車や荒い運転の人もいる。夜と、路面が凍る冬の移動は避ける。"
      }
     ],
@@ -2305,12 +2567,32 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+      "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-24"
      },
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -2318,11 +2600,15 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     "id": "pay",
     "icon": "currency",
     "title": "払いかたとチップ",
-    "lead": "通貨はラリ。小さな札を持つ",
+    "lead": "バスは現金だけ。トビリシで下ろしておく",
     "parts": [
      {
       "h": "",
-      "text": "通貨はラリ（GEL）。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。"
+      "text": "トビリシとのマルシュルートカは、現金だけ。町の ATM は少ないとされるので、往復の運賃とタクシーの代金は、トビリシで下ろしておく。"
+     },
+     {
+      "h": "",
+      "text": "通貨はラリ（GEL）。1ラリは約62.6円（2026年12月24日のジョージア国立銀行のレート）。"
      },
      {
       "h": "",
@@ -2339,9 +2625,24 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     ],
     "src": [
      {
-      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+      "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「Kazbegi to Tbilisi」（2026年5月11日更新）",
+      "url": "https://wander-lush.org/kazbegi-to-tbilisi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Georgia」",
@@ -2351,7 +2652,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -2387,9 +2688,20 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-08-08",
+     "scene": {
+      "v": "PaxO-Ywl2C4",
+      "t": 965,
+      "date": "2025-08-08"
+     },
+     "story": [
+      "教会へ上る山道は、2025年8月8日は電波が悪くて、頂上で戻りました。2026年8月9日も、山道では電波が悪かったです。"
+     ]
+    }
    },
    {
     "id": "safety",
@@ -2398,11 +2710,15 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     "lead": "国境の近さと、野犬と、荒い運転に気をつける",
     "parts": [
      {
-      "h": "",
-      "text": "ロシアとの国境周辺地域は、外務省が「レベル2（不要不急の渡航中止）」を出している（2025年2月10日）。出かける前に、最新の情報を見る。"
+      "h": "危険情報",
+      "text": "外務省は、ロシアとの国境周辺地域に「レベル2（不要不急の渡航中止）」、南オセチアとアブハジアのまわりに「レベル3（渡航中止勧告）」、トビリシなどほかの地域に「レベル1（十分注意）」を出している（2025年2月10日）。"
      },
      {
       "h": "",
+      "text": "危険情報の文に、カズベキの名前は無い。町は国境の約10km南なので、出かける前に、外務省の地図と最新の情報を見る。"
+     },
+     {
+      "h": "野犬と車",
       "text": "野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。"
      },
      {
@@ -2410,7 +2726,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "text": "運転は荒く、信号を守らない車も多い。歩くときも、車に気をつける。"
      },
      {
-      "h": "",
+      "h": "夜の寒さ",
       "text": "標高が高く、季節を問わず夜は冷える。防寒着を持つ。"
      },
      {
@@ -2422,17 +2738,22 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 危険情報。2025年2月10日）",
       "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-24"
      },
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ],
     "went": {
@@ -2443,7 +2764,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       "date": "2025-08-10"
      },
      "story": [
-      "谷まで歩いた日は、歩道の無い車道を大型トラックがたくさん走っていて、急斜面の下には転落事故の跡もありました。谷に着くと、トンネルを爆破するというので、警備員の車で離れました。"
+      "2025年8月10日に谷まで歩いた日は、歩道の無い車道を大型トラックがたくさん走っていて、急斜面の下には転落事故の跡もありました。谷では、トンネルを爆破するというので、警備員の車で離れました。2026年8月4日は、沼にはまって、靴もズボンも泥まみれ。そのあと、Googleマップの通りに進んだのに行き止まりでした。8月15日の夜の散歩は、真っ暗で怖かったです。"
      ],
      "more": {
       "href": "/travel/georgia/kazbegi/valley",
@@ -2562,11 +2883,11 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "id": "season",
    "icon": "sun",
    "title": "季節と行事",
-   "lead": "歩きやすいのは6〜9月",
+   "lead": "歩きやすいのは5月下旬〜9月",
    "parts": [
     {
      "h": "歩きやすい季節",
-     "text": "山が緑になるのは5月。平年の最高気温は6月17.5℃・7月と8月20.2℃・9月16.4℃。冬は氷点下で、雪は4月まで残ることがある。"
+     "text": "歩きやすいのは5月下旬〜9月。平年の最高気温は5月14.2℃・6月17.5℃・7月と8月20.2℃・9月16.4℃。山が見えやすいのは、早朝から午前10時ごろ。冬は氷点下で、雪が4月に残ることもある。11〜2月は、トビリシとの間のジュヴァリ峠が、雪崩の危険で数時間、ときには1〜3日閉まる。"
     },
     {
      "h": "祝日",
@@ -2579,6 +2900,11 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    ],
    "src": [
     {
+     "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+     "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+     "seen": "2026-12-24"
+    },
+    {
      "name": "Wikipedia「Stepantsminda」",
      "url": "https://en.wikipedia.org/wiki/Stepantsminda",
      "seen": "2026-12-11"
@@ -2586,12 +2912,17 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Wikivoyage「Kazbegi」",
      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+     "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+     "seen": "2026-12-24"
     },
     {
      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
      "url": "https://georgia.travel/kazbegi",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     },
     {
      "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
@@ -2603,7 +2934,18 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "url": "https://en.wikipedia.org/wiki/Gudauri",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-08-07",
+    "scene": {
+     "v": "bTsb_jKV5Yo",
+     "t": 400,
+     "date": "2025-08-07"
+    },
+    "story": [
+     "真夏なのに寒い町です。2025年8月7日は夕方が20度ぐらい、夜は14度ぐらい。次の日に上った教会は、11度ほどでした。2026年8月5日は16度で、結構寒かったです。冬服は全部、日本に送ったあとでした。8月16日の雨の日は、持っている服を全部着てバスを待ちました。"
+    ]
+   }
   },
   "budget": {
    "rows": [],
@@ -2611,59 +2953,251 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    "days": [],
    "extras": [
     {
-     "label": "トビリシへのマルシュルートカ（ステパンツミンダの広場から）",
-     "local": "15ラリ",
-     "yen": "930円",
+     "label": "トビリシとの乗合バン（マルシュルートカ・片道）",
+     "local": "20ラリ",
+     "yen": "1,250円",
      "src": [
       {
-       "name": "Wikivoyage「Kazbegi」",
-       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-       "seen": "2026-12-11"
+       "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+       "seen": "2026-12-24"
       },
       {
-       "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+       "name": "wander-lush「Kazbegi to Tbilisi」（2026年5月11日更新）",
+       "url": "https://wander-lush.org/kazbegi-to-tbilisi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
        "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-       "seen": "2026-12-11"
+       "seen": "2026-12-24"
       }
      ]
     },
     {
-     "label": "大きな荷物1つ（マルシュルートカ）",
+     "label": "乗合バンの大きな荷物（かかることがある）",
      "local": "5ラリ",
      "yen": "310円",
      "src": [
       {
-       "name": "Wikivoyage「Kazbegi」",
-       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-       "seen": "2026-12-11"
+       "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+       "seen": "2026-12-24"
       },
       {
-       "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+       "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+       "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
        "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-       "seen": "2026-12-11"
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "トビリシからの乗り合いタクシー（1席）",
+     "local": "30〜60ラリ",
+     "yen": "1,880〜3,760円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+       "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "トビリシからの貸切の車（GoTrip。1台の最低の額）",
+     "local": "190ラリ",
+     "yen": "11,890円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+       "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "教会までのタクシー（1台の往復）",
+     "local": "50〜100ラリ",
+     "yen": "3,130〜6,260円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+       "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+       "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "教会までのタクシー（1人の往復）",
+     "local": "15〜25ラリ",
+     "yen": "940〜1,560円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi to Kazbegi」（2026年9月26日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+       "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "食堂のメイン1皿",
+     "local": "15〜30ラリ",
+     "yen": "940〜1,880円",
+     "src": [
+      {
+       "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+       "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ヒンカリ1個",
+     "local": "1.5ラリ",
+     "yen": "90円",
+     "src": [
+      {
+       "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+       "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "民宿1泊",
+     "local": "19〜30ドル",
+     "yen": "3,070〜4,850円",
+     "src": [
+      {
+       "name": "TripLinkHub「Stepantsminda (Kazbegi)」（2026年3月26日）",
+       "url": "https://www.triplinkhub.com/en/blog/stepantsminda-kazbegi-how-to-get-there-what-to-do",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
       }
      ]
     }
    ],
-   "rate": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
+   "rate": "1ラリは約62.6円、1ドルは約161.8円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.5976ラリ・1ドル＝2.5843ラリ・1ユーロ＝2.7608ラリ（2026年12月24日のジョージア国立銀行のレート）で直した。",
    "rateSrc": [
     {
-     "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     }
-   ]
+   ],
+   "note": {
+    "date": "2026-08-03",
+    "scene": {
+     "v": "BOIgBzOpCjg",
+     "t": 1650,
+     "date": "2026-08-03"
+    },
+    "story": [
+     "2026年8月3日にパン屋で買った温かいプレーンのパンは、1.3ラリで約80円でした。8月10日のスーパーは、卵が10個で240円、牛乳は450円ぐらい。この街は高めだと思いました。"
+    ]
+   }
   },
   "pack": [
    {
+    "icon": "firstaid",
+    "label": "海外旅行の保険の証書",
+    "why": "2026年1月1日から、旅行者は健康・傷害の保険に入ることが義務になった。補償は30,000ラリ以上で、滞在の全期間をカバーすること。証書は英語かジョージア語、紙か電子で見せる。医療機器は十分でなく、英語が通じる病院はほとんどない。",
+    "src": [
+     {
+      "name": "ジョージア外務省（在スロベニア大使館）「Travel insurance」",
+      "url": "https://slovenia.mfa.gov.ge/en/samogzauro_dazgveva",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+      "url": "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-24"
+     }
+    ]
+   },
+   {
     "icon": "passport",
     "label": "パスポート",
-    "why": "日本の人は、査証なしで1年まで滞在できる。",
+    "why": "日本の人は、ビザなしで1年まで滞在できる。トルソ渓谷を歩く日も要る。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Loudavým krokem「カズベギとゲルゲティ教会の見どころ18選」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/kazbegi-gergeti-church-georgia/",
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -2675,7 +3209,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
       "url": "https://georgia.travel/kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -2687,7 +3221,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Kazbegi」",
       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -2699,19 +3233,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
-     }
-    ]
-   },
-   {
-    "icon": "firstaid",
-    "label": "海外旅行の保険",
-    "why": "医療機器は十分でなく、英語が通じる病院はほとんどない。",
-    "src": [
-     {
-      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
-      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    }
@@ -2798,7 +3320,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
       {
        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-       "seen": "2026-12-11"
+       "seen": "2026-12-24"
       }
      ]
     }
@@ -2813,14 +3335,14 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    }
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-12",
- "hash": "430779a3e99eba7c"
+ "updated": "2026-12-24",
+ "hash": "dcda3cff64a345b7"
 }
 /* END GUIDE */;

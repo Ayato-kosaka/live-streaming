@@ -9,7 +9,7 @@
  * | 基本（4列） | 島民レベル・デイリー依頼・持ち物・着せ替え |
  * | 趣味（5列） | 旅歩き・クッキング・美食家・ペット・名所写真家 |
  * | 下 | 小さなボタン「アルバム」「行き方」「遊び方」 |
- * | （ログインしていない人だけ）頭のすぐ下 | 「YouTubeでログイン」の1押しと、押す前の一言（`SignInWarn`） |
+ * | （ログインしていない人だけ）頭のすぐ下 | 「YouTubeでログイン」の1押しと、押す前の一言（`SignInNote`） |
  *
  * - 基本と趣味は位置で別のまとまりにする。ラベルはいつも付ける。ページ送りを作らない。器具の比喩を使わない
  * - まだ開いていない趣味は、位置を最初から取り、アイコンの色を落として錠を付ける（線は残す。黒い塗りつぶしにしない）。押すと、その趣味の画面を開く（習熟度は Lv0・始め方の1行・
@@ -22,20 +22,20 @@
  * - 閉じ方: 幕・とじる・Esc・戻る・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
  * - ログインしていない人には、頭のすぐ下にログインの入口を1つだけ出す（オーナー 2026-12-18「メニューを開くとログインが表示されて
  *   たら嬉しい」）。字・押したときの流れ・押す前の一言は島のほかのログインと同じもの（`lib/auth.tsx` の `signIn`・
- *   `components/live/SignIn.tsx` の `SignInWarn`。同じ意味の字を2か所に書かない。standards 33.1）
+ *   `components/live/SignIn.tsx` の `SignInNote`。同じ意味の字を2か所に書かない。standards 33.1）
  */
 
+import Phrase from "@/components/ui/Phrase";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
-import { readySignIn, useAuth } from "@/lib/auth";
-import { SignInWarn } from "@/components/live/SignIn";
+import { SignInGo4 } from "./ui/SignInGo4";
 import { UI } from "@/content/voice";
 import { figureOf, type Look } from "../look";
 import { Coin, Jewel } from "../ui";
 import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
-import { SIGNIN_LINE4 } from "./name4";
+import { SIGNIN_PARTS4 } from "./name4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
 import { LockMark4 } from "./ui/state";
@@ -277,37 +277,19 @@ export default function Menu4({
 }
 
 /**
- * ログインの1押し（島のほかのログインと同じ字と流れ）。メニューの頭の下と、途中でログインが切れた人の1枚（`Isle4.tsx`）が使う。
- * メニューが開いたときにログインの一式を先に取っておく（押してから取りに行くと iPhone がポップアップを塞ぐ。`SignIn.tsx` と同じ）
+ * ログインの1押しの札（島のほかのログインと同じ字と流れ。`ui/SignInGo4.tsx`）。メニューの頭の下と、途中でログインが切れた人の
+ * 1枚（`Isle4.tsx`）が使う
  */
-export function MenuSignIn4({ lead = SIGNIN_LINE4, onIn }: {
-  lead?: string;
-  /** ログインが済んだ（ログインが切れた人の入り直し。前の人のまま入り直すと、島の側ではログインが済んだことが分からない） */
+export function MenuSignIn4({ lead = SIGNIN_PARTS4, onIn }: {
+  /** 1行（折ってよい所で分ける） */
+  lead?: readonly string[];
+  /** ログインが済んだ */
   onIn?: () => void;
 } = {}) {
-  const { signIn, busy, error } = useAuth();
-  const was = useRef(false);
-  const done = useRef(onIn);
-  done.current = onIn;
-  useEffect(() => {
-    if (was.current && !busy && !error) done.current?.();
-    was.current = busy;
-  }, [busy, error]);
-  useEffect(() => {
-    void readySignIn().catch(() => {});
-  }, []);
   return (
     <div className="m4-in g-signin" data-tile="signin">
-      <p className="m4-in-lead">{lead}</p>
-      <SignInWarn />
-      <button type="button" className="u4-btn m4-in-go" onClick={() => void signIn()} disabled={busy}>
-        {busy ? "つないでいます…" : "YouTubeでログイン"}
-      </button>
-      {error ? (
-        <p className="m4-in-say" role="status">
-          {error}
-        </p>
-      ) : null}
+      <p className="m4-in-lead"><Phrase parts={[...lead]} /></p>
+      <SignInGo4 onIn={onIn} />
     </div>
   );
 }

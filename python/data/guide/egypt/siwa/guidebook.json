@@ -889,7 +889,7 @@
     ],
     "how": [
      {
-      "text": "町の西6km。町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,190円。待ち時間こみ）。",
+      "text": "町の西6km。町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,200円。待ち時間こみ）。",
       "src": [
        {
         "name": "Wikivoyage「Siwa」",
@@ -1503,30 +1503,6 @@
       "t": 95,
       "kind": "food",
       "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
-     },
-     {
-      "id": "cisSYeOGDUE@555#price",
-      "ref": "05-11 0:09:15",
-      "video": "cisSYeOGDUE",
-      "t": 555,
-      "kind": "price",
-      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
-     },
-     {
-      "id": "cisSYeOGDUE@580#price",
-      "ref": "05-11 0:09:40",
-      "video": "cisSYeOGDUE",
-      "t": 580,
-      "kind": "price",
-      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
-     },
-     {
-      "id": "cisSYeOGDUE@1280#caution",
-      "ref": "05-11 0:21:20",
-      "video": "cisSYeOGDUE",
-      "t": 1280,
-      "kind": "caution",
-      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1280s"
      }
     ]
    },
@@ -2038,7 +2014,7 @@
    "info": [
     {
      "label": "行きかた",
-     "text": "町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約740〜1,190円。待ち時間こみ）",
+     "text": "町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,200円。待ち時間こみ）",
      "src": [
       {
        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
@@ -2097,10 +2073,10 @@
     }
    },
    "scene": {
-    "id": "cisSYeOGDUE@390#place",
-    "video": "cisSYeOGDUE",
-    "t": 390,
-    "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
+    "id": "x6s9FF_lNlI@1935#fact",
+    "video": "x6s9FF_lNlI",
+    "t": 1935,
+    "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1935s"
    }
   },
   {
@@ -3718,30 +3694,6 @@
        "t": 95,
        "kind": "food",
        "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
-      },
-      {
-       "id": "cisSYeOGDUE@555#price",
-       "ref": "05-11 0:09:15",
-       "video": "cisSYeOGDUE",
-       "t": 555,
-       "kind": "price",
-       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
-      },
-      {
-       "id": "cisSYeOGDUE@580#price",
-       "ref": "05-11 0:09:40",
-       "video": "cisSYeOGDUE",
-       "t": 580,
-       "kind": "price",
-       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
-      },
-      {
-       "id": "cisSYeOGDUE@1280#caution",
-       "ref": "05-11 0:21:20",
-       "video": "cisSYeOGDUE",
-       "t": 1280,
-       "kind": "caution",
-       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1280s"
       }
      ]
     },
@@ -5294,7 +5246,7 @@
       ]
      },
      {
-      "text": "トゥクトゥクは1台の値段で、塩湖やファトナス島への往復が250〜400ポンド（約750〜1,190円。待ち時間こみ）。乗る前に値段を決めておく。",
+      "text": "トゥクトゥクは1台の値段で、塩湖やファトナス島への往復が250〜400ポンド（約750〜1,200円。待ち時間こみ）。乗る前に値段を決めておく。",
       "src": [
        {
         "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
@@ -5589,7 +5541,7 @@
     {
      "label": "トゥクトゥクの往復（塩湖・ファトナス島）",
      "local": "250〜400",
-     "yen": "750〜1,190",
+     "yen": "750〜1,200",
      "src": [
       {
        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
@@ -5625,7 +5577,7 @@
     {
      "label": "レストランの夕食",
      "local": "250〜400",
-     "yen": "750〜1,190",
+     "yen": "750〜1,200",
      "src": [
       {
        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",

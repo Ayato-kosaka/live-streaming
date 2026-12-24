@@ -51,7 +51,7 @@ const PHOTO_DIR = join(PUBLIC, "game", "story");
  * 2026-12-22 に c3・c5g・c5p・c6・bread3 と中身の物語の 45 場面へ、公開のあやと島カードと配信のコマから入れた（出所は
  * `tools/game/story/memory_photos.tsv`）。残りは、その場面に合う写真がまだ無い（YouTube のその配信の画を出す）
  */
-const NO_PHOTO_YET = ["c1", "c2", "c4", "c7", "c8", "bread1", "bread2"];
+const NO_PHOTO_YET = ["c1", "c2", "c4", "c7", "c8", "c9", "bread1", "bread2"];
 
 /** 中身の物語の思い出の場面の手順の id（`memory:<物語の id>.<番号>`） */
 const ITEM_MEMORY = /^memory:((?:recipe|trip|dish|landmark|pet):[a-z0-9][a-z0-9-]*)\.(\d+)$/;

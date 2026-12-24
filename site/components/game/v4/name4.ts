@@ -127,7 +127,5 @@ export function tryLine4(view: Pick<View4, "asks">, kind: keyof typeof TRY4, at:
   return on ? `${at}${TRY4[kind](shortName4(nameOfKey4(on)))}` : or;
 }
 
-/** ログインしていない人への1行を、折ってよい所で分けたもの（島の案内の板。塊ごとに折る） */
+/** ログインしていない人への1行を、折ってよい所で分けたもの（メニューと、遊びの場所を押したときの1枚。塊ごとに折る） */
 export const SIGNIN_PARTS4 = ["ログインすると、", `${nameOfKey4("d:assassins-pasta")}を作ったり、`, `${nameOfKey4("t:tirana")}へ旅に出たりできます。`] as const;
-/** ログインしていない人への1行（メニュー） */
-export const SIGNIN_LINE4 = SIGNIN_PARTS4.join("");

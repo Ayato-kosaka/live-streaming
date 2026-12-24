@@ -33,11 +33,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "title": "トビリシ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
- "description": "ジョージアの首都トビリシの観光ガイド。見どころマップと、やりたいこと8つ（ロープウェイでナリカラ要塞へ、硫黄温泉、旧市街、ムタツミンダ、ムツヘタへ日帰り）、ヒンカリとハチャプリ。",
+ "description": "ジョージアの首都トビリシの観光ガイド。空港から市内はバスで1ラリ（約60円）、世界遺産のムツヘタへは乗合バンで45〜60分。何日いるか、1日の予算、硫黄温泉の値段、治安、食べたいものまで。",
  "rate": {
   "unit": "ラリ",
-  "yen": 62.32,
-  "date": "2026-12-10"
+  "yen": 62.59,
+  "date": "2026-12-24"
  },
  "about": {
   "cards": [
@@ -391,14 +391,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  "todo": [
   {
    "id": "cable",
-   "title": "ロープウェイでナリカラ要塞へ上りたい！",
+   "title": "ロープウェイでナリカラの丘へ上りたい！",
    "lead": "リケ公園から、ゴンドラで丘の上へ",
-   "what": "リケ公園の乗り場から、ロープウェイでナリカラ要塞の丘へ上る。要塞の城壁の上から、街を360度見わたせる。丘の下に植物園、反対側に硫黄温泉があり、上り下りで両方に寄れる。",
+   "what": "リケ公園の乗り場から、ロープウェイでナリカラ要塞の丘へ上る。ゴンドラから、旧市街の瓦屋根とクラ川、崖の上のメテヒ教会が見下ろせる。丘の下に植物園、反対側に硫黄温泉があり、上り下りで両方に寄れる。",
    "how": "平和橋でクラ川をわたって、リケ公園へ。2012年から、公園と要塞のあいだをゴンドラが結んでいる。1台に8人まで乗れる。急な坂を歩いて上ることもできる。ロープウェイのほうが楽とされる。",
-   "time": "",
-   "money": "",
-   "tip": "要塞の下の庭に、1996〜97年に建て直した聖ニコライ教会がある。",
-   "route": "丘の上にカルトリの母の像が立つ。要塞から植物園へ、谷を下りる道もある。",
+   "time": "乗っているのは1.5〜2分。",
+   "money": "片道2.5ラリ（約160円）。交通カードのメトロマネー（2ラリ・約130円）を買っておけば確実。リケ公園の乗り場でも買える。",
+   "tip": "要塞は修復工事が続き、2026年12月19日時点の案内では一時閉鎖。城壁には登れないので、街はゴンドラと丘の上から眺める。",
+   "route": "上の駅から尾根を5分ほど歩くと、カルトリの母の像が立つ。像のある丘の上には、植物園の入口もある。",
    "see": [
     "narikala",
     "rike",
@@ -412,9 +412,9 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "eurasia.travel「旧市街（トビリシ）」",
-     "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
-     "seen": "2026-12-11"
+     "name": "Sakhva Travel「Tbilisi Cable Car」（2026年9月17日更新）",
+     "url": "https://sakhva-travel.com/en/blog/tbilisi-cable-car/",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia「Narikala」",
@@ -432,14 +432,25 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "Wikipedia「Mother of Georgia」",
-     "url": "https://en.wikipedia.org/wiki/Mother_of_Georgia",
-     "seen": "2026-12-11"
+     "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+     "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+     "seen": "2026-12-24"
     },
     {
-     "name": "Wikipedia「Tbilisi Botanical Garden」",
-     "url": "https://en.wikipedia.org/wiki/Tbilisi_Botanical_Garden",
-     "seen": "2026-12-11"
+     "name": "Madloba「Narikala Fortress」（2026年12月19日時点の案内）",
+     "url": "https://madloba.info/en/tbilisi/castles/narikala-fortress",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "TripLinkHub「Narikala Fortress」",
+     "url": "https://www.triplinkhub.com/en/georgia/tbilisi/places/narikala-fortress",
+     "seen": "2026-12-24"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "price",
+     "text": "片道 2.5ラリ"
     }
    ],
    "went": {
@@ -450,23 +461,23 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "date": "2026-06-16"
     },
     "story": [
-     "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。"
+     "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。払ったのは350円。150円ぐらいと思っていたのに、謎のカードも買わされました。極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。"
     ],
     "more": {
      "href": "/travel/georgia/tbilisi/ropeway",
-     "title": "ロープウェイで上まで行ってきた【2026年6月】"
+     "title": "トビリシのロープウェイの料金と乗り方【2026年6月】"
     }
    }
   },
   {
    "id": "baths",
    "title": "硫黄温泉に入りたい！",
-   "lead": "名前の由来になった湯が、いまも湧く",
+   "lead": "名前の由来になった湯がわく、旧市街の温泉街",
    "what": "温泉街アバノトゥバニの硫黄の湯に入る。「トビリシ」は「暖かい場所」の意味で、硫黄の温泉が多いことが名前のもとになった。13世紀の終わりには、65の浴場があったと記録されている。詩人のプーシキンも、この湯が気に入っていた。",
-   "how": "アバノトゥバニは、ナリカラ要塞のふもと、クラ川の東岸にある。",
+   "how": "アバノトゥバニは旧市街の側、ナリカラ要塞のふもとにある。5番浴場の大衆浴場は予約がいらない。個室は、電話かサイトで先に予約する店が多い。",
    "time": "",
-   "money": "",
-   "tip": "沐浴の中心は、硫黄をたっぷりふくんだ天然の蒸気。",
+   "money": "大衆浴場は、5番浴場で男性10ラリ（約630円）・女性6ラリ（約380円）。個室は1室1時間の貸し切り。安い部屋で、5番浴場が120ラリ（約7,500円）、チュレリ・アバノが130ラリ（約8,100円）、グロズ・サーマル・スパが150ラリ（約9,400円）から。70〜90ラリ（約4,400〜5,600円）からの店もある。あかすり（キサ）は10〜30ラリ（約630〜1,880円）で、係の人に現金で払う。",
+   "tip": "水着・タオル・スリッパ・飲み水を持っていく。大衆浴場は男女別で、裸がふつう。クイーンズ・バスは、2026年2月18日の案内では改装のため休業だった。",
    "route": "温泉のあとは、そのまま旧市街の教会めぐりへ歩ける。",
    "see": [
     "baths"
@@ -486,6 +497,17 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "name": "eurasia.travel「旧市街（トビリシ）」",
      "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "wander-lush「Tbilisi Sulfur Baths Guide」（2026年2月18日更新）",
+     "url": "https://wander-lush.org/tbilisi-georgia-gulos-thermal-spa-bath-blog-review/",
+     "seen": "2026-12-24"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "price",
+     "text": "大衆浴場 6ラリ〜"
     }
    ]
   },
@@ -537,12 +559,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    "went": {
     "date": "2026-03-28",
     "scene": {
-     "v": "anL82TSPG4c",
-     "t": 10800,
-     "date": "2026-06-28"
+     "v": "fSYAepSlDLI",
+     "t": 4710,
+     "date": "2026-03-28"
     },
     "story": [
-     "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。テラス街は高めで、キャッチも多いです。夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。"
+     "旧市街は、建物がかなり古く、店はお土産屋とジョージア料理屋が多めでした。6月28日に歩いたテラス街は高めで、キャッチも多め。夜は客引きがいなくなって、雰囲気だけが残るので、夜に行くのが好きです。寿司のような店より、ジョージア料理のほうがおいしいと思います。"
     ]
    }
   },
@@ -551,10 +573,10 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    "title": "ムタツミンダでケーブルカーに乗りたい！",
    "lead": "標高770mの公園で、観覧車と街の景色",
    "what": "ケーブルカーでムタツミンダ山の公園へ上る。公園は標高770m、トビリシでいちばん高い所にある。観覧車・ジェットコースター・回転ブランコなどが並ぶ。",
-   "how": "ケーブルカーは1905年に作られた。チョンカゼ通りから公園まで、長さは501m、傾きは28〜33度。",
-   "time": "上り下りの高さは約300m。",
-   "money": "",
-   "tip": "",
+   "how": "上がり方は2つ。ケーブルカーは、ルスタヴェリ通りの上のチョンカゼ通り22番から。ロープウェイは、ルスタヴェリ通りの科学アカデミーの裏から。34年止まっていて、2024年10月18日に再開した。",
+   "time": "夏は11〜23時、冬は12〜22時。ロープウェイは4分あまり。",
+   "money": "ケーブルカーもロープウェイも片道12ラリ（約750円）。ほかに公園のカードが2ラリ（約130円）。ケーブルカーを10〜12ラリと書く案内（2026年10月3日に確認）もある。",
+   "tip": "交通カードのメトロマネーと銀行のカードは、改札で使えない。公園のカードを乗り場の窓口で買う。",
    "route": "山の斜面に、作家や学者が眠る霊園と、マモダヴィティ教会がある。丘の上に、1972年に建った高さ274.5mのテレビ塔が立つ。",
    "see": [
     "mtatsminda",
@@ -568,9 +590,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "Wikipedia「Tbilisi」",
-     "url": "https://en.wikipedia.org/wiki/Tbilisi",
-     "seen": "2026-12-11"
+     "name": "Madloba「Tbilisi funicular」（2026年10月3日に確認の案内）",
+     "url": "https://madloba.info/en/faq/sights-and-tours/tbilisi-funicular/",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+     "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia「Mtatsminda Pantheon」",
@@ -581,6 +608,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "name": "Wikipedia「Tbilisi TV Broadcasting Tower」",
      "url": "https://en.wikipedia.org/wiki/Tbilisi_TV_Broadcasting_Tower",
      "seen": "2026-12-11"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "price",
+     "text": "片道 12ラリ"
     }
    ],
    "went": {
@@ -604,11 +637,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    "title": "ルスタヴェリ通りを歩きたい！",
    "lead": "自由広場から、オペラ劇場と蚤の市まで",
    "what": "自由広場から、ルスタヴェリ通りを歩く。約1.5km続く、トビリシのいちばんの大通り。国会・オペラ劇場・劇場・博物館などがまわりに集まる。自由広場には、2006年に竜を退治する聖ゲオルギオスの記念碑が建った。",
-   "how": "通りの途中に、ムーア風のオペラ・バレエ劇場と、11世紀の教会を手本にしたカシュヴェティ教会が建つ。",
+   "how": "空港からの337番バスが、自由広場とルスタヴェリ通りを通る。",
    "time": "",
    "money": "",
-   "tip": "ドライブリッジの蚤の市は、毎週土曜と書かれているが、近ごろは日没まで毎日ひらいているらしい。値切るのがふつう。",
-   "route": "国立博物館の本館の4階に、ソ連の占領をあつかう展示がある。",
+   "tip": "ドライブリッジの蚤の市は毎日ひらき、店がいちばん多いのは週末。現金のラリを持っていく。値切るのがふつう。",
+   "route": "通りの途中に、ムーア風のオペラ・バレエ劇場と、11世紀の教会を手本にしたカシュヴェティ教会が建つ。国立博物館の本館の4階に、ソ連の占領をあつかう展示がある。",
    "see": [
     "rustaveli",
     "freedom",
@@ -629,13 +662,23 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "Wikipedia「Tbilisi Opera and Ballet Theatre」",
-     "url": "https://en.wikipedia.org/wiki/Tbilisi_Opera_and_Ballet_Theatre",
-     "seen": "2026-12-11"
+     "name": "トビリシ国際空港（公式）「Bus」",
+     "url": "https://www.tbilisiairport.com/en-EN/bus/page/bus",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "Madloba「The Dry Bridge flea market in Tbilisi」（2026年10月3日に確認の案内）",
+     "url": "https://madloba.info/en/faq/shopping-and-souvenirs/dry-bridge-flea-market/",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikivoyage「Tbilisi」",
      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi Opera and Ballet Theatre」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi_Opera_and_Ballet_Theatre",
      "seen": "2026-12-11"
     }
    ]
@@ -684,14 +727,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "kubdari"
    ],
    "went": {
-    "date": "2025-07-26",
+    "date": "2026-08-29",
     "scene": {
      "v": "F7iiCj2EXXg",
      "t": 9480,
      "date": "2026-08-29"
     },
     "story": [
-     "ハチャプリは、店によって800円、1,100円もしました。別の店のメニューでも700円ぐらいで、高いと思いました。8月29日に食べた焼きたてのチーズのハチャプリは、顔ぐらいの大きさがありました。"
+     "焼きたてのチーズのハチャプリは、顔ぐらいの大きさ。チーズがトロトロに溶けていました。ほかの店のハチャプリは、2025年7月に800円や1,100円、2026年6月に700円ぐらいで、高いと思いました。"
     ],
     "say": "僕の顔ぐらいでかい。でかいよね。"
    }
@@ -701,10 +744,10 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    "title": "ムツヘタへ世界遺産を見に行きたい！",
    "lead": "トビリシの北約20kmの、昔の都",
    "what": "トビリシの北約20kmのムツヘタへ日帰りで行き、2つの教会を見る。5世紀までの約1000年、イベリア王国の中心だった。ムツヘタの歴史的建造物は、1994年に世界遺産になった。ジュヴァリ修道院は6世紀の建物で、ほとんど建てた当時のまま残る。",
-   "how": "ムツヘタは、クラ川とアラグヴィ川が出会う所にある。",
-   "time": "",
-   "money": "",
-   "tip": "",
+   "how": "ディドゥベ駅から乗合バンで。約20分おきに出て、大聖堂の近くに着く。山の上のジュヴァリ修道院へは、ムツヘタの町からタクシーで。",
+   "time": "乗合バンで45〜60分。半日でも行ける。",
+   "money": "乗合バンは2ラリ（約130円）。修道院へのタクシーは往復約40ラリ（約2,500円）で、上で待つ時間も込み。",
+   "tip": "夏の帰りの最終は、20時30分ごろ。",
    "route": "山の上のジュヴァリ修道院から、ムツヘタの町と、スヴェティツホヴェリ大聖堂が見下ろせる。",
    "see": [
     "jvari",
@@ -720,6 +763,17 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "name": "Wikipedia「Jvari Monastery」",
      "url": "https://en.wikipedia.org/wiki/Jvari_Monastery",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "wander-lush「15 Best Day Trips from Tbilisi」（2026年10月17日更新）",
+     "url": "https://wander-lush.org/best-day-trips-from-tbilisi-georgia/",
+     "seen": "2026-12-24"
+    }
+   ],
+   "marks": [
+    {
+     "kind": "price",
+     "text": "片道 2ラリ"
     }
    ]
   },
@@ -728,11 +782,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    "title": "シグナギでワインの産地を歩きたい！",
    "lead": "パステルの町と、クヴェヴリのワイン",
    "what": "東のカヘティ地方の町シグナギへ行き、ジョージアのワインを味わう。カヘティは、ジョージアでいちばん知られたワインの産地。クヴェヴリ（土の甕）で造る昔ながらの方法は、2013年にユネスコの無形文化遺産に入った。白ワインのツィナンダリは、カヘティのテラヴィとクヴァレリで作られるルカツィテリとムツヴァネのブレンド。",
-   "how": "シグナギは急な丘の上にあり、アラザニの谷が見わたせる。",
-   "time": "",
-   "money": "",
-   "tip": "ジョージアは「ワインのゆりかご」と呼ばれる。",
-   "route": "",
+   "how": "地下鉄サムゴリ駅の隣のナヴトルギのバスターミナルから、乗合バンで。1日6本。",
+   "time": "片道約2〜2.5時間。帰りの最終は18時。",
+   "money": "15ラリ（約940円）。運転手に現金で払う。",
+   "tip": "席が埋まると早く出るので、30分前に着く。ツノリ（Tsnori）止まりの車もあるので、行き先を聞いてから乗る。",
+   "route": "町は急な丘の上にあり、アラザニの谷が見わたせる。",
    "see": [
     "sighnaghi"
    ],
@@ -748,13 +802,19 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "Wikivoyage「Tbilisi」",
-     "url": "https://en.wikivoyage.org/wiki/Tbilisi",
-     "seen": "2026-12-11"
+     "name": "wander-lush「How to Travel From Tbilisi to Sighnaghi or Telavi in 2026」（2026年7月20日更新）",
+     "url": "https://wander-lush.org/tbilisi-to-sighnaghi-telavi/",
+     "seen": "2026-12-24"
     }
    ],
    "eat": [
     "wine"
+   ],
+   "marks": [
+    {
+     "kind": "price",
+     "text": "片道 15ラリ"
+    }
    ]
   }
  ],
@@ -789,8 +849,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "text": "リケ公園から、2012年に開いたロープウェイで上れる。1台に8人まで乗れる"
      },
      {
+      "label": "中に入れる？",
+      "text": "修復工事が続き、2026年12月19日時点の案内では一時閉鎖。城壁には登れない。一部だけ入れないと書く案内もあるので、行く前に確かめる"
+     },
+     {
       "label": "景色",
-      "text": "城壁の上から、街を360度見わたせる"
+      "text": "上りのゴンドラから、旧市街の瓦屋根・クラ川・平和橋・メテヒ教会が見下ろせる"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Narikala+Fortress+Tbilisi",
@@ -810,9 +874,19 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      },
      {
-      "name": "eurasia.travel「旧市街（トビリシ）」",
-      "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
-      "seen": "2026-12-11"
+      "name": "Madloba「Narikala Fortress」（2026年12月19日時点の案内）",
+      "url": "https://madloba.info/en/tbilisi/castles/narikala-fortress",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "TripLinkHub「Narikala Fortress」",
+      "url": "https://www.triplinkhub.com/en/georgia/tbilisi/places/narikala-fortress",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Sakhva Travel「Tbilisi Cable Car」（2026年9月17日更新）",
+      "url": "https://sakhva-travel.com/en/blog/tbilisi-cable-car/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「ნარიყალა」",
@@ -1256,7 +1330,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      ],
      "more": {
       "href": "/travel/georgia/tbilisi/ropeway",
-      "title": "ロープウェイで上まで行ってきた【2026年6月】"
+      "title": "トビリシのロープウェイの料金と乗り方【2026年6月】"
      }
     },
     "geo": {
@@ -1288,7 +1362,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "ナリカラ要塞のふもとの谷に広がる、161haの植物園。4,500をこえる分類群の植物を集めている。正門はナリカラ要塞の麓にある。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "入場料",
+      "text": "大人4ラリ（約250円）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=National+Botanical+Garden+of+Georgia+Tbilisi",
     "todo": [
      "cable"
@@ -1298,6 +1377,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "name": "Wikipedia「Tbilisi Botanical Garden」",
       "url": "https://en.wikipedia.org/wiki/Tbilisi_Botanical_Garden",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "Sakhva Travel「Tbilisi Botanical Garden 2026」（2026年9月17日更新）",
+      "url": "https://sakhva-travel.com/en/blog/botanical-garden-tbilisi/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「ეროვნული ბოტანიკური ბაღი」",
@@ -1322,7 +1406,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      ],
      "more": {
       "href": "/travel/georgia/tbilisi/botanical",
-      "title": "国立植物園に行ってきた【2026年6月】"
+      "title": "トビリシの植物園の入場料と回り方【2026年6月】"
      }
     },
     "geo": {
@@ -1619,7 +1703,20 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "クラ川ぞいの「乾いた橋」とそのまわりにひらく蚤の市。宝石・古道具・古い剣・楽器・電化製品が並び、値切るのがふつう。旅行者に人気で、値段は高めと書かれている。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "ひらく日",
+      "text": "毎日。店がいちばん多いのは週末"
+     },
+     {
+      "label": "時間",
+      "text": "10〜17時ごろ。2023年の案内なので、目安に"
+     },
+     {
+      "label": "払いかた",
+      "text": "現金のラリ。カードが使える店は少ない"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Dry+Bridge+Market+Tbilisi",
     "todo": [
      "rustaveli"
@@ -1629,6 +1726,16 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Tbilisi」",
       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "Madloba「The Dry Bridge flea market in Tbilisi」（2026年10月3日に確認の案内）",
+      "url": "https://madloba.info/en/faq/shopping-and-souvenirs/dry-bridge-flea-market/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「Dry Bridge Market」（2023年1月26日更新）",
+      "url": "https://wander-lush.org/dry-bridge-market-tbilisi-flea-market/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「მშრალი ხიდი」",
@@ -1786,7 +1893,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "行き方",
-      "text": "ケーブルカーは、チョンカゼ通りと公園を結ぶ。上り下りの高さは約300m"
+      "text": "ルスタヴェリ通りの科学アカデミーの裏からロープウェイで4分あまり。チョンカゼ通りからはケーブルカー"
+     },
+     {
+      "label": "運賃",
+      "text": "どちらも片道12ラリ（約750円）。ほかに公園のカードが2ラリ（約130円）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Mtatsminda+Park+Tbilisi",
@@ -1800,9 +1911,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      },
      {
-      "name": "Wikipedia「Tbilisi」",
-      "url": "https://en.wikipedia.org/wiki/Tbilisi",
-      "seen": "2026-12-11"
+      "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+      "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Madloba「Tbilisi funicular」（2026年10月3日に確認の案内）",
+      "url": "https://madloba.info/en/faq/sights-and-tours/tbilisi-funicular/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「მთაწმინდის პარკი」",
@@ -1834,7 +1950,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.69304,
      "lon": 44.779477
     },
-    "line": "中心から2.5km",
+    "line": "中心から直線で約2.5km",
     "area": "mtatsminda"
    },
    {
@@ -1934,14 +2050,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2025-07-20",
+     "date": "2026-09-06",
      "scene": {
       "v": "q30MlzefQ8c",
       "t": 6330,
       "date": "2026-09-06"
      },
      "story": [
-      "テレビ塔は、配信ではジョージアで一番の観光名所として、東京タワーだと紹介しました。遊園地の中に立っていて、下から見たのは、9月6日が初めてでした。"
+      "配信ではジョージアで一番の観光名所として、東京タワーだと紹介してきた塔です。遊園地の中に立っていて、下から見たのは、この日が初めてでした。"
      ]
     },
     "geo": {
@@ -1999,7 +2115,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.721198,
      "lon": 44.794198
     },
-    "line": "中心から3.9km",
+    "line": "中心から直線で約3.9km",
     "area": "chugureti"
    },
    {
@@ -2096,7 +2212,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.700391,
      "lon": 44.754455
     },
-    "line": "中心から4.8km",
+    "line": "中心から直線で約4.8km",
     "area": "turtle"
    },
    {
@@ -2145,7 +2261,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.708538,
      "lon": 44.747792
     },
-    "line": "中心から5.6km",
+    "line": "中心から直線で約5.6km",
     "area": "turtle"
    },
    {
@@ -2199,7 +2315,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.770666,
      "lon": 44.810398
     },
-    "line": "中心から9.2km"
+    "line": "中心から直線で約9.2km"
    },
    {
     "id": "jvari",
@@ -2224,7 +2340,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "ムツヘタを見下ろす標高656mの岩山に建つ、6世紀の修道院。クラ川とアラグヴィ川が出会う所にあり、ほとんど建てた当時のまま残る。1994年に世界遺産になった。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "行き方",
+      "text": "ムツヘタの町からタクシーで往復約40ラリ（約2,500円）。上で待つ時間も込み"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Monastery+Mtskheta",
     "todo": [
      "mtskheta"
@@ -2234,6 +2355,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "name": "Wikipedia「Jvari Monastery」",
       "url": "https://en.wikipedia.org/wiki/Jvari_Monastery",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "wander-lush「15 Best Day Trips from Tbilisi」（2026年10月17日更新）",
+      "url": "https://wander-lush.org/best-day-trips-from-tbilisi-georgia/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「ჯვრის მონასტერი」",
@@ -2250,7 +2376,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.838341,
      "lon": 44.733527
     },
-    "line": "中心から18km"
+    "line": "中心から直線で約18km"
    },
    {
     "id": "svetitskhoveli",
@@ -2275,7 +2401,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "ムツヘタの大聖堂で、いまの建物は1010〜1029年に完成した。ジョージアで、至聖三者大聖堂に次ぐ2番目に大きい教会。キリストの衣が埋まっていると伝わり、歴代の王が葬られた。世界遺産。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "行き方",
+      "text": "トビリシのディドゥベ駅から乗合バンで45〜60分、2ラリ（約130円）。大聖堂の近くで降りる"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Svetitskhoveli+Cathedral+Mtskheta",
     "todo": [
      "mtskheta"
@@ -2285,6 +2416,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "name": "Wikipedia「Svetitskhoveli Cathedral」",
       "url": "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "wander-lush「15 Best Day Trips from Tbilisi」（2026年10月17日更新）",
+      "url": "https://wander-lush.org/best-day-trips-from-tbilisi-georgia/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「სვეტიცხოვლის საკათდრო ტაძარი」",
@@ -2301,7 +2437,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.842273,
      "lon": 44.720986
     },
-    "line": "中心から19km"
+    "line": "中心から直線で約19km"
    },
    {
     "id": "sighnaghi",
@@ -2326,7 +2462,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "東のカヘティ地方の、ジョージアでいちばん小さい町のひとつ。ワインの産地のまん中にあり、パステルの家と石畳の細い道がならぶ。急な丘の上からアラザニの谷が見わたせる。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "行き方",
+      "text": "サムゴリ駅の隣のナヴトルギのバスターミナルから、乗合バンで約2〜2.5時間、15ラリ（約940円）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Sighnaghi",
     "todo": [
      "wine"
@@ -2336,6 +2477,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "name": "Wikipedia「Sighnaghi」",
       "url": "https://en.wikipedia.org/wiki/Sighnaghi",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "wander-lush「How to Travel From Tbilisi to Sighnaghi or Telavi in 2026」（2026年7月20日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-sighnaghi-telavi/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「სიღნაღი」",
@@ -2352,7 +2498,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.618993,
      "lon": 45.922812
     },
-    "line": "中心から93km"
+    "line": "中心から直線で約93km"
    }
   ],
   "far": [
@@ -2485,12 +2631,12 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-06-07",
      "scene": {
-      "v": "8FwBXXD97Ik",
-      "t": 4860,
-      "date": "2026-07-19"
+      "v": "XvM9McCVK48",
+      "t": 1810,
+      "date": "2026-06-07"
      },
      "story": [
-      "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。専門店はポスターに描かれている店でした。ただ、食べたことのあるヒンカリは、肉があまりおいしくないと感じました。"
+      "ヒンカリ屋の前を通ると、おばちゃんが生地をこねているのが見えました。7月19日に見つけた専門店は、ポスターに描かれている店でした。ただ、食べたことのあるヒンカリは、肉があまりおいしくないと感じました。"
      ]
     }
    },
@@ -3692,68 +3838,147 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  "basics": {
   "summary": [
    {
-    "id": "season",
-    "icon": "sun",
-    "label": "旬の季節",
-    "value": "5〜6月・9〜10月",
-    "lead": "平年の最高気温が20.0〜28.5℃",
-    "to": "#guide-season"
+    "id": "access",
+    "icon": "bus",
+    "label": "行き方",
+    "value": "市バスで1ラリ",
+    "lead": "空港から337番。約60円",
+    "to": "#guide-airport"
+   },
+   {
+    "id": "days",
+    "icon": "suitcase",
+    "label": "何日いる？",
+    "value": "2〜4日",
+    "lead": "街だけなら2日",
+    "to": "#guide-days"
+   },
+   {
+    "id": "budget",
+    "icon": "wallet",
+    "label": "お金",
+    "value": "1日 80ラリ〜",
+    "lead": "約5,000円。飛行機は別",
+    "to": "#budget"
    },
    {
     "id": "safety",
     "icon": "key",
     "label": "治安",
-    "value": "タクシーに注意",
-    "lead": "料金トラブルと野犬と荒い運転",
+    "value": "スリに注意",
+    "lead": "旧市街とルスタヴェリ通り",
     "to": "#guide-safety"
-   },
-   {
-    "id": "budget",
-    "icon": "currency",
-    "label": "通貨のめやす",
-    "value": "1ラリ＝約62円",
-    "lead": "2026年12月10日のレート",
-    "to": "#budget"
-   },
-   {
-    "id": "transit",
-    "icon": "cablecar",
-    "label": "移動",
-    "value": "ロープウェイあり",
-    "lead": "地下鉄・バスにケーブルカーも",
-    "to": "#guide-transit"
    }
   ],
   "guides": [
    {
     "id": "airport",
     "icon": "plane",
-    "title": "空港から街へ",
-    "lead": "空港は街の東17km。配車アプリで",
+    "title": "トビリシへの行きかた",
+    "lead": "空港から市バス1ラリ、配車アプリ25〜35ラリ",
     "parts": [
      {
-      "h": "",
-      "text": "ショタ・ルスタヴェリ・トビリシ国際空港（TBS）は、街の中心から東へ17km。"
+      "h": "空港から市バス",
+      "text": "到着ホールの前から337番。1ラリ（約60円）で、自由広場とルスタヴェリ通りを通って中央駅へ。銀行のカードをかざすと1.5ラリ（約90円）と書く案内もある。"
      },
      {
-      "h": "",
-      "text": "空港では、客引きのタクシーが数倍の料金を言うトラブルが書かれている。配車アプリを使うほうが安い。"
+      "h": "バスの時間",
+      "text": "空港発は7〜23時ごろ、市内発は6〜22時ごろ。深夜に着く日はバスが無い。"
      },
      {
-      "h": "",
-      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。降りるときに数倍の料金を言われるトラブルが多い。"
+      "h": "空港から配車アプリ",
+      "text": "ショタ・ルスタヴェリ・トビリシ国際空港（TBS）は、街の中心から東へ17km。Bolt で25〜35ラリ（約1,560〜2,190円）が目安。"
+     },
+     {
+      "h": "客引きのタクシー",
+      "text": "空港では、降りるときに数倍の料金を言われるトラブルが多い。外務省も、配車アプリなら防げると案内している。"
+     },
+     {
+      "h": "入国に要るもの",
+      "text": "2026年1月1日から、旅行者は入国のときに健康・傷害の保険の証書が要る。日本の人は、1年以内ならビザがいらない。"
      }
     ],
     "src": [
+     {
+      "name": "トビリシ国際空港（公式）「Bus」",
+      "url": "https://www.tbilisiairport.com/en-EN/bus/page/bus",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+      "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+      "seen": "2026-12-24"
+     },
      {
       "name": "Wikivoyage「Tbilisi」",
       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
       "seen": "2026-12-11"
      },
      {
+      "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+      "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スロベニア大使館）「Travel insurance」",
+      "url": "https://slovenia.mfa.gov.ge/en/samogzauro_dazgveva",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+      "url": "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod",
+      "seen": "2026-12-24"
+     }
+    ]
+   },
+   {
+    "id": "days",
+    "icon": "suitcase",
+    "title": "何日いる？",
+    "lead": "街で2日、日帰りを足して4日",
+    "parts": [
+     {
+      "h": "1日目",
+      "text": "自由広場から旧市街を歩き、アバノトゥバニの硫黄温泉へ。夜は川ぞいの散歩か、中心部で夕食。"
+     },
+     {
+      "h": "2日目",
+      "text": "リケ公園からゴンドラでナリカラの丘へ。街の中心に戻って、ムタツミンダ公園へ上る。"
+     },
+     {
+      "h": "3日目",
+      "text": "ムツヘタへ半日。乗合バンで45〜60分、2ラリ（約130円）。戻ったら、ドライブリッジの蚤の市とルスタヴェリ通り。"
+     },
+     {
+      "h": "4日目",
+      "text": "遠出をもう1つ。ワインの町シグナギは15ラリ（約940円）で約2〜2.5時間、山のカズベキは20ラリ（約1,250円）で約3〜4時間。"
+     }
+    ],
+    "src": [
+     {
+      "name": "VisasNews「A Long Weekend in Tbilisi」（2026年9月28日）",
+      "url": "https://visasnews.com/en/a-long-weekend-in-tbilisi-for-a-relaxed-two-or-three-day-city-break/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「15 Best Day Trips from Tbilisi」（2026年10月17日更新）",
+      "url": "https://wander-lush.org/best-day-trips-from-tbilisi-georgia/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「How to Travel From Tbilisi to Sighnaghi or Telavi in 2026」（2026年7月20日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-sighnaghi-telavi/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "wander-lush「How to Travel From Tbilisi to Kazbegi in 2026」（2026年9月26日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-kazbegi/",
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -3761,35 +3986,48 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "id": "transit",
     "icon": "tram",
     "title": "街の中の足",
-    "lead": "地下鉄・バス・ロープウェイ。乗合バンは夜を避ける",
+    "lead": "地下鉄もバスも1ラリ。銀行のカードでも乗れる",
     "parts": [
      {
-      "h": "",
-      "text": "トビリシには、地下鉄・市バス・乗合バン・タクシー・ロープウェイ・ケーブルカーがある。"
+      "h": "地下鉄と市バス",
+      "text": "1回1ラリ（約60円）。地下鉄は毎日6〜24時、市バスは7〜24時。"
      },
      {
-      "h": "",
-      "text": "ロープウェイは、リケ公園とナリカラ要塞を結ぶ。ケーブルカーは、チョンカゼ通りとムタツミンダ公園を結ぶ。"
+      "h": "払いかた",
+      "text": "交通カード「メトロマネー」は2ラリ（約130円）で、90分以内の乗り継ぎは無料。銀行のカードやスマホをかざしても乗れて、1回約1.5ラリ（約90円）。1日券は3ラリ（約190円。1日20回までと書く案内がある）で、別の「トラベルカード」（2ラリ）に入れる。"
      },
      {
-      "h": "",
+      "h": "番号が4・5で始まるバス",
+      "text": "小型のバス。1ラリで、運転席の向かいの機械に、交通カードか銀行のカードをかざす。"
+     },
+     {
+      "h": "ロープウェイとケーブルカー",
+      "text": "リケ公園からナリカラの丘へは片道2.5ラリ（約160円）。ムタツミンダ公園へは、ルスタヴェリ通りからのロープウェイとチョンカゼ通りからのケーブルカーがあり、どちらも片道12ラリ（約750円）。"
+     },
+     {
+      "h": "歩くとき",
       "text": "歩道は荒れた所が多い。横断歩道でも、車は歩行者に道をゆずらない。"
      },
      {
-      "h": "",
-      "text": "乗合バンは整備の悪い車や荒い運転の人もいる。夜は避ける。"
+      "h": "乗合バン",
+      "text": "整備の悪い車や荒い運転の人もいる。夜は避ける。"
      }
     ],
     "src": [
      {
-      "name": "Wikipedia「Tbilisi」",
-      "url": "https://en.wikipedia.org/wiki/Tbilisi",
-      "seen": "2026-12-11"
+      "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+      "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+      "seen": "2026-12-24"
      },
      {
-      "name": "Wikipedia「Mtatsminda Park」",
-      "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
-      "seen": "2026-12-11"
+      "name": "トビリシ国際空港（公式）「Bus」",
+      "url": "https://www.tbilisiairport.com/en-EN/bus/page/bus",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Madloba「Tbilisi funicular」（2026年10月3日に確認の案内）",
+      "url": "https://madloba.info/en/faq/sights-and-tours/tbilisi-funicular/",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Tbilisi」",
@@ -3799,18 +4037,20 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ],
     "went": {
      "date": "2025-07-26",
      "scene": {
-      "v": "Pnbi01M0t0I",
-      "t": 1740,
-      "date": "2026-07-11"
+      "v": "DEtaZ7dq2j4",
+      "t": 220,
+      "date": "2025-07-26"
      },
      "story": [
-      "バスは1回60円ぐらいでした。5から始まるバスは乗り方が難しく、現金払い。手を上げて乗ったバスは、クレジットカードで払えました。22番は降ろしてくれないので、乗らないほうがいいです。"
+      "2025年7月26日に乗った22番のバスは、15分ほど遅れて来て、Googleマップとは違うルートを走りました。降車ボタンを押しても止まらず、見かねた人が運転手に声をかけてくれて、赤信号で降りました。",
+      "アルメニア行きのバスは、2026年4月8日に、アルメニアの旗があるオフィスで予約しました。2,500円ちょっとで、朝から夕方まで何便も出ています。国境をバスごと越えて、5時間ぐらいかかるらしいです。駅のまわりで乗り場を聞くと、人によって逆の方向を指されました。",
+      "バスは1回60円ぐらいでした。5から始まるバスは現金払いだと話していたのに、2026年9月1日に待っていた551番は、手を上げて乗って、クレジットカードで払えました。車内はめっちゃ狭くて結構揺れます。ドアは勝手に開かず、自分で開けました。"
      ]
     }
    },
@@ -3822,7 +4062,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "parts": [
      {
       "h": "",
-      "text": "通貨はラリ（GEL）。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。"
+      "text": "通貨はラリ（GEL）。1ラリは約62.6円（2026年12月24日のジョージア国立銀行のレート）。"
+     },
+     {
+      "h": "",
+      "text": "1日の予算の目安は、節約して80ラリ（約5,000円）、ふつうで200ラリ（約12,500円）。旅行会社の案内（2026年9月17日更新）の額で、飛行機と日帰りの代金は別。"
      },
      {
       "h": "",
@@ -3839,9 +4083,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     ],
     "src": [
      {
-      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+      "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Tbilisi」",
@@ -3856,7 +4105,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ],
     "went": {
@@ -3913,10 +4162,26 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "id": "safety",
     "icon": "key",
     "title": "治安のコツ",
-    "lead": "野犬と運転とタクシーに気をつける",
+    "lead": "スリと料金トラブルと野犬に気をつける",
     "parts": [
      {
+      "h": "スリとひったくり",
+      "text": "スリは、子どもの物乞いが何人かで声をかけ、気を取られた隙に財布を抜き取る手口。ルスタヴェリ通り、シオニ大聖堂やメイダン広場の近くで起きている。声をかけられても、立ち止まらずに離れる。"
+     },
+     {
       "h": "",
+      "text": "ひったくりと路上強盗は、人けの少ない路地と夜に多い。かばんは前に抱え、明るく人の多い道を選ぶ。"
+     },
+     {
+      "h": "誘いと宿",
+      "text": "話しかけてきた人に誘われた店で、高額を請求される被害がある。ルスタヴェリ駅とアヴラバリ駅のまわりに多い。知らない店へは、誘われても行かない。"
+     },
+     {
+      "h": "",
+      "text": "安いホステルでは、同じ部屋の客などに現金やパソコンを盗まれた例がある。貴重品を部屋に残さない。"
+     },
+     {
+      "h": "野犬と車",
       "text": "野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。"
      },
      {
@@ -3924,12 +4189,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       "text": "運転は荒く、信号を守らない車も多い。歩くときも、車に気をつける。"
      },
      {
-      "h": "",
+      "h": "観光客向けの店",
       "text": "コテ・アフハジ通りのまわりの店は、観光客向けで、ほかの2倍以上の値と書かれている。"
-     },
-     {
-      "h": "",
-      "text": "水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。"
      },
      {
       "h": "水道水",
@@ -3940,7 +4201,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Tbilisi」",
@@ -3949,13 +4210,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2026-04-18",
+     "date": "2026-04-08",
      "scene": {
-      "v": "tAzhhh0cZMg",
-      "t": 2140,
-      "date": "2026-06-05"
+      "v": "Jlw1LU4mc10",
+      "t": 700,
+      "date": "2026-04-08"
      },
      "story": [
+      "2026年4月に野良犬に襲われて、本当に怖かったです。7月には、大きな野良犬がソーセージの匂いにつられて寄ってきました。夜は街灯の多い街中を歩いて、人通りの少ない所にはなるべく行かないようにしていました。",
       "トビリシは事故が多く、毎日のように事故現場を見ました。人も多く明るく、犬も少ない道が、いちばん安心して散歩できるコースです。"
      ]
     }
@@ -4079,7 +4341,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     },
     {
      "h": "祝日",
-     "text": "1980年に、ソ連で初めて公認のロック・フェスティバルがトビリシで開かれた。祭りの日は現地で確かめる。"
+     "text": "祝日は1月1・2・7・19日、3月3・8日、4月9日、5月9・12・17・26日、8月28日、10月14日、11月23日と、復活祭の金曜から月曜（2027年は4月30日〜5月3日）。"
     },
     {
      "h": "時差",
@@ -4091,6 +4353,16 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "name": "Wikipedia「Tbilisi」",
      "url": "https://en.wikipedia.org/wiki/Tbilisi",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージアの法令集「労働法典」30条（祝日）",
+     "url": "https://matsne.gov.ge/en/document/view/1155567",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "PB Services「Georgia’s 2027 Working Calendar」（2026年12月17日更新）",
+     "url": "https://pbservices.ge/blog/georgias-2027-working-calendar/",
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -4098,17 +4370,357 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    "rows": [],
    "tips": [],
    "days": [],
-   "extras": [],
-   "rate": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
+   "extras": [
+    {
+     "label": "1日の目安（節約）",
+     "local": "80ラリ",
+     "yen": "5,000円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "1日の目安（ふつう）",
+     "local": "200ラリ",
+     "yen": "12,500円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "空港から市内への337番バス",
+     "local": "1ラリ",
+     "yen": "60円",
+     "src": [
+      {
+       "name": "トビリシ国際空港（公式）「Bus」",
+       "url": "https://www.tbilisiairport.com/en-EN/bus/page/bus",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "空港から市内への配車アプリ（Bolt）",
+     "local": "25〜35ラリ",
+     "yen": "1,560〜2,190円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "地下鉄・市バス1回",
+     "local": "1ラリ",
+     "yen": "60円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+       "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "地下鉄・市バスの1日券",
+     "local": "3ラリ",
+     "yen": "190円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+       "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "リケ公園〜ナリカラの丘のゴンドラ（片道）",
+     "local": "2.5ラリ",
+     "yen": "160円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+       "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ムタツミンダ公園へ上る（片道）",
+     "local": "12ラリ",
+     "yen": "750円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi Public Transport Guide」（2026年10月21日更新）",
+       "url": "https://wander-lush.org/tbilisi-public-transport-guide-bus-metro/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ムツヘタへの乗合バン（片道）",
+     "local": "2ラリ",
+     "yen": "130円",
+     "src": [
+      {
+       "name": "wander-lush「15 Best Day Trips from Tbilisi」（2026年10月17日更新）",
+       "url": "https://wander-lush.org/best-day-trips-from-tbilisi-georgia/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "シグナギへの乗合バン（片道）",
+     "local": "15ラリ",
+     "yen": "940円",
+     "src": [
+      {
+       "name": "wander-lush「How to Travel From Tbilisi to Sighnaghi or Telavi in 2026」（2026年7月20日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-sighnaghi-telavi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "国立植物園（大人）",
+     "local": "4ラリ",
+     "yen": "250円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Botanical Garden 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/botanical-garden-tbilisi/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "硫黄温泉の大衆浴場（5番浴場）",
+     "local": "6〜10ラリ",
+     "yen": "380〜630円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi Sulfur Baths Guide」（2026年2月18日更新）",
+       "url": "https://wander-lush.org/tbilisi-georgia-gulos-thermal-spa-bath-blog-review/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "硫黄温泉の個室（5番浴場の安い部屋。1室1時間）",
+     "local": "120ラリ",
+     "yen": "7,500円",
+     "src": [
+      {
+       "name": "wander-lush「Tbilisi Sulfur Baths Guide」（2026年2月18日更新）",
+       "url": "https://wander-lush.org/tbilisi-georgia-gulos-thermal-spa-bath-blog-review/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ヒンカリ1個",
+     "local": "1〜1.5ラリ",
+     "yen": "60〜90円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "アジャルリ・ハチャプリ（舟形）",
+     "local": "10〜14ラリ",
+     "yen": "630〜880円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "カフェの昼ごはん",
+     "local": "15〜25ラリ",
+     "yen": "940〜1,560円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ホステルのベッド1泊",
+     "local": "25〜40ラリ",
+     "yen": "1,560〜2,500円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "3つ星のホテル1泊",
+     "local": "120〜200ラリ",
+     "yen": "7,500〜12,500円",
+     "src": [
+      {
+       "name": "Sakhva Travel「Tbilisi Prices 2026」（2026年9月17日更新）",
+       "url": "https://sakhva-travel.com/en/blog/tbilisi-prices-2026/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-24"
+      }
+     ]
+    }
+   ],
+   "rate": "1ラリは約62.6円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.5976ラリ・1ユーロ＝2.7608ラリ（2026年12月24日のジョージア国立銀行のレート）で直した。",
    "rateSrc": [
     {
-     "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
-     "seen": "2026-12-11"
+     "seen": "2026-12-24"
     }
-   ]
+   ],
+   "note": {
+    "date": "2026-04-08",
+    "scene": {
+     "v": "Jlw1LU4mc10",
+     "t": 4850,
+     "date": "2026-04-08"
+    },
+    "story": [
+     "2026年4月に泊まっていたホステルは1泊500円で、2ヶ月住んでいました。同じ年の夏、マーケットのトマトは1kgで90円、りんごは1個30円ぐらいでした。店のハチャプリは6月に700円ぐらいで、高いと思いました。"
+    ]
+   }
   },
   "pack": [
+   {
+    "icon": "firstaid",
+    "label": "海外旅行の保険の証書",
+    "why": "2026年1月1日から、旅行者は健康・傷害の保険に入ることが義務になった。補償は30,000ラリ以上で、滞在の全期間をカバーすること。証書は英語かジョージア語、紙か電子で見せる。医療機器は十分でなく、英語が通じる病院はほとんどない。",
+    "src": [
+     {
+      "name": "ジョージア外務省（在スロベニア大使館）「Travel insurance」",
+      "url": "https://slovenia.mfa.gov.ge/en/samogzauro_dazgveva",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+      "url": "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-24"
+     }
+    ]
+   },
    {
     "icon": "passport",
     "label": "パスポートを持っていく",
@@ -4117,7 +4729,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -4153,19 +4765,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
-     }
-    ]
-   },
-   {
-    "icon": "firstaid",
-    "label": "海外旅行の保険",
-    "why": "医療機器は十分でなく、英語が通じる病院はほとんどない。",
-    "src": [
-     {
-      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
-      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    }
@@ -4252,7 +4852,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
       {
        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-       "seen": "2026-12-11"
+       "seen": "2026-12-24"
       }
      ]
     }
@@ -4267,14 +4867,14 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
+      "seen": "2026-12-24"
      }
     ]
    }
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-12",
- "hash": "f914925cc81579d4"
+ "updated": "2026-12-24",
+ "hash": "61d7a79e10c67d91"
 }
 /* END GUIDE */;

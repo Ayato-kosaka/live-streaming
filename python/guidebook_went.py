@@ -22,7 +22,7 @@
 - **場面のリンクは箱に1つ**（`scene`。項目の行のうちの1つ。`docs/island-misses.md` #323）
 - **一言は節に1つまで**（`say`）。場面の行に本人の一言（`quote`）が無ければ止める
 - **カードの日が、その項目の行った日のどれかでないと止める**（行った日の写真だけを、行った項目に）
-- 行った日は、結んだ行のいちばん早い日（面の書き手の枠「◯年◯月◯日〜に行った街」もここから数える）
+- 行った日は、結んだ行のいちばん早い日（面の書き手の枠「◯年◯月◯日に行った街」もここから数える）
 
 ## 最終更新
 
@@ -104,7 +104,12 @@ class Went(gbb.Book):
                 # 本人の言葉（`said`。配信の外で口述した字）も出どころにできる。句読点のほかは変えない（`Book.check_said`）
                 self.check_numbers(s["text"], xs, where, extra=self.check_said(s, where))
                 story.append(s["text"])
-            w: dict = {"date": min(r["date"] for r in rows), "scene": self.scene(at)}
+            # 頭の日付と場面の日付をそろえる（`guidebook_bake.py` の `went` と同じ決まり）
+            first = min(r["date"] for r in rows)
+            if at["date"] != first:
+                self.err(key, f"行った箱の頭の日付（{first}）と、場面の日付（{at['date']}）が違う。場面をいちばん早い日の行にするか、"
+                              "行をその日にしぼる（ほかの日の話は、字の中に日付を書く）")
+            w: dict = {"date": first, "scene": self.scene(at)}
             if story:
                 w["story"] = story
             if x.get("short"):

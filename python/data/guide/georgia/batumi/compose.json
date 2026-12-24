@@ -1,13 +1,13 @@
 {
  "_meta": {
   "何か": "バトゥミのガイドブックの面（/travel/georgia/batumi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-  "行った": "行った箱は、黒海ぞいの大通り・ヨーロッパ広場・音楽噴水・ヒンカリ。厚い話は記事（sunset・night）へ繋ぐ",
+  "行った": "行った箱は、黒海ぞいの大通り・ヨーロッパ広場・音楽噴水・5月6日公園・ヒンカリと、実用ガイドの行きかた・街の中の足・治安、お金の目安。厚い話は記事（sunset・night）へ繋ぐ",
   "どんな街": "問いは日本語の頁がバトゥミを語る3つ（材料の about.why_src）。前の街の問いを写していない",
   "題": "「バトゥミ観光ガイド」が頭（docs/island-misses.md #332・#333）"
  },
  "title": "バトゥミ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
  "description": {
-  "text": "ジョージアの黒海の港町バトゥミの観光ガイド。見どころマップと、やりたいこと{todo}つ（海ぞいの大通り、動くアリとニノの像、ケーブルカー、植物園、タマル女王の橋）、アジャルリ・ハチャプリとヒンカリ。",
+  "text": "ジョージアの黒海の港町バトゥミの観光ガイド。トビリシから鉄道で約4時間、ケーブルカーは往復39ラリ、植物園は25ラリ。見どころマップと、何日いるか、アジャルリ・ハチャプリの店まで。",
   "facts": []
  },
  "persona": [
@@ -27,7 +27,9 @@
   "catch": 0
  },
  "cards": {},
- "say": {},
+ "say": {
+  "see": "europe"
+ },
  "items": {
   "todo/boulevard": {
    "story": {
@@ -51,10 +53,11 @@
   },
   "see/europe": {
    "story": {
-    "text": "建物はチェコ・ドイツ・フランスを混ぜたようで、夜に見に行くと、ジョージアで一番好きな場所だと思いました。",
+    "text": "夜、ライトアップを見に出かけました。ジョージアで一番好きな場所です。9月に見た建物は、チェコ・ドイツ・フランスを混ぜたようでした。",
     "facts": [
-     "SEG85OZzU0I@1750#place",
-     "B-HpGmWTtgA@2520#place"
+     "B-HpGmWTtgA@2460#move",
+     "B-HpGmWTtgA@2520#place",
+     "SEG85OZzU0I@1750#place"
     ]
    },
    "article": "night"
@@ -78,6 +81,15 @@
     ]
    },
    "article": "night"
+  },
+  "see/park6may": {
+   "story": {
+    "text": "バトゥミに来て3日目ぐらいに、湖のある公園に入って、中の動物園を一周しました。入るのは無料でした。",
+    "facts": [
+     "Q7WR1notveY@2250#place",
+     "Gr4RW4u9IFs@640#price"
+    ]
+   }
   },
   "eat/khinkali": {
    "story": {
@@ -129,36 +141,35 @@
   }
  },
  "summary": {
-  "season": {
-   "icon": "sun",
-   "value": "7〜8月",
-   "lead": "平年の最高気温が31.1℃・30.9℃",
-   "to": "#guide-season"
+  "access": {
+   "icon": "train",
+   "value": "鉄道で約4時間",
+   "lead": "トビリシから。2等35ラリ"
+  },
+  "days": {
+   "icon": "suitcase",
+   "value": "2〜4日",
+   "lead": "街2日、日帰りこみ4日"
+  },
+  "budget": {
+   "icon": "wallet",
+   "value": "往復 39ラリ",
+   "lead": "ケーブルカー。約2,440円"
   },
   "safety": {
    "icon": "key",
    "value": "おおむね安全",
-   "lead": "ピアッツァの南はスリに注意",
-   "to": "#guide-safety"
-  },
-  "budget": {
-   "icon": "wallet",
-   "label": "食事の目安",
-   "value": "ハチャプリ18ラリ",
-   "lead": "ドヴェリ・アンバリの Wolt の品書き",
-   "to": "#budget"
-  },
-  "transit": {
-   "icon": "bus",
-   "value": "歩ける街",
-   "lead": "市バスはカードで乗る",
-   "to": "#guide-transit"
+   "lead": "スリと野犬に気をつける"
   }
  },
  "guides": {
   "airport": {
    "icon": "train",
-   "lead": "トビリシから鉄道かバスで6〜7時間"
+   "lead": "トビリシから鉄道で約4時間"
+  },
+  "days": {
+   "icon": "suitcase",
+   "lead": "街と海辺で2日、日帰りまで入れて4日"
   },
   "transit": {
    "icon": "bus",
