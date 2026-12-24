@@ -401,14 +401,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     setToast({ text, img });
   }, []);
   const { bare: bareNow } = useStage4();
+  /* 押す所のある1枚（「行き方」）だけは、板が重なっているあいだ数えない（閉じたら、まだ押せる）。ほかの1枚まで板の開け閉めで数え直すと、
+     台所に出入りするあいだ消えず、下の帯（いまの手順）を隠し続けた */
+  const toastHeld = !!toast?.go && !bareNow;
   /* 消すまでの長さは、**見えてから**数える（描き手を待つあいだに出した知らせが、見える前に消えていた）。字の長い1枚は長めに */
   useEffect(() => {
-    if (!toast || !ready) return;
-    /* 押す所のある1枚（「行き方」）は、板が重なっているあいだ数えない（閉じたら、まだ押せる） */
-    if (toast.go && !bareNow) return;
+    if (!toast || !ready || toastHeld) return;
     const id = window.setTimeout(() => setToast(null), toast.go ? SAY_GO_MS : /おしまい。$/.test(toast.text) ? SAY_END_MS : Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
     return () => window.clearTimeout(id);
-  }, [toast, ready, bareNow]);
+  }, [toast, ready, toastHeld]);
   /** 島の画面の知らせ（案内鳥の顔を付けない） */
   const tell = useCallback((text: string) => say(text, ""), [say]);
   tellRef.current = tell;

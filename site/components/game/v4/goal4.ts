@@ -153,5 +153,7 @@ export function askWait4(view: View4, { type, on }: { type: string; on?: string 
   if (!e) return null;
   if (e.done.items.some((x) => sourceKey4(x.key) === on)) return { until: now, what: "仕上がるまで", ready: true };
   const b = e.busy.filter((x) => sourceKey4(x.key) === on).sort((x, y) => x.endsAt - y.endsAt)[0];
-  return b ? { until: b.endsAt, what: "仕上がるまで", ready: b.endsAt <= now } : null;
+  if (b) return { until: b.endsAt, what: "仕上がるまで", ready: b.endsAt <= now };
+  /* まだ順番を待っている素材は、1本ごとの時刻が口に無いので、列がぜんぶ終わる時刻を言う */
+  return e.lastAt && e.queue?.some((x) => sourceKey4(x.key) === on) ? { until: e.lastAt, what: "順番待ち", ready: e.lastAt <= now } : null;
 }

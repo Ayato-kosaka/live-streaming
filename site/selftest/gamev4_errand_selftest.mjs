@@ -43,6 +43,7 @@ const CONTROLS = [
   ["order-talk", "order", "aim", "return c.errand ?? c.here ??", "return c.here ?? c.errand ??"],
   ["wait-block", "wait", "goal", "!mine && t && t.trips.length >= t.slots", "false && t"],
   ["wait-edit", "wait", "goal", 'type === "edit" ?', "false ?"],
+  ["wait-line", "wait", "goal", "return e.lastAt &&", "return false &&"],
   ["built-old", "built", "built", "now.filter((id) => !was.includes(id))", "[...now]"],
   ["built-first", "built", "built", "free ? [...now] : []", "[...now]"],
   ["built-word", "built", "built", "n.fresh ?", "true ?"],
@@ -133,6 +134,8 @@ function check(m, isle) {
   ok("wait", b?.until === T + 4 * MIN && b.what === "ほかの旅の荷物が届くまで", "枠をふさぐ旅を言わない");
   const edit = { edit: { busy: [{ key: "v:ajillo:2", endsAt: T + 5 * MIN }], done: { n: 0, items: [] } } };
   ok("wait", m.askWait4(edit, { type: "edit", on: "o:ajillo" }, T)?.until === T + 5 * MIN, "編集中の素材の依頼で、待っていると言わない");
+  const line = { edit: { ...edit.edit, lastAt: T + 40 * MIN, queue: [{ key: "v:banitsa:1", n: 1 }] } };
+  ok("wait", m.askWait4(line, { type: "edit", on: "o:banitsa" }, T)?.until === T + 40 * MIN && m.askWait4(line, { type: "edit", on: "o:qofte" }, T) === null, "編集の順番を待つ素材の依頼で、待っていると言わない");
   ok("wait", m.askWait4(edit, { type: "dine", on: "o:ajillo" }, T) === null && m.askWait4({}, { type: "trip", on: "t:sofia" }, T) === null && m.askWait4({}, { type: "trip" }, T) === null, "待たない依頼・欄の無い答えで投げる");
 
   const [p1, p2] = m.PLOTS.map((p) => p.id);

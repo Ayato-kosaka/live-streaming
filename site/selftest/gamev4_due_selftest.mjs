@@ -44,7 +44,8 @@ const CONTROLS = [
   ["isle-clear", "isle", "isle", "if (!clear || !news.length || toast) return;", "if (!news.length) return;"],
   ["isle-down", "isle", "isle", "const clear = down && ready", "const clear = ready"],
   ["isle-bare", "isle", "isle", "ready && bare;", "ready;"],
-  ["isle-seen", "isle", "isle", "if (!toast || !ready) return;", "if (!toast) return;"],
+  ["isle-seen", "isle", "isle", "if (!toast || !ready || toastHeld) return;", "if (!toast || toastHeld) return;"],
+  ["isle-held", "isle", "isle", "}, [toast, ready, toastHeld]);", "}, [toast, ready, bareNow]);"],
   ["isle-wait", "isle", "isle", "{waitMe && !toast", "{false && !toast"],
 ];
 const LEGS = ["count", "news", "line", "act", "isle"];
@@ -118,7 +119,8 @@ function check(m, isle) {
   const has = (x) => s.includes(x);
   ok("isle", has("if (!clear || !news.length || toast) return;") && has("const text = dueLine4(news, !greeted.current);"), "何かが重なっているあいだに知らせを出す");
   ok("isle", has("const clear = down && ready && bare;") && /const \{[^}]*\bbare\b[^}]*\} = useStage4\(\);/.test(s) && has('setDown(m === "near" && phase === "end");'), "島に降りきる前に知らせを出す");
-  ok("isle", /if \(!toast \|\| !ready\) return;\s*(?:\/\*[^*]*\*\/\s*)?if \(toast\.go && !bareNow\) return;\s*const id = window\.setTimeout\(\(\) => setToast\(null\)/.test(s), "消すまでの長さを、見える前から数える");
+  ok("isle", /if \(!toast \|\| !ready \|\| toastHeld\) return;\s*const id = window\.setTimeout\(\(\) => setToast\(null\)/.test(s), "消すまでの長さを、見える前から数える");
+  ok("isle", has("const toastHeld = !!toast?.go && !bareNow;") && has("}, [toast, ready, toastHeld]);"), "板を開け閉めするたびに、消すまでの長さを数え直す（台所に出入りするあいだ消えず、帯を隠し続ける）");
   ok("isle", has("{waitMe && !toast") && has("const lacking = signedIn && !view && ready && down;") && has("つながるのを待っています"), "くらしが届かないことを、島の上で言わない");
   ok("isle", s.split("waitBody").length - 1 >= 3 && has("onClick={() => void askMe()}"), "届かないときの板に「もう一度」が無い");
   return bad;
