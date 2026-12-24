@@ -939,7 +939,7 @@ add("QZ-3 採点は二値でなく、問いごとに 選んだ正しい項目 �
   /* 口を通して: Lv1 で全部正しくても上限の星、上限の高いレベルでは5 */
   const c = ctx();
   const low = meal(env, quiet(env, c), c, "right");
-  need(low.dined.star === capOf(K, 1) && low.dined.pts === full, `Lv1 の満点の星が上限 ${capOf(K, 1)} でない`);
+  need(low.dined.star === capOf(K, 1) && low.dined.pts === low.dined.max, `Lv1 の満点の星が上限 ${capOf(K, 1)} でない`);
   const hi = quiet(env, c);
   const top = K["K-52"].capByLevel[K["K-52"].capByLevel.length - 1][0];
   hi.xp = {...hi.xp, gourmet: xpFor(K, top)};
@@ -947,6 +947,29 @@ add("QZ-3 採点は二値でなく、問いごとに 選んだ正しい項目 �
   need(m.dined.star === capOf(K, top) && m.e.s.play.gourmet.plan.lv === top, `Lv${top} の満点の星が ${capOf(K, top)} でない`);
   const half = meal(env, quiet(env, ctx({now: T0 + H})), ctx({now: T0 + H}), (qq) => [rightOf(qq)[0], wrongOf(qq)[0]]);
   need(half.dined.pts === 0 && half.dined.star === 1, "正しい1つと誤り1つを選んだ問いの点が 0 でない");
+  return true;
+});
+
+add("QZ-12 はじめての1軒は、皿を見れば分かる問いから始まり、どの問いも3つから1つを選び、時間を数えない。2軒目からは K-34 のとおり（V-C05-12）", (env) => {
+  const {go} = env;
+  const K = env.K;
+  for (const d of env.qg.QUIZ_DISHES4) {
+    if (!env.qg.QUIZ_STOCK4.some((q) => q.id === `${d.id}-a1`)) continue;
+    for (let seed = 1; seed <= 12; seed++) {
+      const qs = go.makePlan(seed, d.id, [], env.qg.QUIZ_STOCK4, true);
+      need(qs.length === K["K-34"].questions && qs[0].qid === `${d.id}-a1`, `${d.id} 種${seed}: はじめの問いが皿の問いでない（${qs[0].qid}）`);
+      need(new Set(qs.map((q) => q.qid)).size === qs.length && new Set(qs.map((q) => q.kind)).size === 2, `${d.id} 種${seed}: 問いが重なるか、A と B が両方入らない`);
+      need(qs.every((q) => q.opts.length === 3 && rightOf(q).length === 1), `${d.id} 種${seed}: 3つから1つでない`);
+    }
+  }
+  const c = ctx();
+  const s0 = quiet(env, c);
+  need(view(env, s0, c).sec === 0, "はじめての1軒で時間を数えている");
+  const one = act(env, s0, enterBody(firstFree(view(env, s0, c))), c).s;
+  need(view(env, one, c).sec === 0 && view(env, one, c).play.next.pick === 1, "席に着いたら時間を数え始めた・いくつ選ぶかが違う");
+  const m = meal(env, quiet(env, c), c, "right");
+  need(m.dined.pts === m.dined.max && m.dined.star > 1, "はじめての1軒で全部正しくても、星が上がらない");
+  need(view(env, m.s, c).sec === K["K-34"].secPerQuestion, "2軒目からの時間が K-34 でない");
   return true;
 });
 
@@ -1131,7 +1154,8 @@ add("QZ-9 答えはサーバーが判定し、正しい項目は画面に先に�
   }
   /* 入った直後: いまの問いは字だけ、まだの問いは字も無い、答え合わせはまだ無い */
   const entered = bodies[1].me.gourmet.play;
-  need(same(Object.keys(entered.next).sort(), ["hint", "i", "kind", "opts", "q"]) &&
+  need(same(Object.keys(entered.next).sort(), ["hint", "i", "kind", "opts", "pick", "q"]) &&
+    Number.isInteger(entered.next.pick) && entered.next.pick >= 1 &&
     entered.next.opts.every((x) => typeof x === "string") && entered.steps.length === 0,
   `いまの問いに字の外のものがある: ${JSON.stringify(entered.next)}`);
   /* 1問答えたあと: その問いだけ答え合わせ（正しい項目の番号）が付き、次の問いには付かない */
@@ -1364,7 +1388,7 @@ const breaks = {
     red: ["GM-11"]},
   "gm-twice": {why: "終えたあとも1回を外さない（報酬を二度取れる）",
     patches: B("game/v4/gourmet", "(0, play_1.endPlay)(s, \"gourmet\");\n    const item", "const item"),
-    red: ["GM-2", "GM-5", "GM-6", "GM-7", "GM-9", "GM-10", "GM-14", "QZ-5", "SIM-3"]},
+    red: ["GM-2", "GM-5", "GM-6", "GM-7", "GM-9", "GM-10", "GM-14", "QZ-5", "QZ-12", "SIM-3"]},
   "qz-copy": {why: "サーバーの在庫の料理の名前を、島の画面と違えて写す",
     patches: B("game/v4/quiz.gen", "\"name\": \"ほうれん草のパイ（ビュレク）\",", "\"name\": \"ほうれん草のパイ\","),
     red: ["QZ-0"]},
@@ -1387,6 +1411,9 @@ const breaks = {
   "qz-recent": {why: "直近に解いた問いを避けない",
     patches: B("game/v4/gourmet", "const avoid = new Set(avoidN > 0 ? recent.slice(-avoidN) : []);", "const avoid = new Set([]);"),
     red: ["QZ-5"]},
+  "qz-easy": {why: "はじめての1軒から、5つから2つを選ばせて時間を数える",
+    patches: B("game/v4/gourmet", "const easy = (0, exports.firstMeal4)(s);", "const easy = false;"),
+    red: ["QZ-12"]},
   "qz-guide": {why: "ガイドの説明を聞く問いを、配信の問いと同じに引く",
     patches: B("game/v4/gourmet", "const streamFirst = (qs) => [...qs.filter(exports.fromStream4), ...qs.filter((q) => !(0, exports.fromStream4)(q))];", "const streamFirst = (qs) => qs;"),
     red: ["QZ-5"]},
@@ -1402,7 +1429,7 @@ const breaks = {
       "const q = planOf({ plan }).qs[j];\n        if (!q || !quiz_gen_1.QUIZ_STOCK4.some((x) => x.id === q.qid))\n            return null;"),
     red: ["QZ-8"]},
   "qz-leak": {why: "いまの問いの選択肢を、正しい項目の印つきで返す",
-    patches: B("game/v4/gourmet", "opts: q.opts.map((o) => o.t) } : null,", "opts: q.opts } : null,"),
+    patches: B("game/v4/gourmet", "opts: q.opts.map((o) => o.t),", "opts: q.opts,"),
     red: ["QZ-9"]},
   "sim-rare": {why: "珍しい店の重みを、レベルで上げない",
     patches: B("game/v4/gourmet", "(rarity === \"rare\" ? 1 + g.rarePerLevel * (lv - g.unlockLv.rare) : 1)", "1"),

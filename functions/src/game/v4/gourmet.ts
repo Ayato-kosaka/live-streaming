@@ -749,7 +749,7 @@ export function placesNow4(
     dishes: dishes.map((d) => d?.id ?? null),
     backs: times.map(backAtOf),
     eaten: (id) => !!s.dex?.[`o:${id}`],
-    first: !p && !Object.keys(s.dex ?? {}).some((k) => k.startsWith("o:")),
+    first: !p && firstMeal4(s),
     busy,
   });
 }
@@ -794,6 +794,8 @@ export type GourmetPlan = {
   lv: number;
   /** 入った所（`shop:<店>`・`cart:<置き場>`。離れて戻った人が、同じ店の席にもどれる） */
   at?: string;
+  /** はじめての1軒（易しい問い・時間を数えない。V-C05-12） */
+  easy?: true;
   qs: PlanQ4[];
 };
 
@@ -829,6 +831,9 @@ export const fromStream4 = (q: QuizQ4): boolean =>
 const streamFirst = (qs: QuizQ4[]): QuizQ4[] =>
   [...qs.filter(fromStream4), ...qs.filter((q) => !fromStream4(q))];
 
+/** はじめての1軒の問い（選択肢の数と、正しい項目の数） */
+const EASY4 = {choices: 3, correct: 1} as const;
+
 /**
  * **出す問題と選択肢の並びを決める**（試作の `quiz.ts` の `quizPlan` と同じ決まり）。
  * 本人がその料理で直近に解いた問題（K-36 `avoidRecent`）を避け、足りなければ古く解いたものから足す。
@@ -838,6 +843,8 @@ const streamFirst = (qs: QuizQ4[]): QuizQ4[] =>
  * @param {string} dish 料理
  * @param {string[]} recent その料理で直近に解いた問題（古い順）
  * @param {QuizQ4[]} stock 在庫
+ * @param {boolean} easy はじめての1軒か（V-C05-12）。皿を見れば分かる問い（在庫のその料理の1番）から始め、どの問いも、
+ *   選択肢は3つ・正しい項目は1つにする
  * @return {PlanQ4[]} 出題
  */
 export function makePlan(
@@ -845,8 +852,9 @@ export function makePlan(
   dish: string,
   recent: readonly string[],
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
+  easy = false,
 ): PlanQ4[] {
-  const z = K["K-34"];
+  const z = easy ? {...K["K-34"], ...EASY4} : K["K-34"];
   const avoidN = K["K-36"].avoidRecent;
   const r = rng(seed);
   const pool = stockOf4(dish, stock);
@@ -857,8 +865,11 @@ export function makePlan(
   const order = [...fresh, ...stale];
   const n = Math.min(z.questions, order.length);
   const picked: QuizQ4[] = [];
+  const plate = easy ? pool.find((q) => q.id === `${dish}-a1`) : undefined;
+  if (plate) picked.push(plate);
   if (n >= 2) {
     for (const kind of ["A", "B"] as const) {
+      if (picked.some((x) => x.kind === kind)) continue;
       const q = fresh.find((x) => x.kind === kind && !picked.includes(x));
       if (q) picked.push(q);
     }
@@ -866,11 +877,13 @@ export function makePlan(
   for (const q of order) {
     if (picked.length < n && !picked.includes(q)) picked.push(q);
   }
-  return streamFirst(shuffle4(picked, r)).map((q) => {
+  const rest = streamFirst(shuffle4(picked.filter((q) => q !== plate), r));
+  return [...(plate ? [plate] : []), ...rest].map((q) => {
     const nr = Math.min(Math.max(1, z.correct), q.right.length);
     const nw = Math.min(Math.max(1, z.choices - nr), q.wrong.length);
     const opts: Opt4[] = [
-      ...shuffle4(q.right, r).slice(0, nr).map((t) => ({t, ok: true})),
+      ...(easy ? q.right : shuffle4(q.right, r)).slice(0, nr)
+        .map((t) => ({t, ok: true})),
       ...shuffle4(q.wrong, r).slice(0, nw).map((t) => ({t, ok: false})),
     ];
     return {qid: q.id, kind: q.kind, q: q.q, hint: q.hint,
@@ -902,9 +915,18 @@ export function planOf(p: Play4 | undefined): GourmetPlan {
     seat: Number(plan.seat) || 0,
     lv: Number(plan.lv) || 1,
     ...(typeof plan.at === "string" ? {at: plan.at} : {}),
+    ...(plan.easy ? {easy: true as const} : {}),
     qs: Array.isArray(plan.qs) ? plan.qs : [],
   };
 }
+
+/**
+ * まだ1度も店で食べ終えていないか（図鑑の外食が空）。
+ * @param {Life4} s 書類
+ * @return {boolean} はじめての1軒なら true
+ */
+export const firstMeal4 = (s: Life4): boolean =>
+  !Object.keys(s.dex ?? {}).some((k) => k.startsWith("o:"));
 
 /* ======================================================= 入る */
 
@@ -950,7 +972,9 @@ export function enterShop(
     const d = seen[req.seat];
     if (!d) return {why: "seat"};
     if (req.dish !== undefined && req.dish !== d.id) return {why: "gone"};
-    const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock);
+    const easy = firstMeal4(s);
+    const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock,
+      easy);
     if (!qs.length) return {why: "seat"};
     const at = req.at && placeFits4(req.at, street, d.id) ? req.at :
       placesNow4(s, island, uid, street, now, seen)[req.seat] ?? undefined;
@@ -962,7 +986,7 @@ export function enterShop(
     l.seatDish = {...l.seatDish, [street.id]:
       seen.map((x, i) => (i === req.seat ? "" : x?.id ?? ""))};
     const plan: GourmetPlan = {dish: d.id, street: street.id, seat: req.seat,
-      lv, ...(at ? {at} : {}), qs};
+      lv, ...(at ? {at} : {}), ...(easy ? {easy: true as const} : {}), qs};
     return {id: op, seed: seed >>> 0, plan,
       paid: {street: street.id, seat: req.seat}};
   });
@@ -1140,9 +1164,9 @@ export type PlayView4 = {
   at: string;
   total: number;
   steps: {i: number; pts: number; picked: number[]; right: number[]}[];
-  /** いま出す問い（全部答えたら null） */
+  /** いま出す問い（全部答えたら null）。`pick` は、当てはまる項目の数（1つか、ぜんぶ選ぶかを画面が言うため） */
   next: {i: number; kind: "A" | "B"; q: string; hint: string;
-    opts: string[]} | null;
+    opts: string[]; pick: number} | null;
 };
 
 /** 画面に返す美食家の欄 */
@@ -1154,10 +1178,10 @@ export type GourmetView4 = {
   /** 入店で使うスタミナ（K-12） */
   cost: number;
   canPay: boolean;
-  /** 1問の制限時間（秒。K-34。画面が数える） */
-  sec: number;
   /** 編集所の1本の処理時間（分。K-44。いまの習熟度で） */
   editMin: number;
+  /** 1問の制限時間（秒。K-34。画面が数える）。はじめての1軒は 0（数えない。V-C05-12） */
+  sec: number;
   streets: {id: string; name: string; seats: SeatView4[]}[];
   /** 持っている料理（通りの順。`OwnDish4`） */
   dishes: OwnDish4[];
@@ -1201,7 +1225,8 @@ function playView(p: Play4): PlayView4 | null {
       };
     }),
     next: q ? {i, kind: q.kind, q: q.q, hint: q.hint,
-      opts: q.opts.map((o) => o.t)} : null,
+      opts: q.opts.map((o) => o.t),
+      pick: q.opts.filter((o) => o.ok).length} : null,
   };
 }
 
@@ -1249,8 +1274,8 @@ export function gourmetView(
     cap: starCapOf(lv),
     cost: staminaCost("dine"),
     canPay: canPay(s, "dine", now),
-    sec: K["K-34"].secPerQuestion,
     editMin: editMs4(lv) / 60_000,
+    sec: (p ? planOf(p).easy : firstMeal4(s)) ? 0 : K["K-34"].secPerQuestion,
     streets,
     dishes: streets.flatMap((st) => ownIn(s, st, owned)),
     play: p ? playView(p) : null,
