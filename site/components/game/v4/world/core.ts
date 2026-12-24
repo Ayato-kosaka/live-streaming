@@ -366,7 +366,9 @@ export function makeCore4(h: CoreHost4) {
       const { w: W, h: H } = h.size();
       const s = W / near.w;
       const top = cap(h.insets(now())[0] + EDGE_LABEL, H * 0.4);
-      lean.gy = clamp((b.y0 - near.y0) - top / s, -LEAN_MAX, 0);
+      /* 横にしたスマホでは、店の屋根より主人公の足元が先（寄せすぎて、体が画面の下に切れていた） */
+      const feet = Math.min(0, h.me.y - near.y0 - (H - 30) / s);
+      lean.gy = clamp((b.y0 - near.y0) - top / s, Math.max(-LEAN_MAX, feet), 0);
       const side = Math.min(near.w * 0.3, b.w / 2 + 12);
       const x = b.x - near.x0;
       lean.gx = x < side ? Math.max(-LEAN_MAX, x - side) : x > near.w - side ? Math.min(LEAN_MAX, x - near.w + side) : 0;

@@ -566,7 +566,7 @@ function Bubbles({
   /** 前に立っている台（この台の泡だけ大きくする。隣の台の泡が、主人公の手元に被らない） */
   const [front, setFront] = useState(0);
   const frontRef = useRef(0);
-  const watch = !!front && !away && faces.some((f) => f.kind === "cook");
+  const watch = !!front && !away && faces.some((f) => f.no === front && f.kind !== "empty");
   useEffect(() => {
     atStove4(watch);
     return () => atStove4(false);
