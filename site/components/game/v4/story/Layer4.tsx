@@ -65,6 +65,7 @@ import {
   ownReady,
   goLeadOf,
   bandStarts,
+  besideCook,
   settles4,
   kindOf,
   layerSends,
@@ -341,6 +342,12 @@ export default function Layer4(host: StoryHostFace4) {
     return "done";
   };
 
+  /** 受け取るだけで、言うことの無い手順か（板をはさまず、その場で送る） */
+  const plainReward = (st: StepNow): boolean => {
+    const s = stepOf(st.step);
+    return s?.kind === "reward" && !s.lead;
+  };
+
   /** 歩く手順の一言を、まだ出していなければ返す */
   const unseenLead = (st: StepNow | null): Line | null => {
     if (!st || kindOf(st.step) !== "go") return null;
@@ -368,6 +375,15 @@ export default function Layer4(host: StoryHostFace4) {
     if (lead) return open({ kind: "lines", lines: [lead] });
     /* 着いて送ったときは、板を開いていない（その間に開いた板を閉じない） */
     if (!fromBoard) return;
+    /* 受け取るだけの手順は、続きの板を出さずにその場で受け取る（中身の無い白い板に、同じ字のボタンだけが出ていた） */
+    if (next && plainReward(next)) {
+      void sendStep(next).then((x) => {
+        if (x?.ok) return after(next, x, true);
+        open(null);
+        if (x) refused(x, next);
+      });
+      return;
+    }
     if (next && chainable(next, hereNow(), r.me.story?.done ?? [])) {
       return open(kindOf(next.step) === "memory" ? { kind: "memory", st: next } : { kind: "step", st: next });
     }
@@ -431,6 +447,8 @@ export default function Layer4(host: StoryHostFace4) {
     const s = stepOf(w.st.step)!;
     if (s.kind === "memory") return open({ kind: "memory", st: w.st });
     if (s.kind === "open") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "open", st: w.st }) : openBoard(w.st);
+    /* 受け取るだけの手順は、板をはさまない（中身の無い白い板に、同じ字のボタンがもう1つ出ていた） */
+    if (plainReward(w.st)) return void step(w.st);
     if (s.kind === "wear") return s.lead && !seen.current.has(stepKey(w.st)) ? open({ kind: "wear", st: w.st }) : openWear(w.st);
     open({ kind: "step", st: w.st });
   };
@@ -506,7 +524,7 @@ export default function Layer4(host: StoryHostFace4) {
   /* 読み終えた思い出の答えを待つあいだは、もう一度「思い出を見る」と言わない（届かなかったと分かったら、開き直せるように出す） */
   const readKey = read && story?.open.some((x) => stepKey(x) === stepKey(read)) ? stepKey(read) : "";
   const reading = !!readKey && !readLate;
-  const hereTalk: Here = atAim && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
+  const hereTalk: Here = (atAim || (talkAim && besideCook(here.focus, dist))) && aimAt ? { ...here, near: (at) => here.near(at) || (at[0] === aimAt[0] && at[1] === aimAt[1]) } : here;
   const want0 = !shown && storyLed && near && !reading && board === null ? wantOf(storyLed, hereTalk) : null;
   const want = wantOff(storyLed, here, want0) ? null : want0;
   let act: Act | null = null;

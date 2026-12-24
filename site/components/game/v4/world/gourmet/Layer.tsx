@@ -55,6 +55,14 @@ function tail(pts: readonly P4[], gap: number, len: number): P4[] {
 /** ほかの用事（塔の扉・コンロ）の前に立っているか。そこでは、店の正面へ画を寄せない（`d` は、店の扉までの遠さ） */
 const elsewhere = (me: P4, d: number) => [DECK4, ...STOVES4].some((p) => dist(me, p) < Math.min(72, d));
 
+/**
+ * 「使ってよい広さ」（`stage.safe`）の上のふちは、元気の札の下のふちから 80px 空けてある（丸いボタンの名前をよける 34 と 46）。
+ * 店の日よけは、元気の札のすぐ下に出ていれば見える（px）
+ */
+const BAND_GAP = 84;
+/** 店の絵の背のうち、日よけの上のふちまで（扉・窓・日よけが、この下にそろう） */
+const EAVE = 0.56;
+
 type Say = { at: P4; key: string; head?: string; text: string };
 
 /** 開いている店の絵そのものを押せる広さ（押すと、正面まで歩いて席へ） */
@@ -107,6 +115,8 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
   /** 灯りを点けて見せる店（場面のあいだ、暗いまま置く） */
   const reveal = useRef<{ at: string; done: boolean } | null>(null);
   const busy = useRef(false);
+  /** 扉に手の届く所に居る秒（店ごと） */
+  const atDoor = useRef(new Map<string, number>());
   /** 見つけた「！」が消えるまで、店先のひとことを待たせる（重なると、どちらも読めない） */
   const wow = useRef<{ key: string; t: number }>({ key: "", t: 0 });
   const calmed = (key: string, dt: number) => {
@@ -236,9 +246,15 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     const scents = new Set(scentful4(opens, performance.now()).map((o) => o.key));
     for (const o of opens) {
       const d = dist(me, o.stand);
-      /* 狭い画面では、扉に手が届いても店のまん中が画面の端に残る。届いたら、見つけたことにする（印より先に入る字を出さない） */
-      const seen = d < AIR4.door || stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
-      if (d < AIR4.sound || seen) near4.set(o.key, o.at);
+      /* 見つけたとみるのは、店のまん中と、日よけの上のふちが、上の帯と元気の下に出てから（通りの南側を歩くと、店が帯の裏に
+         隠れたまま「！」が出ていた。画の寄せが追いつくのを待つ）。背の低い画面では日よけまで収まりきらないので、扉に手の届く所に
+         しばらく居たら、見つけたことにする（印より先に入る字を出さない） */
+      const inside = stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
+      const wait = d < AIR4.door ? (atDoor.current.get(o.key) ?? 0) + dt : 0;
+      atDoor.current.set(o.key, wait);
+      const sign = o.foot[1] - Math.min(look4(o.at, false).h, 118) * EAVE;
+      const seen = (inside && stage.toScreen({ x: o.foot[0], y: sign }).y > stage.safe().y0 - BAND_GAP) || wait > 0.8;
+      if (d < AIR4.sound || inside) near4.set(o.key, o.at);
       else near4.delete(o.key);
       const shopView = map.get(o.at)?.open;
       /* 席を立ったばかりの店は、もう知っている（見つけた印を出し直さない） */
@@ -319,7 +335,7 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
 
     /* 4. 扉の前: ひとこと（店の名前は、看板の下と決めるボタン） */
     let want: Say | null = null;
-    if (best && bd < AIR4.door && calmed(best.key, dt)) want = { at: { x: best.foot[0], y: best.foot[1] - look4(best.at, RANK[best.dish.rarity] === 2).h }, key: best.key, head: best.dish.shop, text: callOf4(best.dish.id, best.key) };
+    if (best && bd < AIR4.door && found.has(best.key) && calmed(best.key, dt)) want = { at: { x: best.foot[0], y: best.foot[1] - look4(best.at, RANK[best.dish.rarity] === 2).h }, key: best.key, head: best.dish.shop, text: callOf4(best.dish.id, best.key) };
 
     /* 5. 閉まった店の前で立ち止まると、のぞきこむ */
     still.current.t = me.walking ? 0 : still.current.t + dt;

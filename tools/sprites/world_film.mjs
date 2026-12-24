@@ -3,7 +3,7 @@
  *
  *     tools/build.sh 3180 && python3 -m http.server 4180 --bind 127.0.0.1 --directory site/.next-3180 &
  *     ORIGIN=http://127.0.0.1:4180 PLAY=demo SHOW=stoves node tools/sprites/world_film.mjs
- *     ORIGIN=… PLAY=photo STATE=rich NEAR=tower AT="0,0.4,0.8,1.6" DO="0:act;0.8:tap:.wd-bub;1.6:drag:195,500>240,380" node …
+ *     ORIGIN=… PLAY=photo STATE=rich NEAR=tower AT="0,0.4,0.8,1.6" DO="0:act;0.8:tap:.w4-bub;1.6:drag:195,500>240,380" node …
  *
  * | 変数 | 中身 |
  * | --- | --- |

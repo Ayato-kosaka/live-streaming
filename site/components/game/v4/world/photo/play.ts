@@ -21,7 +21,7 @@ import { emit } from "../../act/bus";
 import type { Moving4, Point4, Stage4 } from "../stage";
 import { setScene4 } from "../tier4";
 import { Deck, RISE, type Spot } from "./draw";
-import { LINE, arcAt, camAt, lampsOf, nearest, runClock, signalAt, wobbles, type Pt } from "./geo";
+import { LINE, arcAt, camAt, lampsOf, lightOf, nearest, runClock, sayOf, signalAt, wobbles, type Pt } from "./geo";
 
 /** 塔の戸口と、てっぺん（島の点） */
 const TOWER = ISLAND4.homes!.find((h) => h.id === "tower")!;
@@ -38,12 +38,15 @@ export type Ui = {
   tell: string | null;
   /** 読み上げだけの1行（選んだ影） */
   read: string;
-  name: { name: string; stars: number; line: string; fresh: boolean } | null;
+  name: { name: string; stars: number; line: string; fresh: boolean; light?: string; lights?: readonly string[] } | null;
 };
 export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, tell: null, read: "", name: null };
 
 /** はじめて影の前に立った人への、ひとこと（選んだら消す） */
 const PICK = "気になる影に、触れてください。";
+/** ランタンがぜんぶ消えているときの1行。うしろに、次の灯りまでの長さが続く */
+const DARK = "灯りがともると、また撮れます。";
+const darkLine = (ms: number): string => `${DARK}${ms > 60_000 ? `次の灯りまで、あと${Math.ceil(ms / 60_000)}分です。` : "もうすぐともります。"}`;
 /** 撮っている途中で「戻る」を押した人への確かめと、それが効く長さ（秒） */
 const BACK = "もう一度戻ると、塔を降ります。";
 const SURE_S = 3;
@@ -51,7 +54,7 @@ const SURE_S = 3;
 /** 塔だけの断り（ほかは施設の `whyPlace4`） */
 const WHY: Record<string, string> = {
   "no-landmark": "まだ、遠くに何も見えません。",
-  "no-chance": "ランタンが灯るまで、霧が深いままです。",
+  "no-chance": DARK,
   "no-shade": "その影は、霧の奥へ消えてしまいました。",
 };
 const whyOf = (why: string, type: string) => WHY[why] ?? whyPlace4(why, type);
@@ -195,7 +198,7 @@ export class Play4 {
       this.deck.burst(this.deck.lampAt(free - 1), 9, 0xffd34d, 60);
       this.deck.lampHop(free - 1);
     }
-    if (up || free !== was) this.refresh();
+    if (up || free !== was || (free < 1 && this.ui.tell?.startsWith(DARK))) this.refresh();
   }
 
   /* ------------------------------------------------------------ 登る・降りる */
@@ -312,14 +315,20 @@ export class Play4 {
     if (this.ui.phase === "aim" && can !== this.ui.can) this.set({ can });
     if (this.aim !== null && !this.deck.spot(this.aim)) {
       this.aim = null;
-      if (this.ui.picked) this.set({ picked: false });
+      if (this.ui.picked) this.set({ picked: false, tell: null });
     }
     const veiled = (this.p.veils ?? []).some((v) => v.state === "veil");
     const veil = this.p.open && this.p.pool === 0 && veiled;
     if (this.ui.phase === "aim" && veil !== this.ui.veil) this.set({ veil });
     const hear = this.p.ready && this.p.pool === 0 && !veiled;
     const tell = veil ? "まだ、霧の中です。布を外すと、ここから撮れます。" : !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : hear ? "名所の話を聞き終えると、ここから見えます。" : null;
-    if (this.ui.phase === "aim" && tell && tell !== this.ui.tell) this.set({ tell });
+    /* 灯りを使い切った: 何を待てばよいかを、次の灯りまでの長さといっしょに（前は霧が濃くなるだけで、理由が分からなかった） */
+    const next = Math.min(...(this.p.chances.backs ?? []), this.p.chances.nextAt ?? Infinity);
+    const wait = !tell && dark && list.length ? darkLine(next - now4()) : null;
+    if (this.ui.phase !== "aim") return;
+    if (tell || wait) {
+      if ((tell ?? wait) !== this.ui.tell) this.set({ tell: tell ?? wait });
+    } else if (this.ui.tell?.startsWith(DARK)) this.set({ tell: null });
   }
   private spotsAt() {
     return this.deck.spots.filter((s) => s.born > 0).map((s) => ({ i: s.v.i, ...this.deck.mid(s), w: s.w, h: s.h }));
@@ -329,8 +338,8 @@ export class Play4 {
     this.aim = i;
     const s = this.deck.spot(i);
     if (!s) return;
-    if (!this.ui.picked || this.ui.tell === PICK) this.set({ picked: true, tell: this.ui.tell === PICK ? null : this.ui.tell });
-    this.set({ read: this.readOf(s) });
+    /* 選んだ影の光と、狙いやすさを1行で（選ぶたびに替わる。名所が1つの島でも、残る1枚は光でちがう） */
+    this.set({ picked: true, tell: `${sayOf(s.v)}${s.v.had ? "もう撮った光です。" : ""}`, read: this.readOf(s) });
     this.deck.ring.t = 0;
     /* 輪がまだ出ていなければ、はじめから影の上に出す（画面の角から飛んでこないように） */
     if (this.deck.ring.show < 0.1) Object.assign(this.deck.ring, this.deck.mid(s));
@@ -406,6 +415,7 @@ export class Play4 {
     if (this.veil(p)) return;
     if (!this.deck.spots.length || !this.p.open) return;
     emit({ id: "deny" });
+    this.refresh();
     this.deck.lampHop(this.free);
     this.move?.stop();
     this.move = this.stage.body("down", { ms: 900 });
@@ -426,7 +436,7 @@ export class Play4 {
     const all = [...this.deck.spots].sort((a, b) => a.x - b.x);
     const far = s.v.far === 1 ? "沖の" : s.v.far === -1 ? "手前の" : "";
     const size = s.v.size > 2 ? "大きな" : s.v.size < 2 ? "小さな" : "";
-    return `${far}${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
+    return `${far}${lightOf(s.v).name}の光の${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
   }
   /** 塔を降りて、布をかぶった名所へ歩き出す */
   private toVeil(id: string): void {
@@ -702,7 +712,7 @@ export class Play4 {
     this.move?.stop();
     this.move = stage.body("lift", { hold: null, ms: 60_000 });
     emit({ id: "get" });
-    this.set({ name: { name: lm.name, stars: got.star, line: `${dayOf(lm.date)}の配信で見ました`, fresh: got.first } });
+    this.set({ name: { name: lm.name, stars: got.star, line: `${dayOf(lm.date)}の配信で見ました`, fresh: got.first, light: got.light, lights: got.lights } });
     const from = deck.mid(s);
     const up = () => ({ x: deck.hand.x, y: deck.hand.y - 26 * stage.scale() - 66 });
     await this.wait(0.42, (p) => {

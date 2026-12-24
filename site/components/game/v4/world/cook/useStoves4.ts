@@ -81,6 +81,8 @@ export type StovePeek4 = {
   left: number;
   /** とろ火で待っている（着けない遠さに居る） */
   held: boolean;
+  /** 1品のうち、どこまで火が通ったか（0〜1。鍋の中の色と形に使う） */
+  cooked: number;
 };
 
 /** 焦げの段（緑 1・黄 2・赤 3。猶予を3つに等しく割る。出ていなければ 0） */
@@ -452,14 +454,15 @@ export function useStoves4(
   const peek = useCallback((no: number): StovePeek4 => {
     const p = plays.current[no];
     const l = local.current[no];
-    if (!p || !l) return { pie: 0, left: -1, held: false };
+    if (!p || !l) return { pie: 0, left: -1, held: false, cooked: 0 };
     const t = clockOf(no);
     const nx = p.next;
-    if (nx && l.shown === nx.i && !l.pending) return { pie: 1, left: p.calm ? 1 : Math.max(0, 1 - (t - nx.at) / p.grace), held: false };
+    const cooked = p.durMs > 0 ? Math.max(0, Math.min(1, t / p.durMs)) : 1;
+    if (nx && l.shown === nx.i && !l.pending) return { pie: 1, left: p.calm ? 1 : Math.max(0, 1 - (t - nx.at) / p.grace), held: false, cooked };
     /* 時計の扇は、次に起きることまでを1回で埋める（合図まで → できあがりまで） */
     const from = p.steps.length ? (l.from ??= t) : 0;
     const to = nx ? nx.at : p.durMs;
-    return { pie: to > from ? Math.max(0, Math.min(1, (t - from) / (to - from))) : 1, left: -1, held: l.held || l.lost };
+    return { pie: to > from ? Math.max(0, Math.min(1, (t - from) / (to - from))) : 1, left: -1, held: l.held || l.lost, cooked };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -20,7 +20,7 @@
   list-style: none;
   pointer-events: none;
 }
-.ck-need > li { display: flex; align-items: center; gap: 1px; height: 34px; padding: 0 9px 0 4px; border-radius: 999px; background: #fffdf6; color: #4a2f1b; box-shadow: 0 2px 3px rgba(57, 66, 95, 0.35); animation: wd-pop 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.ck-need > li { display: flex; align-items: center; gap: 1px; height: 34px; padding: 0 9px 0 4px; border-radius: 999px; background: #fffdf6; color: #4a2f1b; box-shadow: 0 2px 3px rgba(57, 66, 95, 0.35); animation: w4-pop 0.2s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 .ck-need > li:nth-child(2) { animation-delay: 0.05s; }
 .ck-need > li:nth-child(3) { animation-delay: 0.1s; }
 .ck-need > li:nth-child(n + 4) { animation-delay: 0.15s; }
@@ -30,13 +30,13 @@
 .ck-need > [data-short] img { filter: grayscale(0.85); opacity: 0.7; }
 
 /* 選んでいるあいだは、案内鳥の話も引っ込める（主人公の顔・コンロ・材料に重なっていた。閉じたら続きが出る） */
-.gi-frame:has(.wd-pick, .ck-need) .st4-tip { visibility: hidden; }
+.gi-frame:has(.w4-pick, .ck-need) .st4-tip { visibility: hidden; }
 
 /* できた皿の名前と星。主人公の頭の上について動く */
 .ck-over { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; }
-.gi-frame .ck-over.ck-over > .wd-name.wd-name { top: auto; bottom: 0; left: -172px; right: auto; width: 344px; }
-/* 料理の名前は、いつも1行（長い名前は小さくする。語の途中で折らない） */
-.ck-over .wd-name-1 > b { font-size: var(--ck-name, 27px); white-space: nowrap; }
+.gi-frame .ck-over.ck-over > .w4-name.w4-name { top: auto; bottom: 0; left: calc(var(--ck-w, 250px) / -2); right: auto; width: var(--ck-w, 250px); }
+/* 長い名前は2行に折る（語の切れ目で。1行に押しこむと、字が小さくなって画面の端まで広がった） */
+.ck-over .w4-name-1 > b { display: inline-block; max-width: 100%; font-size: 25px; line-height: 1.25; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; }
 
 /* 火を見る。いつもの決めるボタンの場所で、いつものボタンと入れ替わる */
 .wd4 .ck-see { pointer-events: auto; z-index: 7; }

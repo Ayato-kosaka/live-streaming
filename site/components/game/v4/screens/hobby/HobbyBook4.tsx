@@ -34,6 +34,7 @@ import { placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { storyLabel } from "../../story/items";
 import { CHAPTERS } from "../../story/script";
+import { Lights4 } from "../../world/photo/Lights4";
 import { Bought4 } from "../place/facility4";
 import { cityArt4, foodName4 } from "../place/look4";
 
@@ -301,6 +302,12 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
         <p className="bg5-meta">
           {it.best ? <Stars4 n={it.best} size={22} inline /> : null}
           {count ? <span>{count}</span> : null}
+        </p>
+      ) : null}
+      {it.lights?.length ? (
+        <p className="bg5-meta">
+          <span>撮った光</span>
+          <Lights4 had={it.lights} off="#a98a5e" />
         </p>
       ) : null}
       {it.items && key.startsWith("p:") ? (

@@ -8,11 +8,11 @@
 
 import { CanvasSource, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { Stage4 } from "../stage";
-import { LINE, ASPECT, arcAt, at, bandOf, camAt, faceOf, finderOf, lightOf, placeOf, type Pt, type Shade4 } from "./geo";
+import { LINE, ASPECT, GLOWS4, arcAt, at, bandOf, camAt, faceOf, finderOf, lightName, lightOf, placeOf, type Light4, type Pt, type Shade4 } from "./geo";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
 
 const FX = "/game/fx/";
-const FORMS = ["tower", "bridge", "dome", "castle", "stairs", "ship", "any"] as const;
+const FORMS = ["tower", "bridge", "dome", "castle", "stairs", "ship"] as const;
 const TAU = Math.PI * 2;
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -78,53 +78,143 @@ function whiten(t: Texture): Texture | null {
 }
 
 /**
- * **型の決まらない影。** 屋根の並んだ家の影を寄せて描き、足元を霧に溶かす（何かの建物だと分かり、どの名所かは分からない塊になる。
- * 前は木の影が前に出て、林か岩に見えていた）。塔・城・階段・橋の形は混ぜない。混ぜると、その形に見えて別の名所が出る（うそになる）。
- * 家1軒 = [まん中の x（0〜1）, 幅（0〜1）, 壁の背（0〜1）, 屋根の背（0〜1）, 煙突（-1 左・0 無し・1 右）]
+ * **型の決まらない影。** 船とも家とも塔とも読める、ふちのぼけた塊（前は煙突のある家並みで、帆船が出てくると、うそになった）。
+ * 屋根・煙突・窓・帆のような、1つに決まる形を描かない。小さく描いて引き伸ばすので、ふちは霧に溶ける。
+ * かたまり = [まん中の x・y, 半分の幅・背]、とがり = [先の x・y, 根元の半分の幅]（どれも 0〜1）
  */
-const HEAPS: Readonly<Record<string, readonly (readonly [number, number, number, number, -1 | 0 | 1])[]>> = {
-  any1: [[0.21, 0.36, 0.34, 0.24, 0], [0.5, 0.38, 0.52, 0.32, 1], [0.79, 0.36, 0.38, 0.22, 0]],
-  any2: [[0.29, 0.5, 0.36, 0.26, -1], [0.71, 0.5, 0.56, 0.34, 1]],
-  any3: [[0.17, 0.28, 0.42, 0.24, 0], [0.4, 0.28, 0.56, 0.36, -1], [0.62, 0.28, 0.38, 0.26, 0], [0.83, 0.28, 0.5, 0.26, 1]],
-  any4: [[0.35, 0.56, 0.5, 0.42, 1], [0.76, 0.42, 0.32, 0.24, 0]],
+const HEAPS: Readonly<Record<string, { mass: readonly (readonly [number, number, number, number])[]; peak: readonly (readonly [number, number, number])[] }>> = {
+  any: { mass: [[0.5, 0.84, 0.44, 0.24], [0.4, 0.6, 0.22, 0.28]], peak: [[0.6, 0.1, 0.17]] },
+  any1: { mass: [[0.5, 0.86, 0.4, 0.2], [0.5, 0.6, 0.27, 0.32]], peak: [[0.44, 0.06, 0.2]] },
+  any2: { mass: [[0.5, 0.84, 0.45, 0.24], [0.3, 0.62, 0.2, 0.24], [0.66, 0.54, 0.21, 0.36]], peak: [[0.68, 0.09, 0.12]] },
+  any3: { mass: [[0.5, 0.86, 0.46, 0.22], [0.68, 0.66, 0.2, 0.26]], peak: [[0.34, 0.1, 0.16], [0.7, 0.3, 0.13]] },
+  any4: { mass: [[0.5, 0.85, 0.43, 0.22], [0.42, 0.52, 0.27, 0.36]], peak: [[0.74, 0.24, 0.14]] },
 };
-function heap(parts: (typeof HEAPS)[string], a: number): Texture {
+function heap(h: (typeof HEAPS)[string], a: number): Texture {
+  const out = document.createElement("canvas");
+  out.width = Math.round(Math.min(268, 230 * a));
+  out.height = Math.round(out.width / a);
+  const [W, H] = [30, Math.max(12, Math.round(30 / a))];
   const cv = document.createElement("canvas");
-  cv.width = Math.round(Math.min(268, 230 * a));
-  cv.height = Math.round(cv.width / a);
+  cv.width = W;
+  cv.height = H;
   const c = cv.getContext("2d")!;
-  const [W, H] = [cv.width, cv.height];
-  /* 白で描く（色はほかの型の影と同じに、あとで付ける）。角は少し丸める */
-  c.fillStyle = c.strokeStyle = "#fff";
-  c.lineWidth = W * 0.022;
-  c.lineJoin = "round";
-  for (const [x, w, wall, roof, stack] of parts) {
-    const [cx, half, top, peak] = [W * x, (W * w) / 2, H * (1 - wall), H * (1 - wall - roof)];
-    const eave = half + W * 0.012;
-    if (stack) {
-      const at = cx + stack * half * 0.5;
-      c.fillRect(at - W * 0.022, peak + (top - peak) * 0.12, W * 0.044, top - peak);
-    }
+  /* 白で描く（色はほかの型の影と同じに、あとで付ける）。ふちが切れないよう、内側に寄せて描く */
+  c.translate(W * 0.06, H * 0.07);
+  c.scale(0.88, 0.93);
+  c.fillStyle = "#fff";
+  for (const [x, y, rx, ry] of h.mass) {
     c.beginPath();
-    c.moveTo(cx - half * 0.88, H);
-    c.lineTo(cx - half * 0.88, top);
-    c.lineTo(cx - eave, top);
-    c.lineTo(cx - half * 0.12, peak);
-    c.lineTo(cx + half * 0.12, peak);
-    c.lineTo(cx + eave, top);
-    c.lineTo(cx + half * 0.88, top);
-    c.lineTo(cx + half * 0.88, H);
-    c.closePath();
+    c.ellipse(W * x, H * y, W * rx, H * ry, 0, 0, TAU);
     c.fill();
-    c.stroke();
   }
+  for (const [x, y, w] of h.peak) {
+    c.beginPath();
+    c.moveTo(W * (x - w), H * 0.8);
+    c.quadraticCurveTo(W * (x - w * 0.3), H * (y + 0.24), W * x, H * y);
+    c.quadraticCurveTo(W * (x + w * 0.3), H * (y + 0.24), W * (x + w), H * 0.8);
+    c.fill();
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = "destination-out";
-  const g = c.createLinearGradient(0, H * 0.55, 0, H);
+  const g = c.createLinearGradient(0, H * 0.62, 0, H);
   g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,.94)");
+  g.addColorStop(1, "rgba(0,0,0,.96)");
   c.fillStyle = g;
   c.fillRect(0, 0, W, H);
-  return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
+  const o = out.getContext("2d")!;
+  o.imageSmoothingEnabled = true;
+  o.imageSmoothingQuality = "high";
+  for (let i = 0; i < 2; i++) o.drawImage(cv, 0, 0, out.width, out.height);
+  return new Texture({ source: new CanvasSource({ resource: out, autoGenerateMipmaps: true }) });
+}
+
+/** 写真の空と海（光ごとに1枚。水平線は背の `SKY_Y`）。日・月・雪・波の光まで描く */
+const SKY_Y = 0.6;
+function skyTex(k: Light4): Texture {
+  const [W, H] = [320, 260];
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const c = cv.getContext("2d")!;
+  const v = GLOWS4[k];
+  const y0 = H * SKY_Y;
+  const fall = (top: number, foot: number, [a, b]: readonly [string, string]) => {
+    const g = c.createLinearGradient(0, top, 0, foot);
+    g.addColorStop(0, a);
+    g.addColorStop(1, b);
+    c.fillStyle = g;
+    c.fillRect(0, top, W, foot - top);
+  };
+  fall(0, y0, v.sky);
+  const disc = (x: number, y: number, r: number, color: string) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fill();
+  };
+  const cloud = (x: number, y: number, w: number, color: string) => {
+    for (const [dx, r] of [[-0.34, 0.15], [-0.1, 0.23], [0.16, 0.19], [0.36, 0.12]]) disc(x + w * dx, y, w * r, color);
+  };
+  if (k === "sunset") {
+    disc(W * 0.73, y0 - 14, 46, "rgba(255,240,170,.45)");
+    disc(W * 0.73, y0 - 14, 30, "#fff2b0");
+    cloud(W * 0.24, y0 * 0.42, 120, "rgba(255,196,150,.75)");
+  } else if (k === "morning") {
+    disc(W * 0.26, y0 - 34, 44, "rgba(255,255,255,.5)");
+    disc(W * 0.26, y0 - 34, 25, "#fffdf0");
+    cloud(W * 0.72, y0 * 0.5, 130, "rgba(255,255,255,.7)");
+  } else if (k === "night") {
+    disc(W * 0.77, y0 * 0.34, 27, "#ffeeb0");
+    disc(W * 0.77 - 14, y0 * 0.34 - 8, 25, "#27336f");
+    for (let i = 0; i < 26; i++) disc(((i * 97) % W) * 1.0, ((i * 53) % 100) * 0.01 * y0 * 0.86 + 5, 1.6 + (i % 3) * 0.8, "#fff8dc");
+  } else if (k === "snow") cloud(W * 0.3, y0 * 0.3, 170, "rgba(255,255,255,.55)");
+  fall(y0, H, v.sea);
+  /* 波の光。日と月の下は、道のように濃く */
+  const under = k === "sunset" ? 0.73 : k === "night" ? 0.77 : k === "morning" ? 0.26 : null;
+  c.lineCap = "round";
+  c.lineWidth = 3;
+  for (let i = 0; i < 15; i++) {
+    const y = y0 + 9 + i * 6.6;
+    const x = under !== null && i % 2 ? W * under + Math.sin(i * 2.3) * 9 : ((i * 113) % W);
+    const w = 9 + i * 1.5;
+    c.strokeStyle = k === "night" ? "rgba(255,238,176,.55)" : "rgba(255,255,255,.6)";
+    c.beginPath();
+    c.moveTo(x - w, y);
+    c.lineTo(x + w, y);
+    c.stroke();
+  }
+  if (k === "snow") for (let i = 0; i < 46; i++) disc((i * 71) % W, (i * 43) % H, 2.4 + (i % 3), "rgba(255,255,255,.95)");
+  return new Texture({ source: new CanvasSource({ resource: cv }) });
+}
+
+/** 影の後ろの、光の印（低い夕日・月と星・高い日・淡い朝日・舞う雪）。どの光の影かが、選ぶ前に見える。足元が原点 */
+function lightMark(k: Light4, w: number, h: number): Container {
+  const box = new Container();
+  const g = new Graphics();
+  box.addChild(g);
+  const u = clamp(Math.min(w, h) * 0.2, 11, 24);
+  if (k === "sunset") g.circle(w * 0.34, -h * 0.42, u * 1.7).fill({ color: 0xffa23c, alpha: 0.5 }).circle(w * 0.34, -h * 0.42, u * 1.2).fill(0xffd873);
+  else if (k === "morning") g.circle(-w * 0.4, -h * 0.66, u * 1.35).fill({ color: 0xffffff, alpha: 0.6 }).circle(-w * 0.4, -h * 0.66, u * 0.85).fill(0xfff6d2);
+  else if (k === "night") {
+    const [x, y] = [w * 0.46, -h * 0.98];
+    /* 三日月（丸と、ずらした丸で囲む） */
+    g.moveTo(x + u * 0.35, y - u * 0.94).arc(x, y, u, -1.21, 1.93, false).arc(x - u * 0.42, y - u * 0.12, u * 0.86, 1.72, -1.02, true).fill(0xffe9a0).stroke({ color: 0x33407f, width: 2.5, join: "round" });
+    for (const [dx, dy, r] of [[-0.42, -1.12, 3.2], [-0.1, -1.24, 2.4], [0.2, -1.2, 2]] as const) g.circle(w * dx, h * dy, r + 1.2).fill(0x46559c).circle(w * dx, h * dy, r).fill(0xfff3c0);
+  } else if (k === "day") {
+    const [x, y] = [w * 0.46, -h * 0.98];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      g.moveTo(x + Math.cos(a) * u * 1.15, y + Math.sin(a) * u * 1.15).lineTo(x + Math.cos(a) * u * 1.55, y + Math.sin(a) * u * 1.55).stroke({ color: 0xffb52e, width: 3.4, cap: "round" });
+    }
+    g.circle(x, y, u * 0.86).fill(0xffd64a).stroke({ color: 0xffffff, width: 2.5 });
+  } else
+    for (let i = 0; i < 11; i++) {
+      const f = new Graphics().circle(0, 0, 2.6 + (i % 3) * 0.9).fill(0xffffff).stroke({ color: 0x8aa2c6, width: 1.2 });
+      f.position.set(w * (-0.62 + ((i * 0.618) % 1) * 1.24), 0);
+      f.label = "flake";
+      box.addChild(f);
+    }
+  return box;
 }
 
 /** 後ろから射す光（外へ行くほど消える） */
@@ -163,6 +253,8 @@ export type Spot = {
   rim: Sprite[];
   mist: Sprite[];
   glow: Sprite;
+  /** 光の印（日・月・雪） */
+  mark: Container;
   stars: Graphics[];
   x: number;
   foot: number;
@@ -243,19 +335,13 @@ export class Deck {
     this.W = w;
     this.H = h;
     this.build();
+    for (const [k, v] of Object.entries(HEAPS)) this.owned.push((this.sil[k] = heap(v, ASPECT[k])));
     for (const f of FORMS)
       void stage.tex(`${FX}shade-${f}.webp`, 130).then((t) => {
         const w0 = t && !this.dead ? whiten(t) : null;
         if (!w0) return;
         this.sil[f] = w0;
         this.owned.push(w0);
-        /* 全部そろったら、型の決まらない影を組む */
-        if (FORMS.every((x) => this.sil[x]))
-          for (const [k, parts] of Object.entries(HEAPS)) {
-            const h = heap(parts, ASPECT[k]);
-            this.sil[k] = h;
-            this.owned.push(h);
-          }
         for (const s of this.spots) this.dress(s);
       });
   }
@@ -519,6 +605,8 @@ export class Deck {
     s.glow.width = s.w * 2;
     s.glow.height = s.h * 2;
     s.glow.position.set(0, -s.h * 0.5);
+    for (const x of s.mark.removeChildren()) x.destroy({ children: true });
+    s.mark.addChild(lightMark(lightName(s.v), s.w, s.h));
     s.mist.forEach((m, k) => {
       m.width = s.w * (0.95 - (k % 2) * 0.15);
       m.height = s.h * 0.72;
@@ -552,9 +640,11 @@ export class Deck {
       return g;
     });
     core.addChild(...rim, body);
-    box.addChild(glow, water, core, ...mist, ...stars);
+    const mark = new Container();
+    mark.alpha = 0;
+    box.addChild(glow, mark, water, core, ...mist, ...stars);
     this.spotsBox.addChild(box);
-    const s: Spot = { v, box, core, body, water, rim, mist, glow, stars, x: 0, foot: 0, w: 1, h: 1, a: 0, to: 1, born: -wait, sink: 0, rimTo: 0, mistTo: 0, shake: 0 };
+    const s: Spot = { v, box, core, body, water, rim, mist, glow, mark, stars, x: 0, foot: 0, w: 1, h: 1, a: 0, to: 1, born: -wait, sink: 0, rimTo: 0, mistTo: 0, shake: 0 };
     this.settle(s);
     return s;
   }
@@ -756,13 +846,13 @@ export class Deck {
     const mask = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xffffff);
     const y0 = (LINE.sea * this.H - this.cam.y) * this.cam.z + this.cam.sy - from.y;
     const light = lightOf(s.v);
-    win.addChild(this.scenery(w, h, Math.max(-h / 2, Math.min(h / 2, y0)), light, s, (this.H * 1.12 * this.cam.z) / Math.max(1, this.seaTex?.height ?? 1)));
+    win.addChild(this.scenery(w, h, Math.max(-h / 2, Math.min(h / 2, y0)), lightName(s.v), (this.H * 1.12 * this.cam.z) / Math.max(1, this.seaTex?.height ?? 1)));
     const m = this.mid(s);
     const pic = new Sprite(s.body.texture);
     pic.anchor.set(0.5, 0.5);
     pic.width = s.w * this.cam.z;
     pic.height = s.h * this.cam.z;
-    pic.tint = NEAR;
+    pic.tint = light.ink;
     pic.position.set(m.x - from.x, m.y - from.y);
     win.addChild(pic, mask);
     win.mask = mask;
@@ -772,20 +862,29 @@ export class Deck {
     const k = 66 / w;
     this.shots.push({ c, t: 0, from, to: { x: 16 + (w * k) / 2 + n * 30, y: this.H * 0.625 - n * 5 }, k, rot: [-0.13, 0.03, 0.15][n % 3] });
   }
-  /** 写真の後ろの空と海: 塔から見えている絵の切り取り（届くまでは2色）。`y0` 水平線の高さ */
+  /**
+   * 写真の後ろの空と海。昼は塔から見えている絵の切り取り、ほかの光は、その光の空と海（青い海の絵に色をかぶせると、夕方の写真が
+   * 緑一色になった）。`y0` 水平線の高さ
+   */
   private seaTex: Texture | null = null;
-  private scenery(w: number, h: number, y0: number, light: { sky: number; sea: number }, s: Spot | undefined, k: number): Container {
+  private skies: Partial<Record<Light4, Texture>> = {};
+  private scenery(w: number, h: number, y0: number, light: Light4, k: number): Container {
     const box = new Container();
-    box.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(light.sky).rect(-w / 2, y0, w, h / 2 - y0).fill(light.sea));
-    const t = this.seaTex;
-    if (!t || t.destroyed) return box;
-    const far = Math.max(k, (w * 1.02) / t.width);
-    const pic = new Sprite(t);
-    pic.anchor.set(0.5, 0.515);
-    pic.scale.set(far);
+    const t = light === "day" ? this.seaTex : null;
+    if (t && !t.destroyed) {
+      const pic = new Sprite(t);
+      pic.anchor.set(0.5, 0.515);
+      pic.scale.set(Math.max(k, (w * 1.02) / t.width));
+      pic.position.set(0, y0);
+      box.addChild(pic);
+      return box;
+    }
+    let s = this.skies[light];
+    if (!s) this.owned.push((s = this.skies[light] = skyTex(light)));
+    const pic = new Sprite(s);
+    pic.anchor.set(0.5, SKY_Y);
+    pic.scale.set(Math.max((w * 1.02) / s.width, (y0 + h / 2) / (s.height * SKY_Y), (h / 2 - y0) / (s.height * (1 - SKY_Y))) * 1.01);
     pic.position.set(0, y0);
-    /* 沖の影は夕日の光。写真の空と海も、同じ光に染める */
-    if (s?.v.far === 1) pic.tint = 0xffcf9a;
     box.addChild(pic);
     return box;
   }
@@ -877,6 +976,7 @@ export class Deck {
     glow.position.copyFrom(rays.position);
     const b = new Sprite(tex ?? Texture.EMPTY);
     b.anchor.set(0.5, 1);
+    b.tint = lightOf(s.v).tint;
     b.position.set(s.x, s.foot + s.h * 0.04);
     const want = Math.max(s.h * 1.05, s.w * 0.8);
     const h = tex ? Math.min(want, (Math.max(s.w, s.h) * 1.3 * tex.height) / tex.width) : want;
@@ -911,18 +1011,17 @@ export class Deck {
     if (!tex) return;
     const w = 104;
     const h = 84;
-    const light = s ? lightOf(s.v) : { sky: 0xaadffb, sea: 0x84d9e8 };
+    const light = s ? lightName(s.v) : "day";
     this.card.addChild(new Graphics().roundRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 25, 5).fill(0xffffff).stroke({ color: 0x4a2f1b, width: 2.5, alpha: 0.45 }));
-    const back = this.scenery(w, h, h * 0.12, light, s, (h * 1.9) / Math.max(1, this.seaTex?.height ?? 1));
+    const back = this.scenery(w, h, h * 0.12, light, (h * 1.9) / Math.max(1, this.seaTex?.height ?? 1));
     const edge = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xffffff);
     back.mask = edge;
     this.card.addChild(back, edge);
-    /* 沖の1枚は、夕日を背負う */
-    if (s?.v.far === 1) this.card.addChild(new Graphics().circle(w * 0.24, -h * 0.12, 11).fill(0xfff0b8));
     const pic = new Sprite(tex);
     pic.anchor.set(0.5, 1);
     pic.position.set(0, h * 0.46);
-    pic.scale.set(Math.min((w * 0.94) / tex.width, (h * 0.88) / tex.height));
+    pic.scale.set(Math.min((w * 0.94) / tex.width, (h * 0.82) / tex.height));
+    pic.tint = GLOWS4[light].tint;
     this.card.addChild(pic);
   }
   cardAt(p: Pt, k: number, rot = 0): void {
@@ -1042,6 +1141,16 @@ export class Deck {
       /* 遠さの光（選ぶ手がかり）。霧に包まれたら消す */
       const light = s.mistTo ? 0 : lightOf(s.v).a * (0.9 + (lite || calm ? 0 : 0.1 * Math.sin(this.t * 1.7 + seed))) * up * (1 - s.sink) * (1 - this.murk * 0.6) * Math.max(0.5, veil);
       s.glow.alpha = Math.max(light, s.v.kira > 1 ? (0.55 + (lite ? 0 : 0.15 * Math.sin(this.t * 2.4))) * Math.max(up * (1 - s.sink), 0) * Math.max(0.6, veil) : 0, next * 0.8);
+      /* 光の印は、選ぶ手がかり。霧に包まれたら（撮り始めたら）消す */
+      const sign = s.mistTo ? 0 : up * (1 - s.sink) * (1 - this.murk * 0.75) * Math.max(0.55, veil) * clamp(s.to * 1.2);
+      s.mark.alpha += (sign - s.mark.alpha) * (calm ? 1 : 1 - Math.exp(-dt * 9));
+      if (lightName(s.v) === "snow")
+        s.mark.children[0]?.children.forEach((f, j) => {
+          if (f.label !== "flake") return;
+          const q = ((lite || calm ? 0 : this.t * 0.16) + j * 0.382) % 1;
+          f.y = -s.h * (1.25 - q * 1.2);
+          f.alpha = Math.min(1, q * 6, (1 - q) * 6);
+        });
       s.mist.forEach((m, j) => {
         const want2 = s.mistTo * 0.88;
         m.alpha += (want2 - m.alpha) * (calm ? 1 : 1 - Math.exp(-dt * 22));

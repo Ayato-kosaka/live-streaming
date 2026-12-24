@@ -552,6 +552,20 @@ export const settles4 = (st: StepNow): boolean => {
   return k === "memory" || k === "reward";
 };
 
+/**
+ * コンロの前に立っているとき、帯の相手（シェフおじ）と話せる近さ（縦は 1.4 倍に縮めて測る）。中庭の口のコンロに立つ所まで
+ */
+export const BESIDE = 120;
+
+/**
+ * コンロの前で、帯の話す手順の相手がすぐそばにいるか。帯が「シェフおじと話す」なのに、決めるボタンが「宿の台所のコンロで
+ * 料理する」と別の事を言っていた。料理は、コンロの絵を押せばこのあいだも始められる（ふさがない。VU-43）
+ * @param focus いま前にいる遊び場
+ * @param dist 相手までの遠さ
+ * @return そばにいるか
+ */
+export const besideCook = (focus: string | null, dist: number | null): boolean => !!focus && (focus === "kitchen" || focus.startsWith("cook:")) && dist !== null && dist < BESIDE;
+
 /** 遊び場の前でも借りる手順（1回で済み、物語の板からしかできない） */
 const STRONG = new Set<StepScript["kind"]>(["memory", "reward", "quiz", "tap"]);
 /** 遊び場の前では借りない手順（長く続く・メニューからも開ける） */

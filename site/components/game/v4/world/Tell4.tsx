@@ -8,7 +8,7 @@
  * - `Fly4`: 手に入れた1枚が、弧を描いてメニュー（図鑑・持ち物）へ飛ぶ
  */
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { HUD4 } from "../hud4";
 import { Ph4 } from "../ui/phrase4";
 import { usePress4 } from "../ui/press4";
@@ -27,11 +27,11 @@ export function Tell4({ text, art, tone = "plain", onPress }: { text: string; ar
     </>
   );
   return onPress ? (
-    <button type="button" className="wd-tell" data-tone={tone} role="status" {...press}>
+    <button type="button" className="w4-tell" data-tone={tone} role="status" {...press}>
       {inner}
     </button>
   ) : (
-    <div className="wd-tell" data-tone={tone} role="status" aria-live="polite">
+    <div className="w4-tell" data-tone={tone} role="status" aria-live="polite">
       {inner}
     </div>
   );
@@ -44,20 +44,21 @@ const STAR_S = 0.12;
 /**
  * 名前と星。星が1つ出るたびに合図（`star`）を出す
  * @param fresh はじめて手に入れた
+ * @param foot いちばん下に添えるもの（撮った光の丸など）
  */
-export function Name4({ name, stars = 0, line, fresh = false }: { name: string; stars?: number; line?: string; fresh?: boolean }) {
+export function Name4({ name, stars = 0, line, fresh = false, foot }: { name: string; stars?: number; line?: string; fresh?: boolean; foot?: ReactNode }) {
   useEffect(() => {
     const ids = Array.from({ length: stars }, (_, i) => window.setTimeout(() => emit({ id: "star", n: i + 1 }), 300 + i * STAR_S * 1000));
     return () => ids.forEach((t) => window.clearTimeout(t));
   }, [name, stars]);
   return (
-    <div className="wd-name" role="status" aria-live="polite">
-      <p className="wd-name-1">
+    <div className="w4-name" role="status" aria-live="polite">
+      <p className="w4-name-1">
         {fresh ? <i>はじめて</i> : null}
         <b>{name}</b>
       </p>
       {stars ? (
-        <p className="wd-stars" role="img" aria-label={`星${stars}`}>
+        <p className="w4-stars" role="img" aria-label={`星${stars}`}>
           {Array.from({ length: stars }, (_, i) => (
             <svg key={i} viewBox="0 0 24 24" width={26} height={26} aria-hidden="true" style={{ animationDelay: `${0.3 + i * STAR_S}s` }}>
               <path d={STAR} />
@@ -66,10 +67,11 @@ export function Name4({ name, stars = 0, line, fresh = false }: { name: string; 
         </p>
       ) : null}
       {line ? (
-        <p className="wd-name-2" style={{ animationDelay: `${0.4 + stars * STAR_S}s` }}>
+        <p className="w4-name-2" style={{ animationDelay: `${0.4 + stars * STAR_S}s` }}>
           <Ph4 t={line} />
         </p>
       ) : null}
+      {foot ? <div className="w4-name-foot">{foot}</div> : null}
     </div>
   );
 }
@@ -120,5 +122,5 @@ export function Fly4({ stage, from, art, size = 64, onDone }: { stage: Stage4; f
       run?.cancel();
     };
   }, [stage]);
-  return <img ref={el} className="wd-fly" src={art} alt="" width={size} height={size} draggable={false} />;
+  return <img ref={el} className="w4-fly" src={art} alt="" width={size} height={size} draggable={false} />;
 }

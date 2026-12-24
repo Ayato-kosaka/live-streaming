@@ -52,7 +52,9 @@ const BREAKS = [
   ["glow", "lamp", "geo", "0.4 * clamp", "1.4 * clamp"],
   ["count", "lamp", "geo", "size - off.length", "size - off.length - 1"],
   ["rush", "clock", "geo", "r.hold = Math.max(0, r.hold - ms);", "r.hold = Math.max(0, r.hold - dt * 1000);"],
-  ["alike", "light", "geo", "s.far === 1 ?", "s.far === 2 ?"],
+  ["alike", "light", "geo", "s.far === 1 ? \"sunset\"", "s.far === 2 ? \"sunset\""],
+  ["plain", "light", "geo", "s.light && GLOWS4[s.light] ? s.light", "false ? s.light"],
+  ["mute", "light", "geo", "${lightOf(s).name}の影です。", "影です。"],
   ["astray", "fly", "geo", "Math.sin(p * Math.PI) * up", "Math.cos(p * Math.PI) * up"],
   ["reroll", "fly", "geo", "(s.i * 7 + s.n * 5) % 3", "Math.floor(Math.random() * 97) % 3"],
 ];
@@ -178,6 +180,12 @@ const LEGS = {
     if (far.length !== list.length) return "口の置き場と、遠さの数がちがう";
     const look = new Map(far.map((f, i) => [f, JSON.stringify(g.lightOf({ i, n: 0, far: f }))]));
     if (look.size !== 3 || new Set(look.values()).size !== 3) return "沖・まん中・手前の影が、同じ光に見える（選ぶ手がかりが無い）";
+    /* 並んだ影の光は口の並びのとおりで、どれも別の見え方・別の1行（名所が1つの島でも、選ぶ意味が見える） */
+    const names = constOf(src.server, "LIGHTS4");
+    if (JSON.stringify(names) !== JSON.stringify(g.LIGHTS4)) return `光の並びが、口（${names}）と画面（${g.LIGHTS4}）でちがう`;
+    const five = names.map((light, i) => ({ i, n: 0, far: far[i % far.length], light }));
+    if (new Set(five.map((s) => g.lightOf(s))).size !== names.length) return "ちがう光の影が、同じ見え方になる";
+    if (new Set(five.map((s) => g.sayOf(s))).size !== names.length) return "影を選んでも、どの影も同じ1行";
     const h = (f) => g.placeOf({ i: 0, n: 0, size: 2, form: "tower", kira: 0, x: 0.5, y: list[far.indexOf(f)][1] }, 390, 844).h;
     return h(-1) > h(0) && h(0) > h(1) ? null : "手前の影ほど大きく見えない";
   },

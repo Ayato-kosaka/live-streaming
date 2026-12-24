@@ -65,7 +65,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
-import { coveredIn, PRESS_PLACES, PRESS_SIZES } from "./game_covered.mjs";
+import { coveredIn, PRESS_PLACES, PRESS_SIZES, TOUCH_SIZES } from "./game_covered.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
@@ -770,7 +770,7 @@ export const SEL = {
   /** 住人との会話の板 */
   folkTalk: ".gt",
   /** 中庭のコンロの泡（`world/cook/Layer.tsx`。字は `STOVE_ORDER` と「煮えています」）と、選び口の決めるボタン（「火にかける」か、足りない材料を「…を拾う」） */
-  stove: ".wd-bub[aria-label], .wd-pick .wd-go:not(:disabled)",
+  stove: ".w4-bub[aria-label], .w4-pick .w4-go:not(:disabled)",
   /** 画面が「待っている」と示す札（物語の待ちの残り時間 `story/Steps.tsx`・施設の残り時間 `screens/place/Time4.tsx`） */
   /* 乗り場の旅の残りも同じ字の形（`.st4-left`）なので、物語の待ちは物語の板の中だけを見る。前は旅の残りを「物語の待ち」と読み、
      止まりの理由が取り違えられていた（長い回 run 51188322880。記録 #407 の追記） */
@@ -821,7 +821,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
- * | `presses` | 6つの画面の広さで、塔・屋台の裏・台所・広場に立ち、見えているボタンが何かに覆われていないか（`game_covered.mjs`） |
+ * | `presses` | 6つの画面の広さで、塔・屋台の裏・台所・広場に立ち、見えているボタンが何かに覆われていないか（`game_covered.mjs`）。続けて3つの広さで、匂い・店・コンロ・塔の扉の絵のまん中を本当に押し、歩く・席に着く・選び口が開く・登るまで見る |
  * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
  * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
@@ -920,7 +920,7 @@ export const SCENES = [
   /* 浴場（旧市街の休む場所の建物。VU-57・決定の記録 0096）を押したときの行き先は市場の通りの南の中庭。浴場の戸口の前と、中庭の休む場所の近景を並べ、中庭から浴場が見えるかを見る */
   /* 名所写真家の撮る手順で、島に名所が建っているのに本人がまだ布を外していない（撮れる名所が0）。帯と印が展望台でなく布をかぶった
      名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。塔に登ると「撮る」が出ず、岸に布をかぶった名所が見えるか */
-  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["near", "tower"], ["wait", 1200], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4[data-phase="aim"]'], ["wait", 1200], ["shot"]] },
+  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["near", "tower"], ["wait", 1200], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4-top[data-phase="aim"]'], ["wait", 1200], ["shot"]] },
   /* 印へ「自動で歩く」で着いたら「布を外す」が出て、押すと物語が始まる（第5話〈名所写真家〉。記録 #405）。島の開きの口が読めない人でも同じ */
   { id: "veil-walk", label: "布をかぶった名所へ歩いて、布を外す", states: ["veil", "veil-down"], do: [["peek", "place:tower"], ["wait", 1500], ["veilWalk"], ["wait", 900], ["shot"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
@@ -1277,6 +1277,7 @@ const DEBUG = process.env.DEBUG === "1";
 /**
  * 自己テストの対照（`game_playthrough_selftest.mjs`）。`BREAK=tired`: スタミナで断られた店・塔で休みに行く手を外す。
  * `BREAK=leadtalk`: 帯が指す物語の続きの会話（帯と同じ「（名前）と話す」）を押さない。
+ * `BREAK=floor`: 場面 `presses` で、島の絵を押す所の層を細い帯に縮める（手で回す。押しても何も起きないと言えば通り）。
  * `BREAK=reach`: 島民レベルが足りず進めない導入クエストの手順（`intro.step.reachable` が false）も、いまの手順に数える
  */
 const BREAK = process.env.BREAK || "";
@@ -1660,9 +1661,9 @@ async function reset(t) {
     const s = await look(page);
     if (!s.hook || s.url !== "/index.html" && s.url !== "/") return boot(t);
     /* 塔の上・店の席に居たまま終わった場面のあと（登ったままだと、次の場面が塔の眺めと島の混ざった形から始まる） */
-    if (await page.$('.ph4[data-phase="aim"], .ph4[data-phase="shoot"], .ge-meal')) {
+    if (await page.$('.ph4-top[data-phase="aim"], .ph4-top[data-phase="shoot"], .ge-meal')) {
       await page.keyboard.press("Escape");
-      await page.waitForFunction(() => !document.querySelector(".ph4[data-phase], .ge-meal"), null, { timeout: 10_000 }).catch(() => {});
+      await page.waitForFunction(() => !document.querySelector(".ph4-top[data-phase], .ge-meal"), null, { timeout: 10_000 }).catch(() => {});
       await sleep(600);
       continue;
     }
@@ -1928,7 +1929,7 @@ async function op(t, [name0, ...args]) {
               const r = await page.evaluate(coveredIn);
               if (r.seen.length < 4) bad.push(`${w}×${h} ${name}: 見えているボタンが ${r.seen.length} つしか無い`);
               for (const b of r.bad) bad.push(`${w}×${h} ${name}: ${b}`);
-              for (const e of await page.$$eval(".wd-floor > button", (a) => a.map((b) => b.className))) shops.add(e);
+              for (const e of await page.$$eval(".w4-floor > button", (a) => a.map((b) => b.className))) shops.add(e);
             }
           }
         } finally {
@@ -1937,6 +1938,7 @@ async function op(t, [name0, ...args]) {
         t.notes.presses = { bad, floor: [...shops] };
         /* 見えない広さが1つも無い島では、覆うものが無いので、見たことにならない */
         if (!shops.has("ge-shop") || !shops.has("ck-touch")) throw new Missing(`店か台の押せる広さが、1度も画に入らない（${[...shops].join("・") || "無し"}）`);
+        t.notes.presses.touch = await touchReal(t);
         if (bad.length) throw new Error(`覆われているボタンが ${bad.length} つ: ${bad.slice(0, 4).join(" / ")}`);
         return;
       }
@@ -2747,6 +2749,117 @@ export function judgePlay(row) {
 /** コンロの押す順（合図に応える → できた品を受け取る → こげた鍋を片づける → 空いたコンロで火にかける） */
 const STOVE_ORDER = [/^火にかける$/, /^.+を(拾う|揺する|掘る)$/, /^火を見る$/, /^料理を受け取る$/, /片づける$/, /^料理する$/];
 /**
+ * 島の絵（匂いの帯・店・コンロ・塔の扉）のまん中を、指と同じに押して、起きることまで見る。着せ替えを1度開いて、その css も読んだ島で見る
+ * （層の名前が着せ替えの css と重なって、どれを押しても何も起きなかった。2026-12-24）
+ * @param {object} t 巡回の1場面
+ * @return {Promise<string[]>} 見たこと（広さ × 絵）
+ */
+async function touchReal(t) {
+  const { page } = t;
+  const size = page.viewportSize();
+  const said = [];
+  const bad = [];
+  const near = (id) => page.evaluate(([H, at]) => window[H].near(at), [HOOK, id]);
+  const where = () => page.evaluate((H) => window[H].where(), HOOK);
+  /* 画面に出ているいちばん手前のものが、その絵を押す所そのものである点（まん中。上の道具の裏なら、すぐ下へずらす） */
+  const mid = (sel) =>
+    page.evaluate((q) => {
+      for (const b of document.querySelectorAll(q)) {
+        const r = b.getBoundingClientRect();
+        for (const k of [0.5, 0.65, 0.8]) {
+          const [x, y] = [r.left + r.width / 2, r.top + r.height * k];
+          if (r.width > 30 && r.height > 30 && document.elementFromPoint(x, y) === b) return [x, y];
+        }
+      }
+      return null;
+    }, sel);
+  const until = async (f, ms) => {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(150)) if (await f()) return true;
+    return false;
+  };
+  const has = (sel) => async () => !!(await page.$(sel));
+  await page.evaluate((H) => window[H].open("wear"), HOOK);
+  if (!(await until(() => page.evaluate(() => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /\.wd-/.test(r.cssText)); } catch { return false; } })), 15_000))) throw new Missing("着せ替えの css が読まれない");
+  await page.keyboard.press("Escape");
+  await sleep(900);
+  /* 対照 `BREAK=floor`: 押す所の層を、着せ替えの影と同じ帯に縮める（起きたことの形） */
+  if (BREAK === "floor") await page.addStyleTag({ content: ".gi-frame > .w4-floor { inset: auto 22% 6px 22%; height: 16px; }" });
+  /**
+   * 絵を1つ押す
+   * @param {string} name 呼び名
+   * @param {string} sel 押す所
+   * @param {() => Promise<boolean>} done 起きること
+   * @param {number} ms 待つ長さ
+   */
+  const one = async (name, sel, done, ms) => {
+    let p = null;
+    await until(async () => !!(p = await mid(sel)), 6000);
+    if (!p) return void bad.push(`${name}: 押せる所が画に無い`);
+    await page.mouse.click(p[0], p[1]);
+    if (await until(done, ms)) said.push(name);
+    else bad.push(`${name}: (${p.map(Math.round).join(",")}) を押しても何も起きない`);
+  };
+  /* 開いている店（店の絵が押せる所） */
+  const open = [];
+  for (const s of await page.evaluate((H) => window[H].spots().filter((x) => x.id.startsWith("eat:")), HOOK)) {
+    await near(s.id);
+    if (await until(has(".ge-shop"), 700)) open.push(s.id);
+  }
+  try {
+    for (const [w, h] of TOUCH_SIZES) {
+      const at = `${w}×${h}`;
+      await page.setViewportSize({ width: w, height: h });
+      await sleep(400);
+      if (!open.length) throw new Missing(`${at} で、開いている店が無い`);
+      /* 匂い: 店の前から歩いて離れ、帯が流れてきたら止まって押すと、歩き出す（`peek` は画を止めるので、歩けない） */
+      let smell = false;
+      for (const [id, key] of open.flatMap((x) => [[x, "ArrowLeft"], [x, "ArrowRight"]])) {
+        await near(id);
+        await page.keyboard.down(key);
+        smell = await until(async () => !!(await mid(".ge-smell")), 3500);
+        await page.keyboard.up(key);
+        await sleep(500);
+        if (!(smell = smell && !!(await mid(".ge-smell")))) continue;
+        /* 匂いを流す店は2軒ずつ替わる（`store.ts` の `scentful4`）。次の広さでは、いま流れていた店から見る */
+        open.sort((a, b) => Number(b === id) - Number(a === id));
+        break;
+      }
+      if (!smell) bad.push(`${at} 匂い: 帯を押す所が出ない`);
+      else {
+        const from = await where();
+        await one(`${at} 匂い`, ".ge-smell", async () => { const n = await where(); return Math.hypot(n.x - from.x, n.y - from.y) > 40; }, 6000);
+      }
+      /* 店の絵: 押すと席に着く */
+      await near(open[0]);
+      await sleep(900);
+      await one(`${at} 店`, ".ge-shop", has(".ge-meal"), 12_000);
+      if (await page.$(".ge-meal")) {
+        await until(has(".ge-stand"), 6000);
+        await page.click(".ge-stand").catch(() => {});
+        await until(async () => !(await page.$(".ge-meal")), 10_000);
+      }
+      /* コンロの絵: 押すと選び口が開く */
+      await near("kitchen");
+      await sleep(900);
+      await one(`${at} コンロ`, ".ck-touch", has(".w4-pick"), 8000);
+      await page.keyboard.press("Escape");
+      await until(async () => !(await page.$(".w4-pick")), 5000);
+      /* 塔の扉の絵: 押すと登る */
+      await near("tower");
+      await sleep(900);
+      await one(`${at} 塔の扉`, ".ph4-door", has(".ph4-top[data-phase]"), 15_000);
+      await until(has(".ph4-down"), 10_000);
+      await page.click(".ph4-down").catch(() => {});
+      await until(async () => !(await page.$(".ph4-top[data-phase]")), 10_000);
+    }
+  } finally {
+    if (size) await page.setViewportSize(size);
+  }
+  if (bad.length) throw new Error(`島の絵を押しても、起きるはずのことが起きない: ${bad.join(" / ")}`);
+  return said;
+}
+
+/**
  * **コンロの前の1手**（島の上の泡・選び口）。火を見る・受け取る・片づけるは、出ていればいつでも押す。空いた台の「料理する」は、
  * 料理を求められているとき（`ask`）だけ押し、選び口が開いたら、はじめに選んである料理のまま「火にかける」を押す
  * @param {object} t 撮る回の持ち物
@@ -2758,7 +2871,7 @@ async function cookMove(t, stoves, ask) {
   const lab = STOVE_ORDER.map((re, i) => (i === STOVE_ORDER.length - 1 && !ask ? null : stoves?.find((l) => re.test(l)))).find(Boolean);
   if (!lab) return null;
   /* 合図のあいだは、右下の「火を見る」がいつでも押せる（台が画面の外でも） */
-  const at = lab === "火を見る" ? ".ck-see" : STOVE_ORDER.slice(0, 2).some((re) => re.test(lab)) ? ".wd-pick .wd-go" : `.wd-bub[aria-label="${lab}"]:visible >> nth=0`;
+  const at = lab === "火を見る" ? ".ck-see" : STOVE_ORDER.slice(0, 2).some((re) => re.test(lab)) ? ".w4-pick .w4-go" : `.w4-bub[aria-label="${lab}"]:visible >> nth=0`;
   await t.page.click(at, { timeout: 3000, force: true }).catch(() => {});
   await sleep(lab === "火を見る" ? 150 : 700);
   return lab;
@@ -2840,9 +2953,9 @@ async function lookPlay(page) {
  * 施設の画面の様子（`placeMove` が読む）。**画面の字と押せるかだけを読む**（口の答え・確かめの口は読まない）:
  * - 料理通りの店（島の中の席 `.ge-meal`）: 段（問い `ask`・答え合わせ `review`・撮る `shoot`・食べ終えた `done`・ほか `wait`）、
  *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
- * - 塔からの眺め（`.ph4`）: 段（`data-phase`）・「撮る」が出ているか（`on`・`off`）・1回撮り終えて影の前に戻ったか、灯りが無いか
+ * - 塔からの眺め（`.ph4-top`）: 段（`data-phase`）・「撮る」が出ているか（`on`・`off`）・1回撮り終えて影の前に戻ったか、灯りが無いか
  *   （`done`。どちらも、もう降りるところ）
- * - どちらも `tired`: 塔は上の1行（`.wd-tell`）、店は店先のひとこと（`.ge-say`）が「スタミナが足りません」で始まるか
+ * - どちらも `tired`: 塔は上の1行（`.w4-tell`）、店は店先のひとこと（`.ge-say`）が「スタミナが足りません」で始まるか
  *   （入る・撮るがスタミナで断られている。V-D03-5）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object | null>} 様子
@@ -2851,7 +2964,7 @@ async function lookPlace(page) {
   return page
     .evaluate(() => {
       const vis = (el) => !!el && el.getClientRects().length > 0;
-      const deck = document.querySelector(".ph4[data-phase]");
+      const deck = document.querySelector(".ph4-top[data-phase]");
       if (deck) {
         const phase = deck.getAttribute("data-phase");
         const go = vis(deck.querySelector(".ph4-go:not([data-go=veil])"));
@@ -2859,7 +2972,7 @@ async function lookPlace(page) {
         return {
           place: "tower",
           phase,
-          tired: /^スタミナが足りません/.test(deck.querySelector(".wd-tell")?.textContent.trim() ?? ""),
+          tired: /^スタミナが足りません/.test(deck.querySelector(".w4-tell")?.textContent.trim() ?? ""),
           done: phase === "aim" && (took > 0 || !go),
           shutter: go ? "on" : "off",
         };
@@ -2904,7 +3017,7 @@ async function pressPlace(page, m) {
     await page
       .waitForFunction(
         () => {
-          const d = document.querySelector(".ph4");
+          const d = document.querySelector(".ph4-top");
           return !d || d.getAttribute("data-phase") !== "shoot" || d.hasAttribute("data-hot");
         },
         null,

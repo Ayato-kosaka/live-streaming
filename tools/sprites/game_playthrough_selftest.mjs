@@ -344,10 +344,10 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
     const lay = at4("world/gourmet/Layer.tsx");
     ok(lay.includes('head: "スタミナが足りません"') && lay.includes('className="ge-say"') && lay.includes("<b>{say.head}</b>"), "店先のひとこと（ge-say）の頭に「スタミナが足りません」を出す");
     ok(reader.includes('document.querySelectorAll(".ge-say b")') && reader.includes('document.querySelector(".ge-meal")'), "読み手は、店先のひとことと島の中の席を見る");
-    /* 塔からの眺めは板が無いので、上の1行（`Tell4` の wd-tell）で言う */
+    /* 塔からの眺めは板が無いので、上の1行（`Tell4` の w4-tell）で言う */
     ok(at4("world/photo/play.ts").includes('if (!this.p.canPay) return this.deny(whyOf("stamina", "photo.start"));') && at4("screens/reply4.ts").includes('stamina: "スタミナが足りません。"') && at4("world/photo/Photo4.tsx").includes("<Tell4 text={ui.tell} />"),
-      "world/photo/: スタミナの断りを、上の1行（wd-tell）に「スタミナが足りません」で出す");
-    ok(reader.includes('deck.querySelector(".wd-tell")') && reader.includes('getAttribute("data-took")') && at4("world/photo/Photo4.tsx").includes("data-took={took.current}"), "読み手は、塔の上の1行と、撮り終えた回数（data-took）を画面から読む");
+      "world/photo/: スタミナの断りを、上の1行（w4-tell）に「スタミナが足りません」で出す");
+    ok(reader.includes('deck.querySelector(".w4-tell")') && reader.includes('getAttribute("data-took")') && at4("world/photo/Photo4.tsx").includes("data-took={took.current}"), "読み手は、塔の上の1行と、撮り終えた回数（data-took）を画面から読む");
   }
   ok(reader.split("/^スタミナが足りません/").length === 3, "読み手は、店先のひとことと塔の上の1行が「スタミナが足りません」で始まるかを見る");
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');

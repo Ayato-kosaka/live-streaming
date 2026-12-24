@@ -81,7 +81,7 @@ export default function World4({ scene, away, ...rest }: { scene: Scene | null }
 export function Floor4({ children }: { children: ReactNode }) {
   const [to, setTo] = useState<Element | null>(null);
   useEffect(() => setTo(document.querySelector(".gi-frame")), []);
-  return to ? createPortal(<div className="wd-floor">{children}</div>, to) : null;
+  return to ? createPortal(<div className="w4-floor">{children}</div>, to) : null;
 }
 
 /** 毎フレームの位置を、React を通さずに部品へ書く（`Bubble4` が使う） */

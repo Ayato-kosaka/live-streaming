@@ -93,25 +93,25 @@ export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dia
   const press = usePress4(() => onPress?.());
   const inner = (
     <>
-      <i ref={tail} className="wd-tail" aria-hidden="true" />
-      <svg className="wd-dial" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" className="wd-paper" />
-        <circle ref={pie} cx="32" cy="32" r="14.5" pathLength={1} className="wd-pie" />
-        <circle cx="32" cy="32" r={R} className="wd-groove" />
-        <circle ref={ring} cx="32" cy="32" r={R} pathLength={1} className="wd-ring" />
+      <i ref={tail} className="w4-tail" aria-hidden="true" />
+      <svg className="w4-dial" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" className="w4-paper" />
+        <circle ref={pie} cx="32" cy="32" r="14.5" pathLength={1} className="w4-pie" />
+        <circle cx="32" cy="32" r={R} className="w4-groove" />
+        <circle ref={ring} cx="32" cy="32" r={R} pathLength={1} className="w4-ring" />
       </svg>
-      <span className="wd-ico">{art ? <img src={art} alt="" draggable={false} /> : children}</span>
+      <span className="w4-ico">{art ? <img src={art} alt="" draggable={false} /> : children}</span>
     </>
   );
   const style: CSSProperties = { zIndex: rank };
   return (
-    <div ref={box} className="wd-bubble" data-size="far" data-top={top ? "" : undefined} style={style}>
+    <div ref={box} className="w4-bubble" data-size="far" data-top={top ? "" : undefined} style={style}>
       {onPress ? (
-        <button type="button" className="wd-bub" aria-label={label} {...press}>
+        <button type="button" className="w4-bub" aria-label={label} {...press}>
           {inner}
         </button>
       ) : (
-        <span className="wd-bub" role="img" aria-label={label}>
+        <span className="w4-bub" role="img" aria-label={label}>
           {inner}
         </span>
       )}

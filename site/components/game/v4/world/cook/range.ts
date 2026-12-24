@@ -20,7 +20,42 @@ export type Look4 = {
   /** 焦げの段（合図が出ていなければ 0） */
   heat: 0 | 1 | 2 | 3;
   held: boolean;
+  /** どこまで火が通ったか（0〜1。1品の長さのうち） */
+  done?: number;
 };
+
+const mixTint = (a: number, b: number, p: number): number => {
+  const c = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * p) << s;
+  return c(16) | c(8) | c(0);
+};
+/** できあがりの色（皿の絵のまん中あたりの色のならし。読めなければ、こんがりした色） */
+const TOAST = 0xd08a3c;
+export function dishTone(t: Texture | null): number {
+  const src = t?.source.resource as CanvasImageSource | undefined;
+  if (!t || !src) return TOAST;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 12;
+  const c = cv.getContext("2d", { willReadFrequently: true });
+  if (!c) return TOAST;
+  const f = t.frame;
+  const k = t.source.resolution;
+  try {
+    /* 皿のふちを避けて、料理の見えているまん中だけ */
+    c.drawImage(src, (f.x + f.width * 0.3) * k, (f.y + f.height * 0.28) * k, f.width * 0.4 * k, f.height * 0.36 * k, 0, 0, 12, 12);
+    const d = c.getImageData(0, 0, 12, 12).data;
+    const sum = [0, 0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) {
+      /* 白い皿と、抜けた所は数えない */
+      if (d[i + 3] < 200 || Math.min(d[i], d[i + 1], d[i + 2]) > 215) continue;
+      for (let j = 0; j < 3; j++) sum[j] += d[i + j];
+      sum[3]++;
+    }
+    if (sum[3] < 12) return TOAST;
+    return (Math.round(sum[0] / sum[3]) << 16) | (Math.round(sum[1] / sum[3]) << 8) | Math.round(sum[2] / sum[3]);
+  } catch {
+    return TOAST;
+  }
+}
 
 /** 段ごとの火の高さ・鍋の揺れ・煙・中身の色 */
 const FIRE = { held: 0.42, boil: 0.72, 1: 0.95, 2: 1.3, 3: 1.75 } as const;
@@ -60,7 +95,16 @@ export function makeRange4(stage: Stage4, no: number) {
   const iron = new Sprite(Texture.EMPTY);
   iron.anchor.set(0.63, 0.62);
   const foods: Sprite[] = [];
-  pan.addChild(iron);
+  /* 煮えてくると、鍋の底に、できあがりの色がにじんで広がる */
+  const sauce = new Graphics().ellipse(0, 0, 11.5, 4).fill(0xffffff).ellipse(-3, -0.8, 4.2, 1.1).fill({ color: 0xffffff, alpha: 0.6 });
+  sauce.position.set(3.5, -3.4);
+  sauce.alpha = 0;
+  const sizes = new Map<Sprite, number>();
+  let tone = TOAST;
+  /** 火の通りぐあい（過ぎた長さと、合図に応えた回数の、進んでいるほう） */
+  let doneness = 0;
+  let turns = 0;
+  pan.addChild(iron, sauce);
   const dish = new Sprite(Texture.EMPTY);
   dish.anchor.set(0.5, 0.86);
   box.addChild(fire, pan, dish);
@@ -128,11 +172,22 @@ export function makeRange4(stage: Stage4, no: number) {
       const sh = calm || calmed ? 0 : SHAKE[k];
       pan.position.set(Math.sin(t * 43) * sh * 0.6, -1 - Math.abs(Math.sin(t * 31)) * sh * 0.7);
       pan.rotation = Math.sin(t * 37) * sh * 0.022;
+      /* 生のままではなく、過ぎた長さと、合図に応えた数だけ、できあがりの色と形へ近づく（皿になる直前まで、生の人参とチーズだった） */
+      const goal = Math.min(1, Math.max(look.done ?? 0, turns * 0.24));
+      doneness += (goal - doneness) * (calm ? 1 : Math.min(1, dt * 3.2));
+      const cooked = Math.min(1, doneness * 1.18);
+      sauce.visible = inPan;
+      sauce.tint = look.heat === 3 ? mixTint(tone, 0x4a2c1a, 0.55) : tone;
+      sauce.alpha = Math.min(0.96, Math.max(0, (cooked - 0.12) * 1.25));
+      sauce.scale.set(0.55 + 0.45 * cooked, 0.7 + 0.45 * cooked);
       foods.forEach((s, i) => {
         s.visible = inPan;
         const up = calm ? 0 : Math.max(0, Math.sin(t * (look.held ? 3 : 8.5) + i * 2.1)) * (look.held ? 0.6 : 2.4 + sh * 1.4);
-        s.position.set(3.5 + (i - (foods.length - 1) / 2) * 4.8, -4.5 - up - (i % 2) * 1.5);
-        s.tint = BROWN[k];
+        /* 煮えるほど、しんなりと小さく、まん中へ寄って、汁に沈む */
+        const soft = 1 - 0.3 * cooked;
+        s.scale.set((sizes.get(s) ?? s.scale.x) * soft, (sizes.get(s) ?? s.scale.y) * soft * (1 - 0.18 * cooked));
+        s.position.set(3.5 + (i - (foods.length - 1) / 2) * 4.8 * (1 - 0.2 * cooked), -4.5 - up * (1 - 0.4 * cooked) - (i % 2) * 1.5 * (1 - cooked) + cooked * 0.7);
+        s.tint = mixTint(mixTint(0xffffff, mixTint(tone, 0xffffff, 0.25), cooked), BROWN[k], look.heat > 1 ? 0.75 : 0);
       });
     }
     /* 皿 */
@@ -170,18 +225,27 @@ export function makeRange4(stage: Stage4, no: number) {
         art = "";
         inPan = false;
       }
+      if (l.kind !== "cook") doneness = turns = 0;
       look = l;
     },
-    /** 鍋の中の材料の絵を入れ替える */
-    foods(urls: readonly string[]) {
+    /** 鍋の中の材料の絵を入れ替える。`dishArt` は、できあがりの色を取る絵 */
+    foods(urls: readonly string[], dishArt: string | null = null) {
       for (const s of foods.splice(0)) s.destroy();
+      sizes.clear();
+      doneness = turns = 0;
+      tone = TOAST;
+      if (dishArt) void stage.tex(dishArt, 25).then((x) => !gone && (tone = dishTone(x)));
       urls.slice(0, 4).forEach((u) => {
         const s = new Sprite(Texture.EMPTY);
         s.anchor.set(0.5);
         s.visible = false;
         foods.push(s);
         pan.addChild(s);
-        void stage.tex(u, 11).then((x) => !gone && !s.destroyed && put(s, x, 11));
+        void stage.tex(u, 11).then((x) => {
+          if (gone || s.destroyed || !x) return;
+          put(s, x, 11);
+          sizes.set(s, s.scale.x);
+        });
       });
     },
     /** 材料が入った（ここから火が大きくなる） */
@@ -195,6 +259,7 @@ export function makeRange4(stage: Stage4, no: number) {
     /** 押せた: 火が落ち着き、金の粒が弾ける */
     hit() {
       calmed = 1.1;
+      turns++;
       burst4(stage, { x: at.x, y: at.y - SHELF - 14 }, { n: stage.lite() ? 8 : 16, color: 0xffd34d, r: 46 });
     },
     /** 皿が跳ねる（取りに来た） */

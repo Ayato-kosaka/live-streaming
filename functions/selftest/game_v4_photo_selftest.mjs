@@ -723,7 +723,7 @@ add("SH-1 影は、残りの機会によらず、いつも K-16 の数だけ漂�
     need(v.chances.backs.length === used && v.chances.everyMs === shotMs(env.K) &&
       v.chances.backs.every((t) => t > c.now && t <= c.now + shotMs(env.K)), "消えたランタンが戻る時刻を返さない");
     for (const x of v.shades) {
-      need(same(Object.keys(x).sort(), ["far", "form", "i", "kira", "n", "size", "x", "y"]), `影に余計な欄: ${Object.keys(x)}`);
+      need(same(Object.keys(x).sort(), ["far", "form", "i", "kira", "light", "n", "size", "x", "y"]), `影に余計な欄: ${Object.keys(x)}`);
       need(x.x > 0 && x.x < 1 && x.y >= 0 && x.y <= 1, "影が景色の外に出る");
     }
     const txt = JSON.stringify(v.shades);
@@ -877,6 +877,42 @@ add("SH-7 影を選ぶ意味: 手前の影は当てやすく、沖の影は当�
     need(a.top < b.top && b.top < z.top, `Lv${lv}: 沖ほど高い星が付きやすくなっていない`);
     for (const x of [a, z]) need(Math.abs(x.value / b.value - 1) < 0.06, `Lv${lv}: 写真の値打ちの平均が ${(x.value / b.value).toFixed(3)} 倍`);
   }
+  return true;
+});
+
+add("SH-8 選んだ影の光が手元に残る: 光は枠で決まり、並んだ影の光は全部ちがう。撮れた光は名所ごとに1度だけ残り、結果と図鑑に返る。外れでは残さない。もう撮った印は、撮れる名所が1つだけの島の影にだけ付く（V-C06-2）", (env) => {
+  const {ph} = env;
+  const n = env.K["K-16"].count;
+  const c = ctx();
+  const s0 = quiet(env, c);
+  const pool = ph.landmarkPool4(W8, 1, null).slice(0, 1);
+  const two = ph.landmarks4().slice(0, 2).map((m) => ({m, w: 1}));
+  const lights = Array.from({length: n}, (_, i) => ph.lightOf4(i));
+  need(new Set(lights).size === n && lights.every((x) => ph.LIGHTS4.includes(x)), `同じ光の影が並ぶ: ${lights}`);
+  /* 撮り終える（judge を置いて終える） */
+  const take = (s, i, judge, k) => {
+    s.stamina = {v: 100, at: c.now + k * DAY};
+    const a = ph.startPhoto(s, W8, c.now + k * DAY, 7 + k, `op${k}`, ME, i);
+    need("play" in a, `始められない（${a.why}）`);
+    s.play.photo.steps = [0, 1, 2].map((q) => ({i: q, input: {t: q}, judge}));
+    return ph.finishPhoto(s, W8, c.now + k * DAY, 99 + k);
+  };
+  const s = structuredClone(s0);
+  const miss = take(s, 2, "miss", 0);
+  need(!miss.light && !Object.keys(s.lights ?? {}).length, "外れなのに、光が残った");
+  const seen = {};
+  for (let k = 1; k <= 3 * n; k++) {
+    const i = k % n;
+    const r = take(s, i, "1", k);
+    const lm = r.landmark.id;
+    seen[lm] = [...new Set([...(seen[lm] ?? []), ph.lightOf4(i)])];
+    need(r.light === ph.lightOf4(i), `選んだ影の光（${ph.lightOf4(i)}）でなく ${r.light} が残る`);
+    need(same([...r.lights].sort(), [...seen[lm]].sort()) && same(ph.shotLights4(s, lm), r.lights), `${lm}: 残った光 ${r.lights} が、撮った光 ${seen[lm]} と違う`);
+  }
+  const x = {lm: pool[0].m.plot.id, n: 1};
+  const got = {...s0, lights: {[x.lm]: [ph.lightOf4(0)]}};
+  need(ph.shadeView(x, 0, pool, ME, got).had === true && !ph.shadeView(x, 1, pool, ME, got).had, "もう撮った光の印が合わない");
+  need(!ph.shadeView({lm: two[0].m.plot.id, n: 1}, 0, two, ME, {...s0, lights: {[two[0].m.plot.id]: [...ph.LIGHTS4]}}).had, "撮れる名所が2つあるのに、印が正体の手がかりになる");
   return true;
 });
 
@@ -1272,7 +1308,7 @@ const breaks = {
     patches: B("game/v4/photo", ".filter((x) => x.i !== busy) : [],", ".filter((x) => x.i !== busy).slice(0, st.free) : [],"),
     red: ["SH-1", "SH-3"]},
   "sh-tell": {why: "影に、名所の希少度を添えて返す",
-    patches: B("game/v4/photo", "        n: x.n,\n        size: Math", "        n: x.n, rarity: rare,\n        size: Math"),
+    patches: B("game/v4/photo", "n: x.n, size: Math", "n: x.n, rarity: rare, size: Math"),
     red: ["SH-1"]},
   "sh-other": {why: "選んだ影でなく、いちばん先の影を撮る",
     patches: B("game/v4/photo", "const mine = shades[shade];", "const mine = shades[shade] && shades[0];"),
@@ -1293,6 +1329,9 @@ const breaks = {
   "sh-far": {why: "選んだ影の遠さを、撮影に入れない（どれを選んでも同じ）",
     patches: B("game/v4/photo", "w: widths4(lv, look.far) }", "w: widths4(lv) }"),
     red: ["SH-7"]},
+  "sh-light": {why: "選んだ影の光を残さない（どの影を選んでも、手元に残るものが同じ）",
+    patches: B("game/v4/photo", "if (light && !shotLights4(s, m.plot.id).includes(light)) {", "if (false) {"),
+    red: ["SH-8"]},
   "ph-redraw": {why: "続きから戻ると、1回を作り直す（撮る対象を引き直す）",
     patches: B("game/v4/photo", "return (0, stamina_1.beginPaid)(s, \"photo\", \"photo\", now, () => {",
       "(0, play_1.endPlay)(s, \"photo\"); return (0, stamina_1.beginPaid)(s, \"photo\", \"photo\", now, () => {"),

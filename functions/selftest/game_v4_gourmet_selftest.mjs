@@ -958,8 +958,21 @@ add("QZ-12 はじめての1軒は、皿を見れば分かる問いから始ま�
     for (let seed = 1; seed <= 12; seed++) {
       const qs = go.makePlan(seed, d.id, [], env.qg.QUIZ_STOCK4, true);
       need(qs.length === K["K-34"].questions && qs[0].qid === `${d.id}-a1`, `${d.id} 種${seed}: はじめの問いが皿の問いでない（${qs[0].qid}）`);
-      need(new Set(qs.map((q) => q.qid)).size === qs.length && new Set(qs.map((q) => q.kind)).size === 2, `${d.id} 種${seed}: 問いが重なるか、A と B が両方入らない`);
+      need(new Set(qs.map((q) => q.qid)).size === qs.length, `${d.id} 種${seed}: 問いが重なる`);
+      const own = go.FIRST_MEAL4[d.id];
+      need(own ? qs.every((q, i) => q.qid === own[i].id && q.q === own[i].q) : qs.every((q) => q.kind === "A"), `${d.id} 種${seed}: 皿から答えられない問い（その回の雑談）が出る（${qs.map((q) => q.qid)}）`);
       need(qs.every((q) => q.opts.length === 3 && rightOf(q).length === 1), `${d.id} 種${seed}: 3つから1つでない`);
+    }
+  }
+  /* 書き直した問いも、正誤は在庫に在る事実だけ。物語で受け取る最初の料理には、必ず在る */
+  need(!!go.FIRST_MEAL4.sufllaqe, "最初の料理に、皿から答えられる問いの表が無い");
+  for (const [dish, fs] of Object.entries(go.FIRST_MEAL4)) {
+    need(fs.length === K["K-34"].questions, `${dish}: はじめての問いが ${fs.length} 問`);
+    for (const f of fs) {
+      const src = env.qg.QUIZ_STOCK4.find((q) => q.id === f.id && q.dish === dish);
+      need(src && src.right.some((t) => t.includes(f.ok)), `${f.id}: 正しい項目「${f.ok}」が在庫の事実に無い`);
+      need(f.no.every((t) => src.wrong.some((w) => w.endsWith(t)) && !src.right.some((w) => w.endsWith(t))), `${f.id}: ちがう項目が在庫に無い`);
+      need(!/すべて|ぜんぶ|正しいもの/.test(f.q), `${f.id}: 1つを選ぶ問いの文でない`);
     }
   }
   const c = ctx();
@@ -1413,6 +1426,9 @@ const breaks = {
     red: ["QZ-5"]},
   "qz-easy": {why: "はじめての1軒から、5つから2つを選ばせて時間を数える",
     patches: B("game/v4/gourmet", "const easy = (0, exports.firstMeal4)(s);", "const easy = false;"),
+    red: ["QZ-12"]},
+  "qz-first": {why: "はじめての1軒でも、在庫の問い（その回の雑談を含む）をそのまま出す",
+    patches: B("game/v4/gourmet", "const dishOnly = easy ? all.filter((q) => q.kind === \"A\") : all;", "const dishOnly = all;"),
     red: ["QZ-12"]},
   "qz-guide": {why: "ガイドの説明を聞く問いを、配信の問いと同じに引く",
     patches: B("game/v4/gourmet", "const streamFirst = (qs) => [...qs.filter(exports.fromStream4), ...qs.filter((q) => !(0, exports.fromStream4)(q))];", "const streamFirst = (qs) => qs;"),

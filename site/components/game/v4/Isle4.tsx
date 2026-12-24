@@ -218,6 +218,8 @@ const PLACE_SPOT: Record<string, string> = {
 
 /** 布をかぶった名所の立つ点に「着いた」とみる近さ（縦は 1.4 倍に縮めて測る。遊び場の近さ `REACH` に、立つ点が区画の際にあって届き切らない分を足す） */
 const VEIL_NEAR = REACH * 1.4;
+/** 遊びの場面が終わって、寄っていた画がもとに戻るまで（ミリ秒） */
+const SETTLE_MS = 700;
 
 /** 断りの1行（遊ぶ人の言葉。`screens/reply4.ts`） */
 const whyOf = why4;
@@ -1761,7 +1763,19 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const hudHidden = !!talk || held || !!world.scene || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
   /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
   const holdGain = notices.hold;
-  useEffect(() => holdGain(hudHidden || world.show), [hudHidden, world.show, holdGain]);
+  /* 遊びの場面が終わってから画がもとに戻るまで（`SETTLE_MS`）は、知らせを出さない（主人公がまだ画面の下寄りに居て、
+     「スフラキ +1」が体に重なっていた） */
+  const sceneGone = useRef(false);
+  useEffect(() => {
+    if (world.scene || world.show) sceneGone.current = true;
+    if (hudHidden || world.show) return holdGain(true);
+    if (!sceneGone.current) return holdGain(false);
+    const id = window.setTimeout(() => {
+      sceneGone.current = false;
+      holdGain(false);
+    }, SETTLE_MS);
+    return () => window.clearTimeout(id);
+  }, [hudHidden, world.scene, world.show, holdGain]);
   useEffect(() => setLookOut(zoomBtn.zoom === "small"), [zoomBtn.zoom]);
 
 

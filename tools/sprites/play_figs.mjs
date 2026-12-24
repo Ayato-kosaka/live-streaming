@@ -169,11 +169,11 @@ export const FIGS = [
   /* 4: 物語の人と話す（会話の板・名前の札・顔の絵）。案内鳥の図（1）と重ねない */
   { id: "story", device: "phone", state: "life", do: [["peek", "npc:takashi", 0.8], ["wait", 1500], ["press", "話す"], ["wait", 6000], ["shot"]] },
   { id: "travel", device: "phone", state: "life", do: [["board", "travel"], ["wait", 1200], ["shot"]] },
-  { id: "cook", device: "phone", state: "life", do: [["near", "kitchen"], ["wait", 1500], ["press", "料理する"], ["wait", 900], ["click", ".wd-go"], ["wait", 1500], ["shot"]] },
+  { id: "cook", device: "phone", state: "life", do: [["near", "kitchen"], ["wait", 1500], ["press", "料理する"], ["wait", 900], ["click", ".w4-go"], ["wait", 1500], ["shot"]] },
   /* 灯りのついた店の前（店は島の中に並ぶ。画面は開かない）。開く店は日で替わるので、焼いたら画を見る */
   { id: "gourmet", device: "phone", state: "life", do: [["peek", "at:2295,2668", 0.8], ["wait", 11000], ["shot"]] },
   /* 前の図（料理）の火の合図が残っていると、決めるボタンが「火を見る」に替わっている。引いてから登る */
-  { id: "photo", device: "phone", state: "life", do: [["near", "tower"], ["wait", 1500], ["waitFor", "body:not(:has(.ck-see))"], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4[data-phase="aim"]'], ["wait", 2500], ["shot"]] },
+  { id: "photo", device: "phone", state: "life", do: [["near", "tower"], ["wait", 1500], ["waitFor", "body:not(:has(.ck-see))"], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4-top[data-phase="aim"]'], ["wait", 2500], ["shot"]] },
   { id: "pet", device: "phone", state: "life", do: [["board", "pet"], ["wait", 1200], ["shot"]] },
   { id: "daily", device: "phone", state: "life", do: [["board", "daily"], ["wait", 1200], ["shot"]] },
   /*

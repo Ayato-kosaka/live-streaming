@@ -392,6 +392,11 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-notice b { color: var(--u4-main); }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
 .u4-notice.is-done b { color: var(--u4-done-ink); }
+/* 島の上の「達成」は、ほかの知らせと同じ紙の色に、金のふち（黄緑の札は、端末の通知のように見えた） */
+.u4-notices[data-at="isle"] > .u4-notice.is-done,
+.u4-notices[data-at="world"] > .u4-notice.is-done { background: var(--u4-ground); color: var(--u4-ink); box-shadow: inset 0 0 0 3px #e0a437, var(--u4-thick), 0 6px 16px rgba(12, 40, 52, 0.22); }
+.u4-notices[data-at="isle"] > .u4-notice.is-done b,
+.u4-notices[data-at="world"] > .u4-notice.is-done b { color: var(--u4-main); }
 @keyframes u4-pop {
   from { transform: translateY(10px); opacity: 0; }
   to { transform: none; opacity: 1; }

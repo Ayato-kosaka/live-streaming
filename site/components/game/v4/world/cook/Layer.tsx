@@ -21,6 +21,7 @@ import { Bubble4, RING4, type Dial4 } from "../Bubble4";
 import { Pick4, type PickItem4 } from "../Pick4";
 import type { PlayProps4 } from "../plays";
 import type { Moving4, P4, Stage4 } from "../stage";
+import { brName4 } from "../../ui/ItemCell4";
 import { Name4, Tell4 } from "../Tell4";
 import { atStove4, holdShow4, setAir4, setScene4 } from "../tier4";
 import { Floor4, useTick4 } from "../World4";
@@ -146,7 +147,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       if (!r) continue;
       if (f.kind === "cook" && potOf.current[f.no] !== f.dish) {
         potOf.current[f.no] = f.dish;
-        r.foods(foodArts(f.dish));
+        r.foods(foodArts(f.dish), dishPic4(f.dish));
         /* 開き直した品は、もう鍋に入っている */
         if (!lit[f.no] && !fresh.current.has(f.no)) r.land();
       }
@@ -164,7 +165,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     for (const f of faceRef.current) {
       const p = peek(f.no);
       const heat = f.kind === "cook" && f.live && !away ? heat4(p.left) : 0;
-      range(f.no)?.set({ kind: f.kind, heat, held: p.held || away }, f.kind === "ready" || f.kind === "burnt" ? dishPic4(f.dish) : null);
+      range(f.no)?.set({ kind: f.kind, heat, held: p.held || away, done: p.cooked }, f.kind === "ready" || f.kind === "burnt" ? dishPic4(f.dish) : null);
       const b = (beat.current[f.no] ??= { heat: 0, at: 0, twice: false });
       if (!heat) {
         b.heat = 0;
@@ -566,8 +567,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
         <Tell4 key={say.n} text={say.text} art={say.art} onPress={say.go ? () => route("kitchen") : undefined} />
       ) : null}
       {got && !away ? (
-        <Over stage={stage} name={got.name}>
-          <Name4 key={got.n} name={got.name} stars={got.stars} fresh={got.fresh} />
+        <Over stage={stage}>
+          <Name4 key={got.n} name={brName4(got.name)} stars={got.stars} fresh={got.fresh} />
         </Over>
       ) : null}
     </>
@@ -755,21 +756,38 @@ function Touch({ stage, no, press }: { stage: Stage4; no: number; press: (no: nu
   return <button ref={el} type="button" className="ck-touch" tabIndex={-1} aria-hidden="true" {...b} />;
 }
 
-/** 主人公の頭の上について動く */
-function Over({ stage, name, children }: { stage: Stage4; name: string; children: React.ReactNode }) {
+/** 名前の1行の、いちばん広い幅（字の大きさ 25px で10字。これより長い名前は2行に折る。1行のままだと、後ろの人や右の丸いボタンに掛かった） */
+const NAME_W = 250;
+/** 掲げた皿の上のふち（主人公の足元からの高さ） */
+const PLATE_UP = 90;
+/**
+ * **できた皿の名前と星。主人公の頭のまん中の上に出す**（横にずらすと、後ろの人やボタンに重なった）。画面の端と、上の帯・右のメニューを
+ * 避ける。避ける広さは、箱ではなく、いま出ている字の幅と背で測る
+ */
+function Over({ stage, children }: { stage: Stage4; children: React.ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
+  const room = useRef(NAME_W);
   useTick4(stage, () => {
+    const e = el.current;
+    if (!e) return;
     const m = stage.me();
-    const s = stage.toScreen({ x: m.x, y: m.y - 104 });
-    const w = stage.size().w;
-    const y0 = Math.max(stage.safe().y0, 124);
-    let x = Math.max(172, Math.min(w - 172, s.x));
+    const s = stage.toScreen({ x: m.x, y: m.y - PLATE_UP });
+    const { w } = stage.size();
+    const safe = stage.safe();
+    const max = Math.min(NAME_W, w - 24);
+    if (max !== room.current) e.style.setProperty("--ck-w", `${(room.current = max)}px`);
+    const text = e.querySelector<HTMLElement>(".w4-name-1 > b");
+    const half = (text?.offsetWidth ?? max) / 2;
+    const tall = e.querySelector<HTMLElement>(".w4-name")?.offsetHeight ?? 90;
+    let x = Math.max(half + 8, Math.min(w - half - 8, s.x));
+    /* 帯の下に、名前と星と皿が縦に並ぶ高さまで、画をすこし上へ寄せる（前は、名前が掲げた皿の真上に乗っていた） */
+    stage.lean({ x: m.x, top: m.y - PLATE_UP - (tall + 6) / stage.scale(), w: 40 });
+    /* 字の下のふちが、掲げた皿の上に来る。上は、帯の下まで */
+    const y0 = Math.max(safe.y0, 0) + tall;
     let y = Math.max(y0, s.y);
     /* 横にしたスマホは、頭の上に名前の入る高さが無い。掲げた皿と顔に重ねず、体の横に出す */
-    if (s.y < y0) {
+    if (s.y < y0 - 10) {
       const side = 26 * stage.scale();
-      /* 名前の字の幅の半分（箱の幅で決めると、画面のまん中に立つといつも入らず、皿の上に戻っていた） */
-      const half = (el.current?.querySelector<HTMLElement>(".wd-name-1 > b")?.offsetWidth ?? 336) / 2;
       const right = s.x + side + half * 2 <= w - 6;
       const over = right ? s.x + side + half : s.x - side - half;
       if (over - half >= 6) {
@@ -777,10 +795,11 @@ function Over({ stage, name, children }: { stage: Stage4; name: string; children
         y = Math.max(y0, stage.toScreen({ x: m.x, y: m.y - 40 }).y);
       }
     }
-    if (el.current) el.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    e.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   });
+  useEffect(() => () => stage.lean(null), [stage]);
   return (
-    <div ref={el} className="ck-over" style={{ "--ck-name": `${Math.min(27, Math.floor(336 / [...name].length))}px` } as React.CSSProperties}>
+    <div ref={el} className="ck-over">
       {children}
     </div>
   );

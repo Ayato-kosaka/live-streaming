@@ -1,6 +1,9 @@
+/* 塔の扉の絵を押す所（見えない。塔そのものが目印） */
+.ph4-door { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; }
+
 /* 塔からの眺めの上の、2つのボタン（親指の届く下の角。眺めを隠さない） */
-.ph4 { position: absolute; inset: 0; }
-.ph4 > button {
+.ph4-top { position: absolute; inset: 0; }
+.ph4-top > button {
   position: absolute;
   bottom: calc(18px + env(safe-area-inset-bottom));
   display: flex;
@@ -14,7 +17,7 @@
   line-height: 1;
   pointer-events: auto;
   cursor: pointer;
-  animation: wd-in 0.16s ease-out both;
+  animation: w4-in 0.16s ease-out both;
 }
 .ph4-down {
   left: calc(14px + env(safe-area-inset-left));
@@ -40,14 +43,14 @@
 .ph4-go[data-go="veil"] { padding: 0 20px; font-size: 18px !important; }
 .ph4-go[data-shoot] { min-width: 136px; min-height: 76px; outline: 4px solid #fff; }
 /* 枠が影に重なった瞬間（親指のそばでも、いまだと分かる） */
-.ph4[data-hot] > .ph4-go { background: linear-gradient(#fff3bf 0 46%, #ffd84a); outline-color: #ffd34d; scale: 1.06; }
-.ph4 > button:is(:active, [data-down]) { translate: 0 3px; box-shadow: none; }
-.ph4 > button:focus-visible { outline: 3px solid #ff8a3d; outline-offset: 2px; }
+.ph4-top[data-hot] > .ph4-go { background: linear-gradient(#fff3bf 0 46%, #ffd84a); outline-color: #ffd34d; scale: 1.06; }
+.ph4-top > button:is(:active, [data-down]) { translate: 0 3px; box-shadow: none; }
+.ph4-top > button:focus-visible { outline: 3px solid #ff8a3d; outline-offset: 2px; }
 /* 手元の1枚が図鑑へ飛んでいるあいだも、海の上の字が読めるように */
-.ph4 .wd-name { top: 7%; }
+.ph4-top .w4-name { top: 7%; }
 @media (max-height: 460px) {
   .ph4-go { min-height: 54px; }
-  .ph4 .wd-name { top: 4%; }
+  .ph4-top .w4-name { top: 4%; }
 }
 /* 読み上げだけ */
 .ph4-read { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

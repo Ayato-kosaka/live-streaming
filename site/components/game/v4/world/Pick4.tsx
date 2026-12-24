@@ -79,17 +79,17 @@ export function Pick4({
     if (it && word && !busy) leave(() => live.current.onPick(it.id));
   });
   return (
-    <div className="wd-pick" data-out={out ? "" : undefined} role="dialog" aria-label={title}>
+    <div className="w4-pick" data-out={out ? "" : undefined} role="dialog" aria-label={title}>
       <InnerBack4 onClose={close} />
-      <button type="button" className="wd-pick-out" aria-label="とじる" tabIndex={-1} onPointerDown={close} />
-      <div className="wd-pick-box">
-        <div ref={row} className="wd-pick-row" role="listbox" aria-label={title}>
+      <button type="button" className="w4-pick-out" aria-label="とじる" tabIndex={-1} onPointerDown={close} />
+      <div className="w4-pick-box">
+        <div ref={row} className="w4-pick-row" role="listbox" aria-label={title}>
           {items.map((x) => (
             <button
               key={x.id}
               type="button"
               role="option"
-              className="wd-pick-it"
+              className="w4-pick-it"
               aria-label={x.label}
               aria-selected={x.id === id}
               data-pick={x.id}
@@ -102,12 +102,12 @@ export function Pick4({
             </button>
           ))}
         </div>
-        <p className="wd-pick-line" role="status">
+        <p className="w4-pick-line" role="status">
           <Ph4 t={it?.line ?? it?.label ?? ""} />
         </p>
         {/* することが無いものには、押せないボタンを出さない（わけは上の1行が言う） */}
         {word ? (
-          <button type="button" className="wd-go" disabled={busy} {...go}>
+          <button type="button" className="w4-go" disabled={busy} {...go}>
             {word}
           </button>
         ) : null}

@@ -128,8 +128,8 @@ export default function Meal({
     const m = (body.current = stage.body("eat", { seat: false, hold: null, to: { x: room.current!.plate.x, y: seatAt.y } }));
     void m.done.then(() => body.current === m && ["eat", "last"].includes(live.current.step) && sitDown());
   };
-  /** 座ったままの返事: 首をかしげる（ちがった）・大きく笑う（ぜんぶ合っていた） */
-  const react = (k: "hmm" | "yum") => (body.current = stage.body(k, { seat: false, hold: null, to: { x: room.current!.plate.x, y: seatAt.y } }));
+  /** 座ったままの返事: 首をかしげる（ちがった。「つぎへ」まで困り顔のまま）・大きく笑う（合っていた） */
+  const react = (k: "hmm" | "yum") => (body.current = stage.body(k, { seat: false, hold: null, ...(k === "hmm" ? { ms: Infinity } : {}), to: { x: room.current!.plate.x, y: seatAt.y } }));
 
   /* ------------------------------------------------------------ 席に着く */
   useEffect(() => {
@@ -189,7 +189,8 @@ export default function Meal({
   const all = !!mark && mark.right.length === mark.picked.length && mark.right.every((i) => mark.picked.includes(i));
   const judged = mark ? `${play?.id}:${mark.i}` : "";
   const good = all || (mark?.pts ?? 0) > 0;
-  /* 1問答えるたびに、体が返す。合っていれば笑ってから、ちがえば首をかしげてから、ひと口食べる */
+  /* 1問答えるたびに、体が返す。合っていれば笑ってから、ひと口食べる。ちがえば首をかしげたまま「つぎへ」を待ち、食べるのは
+     そのあと（すぐ食べ始めると、合っていたときと同じ顔に戻り、まちがえたと分からなかった） */
   useEffect(() => {
     if (!judged || step !== "eat") return;
     const m = react(good ? "yum" : "hmm");
@@ -204,12 +205,9 @@ export default function Meal({
       munch();
       emit({ id: "bite" });
     };
-    void m.done.then(bite);
-    return () => {
-      /* 食べる前に「つぎへ」を押した人の皿も、減らす */
-      if (!gone && live.current.step === "eat") room.current?.bite(leftOf(play!.steps.length, play!.total));
-      gone = true;
-    };
+    if (good) void m.done.then(bite);
+    /* 食べる前に「つぎへ」を押した人の皿も、ひと口減る */
+    return bite;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 答え合わせに入ったときに1度だけ
   }, [judged]);
   /* 全部答えてから離れた人は、最後のひと口から */
@@ -343,8 +341,9 @@ export default function Meal({
   const next = usePress4(() => step === "show" && steady() && leave(true));
   const stand = usePress4(() => leave(false));
   const q = step === "eat" ? ask.q : null;
-  const word = !mark ? null : all ? "ぜんぶ正解！" : mark.pts > 0 ? "おしい！" : null;
-  /** 店の人の言葉。答えたあとは、配信の答えを先に言う（まちがいを責める字は出さない） */
+  const one = q?.pick === 1;
+  const word = !mark ? null : all ? (one ? "正解！" : "ぜんぶ正解！") : mark.pts > 0 ? "おしい！" : "ざんねん";
+  /** 店の人の言葉。答えたあとは、合ったかどうかの1語と、配信の答え（まちがいを責める字は出さない） */
   const talk = q ? (mark ? q.hint : q.q) : step === "shoot" ? callOf4(shop.dish.id, shop.key) : null;
   const back = (): void | false => {
     if (step === "show") return leave(true);
@@ -362,7 +361,7 @@ export default function Meal({
       ) : null}
       {talk ? (
         <div ref={talkEl} className="ge-talk" data-review={mark ? "" : undefined} key={step === "shoot" ? "dish" : `${judged || q?.i}`} role="status">
-          {step === "shoot" ? <b>お待たせしました</b> : word ? <b data-good="">{word}</b> : null}
+          {step === "shoot" ? <b>お待たせしました</b> : word ? <b data-good={good ? "" : undefined} data-bad={good ? undefined : ""}>{word}</b> : null}
           <p>
             <Ph4 t={talk} />
           </p>
@@ -393,7 +392,7 @@ export default function Meal({
                     className="ge-opt"
                     data-state={state}
                     aria-pressed={on}
-                    aria-label={mark ? `${t}（${ok ? (on ? "正解" : "これも正解") : on ? "ちがう" : "選んでいない"}）` : undefined}
+                    aria-label={mark ? `${t}（${ok ? (on || one ? "正解" : "これも正解") : on ? "ちがう" : "選んでいない"}）` : undefined}
                     disabled={!!mark || ask.waiting}
                     onClick={() => ask.toggle(i)}
                   >

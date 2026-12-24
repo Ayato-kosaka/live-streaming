@@ -11,17 +11,23 @@
  * いちばん上であることを見る（店がどこに建っても・どこに立っても覆わない）。本物の塔・屋台・台所・広場は、巡回の場面 `presses` が
  * 同じ物差し（`tools/sprites/game_covered.mjs`）で見る。
  *
+ * もう1つ起きたこと（同じ日の審査の3回目）: 匂い・店・台のどれを押しても、何も起きなかった。層の名前 `.wd-floor` が着せ替えの css の
+ * 影の名前と同じで、着せ替えの css を読んだ島では、層が画面の下の高さ 16px の帯に縮んでいた。この自己テストは島の css だけを
+ * 読んでいたので気づけなかった。いまは、先に読まれうる css も並べ、名前の重なりそのものも突き合わせる（足 hit・names）。
+ *
  * | 足 | 見ること |
  * | --- | --- |
  * | floor | `Floor4` が、島の枠（`.gi-frame`）の直下に層を出す。店・匂い・台の押す広さは、どれもその中に在る |
+ * | hit | 着せ替え・自分のページの css も読んだ画で、層は島の枠いっぱいに広がり、本物の大きさの店・匂い・台・塔の扉の押す広さの中央が、どれも自分で受ける |
+ * | names | 遊びの css の class 名（`w4-`・`ge-`・`ck-`・`ph4-`）が、サイトのほかの css に1つも無い。遊びの css が決める名前は、この4つの頭か、島の画面と分け合う名前（`SHARED`）だけ |
  * | press | 6つの広さで、見えない広さを画面いっぱいに置いても、見えているボタンの中央は、そのボタン自身が受ける。見えない広さも、ボタンの無い所では押せる |
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { coveredIn, PRESS_SIZES } from "../../tools/sprites/game_covered.mjs";
 
@@ -53,22 +59,37 @@ const FILES = {
   world: join(V4, "world/world4.css"),
   cook: join(V4, "world/cook/cook.css"),
   gourmet: join(V4, "world/gourmet/gourmet.css"),
+  photo: join(V4, "world/photo/photo4.css"),
+  wardrobe: join(SITE, "components/wardrobe/wardrobe.css"),
+  me: join(SITE, "app/me/me.css"),
   screens: join(V4, "screens/screens4.css"),
   slot: join(V4, "world/World4.tsx"),
   eat: join(V4, "world/gourmet/Layer.tsx"),
   stove: join(V4, "world/cook/Layer.tsx"),
+  door: join(V4, "world/photo/Door4.tsx"),
 };
-const CSS = ["tokens", "isle", "game", "ui4", "screens", "sending", "isle4", "story", "world", "cook", "gourmet"];
+const CSS = ["tokens", "isle", "game", "ui4", "screens", "sending", "isle4", "story", "world", "cook", "gourmet", "photo", "wardrobe", "me"];
+/** 遊びの css（名前の突き合わせの、こちら側） */
+const PLAY = ["world", "cook", "gourmet", "photo"];
+/** 遊びの css だけが使ってよい名前の頭 */
+const OWN = /^(w4|ge|ck|ph4)-/;
+/** 島の画面と分け合う名前の頭（枠・決めるボタン・帯・知らせ・案内鳥） */
+const SHARED = /^(gi|play|st4|u4)-|^wd4$/;
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, 置き場, 元の字, 置き換える字] */
 const CONTROLS = [
-  ["front", "press", "world", ".wd-floor { position: absolute; inset: 0; z-index: 1;", ".wd-floor { position: absolute; inset: 0; z-index: 8;"],
+  ["front", "press", "world", ".w4-floor { position: absolute; inset: 0; z-index: 1;", ".w4-floor { position: absolute; inset: 0; z-index: 8;"],
   /* 島の面より後ろへ下げる（ボタンは無事だが、店を押しても入れない） */
-  ["under", "press", "world", ".wd-floor { position: absolute; inset: 0; z-index: 1;", ".wd-floor { position: absolute; inset: 0; z-index: 0;"],
+  ["under", "hit press", "world", ".w4-floor { position: absolute; inset: 0; z-index: 1;", ".w4-floor { position: absolute; inset: 0; z-index: 0;"],
   /* 1つ前の置き場: 道具の層の中 */
   ["inside", "floor press", "slot", 'document.querySelector(".gi-frame")', 'document.querySelector(".gi-play")'],
   ["shop", "floor", "eat", "<Floor4>", "<>"],
   ["touch", "floor", "stove", "<Floor4>", "<>"],
+  ["door", "floor", "door", "<Floor4>", "<>"],
+  /* 1つ前の名前: 着せ替えの css の影と同じ */
+  ["clash", "hit names press", "slot", 'className="w4-floor"', 'className="wd-floor"', [["world", ".w4-floor", ".wd-floor"]]],
+  /* 層はそのままで、中の名前だけが着せ替えの css と同じ（押す所が別の形になる前に、名前で気づく） */
+  ["same", "names", "gourmet", ".ge-talk {", ".wd-name {"],
 ];
 
 /** 本物の `Floor4` を、代わりの React で1度だけ動かして、出す先と層の名前を読む */
@@ -119,10 +140,34 @@ function inFloor(src, name) {
   return { has, loose };
 }
 
+/** css の中の class の名前（注釈は読まない） */
+const classesOf = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)|"[^"]*"/g, "").matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1]));
+/** サイトの css を全部（どの面から来た人の島にも、読んだ css は残る） */
+let every = null;
+function cssFiles() {
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith(".css") ? [join(d, e.name)] : []));
+  if (!every) {
+    every = [...walk(join(SITE, "app")), ...walk(join(SITE, "components"))];
+    for (const p of every) OTHER.set(p, classesOf(readFileSync(p, "utf8")));
+  }
+  return every;
+}
+const OTHER = new Map();
+
+/** 本物の大きさの押す広さ（[class, 幅, 背, 左, 上]。匂いは css の大きさのまま）。ボタンの無い、画面のまん中の左に縦に並べる */
+const REAL = [
+  ["ge-smell", 0, 0, "30vw", "30vh"],
+  ["ge-shop", 90, 70, "46vw", "30vh"],
+  ["ck-touch", 60, 60, "30vw", "52vh"],
+  ["ph4-door", 90, 60, "46vw", "52vh"],
+];
+
 /** 道具の層と、丸いボタンの骨組み（`GameLive.tsx`・`Isle4.tsx` の class と並びのまま） */
 function page(css, floor) {
   const { vars, band } = hud();
   const layer = `<div class="${floor.cls}"><button type="button" class="ge-shop" style="width:100vw;height:100vh"></button><button type="button" class="ck-touch" style="width:100vw;height:100vh"></button></div>`;
+  /* 本物の大きさの押す広さを、ボタンの無い所に置いた層（`hit`） */
+  const real = `<div class="${floor.cls}" data-real hidden>${REAL.map(([c, w, h, x, y]) => `<button type="button" class="${c}" style="${w ? `width:${w}px;height:${h}px;` : ""}transform:translate(${x},${y})"></button>`).join("")}</div>`;
   const play = `<div class="gi-play p4" data-ready="1">
     <div class="wd4"></div>
     <button type="button" class="play-side">話す</button>
@@ -142,24 +187,46 @@ function page(css, floor) {
     <div class="gi-stick"><div class="gi-knob"></div></div>
     ${play}
     ${floor.sel === ".gi-frame" ? layer : ""}
+    ${real}
   </div><script>
     const o = (${coveredIn.toString()})();
     const mid = document.elementFromPoint(innerWidth / 2, innerHeight * 0.45);
-    document.title = JSON.stringify({ ...o, w: innerWidth, floor: String(mid?.className) });
+    const [big, real] = [document.querySelector(".gi-frame > :not([data-real]) > .ge-shop")?.parentElement ?? document.querySelector(".ge-shop").parentElement, document.querySelector("[data-real]")];
+    big.remove();
+    real.hidden = false;
+    const f = document.querySelector(".gi-frame").getBoundingClientRect();
+    const l = real.getBoundingClientRect();
+    const hit = Math.abs(l.width - f.width) + Math.abs(l.height - f.height) > 2 ? ["層が " + Math.round(l.width) + "×" + Math.round(l.height) + "（島の枠は " + Math.round(f.width) + "×" + Math.round(f.height) + "）"] : [];
+    for (const b of real.children) {
+      const r = b.getBoundingClientRect();
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (r.width < 40 || r.height < 40 || t !== b) hit.push(b.className + "（" + Math.round(r.width) + "×" + Math.round(r.height) + "）の中央に " + String(t?.className ?? "何も無い"));
+    }
+    document.title = JSON.stringify({ ...o, w: innerWidth, floor: String(mid?.className), hit });
   </script></body></html>`;
 }
 
 function run(swap) {
-  const read = (k) => (swap && swap[2] === k ? readFileSync(FILES[k], "utf8").replace(swap[3], swap[4]) : readFileSync(FILES[k], "utf8"));
+  const read = (k) => {
+    const s = readFileSync(FILES[k], "utf8");
+    const s1 = swap && swap[2] === k ? s.replace(swap[3], swap[4]) : s;
+    return (swap?.[5] ?? []).filter((x) => x[0] === k).reduce((a, x) => a.replaceAll(x[1], x[2]), s1);
+  };
   if (swap && !readFileSync(FILES[swap[2]], "utf8").includes(swap[3])) stop(`対照 ${swap[0]} の外す字が ${FILES[swap[2]]} に無い`);
-  const bad = { floor: [], press: [] };
+  const bad = { floor: [], hit: [], names: [], press: [] };
   const floor = floorOf(read("slot"));
   if (floor.sel !== ".gi-frame" || !floor.cls) bad.floor.push(`見えない広さの層が ${floor.sel} の中に在る（.gi-frame の直下のはず）`);
-  for (const [k, names] of [["eat", ["ShopTap", "ge-smell"]], ["stove", ["Touch"]]]) {
+  for (const [k, names] of [["eat", ["ShopTap", "ge-smell"]], ["stove", ["Touch"]], ["door", ["ph4-door"]]]) {
     let src = read(k);
     if (swap?.[2] === k) src = src.replace("</Floor4>", "</>");
     const { has, loose } = inFloor(src, FILES[k]);
     for (const n of names) if (!has.has(n) || loose.has(n)) bad.floor.push(`${n} が、層（Floor4）の外に在る`);
+  }
+  const others = cssFiles().filter((p) => !PLAY.some((k) => FILES[k] === p));
+  for (const k of PLAY) {
+    const mine = classesOf(read(k));
+    for (const c of mine) if (!OWN.test(c) && !SHARED.test(c)) bad.names.push(`.${c}（${relative(SITE, FILES[k])}）は、遊びの名前の頭（w4-・ge-・ck-・ph4-）でも、島の画面と分け合う名前でもない`);
+    for (const p of others) for (const c of OTHER.get(p)) if (mine.has(c) && !SHARED.test(c)) bad.names.push(`.${c} が ${relative(SITE, FILES[k])} と ${relative(SITE, p)} の両方に在る`);
   }
   const css = CSS.map(read).join("\n").replace(/@import[^;]+;/g, "");
   const dir = mkdtempSync(join(tmpdir(), "presses-"));
@@ -178,6 +245,7 @@ function run(swap) {
       if (r.w !== w) stop(`${w}×${h} のつもりが、幅 ${r.w}`);
       if (r.seen.length < 8) stop(`${w}×${h} で、見えているボタンが ${r.seen.length} つしか無い（${r.seen.join("・")}）`);
       for (const b of r.bad) bad.press.push(`${w}×${h}: ${b}`);
+      for (const b of r.hit) bad.hit.push(`${w}×${h}: ${b}`);
       if (!/ck-touch|ge-shop/.test(r.floor)) bad.press.push(`${w}×${h}: ボタンの無い所で、店・台を押せない（${r.floor}）`);
     }
   } finally {

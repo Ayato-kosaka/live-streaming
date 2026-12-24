@@ -113,6 +113,9 @@ export type Shot4 = {
   star: number;
   first: boolean;
   landmark: { id: string; name: string; date: string; memory: string; photo: string; card: boolean; rarity?: "common" | "uncommon" | "rare" } | null;
+  /** 撮れた光と、その名所でこれまでに撮った光（`photo.ts` の `LIGHTS4`） */
+  light?: string;
+  lights?: string[];
 };
 
 export const towerOf = (v: View4) => (v as View4 & { photo?: Tower4View }).photo;

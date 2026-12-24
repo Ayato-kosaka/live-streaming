@@ -328,6 +328,8 @@ export type Life4 = {
   daily?: {day: string; at: number; tasks: DailyTask4[]};
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
   quizRecent?: Record<string, string[]>;
+  /** 名所写真家で、名所ごとに、もう撮った光（朝・雪・夕やけ・夜・昼。`photo.ts` の `LIGHTS4`。V-C06-2。無ければ空） */
+  lights?: Record<string, string[]>;
   playDay?: {day: string; n: number};
   stall: {day: string; n: number; sold: number; coins: number};
   ads?: unknown;

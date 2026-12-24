@@ -33,7 +33,7 @@ import {
   type StreamSrc4,
 } from "./content4";
 import {gourmetLevel} from "./gourmet";
-import {landmarkOf, landmarkView, landmarks4} from "./photo";
+import {landmarkOf, landmarkView, landmarks4, shotLights4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {type Life4} from "./shape";
 import {
@@ -156,6 +156,8 @@ export type BookItem4 = {
    * （`cooked`）・珍品は持ち帰った数（`rares`）。外食・名所・地域の素材は数を持たないので付けない
    */
   n?: number;
+  /** もう撮った光（名所。朝・雪・夕やけ・夜・昼。1つも無ければ付けない） */
+  lights?: string[];
   /** 作ろうとして失敗したことがある（料理） */
   failed?: true;
   /**
@@ -312,7 +314,8 @@ function sightItems(s: Life4): BookItem4[] {
   return order.map(({m}) => withHow(itemOf(s, {key: `l:${m.plot.id}`,
     fill: () => {
       const art = mediaRef4(`l:${m.plot.id}`);
-      return {name: m.plot.name,
+      const lights = shotLights4(s, m.plot.id);
+      return {name: m.plot.name, ...(lights.length ? {lights} : {}),
         src: {date: m.plot.seen.date, v: m.plot.seen.videoId,
           ...(m.plot.seen.t ? {t: Number(m.plot.seen.t)} : {})},
         ...(art ? {art} : {})};

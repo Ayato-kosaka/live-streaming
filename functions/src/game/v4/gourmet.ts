@@ -834,6 +834,30 @@ const streamFirst = (qs: QuizQ4[]): QuizQ4[] =>
 /** はじめての1軒の問い（選択肢の数と、正しい項目の数） */
 const EASY4 = {choices: 3, correct: 1} as const;
 
+/** はじめての1軒の問い1つ。`id` は在庫の問い（正誤は在庫に在る事実だけを使う）、`ok` は正しい項目、`no` はちがう項目 */
+export type FirstQ4 = {id: string; q: string; hint: string; ok: string;
+  no: readonly [string, string]};
+
+/**
+ * **はじめての1軒の問い**（V-C05-12）。物語で受け取る最初の料理は、目の前の皿を見れば（値段は皿の大きさと世間の
+ * 相場で）答えられる3問を、1つを選ぶ文で持つ。在庫の問いは「ぜんぶ選ぶ」ための文で、その回の雑談を聞く問い
+ * （翌日の予定・宿の友達）もあり、配信を見ていない人には答えようがなかった。表に無い料理は、在庫の料理の問い
+ * （A）だけから出す
+ */
+export const FIRST_MEAL4: Readonly<Record<string, readonly FirstQ4[]>> = {
+  sufllaqe: [
+    {id: "sufllaqe-a1", q: "包みから、はみ出しているのは？",
+      hint: "黄色くて、細長い。包みの中には、レタスとチキンも入っていました。",
+      ok: "フライドポテト", no: ["ご飯", "えび"]},
+    {id: "sufllaqe-a2", q: "たっぷりかかった白いソースは、何のソース？",
+      hint: "牛乳から作る、白くてすこしすっぱいもの。",
+      ok: "ヨーグルト", no: ["しょうゆ", "チョコレート"]},
+    {id: "sufllaqe-b3", q: "この大きさで、いくらぐらいだった？",
+      hint: "日本のファストフードと、同じぐらいの値段でした。",
+      ok: "540円ぐらい", no: ["50円ぐらい", "5400円ぐらい"]},
+  ],
+};
+
 /**
  * **出す問題と選択肢の並びを決める**（試作の `quiz.ts` の `quizPlan` と同じ決まり）。
  * 本人がその料理で直近に解いた問題（K-36 `avoidRecent`）を避け、足りなければ古く解いたものから足す。
@@ -843,8 +867,8 @@ const EASY4 = {choices: 3, correct: 1} as const;
  * @param {string} dish 料理
  * @param {string[]} recent その料理で直近に解いた問題（古い順）
  * @param {QuizQ4[]} stock 在庫
- * @param {boolean} easy はじめての1軒か（V-C05-12）。皿を見れば分かる問い（在庫のその料理の1番）から始め、どの問いも、
- *   選択肢は3つ・正しい項目は1つにする
+ * @param {boolean} easy はじめての1軒か（V-C05-12）。皿を見れば分かる問い（`FIRST_MEAL4`。無い料理は在庫の
+ *   1番から、料理の問いだけ）にし、どの問いも、選択肢は3つ・正しい項目は1つにする
  * @return {PlanQ4[]} 出題
  */
 export function makePlan(
@@ -857,7 +881,18 @@ export function makePlan(
   const z = easy ? {...K["K-34"], ...EASY4} : K["K-34"];
   const avoidN = K["K-36"].avoidRecent;
   const r = rng(seed);
-  const pool = stockOf4(dish, stock);
+  const all = stockOf4(dish, stock);
+  const first = easy ? FIRST_MEAL4[dish] : undefined;
+  if (first && first.every((f) => all.some((q) => q.id === f.id))) {
+    return first.map((f) => ({qid: f.id,
+      kind: all.find((q) => q.id === f.id)?.kind ?? "A",
+      q: f.q, hint: f.hint,
+      opts: shuffle4([{t: f.ok, ok: true},
+        ...f.no.map((t) => ({t, ok: false}))], r)}));
+  }
+  /* 表に無い料理は、皿そのものの問い（A）だけから。足りなければ、在庫の全部から */
+  const dishOnly = easy ? all.filter((q) => q.kind === "A") : all;
+  const pool = dishOnly.length >= z.questions ? dishOnly : all;
   const avoid = new Set(avoidN > 0 ? recent.slice(-avoidN) : []);
   const fresh = streamFirst(shuffle4(pool.filter((q) => !avoid.has(q.id)), r));
   const stale = pool.filter((q) => avoid.has(q.id))

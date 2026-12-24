@@ -14,6 +14,7 @@ import { Name4, Tell4 } from "../Tell4";
 import { setScene4 } from "../tier4";
 import { OFF, Play4, type Ui } from "./play";
 import { onClimb4 } from "./climb";
+import { Lights4 } from "./Lights4";
 import "./photo4.css";
 
 export function Photo4({ stage, view, call, away, route }: PlayProps4) {
@@ -63,7 +64,7 @@ export function Photo4({ stage, view, call, away, route }: PlayProps4) {
   if (ui.phase === "off" || away) return null;
   const aim = ui.phase === "aim";
   return (
-    <div ref={box} className="ph4" data-phase={ui.phase} data-took={took.current}>
+    <div ref={box} className="ph4-top" data-phase={ui.phase} data-took={took.current}>
       {/* 戻る・Esc は、どの段でも塔だけを相手にする（前は、撮っている途中に押すと島ごと閉じた）。撮っている途中は降りて、続きは残る。
           光が飛んでいる・名所が出ているあいだは、段を閉じない（名所のあいだは先へ進む） */}
       <InnerBack4 onClose={() => play.current?.back()} />
@@ -85,7 +86,7 @@ export function Photo4({ stage, view, call, away, route }: PlayProps4) {
         {aim && ui.picked ? ui.read : ui.phase === "shoot" ? "枠が影に重なったら、撮ってください" : ""}
       </p>
       {ui.tell ? <Tell4 text={ui.tell} /> : null}
-      {ui.name ? <Name4 name={ui.name.name} stars={ui.name.stars} line={ui.name.line} fresh={ui.name.fresh} /> : null}
+      {ui.name ? <Name4 name={ui.name.name} stars={ui.name.stars} line={ui.name.line} fresh={ui.name.fresh} foot={ui.name.lights?.length ? <Lights4 had={ui.name.lights} now={ui.name.light} /> : null} /> : null}
     </div>
   );
 }

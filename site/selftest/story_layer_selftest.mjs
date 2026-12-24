@@ -187,6 +187,10 @@ const CONTROLS = [
   ["partner-first", "partner", "v4/story/aim.ts", "return c.here ?? c.shop ?? asked ?? soon ??", "return c.shop ?? asked ?? soon ?? c.folk ?? c.here ??"],
   /* 相手のそばに着いた（足あとを消した）あと、`ARRIVE` の外へ少し出ると「（名前）と話す」も足あとも出ない */
   ["partner-arrived", "partner", "Layer4.tsx", "wantOf(storyLed, hereTalk)", "wantOf(storyLed, here)"],
+  /* コンロの前では、すぐそばの相手とも話せない（帯は「シェフおじと話す」、ボタンは料理） */
+  ["partner-cook", "partner", "v4/story/aim.ts", "dist !== null && dist < BESIDE", "dist !== null && dist < 0"],
+  /* 受け取るだけの手順で、中身の無い板をはさむ */
+  ["partner-reward", "partner", "Layer4.tsx", "if (plainReward(w.st)) return void step(w.st);", ""],
 ];
 
 const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide", "isle", "asks", "partner"];
@@ -836,8 +840,14 @@ function check(m, text) {
     /* 着いた（足あとを消した）あいだは、`ARRIVE` から少し出ても相手と話せる（足あとも「話す」も無い所を作らない） */
     const atAim = layer.indexOf("const atAim = ");
     const want0 = layer.indexOf("const want0 = ");
-    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = atAim && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
+    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = \(atAim \|\| \(talkAim && besideCook\(here\.focus, dist\)\)\) && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
       "話す相手のそばに着いて足あとを消したあと、少し離れると「（名前）と話す」も足あとも出ない");
+    /* コンロの前で、帯の相手がすぐそばなら、その相手と話すのを先に出す。離れているとき・ほかの遊び場の前では、いまの遊びのまま */
+    ok("partner", m.besideCook("cook:1", 90) && m.besideCook("kitchen", 90) && !m.besideCook("cook:1", 200) && !m.besideCook("cook:1", null) && !m.besideCook("busstop", 10) && !m.besideCook(null, 10),
+      "コンロの前で、すぐそばの帯の相手と話せない（または、離れた相手・ほかの遊び場でも料理より先に出す）");
+    /* 受け取るだけで言うことの無い手順は、板をはさまず、押したその場で受け取る（続きで出たときも） */
+    ok("partner", layer.includes("if (plainReward(w.st)) return void step(w.st);") && layer.includes("if (next && plainReward(next)) {") && /return s\?\.kind === "reward" && !s\.lead;/.test(layer),
+      "受け取るだけの手順で、中身の無い板に同じ字のボタンをもう1つ出す");
     /* 物語の先生は島の「話す」を出さない（押しても会話が出ない）が、物語の層の「（名前）と話す」は先生にも出る（`wantOf` は先生を外さない） */
     const takashi = m.standOf("takashi");
     const w = m.wantOf(storyAt("c2", "talk:takashi.c2"), { near: (at) => at[0] === takashi[0] && at[1] === takashi[1], focus: "busstop", pos: takashi, district: null, points: [] });

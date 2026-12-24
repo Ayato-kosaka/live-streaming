@@ -1471,6 +1471,8 @@ export const TERMINAL_AT: XY = TERMINAL_STAND;
 /** 島に降り立つ所（案内鳥のそば） */
 export const LANDING_AT: XY = LANDING;
 export const TOWER_AT: XY = FACILITIES.find((f) => f.id === "tower")!.stand;
+/** 展望の塔の扉の足元（絵の上） */
+export const TOWER_DOOR4: XY = [TOWER_X, TOWER_DOOR];
 export const FACILITY_HOMES: readonly HomeDef[] = FACILITIES;
 export const OLD_GATE: XY = [STEP_X.gate, yAt(RING, STEP_X.gate)];
 export const NEW_CROSS: XY = [X_B1, Y_BLVD];

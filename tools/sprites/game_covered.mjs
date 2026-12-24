@@ -4,6 +4,9 @@
  * 起きたこと（2026-12-24 の審査）: 飲食店の絵を押す見えない広さが、決めるボタンの前に在り、塔の前で「展望の塔にのぼる」を押すと、
  * 後ろの店の席に着いていた。広い画ほど店の絵がボタンの下に入るので、スマホ1枚の画では見えない。
  *
+ * 覆われていないことだけを見ていて、押しても何も起きないことを見逃した（同じ日の審査の3回目。層が高さ 16px の帯に縮んでいた）。
+ * 巡回は、覆いを見たあとに、匂い・店・コンロ・塔の扉の絵を `TOUCH_SIZES` で1つずつ押し、起きることまで見る（`touchReal`）。
+ *
  * 使う所は2つ: 部品と css だけで見る `site/selftest/gamev4_presses_selftest.mjs`（PR ごと）と、書き出した島で本物の店・塔・台所を見る
  * 巡回（`game_tour.mjs` の場面 `presses`）。同じ物差しを2か所に写さない。
  */
@@ -18,6 +21,13 @@ export const PRESS_SIZES = [
   [1920, 1080],
 ];
 
+/** 店・匂い・コンロ・塔の扉の絵を、本当に押して確かめる画面の広さ（スマホの縦・横と PC） */
+export const TOUCH_SIZES = [
+  [390, 664],
+  [844, 390],
+  [1280, 800],
+];
+
 /**
  * 立つ所（[呼び名, 島の座標, 遊び場の id]）。塔の扉・屋台の裏は、審査で覆われていた所。遊び場の id が在る所は、その前へ降りる
  */
@@ -30,7 +40,7 @@ export const PRESS_PLACES = [
 
 /**
  * 画面の中で走らせる（自己完結。`page.evaluate(coveredIn)`・`toString()` でそのまま渡す）。見えているボタンの中央に在る、いちばん
- * 上の要素が、そのボタン自身か、その中身であること。見えない広さ（`.wd-floor`）は、後ろに居てよい
+ * 上の要素が、そのボタン自身か、その中身であること。見えない広さ（`.w4-floor`）は、後ろに居てよい
  * @return {{ seen: string[], bad: string[] }} 見たボタンと、覆われていたボタン
  */
 export function coveredIn() {
@@ -45,7 +55,7 @@ export function coveredIn() {
   const bad = [];
   const frame = document.querySelector(".gi-frame");
   for (const b of frame ? frame.querySelectorAll("button, a[href]") : []) {
-    if (b.closest(".wd-floor") || getComputedStyle(b).pointerEvents === "none" || !shown(b)) continue;
+    if (b.closest(".w4-floor") || getComputedStyle(b).pointerEvents === "none" || !shown(b)) continue;
     const r = b.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;

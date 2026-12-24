@@ -282,6 +282,28 @@ const FAR4: readonly Far4[] = [0, 0, 1, 1, -1];
  * @return {Far4} 遠さ
  */
 export const farOf4 = (i: number): Far4 => FAR4[i % FAR4.length] ?? 0;
+/** 影がまとう光（朝・雪・夕やけ・夜・昼）。撮れた1枚の空と海も、同じ光になる */
+export type Light4 = "morning" | "snow" | "sunset" | "night" | "day";
+export const LIGHTS4: readonly Light4[] =
+  ["morning", "snow", "sunset", "night", "day"];
+/**
+ * その枠の影の光（`BERTHS4` の順。場所で決まる。V-C06-2）。沖は夕やけと夜、まん中は朝と雪、手前は昼。名所が1つしか
+ * 無い島でも、どの影を選ぶかで、残る1枚が変わる
+ * @param {number} i 枠の番号
+ * @return {Light4} 光
+ */
+export const lightOf4 = (i: number): Light4 =>
+  LIGHTS4[i % LIGHTS4.length] ?? "day";
+/**
+ * その名所を、もう撮った光（`LIGHTS4` の順）。
+ * @param {Life4} s 書類
+ * @param {string} lm 名所
+ * @return {Light4[]} 光
+ */
+export function shotLights4(s: Life4, lm: string): Light4[] {
+  const had = s.lights?.[lm];
+  return LIGHTS4.filter((x) => Array.isArray(had) && had.includes(x));
+}
 /** 場所のゆらぎ（0〜1 の幅の、まん中からの片側） */
 const BERTH_DX = 0.05;
 const BERTH_DY = 0.05;
@@ -302,6 +324,12 @@ export type ShadeView4 = {
   y: number;
   /** 遠さ（手前は当てやすく、沖は高い星が付きやすい。影ごとの光で見せる） */
   far: Far4;
+  /** まとう光（場所で決まる） */
+  light: Light4;
+  /**
+   * この光では、もう撮った（撮れる名所が1つだけの島でだけ付ける。2つ以上あるときに付けると、どの名所かの手がかりになる）
+   */
+  had?: true;
 };
 
 type Pool4 = readonly {m: Landmark4; w: number}[];
@@ -351,6 +379,7 @@ export function shadesOf4(
  * @param {number} i 枠の番号
  * @param {Pool4} pool いま撮れる名所
  * @param {string} uid 本人
+ * @param {Life4 | null} s 書類（もう撮った光の印に読む）
  * @return {ShadeView4} 見え方
  */
 export function shadeView(
@@ -358,6 +387,7 @@ export function shadeView(
   i: number,
   pool: Pool4,
   uid: string,
+  s: Life4 | null = null,
 ): ShadeView4 {
   /* 名所を種に混ぜない（混ぜると、同じ名所の影がいつも同じ見え方になる） */
   const r = rng(seedOf(`look|${uid}|${i}|${x.n}`));
@@ -378,6 +408,9 @@ export function shadeView(
     y: Math.round(Math.min(1, Math.max(0,
       by + (yr * 2 - 1) * BERTH_DY)) * 1000) / 1000,
     far: farOf4(i),
+    light: lightOf4(i),
+    ...(s && pool.length === 1 && shotLights4(s, x.lm).includes(lightOf4(i)) ?
+      {had: true as const} : {}),
   };
 }
 
@@ -783,6 +816,9 @@ export type Shot4 = {
   first: boolean;
   /** 明かす名所（撮れなければ null） */
   landmark: LandmarkView4 | null;
+  /** 撮れた光と、その名所でこれまでに撮った光（今回の分を入れる）。影を選べる前に始めた1回と、外れには無い */
+  light?: Light4;
+  lights?: Light4[];
 };
 
 /**
@@ -858,7 +894,14 @@ export function finishPhoto(
   const first = firstDex(s, key, now, star);
   /* 経験値の入口は趣味の習熟度の部品の1本（`mastery.ts`。段4） */
   const xp = gainHobbyXp(s, "photo", photoXp(star, first)).xp;
-  return {star, item, xp, first, landmark: landmarkView(m)};
+  /* 選んだ影の光を、名所ごとに1度ずつ残す（V-C06-2） */
+  const light = plan.shade ? lightOf4(plan.shade.i) : undefined;
+  if (light && !shotLights4(s, m.plot.id).includes(light)) {
+    s.lights = {...s.lights, [m.plot.id]:
+      [...shotLights4(s, m.plot.id), light]};
+  }
+  return {star, item, xp, first, landmark: landmarkView(m),
+    ...(light ? {light, lights: shotLights4(s, m.plot.id)} : {})};
 }
 
 /* ======================================================= 画面に返す形 */
@@ -966,7 +1009,7 @@ export function photoView(
     pool: pool.length,
     veils: veilsOf4(s, world),
     shades: s.hobbies?.photo ? shadesOf4(s, world, uid, pool)
-      .map((x, i) => shadeView(x, i, pool, uid))
+      .map((x, i) => shadeView(x, i, pool, uid, s))
       .filter((x) => x.i !== busy) : [],
     chances: {free: st.free, size: sizeOf("shot"), nextAt: st.nextAt,
       backs: Array.from({length: sizeOf("shot")},

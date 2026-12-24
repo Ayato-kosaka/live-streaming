@@ -10,7 +10,11 @@ export type Pt = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
 /** 影1つ（口の `ShadeView4`。何の名所かは入っていない） */
-export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1 };
+export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true };
+
+/** 影がまとう光（口の `photo.ts` の `LIGHTS4` と同じ並び） */
+export type Light4 = "morning" | "snow" | "sunset" | "night" | "day";
+export const LIGHTS4: readonly Light4[] = ["morning", "snow", "sunset", "night", "day"];
 
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -32,11 +36,21 @@ export const bandOf = (W: number, H: number): { x: number; w: number } => {
 /** 影の形ごとの、幅 ÷ 背（`public/game/fx/shade-*.webp` の寸法） */
 export const ASPECT: Readonly<Record<string, number>> = { tower: 133 / 268, bridge: 268 / 96, dome: 268 / 151, castle: 268 / 233, stairs: 268 / 217, ship: 268 / 220, any: 268 / 180, any1: 200 / 236, any2: 268 / 196, any3: 268 / 168, any4: 236 / 214 };
 
-/**
- * 影がまとう光（遠さで決まる。`far` は口の `ShadeView4`）。沖は夕日の金色・まん中は朝の白・手前は昼の水色。撮れた1枚の空と海も同じ光にする
- */
-export const lightOf = (s: Shade4): { glow: number; a: number; sky: number; sea: number } =>
-  s.far === 1 ? { glow: 0xffb14a, a: 0.85, sky: 0xffcf8f, sea: 0xf0a978 } : s.far === -1 ? { glow: 0xe8fbff, a: 0.6, sky: 0xa6e2ff, sea: 0x6fd6ee } : { glow: 0xffffff, a: 0, sky: 0xcfe0f8, sea: 0xa3cfe6 };
+/** 光1つ: 影の後ろの光の色と濃さ・写真の空と海（上→下）・写真の中の影の色・名所にかぶせる色・呼び名 */
+export type Glow4 = { glow: number; a: number; sky: readonly [string, string]; sea: readonly [string, string]; ink: number; tint: number; name: string };
+export const GLOWS4: Readonly<Record<Light4, Glow4>> = {
+  morning: { glow: 0xffd3df, a: 0.7, sky: ["#f4c3d6", "#fff1d8"], sea: ["#d9e6ee", "#8fc3da"], ink: 0x6a6f9c, tint: 0xfff0ea, name: "朝" },
+  snow: { glow: 0xffffff, a: 0.75, sky: ["#a7b8d2", "#e6edf5"], sea: ["#b4c9da", "#86a5c2"], ink: 0x566a92, tint: 0xe4ecfb, name: "雪" },
+  sunset: { glow: 0xffb14a, a: 0.9, sky: ["#ee7a55", "#ffdc90"], sea: ["#ef9f66", "#a85878"], ink: 0x6b3558, tint: 0xffdcb8, name: "夕やけ" },
+  night: { glow: 0x5468cf, a: 0.85, sky: ["#1b2762", "#5d6dbc"], sea: ["#34509c", "#182860"], ink: 0x0f1840, tint: 0xb4c0f4, name: "夜" },
+  day: { glow: 0xe8fbff, a: 0.7, sky: ["#5fb9f5", "#cdf1ff"], sea: ["#5fd3e8", "#2fa9d2"], ink: 0x475684, tint: 0xffffff, name: "昼" },
+};
+/** 影の光。口が返す光。返さない口（版の違う間）では、遠さから */
+export const lightName = (s: Pick<Shade4, "far" | "light">): Light4 => (s.light && GLOWS4[s.light] ? s.light : s.far === 1 ? "sunset" : s.far === -1 ? "day" : "morning");
+export const lightOf = (s: Pick<Shade4, "far" | "light">): Glow4 => GLOWS4[lightName(s)];
+/** 影を選んだときの1行（光と、狙いやすさ） */
+export const sayOf = (s: Shade4): string =>
+  `${lightOf(s).name}の影です。${s.far === 1 ? "むずかしいけれど、星がつきやすい。" : s.far === -1 ? "近くて、ねらいやすい。" : "ほどよい近さです。"}`;
 
 /** 型の決まらない影（`any`）の、描き分け。並んだ5つの枠で、同じ形が隣り合わない */
 export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1", "any2", "any3", "any4"][(((s.i * 3 + s.n) % 5) + 5) % 5] : s.form);

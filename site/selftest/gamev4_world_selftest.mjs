@@ -68,7 +68,7 @@ const BREAKS = [
   ["board", "wired", "isle", "const play = playOf4(id);", "const play = null as ReturnType<typeof playOf4>;"],
   ["say", "wired", "isle", "if (worldNow4().scene || worldNow4().show) return void", "if (false) return void"],
   /* できた皿を掲げているあいだに、「コイン +25」の札が料理の名前と星に重なる */
-  ["show", "wired", "isle", "holdGain(hudHidden || world.show)", "holdGain(hudHidden)"],
+  ["show", "wired", "isle", "if (hudHidden || world.show) return holdGain(true);", "if (hudHidden) return holdGain(true);"],
   /* 塔の前で横へ寄せすぎて、主人公が画面の外に出る */
   ["lean", "lean", "core", "lean.x = clamp(lean.x, ...keep(near));", ""],
   ["glad", "burnt", "cook", 'const sad = stage.body("down", { ms: Infinity });', 'const sad = stage.body("lift", { hold: "plate", art: CHAR, ms: 900 });'],
@@ -269,7 +269,7 @@ const LEGS = {
       has("goPlay.current(PLACE_OF4[play.id])", "板の代わりに、場所への道を出さない") ??
       has("play.act(id, v)?.run()", "遊びの点を押しても、その遊びが受けない") ??
       has("if (worldNow4().scene || worldNow4().show) return void", "場面・見せ場のあいだに、帯の1行が出る") ??
-      has("holdGain(hudHidden || world.show)", "皿を掲げているあいだに、知らせが出る") ??
+      has("if (hudHidden || world.show) return holdGain(true);", "皿を掲げているあいだに、知らせが出る") ??
       has("!!world.scene || world.show)", "皿を掲げているあいだに、コインの +N が出る") ??
       has("setHush(hush4())", "台所の点が、遊びの点と二重に在る") ??
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??

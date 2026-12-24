@@ -348,14 +348,16 @@ const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - LANDING
 /**
  * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
  * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはレシピ屋の戸口の左の脇、
- * ネクストレベルニキは宿の戸口（中庭の口。宿に着いた所）のすぐ右前、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れない）
+ * ネクストレベルニキは中庭の口（宿に着いた所）の右手の歩道、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れず、奥の2台の立つ点のちょうどあいだ）
  * - ネクストレベルニキ: 前は口の右 70 に立ち、宿に着いても話せる近さ（`ARRIVE` 64）の外で、決めるボタンは「宿の台所で料理する」が
- *   先に出ていた（受入の巡回 2026-12-15）。宿に着いた所から話せる近さの内に立てる（着けば「ネクストレベルニキと話す」が出る）
+ *   先に出ていた（受入の巡回 2026-12-15）。宿に着いた所から話せる近さの内に立てる（着けば「ネクストレベルニキと話す」が出る）。
+ *   次は口の右 40・奥 18 に立ち、2台目のコンロで料理する主人公の真ん前に、始めから終わりまで重なっていた（審査 2026-12-24）。
+ *   どの台の立つ点・鍋にも重ならない所に立てる（`site/selftest/story_reach_selftest.mjs` の足 cook が6台で数える）
  */
 const FRED_AT: XY = [I.recipe.stand[0] - 78, I.recipe.stand[1] - 4];
-const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
+const NEXTLEVEL_AT: XY = [INN.stand[0] + 60, INN.stand[1] + 11];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
-const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
+const CHEF_AT: XY = [COURTYARD.x + 10, COURTYARD.y - 20];
 /** 宿の人（シェフおじ）の立つ所。料理の遊びが、材料を渡す手元に使う（`world/cook/spots.ts`） */
 export const CHEF_AT4: XY = CHEF_AT;
 /**
