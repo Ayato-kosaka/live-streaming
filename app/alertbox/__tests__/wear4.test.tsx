@@ -212,7 +212,7 @@ const checks: Check[] = [
 const BREAKS: { why: string; patch: [string, string]; red: string[] }[] = [
   { why: "珍品の絵の置き場を間違える", patch: ["`/game/item/${art}.webp`", "`/game/rare/${art}.webp`"], red: ["W1"] },
   { why: "写真の道を確かめない", patch: ['h.kind === "media" && typeof h.photo === "string" && PHOTO_PATH.test(h.photo)', 'h.kind === "media" && typeof h.photo === "string"'], red: ["W2"] },
-  { why: "幅（WEAR_RANGE）を確かめない", patch: ["if (!within(o.x, WEAR_RANGE.x) || !within(o.y, WEAR_RANGE.y) || !within(o.s, WEAR_RANGE.s)) return null;\n  return { src, photo", "return { src, photo"], red: ["W2"] },
+  { why: "幅（WEAR_RANGE）を確かめない", patch: ["if (!within(o.x, WEAR_RANGE.x) || !within(o.y, WEAR_RANGE.y) || !within(o.s, WEAR_RANGE.s)) return null;\n  /* 向き", "/* 向き"], red: ["W2"] },
   { why: "Ver.4 の写しを読まない（いつもいまの版の料理）", patch: ['if (w && typeof w === "object") {', "if (false) {"], red: ["W3"] },
   { why: "子を箱に収める範囲に入れない", patch: ["  if (!pet) return u;\n  const p = petBox", "  return u;\n  const p = petBox"], red: ["W4"] },
   { why: "子を足もとでなく体の上の端に立たせる", patch: ["const y = body[1] + body[3] - h;", "const y = body[1];"], red: ["W4"] },
