@@ -157,6 +157,8 @@ const UNVEIL_MAX_MS = 9000;
 const SAY_MS = 3600;
 /** 「◯◯、おしまい。」の長さ。すぐ下の帯に次の話の題が出るので、短くして譲る（題を見る前に、次の会話を始めていた） */
 const SAY_END_MS = 2000;
+/** 押す所のある1枚（名所の完成と「行き方」）の長さ。歩いている手を止めて押すまでを見込む */
+const SAY_GO_MS = 9000;
 /** 帯の字1つを読む長さ（これで数えて `SAY_MS` より長ければ、そちらまで出しておく） */
 const SAY_CHAR_MS = 130;
 /** 島に降りてから、くらしが届くのを黙って待つ長さ。過ぎたら、待っていることと「もう一度」を帯の所に出す */
@@ -398,12 +400,15 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const say = useCallback((text: string, img?: string) => {
     setToast({ text, img });
   }, []);
+  const { bare: bareNow } = useStage4();
   /* 消すまでの長さは、**見えてから**数える（描き手を待つあいだに出した知らせが、見える前に消えていた）。字の長い1枚は長めに */
   useEffect(() => {
     if (!toast || !ready) return;
-    const id = window.setTimeout(() => setToast(null), toast.go || /おしまい。$/.test(toast.text) ? SAY_END_MS : Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
+    /* 押す所のある1枚（「行き方」）は、板が重なっているあいだ数えない（閉じたら、まだ押せる） */
+    if (toast.go && !bareNow) return;
+    const id = window.setTimeout(() => setToast(null), toast.go ? SAY_GO_MS : /おしまい。$/.test(toast.text) ? SAY_END_MS : Math.max(SAY_MS, toast.text.length * SAY_CHAR_MS));
     return () => window.clearTimeout(id);
-  }, [toast, ready]);
+  }, [toast, ready, bareNow]);
   /** 島の画面の知らせ（案内鳥の顔を付けない） */
   const tell = useCallback((text: string) => say(text, ""), [say]);
   tellRef.current = tell;
@@ -1356,13 +1361,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     else endErrand();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 着いた・離れたの替わり目だけ
   }, [jobHere, jobGone]);
-  /* 着いた施設の画面を開いて閉じたら、行き先だけの用事は終わり */
+  /* 着いた施設の画面を開いて閉じたら、行き先だけの用事は終わり（頼まれた料理を火にかけたままなら、続きが要るので残す） */
   const jobUsed = useRef(false);
   useEffect(() => {
     if (sheet) jobUsed.current = came.current && !!errandRef.current;
     else if (jobUsed.current) {
       jobUsed.current = false;
-      if (came.current && errandRef.current && !job?.stay) endErrand();
+      if (came.current && errandRef.current && !job?.stay && !job?.mid) endErrand();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 板の開け閉めだけ
   }, [sheet]);
@@ -1436,7 +1441,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const was = readBuilt4();
     const say = builtNews4(was, veiled, !!view0.story?.done.includes("c7"));
     if (!was || say) writeBuilt4(veiled);
-    if (say) setToast({ text: builtLine4(say), img: gameSize(`l:${say.ids[0]}`)?.src, go: { place: `plot:${say.ids[0]}` } });
+    if (say) setToast({ text: builtLine4(say), img: artOfKey4(`l:${say.ids[0]}`, "") || undefined, go: { place: `plot:${say.ids[0]}` } });
   }, [clear, view0, veiled, news, toast]);
   const toastPress = usePress4(() => {
     if (!toast?.go) return;
@@ -1984,7 +1989,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, [els.host]);
   /** 物語の目的地の印（メニューのボタン。島に行き先を持たない手順。VS-3-1） */
   const hudMark = mode === "near" && !sheet && !actionHidden ? hudAim(story, eatFull(story, view?.stamina)) : null;
-  const zoomBtn = useLookAround(scene, mode, tick, els, backToIsle);
+  const zoomBtn = useLookAround(scene, mode, tick, els, backToIsle, errand);
   /* 案内の帯は歩きながら押せる所に出るので、2本目の指でも効かせる */
   const askPress = usePress4(() => void askMe(), undefined);
   const actPress = usePress4(() => runAction.current(), backToIsle);
@@ -2006,7 +2011,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const door = claimed?.here && !led && shownAction.label === claimed.label ? [...geo.spots, ...spots].filter((s) => SPOT_ACT4[s.id] && reach(s) < 1).sort((a, b) => reach(a) - reach(b))[0]?.id : undefined;
     const place = door && Object.keys(SPOT4).find((k) => SPOT4[k] === door);
     const go = door ? spotAction(door) : null;
-    if (door && place && go && !go.lock) return { key: door, img: placeArt4(place) ?? undefined, word: PLACES4[place as keyof typeof PLACES4].name, label: go.label, run: go.run };
+    if (door && place && go && !go.lock) return { key: door, img: placeArt4(place) ?? undefined, word: dueAct4(door, due) ? "受け取る" : go.label === COOK_ON_ACT4 ? "料理の続き" : PLACES4[place as keyof typeof PLACES4].name, label: go.label, run: go.run };
     return null;
   })();
   const sidePress = usePress4(() => side?.run(), undefined);
@@ -2015,7 +2020,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   return (
     <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {toast && ready && (
-        <div className="play-band is-say" role="status" aria-live="polite">
+        <div className={toast.go ? "play-band is-say is-go" : "play-band is-say"} role="status" aria-live="polite">
           {toast.img === "" ? null : <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />}
           <p><Ph4 t={toast.text} /></p>
           {toast.go ? (
@@ -2127,8 +2132,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
  * 8d156adf（2026-12-15）で「鳥見の名残に見える」として外したが、仕様の決まりの無い外しだった。オーナー 2026-12-16 #384
  * 「望遠鏡機能がなくなった。戻して欲しい。ぜんたいがみえない」で戻した。絵は双眼鏡でなく望遠鏡（`TelescopeArt`）
  */
-function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"], tick: number, els: PlayProps["els"], after: () => void) {
+function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"], tick: number, els: PlayProps["els"], after: () => void, going: unknown) {
   const [zoom, setZoom] = useState<"big" | "small">("big");
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
   const flip = useCallback(() => {
     const next = zoom === "big" ? "small" : "big";
     setZoom(next);
@@ -2139,9 +2146,13 @@ function useLookAround(scene: { current: Scene | null }, mode: PlayProps["mode"]
     setZoom("big");
     scene.current?.setZoom("big", { instant: true });
   }, [mode, scene]);
+  /* 見わたしたまま「行き方」を頼んだら、歩く画面に戻す（引いたままだと「自動で歩く」が出ない） */
+  useEffect(() => {
+    if (!going || zoomRef.current === "big") return;
+    setZoom("big");
+    scene.current?.setZoom("big");
+  }, [going, scene]);
   /* 見わたしているあいだに描き手が作り直されたら、同じ引きに戻す（ボタンは「もどる」のまま、画面だけ寄りに戻っていた） */
-  const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
   useEffect(() => {
     if (zoomRef.current === "small") scene.current?.setZoom("small", { instant: true });
   }, [tick, scene]);

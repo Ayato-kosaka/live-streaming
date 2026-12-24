@@ -28,6 +28,7 @@ import { takeClaim4 } from "../../due4";
 import { now4 } from "../../clock4";
 import type { Body4, Res4 } from "../../api4";
 import { boostLine, boostOf } from "../../Boost";
+import { PickMark4 } from "../../ui/Target4";
 import { GotCard4 } from "../../ui/gotcard4";
 import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
@@ -201,7 +202,13 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
         <PickBar4
           art={photoOf(cur)}
           name={cur.name}
-          sub={cur.kind === "video" ? "動画" : "写真"}
+          sub={
+            <>
+              {cur.kind === "video" ? "動画" : "写真"}
+              {/* 選んだマスは本数の札が角に付くので、依頼と名所の印はここに出す */}
+              <PickMark4 inline p={pickOf4(view, "edit", cur.key)} />
+            </>
+          }
           count={<Count4x n={sel[cur.key]} min={0} max={most(cur.key, cur.n)} all={cur.n > 1} onChange={(n) => put(cur.key, n)} />}
           action={
             <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void add()}>

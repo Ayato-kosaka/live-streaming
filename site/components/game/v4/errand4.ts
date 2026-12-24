@@ -1,5 +1,5 @@
 /**
- * **用事: 物語の外から頼まれた1つを、終わるまで案内する。**（VU-43-2・記録 #435）
+ * **用事: 物語の外から頼まれた1つを、終わるまで案内する。**（VU-43-2・記録 #436）
  *
  * 「行き方」を押した人に、着くまで・数がそろうまで、同じ1つを指し続ける。前は、押した先へ道を1本引くだけだった:
  *
@@ -13,11 +13,13 @@
 
 import type { View4 } from "./api4";
 import { eatOf4, placeOf } from "./district";
+import { veiledOf4 } from "./built4";
 import { now4 } from "./clock4";
 import { askGoal4, askWait4, lackLine4, type Goal4 } from "./goal4";
 import { nameOfKey4 } from "./name4";
 import { SAY4, shortName4 } from "./say4";
 import { foodName4 } from "./screens/place/look4";
+import { cookOf4 } from "./screens/place/useStoves4";
 import { dailyLook4 } from "./screens/table4";
 
 /** 用事1つ */
@@ -34,6 +36,8 @@ export type ErrandNow4 = {
   goal: Goal4;
   /** 着いても終わらない（数がそろうまで、次の採れる所へ続ける） */
   stay: boolean;
+  /** 始めた途中（火にかけている）。施設の画面を閉じて島に出ても終わらない */
+  mid?: boolean;
   /** 帯の題・字・進み・補足 */
   title: string;
   text: string;
@@ -47,7 +51,7 @@ const have = (view: View4 | null, food: string) => view?.bag?.items.find((x) => 
 /** 行き先だけの用事の字（「レシピ屋へ行く」） */
 function goText(goal: Goal4): string {
   if (goal.place === "rest") return "ひと休みする";
-  if (goal.place === "gather") return "食材を採る";
+  if (goal.place === "gather") return "採集の場所へ行く";
   if (goal.place.startsWith("plot:")) return `${shortName4(nameOfKey4(`l:${goal.place.slice(5)}`, "名所"))}の布を外す`;
   return `${eatOf4(goal.place)?.name ?? placeOf(goal.place)?.name ?? "目的地"}へ行く`;
 }
@@ -74,12 +78,15 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
     return {
       goal: go.goal,
       stay: go.goal.place === "gather",
+      mid: t.type === "cook" && !!cookOf4(view)?.row.some((x) => x.play && !x.play.done && !x.play.failed && `d:${x.play.recipe}` === t.on),
       title: "デイリー依頼",
       text: look.what,
       n: t.need > 1 ? `${t.n}/${t.need}` : null,
-      hint: go.lack ? lackLine4(foodName4(go.lack.food, view.travel?.names?.foods), go.lack.n) : askWait4(view, look.key, now4())?.ready ? "受け取れます" : null,
+      hint: go.lack ? lackLine4(foodName4(go.lack.food, view.travel?.names?.foods), go.lack.n) : askWait4(view, t, now4())?.ready ? "受け取れます" : null,
     };
   }
+  /* 布を外したら、名所への用事は終わり */
+  if (view && e.goal.place.startsWith("plot:") && !veiledOf4(view).includes(e.goal.place.slice(5))) return null;
   const { want, then } = e.goal;
   if (!want) return { goal: e.goal, stay: false, title: "行き方", text: goText(e.goal), n: null, hint: null };
   const short = Object.entries(want).filter(([f, n]) => have(view, f) < n);

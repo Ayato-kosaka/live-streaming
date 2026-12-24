@@ -19,7 +19,7 @@ import { artOfKey4, canName4, nameOfKey4 } from "../name4";
 import { shortName4 } from "../say4";
 import type { Pick4 } from "../quest4";
 import { iconSrc4 } from "../screens/table4";
-import { bring4 } from "./sight4";
+import { settle4 } from "./sight4";
 import "./ui4.css";
 
 /** 写真の対象（お店の料理と、その動画） */
@@ -43,7 +43,7 @@ export function Target4({ k, size = 40, name = false, on = false }: { k: string;
 function Asked4() {
   const at = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    bring4(at.current?.closest("li")?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? null, "open");
+    return settle4(at.current?.closest("li")?.querySelector<HTMLElement>('[aria-pressed="true"]') ?? null);
   }, []);
   return <img ref={at} src={iconSrc4("daily")} alt="デイリー依頼の品" width={22} height={22} draggable={false} data-asked="1" />;
 }

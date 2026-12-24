@@ -84,7 +84,7 @@ const CONTROLS = [
   ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
   /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
   ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
-  ["ownroute", "route", "Isle4.tsx", "    route: (to) => routeTo(to, false),", "    route: routeTo,"],
+  ["ownroute", "route", "Isle4.tsx", "    route: (to) => (errandRef.current ? undefined : routeTo(to, false)),", "    route: routeTo,"],
   ["v3pet", "pet", "scene.ts", "  const walkerPets = !!opts.v4;", "  const walkerPets = true;"],
   ["badpet", "pet", "walkers.ts", "    ...(r.pet && WALK_PET.test(r.pet) ? { pet: r.pet } : {}),", "    ...(r.pet ? { pet: r.pet } : {}),"],
   ["nopick", "pet", "walkers.ts", "      ...(r.pet ? { pet: r.pet } : {}),\n    }));", "    }));"],
@@ -319,7 +319,7 @@ function routeLeg(src, { host }) {
     has(routeTo, "    routeWant.current = routeKeep.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
     has(isle, "        if (routeKeep.current) routeWant.current = routeKeep.current;\n", "描き手を作り直したとき、行き方の道を引き直していない"),
     /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
-    has(isle, "    route: (to) => routeTo(to, false),\n    routing: routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),
+    has(isle, "    route: (to) => (errandRef.current ? undefined : routeTo(to, false)),\n    routing: errand ? routing4({ id: \"errand\" }, true) : routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),
     has(isle, "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", "描き手の道に、だれが引いたかを付けていない"),
     has(isle, "if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });", "足す点の鍵が、待つ行き先の鍵（GOAL4）と違う"),
   );

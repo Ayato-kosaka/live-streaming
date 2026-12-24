@@ -386,13 +386,16 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   justify-content: flex-start;
   padding: 0;
 }
-.u4-notices.is-head > .u4-notice { min-width: 0; max-width: 100%; flex: 0 1 auto; padding: 3px 12px 3px 6px; gap: 6px; font-size: 14px; }
+.u4-notices.is-head > .u4-notice { min-width: 64px; max-width: 100%; flex: 0 1 auto; padding: 3px 12px 3px 6px; gap: 6px; font-size: 14px; }
 .u4-notices.is-head > .u4-notice:not(:has(> img)) { padding-left: 14px; }
-.u4-notices.is-head > .u4-notice.is-quest { flex: none; }
+.u4-notices.is-head > .u4-notice.u4-notice.is-quest { flex: none; padding: 3px 14px 3px 8px; }
 .u4-notices.is-head > .u4-notice > span { line-height: 1.25; }
 /* 名所の進みは、効いた名所の数だけ（ほかは絵） */
 .u4-notices.is-head .u4-quest:has(.is-hot) > li:not(.is-hot) b { display: none; }
 .u4-notices.is-head .u4-quest > li.is-hot { font-size: 15px; }
+/* 要る幅を測るあいだ（`notice.tsx` の `HeadNotices`）と、それでも入らないとき（数は先頭の名所だけ） */
+.u4-notices.is-head[data-fit="ask"] > .u4-notice { flex: none; }
+.u4-notices.is-head[data-fit="tight"] .u4-quest > li:nth-child(n + 2) b { display: none; }
 /* 「トマト +1」: 名前だけを省き、数は切らない */
 .u4-sum { display: flex; min-width: 0; gap: 0.3em; }
 .u4-sum > span:first-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }

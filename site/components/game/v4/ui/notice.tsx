@@ -119,8 +119,8 @@ function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: bool
 }
 
 /**
- * 全画面の知らせの置き場: **見出しの行の上**（「＜」の右から、コインの札の手前まで）。題だけに重なり、中身・札・決めるボタンには
- * 重ならない。前は決めるボタンのすぐ上で、できあがりの一言・ペットの「元気」の値・クイズの5つ目の選択肢を隠した（2026-12-23・記録 #435）
+ * 全画面の知らせの置き場: **見出しの行の上**（「＜」の右から、コインの札の手前まで。並んで入らないときだけコインの札の上も使う）。題だけに重なり、中身・札・決めるボタンには
+ * 重ならない。前は決めるボタンのすぐ上で、できあがりの一言・ペットの「元気」の値・クイズの5つ目の選択肢を隠した（2026-12-23・記録 #436）
  */
 function HeadNotices({ box, children }: { box: Element | null; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -134,12 +134,19 @@ function HeadNotices({ box, children }: { box: Element | null; children: ReactNo
       const keep = head.querySelector(".pl4-purse")?.getBoundingClientRect();
       /* 電波の1行が見出しの空きに入っていれば、その手前まで（`line4.tsx`） */
       const net = document.querySelector('.l4[data-at="board"] .l4-in > :not(:empty)')?.getBoundingClientRect();
-      const stops = [window.innerWidth - 8, keep?.width ? keep.left - 6 : Infinity, net?.width && net.top < h.bottom && net.bottom > h.top ? net.left - 6 : Infinity];
+      const far = Math.min(window.innerWidth - 8, net?.width && net.top < h.bottom && net.bottom > h.top ? net.left - 6 : Infinity);
       const left = Math.round((back?.right ?? 0) + 6);
+      /* 何枚か並んで入らなければ、消えるまでコインの札の上まで使い、まだ足りなければ名所の数を先頭だけにする（2枚目が細い線に潰れた） */
+      el.dataset.fit = "ask";
+      const need = [...el.children].reduce((n, c) => n + c.getBoundingClientRect().width + 6, -6);
+      const near = keep?.width ? Math.min(far, keep.left - 6) : far;
+      const right = need > near - left ? far : near;
+      if (need > right - left) el.dataset.fit = "tight";
+      else delete el.dataset.fit;
       el.style.setProperty("--u4-head-top", `${Math.round(h.top)}px`);
       el.style.setProperty("--u4-head-h", `${Math.round(h.height)}px`);
       el.style.setProperty("--u4-head-left", `${left}px`);
-      el.style.setProperty("--u4-head-w", `${Math.round(Math.min(...stops)) - left}px`);
+      el.style.setProperty("--u4-head-w", `${Math.round(right) - left}px`);
     };
     set();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(set);

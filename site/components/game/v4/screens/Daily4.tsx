@@ -62,7 +62,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
             const who = personOf(look.who);
             const go = t.done ? null : askGoal4(view, look);
             /* 荷物・仕上がりを待っているだけなら、あと何分かを言う。届いたら、ボタンが「受け取る」になる */
-            const wait = t.done ? null : askWait4(view, look.key, now);
+            const wait = t.done ? null : askWait4(view, t, now);
             const left = wait && !wait.ready ? waitLeft(wait.until, now) : null;
             return (
               <li key={t.id} className={t.done ? "dl5-card is-done" : "dl5-card"} data-type={t.type} data-on={t.on}>
@@ -88,7 +88,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                         {wait!.what} {left}
                       </small>
                     ) : wait ? (
-                      <small className="dl5-lack" data-wait="0">{look.key?.startsWith("t:") ? "荷物が届きました" : "仕上がりました"}</small>
+                      <small className="dl5-lack" data-wait="0">{t.type === "trip" ? "荷物が届きました" : "仕上がりました"}</small>
                     ) : null}
                   </span>
                   {go && onRoute ? (

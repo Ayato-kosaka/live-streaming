@@ -497,7 +497,7 @@ async function legs(edit = {}) {
       cook: ["Kitchen4.tsx", (v) => v.cook.recipes.map((r) => `d:${r.id}`), {}, (v) => v.cook.recipes.forEach((r) => (r.can = 1)), true],
       dine: ["Eatery4.tsx", (v) => v.gourmet.streets.flatMap((s) => s.seats.flatMap((x) => (x.free && x.dish ? [`o:${x.dish.id}`] : []))), {}, null, true],
       trip: ["Station4.tsx", (v) => v.travel.cities.filter((c) => c.open).map((c) => `t:${c.id}`), {}, null, true],
-      edit: ["EditRoom4.tsx", (v) => v.bag.items.filter((x) => /^[vf]:/.test(x.key)).map((x) => quest4.sourceKey4(x.key)), {}, null, false],
+      edit: ["EditRoom4.tsx", (v) => v.bag.items.filter((x) => /^[vf]:/.test(x.key)).map((x) => quest4.sourceKey4(x.key)), {}, null, "bar"],
       ...Object.fromEntries(["pet", "bath", "play", "trick", "walk", "feed"].map((care) => [care, ["PetHouse4.tsx", (v) => v.pet.pets.map((p) => `p:${p.id}`), { type: "pet", care }, null, null]])),
     };
     /* 子が2匹いる人（1匹だけだと、どの子を開いても当たる） */
@@ -516,10 +516,10 @@ async function legs(edit = {}) {
       for (const key of keys) {
         const v = only1(life, { type: kind, on: key, ...extra }, (x) => (mod?.(x), (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [key], shot: null })))));
         const html = el(C, { view: v, ...placeProps, street: null, depart: () => ({ answer: none }) });
-        const items = html.split(/<li\b/).filter((x) => x.includes('data-asked="1"'));
+        const items = html.split(opens === "bar" ? /<div class="pl4-pick/ : /<li\b/).filter((x) => x.includes('data-asked="1"'));
         if (!html.includes('data-asked="1"')) return `${file}: 依頼の ${key} に印が付かない`;
         if (!extra.type && !items.some((x) => x.includes(`data-key="l:${v.coop.plots[0].id}"`))) return `${file}: ${key} に、効く名所の印が付かない`;
-        if (opens && !items.some((x) => x.includes('aria-pressed="true"'))) return `${file}: 依頼の ${key} と違う品を選んだ形で開く`;
+        if (opens === true && !items.some((x) => x.includes('aria-pressed="true"'))) return `${file}: 依頼の ${key} と違う品を選んだ形で開く`;
         if (extra.type && !html.includes(`>${name4.nameOfKey4(key)}</h3>`)) return `${file}: 依頼の子（${key}）でない子を開く`;
       }
     }
@@ -556,7 +556,7 @@ async function legs(edit = {}) {
     const level = el(Level4, { view: full, at: null, onBack() {}, onNow() {}, now: { text: "x" }, opened: none, onQuest() {} });
     if (!level.includes("lv5-quest")) return "島民レベルに、建てている名所への入口が無い";
     if (!textOf(join(V4, "Isle4.tsx"), edit).includes("onQuest={openQuest}")) return "島民レベルの入口が、名所の板に繋がっていない";
-    if (!textOf(join(V4, "ui", "notice.tsx"), edit).includes("onOpen={onQuest}")) return "「+25」の知らせを押しても、名所の板が開かない";
+    if (!textOf(join(V4, "ui", "notice.tsx"), edit).includes("(onEnd(n.id), onQuest())")) return "「+25」の知らせを押しても、名所の板が開かない";
   });
   leg("figs", () => {
     /* 遊び方の図は画なので、`play_figs.mjs` が焼くときに控えた字で見る。画面の言い方を変えたら、図も焼き直す */

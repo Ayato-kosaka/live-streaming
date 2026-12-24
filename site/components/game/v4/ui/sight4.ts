@@ -5,7 +5,7 @@
  *
  * 見えていれば動かさない。**待っている人の返事が要るもの**（調理中のコンロ・合図・できた料理）が画面にあるあいだは、開いたときの
  * 送りをしない: 置く側が `data-hold4` を付ける。台所で調理中に開き直すと、下の並びの依頼の品まで送られ、押すコンロが画面の外で
- * 光って、そのままこげた（2026-12-23・記録 #435）。
+ * 光って、そのままこげた（2026-12-23・記録 #436）。
  */
 
 /** 並びの下の端の、薄く消える帯の高さ（ここに掛かるものは見えない。px） */
@@ -52,4 +52,30 @@ export function bring4(el: HTMLElement | null, how: "open" | "call"): void {
   const over = foot && foot.left < one.right && foot.right > one.left;
   const by = shift4(one, { top: view.top, bottom: over ? Math.min(view.bottom, foot.top + SEEN_PAD4) : view.bottom }, how === "call" ? "top" : "center");
   if (by) box.scrollTop += by;
+}
+
+/** 開いたあと、絵が届いて並びの背が変わるのを見ている長さ（ミリ秒） */
+const SETTLE_MS = 2500;
+
+/**
+ * 開いたときの送り。絵が届いて背が伸びると、送った先からずれるので、少しのあいだ追いかける（本人が触ったら、すぐやめる）。
+ * @param el 見せたいもの
+ * @return やめる口
+ */
+export function settle4(el: HTMLElement | null): () => void {
+  bring4(el, "open");
+  const box = el && boxOf4(el);
+  if (!el || !box) return () => {};
+  const again = () => bring4(el, "open");
+  const touch = ["pointerdown", "wheel", "keydown"] as const;
+  const stop = () => {
+    box.removeEventListener("load", again, true);
+    window.clearTimeout(id);
+    touch.forEach((t) => window.removeEventListener(t, stop, true));
+  };
+  const id = window.setTimeout(stop, SETTLE_MS);
+  /* 絵の `load` は上へ伝わらないので、下りの道で拾う */
+  box.addEventListener("load", again, true);
+  touch.forEach((t) => window.addEventListener(t, stop, true));
+  return stop;
 }

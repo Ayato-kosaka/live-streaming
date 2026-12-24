@@ -597,7 +597,7 @@ function check(m, text) {
     const isle = stripComments(text["Isle4.tsx"]);
     const goal = stripComments(text["goal4.ts"]);
     ok("need", isle.includes("nowRef.current(viewRef.current)") && leadTs.includes("need: needFoods(l.short) });"), "島の画面の「いまやること」が、要る食材を目的地の判断に渡さない");
-    ok("need", goal.includes("const need = goal.foods ?? (view ? needFoods(shortNow(view, cookOf4(view))) : []);") && goal.includes("pos.x, pos.y, need)") && isle.includes("goalWay4(goal, "), "行き方の「採集の場所」が、要る食材を渡さない");
+    ok("need", goal.includes("const need = goal.foods ?? (view ? needFoods(shortNow(view, cookOf4(view))) : []);") && goal.includes("pos.x, pos.y, need)") && isle.includes("goalWay4(job.goal, viewRef.current, posRef.current)"), "行き方の「採集の場所」が、要る食材を渡さない");
   }
 
   /* 7. veil */

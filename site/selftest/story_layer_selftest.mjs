@@ -150,7 +150,7 @@ const CONTROLS = [
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
   /* 思い出・3択など、どこでもできる物語の手順が、遊び場の前でも施設のボタンを取る（レシピ屋の前で「思い出を見る」。2026-12-20） */
-  ["isle-order", "isle", "v4/story/aim.ts", "return c.here ?? asked ?? c.folk ?? c.spot ?? c.anywhere ?? null;", "return c.here ?? asked ?? c.folk ?? c.anywhere ?? c.spot ?? null;"],
+  ["isle-order", "isle", "v4/story/aim.ts", "?? c.folk ?? c.spot ?? c.anywhere ?? null;", "?? c.folk ?? c.anywhere ?? c.spot ?? null;"],
   /* 物語の求める操作が別の遊び場でも先に出す（料理の回数のあいだ、レシピ屋の前で「トマトを拾う」が先に出て店に入れない。2026-12-20） */
   ["isle-asked", "isle", "v4/story/aim.ts", "const asked = c.spot !== null && !c.askedIsSpot ? null : c.asked;", "const asked = c.asked;"],
   /* 料理の回数の手順のあいだ、台所と乗り場のほかの施設・島の外へ出るボタンを出さない（前の isleActFits。レシピ屋に入れない。2026-12-20） */
@@ -160,7 +160,7 @@ const CONTROLS = [
   /* 物語の層に「遊び場の前」を見せない（前の focus の絞り） */
   ["isle-focus", "isle", "Isle4.tsx", "    focus,\n    board: sheet", "    focus: story ? null : focus,\n    board: sheet"],
   /* 物語の手順のあいだ、住人の「話す」を出さない（チュートリアル中に住人と話せない。#384） */
-  ["isle-folk", "isle", "v4/story/aim.ts", "return c.here ?? asked ?? c.folk ?? c.spot", "return c.here ?? asked ?? c.spot"],
+  ["isle-folk", "isle", "v4/story/aim.ts", "c.here ?? asked ?? c.folk ?? c.spot", "c.here ?? asked ?? c.spot"],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
   /* 住人が話せる近さから出た瞬間に「話す」を消す */
@@ -174,11 +174,11 @@ const CONTROLS = [
   /* 第1話の「拾う」で、揺する所も物語の求める操作に数える（決めるボタンの先が帯と違う） */
   ["asks-kind", "asks", "v4/story/aim.ts", 'return act.kind === "gather" && act.point === st.step.slice("k77:".length);', 'return act.kind === "gather";'],
   /* 物語の手順が求める島の操作より、近くの住人の「話す」を先に出す */
-  ["asks-order", "asks", "v4/story/aim.ts", "return c.here ?? asked ?? c.folk ??", "return c.here ?? c.folk ?? asked ??"],
+  ["asks-order", "asks", "v4/story/aim.ts", "c.here ?? asked ?? c.folk ??", "c.here ?? c.folk ?? asked ??"],
   /* 描き手が住人のほうを向いているあいだ（遊び場の向きが無い）は、求める遊び場を引かない */
   ["asks-focus", "asks", "Isle4.tsx", '      take(sp.id, q(sp.x, sp.y, sp.id === "kitchen" ? REACH_KITCHEN : SPOT_REACH));\n', ""],
   /* 物語の相手と話す手順の借りるボタンを、住人の「話す」・求める島の操作より後に出す（相手が先生でも消える） */
-  ["partner-first", "partner", "v4/story/aim.ts", "return c.here ?? asked ??", "return asked ?? c.folk ?? c.here ??"],
+  ["partner-first", "partner", "v4/story/aim.ts", "c.here ?? asked ??", "asked ?? c.folk ?? c.here ??"],
   /* 相手のそばに着いた（足あとを消した）あと、`ARRIVE` の外へ少し出ると「（名前）と話す」も足あとも出ない */
   ["partner-arrived", "partner", "Layer4.tsx", "wantOf(storyLed, hereTalk)", "wantOf(storyLed, here)"],
 ];

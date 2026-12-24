@@ -135,23 +135,23 @@ export function askGoal4(view: View4, look: { key: string | null; place: string 
  * **依頼が、時間を待っているだけか。**（旅の荷物・編集中のショート）出かけたあとも依頼は 0/1 のままなので、カードと案内が
  * 「行き方」としか言わないと、乗り場へ行っても何もできない（遊んだ点検 2026-12-23）。あと何分かを言い、届いたら「受け取る」を言う。
  * @param view くらし
- * @param key 依頼の対象の鍵（`t:<街>`・素材）
+ * @param t 依頼（編集は、もとの料理・名所を名指す。`o:`・`l:`）
  * @param now いま
  * @return `until` 受け取れる時刻・`what` 何を待つか・`ready` もう受け取れる（待ちが無ければ null）
  */
-export function askWait4(view: View4, key: string | null, now: number): { until: number; what: string; ready: boolean } | null {
-  if (!key) return null;
-  if (key.startsWith("t:")) {
+export function askWait4(view: View4, { type, on }: { type: string; on?: string }, now: number): { until: number; what: string; ready: boolean } | null {
+  if (!on) return null;
+  if (type === "trip") {
     const t = view.travel;
-    const mine = t?.trips.find((x) => x.city === key.slice(2));
+    const mine = t?.trips.find((x) => x.city === on.slice(2));
     /* 行く街の荷物でなくても、枠がふさがっていれば、先に届くのを待つ */
     const block = !mine && t && t.trips.length >= t.slots ? [...t.trips].sort((a, b) => a.endsAt - b.endsAt)[0] : null;
     const x = mine ?? block;
     return x ? { until: x.endsAt, what: mine ? "荷物が届くまで" : "ほかの旅の荷物が届くまで", ready: x.ready || x.endsAt <= now } : null;
   }
-  const e = /^[vf]:/.test(key) ? editRoomOf(view) : null;
+  const e = type === "edit" ? editRoomOf(view) : null;
   if (!e) return null;
-  if (e.done.items.some((x) => sourceKey4(x.key) === key)) return { until: now, what: "仕上がるまで", ready: true };
-  const b = e.busy.filter((x) => sourceKey4(x.key) === key).sort((x, y) => x.endsAt - y.endsAt)[0];
+  if (e.done.items.some((x) => sourceKey4(x.key) === on)) return { until: now, what: "仕上がるまで", ready: true };
+  const b = e.busy.filter((x) => sourceKey4(x.key) === on).sort((x, y) => x.endsAt - y.endsAt)[0];
   return b ? { until: b.endsAt, what: "仕上がるまで", ready: b.endsAt <= now } : null;
 }
