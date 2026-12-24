@@ -24,8 +24,11 @@
  * - **VS-25 「開く」の手順**（`open4.ts`）: 図鑑・島民レベル・今日のデイリー・売店のアプリの棚を開いたとき、
  *   **いまの手順がその手順のときだけ1回**送る（2回目は送らない。届かなかったときだけ送り直す）。
  *   画面がその名前で送っていて、名前が物語の骨組み（`lib/game/v4/story.js` の `STORY`）に在る
- * - **V-X04-1 運営の定数のページ**（`rules4.ts`）: 写し（`k4.gen.ts`）の K を全部、1回ずつ載せる・載せた
- *   島民レベルの式が口（`lib/game/v4/level.js`）と同じ数を出す・写しが正（`tools/game/v4sim/k.mjs`）と同じ
+ * - **V-X04-1 「ゲームの仕様」のページ**（`rules4.ts`・`rulesPage4.ts`・`Rules4.tsx`・関所 `GameRulesGate.tsx`）:
+ *   写し（`k4.gen.ts`）の K を全部、1回ずつ載せる・表に出していない K と欄が「まだ表にしていない数」に出る・
+ *   一覧（素材・料理・行き先・珍品・店の料理・名所・ペット・アプリ）が1件も欠けない・確率の合計が 100%・
+ *   載せた島民レベルの式とジュエル・広告の要る数が口と同じ・表の字に K の番号・欄の英語の名前・内輪の言い方が無い・
+ *   数を字に書いていない・写し2つ（K と一覧）が正と同じ・オーナーのほかには何も出さず、表の束も降ろさない
  *
  * 画面の側の .ts は TS のまま読む（Node の型の取り除き。`game_v4_district_selftest.mjs` と同じ読み方）。
  *
@@ -41,6 +44,7 @@ import {register} from "node:module";
 import {tmpdir} from "node:os";
 import {basename, join} from "node:path";
 import {pathToFileURL} from "node:url";
+import {codeOnly, stringsIn} from "../../tools/sprites/tsread.mjs";
 import {REPO, blind, build, load, runAll} from "./game_harness.mjs";
 
 build();
@@ -92,6 +96,8 @@ let HELP;
 let OPEN;
 let PLAY4;
 let RULES;
+let RPAGE;
+let BOOK4;
 let SITE_K;
 let K4;
 try {
@@ -99,6 +105,8 @@ try {
   OPEN = await import(pathToFileURL(join(V4, "open4.ts")).href);
   PLAY4 = await import(pathToFileURL(join(V4, "play4.ts")).href);
   RULES = await import(pathToFileURL(join(V4, "rules4.ts")).href);
+  RPAGE = await import(pathToFileURL(join(V4, "rulesPage4.ts")).href);
+  BOOK4 = (await import(pathToFileURL(join(V4, "book4.gen.ts")).href)).BOOK4;
   SITE_K = await import(pathToFileURL(join(V4, "k.ts")).href);
   K4 = (await import(pathToFileURL(join(V4, "k4.gen.ts")).href)).K4;
 } catch (e) {
@@ -109,8 +117,26 @@ const holder = {};
 const LEVEL = load("game/v4/level", {holder});
 const STORY = load("game/v4/story", {holder}).STORY;
 const K = load("game/v4/k.gen", {holder}).K;
+const BOOST = load("game/v4/boost", {holder});
 
 const read = (rel) => readFileSync(join(REPO, rel), "utf8");
+
+/** 写しの道具の `--check` の終了コード（同じ引数の答えは覚える。対照の1本ごとに回し直すと、箱が混むと2分を超える） */
+const checkSaid = new Map();
+function checkOf(tool, env) {
+  const key = `${tool} ${JSON.stringify(env)}`;
+  if (!checkSaid.has(key)) {
+    let code = 0;
+    try {
+      execFileSync(process.execPath, [join(REPO, "functions/tools", tool), "--check"],
+        {cwd: REPO, stdio: "ignore", env: {...process.env, ...env}});
+    } catch (err) {
+      code = err.status ?? -1;
+    }
+    checkSaid.set(key, code);
+  }
+  return checkSaid.get(key);
+}
 
 /* ================================================================ 物差し */
 
@@ -515,13 +541,124 @@ const checks = [
     key: "r-copy",
     name: "X04-1 写し: 面が読む K の写し（k4.gen.ts）が、正（k.mjs）と同じ（v4k.mjs --check）",
     run: (e) => {
-      try {
-        execFileSync(process.execPath, [join(REPO, "functions/tools/v4k.mjs"), "--check"],
-          {cwd: REPO, stdio: "ignore", env: {...process.env, ...e.v4kEnv}});
-        return true;
-      } catch (err) {
-        return `v4k.mjs --check が ${err.status ?? "?"} で終わった`;
+      const code = checkOf("v4k.mjs", e.v4kEnv);
+      return code === 0 ? true : `v4k.mjs --check が ${code} で終わった（node functions/tools/v4k.mjs --write）`;
+    },
+  },
+  {
+    key: "r-book",
+    name: "X04-1 写し: 面が読む一覧の写し（book4.gen.ts）が、口の表と関数と同じ（v4book.mjs --check）",
+    run: (e) => {
+      const code = checkOf("v4book.mjs", e.v4bookEnv);
+      return code === 0 ? true : `v4book.mjs --check が ${code} で終わった（node functions/tools/v4book.mjs --write）`;
+    },
+  },
+  {
+    key: "r-loose",
+    name: "X04-1 載せもれ: いまの K は全部の欄が表に在り、知らない K と知らない欄は「まだ表にしていない数」に出る",
+    run: (e) => {
+      const now = e.rules.loose4(e.k4);
+      if (now.length) return `表にしていない数が ${now.length} 件: ${now.map((x) => `${x.id} ${x.key ?? ""}`).join("・")}`;
+      const v = e.k4["K-02"];
+      const more = {...e.k4, "K-02": {...v, value: {...v.value, newKey: 1}}, "K-999": {...v, what: "新しい K"}};
+      const got = e.rpage.page4(more, e.book).loose.map((x) => `${x.id}:${x.key ?? "*"}`).sort().join();
+      if (got !== "K-02:newKey,K-999:*") return `足した K-02 の newKey と K-999 のうち、出たのは「${got || "無し"}」`;
+      return /loose\.map\(/.test(e.rulesTsx) ? true : "画面（Rules4.tsx）が loose を並べていない";
+    },
+  },
+  {
+    key: "r-lists",
+    name: "X04-1 一覧: 素材・料理・行き先・乗り物・珍品・店の料理・名所・ペット・アプリが、表に1件も欠けずに載る",
+    run: (e) => {
+      const p = e.rpage.page4(e.k4, e.book);
+      const cells = (id) => {
+        const t = p.chapters.flatMap((c) => c.tables).find((x) => x.id === id);
+        return t ? t.rows.map((row) => row[0]?.item?.t) : null;
+      };
+      const want = {
+        foods: e.book0.foods, recipes: e.book0.dishes, "dish-price": e.book0.dishes, cities: e.book0.cities, rides: e.book0.rides,
+        rares: e.book0.cities.flatMap((c) => c.rares), meals: e.book0.meals, marks: e.book0.landmarks, plots: e.book0.landmarks,
+        pets: e.book0.pets, apps: e.book0.apps,
+      };
+      for (const [id, xs] of Object.entries(want)) {
+        const got = cells(id);
+        if (!got) return `表 ${id} が無い`;
+        const miss = xs.filter((x) => !got.includes(x.name));
+        if (!xs.length || miss.length) return `表 ${id} に無い: ${miss.map((x) => x.name).join("・") || "（写しが空）"}`;
       }
+      const empty = p.chapters.filter((c) => !c.tables.length || c.tables.some((t) => !t.rows.length || t.rows.some((row) => row.length !== t.cols.length)));
+      return empty.length ? `表が無い・行と欄の数が合わない章: ${empty.map((c) => c.title).join("・")}` : true;
+    },
+  },
+  {
+    key: "r-sum",
+    name: "X04-1 確率: 採れる場所・荷物・珍品・席・料理の星・名所・写真の星の表が、合計 100% になる",
+    run: (e) => {
+      const tables = e.rpage.page4(e.k4, e.book).chapters.flatMap((c) => c.tables);
+      const need = ["pick", "shake", "rare-rate", "cards", "cook-stars", "marks", "shot", "shot-best", ...e.book.streets.map((s) => `street-${s.id}`)];
+      for (const id of need) if (!tables.find((t) => t.id === id)?.sum) return `表 ${id} に合計が無い`;
+      for (const t of tables.filter((x) => x.sum)) {
+        const got = e.rpage.sums4(t).filter((x) => x !== null);
+        if (!got.length) return `表 ${t.id} の合計が1つも出ない`;
+        const bad = got.find((x) => Math.abs(x - 1) > 1e-6);
+        if (bad !== undefined) return `「${t.title}」の合計が ${(bad * 100).toFixed(4)}%`;
+      }
+      return /sums4\(/.test(e.rulesTsx) ? true : "画面（Rules4.tsx）が合計を出していない";
+    },
+  },
+  {
+    key: "r-fast",
+    name: "X04-1 時間短縮: 乗り物と編集ごとのジュエルの数・円・広告の回数が、口の数えかた（boost.ts）と同じで、K を変えると付いてくる",
+    run: (e) => {
+      const table = (k) => e.rpage.page4(k, e.book).chapters.flatMap((c) => c.tables).find((t) => t.id === "fast");
+      for (const [t, min, jewels, yen, ads] of table(e.k4).rows) {
+        const ms = min.sec * 1000;
+        const want = BOOST.jewelCost4(ms);
+        if (jewels.n !== want) return `${t}: ジュエル ${jewels.n} 個 / 口 ${want} 個`;
+        if (yen.n !== want * e.book.jewel.yen) return `${t}: ¥${yen.n} / ${want} 個ぶんは ¥${want * e.book.jewel.yen}`;
+        if (ads.n !== Math.ceil(ms / BOOST.adMs4())) return `${t}: 広告 ${ads.n} 回 / 口 ${Math.ceil(ms / BOOST.adMs4())} 回`;
+      }
+      if (table(e.k4).rows.length !== e.book.rides.length + 2) return "乗り物の数＋編集2行になっていない";
+      const k65 = e.k4["K-65"];
+      const twice = table({...e.k4, "K-65": {...k65, value: {...k65.value, jewelMin: k65.value.jewelMin * 2}}});
+      const long = twice.rows.length - 3;
+      const now = table(e.k4).rows[long][2].n;
+      return twice.rows[long][2].n === Math.ceil(now / 2) ? true : `1つで早まる時間を倍にしても、要る数が ${now} → ${twice.rows[long][2].n}`;
+    },
+  },
+  {
+    key: "r-words",
+    name: "X04-1 字: 早見表・章・表に、K の番号・欄の英語の名前・版の言い方・名前の無い鍵が無く、数を字に書いていない",
+    run: (e) => {
+      const p = e.rpage.page4(e.k4, e.book);
+      const say = [
+        ...p.quick.flatMap((q) => [q.t, q.v]),
+        ...p.chapters.flatMap((c) => [c.title, c.claim, ...c.states.flatMap((s) => [s.t, s.why]),
+          ...c.tables.flatMap((t) => [t.title, t.note ?? "", ...t.cols.flatMap((x) => [x.t, x.u ?? ""]), ...t.rows.flatMap((row) => row.map(e.rpage.text4))])]),
+      ];
+      if (say.length < 500) return `読めた字が ${say.length} 個しか無い`;
+      for (const s of say) {
+        const m = s.match(/K-\d+|V-[A-Z]\d+|Ver\.?\s*\d|いまの版|前の版|旧版|版を|名前がまだ無い|undefined|NaN|Infinity/);
+        if (m) return `「${s.slice(0, 40)}」に ${m[0]}`;
+        const en = s.replace(/FlixBus|Stripe|Doneru|Lv(?=\d)/g, "").match(/[A-Za-z]{2,}/);
+        if (en) return `「${s.slice(0, 40)}」に英語の字 ${en[0]}`;
+      }
+      /* 数を字に書いていないか（「1日」「1回」のような単位の 1 はよい。差し込みは外して見る） */
+      const typed = [...stringsIn(e.rpageTs), ...e.rules.RULES4_CHAPTERS.flatMap((c) => [c.title, c.claim])].map((s) => s.replace(/\$\{[^{}]*\}/g, "")).filter((s) => /[ぁ-んァ-ヶ一-龠]/.test(s) && /[2-9０-９]|\d\d/.test(s));
+      return typed.length ? `字に数を書いた: 「${typed[0].slice(0, 60)}」` : true;
+    },
+  },
+  {
+    key: "r-gate",
+    name: "X04-1 関所: オーナーと分かってから表の束を降ろし、ほかの人には何も出さない。索引に出さない。出す版は1つだけ",
+    run: (e) => {
+      const gate = codeOnly(e.gateTsx);
+      if (!/return useOwner\(\) \? <Rules4 \/> : null;/.test(gate)) return "関所が「オーナーなら表、ほかは無し」になっていない";
+      const stat = e.gateTsx.split("\n").filter((l) => /^import /.test(l) && /Rules4|rulesPage4|gen"|content\//.test(l));
+      if (stat.length || !/dynamic\(\(\) => import\("@\/components\/game\/v4\/Rules4"\), \{ ssr: false \}\)/.test(e.gateTsx)) return "表の束を先に読み込んでいる";
+      if (/Rules4|rulesPage4/.test(codeOnly(e.rulesPageTsx))) return "面の器（page.tsx）が表を直接読み込んでいる";
+      if (!/robots: \{ index: false, follow: false \}/.test(codeOnly(e.rulesPageTsx))) return "noindex が無い";
+      return /tablist|VERSIONS/.test(gate) ? "版の札が残っている" : true;
     },
   },
 ];
@@ -580,6 +717,16 @@ const STALE = (() => {
   return file;
 })();
 
+/** 一覧の写しを1か所だけ古くした置き場（v4book.mjs の V4BOOK_OUT に渡す） */
+const STALE_BOOK = (() => {
+  const file = join(TMP, "book4.stale.ts");
+  const from = JSON.stringify(BOOK4.apps[0]);
+  const src = read("site/components/game/v4/book4.gen.ts");
+  if (src.split(from).length !== 2) blind(`古い一覧の写しを作れない（${from} が写しに1か所で無い）`);
+  writeFileSync(file, src.replace(from, JSON.stringify({...BOOK4.apps[0], price: BOOK4.apps[0].price + 1})));
+  return file;
+})();
+
 const clone = (v) => structuredClone(v);
 const patched = new Map();
 /**
@@ -622,6 +769,15 @@ async function envOf(patches) {
     level: LEVEL,
     starCap: clone(SITE_K.STAR_CAP),
     v4kEnv: {},
+    v4bookEnv: {},
+    rpage: RPAGE,
+    book: clone(BOOK4),
+    /* 一覧が欠けていないかは、崩していない写しと比べる */
+    book0: BOOK4,
+    rpageTs: V4SRC["rulesPage4.ts"],
+    rulesTsx: V4SRC["Rules4.tsx"],
+    gateTsx: read("site/components/me/GameRulesGate.tsx"),
+    rulesPageTsx: read("site/app/me/game-rules/page.tsx"),
   };
   const viaPatch = async (file, pairs) => {
     if (!patched.has(patches.tag)) patched.set(patches.tag, await importPatched(file, pairs));
@@ -726,6 +882,25 @@ async function envOf(patches) {
       break;
     case "r-star": env.starCap[0][1] += 1; break;
     case "r-copy": env.v4kEnv = {V4K_SITE_OUT: STALE}; break;
+    case "r-book": env.v4bookEnv = {V4BOOK_OUT: STALE_BOOK}; break;
+    case "r-loose":
+      env.rules = await viaPatch(join(V4, "rules4.ts"), [['"K-65": ["adMin", "jewelMin", "adPerDay"]', '"K-65": ["adMin", "jewelMin"]']]);
+      break;
+    case "r-blind": env.rulesTsx = env.rulesTsx.replace("loose.map(", "[].map("); break;
+    case "r-lists": env.book.dishes.pop(); break;
+    case "r-sum": env.book.cookStars[4][0] += 0.01; break;
+    case "r-nosum": env.rulesTsx = env.rulesTsx.replaceAll("sums4(", "nosum("); break;
+    case "r-fast":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["Math.ceil(min / skip.jewelMin)", "Math.floor(min / skip.jewelMin)"]]);
+      break;
+    case "r-key": env.book.cares[0].id = "brush"; break;
+    case "r-ver":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [['title: "趣味のレベルの表"', 'title: "趣味のレベルの表（Ver.4）"']]);
+      break;
+    case "r-typed": env.rpageTs += '\nconst extra = "ジュエルは180日で消える";\n'; break;
+    case "r-gate": env.gateTsx = env.gateTsx.replace("useOwner() ? <Rules4 /> : null", "<Rules4 />"); break;
+    case "r-eager": env.gateTsx = `import Rules from "@/components/game/v4/Rules4";\n${env.gateTsx}`; break;
+    case "r-index": env.rulesPageTsx = env.rulesPageTsx.replace("index: false", "index: true"); break;
     default: break;
   }
   return env;
@@ -778,6 +953,19 @@ const breaks = {
   "r-need": {why: "表の先の伸びを1つ多くした", red: [C["r-formula"]]},
   "r-star": {why: "画面の星の上限の1段目を1つ上げた", red: [C["r-formula"]]},
   "r-copy": {why: "K-02 の base だけ古い写しを --check に渡した", red: [C["r-copy"]]},
+  "r-book": {why: "アプリの値段を1つだけ古くした一覧の写しを --check に渡した", red: [C["r-book"]]},
+  "r-loose": {why: "広告の1日の回数を、表に出した欄の名簿から外した", red: [C["r-loose"]]},
+  "r-blind": {why: "画面が「まだ表にしていない数」を並べない", red: [C["r-loose"]]},
+  "r-lists": {why: "料理を1品、一覧から落とした", red: [C["r-lists"]]},
+  "r-sum": {why: "クッキングのレベル5の星1の確率を 1% 増やした", red: [C["r-sum"]]},
+  "r-nosum": {why: "画面が合計を足さない", red: [C["r-sum"]]},
+  "r-fast": {why: "ジュエルの数を切り捨てで数えた", red: [C["r-fast"]]},
+  "r-key": {why: "世話に、名前の無い鍵（brush）が増えた", red: [C["r-words"]]},
+  "r-ver": {why: "表の見出しに「Ver.4」と書いた", red: [C["r-words"]]},
+  "r-typed": {why: "ジュエルの日数を字に書いた", red: [C["r-words"]]},
+  "r-gate": {why: "オーナーでなくても表を出す", red: [C["r-gate"]]},
+  "r-eager": {why: "関所が表の束を先に読み込む", red: [C["r-gate"]]},
+  "r-index": {why: "面を索引に出す", red: [C["r-gate"]]},
 };
 for (const [tag, b] of Object.entries(breaks)) b.patches = {tag};
 

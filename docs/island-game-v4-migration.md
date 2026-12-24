@@ -513,7 +513,8 @@
 | 置き場 | 持つもの | 条・表 |
 | --- | --- | --- |
 | `functions/src/game/v4/shape.ts` | 版の番号・置き場の名前・目印の読み方（読めなければ `stop`）・表1-3〜1-8 の型。firebase の部品を読まない | VM-1・VM-4・VM-7・VM-8・表1-2〜1-8 |
-| `functions/src/game/v4/k.gen.ts`・`site/components/game/v4/k4.gen.ts` | K の値の写し。正本は `tools/game/v4sim/k.mjs` で、`node functions/tools/v4k.mjs --write` で2か所に写す（`--check` でずれを見る）。画面の側の写しは、運営の定数のページ（V-X04-1）が読む | 6.4・V-X04-1 |
+| `functions/src/game/v4/k.gen.ts`・`site/components/game/v4/k4.gen.ts` | K の値の写し。正本は `tools/game/v4sim/k.mjs` で、`node functions/tools/v4k.mjs --write` で2か所に写す（`--check` でずれを見る）。画面の側の写しは、ゲームの仕様のページ（V-X04-1）が読む | 6.4・V-X04-1 |
+| `site/components/game/v4/book4.gen.ts` | ゲームの仕様のページ（V-X04-1）に出す一覧と、式で計算した数の写し。正本は `functions/src/game/v4/` の表と関数で、`node functions/tools/v4book.mjs --write` が写す（`v4k.mjs --write` の終わりにも走る。`--check` でずれを見る） | V-X04-1 |
 | `functions/src/game/v4/catalog.ts` | Ver.4 の一覧と対応表（既定は同じ id）・K-62 と K-51 の写しの式・K-60 の計画と K-67 の振り替え先 | VM-13・VM-14・VM-22・VM-26 |
 | `functions/src/game/v4/migrate.ts` | 表2-1 の57行・人／島／出品の変換・戻し・後片付け・読めない鍵の数え・表4-2 の数えと突き合わせ。**置き場も時計も読まない純粋な関数** | 2章・VM-35・VM-36・表4-2 |
 | `functions/src/game/v4/store.ts` | 読み書き。書類ごとの取引で読み直して変換し直す。書く形は目印が `stop` で読めるときだけ。実行の記録には件数と合否だけ | VM-32〜VM-36 |

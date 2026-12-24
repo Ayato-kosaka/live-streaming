@@ -119,7 +119,7 @@ const MARK_BASE = {
   /** 管理の定数の面 */
   adminPath: "/me/game-rules.html",
   adminLink: 'a[href*="game-rules"]',
-  adminBody: ".gr, table, input, select, textarea",
+  adminBody: ".r4, table, input, select, textarea",
   /** 使う人が「？」と思う言い方（decisions2 0-4・1-9） */
   badWords: ["持たせる", "つながる", "予定地"],
 };
@@ -1068,23 +1068,31 @@ async function checkAdmin(browser, f) {
     await sleep(1500);
     const body = await page.evaluate((s) => document.querySelectorAll(s).length, MARK.adminBody);
     const main = await page.evaluate(() => (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").trim());
+    /* 面が横に動かないか・確率の合計が 100% からずれていないか・表が章の数だけ在るか（V-X04-1） */
+    const fit = await page.evaluate(() => ({
+      over: document.documentElement.scrollWidth - window.innerWidth,
+      bad: document.querySelectorAll(".r4-bad, .r4-warn").length,
+      chapters: document.querySelectorAll(".r4-ch .r4-cards").length,
+      tables: document.querySelectorAll(".r4-t").length,
+    }));
     if (owner) await shot(page, f, "admin-owner");
     await page.goto(`${BASE}/play.html`, { waitUntil: "load" }).catch(() => {});
     await sleep(1200);
     const link = await page.evaluate((s) => document.querySelectorAll(s).length, MARK.adminLink);
     await ctx.close();
-    return { status, body, main, link };
+    return { status, body, main, link, fit };
   };
   const g = await look(false);
   if (g.status === 404) return row("admin", f.key, TODO, `${MARK.adminPath} が無い（404）`);
   const o = asOwner ? await look(true) : null;
   const guestQuiet = g.body === 0;
-  const ok = guestQuiet && g.link === 0 && !!o && o.body > 0 && o.link > 0;
+  const fits = !!o && o.fit.over <= 0 && o.fit.bad === 0 && o.fit.chapters > 0 && o.fit.tables >= o.fit.chapters;
+  const ok = guestQuiet && g.link === 0 && !!o && o.body > 0 && o.link > 0 && fits;
   row(
     "admin",
     f.key,
     ok ? PASS : FAIL,
-    `オーナー以外: 定数の表・欄 ${g.body}・/play のリンク ${g.link}（本文「${g.main.slice(0, 40)}」）／オーナー: ${o ? `定数の表・欄 ${o.body}・/play のリンク ${o.link}` : "差し込み（asme.mjs）が無く未確認"}`,
+    `オーナー以外: 定数の表・欄 ${g.body}・/play のリンク ${g.link}（本文「${g.main.slice(0, 40)}」）／オーナー: ${o ? `定数の表・欄 ${o.body}・/play のリンク ${o.link}・章 ${o.fit.chapters}・表 ${o.fit.tables}・横のはみ出し ${o.fit.over}px・合計のずれ ${o.fit.bad}` : "差し込み（asme.mjs）が無く未確認"}`,
   );
 }
 

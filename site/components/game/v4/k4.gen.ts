@@ -2,7 +2,7 @@
 /**
  * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-84 の 77 件）
  *
- * `functions/tools/v4k.mjs --write` が、正本の値と、運営の定数のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
+ * `functions/tools/v4k.mjs --write` が、正本の値と、「ゲームの仕様」のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
  * ずれたら `node functions/tools/v4k.mjs --check` と `functions/selftest/game_v4_pages_selftest.mjs` が落ちる。
  * 数を直すときは正本を直して、写し直す（ここを直しても次の写しで消える）。
  */
