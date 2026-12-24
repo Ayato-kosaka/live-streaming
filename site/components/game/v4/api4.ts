@@ -74,15 +74,20 @@ export type View4 = {
   nextAt?: number | null;
 };
 
+/** デイリー依頼の種類（`daily.ts` の `DailyType`。数値の表 K-07 の鍵） */
+export type DailyType4 = "gather" | "trip" | "cook" | "dine" | "photo" | "edit" | "pet";
+/** 名指しの種類（売る・食べるは、物語の手順だけにある。`daily.ts` の `StepAsk4`） */
+export type AskType4 = DailyType4 | "sell" | "eat";
+
 /** 名指しの依頼1つ（`daily.ts` の `Ask4`・`StepAsk4`。対象の鍵 `on` は `name4.ts` が名前と絵にする） */
-export type Ask4 = { type: string; on: string; verb?: "pick" | "shake" | "dig"; care?: string };
+export type Ask4 = { type: AskType4; on: string; verb?: "pick" | "shake" | "dig"; care?: string };
 
 /** いま名指しできるもの: 種類ごとの対象の鍵と、物語の手順の行動ごとの対象 */
 export type Asks4 = { can: Partial<Record<AskKind4, string[]>>; ev: Record<string, Ask4> };
 export type AskKind4 = "pick" | "shake" | "trip" | "cook" | "dine" | "photo" | "edit" | "pet";
 
 /** デイリーの依頼1件（前の口は `on` を返さない。`target` は前の画面のための種類の別） */
-export type Task4 = Partial<Ask4> & { id: string; type: string; target: string | null; need: number; n: number; done: boolean };
+export type Task4 = Partial<Ask4> & { id: string; type: DailyType4; target: string | null; need: number; n: number; done: boolean };
 
 /** 建設中の名所1軒（`coop.ts` の `CoopPlot4`。`likes` は、いちばん進む遊びの対象の鍵。`shot` は撮るとよく進む名所） */
 export type Plot4 = { id: string; name: string; have: number; need: number; likes: string[]; shot: string | null };

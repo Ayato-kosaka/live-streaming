@@ -94,18 +94,18 @@ export function artOfKey4(key: string, or?: string | null): string | null {
 }
 
 /** 依頼のすること（採集は動き・世話は中身。知らない種類は null） */
-export function doOf4(ask: Pick<Ask4, "type" | "verb" | "care">): Do4 | null {
+export function doOf4(ask: Partial<Pick<Ask4, "type" | "verb" | "care">>): Do4 | null {
   const d = ask.type === "gather" ? ask.verb : ask.type === "pet" ? ask.care : ask.type;
   return d && Object.hasOwn(SAY4, d) ? (d as Do4) : null;
 }
 
 /**
  * **頼みの文。**（「トマトを4こ拾う」「スフラキを食べる」。頼みを言う所は、全部これ）
- * @param ask 依頼（口の `on`・`verb`・`care`）
+ * @param ask 依頼（口の `on`・`verb`・`care`。`opt.as` ですることを渡すなら、種類は要らない）
  * @param opt `n` いくつ（帯では言わない）・`short` 名前の「（◯◯）」を落とす・`as` すること（物語の手順で言い方が違うもの）
  * @return 文（この画面の知らない対象なら null。呼ぶ側は出さない）
  */
-export function askText4(ask: Pick<Ask4, "type" | "on" | "verb" | "care">, opt: { n?: number; short?: boolean; as?: Do4 } = {}): string | null {
+export function askText4(ask: Pick<Ask4, "on"> & Partial<Pick<Ask4, "type" | "verb" | "care">>, opt: { n?: number; short?: boolean; as?: Do4 } = {}): string | null {
   const as = opt.as ?? doOf4(ask);
   if (!as || !canName4(ask.on)) return null;
   const { head, id } = split(ask.on)!;

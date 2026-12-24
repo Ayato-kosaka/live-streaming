@@ -19,7 +19,7 @@
  * | spare | 表に、もう使わない色が残っていない | `spare` |
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, register } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -33,6 +33,13 @@ try {
 } catch {
   die("postcss が無い（site で npm ci）");
 }
+/* 台本が読む頼みの文の表は、拡張子を書かずに隣を読む */
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`export async function resolve(spec, ctx, next) {
+  try { return await next(spec, ctx); } catch (e) { if (!spec.startsWith(".")) throw e; return next(spec + ".ts", ctx); }
+}`),
+);
 const { NPCS } = await import(pathToFileURL(join(V4, "story/script.ts")).href);
 const { INK4, GROUND4, FADE4 } = await import(pathToFileURL(join(V4, "ui/ink4.ts")).href);
 

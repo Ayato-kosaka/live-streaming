@@ -87,7 +87,7 @@ const KNOWN = {
   "gourmet.dishes[].shop 余り": `${CARD}（story/whereNext.ts の WhereView4）`, "got:story.had 余り": `${CARD}（story/Layer4.tsx の done）`, "book.wear.hold 余り": `${CARD}（walk4.ts の WearIn4）`,
   "cook.dishes[].gain 余り": BENCH, "region 余り": NOBODY, "coop.card 余り": BENCH,
   "story.step.needs[].at[] 潰れ": LOOSE, "story.step.needs[].trip 潰れ": LOOSE, "story.open[].needs[].at[] 潰れ": LOOSE, "story.open[].needs[].trip 潰れ": LOOSE,
-  "shelf.gourmet[].rarity 潰れ": LOOSE, "coop.rows[].by[] 潰れ": LOOSE, "shop.buffs[].app 潰れ": LOOSE, "daily.tasks[].type 潰れ": LOOSE,
+  "shelf.gourmet[].rarity 潰れ": LOOSE, "shop.buffs[].app 潰れ": LOOSE,
   "cook.row[].play.steps[].judge 知らない値": "口の型が「どんな字でも」になっている（返すのは hit と miss だけ。`parts/cook.ts` の CookPlay4）",
   "story.follow 幻": "口は返さない。端末の選びを、島の画面が足す（story/follow.ts の withFollow）",
 };

@@ -5,7 +5,7 @@
  * `leadOf4` の答えを読む（前は帯・決めるボタン・「いまやること」が、それぞれこの当て方を写して持っていて、写しごとに抜けがあった）
  */
 
-import type { View4 } from "../api4";
+import type { AskType4, View4 } from "../api4";
 import { askText4, nameOfKey4 } from "../name4";
 import { shortName4 } from "../say4";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
@@ -140,7 +140,7 @@ export function firstAsk(view: View4 | null | undefined): { what: string; key: s
  */
 export function todayOf(view: View4 | null | undefined, now: number): Today4 & { key: string | null } {
   const t = todayNext(view, now);
-  const named = (on: string | undefined, type: string, as: "home" | "dish") => {
+  const named = (on: string | undefined, type: AskType4, as: "home" | "dish") => {
     const text = on ? askText4({ type, on }, { short: true, as }) : null;
     return text ? { ...t, act: text, key: on! } : { ...t, key: null };
   };

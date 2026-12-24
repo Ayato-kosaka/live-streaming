@@ -50,7 +50,7 @@ const CONTROLS = [
   ["built-first", "built", "built", "free ? [...now] : []", "[...now]"],
   ["built-word", "built", "built", "n.fresh ?", "true ?"],
   ["isle-route", "isle", "isle", "route: (to) => (errandRef.current ? undefined : routeTo(to, false)),", "route: (to) => routeTo(to, false),"],
-  ["isle-side", "isle", "isle", "if (led && claimed?.here && claimed.who)", "if (false && claimed.who)"],
+  ["isle-side", "isle", "isle", "if (mine && claimed?.here && claimed.who)", "if (false && claimed.who)"],
   ["isle-band", "isle", "isle", "errand: jobBand,", "errand: job,"],
   ["isle-built", "isle", "isle", "go: { place: `plot:${say.ids[0]}` }", ""],
 ];
@@ -167,7 +167,7 @@ function check(m, isle) {
   const has = (x) => s.includes(x);
   ok("isle", has("route: (to) => (errandRef.current ? undefined : routeTo(to, false)),") && has("errand: jobBand,") && has("drop: endErrand,"), "用事のあいだに、物語の層が道を引く・帯が用事を言わない");
   ok("isle", has("&& !job?.stay && !job?.mid) endErrand();") && has("errand: jobHere && aimed?.spot ? spotAction(aimed.spot) : null,"), "着いた施設のボタンを先に出さない");
-  ok("isle", has("if (led && claimed?.here && claimed.who) return") && has("if (door && place && go && !go.lock) return"), "施設と「話す」の片ほうが、出ないままになる");
+  ok("isle", has("if (mine && claimed?.here && claimed.who) return") && has("if (door && place && go && !go.lock) return"), "施設と「話す」の片ほうが、出ないままになる");
   ok("isle", has("if (!clear || !view0 || toast || news.length) return;") && has("go: { place: `plot:${say.ids[0]}` }") && has("goRoute(toast.go);") && has("toast.go ? SAY_GO_MS :") && +/SAY_GO_MS = (\d+)/.exec(s)?.[1] >= 8000, "名所の完成を、行き方つきで知らせない");
   return bad;
 }

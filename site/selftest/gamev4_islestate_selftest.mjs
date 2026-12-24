@@ -42,7 +42,7 @@ const CONTROLS = [
   ["farunveil", "plot", "signs", 'far: { then: "walk", line: (n) => `${n}。島を歩いて、布を外してね` }', 'far: { then: "unveil" }'],
   ["fardoor", "plot", "isle", 'return plotDo.current(id.slice(5), "far");', 'return plotDo.current(id.slice(5), "near");'],
   ["quietplot", "plot", "isle", "        return setAsk({ chapter: `landmark:${plot}` });", "        return;"],
-  ["nodown", "plot", "isle", '        scene.current?.setMode("near");\n        const at = ISLAND4', "        const at = ISLAND4"],
+  ["nodown", "plot", "isle", '        scene.current?.setMode("near");\n        if (errandRef', "        if (errandRef"],
   ["noway", "plot", "isle", "return at && routeTo(at);", "return;"],
   ["quietact", "press", "signs", 'act: () => "お話の続きを見る"', 'act: () => ""'],
   ["ifback", "press", "isle", "      const at = plot4(pl.id, island?.open, veils);\n", '      const at = plot4(pl.id, island?.open, veils);\n      if (at === "story") return null;\n'],
@@ -124,10 +124,11 @@ async function check(ctl) {
   const { ISLAND4 } = await im(join(V4, "district.ts"), "");
   const { PLOTS } = await im(join(SITE, "content", "game.ts"), "");
   const { RULE4 } = await im(FILES.layer);
+  const { nameOfKey4 } = await im(join(V4, "name4.ts"), "");
   const isle = ts.createSourceFile("Isle4.tsx", src.isle, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 
   /* 1. plot: 本体の字のまま走らせる（呼ぶ相手だけ、数える物に替える） */
-  const names = ["PLOTS", "PLOT_DO4", "plot4", "ISLAND4", "island", "veils", "needIn", "hobbyBoard4", "setSheet", "unveil", "setAsk", "tell", "scene", "routeTo", "PLACES", "tapLate", "doSpot", "homeTap", "farLine4", "plotDo"];
+  const names = ["PLOTS", "PLOT_DO4", "plot4", "ISLAND4", "island", "veils", "openQuest", "nameOfKey4", "errandRef", "endErrand", "setSheet", "unveil", "setAsk", "tell", "scene", "routeTo", "PLACES", "tapLate", "doSpot", "homeTap", "farLine4", "plotDo"];
   const make = new Function(...names, `const exports = {}; ${js(`export const plotDo_ = ${refFn(isle, "plotDo")}; export const far_ = ${refFn(isle, "farTap")};`)}; plotDo.current = exports.plotDo_; return exports;`);
   const sites = ISLAND4.plotSites.filter((p) => PLOTS.some((q) => q.id === p.id));
   ok("plot", sites.length >= 5, `予定地が ${sites.length} しか読めない`);
@@ -137,7 +138,7 @@ async function check(ctl) {
     const island = { open: st === "site" ? {} : { [site.id]: 1 } };
     const veils = new Map(st === "veil" || st === "story" ? [[site.id, st]] : []);
     const plotDo = { current: null };
-    const fns = make(PLOTS, signs.PLOT_DO4, host.plot4, ISLAND4, island, veils, log("open"), (h, t) => `hobby:${h}:${t}`, log("open"), log("send"), log("story"), log("say"), { current: { setMode: log("mode") } }, log("route"), [], { current: false }, log("spot"), log("home"), signs.farLine4, plotDo);
+    const fns = make(PLOTS, signs.PLOT_DO4, host.plot4, ISLAND4, island, veils, log("open"), nameOfKey4, { current: null }, log("end"), log("open"), log("send"), log("story"), log("say"), { current: { setMode: log("mode") } }, log("route"), [], { current: false }, log("spot"), log("home"), signs.farLine4, plotDo);
     if (zoom === "near") fns.plotDo_(site.id, "near");
     else fns.far_(`plot:${site.id}`);
     const kinds = did.map((x) => x[0]).join("+");
@@ -168,7 +169,7 @@ async function check(ctl) {
     };
     walk(isle);
     ok("press", ifs === 0, `島の画面に、名所の様子ごとの分かれ道が ${ifs} つ（表の1か所のはず）`);
-    ok("press", strip(src.isle).includes("label: PLOT_DO4[at].near.act(pl.name)"), "決めるボタンの字が、表から引かれていない");
+    ok("press", strip(src.isle).includes("label: PLOT_DO4[at].near.act(name)"), "決めるボタンの字が、表から引かれていない");
   }
 
   /* 3. life */

@@ -472,7 +472,7 @@ const DO_OF4: Readonly<Record<string, (id: string) => Do4>> = {
  */
 export function needSay4(key: string): string | null {
   const as = DO_OF4[key.split(":")[0]]?.(key.slice(2));
-  return as && canName4(key) ? askText4({ type: "", on: key }, { as, short: true }) : null;
+  return as && canName4(key) ? askText4({ on: key }, { as, short: true }) : null;
 }
 
 const needs = (keys: readonly string[], can: (key: string) => boolean): Need4[] =>
