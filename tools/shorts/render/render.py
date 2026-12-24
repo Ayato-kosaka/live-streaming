@@ -1304,6 +1304,7 @@ def _spread(lines: list[str], lk: dict, fpath: Path, s: int) -> float:
 
 
 NAME_SIZE = 56   # 題の札の1段目の名乗りの大きさ（px）。題の段（様式の lines。最小でも 52〜64）より大きくしない
+NAME_MIN = 32    # 長い名乗り（「脱サラ旅人が死ぬまでにやりたいこと」17字）も2行に折らずに1行で出す（折ると題より大きく見えた）
 
 
 def title_card_img(text: str, st: dict, style: dict, drawn: list | None = None,
@@ -1325,7 +1326,7 @@ def title_card_img(text: str, st: dict, style: dict, drawn: list | None = None,
     styles = st.get("lines") or [{"font": st["font"], "size": st["size"], "min_size": st["min_size"],
                                   "look": {k: v for k, v in TL.look_of(st).items() if k != "box"}}]
     if name and len(parts) > 1:
-        styles = [{**styles[0], "size": min(NAME_SIZE, styles[0]["size"]), "min_size": 40, "max_lines": 1, "wrap_below": 0}, *styles]
+        styles = [{**styles[0], "size": min(NAME_SIZE, styles[0]["size"]), "min_size": NAME_MIN, "max_lines": 1, "wrap_below": 0}, *styles]
     gap = st.get("gap", 0)
     hit = [False]   # 色を変える語が、どれかの行に当たったか
 
@@ -1395,7 +1396,7 @@ def mood_pages(text: str, ment: dict, style: dict) -> list[list[str]]:
     def fits(lines):
         return len(lines) <= nmax and TL.text_width(lines, lk, f_min) + 6 <= maxw
 
-    sents = [x.rstrip("、。").strip() for x in re.split(r"(?<=[。！？])", text) if x.rstrip("、。").strip()]
+    sents = [x.rstrip("、。").strip() for x in re.split(r"(?<=[。！？])(?![」』）])", text) if x.rstrip("、。").strip()]
     if 2 <= len(sents) <= nmax and fits(sents):
         return [sents]
     lines, _ = fit_lines(text, lk, fpath, s1, s0, maxw, nmax, wrap_below=s1)
