@@ -159,7 +159,7 @@ symlink だと `playwright-core/cli.js` が**元の clone の絶対パス**に�
 各段（はじめ・話が替わるたび・おわり）で島クエストの板（4種）を開き、いま・上限・次に増えるものの番号・島の進みの帯を口の数と比べる。
 帯の補足が1行で切れていれば帯を押して全文を読み、押しても読めなければ赤にする。
 
-**回し方。** ふだんは Actions（`game_tour.yml` の `text-play`。PR ごとに9つの道（`tutorial`・`recipe`・`trip`・`dish`・`side-*` の4つ・`chapter8`）を並べて回し、赤なら `ship.yml` は出さない。毎晩と `long: yes` は `tutorial-photo`・`photo-wait` を足した11の道）。表は run の要約、
+**回し方。** ふだんは Actions（`game_tour.yml` の `text-play`。PR ごとに10の道（`tutorial`・`recipe`・`trip`・`dish`・`side-*` の4つ・`chapter8`・`chapter9`）を並べて回し、赤なら `ship.yml` は出さない。毎晩と `long: yes` は `tutorial-photo`・`photo-wait` を足した12の道）。表は run の要約、
 止まりの静止画は成果物 `game-textplay-<道>`。手で起こすときは `text`（道1つ）・`break`・`media`（静止画を raw の URL に置く）を入れる。
 手元で回すなら、書き出してから:
 
