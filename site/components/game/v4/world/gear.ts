@@ -9,7 +9,7 @@ import type { Hold4 } from "./stage";
 const INK = 0x4a2f1b;
 const HAND = 0xffd9b8;
 
-const hand = (g: Graphics, x: number, y: number, r = 4) => g.circle(x, y, r).fill(HAND).stroke({ color: INK, width: 1.4 });
+const fist = (g: Graphics, x: number, y: number, r = 4) => g.circle(x, y, r).fill(HAND).stroke({ color: INK, width: 1.4 });
 
 /** 載せる絵の置き場（握る所から）と背 */
 export const LOAD4: Readonly<Record<Hold4, { x: number; y: number; h: number } | null>> = {
@@ -20,8 +20,10 @@ export const LOAD4: Readonly<Record<Hold4, { x: number; y: number; h: number } |
   broom: null,
 };
 
-export function drawGear(g: Graphics, k: Hold4): void {
+/** @param bare 手を描かない（姿の絵に、手が描いてある） */
+export function drawGear(g: Graphics, k: Hold4, bare = false): void {
   g.clear();
+  const hand = (...a: [Graphics, number, number, number?]) => void (bare || fist(...a));
   switch (k) {
     case "pan":
       /* 柄 → 縁 → 中 */
@@ -76,14 +78,6 @@ export function drawSeat(back: Graphics, front: Graphics): void {
   front.roundRect(-19, -13.5, 37, 5.4, 2.4).fill(0xb9793a).stroke({ color: INK, width: 1.5 });
   front.roundRect(-18, -18.5, 35, 7, 3.4).fill(0xe5574d).stroke({ color: INK, width: 1.6 });
   front.roundRect(-14, -17.4, 27, 2, 1).fill({ color: 0xffa79b, alpha: 0.8 });
-}
-
-/** 頭を抱える手（`w` は姿の横幅・`h` は背） */
-export function drawHands(g: Graphics, w: number, h: number): void {
-  g.clear();
-  const x = Math.min(15, w * 0.36);
-  hand(g, -x, -h * 0.83, 5);
-  hand(g, x, -h * 0.83, 5);
 }
 
 /**

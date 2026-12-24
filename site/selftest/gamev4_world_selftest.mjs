@@ -8,7 +8,8 @@
  *  1. front  `tier4.ts` の `front4`。出ているものの全部の組（2の10乗 × 見えている・いない）で、決まりを1つずつ見る
  *  2. state  場面は同時に1つ・会話や板が前なら始まらない・気配と選び口の数え方
  *  3. plays  `ready: false` のあいだ島の点は1つも変わらない。`true` の遊びだけが、自分の持ち場を受ける
- *  4. motion 体の動き11種が、数として読め（NaN が無い）、終わりでいつもの姿に戻り、互いにちがう姿になる
+ *  4. motion 体の動き14種が、数として読め（NaN が無い）、終わりでいつもの姿に戻り、互いにちがう姿になる
+ *  4b. pose  「遊びの姿」の絵の並び・寸法が、焼く道具（`posebake.mjs`）・絵・画面の表で同じ。どの姿も、どれかの動きから使う
  *  5. wired  島の画面が、板を開く口・決めるボタン・知らせ・帯の1行を、この表と並びに通している
  *  6. route  行き方の一覧が、どの店が開いているかを言わない
  *
@@ -38,6 +39,7 @@ const FILES = {
   tier: join(W, "tier4.ts"),
   plays: join(W, "plays.ts"),
   motion: join(W, "motion.ts"),
+  pose: join(W, "pose4.ts"),
   isle: join(V4, "Isle4.tsx"),
   route: join(V4, "screens", "Route4.tsx"),
   world: join(W, "World4.tsx"),
@@ -55,6 +57,8 @@ const BREAKS = [
   ["steal", "plays", "plays", "p.ready && (HELD4", "(HELD4"],
   ["both", "plays", "plays", "base.filter((s) => !won.has(s.id))", "base"],
   ["stuck", "motion", "motion", "1 - ramp(t, T - 0.18, T)", "1"],
+  ["pose", "pose", "pose", '"hmm", "yum"] as const', '"yum", "hmm"] as const'],
+  ["orphan", "pose", "pose", 'return of("hmm")', 'return of("sit")'],
   ["board", "wired", "isle", "const play = playOf4(id);", "const play = null as ReturnType<typeof playOf4>;"],
   ["say", "wired", "isle", "if (worldNow4().scene) return void", "if (false) return void"],
   ["seats", "route", "route", "e.name", "e.name + 空き"],
@@ -185,10 +189,10 @@ const LEGS = {
     return null;
   },
   motion(src) {
-    const { MOTION_S, poseOf, holdOf } = load(src, "motion");
+    const { MOTION_S, SEAT_MOVE4, poseOf, holdOf } = load(src, "motion");
     const kinds = Object.keys(MOTION_S);
-    if (kinds.length !== 11) return `体の動きが ${kinds.length} 種`;
-    const nums = (p) => [p.x, p.y, p.rot, p.sx, p.sy, p.hands, ...(p.gear ? [p.gear.x, p.gear.y, p.gear.rot] : []), p.mark?.v ?? 0];
+    if (kinds.length !== 14) return `体の動きが ${kinds.length} 種`;
+    const nums = (p) => [p.x, p.y, p.rot, p.sx, p.sy, ...(p.gear ? [p.gear.x, p.gear.y, p.gear.rot] : []), p.mark?.v ?? 0];
     const looks = new Map();
     for (const k of kinds) {
       for (const calm of [false, true]) {
@@ -203,7 +207,7 @@ const LEGS = {
       }
       if (Number.isFinite(MOTION_S[k])) {
         const p = poseOf(k, MOTION_S[k], { total: MOTION_S[k], hold: null, calm: false });
-        if (Math.abs(p.rot) > 0.03 || Math.abs(p.y) > 1 || Math.abs(p.x) > 1 || Math.abs(p.sy - 1) > 0.04) return `${k} が、いつもの姿に戻らずに終わる`;
+        if (Math.abs(p.rot) > 0.03 || Math.abs(p.y) > 1 || Math.abs(p.x) > 1 || Math.abs(p.sy - (SEAT_MOVE4.has(k) ? 0.91 : 1)) > 0.04) return `${k} が、いつもの姿に戻らずに終わる`;
       }
       const s = poseOf(k, 0, { total: MOTION_S[k], hold: holdOf(k, undefined, "x"), calm: true });
       const key = nums(s).map((v) => v.toFixed(2)).join() + (s.mark?.k ?? "") + (holdOf(k, undefined, "x") ?? "");
@@ -211,6 +215,24 @@ const LEGS = {
       looks.set(key, k);
     }
     return null;
+  },
+  pose(src) {
+    const { POSES4, POSE_CELL4: c, artOf4 } = load(src, "pose");
+    const { MOTION_S } = load(src, "motion");
+    const bake = read(join(SITE, "..", "tools", "characters", "posebake.mjs"));
+    const body = bake.slice(bake.indexOf("const POSES = {"), bake.indexOf("\n};\n", bake.indexOf("const POSES = {")));
+    const names = [...body.matchAll(/^ {2}(\w+): \(\) =>/gm)].map((m) => m[1]);
+    if (names.join() !== POSES4.join()) return `焼く道具の並び（${names.join("・")}）と、画面の表（${POSES4.join("・")}）がちがう`;
+    const b = readFileSync(join(SITE, "public", "characters", "ayato-pose.webp"));
+    /* 透ける webp（VP8X）の広さは、頭の 24 バイト目から3バイトずつ（1 引いた数） */
+    if (b.toString("latin1", 12, 16) !== "VP8X") return "姿の絵が、透ける webp でない";
+    const at = (i) => b.readUIntLE(i, 3) + 1;
+    const want = [c.w * c.cols, c.h * Math.ceil(names.length / c.cols)];
+    if (at(24) !== want[0] || at(27) !== want[1]) return `姿の絵が ${at(24)}×${at(27)}（表では ${want.join("×")}。posebake.mjs で焼き直す）`;
+    const used = new Set();
+    for (const k of Object.keys(MOTION_S)) for (let t = 0; t < 1.4; t += 0.02) used.add(artOf4(k, t, 0.24, "pan")?.id);
+    const left = POSES4.filter((x) => !used.has(x));
+    return left.length ? `どの動きからも使わない姿: ${left.join("・")}` : null;
   },
   wired(src) {
     const isle = src.isle.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");

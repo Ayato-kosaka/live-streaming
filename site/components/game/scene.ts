@@ -102,6 +102,8 @@ import { TIERS, makeGovernor, type Tier } from "./tier";
 import { firstArts } from "./firstArt";
 import { makeGrid } from "./grid";
 import { makeCore4, type Core4 } from "./v4/world/core";
+import { shopReach4 } from "./v4/world/gourmet/reach";
+import { POSES4, POSE_CELL4, POSE_SRC4 } from "./v4/world/pose4";
 import type { StageScope4 } from "./v4/world/stage";
 
 export { ACROSS, FOOT, SPAN_H };
@@ -327,7 +329,19 @@ export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left:
  * 島の定義の遊び場に足す点（`Scene.setSpots`）。`art` は足元に置く絵（採集の場所に出ている食材）、`badge` は扉の上の
  * 吹き出しの絵（コンロの吹き出しと同じ形。空いている飲食店の、いま食べられる料理の写真）
  */
-export type ExtraSpot = { id: string; x: number; y: number; focus: boolean; art?: string | null; badge?: string | null };
+export type ExtraSpot = {
+  id: string;
+  x: number;
+  y: number;
+  focus: boolean;
+  art?: string | null;
+  badge?: string | null;
+  /**
+   * 開いている店・屋台。立つ点だけでなく、**足元の広さ（`w`×`d`、まん中が `at`）のまわりのどこに着いても**届き、届いているあいだは
+   * 採集・住人の「話す」より先に決めるボタンになる（屋台の裏・横から来た人が「拾う」だけになり、入れなかった）
+   */
+  shop?: { at: readonly [number, number]; w: number; d: number };
+};
 
 export type SceneOpts = {
   def: IslandDef;
@@ -3656,6 +3670,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2434);
   shadow.visible = !poster;
 
+  /** あやとの「遊びの姿」（鍋を振る・掲げる・がっかり・食べる。`v4/world/pose4.ts`）。Ver.4 の島で、あやとの姿のときだけ読む */
+  let poses: Texture[] | null = null;
+  let askedPoses = false;
+  async function needPoses() {
+    if (!opts.v4 || poster || askedPoses) return;
+    askedPoses = true;
+    const t = await need(POSE_SRC4, () => AVATAR_H / POSE_CELL4.tall);
+    if (gone || !t) return void (askedPoses = false);
+    /* 端末に合わせて縮めて届くことがあるので、寸法は比で切る */
+    const k = t.width / (POSE_CELL4.w * POSE_CELL4.cols);
+    const { w, h, cols, foot } = POSE_CELL4;
+    poses = POSES4.map((_, i) => new Texture({ source: t.source, frame: new Rectangle(t.frame.x + (i % cols) * w * k, t.frame.y + Math.floor(i / cols) * h * k, w * k, (h - foot) * k) }));
+  }
+
   function setLook(f: Figure) {
     if (f.kind === "ayato") {
       lookSrc = "ayato";
@@ -3672,6 +3700,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       avatar.visible = !poster;
       if (npc) npc.s.visible = false;
       lookReady = true;
+      void needPoses();
       return;
     }
     lookSrc = f.src;
@@ -5251,6 +5280,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       body.y += act.y;
       body.rotation += act.rot * act.side;
       body.scale.set(body.scale.x * act.sx, body.scale.y * act.sy);
+      if (act.art && poses) {
+        const t = poses[POSES4.indexOf(act.art)];
+        const k = ((AVATAR_H / POSE_CELL4.tall) * POSE_CELL4.w) / t.width;
+        fig.texture = t;
+        /* 姿の絵はどれも左向き */
+        fig.scale.set(act.side > 0 ? -k : k, k);
+      }
     }
     stepPet(dt, moving);
   }
@@ -5427,7 +5463,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let focus: string | null = null;
   let folkNear: FolkV | null = null;
   /** いちばん近い遊び場と、近さ ÷ その届く距離（1 未満なら届いている） */
-  function nearestSpot(): { spot: string | null; ratio: number; led: boolean } {
+  function nearestSpot(): { spot: string | null; ratio: number; led: boolean; shop?: boolean } {
+    const shop = extra.reduce<{ id: string; q: number } | null>((b, e) => {
+      if (!e.shop || !e.focus || hushed.has(e.id)) return b;
+      const q = shopReach4(e.shop, [e.x, e.y], me);
+      return q < 1 && (!b || q < b.q) ? { id: e.id, q } : b;
+    }, null);
+    if (shop) return { spot: shop.id, ratio: shop.q, led: false, shop: true };
     const all: SpotNear[] = [];
     const add = (id: string, x: number, y: number, q: number) => {
       if (q < 1) all.push({ id, q, led: !!goal && (id === goal.id || Math.hypot(x - goal.x, y - goal.y) < 6) });
@@ -5498,7 +5540,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     /* 乗り場・台所の戸口に立つ人（`keepers.ts` の `yields`）は、遊び場と一緒に渡す（受け手がボタンを2つ出す。どちらもふさがない） */
-    if (fBest?.keeper && near.spot && keeperOf(fBest.icon)?.yields) setFocus(near.spot, fBest);
+    if (near.shop) setFocus(near.spot, null);
+    else if (fBest?.keeper && near.spot && keeperOf(fBest.icon)?.yields) setFocus(near.spot, fBest);
     else if (fBest && fRatio < near.ratio && !(near.led && !fBest.keeper)) setFocus(null, fBest);
     else setFocus(near.spot, null);
     /* 畑の柵の中では、足元にいちばん近い区画に決めるボタンが効く（G-150。押して区画を選ぶ口は無くした。G-149） */
@@ -6400,7 +6443,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       things,
       over,
       avatar,
+      body,
       held,
+      posed: () => isAyato && !!poses,
       me,
       rect: () => ({ ...lastView, s: lastS }),
       size: () => ({ w: vw(), h: vh() }),

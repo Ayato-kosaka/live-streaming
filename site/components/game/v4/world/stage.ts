@@ -29,16 +29,19 @@ export type P4 = { x: number; y: number };
  * | `down` | 肩を落とす | 1.4秒 |
  * | `aim` | カメラを構える（`to` へ向ける） | `stop()` まで |
  * | `sit` | 椅子に座る | `stand` か `stop()` まで |
+ * | `eat` | 座ったまま、匙をひと口ずつ運ぶ | 1.24秒（2口） |
+ * | `hmm` | 座ったまま、首をかしげる（ちがった） | 0.95秒 |
+ * | `yum` | 座ったまま、笑ってはずむ（合っていた） | 0.9秒 |
  * | `stand` | 立つ（座る・構えるを終える） | 0.25秒 |
  */
-export type Motion4 = "look" | "notice" | "peek" | "panic" | "toss" | "swing" | "lift" | "down" | "aim" | "sit" | "stand";
+export type Motion4 = "look" | "notice" | "peek" | "panic" | "toss" | "swing" | "lift" | "down" | "aim" | "sit" | "eat" | "hmm" | "yum" | "stand";
 /** 手に持つ物（絵を読まずに描く） */
 export type Hold4 = "pan" | "turner" | "camera" | "plate" | "broom";
 
 export type MotionOpt4 = {
   /** 向く先・投げる先・構える先（世界の点）。手に物を持つ動きは、かならず横を向いて、体の手前に物を出す */
   to?: P4;
-  /** 手に持つ物（`swing` は無ければ鍋、`lift`・`sit` は無ければ皿、`aim` はカメラ） */
+  /** 手に持つ物（`swing` は無ければ鍋、`lift`・`sit`・`eat` は無ければ皿、`aim` はカメラ） */
   hold?: Hold4 | null;
   /** 持つ物に載せる絵・投げる絵（投げるときは並びで渡すと、順に飛ぶ） */
   art?: string | readonly string[] | null;
@@ -133,6 +136,11 @@ export interface Stage4 {
    * 動きを減らす設定では、カメラを動かさず、画をふわっと替える。見せ場のあいだ、主人公は指では歩かない
    */
   shot(o: ShotOpt4): (ms?: number) => void;
+  /**
+   * **歩きながら、画を少しだけ寄せる。** まん中の x・上の端 `top`・幅 `w` の物が、帯と元気の下・画面の左右の内に入るまで
+   * （上限 120 単位）。見せ場（`shot`）と違い、歩きも決めるボタンも止めない。`null` で戻す
+   */
+  lean(b: { x: number; top: number; w: number } | null): void;
   /**
    * **高い所からの眺め。** `over` に置いた眺めの手前に、主人公だけを出す（建物・人・足あとは描かない）。`false` で元の
    * 並びに戻す。塔の上のように、島の別の高さに立つ場面だけが使う

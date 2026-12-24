@@ -18,11 +18,9 @@ export type Pose4 = {
   gear: { x: number; y: number; rot: number } | null;
   /** 頭の上の印（強さ 0〜1）。`spark` 気づいた・`sweat` 慌てた・`gloom` 落ちこんだ */
   mark: { k: "spark" | "sweat" | "gloom"; v: number } | null;
-  /** 頭を抱える手（0〜1） */
-  hands: number;
 };
 
-const REST: Pose4 = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, gear: null, mark: null, hands: 0 };
+const REST: Pose4 = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, gear: null, mark: null };
 const TAU = Math.PI * 2;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (p: number) => p * p * (3 - 2 * p);
@@ -43,16 +41,21 @@ export const MOTION_S: Readonly<Record<Motion4, number>> = {
   down: 1.4,
   aim: Infinity,
   sit: Infinity,
+  eat: 1.24,
+  hmm: 0.95,
+  yum: 0.9,
   stand: 0.25,
 };
 /** 材料が手を離れる時刻（秒。`toss`） */
 export const TOSS_AT = 0.24;
 /** 手に物を持って見せる動き（かならず横を向く） */
-export const SIDE4: ReadonlySet<Motion4> = new Set<Motion4>(["toss", "swing", "lift", "aim"]);
+export const SIDE4: ReadonlySet<Motion4> = new Set<Motion4>(["toss", "swing", "lift", "aim", "eat", "hmm", "yum"]);
+/** 椅子に座ったままの動き（座る面を出し、腰の高さを変えない） */
+export const SEAT_MOVE4: ReadonlySet<Motion4> = new Set<Motion4>(["sit", "eat", "hmm", "yum"]);
 /** 正面を向く動き（顔が見えないと読めない） */
 export const FRONT4: ReadonlySet<Motion4> = new Set<Motion4>(["panic", "down", "notice"]);
 /** 動きを減らす設定で見せる、止めた1枚の時刻（秒） */
-const STILL_S: Readonly<Record<Motion4, number>> = { look: 0.2, notice: 0.18, peek: 0.6, panic: 0.3, toss: 0.3, swing: 0.17, lift: 0.8, down: 0.7, aim: 1, sit: 1, stand: 1 };
+const STILL_S: Readonly<Record<Motion4, number>> = { look: 0.2, notice: 0.18, peek: 0.6, panic: 0.3, toss: 0.3, swing: 0.17, lift: 0.8, down: 0.7, aim: 1, sit: 1, eat: 0.3, hmm: 0.5, yum: 0.4, stand: 1 };
 
 /** 何も言わないときに持つ物 */
 export const holdOf = (kind: Motion4, hold?: Hold4 | null, art?: unknown): Hold4 | null =>
@@ -102,7 +105,6 @@ export function poseOf(kind: Motion4, t0: number, o: { total: number; hold: Hold
       p.rot = 0.075 * Math.sin(t * TAU * 3.5) * on;
       p.y = -4 * Math.abs(Math.sin(t * TAU * 3.5)) * on;
       p.sy = 1 - 0.05 * on;
-      p.hands = on;
       p.mark = { k: "sweat", v: on };
       return p;
     }
@@ -163,6 +165,31 @@ export function poseOf(kind: Motion4, t0: number, o: { total: number; hold: Hold
       /* 小さく跳ねて、腰を落とす（座る面が腿の前を通る。`gear.ts`） */
       p.y = -9 * bump(t, 0, 0.22) + 1 * k;
       p.sy = 1 - 0.09 * k + (o.calm ? 0 : 0.012 * Math.sin(t * 3));
+      p.gear = { x: 19, y: -29, rot: 0 };
+      return p;
+    }
+    case "eat": {
+      /* 座ったまま、匙が口に届くたびに小さくうなずく */
+      const nod = Math.max(0, Math.sin((t / 0.62) * TAU - 0.9));
+      p.sy = 0.91 - 0.03 * nod;
+      p.y = 1;
+      p.gear = { x: 19, y: -29, rot: 0 };
+      return p;
+    }
+    case "hmm": {
+      /* 座ったまま、首をかしげて止まる（答えがちがった） */
+      p.sy = 0.91;
+      p.y = 1;
+      p.rot = -0.09 * on;
+      p.gear = { x: 19, y: -29, rot: 0 };
+      return p;
+    }
+    case "yum": {
+      /* 座ったまま、2回はずむ（ぜんぶ合っていた） */
+      const up = Math.abs(Math.sin((t / T) * TAU));
+      p.sy = 0.91 + 0.09 * up * on;
+      p.sx = 1 - 0.03 * up * on;
+      p.y = 1 - 5 * up * on;
       p.gear = { x: 19, y: -29, rot: 0 };
       return p;
     }
