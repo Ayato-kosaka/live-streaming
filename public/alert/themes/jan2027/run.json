@@ -3,11 +3,13 @@
   "size": [416, 465],
   "body": "daruma/daruma.webp",
   "glass": "daruma/glass.webp",
+  "grey": "daruma/grey.webp",
+  "fill": [0.1331, 0.9778],
+  "coins": "daruma/coins.webp",
+  "coinsSize": [300, 380],
   "window": [0.4946, 0.7645, 0.1686],
   "eye": {"file": "daruma/eye.webp", "size": [89, 89], "at": [[0.3337, 0.3872], [0.6857, 0.3872]]},
-  "closed": {"file": "daruma/eye-closed.webp", "size": [86, 48], "at": [[0.3285, 0.3808], [0.6901, 0.3808]]},
-  "coins": "daruma/coins.webp",
-  "coinsSize": [300, 380]
+  "closed": {"file": "daruma/eye-closed.webp", "size": [86, 48], "at": [[0.3285, 0.3808], [0.6901, 0.3808]]}
  },
  "props": [
   {"file": "road/pine-a.png", "size": [203, 162], "h": 0.25},

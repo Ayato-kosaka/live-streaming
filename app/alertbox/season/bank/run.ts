@@ -49,6 +49,9 @@ export type RunDef = {
     body: string;
     /** 窓の奥に敷くガラスの地 */
     glass: string;
+    /** 体の赤い塗りだけを灰色にした重ね絵（まだ溜まっていない所）と、塗りの上の端・下の端（絵の高さに対する割合） */
+    grey: string;
+    fill: Size;
     /** 窓の中で上下させる小判の山（上の端がでこぼこ） */
     coins: string;
     coinsSize: Size;
@@ -75,7 +78,7 @@ const poseOk = (p: RunPose | undefined) => !!p && str(p.file) && pair(p.size) &&
 export function readRunDef(json: unknown): RunDef | null {
   const j = json as Partial<RunDef> | null;
   const d = j?.daruma;
-  if (!d || !pair(d.size) || ![d.body, d.glass, d.coins].every(str) || !pair(d.coinsSize) || !triple(d.window) || !eyeOk(d.eye) || !eyeOk(d.closed)) return null;
+  if (!d || !pair(d.size) || ![d.body, d.glass, d.grey, d.coins].every(str) || !pair(d.fill) || !pair(d.coinsSize) || !triple(d.window) || !eyeOk(d.eye) || !eyeOk(d.closed)) return null;
   if (!POSES.every((p) => poseOk(j!.pipo?.poses?.[p]))) return null;
   if (!Array.isArray(j!.props) || !j!.props.length || !j!.props.every((p) => p && str(p.file) && pair(p.size) && num(p.h) && p.h > 0)) return null;
   const h = j!.heart;
@@ -88,7 +91,7 @@ export function readRunDef(json: unknown): RunDef | null {
 /** 読む絵ぜんぶ（`dir` からの名前） */
 export function runFiles(def: RunDef): string[] {
   const d = def.daruma;
-  return [...new Set([d.body, d.glass, d.coins, d.eye.file, d.closed.file, ...POSES.map((p) => def.pipo.poses[p].file), ...def.props.map((p) => p.file), ...def.heart.files])];
+  return [...new Set([d.body, d.glass, d.grey, d.coins, d.eye.file, d.closed.file, ...POSES.map((p) => def.pipo.poses[p].file), ...def.props.map((p) => p.file), ...def.heart.files])];
 }
 
 /* ---------------- 寸法 ---------------- */
@@ -191,6 +194,29 @@ export const runLevel = (amount: number, target: number) => (target > 0 ? Math.m
 export const runOver = (amount: number, target: number) => target > 0 && amount > target;
 /** 右の目が入るか（100% に届いた） */
 export const eyeOpen = (level: number) => level >= 1;
+
+/** 少しでも溜まっていれば、だるまの底に赤が見える（底は丸く細いので、額のとおりだと数 % が見えない） */
+const BODY_MIN = 0.07;
+/** 境目の真ん中の下がり（絵の高さに対する割合） */
+const BODY_SAG = 0.022;
+/**
+ * だるまの体の、灰色と赤の境目（絵の高さに対する割合。上が灰色、下が赤）。
+ * オーナー 2026-12-26「だるま自体の色を灰色から赤にしてゲージがわかるようにして欲しい」。0円は全部灰色、100% は全部赤
+ */
+export function bodyLine(def: RunDef, level: number): number {
+  if (level <= 0) return 1;
+  if (level >= 1) return 0;
+  const [top, bottom] = def.daruma.fill;
+  return bottom - (BODY_MIN + (1 - BODY_MIN) * level) * (bottom - top);
+}
+/** 灰色の絵を切り抜く形（`clip-path`）。境目は体の丸みに沿って真ん中がわずかに下がる（まっすぐだと、丸い体に板を当てたように見える） */
+export function greyClip(def: RunDef, level: number): string {
+  const y = bodyLine(def, level);
+  if (y >= 1) return "none";
+  if (y <= 0) return "inset(0 0 100% 0)";
+  const pts = Array.from({ length: 13 }, (_, i) => 1 - i / 12).map((x) => `${(x * 100).toFixed(2)}% ${((y + BODY_SAG * (1 - (2 * x - 1) ** 2)) * 100).toFixed(2)}%`);
+  return `polygon(0% 0%, 100% 0%, ${pts.join(", ")})`;
+}
 
 /** 少しでも溜まっていれば、窓の底に小判が見える（円の底は狭いので、額のとおりだと数 % が見えない） */
 const COIN_MIN = 0.1;

@@ -57,6 +57,7 @@ import {
   RUN_TREAT,
   WIND,
   coinTop,
+  greyClip,
   eyeOpen,
   eyeRects,
   groundTilt,
@@ -216,6 +217,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const tipRef = useRef<HTMLDivElement | null>(null);
   const hopRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
+  const greyRef = useRef<HTMLDivElement | null>(null);
   const pileRef = useRef<HTMLDivElement | null>(null);
   /** 目の絵: 左の開いた目・左の閉じた目・右の開いた目・右の閉じた目 */
   const eyeRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -371,6 +373,8 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         el.style.transform = `translateY(${coinTop(L, def, lv).toFixed(2)}px)`;
         el.style.visibility = lv > 0 ? "visible" : "hidden";
       }
+      const gy = greyRef.current;
+      if (gy) gy.style.clipPath = greyClip(def, lv);
       host?.setAttribute("data-run-level", lv.toFixed(4));
       const open = eyeOpen(lv);
       const pop = open && !eyeOn && started;
@@ -909,6 +913,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
                     </div>
                   </div>
                   {img(def.daruma.body, 0, 0, D.w, D.h)}
+                  {/* まだ溜まっていない所の灰色。額のぶんだけ下から外れて、赤が上がってくる */}
+                  <div ref={greyRef} data-run-grey="1" style={{ ...abs, width: D.w, height: D.h }}>
+                    {img(def.daruma.grey, 0, 0, D.w, D.h)}
+                  </div>
                   {eyeImg(0, def.daruma.eye.file, eyes[0], true)}
                   {eyeImg(1, def.daruma.closed.file, lids[0], false, true)}
                   <div

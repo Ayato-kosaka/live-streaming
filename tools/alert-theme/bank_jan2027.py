@@ -8,6 +8,8 @@
 
 - だるま: 1枚の絵から、**顔に目の無い体**・ぱっちりの目・閉じた目（ウインクの線）を分ける。目を差し替えても継ぎ目が
   出ないように、目を消した所は周りの肌から埋め、目の側は縁のにじみを透明度に直す（四角く切って貼らない）
+- だるまの色のゲージ: 体の赤い塗りだけを灰色にした絵を重ね、額のぶんだけ下から外す（オーナー 2026-12-26「だるま自体の色を
+  灰色から赤にしてゲージがわかるようにして欲しい」）。顔・水引・梅・窓の金の輪は、溜まる前から色のまま
 - おなかの窓: ガラスを抜いて穴にし、つやだけを薄く残す。穴の奥に小判の山を置いて上下させると、窓の縁で切れ、
   つやが小判の上に重なる
 - ピポ: ポーズの絵を1枚ずつ切り出し、**顔の幅**と**足の裏**を run.json に書く。画面はこの2つでそろえるので、
@@ -19,7 +21,7 @@ import pathlib
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
@@ -131,6 +133,48 @@ def unmix(p, base, ink):
     return np.clip(((p - base) * d).sum(-1) / (d * d).sum(-1), 0, 1)
 
 
+GREY = np.array([184, 180, 184.0])  # RED と同じ明るさの所に置く灰色
+# 水引の左の帯（体の上に掛かる。縁の線がかすれていて、色だけでは体と切り離せない）
+TAIL = [(247, 108), (250, 107), (270, 105), (290, 100), (310, 93), (322, 87), (331, 88), (333, 98), (338, 107), (300, 126), (268, 146), (250, 128)]
+RED, GOLD, PALE = np.array([214, 12, 12.0]), np.array([240, 178, 30.0]), np.array([255, 238, 216.0])
+
+
+def grey_body(body):
+    """体の赤い塗りだけを、つやと陰を残したまま灰色にした重ね絵と、塗りの上の端・下の端（高さに対する割合）"""
+    c, al = body[..., :3], body[..., 3]
+    top, low = c.max(-1), c[..., 1:].max(-1)
+    e = np.maximum(top - low, 1)
+    warm = (c[..., 1] - c[..., 2]) / e  # 0 = 赤、0.4 を超えると金（左の肩はオレンジ寄りの赤で 0.3 まで）
+    core = (top > 112) & (e > top * 0.5) & (warm < 0.4) & (al > 200)
+    tail = Image.new("1", core.shape[::-1])
+    ImageDraw.Draw(tail).polygon(TAIL, fill=1)
+    tail = np.array(tail)
+    core &= ~tail
+    lab, n = ndi.label(core)
+    h, w = core.shape
+    boxes = ndi.find_objects(lab)
+    size = ndi.sum(core, lab, range(1, n + 1))
+    # いちばん大きい続き = 体。模様と窓の輪に囲まれて離れた、おなかの赤も足す（水引と口は上にあって入らない）
+    keep = np.isin(lab, [i + 1 for i in range(n) if i == int(np.argmax(size)) or boxes[i][0].start > h * 0.6])
+    out, m = ndi.label(~keep)
+    area = ndi.sum(~keep, out, range(1, m + 1))
+    small = np.isin(out, [i + 1 for i in range(m) if area[i] < 6000])  # 梅・点・つやは体の中の島
+    near = (ndi.binary_dilation(keep, iterations=3) | small) & (al > 0) & ~tail
+    yy, xx = np.mgrid[:h, :w]
+    rim = ndi.binary_dilation(keep, iterations=5) & (xx < w * 0.31) & (yy < h * 0.6) & (top > 112) & (al > 200)  # 左の肩のふちの、だいだい色の照り返し
+    near |= rim
+    # 1画素を 赤・金・淡い色 の混ざりとして解き、赤のぶんだけを灰色に置き換える（境目のにじみに赤が残らない）
+    a = np.clip((c @ np.linalg.inv(np.stack([RED, GOLD, PALE])))[..., 0], 0, None)
+    a = np.where(a < 0.03, 0, a) * np.clip((top - 70) / 50, 0, 1)  # 外形の茶色い線はそのまま
+    grey = c + a[..., None] * (GREY - RED)
+    # 赤の濃淡（オレンジ寄り・紫寄り）は色味として残るので、赤かった所ほど無彩に寄せる
+    k = (np.clip((e / np.maximum(top, 1) - 0.12) / 0.3, 0, 1) * np.where(rim, 1, np.clip((0.55 - warm) / 0.15, 0, 1)) * np.clip((top - 70) / 50, 0, 1))[..., None]
+    grey = grey * (1 - k) + grey.mean(-1, keepdims=True) * np.array([1.0, 0.985, 1.0]) * k
+    on = near & ((a > 0) | rim)
+    ys = np.nonzero(keep.any(1))[0]
+    return np.dstack([np.where(on[..., None], grey, 0), np.where(on, al, 0)]), [round(float(ys.min()) / h, 4), round(float(ys.max() + 1) / h, 4)]
+
+
 def daruma():
     a = rgba(ART / "daruma.webp").astype(float)
     h, w = a.shape[:2]
@@ -206,6 +250,8 @@ def daruma():
 
     K = DARUMA_K
     size = save(shrink(body, K), "daruma/daruma.webp", 94)
+    grey, span = grey_body(body)
+    save(shrink(grey, K), "daruma/grey.webp", 94)
     save(shrink(back, K), "daruma/glass.webp")
     es = save(shrink(eye, K), "daruma/eye.webp", 95)
     ws = save(shrink(wink, K), "daruma/eye-closed.webp", 95)
@@ -213,7 +259,7 @@ def daruma():
     ec = ((eb[0] + eb[2]) / 2, (eb[1] + eb[3]) / 2)
     j = json.loads((OUT / "run.json").read_text()).get("daruma", {})
     update("daruma", {
-        "size": size, "body": "daruma/daruma.webp", "glass": "daruma/glass.webp",
+        "size": size, "body": "daruma/daruma.webp", "glass": "daruma/glass.webp", "grey": "daruma/grey.webp", "fill": span,
         **{k: j[k] for k in ("coins", "coinsSize") if k in j},
         "window": [*n(gx, gy), round(gr / w, 4)],
         "eye": {"file": "daruma/eye.webp", "size": es, "at": [n(*ec), n(2 * FACE_CX - 2 * ex + ec[0], ec[1])]},

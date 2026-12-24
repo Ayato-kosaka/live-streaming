@@ -29,9 +29,11 @@ import {
   RIDE,
   RUN_CYCLE,
   RUN_FONT,
+  bodyLine,
   coinLevel,
   coinTop,
   eyeOpen,
+  greyClip,
   eyeRects,
   groundY,
   heartFlights,
@@ -82,7 +84,8 @@ const artSize = (f: string) => {
   return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
 };
 /** 字の幅（全角 1・数字 0.6・カンマ 0.3 で数える）。いちばん長くなる額で */
-const widths = (L: RunLayout) => ({ label: L.font.label * 4, amount: L.font.amount * (6 * 0.6 + 0.3 + 1), target: L.font.target * (2 + 0.3 + 6 * 0.6 + 0.3 + 1) });
+/** 字の幅の見積もり。旅の名前は本物の長さ（オーナー 2026-12-26「目標はインドを旅したい！にかえてください」） */
+const widths = (L: RunLayout) => ({ label: L.font.label * "インドを旅したい！".length, amount: L.font.amount * (6 * 0.6 + 0.3 + 1), target: L.font.target * (2 + 0.3 + 6 * 0.6 + 0.3 + 1) });
 
 describe("1. 期間と、配信に出すか", () => {
   it("1/1 0:00 から 1/31 23:59 まで（JST）配信に出る。前は12月、2/1 からは豚。試し見でも出る", () => {
@@ -107,6 +110,7 @@ describe("2. 置いてある部品", () => {
     for (const f of runFiles(def)) expect(existsSync(join(DIR, f))).toBe(true);
     const d = def.daruma;
     expect(artSize(join(DIR, d.body))).toEqual(d.size);
+    expect(artSize(join(DIR, d.grey))).toEqual(d.size);
     expect(artSize(join(DIR, d.coins))).toEqual(d.coinsSize);
     for (const e of [d.eye, d.closed]) expect(artSize(join(DIR, e.file))).toEqual(e.size);
     for (const p of POSES) expect(artSize(join(DIR, def.pipo.poses[p].file))).toEqual(def.pipo.poses[p].size);
@@ -238,7 +242,11 @@ describe("4. 字", () => {
         const foot = Number(at(x, L.H * 0.022).match(/, ([-\d.]+)px\)/)![1]);
         expect(foot).toBeCloseTo(groundY(L, x) + L.H * 0.022, 1);
         // 足もと（左右に顔の幅の半分ずつ）が、どの行の字の上半分にも入らない
-        for (const r of rows) expect(hit({ x: x - L.face * 0.5, y: foot - 2, w: L.face, h: 2 }, { ...r, y: r.y + r.h * 0.2 })).toBe(false);
+        // 旅の名前は長いので、両端の1文字の横には足が並ぶ（字は手前に描くので読める）。その内側は、字の下半分に届かない
+        const feet = { x: x - L.face * 0.5, y: foot - 2, w: L.face, h: 2 };
+        const [name, ...rest] = rows;
+        for (const r of rest) expect(hit(feet, { ...r, y: r.y + r.h * 0.2 })).toBe(false);
+        expect(hit(feet, { x: name.x + L.font.label, y: name.y + name.h * 0.5, w: name.w - L.font.label * 2, h: name.h * 0.5 })).toBe(false);
       }
     });
   });
@@ -263,6 +271,19 @@ describe("5. 窓の小判と、右の目", () => {
       const pileH = (w.w * COINS_WIDE * def.daruma.coinsSize[1]) / def.daruma.coinsSize[0];
       expect(top(1) + pileH).toBeGreaterThan(w.h * 1.03);
     });
+  });
+  it("だるまの体は、額のぶんだけ下から灰色が赤になる。0円は全部灰色、100% は全部赤。少しでも入れば底に赤が見える", () => {
+    const [top, bottom] = def.daruma.fill;
+    expect(top).toBeGreaterThan(0);
+    expect(bottom).toBeLessThanOrEqual(1);
+    expect([bodyLine(def, 0), bodyLine(def, 1)]).toEqual([1, 0]);
+    expect([greyClip(def, 0), greyClip(def, 1)]).toEqual(["none", "inset(0 0 100% 0)"]);
+    expect(bodyLine(def, 0.001)).toBeLessThan(bottom - 0.05);
+    // 50% は体のほぼ真ん中、99.9% は体の上の端
+    expect(Math.abs(bodyLine(def, 0.5) - (top + bottom) / 2)).toBeLessThan(0.04);
+    expect(bodyLine(def, 0.999)).toBeCloseTo(top, 2);
+    for (let i = 1; i <= 100; i++) expect(bodyLine(def, i / 100)).toBeLessThan(bodyLine(def, (i - 1) / 100));
+    expect(greyClip(def, 0.5)).toMatch(/^polygon\(0% 0%, 100% 0%, 100\.00% /);
   });
   it("右の目は 100% で開く（99.9% では開かない）。超えたかは 100% ちょうどを含まない", () => {
     expect([eyeOpen(0.999), eyeOpen(1)]).toEqual([false, true]);
@@ -420,7 +441,7 @@ describe("8. くじと、アラート明け", () => {
     return n;
   };
   const bank = (amount: number, pending: boolean) => (
-    <RunBank theme={jan} def={jan.runBank!} currentAmount={amount} targetAmount={50000} label="インド旅" alertPending={pending} fallback={null} />
+    <RunBank theme={jan} def={jan.runBank!} currentAmount={amount} targetAmount={50000} label="インドを旅したい！" alertPending={pending} fallback={null} />
   );
   const g = global as unknown as { fetch: unknown; document?: unknown };
   const doc = g.document;
