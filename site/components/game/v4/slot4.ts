@@ -130,7 +130,7 @@ export type StoryHost4 = {
   view: View4 | null;
   /** いまの1つ（帯・印・決めるボタン・「いまやること」が読む同じ答え。`story/lead4.ts`） */
   lead: Lead4;
-  /** 島の物から頼まれた物語（布を外した名所の「お話の続きを見る」）。替わるたびに、その物語を追い、その場でできる手順なら始める */
+  /** 島の物から頼まれた物語（布を外した名所の「お話の続きを見る」）。替わるたびに、その物語を追い、押したことが必ず画面に出るように動く（`lead4.ts` の `pressOf4`） */
   ask?: { chapter: string } | null;
   /** 主人公の足元（ワールド座標）といる地区。描き手が動き出す前は null */
   pos: { x: number; y: number; district: DistrictId4 } | null;
@@ -155,9 +155,9 @@ export type StoryHost4 = {
   send: (body: Body4) => Promise<Res4>;
   /**
    * 行き方の足あと（目的地の印に使う）。場所の ID か点（NPC の立ち位置は `keeperStand(def, id)` の点）。
-   * null で消す。着いたら消える（いまの G-128 と同じ）
+   * null で消す。着いたら消える（いまの G-128 と同じ）。`walk` は、引いたらそのまま歩き出す（「自動で歩く」を押したのと同じ）
    */
-  route: (to: string | readonly [number, number] | null) => void;
+  route: (to: string | readonly [number, number] | null, walk?: boolean) => void;
   /**
    * いま島に引いてある行き方の行き先（`host4.ts` の `routing4`。だれが引いた道かを含む。無ければ null）。物語の層は、行き方の一覧から引いた別の道が
    * 着いて消えたとき、帯の手順の印を引き直すのに使う（#1934。台所へ行き方で歩いて着くと、帯「あまいものを拾う」の印も
@@ -169,6 +169,8 @@ export type StoryHost4 = {
    * 戻る。物語の層の引いた道は捨てられ、用事が終わったときに `routing` が null になって引き直す
    */
   errand?: { title: string; text: string; n: string | null; hint: string | null } | null;
+  /** いま、道の上を自動で歩いている途中か（「自動で歩く」） */
+  walking?: boolean;
   /** 用事をやめる */
   drop?: () => void;
   /** 島の上の帯に1行出す（3秒ほどで消える） */

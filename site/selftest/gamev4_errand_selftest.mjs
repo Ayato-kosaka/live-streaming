@@ -49,7 +49,7 @@ const CONTROLS = [
   ["built-old", "built", "built", "now.filter((id) => !was.includes(id))", "[...now]"],
   ["built-first", "built", "built", "free ? [...now] : []", "[...now]"],
   ["built-word", "built", "built", "n.fresh ?", "true ?"],
-  ["isle-route", "isle", "isle", "route: (to) => (errandRef.current ? undefined : routeTo(to, false)),", "route: (to) => routeTo(to, false),"],
+  ["isle-route", "isle", "isle", "route: (to, walk) => (errandRef.current ? undefined : routeTo(to, false, walk)),", "route: (to) => routeTo(to, false),"],
   ["isle-side", "isle", "isle", "if (mine && claimed?.here && claimed.who)", "if (false && claimed.who)"],
   ["isle-band", "isle", "isle", "errand: jobBand,", "errand: job,"],
   ["isle-built", "isle", "isle", "go: { place: `plot:${say.ids[0]}` }", ""],
@@ -165,7 +165,7 @@ function check(m, isle) {
   const s = strip(isle);
   ok("isle", s.includes("errand: jobBand,") && /jobBand = useMemo\(\(\) => errandBand4\(job, view, aimed\)/.test(s), "帯が、道の指す食材と違う食材を言う");
   const has = (x) => s.includes(x);
-  ok("isle", has("route: (to) => (errandRef.current ? undefined : routeTo(to, false)),") && has("errand: jobBand,") && has("drop: endErrand,"), "用事のあいだに、物語の層が道を引く・帯が用事を言わない");
+  ok("isle", has("route: (to, walk) => (errandRef.current ? undefined : routeTo(to, false, walk)),") && has("errand: jobBand,") && has("drop: endErrand,"), "用事のあいだに、物語の層が道を引く・帯が用事を言わない");
   ok("isle", has("&& !job?.stay && !job?.mid) endErrand();") && has("errand: jobHere && aimed?.spot ? spotAction(aimed.spot) : null,"), "着いた施設のボタンを先に出さない");
   ok("isle", has("if (mine && claimed?.here && claimed.who) return") && has("if (door && place && go && !go.lock) return"), "施設と「話す」の片ほうが、出ないままになる");
   ok("isle", has("if (!clear || !view0 || toast || news.length) return;") && has("go: { place: `plot:${say.ids[0]}` }") && has("goRoute(toast.go);") && has("toast.go ? SAY_GO_MS :") && +/SAY_GO_MS = (\d+)/.exec(s)?.[1] >= 8000, "名所の完成を、行き方つきで知らせない");

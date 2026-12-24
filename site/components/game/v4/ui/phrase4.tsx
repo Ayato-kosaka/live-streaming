@@ -5,7 +5,7 @@
  * 「コイン／+25」のように、人名・数と単位・この島の言葉の途中で折れた（レビュー 2026-12-23・記録 #425）。会話の板の塊
  * （`talk.ts` の `talkPhrases`）を土台に、人名と島の言葉・片仮名の続き・数と単位を1つに固め、塊と塊のあいだでだけ折る。
  */
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { talkPhrases } from "../../talk";
 import { WORDS4 } from "./wrap4";
 
@@ -70,11 +70,19 @@ export function phrases4(t: string): string[] {
   }, []);
 }
 
-/** 字を塊ごとに包む（`.u4-ph` は折らない） */
+/**
+ * 字を塊ごとに包む（`.u4-ph` は折らない）。渡された改行は、塊の外に置く: 塊の中に入ると、箱の終わりの改行として消え、
+ * 「デイリー依頼 達成」の知らせが「コイン +25・」で行を終えた（2026-12-24）
+ */
 export function Ph4({ t }: { t: string }): ReactNode {
-  return phrases4(t).map((p, i) => (
-    <span key={i} className={[...p].length <= LONG ? "u4-ph" : undefined}>
-      {p}
-    </span>
+  return t.split("\n").map((line, n) => (
+    <Fragment key={n}>
+      {n > 0 ? "\n" : null}
+      {phrases4(line).map((p, i) => (
+        <span key={i} className={[...p].length <= LONG ? "u4-ph" : undefined}>
+          {p}
+        </span>
+      ))}
+    </Fragment>
   ));
 }

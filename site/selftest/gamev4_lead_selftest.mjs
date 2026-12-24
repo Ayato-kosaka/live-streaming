@@ -17,6 +17,8 @@
  *            迎えた子 → 帯の手順）の行き先と同じ。画面でする手順は、開く画面・メニューの印・帯の補足が同じ画面を言う
  *  2. why    島に印の無い手順は、待つ理由か、始めかたの字が在る。「ここを押すと」と言うのは、押して始まるときだけ
  *  3. cont   名所・旅・ペットの続きを指しているあいだ、続きの手順がその場で始まる。一覧で選んだ物語も同じ
+ *     press  布を外した名所の「お話の続きを見る」は、全部の名所 × 物語の全部の手順で、押すと必ず画面が動く（話す手順は案内鳥の所へ
+ *            歩き出す・思い出と受け取りはその場で始まる）。足あとを引き直すだけの答えを返さない
  *  4. level  島民レベルを待つ・今日の依頼も終えた・読み終えた・趣味を選ぶ段を通り過ぎた人
  *  5. order  満タンの「揺する」は、そばの住人の「話す」より先。布の名所・レシピ屋も同じ。求めないものは先にしない
  *  6. daily  デイリー依頼の「行き方」は、数える種類の所へ引く（全部の型。拾う・揺するは、どこに立っていても）
@@ -39,6 +41,9 @@ const TEXT = { isle: "Isle4.tsx", layer: "story/Layer4.tsx", daily4: "screens/Da
 
 /** 対照: [名前, 落ちるはずの足（どれか）, ファイル, 外す字, 入れる字] */
 const CONTROLS = [
+  ["presswalk", "press", "lead4", 'return leadWay4(at) ? "walk" : "say";', 'return "say";'],
+  ["presswire", "press", "layer", 'walks.current = press === "walk";', ""],
+  ["pressisle", "press", "isle", "    walkIfAsked();\n  }, [spots", "  }, [spots"],
   ["donow", "one", "isle", "const go = goOf4(at);", 'const go = { board: "daily" as const };'],
   ["eat", "same", "lead4", '"k77:eat": { kind: "board", board: "bag", tile: "bag" }', '"k77:eat": { kind: "board", board: "daily", tile: "daily" }'],
   ["book", "same", "lead4", 'board: "hobby:cook:book", tile: "cook" }', 'board: "daily", tile: "daily" }'],
@@ -66,7 +71,7 @@ const CONTROLS = [
   ["second", "one", "isle", 'import { isleOrder, storyAsks } from "./story/aim";', 'import { aimOf, isleOrder, storyAsks } from "./story/aim";'],
   ["mark", "one", "isle", "tileOf4(led.at)", 'tileOf4({ kind: "none" })'],
 ];
-const LEGS = ["same", "why", "cont", "level", "order", "daily", "one"];
+const LEGS = ["same", "why", "cont", "press", "level", "order", "daily", "one"];
 
 register(
   "data:text/javascript," +
@@ -245,6 +250,28 @@ function check(m, text) {
     ok("cont", m.leadIf4(lack, "recipe:choco-cheesecake", hereAt(spots[0]), T).at.kind === "here", "先にすることがあると、選んだ物語を始められない");
   }
   ok("cont", text.layer.includes('if (led.at.kind === "here") return begin({ kind: "step", st: led.step });') && text.layer.includes('if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });'), "帯・一覧を押しても、その場で始める手順が始まらない");
+
+  /* press: 「お話の続きを見る」を押したら、必ず画面が動く */
+  {
+    let n = 0;
+    for (const p of m.ISLAND4.plotSites) {
+      const id = `landmark:${p.id}`;
+      const steps = Object.keys(m.STEPS).filter((k) => k.includes(`${id}.`) || k.endsWith(id));
+      for (const step of steps) {
+        const v = viewOf("c4", "go:market", { side: [id] });
+        v.story.open = v.story.open.map((x) => (x.chapter === id ? { ...x, step } : x));
+        const l = m.leadIf4(v, id, hereAt(p.stand), T);
+        const kind = m.STEPS[step].kind;
+        const press = m.pressOf4(l.at);
+        n++;
+        ok("press", l.step?.chapter === id && (kind === "talk" ? press === "walk" && !!m.leadWay4(l.at) : press === "begin"), `${id} の ${step}: 押しても画面が動かない（${JSON.stringify(press)}・${JSON.stringify(l.at)}）`);
+      }
+    }
+    ok("press", n >= m.ISLAND4.plotSites.length * 3, `名所の物語の手順を ${n} しか見ていない`);
+    for (const at of [{ kind: "wait", until: null }, { kind: "none" }]) ok("press", m.pressOf4(at) === "say", `${at.kind} のとき、何も言わない`);
+    ok("press", m.pressOf4({ kind: "board", board: "daily", tile: "daily" }).board === "daily", "画面でする手順で、画面を開かない");
+    ok("press", text.layer.includes("follow.current(ask.chapter, true)") && text.layer.includes('walks.current = press === "walk";') && text.layer.includes("hostRef.current.route(a.at, walk);") && text.isle.includes("routeWalk.current = walk;") && /    walkIfAsked\(\);\n  \}, \[spots/.test(text.isle) && text.isle.includes("scene.current?.walkRoute();\n  }, []);"), "名所のボタンから頼んだ道が、歩き出しにつながっていない");
+  }
 
   /* 4. level */
   {

@@ -29,6 +29,7 @@ import type { Body4, Res4 } from "../../api4";
 import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { PickMark4 } from "../../ui/Target4";
+import { Ph4 } from "../../ui/phrase4";
 import { askedFirst4, pickOf4 } from "../../quest4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
@@ -171,7 +172,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack, onRo
           <GotCard4 label={`${pickNow.name}を、家族に迎える？`} className="pt5-ask" onClose={() => (busy ? false : setAsking(false))}>
             <img src={petArt(pickNow.art)!} alt="" draggable={false} />
             <h3>{pickNow.name}を、家族に迎える？</h3>
-            <p>一度迎えた子とは、ずっといっしょだよ。</p>
+            <p><Ph4 t="一度迎えた子とは、ずっといっしょだよ。" /></p>
             <Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} focus onBuy={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setMet(pickNow.id))} />
             <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
               やめておく

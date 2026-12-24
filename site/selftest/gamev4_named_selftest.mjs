@@ -592,7 +592,7 @@ const CONTROLS = [
   /* 名所を1軒しか並べない */
   ["oneplot", ["screens", "ways"], { [F("screens", "hobby", "Hobby4.tsx")]: [["shownPlots4(v.coop?.plots ?? [])", "shownPlots4((v.coop?.plots ?? []).slice(0, 1))"]] }],
   /* 建設中の名所の欄を必ず在るものとして読む（前の口で落ちる） */
-  ["mustplots", ["gap"], { [F("screens", "hobby", "tidy4.ts")]: [["const plots = Array.isArray(c.plots)\n    ? objs(c.plots)", "const plots = true\n    ? (c.plots as Any[])"]] }],
+  ["mustplots", ["gap"], { [F("screens", "hobby", "tidy4.ts")]: [["const plots = Array.isArray(c.plots)\n    ? tidyPlots4(c.plots)", "const plots = true\n    ? (c.plots as unknown as Any[]).map(plotOf).filter((p): p is Plot4 => !!p)"]] }],
   /* 自分の分を重ねない */
   ["back", ["seen"], { [F("quest4.ts")]: [["Math.max(p.have, s[p.id] ?? 0)", "p.have"]] }],
   /* 素材の鍵を、もとの料理・名所に直さない */

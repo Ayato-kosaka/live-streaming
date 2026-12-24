@@ -19,7 +19,8 @@
  * | wrap | ボタンの字が、語の途中で折れない・枠からはみ出さない | 390・全部の画面 |
  * | axe | 字の対比 4.5（大きい字は 3）・見える字が読み上げの名前に入っている・名前の無いボタンと絵・行き先の無い aria | 390・全部の画面 |
  * | act | 並んだ品の最後を押しても、出てきたボタンが画面の中に在って押せる | 4つの幅・代表の画面 |
- * | overlap | 電波の切れた1行を出しても、題・「？」・「×」に重ならず、1行がいちばん上に在る | 4つの幅・代表の画面 |
+ * | overlap | 島の札が、開いた板の見出しの上に載らない。電波の切れた1行を出しても、題・「？」・「×」に重ならず、1行がいちばん上に在る | 4つの幅・代表の画面 |
+ * | story | 名所の布を外したあとの「お話の続きを見る」を1度押すと、3秒のうちに主人公が歩き出すか、板が開く | 390・844×390 |
  *
  * 対照は、書き出しを作り直さずに、同じ画面へ壊した css か js を足して回し、同じ足が赤くなるかを見る。
  * 終了コード 0 通った / 1 落ちた / 2 見張れない（書き出し・ブラウザが無い、島が起きない）
@@ -35,7 +36,7 @@ const ROOT = join(HERE, "..", "..");
 const argv = process.argv.slice(2);
 const opt = (k, d = "") => (argv.includes(`--${k}`) ? argv[argv.indexOf(`--${k}`) + 1] : d);
 const die = (why) => (console.error(`v4look: 見張れません: ${why}`), process.exit(2));
-const LEGS = ["isle", "tab", "wrap", "axe", "act", "overlap"];
+const LEGS = ["isle", "tab", "wrap", "axe", "act", "overlap", "story"];
 const legs = opt("legs") ? opt("legs").split(",") : argv.includes("--webkit") ? ["tab", "act", "overlap"] : LEGS;
 for (const l of legs) if (!LEGS.includes(l)) die(`${l} という足は無い（${LEGS.join("・")}）`);
 const dist = resolve(opt("dist", process.env.DIST ?? ""));
@@ -72,7 +73,7 @@ for (const s of await more({ imp: (p) => import(pathToFileURL(join(ROOT, p)).hre
 const PHONE = { w: 390, h: 844, touch: true };
 const SIZES = [PHONE, { w: 360, h: 640, touch: true }, { w: 844, h: 390, touch: true }, { w: 1280, h: 800, touch: false }];
 /** 幅を替えて見る代表（板の形が違うもの） */
-const FACES = ["store", "market", "pet", "edit", "travel", "bag", "wear", "menu", "hobby-cook-book", "level", "album"];
+const FACES = ["store", "market", "pet", "edit", "travel", "bag", "wear", "menu", "hobby-cook-book", "level", "album", "follow"];
 const want = opt("screens") ? opt("screens").split(",") : null;
 const screens = SCREENS.filter((s) => s.look && (!want || want.includes(s.id)));
 if (!screens.length) die("見る画面が無い");
@@ -224,6 +225,30 @@ const TOOLS = () => {
       }
       return bad;
     },
+    /* 板の見出しの字（左・まん中・右）が、いちばん上に在る */
+    head() {
+      const bad = [];
+      for (const e of top().querySelectorAll(".st4-act,.u4-head h2,.g-title")) {
+        if (!vis(e) || !text(e)) continue;
+        const w = document.createRange();
+        w.selectNodeContents(e);
+        const r = w.getBoundingClientRect();
+        for (const k of [0.06, 0.5, 0.94]) {
+          const [x, y] = [r.x + r.width * k, r.y + r.height / 2];
+          if (y < 0 || y >= innerHeight) { bad.push(`見出しの${name(e)} が画面の外`); break; }
+          const h = document.elementFromPoint(x, y);
+          if (h && h !== e && !e.contains(h) && !h.contains(e)) { bad.push(`見出しの${name(e)} の上に ${name(h)} が載る`); break; }
+        }
+      }
+      /* 「どれを進める？」の「とじる」が、送らずに下の縁まで見える */
+      const shut = top().querySelector(".st4-follow + .st4-end button");
+      if (shut) {
+        const r = shut.getBoundingClientRect();
+        const h = document.elementFromPoint(r.x + r.width / 2, r.bottom - 1);
+        if (h !== shut && !shut.contains(h)) bad.push(`足元の${name(shut)} の下が欠ける`);
+      }
+      return bad;
+    },
     hit: (sel) => { const e = [...document.querySelectorAll(sel)].filter(vis).at(-1); return e ? { n: name(e), ...at(e) } : null; },
   };
 };
@@ -272,6 +297,7 @@ async function go(P, s) {
   for (const [what, a] of s.look.do) {
     if (what === "board") await page.evaluate(([H, id]) => window[H].open(id), [HOOK, a]);
     else if (what === "menu") await page.click(SEL.menuButton);
+    else if (what === "band") await page.click(".st4-band", { timeout: 12_000 });
     else if (what === "far") await page.click(SEL.far);
     else if (what === "near") await page.evaluate(([H, id]) => window[H].near(id), [HOOK, a]);
     else if (what === "peek") {
@@ -285,7 +311,7 @@ async function go(P, s) {
   }
   const box = s.is.some((x) => /^(sheet|board):/.test(x)) || s.id === "menu";
   if (box) await page.waitForSelector(".u4-full,.u4-panel,.g-sheet", { state: "visible", timeout: 12_000 });
-  if (s.id === "talk") await page.waitForSelector(".st4-isle", { state: "visible", timeout: 12_000 });
+  if (s.id === "talk" || s.id === "follow") await page.waitForSelector(".st4-isle", { state: "visible", timeout: 12_000 });
   await sleep(900);
 }
 async function picture(P, name) {
@@ -348,6 +374,7 @@ const LEG = {
   },
   async overlap(P, s) {
     const { page, ctx, size } = P;
+    for (const w of await page.evaluate(() => window.__look.head())) hit("overlap", s.id, `${size.w}: ${w}`);
     await ctx.setOffline(true);
     await page.evaluate(() => dispatchEvent(new Event("offline")));
     let r = null;
@@ -357,6 +384,26 @@ const LEG = {
     await page.evaluate(() => dispatchEvent(new Event("online")));
     if (!r) return hit("overlap", s.id, `${size.w}: 電波が切れても、1行が出ない`);
     for (const w of r) hit("overlap", s.id, `${size.w}: ${w}`);
+  },
+  /* 押すかどうかは引数で替える（対照は、押さずに同じ所を見る） */
+  async story(P, _s, press = true) {
+    const { page, size } = P;
+    const at = () => page.evaluate((H) => ({ ...window[H].where(), open: !!document.querySelector(".st4-isle") }), HOOK);
+    const act = (t) => page.waitForFunction(([S, w]) => document.querySelector(S)?.textContent.replace(/[\u200b\u2060\s]/g, "").includes(w), [SEL.act, t], { timeout: 20_000 }).then(() => true, () => false);
+    await page.evaluate((H) => window[H].near("plot:white-stairs"), HOOK);
+    if (!(await act("布を外す"))) return hit("story", "名所", `${size.w}: 「布を外す」が出ない`);
+    await page.click(SEL.act);
+    await page.waitForSelector(".u4-gain", { state: "visible", timeout: 30_000 }).catch(() => {});
+    await calm(P);
+    if (!(await act("お話の続き"))) return hit("story", "名所", `${size.w}: 「お話の続きを見る」が出ない`);
+    const was = await at();
+    if (press) await page.click(SEL.act);
+    for (let i = 0; i < 10; i++) {
+      await sleep(300);
+      const now = await at();
+      if (now.open || Math.hypot(now.x - was.x, now.y - was.y) > 60) return;
+    }
+    hit("story", "名所", `${size.w}: 「お話の続きを見る」を押しても、歩き出さず、板も開かない`);
   },
   async isle(P) {
     const { page } = P;
@@ -423,6 +470,12 @@ try {
     await P.ctx.close();
     console.log(`  … 島の行き来（${took()} 秒）`);
   }
+  if (legs.includes("story") && !want) for (const z of kind === "webkit" ? [PHONE] : [PHONE, SIZES[2]]) {
+    const P = await island("veil", z);
+    await LEG.story(P);
+    await P.ctx.close();
+    console.log(`  … ${z.w}×${z.h} 名所の「お話の続きを見る」（${took()} 秒）`);
+  }
   if (every.length) await sweep(kind === "webkit" ? screens.filter((s) => FACES.slice(0, 6).includes(s.id)) : screens, PHONE, every);
   if (wide.length) for (const z of kind === "webkit" ? [PHONE] : SIZES) await sweep(screens.filter((s) => FACES.includes(s.id)), z, wide);
 
@@ -445,19 +498,27 @@ try {
     overlap: ["store", ".l4{top:0!important;--l4-top:4px!important;z-index:1!important}"],
     tab: ["store", null, () => { const p = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "inert"); Object.defineProperty(HTMLElement.prototype, "inert", { ...p, set() {} }); }],
     isle: [null, ".gi-look{pointer-events:none!important}"],
+    story: [null, "", () => {}, "veil", false],
+    /* 見出しの足（overlap の中）: 横に持ったスマホで、スタミナの札を引っこめない（板は、選ぶものが多くて背いっぱいのとき） */
+    head: ["follow", ".h4-st{visibility:visible!important}.st4-isle{min-height:calc(100% - 96px)!important}", null, "bought-dish", undefined, SIZES[2]],
+    /* 足元の足（overlap の中）: 一覧を1列のまま、背を決めずに並べる */
+    foot: ["follow", ".st4-follow{grid-template-columns:none!important;max-height:none!important}", null, "bought-dish", undefined, SIZES[2]],
   };
+  /* overlap の中の足ごとに、赤くなった訳の頭の字 */
+  const PART = { head: "見出し", foot: "足元" };
   shots = "";
-  if (!argv.includes("--main") && kind === "chromium") for (const l of legs) {
-    const [id, css, js] = CONTROL[l];
+  if (!argv.includes("--main") && kind === "chromium") for (const c of legs.flatMap((l) => (l === "overlap" ? [l, ...Object.keys(PART)] : [l]))) {
+    const l = PART[c] ? "overlap" : c;
+    const [id, css, js, who, how, size] = CONTROL[c];
     const before = new Set(found.keys());
-    const P = await island("life", PHONE, css ?? "");
+    const P = await island(who ?? "life", size ?? PHONE, css ?? "");
     if (js) await P.page.evaluate(js);
     if (id) await go(P, one(id));
-    await LEG[l](P, id ? one(id) : null);
+    await LEG[l](P, id ? one(id) : null, how);
     await P.ctx.close();
-    const ok = [...found.keys()].some((k) => k.startsWith(`${l} |`) && !before.has(k));
+    const ok = [...found.keys()].some((k) => k.startsWith(`${l} |`) && !before.has(k) && (!PART[c] || k.includes(PART[c])));
     if (!ok) red = true;
-    console.log(`  対照 ${l.padEnd(8)} ${ok ? "○" : "✗ 壊しても赤くならない"}`);
+    console.log(`  対照 ${c.padEnd(8)} ${ok ? "○" : "✗ 壊しても赤くならない"}`);
   }
   console.log(`  画面 ${screens.length}・字 ${sees}（地が絵で決められない ${dim}）・控え ${Object.keys(known).length}・${took()} 秒`);
 } finally {

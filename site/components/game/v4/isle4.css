@@ -112,6 +112,10 @@
 
 /* 物語の板（思い出・手順の板。`Layer4.tsx` の `.st4-isle`）が開いているあいだ、板の角に掛かる望遠鏡と「島をながめる」を引っこめる */
 body:has(.st4-isle:not(.is-talk)) .gi-frame :is(.gi-zoom, .gi-look) { visibility: hidden; }
+/* 横に持ったスマホでは、板の頭が左上のスタミナの札の下まで届く（「どれを進める？」の見出しが札に隠れて読めなかった） */
+@media (max-height: 480px) {
+  body:has(.st4-isle:not(.is-talk)) .h4-st { visibility: hidden; }
+}
 /* 札・会話が出た瞬間に引っこめる。枠の 0.25 秒の遅れ（`gameisle.css`）を持ったままだと、札が出ているのに押せて、札ごと消えて
    島の全景へ飛んだ（2026-12-23） */
 body:has(.st4-isle) .gi-frame :is(.gi-zoom, .gi-look, .gi-stick, .gm) { transition: none; pointer-events: none; }

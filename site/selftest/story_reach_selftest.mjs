@@ -333,7 +333,7 @@ function check(opt) {
   ok("one", Number.isFinite(SIDE) && SIDE >= 36 && Math.hypot(SIDE, 2 * 1.4) + Math.hypot(8, 8 * 1.4) < ARRIVE, `NPC の横に止まる幅 ${SIDE} が、足元の遊びを足して ARRIVE ${ARRIVE} の内に入らないか、相手に重なる`);
   ok("one", /goTo\(b \? b\.x : s\.x, b \? b\.y : s\.y\)/.test(scene) && /side: besideKeeper\(/.test(scene) && /const end = route\.side \?\? route;/.test(scene),
     "行き方・足あとが、NPC の横（besideKeeper）へ引かれていない（真南に止まって相手を隠す）");
-  ok("one", /hostRef\.current\.route\(a\.at\)/.test(layer) && !/hostRef\.current\.route\(a\.route\)/.test(layer), "物語の層が、印を「着いた」を見る点へ引いていない");
+  ok("one", /hostRef\.current\.route\(a\.at, walk\)/.test(layer) && !/hostRef\.current\.route\(a\.route/.test(layer), "物語の層が、印を「着いた」を見る点へ引いていない");
 
   /* ほかの遊ぶ人（見本の歩く人も）は、住人と同じく NPC の立ち位置から FOLK_GAP_KEEPER 空けて描く（話す相手の前を横切って隠した） */
   ok("hidden", /\.\.\.offKeeper\(w0\.x \+ n\.x, w0\.y \+ n\.y\)/.test(scene) && /if \(d >= FOLK_GAP_KEEPER\) continue;/.test(scene),
@@ -417,7 +417,7 @@ const CONTROLS = [
   /* 島の画面の話す近さを、別の数で持つ */
   ["isle-64", ["one"], () => ({ text: patched("Isle4.tsx", "const REACH = ARRIVE;", "const REACH = 64;") })],
   /* 物語の層が、遊び場の鍵の点へ印を引く（台所は「着いた」の点から 60 ずれていた） */
-  ["layer-route", ["one"], () => ({ text: patched("Layer4.tsx", "hostRef.current.route(a.at);", "hostRef.current.route(a.route);") })],
+  ["layer-route", ["one"], () => ({ text: patched("Layer4.tsx", "hostRef.current.route(a.at, walk);", "hostRef.current.route(a.route, walk);") })],
   /* NPC の横に止まる幅が広すぎて、話すボタンの近さの外に出る */
   ["side-far", ["one"], () => ({ text: patched("scene.ts", "export const KEEPER_SIDE = 44;", "export const KEEPER_SIDE = 60;") })],
   /* 行き方で NPC へ歩くと、直す前の真南（相手の点そのもの）へ行く */

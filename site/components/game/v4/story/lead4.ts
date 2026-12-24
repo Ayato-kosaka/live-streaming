@@ -270,5 +270,17 @@ export function goOf4(at: LeadAt4): { board: Board4 } | { route: Aim["route"] } 
   return to && { route: to.route };
 }
 
+/**
+ * **大きいボタンで物語の続きを頼まれたら、どうするか**（布を外した名所の「お話の続きを見る」）。押したら、必ず画面が動く。
+ * 前は、つぎの手順が離れた所（広場の案内鳥）にあると足あとを引き直すだけで、押しても何も起きないように見えた（2026-12-24）。
+ * @param at どこで
+ * @return その場で始める・そこまで歩く・画面を開く・言う（待つ・先にすることがある。帯の題を1行で）
+ */
+export function pressOf4(at: LeadAt4): "begin" | "walk" | { board: Board4 } | "say" {
+  if (at.kind === "here") return "begin";
+  if (at.kind === "board") return { board: at.board };
+  return leadWay4(at) ? "walk" : "say";
+}
+
 /** 同じ手順か（決めるボタン・帯の開きを、手順が替わったときだけ作り直す） */
 export const leadKey4 = (l: Lead4): string => `${l.step ? stepKey(l.step) : ""}|${l.title}`;

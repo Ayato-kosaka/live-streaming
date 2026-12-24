@@ -81,7 +81,7 @@ import {
   type WearNow,
 } from "./aim";
 import { LANDMARK_WAIT, ledStory, wantOff } from "./now";
-import { boardOfStep4, goOf4, hintOpt4, leadIf4, leadKey4, leadWay4, type Lead4 } from "./lead4";
+import { boardOfStep4, goOf4, hintOpt4, leadIf4, leadKey4, leadWay4, pressOf4, type Lead4 } from "./lead4";
 import "./story4.css";
 import Tips4 from "./Tips4";
 import { holdBack } from "../../backStack";
@@ -190,9 +190,9 @@ export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
   hostRef.current = host;
   const { view, pos, mode, focus, board, lead: led, ask } = host;
-  const follow = useRef<(id: string) => void>(() => {});
+  const follow = useRef<(id: string, go?: boolean) => void>(() => {});
   useEffect(() => {
-    if (ask) follow.current(ask.chapter);
+    if (ask) follow.current(ask.chapter, true);
   }, [ask]);
   const story: StoryNow | null = view?.story ?? null;
 
@@ -549,12 +549,16 @@ export default function Layer4(host: StoryHostFace4) {
   const drawnStep = useRef("");
   /** 帯を押して、帯の道を頼んだ（行き方で引いた道があっても、帯の道に替える） */
   const asked = useRef(false);
+  /** つぎに引く道は、引いたらそのまま歩き出す（名所の「お話の続きを見る」） */
+  const walks = useRef(false);
   useEffect(() => {
     const a = aimRef.current;
     /* 行き方の一覧から引いた道を歩いているあいだは、同じ手順の道で上書きしない・消さない（記録 #408。`host4.ts` の `yields4`）。
        着いて消えたら、下の `redraws4` が引き直す */
     const waits = yields4(routingRef.current, drawnStep.current, aimStepRef.current, asked.current);
     asked.current = false;
+    const walk = walks.current;
+    walks.current = false;
     if (waits) {
       routed.current = !!routeKey && !!a;
       return;
@@ -567,7 +571,7 @@ export default function Layer4(host: StoryHostFace4) {
     }
     /* 印は「着いた」を見る点そのものへ引く（遊び場の鍵の点と、手順の着く点がずれていると、足あとの消えた所で
        着いたにならなかった。宿の台所は 60 ずれていた。調査 2026-12-14） */
-    hostRef.current.route(a.at);
+    hostRef.current.route(a.at, walk);
     routed.current = true;
     /* 着いた手順を送った直後は、自動の歩きがまだ前の行き先へ進んでいて、新しい行き先が描き手に届く前に前の行き先へ
        「着いた」になり、印も足あとも消えることがある（2026-12-14 の通しで、宿に着いたあとネクストレベルニキへの道が
@@ -575,7 +579,9 @@ export default function Layer4(host: StoryHostFace4) {
     const again = window.setTimeout(() => {
       const now = aimRef.current;
       if (yields4(routingRef.current, drawnStep.current, aimStepRef.current, false)) return;
-      if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at);
+      /* もう歩き出していれば、引き直さない（引き直すと、そこで足が止まる） */
+      if (hostRef.current.walking) return;
+      if (now && aimKey(now) === aimKey(a)) hostRef.current.route(now.at, walk);
     }, 450);
     return () => window.clearTimeout(again);
   }, [routeKey]);
@@ -846,13 +852,20 @@ export default function Layer4(host: StoryHostFace4) {
   const bandRun = useRef<() => void>(() => {});
   const bandPress = usePress4(() => bandRun.current());
 
-  /** 物語を1つ選んで追う（一覧の行・名所の「お話の続きを見る」）。次が、どこでもできる手順なら、そのまま始める（補足「ここを押すと、…」） */
-  follow.current = (id) => {
+  /**
+   * 物語を1つ選んで追う（一覧の行・名所の「お話の続きを見る」）。次が、どこでもできる手順なら、そのまま始める（補足「ここを押すと、…」）。
+   * `go` は名所のボタンから: 一覧と違って閉じる板が無く、足あとを引くだけでは何も起きないように見えるので、そこまで歩き出す
+   */
+  follow.current = (id, go = false) => {
     writeFollow(id);
     const l = view ? leadIf4(view, id, here, now4()) : null;
     if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });
     open(null);
     hostRef.current.drop?.();
+    const press = go && l ? pressOf4(l.at) : null;
+    if (press && typeof press === "object") return hostRef.current.open(press.board);
+    if (press === "say" && l?.title) say([l.title, l.sub].filter(Boolean).join("。"));
+    walks.current = press === "walk";
     asked.current = true;
     setRouteN((n) => n + 1);
   };
@@ -970,7 +983,7 @@ export default function Layer4(host: StoryHostFace4) {
               const h = hintOf(st, hintOpt4(view, now4()));
               return h?.startsWith(ANYWHERE) ? null : h;
             }}
-            onFollow={follow.current}
+            onFollow={(id) => follow.current(id)}
           />
         </div>
       ) : null}

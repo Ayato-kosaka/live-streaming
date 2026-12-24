@@ -909,11 +909,19 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const routeKeep = useRef<string | null>(null);
   /** 描き手に引くのを待っている行き先（遊び場の鍵か `goal`。`routeTo` が置き、下の effect が引く） */
   const routeWant = useRef<string | null>(null);
+  /** 引いたら、そのまま歩き出す（名所の「お話の続きを見る」。「自動で歩く」を押したのと同じ） */
+  const routeWalk = useRef(false);
+  const walkIfAsked = useCallback(() => {
+    if (!routeWalk.current || routeWant.current) return;
+    routeWalk.current = false;
+    scene.current?.walkRoute();
+  }, []);
   useEffect(() => {
     scene.current?.setSpots(spots);
     /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */
     routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);
-  }, [spots, tick]);
+    walkIfAsked();
+  }, [spots, tick, walkIfAsked]);
 
   doorNear.current = () => {
     const at = up.current.mode === "near" ? scene.current?.where() : null;
@@ -1252,8 +1260,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 点（NPC の立ち位置など）を行き先にするときは、点を足して（`setGoal`）、引くのは点を描き手に渡す effect に任せる
    * （`routeWant`。描き手がまだ無いときも、できてから引く）。遊び場の鍵はその場で引き、前に足した点は外す
    */
-  const routeTo = useCallback((to: string | readonly [number, number] | null, byMenu = true) => {
+  const routeTo = useCallback((to: string | readonly [number, number] | null, byMenu = true, walk = false) => {
     routeByMenu.current = byMenu;
+    routeWalk.current = walk;
     routeWant.current = null;
     routeKeep.current = null;
     if (to === null) {
@@ -1275,13 +1284,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         routeKeep.current = way.spot;
         if (scene.current) scene.current.setRoute(way.spot, { pin: !byMenu });
         else routeWant.current = way.spot;
+        walkIfAsked();
         return;
       }
       to = way.at;
     }
     routeWant.current = routeKeep.current = GOAL4;
     setGoal({ x: to[0], y: to[1] });
-  }, [mock]);
+  }, [mock, walkIfAsked]);
   const nearTo = useCallback(
     (to: string | readonly [number, number]) => {
       const at = typeof to === "string" ? placeOf(to)?.at : to;
@@ -1737,7 +1747,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     close: closeSheet,
     send,
     /* 用事のあいだは、物語の層の道を引かない・消さない */
-    route: (to) => (errandRef.current ? undefined : routeTo(to, false)),
+    route: (to, walk) => (errandRef.current ? undefined : routeTo(to, false, walk)),
+    walking: !!route?.auto,
     routing: errand ? routing4({ id: "errand" }, true) : routing4(route, !!route?.byMenu),
     errand: jobBand,
     drop: endErrand,

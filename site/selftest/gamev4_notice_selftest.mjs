@@ -193,6 +193,12 @@ const LEGS = {
       const ps = [...m.phrases4(t)];
       need(ps.join("") === t && want.every((w) => ps.includes(w)) && ps.every((p) => [...p].length <= 13), `「${t}」の塊: ${ps.join("｜")}`);
     }
+    /* 渡した改行は、折らない塊（`.u4-ph`）の外に残る（塊の中に入ると、改行が消えて「コイン +25・」で行が終わる） */
+    const el = (type, p, key) => ({ type, props: p ?? {}, key });
+    const r = world({ globals: { window: {}, document: {}, Intl, process }, stub: { react: { Fragment: "f" }, "react/jsx-runtime": { jsx: el, jsxs: el, Fragment: "f" } }, edit: (f, src) => (f === file ? s.phrase : src) })(file);
+    const flat = (n, inBox) => (n === null || n === undefined || n === false ? [] : typeof n === "string" ? [[n, inBox]] : Array.isArray(n) ? n.flatMap((x) => flat(x, inBox)) : flat(n.props.children, inBox || n.props.className === "u4-ph"));
+    const got = flat(r.Ph4({ t: "スパイスを拾う　達成\nコイン +25・島民経験値 +40" }), false);
+    need(got.filter(([t]) => t.includes("\n")).length === 1 && got.every(([t, box]) => !t.includes("\n") || (t === "\n" && !box)), `知らせの改行が、折らない塊の中で消える（${JSON.stringify(got)}）`);
   },
   async once(s) {
     const own = /notice\(\{ text: `[^`]*\+\$\{/;
@@ -210,6 +216,7 @@ const BREAKS = {
   stovefall: ["終わった1回を、施設の共通の字でコンロと言う（直す前）", "act", "place", 'export const whyPlace4 =', 'const WHY_PLACE: Record<string, string> = { "no-play": "そのコンロは空いています。" };\nexport const whyPlace4 ='],
   dough: ["待つ手順の断りを、いつも同じ字にする（直す前）", "wait", "aim", "const line = waitingLine(scriptOf(st.step, \"wait\")?.label);", 'const line = STORY_WHY["not-yet"];'],
   /* 「・」を語に含めても、いまは長い塊を分ける段が「・」のあとで切るので、対照は「1語に固める」の段そのものを外す（2026-12-23） */
+  boxbreak: ["渡した改行を、折らない塊の中へ入れたまま描く（直す前）", "fold", "phrase", 't.split("\\n").map(', "[t].map("],
   longfold: ["決まった言葉（島民経験値 +40）を、1つに固めない（直す前）", "fold", "phrase", "for (let i = from + 1; i < from + m[0].length; i++) cuts.delete(i);", ""],
   twice: ["台所でも、もらった材料の数を言う（直す前）", "once", "kitchen", "      notice({ text: say.text,", "      notice({ text: `${say.who} +${1}` });\n      notice({ text: say.text,"],
 };

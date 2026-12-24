@@ -69,6 +69,7 @@ export const SCREENS = [
   step("wait", "WaitStep", { until: null }),
   step("open", "OpenStep"),
   step("wear", "WearStep"),
+  { id: "follow", is: ["stage:step"], name: "追う物語の一覧", none: "物語の層（Layer4.tsx）の中に直に書いてあり、部品として呼べない（中身は `story_follow_selftest.mjs`）", look: { state: "bought-dish", do: [["band"]] } },
   { id: "memory", is: ["stage:memory"], file: `${V}story/MemoryCard.tsx`, name: "思い出の場面", person: false, all: (R) => steps(R, "memory"), el: (C, S, k, R) => h(C.default, { m: R.script.STEPS[k].memory, busy: false, onDone: no }) },
   { id: "moment", is: ["stage:moment"], file: `${V}story/Moment4.tsx`, name: "思い出の1枚", person: false, all: (R) => Object.keys(R.moments.MOMENTS), el: (C, S, k, R) => h(C.default, { shown: { key: k, m: R.moments.MOMENTS[k], n: 1 }, onDone: no, box: { current: null } }) },
   { id: "got", is: ["stage:got"], file: `${V}ui/gotcard4.tsx`, name: "受け取りの札", person: false, el: (C) => h(C.GotCard4, { label: "旅の荷物", onClose: no }, h("button", { type: "button", onClick: no }, "とじる")) },

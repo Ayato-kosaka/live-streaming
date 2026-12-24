@@ -674,11 +674,19 @@ body:has(.st4-isle.is-talk) .gi-atlas {
 .st4-follow .lv4-btn {
   display: grid;
   gap: 2px;
+  /* 行の頭をそろえ、字が丸い角に掛からないだけ離す */
+  justify-content: start;
   justify-items: start;
   width: 100%;
   min-height: 52px;
-  padding: 8px 14px;
+  padding: 8px 18px;
+  /* 3〜4行の札なので、角は1行のボタンの半円でなく札の丸み（半円だと、いちばん下の行の字に角が掛かる） */
+  border-radius: 22px;
   text-align: left;
+}
+/* 横向きのスマホ: 2列に並べ、「とじる」まで板の中に収める（板の背は画面から 96px 引いた高さ） */
+@media (max-height: 480px) and (min-width: 560px) {
+  .st4-follow { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-height: calc(100vh - 236px); }
 }
 .st4-follow .lv4-btn .st4-follow-h {
   font-size: 12px;

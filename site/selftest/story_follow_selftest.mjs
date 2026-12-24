@@ -393,7 +393,7 @@ function check(m, text) {
     const lm = ledOf(m, c5p, { photo: { ready: false, pool: 0, veils: [] } });
     ok("landmark", lm.title === m.LANDMARK_WAIT_BAND && lm.sub === m.LANDMARK_WAIT, `名所の待ちを、帯の字と補足に出さない（「${lm.title}」「${lm.sub}」）`);
     /* 建てている名所があれば、進みの割合がいちばん大きいものの名前で言う（V-G02-6） */
-    const lm2 = ledOf(m, c5p, { photo: { ready: false, pool: 0, veils: [] }, coop: { plots: [{ id: "canyon-boathouse", have: 1, need: 9 }, { id: "white-stairs", have: 2, need: 3 }] } });
+    const lm2 = ledOf(m, c5p, { photo: { ready: false, pool: 0, veils: [] }, coop: { plots: [null, { id: "bad" }, { id: "canyon-boathouse", name: "あ", have: 1, need: 9, likes: [], shot: null }, { id: "white-stairs", name: "い", have: 2, need: 3, likes: [], shot: null }] } });
     ok("landmark", m.landmarkBand("行列の食堂") === "行列の食堂の完成を待つ" && m.landmarkBand(null) === m.LANDMARK_WAIT_BAND && lm2.title === m.landmarkBand(m.shortName4(m.nameOfKey4("l:white-stairs"))), `名所の待ちを、建てている名所の名前で言わない（「${lm2.title}」）`);
     ok("landmark", lm.at.kind === "wait" && m.leadWay4(lm.at) === null && m.goOf4(lm.at) === null && l.includes("led.step ? leadWay4(led.at) : null"), "名所の待ちのあいだも、印・「いまやること」が展望台を指す（行っても撮れない）");
     /* 布をかぶった名所の立つ点に着いたら、隣の予定地を向いていても「布を外す」が決めるボタンに出る（第5話〈名所写真家〉。2026-12-22） */

@@ -44,6 +44,7 @@ import { makeLate } from "./late";
 import { nearWalkers } from "./walkers";
 import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, TOWN_PX, gatherShape, paintTown4 } from "./v4/town4";
 import { LOT_W4 } from "./v4/island4";
+import { FRONT_A4, hidesPlot4 } from "./v4/unveil4";
 import { emit } from "./v4/act/bus";
 import { groundAt } from "./v4/act/ground4";
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
@@ -4664,7 +4665,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return mode === "far" ? farView() : nearView();
   }
   /** 布を外す見せ場の途中（`unveil`）。`k` はカメラの寄り（0 はいつもの近景・1 は名所の全体）、`d` は布が落ち始めてからの秒 */
-  let show: { id: string; pl: PlotV; k: number; t: number; d: number; peek: Sprite | null; done: () => void } | null = null;
+  let show: { id: string; pl: PlotV; k: number; t: number; d: number; peek: Sprite | null; front: { s: Sprite; a: number }[]; done: () => void } | null = null;
   /** 名所の全体が入る近景（いつもの近景より大きくはしない。世界の端で止める） */
   function showView(p: PlotSite): View {
     const W = vw();
@@ -5908,7 +5909,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     stopInput();
     /* 見せ場のあいだは、帯・元気・メニュー・決めるボタンを引っ込める（`gameisle.css`）。名所を隠して、次の手順が先に読めた */
     host.dataset.show = id;
-    show = { id, pl, k: 0, t: 0, d: 0, peek: null, done };
+    show = { id, pl, k: 0, t: 0, d: 0, peek: null, front: coversOf(pl), done };
+  }
+  /** 見せ場のあいだ薄くする、名所の手前の家と木（`v4/unveil4.ts`） */
+  function coversOf(pl: PlotV): { s: Sprite; a: number }[] {
+    const own = new Set<Container>([pl.s, pl.kit, ...pl.wrap, ...(pl.front ? [pl.front] : [])]);
+    return things.children.flatMap((c) => {
+      const at = c instanceof Sprite && !own.has(c) ? boxOf(c) : null;
+      return at && hidesPlot4(pl.site, { ...at, z: c.zIndex }) ? [{ s: c as Sprite, a: c.alpha }] : [];
+    });
   }
   /** 見せ場を終える（途中で終えたときも、布を残さず、受け手に1回だけ知らせる） */
   function endShow() {
@@ -5916,6 +5925,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!x) return;
     show = null;
     delete host.dataset.show;
+    for (const f of x.front) if (!f.s.destroyed) f.s.alpha = f.a;
     if (x.peek) {
       dropPeek(x);
       settleBuilt(x.id, x.pl);
@@ -5943,6 +5953,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!show) return;
     const { id, pl } = show;
     show.t += dt;
+    for (const f of show.front) if (!f.s.destroyed) f.s.alpha = f.a * (1 - (1 - FRONT_A4) * ease(show.k));
     const bArt = plotArt(id, true, pl.site.h);
     const bt = tex.get(bArt.src);
     const vt = tex.get(pl.kitArt.src);
@@ -6331,13 +6342,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 絵のふちは透けている（木の枝・屋根のわき）ので、箱のままで見ると、見えているのに隠れたことになる
    */
   function coreOf(c: Container): { x0: number; y0: number; x1: number; y1: number } | null {
-    if (!(c instanceof Sprite) || !c.visible || c.alpha < 0.5) return null;
+    const b = c instanceof Sprite ? boxOf(c) : null;
+    if (!b) return null;
+    const tw = b.x1 - b.x0;
+    return { x0: b.x0 + tw * 0.14, y0: b.y0 + (b.y1 - b.y0) * 0.1, x1: b.x0 + tw * 0.86, y1: b.y1 };
+  }
+  /** 絵の箱（背のある、見えている絵だけ） */
+  function boxOf(c: Sprite): { x0: number; y0: number; x1: number; y1: number } | null {
+    if (!c.visible || c.alpha < 0.5) return null;
     const tw = c.texture.width * Math.abs(c.scale.x);
     const th = c.texture.height * Math.abs(c.scale.y);
     if (th < 70 || tw < 30) return null;
     const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
     const y0 = c.y - th * c.anchor.y;
-    return { x0: x0 + tw * 0.14, y0: y0 + th * 0.1, x1: x0 + tw * 0.86, y1: y0 + th };
+    return { x0, y0, x1: x0 + tw, y1: y0 + th };
   }
   /**
    * 絵の濃い所の升（横縦 `COVER_N` 等分。1＝向こうが見えない）。絵ごとに1回だけ作る。

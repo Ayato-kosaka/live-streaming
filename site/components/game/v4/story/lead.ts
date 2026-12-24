@@ -8,6 +8,7 @@
 import type { AskType4, View4 } from "../api4";
 import { askText4, nameOfKey4 } from "../name4";
 import { shortName4 } from "../say4";
+import { tidyPlots4 } from "../screens/hobby/tidy4";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
 import { cookOf4 } from "../screens/place/useStoves4";
 import { dailyLook4 } from "../screens/table4";
@@ -76,7 +77,7 @@ export function subBandOf(view: View4 | null | undefined, story: StoryNow | null
     return { text: p?.food ? `${opt.name(p.food)}を${p.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT };
   }
   /* 待つのは、建設中のうち、いちばん早く建つ名所（進みの割合が大きいもの） */
-  if (l.lmWait) return { text: landmarkBand([...(view?.coop?.plots ?? [])].sort((a, b) => b.have / b.need - a.have / a.need).map((p) => siteName(p.id))[0] ?? null), hint: LANDMARK_WAIT };
+  if (l.lmWait) return { text: landmarkBand(tidyPlots4(view?.coop?.plots).sort((a, b) => b.have / b.need - a.have / a.need).map((p) => siteName(p.id))[0] ?? null), hint: LANDMARK_WAIT };
   if (l.veil) return { text: veilBand(l.veil, siteName), hint: l.veil.kind === "step" ? hintOf(l.veil.st, opt) : VEIL_HINT };
   if (l.trip) return { text: tripBand(l.trip), hint: l.trip.kind === "step" ? hintOf(l.trip.st, opt) : TRIP_HINT };
   if (l.pet) return { text: actOf(l.pet) ?? "", hint: hintOf(l.pet, opt) };

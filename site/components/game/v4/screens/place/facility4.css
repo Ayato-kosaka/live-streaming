@@ -338,6 +338,9 @@
 .st4-first { display: inline-block; margin-left: 8px; vertical-align: 2px; padding: 2px 12px; border-radius: 999px; background: var(--u4-done); color: var(--u4-done-ink); font-size: 14px; font-weight: 900; line-height: 26px; }
 .st4-coins { font-size: 18px; }
 .st4-coins.is-bonus { font-size: 15px; font-weight: 800; }
+/* 荷物のコインとごほうび。品が多くて送る札でも、ボタンのすぐ上に留まって、送らずに読める（ボタン 48 ＋ 上の間 18） */
+.st4-coinrow { position: sticky; bottom: 66px; z-index: var(--in4-1); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; width: 100%; padding: 4px 0; background: var(--u4-ground); box-shadow: 0 12px 0 var(--u4-ground); }
+.st4-coinrow > span { display: inline-flex; align-items: center; gap: 6px; }
 /* 荷物に入っていた旅先の写真（アルバムの写真と同じ紙・判子 `story/moment4.css`）。珍品があるときは、珍品より小さく横に並べる */
 .st4-post { display: grid; justify-items: center; gap: 12px; width: 100%; margin: 0; }
 .st4-post .st4-mo-print { width: min(76%, calc(30svh * 1.25)); margin: 8px 0 0; box-sizing: border-box; }
@@ -353,6 +356,11 @@
 .st4-got[data-rare] .st4-mo-stamp > b { font-size: 11px; }
 /* 中身が多くて送る板でも、しまうボタンはいつも見えている */
 .st4-got > .u4-btn { position: sticky; bottom: 0; z-index: var(--in4-1); box-shadow: var(--u4-thick), 0 0 0 17px var(--u4-ground); }
+/* ボタンが2つ並ぶ札（迎える／やめておく）: 地の色が、すぐ上のボタンの下の縁に掛からない広がりにする（下と横は同じだけ敷く） */
+.st4-got > .u4-btn + .u4-btn { box-shadow: var(--u4-thick), 0 5px 0 12px var(--u4-ground); }
+.st4-got > .u4-btn + .u4-btn.is-sub { box-shadow: var(--u4-thick), inset 0 0 0 2px var(--u4-main), 0 5px 0 12px var(--u4-ground); }
+/* 上のボタンも、送る札ではボタン1つぶん上に留まる（同じ高さに留まると、下のボタンに隠れる） */
+.st4-got > .u4-btn:has(+ .u4-btn) { bottom: 62px; }
 /* ボタンのまわりの地の色（上の 17px）が、すぐ上の字や写真に掛からないだけ離す（横に持つと、写真の題の下半分が隠れていた。`gamev4_small_fit_selftest.mjs`） */
 .st4-got > :not(.u4-btn) + .u4-btn { margin-top: 8px; }
 /* 背の低い窓: 珍品の絵を左、名前と配信の1行を右に置いて、写真とボタンまで1画面に入れる */

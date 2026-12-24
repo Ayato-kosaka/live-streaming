@@ -319,17 +319,21 @@ export default function Station4({ view, busy, send, notice, onBack, onRoute, de
             </div>
           ) : null}
           <GotList4 items={got.items.map((x) => ({ key: x.it.key, art: x.art, name: x.name, n: x.n, star: x.it.star || null }))} max={12} label="荷物の中身" />
-          {got.r.coins > 0 ? (
-            <span className="st4-coins">
-              <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />
-            </span>
-          ) : null}
-          {got.bonus > 0 ? (
-            <span className="st4-coins is-bonus">
-              ごほうび <Coin n={`+${got.bonus.toLocaleString("ja-JP")}`} size={20} />
-            </span>
-          ) : null}
           {got.photo && rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
+          {got.r.coins > 0 || got.bonus > 0 ? (
+            <div className="st4-coinrow">
+              {got.r.coins > 0 ? (
+                <span className="st4-coins">
+                  <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />
+                </span>
+              ) : null}
+              {got.bonus > 0 ? (
+                <span className="st4-coins is-bonus">
+                  ごほうび <Coin n={`+${got.bonus.toLocaleString("ja-JP")}`} size={20} />
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <button type="button" className="u4-btn" onClick={shut} autoFocus>
             持ち物に入れた
           </button>

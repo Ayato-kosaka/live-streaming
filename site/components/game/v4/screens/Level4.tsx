@@ -33,6 +33,7 @@ import { wrapName4 } from "../ui/ItemCell4";
 import { Ph4 } from "../ui/phrase4";
 import { Target4 } from "../ui/Target4";
 import { FEATURE4 } from "./feature4";
+import { tidyPlots4 } from "./hobby/tidy4";
 import { why4 } from "../why4";
 import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
 import "../ui/ui4.css";
@@ -101,7 +102,7 @@ export default function Level4({
   };
 
   /* 島のみんなで建てている名所のうち、いちばん進んだ1軒（前の口は返さない） */
-  const top = shownPlots4(view.coop?.plots ?? []).reduce<Plot4 | null>((a, p) => (!a || p.have / p.need > a.have / a.need ? p : a), null);
+  const top = shownPlots4(tidyPlots4(view.coop?.plots)).reduce<Plot4 | null>((a, p) => (!a || p.have / p.need > a.have / a.need ? p : a), null);
 
   return (
     <FullScreen4 title="島民レベル" onBack={onBack} help={<Help4 id="level" />} id="level" wide>
