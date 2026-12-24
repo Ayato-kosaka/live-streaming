@@ -217,7 +217,7 @@ def leg_dark_edge(R, TL, F) -> list[tuple[str, bool]]:
 def leg_name_row(R, TL, F) -> list[tuple[str, bool]]:
     """1段目の名乗りだけが小さくなり、題は様式の1つ目の見た目から始まるか。"""
     style = R.load_style("style_v3.json", HERE)
-    st = style["title_card"]
+    st = {**style["title_card"], "max_height": None}   # 上限に当たると両方が同じ高さまで縮み、名乗りの足す高さが測れない
     title = "宿代4000円をドヤ顔で払ったら、\n60円のお札やった"
     small, plain, only = [], [], []
     a = R.title_card_img("脱サラ海外旅ライバー\n" + title, st, style, small, name=True)
