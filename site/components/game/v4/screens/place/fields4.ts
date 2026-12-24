@@ -191,16 +191,3 @@ export function clock4(at: number): string {
   const d = new Date(at + 9 * 3600_000);
   return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
-
-/**
- * 残りの時間を「あと12分」「あと1時間20分」に（1分に満たなければ「もうすぐ」）。
- * @param ms 残り（ミリ秒）
- * @return 字
- */
-export function left4(ms: number): string {
-  const m = Math.ceil(Math.max(0, ms) / 60_000);
-  if (ms <= 0 || m < 1) return "もうすぐ";
-  if (m < 60) return `あと${m}分`;
-  const h = Math.floor(m / 60);
-  return m % 60 ? `あと${h}時間${m % 60}分` : `あと${h}時間`;
-}

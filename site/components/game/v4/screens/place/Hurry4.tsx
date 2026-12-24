@@ -7,7 +7,7 @@
  * ジュエルで、いますぐ終える（`boost.jewel`）・広告（見本）の券を出す（`boost.ticket`）→ 口の決めた時間がたったら
  * 進める（`boost.ad`）。見た目だけを Ver.4 の画面の型（二番目の操作 `.u4-btn.is-sub`）にする。
  *
- * - ジュエルは持っている人にだけ出し、足りなければ押せない。ジュエルの手に入れかたはここで言わない
+ * - ジュエルは持っている人にだけ出し、足りなければ足りないと言う（`Buy4`）。ジュエルの手に入れかたはここで言わない
  * - 広告は口が「出してよい」と言っているときだけ（`ads.on`）
  */
 
@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { UI_ART } from "../../../art";
 import type { Body4, Res4 } from "../../api4";
 import type { Aim4, Boost4 } from "../../Boost";
+import { Buy4 } from "../../ui/buy4";
 
 /** 券を出してから送るまでの待ちに足す余白（端末と口の時計の小さなずれで断られないように。`Boost.tsx` と同じ） */
 const AD_PAD_MS = 800;
@@ -56,16 +57,25 @@ export default function Hurry4({
   }, [ad, aimKey]);
 
   const have = b.jewels?.n ?? 0;
-  const can = !!b.jewels && b.jewels.debt === 0 && have >= cost;
   return (
     <div className="st4-hurry">
       {have > 0 ? (
-        <button type="button" className="u4-btn is-sub" data-spend4="" disabled={busy || !can} onClick={() => void send({ type: "boost.jewel", ...aim })}>
-          <img src={UI_ART.jewel} alt="" width={20} height={20} draggable={false} />
-          <span>
-            {cost}で{label}
-          </span>
-        </button>
+        <Buy4
+          sub
+          price={cost}
+          have={b.jewels?.debt ? 0 : have}
+          cur="jewel"
+          busy={busy}
+          label={
+            <>
+              <img src={UI_ART.jewel} alt="" width={20} height={20} draggable={false} />
+              <span>
+                {cost}で{label}
+              </span>
+            </>
+          }
+          onBuy={() => void send({ type: "boost.jewel", ...aim })}
+        />
       ) : null}
       {ad ? (
         <p className="st4-hurry-ad" role="status">

@@ -14,6 +14,7 @@ import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../pics";
 import type { Hobby4 } from "../api4";
 import type { BagItem4 } from "../api4";
 import type { PlaceId4 } from "../district";
+import { TERMS4 } from "../terms4";
 
 /* ================================================================ メニューのアイコン（VU-6・VU-18） */
 
@@ -114,7 +115,7 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
   switch (type) {
     case "gather":
       return target === "shake"
-        ? { who: "bird", line: "木をゆすると、何か落ちてくるかもしれないよ", what: "木をゆする", art: placeArt4("gather") ?? "/sprites/signpost.webp" }
+        ? { who: "bird", line: "木を揺すると、何か落ちてくるかもしれないよ", what: TERMS4.shake, art: placeArt4("gather") ?? "/sprites/signpost.webp" }
         : { who: "bird", line: "島に落ちている食材、拾ってきてくれる？", what: "食材を拾う", art: materialArt("tomato") };
     case "trip":
       return { who: "takashi", line: "タカシ、旅に出てこい。土産話を待っとるぞ", what: "旅の荷物を受け取る", art: placeArt4("busstop") ?? "/sprites/signpost.webp" };
@@ -125,7 +126,7 @@ export function dailyLook4(type: string, target: string | null): DailyLook4 {
     case "photo":
       return { who: "bird", line: "展望の塔からの景色、撮ってきてほしいな", what: "名所を撮る", art: placeArt4("tower") ?? "/sprites/signpost.webp" };
     case "edit":
-      return { who: "nextlevel", line: "動画を1本、仕上げてみようよ", what: "動画を仕上げる", art: placeArt4("edit") ?? "/sprites/signpost.webp" };
+      return { who: "nextlevel", line: "ショートを1本、仕上げてみようよ", what: TERMS4.shortDone, art: placeArt4("edit") ?? "/sprites/signpost.webp" };
     case "pet":
       return { who: "bird", line: "ペットの子たち、さみしがっているかも", what: "ペットのお世話", art: placeArt4("petshop") ?? "/sprites/signpost.webp" };
     default:

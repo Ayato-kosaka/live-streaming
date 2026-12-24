@@ -90,6 +90,8 @@ export type HobbyScreenProps4 = {
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;
   open: (board: Board4) => void;
+  /** 画面を閉じて、施設への道を引く */
+  onRoute: (to: string) => void;
 };
 
 /**

@@ -66,7 +66,7 @@ const BREAKS = [
   ["fee", "clear", "place/MarketPlace4.tsx", "市場の手数料", "のこり"],
   ["claim", "clear", "place/Station4.tsx", 'if (takeClaim4("trip")) takeNow.current();', ""],
   ["claimdish", "clear", "place/Kitchen4.tsx", 'if (takeClaim4("dish")) takeNow.current();', ""],
-  ["names", "clear", "place/Station4.tsx", '<small className="st4-got-n">{x.name}</small>', ""],
+  ["names", "clear", "place/Station4.tsx", "name: x.name, n: x.n", 'name: "", n: x.n'],
   ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m?.pics", "pics: undefined"],
 ];
 const LEGS = ["wire", "words", "kitchen", "sell", "pics", "clear"];
@@ -162,7 +162,7 @@ function check(src) {
     if (!e.includes("<Cost4 n={g.cost} />") || !t.includes("<Cost4 n={p.cost} />")) return "決めるボタンに、使うスタミナの数が無い";
     if (!m.includes("市場の手数料 {feeOf(total, m.fee)") || !m.includes("売店なら {(shop * n)")) return "市場が、引かれる手数料と売店の値を言わない";
     for (const [name, code, id] of [["乗り場", s, "trip"], ["台所", k, "dish"], ["編集所", d, "edit"], ["市場", m, "market"]]) if (!code.includes(`if (takeClaim4("${id}")) takeNow.current();`)) return `島の「受け取る」で${name}に入っても、もう一度押させる`;
-    if (!s.includes('<small className="st4-got-n">{x.name}</small>')) return "届いた荷物の品に名前が無い";
+    if (!/<GotList4 items=\{got\.items\.map\(\(x\) => \(\{[^}]*name: x\.name, n: x\.n/.test(s)) return "届いた荷物の品に名前が無い";
     return true;
   })();
 

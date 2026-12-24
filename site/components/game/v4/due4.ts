@@ -17,6 +17,7 @@ import { PLACES4, type PlaceId4 } from "./district";
 import { PLACE_SPOT4 } from "./signs4";
 import type { Board4 } from "./slot4";
 import { burntPots, dishesUp, potsAt, type PotRow } from "./story/now";
+import { TERMS4 } from "./terms4";
 
 export type Due4 = "trip" | "dish" | "burnt" | "edit" | "sold" | "unsold" | "hungry";
 export type DueCount4 = Record<Due4, number>;
@@ -96,9 +97,9 @@ export const DUE4 = {
     count: (v, now) => (v.edit?.done?.n ?? 0) + (v.edit?.busy ?? []).filter((b) => b.endsAt <= now).length,
     times: (v) => (v.edit?.busy ?? []).map((b) => b.endsAt),
     line: `ショートが仕上がりました。${at("edit")}で受け取れます`,
-    act: `${at("edit")}で、動画を受け取る`,
+    act: `${at("edit")}で、${TERMS4.shortTake}`,
     mark: "できた",
-    todo: "できた動画を受け取りに行く",
+    todo: "できたショートを受け取りに行く",
   },
   sold: {
     place: "market", board: "market", claim: "market", push: true,

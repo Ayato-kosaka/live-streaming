@@ -684,7 +684,7 @@ function check(m, text) {
       /* 対照: 選べる街が2つになった（買って物語を終えた）ら、乗り場のまま */
       ok("trip", m.tripLead(story, two) === null && m.storyAsks(story, { kind: "spot", id: "busstop" }, HERE0, spotOf, null), `${name}: 行ける街が2つなのに、乗り場を指さない`);
     }
-    /* レシピ屋の板: 買える最初の行き先を選んだ形。買えなければ最初の行き先（「コイン不足」が見える）。ほかの手順は選ばない */
+    /* レシピ屋の板: 買える最初の行き先を選んだ形。買えなければ最初の行き先（「コインが足りません」が見える）。ほかの手順は選ばない */
     const shelf = [{ id: "skopje", price: 150 }, { id: "sofia", price: 300 }];
     ok("trip", m.tripStart(at, one, shelf, 200) === "skopje" && m.tripStart(at, one, [{ id: "sofia", price: 300 }, { id: "skopje", price: 150 }], 200) === "skopje" && m.tripStart(at, one, shelf, 10) === "skopje",
       "レシピ屋が、買える最初の行き先を選んだ形で開かない");

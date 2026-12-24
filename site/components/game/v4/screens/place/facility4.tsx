@@ -39,6 +39,9 @@ import { lockLine4 } from "../../Menu4";
 import type { Hobby4 } from "../../api4";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
+import { TERMS4 } from "../../terms4";
+import { Buffs4 } from "./buffs4";
+import { Stars4 } from "../../ui/state";
 import "../../ui/ui4.css";
 import "./facility4.css";
 
@@ -58,13 +61,18 @@ export type PlaceProps4 = {
   /** 持ち物の「料理」を開く（食べる・撮る分のスタミナが足りない人へ） */
   onEat?: () => void;
 };
+/**
+ * **これから作る・直す施設は、こちらを使う。** 道を引く口が必ず在る（省けると、受け取らない画面で、空の案内が行き先を失って
+ * 行き止まりになった）。省ける `PlaceProps4` は、島の中の遊びに作り替えている3枚（台所・料理通り・塔）だけに残す
+ */
+export type PlaceNow4 = PlaceProps4 & { onRoute: (to: string) => void };
 
 /**
  * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。いくつ足りないかを言い（「あと4」は、残りが4とも読める）、すぐ戻せるほう（持っている料理を食べる）と、休む場所への
  * 道を出す。前は「次の1つは 18:52」とだけ言い、1つ戻っても足りないうえ、どうすれば戻るかが出なかった
  * @param cost 1回に使う数
  */
-export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onRoute" | "onEat"> & { cost: number }) {
+export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onEat"> & { onRoute?: (to: string) => void; cost: number }) {
   const n = cost - view.stamina.v;
   const dish = !!view.bag?.items.some((x) => x.tab === "dish" && x.n > 0);
   return (
@@ -211,6 +219,7 @@ export function PlaceScreen4({
             {art ? <img src={art} alt="" draggable={false} /> : null}
           </div>
         ) : null}
+        <Buffs4 place={place} />
         <div className="pl4-main">{children}</div>
       </div>
       {main ? <div className="pl4-foot">{main}</div> : null}
@@ -373,7 +382,7 @@ export function Soon4({ view, hobby }: { view: View4; hobby: Hobby4 }) {
 /** 施設がまだ使えないときの、下の1つのボタン（島に戻ると、帯が次にすることを言う） */
 export const soonMain4 = (onBack: () => void): ReactNode => (
   <button type="button" className="u4-btn" onClick={onBack}>
-    島にもどる
+    {TERMS4.home}
   </button>
 );
 
@@ -397,7 +406,10 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
  * 格子で選んだ品の帯（画面の下。絵・名前・ひとこと・値段と、一番の操作）。
  * @param art 品の絵
  * @param name 名前
- * @param sub 名前の下の1行（星・持っている数など）
+ * @param star 星（食材・レシピのように星の無い品は null）
+ * @param have いま持っている数（1つしか持てない品・材料の側で数を言う品は null）
+ * @param price 1つの値段（買う・売る品だけ）
+ * @param sub 名前の下に足す1行（残り・効き目など）
  * @param action 一番の操作（`.u4-btn` を1つ）
  * @param extra 二番目の操作（`.u4-btn.is-sub`）
  * @param count 数を選ぶ口（`Count4x`）
@@ -411,6 +423,9 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
 export function PickBar4({
   art,
   name,
+  star,
+  have,
+  price,
   sub,
   action,
   extra,
@@ -420,6 +435,9 @@ export function PickBar4({
 }: {
   art: string | null;
   name: string;
+  star: number | null;
+  have: number | null;
+  price?: number;
   sub?: ReactNode;
   action: ReactNode;
   extra?: ReactNode;
@@ -429,10 +447,18 @@ export function PickBar4({
 }) {
   return (
     <div className={app ? "pl4-pick is-app" : "pl4-pick"} role="group" aria-label={name} data-two={extra || count || below ? true : undefined}>
-      <span className="pl4-pick-art">{art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}</span>
+      <span className="pl4-pick-art">
+        {art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}
+        {/* 星は棚のマスと同じに、絵の下に重ねる（字の段に置くと、狭い画面で1段増えて上の棚を隠す） */}
+        <Stars4 n={star ?? 0} size={11} />
+      </span>
       <span className="pl4-pick-t" style={{ "--name-em": nameEm4(name) } as CSSProperties}>
         <b>{brName4(name)}</b>
-        {sub ? <span className="pl4-pick-sub">{sub}</span> : null}
+        <span className="pl4-pick-sub">
+          {price === undefined ? null : <Price4 n={price} />}
+          {have === null ? null : <span className="u4-ph">持っている {have.toLocaleString("ja-JP")}</span>}
+          {sub}
+        </span>
       </span>
       <span className="pl4-pick-do">
         {count}
@@ -529,7 +555,7 @@ export function Bought4({ rows, label, onStory }: {
           </span>
           {r.needs ? <Needs4 rows={r.needs} /> : null}
           {r.go ? (
-            <button type="button" className="u4-btn is-sub pl4-bought-go" onClick={r.go.run}>
+            <button type="button" className="u4-btn is-sub pl4-bought-go" data-story={r.story} onClick={r.go.run}>
               {r.go.word}
             </button>
           ) : onStory && r.story ? (

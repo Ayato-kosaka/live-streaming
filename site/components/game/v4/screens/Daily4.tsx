@@ -26,6 +26,8 @@ import { MenuIcon4 } from "../Menu4";
 import { EATS4 } from "../district";
 import { eateryOf } from "./place/fields4";
 import { dailyLook4, dailyPlace4, personOf } from "./table4";
+import { TERMS4 } from "../terms4";
+import { GuideTo4 } from "../ui/guide4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -43,7 +45,7 @@ function goalOf(view: View4, type: string): string | null {
   return EATS4.find((e) => e.street === open?.id)?.doors[0].id ?? to;
 }
 
-export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute?: (to: string, kind?: string | null) => void }) {
+export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; onRoute: (to: string, kind?: string | null) => void }) {
   useOpened("daily", view.story, opened);
   const d = view.daily;
   const tasks = d?.tasks ?? [];
@@ -74,9 +76,9 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                 <img className="dl5-art" src={look.art} alt="" width={36} height={36} draggable={false} />
                 <b className="dl5-what">
                   {look.what}
-                  {goal && onRoute ? (
-                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}の行き方`} onClick={() => onRoute(goal, t.target)}>
-                      行き方
+                  {goal ? (
+                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={`${look.what}へ${TERMS4.route}`} onClick={() => onRoute(goal, t.target)}>
+                      {TERMS4.route}
                     </button>
                   ) : null}
                 </b>
@@ -98,7 +100,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
           })}
         </ul>
       ) : (
-        <p className="u5-empty">今日の依頼は、まだ届いていないよ</p>
+        <GuideTo4 g={{ why: "empty", line: "今日の依頼は、まだ届いていないよ", go: { home: true } }} view={view} onRoute={onRoute} onHome={onBack} />
       )}
       {tasks.length && done === tasks.length ? (
         <p className="dl5-end">

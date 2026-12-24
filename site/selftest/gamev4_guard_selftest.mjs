@@ -85,7 +85,7 @@ function compileGuard(src) {
   mkdirSync(join(work, "src"));
   writeFileSync(join(work, "src", "Guard.tsx"), src);
   mkdirSync(join(work, "src", "ui"));
-  for (const f of ["Shut4.tsx", "ui/strata4.ts", "ui/modal4.tsx", "ui/inert4.ts", "ui/layer4.ts"]) writeFileSync(join(work, "src", f), readFileSync(join(V4, f)));
+  for (const f of ["Shut4.tsx", "terms4.ts", "ui/strata4.ts", "ui/modal4.tsx", "ui/inert4.ts", "ui/layer4.ts"]) writeFileSync(join(work, "src", f), readFileSync(join(V4, f)));
   symlinkSync(join(SITE, "node_modules"), join(work, "node_modules"));
   writeFileSync(
     join(work, "tsconfig.json"),

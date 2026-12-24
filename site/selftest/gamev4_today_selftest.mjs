@@ -114,7 +114,7 @@ async function run(ctl) {
   ok("today", at({ travel: trips(NOW_AT - 1), daily: day(false) }) === '{"route":"busstop"}', "届いた荷物を先に言わない");
   const pot = (o) => ({ cook: { row: [{ play: { durMs: 9, clock: 9, next: null, done: true, ...o } }] } });
   for (const [v, act, route] of [
-    [pot({}), "できた料理", "kitchen"], [pot({ failed: true }), "こげた鍋", "kitchen"], [{ edit: { done: { n: 1 } } }, "できた動画", "edit"],
+    [pot({}), "できた料理", "kitchen"], [pot({ failed: true }), "こげた鍋", "kitchen"], [{ edit: { done: { n: 1 } } }, "できたショート", "edit"],
     [{ market: { mine: [{ proceeds: 5, left: 0, status: "done" }] } }, "売り上げ", "market"], [{ market: { mine: [{ proceeds: 0, left: 2, status: "open", expiresAt: NOW_AT - 1 }] } }, "売れ残り", "market"],
   ]) {
     const t = m.todayNext({ hobbies: hob, daily: day(false), ...v }, NOW_AT);

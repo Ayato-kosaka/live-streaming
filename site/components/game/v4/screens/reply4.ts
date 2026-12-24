@@ -90,9 +90,9 @@ function sayMarket4(m: NonNullable<Got4["market"]>): Said4 {
     case "list":
       return one(`${m.n}こを売りに出した`);
     case "cancel":
-      return one(m.n > 0 ? "取り下げて、持ち物にもどした" : "売り場から下げた");
+      return one(m.n > 0 ? "取り下げて、持ち物に戻した" : "売り場から下げた");
     case "claim":
-      return m.n > 0 ? one("売れ残りを持ち物にもどした") : {};
+      return m.n > 0 ? one("売れ残りを持ち物に戻した") : {};
     case "buy":
       return m.want && m.n < m.want ? one(`${m.want}こ頼んで、${m.n}こ買えました`) : {};
   }
@@ -179,7 +179,7 @@ export function replyOf4(prev: View4 | null, next: View4, raw: Got4 | Record<str
     for (const it of up.slice(0, ITEM_MAX)) {
       const look = itemLook4(it);
       if (!look.art) continue;
-      notices.push({ text: `${look.name} +${it.n - (before.get(it.key) ?? 0)}`, art: look.art, fly: true });
+      notices.push({ text: `${look.name} +${it.n - (before.get(it.key) ?? 0)}`, art: look.art, item: it.key, star: it.star, fly: true });
     }
     if (up.length > ITEM_MAX) notices.push({ text: `ほか ${up.length - ITEM_MAX} 種類` });
   }

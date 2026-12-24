@@ -16,7 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { now4 } from "../clock4";
 import Dishes4 from "./Dishes4";
 import { Say } from "./Talk";
-import { clock, nextTick, waitLeft } from "./left";
+import { clockAt, nextTick, waitLeft } from "./left";
 import type { StepScript } from "./script";
 
 type Of<K extends StepScript["kind"]> = Extract<StepScript, { kind: K }>;
@@ -94,7 +94,7 @@ export function WaitStep({ s, until, busy, onDone }: {
             <path d="M12 6.5V12l3.6 2.2" stroke="#5b3f15" strokeWidth="2" strokeLinecap="round" fill="none" />
           </svg>
           <b>{left}</b>
-          {until !== null ? <span className="lv4-sub">{clock(until)} ごろ</span> : null}
+          {until !== null ? <span className="lv4-sub">{clockAt(until)}</span> : null}
         </p>
       ) : (
         <p className="st4-left is-ready"><b>{s.ready}</b></p>
