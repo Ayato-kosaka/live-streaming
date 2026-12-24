@@ -119,7 +119,7 @@
 
 **R-24** 状態（いま・これから）のための入口を作らない（[`model.md`](./model.md) M-31）。
 
-**R-25** 道具（建物の外）の面は、索引（sitemap）に出さない。
+**R-25** 道具（建物の外）の面は、索引（sitemap）に出さない。**`/tip`（応援所）だけは出す**——視聴者さんが検索と `/all` から来る面で、入口をつないだ（2026-12-24。[ADR 0035](../adr/0035-tip-release-after-google-review.md)）。支払いから戻ってきた紙（`/tip?session=…`）は同じ1枚で、正の居場所（canonical）は `/tip`。
 
 `/play`（島のくらし）は建物の外に置くが、道具ではないので索引に出す（[ADR 0055](../adr/0055-island-game-v1.md) 決定4）。
 ただし出す日までは、`site/content/game.ts` の `GAME_PUBLIC` が false のあいだ、面は `robots: index: false` で、索引（sitemap・`/all`）に出さない。
