@@ -15,6 +15,9 @@
 置き方: 猫はどの枠でも下の帯（〜1140）に収まる。凧はキャラ絵の箱より上（箱の上の端 0.2 より上）なので front に描く
 （糸はキャラ絵の箱の高さでは back。横長のキャラ絵でも、糸が絵の途中で切れて見えない）。
 地面の回りかたは、滞在の輪（4秒）で小物の並びがちょうど一巡する速さ（`OMEGA`）。走る絵は貯金箱のピポと同じ4枚。
+
+2026-12-24 明滅を下げた（本物の配信画面の録画で 25.2%・滞在のあいだも 20% 前後。線は 25%）: 数えられていたのは光ではなく、白いふちの
+猫たちの細かい上下。走る絵は1秒に 8枚、弾みは1歩に1回、追いかける3匹は1秒に2歩で少し低く。走り込むあいだは横へ流す（`put_run`）。
 """
 import math
 import os
@@ -43,6 +46,7 @@ HOLD = (0.30, 0.40)              # 走る絵の中の、糸を結んだ所（た
 SKY = (158.0, 142.0)             # 空の凧の居場所（ピポの後ろの空）
 H_SKY, H_LOW = 104.0, 150.0      # 凧の高さ（空の上・低く飛ぶとき）
 LEAP = (0.86, 1.30)              # ピポがぴょーんと跳ぶ
+RUN_SHUTTER = 3.0                # 走り込むとき、何コマぶん横へ流すか
 RISE = (1.0, 1.6)                # 凧が駆け上がる秒
 GUST, YAY = (1.0, 1.95), (2.3, 3.45)   # 滞在の輪の中の、風と、ばんざい
 PAPER = FOILS + (FOIL, FOIL, np.float32([0.20, 0.62, 0.36]))   # 金が主役。紅白と、段の色の緑を少し
@@ -85,11 +89,11 @@ class Scene(Stage):
             if T < RISE[0]:
                 # 低く、ピポの後ろをふわふわ付いてくる
                 p = ease_out(ramp(T, 0.0, 0.8))
-                return lerp(-330, 196, p), 850 + 16 * math.sin(T * 9.0), H_LOW, 10 * math.sin(T * 9.0 + 1.0) + 8, 1.0
+                return lerp(-330, 196, p), 850 + 10 * math.sin(T * 6.0), H_LOW, 7 * math.sin(T * 6.0 + 1.0) + 8, 1.0
             q = ramp(T, *RISE)
             e = q * q * (3 - 2 * q) * 0.35 + ease_out(q) * 0.65
             x = lerp(196, SKY[0], e) - 60 * math.sin(math.pi * e)
-            y = lerp(850 + 16 * math.sin(RISE[0] * 9.0), SKY[1], e)
+            y = lerp(850 + 10 * math.sin(RISE[0] * 6.0), SKY[1], e)
             h = lerp(H_LOW, H_SKY, 1 - (1 - e) ** 5)
             k = ease(ramp(T, RISE[1], 2.4))
             return x + drift[0] * k, y + drift[1] * k, h * (1 + 0.05 * math.exp(-((T - RISE[1] - 0.04) / 0.07) ** 2)), 14 * (1 - q) + 5 * k * math.sin(2 * math.pi * 2 * ph), 1.0
@@ -129,15 +133,15 @@ class Scene(Stage):
 
     def pipo(self, c):
         T, u, s = c.T, c.u, self.s_of(c)
-        f = (T - self.INTRO) * 10.0                       # 1秒に10枚（滞在の4秒で 40枚＝10巡）
+        f = (T - self.INTRO) * 8.0                        # 1秒に8枚（滞在の4秒で 32枚＝8巡）
         n = int(math.floor(f + 1e-6)) % 4
         step = (f % 4) / 4
-        dx, lift, rot, sx, sy = 0.0, 7 * abs(math.sin(math.pi * 2 * step)), 1.6 * math.sin(2 * math.pi * step), 1.0, 1.0
+        dx, lift, rot, sx, sy = 0.0, 5 * math.sin(math.pi * step) ** 2, 1.6 * math.sin(2 * math.pi * step), 1.0, 1.0
         if c.clip == "intro":
             dx = -620 * (1 - ease_out(ramp(T, 0.0, 0.75)))
             q = ramp(T, *LEAP)
             if 0 < q < 1:
-                n, lift = 1, 78 * math.sin(math.pi * q)
+                n, lift = 1, 68 * math.sin(math.pi * q)
                 rot, sx, sy = lerp(-13, 9, q), 1 + 0.06 * math.sin(math.pi * q), 1 - 0.02 * math.sin(math.pi * q)
             b = T - LEAP[1]
             if 0 <= b < 0.3:
@@ -159,10 +163,10 @@ class Scene(Stage):
     def cat(self, c, w):
         T, u, s = c.T, c.u, self.s_of(c)
         i = WHO.index(w)                                  # 0 がいちばん後ろの母さん
-        ph = (T - self.INTRO) * 2.5 + 0.31 * i            # 1秒に 2.5歩（滞在の4秒で 10歩）
+        ph = (T - self.INTRO) * 2.0 + 0.31 * i            # 1秒に2歩（滞在の4秒で8歩）
         q = ph % 1.0
         land = math.exp(-(q / 0.13) ** 2) + math.exp(-((1 - q) / 0.13) ** 2)
-        lift, dx, rot = arc(q, (14, 24, 28)[i]), 0.0, 5 * math.sin(6.283 * q)
+        lift, dx, rot = arc(q, (11, 18, 20)[i]), 0.0, 3.5 * math.sin(6.283 * q)
         art = self.art[w, "drag"]
         if c.clip == "intro":
             dx = -(560 + 60 * (2 - i)) * (1 - ease_out(ramp(T, 0.10 + 0.05 * (2 - i), 0.95 + 0.05 * (2 - i))))
@@ -175,6 +179,29 @@ class Scene(Stage):
                 rot *= 1.3
         x = HOME[w] + dx
         return Pose(art, art.h * SC, x, lift, rot=rot, sx=1 + 0.06 * land, sy=1 - 0.08 * land)
+
+    def put_run(self, c, fn, tgts, bottom, ceil, k):
+        """走る猫を1匹描く。走り込む・走り抜けるあいだは、横に動いた道に沿って何枚も描いて平均する（ふちが1コマごとに跳ぶと、
+        明滅に数えられる）。流すのは横の位置だけで、絵と姿勢はそのコマの1枚に決める。返す: そのコマの姿勢"""
+        now = fn(c)
+        v = 0.0
+        if c.clip != "stay" and not LEAP[0] <= c.T < LEAP[1] + 0.3:
+            v = fn(self.ctx(c.clip, c.i + 0.5)).x - fn(self.ctx(c.clip, c.i - 0.5)).x
+        n = int(np.clip(math.ceil(abs(v) * RUN_SHUTTER / 5.0), 1, 16))
+        if n == 1:
+            put_pose(tgts, now, bottom(now.x), ceil, k=k, rim=0.35, light_dir=(-0.4, -1.0))
+            return now
+        x0, acc = now.x, Canvas()
+        for j in range(n):
+            now.x = x0 + v * RUN_SHUTTER * ((j + 0.5) / n - 0.5)
+            sub = Canvas()
+            put_pose((sub,), now, bottom(x0), ceil, k=k, rim=0.35, light_dir=(-0.4, -1.0))
+            acc.P += sub.P / n
+            acc.A += sub.A / n
+        now.x = x0
+        for t in tgts:
+            t.over(acc.P, acc.A)
+        return now
 
     def ceiling(self, c):
         if c.clip == "intro" and c.T < self.REVEAL:
@@ -226,11 +253,12 @@ class Scene(Stage):
         fk = 1 - ease(ramp(u, 0.8, 1.0))
         for w in WHO:
             q = self.cat(c, w)
-            g = ground_y(gx, gy, gr, clamp01(q.x / W) * W) + 5
+            gnd = lambda x: ground_y(gx, gy, gr, clamp01(x / W) * W) + 5  # noqa: E731
+            g = gnd(q.x)
             contact_shadow(cv, q.x, g, 58 * (1 - min(0.6, q.lift / 70)), 0.30 * k)
-            put_pose((hero, subj), q, g, ceil, k=fk, rim=0.35, light_dir=(-0.4, -1.0))
+            self.put_run(c, lambda q_, w=w: self.cat(q_, w), (hero, subj), gnd, ceil, fk)
         contact_shadow(cv, pose.x, yp + 3, 100 * (1 - min(0.6, pose.lift / 90)), 0.34 * k)
-        put_pose((hero, subj), pose, yp + 5, ceil, k=fk, rim=0.35, light_dir=(-0.4, -1.0))
+        self.put_run(c, self.pipo, (hero, subj), lambda x: yp + 5, ceil, fk)
         mask_below(hero, 1139.0)
         mask_below(subj, 1139.0)
         kx, ky, kh, krot, kk_ = self.kite_at(c)

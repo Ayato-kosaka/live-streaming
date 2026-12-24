@@ -15,6 +15,10 @@
 船の向きを左右返して（先頭が右）、手前の波を左へ流し続けて進んで見えるようにした。海と空は淡くぼかし、主役の後ろに光の丸
 （初夢の月）を1つ。波は1種類・2段だけにして、高さを6割に下げ、淡い藍に寄せて少しぼかした（細かい金の波が一番混んで見えた）。
 浮かぶ宝はやめ、小判・梅・星は半分以下。
+
+2026-12-24 明滅を下げた（本物の配信画面の録画で 47%。線は 25%）: 数えられていたのは光ではなく、細かい柄の船が大きくなりながら
+近づく 1.3〜2.0秒と、波がかぶって引く 2.0〜2.3秒（柄の線が1秒に何度も同じ画素をまたぐ）。近づくあいだは、ピントを顔に合わせて
+船のほうをぼかし（`far_art`）、波がかぶるあいだにピントを船へ移す。しぶきは柄をやわらかくし、跳び出してからの上下を小さくした。
 """
 import math
 import os
@@ -35,6 +39,7 @@ HZ = 554.0                          # 水平線（背景の1枚の 43%）
 COME = (0.55, 1.98)                 # 船が水平線から来る
 LEAP = (1.98, 2.70)                 # 大波を越える
 RETREAT = (2.74, 3.08)
+FOCUS = (1.92, 2.08)                # 顔に合っていたピントが船へ移る秒（しぶきがかぶっているあいだ。終わりはこぐ絵の終わりと同じ）
 FW_BIG, FW_BAND = 160.0, 68.0       # 顔の幅（寄り・上の帯）。船の高さは顔の幅の 5.4 倍
 BIG, BAND = (380.0, 590.0), (366.0, 134.0)       # 顔の真ん中（船とピポを合わせた真ん中が箱の真ん中）
 BOW, PIPO_H = (1.20, 1.66), (2.05, 2.30)         # 船の先頭（顔の真ん中からの x, y。顔の幅の倍数）と、ピポの高さ（寄り・上の帯）
@@ -58,7 +63,8 @@ class Scene(Stage):
         self.plate = jh.Plate(os.path.join(jh.ART_ROOT, "t6", "plate.webp"), soft=(0.62, (0.86, 0.83, 1.0), 0.52, 4.5))
         self.poses = jh.Poses(6)
         soft = lambda n, px: jh.soften(jh.pale(a(n), 0.50, (0.70, 0.74, 0.96), 0.52), px)  # noqa: E731
-        self.nami, self.splash = soft("nami0", 1.8), soft("shibuki", 1.0)
+        self.nami, self.splash = soft("nami0", 1.8), jh.soften(jh.pale(a("shibuki"), 0.50, (0.72, 0.75, 0.96), 0.60), 5.0)
+        self.kogu_far = self.far_art("kogu", 12.0)
         x0, wv, n, lap = NAMI
         w0 = self.melt(self.nami).levels[0][:, x0:x0 + wv * n + lap]
         self.strip = jh.loop_strip(Art(np.ascontiguousarray(w0)), lap=lap / w0.shape[1] + 1e-6)
@@ -93,6 +99,19 @@ class Scene(Stage):
         q = np.clip((self.foot(im) - np.linspace(0, 1, im.shape[0], dtype=np.float32)) / 0.30, 0, 1)
         return Art(np.ascontiguousarray(im * (q * q * (3 - 2 * q))[:, None, None]))
 
+    def far_art(self, name, px):
+        """顔のまわりだけピントの合った絵（顔から離れるほど、寄りの大きさで px ぼかす）。近づいて来る船の細かい柄が、
+        大きくなりながら1秒に何度も画素をまたぐと明滅に数えられるので、顔だけを見せて柄は止まってから見せる"""
+        p = self.poses.p[name]
+        im = p["art"].levels[0]
+        h, w = im.shape[:2]
+        s = FW_BIG / (p["fw"] * w)                        # 絵の px → 寄りの画面の px
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        q = np.hypot(xx - p["face"][0] * w, yy - p["face"][1] * h) * s / FW_BIG
+        m = np.clip((q - 0.55) / 0.42, 0, 1)[..., None]
+        m = m * m * (3 - 2 * m)
+        return Art(np.ascontiguousarray((im * (1 - m) + jh.soften(p["art"], px / s).levels[0] * m).astype(np.float32)))
+
     @staticmethod
     def drop_art():
         """しぶきのしずく（白い芯に金のふち）"""
@@ -114,15 +133,14 @@ class Scene(Stage):
         if c.clip == "intro" and T < RETREAT[0]:
             p = ramp(T, *COME)
             s = 0.06 + 0.94 * p ** 2.1                        # 奥からこちらへ（近づくほど速く大きく）
-            x = 360 + (BIG[0] - 360) * s + 30 * math.sin(6.283 * 1.0 * p) * (0.3 + 0.7 * p) * (1 - ease(ramp(p, 0.8, 1.0)))
+            x = 360 + (BIG[0] - 360) * s + 18 * math.sin(6.283 * 1.0 * p) * (0.3 + 0.7 * p) * (1 - ease(ramp(p, 0.8, 1.0)))
             y = lerp(HZ + 8, BIG[1] + 26 + WATER * FW_BIG, p ** 2.1) - WATER * FW_BIG * s
-            y -= 14 * s * math.sin(6.283 * 2.5 * p)
+            y -= 9 * s * math.sin(6.283 * 1.5 * p)
             rot = 2.6 * math.sin(6.283 * 1.4 * p + 0.6) * (0.4 + 0.6 * p) * (1 - ease(ramp(p, 0.85, 1.0)))
             q = ramp(T, *LEAP)
             if q > 0:
-                y -= 26 * ease(ramp(q, 0.0, 0.4)) + hop(q, 26)
-                rot += -3 * math.sin(math.pi * ramp(q, 0.0, 0.5)) + 1.5 * math.sin(math.pi * ramp(q, 0.5, 1.0))
-                s *= 1 + 0.03 * math.sin(math.pi * q)
+                y -= 26 * ease(ramp(q, 0.0, 0.5)) + hop(q, 10)
+                rot += -2 * math.sin(math.pi * q)
             return ("ganbaru" if Tp >= LEAP[0] + 0.10 else "kogu"), x, y, FW_BIG * s, rot, ease(ramp(T, COME[0], COME[0] + 0.2)), 0.0
         r = ease(ramp(T, *RETREAT)) if c.clip == "intro" else 1.0
         x = lerp(BIG[0], BAND[0], r) + 60 * math.sin(math.pi * r) + 12 * r * math.sin(2 * math.pi * t / self.STAY)
@@ -147,26 +165,30 @@ class Scene(Stage):
         name, x, y, fw, rot, k, r = sp
         art, h, face = self.poses.at(name, fw)
         if c.clip == "intro" and c.T < COME[1]:            # 遠いあいだは、夜の海の色に沈める
-            f = 0.55 + 0.45 * ease(ramp(fw, 20, 90))
+            f = 0.60 + 0.40 * ease(ramp(fw, 30, 158))
             kw = dict(anchor=face, rot=rot, k=k, rim=0.5, light_dir=(0.0, -1.0), grade=np.float32([f, f * 0.98, f]))
         else:
             kw = dict(anchor=face, rot=rot, k=k, rim=0.5, light_dir=(0.0, -1.0))
         pk = {q: v for q, v in kw.items() if q != "anchor"}
+        far = 1 - ease(ramp(c.T, *FOCUS)) if c.clip == "intro" and name == "kogu" and r <= 0 else 0.0
         kw["sx"] = -1.0                                    # 船の先頭を右へ（波は左へ流れる）
         # 船の先頭のピポ（片手を上げて跳ねる。跳ねる拍は滞在の3秒で6回）
         t = c.T - self.INTRO
         q = (t * 2.0) % 1.0
         z = 1.0 if c.clip != "intro" else ease(ramp(fw, 40, 120))
         z *= 1.0 if c.clip != "intro" else 1 - ramp(c.T, LEAP[0] - 0.1, LEAP[0]) + ease(ramp(c.T, RETREAT[1], RETREAT[1] + 0.3))
-        up, land = hop(min(1.0, q / 0.72), 0.42 * fw * z), math.exp(-((q - 0.76) / 0.07) ** 2) * z
+        up, land = hop(min(1.0, q / 0.72), (0.12 if c.clip == "intro" and c.T < LEAP[0] else 0.42) * fw * z), math.exp(-((q - 0.76) / 0.07) ** 2) * z
         if c.clip == "intro":                              # 大波を越えるときは、ひとつだけ大きく跳ねる
-            up += hop(ramp(c.T, LEAP[0] + 0.08, LEAP[1] - 0.04), 0.42 * fw)
+            up += hop(ramp(c.T, LEAP[0] + 0.08, LEAP[1] - 0.04), 0.24 * fw)
         ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
         px, py = x + (BOW[0] * ca - BOW[1] * sa) * fw, y + (BOW[0] * sa + BOW[1] * ca) * fw - up
         ph_ = lerp(PIPO_H[0], PIPO_H[1], r) * fw
         pk.update(rot=rot + 5 * math.sin(2 * math.pi * q), sx=1 + 0.08 * land, sy=1 - 0.10 * land)
         if r <= 0:
-            return [(0, self.pipo, px, py, ph_, pk)] if only == "pipo" else [(0, art, x, y, h, kw)]
+            if only == "pipo":
+                return [(0, self.pipo, px, py, ph_, pk)]
+            sharp = (0, art, x, y, h, dict(kw, k=k * (1 - far)))
+            return [(0, self.kogu_far, x, y, h, kw), sharp] if far > 0.003 else [sharp]
         clip = lerp(1400, CLIP, ease(ramp(r, 0.3, 1.0)))
         if only == "pipo":
             return [(0, self.pipo, px, py, ph_, dict(pk, clip_below=max(clip, 300.0)))]
@@ -256,7 +278,7 @@ class Scene(Stage):
         # 流して見せるのは昇るあいだだけ。帯に着いてからの小さな戻りまで流すと、顔が2枚重なって見える
         sh = 2.0 if c.T <= LEAP[1] else (3.6 if c.T < RETREAT[1] else 1.0)
         jh.moving(self, c, [heroc, wavec, hullc], self.ship_items, k=k, shutter=sh, px=7, nmax=40)
-        jh.moving(self, c, [heroc], lambda q: self.ship_items(q, "pipo"), k=k, shutter=1.0, px=6, nmax=16)
+        jh.moving(self, c, [heroc], lambda q: self.ship_items(q, "pipo"), k=k, shutter=1.8, px=3, nmax=32)
 
     def wave(self, c, cv, i, w, k, sunk):
         top, zm, ay, ph, d = w
