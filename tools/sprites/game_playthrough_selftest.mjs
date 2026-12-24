@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -54,6 +54,11 @@ ok(stallOf({ idleMs: 41_000, waitMs: 0, ...clock }) === "idle", "進まないま
 ok(stallOf({ idleMs: 1_000, waitMs: 120_000, ...clock }) === null, "画面が待っていると示していた 120 秒は止まりに数えない（待ちのあいだは idle が進まない）");
 ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照: 同じ 120 秒でも、待ちを示していなければ止まり");
 ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
+{
+  const seen = new Set();
+  ok(freshLine(seen, "talk:chef.c3", "おっ") && freshLine(seen, "talk:chef.c3", "お近づきのしるしに"), "会話が次の台詞へ送られたら、進んだと数える");
+  ok(!freshLine(seen, "talk:chef.c3", "おっ") && !freshLine(seen, "talk:chef.c3", null), "対照: 同じ台詞のまま・開き直しただけ・字が無いなら、進んだと数えない");
+}
 
 /* ---------------------------------------------------------------- 帯に合うボタンだけ押す */
 ok(bandFits("k77:n:cook:40", "トマトを拾う", "トマトを拾う") && !bandFits("k77:n:cook:40", "トマトを拾う", "パプリカを拾う"), "帯が採集の1つなら、その字のボタンだけ押す");

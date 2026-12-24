@@ -1545,6 +1545,7 @@ async function look(page) {
           story: story
             ? {
                 go: [...story.querySelectorAll("button.is-gold:not(:disabled)")].map((b) => b.textContent.trim()),
+                say: story.querySelector(".st4-talk-words")?.textContent.trim() || null,
                 choices: [...document.querySelectorAll(S.storyChoice)].length,
                 any: [...story.querySelectorAll("button:not(:disabled)")].length,
               }
@@ -2677,6 +2678,22 @@ export function moveClock({ anchor, idleFrom }, where, tick, min = 24) {
 }
 
 /**
+ * **その手順で初めて出た台詞か**（純粋な式。`seen` に足す）。遅い機械で会話を1つずつ送っているあいだは、手順も足元も
+ * 変わらないまま 40 秒を超える（PC の動画、第2話・第3話の会話。2026-12-24）。同じ台詞で固まったら・同じ会話を開き直して
+ * いるだけなら、進んだと数えない
+ * @param {Set<string>} seen 出た台詞
+ * @param {string | null} step いまの手順
+ * @param {string | null | undefined} say いま出ている字
+ * @return {boolean} 初めてなら true
+ */
+export function freshLine(seen, step, say) {
+  const k = `${step}|${say}`;
+  if (!say || seen.has(k)) return false;
+  seen.add(k);
+  return true;
+}
+
+/**
  * **止まったか**（純粋な式）。画面が「待っている」と示していた時間は止まりの時計に入れない（`idleMs` は待ちを除いた秒）。
  * ただし1つの手順で待ちが `waitMaxSec` を超えたら止まりに数える。
  * @param {{ idleMs: number, waitMs: number, stallSec: number, waitMaxSec: number }} c 時計
@@ -3349,6 +3366,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
   let reached = false;
   let levelWait = false;
   let floorHit = false;
+  const said = new Set();
   const sheetTries = new Map();
   const tileTries = new Map();
   /* 祝いの札を押しても閉じなかった回（`gainMiss`）と、続けて押した数 */
@@ -3416,6 +3434,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     }
     /* 「自動で歩く」で歩いているあいだ（主人公が動いている）は止まりに数えない（市場から海沿いのオリーブの林までは 40 秒を超える）。
        動いたかは、時計を戻した所（`anchor`）からの離れで見る（`moveClock`）。この回の見回りで時計を戻したら、いまの足元を起点にする */
+    if (freshLine(said, now, s.story?.say)) idleFrom = tick;
     if (idleFrom === tick) anchor = s.where ?? anchor;
     ({ anchor, idleFrom } = moveClock({ anchor, idleFrom }, s.where, tick));
     if (snaps.size) await snap(now, s);
