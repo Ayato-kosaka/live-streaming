@@ -249,11 +249,22 @@ export class Runner {
         ...(i < n - 1 ? [{ opacity: 0, offset: b }, { opacity: 0, offset: 1 }] : []),
       ]);
     });
-    const up = this.L.face * 0.17;
-    const key = (y: number, deg: number, sx: number, sy: number, offset: number, easing = "ease-in-out") => ({
-      transform: `translateY(${(-up * y).toFixed(2)}px) rotate(${deg}deg) scale(${sx}, ${sy})`, offset, easing,
-    });
-    loop(this.bob, [key(0.85, -4, 1.03, 0.98, 0), key(1, -1, 1.04, 0.97, 0.12, EASE.down), key(0.1, 4, 1.03, 0.96, 0.4, EASE.out), key(0, 2, 0.98, 1, 0.62, EASE.up), key(0.85, -4, 1.03, 0.98, 1)]);
+    /*
+     * コマごとに頭の高さがちがう（ける = 高い、着く・集める = 低い）。そのまま送ると頭がかくかくするので、コマの中で
+     * 持ち上げ `lift`（顔の幅）と縦の伸び縮み `sy` を動かし、頭が1つのなめらかな山を描くようにつなぐ。傾きはつながったまま
+     */
+    const seg = (i: number, keys: [at: number, lift: number, sy: number, deg: number][]): Keyframe[] =>
+      keys.map(([t, lift, sy, deg]) => ({
+        offset: (i + t) / n,
+        transform: `translateY(${(-lift * this.L.face).toFixed(2)}px) rotate(${deg}deg) scale(${(1 + (1 - sy) * 0.6).toFixed(3)}, ${sy})`,
+        easing: "linear",
+      }));
+    loop(this.bob, [
+      ...seg(0, [[0, 0.23, 1, -4], [0.5, 0.27, 1, -1], [1, 0.18, 1, 2]]),
+      ...seg(1, [[0, 0.14, 1.02, 2], [0.5, 0.05, 1, 4], [1, 0, 0.95, 5]]),
+      ...seg(2, [[0, 0, 0.96, 5], [0.5, 0, 1, 3], [1, 0, 1.06, 0]]),
+      ...seg(3, [[0, 0, 0.9, 0], [0.5, 0.01, 0.98, -2], [1, 0.02, 1.02, -4]]),
+    ]);
   }
 
   /** 走る足もとの土ぼこり（1周おき。後ろへ残る） */

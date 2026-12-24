@@ -22,10 +22,10 @@
  "colors": {"ground": "#62A84A", "blade": "#4A8A36", "line": "#2A0A1C", "rim": "#FFF4D6"},
  "pipo": {
   "poses": {
-   "stretch": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
-   "land": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
-   "gather": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
-   "kick": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "stretch": {"file": "pipo/stretch.webp", "size": [334, 277], "face": [229.1, 136.5, 178.0], "foot": [229.1, 272.4]},
+   "land": {"file": "pipo/land.webp", "size": [350, 293], "face": [243.2, 145.4, 178.0], "foot": [243.2, 289.0]},
+   "gather": {"file": "pipo/gather.webp", "size": [307, 277], "face": [202.7, 132.9, 178.0], "foot": [202.7, 272.4]},
+   "kick": {"file": "pipo/kick.webp", "size": [338, 310], "face": [234.5, 131.8, 178.0], "foot": [234.5, 305.6]},
    "wave": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682], "hold": [380, 560]},
    "cheer": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682], "hold": [380, 560]},
    "catch": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682], "hold": [380, 560]},

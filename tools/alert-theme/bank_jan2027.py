@@ -221,6 +221,64 @@ def daruma():
     })
 
 
+# ------------------------------------------------------------------ 小判
+
+COINS_W = 380
+
+
+def coins():
+    """窓の中の小判の山。上の端はでこぼこのまま、左右の端と下は絵の端まで詰まっている"""
+    a = rgba(ART / "coins.webp")
+    ys, xs = np.nonzero(a[..., 3] > 128)
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    b = shrink(a, COINS_W / a.shape[1])
+    size = save(b, "daruma/coins.webp")
+    j = json.loads((OUT / "run.json").read_text())["daruma"]
+    update("daruma", {**j, "coins": "daruma/coins.webp", "coinsSize": size})
+
+
+# ------------------------------------------------------------------ ピポ
+
+# 名前: (元の絵, 左右・上下のどのコマか, 顔の真ん中 x・目の高さ y・顔の幅, 足もとの x, ちゅ～るを持つ所)。px は元の絵のもの。
+# 顔の幅は、ひげを除いた頬から頬まで。走りの足もとの x は顔の真ん下（向きを変えても顔がその場に残る）
+POSES = {
+    "stretch": ("p1", (0, 0), (510, 232, 296), 510, None),
+    "land": ("p1", (1, 0), (1264, 255, 295), 1264, None),
+    "gather": ("p1", (0, 1), (481, 743, 296), 481, None),
+    "kick": ("p1", (1, 1), (1254, 724, 293), 1254, None),
+}
+FACE_PX = 178  # 書き出しの顔の幅（配信の画面では 126px ほどに出る）
+RIM = 5  # いちばん外の光のふち。足の裏はこのぶん内側
+
+
+def pipo():
+    poses = {}
+    sheets = {}
+    for name, (sheet, cell, (fx, fy, fw), footx, hold) in POSES.items():
+        if sheet not in sheets:
+            a = AT.drop_specks(rgba(ART / f"{sheet}.webp"), 2000)
+            sheets[sheet] = (a, *ndi.label(a[..., 3] > 0))
+        a, lab, n = sheets[sheet]
+        h, w = a.shape[:2]
+        # 顔の真ん中を含む塊が、その子（コマの枠で切らないので、隣へはみ出したしっぽも切れない）
+        if cell is None:
+            m = a[..., 3] > 0
+        else:
+            m = lab == lab[int(fy), int(fx)]
+            cx, cy = ndi.center_of_mass(m)[::-1]
+            assert (int(cx > w / 2), int(cy > h / 2)) == cell, (name, cx, cy)
+        ys, xs = np.nonzero(m)
+        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+        q = np.where(m[..., None], a, 0)[y0:y1, x0:x1]
+        k = FACE_PX / fw
+        size = save(shrink(np.pad(q, ((2, 2), (2, 2), (0, 0))), k), f"pipo/{name}.webp")
+        at = lambda x, y: [round((x - x0 + 2) * k, 1), round((y - y0 + 2) * k, 1)]  # noqa: E731
+        poses[name] = {"file": f"pipo/{name}.webp", "size": size, "face": [*at(fx, fy), round(fw * k, 1)], "foot": at(footx, y1 - RIM)}
+        if hold:
+            poses[name]["hold"] = at(*hold)
+    update("pipo", {"poses": poses})
+
+
 if __name__ == "__main__":
     want = sys.argv[1:] or ["road", "daruma", "coins", "pipo"]
     for n in want:
