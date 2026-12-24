@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__w52d1",
+ "mode": "render",
+ "dest": "render/w52d1/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/w52d1.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 98588,
+  "tar_gz": 35301,
+  "encrypted": 35312
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 35312,
+   "sha256": "93d6ebb6881d62de80870f3ba5523be36d05c6e77b5280e77dac09dab537d018"
+  }
+ ],
+ "hmac_sha256": "b50fe349409155ee28243d7483b0f0046ef26a44c7fb9185aef7579eb5995a62",
+ "pubkey_sha256": "da4dffcf0e0dbf20f9f1e255b0c1930a553370e4539ec2a6b84e026fb9869929",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-24T19:55:06+00:00",
+ "nonce": "18a8b1673831739862a09eaa"
+}
