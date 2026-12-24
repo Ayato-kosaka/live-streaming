@@ -238,17 +238,17 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const spotTable = (kind: "pick" | "shake", id: string, title: string): Table4 => {
     const rows = b.gather.filter((g) => g.kind === kind);
     const all = rows.reduce((a, g) => a + g.spots, 0);
-    return { id, title, sum: "cols", cols: [L("食材"), L("採り方"), R("場所の数", "か所"), R("出やすさ")],
-      rows: rows.map((g) => [{ item: { t: g.name, pic: { k: "food", id: g.food } } }, say(VERB, g.verb), { n: g.spots }, { p: g.spots / all }]) };
+    return { id, title, sum: "cols", cols: [L("食材"), R("出やすさ"), R("場所の数", "か所"), L("採り方")],
+      rows: rows.map((g) => [{ item: { t: g.name, pic: { k: "food", id: g.food } } }, { p: g.spots / all }, { n: g.spots }, say(VERB, g.verb)]) };
   };
   const gather: Table4[] = [
     {
       id: "foods", title: "食材の一覧", first: 8,
       note: "売店で売ると「売る値段」になり、買うと「買う値段」です。買う値段の無い食材は、売店に並びません。",
-      cols: [L("食材"), L("手に入る所"), R("売る値段", "コイン"), R("買う値段", "コイン"), R("使う料理", "品")],
+      cols: [L("食材"), R("売る値段", "コイン"), R("買う値段", "コイン"), R("使う料理", "品"), L("手に入る所")],
       rows: b.foods.map((f) => [{ item: { t: f.name, pic: { k: "food", id: f.id } } },
-        [...f.gather.map((g) => `島で${say(VERB, g.verb)}`), ...(f.cities.length ? [`旅（${dots(f.cities)}）`] : [])].join("／") || null,
-        { n: f.sell }, f.buy === null ? null : { n: f.buy }, { n: f.dishes }]),
+        { n: f.sell }, f.buy === null ? null : { n: f.buy }, { n: f.dishes },
+        [...f.gather.map((g) => `島で${say(VERB, g.verb)}`), ...(f.cities.length ? [`旅（${dots(f.cities)}）`] : [])].join("／") || null]),
     },
     spotTable("pick", "pick", "拾う場所の出やすさ"),
     spotTable("shake", "shake", "揺する・掘る場所の出やすさ"),
