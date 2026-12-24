@@ -17,7 +17,8 @@
  *
  * - `/alertbox/?preview=1&amount=<円>&theme=<id>&at=1` を PRISM の条件（箱 436×776・`visualViewport.scale` 0.5・
  *   密度 3。`/alert/perf` を撮ったときと同じ）で開く。投げ銭のアラート（30 秒）が明けると貯金箱が出直し、
- *   ちゅ～るが入る（城は `data-castle-phase` が treats → rise → idle、豚は `data-pipo-phase` が in → treats → cheer → out → idle）
+ *   ちゅ～るが入る（城は `data-castle-phase` が treats → rise → idle、豚は `data-pipo-phase` が in → treats → cheer → out → idle、
+ *   1月のだるまは `data-run-phase` が treats → rise → idle）
  * - ページの requestAnimationFrame の時刻を全部控え、次の2つの窓でコマの間隔を数える
  *   - **ちゅ～る**: アラートの面が消え始める 1 秒前（treats の 1.5 秒前）から、treats の 3.5 秒後まで
  *     （面が薄れて消える → 貯金箱が出る → ちゅ～るが飛ぶ → バンザイ → 灯りが上がる）
@@ -56,8 +57,8 @@ const RECORDER = () => {
   let last = "absent";
   const tick = (t) => {
     window.__raf.push(t);
-    const el = document.querySelector("[data-castle-phase],[data-pipo-phase]");
-    const ph = el ? el.getAttribute("data-castle-phase") ?? el.getAttribute("data-pipo-phase") : "absent";
+    const el = document.querySelector("[data-castle-phase],[data-pipo-phase],[data-run-phase]");
+    const ph = el ? el.getAttribute("data-castle-phase") ?? el.getAttribute("data-pipo-phase") ?? el.getAttribute("data-run-phase") : "absent";
     if (ph !== last) {
       window.__phase.push({ t, ph });
       last = ph;

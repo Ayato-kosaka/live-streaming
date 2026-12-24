@@ -222,9 +222,9 @@ export type XmasBankDef = {
 };
 
 /**
- * 走るピポの貯金箱（2027年1月〜の旅。#1936。オーナー 2026-12-21「疾走感が欲しい」）。描くのは `season/bank/RunBank.tsx`、
- * 寸法は `run.ts`、部品の約束は `<dir>/run.json`。横長の道（帯）の塗りが いまの額 / 目標額で、ピポが塗りの先頭を走る。
- * テーマ（絵）に依らない仕組みなので、絵を替えるときは `run.json` と絵だけを替える
+ * だるまの貯金箱（2027年1月〜の旅。#1936。オーナー 2026-12-23）。描くのは `season/bank/RunBank.tsx`、寸法は `run.ts`、
+ * ピポの動きは `runner.ts`（体は10月の黒猫と同じ `kuro.ts`）、部品の約束は `<dir>/run.json` と `<dir>/rig/kuro/rig.json`。
+ * だるまの赤の高さが いまの額 / 目標額
  */
 export type RunBankDef = {
   kind: "run";

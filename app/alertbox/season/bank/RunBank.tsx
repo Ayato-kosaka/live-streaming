@@ -55,6 +55,7 @@ import {
   RIDE,
   RUN_LINE,
   RUN_TREAT,
+  WIND,
   eyeOpen,
   eyeRects,
   fillClip,
@@ -208,7 +209,7 @@ const STOP = Symbol("stop");
 const DASH_RATE = 1.7;
 /** だるまの揺れの片道（ms）と傾き（度）。走りの2歩で片道 */
 const ROLL_MS = 640;
-const ROLL_DEG = 6.5;
+const ROLL_DEG = 8;
 
 /** 重なり（奥から）。ピポは後ろを抜けるときだけ `back` へ回る */
 const Z = { props: 1, ground: 2, blades: 3, back: 4, halo: 5, daruma: 6, hearts: 7, dust: 8, front: 9 } as const;
@@ -233,6 +234,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const hostRef = useRef<HTMLDivElement | null>(null);
   const amountRef = useRef<HTMLSpanElement | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
+  const windRefs = useRef<(HTMLDivElement | null)[]>([]);
   const orbitRefs = useRef<(HTMLDivElement | null)[]>([]);
   // だるま: 影 → 傾く → 弾む → 絵
   const shadowRef = useRef<HTMLDivElement | null>(null);
@@ -284,6 +286,15 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       const a = m.play(el, [{ transform: "rotate(45deg)" }, { transform: "rotate(-45deg)" }], { duration: ms, delay, iterations: Infinity, easing: "linear" });
       if (a) loops.push(a);
     });
+    // 空を横切る速さの線（1周の前半で抜けて、後半は休む）
+    WIND.forEach((w, i) => {
+      const a = m.play(windRefs.current[i], [
+        { transform: `translateX(${W * 1.25}px)`, opacity: 0.9 },
+        { transform: `translateX(${-W * (w.len + 0.25)}px)`, opacity: 0.9, offset: 0.5 },
+        { transform: `translateX(${-W * (w.len + 0.25)}px)`, opacity: 0 },
+      ], { duration: w.ms, delay: -w.delay, iterations: Infinity, easing: "linear" });
+      if (a) loops.push(a);
+    });
     const setRate = (r: number) => loops.forEach((a) => (typeof a.updatePlaybackRate === "function" ? a.updatePlaybackRate(r) : (a.playbackRate = r)));
 
     /* ---- だるま ---- */
@@ -310,7 +321,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       if (g) g.style.visibility = on ? "visible" : "hidden";
       halo?.cancel();
       halo = on
-        ? m.play(g, [{ opacity: 0.6, transform: "scale(0.95)" }, { opacity: 1, transform: "scale(1.04)" }], { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })
+        ? m.play(g, [{ opacity: 0.6, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1.02)" }], { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })
         : null;
     };
     /** 溜まり具合 `lv` に置く。右の目は 100% に届いた瞬間に入る */
@@ -344,9 +355,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         { opacity: 0, transform: "scale(1.3) rotate(120deg)" },
       ], { duration: 1300, easing: "ease-out" });
       nudge([
-        { transform: "translateY(0px) scale(1.12, 0.86)", easing: EASE.up },
-        { transform: `translateY(${(-H * 0.05).toFixed(1)}px) scale(0.95, 1.06)`, offset: 0.35, easing: EASE.down },
-        { transform: "translateY(0px) scale(1.08, 0.92)", offset: 0.65, easing: EASE.back },
+        { transform: "translateY(0px) scale(1.08, 0.9)", easing: EASE.up },
+        // 頭が枠の上の端で切れない高さまで
+        { transform: `translateY(${(-H * 0.022).toFixed(1)}px) scale(0.98, 1.02)`, offset: 0.35, easing: EASE.down },
+        { transform: "translateY(0px) scale(1.06, 0.94)", offset: 0.65, easing: EASE.back },
         { transform: "translateY(0px) scale(1, 1)" },
       ], 760);
       m.after(120, () => burst(5));
@@ -697,7 +709,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const heartW = W * HEART.size;
   const heartH = (heartW * def.heart.size[1]) / def.heart.size[0];
   const eyes = eyeRects(L, def);
-  const glow = eyes[1].w * 3.4;
+  const glow = eyes[1].w * 5.2;
   /** 地面の面（見えている上のふちだけ。引いたときも端と下が切れない広さ） */
   const gw = W * 1.56;
   const gh = (H - L.ground.top) / RIDE.zoom + 2;
@@ -725,6 +737,16 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       <div style={{ ...abs, width: W, height: H, overflow: "hidden", pointerEvents: "none" }}>
         {/* 景色（頭に乗るときだけ、ごと少し引く） */}
         <div ref={worldRef} style={{ ...abs, width: W, height: H, transformOrigin: `${W / 2}px ${L.ground.top}px`, willChange: "transform" }}>
+          {/* 空を横切る速さの線（明るい地でも暗い地でも見えるように、クリーム色に細い縁） */}
+          {WIND.map((w, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                windRefs.current[i] = el;
+              }}
+              style={{ position: "absolute", zIndex: 0, left: 0, top: H * w.y, width: W * w.len, height: Math.max(1.6, H * 0.012), opacity: 0, borderRadius: 4, background: C.rim, boxShadow: "0 0 0 0.75px rgba(42,10,28,0.55)", willChange: "transform" }}
+            />
+          ))}
           {/* ふちに立つ飾り。足もとは地面の面に隠れる */}
           <div style={{ ...abs, zIndex: Z.props }}>
             {def.props.map((p, i) => {
@@ -761,7 +783,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
           <div style={{ ...abs, zIndex: Z.blades }}>
             {Array.from({ length: BLADES }, (_, i) => {
               const h = H * (i % 2 ? 0.014 : 0.018);
-              const o = orbit(L, [i % 3 ? 7 : 11, 1.2], h, H * (0.052 + 0.012 * (i % 3)), i + 0.4, BLADES);
+              const o = orbit(L, [i % 3 ? 11 : 17, 1.2], h, H * (0.05 + 0.014 * (i % 3)), i + 0.4, BLADES);
               return (
                 <div
                   key={i}
@@ -781,19 +803,20 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
             style={{
               position: "absolute",
               zIndex: Z.back - 1,
-              left: D.x - D.w * 0.72,
-              top: D.top + D.h * 0.5 - D.w * 0.72,
-              width: D.w * 1.44,
-              height: D.w * 1.44,
+              // 枠の上の端で丸が切れない大きさまで
+              left: D.x - D.w * 0.62,
+              top: D.top + D.h * 0.5 - D.w * 0.62,
+              width: D.w * 1.24,
+              height: D.w * 1.24,
               visibility: "hidden",
-              background: "radial-gradient(closest-side, rgba(255,214,90,0.95) 0, rgba(255,205,70,0.75) 68%, rgba(255,200,60,0) 100%)",
+              background: "radial-gradient(closest-side, rgba(255,214,90,1) 0, rgba(255,210,80,0.95) 80%, rgba(255,200,60,0) 100%)",
             }}
           />
           {/* だるま（底を軸に傾く） */}
           <div style={{ position: "absolute", zIndex: Z.daruma, left: D.left, top: D.top, width: D.w, height: D.h, transform: `rotate(${groundTilt(L, D.x).toFixed(2)}deg)`, transformOrigin: "50% 100%" }}>
             <div
               ref={shadowRef}
-              style={{ position: "absolute", left: D.w * 0.14, top: D.h * 0.945, width: D.w * 0.86, height: D.h * 0.085, borderRadius: "50%", background: "rgba(24,52,14,0.5)" }}
+              style={{ position: "absolute", left: D.w * 0.18, top: D.h * 0.972, width: D.w * 0.68, height: D.h * 0.055, borderRadius: "50%", background: "rgba(24,52,14,0.5)" }}
             />
             <div ref={tipRef} style={{ ...abs, width: D.w, height: D.h, transformOrigin: "50% 98%" }}>
               <div ref={rollRef} style={{ ...abs, width: D.w, height: D.h, transformOrigin: "50% 98%" }}>
@@ -812,8 +835,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
                       width: glow,
                       height: glow,
                       opacity: 0,
-                      background:
-                        "conic-gradient(from 0deg, rgba(255,240,160,0) 0 8%, rgba(255,236,140,0.95) 12.5%, rgba(255,240,160,0) 17% 33%, rgba(255,236,140,0.95) 37.5%, rgba(255,240,160,0) 42% 58%, rgba(255,236,140,0.95) 62.5%, rgba(255,240,160,0) 67% 83%, rgba(255,236,140,0.95) 87.5%, rgba(255,240,160,0) 92%)",
+                      // 真ん中の白い光と、8本の光の筋
+                      background: `radial-gradient(circle, rgba(255,255,255,1) 0 16%, rgba(255,240,150,0.95) 26%, rgba(255,214,70,0) 46%), repeating-conic-gradient(from -8deg, rgba(255,226,90,0.95) 0deg 10deg, rgba(255,226,90,0) 16deg 39deg, rgba(255,226,90,0.95) 45deg)`,
+                      WebkitMaskImage: "radial-gradient(circle, #000 45%, transparent 70%)",
+                      maskImage: "radial-gradient(circle, #000 45%, transparent 70%)",
                       borderRadius: "50%",
                     }}
                   />

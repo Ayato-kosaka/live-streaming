@@ -76,8 +76,8 @@ export class Kuro {
   protected hop: HTMLDivElement;
   protected face: HTMLDivElement;
   protected tilt: HTMLDivElement;
-  private bob: HTMLDivElement;
-  private cycle: Animation[] = [];
+  protected bob: HTMLDivElement;
+  protected cycle: Animation[] = [];
   private eyesBusy = false;
   protected alive = true;
 
@@ -240,11 +240,11 @@ export class Kuro {
     this.cycle = [];
   }
 
-  /** 走りの足運び（止めるまで回る）。1歩 `step` ms */
-  protected runCycle(step: number) {
+  /** 走りの足運び（止めるまで回る）。1歩 `step` ms、`lift` は1歩の弾みの高さ（背丈に対する割合） */
+  protected runCycle(step: number, lift = 0.11) {
     const { m, rig } = this;
     const P = step * 2;
-    const b = this.H * 0.11;
+    const b = this.H * lift;
     const loop = (el: Element | null, frames: Keyframe[], delay = 0, dur = P) => {
       const a = m.play(el, frames, { duration: dur, iterations: Infinity, delay });
       if (a) this.cycle.push(a);

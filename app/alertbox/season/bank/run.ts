@@ -82,7 +82,7 @@ export const RUN_LINE = { label: 1.06, amount: 1.02, target: 1.1 } as const;
  * - `darumaH` … だるまの高さ・`pipoH` … ピポの背（場面の高さ）
  * - `textTop` … 字の1行目の上の端（場面の高さ）。手前を走るピポの足がここまで届かない
  */
-export const RUN_GEOM = { top: 0.652, r: 1.1, darumaX: 0.42, darumaH: 0.6, pipoH: 0.45, textTop: 0.694 } as const;
+export const RUN_GEOM = { top: 0.652, r: 1.1, darumaX: 0.4, darumaH: 0.6, pipoH: 0.45, textTop: 0.694 } as const;
 
 export type RunLayout = {
   W: number;
@@ -203,6 +203,17 @@ export function propsInView(L: RunLayout, n: number): number {
   return (n * edge) / ORBIT_HALF;
 }
 
+/**
+ * 空を横切る速さの線（場面の幅・高さに対する割合。`y` は場面の上から）。どれも短く、間をあけて1本ずつ流れる。
+ * だるまの後ろなので顔に掛からない
+ */
+export const WIND = [
+  { y: 0.16, len: 0.17, ms: 1500, delay: 0 },
+  { y: 0.34, len: 0.11, ms: 1250, delay: 420 },
+  { y: 0.47, len: 0.2, ms: 1650, delay: 900 },
+  { y: 0.58, len: 0.13, ms: 1350, delay: 1150 },
+] as const;
+
 /* ---------------- だるまの頭に乗る ---------------- */
 
 /**
@@ -211,7 +222,7 @@ export function propsInView(L: RunLayout, n: number): number {
  * - `inset` … 足を置く所（だるまの天辺から下へ。だるまの高さに対する割合）
  * - `sway` … 玉乗りの揺れ（度）
  */
-export const RIDE = { zoom: 0.69, inset: 0.13, sway: 6, beat: 420 } as const;
+export const RIDE = { zoom: 0.67, inset: 0.15, sway: 6, beat: 420 } as const;
 
 /** 玉乗りの足の置き場（だるまが `deg` 度傾いたとき。場面の px） */
 export function rideFoot(L: RunLayout, deg: number): { x: number; y: number } {
@@ -256,12 +267,15 @@ const heartHalf = (size: number) => (size / 2) * HEART_POP * (Math.cos((HEART_SP
 export const chinY = (L: RunLayout) => L.daruma.top + L.daruma.h * 0.6;
 
 /**
- * ハートのぴょんぴょん（`n` 個。少しずつ間をあけて出る）。ピポの背中 `from` から、後ろ（`dir`）へ**2回跳ねる**。
+ * ハートのぴょんぴょん（`n` 個。少しずつ間をあけて出る）。ピポの背中 `from` から、後ろ（`back`）へ**2回跳ねる**。
  * 後ろにだるまがいるときは、1回目は**だるまの腹の前を低く**跳ね、抜けたところから2回目がふわっと上がる
  * （顔を隠さず、いつも左右どちらかでハートが見える）。いないときは、背中から弧を描いて後ろへ。
  * どのコマも枠の中で、字（地面の面）に重ねない
  */
-export function heartFlights(L: RunLayout, from: { x: number; y: number }, n: number, rnd: () => number, dir: 1 | -1 = -1): HeartFlight[] {
+export function heartFlights(L: RunLayout, from: { x: number; y: number }, n: number, rnd: () => number, back: 1 | -1 = -1): HeartFlight[] {
+  // 後ろに空きが無ければ（枠の端に背を向けているとき）、だるまの方へ跳ねる。端に縦に積み上がって見えないように
+  const room = back < 0 ? from.x : L.W - from.x;
+  const dir = room < L.W * 0.2 ? ((back * -1) as 1 | -1) : back;
   const out: HeartFlight[] = [];
   let delay = 0;
   const D = L.daruma;
@@ -273,16 +287,18 @@ export function heartFlights(L: RunLayout, from: { x: number; y: number }, n: nu
     const x0 = clampX(from.x + L.W * 0.05 * (rnd() - 0.5));
     // だるまの前を抜けるか（後ろの側に、だるまの端が 1/4 幅より先にある）
     const gate = dir < 0 ? D.left - half * 0.4 : D.right + half * 0.4;
-    const across = dir < 0 ? x0 - gate > D.w * 0.25 && x0 < L.W : gate - x0 > D.w * 0.25;
+    // 頭に乗っているとき（背中が高い所にある）は、頬の横を通って落ちてから上がる
+    const perched = from.y < D.top + D.h * 0.15;
+    const across = !perched && (dir < 0 ? x0 - gate > D.w * 0.25 && x0 < L.W : gate - x0 > D.w * 0.25);
     const spin = (rnd() < 0.5 ? -1 : 1) * (8 + (HEART_SPIN - 8) * rnd());
     const far = L.W * (0.06 + 0.16 * rnd());
     const lift = L.H * (0.16 + 0.24 * rnd());
     const chin = chinY(L) + half;
     const y0 = Math.max(half + 1, Math.min(low, across ? Math.max(chin, from.y) : from.y));
-    const x1 = across ? clampX(gate) : clampX(x0 + dir * L.W * (0.12 + 0.08 * rnd()));
+    const x1 = across || perched ? clampX(gate) : clampX(x0 + dir * L.W * (0.12 + 0.08 * rnd()));
     const x2 = clampX(x1 + dir * far);
-    const rise = across ? Math.min(L.H * 0.13, Math.max(0, y0 - chin)) : Math.min(L.H * (0.08 + 0.1 * rnd()), Math.max(0, y0 - half - 1));
-    const y1 = across ? Math.min(low, chin + (low - chin) * 0.7) : Math.min(low, y0 + L.H * 0.04);
+    const rise = across ? Math.min(L.H * (0.05 + 0.13 * rnd()), Math.max(0, y0 - chin)) : Math.min(L.H * (0.08 + 0.1 * rnd()), Math.max(0, y0 - half - 1));
+    const y1 = across ? Math.min(low, chin + (low - chin) * (0.35 + 0.65 * rnd())) : Math.min(low, y0 + L.H * (perched ? 0.34 : 0.04));
     const y2 = Math.max(half + 1, y1 - lift);
     const xAt = (t: number) => (t <= HOP1 ? x0 + (x1 - x0) * (t / HOP1) : x1 + (x2 - x1) * (1 - Math.pow(1 - (t - HOP1) / (1 - HOP1), 1.6)));
     const yAt = (t: number) => {

@@ -21,13 +21,14 @@ const DRIFT = 0.06;
 
 /** 走る場所（px）。右はだるまの右の空き、左はだるまの後ろから体が半分出る所 */
 export function runnerSpots(L: RunLayout) {
-  const half = L.pipoH * 0.56;
+  // 顔は足より前へ 0.7 背ぶん出る（前傾のとき）。端で鼻先が切れない所まで
+  const half = L.pipoH * 0.73;
   return {
     min: half,
     max: L.W - half,
     /** ふだん走る所（だるまの右） */
-    right: [L.daruma.right + L.pipoH * 0.36, L.W - half - 2] as [number, number],
-    left: half + 2,
+    right: [L.daruma.right + L.pipoH * 0.2, L.W - half] as [number, number],
+    left: half,
   };
 }
 
@@ -96,14 +97,61 @@ export class Runner extends Kuro {
 
   // ------------------------------------------------------------------ 走る
 
+  /**
+   * 駆け足（1周 `step`×2）。10月の足運びは左右交互の小走りで、止め絵では歩いて見えた。ここでは前足どうし・後ろ足どうしを
+   * そろえて、**体を伸ばして宙に浮く → 足を集めて着く**をくり返す（どのコマで止めても走っている形になる）
+   */
+  private gallop(step: number) {
+    const { m, rig } = this;
+    const P = step * 2;
+    const loop = (el: Element | null, frames: Keyframe[], delay = 0) => {
+      const a = m.play(el, frames, { duration: P, iterations: Infinity, delay: delay - P });
+      if (a) this.cycle.push(a);
+    };
+    const two = (a: string, b: string): Keyframe[] => [
+      { transform: a, easing: "ease-in-out" },
+      { transform: b, offset: 0.5, easing: "ease-in-out" },
+      { transform: a },
+    ];
+    const up = this.H * 0.1;
+    // 0 = 伸びて宙に、0.5 = 集めて着く
+    loop(this.bob, two(`translateY(${-up}px) rotate(-3deg)`, "translateY(0px) rotate(4deg)"));
+    loop(rig.part("body"), two("scale(1.09, 0.94)", "scale(0.94, 1.07)"));
+    loop(rig.part("leg_f_near"), two("rotate(-56deg)", "rotate(34deg)"));
+    loop(rig.part("leg_f_far"), two("rotate(-44deg)", "rotate(40deg)"), 34);
+    loop(rig.part("leg_b_near"), two("rotate(50deg)", "rotate(-34deg)"));
+    loop(rig.part("leg_b_far"), two("rotate(38deg)", "rotate(-42deg)"), 34);
+    // 頭は体と逆に。耳・鉢巻の端・しっぽは遅れて後ろへなびく
+    loop(rig.part("head"), two("rotate(3deg)", "rotate(-5deg)"), 26);
+    loop(rig.part("ear_near"), two("rotate(-20deg)", "rotate(-2deg)"), 60);
+    loop(rig.part("ear_far"), two("rotate(-17deg)", "rotate(0deg)"), 74);
+    loop(rig.part("hat_tip"), two("rotate(16deg)", "rotate(-12deg)"), 90);
+    loop(rig.part("tail_root"), two("rotate(-16deg)", "rotate(12deg)"), 60);
+    loop(rig.part("tail_tip"), two("rotate(-22deg)", "rotate(18deg)"), 110);
+  }
+
+  /** 走る足もとの土ぼこり（1周おき。後ろへ残る） */
+  private dustLoop(step: number) {
+    const id = ++this.dustId;
+    const tick = () => {
+      if (!this.alive || id !== this.dustId) return;
+      const p = this.now();
+      this.puff(p.x - this.facing * this.H * 0.26, this.y, -this.facing, 1);
+      this.m.after(step * 2, tick);
+    };
+    this.m.after(step, tick);
+  }
+  private dustId = 0;
+
   /** 走り始める（止めるまで足が回る） */
   startRun(step: number = STEP.run) {
     if (this.step === step) return;
     this.stopCycle();
     this.step = step;
-    this.runCycle(step);
+    this.gallop(step);
+    this.dustLoop(step);
     this.lean?.cancel();
-    const deg = step <= STEP.dash ? 12 : 7;
+    const deg = step <= STEP.dash ? 11 : 6;
     this.lean = this.m.play(this.tilt, [{ transform: "rotate(0deg)" }, { transform: `rotate(${deg}deg)` }], { duration: 160, fill: "forwards", easing: "ease-out" });
     this.face_(null, this.r() < 0.55 ? "open" : "omega");
   }
@@ -112,6 +160,7 @@ export class Runner extends Kuro {
   stopRun() {
     if (!this.step) return;
     this.step = 0;
+    this.dustId++;
     this.stopCycle();
     this.lean?.cancel();
     this.lean = null;
@@ -292,7 +341,7 @@ export class Runner extends Kuro {
       const p = rideFoot(L, s.deg);
       return { transform: `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) rotate(${(s.deg * 0.5).toFixed(2)}deg)`, offset: s.offset, easing: "ease-in-out" };
     }), { duration: ms });
-    this.runCycle(190);
+    this.runCycle(200, 0.035);
     const mid = Math.floor(beats / 2);
     for (let i = 0; i < beats; i++) {
       // 途中で向きを変えて、反対まわりに足踏み。最後はにっこり
@@ -315,12 +364,16 @@ export class Runner extends Kuro {
   /** 両手を上げて弾む */
   async joy() {
     this.stopRun();
-    await this.drifting(() => this.rejoice(), Math.min(this.x, this.spots.right[0] - this.H * 0.2));
+    // 左（だるまの方）を向いているときは、鼻先がだるまの目に掛からない所まで
+    const near = this.facing < 0 ? this.L.daruma.right + this.H * 0.55 : this.spots.right[0] - this.H * 0.1;
+    await this.drifting(() => this.rejoice(), Math.min(this.x, near));
   }
 
   /** ちゅ～るを受け取る形（上を見て両手を上げる）。返した関数で元に戻る */
   async reach(): Promise<() => void> {
     const { m, rig } = this;
+    // いちばん右へ寄って、だるまの方（アラートの面が明ける真ん中）を向く
+    await this.go(this.spots.max, 320, { face: 1, lane: "front", ease: "out" });
     this.stopRun();
     await this.flip(-1);
     this.face_("surprised", "open");
