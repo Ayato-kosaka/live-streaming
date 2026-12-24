@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaitBand, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -131,7 +131,7 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   {
     /* 帯の字は画面の関数から取る（字を写しておくと、画面の言い方が替わった日に、島民レベルを待つあいだデイリーを1件もしなくなる。2026-12-23） */
     const { script } = await loadGame();
-    ok(levelWaitBand(script.waitChapterLine("c8", 6)) && script.waitHint(40, "暗殺者のパスタを作る").startsWith("暗殺者のパスタを作る") && !levelWaitBand(script.waitHint(40, "暗殺者のパスタを作る")) && !levelWaitBand(script.waitChapterLine("c8", null)) && !levelWaitBand("暗殺者のパスタを作る"), "島民レベルを待つ帯は、画面の字（waitChapterLine・waitHint）で見分ける");
+    ok(levelWaits(script.waitChapterLine("c8", 6)) && script.waitHint(40, "暗殺者のパスタを作る").startsWith("暗殺者のパスタを作る") && !levelWaits(script.waitHint(40, "暗殺者のパスタを作る")) && !levelWaits(script.waitChapterLine("c8", null)) && !levelWaits("暗殺者のパスタを作る"), "島民レベルを待つ帯は、画面の字（waitChapterLine・waitHint）で見分ける");
   }
   ok(bandWaits("川に浮かぶ木の帆船の完成を待つ") && !bandWaits("川に浮かぶ木の帆船の話を聞く"), "いま建てている名所の名前で待つ帯も、名所の待ち");
   ok(bandWaits("島に名所が建つのを待つ") && !bandWaits("料理通りの店へ行く") && !bandWaits(null), "名所が建つのを待つ帯（VS-14）のあいだはデイリーで遊ぶ。ほかの帯では手順を進める");
@@ -497,6 +497,12 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
     const hooks = siteHooks();
     const { CHAPTER_STEPS } = await import(new URL("../../site/components/game/v4/story/aim.ts", import.meta.url).href);
     hooks.deregister();
+    /* 島民レベルの待ちの帯は、画面が作る字そのもので読めること（#1977。字を替えた PR が、毎晩の回まで気づかなかった） */
+    const h2 = siteHooks();
+    const { waitChapterLine, waitChooseLine } = await import(new URL("../../site/components/game/v4/story/script.ts", import.meta.url).href);
+    h2.deregister();
+    ok([waitChapterLine("c8", 6), waitChooseLine(3)].every((x) => T.levelWaits(x)), `島民レベルの待ちの帯を、画面の字（「${waitChapterLine("c8", 6)}」）で読む`);
+    ok(![waitChapterLine("c8", null), "島民レベルを開く", "コンロで料理を作る"].some((x) => T.levelWaits(x)), "対照: 待ちでない帯は、島民レベルの待ちと読まない");
     const last = `c${Math.max(...Object.keys(CHAPTER_STEPS).filter((x) => x[0] === "c" && x[1] >= "0" && x[1] <= "9").map((x) => parseInt(x.slice(1), 10)))}`;
     ok(!!last && ["tutorial", "tutorial-photo", `chapter${last?.slice(1)}`].every((r) => T.TEXT_ROUTES[r]?.goal === last), `長い回の2つの道と、最後の話だけの道の終点が、メインの最後の話（${last}）`);
     const wait = T.STATES.find((x) => x.id === "after7");
