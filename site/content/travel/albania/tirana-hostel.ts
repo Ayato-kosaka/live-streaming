@@ -32,7 +32,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "h": "ティラナのホステルで何があった？",
   "toc": "何があった？",
   "icon": "key",
-  "text": "1週間で2回、物を盗まれました。料理中に椅子に置いたカバンから携帯を、寝ている間にポーチを持っていかれました。",
+  "text": "1週間で2回、物を盗まれました。料理中に椅子に置いたカバンから携帯を、寝ている間にポーチを持っていかれました。携帯は、そのあと戻ってきています。",
   "days": [],
   "points": [
    {
@@ -78,6 +78,26 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "scene": {
     "v": "XKpFeM0mQ2I",
     "t": 480,
+    "date": "2026-10-05"
+   }
+  },
+  {
+   "id": "back",
+   "h": "盗まれた携帯は見つかった？",
+   "toc": "携帯のその後",
+   "icon": "people",
+   "answer": "戻ってきました。ホステルの人たちが、真剣に探してくれたおかげです。",
+   "body": [
+    {
+     "text": "無いと気づいたときは、自分がどこかに置き忘れただけだと思っていました。大ごとにはしたくなかったのですが、屋上にいた人たちが一緒に探してくれました。"
+    },
+    {
+     "text": "そのあと、別の宿へ引っ越しました。"
+    }
+   ],
+   "scene": {
+    "v": "XKpFeM0mQ2I",
+    "t": 840,
     "date": "2026-10-05"
    }
   },
@@ -129,7 +149,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-23",
- "updated": "2026-12-05",
- "hash": "c614b1cfb4a9118e"
+ "updated": "2026-12-25",
+ "hash": "a5f6b82d527ea15d"
 }
 /* END GUIDE */;
