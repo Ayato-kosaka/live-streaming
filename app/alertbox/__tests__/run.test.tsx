@@ -84,7 +84,7 @@ const artSize = (f: string) => {
   return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
 };
 /** 字の幅（全角 1・数字 0.6・カンマ 0.3 で数える）。いちばん長くなる額で */
-/** 字の幅の見積もり。旅の名前は本物の長さ（オーナー 2026-12-26「目標はインドを旅したい！にかえてください」） */
+/** 字の幅の見積もり。旅の名前は本物の長さ（オーナー 2026-12-25「目標はインドを旅したい！にかえてください」） */
 const widths = (L: RunLayout) => ({ label: L.font.label * "インドを旅したい！".length, amount: L.font.amount * (6 * 0.6 + 0.3 + 1), target: L.font.target * (2 + 0.3 + 6 * 0.6 + 0.3 + 1) });
 
 describe("1. 期間と、配信に出すか", () => {
