@@ -78,11 +78,12 @@ export function ItemCell4({
       <Count4 n={n} />
     </button>
   );
-  if (!pick) return cell;
+  /* 印を出す所では、印の無いあいだも同じ箱に入れておく。箱が付いたり外れたりすると、押したボタンが作り直されて、キーボードの焦点が飛ぶ */
+  if (pick === undefined) return cell;
   return (
     <span className="u4-cellbox">
       {cell}
-      <PickMark4 p={pick} />
+      {pick ? <PickMark4 p={pick} /> : null}
     </span>
   );
 }

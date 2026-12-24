@@ -94,7 +94,8 @@ const TOOLS = () => {
     const h = document.elementFromPoint(x, y);
     return { ok: !!h && (h === e || e.contains(h) || h.contains(e)), by: h && name(h) };
   };
-  const rgba = (s) => { const m = s.match(/[\d.]+/g)?.map(Number); return m && [m[0], m[1], m[2], m[3] ?? 1]; };
+  /* `color-mix()` の答えは `color(srgb 0.99 0.96 0.8)` で返る（0〜1）。そのまま読むと真っ黒の地と数える */
+  const rgba = (s) => { const m = s.match(/[\d.]+/g)?.map(Number), k = /^color\(srgb /.test(s) ? 255 : 1; return m && [m[0] * k, m[1] * k, m[2] * k, m[3] ?? 1]; };
   const over = (a, b) => { const k = a[3] + b[3] * (1 - a[3]); return k ? [0, 1, 2].map((i) => (a[i] * a[3] + b[i] * b[3] * (1 - a[3])) / k).concat(k) : [0, 0, 0, 0]; };
   const lum = (c) => [0.2126, 0.7152, 0.0722].reduce((n, k, i) => { const v = c[i] / 255; return n + k * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
