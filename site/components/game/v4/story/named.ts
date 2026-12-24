@@ -18,7 +18,7 @@ import { cookOf4 } from "../screens/place/useStoves4";
 import { needFoods, shoots, shortNow } from "./now";
 
 /** 手順の行動 → 口の名指しの鍵（同じ名前でないものだけ） */
-const EV_OF: Readonly<Record<string, string>> = { "lack:sell": "sellShop", "play:photo": "photo" };
+const EV_OF: Readonly<Record<string, string>> = { "lack:sell": "sellShop", "play:photo": "photo", "play:dispatch": "dispatch2" };
 
 /**
  * 採集の手順の名指し（印の付いたポイントの食材を、その食材の動きで言う。揺するか掘るかは食材で違う）。

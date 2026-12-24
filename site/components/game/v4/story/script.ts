@@ -505,7 +505,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     { who: "takashi", text: "スコピエで会うかもしれん、とも言ったな。……会ったんだよ、あやとに", em: ["スコピエ"] },
     { who: "takashi", text: "ばったり会うには、まず旅に出んとな。タカシも、ひとつ出かけてこい" },
   ] },
-  "play:dispatch": { kind: "guide", act: "乗り場から、旅に出る" },
+  "play:dispatch": { kind: "guide", act: { at: "乗り場から、", do: "go" } },
   "talk:nextlevel.c9": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "おかえり！ 旅先で、だれか知ってる顔に会えた？" },
     { who: "nextlevel", text: "あやとはね、スコピエの宿でパソコンを打ってたら、『タカシ！』って呼ばれたんだって" },

@@ -416,7 +416,7 @@ function check({ m, texts, aux }) {
         const s = m.STEPS[id];
         if (!s) return [];
         if (s.kind === "talk") return s.lines.map((l) => [id, m.NPCS[l.who].name, l.text]);
-        return [[id, s.kind === "memory" ? "思い出" : s.kind === "go" ? "歩く" : "趣味を1回", s.kind === "memory" ? s.memory.title : s.kind === "guide" ? m.guideAct(s, "〈対象〉を撮る") : s.act]];
+        return [[id, s.kind === "memory" ? "思い出" : s.kind === "go" ? "歩く" : "趣味を1回", s.kind === "memory" ? s.memory.title : s.kind === "guide" ? m.guideAct(s, s.act.do === "go" ? "〈対象〉へ旅に出る" : "〈対象〉を撮る") : s.act]];
       });
       const spec = T313.map((r) => [r[0].replace(/`/g, ""), r[1], r[2]]);
       for (let i = 0; i < Math.max(rows.length, spec.length); i++) {

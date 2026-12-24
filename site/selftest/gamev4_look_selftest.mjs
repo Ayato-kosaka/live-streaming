@@ -215,9 +215,9 @@ function check(src, hud) {
     if (!isle.includes("signedOut={signedOut}")) return "島の画面が、ログインしていない人をメニューに渡さない";
     if (!menu.includes("{signedOut ? <MenuSignIn4 /> : null}")) return "メニューが、ログインしていない人にログインの入口を出さない";
     const box = menu.slice(menu.indexOf("function MenuSignIn4("));
-    if (!box.includes("<SignInGo4 />")) return "メニューが、ログインの1押し（SignInGo4）を出さない";
+    if (!box.includes("<SignInGo4 onIn={onIn} />")) return "メニューが、ログインの1押し（SignInGo4）を出さない";
     const ask = isle.slice(isle.indexOf('sheet.kind === "signin" && ('));
-    if (!ask.slice(0, 900).includes("<SignInGo4 />")) return "遊びの場所を押した1枚が、その場でログインできない（決定の記録 0128）";
+    if (!ask.slice(0, 1600).includes("<SignInGo4 />")) return "遊びの場所を押した1枚が、その場でログインできない（決定の記録 0128）";
     if (!bare(src.wear).includes("<SignInGo4 />")) return "着せ替えが、ログインしていない人にログインの1押しを出さない";
     const go = bare(src.go);
     if (!go.includes("<SignInNote />")) return "ログインの1押しが、押す前の一言（SignInNote）を出さない（島のほかのログインと揃わない）";
