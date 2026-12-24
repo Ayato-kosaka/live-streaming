@@ -200,21 +200,21 @@
 .r4-t tbody th { font-weight: 700; }
 .r4-t tbody tr:last-child > * { border-bottom: 0; }
 .r4-t tfoot > tr > * { border-top: 2px solid #e0cd98; border-bottom: 0; background: rgba(228, 208, 150, 0.34); }
-/* 折らずに1行で出す欄（長い並びは、表の中で横に送る） */
-.r4-t td.is-line { white-space: nowrap; }
-.r4-t td.is-line .r4-items { flex-wrap: nowrap; }
 /* 2列の表は、字の欄を広く取って折る。「決まり → 値」の表だけ、文は細く、答えを太く */
 .r4-t tr > th:first-child:nth-last-child(2) { max-width: none; }
 .r4-t.is-facts tbody th { min-width: 132px; font-weight: 400; }
 .r4-t.is-facts tbody td { font-weight: 700; }
 .r4-bad { color: #b3261e; }
 
-.r4-t tr > th:has(.r4-name) { min-width: 142px; }
+/* 絵の無い名前（「ティミショアラ」）も、語の途中で折らない幅を取る */
+.r4-t tr > th:has(.r4-name) { min-width: 112px; }
+.r4-t tr > th:has(.r4-name img) { min-width: 142px; }
 .r4-name { display: flex; align-items: center; gap: var(--sp-2); }
-.r4-name > span { min-width: 0; }
+.r4-name > span { min-width: 0; text-wrap: balance; }
 .r4-name small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); }
 .r4-items { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 150px; }
 .r4-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.r4-item b { margin-left: 3px; white-space: nowrap; }
 
 .r4-more {
   display: flex;
@@ -254,6 +254,11 @@
   .r4-t th, .r4-t td { padding: 8px 6px; }
   .r4-t tr > th:first-child { max-width: 142px; }
   .r4-name img { width: 30px; height: 30px; }
+  /* 品の並びは、残る1列目の隣にちょうど収まる幅で折る（1列目 142px と、左右の余白を引く） */
+  .r4-scroll { container-type: inline-size; }
+  .r4-t td.is-fit .r4-items { width: 180px; width: calc(100cqw - 142px - 14px); min-width: 0; gap: 4px 8px; }
+  /* 欄より長い名前だけは折る（360px で「アルバニアのチーズ ×1」の数が、欄の外に切れない） */
+  .r4-t td.is-fit .r4-item { max-width: 100%; white-space: normal; }
 }
 
 @media (min-width: 900px) {
@@ -261,9 +266,8 @@
   .r4-sheet .r4-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .r4-quick dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-6); }
   .r4-t { font-size: 14.5px; }
-  .r4-t td.is-line .r4-items { flex-wrap: wrap; }
   .r4-t tr > th:first-child { max-width: 240px; }
-  .r4-t tr > th:has(.r4-name) { min-width: 200px; }
+  .r4-t tr > th:has(.r4-name img) { min-width: 200px; }
   .r4-ch > .r4-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .r4-cards > .is-wide { grid-column: 1 / -1; }
 }

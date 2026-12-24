@@ -27,8 +27,9 @@
  * - **V-X04-1 「ゲームの仕様」のページ**（`rules4.ts`・`rulesPage4.ts`・`Rules4.tsx`・関所 `GameRulesGate.tsx`）:
  *   写し（`k4.gen.ts`）の K を全部、1回ずつ載せる・表に出していない K と欄が「まだ表にしていない数」に出る・
  *   一覧（素材・料理・行き先・珍品・店の料理・名所・ペット・アプリ）が1件も欠けない・確率の合計が 100%・
- *   採集と席の割合が、口の関数の引く割合と1件ずつ同じ（合計が 100% でも、割りかたが違えば赤い）・表に出したことにした
- *   K の欄と一覧の数を1つずつ変えると、面の字も変わる（数を直書きしていない）・
+ *   採集・席・料理の星・名所・写真の星の割合が、口の関数の引く割合と1件ずつ同じ（合計が 100% でも、割りかたが違えば
+ *   赤い）・乗り物と世話の数、休む場所の戻る速さが口と同じ・合図を逃したときと待ち方の文が、口のふるまいと同じ・
+ *   表に出したことにした K の欄と一覧の数を1つずつ変えると、面の字も変わる（数を直書きしていない）・
  *   載せた島民レベルの式とジュエル・広告の要る数が口と同じ・表の字に K の番号・欄の英語の名前・内輪の言い方が無い・
  *   数を字に書いていない・写し2つ（K と一覧）が正と同じ・オーナーのほかには何も出さず、表の束も降ろさない
  *
@@ -122,6 +123,13 @@ const K = load("game/v4/k.gen", {holder}).K;
 const BOOST = load("game/v4/boost", {holder});
 const GATHER = load("game/v4/gather", {holder});
 const GOURMET = load("game/v4/gourmet", {holder});
+const COOK = load("game/v4/cook", {holder});
+const PET = load("game/v4/pet", {holder});
+const PHOTO = load("game/v4/photo", {holder});
+const QUALITY = load("game/v4/quality", {holder});
+const STAMINA = load("game/v4/stamina", {holder});
+const TRAVEL = load("game/v4/travel", {holder});
+const TREE = load("game/rules.gen", {holder});
 
 const read = (rel) => readFileSync(join(REPO, rel), "utf8");
 
@@ -143,6 +151,13 @@ function checkOf(tool, env) {
 }
 
 /* ================================================================ 物差し */
+
+/** 「ゲームの仕様」の面の、表の全部と、表の名前から行を引く道具 */
+const tablesOf = (e) => e.rpage.page4(e.k4, e.book).chapters.flatMap((c) => c.tables);
+const rowsOf = (e) => {
+  const tables = tablesOf(e);
+  return (id) => tables.find((t) => t.id === id)?.rows ?? [];
+};
 
 /** V-X03-2 が挙げる画面（5つの趣味・島民レベル・デイリー依頼・図鑑・着せ替え・売店・市場・ショート編集所・島の発展） */
 const X03_2_BOARDS = [
@@ -614,8 +629,7 @@ const checks = [
     key: "r-rate",
     name: "X04-1 割合: 採集の出やすさと、席に出る確率が、口の関数（poolsOf・streetDishes）の引く割合と1件ずつ同じ",
     run: (e) => {
-      const tables = e.rpage.page4(e.k4, e.book).chapters.flatMap((c) => c.tables);
-      const rows = (id) => tables.find((t) => t.id === id)?.rows ?? [];
+      const rows = rowsOf(e);
       for (const kind of GATHER.POINT_KINDS) {
         const pools = GATHER.poolsOf(kind);
         const all = GATHER.pointCount(kind);
@@ -638,6 +652,103 @@ const checks = [
         }
       }
       return true;
+    },
+  },
+  {
+    key: "r-odds",
+    name: "X04-1 割合: 料理の星・名所の出やすさ・写真の星が、口の関数（starOfSeed・landmarkPool4・shotStar4）の引く割合と1件ずつ同じ",
+    run: (e) => {
+      const rows = rowsOf(e);
+      for (const [id, want] of [["cook-stars", ODDS.cook], ["shot", ODDS.shot], ["shot-best", ODDS.best]]) {
+        if (rows(id).length !== want.length) return `表 ${id} が ${rows(id).length} 行 / 口は ${want.length} 段`;
+        for (const [i, w] of want.entries()) {
+          const got = rows(id)[i].slice(1).map((c) => c.p);
+          const at = w.findIndex((x, j) => !(Math.abs(got[j] - x) <= ODDS_GAP));
+          if (got.length !== w.length || at >= 0) return `表 ${id} Lv${i + 1}: 面 ${got.map((x) => x?.toFixed(3)).join("・")} / 口 ${w.map((x) => x.toFixed(3)).join("・")}`;
+        }
+      }
+      const world = {landmarks: PHOTO.landmarks4().length};
+      const pool = PHOTO.landmarkPool4(world, K["K-51"].cap);
+      const all = pool.reduce((a, x) => a + x.w, 0);
+      if (rows("marks").length !== pool.length) return `名所が ${rows("marks").length} 件 / 口は ${pool.length} 件`;
+      for (const [name, share, lv] of rows("marks")) {
+        const id = name.item.pic.id;
+        const w = (pool.find((x) => x.m.plot.id === id)?.w ?? 0) / all;
+        if (Math.abs(share.p - w) > 1e-6) return `${name.item.t}: 出やすさが 面 ${share.p.toFixed(4)} / 口 ${w.toFixed(4)}`;
+        const can = (x) => PHOTO.landmarkPool4(world, x).some((y) => y.m.plot.id === id);
+        if (!can(lv.n) || can(lv.n - 1)) return `${name.item.t}: 撮れるレベルが 面 ${lv.n} で、口と違う`;
+      }
+      return true;
+    },
+  },
+  {
+    key: "r-same",
+    name: "X04-1 数: 乗り物の時間と荷物・世話の元気と仲よし度と経験値・休む場所の戻る速さが、口（rideMs・haulSize・K-49・staminaNow）と同じ",
+    run: (e) => {
+      const tables = tablesOf(e);
+      const rows = rowsOf(e);
+      if (rows("rides").length !== TRAVEL.RIDES4.length) return "乗り物の数が違う";
+      for (const [name, lv, time, items, coins, xp] of rows("rides")) {
+        const id = name.item.pic.id;
+        const haul = TRAVEL.haulSize(id, 0, 1);
+        const got = [lv.n, time.sec, items.n, coins.n, xp.n].join();
+        const want = [TRAVEL.rideLevel(id), TRAVEL.rideMs(id) / 1000, haul.items, haul.coins, K["K-26"][id]].join();
+        if (got !== want) return `${name.item.t}: 面 ${got} / 口 ${want}（レベル・秒・食材・コイン・経験値）`;
+      }
+      /* 世話は、欄の見出しと口の欄を組で見る（2つの列を入れ替えると赤い） */
+      const cares = tables.find((t) => t.id === "cares");
+      const col = (t) => cares.cols.findIndex((c) => c.t === t);
+      const pairs = [["使う元気", (id) => PET.energyCost(id)], ["仲よし度", (id) => K["K-49"].intimacy[id]], ["ペットの経験値", (id) => K["K-49"].xp[id]]];
+      if (cares.rows.length !== PET.CARES4.length) return "世話の数が違う";
+      for (const [i, id] of PET.CARES4.entries()) {
+        for (const [t, of] of pairs) if (cares.rows[i][col(t)]?.n !== of(id)) return `世話 ${id} の「${t}」: 面 ${cares.rows[i][col(t)]?.n} / 口 ${of(id)}`;
+      }
+      /* 休む: 空から休み始めて、面の秒の手前では満タンにならず、面の秒で満タンになる */
+      const fact = (t) => rows("stamina").find((row) => row[0].startsWith(t))?.[1]?.sec;
+      const full = fact("休む場所で空から満タンまで");
+      const point = fact("休む場所で1戻るまで");
+      const empty = {residentXp: 0, stamina: {v: 0, at: 0}, rest: {at: 0}};
+      const at = (sec) => STAMINA.staminaNow(empty, Math.ceil(sec * 1000));
+      const max = at(1e7);
+      if (!(at(full) === max && at(full - 1) < max)) return `休む場所で満タンまで: 面 ${full} 秒 / 口はそのとき ${at(full)}、1秒前に ${at(full - 1)}（上限 ${max}）`;
+      if (at(600) !== Math.floor(600 / point + 1e-9)) return `休む場所の10分: 面の速さで ${Math.floor(600 / point)} / 口 ${at(600)}`;
+      return true;
+    },
+  },
+  {
+    key: "r-said",
+    name: "X04-1 決まりの文: 合図を逃したとき・覚えている途中・席の料理・芸の練習・買ってから使えるまでが、口のふるまいと同じ",
+    run: (e) => {
+      const rows = rowsOf(e);
+      const said = (id, head) => rows(id).find((row) => row[0].startsWith(head))?.[1] ?? "";
+      const r = COOK.RECIPES4[0];
+      const play = (made) => {
+        const plan = COOK.makePlan(r, 1, made);
+        const judge = COOK.judgeInput(plan, 0, {t: null});
+        return {end: COOK.cookDeadline(plan, 0, 0), failed: COOK.failedOf({steps: [{i: 0, judge}]})};
+      };
+      if (!play(null).failed || play(null).end === null) return "口では、合図を逃しても失敗しない";
+      if (!/失敗/.test(said("cook-miss", "合図が出ているあいだに")) || !/戻らない/.test(said("cook-miss", "コンロに入れた材料")) ||
+        !/付かない/.test(said("cook-miss", "クッキングの経験値"))) return "合図を逃したときの決まりが、面に無い";
+      const calm = play(0).end === null && !play(0).failed;
+      if (calm !== /押すまで消えない/.test(said("cook-learn", "合図は"))) return `覚えている途中の合図: 口は${calm ? "押すまで消えない" : "消える"}のに、面の文が違う`;
+      /* 片方の席が決まっていれば、その料理は引き直さない */
+      const st = GOURMET.STREETS4[0];
+      const top = K["K-51"].cap;
+      const pool = GOURMET.poolOf(st, top);
+      if (pool.length < 2) return "席の料理が1つしか無く、残るかを見られない";
+      const held = pool.reduce((x, y) => (y.w < x.w ? y : x)).d.id;
+      const n = GOURMET.seatCount();
+      const kept = Array.from({length: 40}, (_, u) => GOURMET.streetDishes("balkans", `u${u}`, st, Array(n).fill(0), top, SEAT_AT, null, null, [held])[0]?.id);
+      if (kept.some((x) => x !== held)) return "口では、決まっている席の料理が変わる";
+      if (!/変わらない/.test(said("seat-rule", "まだ入っていない席の料理は"))) return "席の料理が残ることが、面に無い";
+      const note = tablesOf(e).find((t) => t.id === "tricks").note;
+      if (!["芸の練習", "遊ぶ"].every((w) => note.includes(`「${w}」`))) return "芸を覚える世話が、面に2つとも無い";
+      const buy = tablesOf(e).find((t) => t.id === "after-buy");
+      if (buy?.rows.length !== 4 || !/物語/.test(buy.note)) return "買ってから使えるまでの表が無い";
+      const bare = ["recipes", "cities", "meals", "adopt"].filter((id) => !/物語が始まり、終えると/.test(tablesOf(e).find((t) => t.id === id).note ?? ""));
+      if (bare.length) return `買っても物語を終えるまで使えないことが無い表: ${bare.join("・")}`;
+      return tablesOf(e).find((t) => t.id === "slots").note.includes(`直近${TREE.QUEST.activeDays}日`) ? true : "人数の数え方（直近の日数）が、口と違う";
     },
   },
   {
@@ -762,6 +873,37 @@ const SEATS = Object.fromEntries(GOURMET.STREETS4.map((st) => [st.id, Array.from
   return out;
 })]));
 
+/* ---------------------------------------------- 料理の星と写真の星を、口に引かせて数える（V-X04-1 の割合の相手） */
+
+/** 1つのレベルにつき引く回数（種を決めているので、何回回しても同じ答え）と、許す差（数えのぶれの、標準偏差のおよそ4つ分） */
+const ODDS_N = 40_000;
+const ODDS_GAP = 0.01;
+/** 決まった並びの乱数（mulberry32） */
+const dice = (seed) => () => {
+  seed = seed + 0x6D2B79F5 | 0;
+  let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
+const ODDS = (() => {
+  const lvs = Array.from({length: K["K-51"].cap}, (_, i) => i + 1);
+  const tally = (len, draw) => {
+    const n = Array(len).fill(0);
+    for (let i = 0; i < ODDS_N; i++) n[draw(i)] += 1 / ODDS_N;
+    return n;
+  };
+  const stars = Number(K["K-53"]);
+  const cook = lvs.map((lv) => tally(stars, (i) => COOK.starOfSeed(lv, i + 1) - 1));
+  /* 写真は、ふつうの腕前のずれ（K-79 の skillSdMs の正規分布）で押し、口の判定（幅と星の上限）に渡す。0 はぶれた */
+  const shoot = (times) => lvs.map((lv) => {
+    const w = PHOTO.widths4(lv);
+    const r = dice(lv * 1000 + times);
+    const one = () => PHOTO.shotStar4(w, QUALITY.starCap(lv), PHOTO.normInv(r()) * K["K-79"].skillSdMs);
+    return tally(stars + 1, () => Math.max(...Array.from({length: times}, one)));
+  });
+  return {cook, shot: shoot(1), best: shoot(PHOTO.SHOTS4)};
+})();
+
 /* ---------------------------------------------- 数を1つずつ変えて、面の字が変わるかを見る */
 
 /**
@@ -772,7 +914,7 @@ const VIA_BOOK = {
   "K-17.play": "cares", "K-17.trick": "cares", "K-19": "apps", "K-20.audioGuideUses": "apps", "K-20.nanitabeyoUses": "apps", "K-21": "rides",
   "K-22.items": "rides", "K-22.coins": "rides", "K-23": "cities", "K-25.cities": "cities", "K-25.vehicles": "rides", "K-33.trip": "cities",
   "K-37": "meet", "K-39.weights": "landmarks", "K-40.hitBase": "shots", "K-40.hitPerLevel": "shots", "K-40.starDist": "shots",
-  "K-40.highPerLevel": "shots", "K-43.need": "projects", "K-43.tiers": "projects", "K-44.baseMin": "editMin", "K-45.base": "media", "K-50": "trickNeed",
+  "K-40.highPerLevel": "shots", "K-43.need": "projects", "K-43.tiers": "projects", "K-44.baseMin": "editMin", "K-45.base": "media", "K-50": "trickNeed", "K-75": "rest",
   "K-60": "projects", "K-68": "tiers", "K-69": "grace", "K-71": "cookStars", "K-81": "waits", "K-82": "chapters",
   "K-85.unit": "weights", "K-85.step": "landmarks",
 };
@@ -1038,6 +1180,33 @@ async function envOf(patches) {
         return Object.fromEntries(pool.map((x) => [x.d.id, x.w / sum]));
       })));
       break;
+    case "r-ride2": env.book.rides = env.book.rides.map((x) => ({...x, min: x.min * 2})); break;
+    case "r-star-up": env.book.cookStars = env.book.cookStars.map((_, i, all) => all[Math.min(i + 1, all.length - 1)]); break;
+    case "r-nocap":
+      env.book.shots = env.book.shots.map((_, i) => ({miss: 1 - PHOTO.hitRate(i + 1), stars: PHOTO.starDist4(i + 1).map((p) => p * PHOTO.hitRate(i + 1))}));
+      break;
+    case "r-mark8": {
+      const pool = PHOTO.landmarkPool4({landmarks: env.book.landmarks.length}, 8);
+      const sum = pool.reduce((a, x) => a + x.w, 0);
+      env.book.landmarks = env.book.landmarks.map((m) => ({...m, share: (pool.find((x) => x.m.plot.id === m.id)?.w ?? 0) / sum}));
+      break;
+    }
+    case "r-best2":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["いちばんよい1枚の星の確率`, b.shotsPerTurn,", "いちばんよい1枚の星の確率`, 2,"]]);
+      break;
+    case "r-care-swap":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ n: care.intimacy[c.id] }, { n: care.xp[c.id] }", "{ n: care.xp[c.id] }, { n: care.intimacy[c.id] }"]]);
+      break;
+    case "r-rest": {
+      const sec = K["K-75"].secPerPoint;
+      env.book.rest = {point: sec, full: sec * env.book.staminaMax[0]};
+      break;
+    }
+    case "r-nomiss":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [['["コンロに入れた材料", "戻らない"]', '["コンロに入れた材料", "戻る"]']]);
+      break;
+    case "r-calm": env.book.calm = false; break;
+    case "r-days": env.book.activeDays += 1; break;
     case "r-hard":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ n: belly.moodLine,", "{ n: 45,"]]);
       break;
@@ -1108,14 +1277,24 @@ const breaks = {
   "r-loose": {why: "広告の1日の回数を、表に出した欄の名簿から外した", red: [C["r-loose"]]},
   "r-blind": {why: "画面が「まだ表にしていない数」を並べない", red: [C["r-loose"]]},
   "r-lists": {why: "料理を1品、一覧から落とした", red: [C["r-lists"]]},
-  "r-sum": {why: "クッキングのレベル5の星1の確率を 1% 増やした", red: [C["r-sum"]]},
+  "r-sum": {why: "クッキングのレベル5の星1の確率を 1% 増やした", red: [C["r-sum"], C["r-odds"]]},
   "r-nosum": {why: "画面が合計を足さない", red: [C["r-sum"]]},
   "r-spots": {why: "採集の出やすさを、場所の数で割る形に戻した（合計は 100% のまま）", red: [C["r-rate"]]},
   "r-seat": {why: "席の確率を、席を1つ引くときの重みの割合に戻した（合計は 100% のまま）", red: [C["r-rate"]]},
+  "r-ride2": {why: "旅の時間を、2倍にして写した", red: [C["r-same"]]},
+  "r-star-up": {why: "料理の星を、1つ上のレベルの確率で写した（合計は 100% のまま）", red: [C["r-odds"]]},
+  "r-nocap": {why: "写真の星を、レベルの上限を見ないで写した（合計は 100% のまま）", red: [C["r-odds"]]},
+  "r-mark8": {why: "名所の出やすさを、レベル8で撮れる名所だけで数えた（合計は 100% のまま）", red: [C["r-odds"]]},
+  "r-best2": {why: "いちばんよい1枚を、2枚で数えた（合計は 100% のまま）", red: [C["r-odds"]]},
+  "r-care-swap": {why: "世話の「仲よし度」と「ペットの経験値」の列を入れ替えた", red: [C["r-same"]]},
+  "r-rest": {why: "休む場所の速さを、何もしないときの戻りを足さずに出した", red: [C["r-same"]]},
+  "r-nomiss": {why: "合図を逃しても材料が戻ると書いた", red: [C["r-said"]]},
+  "r-calm": {why: "覚えている途中の合図が消えないことを、面から落とした", red: [C["r-said"]]},
+  "r-days": {why: "人数を数える日数を1日多くした", red: [C["r-said"]]},
   "r-hard": {why: "ペットの機嫌の線を、数で直書きした", red: [C["r-moves"]]},
-  "r-hard-book": {why: "世話で使う元気を、数で直書きした", red: [C["r-moves"]]},
+  "r-hard-book": {why: "世話で使う元気を、数で直書きした", red: [C["r-moves"], C["r-same"]]},
   "r-fast": {why: "ジュエルの数を切り捨てで数えた", red: [C["r-fast"]]},
-  "r-key": {why: "世話に、名前の無い鍵（brush）が増えた", red: [C["r-words"]]},
+  "r-key": {why: "世話に、名前の無い鍵（brush）が増えた", red: [C["r-words"], C["r-same"]]},
   "r-ver": {why: "表の見出しに「Ver.4」と書いた", red: [C["r-words"]]},
   "r-typed": {why: "ジュエルの日数を字に書いた", red: [C["r-words"]]},
   "r-gate": {why: "オーナーでなくても表を出す", red: [C["r-gate"]]},

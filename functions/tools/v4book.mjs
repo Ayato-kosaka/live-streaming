@@ -272,6 +272,29 @@ const waits = [
 ];
 const starter = cook.starterRecipe();
 
+/* ------------------------------------------------------------ 休む・合図（サーバーの関数に、時間を進めて聞く） */
+
+/**
+ * 休む場所で、空から満タンまでの秒（島民レベル1）。休んでいるあいだも、何もしないときの戻りが足されるので、
+ * K-75 だけでは出ない。満タンになる最初の ms を `staminaNow` に聞く。
+ */
+const restFull = (() => {
+  const empty = {residentXp: 0, stamina: {v: 0, at: 0}, rest: {at: 0}};
+  const full = (ms) => stamina.staminaNow(empty, ms) >= staminaMax[0];
+  let hi = 1000;
+  while (!full(hi) && hi < 1e9) hi *= 2;
+  if (!full(hi)) return nothing("休んでも満タンにならない");
+  let lo = 0;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (full(mid)) hi = mid; else lo = mid;
+  }
+  return hi / 1000;
+})();
+const rest = {point: restFull / staminaMax[0], full: restFull};
+/** 料理を覚えている途中は、合図が押すまで消えないか（消えなければ失敗しない） */
+const calm = cook.makePlan(cook.RECIPES4[0], 1, 0).calm === true;
+
 /* ------------------------------------------------------------ ジュエルと広告（本番で動いているかも） */
 
 let yen = 1;
@@ -287,9 +310,9 @@ const ad = {waitSec: rules.SKIP.adMinMs / 1000, live: on("GAME_ADS_MOCK")};
 const BOOK = {
   foods, gather: gatherRows.map((g) => ({...g, name: catalog.foodName4(g.food)})), dishes, cities, rides,
   cookStars, tiers, grace, meals, streets, meet, landmarks, shots, shotsPerTurn: photo.SHOTS4,
-  people: PEOPLE, projects, weights, media, editMin, apps,
+  people: PEOPLE, activeDays: rules.QUEST.activeDays, projects, weights, media, editMin, apps,
   market: {kinds: market.MARKET_KINDS4.map((k) => k.what), lots: market.MARKET_LOTS4, buyMax: market.MARKET_BUY_MAX4, unclaimed: market.MARKET_UNCLAIMED4},
-  pets, cares, tricks, trickNeed, staminaMax, features, chapters, waits,
+  pets, cares, tricks, trickNeed, staminaMax, rest, calm, features, chapters, waits,
   starter: starter ? {id: starter.id, name: dishName(starter.id)} : null, jewel, ad,
 };
 
@@ -348,6 +371,8 @@ export type Book4 = {
   shotsPerTurn: number;
   /** \`projects.need\` の並び（島の人数） */
   people: number[];
+  /** 島で遊んでいる人数に数える、直近の日数 */
+  activeDays: number;
   projects: { kind: string; tier: number; count: string; need: number[] }[];
   weights: Record<string, number>;
   media: { kind: "video" | "photo"; rarity: Rarity4; edit: number[]; direct: number[] }[];
@@ -360,6 +385,10 @@ export type Book4 = {
   trickNeed: number[];
   /** 島民レベル − 1 の並び */
   staminaMax: number[];
+  /** 休む場所で1戻るまで・空から満タンまでの秒（島民レベル1。何もしないときの戻りも足した速さ） */
+  rest: { point: number; full: number };
+  /** 料理を覚えている途中は、合図が押すまで消えないか */
+  calm: boolean;
   features: { stage: string; id: Feature4 }[];
   chapters: { id: string; title: string; level: number; xp: number | null; coins: number | null }[];
   waits: { title: string; min: number }[];

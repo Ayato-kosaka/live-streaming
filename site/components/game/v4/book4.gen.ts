@@ -39,6 +39,8 @@ export type Book4 = {
   shotsPerTurn: number;
   /** `projects.need` の並び（島の人数） */
   people: number[];
+  /** 島で遊んでいる人数に数える、直近の日数 */
+  activeDays: number;
   projects: { kind: string; tier: number; count: string; need: number[] }[];
   weights: Record<string, number>;
   media: { kind: "video" | "photo"; rarity: Rarity4; edit: number[]; direct: number[] }[];
@@ -51,6 +53,10 @@ export type Book4 = {
   trickNeed: number[];
   /** 島民レベル − 1 の並び */
   staminaMax: number[];
+  /** 休む場所で1戻るまで・空から満タンまでの秒（島民レベル1。何もしないときの戻りも足した速さ） */
+  rest: { point: number; full: number };
+  /** 料理を覚えている途中は、合図が押すまで消えないか */
+  calm: boolean;
   features: { stage: string; id: Feature4 }[];
   chapters: { id: string; title: string; level: number; xp: number | null; coins: number | null }[];
   waits: { title: string; min: number }[];
@@ -217,6 +223,7 @@ export const BOOK4: Book4 = {
   ],
   shotsPerTurn: 3,
   people: [1,3,5,10],
+  activeDays: 7,
   projects: [
     {"kind":"editSlot","tier":3,"count":"edit","need":[39,117,195,390]},
     {"kind":"editSlot","tier":4,"count":"edit","need":[78,234,390,780]},
@@ -261,6 +268,8 @@ export const BOOK4: Book4 = {
   tricks: ["おすわり","おて","ハイタッチ","くるりん","ごろん","ジャンプ"],
   trickNeed: [12,11,10,9,8,7,6,6,6,6],
   staminaMax: [100,105,110,115,120,125,130,135,140,145,150,150,150,150,150,150,150,150,150,150],
+  rest: {"point":9.375,"full":937.5},
+  calm: true,
   features: [
     {"stage":"travel","id":"gather"},
     {"stage":"cook","id":"book"},

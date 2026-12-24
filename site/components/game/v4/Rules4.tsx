@@ -50,8 +50,7 @@ function Pic({ p, size }: { p?: Pic4; size: number }) {
 const Item = ({ x }: { x: Item4 }) => (
   <span className="r4-item">
     <Pic p={x.pic} size={24} />
-    {x.t}
-    {x.n === undefined ? null : <b>×{x.n}</b>}
+    <span>{x.t}{x.n === undefined ? null : <b>×{x.n}</b>}</span>
   </span>
 );
 
@@ -130,7 +129,7 @@ function Table({ t, wide }: { t: Table4; wide: boolean }) {
                 {r.map((c, j) =>
                   j === 0 ?
                     <th key={j} scope="row"><Cell c={c} /></th> :
-                    <td key={j} className={t.cols[j].line ? "is-l is-line" : t.cols[j].left ? "is-l" : typeof c === "string" ? "is-w" : undefined}><Cell c={c} /></td>)}
+                    <td key={j} className={t.cols[j].fit ? "is-l is-fit" : t.cols[j].left ? "is-l" : typeof c === "string" ? "is-w" : undefined}><Cell c={c} /></td>)}
                 {t.sum === "rows" ? <td>{sum[i] === null ? "—" : <Sum x={sum[i]!} />}</td> : null}
               </tr>
             ))}
