@@ -5819,7 +5819,7 @@ export async function main() {
   const swapped = shots.filter((r) => r.scene.startsWith("cover") && !r.ok);
   for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}（${r.scene}）: ${r.notes?.cover?.bad.join("／") || r.reason}`);
   if (swapped.length) process.exitCode = 1;
-  /* 切り替わりの途中で島が空になった・見られなかったら赤にする（1.5 秒待った1枚だけを見て、本番の真っ黒を通した。記録 #430） */
+  /* 切り替わりの途中で島が空になった・見られなかったら赤にする（1.5 秒待った1枚だけを見て、本番の真っ黒を通した。記録 #431） */
   const blank = flips.filter((r) => r.why);
   for (const r of blank) console.log(`game_tour: 切り替わり ${r.label}・${r.name}: ${r.why}`);
   const slips = doors.filter((r) => r.why);

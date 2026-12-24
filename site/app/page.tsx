@@ -31,7 +31,7 @@ import Say, { SayRoom } from "@/components/ui/Say";
 import { UPDATES, dayOf } from "@/content/updates";
 import { hrefOf } from "@/content/kinds";
 import { selfOnly } from "@/lib/share";
-import { JsonLd, websiteLd } from "@/lib/jsonld";
+import { JsonLd, orgLd, websiteLd } from "@/lib/jsonld";
 
 /* 一文・絵は器（`app/layout.tsx`）のまま。**題だけ表紙で持つ**（#332）。器の題（17字）は名前と標語だけで、
    検索結果で「何の面か」が言えていなかった（上位の面の題は 35〜53字）。器の題は 404 などにも出るので、そちらは触らない。
@@ -432,6 +432,7 @@ export default function Home() {
           **いちばん後ろに置く。** 頭や章のあいだに入れると、並びを数える CSS
           （`:first-child` や隣どうしの指定）の数えが1つずれる。 */}
       <JsonLd data={websiteLd()} />
+      <JsonLd data={orgLd()} />
     </main>
   );
 }

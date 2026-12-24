@@ -13,7 +13,7 @@ import { JsonLd, videoLd } from "@/lib/jsonld";
 import { streamPart } from "@/lib/streamPart";
 
 import { hms, jpDate, md, videoUrl, watchUrl } from "./scene";
-import type { ArticleSection, ArticleShort, Block, Day, Ext, Photo, PriceRow, Quote, Scene } from "./types";
+import type { ArticleSection, ArticleShort, Block, Day, Ext, GuideArticle, Photo, PriceRow, Quote, Scene } from "./types";
 
 /**
  * 旅のガイドの記事（`/travel/<国>/<街>/<話>`）の部品。型は `docs/guide-design.md` の ★ の章と 3章。
@@ -473,15 +473,37 @@ export function NextRead({ items }: { items: { href: string; title: string; note
 /** 書き手の枠は `Writer.tsx`（街のガイドでも使う）。記事の面は前のとおりここから読む */
 export { default as Writer } from "./Writer";
 
+/** 記事に出す写真ぜんぶ（表紙と本文） */
+export function photosOf(a: GuideArticle): Photo[] {
+  const body = a.sections.flatMap((s) => s.body.flatMap((b) => ("photo" in b ? [b.photo] : [])));
+  return a.cover ? [a.cover, ...body] : body;
+}
+
+/**
+ * 写真の出どころの1行。**在る写真に合わせて言う。** 前は全部の記事が「あやとがその日に撮ったもの」と出していて、
+ * 借りた写真だけの記事 60本で、作者の名前のすぐ下に嘘が並んでいた（2026-12-24。本番の記事119本で数えた）
+ *
+ * 字は、記事の面がもう引いている書体の中から選んである。「それぞれの下に名前を書いた作者」と書くと、
+ * 60本がこの1行のために書体をもう 21〜39KB 引いた
+ */
+function photoLine(photos: Photo[]): string | null {
+  const lent = photos.filter((p) => "page" in p).length;
+  if (!photos.length) return null;
+  if (!lent) return "写真は、あやとがその日に撮ったもの";
+  if (lent === photos.length) return "写真は、ほかの人が撮ったもの";
+  return "写真は、「あやと撮影」のほかは、ほかの人が撮ったもの";
+}
+
 /** 出どころの一覧 */
-export function Sources({ ext }: { ext: Ext[] }) {
+export function Sources({ ext, photos }: { ext: Ext[]; photos: Photo[] }) {
+  const line = photoLine(photos);
   return (
     <section className="ta-sources" aria-labelledby="sources-h">
       <h2 id="sources-h" className="ta-end-h">
         出どころ
       </h2>
       <ul>
-        <li>写真は、あやとがその日に撮ったもの</li>
+        {line && <li>{line}</li>}
         <li>値段・本人の一言・場面は、あやとの YouTube の配信</li>
         {ext.map((e) => (
           <li key={e.src}>
