@@ -61,7 +61,7 @@ STORE_FORMAT = "shorts-metrics/1"
 # 依頼と結果を置く作業枝の道。`shorts/requests/` は取り込みが見ているので使わない
 REQ_DIR = "shorts/metrics/"
 WORK = "shorts/.work/metrics"
-BRANCH = "claude/serene-darwin-sf09tt"
+BRANCH = ""   # 空 = いま開いている作業枝（preview/branch.py の work_branch）
 # 1回の MERGE に載せる行の数。行ごとに維持率カーブ（100点）が入るので、字が BigQuery の上限（1MB）に近づかないよう切る
 MERGE_ROWS = 100
 
@@ -576,6 +576,7 @@ def ship(priv, work, branch=BRANCH, timeout=1800):
     import branch as br
     import decrypt
     ec2 = _ec2()
+    branch = branch or br.work_branch()
     name = time.strftime("m%Y%m%dT%H%M%SZ", time.gmtime())
     nonce = secrets.token_hex(12)
     req = {"name": name, "pubkey": _pubkey(priv), "nonce": nonce}

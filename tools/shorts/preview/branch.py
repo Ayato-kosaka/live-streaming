@@ -56,6 +56,15 @@ def _shared(*a: str) -> str:
     return r.stdout.decode().strip() if r.returncode == 0 else ""
 
 
+def work_branch() -> str:
+    """依頼と結果を置く枝の既定 = いま開いている作業枝（`claude/…`）。それ以外の枝・Actions の中では空
+    （使う側が --branch を求めて止まる）。
+
+    前は道具ごとに昔の作業枝の名前を書いていて、別のセッションの書き出しがその枝に積まれた（2026-12-24）。"""
+    cur = "" if _on_actions() else _shared("rev-parse", "--abbrev-ref", "HEAD")
+    return cur if cur.startswith("claude/") else ""
+
+
 def cleanup() -> None:
     """一時の置き場を消す（プロセスの終わりにも呼ばれる）。"""
     while _SCRATCH:
