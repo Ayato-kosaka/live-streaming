@@ -470,8 +470,11 @@
 .ta-before-h { margin: 0 0 var(--sp-2); font-size: 18px; font-weight: 900; line-height: 1.5; color: var(--ink); }
 .ta-before .ta-pairs { margin-bottom: var(--sp-2); }
 .ta-before-src { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.75; color: var(--ink); }
-.ta-before-src li { padding: 6px 0; overflow-wrap: anywhere; }
-.ta-before-src a { display: inline-block; padding: 9px 0; color: var(--ink); font-weight: 700; }
+/* 1件の当たりは、その行ぜんぶ（下の `.ta-sources` と同じ形）。前はリンクに上下 9px で 41px しか無く、
+   指の下限 48px を割っていた。1行 23px に上下 13px で 48px */
+.ta-before-src li { position: relative; padding: 13px 0; overflow-wrap: anywhere; }
+.ta-before-src a { color: var(--ink); font-weight: 700; }
+.ta-before-src a::after { content: ""; position: absolute; inset: 0; }
 
 /* ---- 配信・次に読む・書き手・出どころ --------------------------------------- */
 
