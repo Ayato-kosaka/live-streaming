@@ -82,6 +82,11 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-24",
+    /* Google の審査が通った（#147。決定の記録 0128）。`live/SignIn.tsx`・`v4/ui/SignInGo4.tsx` */
+    text: "YouTube でログインするときに出ていた「このアプリは確認されていません」の画面が、出なくなりました。島のくらしでは、施設や着せ替えの画面からも、そのままログインできます。",
+  },
+  {
+    on: "2026-12-24",
     /* 的の住人が残る（`game/scene.ts` の `FOLK_STAY`）・+N の置き場（`v4/isle4.css`）。記録 #432 */
     text: "島の住人に近づくと、話しかけるまでその場で待つようにしました。コインが増えた知らせも、案内鳥の言葉に重ならない場所に出します。",
   },

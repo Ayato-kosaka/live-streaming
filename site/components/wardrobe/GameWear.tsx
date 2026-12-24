@@ -4,8 +4,7 @@
  * **島のくらしの入口**（メニューの「着せ替え」・持ち物の「手に持つ」。`slot4.ts` の `WearScreen4`）。
  *
  * 島の画面が持つくらしの答え（`view`）と口（`api`）をそのまま渡す。答えを映すのは島の画面（`Isle4.tsx` の `boardApi`）。
- * ログインしていなければ `view` は null で、板はあやとの姿と「ログインすると着せ替えができます」の1行だけになる
- * （遊びの中にはログインのボタンを置かない。ADR 0051 決定3）。キャラクターの棚は、チャンネルを結んだ人だけ読みに行く。
+ * ログインしていなければ `view` は null で、板はあやとの姿とログインの1押しだけになる。キャラクターの棚は、チャンネルを結んだ人だけ読みに行く。
  */
 
 import { useMemo } from "react";
@@ -36,7 +35,6 @@ export default function GameWear({ view, item, api, close, self, selfWait }: Wea
       petFirst={wearPetFirst(view?.story)}
       name={me?.nickname || user?.name || null}
       onClose={close}
-      signIn={false}
       self={self ?? null}
       selfWait={!!selfWait}
       me={read.me}

@@ -272,7 +272,7 @@ span.wd-look { cursor: default; }
 
 /* ---------------------------------------------------------------- ログインしていない人 */
 .wd-out { display: grid; gap: 16px; justify-items: stretch; }
-.wd-signin { width: 100%; }
+.wd-out .signin-note { margin: 0; }
 
 /* ---------------------------------------------------------------- 入口（`/me` の札・`/tip` の小さな札） */
 .wd-door {
