@@ -4827,7 +4827,8 @@ async function textPlay(t, route) {
             did(`乗り場で「${city.label}」を選ぶ`);
             continue;
           }
-          const go = sh.buttons.find((b) => !b.off && /出す|出発/.test(b.text));
+          /* 「出す」では当てない: 乗り場の「レシピ屋への道を出す」を出発と取り違え、旅に出ないまま待ち続けた（2026-12-24） */
+          const go = sh.buttons.find((b) => !b.off && /出発/.test(b.text));
           /* 乗り物の並び（行き先の並びの外）で、まだ何も選んでいなければ、乗れる最初の1つを選ぶ */
           if (city?.on && !go) {
             const groups = new Map();
