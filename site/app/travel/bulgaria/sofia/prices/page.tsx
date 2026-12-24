@@ -12,6 +12,7 @@ import {
   SceneButton,
   Sec,
   Sources,
+  photosOf,
   Streams,
   Toc,
   Writer,
@@ -134,7 +135,7 @@ export default function SofiaPricesPage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} />
       </article>
     </PageShell>
   );
