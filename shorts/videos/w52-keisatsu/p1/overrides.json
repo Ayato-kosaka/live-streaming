@@ -70,7 +70,8 @@
    "telop": "セブンのカードやった",
    "telop_cuts": [
     3
-   ]
+   ],
+   "telop_keep": true
   },
   "1": {
    "cuts": [
