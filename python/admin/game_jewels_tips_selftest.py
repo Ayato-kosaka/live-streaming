@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+os.environ.setdefault("BQ_PROJECT_ID", "dummy")
 import game_jewels_tips as T  # noqa: E402
 
 OK = {"livemode": True, "status": "paid", "amount": 1250, "currency": "JPY", "uid": "u1", "paidAt": 2000}
