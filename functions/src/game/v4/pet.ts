@@ -536,7 +536,8 @@ export function careOpen4(
   island: string,
   now: number,
 ): boolean {
-  if (!s.hobbies?.pet || !hasPet(s, id)) return false;
+  /* 名簿から消えた子は、画面に出ないので名指ししない */
+  if (!s.hobbies?.pet || !hasPet(s, id) || !isPet(id)) return false;
   const p = s.petState?.[id];
   if (!isTimedCare(kind)) {
     return feedRoom(fullNow(p, now)) &&

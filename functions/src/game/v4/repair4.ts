@@ -172,9 +172,23 @@ export const EACH4 = {
     (isObj(l.seatDish) ? only(l.seatDish, Array.isArray) : 0)),
   /* 1件でも読めなければ、今日のデイリーを組み直す（`ensureDaily`） */
   daily: (b: unknown, s: Life4) => {
-    if (isObj(b) && Array.isArray(b.tasks) && b.tasks.every(isObj)) return 0;
-    delete s.daily;
-    return 1;
+    if (!isObj(b) || !Array.isArray(b.tasks) || !b.tasks.every(isObj)) {
+      delete s.daily;
+      return 1;
+    }
+    /* 出した対象の控えと、替えた時刻は、読めない分だけを捨てる（今日の依頼は残す） */
+    let n = 0;
+    if (b.recent !== undefined && !Array.isArray(b.recent)) {
+      delete b.recent;
+      n++;
+    }
+    n += pick((b.recent ?? []) as unknown[], (v) => isObj(v) &&
+      str(v.on) && str(v.day));
+    if (b.swapped !== undefined && !num(b.swapped)) {
+      delete b.swapped;
+      n++;
+    }
+    return n;
   },
   quizRecent: (b: unknown, s: Life4) => {
     if (isObj(b)) return only(b, Array.isArray);

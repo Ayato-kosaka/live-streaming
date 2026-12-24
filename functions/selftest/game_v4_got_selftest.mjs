@@ -181,10 +181,16 @@ const CASES = {
   },
   daily(env) {
     const s = base(env);
-    s.daily.tasks = [{id: "t0", type: "gather", target: "pick", need: 1, n: 0, done: null, op: null}];
     const p = viewOf(env, s, ctx()).gather.points.find((x) => x.kind === "pick");
     if (!p) blind("拾うポイントが無い");
-    return match(env, turn(env, s, {type: "gather", point: p.id}), {lines: [/デイリー依頼 達成/]});
+    /* 名指しの依頼は品の名前で、前の口が作った種類だけの依頼はすることで言う */
+    for (const [on, line] of [[`m:${p.food}`, /^(?!食材).+を拾う　達成/], [undefined, /^食材を拾う　達成/]]) {
+      const t = base(env);
+      t.daily.tasks = [{id: "t0", type: "gather", target: "pick", ...(on ? {on} : {}), need: 1, n: 0, done: null, op: null}];
+      const got = match(env, turn(env, t, {type: "gather", point: p.id}), {lines: [line]});
+      if (got !== true) return got;
+    }
+    return true;
   },
   choose(env) {
     const s = base(env);

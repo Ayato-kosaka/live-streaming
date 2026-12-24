@@ -7,7 +7,7 @@
  * 終了コード 0=通った / 1=落ちた / 2=見張れない。
  *
  * 遊び込んだ人の書類（旅・編集・3つの遊びの途中・ペットあり）を土台に、欄と中の欄を 消す・null・空・字 に替えた形と、
- * 知らない番号の形を1つずつ（SH-one）と、番号を固定した乱数で2つ重ねた200通り（SH-two）を当てる。欄の欠けだけは
+ * 知らない番号の形を1つずつ（SH-one）と、番号を固定した乱数で2つ重ねた形（どの形も1度は1つ目になる）（SH-two）を当てる。欄の欠けだけは
  * `game_v4_blank_selftest.mjs` も見る。
  */
 
@@ -134,6 +134,7 @@ const GHOSTS = [
   ["play 料理", (d) => d.play.cook?.["1"]?.plan && (d.play.cook["1"].plan.recipe = Z)], ["play 店", (d) => d.play.gourmet?.plan && (d.play.gourmet.plan.dish = Z)],
   ["play 名所", (d) => d.play.photo?.plan && (d.play.photo.plan.lm = Z)],
   ["daily 型", (d) => d.daily?.tasks?.[0] && (d.daily.tasks[0].type = Z)], ["daily null", (d) => d.daily?.tasks && (d.daily.tasks[0] = null)],
+  ["daily 控え null", (d) => d.daily && (d.daily.recent = [null, { on: 3 }])], ["daily 控え 形", (d) => d.daily && (d.daily.recent = { a: 1 })], ["daily 替えた時刻", (d) => d.daily && (d.daily.swapped = "x")],
   ["away", (d) => (d.away = Z)], ["residentXp 極大", (d) => (d.residentXp = 1e9)], ["residentXp 負", (d) => (d.residentXp = -5)],
   ["coins 負", (d) => (d.coins = -10)], ["coins 小数", (d) => (d.coins = 10.5)], ["quizRecent", (d) => (d.quizRecent = {[Z]: null})],
   ["playDay", (d) => (d.playDay = null)], ["rest", (d) => (d.rest = {at: null})],
@@ -162,6 +163,9 @@ function hit(env, doc) {
     out = env.en.me4(clone(doc), ctx(T0 + MIN), env.reg);
     if (out.kind !== "done") return [`読み出しが ${out.kind}`];
     const v = env.en.view4(out.s, ctx(T0 + MIN), env.reg);
+    /* 翌日も開ける（日が替わると、前の日の依頼の控えを読んで新しい依頼を組む） */
+    const next = env.en.me4(clone(doc), ctx(T0 + 26 * 60 * MIN), env.reg);
+    if (next.kind !== "done" || !next.s.daily?.tasks?.length) return ["翌日の依頼が組めない"];
     const bad = ugly(v);
     for (const k of Object.keys(env.keys ??= env.en.view4(rich(env), ctx(), env.reg))) if (v[k] === undefined) bad.push(`欄 ${k} が無い`);
     /* 持ち物は減らない（知らない品も、書類に残る） */
@@ -201,13 +205,13 @@ const checks = [
     return bad.length ? `${shapes(env).length} 通りのうち ${bad.length}: ${bad.slice(0, 6).join(" / ")}` : true;
   }},
   {name: "SH-two", run(env) {
-    /* 番号を固定した乱数（毎回同じ200通り） */
+    /* どの形も1度は必ず1つ目になる（くじだけで組むと、形を足すたびに、対照の形がくじから落ちる）。相手は番号を固定した乱数 */
     let r = 20261223;
     const rnd = (n) => ((r = (r * 48271) % 2147483647) % n);
     const all = shapes(env);
     const bad = [];
-    for (let i = 0; i < 200; i++) {
-      const [a, b] = [all[rnd(all.length)], all[rnd(all.length)]];
+    for (const a of all) {
+      const b = all[rnd(all.length)];
       const d = rich(env);
       try {
         a[1](d);
@@ -218,7 +222,7 @@ const checks = [
       const x = hit(env, d);
       if (x.length) bad.push(`${a[0]} ＋ ${b[0]} → ${x[0]}`);
     }
-    return bad.length ? `200 通りのうち ${bad.length}: ${bad.slice(0, 4).join(" / ")}` : true;
+    return bad.length ? `${all.length} 通りのうち ${bad.length}: ${bad.slice(0, 4).join(" / ")}` : true;
   }},
   {name: "SH-play", run(env) {
     for (const [slot, f] of [["cook", (d) => (d.play.cook["1"].plan.recipe = Z)], ["gourmet", (d) => (d.play.gourmet.plan.dish = Z)], ["photo", (d) => (d.play.photo.plan.lm = Z)]]) {
@@ -242,7 +246,7 @@ const checks = [
   }},
 ];
 const run1 = (n) => {
-  if (!run1.said) console.log(`       1つずつの形 ${n} 通り・2つ重ね 200 通り`);
+  if (!run1.said) console.log(`       1つずつの形 ${n} 通り・2つ重ね ${n} 通り`);
   run1.said = true;
 };
 

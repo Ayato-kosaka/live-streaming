@@ -133,7 +133,10 @@ export function editReady4(
   };
   const note = (from: string, at: number) =>
     out.set(from, Math.min(at, out.get(from) ?? Infinity));
-  for (const x of doneOf(copy())) note(sourceOf4(x.key), x.at);
+  for (const x of doneOf(copy())) {
+    /* 品の表から消えた素材は、画面に出ないので名指ししない */
+    if (parseMediaKey(x.key)) note(sourceOf4(x.key), x.at);
+  }
   const held = bagEntries4(s, s.island).map(([k]) => k)
     .filter((k) => isMediaKey4(k) && parseMediaKey(k));
   if (!held.length) return out;
