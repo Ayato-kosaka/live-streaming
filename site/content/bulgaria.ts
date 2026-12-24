@@ -61,7 +61,7 @@ export const BG_BASICS = [
   { title: "電源とプラグ", body: "230V、プラグはCタイプとFタイプ（丸ピン2本）。日本の100V機器はそのままでは使えないので、変換プラグと、必要なら変圧器を持つ。充電器は、入力電圧の表示（100-240V）を出発前に確かめる。", src: "https://en.wikipedia.org/wiki/Mains_electricity_by_country" },
   { title: "SIM・ネット", body: "主要キャリアはA1、Yettel（旧Telenor）、Vivacom。プリペイドSIMは、街なかの店や携帯ショップで買える。", src: "https://www.rexby.com/planinkabg/t/things-to-know-before-visiting-bulgaria-1" },
   { title: "11月の気候と服装", body: "平年値（1991〜2020年）で平均最高10.7℃／平均最低1.9℃、月の降水38.1mm、降雪10.7cm、雪の降る日が2.7日、日照は月107.7時間。日中はコートで歩けるが、朝晩は氷点下近く、雪もありうる。山（ヴィトシャ）に上がるなら市内より数段寒い。記録では11月に25.8℃も−15.3℃も出ている。", src: "https://en.wikipedia.org/wiki/Sofia" },
-  { title: "ビザ", body: "日本からの観光は、90日以内ならビザ不要。シェンゲン圏なので、180日のうち最大90日を、圏内のほかの国の日数と合わせて数える。パスポートは、出国する予定の日から3か月以上残っていて、10年以内に発行されたもの。初めて圏内に入る国境では、EES（出入域システム）の顔写真と指紋の登録がある。前もっての手続きは要らない。", src: "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html" },
+  { title: "ビザ", body: "日本からの観光は、90日以内ならビザ不要。シェンゲン圏なので、180日のうち最大90日を、圏内のほかの国の日数と合わせて数える。パスポートは、出国する予定の日から3か月以上残っていて、発行から10年たっていないもの。初めて圏内に入る国境では、EES（出入域システム）の顔写真と指紋の登録がある。前もっての手続きは要らない。", src: "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html" },
 ] as const;
 
 export const BG_SPOTS = [

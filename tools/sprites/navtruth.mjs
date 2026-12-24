@@ -203,6 +203,16 @@ const strip = (html) =>
     .replace(/&[a-z#0-9]+;/gi, " ")
     .replace(/\s+/g, " ");
 
+/**
+ * **「行ってきた」の札は、記事の「行く前に」の枠を読まずに判定する。**
+ *
+ * 行ってきた記事にも、これから行く人のための料金・休館日の枠（`.ta-before`）が在る。
+ * そこに書いた先の休館日（1月7日）を拾って「行ってきたのに先の予定が在る」と赤くした（2026-12-24、#944）。
+ * 外すのはこの枠だけ。枠の外に先の日付が在れば、これまでどおり嘘と言う
+ */
+export const dropBefore = (html) =>
+  html.replace(/<section\b[^>]*class="ta-before"[^>]*>[\s\S]*?<\/section>/g, " ");
+
 /** 面の中の `<a href="/…">札</a>` を全部。札は字だけにする。 */
 function links(html) {
   const out = [];
@@ -278,6 +288,12 @@ function selftest() {
      毎回出る嘘になって本物の赤を埋める（`island-standards.md` の #200）。 */
   ck("行ってきた＋今日だけ → 赤くしない", judge("past", [T], T), true);
   ck("日付が無ければ判定しない", judge("future", [], T), null);
+
+  /* 「行く前に」の枠の中の先の休館日は数えない。枠の外の先の日付は、これまでどおり嘘 */
+  const BEFORE = '<p>2026年9月6日</p><section class="ta-before" aria-labelledby="before-h">休館 2026年12月1日</section>';
+  const seen = (html) => judge("past", datesIn(strip(dropBefore(html)), T), T);
+  ck("行ってきた＋「行く前に」の枠の中だけに先の休館日 → 正", seen(BEFORE), true);
+  ck("行ってきた＋枠の外にも先の日付 → 嘘", seen(`${BEFORE}<p>2026年12月2日</p>`), false);
 
   /* **札が自分で期間を言う「いま」**（表紙の［いまここ］。#1368）。行き先（街の案内）ではなく
      札の期間で決める。両側から当てる——今日が入れば通り、入らなければ落ちる */
@@ -356,6 +372,8 @@ async function main() {
 
   /** href → その面の字（1回だけ取る） */
   const page = new Map();
+  /** href → 「行く前に」の枠を外した字（「行ってきた」の札だけが見る） */
+  const visited = new Map();
   /** href → その先を指していた札（重複を数える） */
   const labels = new Map();
 
@@ -363,6 +381,7 @@ async function main() {
     const html = await get(p);
     if (html == null) { console.log(`  × 取れなかった ${p}`); continue; }
     page.set(p, strip(html));
+    visited.set(p, strip(dropBefore(html)));
     for (const { href, label } of links(html)) {
       if (!labels.has(href)) labels.set(href, new Map());
       const m = labels.get(href);
@@ -393,7 +412,7 @@ async function main() {
         continue;
       }
       if (text == null) { unknown.push(`${label} → ${href}（面を見ていない）`); continue; }
-      const dates = datesIn(text);
+      const dates = datesIn(want === "past" ? visited.get(href) : text);
       const v = judge(want, dates);
       if (v === null) { unknown.push(`${label} → ${href}（日付が拾えない）`); continue; }
       if (!v) {
