@@ -8,7 +8,7 @@
 
 import { CanvasSource, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { Stage4 } from "../stage";
-import { LINE, ASPECT, arcAt, at, bandOf, camAt, faceOf, finderOf, placeOf, type Pt, type Shade4 } from "./geo";
+import { LINE, ASPECT, arcAt, at, bandOf, camAt, faceOf, finderOf, lightOf, placeOf, type Pt, type Shade4 } from "./geo";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
 
 const FX = "/game/fx/";
@@ -133,6 +133,9 @@ function raysTex(color: string): Texture {
   }
   return new Texture({ source: new CanvasSource({ resource: cv }) });
 }
+
+/** 影が1つずつ湧く間（秒） */
+export const RISE = 0.34;
 
 export type Spot = {
   v: Shade4;
@@ -279,11 +282,15 @@ export class Deck {
       s.scale.set(k);
       s.position.set(W / 2 - (t.width * k) / 2, horizon - t.height * k * 0.515);
       this.sky.addChildAt(s, 1);
-      /* カメラが寄ると絵の下の端が画面に入る。上下を返した1枚を継いで、海が途切れないようにする */
-      const under = new Sprite(t);
-      under.scale.set(k, -k);
-      under.position.set(s.x, s.y + t.height * k * 2 - 1);
-      this.sky.addChildAt(under, 1);
+      /* カメラが寄ると、絵の下と左右の端が画面に入る（PC の幅で、右の影を撮ると海が途中で切れていた）。裏返した絵を継いで、途切れないようにする */
+      const w = t.width * k;
+      const foot = s.y + t.height * k * 2 - 1;
+      for (const [x, flip, down] of [[s.x, false, true], [s.x + 1, true, false], [s.x + 1, true, true], [s.x + w * 2 - 1, true, false], [s.x + w * 2 - 1, true, true]] as const) {
+        const more = new Sprite(t);
+        more.scale.set(flip ? -k : k, down ? -k : k);
+        more.position.set(x, down ? foot : s.y);
+        this.sky.addChildAt(more, 1);
+      }
     });
 
     const fog = (into: Container, name: string, y: number, h: number, v: number, a: number, tint = 0xffffff, ratio = 4.25) => {
@@ -512,7 +519,7 @@ export class Deck {
       s.anchor.set(0.5, 1);
       return s;
     };
-    const glow = puff(10, v.kira > 1 ? 0xffe9a6 : 0xffffff, 0);
+    const glow = puff(10, v.kira > 1 ? 0xffe9a6 : lightOf(v).glow, 0);
     const rim = Array.from({ length: 8 }, sprite);
     for (const r of rim) {
       r.tint = 0xffc21f;
@@ -549,7 +556,7 @@ export class Deck {
     });
     const fresh = list.filter((v) => !this.spots.some((s) => same(s, v)));
     /* 手前から順に湧く */
-    const made = [...fresh].sort((a, b) => b.y - a.y).map((v, k) => this.make(v, 0.1 + k * 0.17));
+    const made = [...fresh].sort((a, b) => b.y - a.y).map((v, k) => this.make(v, 0.1 + k * RISE));
     this.spots.push(...made);
     return made;
   }
@@ -732,8 +739,9 @@ export class Deck {
     const win = new Container();
     const mask = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xffffff);
     const y0 = (LINE.sea * this.H - this.cam.y) * this.cam.z + this.cam.sy - from.y;
-    const sky = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xa9ddfb);
-    if (y0 < h / 2) sky.rect(-w / 2, Math.max(-h / 2, y0), w, h).fill(0x86dbeb);
+    const light = lightOf(s.v);
+    const sky = new Graphics().rect(-w / 2, -h / 2, w, h).fill(light.sky);
+    if (y0 < h / 2) sky.rect(-w / 2, Math.max(-h / 2, y0), w, h).fill(light.sea);
     win.addChild(sky);
     const m = this.mid(s);
     const pic = new Sprite(s.body.texture);
@@ -834,7 +842,7 @@ export class Deck {
     rays.anchor.set(0.5);
     rays.width = rays.height = R * 2;
     rays.position.set(s.x, s.foot - s.h * 0.55);
-    const glow = puff(R * 0.62, grand ? 0xffeaa8 : 0xffffff, 0.85);
+    const glow = puff(R * 0.62, grand ? 0xffeaa8 : lightOf(s.v).glow, 0.85);
     glow.position.copyFrom(rays.position);
     const b = new Sprite(tex ?? Texture.EMPTY);
     b.anchor.set(0.5, 1);
@@ -866,19 +874,22 @@ export class Deck {
   }
 
   /** 掲げる1枚（名所の写真）。まん中の点で置く */
-  setCard(tex: Texture | null): void {
+  setCard(tex: Texture | null, s?: Spot): void {
     for (const x of this.card.removeChildren()) x.destroy({ children: true });
     this.card.visible = !!tex;
     if (!tex) return;
     const w = 104;
     const h = 84;
+    const light = s ? lightOf(s.v) : { sky: 0xaadffb, sea: 0x84d9e8 };
     this.card.addChild(new Graphics().roundRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 25, 5).fill(0xffffff).stroke({ color: 0x4a2f1b, width: 2.5, alpha: 0.45 }));
-    this.card.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xaadffb).rect(-w / 2, h * 0.12, w, h * 0.38).fill(0x84d9e8));
-    const s = new Sprite(tex);
-    s.anchor.set(0.5, 1);
-    s.position.set(0, h * 0.46);
-    s.scale.set(Math.min((w * 0.94) / tex.width, (h * 0.88) / tex.height));
-    this.card.addChild(s);
+    this.card.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(light.sky).rect(-w / 2, h * 0.12, w, h * 0.38).fill(light.sea));
+    /* 沖の1枚は、夕日を背負う */
+    if (s?.v.far === 1) this.card.addChild(new Graphics().circle(w * 0.24, -h * 0.12, 11).fill(0xfff0b8));
+    const pic = new Sprite(tex);
+    pic.anchor.set(0.5, 1);
+    pic.position.set(0, h * 0.46);
+    pic.scale.set(Math.min((w * 0.94) / tex.width, (h * 0.88) / tex.height));
+    this.card.addChild(pic);
   }
   cardAt(p: Pt, k: number, rot = 0): void {
     this.card.position.set(p.x, p.y);
@@ -994,7 +1005,9 @@ export class Deck {
       const next = calm ? rim * 0.9 : cur + (rim * 0.9 - cur) * (1 - Math.exp(-dt * 26));
       for (const r of s.rim) r.alpha = next;
       s.body.tint = blend(blend(FAR, NEAR, 0.25 + s.v.y * 0.75), 0x2c3a66, next * 0.7);
-      s.glow.alpha = Math.max(s.v.kira > 1 ? (0.55 + (lite ? 0 : 0.15 * Math.sin(this.t * 2.4))) * Math.max(up * (1 - s.sink), 0) * Math.max(0.6, veil) : 0, next * 0.8);
+      /* 遠さの光（選ぶ手がかり）。霧に包まれたら消す */
+      const light = s.mistTo ? 0 : lightOf(s.v).a * (0.9 + (lite || calm ? 0 : 0.1 * Math.sin(this.t * 1.7 + seed))) * up * (1 - s.sink) * (1 - this.murk * 0.6) * Math.max(0.5, veil);
+      s.glow.alpha = Math.max(light, s.v.kira > 1 ? (0.55 + (lite ? 0 : 0.15 * Math.sin(this.t * 2.4))) * Math.max(up * (1 - s.sink), 0) * Math.max(0.6, veil) : 0, next * 0.8);
       s.mist.forEach((m, j) => {
         const want2 = s.mistTo * 0.88;
         m.alpha += (want2 - m.alpha) * (calm ? 1 : 1 - Math.exp(-dt * 22));

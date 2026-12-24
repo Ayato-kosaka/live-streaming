@@ -723,7 +723,7 @@ add("SH-1 影は、残りの機会によらず、いつも K-16 の数だけ漂�
     need(v.chances.backs.length === used && v.chances.everyMs === shotMs(env.K) &&
       v.chances.backs.every((t) => t > c.now && t <= c.now + shotMs(env.K)), "消えたランタンが戻る時刻を返さない");
     for (const x of v.shades) {
-      need(same(Object.keys(x).sort(), ["form", "i", "kira", "n", "size", "x", "y"]), `影に余計な欄: ${Object.keys(x)}`);
+      need(same(Object.keys(x).sort(), ["far", "form", "i", "kira", "n", "size", "x", "y"]), `影に余計な欄: ${Object.keys(x)}`);
       need(x.x > 0 && x.x < 1 && x.y >= 0 && x.y <= 1, "影が景色の外に出る");
     }
     const txt = JSON.stringify(v.shades);
@@ -842,6 +842,38 @@ add("SH-6 影を選べても、名所の出やすさ（K-39）は長い目で偏
     if (process.env.PHOTO_RATES) console.log(`  ${who}: 珍しい ${(rare * 100).toFixed(1)}%（表 ${(W.rare / tot * 100).toFixed(1)}%）・やや ${(un * 100).toFixed(1)}%（表 ${(3 * W.uncommon / tot * 100).toFixed(1)}%）`);
     need(Math.abs(rare - W.rare / tot) < 0.02 && Math.abs(un - 3 * W.uncommon / tot) < 0.02,
       `${who}を選ぶ人の出方が偏る: ${JSON.stringify(n)}`);
+  }
+  return true;
+});
+
+add("SH-7 影を選ぶ意味: 手前の影は当てやすく、沖の影は当てにくいが高い星が付きやすい。遠さは場所で決まり、名所にも習熟度にもよらない。写真の値打ちの平均は、どのレベルでも、まん中の影の ±6% に収まる（V-C06-2・V-C06-7・K-79）", (env) => {
+  const {ph, K} = env;
+  const n = K["K-16"].count;
+  const c = ctx();
+  const s = quiet(env, c);
+  s.xp = {...s.xp, photo: xpFor(K, 4)};
+  const shades = view(env, s, c).shades;
+  need(new Set(shades.map((x) => x.far)).size === 3, `並んだ影の遠さが3通りない: ${shades.map((x) => x.far)}`);
+  for (const x of shades) need(x.far === (x.y < 0.2 ? 1 : x.y > 0.85 ? -1 : 0), `見えている場所（${x.y}）と遠さ（${x.far}）が合わない`);
+  for (const m of ph.landmarks4()) for (let i = 0; i < n; i++) need(ph.shadeView({lm: m.plot.id, n: 3}, i, [{m, w: 1}], ME).far === ph.farOf4(i), "遠さが名所で変わる");
+  /* 選んだ影の遠さが、そのまま枠の速さと判定の幅に入る */
+  for (let i = 0; i < n; i++) {
+    const t = structuredClone(s);
+    ph.startPhoto(t, W8, c.now, 11, "op", ME, i);
+    const p = planIn(t);
+    need(p.w.bands[0] === ph.widths4(p.lv, ph.farOf4(i)).bands[0] && p.cam.speed === ph.camSpeed4(p.lv, ph.farOf4(i)), `${i} 番の影の遠さが、撮影に入っていない`);
+  }
+  for (let lv = 1; lv <= K["K-51"].cap; lv++) {
+    const cap = capOf(K, lv);
+    const of = (far) => {
+      const q = ph.starDist4(lv).map((_, k, d) => ph.hitRate(lv, far) * Math.pow(Math.max(0, 1 - d.slice(0, k).reduce((a, b) => a + b, 0)), 1 - K["K-79"].far.high * far));
+      const best = q.map((x) => 1 - (1 - x) ** 3);
+      return {miss: 1 - best[0], top: best[cap - 1], value: K["K-54"].slice(0, cap).reduce((v, m, k) => v + (m - (K["K-54"][k - 1] ?? 0)) * best[k], 0)};
+    };
+    const [a, b, z] = [of(-1), of(0), of(1)];
+    need(a.miss < b.miss && b.miss < z.miss, `Lv${lv}: 手前ほど当てやすくなっていない`);
+    need(a.top < b.top && b.top < z.top, `Lv${lv}: 沖ほど高い星が付きやすくなっていない`);
+    for (const x of [a, z]) need(Math.abs(x.value / b.value - 1) < 0.06, `Lv${lv}: 写真の値打ちの平均が ${(x.value / b.value).toFixed(3)} 倍`);
   }
   return true;
 });
@@ -1202,12 +1234,12 @@ const breaks = {
     patches: B("game/v4/photo", "return Math.min(star, cap);", "return star;"),
     red: ["PH-5", "PH-8"]},
   "ph-slow": {why: "習熟度が上がってもカメラを遅くしない",
-    patches: B("game/v4/photo", "return c.cameraSpeed * Math.max(k_gen_1.K[\"K-79\"].minRate, 1 - c.cameraSlowPerLevel * (Math.max(1, lv) - 1));",
-      "return c.cameraSpeed;"),
+    patches: B("game/v4/photo", "return c.cameraSpeed * way * Math.max(k_gen_1.K[\"K-79\"].minRate, 1 - c.cameraSlowPerLevel * (Math.max(1, lv) - 1));",
+      "return c.cameraSpeed * way;"),
     red: ["PH-6"]},
   "ph-hard": {why: "珍しい名所ほど、判定の幅を狭める",
-    patches: B("game/v4/photo", "cap: (0, quality_1.starCap)(lv), cam, w: widths4(lv) };",
-      "cap: (0, quality_1.starCap)(lv), cam, w: landmarkOf(mine.lm).rarity === \"rare\" ? { bands: widths4(lv).bands.map((x) => x / 2) } : widths4(lv) };"),
+    patches: B("game/v4/photo", "cap: (0, quality_1.starCap)(lv), cam, w: widths4(lv, look.far) };",
+      "cap: (0, quality_1.starCap)(lv), cam, w: landmarkOf(mine.lm).rarity === \"rare\" ? { bands: widths4(lv, look.far).bands.map((x) => x / 2) } : widths4(lv, look.far) };"),
     red: ["PH-7"]},
   "ph-newer": {why: "名所の希少度を建つ順に上げる（新しい名所が上位互換）",
     patches: B("game/v4/photo", "rarity: exports.LANDMARK_RARITY4[order % exports.LANDMARK_RARITY4.length]",
@@ -1256,6 +1288,9 @@ const breaks = {
   "sh-form": {why: "1つしか無い型も、そのままの形で見せる",
     patches: B("game/v4/photo", "alike > 1 ? form", "alike > 0 ? form"),
     red: ["SH-5"]},
+  "sh-far": {why: "選んだ影の遠さを、撮影に入れない（どれを選んでも同じ）",
+    patches: B("game/v4/photo", "w: widths4(lv, look.far) }", "w: widths4(lv) }"),
+    red: ["SH-7"]},
   "ph-redraw": {why: "続きから戻ると、1回を作り直す（撮る対象を引き直す）",
     patches: B("game/v4/photo", "return (0, stamina_1.beginPaid)(s, \"photo\", \"photo\", now, () => {",
       "(0, play_1.endPlay)(s, \"photo\"); return (0, stamina_1.beginPaid)(s, \"photo\", \"photo\", now, () => {"),

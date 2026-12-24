@@ -44,6 +44,8 @@
  *   当たりの縁の「枠と対象の離れ」は、どのレベルでも `hitR`（枠の半分の 0.9）
  * - 星は始めたときの習熟度の上限（K-52）で頭打ち（V-C06-5）。
  *   難しさは名所によらない（V-C06-7）
+ * - **選んだ影の遠さ**（沖 +1・まん中 0・手前 −1。`farOf4`）で、当たりの割合・高い星の付きやすさ・枠の速さが
+ *   変わる（K-79 の `far`）。手前は当てやすく、沖は当てにくいが高い星が付きやすい。まん中は上の式のまま
  *
  * 通り道の値・判定の幅・始めたときの習熟度は、始めたときに `play.photo.plan` に置く
  * （表1-7。V-X08-4）。画面に返すのは通り道の値だけで、**判定の幅と撮る対象の名所は返さない**
@@ -270,6 +272,16 @@ const buildOf = (id: string): readonly [Form4, 1 | 2 | 3] =>
 const BERTHS4: readonly (readonly [number, number])[] = [
   [0.16, 0.5], [0.84, 0.72], [0.44, 0.05], [0.78, 0.05], [0.46, 0.97],
 ];
+/** 選んだ影の遠さ（手前・まん中・沖） */
+export type Far4 = -1 | 0 | 1;
+/** 場所ごとの遠さ（`BERTHS4` の順） */
+const FAR4: readonly Far4[] = [0, 0, 1, 1, -1];
+/**
+ * その枠の影の遠さ（場所で決まり、何の名所かによらない。V-C06-7）。
+ * @param {number} i 枠の番号
+ * @return {Far4} 遠さ
+ */
+export const farOf4 = (i: number): Far4 => FAR4[i % FAR4.length] ?? 0;
 /** 場所のゆらぎ（0〜1 の幅の、まん中からの片側） */
 const BERTH_DX = 0.05;
 const BERTH_DY = 0.05;
@@ -288,6 +300,8 @@ export type ShadeView4 = {
   /** 漂う場所（景色の 0〜1） */
   x: number;
   y: number;
+  /** 遠さ（手前は当てやすく、沖は高い星が付きやすい。影ごとの光で見せる） */
+  far: Far4;
 };
 
 type Pool4 = readonly {m: Landmark4; w: number}[];
@@ -362,6 +376,7 @@ export function shadeView(
     x: Math.round((bx + (xr * 2 - 1) * BERTH_DX) * 1000) / 1000,
     y: Math.round(Math.min(1, Math.max(0,
       by + (yr * 2 - 1) * BERTH_DY)) * 1000) / 1000,
+    far: farOf4(i),
   };
 }
 
@@ -400,12 +415,14 @@ export function normInv(p: number): number {
 /**
  * 1回の当たりの割合（K-40。試算の `shotStar` の p。ふつうの腕前のとき）。
  * @param {number} lv 名所写真家の習熟度
+ * @param {Far4} far 選んだ影の遠さ
  * @return {number} 割合
  */
-export function hitRate(lv: number): number {
+export function hitRate(lv: number, far: Far4 = 0): number {
   const c = K["K-40"];
   return Math.min(K["K-79"].hitMax,
-    c.hitBase + c.hitPerLevel * (Math.max(1, lv) - 1));
+    (c.hitBase + c.hitPerLevel * (Math.max(1, lv) - 1)) *
+      (1 - K["K-79"].far.hit * far));
 }
 
 /**
@@ -427,11 +444,13 @@ export function starDist4(lv: number): number[] {
  * カメラの速さ（K-40: Lv1 の `cameraSpeed` を、習熟度が1つ上がるごとに `cameraSlowPerLevel` ずつ遅くする。
  * Lv1 の速さの `minRate` より遅くしない。試作の `camSpeed` と同じ）。
  * @param {number} lv 名所写真家の習熟度
+ * @param {Far4} far 選んだ影の遠さ（沖ほど、同じ手ぶれが大きく見える）
  * @return {number} 速さ（通り道の時間 ÷ 遊んでいる時間）
  */
-export function camSpeed4(lv: number): number {
+export function camSpeed4(lv: number, far: Far4 = 0): number {
   const c = K["K-40"];
-  return c.cameraSpeed * Math.max(K["K-79"].minRate,
+  const way = 1 + K["K-79"].far.speed * far;
+  return c.cameraSpeed * way * Math.max(K["K-79"].minRate,
     1 - c.cameraSlowPerLevel * (Math.max(1, lv) - 1));
 }
 
@@ -441,16 +460,18 @@ export type Widths4 = {bands: number[]};
 /**
  * **判定の幅**（K-40 と、ふつうの腕前のずれ `skillSdMs` から）。
  * @param {number} lv 名所写真家の習熟度
+ * @param {Far4} far 選んだ影の遠さ（「星 k 以上」の割合を 1 − high × 遠さ 乗する。沖ほど高い星へ寄る）
  * @return {Widths4} 幅
  */
-export function widths4(lv: number): Widths4 {
-  const p = hitRate(lv);
+export function widths4(lv: number, far: Far4 = 0): Widths4 {
+  const p = hitRate(lv, far);
+  const up = 1 - K["K-79"].far.high * far;
   const d = starDist4(lv);
   const sd = K["K-79"].skillSdMs;
   const bands: number[] = [];
   let tail = 1;
   for (let k = 0; k < d.length; k++) {
-    bands.push(sd * normInv((1 + p * Math.max(0, tail)) / 2));
+    bands.push(sd * normInv((1 + p * Math.pow(Math.max(0, tail), up)) / 2));
     tail -= d[k];
   }
   return {bands};
@@ -480,10 +501,11 @@ export type Cam4 = {
 /**
  * 通り過ぎの周期（通り道の時間）。当たりの縁（ずれ = 当たりの幅）で、枠と対象の離れがちょうど `hitR` になる長さ。
  * @param {number} lv 名所写真家の習熟度
+ * @param {Far4} far 選んだ影の遠さ
  * @return {number} 周期
  */
-export function periodOf(lv: number): number {
-  const half = widths4(lv).bands[0] / 1000 * camSpeed4(lv);
+export function periodOf(lv: number, far: Far4 = 0): number {
+  const half = widths4(lv, far).bands[0] / 1000 * camSpeed4(lv, far);
   return Math.PI * half /
     Math.asin(Math.min(1, K["K-79"].hitR / (2 * K["K-79"].swing)));
 }
@@ -492,12 +514,13 @@ export function periodOf(lv: number): number {
  * 通り道を決める。
  * @param {Function} r 乱数
  * @param {number} lv 名所写真家の習熟度
+ * @param {Far4} far 選んだ影の遠さ
  * @return {Cam4} 通り道
  */
-export function makeCam(r: () => number, lv: number): Cam4 {
-  const period = periodOf(lv);
+export function makeCam(r: () => number, lv: number, far: Far4 = 0): Cam4 {
+  const period = periodOf(lv, far);
   return {
-    speed: camSpeed4(lv),
+    speed: camSpeed4(lv, far),
     period,
     first: period * (0.45 + 0.45 * r()),
     theta0: r() * Math.PI * 2,
@@ -650,7 +673,7 @@ export function startPhoto(
     if (mapState(shotsOf(s, world.island), size, ms, now).free <= 0) {
       return {why: "no-chance"};
     }
-    const cam = makeCam(rng(seed >>> 0), lv);
+    const cam = makeCam(rng(seed >>> 0), lv, farOf4(shade));
     /* なにこれオーディオガイド（V-D04-3）が効いていれば、機会は減らない */
     let chance = "guide";
     const l = localOf(s, world.island);
@@ -662,7 +685,7 @@ export function startPhoto(
     }
     const look = shadeView(mine, shade, pool, uid);
     const plan: PhotoPlan = {lm: mine.lm, size: look.size, shade: look, lv,
-      cap: starCap(lv), cam, w: widths4(lv)};
+      cap: starCap(lv), cam, w: widths4(lv, look.far)};
     return {id: op, seed: seed >>> 0, plan, paid: {chance}};
   });
 }

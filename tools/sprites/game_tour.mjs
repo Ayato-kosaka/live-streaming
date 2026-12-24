@@ -2810,7 +2810,7 @@ async function lookPlace(page) {
       const deck = document.querySelector(".ph4[data-phase]");
       if (deck) {
         const phase = deck.getAttribute("data-phase");
-        const go = vis(deck.querySelector(".ph4-go"));
+        const go = vis(deck.querySelector(".ph4-go:not([data-go=veil])"));
         const took = Number(deck.getAttribute("data-took")) || 0;
         return {
           place: "tower",
@@ -2826,15 +2826,16 @@ async function lookPlace(page) {
       const meal = document.querySelector(".ge-meal");
       if (!meal) return [...document.querySelectorAll(".ge-say b")].some((el) => vis(el) && /^スタミナが足りません/.test(el.textContent.trim())) ? { place: "diner", phase: null, tired: true, opts: [] } : null;
       const sec = meal.querySelector(".ge-ask");
-      const h = sec?.querySelector(".ge-hint");
+      const talk = meal.querySelector(".ge-talk");
+      const h = talk?.querySelector("small[data-hint]");
       const step = meal.getAttribute("data-step");
       return {
         place: "diner",
         phase: step === "eat" && sec ? (sec.hasAttribute("data-review") ? "review" : "ask") : step === "shoot" ? "shoot" : step === "show" ? "done" : "wait",
         tired: false,
-        q: sec?.querySelector(".ge-qt")?.textContent.trim() ?? null,
+        q: (sec && talk?.querySelector("p"))?.textContent.trim() ?? null,
         hint: vis(h) ? h.textContent.replace(/\s+/g, " ").trim() : null,
-        hintButton: vis(sec?.querySelector(".ge-hint-b")),
+        hintButton: vis(talk?.querySelector(".ge-hint-b")),
         opts: [...(sec?.querySelectorAll(".ge-opts .ge-opt") ?? [])].map((o) => ({ text: o.textContent.trim(), on: o.getAttribute("aria-pressed") === "true" })),
       };
     })

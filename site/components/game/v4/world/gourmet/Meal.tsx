@@ -324,7 +324,7 @@ export default function Meal({
           <p>
             <Ph4 t={talk} />
           </p>
-          {q && !mark ? <small>{ask.hint ? <Ph4 t={q.hint} /> : q.pick === 1 ? "どれか1つ" : "当てはまるものを、ぜんぶ"}</small> : null}
+          {q && !mark ? <small data-hint={ask.hint ? "" : undefined}>{ask.hint ? <Ph4 t={q.hint} /> : q.pick === 1 ? "どれか1つ" : "当てはまるものを、ぜんぶ"}</small> : null}
           {limit > 0 && q && !mark ? (
             <span className="ge-bar" aria-hidden="true">
               <span ref={bar} />

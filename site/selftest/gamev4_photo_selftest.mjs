@@ -11,7 +11,9 @@
  *            影どうしが半分より多く重ならず、どれも押せる（影のまん中に触れたら、その影が選ばれる）
  *  3. face   型の決まらない影が並んでも、同じ形が2つ並ばない（形の表に寸法がある）
  *  4. lamp   ランタンの灯りは、残りの機会と同じ数。消えたものは戻る時刻が近い順に明るく、灯ったものより必ず暗い
- *  5. fly    光は手元から出て、選んだ影に着く。ゆらぎは1〜3回で、同じ影なら何度見ても同じ回数
+ *  5. clock  1秒に何コマの端末でも、次が押せるのは、口の決まりの間（K-79 の `freezeMs`）のあと
+ *  6. light  沖・まん中・手前の影が、別々の光に見え、手前ほど大きい（影を選ぶ手がかり。V-C06-2）
+ *  7. fly    光は手元から出て、選んだ影に着く。ゆらぎは1〜3回で、同じ影なら何度見ても同じ回数
  *
  * 見ないもの: 絵の見た目（`tools/sprites/world_film.mjs` で撮って、人が見る）。
  *
@@ -49,6 +51,8 @@ const BREAKS = [
   ["same", "face", "geo", "s.i * 3 + s.n", "s.n"],
   ["glow", "lamp", "geo", "0.4 * clamp", "1.4 * clamp"],
   ["count", "lamp", "geo", "size - off.length", "size - off.length - 1"],
+  ["rush", "clock", "geo", "r.hold = Math.max(0, r.hold - ms);", "r.hold = Math.max(0, r.hold - dt * 1000);"],
+  ["alike", "light", "geo", "s.far === 1 ?", "s.far === 2 ?"],
   ["astray", "fly", "geo", "Math.sin(p * Math.PI) * up", "Math.cos(p * Math.PI) * up"],
   ["reroll", "fly", "geo", "(s.i * 7 + s.n * 5) % 3", "Math.floor(Math.random() * 97) % 3"],
 ];
@@ -152,6 +156,30 @@ const LEGS = {
       if (off.some((x, i) => i && x > off[i - 1])) return "戻るのが遠いランタンのほうが明るい";
     }
     return g.lampsOf(5, [now - 1], every, now).every((x) => x === 1) ? null : "戻る時刻を過ぎたのに、灯らない";
+  },
+  clock(src) {
+    const g = geoOf(src);
+    const gap = constOf(src.k, "K")["K-79"].freezeMs;
+    /* どんなに遅い端末でも、押せるようになった時の枠の時刻は、口の決まりの間より後 */
+    for (const fps of [60, 30, 15, 10, 7, 2]) {
+      const r = { t: 4500, hold: gap };
+      let n = 0;
+      while (g.runClock(r, 1 / fps) && n++ < 1000);
+      if (Math.round(r.t) < 4500 + gap) return `1秒 ${fps} コマの端末で、${Math.round(r.t - 4500)}ms で次が押せる（口は ${gap}ms 待つ）`;
+      if (r.t > 4500 + gap + 60) return `1秒 ${fps} コマの端末で、押せるまでが長すぎる`;
+    }
+    return null;
+  },
+  light(src) {
+    const g = geoOf(src);
+    /* 遠さは、口の置き場の順（`FAR4`）。沖・まん中・手前が、別々の光に見える */
+    const far = constOf(src.server, "FAR4");
+    const { list } = berthsOf(src);
+    if (far.length !== list.length) return "口の置き場と、遠さの数がちがう";
+    const look = new Map(far.map((f, i) => [f, JSON.stringify(g.lightOf({ i, n: 0, far: f }))]));
+    if (look.size !== 3 || new Set(look.values()).size !== 3) return "沖・まん中・手前の影が、同じ光に見える（選ぶ手がかりが無い）";
+    const h = (f) => g.placeOf({ i: 0, n: 0, size: 2, form: "tower", kira: 0, x: 0.5, y: list[far.indexOf(f)][1] }, 390, 844).h;
+    return h(-1) > h(0) && h(0) > h(1) ? null : "手前の影ほど大きく見えない";
   },
   fly(src) {
     const g = geoOf(src);

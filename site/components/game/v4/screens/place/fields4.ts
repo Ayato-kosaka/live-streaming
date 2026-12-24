@@ -94,6 +94,8 @@ export type Tower4View = {
   /** オーディオガイドの残り（機会が途切れない回数） */
   guide: number;
   playsLeft: number;
+  /** 図鑑に載った名所の数（0 なら、まだ1枚も撮れていない人） */
+  dex?: number;
   look: PhotoLook;
   play: {
     id: string;

@@ -20,8 +20,8 @@ import { steady4 } from "../../screens/place/steady4";
 import { emit } from "../../act/bus";
 import type { Moving4, Point4, Stage4 } from "../stage";
 import { setScene4 } from "../tier4";
-import { Deck, type Spot } from "./draw";
-import { LINE, arcAt, camAt, lampsOf, nearest, signalAt, wobbles, type Pt } from "./geo";
+import { Deck, RISE, type Spot } from "./draw";
+import { LINE, arcAt, camAt, lampsOf, nearest, runClock, signalAt, wobbles, type Pt } from "./geo";
 
 /** 塔の戸口と、てっぺん（島の点） */
 const TOWER = ISLAND4.homes!.find((h) => h.id === "tower")!;
@@ -31,10 +31,17 @@ export type Ui = {
   phase: Phase;
   /** 投げられるか（灯ったランタンがあり、影が居る） */
   can: boolean;
+  /** 影を選んである（はじめは、どれにも輪を付けない。自分で選ぶ） */
+  picked: boolean;
+  /** まだ撮れる名所が無く、布をかぶった名所がある（決めるボタンが「布を外しに行く」になる） */
+  veil: boolean;
   tell: string | null;
   name: { name: string; stars: number; line: string; fresh: boolean } | null;
 };
-export const OFF: Ui = { phase: "off", can: false, tell: null, name: null };
+export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, tell: null, name: null };
+
+/** はじめて影の前に立った人への、ひとこと（選んだら消す） */
+const PICK = "気になる影に、触れてください。";
 
 /** 塔だけの断り（ほかは施設の `whyPlace4`） */
 const WHY: Record<string, string> = {
@@ -152,7 +159,7 @@ export class Play4 {
       this.light();
     }
     if (this.run) this.finder(dt);
-    this.deck.ring.show += ((this.ui.phase === "aim" && this.ui.can ? 1 : 0) - this.deck.ring.show) * (1 - Math.exp(-dt * 12));
+    this.deck.ring.show += ((this.ui.phase === "aim" && this.ui.can && this.aim !== null ? 1 : 0) - this.deck.ring.show) * (1 - Math.exp(-dt * 12));
     if (this.ui.phase === "aim") this.follow(dt);
     this.deck.step(dt, this.aim);
   }
@@ -228,8 +235,13 @@ export class Play4 {
     this.look();
   }
   leave(to?: readonly [number, number]): void {
-    if (this.ui.phase !== "aim") return;
-    this.set({ phase: "climb", tell: null, can: false });
+    if (this.ui.phase !== "aim" && this.ui.phase !== "shoot") return;
+    /* 撮っている途中で降りる: 撮った回は口が持っている。次に登ると、その影の前から続く（V-C06-13） */
+    if (this.run) this.host.hot(false);
+    this.run = null;
+    this.finger = null;
+    this.deck.finderAt(null);
+    this.set({ phase: "climb", tell: null, can: false, picked: false, veil: false });
     emit({ id: "close" });
     void (async () => {
       await this.wait(0.36, (p) => this.deck.sweep(p));
@@ -242,21 +254,31 @@ export class Play4 {
       await this.wait(0.42, (p) => this.deck.sweep(1 + p));
       await this.wait(0.2);
       this.host.end();
-      if (to) this.host.route(to);
+      if (!to) return;
+      /* 行き先へ、そのまま歩き出す（指を出せば止まる。足あとも残す） */
+      this.host.route(to);
+      void this.stage.goTo({ x: to[0], y: to[1] });
     })();
+  }
+
+  /** 端末の戻る・Esc。閉じられない段なら false（戻るの段は残る） */
+  back(): void | false {
+    if (this.dead || this.away) return false;
+    if (this.ui.phase === "aim" || this.ui.phase === "shoot") return this.leave();
+    if (this.ui.phase === "show") this.skip?.();
+    return false;
   }
 
   /* ------------------------------------------------------------ 狙う */
 
   private toAim(): void {
     this.free = this.lamps().filter((x) => x >= 1).length;
-    this.set({ phase: "aim" });
+    this.set({ phase: "aim", picked: this.aim !== null });
     this.refresh();
-    /* はじめから、近い影に輪が付いている */
-    const near = this.nearSpot();
-    if (near) this.put(near.v.i, true);
+    /* どの影にも輪を付けない（はじめから1つ選んであると、選ばずに「撮る」だけを押す遊びになる）。はじめての人にだけ、ひとこと */
+    if (this.ui.can && this.p.dex === 0 && !this.ui.tell) this.set({ tell: PICK });
   }
-  /** はじめに輪を付ける影（もう見えているうちの、いちばん手前。湧きかけの所に輪だけが浮かないように） */
+  /** 選ばずに決めるボタンを押した・矢印で選び始めたときの影（もう見えているうちの、いちばん手前） */
   private nearSpot(): Spot | undefined {
     const seen = this.deck.spots.filter((s) => s.born > 0.5);
     return [...(seen.length ? seen : this.deck.spots)].sort((a, b) => b.v.y - a.v.y)[0];
@@ -268,16 +290,18 @@ export class Play4 {
     this.deck.murkTo = dark || !list.length ? 1 : 0;
     if (first) this.deck.murk = this.deck.murkTo;
     const made = this.deck.sync(list, this.run?.spot.v.i ?? null);
-    made.forEach((s, k) => void this.wait(0.12 + k * 0.17).then(() => emit({ id: "shade", kira: s.v.kira > 1 })));
+    made.forEach((s, k) => void this.wait(0.12 + k * RISE).then(() => emit({ id: "shade", kira: s.v.kira > 1 })));
     const can = !dark && list.length > 0 && this.p.open;
     if (this.ui.phase === "aim" && can !== this.ui.can) this.set({ can });
-    if (this.aim !== null && !this.deck.spot(this.aim)) this.aim = null;
-    if (can && this.aim === null && this.ui.phase === "aim") {
-      const near = this.nearSpot();
-      if (near) this.put(near.v.i, true);
+    if (this.aim !== null && !this.deck.spot(this.aim)) {
+      this.aim = null;
+      if (this.ui.picked) this.set({ picked: false });
     }
-    const hear = this.p.ready && this.p.pool === 0 && !(this.p.veils ?? []).some((v) => v.state === "veil");
-    const tell = !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : hear ? "名所の話を聞き終えると、ここから見えます。" : null;
+    const veiled = (this.p.veils ?? []).some((v) => v.state === "veil");
+    const veil = this.p.open && this.p.pool === 0 && veiled;
+    if (this.ui.phase === "aim" && veil !== this.ui.veil) this.set({ veil });
+    const hear = this.p.ready && this.p.pool === 0 && !veiled;
+    const tell = veil ? "まだ、霧の中です。布を外すと、ここから撮れます。" : !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : hear ? "名所の話を聞き終えると、ここから見えます。" : null;
     if (this.ui.phase === "aim" && tell && tell !== this.ui.tell) this.set({ tell });
   }
   private spotsAt() {
@@ -288,6 +312,7 @@ export class Play4 {
     this.aim = i;
     const s = this.deck.spot(i);
     if (!s) return;
+    if (!this.ui.picked || this.ui.tell === PICK) this.set({ picked: true, tell: this.ui.tell === PICK ? null : this.ui.tell });
     this.deck.ring.t = 0;
     /* 輪がまだ出ていなければ、はじめから影の上に出す（画面の角から飛んでこないように） */
     if (this.deck.ring.show < 0.1) Object.assign(this.deck.ring, this.deck.mid(s));
@@ -375,18 +400,28 @@ export class Play4 {
     const alone = this.p.pool === 0;
     if (!v.length || p.y < H * (alone ? 0.5 : 0.62) || p.y > H * 0.8) return false;
     if (!alone && (p.x < W * 0.26 || p.x > W * 0.74)) return false;
-    const pick = v[v.length > 1 && p.x > W / 2 ? 1 : 0];
-    const at = ISLAND4.plotSites.find((x) => x.id === pick.id)?.stand;
-    if (!at) return false;
+    this.toVeil(v[v.length > 1 && p.x > W / 2 ? 1 : 0].id);
+    return true;
+  }
+  /** 塔を降りて、布をかぶった名所へ歩き出す */
+  private toVeil(id: string): void {
+    const at = ISLAND4.plotSites.find((x) => x.id === id)?.stand;
+    if (!at) return;
     emit({ id: "press" });
     this.leave([at[0], at[1]]);
-    return true;
   }
   /** 右下のボタン（選んだ影へ投げる・シャッター） */
   main4(): void {
     if (this.dead || this.away) return;
-    if (this.ui.phase === "aim") void this.cast();
-    else if (this.ui.phase === "shoot") this.press();
+    if (this.ui.phase === "aim") {
+      const v = this.ui.veil ? (this.p.veils ?? []).find((x) => x.state === "veil") : undefined;
+      if (v) this.toVeil(v.id);
+      else if (this.aim === null) {
+        /* まだ選んでいない: 手前の影に輪を付けるところまで（いきなり投げない） */
+        const near = this.ui.can ? this.nearSpot() : undefined;
+        if (near) this.put(near.v.i);
+      } else void this.cast();
+    } else if (this.ui.phase === "shoot") this.press();
     else if (this.ui.phase === "show") this.skip?.();
   }
   private key(e: KeyboardEvent): void {
@@ -529,6 +564,8 @@ export class Play4 {
         this.run = { spot: s, play, t: last ? last.t + this.p.look.freezeMs : 0, n: play.shots.length, hold: 0, on: false, best: false, bad: null, chain: Promise.resolve(), full };
         this.set({ phase: "shoot" });
       });
+      /* 途中で降りた（断られた返事があとから届いても、ここで終える） */
+      if (this.ui.phase !== "shoot") return;
     }
     const run = this.run;
     this.set({ phase: "cast" });
@@ -555,13 +592,10 @@ export class Play4 {
   private finder(dt: number): void {
     const r = this.run!;
     if (this.ui.phase !== "shoot") return;
-    r.t += Math.min(dt, 0.05) * 1000;
     const look = this.p.look;
-    if (r.hold > 0) {
-      r.hold -= dt * 1000;
-      if (r.hold > 0) return;
-      this.deck.finderSwell(1);
-    }
+    const held = r.hold > 0;
+    if (runClock(r, dt)) return;
+    if (held) this.deck.finderSwell(1);
     const g = signalAt(r.play.cam, look, r.t);
     this.deck.finderAt(camAt(r.play.cam, look, r.t), look, g.on);
     r.spot.rimTo = g.rim;
@@ -639,7 +673,7 @@ export class Play4 {
     const a = { ...deck.cam };
     await this.wait(0.5, (p) => deck.camMix(a, { ...a, sx: deck.W / 2, sy: deck.H * 0.47, z: a.z * 1.04 }, p));
     /* いちばん良い1枚が、名所から手元へ来て、頭の上へ */
-    deck.setCard(tex);
+    deck.setCard(tex, s);
     this.move?.stop();
     this.move = stage.body("lift", { hold: null, ms: 60_000 });
     emit({ id: "get" });

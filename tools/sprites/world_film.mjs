@@ -225,6 +225,8 @@ const DOES = {
     await page.mouse.up();
   },
   key: async (a) => page.keyboard.press(a),
+  /** `back` 端末の「戻る」 */
+  back: async () => page.evaluate(() => history.back()),
   /** `open:<板>`・`near:<点>`・`menu:1` 撮影の台の口 */
   open: async (a) => page.evaluate(([K, b]) => window[K].open(b), [HOOK, a]),
   near: async (a) => page.evaluate(([K, b]) => window[K].near(b), [HOOK, a]),

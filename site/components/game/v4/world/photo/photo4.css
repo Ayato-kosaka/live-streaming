@@ -35,6 +35,9 @@
   box-shadow: 0 4px 0 #b27512;
 }
 .ph4-go > img { object-fit: contain; }
+/* まだ選んでいない: 主役は影。ボタンは控えめに */
+.ph4-go[data-go="pick"] { min-height: 52px; min-width: 0; padding: 0 20px; background: #fffdf6; color: #5b3a15; font-size: 18px !important; box-shadow: 0 3px 0 #b99a6b; }
+.ph4-go[data-go="veil"] { padding: 0 20px; font-size: 18px !important; }
 .ph4-go[data-shoot] { min-width: 136px; min-height: 76px; outline: 4px solid #fff; }
 /* 枠が影に重なった瞬間（親指のそばでも、いまだと分かる） */
 .ph4[data-hot] > .ph4-go { background: linear-gradient(#fff3bf 0 46%, #ffd84a); outline-color: #ffd34d; scale: 1.06; }

@@ -2132,7 +2132,12 @@
     "jitter": 0.03,
     "freezeMs": 700,
     "netMs": 5000,
-    "minRate": 0.5
+    "minRate": 0.5,
+    "far": {
+     "hit": 0.15,
+     "high": 0.25,
+     "speed": 0.15
+    }
    },
    "how": "試作で確定",
    "bal": []
