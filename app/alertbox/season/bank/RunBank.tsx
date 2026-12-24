@@ -182,8 +182,11 @@ const ROLL_DEG = 8;
 /** 小判の山が、窓の中でだるまの揺れに遅れて傾く（度） */
 const SLOSH_DEG = 3.5;
 
-/** 重なり（奥から）。ピポは、だるまの後ろを抜けるときは `back`、丘のかげから顔を出すときは `under` へ回る */
-const Z = { props: 1, under: 2, ground: 3, blades: 4, halo: 5, back: 6, daruma: 7, hearts: 8, dust: 9, front: 10 } as const;
+/**
+ * 重なり（奥から）。ピポは、だるまの後ろを抜けるときは `back`、丘のかげから顔を出すときは `under` へ回る。
+ * ハートはだるまの後ろを通す: 走っているあいだ絶え間なく流れるので、手前だと小判の窓（溜まり具合）が隠れる
+ */
+const Z = { props: 1, under: 2, ground: 3, blades: 4, halo: 5, back: 6, hearts: 7, daruma: 8, dust: 9, front: 10 } as const;
 
 /** 地面のふちの草の筋（円の面の上で、飾りと一緒に流れる。小さいのを数本だけ） */
 const BLADES = 6;
@@ -509,7 +512,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
     /** 飛んでいるハートが左右どちらへ向かっているか（0 = 飛んでいない）と、薄くしているアニメ */
     const heartGo: number[] = [];
     const heartFade: (Animation | null)[] = [];
-    /** これからピポが顔を出す左側へ向かっているハートを、先に薄くして消す（ハートはだるまの手前なので、顔に重なる） */
+    /** これからピポが顔を出す左側へ向かっているハートを、先に薄くして消す（ハートは後ろを抜けるピポより手前なので、顔に重なる） */
     const clearLeft = () =>
       heartRefs.current.forEach((el, i) => {
         if (el && heartGo[i] < 0) heartFade[i] = m.play(el.firstElementChild, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" });
@@ -930,7 +933,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
               </div>
             </div>
           </div>
-          {/* ハート（だるまの手前・ピポの奥） */}
+          {/* ハート（だるまの奥。小判の窓を隠さない） */}
           <div style={{ ...abs, zIndex: Z.hearts }}>
             {Array.from({ length: HEART_POOL }, (_, i) => (
               <div
