@@ -93,6 +93,19 @@ code, out = quiet(ga.bake, KEY, check=True)
 ok("焼いたものが台本・材料と同じ（違えば python3 python/guide_article.py で焼き直す）", code, 0)
 
 print("[2] 焼く: 崩した台本を落とす")
+# 行く前に（`before`）: 外の出どころだけの行は通す。出どころに無い数・出どころの無い枠は落とす
+EXT = {"text": "運賃は 41デナル。", "src": "https://example.com/fare", "name": "例", "seen": "2026-12-24"}
+s = copy.deepcopy(BASE)
+s["before"] = {"title": "行く前に知りたい値段", "rows": [{"head": "バス", "text": "運賃は41デナル。"}], "ext": [EXT]}
+code, out = bake_with(s)
+ok("行く前に: 外の出どころだけの行", code, 0)
+s["before"]["rows"][0]["text"] = "運賃は43デナル。"
+code, out = bake_with(s)
+ok("行く前に: 出どころに無い数", (code, "言っていない数" in out), (1, True))
+s["before"] = {"title": "行く前に知りたい値段", "rows": [{"head": "バス", "text": "運賃は安い。"}], "ext": []}
+code, out = bake_with(s)
+ok("行く前に: 出どころが無い", (code, "結ばれていない" in out), (1, True))
+
 s = copy.deepcopy(BASE)
 sec(s, "super")["table"]["rows"][0]["ref"] = "10-13 1:48:10"   # スーパーの会計（字幕が崩れて確かめが要る行）
 code, out = bake_with(s)

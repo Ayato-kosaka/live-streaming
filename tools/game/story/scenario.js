@@ -191,7 +191,7 @@ window.SCENARIO = {
           quote: "「体中が冷え切ってる」\n「奇跡的にバスに乗れました」",
           links: [
             { label: "配信のこの場面を見る", url: YT("HjSLfg57t7E", 390) },
-            { label: "記事「ティラナ空港からバスで市街へ」", url: `${SITE}/travel/albania/tirana/airport` },
+            { label: "記事「ティラナ空港から市内へバスで」", url: `${SITE}/travel/albania/tirana/airport` },
           ],
         } },
         { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [

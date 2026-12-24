@@ -33,8 +33,9 @@ export function jpDate(date: string): string {
   return `${y}年${m}月${d}日`;
 }
 
-/** 「2026年10月12日〜11月12日」。同じ年なら後ろの年を省く */
+/** 「2026年10月12日〜11月12日」。同じ年なら後ろの年を省く。1日だけなら、その日だけ */
 export function jpRange(from: string, to: string): string {
+  if (from === to) return jpDate(from);
   const [y2, m2, d2] = to.split("-").map(Number);
   return `${jpDate(from)}〜${from.slice(0, 4) === String(y2) ? "" : `${y2}年`}${m2}月${d2}日`;
 }
