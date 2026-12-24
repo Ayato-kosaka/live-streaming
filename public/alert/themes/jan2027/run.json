@@ -1,13 +1,11 @@
 {
  "daruma": {
-  "size": [332, 330],
-  "empty": "daruma/daruma-empty.png",
-  "full": "daruma/daruma-full.png",
-  "ink": "daruma/eye-ink.png",
-  "inkSize": [68, 72],
-  "eyes": [[0.333, 0.374], [0.671, 0.377]],
-  "eyeWhite": 0.168,
-  "body": [0.035, 0.955]
+  "size": [416, 465],
+  "body": "daruma/daruma.webp",
+  "glass": "daruma/glass.webp",
+  "window": [0.4946, 0.7645, 0.1686],
+  "eye": {"file": "daruma/eye.webp", "size": [89, 89], "at": [[0.3337, 0.3872], [0.6857, 0.3872]]},
+  "closed": {"file": "daruma/eye-closed.webp", "size": [86, 48], "at": [[0.3285, 0.3808], [0.6901, 0.3808]]}
  },
  "props": [
   {"file": "road/pine-a.png", "size": [203, 162], "h": 0.25},

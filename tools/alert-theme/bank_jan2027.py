@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""1月の貯金箱（だるまとピポ。`app/alertbox/season/bank/RunBank.tsx`）の絵を、描いてもらった元の絵から作る。
+
+    python3 tools/alert-theme/bank_jan2027.py [road|daruma|coins|pipo ...]   # 何も渡さなければ全部
+        public/alert/themes/jan2027/{road,daruma,pipo}/ に絵を、run.json にその寸法を書く
+
+元の絵は `fx_art/jan2027/bank/` に置いてある（設定画は `settei-*.webp`。オーナー 2026-12-25「だるまは1番で、ピポは3番で」）。
+
+- だるま: 1枚の絵から、**顔に目の無い体**・ぱっちりの目・閉じた目（ウインクの線）を分ける。目を差し替えても継ぎ目が
+  出ないように、目を消した所は周りの肌から埋め、目の側は縁のにじみを透明度に直す（四角く切って貼らない）
+- おなかの窓: ガラスを抜いて穴にし、つやだけを薄く残す。穴の奥に小判の山を置いて上下させると、窓の縁で切れ、
+  つやが小判の上に重なる
+- ピポ: ポーズの絵を1枚ずつ切り出し、**顔の幅**と**足の裏**を run.json に書く。画面はこの2つでそろえるので、
+  ポーズが替わっても顔の大きさと足の位置が跳ねない
+- 地面のふちを流れる飾り（road）: 沿道の帯の絵から1つずつ切り出す。暗い地でも形が出るように細いクリームのふちを足す
+"""
+import json
+import pathlib
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import spsolve
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import alert_theme as AT  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+ART = ROOT / "tools/alert-theme/fx_art/jan2027/bank"
+OUT = ROOT / "public/alert/themes/jan2027"
+CREAM = np.array([255, 244, 214.0])
+
+
+def rgba(p):
+    return AT.clean_alpha(np.array(Image.open(p).convert("RGBA")))
+
+
+def save(a, rel, quality=92):
+    """WebP で置く（つやのある塗りを 256 色に落とすと段が見える。PNG のままだと 1枚 300KB を超える）"""
+    p = OUT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    im = a if isinstance(a, Image.Image) else Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+    im.save(p, "WEBP", quality=quality, method=6, alpha_quality=100)
+    print(rel, im.size, f"{p.stat().st_size // 1024}KB")
+    return [im.width, im.height]
+
+
+def shrink(a, k):
+    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).convert("RGBa")
+    return np.array(im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert("RGBA"))
+
+
+def update(key, value):
+    p = OUT / "run.json"
+    j = json.loads(p.read_text())
+    j[key] = value
+    out = []
+    for k, v in j.items():
+        if k == "props":
+            body = "[\n" + ",\n".join("  " + json.dumps(q, ensure_ascii=False) for q in v) + "\n ]"
+        elif isinstance(v, dict) and any(isinstance(q, dict) for q in v.values()):
+            rows = []
+            for a, b in v.items():
+                if isinstance(b, dict) and any(isinstance(q, dict) for q in b.values()):
+                    rows.append(f'  "{a}": {{\n' + ",\n".join(f'   "{c}": {json.dumps(d, ensure_ascii=False)}' for c, d in b.items()) + "\n  }")
+                else:
+                    rows.append(f'  "{a}": {json.dumps(b, ensure_ascii=False)}')
+            body = "{\n" + ",\n".join(rows) + "\n }"
+        else:
+            body = json.dumps(v, ensure_ascii=False)
+        out.append(f' "{k}": {body}')
+    p.write_text("{\n" + ",\n".join(out) + "\n}\n")
+
+
+# ------------------------------------------------------------------ 沿道の飾り
+
+ROAD = {"pine-a": (30, 221), "nobori-red": (320, 420), "flags-a": (455, 574), "kadomatsu": (760, 845), "pine-b": (975, 1125), "nobori-white": (1215, 1317), "flags-b": (1350, 1458)}
+
+
+def road():
+    out = OUT / "road"
+    out.mkdir(parents=True, exist_ok=True)
+    im = Image.open(ART / "roadside-near.png").convert("RGBA")
+    pad = 6
+    for name, (a, b) in ROAD.items():
+        q = im.crop((a, 0, b, im.height))
+        q = q.crop(q.getbbox())
+        c = Image.new("RGBA", (q.width + pad * 2, q.height + pad), (0, 0, 0, 0))
+        c.alpha_composite(q, (pad, pad))
+        d = ndi.distance_transform_edt(np.asarray(c.getchannel("A")) < 128)
+        under = Image.new("RGBA", c.size, (*map(int, CREAM), 255))
+        under.putalpha(Image.fromarray((np.clip(pad - 1 - d, 0, 1) * 255).astype("uint8")))
+        under.alpha_composite(c)
+        under.save(out / f"{name}.png", optimize=True)
+        print(name, under.size)
+
+
+# ------------------------------------------------------------------ だるま
+
+# 元の絵（`daruma.webp` 484×541）の px
+EYE = (161.3, 209.2, 46.6)  # ぱっちりの目の円（真ん中と半径。縁の線の外側）
+WINK = (284, 178, 384, 234)  # 閉じた目の線が入る四角
+FACE_CX = 246.5  # 顔の真ん中（口の山）。左右の目はここで対になる
+WIN = (239.4, 413.6, 81.6)  # 窓のガラスの円
+DARUMA_K = 0.86
+
+
+def fill_smooth(rgb, hole):
+    """穴を、周りの色からなめらかに埋める（ラプラス方程式。縁の色にぴったり続く）"""
+    ys, xs = np.nonzero(hole)
+    idx = -np.ones(hole.shape, int)
+    idx[ys, xs] = np.arange(len(ys))
+    r, c, v = [np.arange(len(ys))], [np.arange(len(ys))], [np.full(len(ys), 4.0)]
+    b = np.zeros((len(ys), 3))
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        j = idx[ys + dy, xs + dx]
+        inn = j >= 0
+        r.append(np.nonzero(inn)[0]); c.append(j[inn]); v.append(np.full(inn.sum(), -1.0))
+        b[~inn] += rgb[ys[~inn] + dy, xs[~inn] + dx]
+    A = coo_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(c)))).tocsc()
+    out = rgb.copy()
+    out[ys, xs] = np.stack([spsolve(A, b[:, i]) for i in range(3)], 1)
+    return out
+
+
+def unmix(p, base, ink):
+    """肌 `base` と線 `ink` が混ざった画素の、線の濃さ 0〜1（肌より明るい縁は 0）"""
+    d = ink - base
+    return np.clip(((p - base) * d).sum(-1) / (d * d).sum(-1), 0, 1)
+
+
+def daruma():
+    a = rgba(ART / "daruma.webp").astype(float)
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[:h, :w]
+    rgb = a[..., :3]
+    # 目を消した肌。線のまわりのにじみ・明るい縁ごと、少し広めに埋める
+    ex, ey, er = EYE
+    dist = np.hypot(xx - ex, yy - ey)
+    x0, y0, x1, y1 = WINK
+    inwink = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+    line = inwink & (rgb.sum(-1) < 560)
+    hole = (dist < er + 4) | ndi.binary_dilation(line, iterations=6)
+    skin = fill_smooth(rgb, hole)
+    rng = np.random.default_rng(1)
+    skin[hole] += rng.normal(0, 1.2, (int(hole.sum()), 1))  # 肌の細かなざらつき（のっぺりした円に見えない）
+    ink = np.array([34, 6, 6.0])
+
+    def layer(alpha, color, box):
+        out = np.dstack([color, alpha * 255])
+        out[alpha <= 0] = 0
+        l, t, r, b = box
+        return out[t:b, l:r]
+
+    # ぱっちりの目: 円の中はそのまま、いちばん外の線のにじみだけ透明度に直す
+    m = unmix(rgb, skin, ink)
+    alpha = np.where(dist < er - 3, 1, np.where(dist < er + 2.5, m, 0))
+    alpha[alpha < 0.03] = 0
+    col = np.where((dist >= er - 3)[..., None], ink, rgb)
+    eb = [int(ex - er) - 4, int(ey - er) - 4, int(ex + er) + 6, int(ey + er) + 6]
+    eye = layer(alpha, col, eb)
+    # 閉じた目（右のウインクの線。左は左右反転）
+    alpha = np.where(ndi.binary_dilation(line, iterations=4), m, 0)
+    alpha[alpha < 0.03] = 0
+    body_col = np.where((alpha > 0.35)[..., None], (rgb - (1 - alpha[..., None]) * skin) / np.maximum(alpha, 0.35)[..., None], ink)
+    wink = layer(alpha, np.clip(body_col, 0, 255), list(WINK))
+    wc = ((x0 + x1) / 2, (y0 + y1) / 2)
+
+    # 窓: ガラスを抜いて、つやだけ残す
+    gx, gy, gr = WIN
+    gd = np.hypot(xx - gx, yy - gy)
+    glass = gd < gr
+    u, v = (xx - gx) / gr, (yy - gy) / gr
+    terms = np.stack([np.ones_like(u), u, v, u * u, u * v, v * v, u ** 3, u * u * v, u * v * v, v ** 3], -1)
+    fit = gd < gr - 5
+    for _ in range(4):  # つやを外しながら、ガラスの地の色を3次の面で当てる
+        co = np.linalg.lstsq(terms[fit], rgb[fit], rcond=None)[0]
+        base = terms @ co
+        fit = (gd < gr - 5) & ((rgb - base).sum(-1) < 9)
+    white = np.array([255, 255, 255.0])
+    d = white - base
+    shine = np.clip(((rgb - base) * d).sum(-1) / (d * d).sum(-1), 0, 1)
+    shine = np.where(shine < 0.16, 0, shine)
+    shine = ndi.gaussian_filter(shine, 0.5) * (gd < gr - 2)
+    # 縁の影（中が奥まって見える）: 上ほど濃く、小判の上にも落ちる
+    shade = np.clip((gd - gr * 0.74) / (gr * 0.26), 0, 1) ** 2 * (0.34 - 0.16 * v)
+    # 縁の線: 元の絵はガラスと線が1〜2画素で混ざっていて、そのまま抜くとぎざぎざに残る。
+    # 混ざった帯は、すぐ外の線の色（同じ向き）で塗り直してから、なめらかに透かす
+    k = np.maximum(gd, 1)
+    at = [gy + (yy - gy) / k * (gr + 2.4), gx + (xx - gx) / k * (gr + 2.4)]
+    ring = ndi.gaussian_filter(np.stack([ndi.map_coordinates(rgb[..., i], at, order=1) for i in range(3)], -1), (0.7, 0.7, 0))
+    edge = np.clip((gd - (gr - 1.4)) / 1.8, 0, 1)
+    al_dark = 1 - (1 - shade) * (1 - edge)
+    al = shine + al_dark * (1 - shine)
+    dark = np.where((edge > 0)[..., None], ring, np.array([92, 40, 12.0]))
+    over = (shine[..., None] * white + (al_dark * (1 - shine))[..., None] * dark) / np.maximum(al, 1e-6)[..., None]
+    body = np.dstack([np.where(hole[..., None], skin, rgb), a[..., 3]])
+    inside = gd < gr + 2.4
+    body[inside] = np.dstack([over, al * 255])[inside]
+    # ガラスの地（穴の奥にいちばん先に敷く。穴より少し大きく）
+    g0, g1 = int(gx - gr) - 3, int(gy - gr) - 3
+    side = int(2 * gr) + 7
+    back = np.dstack([np.clip(base, 0, 255), np.where(gd < gr + 1.5, 255, 0)])[g1:g1 + side, g0:g0 + side]
+
+    K = DARUMA_K
+    size = save(shrink(body, K), "daruma/daruma.webp", 94)
+    save(shrink(back, K), "daruma/glass.webp")
+    es = save(shrink(eye, K), "daruma/eye.webp", 95)
+    ws = save(shrink(wink, K), "daruma/eye-closed.webp", 95)
+    n = lambda x, y: [round(x / w, 4), round(y / h, 4)]  # noqa: E731
+    ec = ((eb[0] + eb[2]) / 2, (eb[1] + eb[3]) / 2)
+    j = json.loads((OUT / "run.json").read_text()).get("daruma", {})
+    update("daruma", {
+        "size": size, "body": "daruma/daruma.webp", "glass": "daruma/glass.webp",
+        **{k: j[k] for k in ("coins", "coinsSize") if k in j},
+        "window": [*n(gx, gy), round(gr / w, 4)],
+        "eye": {"file": "daruma/eye.webp", "size": es, "at": [n(*ec), n(2 * FACE_CX - 2 * ex + ec[0], ec[1])]},
+        "closed": {"file": "daruma/eye-closed.webp", "size": ws, "at": [n(2 * FACE_CX - wc[0], wc[1]), n(*wc)]},
+    })
+
+
+if __name__ == "__main__":
+    want = sys.argv[1:] or ["road", "daruma", "coins", "pipo"]
+    for n in want:
+        globals()[n]()
