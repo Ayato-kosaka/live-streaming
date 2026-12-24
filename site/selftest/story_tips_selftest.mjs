@@ -78,7 +78,7 @@ const CONTROLS = [
   ["wear-unwired", "wear", "Tips4.tsx", "wearOpenTip(board, view)", "wearOpenTip(null, view)"],
   ["full-wear", "full", "WearPanel.tsx", 'title="着せ替え" onClose={onClose}', 'title="着せ替え" but={{ tip: true }} onClose={onClose}'],
   ["read-early", "read", "Tips4.tsx", "Math.max(0, READ_MS - had)", "0"],
-  ["read-again", "read", "Tips4.tsx", "spent.current[shown] = had + performance.now() - from;", ""],
+  ["read-again", "read", "Tips4.tsx", "was[shown] = had + performance.now() - from;", ""],
   ["bag-tip", "full", "Bag4.tsx", 'id="bag" tall>', 'id="bag" tall but={{ tip: true }}>'],
   ["read-drop", "read", "Tips4.tsx", "if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);", ""],
   ["full-unwired", "full", "Tips4.tsx", "useStage4().may.tip && ", ""],
@@ -351,7 +351,7 @@ function check(m) {
     const tsx = stripComments(m.text["Tips4.tsx"]);
     ok("read", tsx.split('type: "story.tip"').length - 1 === 1, "Tips4.tsx が、読めたとき（read）のほかでも story.tip を送る");
     ok("read", /const READ_MS = 3000;/.test(tsx) && /setTimeout\(\(\) => read\(shown\), Math\.max\(0, READ_MS - had\)\)/.test(tsx), "Tips4.tsx が、3秒出てから読めたことにしていない");
-    ok("read", tsx.includes("spent.current[shown] = had + performance.now() - from;"), "Tips4.tsx が、出ていた時間を足していない（施設を回るあいだ、同じ1行が出続ける）");
+    ok("read", tsx.includes("was[shown] = had + performance.now() - from;"), "Tips4.tsx が、出ていた時間を足していない（施設を回るあいだ、同じ1行が出続ける）");
     ok("read", /onClick=\{\(\) => \{\s*read\(shown\);\s*setShown\(null\);/.test(tsx), "Tips4.tsx が、押して消した1行を読めたことにしていない");
     ok("read", tsx.includes("if (!sent.current.has(shown)) setQueue((q) => [shown, ...q]);"), "Tips4.tsx が、読む前に消えた1行を並びの頭に戻していない");
   }
