@@ -1,0 +1,36 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "cardimport__ZNyM-VWkQJ01ZQznA5aTv2bE",
+ "mode": "cardimport-album",
+ "dest": "cardimport/ZNyM-VWkQJ01ZQznA5aTv2bE",
+ "video": null,
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "album": "ok"
+ },
+ "counts": {
+  "photos": 88,
+  "videos": 97,
+  "files": 6
+ },
+ "bytes": {
+  "plain": 1931970,
+  "tar_gz": 1842540,
+  "encrypted": 1842544
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1842544,
+   "sha256": "ce9a29d564a0a9fc24aac5a6dd82ce30f3989bc5bc6c6977d3bf74dc647687b0"
+  }
+ ],
+ "hmac_sha256": "94405250b12377d7cc91c341c20bb1b65b583ed833649622a294f5d099e69248",
+ "pubkey_sha256": "b40e93662afe3484f7fa7818a087bcefa607f1765b66e65a8a934045b5eff56d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/51575745995",
+ "created_at": "2026-12-24T12:14:28+00:00",
+ "nonce": "ZNyM-VWkQJ01ZQznA5aTv2bE"
+}
