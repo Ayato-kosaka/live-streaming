@@ -109,7 +109,7 @@ export default function WearPanel(props: WearPanelProps) {
 function SignedOut() {
   return (
     <div className="wd-out">
-      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
+      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} tight />
       <p className="wd-line">ログインすると、着せ替えができます。</p>
       <SignInGo4 />
     </div>
@@ -502,6 +502,7 @@ function Stage({
   onMove,
   onMoveEnd,
   onNudge,
+  tight,
 }: {
   /** 体の絵。まだ決まらないあいだは null */
   body: string | null;
@@ -512,6 +513,8 @@ function Stage({
   onMove?: (x: number, y: number) => void;
   onMoveEnd?: () => void;
   onNudge?: (dx: number, dy: number) => void;
+  /** 背の低い縦のスマホで、見本を縮める（下のログインのボタンを、開いた直後の画面に入れる） */
+  tight?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<Rect | null>(null);
@@ -524,7 +527,7 @@ function Stage({
     if (!el) return;
     const read = () => {
       setW(Math.round(el.clientWidth));
-      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : STAGE_H);
+      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : tight && window.innerHeight < 620 ? STAGE_H - 60 : STAGE_H);
     };
     read();
     window.addEventListener("resize", read);
@@ -534,7 +537,7 @@ function Stage({
       window.removeEventListener("resize", read);
       ro?.disconnect();
     };
-  }, []);
+  }, [tight]);
   const at = (e: ReactPointerEvent<HTMLDivElement>) => {
     const f = frame.current;
     const r = box.current?.getBoundingClientRect();

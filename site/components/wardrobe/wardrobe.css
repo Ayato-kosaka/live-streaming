@@ -278,6 +278,12 @@ span.wd-look { cursor: default; }
 /* ---------------------------------------------------------------- ログインしていない人 */
 .wd-out { display: grid; gap: 16px; justify-items: stretch; }
 .wd-out .signin-note { margin: 0; }
+/* 横向きのスマホ: 縦に積むと、ログインのボタンが開いた直後の画面の外に出る。見本を左、字とボタンを右に置く */
+@media (min-width: 560px) and (max-height: 480px) {
+  .wd-out { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 10px 16px; }
+  .wd-out > .wd-stage { grid-row: 1 / span 4; }
+  .wd-out > :not(.wd-stage) { grid-column: 2; }
+}
 
 /* ---------------------------------------------------------------- 入口（`/me` の札・`/tip` の小さな札） */
 .wd-door {

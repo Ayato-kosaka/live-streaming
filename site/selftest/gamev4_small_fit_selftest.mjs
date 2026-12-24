@@ -19,6 +19,7 @@
  * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
  * | post | 844×390・640×360・390×844 | 旅の荷物の札で、写真と題が「持ち物に入れた」のまわりの地の色に隠れない（2026-12-23。題の下半分が欠けていた） |
  * | plots | 390×664 | 名所の板を開いたとき、同時に進む4軒の名前と進みの帯が全部見える（前は2軒で画面が埋まった。#438） |
+ * | login | 740×360・360×560 | ログインの1枚と着せ替えを開いたとき、「YouTubeでログイン」が巻かずに見える（2026-12-24。横向きで画面の外に出ていた） |
  * | daily | 390×844 | デイリー依頼の5件が、材料の足りない依頼が交じっても全部見える（VU-28） |
  */
 
@@ -60,6 +61,8 @@ const CSS = {
   eatery: join(V4, "screens/place/eatery4.css"),
   wear: join(SITE, "components/wardrobe/wardrobe.css"),
 };
+/** ログインの足だけに足す css（ほかの足の枠に入れると、決まりの名前が当たって測る形が変わる） */
+const MORE = { game: join(SITE, "components/game/game.css"), pages: join(SITE, "app/css/pages.css") };
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, css, 元の字, 置き換える字] */
 const CONTROLS = [
   ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
@@ -68,6 +71,8 @@ const CONTROLS = [
   ["plots", "plots", "hobby", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px;", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 40px 10px;"],
   ["daily", "daily", "screens", "  padding: 7px 12px;\n  border-radius: 18px;\n  background: #fff;", "  padding: 26px 12px;\n  border-radius: 18px;\n  background: #fff;"],
   ["quiz", "quiz", "eatery", "@media (max-height: 480px) and (min-width: 560px) {\n  .ea4-play", "@media (max-height: 1px) {\n  .ea4-play"],
+  ["loginwear", "login", "wear", "  .wd-out > :not(.wd-stage) { grid-column: 2; }", "  .wd-out > * { grid-column: 1 / -1; }"],
+  ["loginask", "login", "game", "  .g-signin > .g-bird { display: none; }\n", ""],
   ["post", "post", "place", "  .st4-got > :not(.u4-btn) + .u4-btn { margin-top: 12px; }\n", "  .st4-got > .u4-btn.u4-btn { margin-top: 4px !important; }\n"],
 ];
 
@@ -113,6 +118,17 @@ function scenes(load) {
     cook: { stoves: 1, recipes: [{ id: "assassins-pasta", level: 1, uses: { olive: 2 }, can: 0 }], shelf: [], row: [] },
     daily: { day: "2026-12-23", reward: { coins: 25, xp: 40 }, tasks: [["gather", "m:olive", { verb: "shake" }], ["cook", "d:assassins-pasta"], ["trip", "t:tirana"], ["dine", "o:sufllaqe"], ["pet", "p:kuro", { care: "bath" }]].map(([type, on, more], i) => ({ id: `t${i}`, type, on, target: null, n: 0, need: 1, done: false, ...more })) },
   };
+  /* ログインの1枚（`Isle4.tsx` の signin）と、ログインしていない人の着せ替え（`WearPanel.tsx` の SignedOut。見本の背は同じ式） */
+  const { SignInGo4 } = load(join(V4, "ui/SignInGo4.tsx"));
+  const { Sheet } = load(join(SITE, "components/game/ui.tsx"));
+  const go = html(h(SignInGo4));
+  for (const [w, t] of [[740, 360], [360, 560]]) {
+    const stage = t < 480 ? Math.max(132, Math.min(232, Math.round(t * 0.86) - 92)) : 172;
+    const ask = html(h(Sheet, { title: "ログインすると遊べます", onClose: nop }, h("div", { className: "g-signin", id: "ask" })));
+    const inside = `<img class="g-bird" src="${PIC}" alt="" width="110" height="110"><p class="g-lead">ログインすると、暗殺者のパスタを作ったり、ティラナへ旅に出たりできます。</p>${go}`;
+    out.push(["login", w, t, `<div class="play-sheets">${ask.replace('id="ask"></div>', `>${inside}</div>`)}</div>`]);
+    out.push(["login", w, t, `<section class="u4-panel"><header class="u4-head"><h2 class="u4-title">着せ替え</h2></header><div class="u4-body"><div class="wd-out"><div class="wd-stage"><div class="wd-big" style="height:${stage}px"></div></div><p class="wd-line">ログインすると、着せ替えができます。</p>${go}</div></div></section>`]);
+  }
   out.push(["plots", 390, 664, html(h(Hobby, { view, id: "photo", tab: "quest", busy: false, send: none, api: { me: none, act: none }, close: nop, open: nop }))]);
   out.push(["daily", 390, 844, html(h(Daily4, { view, onBack: nop, opened: none, onRoute: nop }))]);
   return out;
@@ -151,6 +167,11 @@ function measure(doc, leg, W, H) {
       rect(last).right > rect(tabs).right + 1 || last.scrollWidth > last.clientWidth + 1 ? "札の字が切れる" : "",
     ].filter(Boolean);
   }
+  if (leg === "login") {
+    const b = doc.querySelector(".m4-in-go"), r = rect(b);
+    const hit = doc.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+    return [r.bottom <= H && hit === b ? "" : `ログインのボタンの下（${Math.round(r.bottom)}px）が、開いた直後に見えない`].filter(Boolean);
+  }
   if (leg === "post") {
     const top = rect(doc.querySelector(".st4-got > .u4-btn")).top - 17;
     const box = doc.querySelector(".st4-got");
@@ -179,12 +200,13 @@ function run(swap, shot) {
   const css = Object.entries(CSS).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
   const work = mkdtempSync(join(tmpdir(), "smallfit-"));
   const page = join(work, "fit.html");
-  const doc = (body) => `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${css}</style>${body}`;
+  const more = Object.entries(MORE).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
+  const doc = (body, leg) => `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${leg === "login" ? more : ""}${css}</style>${body}`;
   const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
   writeFileSync(
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff8e4}pre{display:none}</style>` +
-      list.map(([leg, w, hh, b]) => `<iframe data-leg=${leg} width=${w} height=${hh} srcdoc="${esc(doc(b))}"></iframe>`).join("") +
+      list.map(([leg, w, hh, b]) => `<iframe data-leg=${leg} width=${w} height=${hh} srcdoc="${esc(doc(b, leg))}"></iframe>`).join("") +
       `<pre id=out></pre><script>const m=${measure};onload=()=>{out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,+f.width,+f.height)))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=1600,1700", "--virtual-time-budget=4000"];
@@ -202,7 +224,7 @@ function run(swap, shot) {
 }
 
 const swapOf = ([name, , file, from, to]) => {
-  const src = readFileSync(CSS[file], "utf8");
+  const src = readFileSync(CSS[file] ?? MORE[file], "utf8");
   if (src.split(from).length !== 2) stop(`対照 ${name} の外す字が1か所に無い`);
   return new Map([[file, src.replace(from, () => to)]]);
 };

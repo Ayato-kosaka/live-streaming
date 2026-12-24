@@ -594,6 +594,8 @@
   .g-sheet.is-wide { width: 600px; }
   .g-sheet.is-hold { height: min(calc(100dvh - 120px), 680px); }
 }
+/* 横向きのスマホは背が足りない。120px 空けると、ログインの1枚のボタンが紙の下に隠れる */
+@media (min-width: 720px) and (max-height: 480px) { .g-sheet { max-height: calc(100dvh - 32px); } }
 
 .g-h3 { margin: 16px 2px 8px; font-size: 13px; font-weight: 900; color: var(--ink-2); }
 .g-note { margin: 14px 0; font-size: 13.5px; color: var(--ink-2); text-align: center; line-height: 1.6; }
@@ -944,6 +946,12 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 @media (prefers-reduced-motion: reduce) { .g-haul-rare { animation: none; } }
 .g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 .g-signin .signin-note { margin: 0; }
+/* 横向きのスマホ: 鳥の絵を置くと、ログインのボタンが開いた直後の画面の外に出る */
+@media (max-height: 480px) {
+  .g-signin { gap: 6px; padding: 0; }
+  .g-signin > .g-bird { display: none; }
+  .g-signin > .g-lead { margin: 0; }
+}
 
 .g-wear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .g-wear-stage {
