@@ -2,36 +2,35 @@
  * だるまの貯金箱（2027年1月〜の旅。#1936）。オーナー 2026-12-23「だるまの貯金箱とピポで行きましょう」
  * 「手前の背景が回ってたら疾走感あるかも！」。
  *
- * ## 形（寸法は `run.ts`、絵と色は `run.json`、見当の絵は `tools/alert-theme/fx_art/jan2027/bank/kento.png`）
+ * ## 形（寸法は `run.ts`、絵と色は `run.json`、絵の作り方は `tools/alert-theme/bank_jan2027.py`）
  *
  * - 下に大きな円の地面。ふちに立つ松・のぼり・小旗・門松が、円の中心まわりに左へ流れ続ける（1つずつ。止まらない）
- * - 真ん中やや左にだるま。白い体に下から赤が溜まり（切り口は少し波打つ）、走りに合わせて起き上がり小法師のように
- *   ころんころんと揺れる。左の目は最初から、**100% に届いた瞬間に右の目が入る**（ぽんと弾んで光る）。超えたら後ろが金色に光る
- * - ピポ（10月の黒猫と同じ14枚の切り絵を、鉢巻とたすきに着せ替えたもの。`runner.ts`）が、だるまの前・後ろ・頭の上・
- *   両脇を駆け回る。何をするかは `runBrain.ts` のくじ
- * - ピポの後ろからハートが絶え間なくぴょんぴょん（`heartFlights`）
- * - 字は地面の面の上に3行: 旅の名前・いまの額（いちばん大きい金色）・目標額
+ * - 真ん中やや左にだるま（いつも赤）。おなかの丸い窓に小判の山が下から上がり、走りに合わせて起き上がり小法師のように
+ *   ころんころんと揺れる。ふだんは右の目がウインクで、**100% に届いた瞬間に右の目が開く**（ぽんと弾んで光る）。
+ *   ときどきまばたきし、うれしいときは両目がにっこり（ウインクの線を左右に使う）。超えたら後ろが金色に光る
+ * - ピポ（鏡もち・白い襟巻き・梅柄のちゃんちゃんこ。ポーズの絵を切り替えて動かす。`runner.ts`）が、だるまの前・後ろ・
+ *   頭の上・両脇を駆け回る。何をするかは `runBrain.ts` のくじ
+ * - ハートがピポの背中から後ろへ、絶え間なくぴょんぴょん跳ねる
+ * - 字は地面の面の上に3行（旅の名前・いまの額・目標額）。何も前を横切らない
  *
  * ## アラート明け（SKILL.md 0「アラート明け」。豚・11月の城・12月のスノードームと同じ。#1478・§35.6）
  *
  * 前に出ていたときより額が増えて出直したら、ピポが足を止めて両手を上げ、アラートの面の真ん中から**共通のちゅ～る**
- * （`treat.ts`）が 3 本飛び込む → くわえて喜ぶ → 赤が前の額から今の額まで上がる。`alertPending` の扱いは `XmasBank.tsx` と同じ。
+ * （`treat.ts`）が 3 本飛び込む → 持ったまま喜ぶ → 小判が前の額から今の額まで上がる。`alertPending` の扱いは
+ * `XmasBank.tsx` と同じ。
  *
  * ## 大きさと重さ
  *
  * 場面は豚の 1.6 倍（`castleBox`。Dimensions の幅だけで決まる）。場面の外は切る。動かすのは transform と opacity だけ
- * （Web Animations）。rAF を回すのは赤が上がるあいだと数え上げだけ。頭に乗るときだけ、景色を1枚の箱ごと少し引く。
+ * （Web Animations）。rAF を回すのは小判が上がるあいだと数え上げだけ。頭に乗るときだけ、景色を1枚の箱ごと少し引く。
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RunBankDef, SeasonTheme, TextTone } from "../../themes";
 import { loadImage, type LoadedImage } from "../useSeason";
 import { useStableWindow } from "../useBoxSize";
-import { buildRig, type LoadedRig } from "../rig/RigView";
-import { parseRig, restOrigin, rigFiles } from "../rig/rig";
 import { EASE, Motion, range, type Rand } from "../rig/motion";
 import { seededRandom } from "../plan";
 import { outline } from "../ThemedGauge";
-import type { KuroFrame } from "./kuro";
 import { Runner } from "./runner";
 import { initialRunBrain, nextRunAction, type RunAction, type RunTrick } from "./runBrain";
 import {
@@ -48,6 +47,7 @@ import {
   treatsLandBy,
 } from "./treat";
 import {
+  COINS_WIDE,
   HEART,
   HEART_GAP,
   HEART_GAP_OVER,
@@ -56,9 +56,9 @@ import {
   RUN_LINE,
   RUN_TREAT,
   WIND,
+  coinTop,
   eyeOpen,
   eyeRects,
-  fillClip,
   groundTilt,
   heartFlights,
   orbit,
@@ -68,6 +68,7 @@ import {
   runLayout,
   runLevel,
   runOver,
+  windowRect,
   type RunDef,
 } from "./run";
 
@@ -83,10 +84,7 @@ type Props = {
   fallback: React.ReactNode;
 };
 
-type Loaded = { def: RunDef; imgs: Map<string, LoadedImage>; rig: LoadedRig };
-
-/** ピポの切り絵の置き場（`dir` からの名前） */
-const RIG = "rig/kuro";
+type Loaded = { def: RunDef; imgs: Map<string, LoadedImage> };
 
 /** 部品はページに1つずつ読む（アラートのたびに出直すので、毎回読み直さない） */
 const cache = new Map<string, Promise<Loaded | null>>();
@@ -96,24 +94,15 @@ function loadParts(dir: string): Promise<Loaded | null> {
   if (hit) return hit;
   const p = (async () => {
     try {
-      const base = `${dir}/${RIG}`;
-      const [a, b] = await Promise.all([fetch(`${dir}/run.json`), fetch(`${base}/rig.json`)]);
-      if (!a.ok || !b.ok) return null;
-      const def = readRunDef(await a.json());
-      const rig = parseRig(await b.json());
-      if (!def || !rig) return null;
+      const res = await fetch(`${dir}/run.json`);
+      if (!res.ok) return null;
+      const def = readRunDef(await res.json());
+      if (!def) return null;
       const files = runFiles(def);
-      const rfiles = rigFiles(rig);
       // ちゅ～るは季節の外の共通の絵（`treat.ts`）。部品と一緒に読み、同じ表に公開側のパスで置く（城・スノードームと同じ）
-      const urls = [...files.map((f) => `${dir}/${f}`), TREAT_URL, ...rfiles.map((f) => `${base}/${f}`)];
-      const imgs = await Promise.all(urls.map((u) => loadImage(u)));
+      const imgs = await Promise.all([...files.map((f) => `${dir}/${f}`), TREAT_URL].map((u) => loadImage(u)));
       if (!imgs.every(Boolean)) return null;
-      const n = files.length + 1;
-      return {
-        def,
-        imgs: new Map([...files, TREAT_URL].map((f, i) => [f, imgs[i]!])),
-        rig: { def: rig, base, images: new Map(rfiles.map((f, i) => [f, imgs[n + i]!])) },
-      };
+      return { def, imgs: new Map([...files, TREAT_URL].map((f, i) => [f, imgs[i]!])) };
     } catch {
       return null;
     }
@@ -141,29 +130,6 @@ export const RunBank: React.FC<Props> = (props) => {
   if (parts === null) return <>{props.fallback}</>;
   return <RunScene {...props} parts={parts} />;
 };
-
-/** ピポの足もと・背丈を、部品の絵の置き場所から決める（10月の `KuroBank` と同じ数え方。帽子が無いので耳の先まで） */
-export function runnerFrame(rig: LoadedRig): KuroFrame {
-  const { def } = rig;
-  const box = (id: string) => {
-    const p = def.parts.find((q) => q.id === id);
-    const im = p && rig.images.get(p.file ?? "");
-    const o = p && restOrigin(def, id);
-    return im && o ? { x: o[0], y: o[1], w: im.width, h: im.height } : null;
-  };
-  const ears = [box("ear_near"), box("ear_far")].filter(Boolean).map((b) => b!.y);
-  const legs = ["leg_f_near", "leg_f_far", "leg_b_near", "leg_b_far"].map(box).filter(Boolean).map((b) => b!.y + b!.h);
-  const back = box("leg_b_near");
-  const body = def.parts.find((p) => p.id === "body");
-  const bo = restOrigin(def, "body");
-  const feetX = body && bo ? bo[0] + body.pivot[0] : def.size[0] / 2;
-  const top = ears.length ? Math.min(...ears) : 0;
-  const bottom = legs.length ? Math.max(...legs) : def.size[1];
-  // 絵の上と下の余白（ふちの外の透明な所）。耳は 20/136、足は 14/138
-  const padT = (box("ear_near")?.h ?? 0) * 0.13;
-  const padB = (box("leg_f_near")?.h ?? 0) * 0.12;
-  return { feetX, feetY: bottom - padB, height: bottom - padB - top - padT, backFeetX: back ? back.x + back.w / 2 : feetX - 60 };
-}
 
 /**
  * 試し表示（`?preview=`）のときだけ効く、ピポの動きの決め方（城・スノードームの `previewPipo` と同じ書き方）。
@@ -208,11 +174,13 @@ const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial
 /** 動きが止められた（場面を組み直す・片づける）ことを伝える印 */
 const STOP = Symbol("stop");
 
-/** 赤が上がるあいだ・ダッシュのときの、地面が流れる速さの倍率 */
+/** 小判が上がるあいだ・ダッシュのときの、地面が流れる速さの倍率 */
 const DASH_RATE = 1.7;
 /** だるまの揺れの片道（ms）と傾き（度）。走りの2歩で片道 */
 const ROLL_MS = 640;
 const ROLL_DEG = 8;
+/** 小判の山が、窓の中でだるまの揺れに遅れて傾く（度） */
+const SLOSH_DEG = 3.5;
 
 /** 重なり（奥から）。ピポは後ろを抜けるときだけ `back` へ回る */
 const Z = { props: 1, ground: 2, blades: 3, back: 4, halo: 5, daruma: 6, hearts: 7, dust: 8, front: 9 } as const;
@@ -224,7 +192,7 @@ const DUST = 8;
 const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAmount, targetAmount, label, alertPending }) => {
   const { width: dimW } = useStableWindow();
   const box = runBox(dimW);
-  const { def, imgs, rig } = parts;
+  const { def, imgs } = parts;
   const L = runLayout(box, def);
   const { W, H, daruma: D } = L;
 
@@ -245,7 +213,9 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const tipRef = useRef<HTMLDivElement | null>(null);
   const hopRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
-  const eyeRef = useRef<HTMLDivElement | null>(null);
+  const pileRef = useRef<HTMLDivElement | null>(null);
+  /** 目の絵: 左の開いた目・左の閉じた目・右の開いた目・右の閉じた目 */
+  const eyeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const eyeGlowRef = useRef<HTMLDivElement | null>(null);
   const haloRef = useRef<HTMLDivElement | null>(null);
   const pipoRef = useRef<HTMLDivElement | null>(null);
@@ -281,7 +251,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         m.after(ms, res);
       });
 
-    /* ---- 回る地面: 飾りを1つずつ、円の中心まわりに。止めない（赤が上がるあいだだけ速く） ---- */
+    /* ---- 回る地面: 飾りを1つずつ、円の中心まわりに。止めない（小判が上がるあいだだけ速く） ---- */
     const loops: Animation[] = [];
     orbitRefs.current.forEach((el) => {
       if (!el) return;
@@ -316,7 +286,69 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
     /** ぽんと1回大きく動く（揺れの外側の箱で。揺れは止めない） */
     const nudge = (frames: Keyframe[], ms: number) => m.play(tipRef.current, frames, { duration: ms });
 
-    const eye = eyeRef.current;
+    // 小判の山は、だるまの揺れに少し遅れて傾く（中で滑っているように見える）
+    m.play(pileRef.current, [{ transform: `rotate(${SLOSH_DEG}deg)` }, { transform: `rotate(${-SLOSH_DEG}deg)` }], {
+      duration: ROLL_MS, delay: -ROLL_MS * 1.72, iterations: Infinity, direction: "alternate", easing: "ease-in-out",
+    });
+    /** 小判がはずむ（山ごと、だんだん小さく） */
+    const coinHop = () =>
+      m.play(fillRef.current?.firstElementChild, [
+        { transform: "translateY(0%)", easing: EASE.up },
+        { transform: "translateY(-9%)", offset: 0.16, easing: EASE.down },
+        { transform: "translateY(0%)", offset: 0.34, easing: EASE.up },
+        { transform: "translateY(-5%)", offset: 0.48, easing: EASE.down },
+        { transform: "translateY(0%)", offset: 0.63, easing: EASE.up },
+        { transform: "translateY(-2.5%)", offset: 0.75, easing: EASE.down },
+        { transform: "translateY(0%)", offset: 0.87 },
+        { transform: "translateY(0%)" },
+      ], { duration: 1150 });
+
+    /* 目。ふだんは左が開いて右がウインク、100% で両方開く。`happy` のあいだは両方とも閉じた線（にっこり） */
+    let eyeOn = eyeOpen(cur);
+    let happy = 0;
+    let blinking = false;
+    const eyes = () => {
+      const [lo, lc, ro, rc] = eyeRefs.current;
+      const l = !happy && !blinking;
+      const r = l && eyeOn;
+      const vis = (el: HTMLDivElement | null | undefined, on: boolean) => el && (el.style.visibility = on ? "visible" : "hidden");
+      vis(lo, l);
+      vis(lc, !l);
+      vis(ro, r);
+      vis(rc, !r);
+    };
+    /** `ms` のあいだ、にっこりする */
+    const smile = (ms: number) => {
+      const id = ++happySeq;
+      happy = id;
+      eyes();
+      m.after(ms, () => {
+        if (happy !== id) return;
+        happy = 0;
+        eyes();
+      });
+    };
+    let happySeq = 0;
+    const blink = (ms: number, then?: () => void) => {
+      blinking = true;
+      eyes();
+      m.after(ms, () => {
+        blinking = false;
+        eyes();
+        // 開くときに、目が少し縦に伸びて戻る
+        for (const i of [0, 2]) m.play(eyeRefs.current[i], [{ transform: "scale(1.06, 0.55)", easing: EASE.out }, { transform: "scale(1, 1)" }], { duration: 110 });
+        then?.();
+      });
+    };
+    const blinkLoop = () => {
+      m.after(range(rand, 2200, 5200), () => {
+        if (dead) return;
+        if (!happy) blink(110, rand() < 0.25 ? () => m.after(130, () => !happy && blink(100)) : undefined);
+        blinkLoop();
+      });
+    };
+    blinkLoop();
+
     let halo: Animation | null = null;
     const setOverflow = (on: boolean) => {
       curOver = on;
@@ -327,28 +359,30 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         ? m.play(g, [{ opacity: 0.6, transform: "scale(0.96)" }, { opacity: 1, transform: "scale(1.02)" }], { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })
         : null;
     };
-    /** 溜まり具合 `lv` に置く。右の目は 100% に届いた瞬間に入る */
-    let eyeOn = eyeOpen(cur);
-    const place = (lv: number, phase = 0) => {
+    /** 溜まり具合 `lv` に置く。右の目は 100% に届いた瞬間に開く */
+    const place = (lv: number) => {
       cur = lv;
-      const c = fillClip(def, lv, phase);
       const el = fillRef.current;
       if (el) {
-        el.style.clipPath = c;
-        (el.style as unknown as Record<string, string>).webkitClipPath = c;
+        el.style.transform = `translateY(${coinTop(L, def, lv).toFixed(2)}px)`;
+        el.style.visibility = lv > 0 ? "visible" : "hidden";
       }
       host?.setAttribute("data-run-level", lv.toFixed(4));
       const open = eyeOpen(lv);
-      if (eye) eye.style.visibility = open ? "visible" : "hidden";
-      if (open && !eyeOn && started) popEye();
+      const pop = open && !eyeOn && started;
       eyeOn = open;
+      eyes();
+      if (pop) popEye();
     };
-    /** 右の目が入る: ぽんと弾んで光り、だるまが跳ね、ハートが広がる */
+    /** 右の目が開く: ぽんと弾んで光り、だるまが跳ね、ハートが広がる */
     function popEye() {
-      m.play(eye, [
+      happy = 0;
+      blinking = false;
+      eyes();
+      m.play(eyeRefs.current[2], [
         { transform: "scale(0)", easing: EASE.out },
-        { transform: "scale(1.7)", offset: 0.35, easing: "ease-in-out" },
-        { transform: "scale(0.85)", offset: 0.65, easing: "ease-in-out" },
+        { transform: "scale(1.4)", offset: 0.35, easing: "ease-in-out" },
+        { transform: "scale(0.88)", offset: 0.65, easing: "ease-in-out" },
         { transform: "scale(1)" },
       ], { duration: 620 });
       m.play(eyeGlowRef.current, [
@@ -387,7 +421,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
           if (dead) return res0();
           const q = Math.min(1, (t - t0) / ms);
           if (q >= 1) return fin();
-          place(a + (to - a) * (1 - Math.pow(1 - q, 3)), q * 14);
+          place(a + (to - a) * (1 - Math.pow(1 - q, 3)));
           raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
@@ -424,14 +458,13 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
     /* ---- ピポ ---- */
     const kbox = pipoRef.current;
     const world = worldRef.current;
-    const frame = runnerFrame(rig);
     let riding: Animation | null = null;
     const pipo = new Runner(
       m,
-      buildRig(rig, L.pipoH / frame.height),
-      kbox!,
       L,
-      frame,
+      def,
+      (f) => imgs.get(f)!.url,
+      kbox!,
       rand,
       (front) => {
         if (kbox) kbox.style.zIndex = String(front ? Z.front : Z.back);
@@ -446,6 +479,8 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
         },
         landed() {
           nudge([{ transform: "scale(1, 1)", easing: EASE.out }, { transform: "scale(1.1, 0.86)", offset: 0.3, easing: EASE.back }, { transform: "scale(1, 1)" }], 420);
+          coinHop();
+          smile(700);
           burst(3);
         },
         // 足踏みのあいだは、だるまの傾きを足の置き場に合わせる（ふだんの揺れの上に重ねず、置き換える）
@@ -481,7 +516,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
     const heartBase = W * HEART.size;
     function burst(n: number) {
       const p = pipo.now();
-      const from = { x: p.x - pipo.facing * L.pipoH * 0.34, y: p.y - L.pipoH * 0.52 };
+      const from = { x: p.x - pipo.facing * L.pipoH * 0.3, y: p.y - L.pipoH * 0.46 };
       for (const f of heartFlights(L, from, n, rand, (pipo.facing * -1) as 1 | -1)) {
         const i = heartNext;
         const el = heartRefs.current[i];
@@ -531,13 +566,14 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       } else if (t === "hop") await pipo.jump();
       else if (t === "joy") {
         burst(3);
+        smile(1500);
         await pipo.joy();
       } else await pipo.still(t);
       if (dead) throw STOP;
       setPhase("idle");
     };
 
-    /* ---- アラート明け: 足を止めてちゅ～るを受け取る → くわえて喜ぶ → 赤が上がる
+    /* ---- アラート明け: 足を止めてちゅ～るを受け取る → 持ったまま喜ぶ → 小判が上がる
        （飛ばし方は `treat.ts`。城・スノードームの `treats` と同じ組み立て） ---- */
     const treats = async () => {
       setPhase("treats");
@@ -579,12 +615,15 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       await wait(treatsLandBy(flights.length) + 120);
       release();
       burst(3);
-      // くわえたまま喜ぶ。その途中から、だるまの赤が前の額から今の額まで上がる
+      // 持ったまま喜ぶ。その途中から、だるまの窓の小判が前の額から今の額まで上がる
       const cheer = pipo.joy();
       await wait(620);
       setPhase("rise");
       setRate(DASH_RATE);
       nudge([{ transform: "scale(1, 1)", easing: EASE.out }, { transform: "scale(1.07, 0.93)", offset: 0.12, easing: EASE.back }, { transform: "scale(0.97, 1.04)", offset: 0.6, easing: "ease-in-out" }, { transform: "scale(1, 1)" }], 1300);
+      coinHop();
+      smile(eyeOpen(live.current.level) ? 700 : 1500);
+      m.after(760, coinHop);
       started = true;
       const { level: lv, amount: am, over: ov } = live.current;
       shown.level = lv;
@@ -725,8 +764,25 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
   const tone = (t: TextTone, w: number): React.CSSProperties => ({ color: t.color, textShadow: outline(t.shadow, w) });
   const heartW = W * HEART.size;
   const heartH = (heartW * def.heart.size[1]) / def.heart.size[0];
-  const eyes = eyeRects(L, def);
-  const glow = eyes[1].w * 5.2;
+  const eyes = eyeRects(L, def, "eye");
+  const lids = eyeRects(L, def, "closed");
+  const glow = eyes[1].w * 4.4;
+  const win = windowRect(L, def);
+  const glassW = win.w * 1.045;
+  const pileW = win.w * COINS_WIDE;
+  const pileH = (pileW * def.daruma.coinsSize[1]) / def.daruma.coinsSize[0];
+  /** 目の絵1枚（`i` は `eyeRefs` の並び） */
+  const eyeImg = (i: number, file: string, r: { x: number; y: number; w: number; h: number }, on: boolean, mirror = false) => (
+    <div
+      ref={(el) => {
+        eyeRefs.current[i] = el;
+      }}
+      data-run-eye={["left", "left-closed", "right", "right-closed"][i]}
+      style={{ position: "absolute", left: r.x, top: r.y, width: r.w, height: r.h, visibility: on ? "visible" : "hidden" }}
+    >
+      {img(file, 0, 0, r.w, r.h, mirror ? { transform: "scaleX(-1)" } : undefined)}
+    </div>
+  );
   /** 地面の面（見えている上のふちだけ。引いたときも端と下が切れない広さ） */
   const gw = W * 1.56;
   const gh = (H - L.ground.top) / RIDE.zoom + 2;
@@ -838,11 +894,20 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
             <div ref={tipRef} style={{ ...abs, width: D.w, height: D.h, transformOrigin: "50% 98%" }}>
               <div ref={rollRef} style={{ ...abs, width: D.w, height: D.h, transformOrigin: "50% 98%" }}>
                 <div ref={hopRef} data-run-daruma="1" style={{ ...abs, width: D.w, height: D.h, transformOrigin: "50% 98%", willChange: "transform" }}>
-                  {img(def.daruma.empty, 0, 0, D.w, D.h)}
-                  <div ref={fillRef} data-run-fill="1" style={{ ...abs, width: D.w, height: D.h, clipPath: fillClip(def, 0) }}>
-                    {img(def.daruma.full, 0, 0, D.w, D.h)}
+                  {/* 窓の奥: ガラスの地 → 小判の山。体の絵の窓は穴なので、丸く見えるのは体の側（ここは四角く切るだけ） */}
+                  {img(def.daruma.glass, win.x + win.w / 2 - glassW / 2, win.y + win.h / 2 - glassW / 2, glassW, glassW)}
+                  <div data-run-window="1" style={{ position: "absolute", left: win.x - 1, top: win.y - 1, width: win.w + 2, height: win.h + 2, overflow: "hidden" }}>
+                    <div ref={fillRef} data-run-fill="1" style={{ position: "absolute", left: win.w / 2 + 1 - pileW / 2, top: 1, width: pileW, height: pileH, visibility: "hidden", willChange: "transform" }}>
+                      <div style={{ ...abs, width: pileW, height: pileH }}>
+                        <div ref={pileRef} style={{ ...abs, width: pileW, height: pileH, transformOrigin: "50% 30%" }}>
+                          {img(def.daruma.coins, 0, 0, pileW, pileH)}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  {img(def.daruma.ink, eyes[0].x, eyes[0].y, eyes[0].w, eyes[0].h)}
+                  {img(def.daruma.body, 0, 0, D.w, D.h)}
+                  {eyeImg(0, def.daruma.eye.file, eyes[0], true)}
+                  {eyeImg(1, def.daruma.closed.file, lids[0], false, true)}
                   <div
                     ref={eyeGlowRef}
                     style={{
@@ -859,9 +924,8 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
                       borderRadius: "50%",
                     }}
                   />
-                  <div ref={eyeRef} data-run-eye="right" style={{ position: "absolute", left: eyes[1].x, top: eyes[1].y, width: eyes[1].w, height: eyes[1].h, visibility: "hidden" }}>
-                    {img(def.daruma.ink, 0, 0, eyes[1].w, eyes[1].h)}
-                  </div>
+                  {eyeImg(2, def.daruma.eye.file, eyes[1], false)}
+                  {eyeImg(3, def.daruma.closed.file, lids[1], true)}
                 </div>
               </div>
             </div>
@@ -892,7 +956,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
               />
             ))}
           </div>
-          {/* ピポ（切り絵。組むのは `buildRig`） */}
+          {/* ピポ（ポーズの絵。組むのは `Runner`） */}
           <div ref={pipoRef} data-run-pipo="1" style={{ ...abs, zIndex: Z.front }} />
         </div>
       </div>

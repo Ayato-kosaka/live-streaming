@@ -2,15 +2,18 @@
  * だるまの貯金箱（`RunBank.tsx`。2027年1月〜の旅の貯金箱、#1936）の寸法と、部品の約束（`run.json`）の読み方。
  * 描くことはしない（試験から呼べるように、DOM に触らない）。
  *
- * ## 形（見当の絵 `tools/alert-theme/fx_art/jan2027/bank/kento.png`）
+ * ## 形（設定画 `tools/alert-theme/fx_art/jan2027/bank/settei-*.webp`・見当の絵 `kento.png`）
  *
  * オーナー 2026-12-23「だるまの貯金箱とピポで行きましょう」「手前の背景が回ってたら疾走感あるかも」。
  * 前の版（横長の帯の先頭を小さなピポが走る）は「10月のに比べてかわいさがなくなった」。10月のかわいさは、
  * **顔のある丸い貯金箱のまわりを、大きなピポが動き回る**ことにあったので、その形に戻した。
+ * その次の版は「だるまの部分とピポがすごく可愛くない」（2026-12-25）。ピポは真横向きで片目しか見えず、だるまは
+ * 灰色の体に白いままの目だった。**どちらも、こちらを向いた顔**の絵に描き直した（「だるまは1番で、ピポは3番で」）。
  *
  * - 下に**大きな円の地面**（上のふちだけ見える）。ふちに立つ松・のぼり・小旗・門松が、円の中心まわりに左へ流れ続ける
- * - 真ん中やや左に**だるま**（枠の高さの約6割）。白い体に、下から赤が溜まる。左の目は最初から、右の目は 100% で入る
- * - ピポ（背は枠の高さの約45%。`runner.ts`）がだるまの前・後ろ・頭の上・両脇を駆け回る
+ * - 真ん中やや左に**だるま**（枠の高さの約6割。いつも赤）。溜まり具合は、おなかの丸い窓に小判の山が下から上がる。
+ *   ふだんは右の目がウインクで、100% で開く
+ * - ピポ（顔の幅は場面の 17%。ポーズの絵を切り替えて動かす。`runner.ts`）がだるまの前・後ろ・頭の上・両脇を駆け回る
  * - 字は地面の面の上（旅の名前・いまの額・目標額）。だるまもピポも、字の前を横切らない
  *
  * 数はどれも場面の幅・高さに対する割合（場面は豚の 1.6 倍。`castleBox`）。
@@ -25,20 +28,37 @@ type Size = [number, number];
 
 export type RunProp = { file: string; size: Size; /** 立てる高さ（場面の高さに対する割合） */ h: number };
 
+/** だるまの目の絵1つ。`at` は置く真ん中（左・右。だるまの絵の幅・高さに対する割合） */
+export type DarumaEye = { file: string; size: Size; at: [Size, Size] };
+
+/**
+ * ピポのポーズ1枚（単位は絵の px）。`face` は顔の真ん中 x・y と幅、`foot` は地面に置く点。
+ * 画面はこの2つでそろえるので、ポーズが替わっても顔の大きさと足の位置が跳ねない
+ */
+export type RunPose = { file: string; size: Size; face: [number, number, number]; foot: Size; /** ちゅ～るを持つ・くわえる所 */ hold?: Size };
+
+/** 走りの4コマ（この順に回す）。伸びて宙に → 前足で着く → 足を集める → ける */
+export const RUN_CYCLE = ["stretch", "land", "gather", "kick"] as const;
+export const POSES = [...RUN_CYCLE, "wave", "cheer", "catch", "jump", "wash", "sleep", "balance", "peek", "tilt"] as const;
+export type PoseName = (typeof POSES)[number];
+
 export type RunDef = {
   daruma: {
     size: Size;
-    /** 白い体（まだ溜まっていない）と、赤い体（溜まったぶん）。同じ寸法・同じ輪郭 */
-    empty: string;
-    full: string;
-    ink: string;
-    inkSize: Size;
-    /** 白目の真ん中（左・右。絵の幅・高さに対する割合）と、白目の直径（絵の幅に対する割合） */
-    eyes: [Size, Size];
-    eyeWhite: number;
-    /** 赤が溜まる所の上と下（絵の高さに対する割合。ふちの線の内側） */
-    body: Size;
+    /** 目の無い体。おなかの窓は穴（つやだけ薄く残してある） */
+    body: string;
+    /** 窓の奥に敷くガラスの地 */
+    glass: string;
+    /** 窓の中で上下させる小判の山（上の端がでこぼこ） */
+    coins: string;
+    coinsSize: Size;
+    /** 窓の真ん中（絵の幅・高さに対する割合）と半径（絵の幅に対する割合） */
+    window: [number, number, number];
+    /** ぱっちりの目と、閉じた目（ウインクの線。左は左右反転して使う） */
+    eye: DarumaEye;
+    closed: DarumaEye;
   };
+  pipo: { poses: Record<PoseName, RunPose> };
   props: RunProp[];
   heart: { files: string[]; size: Size };
   colors: { ground: string; blade: string; line: string; rim: string };
@@ -46,14 +66,17 @@ export type RunDef = {
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-const pair = (v: unknown, pos = true): v is Size => Array.isArray(v) && v.length === 2 && v.every((n) => num(n) && (!pos || n > 0));
+const pair = (v: unknown): v is Size => Array.isArray(v) && v.length === 2 && v.every((n) => num(n) && n > 0);
+const triple = (v: unknown): v is [number, number, number] => Array.isArray(v) && v.length === 3 && v.every((n) => num(n) && n > 0);
+const eyeOk = (e: DarumaEye | undefined) => !!e && str(e.file) && pair(e.size) && Array.isArray(e.at) && e.at.length === 2 && e.at.every(pair);
+const poseOk = (p: RunPose | undefined) => !!p && str(p.file) && pair(p.size) && triple(p.face) && pair(p.foot) && (p.hold === undefined || pair(p.hold));
 
 /** `run.json` を読む。1つでも欠けていれば null（部品の欠けた貯金箱を出さない。豚に落ちる） */
 export function readRunDef(json: unknown): RunDef | null {
   const j = json as Partial<RunDef> | null;
   const d = j?.daruma;
-  if (!d || !pair(d.size) || !str(d.empty) || !str(d.full) || !str(d.ink) || !pair(d.inkSize)) return null;
-  if (!Array.isArray(d.eyes) || d.eyes.length !== 2 || !d.eyes.every((e) => pair(e)) || !num(d.eyeWhite) || !pair(d.body)) return null;
+  if (!d || !pair(d.size) || ![d.body, d.glass, d.coins].every(str) || !pair(d.coinsSize) || !triple(d.window) || !eyeOk(d.eye) || !eyeOk(d.closed)) return null;
+  if (!POSES.every((p) => poseOk(j!.pipo?.poses?.[p]))) return null;
   if (!Array.isArray(j!.props) || !j!.props.length || !j!.props.every((p) => p && str(p.file) && pair(p.size) && num(p.h) && p.h > 0)) return null;
   const h = j!.heart;
   if (!h || !Array.isArray(h.files) || !h.files.length || !h.files.every(str) || !pair(h.size)) return null;
@@ -64,7 +87,8 @@ export function readRunDef(json: unknown): RunDef | null {
 
 /** 読む絵ぜんぶ（`dir` からの名前） */
 export function runFiles(def: RunDef): string[] {
-  return [...new Set([def.daruma.empty, def.daruma.full, def.daruma.ink, ...def.props.map((p) => p.file), ...def.heart.files])];
+  const d = def.daruma;
+  return [...new Set([d.body, d.glass, d.coins, d.eye.file, d.closed.file, ...POSES.map((p) => def.pipo.poses[p].file), ...def.props.map((p) => p.file), ...def.heart.files])];
 }
 
 /* ---------------- 寸法 ---------------- */
@@ -79,10 +103,10 @@ export const RUN_LINE = { label: 1.06, amount: 1.02, target: 1.1 } as const;
 /**
  * - `top` … 地面のいちばん高い所（場面の高さ）。`r` … 円の半径（場面の幅）。両の端で場面の高さの2割弱下がる丸み
  * - `darumaX` … だるまの真ん中（場面の幅）。右にピポが立てる空きを残して、やや左
- * - `darumaH` … だるまの高さ・`pipoH` … ピポの背（場面の高さ）
+ * - `darumaH` … だるまの高さ（場面の高さ）・`face` … ピポの顔の幅（場面の幅。12月のピポは 0.135）
  * - `textTop` … 字の1行目の上の端（場面の高さ）。手前を走るピポの足がここまで届かない
  */
-export const RUN_GEOM = { top: 0.652, r: 1.1, darumaX: 0.4, darumaH: 0.6, pipoH: 0.45, textTop: 0.694 } as const;
+export const RUN_GEOM = { top: 0.652, r: 1.1, darumaX: 0.4, darumaH: 0.6, face: 0.17, textTop: 0.694 } as const;
 
 export type RunLayout = {
   W: number;
@@ -91,7 +115,8 @@ export type RunLayout = {
   ground: { cx: number; cy: number; r: number; top: number };
   /** だるま。`x` は真ん中、`y` は足もと（底） */
   daruma: { x: number; y: number; w: number; h: number; left: number; right: number; top: number };
-  /** ピポの背（px） */
+  /** ピポの顔の幅と、座って手をふるときの背（鏡もちの上まで。px） */
+  face: number;
   pipoH: number;
   text: Rect;
   font: { label: number; amount: number; target: number };
@@ -113,10 +138,29 @@ export function runLayout(box: { width: number; height: number }, def: RunDef): 
     H,
     ground,
     daruma: { x, y, w, h, left: x - w / 2, right: x + w / 2, top: y - h },
-    pipoH: H * RUN_GEOM.pipoH,
+    face: W * RUN_GEOM.face,
+    pipoH: poseTop(def, "wave") * W * RUN_GEOM.face,
     text: { x: W * 0.14, y: ty, w: W * 0.72, h: H - ty },
     font: { label: W * RUN_FONT.label, amount: W * RUN_FONT.amount, target: W * RUN_FONT.target },
   };
+}
+
+/** 足もとから絵の上の端まで（顔の幅を 1 として） */
+const poseTop = (def: RunDef, p: PoseName) => def.pipo.poses[p].foot[1] / def.pipo.poses[p].face[2];
+
+/** ポーズの絵の四角（足もとを 0,0、右向き。px）。`k` は絵の px → 場面の px */
+export function poseBox(L: RunLayout, def: RunDef, p: PoseName): Rect & { k: number } {
+  const q = def.pipo.poses[p];
+  const k = L.face / q.face[2];
+  return { x: -q.foot[0] * k, y: -q.foot[1] * k, w: q.size[0] * k, h: q.size[1] * k, k };
+}
+
+/** 足もとから、ちゅ～るを持つ所まで（右向き。px）。持たないポーズは null */
+export function poseHold(L: RunLayout, def: RunDef, p: PoseName): { x: number; y: number } | null {
+  const q = def.pipo.poses[p];
+  if (!q.hold) return null;
+  const b = poseBox(L, def, p);
+  return { x: b.x + q.hold[0] * b.k, y: b.y + q.hold[1] * b.k };
 }
 
 function groundAt(g: { cx: number; cy: number; r: number }, x: number): number {
@@ -148,35 +192,34 @@ export const runOver = (amount: number, target: number) => target > 0 && amount 
 /** 右の目が入るか（100% に届いた） */
 export const eyeOpen = (level: number) => level >= 1;
 
-/** 赤の切り口の高さ（だるまの絵の高さに対する割合。0% は底の下、100% は頭の上） */
-export function fillTop(def: RunDef, level: number): number {
-  const [a, b] = def.daruma.body;
-  if (level <= 0) return 1.02;
-  if (level >= 1) return -0.02;
-  return b + (a - b) * level;
+/** 少しでも溜まっていれば、窓の底に小判が見える（円の底は狭いので、額のとおりだと数 % が見えない） */
+const COIN_MIN = 0.1;
+/** 小判の山の幅（窓の直径に対する割合。揺れて傾いても窓の端に隙間が出ない） */
+export const COINS_WIDE = 1.16;
+
+/** 窓に見えている小判の高さ（窓の直径に対する割合）。0円は 0、100% は 1 */
+export const coinLevel = (level: number) => (level <= 0 ? 0 : COIN_MIN + (1 - COIN_MIN) * Math.min(1, level));
+
+/** おなかの窓（だるまの左上からの px。ガラスの円の外接四角）と、小判の山の置き場（窓の左上から。`level` が 0 のとき） */
+export function windowRect(L: RunLayout, def: RunDef): Rect {
+  const [x, y, r] = def.daruma.window;
+  const R = L.daruma.w * r;
+  return { x: L.daruma.w * x - R, y: L.daruma.h * y - R, w: R * 2, h: R * 2 };
+}
+/** 小判の山の上の端（窓の上の端から。px）。0円は窓の下、100% は窓の上の外 */
+export function coinTop(L: RunLayout, def: RunDef, level: number): number {
+  const w = windowRect(L, def);
+  // 山の上の端はでこぼこ（窓の高さの約1割）。空なら丸ごと下、満タンなら丸ごと上
+  return w.h * (1.06 - 1.18 * coinLevel(level));
 }
 
-/** 赤い体を下から見せる切り抜き（`clip-path: polygon`）。切り口は少し波打つ（`phase` で波がずれる） */
-export function fillClip(def: RunDef, level: number, phase = 0): string {
-  const y = fillTop(def, level);
-  // 空・満タンの近くでは波を小さく（底や頭の線の外へ出ない）
-  const amp = 0.016 * Math.min(1, Math.max(0, Math.min(level, 1 - level) * 12));
-  const pts: string[] = [];
-  const n = 16;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const w = Math.sin(t * Math.PI * 4 + phase) * amp;
-    pts.push(`${(t * 100).toFixed(1)}% ${((y + w) * 100).toFixed(2)}%`);
-  }
-  return `polygon(${pts.join(", ")}, 100% 102%, 0% 102%)`;
-}
-
-/** 瞳（場面の px ではなく、だるまの左上からの px）。直径は白目の8割 */
-export function eyeRects(L: RunLayout, def: RunDef): [Rect, Rect] {
+/** 目の置き場（だるまの左上からの px）。左・右 */
+export function eyeRects(L: RunLayout, def: RunDef, kind: "eye" | "closed"): [Rect, Rect] {
   const d = def.daruma;
-  const h = L.daruma.w * d.eyeWhite * 0.86;
-  const w = (h * d.inkSize[0]) / d.inkSize[1];
-  return d.eyes.map(([x, y]) => ({ x: L.daruma.w * x - w / 2, y: L.daruma.h * y - h / 2, w, h })) as [Rect, Rect];
+  const e = d[kind];
+  const k = L.daruma.w / d.size[0];
+  const [w, h] = [e.size[0] * k, e.size[1] * k];
+  return e.at.map(([x, y]) => ({ x: L.daruma.w * x - w / 2, y: L.daruma.h * y - h / 2, w, h })) as [Rect, Rect];
 }
 
 /* ---------------- 回る地面 ---------------- */
@@ -217,12 +260,12 @@ export const WIND = [
 /* ---------------- だるまの頭に乗る ---------------- */
 
 /**
- * ピポがだるまの頭に乗るあいだ、景色ごと少し引く（だるま6割＋ピポ4割半は、そのままでは枠の高さに入らない）。
+ * ピポがだるまの頭に乗るあいだ、景色ごと少し引く（だるま6割＋ピポ5割は、そのままでは枠の高さに入らない）。
  * 引く軸は地面のいちばん高い所なので、字の場所（地面の面）は動かない。
  * - `inset` … 足を置く所（だるまの天辺から下へ。だるまの高さに対する割合）
  * - `sway` … 玉乗りの揺れ（度）
  */
-export const RIDE = { zoom: 0.65, inset: 0.17, sway: 6, beat: 420 } as const;
+export const RIDE = { zoom: 0.62, inset: 0.17, sway: 6, beat: 420 } as const;
 
 /** 玉乗りの足の置き場（だるまが `deg` 度傾いたとき。場面の px） */
 export function rideFoot(L: RunLayout, deg: number): { x: number; y: number } {

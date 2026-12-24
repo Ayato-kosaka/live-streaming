@@ -35,11 +35,6 @@ export type KuroGeo = {
   pileY: number | null;
   /** クロの背丈（足から帽子の先まで） */
   kuroH: number;
-  /**
-   * 足の置き場（場面の単位）を transform に直す。無ければそのまま px に直すだけ（10月）。
-   * 1月は丸い地面の上を走るので、`y` を地面からの高さとして、丸みに沿った位置と傾きにして返す（`runner.ts`）
-   */
-  at?: (x: number, y: number) => string;
 };
 
 /** 足もと（台紙の px）と背丈。部品の絵の外形から決める */
@@ -47,7 +42,7 @@ export type KuroFrame = { feetX: number; feetY: number; height: number; backFeet
 
 type Where = "ground" | "bucket" | "pile";
 
-export const done = (a: Animation | null, ms: number, m: Motion) =>
+const done = (a: Animation | null, ms: number, m: Motion) =>
   new Promise<void>((res) => {
     let fin = false;
     const end = () => {
@@ -61,7 +56,7 @@ export const done = (a: Animation | null, ms: number, m: Motion) =>
     m.after(ms + 120, end);
   });
 
-export const wait = (m: Motion, ms: number) => new Promise<void>((res) => m.after(ms, res));
+const wait = (m: Motion, ms: number) => new Promise<void>((res) => m.after(ms, res));
 const m0 = (m: Motion, ms: number, fn: () => void) => m.after(ms, fn);
 
 const tr = (x: number, y: number) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
@@ -71,27 +66,26 @@ export class Kuro {
   y: number;
   facing: 1 | -1 = 1;
   where: Where = "ground";
-  // 1月の走るピポ（`runner.ts`）が同じ体を使うので、体の箱と足運びは継いだ先からも触れるようにしてある
-  protected pos: HTMLDivElement;
-  protected hop: HTMLDivElement;
-  protected face: HTMLDivElement;
-  protected tilt: HTMLDivElement;
-  protected bob: HTMLDivElement;
-  protected cycle: Animation[] = [];
+  private pos: HTMLDivElement;
+  private hop: HTMLDivElement;
+  private face: HTMLDivElement;
+  private tilt: HTMLDivElement;
+  private bob: HTMLDivElement;
+  private cycle: Animation[] = [];
   private eyesBusy = false;
-  protected alive = true;
+  private alive = true;
 
   constructor(
-    protected m: Motion,
-    protected rig: RigHandle,
+    private m: Motion,
+    private rig: RigHandle,
     private host: HTMLDivElement,
-    protected g: KuroGeo,
-    protected f: KuroFrame,
-    protected r: Rand,
+    private g: KuroGeo,
+    private f: KuroFrame,
+    private r: Rand,
     /** 手前（バケツより前）に出すか。バケツに入るときは奥にする */
-    protected setFront: (front: boolean) => void,
+    private setFront: (front: boolean) => void,
     /** 足もとに土ぼこりを出す（場面の単位） */
-    protected puff: (x: number, y: number, dir: number, n: number) => void,
+    private puff: (x: number, y: number, dir: number, n: number) => void,
     /** のぞき込んだあとにくわえて出てくるお菓子（バケツの `items` の1つ） */
     candy?: { url: string; width: number; height: number } | null
   ) {
@@ -146,19 +140,18 @@ export class Kuro {
     }
   }
 
-  protected candyEl: HTMLImageElement | null = null;
+  private candyEl: HTMLImageElement | null = null;
   /** バケツ（山）に乗った・降りたときに呼ぶ（取っ手を揺らす） */
   onBucket: ((kind: "in" | "out") => void) | null = null;
 
   private px = (u: number) => u * this.g.U;
-  private at = (x: number, y: number) => (this.g.at ? this.g.at(x, y) : tr(this.px(x), this.px(y)));
   /** クロの背丈（px） */
-  protected get H() {
+  private get H() {
     return this.px(this.g.kuroH);
   }
 
-  protected commit() {
-    this.pos.style.transform = this.at(this.x, this.y);
+  private commit() {
+    this.pos.style.transform = tr(this.px(this.x), this.px(this.y));
     this.face.style.transform = `scaleX(${this.facing})`;
   }
 
@@ -222,7 +215,7 @@ export class Kuro {
   }
 
   /** 表情を決める（まばたきは止める）。null で元に戻す */
-  protected face_(eyes: string | null, mouth?: string) {
+  private face_(eyes: string | null, mouth?: string) {
     if (eyes) {
       this.eyesBusy = true;
       this.rig.swap("eye", eyes);
@@ -235,16 +228,16 @@ export class Kuro {
 
   // ------------------------------------------------------------------ 走る
 
-  protected stopCycle() {
+  private stopCycle() {
     this.cycle.forEach((a) => a.cancel());
     this.cycle = [];
   }
 
-  /** 走りの足運び（止めるまで回る）。1歩 `step` ms、`lift` は1歩の弾みの高さ（背丈に対する割合） */
-  protected runCycle(step: number, lift = 0.11) {
+  /** 走りの足運び（止めるまで回る）。1歩 `step` ms */
+  private runCycle(step: number) {
     const { m, rig } = this;
     const P = step * 2;
-    const b = this.H * lift;
+    const b = this.H * 0.11;
     const loop = (el: Element | null, frames: Keyframe[], delay = 0, dur = P) => {
       const a = m.play(el, frames, { duration: dur, iterations: Infinity, delay });
       if (a) this.cycle.push(a);
@@ -320,7 +313,7 @@ export class Kuro {
   }
 
   /** 着地のつぶれ（強さ 0..1） */
-  protected async land(k = 1) {
+  private async land(k = 1) {
     const a = this.m.play(this.tilt, [
       { transform: `scale(${1 + 0.2 * k}, ${1 - 0.2 * k})`, easing: EASE.out },
       { transform: `scale(${1 - 0.05 * k}, ${1 + 0.06 * k})`, offset: 0.55, easing: "ease-in-out" },
@@ -350,9 +343,9 @@ export class Kuro {
       { transform: "rotate(7deg)" },
     ], { duration: ms, fill: "forwards" });
     const move = m.play(this.pos, [
-      { transform: this.at(this.x, this.y), easing: "cubic-bezier(0.45, 0, 1, 1)" },
-      { transform: this.at(this.x + dir * Math.min(60, d * 0.15), this.y), offset: Math.min(0.5, 160 / ms), easing: "linear" },
-      { transform: this.at(runTo, this.y) },
+      { transform: tr(this.px(this.x), this.px(this.y)), easing: "cubic-bezier(0.45, 0, 1, 1)" },
+      { transform: tr(this.px(this.x + dir * Math.min(60, d * 0.15)), this.px(this.y)), offset: Math.min(0.5, 160 / ms), easing: "linear" },
+      { transform: tr(this.px(runTo), this.px(this.y)) },
     ], { duration: ms, fill: "forwards" });
     await done(move, ms, m);
     this.x = runTo;
@@ -364,13 +357,13 @@ export class Kuro {
   }
 
   /** すべって止まる。後ろへ 10° 傾いてつぶれ（0.12秒）→ 行き過ぎて戻る */
-  protected async skid(to: number) {
+  private async skid(to: number) {
     const { m, rig } = this;
     const from = this.x;
     this.puff(this.x + this.facing * 20, this.y, -this.facing, 3);
     const slide = m.play(this.pos, [
-      { transform: this.at(from, this.y), easing: EASE.out },
-      { transform: this.at(to, this.y) },
+      { transform: tr(this.px(from), this.px(this.y)), easing: EASE.out },
+      { transform: tr(this.px(to), this.px(this.y)) },
     ], { duration: 160, fill: "forwards" });
     m.play(this.tilt, [
       { transform: "rotate(7deg) scale(1, 1)", easing: EASE.out },
@@ -431,7 +424,7 @@ export class Kuro {
   // ------------------------------------------------------------------ 跳ぶ・乗る
 
   /** (toX, toY) へ弧を描いて跳ぶ。頂点で `atApex` を呼ぶ（奥と手前の入れ替え） */
-  protected async leap(toX: number, toY: number, ms: number, peak: number, atApex?: () => void) {
+  private async leap(toX: number, toY: number, ms: number, peak: number, atApex?: () => void) {
     const { m, rig } = this;
     const dir = toX >= this.x ? 1 : -1;
     if (Math.abs(toX - this.x) > 8 && dir !== this.facing) await this.turn();
@@ -439,8 +432,8 @@ export class Kuro {
     await this.crouch(150);
     this.face_(null, "open");
     const move = m.play(this.pos, [
-      { transform: this.at(this.x, this.y) },
-      { transform: this.at(toX, toY) },
+      { transform: tr(this.px(this.x), this.px(this.y)) },
+      { transform: tr(this.px(toX), this.px(toY)) },
     ], { duration: ms, fill: "forwards", easing: "linear" });
     const top = -this.px(peak);
     m.play(this.hop, [
@@ -475,7 +468,7 @@ export class Kuro {
   }
 
   /** 溜め（しゃがむ） */
-  protected async crouch(ms: number) {
+  private async crouch(ms: number) {
     const a = this.m.play(this.tilt, [
       { transform: "scale(1, 1)", easing: EASE.out },
       { transform: "scale(1.16, 0.82)", offset: 0.6 },
@@ -689,15 +682,10 @@ export class Kuro {
 
   /** アラート明け。バケツ（あふれていれば山）に飛び乗って、両手を上げて喜ぶ（1.5秒） */
   async cheer(onLanded?: () => void) {
+    const { m, rig } = this;
     if (this.g.pileY != null) await this.hopOnPile();
     else await this.hopIn();
     onLanded?.();
-    await this.rejoice();
-  }
-
-  /** 両手を上げて、その場で3回弾む（1.5秒） */
-  protected async rejoice() {
-    const { m, rig } = this;
     this.face_("smile", "open");
     const bx = (this.f.backFeetX - this.f.feetX) * this.rig.scale;
     const upright = (a: number, y: number) => `translateX(${bx}px) rotate(${a}deg) translateX(${-bx}px) translateY(${y}px)`;

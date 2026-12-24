@@ -5,7 +5,9 @@
   "glass": "daruma/glass.webp",
   "window": [0.4946, 0.7645, 0.1686],
   "eye": {"file": "daruma/eye.webp", "size": [89, 89], "at": [[0.3337, 0.3872], [0.6857, 0.3872]]},
-  "closed": {"file": "daruma/eye-closed.webp", "size": [86, 48], "at": [[0.3285, 0.3808], [0.6901, 0.3808]]}
+  "closed": {"file": "daruma/eye-closed.webp", "size": [86, 48], "at": [[0.3285, 0.3808], [0.6901, 0.3808]]},
+  "coins": "daruma/_coins.webp",
+  "coinsSize": [340, 360]
  },
  "props": [
   {"file": "road/pine-a.png", "size": [203, 162], "h": 0.25},
@@ -17,5 +19,22 @@
   {"file": "road/nobori-white.png", "size": [114, 206], "h": 0.29}
  ],
  "heart": {"files": ["heart.png", "heart-pink.png"], "size": [128, 116]},
- "colors": {"ground": "#62A84A", "blade": "#4A8A36", "line": "#2A0A1C", "rim": "#FFF4D6"}
+ "colors": {"ground": "#62A84A", "blade": "#4A8A36", "line": "#2A0A1C", "rim": "#FFF4D6"},
+ "pipo": {
+  "poses": {
+   "stretch": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "land": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "gather": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "kick": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "wave": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682], "hold": [380, 560]},
+   "cheer": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682], "hold": [380, 560]},
+   "catch": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682], "hold": [380, 560]},
+   "jump": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "wash": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "sleep": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "balance": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "peek": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]},
+   "tilt": {"file": "pipo/_tmp.webp", "size": [459, 694], "face": [234, 300, 374], "foot": [230, 682]}
+  }
+ }
 }
