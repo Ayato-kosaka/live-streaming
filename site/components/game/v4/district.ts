@@ -139,7 +139,7 @@ const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
 };
 
 /** 小さな店の並ぶ所 → 飲食店街（`island4.ts` の `EAT_SHOPS_SMALL`） */
-const SMALL_STREET: Readonly<Record<string, string>> = { "eats-ring": "s1", "eats-old": "s2", "eats-park": "s3", "eats-park-w": "s3" };
+const SMALL_STREET: Readonly<Record<string, string>> = { "eats-ring": "s1", "eats-old": "s2", "eats-park": "s3" };
 
 export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
   const shops = EAT_FRONTS[d.id].map((p) => [p[0], p[1]] as XY);
