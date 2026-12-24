@@ -187,7 +187,7 @@ class Scene(Stage):
         v = 0.0
         if c.clip != "stay" and not LEAP[0] <= c.T < LEAP[1] + 0.3:
             v = fn(self.ctx(c.clip, c.i + 0.5)).x - fn(self.ctx(c.clip, c.i - 0.5)).x
-        n = int(np.clip(math.ceil(abs(v) * RUN_SHUTTER / 5.0), 1, 16))
+        n = int(np.clip(math.ceil(abs(v) * RUN_SHUTTER / 4.0), 1, 40))
         if n == 1:
             put_pose(tgts, now, bottom(now.x), ceil, k=k, rim=0.35, light_dir=(-0.4, -1.0))
             return now

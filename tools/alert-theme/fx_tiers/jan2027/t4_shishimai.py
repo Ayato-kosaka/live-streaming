@@ -19,6 +19,9 @@
 大きさで上からぱくっと来る形に。獅子の後ろ足役のピポが布の後ろから顔を出し、滞在中もあやとの隣にいる。神社の背景は淡く
 ぼかし、主役の後ろに光の丸を1つ置いた。花びら・小判・星は半分以下。
 
+2026-12-24 明滅を下げた（本物の配信画面の録画で 23.2%。線は 25%）: 白いふちと細かい柄の絵が、着地のあとと噛んだあとに小刻みに震えて、
+輪郭が何度も同じ画素をまたいでいた。もぐもぐはゆっくりひと噛み、ピポとあやとの弾みは小さく、降りてくる獅子は長くぶらす。
+
 滞在で残してよい景色の量は fx_check の THIN（全体 0.2・真ん中 0.03）。
 """
 import math
@@ -134,7 +137,7 @@ class Scene(Stage):
             sq = math.exp(-a / 0.05) * math.cos(a * 24) if a > 0 else 1.0
             art, h, _ = self.poses.at(name, FW_BIG)
             return [(0, art, HX + 8 * side, GROUND, h,
-                     dict(anchor=self.poses.foot(name), rot=1.5 * side, sx=1 + 0.03 * sq, sy=1 - 0.045 * sq, rim=0.5, light_dir=(0.0, -1.0)))]
+                     dict(anchor=self.poses.foot(name), rot=1.5 * side, sx=1 + 0.018 * sq, sy=1 - 0.028 * sq, rim=0.5, light_dir=(0.0, -1.0)))]
         if c.clip == "intro" and Tp < FLOOD[0]:  # 噛まれているあいだは、口の中
             return None
         # ---- 上の帯
@@ -176,11 +179,11 @@ class Scene(Stage):
             if Tp < PIPO_IN[0]:
                 return None
             x1, y, h = PIPO_BIG
-            q = back_out(ramp(T, *PIPO_IN), 1.8)
+            q = back_out(ramp(T, *PIPO_IN), 1.0)
             a = T - STEP - 0.04
-            up = hop(ramp(a, 0.0, 0.2), 20)
+            up = hop(ramp(a, 0.0, 0.2), 12)
             sq = math.exp(-max(0.0, a - 0.2) / 0.05) * math.cos(max(0.0, a - 0.2) * 24) if a > 0.2 else 0.0
-            return [(0, self.pipo, lerp(400, x1, q), y - up, h, dict(rot=lerp(-16, 5, min(q, 1.0)), sx=1 + 0.05 * sq, sy=1 - 0.06 * sq, rim=0.4))]
+            return [(0, self.pipo, lerp(400, x1, q), y - up, h, dict(rot=lerp(-16, 5, min(q, 1.0)), sx=1 + 0.03 * sq, sy=1 - 0.035 * sq, rim=0.4))]
         if c.clip == "intro" and Tp < FLOOD[0]:
             return None
         # 上の帯: あやとと半拍ずらして、ぴょこぴょこ
@@ -227,10 +230,10 @@ class Scene(Stage):
         s = LION_W / UP_W
         # 噛んだら、ほっぺをふくらませてもぐもぐ
         a = max(0.0, T - BITE)
-        chew = (math.exp(-a / 0.05) * 0.05 + 0.022 * math.sin(2 * math.pi * 3.8 * a) * ramp(a, 0.05, 0.12) * (1 - ramp(T, 2.62, 2.70))) if a > 0 else 0.0
+        chew = (math.exp(-a / 0.05) * 0.05 + 0.018 * math.sin(2 * math.pi * 2.2 * a) * ramp(a, 0.05, 0.12) * (1 - ramp(T, 2.62, 2.70))) if a > 0 else 0.0
         sx, sy = s * (1 + chew), s * (1 - chew)
         x0 = 360 - UP_W * sx / 2
-        yt = TEETH + dy + jh.thud(T, BITE, 14, 0.05) - o * 0.55
+        yt = TEETH + dy + jh.thud(T, BITE, 9, 0.05) - o * 0.55
         y0 = yt - UP_H * 0.985 * sy
         yl = y0 + LO_AT[1] * sy + o
         out = []
@@ -302,7 +305,7 @@ class Scene(Stage):
         hk = 1.0
         big = intro and T < BITE + 0.12
         if big:                                            # 寄りでは布の後ろ（あやとの奥）から、上の帯では隣（布の手前）に
-            jh.moving(self, c, [hero], self.pipo_at, k=hk, shutter=1.3, px=5)
+            jh.moving(self, c, [hero], self.pipo_at, k=hk, shutter=2.4, px=3)
         jh.moving(self, c, [hero], self.hero_at, k=hk, shutter=3.2 if intro and T < LAND else 1.3, px=5)
         ck = 1 - ease(ramp(u, 0.6, 0.95))
         jh.moving(self, c, [clothc], self.band_cloth, k=ck)
@@ -314,7 +317,7 @@ class Scene(Stage):
         # ---- 大きな獅子が噛む
         o = self.jaw(T) if intro else None
         if o is not None:
-            jh.moving(self, c, [facec], self.lion, shutter=1.6, px=8, nmax=40)
+            jh.moving(self, c, [facec], self.lion, shutter=3.0 if T < BITE else 1.6, px=6, nmax=60)
             self.bite_light(c, lionc)
         self.flood(c, lionc)
         if intro and T >= OBAN[0]:
