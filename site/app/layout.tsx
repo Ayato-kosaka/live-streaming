@@ -4,6 +4,7 @@ import { AuthProvider } from "@/lib/auth";
 import Here from "@/components/live/Here";
 import ClientLog from "@/components/clientlog/ClientLog";
 import { SITE } from "@/content/site";
+import { CARDS } from "@/lib/share";
 import { HANDOFF_SCRIPT } from "@/lib/handoff";
 import { BOOT_SCRIPT } from "@/lib/fresh";
 import Fresh from "@/components/fresh/Fresh";
@@ -70,9 +71,9 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     locale: "ja_JP",
     url: "/",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "空から見たあやと島" }],
+    images: [{ url: CARDS.home.file, width: 1200, height: 630, alt: CARDS.home.alt }],
   },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  twitter: { card: "summary_large_image", images: [CARDS.home.file] },
   // Google Search Console でのドメイン所有権確認。YouTubeログインのOAuth審査に、
   // ホームページURLの所有証明として要る（`docs/`には置かない。すぐ終わる1回きりの確認）。
   verification: { google: "6p-lWEfzAS0TNvI5F0bf-huSu1JuO_6eLE7UraOscYI" },
