@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TIP_PLACE } from "@/content/tip";
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import Say from "@/components/ui/Say";
@@ -96,7 +97,7 @@ const STEPS: Step[] = [
   {
     icon: "tip",
     title: "その日に、投げ銭する",
-    line: "スパチャでも、Doneru でも。",
+    line: `スパチャでも、Doneru でも、${TIP_PLACE}でも。`,
   },
   {
     icon: "photo",
