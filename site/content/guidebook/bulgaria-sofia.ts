@@ -732,24 +732,22 @@ const RILA_BUS = "https://www.obilet.com/bg/bus-ticket/sofia-rila_monastery";
  * やりたいこと・見たいもの・食べたいもの・買いたいものの4節しか焼けない**ので、この5つだけここに字で持つ。
  * 字は `streams/2026/11/*.facts.json` の行だけから（行の「動画@秒」を頭の注に書く。`verify` の付いた行は使わない）。
  * 書きかたは went.json と同じ（`docs/guide-blog.md`）
+ * 場面は `{ v: "…" }` の形で書く（消えた配信へのリンクの見張り `python/dead_stream_watch.py` が、この形だけを拾う）
  */
-const wentAt = (v: string, t: number, date: string, story: string[], more?: Went["more"]): Went => ({
-  date,
-  scene: { v, t, date },
+const wentAt = (scene: NonNullable<Went["scene"]>, story: string[], more?: Went["more"]): Went => ({
+  date: scene.date,
+  scene,
   story,
   ...(more ? { more } : {}),
 });
 const GUIDE_WENT = {
   /* 4izd3enURM8 @570（スコピエから）@510（ミニバス）@420（バス停の入場料） */
-  airport: wentAt("4izd3enURM8", 570, "2026-11-12", [
+  airport: wentAt({ v: "4izd3enURM8", t: 570, date: "2026-11-12" }, [
     "北マケドニアのスコピエから、フリックスバスで入りました。バス停の入場料がかかって、これは初めての経験でした。",
     "緑の大型バスだと思っていたのに、来たのは乗り心地の悪いミニバスでした。",
   ]),
   /* A_cJ9CNM0G8 @4830（2分前に出発）@3090（入口）@690（7時間） */
-  transit: wentAt(
-    "A_cJ9CNM0G8",
-    4830,
-    "2026-11-21",
+  transit: wentAt({ v: "A_cJ9CNM0G8", t: 4830, date: "2026-11-21" },
     [
       "ソフィアを出た日は、バスで7時間ぐらいの移動。バスターミナルは最初に行った入口が閉まっていて、近くの人に聞いて反対側の乗り場へ回りました。",
       "フリックスバスは、時間通りどころか2分前に出発しました。",
@@ -757,15 +755,15 @@ const GUIDE_WENT = {
     { href: "/travel/bulgaria/sofia/flixbus", title: "ソフィアからブカレストへフリックスバスで移動してきた【2026年11月】" },
   ),
   /* tr_YBmyLGUc @3600（残高）@10680（カード払いはキャンセル不可） */
-  pay: wentAt("tr_YBmyLGUc", 3600, "2026-11-20", [
+  pay: wentAt({ v: "tr_YBmyLGUc", t: 3600, date: "2026-11-20" }, [
     "Lidl のレジで、チャージ式の海外用デビットカードの残高が足りなくなりました。振り込みが反映されるまで約5分、店員さんに待ってもらいました。",
   ]),
   /* hJ6vFAGX3rI @810（気温）@900（日曜） */
-  season: wentAt("hJ6vFAGX3rI", 810, "2026-11-15", [
+  season: wentAt({ v: "hJ6vFAGX3rI", t: 810, date: "2026-11-15" }, [
     "11月の中旬で、朝は3度ほど、配信で歩いた時間は7度でした。日曜は閉まっている店が多いです。",
   ]),
   /* 4izd3enURM8 @4800（宿代）・jnKVIXn4qQs @1020（25人部屋）@1050（紅茶とお湯） */
-  budget: wentAt("4izd3enURM8", 4800, "2026-11-12", [
+  budget: wentAt({ v: "4izd3enURM8", t: 4800, date: "2026-11-12" }, [
     "ホステルは、連絡して安くしてもらって1,500円ぐらい。屋根裏の25人部屋でしたが、紅茶が飲み放題でお湯も出て、当たりの宿でした。",
   ]),
 } satisfies Record<string, Went>;
