@@ -40,6 +40,7 @@ const CONTROLS = [
   ["hold-any", "hold", "errand", "if (!p) return false;", "if (!p) return true;"],
   ["text-band", "text", "errand", "text: look.what,", 'text: "行き方",'],
   ["text-plot", "text", "errand", 'if (goal.place.startsWith("plot:"))', "if (false)"],
+  ["text-other", "text", "errand", "if (!job?.short || !p ||", "if (true || !p ||"],
   ["order-talk", "order", "aim", "return c.errand ?? c.here ??", "return c.here ?? c.errand ??"],
   ["wait-block", "wait", "goal", "!mine && t && t.trips.length >= t.slots", "false && t"],
   ["wait-edit", "wait", "goal", 'type === "edit" ?', "false ?"],
@@ -49,6 +50,7 @@ const CONTROLS = [
   ["built-word", "built", "built", "n.fresh ?", "true ?"],
   ["isle-route", "isle", "isle", "route: (to) => (errandRef.current ? undefined : routeTo(to, false)),", "route: (to) => routeTo(to, false),"],
   ["isle-side", "isle", "isle", "if (led && claimed?.here && claimed.who)", "if (false && claimed.who)"],
+  ["isle-band", "isle", "isle", "errand: jobBand,", "errand: job,"],
   ["isle-built", "isle", "isle", "go: { place: `plot:${say.ids[0]}` }", ""],
 ];
 const LEGS = ["stay", "hold", "text", "order", "wait", "built", "isle"];
@@ -116,6 +118,14 @@ function check(m, isle) {
 
   const t1 = at(1);
   ok("text", /トマト/.test(t1?.text ?? "") && t1?.title === "デイリー依頼" && t1?.n === "1/3", `帯が、依頼の字と数にならない（${JSON.stringify(t1)}）`);
+  /* 要る食材が1つも実っていないあいだは、道が指すほかの食材を言う（帯「あまいものを拾う」のまま、ボタンが「スパイスを拾う」になった） */
+  const alt = { gather: { points: [{ id: "p9", food: "spice", verb: "pick" }] } };
+  const on9 = { place: "gather", spot: "g:p9", at: [0, 0] };
+  for (const [job, view, n] of [[at(1), { ...pick(1), ...alt }, 2], [m.errandNow4(cook, { ...bag(1), ...alt }), { ...bag(1), ...alt }, 1]]) {
+    const b = m.errandBand4(job, view, on9);
+    ok("text", b?.text === "スパイスを拾う" && b.n === null && b.hint?.includes(`トマトあと${n}つ`), `道が別の食材を指しているのに、帯が要る食材を拾えと言う（${JSON.stringify(b)}）`);
+  }
+  ok("text", m.errandBand4(t1, pick(1), aimed) === t1, "要る食材を指しているのに、帯の字を替える");
   const go = (place) => m.errandNow4({ goal: { place } }, null);
   ok("text", go("recipe")?.text === "レシピ屋へ行く", `行き先の名前を言わない（${go("recipe")?.text}）`);
   const plot = m.PLOTS[0].id;
@@ -147,8 +157,9 @@ function check(m, isle) {
   ok("built", old && !/完成/.test(m.builtLine4(old)) && /布を外せます$/.test(m.builtLine4(old)), "前から建っていた名所を「完成しました」と言う");
 
   const s = strip(isle);
+  ok("isle", s.includes("errand: jobBand,") && /jobBand = useMemo\(\(\) => errandBand4\(job, view, aimed\)/.test(s), "帯が、道の指す食材と違う食材を言う");
   const has = (x) => s.includes(x);
-  ok("isle", has("route: (to) => (errandRef.current ? undefined : routeTo(to, false)),") && has("errand: job,") && has("drop: endErrand,"), "用事のあいだに、物語の層が道を引く・帯が用事を言わない");
+  ok("isle", has("route: (to) => (errandRef.current ? undefined : routeTo(to, false)),") && has("errand: jobBand,") && has("drop: endErrand,"), "用事のあいだに、物語の層が道を引く・帯が用事を言わない");
   ok("isle", has("&& !job?.stay && !job?.mid) endErrand();") && has("errand: jobHere && aimed?.spot ? spotAction(aimed.spot) : null,"), "着いた施設のボタンを先に出さない");
   ok("isle", has("if (led && claimed?.here && claimed.who) return") && has("if (door && place && go && !go.lock) return"), "施設と「話す」の片ほうが、出ないままになる");
   ok("isle", has("if (!clear || !view0 || toast || news.length) return;") && has("go: { place: `plot:${say.ids[0]}` }") && has("goRoute(toast.go);") && has("toast.go ? SAY_GO_MS :") && +/SAY_GO_MS = (\d+)/.exec(s)?.[1] >= 8000, "名所の完成を、行き方つきで知らせない");

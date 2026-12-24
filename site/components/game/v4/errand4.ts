@@ -21,6 +21,7 @@ import { SAY4, shortName4 } from "./say4";
 import { foodName4 } from "./screens/place/look4";
 import { cookOf4 } from "./screens/place/useStoves4";
 import { dailyLook4 } from "./screens/table4";
+import { leadBand, leadHint } from "./story/now";
 
 /** 用事1つ */
 export type Errand4 = {
@@ -43,6 +44,8 @@ export type ErrandNow4 = {
   text: string;
   n: string | null;
   hint: string | null;
+  /** 採集なら、いま要る食材と、あといくつ（`errandBand4`） */
+  short?: readonly [string, number];
 };
 
 /** 持っている数 */
@@ -82,6 +85,7 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
       title: "デイリー依頼",
       text: look.what,
       n: t.need > 1 ? `${t.n}/${t.need}` : null,
+      ...(go.goal.place === "gather" && go.goal.foods?.length ? { short: go.lack ? ([go.lack.food, go.lack.n] as const) : ([go.goal.foods[0], t.need - t.n] as const) } : {}),
       hint: go.lack ? lackLine4(foodName4(go.lack.food, view.travel?.names?.foods), go.lack.n) : askWait4(view, t, now4())?.ready ? "受け取れます" : null,
     };
   }
@@ -98,8 +102,26 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
     title: "行き方",
     text: pickText(view, food),
     n: `${have(view, food)}/${n}`,
+    short: [food, n - have(view, food)],
     hint: short.length > 1 ? `ほかに、${short.slice(1).map(([f]) => foodName4(f, view?.travel?.names?.foods)).join("・")}` : null,
   };
+}
+
+/**
+ * **帯に出す用事。** 要る食材が島に1つも実っていなくて、道が別の食材を指しているあいだは、その食材を言う（採ると、空いた所に実る。
+ * V-D01-3。物語の帯の `leadBand`・`leadHint` と同じ言い方）。前は「あまいものを拾う」のまま、足あとも決めるボタンもスパイスを指した。
+ * @param job 用事の、いま
+ * @param view くらし
+ * @param aimed いまの的
+ * @return 帯に出す用事
+ */
+export function errandBand4(job: ErrandNow4 | null, view: View4 | null, aimed: Aimed4 | null): ErrandNow4 | null {
+  const p = job?.short && aimed?.spot ? view?.gather?.points?.find((x) => `g:${x.id}` === aimed.spot) : null;
+  if (!job?.short || !p || job.goal.foods?.includes(p.food)) return job;
+  const [food, n] = job.short;
+  const name = (f: string) => foodName4(f, view?.travel?.names?.foods);
+  const lead = { food: p.food, verb: p.verb, need: food, any: true };
+  return { ...job, text: leadBand(lead, name), n: null, hint: leadHint(lead, { short: [[food, n]] }, name) };
 }
 
 /** いま引いている的（採集なら、そのポイントの遊び場の鍵） */

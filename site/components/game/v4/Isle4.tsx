@@ -142,7 +142,7 @@ import { useIsleSound } from "./sound/useIsleSound";
 import { landWords4, words4 } from "./words/later4";
 import { goalWay4, SPOT4, wayOf4, type Goal4 } from "./goal4";
 import { builtLine4, builtNews4, readBuilt4, veiledOf4, writeBuilt4 } from "./built4";
-import { errandNow4, holds4, type Aimed4, type Errand4 } from "./errand4";
+import { errandBand4, errandNow4, holds4, type Aimed4, type Errand4 } from "./errand4";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import dynamic from "next/dynamic";
@@ -1331,6 +1331,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     [],
   );
   const job = useMemo(() => (errand ? errandNow4(errand, view) : null), [errand, view]);
+  const jobBand = useMemo(() => errandBand4(job, view, aimed), [job, view, aimed]);
   const posRef = useRef(pos);
   posRef.current = pos;
   /* 指す所が替わったら（1こ拾った・材料がそろった・的の実が無くなった）、道を引き直す。替わっていなければ、歩いている道に触らない */
@@ -1765,7 +1766,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /* 用事のあいだは、物語の層の道を引かない・消さない */
     route: (to) => (errandRef.current ? undefined : routeTo(to, false)),
     routing: errand ? routing4({ id: "errand" }, true) : routing4(route, !!route?.byMenu),
-    errand: job,
+    errand: jobBand,
     drop: endErrand,
     say,
     claim: setClaimed,

@@ -3611,14 +3611,16 @@ async function tutorial(t, goal = "end", floor = undefined) {
     /* 章の待ちのあいだ（手順が無い・名所が建つのを待つ）に、デイリー依頼のために開いた板か */
     const free = !now || bandWaits(s.band) || (t.dailyNow && now === t.dailyNow.step);
     const daily = t.long && free ? (t.dailyNow ?? null) : null;
+    /* 受け取った品の札は、上にかぶっている「持ち物に入れた」を先に押す。札は板の外（`body` の直下。`gotcard4.tsx`）に在るので、物語の
+       手順の板でも同じ（デイリーの板だけにしていて、第4話の荷物で、札の下のボタンを待って落ちた。記録 #437） */
+    const got = s.sheet ? await page.$(`${SEL.got} button.u4-btn`) : null;
+    if (got) {
+      await got.click({ timeout: 3000, force: true }).catch(() => {});
+      await sleep(600);
+      continue;
+    }
     if (s.sheet && daily) {
-      /* 受け取った品の札は、上にかぶっている「受け取った」を先に押す。その依頼が済んでいれば板を閉じて次へ */
-      const got = await page.$(`${SEL.got} button.u4-btn`);
-      if (got) {
-        await got.click({ timeout: 3000, force: true }).catch(() => {});
-        await sleep(600);
-        continue;
-      }
+      /* その依頼が済んでいれば板を閉じて次へ */
       if (me?.daily?.day === daily.day && me.daily.tasks.find((x) => x.id === daily.id)?.done) {
         await op(t, ["close"]);
         continue;
