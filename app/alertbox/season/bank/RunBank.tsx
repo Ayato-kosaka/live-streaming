@@ -459,6 +459,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
           nudge([{ transform: "scale(1, 1)" }, { transform: "scale(0.94, 1.08)", offset: 0.4 }, { transform: "scale(1, 1)" }], 380);
         },
         brush(dir) {
+          if (dir < 0) clearLeft();
           nudge([{ transform: "rotate(0deg)", easing: EASE.out }, { transform: `rotate(${dir * 5}deg)`, offset: 0.4, easing: "ease-in-out" }, { transform: `rotate(${-dir * 3}deg)`, offset: 0.7, easing: "ease-in-out" }, { transform: "rotate(0deg)" }], 900);
         },
       },
@@ -469,16 +470,28 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
 
     /* ---- ハート: ピポの背中から絶え間なく、後ろへぴょんぴょん（赤と桃を交互に。絵の幅は変えず scale で大きさ） ---- */
     let heartNext = 0;
+    /** 飛んでいるハートが左右どちらへ向かっているか（0 = 飛んでいない）と、薄くしているアニメ */
+    const heartGo: number[] = [];
+    const heartFade: (Animation | null)[] = [];
+    /** これからピポが顔を出す左側へ向かっているハートを、先に薄くして消す（ハートはだるまの手前なので、顔に重なる） */
+    const clearLeft = () =>
+      heartRefs.current.forEach((el, i) => {
+        if (el && heartGo[i] < 0) heartFade[i] = m.play(el.firstElementChild, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" });
+      });
     const heartBase = W * HEART.size;
     function burst(n: number) {
       const p = pipo.now();
       const from = { x: p.x - pipo.facing * L.pipoH * 0.34, y: p.y - L.pipoH * 0.52 };
       for (const f of heartFlights(L, from, n, rand, (pipo.facing * -1) as 1 | -1)) {
-        const el = heartRefs.current[heartNext];
+        const i = heartNext;
+        const el = heartRefs.current[i];
         heartNext = (heartNext + 1) % HEART_POOL;
         if (!el) continue;
         const k0 = f.size / heartBase;
         m.after(f.delay, () => {
+          heartFade[i]?.cancel();
+          heartFade[i] = null;
+          heartGo[i] = Math.sign(f.keys[f.keys.length - 1].x - f.keys[0].x);
           el.style.visibility = "visible";
           const a = m.play(
             el,
@@ -490,6 +503,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
             { duration: f.ms, easing: "linear" }
           );
           const done = () => {
+            heartGo[i] = 0;
             el.style.visibility = "hidden";
           };
           if (a) a.finished.then(done, done);
