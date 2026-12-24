@@ -645,6 +645,27 @@
    "added": "2026-12-03"
   },
   {
+   "id": "f199b7362e",
+   "kind": "video",
+   "taken_utc": "2025-07-17T15:05:17+00:00",
+   "taken_local": "2025-07-17 19:05:17",
+   "tz": "+0400",
+   "taken_jst": "2025-07-18 00:05:17",
+   "seconds": 9.267,
+   "w": 1080,
+   "h": 1920,
+   "desc": "白黒の猫が鶏の足にかじりつく",
+   "sha256": "08b31d1ab6479469e76d29d3b0c6771a9f1d394457488c3eeb85d852f1e0afad",
+   "bytes": 9315411,
+   "ext": ".mp4",
+   "sheet": "c0218726461dcbdddf38fa8a5af09888f946290a964a5d18eeed864e5ce7a705",
+   "stream": {
+    "video": null,
+    "note": "配信の外（_0MiXG6Qwsw の終わりから 0:38:47 後・eTs5G-G_4VQ の始まりの 12:49:43 前）"
+   },
+   "added": "2026-12-24"
+  },
+  {
    "id": "fc1a81c48c",
    "kind": "photo",
    "taken_utc": "2026-10-15T16:02:16+00:00",
@@ -1050,8 +1071,11 @@
    "ext": ".mp4",
    "sheet": "cfffe79d2ed5d74ec5289932a479e950c0aef93058d090195e1840d4fad9d1df",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 22:27:29 後）"
+    "video": "YLda-SgcF6k",
+    "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+    "at": "0:40:40",
+    "at_s": 2440,
+    "start_jst": "2026-11-25 22:01"
    },
    "added": "2026-11-26"
   },
@@ -1071,8 +1095,11 @@
    "ext": ".mp4",
    "sheet": "1c73349df7876ab7b4ffa845428f00fe80b5d9ed45dd8e1e4fee9c5b2556f468",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 22:29:36 後）"
+    "video": "YLda-SgcF6k",
+    "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+    "at": "0:42:47",
+    "at_s": 2567,
+    "start_jst": "2026-11-25 22:01"
    },
    "added": "2026-11-26"
   },
@@ -1092,8 +1119,11 @@
    "ext": ".mp4",
    "sheet": "e330103f05d2af53000893526d0c958860541f2751a91287428a1ab5a6c0c147",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 22:35:55 後）"
+    "video": "YLda-SgcF6k",
+    "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+    "at": "0:49:06",
+    "at_s": 2946,
+    "start_jst": "2026-11-25 22:01"
    },
    "added": "2026-11-26"
   },
@@ -1113,8 +1143,11 @@
    "ext": ".mp4",
    "sheet": "d81c5ec403081234e2de29ee7d669502bafdb429c6e0e80bae4a53ee25c5106d",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 23:12:11 後）"
+    "video": "YLda-SgcF6k",
+    "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+    "at": "1:25:22",
+    "at_s": 5122,
+    "start_jst": "2026-11-25 22:01"
    },
    "added": "2026-11-26"
   },
@@ -1134,8 +1167,11 @@
    "ext": ".mp4",
    "sheet": "33e644d9f56d27c57a4c1e7bf9680c65a02ad439a8007981e2e78843f61747a2",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 23:13:21 後）"
+    "video": "YLda-SgcF6k",
+    "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+    "at": "1:26:32",
+    "at_s": 5192,
+    "start_jst": "2026-11-25 22:01"
    },
    "added": "2026-11-26"
   },
@@ -1155,8 +1191,11 @@
    "ext": ".jpg",
    "sheet": "eeb2eea196ea4c00da920febc71ed62a32bc96ee1e22fa1cfd2d877b5ad7be4a",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 46:13:28 後）"
+    "video": "oMPiUcccEJs",
+    "title": "🇷🇴ルーマニアでクッキング配信の準備しよか",
+    "at": "0:26:39",
+    "at_s": 1599,
+    "start_jst": "2026-11-26 22:01"
    },
    "added": "2026-12-03"
   },
@@ -1176,8 +1215,11 @@
    "ext": ".jpg",
    "sheet": "e628c88aeded65d18c6d54b4aa289ece8573ddf6a39cdb089188e7fbfc395637",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 46:13:30 後）"
+    "video": "oMPiUcccEJs",
+    "title": "🇷🇴ルーマニアでクッキング配信の準備しよか",
+    "at": "0:26:41",
+    "at_s": 1601,
+    "start_jst": "2026-11-26 22:01"
    },
    "added": "2026-12-03"
   },
@@ -1197,8 +1239,11 @@
    "ext": ".jpg",
    "sheet": "23462b1c5f0f1f11168690f416ce31a96822dcf7acb341824c3dddacc2ca2995",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 71:37:43 後）"
+    "video": "9znUNPkikBQ",
+    "title": "🇷🇴ルーマニアでクスクスつくります",
+    "at": "1:49:54",
+    "at_s": 6594,
+    "start_jst": "2026-11-27 22:02"
    },
    "added": "2026-12-03"
   },
@@ -1218,8 +1263,11 @@
    "ext": ".jpg",
    "sheet": "5f9f1233049ece814dda76f536e6d0e32fb58b4a6ed317856e877e10bb8a3e42",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 71:56:41 後）"
+    "video": "9znUNPkikBQ",
+    "title": "🇷🇴ルーマニアでクスクスつくります",
+    "at": "2:08:52",
+    "at_s": 7732,
+    "start_jst": "2026-11-27 22:02"
    },
    "added": "2026-12-03"
   },
@@ -1239,8 +1287,11 @@
    "ext": ".jpg",
    "sheet": "d92ba725a4546015798b0dc0a11334b4c804fd87244bcf5f4722edfaf8f1d5b9",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 92:14:26 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "0:27:37",
+    "at_s": 1657,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1260,8 +1311,11 @@
    "ext": ".jpg",
    "sheet": "e5e8c1b048e8a13ca279f88b8d55f5b60735cd0c3ca794b73628f9a7bf686650",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 92:20:53 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "0:34:04",
+    "at_s": 2044,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1281,8 +1335,11 @@
    "ext": ".jpg",
    "sheet": "16014964bbbce0974c1e1247e284b242bad6197388e18ddc6496ff2e75916232",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 92:24:01 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "0:37:12",
+    "at_s": 2232,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1302,8 +1359,11 @@
    "ext": ".jpg",
    "sheet": "a57be93df9b5f05a4be0f97189c6fa815a164d62ec23e2728b6abc9b289fe940",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 96:22:53 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "4:36:04",
+    "at_s": 16564,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1323,8 +1383,11 @@
    "ext": ".jpg",
    "sheet": "aad91dd34f171dcd1e1e439fb3071fa32afa9ba1224d24d4672fda3853c0816d",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 96:27:08 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "4:40:19",
+    "at_s": 16819,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1344,8 +1407,11 @@
    "ext": ".jpg",
    "sheet": "44f79fa73d22cc29f27f5f9d088f0dc6d4c266c1619702e96a2f87a352a1c7df",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 96:29:33 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "4:42:44",
+    "at_s": 16964,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1365,8 +1431,11 @@
    "ext": ".jpg",
    "sheet": "46859bf024e6494c9673a79cbd55accd51cbb42a88dfc7e8207cdc332f626e49",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 96:46:36 後）"
+    "video": "Al2BOIKF7Ns",
+    "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+    "at": "4:59:47",
+    "at_s": 17987,
+    "start_jst": "2026-11-28 20:01"
    },
    "added": "2026-12-03"
   },
@@ -1387,7 +1456,7 @@
    "sheet": "76b5fa6ac1c2674523d656d7b9aa749b31751361affe83bab187614a54333294",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 98:54:17 後）"
+    "note": "配信の外（Al2BOIKF7Ns の終わりから 0:33:44 後・AaHIlPiYMdI の始まりの 19:50:32 前）"
    },
    "added": "2026-12-03"
   },
@@ -1408,7 +1477,7 @@
    "sheet": "a95f792d3756de1842d7b8428577e83af57c953cd148c9b00ee0af6c6a3cf963",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 98:55:59 後）"
+    "note": "配信の外（Al2BOIKF7Ns の終わりから 0:35:26 後・AaHIlPiYMdI の始まりの 19:48:50 前）"
    },
    "added": "2026-12-03"
   },
@@ -1428,8 +1497,11 @@
    "ext": ".jpg",
    "sheet": "f189990423f6acf280f2529350b5396460859a175d9614f34840dad6a1d83273",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:41:52 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:57:03",
+    "at_s": 3423,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1449,8 +1521,11 @@
    "ext": ".mp4",
    "sheet": "06a7b397d67b487cddae163b800ec4ee87ab889d00e1c384a512bb48edda48a3",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:41:58 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:57:09",
+    "at_s": 3429,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1470,8 +1545,11 @@
    "ext": ".mp4",
    "sheet": "ea9b0288c6dc6f150c982992db5bd9548fea66070be2c7787e792a5ff3cf9be9",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:42:33 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:57:44",
+    "at_s": 3464,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1491,8 +1569,11 @@
    "ext": ".mp4",
    "sheet": "f5aa43dd399d2ecf624ae8a4c210c0ad534b1a2870aa06d3ccef5844a6f1e94b",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:43:02 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:58:13",
+    "at_s": 3493,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1512,8 +1593,11 @@
    "ext": ".jpg",
    "sheet": "895d49cba0b09dc421da63461d7bad00cb82ab80c3b753f176471e0131c984fc",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:43:14 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:58:25",
+    "at_s": 3505,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1533,8 +1617,11 @@
    "ext": ".jpg",
    "sheet": "0dbddd7cf622c953f4b7aa4f969c55e64792645ac53ec2934b655a46304cb6a8",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:43:24 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:58:35",
+    "at_s": 3515,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1554,8 +1641,11 @@
    "ext": ".jpg",
    "sheet": "87225bd96a2910a500145557dedf1b7a3966979e7fa7315a4854d03a9aa82953",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:43:33 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:58:44",
+    "at_s": 3524,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1575,8 +1665,11 @@
    "ext": ".mp4",
    "sheet": "b22c0b41da4d249abc38b8f75d8bf0858f79299b2eb28f7a0f0713771d4bf2ad",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:43:35 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "0:58:46",
+    "at_s": 3526,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1596,8 +1689,11 @@
    "ext": ".mp4",
    "sheet": "c27f24ee6ced4429e6f2e5081bd15852deb3bcabfe2ac8fce1874c8b0569024b",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:47:11 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:02:22",
+    "at_s": 3742,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1617,8 +1713,11 @@
    "ext": ".jpg",
    "sheet": "53d044d5ff08eb636df4c1a40ab6af7fce5771e0fb7c2bcf34a61dd47b6cb172",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:47:21 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:02:32",
+    "at_s": 3752,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1638,8 +1737,11 @@
    "ext": ".jpg",
    "sheet": "ba80f92e3b1dcca536cace604dd23e24bf9fed2e8cd6e111ff916c4f523be2af",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:47:30 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:02:41",
+    "at_s": 3761,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1659,8 +1761,11 @@
    "ext": ".mp4",
    "sheet": "b57b4767ae10a94a99644ba3bce3441af2725ce10e8395001c9706bd16aaff37",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:47:32 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:02:43",
+    "at_s": 3763,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1680,8 +1785,11 @@
    "ext": ".mp4",
    "sheet": "407b9f9c278bf1371adc794a3ede15e5329ce3449b5bb02cb62bc02d926b4b21",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:48:54 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:04:05",
+    "at_s": 3845,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1701,8 +1809,11 @@
    "ext": ".jpg",
    "sheet": "e143d15c4b1f15cbcb3ef6b74028695f581177fad38d0f5cf2b9c6895f3822e4",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:53:28 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:08:39",
+    "at_s": 4119,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1722,8 +1833,11 @@
    "ext": ".mp4",
    "sheet": "4537efcf85ebf56a1511814dd70e684aa3c52220db13ea7643b646c6db150386",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:53:32 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:08:43",
+    "at_s": 4123,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1743,8 +1857,11 @@
    "ext": ".jpg",
    "sheet": "66157f711995b79790b133be3356ab34d74a50ff5d47fb1bc4e4c69496698c12",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:54:46 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:09:57",
+    "at_s": 4197,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1764,8 +1881,11 @@
    "ext": ".jpg",
    "sheet": "6fc7c692af8b4cad7fdea80e9744b4937b5ae21ac0148b6a19a8e1f13ddc1fc3",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:57:17 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:12:28",
+    "at_s": 4348,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1785,8 +1905,11 @@
    "ext": ".mp4",
    "sheet": "fc18aa609c7b1bbaf445f39418cbfd86f4490fbbb5c70dab1f7d14e0ce68811f",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:57:44 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:12:55",
+    "at_s": 4375,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1806,8 +1929,11 @@
    "ext": ".mp4",
    "sheet": "64d2b5b2b26fe69c95dcf8663a61c241a44cb995a1045200dca89ae206c10321",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:58:00 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:13:11",
+    "at_s": 4391,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1827,8 +1953,11 @@
    "ext": ".jpg",
    "sheet": "5c6353ad36b9132a8fe6c1f64fc400b440eb59fab1569096cb9e2f9ef3d8ef43",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:58:43 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:13:54",
+    "at_s": 4434,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1848,8 +1977,11 @@
    "ext": ".mp4",
    "sheet": "ada2039a79ffd81461db30d92a79aec36828b0299320fac8c89f1673df912c4d",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 119:58:46 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:13:57",
+    "at_s": 4437,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1869,8 +2001,11 @@
    "ext": ".mp4",
    "sheet": "f9faff3dd40ffef29cae28287c9c7bd71bccce5a1ac69e2e0c65a53a907c0b73",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:03:37 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:18:48",
+    "at_s": 4728,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1890,8 +2025,11 @@
    "ext": ".jpg",
    "sheet": "b2e3b8d1827be790d9810392e02b9d37a224f04ec49057338ae53a57957e47d2",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:03:45 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:18:56",
+    "at_s": 4736,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1911,8 +2049,11 @@
    "ext": ".jpg",
    "sheet": "437069c212fe7a9e3517fd2057862d460d67a780c43e66ab516720ad7a28bc29",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:04:17 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:19:28",
+    "at_s": 4768,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1932,8 +2073,11 @@
    "ext": ".mp4",
    "sheet": "08fcfe0ed6aa2bd9f1ea2c68e23328d52f2af9610a790bd8d0d5b6301cccd3a1",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:04:45 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:19:56",
+    "at_s": 4796,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1953,8 +2097,11 @@
    "ext": ".jpg",
    "sheet": "bf3801084e66168a1ab5d2a6dc681f9341676151e094920be259d970ebc18359",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:04:58 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:20:09",
+    "at_s": 4809,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1974,8 +2121,11 @@
    "ext": ".mp4",
    "sheet": "f66d2106c6ad6df38ce40644f78b97434f782b46651ff5387ff5e4a56260ce67",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:09:32 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:24:43",
+    "at_s": 5083,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -1995,8 +2145,11 @@
    "ext": ".jpg",
    "sheet": "96ca3abd4ead48c0b5647903ab4391e62ea6938508bc541beb9acac97e13b12a",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:09:38 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:24:49",
+    "at_s": 5089,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2016,8 +2169,11 @@
    "ext": ".jpg",
    "sheet": "230d7a74b86676747f7e3482fd8606c57fcd06607475b33d3b0846bd8ff3af8c",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:11:11 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:26:22",
+    "at_s": 5182,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2037,8 +2193,11 @@
    "ext": ".mp4",
    "sheet": "7a05ca31db1ef1a8b07b92bc90f4493a82bd5c36c98e9236bbcf6b566f0816bf",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:11:14 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:26:25",
+    "at_s": 5185,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2058,8 +2217,11 @@
    "ext": ".jpg",
    "sheet": "b822d874a28aa68f4dad19e8be90a4d78b57a4ad1cf3c8cf23887297d57fe2e1",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:13:12 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:28:23",
+    "at_s": 5303,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2079,8 +2241,11 @@
    "ext": ".mp4",
    "sheet": "70d3951aad92954950bfe4b7e7f75f1dc23c828cce2ba05413232c3a8f3cb2c4",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:21:27 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:36:38",
+    "at_s": 5798,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2100,8 +2265,11 @@
    "ext": ".mp4",
    "sheet": "4096302bf48047ce30a005294fb04cbf8a51179d5814210ff3a5141c6151c5b7",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:21:33 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:36:44",
+    "at_s": 5804,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2121,8 +2289,11 @@
    "ext": ".mp4",
    "sheet": "b2afb1283144fbafdb783564316af3aec8559b5f63b041a8ba99ea2435e99adb",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:23:11 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:38:22",
+    "at_s": 5902,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2142,8 +2313,11 @@
    "ext": ".jpg",
    "sheet": "2f49b1598f8448be9eea24e83ced2f6a426fdbaa48b88fc674182104b7e89705",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:24:12 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:39:23",
+    "at_s": 5963,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2163,8 +2337,11 @@
    "ext": ".mp4",
    "sheet": "e8e2dc5596fdecc371e44fa96473690a429b4ca76d15684ce9cf8d94e3a4d837",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:24:15 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:39:26",
+    "at_s": 5966,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2184,8 +2361,11 @@
    "ext": ".mp4",
    "sheet": "774ffa42cdfebc40468d3cafe015bcb28265fe16b456ef043cae694a9193c80e",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:24:26 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "1:39:37",
+    "at_s": 5977,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2205,8 +2385,11 @@
    "ext": ".jpg",
    "sheet": "23c205ac0bdca67b76d18015fa877bce237d87571c8d00b5d12a6389ed6891a7",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:49:37 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "2:04:48",
+    "at_s": 7488,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2226,8 +2409,11 @@
    "ext": ".mp4",
    "sheet": "7b9bbe6387533ea1b0c79af421da4f5ffdb9342db2b1f34170e9add9d0b0f604",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:49:42 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "2:04:53",
+    "at_s": 7493,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2247,8 +2433,11 @@
    "ext": ".jpg",
    "sheet": "c8f953ec50543dc9599cecde063d9161e6cbe23e77d4287edfae42c826c1ea13",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:55:34 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "2:10:45",
+    "at_s": 7845,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2268,8 +2457,11 @@
    "ext": ".mp4",
    "sheet": "e1942a4ce37bb9f31066d5ce72702b02c68e2ab734b6604cf0102f583d2793a5",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 120:55:54 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "2:11:05",
+    "at_s": 7865,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2289,8 +2481,11 @@
    "ext": ".jpg",
    "sheet": "ca54e0ea87737795e31ed8994ab16287363f961a1232be9ebbb33850c9fd3258",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 121:09:59 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "2:25:10",
+    "at_s": 8710,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2310,8 +2505,11 @@
    "ext": ".mp4",
    "sheet": "9544067608f71191b93db8d95a05d38ce188de6dc1a1c711ea975dda3f777c35",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 121:10:03 後）"
+    "video": "AaHIlPiYMdI",
+    "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+    "at": "2:25:14",
+    "at_s": 8714,
+    "start_jst": "2026-11-29 22:59"
    },
    "added": "2026-12-03"
   },
@@ -2332,7 +2530,7 @@
    "sheet": "cec4f532a643278d20598024d587b6baede14630556c5d966cd6d740af4bde96",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 121:29:22 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 0:07:46 後・Cp7W06SyDnU の始まりの 20:18:27 前）"
    },
    "added": "2026-12-03"
   },
@@ -2353,7 +2551,7 @@
    "sheet": "a012d217685ffcc15deded9829e8c2d4e8b5ed356eb4953dda8e9adfe88933d6",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 121:29:30 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 0:07:54 後・Cp7W06SyDnU の始まりの 20:18:19 前）"
    },
    "added": "2026-12-03"
   },
@@ -2374,7 +2572,7 @@
    "sheet": "063f98f38950049653de308d6c94335e8ea7caff9871136322cb3253083b1892",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 121:29:31 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 0:07:55 後・Cp7W06SyDnU の始まりの 20:18:18 前）"
    },
    "added": "2026-12-03"
   },
@@ -2395,7 +2593,7 @@
    "sheet": "f725431b73526863c5f0379258c940b71344f61e0ad899091f4f6fe9614a32b0",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 121:39:48 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 0:18:12 後・Cp7W06SyDnU の始まりの 20:08:01 前）"
    },
    "added": "2026-12-03"
   },
@@ -2416,7 +2614,7 @@
    "sheet": "7c22efe7fccdfcc811291c72d04177aee50c62ec186db3f64aabce99f58d6820",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 124:33:31 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 3:11:55 後・Cp7W06SyDnU の始まりの 17:14:18 前）"
    },
    "added": "2026-12-03"
   },
@@ -2437,7 +2635,7 @@
    "sheet": "68d702f4ce1c6f23d977ab8c72be4b85bcd590c99c2f199af2d9f59e18cfb21c",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 124:33:48 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 3:12:12 後・Cp7W06SyDnU の始まりの 17:14:01 前）"
    },
    "added": "2026-12-03"
   },
@@ -2458,7 +2656,7 @@
    "sheet": "8d441b1ab9b622aac6cb5b0f49dddb346622436cd41653bbe8b9879abc59b450",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 124:33:51 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 3:12:15 後・Cp7W06SyDnU の始まりの 17:13:58 前）"
    },
    "added": "2026-12-03"
   },
@@ -2479,7 +2677,7 @@
    "sheet": "ab5e2bb5e3683f2cd8a45a71faa09726164b54a41f92d407e61061578a099b88",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 124:40:37 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 3:19:01 後・Cp7W06SyDnU の始まりの 17:07:12 前）"
    },
    "added": "2026-12-03"
   },
@@ -2500,7 +2698,7 @@
    "sheet": "884059b851c86d1ed010e84140fe0905606c41805efec7d97482231f93eabb4f",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 125:35:24 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 4:13:48 後・Cp7W06SyDnU の始まりの 16:12:25 前）"
    },
    "added": "2026-12-03"
   },
@@ -2521,7 +2719,7 @@
    "sheet": "8123cf6af642c02ea2c0f08162a28bfda8dd771721fca6cac790986e96655d8b",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 125:36:48 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 4:15:12 後・Cp7W06SyDnU の始まりの 16:11:01 前）"
    },
    "added": "2026-12-03"
   },
@@ -2542,7 +2740,7 @@
    "sheet": "fea7c1b6d0eb27d083190d4a2895810a0b6b06a3cb136b00a3400912b6033c2c",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 126:19:25 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 4:57:49 後・Cp7W06SyDnU の始まりの 15:28:24 前）"
    },
    "added": "2026-12-03"
   },
@@ -2563,7 +2761,7 @@
    "sheet": "ac370831e918e233b382f5d2de154131eae2d974149734dcd3aeced2333d0511",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 127:08:16 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 5:46:40 後・Cp7W06SyDnU の始まりの 14:39:33 前）"
    },
    "added": "2026-12-03"
   },
@@ -2584,7 +2782,7 @@
    "sheet": "e79caa4c0f75bfdb3a5acc6e09c01b632b5be4b2294bd0f63b6ec4272f13fb95",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:02:30 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 6:40:54 後・Cp7W06SyDnU の始まりの 13:45:19 前）"
    },
    "added": "2026-12-03"
   },
@@ -2605,7 +2803,7 @@
    "sheet": "57e46ffe71394502cec2bdec81be7910ce2a120752f9debdf353e2ef94d98b3e",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:10:50 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 6:49:14 後・Cp7W06SyDnU の始まりの 13:36:59 前）"
    },
    "added": "2026-12-03"
   },
@@ -2626,7 +2824,7 @@
    "sheet": "9935a3364c19a7cdd85c301aabf52ed7e29443d9b85ae1baa2f041ca958d3b7a",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:11:28 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 6:49:52 後・Cp7W06SyDnU の始まりの 13:36:21 前）"
    },
    "added": "2026-12-03"
   },
@@ -2647,7 +2845,7 @@
    "sheet": "3cf0a6aeaea170bfdda217ffdd35a4039287f9a416975be549c9e33708deac80",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:11:59 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 6:50:23 後・Cp7W06SyDnU の始まりの 13:35:50 前）"
    },
    "added": "2026-12-03"
   },
@@ -2668,7 +2866,7 @@
    "sheet": "accdd658e4d034f38f59f7b0aac56ac8aa850ddbe947bf3e86962916c8524d56",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:11:59 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 6:50:23 後・Cp7W06SyDnU の始まりの 13:35:50 前）"
    },
    "added": "2026-12-03"
   },
@@ -2689,7 +2887,7 @@
    "sheet": "8e53c7f7bd85aec49150d6b3aa8be6b15156b7e34ba742a35856116060629eb1",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:30:36 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 7:09:00 後・Cp7W06SyDnU の始まりの 13:17:13 前）"
    },
    "added": "2026-12-03"
   },
@@ -2710,7 +2908,7 @@
    "sheet": "d6247cfb59bed28986a7a50afc51782600ca792afb1bec9358aac19a13d74a7f",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:31:22 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 7:09:46 後・Cp7W06SyDnU の始まりの 13:16:27 前）"
    },
    "added": "2026-12-03"
   },
@@ -2731,7 +2929,7 @@
    "sheet": "8468e1b5b006e508c7116605e25cc4f2856f1e71fe985609f42620d8db214304",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:33:22 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 7:11:46 後・Cp7W06SyDnU の始まりの 13:14:27 前）"
    },
    "added": "2026-12-03"
   },
@@ -2752,7 +2950,7 @@
    "sheet": "d8da5ae83de4971265de3e405b00b0c08e9271dc62f08fd756429e4f66fad6f9",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:33:39 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 7:12:03 後・Cp7W06SyDnU の始まりの 13:14:10 前）"
    },
    "added": "2026-12-03"
   },
@@ -2773,7 +2971,7 @@
    "sheet": "36a6a62b31fe016f92522db47856cb4afe528ab13183060e1e6390ca383203c3",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:33:39 後）"
+    "note": "配信の外（AaHIlPiYMdI の終わりから 7:12:03 後・Cp7W06SyDnU の始まりの 13:14:10 前）"
    },
    "added": "2026-12-03"
   },
@@ -2793,8 +2991,11 @@
    "ext": ".mp4",
    "sheet": "ac2178fd0ebfe2c4974089422d32ab5d77528a5c5d33bed7d835041feb2d06c8",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:10:30 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:22:41",
+    "at_s": 1361,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2814,8 +3015,11 @@
    "ext": ".mp4",
    "sheet": "a581983153f3976d6169a5aa28d9975bab58bee3ebf4fceb03239ff4a9678f5a",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:10:59 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:23:10",
+    "at_s": 1390,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2835,8 +3039,11 @@
    "ext": ".mp4",
    "sheet": "e2096b58163419a23b660420b1497ce05aae3847c75339a9983c4b54819bae32",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:13:04 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:25:15",
+    "at_s": 1515,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2856,8 +3063,11 @@
    "ext": ".jpg",
    "sheet": "1266a8e2374e27b26cf3083d703d8c788508ef1fb0803ad78ed969756bc203b8",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:13:11 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:25:22",
+    "at_s": 1522,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2877,8 +3087,11 @@
    "ext": ".mp4",
    "sheet": "85b0cc22007708c4bb9a1cd7b8d3751f1b21082a2c1778c8c6008d0d02ea76c0",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:14:40 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:26:51",
+    "at_s": 1611,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2898,8 +3111,11 @@
    "ext": ".jpg",
    "sheet": "b1f0003013a491da8d138f2ad4548c3cebd7a9e07c0c059f63283da052d3f4c5",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:22:45 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:34:56",
+    "at_s": 2096,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2919,8 +3135,11 @@
    "ext": ".jpg",
    "sheet": "ef857409063ecade7d22ab38ab71eeda180cb71d0d1afe1cfa68661cbeb2dcaa",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:22:52 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:35:03",
+    "at_s": 2103,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2940,8 +3159,11 @@
    "ext": ".mp4",
    "sheet": "9812124b8ad67cc42f6f1ece997419a9a7d793f906e4667fa45e1d209b9df63c",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:22:55 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:35:06",
+    "at_s": 2106,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2961,8 +3183,11 @@
    "ext": ".mp4",
    "sheet": "cd060f3ffb9b661fc42e9fb2ded22ecdd099b2b561f5a3cb0b1e69586e1bc8c7",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 142:23:05 後）"
+    "video": "Cp7W06SyDnU",
+    "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+    "at": "0:35:16",
+    "at_s": 2116,
+    "start_jst": "2026-11-30 22:02"
    },
    "added": "2026-12-03"
   },
@@ -2983,7 +3208,7 @@
    "sheet": "692f4dc2207202f84bae9c3da5d844b812b6b5c6163b5bbc85c8a8c8f00fab55",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 148:43:14 後）"
+    "note": "配信の外（Cp7W06SyDnU の終わりから 4:43:55 後・MozFyJWAoBs の始まりの 16:41:35 前）"
    },
    "added": "2026-12-03"
   },
@@ -3004,7 +3229,7 @@
    "sheet": "79c293e6cf2f38eb8ad2fff7034a1a244a74f89bf5c66911cb68a1f931473658",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 164:48:10 後）"
+    "note": "配信の外（Cp7W06SyDnU の終わりから 20:48:51 後・MozFyJWAoBs の始まりの 0:36:39 前）"
    },
    "added": "2026-12-03"
   },
@@ -3025,7 +3250,7 @@
    "sheet": "e2e822d4b213e8b514f5b97ab156a096e41a378ab80227f219c7a2b79fcf0c4a",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:21:30 後）"
+    "note": "配信の外（Cp7W06SyDnU の終わりから 21:22:11 後・MozFyJWAoBs の始まりの 0:03:19 前）"
    },
    "added": "2026-12-03"
   },
@@ -3046,7 +3271,7 @@
    "sheet": "19f63f3abcff19da12bdb015b58994e59d922ca216f2af00a7e626e956b607cc",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:21:34 後）"
+    "note": "配信の外（Cp7W06SyDnU の終わりから 21:22:15 後・MozFyJWAoBs の始まりの 0:03:15 前）"
    },
    "added": "2026-12-03"
   },
@@ -3067,7 +3292,7 @@
    "sheet": "4f81290ce14870ac0d54ed34e51ca2b2c0a81c94f6f0671db5a69446b08fd863",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:23:13 後）"
+    "note": "配信の外（Cp7W06SyDnU の終わりから 21:23:54 後・MozFyJWAoBs の始まりの 0:01:36 前）"
    },
    "added": "2026-12-03"
   },
@@ -3087,8 +3312,11 @@
    "ext": ".jpg",
    "sheet": "d18da56e9ff72622999b90aa48768db39cf5d1a421743418f9a34cc00d23f685",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:31:30 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:06:41",
+    "at_s": 401,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3108,8 +3336,11 @@
    "ext": ".mp4",
    "sheet": "4e1184dcce630aa6fb7ca41d3b7cac1962f54973b87ccee0f5bf7b487132ea89",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:31:33 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:06:44",
+    "at_s": 404,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3129,8 +3360,11 @@
    "ext": ".jpg",
    "sheet": "4346dd8a1b74d485eef70f400fa859d13dbb60bbe70c226617c07b4fdd126d04",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:32:46 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:07:57",
+    "at_s": 477,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3150,8 +3384,11 @@
    "ext": ".mp4",
    "sheet": "f248d562583fd08938f84a1eb66431b95b37bbbadeea69cc535ca48a5829bfc2",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:32:48 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:07:59",
+    "at_s": 479,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3171,8 +3408,11 @@
    "ext": ".mp4",
    "sheet": "979a74bfa270e89dc1c091e2df490d596bf83a14921c824b67a29f63099609ab",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:33:52 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:09:03",
+    "at_s": 543,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3192,8 +3432,11 @@
    "ext": ".jpg",
    "sheet": "b351f1b42c8748a3f641aafdc362d2b03fc7e94a7eb829421d98a237de997228",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:33:55 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:09:06",
+    "at_s": 546,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3213,8 +3456,11 @@
    "ext": ".jpg",
    "sheet": "d26c382d7a82f9d505e23d8ef5c315b6655e44d3ed0b2e6d2a13f1b3c3874811",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:33:56 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:09:07",
+    "at_s": 547,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3234,8 +3480,11 @@
    "ext": ".mp4",
    "sheet": "016397869f96e4b4da495a9063094732e15683ba2a78bb05b7c864c7d292152e",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:37:40 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:12:51",
+    "at_s": 771,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3255,8 +3504,11 @@
    "ext": ".mp4",
    "sheet": "60f7a306b0518247e3afa97ba41a2e8369507a01439b70055eac680329d69b76",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:46:43 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:21:54",
+    "at_s": 1314,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3276,8 +3528,11 @@
    "ext": ".mp4",
    "sheet": "78c8d3eed520ed92b64817bd3b864ae9dfa136a891ff1836f16512098dec0715",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:53:51 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:29:02",
+    "at_s": 1742,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3297,8 +3552,11 @@
    "ext": ".jpg",
    "sheet": "dec6a1aaa1b2a12289d853158dd17b95df4e54bca39bd3aaa0a8e9b075af44be",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 165:54:02 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "0:29:13",
+    "at_s": 1753,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3318,8 +3576,11 @@
    "ext": ".jpg",
    "sheet": "a6f40da424493c95eeca407d70d6abf9ac020728fde2c2a3c04030683f63db45",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 166:25:42 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "1:00:53",
+    "at_s": 3653,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3339,8 +3600,11 @@
    "ext": ".mp4",
    "sheet": "dd4d67dde04db4c7057fda900e7abbb253b1b950bff0634920254530cb6f5aae",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 166:25:45 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "1:00:56",
+    "at_s": 3656,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3360,8 +3624,11 @@
    "ext": ".mp4",
    "sheet": "6674d7efcad74ecb45f6a6bb6ed1d6e28e6ad794ff8136e6494b072459358877",
    "stream": {
-    "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 167:23:56 後）"
+    "video": "MozFyJWAoBs",
+    "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+    "at": "1:59:07",
+    "at_s": 7147,
+    "start_jst": "2026-12-01 21:39"
    },
    "added": "2026-12-03"
   },
@@ -3382,7 +3649,7 @@
    "sheet": "8941382eb54f90773ac469cac95e723ae3cddc9e62207444ac3dec9740aa40a2",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 170:17:44 後）"
+    "note": "配信の外（MozFyJWAoBs の終わりから 2:21:55 後・sM7InNg3vA0 の始まりの 19:25:05 前）"
    },
    "added": "2026-12-03"
   },
@@ -3403,7 +3670,7 @@
    "sheet": "1d9f32ec91d5a9e9aa6d0bb8d76f73299a9c74ff105dba9c20b025fb4db51ffa",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 170:17:46 後）"
+    "note": "配信の外（MozFyJWAoBs の終わりから 2:21:57 後・sM7InNg3vA0 の始まりの 19:25:03 前）"
    },
    "added": "2026-12-03"
   },
@@ -3424,7 +3691,7 @@
    "sheet": "aed0da906d1db3686dd638a29004e94d5912c39094f6d7db551171578b44f591",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 170:17:48 後）"
+    "note": "配信の外（MozFyJWAoBs の終わりから 2:21:59 後・sM7InNg3vA0 の始まりの 19:25:01 前）"
    },
    "added": "2026-12-03"
   },
@@ -3445,7 +3712,7 @@
    "sheet": "6c851da08547058eaa2e4ce04afd654567c83f3c450bfe9ae58fcab1923cd706",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 187:40:19 後）"
+    "note": "配信の外（MozFyJWAoBs の終わりから 19:44:30 後・sM7InNg3vA0 の始まりの 2:02:30 前）"
    },
    "added": "2026-12-03"
   },
@@ -3466,9 +3733,33 @@
    "sheet": "7553a5c00a08ea56887ada789dd64aee6548531c02459aa4a7b74a418221f36b",
    "stream": {
     "video": null,
-    "note": "配信の外（vXYYLJy1Uyc の終わりから 196:00:22 後）"
+    "note": "配信の外（sM7InNg3vA0 の終わりから 4:08:03 後・PVvrm5ddR3M の始まりの 17:47:27 前）"
    },
    "added": "2026-12-03"
+  },
+  {
+   "id": "f74dd1aa3c",
+   "kind": "video",
+   "taken_utc": "2026-12-15T13:43:54+00:00",
+   "taken_local": "2026-12-15 14:43:54",
+   "tz": "+0100",
+   "taken_jst": "2026-12-15 22:43:54",
+   "seconds": 3.933,
+   "w": 1080,
+   "h": 1920,
+   "desc": "ゴミ箱のふちに座る丸い猫に寄って引く",
+   "sha256": "074296c6c7f02a9508dbafcdce8cf1c704aa6aa8112a75883a7383bdf5b86006",
+   "bytes": 2454281,
+   "ext": ".mp4",
+   "sheet": "62635a6f6e189ee1d4dd134bb31d010d93919bfb9d9ad6ed715d33d3e173ca67",
+   "stream": {
+    "video": "z7W0-qxdShQ",
+    "title": "🇭🇷クロアチアのスプリットの丘に登って街を見下ろしたい",
+    "at": "0:42:54",
+    "at_s": 2574,
+    "start_jst": "2026-12-15 22:01"
+   },
+   "added": "2026-12-24"
   }
  ],
  "streams": {
@@ -3484,6 +3775,116 @@
    ],
    "sheet": "f28f1cafe0d97513f23edf27a3220bf3e8e48ccaa9aa6cc24ba9f9f0e19fb3a7"
   },
+  "9znUNPkikBQ": {
+   "title": "🇷🇴ルーマニアでクスクスつくります",
+   "start_jst": "2026-11-27 22:02",
+   "seconds": 8280,
+   "ids": [
+    "faf58f1d5a",
+    "f08710e052"
+   ]
+  },
+  "AaHIlPiYMdI": {
+   "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+   "start_jst": "2026-11-29 22:59",
+   "seconds": 9407,
+   "ids": [
+    "f9547fba43",
+    "fd7b08fb44",
+    "f2e3acee96",
+    "f8010876fb",
+    "fcc8830dc8",
+    "f5b1061e67",
+    "fbd0277dc3",
+    "f9d346497e",
+    "f933be0a73",
+    "f8cf2326e7",
+    "fab849c194",
+    "f6f605b166",
+    "fd308f1ccb",
+    "f0cbfd2eda",
+    "f26960ef27",
+    "f68d8796a0",
+    "fd17dc3fba",
+    "f898524a14",
+    "fd23c2afaf",
+    "f24c9898d3",
+    "f2371525f0",
+    "fb0d1e36f4",
+    "f2b333d2d2",
+    "f677e969e4",
+    "fed2bd778c",
+    "fbbfb09a8f",
+    "faf03b365c",
+    "fe2d4a4c25",
+    "f7b8049d55",
+    "fee6ecdda2",
+    "fd84641078",
+    "f7246446c6",
+    "fa677ea944",
+    "fcee8b1722",
+    "f368636d65",
+    "fd749e8f48",
+    "fc9b7da3f3",
+    "f561710a7f",
+    "fa34d5cb3e",
+    "f7f584739d",
+    "f8f8a570b5",
+    "f0465f6dd1",
+    "ffad3eab4b"
+   ]
+  },
+  "Al2BOIKF7Ns": {
+   "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+   "start_jst": "2026-11-28 20:01",
+   "seconds": 23624,
+   "ids": [
+    "f28d8f76c4",
+    "f6bc707058",
+    "fc7ed631c4",
+    "fa3c893b40",
+    "f5c27c696a",
+    "fd9db98202",
+    "fe15a05f0b"
+   ]
+  },
+  "Cp7W06SyDnU": {
+   "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+   "start_jst": "2026-11-30 22:02",
+   "seconds": 7890,
+   "ids": [
+    "fb902d6763",
+    "f68383692e",
+    "f9d8c6c962",
+    "f78ce03489",
+    "f31ff4f398",
+    "f62b935b5d",
+    "f62067020c",
+    "f5329a8d3a",
+    "f611a8bc23"
+   ]
+  },
+  "MozFyJWAoBs": {
+   "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+   "start_jst": "2026-12-01 21:39",
+   "seconds": 9060,
+   "ids": [
+    "ff778d36e0",
+    "fed0c72cda",
+    "fa95b1e028",
+    "f5b5df7912",
+    "fdd23854d5",
+    "f2c255f43d",
+    "f34e9e7c14",
+    "f0667885a0",
+    "f428aae7f2",
+    "f2f0bdeace",
+    "f3e2b7cf2a",
+    "fae2850d7b",
+    "f50236e379",
+    "ff14f7819f"
+   ]
+  },
   "WJ8KEi1V-no": {
    "title": "【緊急】北マケドニアの夕日が美しすぎます",
    "start_jst": "2026-10-16 01:06",
@@ -3491,6 +3892,27 @@
    "ids": [
     "fe60b8b81b",
     "fe2fef3597"
+   ]
+  },
+  "YLda-SgcF6k": {
+   "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+   "start_jst": "2026-11-25 22:01",
+   "seconds": 5856,
+   "ids": [
+    "f6db54cbd8",
+    "fda1ae107b",
+    "fe2d70c4b4",
+    "f65bd667f4",
+    "f1ae9e4841"
+   ]
+  },
+  "oMPiUcccEJs": {
+   "title": "🇷🇴ルーマニアでクッキング配信の準備しよか",
+   "start_jst": "2026-11-26 22:01",
+   "seconds": 8100,
+   "ids": [
+    "f5f93e5436",
+    "ff12112a10"
    ]
   },
   "tr_YBmyLGUc": {
@@ -3519,10 +3941,18 @@
    "start_jst": "2025-05-11 00:30",
    "seconds": 3582,
    "ids": [
-    "fbeef16387",
-    "fea560b5ac",
     "f65d91d185",
-    "f3204d933b"
+    "fbeef16387",
+    "f3204d933b",
+    "fea560b5ac"
+   ]
+  },
+  "z7W0-qxdShQ": {
+   "title": "🇭🇷クロアチアのスプリットの丘に登って街を見下ろしたい",
+   "start_jst": "2026-12-15 22:01",
+   "seconds": 9030,
+   "ids": [
+    "f74dd1aa3c"
    ]
   }
  }
