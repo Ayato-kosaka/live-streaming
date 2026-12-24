@@ -26,7 +26,7 @@ import Phrase from "@/components/ui/Phrase";
 export function SignInNote() {
   return (
     <p className="signin-note">
-      <Phrase parts={["開いた画面で、", "配信にコメントしている", "アカウントを選んでね。", "はじめてなら、", "「YouTube」の行に", "チェックを入れてね。"]} />
+      <Phrase parts={["開いた画面で、", "配信に", "コメントしている", "アカウントを", "選んでね。", "はじめてなら、", "「YouTube」の行に", "チェックを入れてね。"]} />
     </p>
   );
 }
