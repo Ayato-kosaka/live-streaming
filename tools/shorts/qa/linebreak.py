@@ -413,7 +413,7 @@ def plan_items(plan: dict) -> list[dict]:
         src = t.get("src") or "\n".join(rows)
         out.append({"kind": "題の札" if t.get("look") == "card" else "タイトル", "src": src,
                     "lines": t.get("drawn") or rows, "from": t.get("from", 0), "legacy": "drawn" not in t
-                    and t.get("look") == "card"})
+                    and t.get("look") == "card", "manual": t.get("manual_breaks")})
     for n in plan.get("notes") or []:
         out.append({"kind": "注", "src": n.get("text", ""), "lines": n.get("lines") or [n.get("text", "")],
                     "from": n.get("from", 0), "legacy": "lines" not in n})
