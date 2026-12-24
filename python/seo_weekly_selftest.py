@@ -62,7 +62,7 @@ class Fake:
         dims, kind = body.get("dimensions") or [], body.get("type", "web")
         o = self.origin
         if not dims:
-            return [{"clicks": 1, "impressions": 10, "position": 11.0}] if week != "prev" else []
+            return [{"clicks": 3 if week == "d28" else 1, "impressions": 10, "position": 11.0}] if week != "prev" else []
         if dims == ["query"] and kind == "web":
             if week == "now":
                 return [
@@ -73,6 +73,17 @@ class Fake:
                 ]
             return [{"keys": ["ソフィア 観光 マップ"], "clicks": 0, "impressions": 1, "position": 30.0}]
         if dims == ["page"]:
+            if body["startDate"] == "2026-12-12":  # 基準の週（`baseline`）
+                return [{"keys": [f"{o}/travel/bulgaria/sofia"], "clicks": 0, "impressions": 7, "position": 9.0},
+                        {"keys": [f"{o}/gone"], "clicks": 0, "impressions": 4, "position": 9.0}]
+            if "newpage" in self.mode and week != "d28":
+                n = {"now": (3, 90, 40, 6), "prev": (2, 0, 30, 5)}[week]
+                return [{"keys": [f"{o}{p}"], "clicks": c, "impressions": i, "position": 10.0} for p, i, c in (
+                    ("/travel/bulgaria/sofia", n[0], 0), ("/travel/new", n[1], 1),
+                    ("/travel/bulgaria/sofia/xmas", n[2], 0), ("/kitchen", n[3], 0)) if i]
+            if week == "d28":
+                return [{"keys": [f"{o}/travel/bulgaria/sofia"], "clicks": 0, "impressions": 5, "position": 9.0},
+                        {"keys": [f"{o}/travel/new"], "clicks": 1, "impressions": 4, "position": 9.0}]
             if week == "now":
                 return [
                     {"keys": [f"{o}/travel/bulgaria/sofia"], "clicks": 0, "impressions": 2, "position": 9.0},
@@ -121,12 +132,25 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
                 locs = "".join(f"<url><loc>{fake.origin}{x}</loc></url>"
                                for x in ("", "/travel", "/travel/bulgaria", "/travel/bulgaria/sofia"))
                 return self._send(200, f'<?xml version="1.0"?><urlset>{locs}</urlset>', "application/xml")
+            page = {"/travel/bulgaria/sofia": "2026-10-12", "/travel/new": "2026-11-05",
+                    "/travel/bulgaria/sofia/xmas": "2026-10-01", "/kitchen": ""}.get(p)
+            if page is not None:
+                if "page500" in fake.mode and p == "/travel/bulgaria/sofia":
+                    return self._send(500, "x", "text/html")
+                return self._send(200, f'<script>{{"datePublished":"{page}"}}</script>' if page else "<p>",
+                                  "text/html")
             if p.endswith("/sitemaps"):
                 return self._send(200, {"sitemap": [{"path": f"{fake.origin}/sitemap.xml",
                                                       "lastDownloaded": "2026-11-18T03:00:00Z", "errors": "0",
                                                       "warnings": "0", "contents": [{"submitted": "4"}]}]})
             if "/issues/1262/comments" in p:
+                if "issue500" in fake.mode:
+                    return self._send(500, {"message": "no"})
                 more = [{"body": "## 2026-11-17 Act（直した）"}] if "acted" in fake.mode else []
+                if "judged" in fake.mode:
+                    more.append({"body": "本文\n### 判定 2026-11-10（続ける）"})
+                if "judgetext" in fake.mode:
+                    more.append({"body": "判定 2026-11-10 は来週書く"})
                 return self._send(200, [{"created_at": "2026-11-16T00:00:00Z", "body": 'x\n<!-- seo-weekly v1 {"indexed": 1, "inspected": 4, "end": "2026-11-08"} -->'}] + more)
             return self._send(404, {"error": {"message": "no"}})
 
@@ -178,6 +202,10 @@ def load(base: str):
             except m.Unread:
                 return []
         m.Console.query = swallow
+    if brk == "age":
+        m.OLD_DAYS = -999
+    if brk == "judge":
+        m.judge_section = lambda *a: ([], [])
     if brk == "frag":
         m.norm_path = lambda url, origin: (urlsplit(url).path or "/") + (("#" + urlsplit(url).fragment) if urlsplit(url).fragment else "")
     return m
@@ -187,6 +215,7 @@ def run(m, fake: Fake, args: list[str], token: str = "tok", env: dict | None = N
     tmp = Path(tempfile.mkdtemp())
     cfg = json.loads((HERE / "data" / "seo_targets.json").read_text(encoding="utf-8"))
     cfg["origin"] = fake.origin
+    cfg["judge"] = [{"on": "2026-11-10", "what": "続けるか", "line": "20位"}, {"on": "2026-12-01", "what": "次", "line": "10位"}]
     (tmp / "t.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
     os.environ["SEO_WEEKLY_FAKE_TOKEN"] = token
     os.environ["GITHUB_TOKEN"] = "gh"
@@ -228,6 +257,36 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     fake.mode = {"acted"}
     _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
     leg("Actあり", "次の手（Act）が書かれていない" not in out, "Act を書いた週にも、無いと書いた")
+
+    # 先に決めた判定の日。過ぎたら、見出しに書かれるまで毎週出る
+    late = "- 2026-11-10 の判定が書かれていない"
+    fake.mode = set()
+    _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("判定が無い", late in out and "あと13日" in out and "- 2026-12-01" not in out, "過ぎた判定日が要対応に出ないか、先の日まで出た")
+    fake.mode = {"judgetext"}
+    _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("本文に日付だけ", late in out, "見出しでない字を、判定を書いたと数えた")
+    fake.mode = {"judged"}
+    _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("判定を書いた", late not in out and "| 書いた |" in out, "書いた判定を、書いていないと言った")
+    fake.mode = {"issue500"}
+    code, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("issue が読めない", late not in out and "書いたか読めなかった" in out and code == 1, f"読めない issue から、書いていないと言った（{code}）")
+
+    # 公開からの長さ。足した面の 90 を「前から在る面が伸びた」に混ぜない
+    fake.mode = {"newpage"}
+    _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    def line(head: str) -> str:
+        return next((ln for ln in out.splitlines() if ln.startswith(head)), "")
+    leg("4週以上", line("| **公開から4週以上**（10/12 まで").startswith("| **公開から4週以上**（10/12 までに公開） | 1 | 3（前週 2） |")
+        and line("| **公開から4週以上**").endswith("| 7 |"), line("| **公開から4週以上**"))
+    leg("4週未満", "| 1 | 90（前週 —） | 1（前週 —） |" in line("| 公開から4週未満 |"), line("| 公開から4週未満"))
+    leg("季節の面", "| 1 | 40（前週 30） |" in line("| 季節の面"), line("| 季節の面"))
+    leg("公開日なし", "| 2 | 6（前週 5） |" in line("| 公開日の書いていない面"), line("| 公開日の書いていない面"))
+    leg("クリックの面", "| `/travel/new` | 1 | 1 | 4 |" in out and "28日 2回" in out, "クリックの面の表か、どの面か分からない分が違う")
+    fake.mode = {"page500"}
+    code, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("面が読めない", code == 1 and "公開日: 1面 読めなかった" in out and "| 読めなかった面 | 1 |" in out, f"終了コード {code}")
 
     # 名前の検索（0節）。本物の検索結果は引かない
     cfg = {"origin": "https://a.example", "brand": {"queries": ["名"], "old": "old.example"}}
@@ -296,7 +355,8 @@ def main() -> int:
     brk = os.environ.get("BREAK")
     if brk:
         # 対照: 外した守りに対応する足が落ちていれば「見張りは効いている」
-        want = {"norm": "束ねる", "zero": "行なし", "swallow": "読めない", "frag": "錨"}[brk]
+        want = {"norm": "束ねる", "zero": "行なし", "swallow": "読めない", "frag": "錨", "age": "4週未満",
+                "judge": "判定が無い"}[brk]
         print(f"\n対照 BREAK={brk}: 「{want}」が" + ("落ちた（見張りは効いている）" if want in bad else "**落ちなかった**"))
         return 0 if want in bad else 1
     if bad:
@@ -305,14 +365,14 @@ def main() -> int:
     # 対照を子で回す（守りを外すと、その足が落ちること）
     import subprocess
     fails = []
-    for b in ("norm", "zero", "swallow", "frag"):
+    for b in ("norm", "zero", "swallow", "frag", "age", "judge"):
         r = subprocess.run([sys.executable, __file__], env={**os.environ, "BREAK": b}, capture_output=True, text=True)
         if r.returncode != 0:
             fails.append(b)
     if fails:
         print(f"\n対照で落ちなかった: {', '.join(fails)}（見張りが空回りしている）")
         return 1
-    print(f"\n{len(res)}本とも通った。対照4つは、それぞれ外した守りの足が落ちた")
+    print(f"\n{len(res)}本とも通った。対照6つは、それぞれ外した守りの足が落ちた")
     return 0
 
 

@@ -18,7 +18,7 @@
 
 | 節 | API | 中身 |
 | --- | --- | --- |
-| 島ぜんたい | searchAnalytics（次元なし） | この週・前週・28日の クリック／表示／平均順位 |
+| 島ぜんたい | searchAnalytics（次元なし・`page`）＋ 本番の面の `datePublished` | この週・前週・28日の クリック／表示／平均順位。**公開から4週以上の面だけの数**・クリックのあった面・先に決めた判定の日 |
 | 狙う語 | searchAnalytics（`query`） | 狙う語ごと（言い換えは束ねる）の 表示・クリック・平均順位（前週比） |
 | 面ごと | searchAnalytics（`page`）＋ URL 検査 | 決めた面の 表示・クリック・順位と、Google の台帳での状態 |
 | 画像検索 | searchAnalytics（`type: image`） | 画像検索ぜんたいと、「見どころマップ」を含む語・地図の語 |
@@ -93,6 +93,8 @@ INSPECT_WORKERS = 4
 # 名前の検索（0節）を1語につき何回引くか。同じ語でも、出る回と出ない回がある（2026-12-23、PC で3回中1回だけ1位・
 # 2回は圏外）。1回だけ引くと、たまたま出た週に「出ている」と書いてしまう
 BRAND_TRIES = 3
+# 「前から在る面」と呼ぶ、公開からの日数（`docs/seo.md` 3章の4週の線と同じ）
+OLD_DAYS = 28
 BRAND_PAUSE = 6
 # 理由の字は長いと表が崩れる。API の返事には鍵は入らない（入るのはサービスアカウントの名前まで）
 WHY_MAX = 140
@@ -332,27 +334,34 @@ def inspect_word(st: dict) -> str:
     return v + (f"（{'・'.join(bits)}）" if bits else "")
 
 
-def read_prev(issue: int, repo: str, gh_token: str | None) -> dict | None:
-    """前の週のコメントの印（JSON）。無い・読めないなら None（前週比を「—」にする）"""
+def comments(issue: int, repo: str, gh_token: str | None) -> list[dict] | None:
+    """issue のコメントぜんぶ（古い順）。**途中で読めなくなったら None**（欠けた一覧から「書かれていない」と言わない）"""
     if not (repo and gh_token):
         return None
-    last = None
-    for page in range(1, 20):
+    out: list[dict] = []
+    for page in range(1, 50):
         code, got, _ = http("GET", f"{GH_API}/repos/{repo}/issues/{issue}/comments?per_page=100&page={page}",
                             gh_token)
         if code != 200 or not isinstance(got, list):
-            return last
-        for c in got:
-            body = c.get("body") or ""
-            i = body.find(MARK)
-            if i >= 0:
-                j = body.find("-->", i)
-                try:
-                    last = json.loads(body[i + len(MARK):j].strip())
-                except ValueError:
-                    pass
+            return None
+        out += got
         if len(got) < 100:
-            return last
+            return out
+    return None
+
+
+def read_prev(coms: list[dict] | None) -> dict | None:
+    """前の週のコメントの印（JSON）。無い・読めないなら None（前週比を「—」にする）"""
+    last = None
+    for c in coms or []:
+        body = c.get("body") or ""
+        i = body.find(MARK)
+        if i >= 0:
+            j = body.find("-->", i)
+            try:
+                last = json.loads(body[i + len(MARK):j].strip())
+            except ValueError:
+                pass
     return last
 
 
@@ -404,28 +413,130 @@ def brand_section(cfg: dict, unread: list[str], serp, images, pause: float = BRA
     return [table(["語", "1位に出た回", "引いた回ごとの順位", "旧ドメイン"], rows), "", line], act
 
 
-def acted(issue: int, repo: str, gh_token: str | None) -> str | None:
+def acted(coms: list[dict] | None) -> str | None:
     """前の週の表のあとに、次の手（Act）のコメントが書かれたか。書かれていなければ、その表の日付を返す。
 
     毎週の定時の表は 2026-11-23〜12-21 に5回出たが、Act は 12-08 の1回だけだった（12-23 に数えた）。**表は出ていたのに、誰も手を決めていなかった。**
     見分けるのは見出し: `## ` か `### ` の行に `Act` が入っているコメント（`docs/seo.md` 4章）
     """
-    if not (repo and gh_token):
-        return None
     last, done = None, False
-    for page in range(1, 20):
-        code, got, _ = http("GET", f"{GH_API}/repos/{repo}/issues/{issue}/comments?per_page=100&page={page}", gh_token)
-        if code != 200 or not isinstance(got, list):
-            return None
-        for c in got:
-            body = c.get("body") or ""
-            if MARK in body:
-                last, done = (c.get("created_at") or "")[:10] or "前の週", False
-            elif re.search(r"^#{2,3} .*\bAct\b", body, re.M):
-                done = True
-        if len(got) < 100:
-            break
+    for c in coms or []:
+        body = c.get("body") or ""
+        if MARK in body:
+            last, done = (c.get("created_at") or "")[:10] or "前の週", False
+        elif re.search(r"^#{2,3} .*\bAct\b", body, re.M):
+            done = True
     return last if last and not done else None
+
+
+def judge_section(cfg: dict, today: date, coms: list[dict] | None) -> tuple[list[str], list[str]]:
+    """先に決めた判定の日。(表に出す行, 要対応の行)
+
+    11月の計画にあった 12-02 と 12-16 の判定は、どこにも書かれないまま過ぎた（2026-12-24 に数えた）。日付が文書の中に
+    あるだけでは、過ぎても何も起きない。**過ぎた判定日は、見出しに「判定 YYYY-MM-DD」の在るコメントが出るまで、
+    毎週「要対応」に出す。**
+    """
+    rows, act = [], []
+    heads = [ln for c in coms or [] if MARK not in (c.get("body") or "")
+             for ln in re.findall(r"^#{2,3} .*$", c.get("body") or "", re.M)]
+    for g in sorted(cfg.get("judge") or [], key=lambda g: g["on"]):
+        done = any(f"判定 {g['on']}" in h for h in heads)
+        left = (date.fromisoformat(g["on"]) - today).days
+        if done:
+            word = "書いた"
+        elif left > 0:
+            word = f"あと{left}日"
+        elif coms is None:
+            word = "書いたか読めなかった"
+        else:
+            word = "**まだ書いていない**"
+            act.append(f"{g['on']} の判定が書かれていない（{g['what']}。合格の線: {g['line']}）。"
+                       f"見出しに「判定 {g['on']}」を入れて書く")
+        rows.append([g["on"], g["what"], g["line"], word])
+    return ([table(["判定日", "何を決めるか", "合格の線", "いま"], rows)] if rows else []), act
+
+
+# ---- 面を、公開からの長さで分ける ----------------------------------------
+
+def published(html: str) -> date | None:
+    """面の名札（JSON-LD）の `datePublished`。2つ以上あれば古いほう。無ければ None"""
+    got = []
+    for d in re.findall(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', html):
+        try:
+            got.append(date.fromisoformat(d))
+        except ValueError:
+            pass
+    return min(got) if got else None
+
+
+def read_published(origin: str, paths: list[str]) -> tuple[dict[str, date | None], list[str]]:
+    """本番の面を読んで、公開日を拾う。（道 → 日付。名札に日付が無ければ None, 読めなかった道）"""
+    def one(p: str) -> tuple[str, str | None]:
+        req = urllib.request.Request(origin + urllib.parse.quote(p), headers={"User-Agent": "seo-weekly/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return p, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            # 404・410 は「もう無い面」。読めなかったのではない（畳んだ面の表示は、しばらく残る）
+            return p, "" if e.code in (404, 410) else None
+        except (OSError, ValueError):
+            return p, None
+
+    out: dict[str, date | None] = {}
+    bad: list[str] = []
+    with ThreadPoolExecutor(INSPECT_WORKERS) as ex:
+        for p, html in ex.map(one, paths):
+            if html is None:
+                bad.append(p)
+            else:
+                out[p] = published(html)
+    return out, bad
+
+
+def age_section(p_now: dict, p_prev: dict, p_base: dict | None, base: str, pub: dict[str, date | None],
+                bad: list[str], start: date, seasonal: list[str]) -> list[str]:
+    """面を足した分と、前から在る面の伸びを分ける。**同じ面の集まりを、この週と前週で比べる。**
+
+    表示が 36 → 261 に増えたとき、増えた分の 92% は途中で足した面だった（2026-12-24 の診断）。ぜんたいの数だけを
+    読むと、面を足し続けるかぎり「伸びている」に見える。季節の面（クリスマスなど）は、時季が過ぎれば下がるので別の行にする。
+    「基準の週」は判定の日に比べる相手（`seo_targets.json` の `baseline`）。前週と同じく、同じ面で数える。
+    """
+    old = start - timedelta(days=OLD_DAYS)
+    sets: dict[str, list[str]] = {"4週以上": [], "4週未満": [], "季節": [], "日付なし": []}
+    for p, d in pub.items():
+        sets["季節" if p in seasonal else "日付なし" if d is None else ("4週以上" if d <= old else "4週未満")].append(p)
+    if bad:
+        sets["読めなかった"] = bad
+    names = {"4週以上": f"**公開から4週以上**（{old.month}/{old.day} までに公開）", "4週未満": "公開から4週未満",
+             "季節": "季節の面（クリスマスなど）", "日付なし": "公開日の書いていない面（表紙・料理・一覧など）", "読めなかった": "読めなかった面"}
+    rows = []
+    for k, ps in sets.items():
+        a = total([r for p in ps for r in p_now.get(p, [])])
+        b = total([r for p in ps for r in p_prev.get(p, [])])
+        c = total([r for p in ps for r in p_base.get(p, [])]) if p_base is not None else None
+        rows.append([names[k], num(len(ps)), cell(a, b, "impressions"), cell(a, b, "clicks"), cell(a, b, "position")]
+                    + ([cell(c, c, "impressions").split("（")[0]] if base else []))
+    return [table(["表示のあった面", "面の数", "表示", "クリック", "平均順位"]
+                  + ([f"基準の週（{base}）の表示"] if base else []), rows),
+            "\n**伸びたかどうかは「4週以上」の行で読む。** 面の集まりはこの週の始まりで決めて、前週も同じ面で数えている。"]
+
+
+def click_section(p_now: dict, p_28: dict | None, t: dict) -> list[str]:
+    """クリックのあった面ぜんぶ。**どの面か分からないクリックも、数で書く**（面ごとの足し算は、ぜんたいと合わない）"""
+    now = {k: total(v) for k, v in p_now.items()}
+    d28 = {k: total(v) for k, v in (p_28 or {}).items()}
+    hit = sorted({k for g in (now, d28) for k, v in g.items() if v["clicks"]},
+                 key=lambda k: (-(d28.get(k) or {}).get("clicks", 0), -(now.get(k) or {}).get("clicks", 0), k))
+    one = lambda g, k, key: num(g[k][key]) if k in g else "—"  # noqa: E731
+    d = (lambda k, key: one(d28, k, key)) if p_28 is not None else (lambda k, key: "読めなかった")
+    rows = [[f"`{k}`", one(now, k, "clicks"), d(k, "clicks"), d(k, "impressions")] for k in hit]
+    lines = [table(["クリックのあった面", "この週のクリック", "28日のクリック", "28日の表示"], rows)] if rows else ["クリックのあった面は無い。"]
+    gap = [f"{lbl} {t[k]['clicks'] - sum(v['clicks'] for v in g.values())}回"
+           for lbl, k, g, ok in (("この週", "now", now, True), ("28日", "d28", d28, p_28 is not None))
+           if ok and t.get(k) and t[k]["clicks"] > sum(v["clicks"] for v in g.values())]
+    if gap:
+        lines.append("\nどの面か分からないクリック（ぜんたいとの差）: " + "・".join(gap))
+    return lines
 
 
 def audit_lines(path: str | None) -> tuple[list[str], bool]:
@@ -509,7 +620,7 @@ def score_section(cfg: dict, origin: str, p_now: dict | None, insp: dict, prev_m
 
 def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
           prev_mark: dict | None, inspect_n: int | None, audit: str | None,
-          no_act: str | None = None) -> tuple[str, int, dict]:
+          coms: list[dict] | None = None, gh: bool = False) -> tuple[str, int, dict]:
     origin = cfg["origin"]
     w = weeks(today)
     unread: list[str] = []
@@ -529,6 +640,7 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
     q_prev = get("語（前週）", lambda: by_query(con.query(*w["prev"], ["query"])))
     p_now = get("面（この週）", lambda: by_page(con.query(*w["now"], ["page"]), origin))
     p_prev = get("面（前週）", lambda: by_page(con.query(*w["prev"], ["page"]), origin))
+    p_28 = get("面（28日）", lambda: by_page(con.query(*w["d28"], ["page"]), origin))
     t = {k: get(f"島ぜんたい（{k}）", lambda k=k: total(con.query(*w[k], []))) for k in w}
     i_now = get("画像検索（この週）", lambda: by_query(con.query(*w["now"], ["query"], "image")))
     i_prev = get("画像検索（前週）", lambda: by_query(con.query(*w["prev"], ["query"], "image")))
@@ -576,7 +688,12 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
         out.append(f"**読めなかった**: {auth_err}。数はどれも書いていない（0 ではない）。")
 
     # 0. 名前で探した人が着くか。**ここだけは、数ではなく合否で読む**
+    if coms is None and gh:
+        unread.append(f"#{cfg['issue']} のコメント（前週比・次の手・判定の日を、確かめられない）")
+    no_act = acted(coms)
     todo_lines = [f"{no_act} の表に、次の手（Act）が書かれていない"] if no_act else []
+    judge_lines, act = judge_section(cfg, today, coms)
+    todo_lines += act
     if SCORE:
         import seo_compete
         lines, act = brand_section(cfg, unread, seo_compete.serp, lambda q: seo_compete.images(q, 20))
@@ -597,6 +714,20 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
         [lbl, tot("now", key), tot("prev", key), tot("d28", key)]
         for lbl, key in (("表示", "impressions"), ("クリック", "clicks"), ("平均順位", "position"))
     ]))
+
+    if p_now is not None and p_prev is not None:
+        bl = [date.fromisoformat(d) for d in cfg.get("baseline") or []]
+        p_base = get("面（基準の週）", lambda: by_page(con.query(*bl, ["page"]), origin)) if bl else None
+        pub, bad = read_published(origin, sorted(set(p_now) | set(p_prev) | set(p_base or {})))
+        if bad:
+            unread.append(f"公開日: {len(bad)}面 読めなかった（{bad[0]}）")
+        if pub or bad:
+            out += ["", *age_section(p_now, p_prev, p_base, md(bl) if bl else "", pub, bad, w["now"][0],
+                                     cfg.get("seasonal") or [])]
+    if p_now is not None:
+        out += ["", *click_section(p_now, p_28, t)]
+    if judge_lines:
+        out += ["\n先に決めた判定の日（`python/data/seo_targets.json` の `judge`）:\n", *judge_lines]
 
     # 2. 狙う語
     out.append(f"\n### 2. 狙う語（{len(cfg['targets'])}語・`python/data/seo_targets.json`）\n")
@@ -754,9 +885,9 @@ def main(argv: list[str]) -> int:
     except Unread as e:
         auth_err = str(e)
 
-    prev = read_prev(cfg["issue"], repo, gh_token)
-    body, code, mark = build(cfg, today, con, auth_err, prev, a.inspect, a.audit,
-                             acted(cfg["issue"], repo, gh_token))
+    coms = comments(cfg["issue"], repo, gh_token)
+    body, code, mark = build(cfg, today, con, auth_err, read_prev(coms), a.inspect, a.audit, coms,
+                             bool(repo and gh_token))
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
