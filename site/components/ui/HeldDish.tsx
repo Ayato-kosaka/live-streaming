@@ -26,7 +26,7 @@
  * 料理の `<img>` にまで当たらないように。読めなかった料理は、何も出ないだけで済む。
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, dishSrc, heldRect, type Carry, type Held } from "@/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, dishSrc, heldRect, turnCss, turnOf, type Carry, type Held } from "@/lib/held";
 
 /** 読み終わった料理の絵。2回目からは待たずに出す */
 const READY = new Set<string>();
@@ -171,6 +171,7 @@ function lay(img: HTMLImageElement, held: Held, src: string): Laid | null {
     backgroundSize: "contain",
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
+    transform: turnCss(held),
   };
   return { box, dish, key: JSON.stringify([box, dish]) };
 }
@@ -183,14 +184,14 @@ function lay(img: HTMLImageElement, held: Held, src: string): Laid | null {
  * 同じ位置の決まり（C-13）で重ねる。写真はアラートと同じ白い縁の1枚（`PHOTO_EDGE`）
  */
 export function HeldOver({ held: held0, carry }: { held?: Held | null; carry?: Carry | null }) {
-  const held: Held | null | undefined = carry !== undefined ? (carry ? { dish: carry.src, x: carry.x, y: carry.y, s: carry.s } : null) : held0;
+  const held: Held | null | undefined = carry !== undefined ? (carry ? { dish: carry.src, x: carry.x, y: carry.y, s: carry.s, ...turnOf(carry) } : null) : held0;
   const photo = !!carry?.photo;
   const src = carry !== undefined ? (carry?.src ?? null) : held ? dishSrc(held.dish) : null;
   const me = useRef<HTMLSpanElement | null>(null);
   const [laid, setLaid] = useState<Laid | null>(null);
   const on = !!held && !!src;
   /* 面が毎回 `heldOf` で作り直しても、中身が同じなら測り直しを張り直さない */
-  const same = held ? `${held.dish} ${held.x} ${held.y} ${held.s}` : "";
+  const same = held ? `${held.dish} ${held.x} ${held.y} ${held.s} ${turnCss(held) ?? ""}` : "";
   const now = useRef(held);
   now.current = held;
 

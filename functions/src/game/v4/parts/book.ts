@@ -8,8 +8,10 @@
  *
  * | 操作 | 本文 | すること |
  * | --- | --- | --- |
- * | `wear.set` | `{item, pet, x?, y?, s?}` | 品1枠とペット1枠を付け替える（`null` で外す）。 |
+ * | `wear.set` | `{item, pet, x?, y?, s?, r?, f?}` | 品1枠とペット1枠を付け替える |
+ * | | | （`null` で外す） |
  * | | | 位置と大きさは、いまの決まり `WEAR_RANGE` の中だけ（送らなければ、いまのまま） |
+ * | | | 傾き `r` は `WEAR_TILT` の中の度、左右の反転 `f` は真偽（同じく送ったときだけ） |
  *
  * - 品は、図鑑に自分で載せた対象のうち、手に持つ絵を持つもの（料理・外食の料理・珍品・名所の写真。
  *   `bookview.ts` の `holdArt4`）。載っていなければ `not-dex`、絵が無ければ `no-art` で断る。
@@ -22,8 +24,8 @@
  * 画面に返す欄 `book`（`bookview.ts` の `bookView4`）は、5つの部の並び（影絵と分母）・全体の数・着せ替え。
  */
 
-import {WEAR_RANGE} from "../../rules.gen";
-import {bookView4, canWear4, holdArt4, petShown4} from "../bookview";
+import {WEAR_RANGE, WEAR_TILT} from "../../rules.gen";
+import {bookView4, canWear4, holdArt4, petShown4, turn4} from "../bookview";
 import {bookKind4} from "../book";
 import {isPet} from "../catalog";
 import {defineOp, type Part4} from "../engine";
@@ -35,6 +37,8 @@ type WearBody = {
   x?: number;
   y?: number;
   s?: number;
+  r?: number;
+  f?: boolean;
 };
 
 /**
@@ -57,11 +61,14 @@ const wearOp = defineOp<WearBody>({
       !(typeof item === "string" && bookKind4(item)?.wear)) return null;
     if (pet !== null && !(typeof pet === "string" && isPet(pet))) return null;
     if (!within(b.x, WEAR_RANGE.x) || !within(b.y, WEAR_RANGE.y) ||
-      !within(b.s, WEAR_RANGE.s)) return null;
+      !within(b.s, WEAR_RANGE.s) || !within(b.r, WEAR_TILT)) return null;
+    if (b.f !== undefined && typeof b.f !== "boolean") return null;
     return {item, pet,
       ...(b.x !== undefined ? {x: b.x as number} : {}),
       ...(b.y !== undefined ? {y: b.y as number} : {}),
-      ...(b.s !== undefined ? {s: b.s as number} : {})};
+      ...(b.s !== undefined ? {s: b.s as number} : {}),
+      ...(b.r !== undefined ? {r: b.r as number} : {}),
+      ...(b.f !== undefined ? {f: b.f as boolean} : {})};
   },
   run(s, b) {
     if (b.item !== null) {
@@ -78,6 +85,7 @@ const wearOp = defineOp<WearBody>({
     const pet = s.hobbies?.pet ? b.pet : (w?.pet ?? null);
     s.wear = {item: b.item, pet, x: b.x ?? w.x, y: b.y ?? w.y,
       s: b.s ?? w.s};
+    Object.assign(s.wear, turn4({r: b.r ?? w.r, f: b.f ?? w.f}));
     return {ok: true, got: {wear: bookView4(s).wear}};
   },
 });
