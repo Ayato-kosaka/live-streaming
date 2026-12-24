@@ -26,7 +26,7 @@
  * - 1品の形は `play.ts`（始める・段・締め切り・終える）。島を離れているあいだは、合図が出ないので
  *   次の合図の手前で止まって待つ（`cookClock`）。途中で離れて戻ったときは、判定の済んだ合図を
  *   保ち、合図の並びを引き直さず、材料を重ねて使わない（V-X08-4・V-C03-11）。続きを開く呼び出し
- *   （作りかけのコンロへの `cook.start`）は、出ていた合図を逃した扱いにする（出ていたあいだに離れたのと同じ）
+ *   （作りかけのコンロへの `cook.start`）は、出ていた合図を手前まで戻す（`pullBack`。焦がさない）
  * - `cook.show`・`cook.step`・`cook.end` は始めた1品の中の段の呼び出し
  *   （`inPlay`）。1日の枠は `game4-act` を使わず `game4-play` で数える
  *   （V-X08-2。1品の数は `cook.start` の K-63 で数える。`http4.ts`）
@@ -76,7 +76,6 @@ import {
   markShown,
   playAt,
   publicPlay,
-  settlePlay,
   stepPlay,
   stoveRow,
   stoveSlot,
@@ -160,46 +159,19 @@ function cur(s: Life4, stove: number): {p: Play4; plan: CookPlan} | null {
 }
 
 /**
- * 続きを開いた: 出ていて判定の済んでいない合図を、逃した扱いにする（V-X08-4）。前の決まりの1品（`calm`）は、合図を
- * 出す前に戻すだけ（戻ってから、もう一度出る）。
+ * **出したまま離れた合図を、出す手前まで戻す**（V-C03-11）。ページを裏へ回した・会話や帳面を開いた・電波が切れたあいだに
+ * 猶予が過ぎても、逃した扱いにはしない。戻ったら、合図がもう一度出る。焦げるのは、画面を見ていて押さずに過ぎたときだけ
+ * （画面が `cook.step {t: null}` で言う）。
  * @param {Play4} p 1品（書き換える）
  * @param {CookPlan} plan 中身
- * @param {number} now いま
+ * @return {boolean} 戻したか
  */
-function leaveShown(p: Play4, plan: CookPlan, now: number): void {
-  if (p.shownAt === null || failedOf(p) || p.steps.length >= plan.n) return;
-  if (plan.calm) {
-    p.shownAt = null;
-    return;
+function pullBack(p: Play4, plan: CookPlan): boolean {
+  if (p.shownAt === null || failedOf(p) || p.steps.length >= plan.n) {
+    return false;
   }
-  const miss = {i: p.steps.length, input: null, judge: "miss", at: now};
-  p.steps = [...p.steps, miss];
   p.shownAt = null;
-}
-
-/**
- * **遅れて届いた「押した」を通す**（V-X08-4「その時点までの入力で判定する」）。締め切りまでに届かず、取引の頭か開き直しで
- * 「逃した」にした合図でも、押した時刻が合図の出ているあいだなら、押せたに直す（電波が切れた間に押した1回で、鍋が焦げて材料が
- * 無くなっていた）。直すのは、いちばん後ろの、入力が届いていない（`input` が null の）逃しだけ。押さずに過ぎたと画面が言ってきた
- * 逃し（`t` が null）と、押した時刻が外れたものは直さない。前の決まりの1品（`calm`）は、そもそも逃した扱いに
- * しないので通さない。
- * @param {Play4} p 1品（書き換える）
- * @param {CookPlan} plan 中身
- * @param {number} i 合図
- * @param {number | null} t 押した、調理の時計の時刻
- * @param {number} now いま
- * @return {boolean} 直したか
- */
-function lateHit(
-  p: Play4, plan: CookPlan, i: number, t: number | null, now: number,
-): boolean {
-  if (plan.calm) return false;
-  const last = p.steps[i];
-  if (t === null || !last || i !== p.steps.length - 1) return false;
-  if (last.judge !== "miss" || last.input !== null) return false;
-  if (judgeInput(plan, i, {t}) !== "hit") return false;
-  p.steps = [...p.steps.slice(0, i),
-    {i, input: {t}, judge: "hit", at: now}];
+  plan.back = p.steps.length;
   return true;
 }
 
@@ -256,7 +228,7 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
     if ("why" in r) return {ok: false, why: r.why};
     const plan = planOf(r.play);
     if (!plan) return {ok: false, why: "bad-play"};
-    if (r.resumed) leaveShown(r.play, plan, c.now);
+    if (r.resumed) pullBack(r.play, plan);
     const play = publicCook(b.stove, r.play, plan, c.now);
     return {ok: true, got: {cook: {stove: b.stove, resumed: r.resumed, play}}};
   },
@@ -311,12 +283,12 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
           .filter((t): t is number => typeof t === "number");
         const floor = Math.max(0, ...prev);
         const early = b.t < plan.at[b.i];
-        if (p.shownAt === null || b.t < floor || early) {
+        const seen = p.shownAt !== null || plan.back === b.i;
+        if (!seen || b.t < floor || early) {
           return {ok: false, why: "bad-request"};
         }
       }
     }
-    const fixed = lateHit(p, plan, b.i, b.t, c.now);
     const slot = stoveSlot(b.stove);
     const out = stepPlay(s, slot, b.i, {t: b.t}, c.now, plan.n,
       (q, i, input) => judgeInput(q as unknown as CookPlan, i, input));
@@ -325,7 +297,7 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
     if (!after) return {ok: false, why: "bad-play"};
     return {ok: true, got: {cook: {stove: b.stove,
       step: {i: out.step.i, judge: out.step.judge},
-      already: out.already && !fixed,
+      already: out.already,
       play: publicCook(b.stove, after.p, after.plan, c.now)}}};
   },
 });
@@ -654,7 +626,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
 }
 
 /**
- * 取引の頭: どのコンロでも、出ていて締め切りを過ぎた合図を逃した扱いにする（VM-10）。
+ * 取引の頭: どのコンロでも、出ていて締め切りを過ぎた合図を、出す手前まで戻す（`pullBack`。V-C03-11）。
  * @param {Life4} s 書類（書き換える）
  * @param {number} now いま
  * @return {boolean} 書き換えたか
@@ -662,7 +634,10 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
 function settleStoves(s: Life4, now: number): boolean {
   let moved = false;
   for (const no of Object.keys(stoveRow(s.play?.cook))) {
-    if (settlePlay(s, stoveSlot(Number(no)), now, cookDeadline)) moved = true;
+    const x = cur(s, Number(no));
+    if (!x || x.p.shownAt === null) continue;
+    const due = cookDeadline(x.p.plan, x.p.steps.length, x.p.shownAt);
+    if (due !== null && now > due && pullBack(x.p, x.plan)) moved = true;
   }
   return moved;
 }
