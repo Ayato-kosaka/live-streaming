@@ -353,7 +353,7 @@
   .gm-toast { top: calc(78px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right)); }
 }
 /* Ver.4 の島は、上に物語の帯とスタミナの段があるので、その下のまん中（帯の裏に回って数字が読めなかった。記録 #425）。縦の位置は
-   `v4/isle4.css`（案内鳥の1行と帯の背に合わせて下がる。記録 #431） */
+   `v4/isle4.css`（案内鳥の1行と帯の背に合わせて下がる。記録 #432） */
 .gi-frame[data-v4] .gm-toast { z-index: 5; right: 0; left: 0; display: flex; justify-content: center; }
 .gi-frame[data-v4] .gm-toast:empty { display: none; }
 

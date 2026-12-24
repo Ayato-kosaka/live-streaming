@@ -904,9 +904,15 @@ def main() -> int:
     env = dict(os.environ)
     # 置き場は回の終わりに捨てる。次の回は、また空から作る
     with tempfile.TemporaryDirectory(prefix="selftest-pyc-",
-                                     ignore_cleanup_errors=True) as pyc:
+                                     ignore_cleanup_errors=True) as pyc, \
+            tempfile.TemporaryDirectory(prefix="selftest-node-",
+                                        ignore_cleanup_errors=True) as node_cc:
         if FRESH_PYC:
             env["PYTHONPYCACHEPREFIX"] = pyc
+        # **node が読み込んだ部品（typescript・firebase-admin・stripe）の翻訳を、この回のあいだ使い回す。**
+        # 200本を超える node の自己テストと、その対照の子が、起きるたびに同じ部品を翻訳し直していた
+        # （子1本の CPU の3割。2026-12-23）。鍵は中身の字なので、対照が壊した写しは必ず翻訳し直される
+        env.setdefault("NODE_COMPILE_CACHE", node_cc)
         t_all = time.monotonic()
         results = run_all(found, cwd, env, jobs)
         wall = time.monotonic() - t_all

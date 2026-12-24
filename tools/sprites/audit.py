@@ -17,9 +17,8 @@
 import json
 import os
 import sys
-import colorsys
-from statistics import median
 
+import numpy as np
 from PIL import Image
 
 SRC = os.path.join(os.path.dirname(__file__), "../../site/public/sprites")
@@ -30,37 +29,47 @@ SOLID = 140
 SHADOW_LO, SHADOW_HI = 12, 120
 
 
+# 内へ向くベクトル（8近傍の和。−3〜3）ごとの、3px 内側までの歩み。長さ 0.5 未満は内向きが決まらない（棘の先など）
+_STEP = {}
+for _dx in range(-3, 4):
+    for _dy in range(-3, 4):
+        _n = (_dx * _dx + _dy * _dy) ** 0.5
+        _STEP[_dx, _dy] = (round(_dx / _n * 3), round(_dy / _n * 3)) if _n >= 0.5 else None
+_STEP_X = np.array([[(_STEP[x, y] or (0, 0))[0] for y in range(-3, 4)] for x in range(-3, 4)])
+_STEP_Y = np.array([[(_STEP[x, y] or (0, 0))[1] for y in range(-3, 4)] for x in range(-3, 4)])
+_STEP_OK = np.array([[_STEP[x, y] is not None for y in range(-3, 4)] for x in range(-3, 4)])
+
+
 def measure(path):
+    # 画素は numpy にまとめて渡す（`inkpx.py` と同じ理由。1画素ずつ回すと、大きい絵1枚で4秒かかり、
+    # 絵の検査の自己テストがここだけで2分を超えていた）。式は1画素ずつのときと同じで、答えも同じ
     im = Image.open(path).convert("RGBA")
-    px = im.load()
     W, H = im.size
-    solid = []      # (x, y, r, g, b)
-    shadow = 0
-    for y in range(H):
-        for x in range(W):
-            r, g, b, a = px[x, y]
-            if a >= SOLID:
-                solid.append((x, y, r, g, b))
-            elif SHADOW_LO <= a < SHADOW_HI:
-                shadow += 1
-    if not solid:
+    px = np.asarray(im)
+    alpha = px[..., 3]
+    solid = alpha >= SOLID
+    shadow = int(((alpha >= SHADOW_LO) & (alpha < SHADOW_HI) & ~solid).sum())
+    if not solid.any():
         return None
 
     # 足元の幅。物体のいちばん下から 12% の帯の横幅
-    ys = [y for _, y, *_ in solid]
-    lo, hi = min(ys), max(ys)
+    ys, xs = np.nonzero(solid)
+    lo, hi = int(ys.min()), int(ys.max())
     band = hi - max(lo, hi - max(2, (hi - lo) * 0.12))
-    foot_xs = [x for x, y, *_ in solid if y >= hi - band]
-    foot = (max(foot_xs) - min(foot_xs) + 1) if foot_xs else 1
+    foot_xs = xs[ys >= hi - band]
+    foot = int(foot_xs.max() - foot_xs.min() + 1) if len(foot_xs) else 1
 
-    hs, ss, vs = [], [], []
-    for _, _, r, g, b in solid:
-        h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-        hs.append(h)
-        ss.append(s)
-        vs.append(v)
-    vs_sorted = sorted(vs)
-    dark = vs_sorted[max(0, int(len(vs_sorted) * 0.05))]
+    # 色相・彩度・明度（`colorsys.rgb_to_hsv` と同じ式）
+    r, g, b = (px[..., k][solid] / 255 for k in range(3))
+    vs = np.maximum(np.maximum(r, g), b)
+    span = vs - np.minimum(np.minimum(r, g), b)
+    flat = span == 0
+    div = np.where(flat, 1.0, span)
+    ss = np.where(flat, 0.0, span / np.where(vs == 0, 1.0, vs))
+    rc, gc, bc = (vs - r) / div, (vs - g) / div, (vs - b) / div
+    hs = np.where(r == vs, bc - gc, np.where(g == vs, 2.0 + rc - bc, 4.0 + gc - rc))
+    hs = np.where(flat, 0.0, (hs / 6.0) % 1.0)
+    dark = float(np.sort(vs)[max(0, int(len(vs) * 0.05))])
 
     # 縁が暗いか。
     #
@@ -70,36 +79,28 @@ def measure(path):
     #
     # 輪郭線というのは「縁だけが、そのすぐ内側より暗い」ことなので、
     # 1画素ずつ、内側へ3px 入ったところと比べる。
-    mask = {}
-    for x, y, r, g, b in solid:
-        mask[(x, y)] = max(r, g, b) / 255
-    steps = []
-    for x, y, r, g, b in solid:
-        # 内向き。8近傍のうち物体側へ向くベクトルの平均
-        dx = dy = 0
-        miss = False
-        for ox in (-1, 0, 1):
-            for oy in (-1, 0, 1):
-                if (x + ox, y + oy) in mask:
-                    dx += ox
-                    dy += oy
-                else:
-                    miss = True
-        if not miss:
-            continue                       # 縁ではない
-        n = (dx * dx + dy * dy) ** 0.5
-        if n < 0.5:
-            continue                       # 内向きが決まらない（棘の先など）
-        ix = x + round(dx / n * 3)
-        iy = y + round(dy / n * 3)
-        if (ix, iy) in mask:
-            steps.append(mask[(ix, iy)] - mask[(x, y)])
-    rim = median(steps) if steps else 0.0
+    lit = np.zeros((H, W))
+    lit[solid] = vs
+    # 内向き。8近傍のうち物体側へ向くベクトルの平均（まわりに1px の余白を足して、絵の外は「物体でない」）
+    m = np.pad(solid, 1).astype(int)
+    col = m[:-2] + m[1:-1] + m[2:]        # 縦3つの和
+    row = m[:, :-2] + m[:, 1:-1] + m[:, 2:]   # 横3つの和
+    dx = (col[:, 2:] - col[:, :-2])[ys, xs]
+    dy = (row[2:] - row[:-2])[ys, xs]
+    full = (col[:, :-2] + col[:, 1:-1] + col[:, 2:])[ys, xs] == 9
+    pick = ~full & _STEP_OK[dx + 3, dy + 3]    # 縁で、内向きが決まるところだけ
+    ey, ex, dx, dy = ys[pick], xs[pick], dx[pick], dy[pick]
+    iy, ix = ey + _STEP_Y[dx + 3, dy + 3], ex + _STEP_X[dx + 3, dy + 3]
+    keep = (ix >= 0) & (ix < W) & (iy >= 0) & (iy < H)
+    ey, ex, iy, ix = ey[keep], ex[keep], iy[keep], ix[keep]
+    keep = solid[iy, ix]
+    steps = lit[iy[keep], ix[keep]] - lit[ey[keep], ex[keep]]
+    rim = float(np.median(steps)) if len(steps) else 0.0
 
     return {
         "w": W, "h": H,
-        "px": len(solid),
-        "hue": median(hs), "sat": median(ss), "val": median(vs),
+        "px": len(vs),
+        "hue": float(np.median(hs)), "sat": float(np.median(ss)), "val": float(np.median(vs)),
         "dark": dark,
         "rim": rim,
         # 影の広さは、物の面積ではなく**足元の幅**で割る。

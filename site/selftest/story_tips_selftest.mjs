@@ -43,6 +43,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -82,6 +83,9 @@ const CONTROLS = [
 
 const LEGS = ["names", "words", "pick", "hobby", "pet", "told", "order", "wear", "full", "read"];
 
+/** 素の写しの型を、もう1度見たか（画面の外を壊す対照も同じ素の写しを組むので、2度目からは書き出しだけ） */
+let typed = false;
+
 /**
  * TS の一式をその場で tsc に通して読む。
  * @param {string} tag 置き場の名前
@@ -92,11 +96,14 @@ async function compile(tag, files) {
   const dir = mkdtempSync(join(tmpdir(), `tips-${tag}-`));
   const names = Object.keys(files);
   for (const f of names) writeFileSync(join(dir, f), files[f].replace(/from "\.\/([\w.]+)"/g, 'from "./$1.js"'));
-  execFileSync(
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (tag !== "clean" || typed) emitFiles(names.map((f) => join(dir, f)));
+  else execFileSync(
     TSC,
     ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, ...names.map((f) => join(dir, f))],
     { stdio: "inherit" },
   );
+  if (tag === "clean") typed = true;
   const m = {};
   for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, f.replace(/\.ts$/, ".js"))).href));
   return m;

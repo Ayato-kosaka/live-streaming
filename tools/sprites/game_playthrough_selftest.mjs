@@ -509,7 +509,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
 }
 
 {
-  /* 静止画の失敗・撮り直し・字の重なり（記録 #431。同じ2場面の失敗が、緑のまま何日も見過ごされた） */
+  /* 静止画の失敗・撮り直し・字の重なり（記録 #432。同じ2場面の失敗が、緑のまま何日も見過ごされた） */
   const T = await import(new URL("./game_tour.mjs", import.meta.url).href);
   const shot = (o) => ({ kind: "shot", device: "pc", state: "new", scene: "npc-folk", ok: true, missing: false, reason: null, ...o });
   ok(T.shotFails([shot(), shot({ ok: false, reason: "失敗: 時間切れ" })]).length === 1, "静止画の「失敗」が1つでもあれば数える");

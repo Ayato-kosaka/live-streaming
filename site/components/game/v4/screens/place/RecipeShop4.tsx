@@ -181,7 +181,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
         </>
       }
       action={
-        <button type="button" className="u4-btn" disabled={busy || view.coins < sel.price} onClick={() => void buy()}>
+        <button type="button" className="u4-btn" data-spend4="" disabled={busy || view.coins < sel.price} onClick={() => void buy()}>
           {view.coins < sel.price ? "コイン不足" : "買う"}
         </button>
       }

@@ -163,7 +163,7 @@ function Chip({ h, g, got }: { h: Hobby4; g: HobbyShow4; got: boolean }) {
             : g.kind === "marks"
               ? where
                 ? look.label
-                : `撮れる${look.label}${got ? "増えた" : "増える"}`
+                : <><span className="u4-ph">{`撮れる${look.label}`}</span><span className="u4-ph">{got ? "増えた" : "増える"}</span></>
               : wrapName4(look.label)}
         {/* どこで手に入るか・いま使えるかを添える（2026-12-21 の指摘: ？？？ だけでは、レシピ屋で買えることが分からなかった。
             2026-12-22 に行き先・レシピ・名所にも足した） */}

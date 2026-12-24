@@ -201,6 +201,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
               <button
                 type="button"
                 className="u4-btn is-sub"
+                data-spend4=""
                 disabled={busy || view.coins < lot5.coins}
                 onClick={() => void act({ type: "market.buy", key: x.b.key, qty: lot5.n, maxStep: lot5.maxStep })}
               >
@@ -213,6 +214,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
             <button
               type="button"
               className="u4-btn"
+              data-spend4=""
               disabled={busy || view.coins < one.coins}
               onClick={() => void act({ type: "market.buy", key: x.b.key, qty: one.n, maxStep: one.maxStep })}
             >
@@ -276,7 +278,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack }: Place
               出している物を見る
             </button>
           ) : (
-            <button type="button" className="u4-btn" disabled={busy || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
+            <button type="button" className="u4-btn" data-spend4="" disabled={busy || lots.length === 0} onClick={() => void act({ type: "market.list", key: x.s.key, lot: n, step })}>
               {n}こを売りに出す
             </button>
           )}

@@ -22,7 +22,7 @@
  *  6. v3     いまの版の島を変えない: いまの版の層・メニュー・道具が Ver.4 の部品を読まない。印の置き場と赤い点の覚えの
  *            置き場が、いまの版と別
  *
- * TS は**その場で tsc に通して**動かす（`gamev4_island_selftest.mjs` と同じ手）。写しを置かない。
+ * TS は**その場で JS に直して**動かす（`gamev4_island_selftest.mjs` と同じ手）。写しを置かない。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -30,16 +30,15 @@
  * 赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
@@ -83,7 +82,7 @@ const CONTROLS = [
   ["coinfirst", "purse", "purse4.tsx",
     '          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
     '          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
-  /* コインの +N を、案内鳥の1行と同じ段の決まった高さに戻す（1行の字の上に乗る。記録 #431） */
+  /* コインの +N を、案内鳥の1行と同じ段の決まった高さに戻す（1行の字の上に乗る。記録 #432） */
   ["overtip", "purse", "isle4.css", "  top: calc(var(--tip-at) + var(--p4-tip-room, 0px));\n", "  top: calc(174px + env(safe-area-inset-top));\n"],
   ["notiproom", "purse", "Tips4.tsx", "      ref={room}\n", ""],
   ["sendover", "purse", "sending4.css", "calc(96px + env(safe-area-inset-top) + var(--p4-tip-room, 0px))", "calc(96px + env(safe-area-inset-top))"],
@@ -103,7 +102,7 @@ const LEGS = ["walk", "pet", "purse", "dot", "extra", "v3"];
 
 /* ---------------------------------------------------------------- 組み立て */
 
-/** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
+/** TS のファイルを JS に直して読む（`tsout.mjs`）（型の文句は数えない。組み立てられたものだけ読む） */
 function compile(files) {
   const work = mkdtempSync(join(tmpdir(), "gv4gaps-"));
   const out = join(work, "out");
@@ -128,11 +127,8 @@ function compile(files) {
       files: Object.keys(files).map((n) => join(work, "src", n)),
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句はここでは数えない（tsc 2本が見る） */
-  }
+  /* 型の文句はここでは数えない（tsc 2本が見る） */
+  emitProject(join(work, "tsconfig.json"));
   const req = createRequire(join(work, "x.js"));
   const mods = {};
   try {
@@ -234,7 +230,7 @@ function purseLeg(src, { money }) {
     has(isle, "<PurseBand4 purse={purse} />", "Ver.4 の島が +N を描かない"),
     j < 0 || c < 0 || j > c ? "並びがジュエル、コインでない（G-152）" : null,
     has(band, 'role="status" aria-live="polite"', "+N の読み上げの場所が無い"),
-    /* 上の段に出る字どうしが重ならない（記録 #431）。置き場は、案内鳥の1行・小さい写真の背の分だけ下がる */
+    /* 上の段に出る字どうしが重ならない（記録 #432）。置き場は、案内鳥の1行・小さい写真の背の分だけ下がる */
     toastTops(src["game.css"]).length ? "+N の高さを game.css が決まった数で決める（1行の背に合わせて下がらない）" : null,
     toastTops(src["isle4.css"]).length === 2 && toastTops(src["isle4.css"]).every((v) => v.includes("var(--tip-at) + var(--p4-tip-room, 0px)")) ? null : "+N が、縦持ちと広い画面の両方で案内鳥の1行の下に出ない",
     has(src["tipRoom4.ts"], 'setProperty("--p4-tip-room", `${el.offsetHeight + GAP}px`)', "案内鳥の1行の背を渡さない"),

@@ -65,9 +65,13 @@ export const BASIC4: readonly { id: Tile4 & Icon4; label: string }[] = [
  */
 export function lockLine4(view: View4 | null, id: Hobby4): string {
   if (view?.choice?.includes(id)) return "メニューの「島民レベル」で選ぶと始められます";
-  const lv = view?.levels?.find((r) => r.hobbies.includes(id) && r.level > (view?.resident?.level ?? 0))?.level;
+  const lv = lockLevel4(view, id);
   return lv ? `島民レベル ${lv} で始められます` : "島民レベルが上がると始められます";
 }
+
+/** まだ開いていない趣味が開く島民レベル（表に無ければ undefined） */
+export const lockLevel4 = (view: View4 | null, id: Hobby4): number | undefined =>
+  view?.levels?.find((r) => r.hobbies.includes(id) && r.level > (view?.resident?.level ?? 0))?.level;
 
 /** アイコンの丸（地の色＋絵）。HUD のボタンも同じものを使う（VU-6） */
 

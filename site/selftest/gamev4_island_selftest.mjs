@@ -22,7 +22,7 @@
  *  5. slot   物語の層の差し込み口は1か所（`slot4.ts` の `StoryLayer4` の1行）で、物語の層（`story/Layer4.tsx`）を差している。
  *            島の画面は、差し込み口が空でも描かずに進む形のまま（中身の確かめは `story_layer_selftest.mjs`）
  *
- * TS は**その場で tsc に通して**動かす（`gamev4_guard_selftest.mjs` と同じ手）。写しを置かない。
+ * TS は**その場で JS に直して**動かす（`gamev4_guard_selftest.mjs` と同じ手）。写しを置かない。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -30,16 +30,15 @@
  * 赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
@@ -89,7 +88,7 @@ const LEGS = ["gate", "wire", "guard", "quiet", "slot"];
 
 /* ---------------------------------------------------------------- 組み立て */
 
-/** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
+/** TS のファイルを JS に直して読む（`tsout.mjs`）（型の文句は数えない。組み立てられたものだけ読む） */
 function compile(files) {
   const work = mkdtempSync(join(tmpdir(), "gv4isle-"));
   const out = join(work, "out");
@@ -115,11 +114,8 @@ function compile(files) {
       files: Object.keys(files).map((n) => join(work, "src", n)),
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句はここでは数えない（`next build` と tsc が見る） */
-  }
+  /* 型の文句はここでは数えない（`next build` と tsc が見る） */
+  emitProject(join(work, "tsconfig.json"));
   const req = createRequire(join(work, "x.js"));
   const mods = {};
   try {

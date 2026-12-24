@@ -38,7 +38,7 @@ import { ItemCell4 } from "../../ui/ItemCell4";
 import { Reading4 } from "../../ui/layer4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
-import TripPhoto4 from "./TripPhoto4";
+import TripPhoto4, { warmTripPhoto } from "./TripPhoto4";
 import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
 import { cityArt4, rideArt4 } from "./look4";
 
@@ -103,7 +103,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     if (city) new Image().src = artOf(city);
   }, [city]);
   /* 荷物に入れる写真の束も、先に読んでおく（開いた板があとから伸びない） */
-  useEffect(() => void import("../../story/momentPack").catch(() => {}), []);
+  useEffect(warmTripPhoto, []);
 
   const go = async () => {
     if (!pick || !by) return;
@@ -115,10 +115,12 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     setFresh(sent?.slot ?? null);
     setNow(now4());
     /* このあと思い出の場面が開くときは、帯が残りの時間を言う */
+    const full = (r.me.travel?.trips.length ?? 0) >= (r.me.travel?.slots ?? 0);
+    trip.land(full || closeAfter(view.story, r.me.story));
     if (closeAfter(view.story, r.me.story)) return;
     notice({ text: homeLine(pick.name, waitLeft(sent?.endsAt ?? null, now4())), art: cityArt4(pick.id) });
     /* 旅枠が全部ふさがった: ここでできることはもう無いので、島に戻る */
-    if ((r.me.travel?.trips.length ?? 0) >= (r.me.travel?.slots ?? 0)) onBack();
+    if (full) onBack();
   };
 
   /* 時間短縮の結果は知らせで返す（ジュエルで届いた・広告で早めた） */
@@ -175,7 +177,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     </>
   ) : (
     <>
-      <button type="button" className="u4-btn" disabled={busy || !pick || !by} onClick={() => void go()}>
+      <button type="button" className="u4-btn" data-spend4="" disabled={busy || !pick || !by} onClick={() => void go()}>
         {pick && by ? `${pick.name}へ ${by.name}で出発` : "行き先を選んでね"}
       </button>
     </>
@@ -257,7 +259,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                   });
                 }}
               >
-                <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} loading="lazy" draggable={false} /> : null}</span>
+                <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} draggable={false} /> : null}</span>
                 <b>{c.name}</b>
                 {c.open ? null : <Lock4 />}
               </button>
@@ -280,7 +282,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                 aria-label={r.open ? `${r.name} ${span(r.min)}` : `${r.name}（まだ乗れません）`}
                 onClick={() => (r.open ? setRide(r.id) : notice({ text: "旅歩きのレベルが上がると乗れます" }))}
               >
-                <span className="st4-card-art">{art ? <img src={art} alt="" width={80} height={46} loading="lazy" draggable={false} /> : null}</span>
+                <span className="st4-card-art">{art ? <img src={art} alt="" width={80} height={46} draggable={false} /> : null}</span>
                 <b>{r.name}</b>
                 {r.open ? <small>{span(r.min)}</small> : <Lock4 />}
               </button>

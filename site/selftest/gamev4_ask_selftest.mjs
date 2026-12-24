@@ -18,6 +18,7 @@
  *  3. lost    口には届いて返事だけが消えても、読み直しで1問目の答え合わせに進み、2問目を時間切れにしない
  *  4. down    届かなかったら時計は続きから進み、同じ問いを送り直せる。時間切れのあとは、ひとりでに送り続けない
  *  5. mash    「こたえる」の所を続けて押しても、答え合わせと次の問いを読まずに飛ばさない
+ *     go      答え合わせで「つぎの問題」を続けて押しても、2.2秒までには次の問いへ進む（読まない押しで待ちを延ばし続けない）
  *  6. twice   返事を待つあいだに押しても、送るのは1回
  *  7. hide    画面を裏に回しているあいだ、時間は進まない
  *  8. resume  2問目の途中で離れて開き直すと、2問目から、空の選びで始まる
@@ -300,6 +301,22 @@ const LEGS = {
     only(w, 1, "続けて押した");
     review1(w);
   },
+  async go(src) {
+    for (const gap of [100, 200, 300, 399, 500]) {
+      const w = world(src);
+      await w.boot();
+      await w.pick(0);
+      await w.run(500);
+      await w.answer();
+      await w.run(150);
+      review1(w);
+      for (let t = 0; t < 2_200 && w.at.i === 0; t += gap) {
+        await w.next();
+        await w.run(gap);
+      }
+      need(w.at.phase === "ask" && w.at.i === 1, `${gap}ミリ秒おきに押すと「つぎの問題」が進まない（${w.at.phase} 問い${w.at.i + 1}）`);
+    }
+  },
   async twice(src) {
     const w = world(src);
     await w.boot();
@@ -458,6 +475,7 @@ const BREAKS = {
   turn: ["時計が、問いの替わりを知らない", ["frame"], () => ({ ask: ASK, ui: noTurn(UI) })],
   carry: ["選びとヒントを、問いで分けない", ["timeout", "all"], () => ({ ask: swap(ASK, "pen?.key === key ? pen :", "pen ? pen :"), ui: UI })],
   tap: ["段が替わった直後の押しも読む", ["mash"], () => ({ ask: ASK, ui: UI, tap: swap(TAP, "if (t - from.current >= TAP_MS) return true;", "return true;") })],
+  stick: ["読まない押しで、待ちを延ばし続ける", ["go"], () => ({ ask: ASK, ui: UI, tap: swap(TAP, "if (t - born.current >= TAP_CAP_MS) return true;", "") })],
   tower: ["塔の「撮る」が、段の替わった直後の押しも読む", ["wire"], () => ({ ask: ASK, ui: UI, tower: swap(TOWER, "p.look.freezeMs : !steady()) return;", "p.look.freezeMs : false) return;") })],
   again: ["時間切れの印を見ない", ["down"], () => ({ ask: swap(ASK, "if (t < limit || fired.current === key) return;", "if (t < limit) return;"), ui: UI })],
   restart: ["届かなかったら、時計を頭から数え直す", ["down"], () => ({ ask: swap(ASK, "base: used.current.key === key ? used.current.t : 0,", "base: 0,"), ui: UI })],

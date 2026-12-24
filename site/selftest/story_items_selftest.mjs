@@ -25,6 +25,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 process.removeAllListeners("warning");
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -58,7 +59,9 @@ async function compile(tag, files) {
   const dir = mkdtempSync(join(tmpdir(), `items-${tag}-`));
   const names = Object.keys(files);
   for (const f of names) writeFileSync(join(dir, f), files[f].replace(/from "\.\/([\w.]+)"/g, 'from "./$1.js"'));
-  execFileSync(
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (tag !== "clean") emitFiles(names.map((f) => join(dir, f)));
+  else execFileSync(
     TSC,
     ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, ...names.map((f) => join(dir, f))],
     { stdio: "inherit" },

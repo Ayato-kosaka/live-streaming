@@ -116,7 +116,7 @@ export function useRide(i: { busy: boolean; live: boolean; uid: string | null | 
 
   /*
    * 表紙を見ているあいだに、場面の絵と本人の姿を用意しておく。歩く画面の先読み（`../../warm.ts`。約 2MB）より先・軽い
-   * （合わせて 0.2MB 弱）ので、人が触れたときか、表紙を見て 4 秒たったときに始める。回線を節約している端末では取りにいかない
+   * （合わせて 0.2MB 弱）ので、人が触れたときか、表紙を見て 1.5 秒たったときに始める。回線を節約している端末では取りにいかない
    */
   const tokenRef = useRef(i.token);
   tokenRef.current = i.token;
@@ -148,7 +148,7 @@ export function useRide(i: { busy: boolean; live: boolean; uid: string | null | 
     }
     const go = () => {
       for (const e of evs) window.addEventListener(e, run, { passive: true });
-      timer = window.setTimeout(run, 4000);
+      timer = window.setTimeout(run, 1500);
     };
     if (document.readyState === "complete") go();
     else window.addEventListener("load", go, { once: true });

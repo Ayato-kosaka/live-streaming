@@ -65,6 +65,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
+import { runDoubleTaps, runMashes } from "./game_dbltap.mjs";
+import { flipTable, runFlips } from "./game_flip.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
@@ -1222,6 +1224,18 @@ export function scenesFor(want, all = SCENES) {
 }
 const ONLY_SCENES = scenesFor(process.env.SCENES, EXT.SCENES ?? SCENES);
 /**
+ * **通しのプレイの仕事に回す分**（`game_play.mjs` が、通しのあとに続けて回す）。巡回の仕事は1本で上限が 90 分、遅い実行機の日は
+ * 静止画と動画だけで 81 分かかり、後ろに足した検査に届かないまま打ち切られた（2026-12-23）。減らさずに、空いている仕事へ移す。
+ * 名指しの無い巡回はこの分を回さず「どこで回るか」を1行出す。ここの行を消すときは、代わりに回る所を先に作る
+ * （`game_flip_selftest.mjs` が、行と渡し先の両方を見る）
+ */
+export const SIDE = [
+  { id: "flip", label: "切り替わりの全コマと、入口を続けて押す", env: { SCENES: "none", VIDEOS: "none", FLIP: "1" } },
+  { id: "pc-videos", label: "PC の動画（歩く・メニュー）", env: { DEVICES: "pc", SCENES: "none", VIDEOS: "walk,menu-flow,menu-walk", FLIP: "0" } },
+];
+/** 名指しの無い巡回で、通しのプレイの仕事に回した動画か */
+export const sideVideo = (dev, v) => SIDE.some((x) => x.env.DEVICES === dev.id && x.env.VIDEOS.split(",").includes(v.id));
+/**
  * 回す動画。通しのプレイ（`play: true`）は名指ししたときだけ回す（受入の巡回の既定の「全部」には入れない）
  * @param {string | undefined} want `VIDEOS` の字
  * @return {object[]} 動画の台本
@@ -1945,7 +1959,7 @@ async function op(t, [name0, ...args]) {
          * 出ない。降り立つ点のまわり（最初の2人の家がある輪）を、話せる近さ（`TALK_REACH` 56）より細かい目で順に立って、
          * 決めるボタンがちょうど「話す」になった所で止まる。的になった住人は、その場に残る（`scene.ts` の `FOLK_STAY`）。
          * 立ってから2秒後も「話す」なら着いた: 「話す」は住人が離れたあとも 1.5 秒残る（`Isle4.tsx` の `FOLK_HOLD_MS`）ので、
-         * すぐ読むと、立つ前の所の住人の残りや、歩いて行く途中の住人を「そばに居る」と読む（押す前にボタンが消えた。記録 #431）
+         * すぐ読むと、立つ前の所の住人の残りや、歩いて行く途中の住人を「そばに居る」と読む（押す前にボタンが消えた。記録 #432）
          */
         /* 島を開き直した直後は、案内鳥の会話が始まっていることがある（VU-42。会話のあいだは決めるボタンが出ない） */
         await endTalk(t);
@@ -2051,6 +2065,16 @@ async function op(t, [name0, ...args]) {
         await el.click();
         return sleep(400);
       }
+      case "hit": {
+        /* 動いている場面の中のボタンを、止まるのを待たずに押す（`click` は止まるのを待つので、押す前に場面が終わって「外れた」で落ちた） */
+        const ok = await page.evaluate((q) => {
+          const el = document.querySelector(q);
+          if (el instanceof HTMLElement) el.click();
+          return !!el;
+        }, args[0]);
+        if (!ok) throw new Missing(`「${args[0]}」が出ない`);
+        return sleep(400);
+      }
       case "followRun":
         return followRun(t, args[0]);
       case "cookWatch":
@@ -2058,7 +2082,7 @@ async function op(t, [name0, ...args]) {
       case "skipTrip": {
         /*
          * 押した瞬間から始まる旅に発つ場面（`.dp`。2.3 秒）を、途中で「スキップ」で飛ばす。出てから押すまでの間は、画面の中の時計で
-         * 刻む（この道具から1手ずつ送ると、混んだ箱では間が 2 秒を超え、押す前に場面が終わっていた。記録 #431）。押せる所に
+         * 刻む（この道具から1手ずつ送ると、混んだ箱では間が 2 秒を超え、押す前に場面が終わっていた。記録 #432）。押せる所に
          * 「スキップ」が見えていること・押したら場面がその場で終わり始めることまで見る（自然に終わったのを飛ばしたと数えない）
          */
         const el = await page.waitForSelector(args[0], { state: "visible", timeout: 8000 }).catch(() => null);
@@ -3937,7 +3961,7 @@ function watchErrors(page, box) {
 }
 
 /**
- * **島の上に短く出る字の、重なりの見張り**（記録 #431。コインの +N が案内鳥の1行の字の上に出ていた）。出ては消える字
+ * **島の上に短く出る字の、重なりの見張り**（記録 #432。コインの +N が案内鳥の1行の字の上に出ていた）。出ては消える字
  * （`LAP_MOVERS`）が、ほかの字・いつも出ている部品（`LAP_FIXED`）に重なっていないかを、場面を回しているあいだ画面の中で見続ける。
  * 出入りの途中（うすい・縮んでいる）と、開いた板の後ろに隠れている部品は数えず、2回続けて重なっていたものだけを数える
  */
@@ -5656,7 +5680,7 @@ export function tourStalls(rows) {
 const esc1 = (x) => String(x ?? "理由なし").replace(/[|\n]/g, " ");
 /**
  * **失敗した静止画**（純粋な式）。1つでもあれば終了コード 1。前は表に出るだけで緑のまま、同じ2場面が何日も見過ごされた
- * （記録 #431）。「無い」（画面に無いタブ・ボタン）は受入の材料なので、これまでどおり表に出すだけ
+ * （記録 #432）。「無い」（画面に無いタブ・ボタン）は受入の材料なので、これまでどおり表に出すだけ
  * @param {object[]} rows 撮った行
  * @return {string[]} 端末-状態-場面: 理由
  */
@@ -5678,7 +5702,7 @@ export function retakes(rows) {
 function cleanOut() {
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) {
-    if (/\.(png|webm)$/.test(f) || ["index.json", "summary.md", "pr.md", "contact.html"].includes(f)) rmSync(join(OUT, f));
+    if (/\.(png|webm)$/.test(f) || ["index.json", "summary.md", "pr.md", "contact.html", "flip.json"].includes(f)) rmSync(join(OUT, f));
   }
   /* 出力は git に入れない（置き場ごと無視させる。リポジトリの .gitignore は触らない） */
   writeFileSync(join(OUT, ".gitignore"), "*\n");
@@ -5713,6 +5737,13 @@ export async function main() {
   const exe = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
   const browser = await pw.chromium.launch({ ...(existsSync(exe) ? { executablePath: exe } : {}), args: ["--no-sandbox", "--enable-unsafe-swiftshader"] });
   const rows = [];
+  /* 切り替わりの全コマ（`game_flip.mjs`）。`FLIP=1` のときだけ（ふだんは `SIDE` で通しのプレイの仕事が回す） */
+  const flips = [];
+  /* 施設の入口の2度押し（`game_dbltap.mjs`。同じ回で回す） */
+  const doors = [];
+  const flipOn = !!process.env.FLIP && process.env.FLIP !== "0";
+  const whole = !process.env.SCENES && !process.env.VIDEOS && !process.env.SCRIPT;
+  if (whole && !flipOn) console.log(`game_tour: ${SIDE.map((x) => x.label).join("・")}は、通しのプレイ（game_play.mjs）の仕事で回す`);
   const t0 = Date.now();
   try {
     for (const dev of ONLY_DEVICES) {
@@ -5720,10 +5751,17 @@ export async function main() {
         console.log(`── ${dev.label}・${state.label}`);
         await runScenes(browser, pw, G, dev, state, rows);
         for (const v of ONLY_VIDEOS) {
-          if (!runsIn(v, state)) continue;
+          if (!runsIn(v, state) || (whole && sideVideo(dev, v))) continue;
           await runVideo(browser, pw, G, dev, state, v, rows);
         }
       }
+    }
+    if (flipOn) {
+      console.log("── 切り替わりの全コマ");
+      flips.push(...(await runFlips(browser, { G, makeServer, states: STATES, origin: ORIGIN, out: OUT })));
+      console.log("── 施設の入口の2度押し");
+      doors.push(...(await runDoubleTaps(browser, { G, makeServer, states: STATES, origin: ORIGIN })));
+      doors.push(...(await runMashes(browser, { G, makeServer, states: STATES, origin: ORIGIN })));
     }
     meta.standIns = standInTally();
     meta.relay = relayTally();
@@ -5742,7 +5780,7 @@ export async function main() {
      */
     const outs = [
       ["index.json", () => writeFileSync(join(OUT, "index.json"), JSON.stringify(index, null, 1))],
-      ["summary.md", () => writeFileSync(join(OUT, "summary.md"), summarize(rows, meta))],
+      ["summary.md", () => writeFileSync(join(OUT, "summary.md"), summarize(rows, meta) + (flips.length ? flipTable(flips) : ""))],
       ["pr.md", () => writeFileSync(join(OUT, "pr.md"), prBody(rows, meta))],
       ["contact.png", () => (rows.some((r) => r.kind === "shot") ? contactSheet(browser, rows, meta) : null)],
     ];
@@ -5781,6 +5819,12 @@ export async function main() {
   const swapped = shots.filter((r) => r.scene.startsWith("cover") && !r.ok);
   for (const r of swapped) console.log(`game_tour: 表紙 ${r.device}（${r.scene}）: ${r.notes?.cover?.bad.join("／") || r.reason}`);
   if (swapped.length) process.exitCode = 1;
+  /* 切り替わりの途中で島が空になった・見られなかったら赤にする（1.5 秒待った1枚だけを見て、本番の真っ黒を通した。記録 #431） */
+  const blank = flips.filter((r) => r.why);
+  for (const r of blank) console.log(`game_tour: 切り替わり ${r.label}・${r.name}: ${r.why}`);
+  const slips = doors.filter((r) => r.why);
+  for (const r of slips) console.log(`game_tour: 入口の2度押し・続けて押す ${r.door}（${r.gap}）: ${r.why}`);
+  if (blank.length || slips.length) process.exitCode = 1;
 }
 
 /* 直に起こされたときだけ回す（`game_play.mjs` と自己テストは読むだけ） */

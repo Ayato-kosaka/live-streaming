@@ -253,7 +253,7 @@ function Dark({ art, name, way, photo }: { art: string; name: string; way: Way4 
   return (
     <li className={photo ? "hb5-cell is-locked is-photo" : "hb5-cell is-locked"}>
       <span className="u4-cell is-dark" role="img" aria-label={`${name}（まだ載っていない）`}>
-        <img src={art} alt="" loading="lazy" draggable={false} />
+        <img src={art} alt="" draggable={false} />
       </span>
       <span className="hb5-cell-name">{brName4(name)}</span>
       {way ? (
@@ -449,7 +449,7 @@ export default function HobbyBook4({
                       ) : (
                         <li className="hb5-cell">
                           <span className={face?.art ? "u4-cell is-dark" : "u4-cell is-unknown"} aria-hidden="true">
-                            {face?.art ? <img src={face.art} alt="" loading="lazy" draggable={false} /> : <Unknown how="adopt" />}
+                            {face?.art ? <img src={face.art} alt="" draggable={false} /> : <Unknown how="adopt" />}
                           </span>
                         </li>
                       )}
