@@ -540,10 +540,11 @@ def ended_with_open_stay(w: World) -> list[Gap]:
 
 def read_city_only(src: str) -> list[str] | None:
     """国の面を持たない国（`travel.ts` の `CITY_ONLY`）。**表が見つからなければ `None`**（0件と混ぜない）。"""
-    m = re.search(r"^const CITY_ONLY\b[^=]*=\s*\[(.*?)^\];", src, re.S | re.M)
-    if not m:
+    if ts_read.array_span(ts_read.code_only(src), "CITY_ONLY")[0] < 0:
         return None
-    return re.findall(r'country:\s*"([^"]+)"', re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S))
+    got = ts_read.read_array(src, "CITY_ONLY", keys=("country",), id_key="country")
+    # 1件でも読み落としたら「読めなかった」。黙って減らすと、入った国の面の漏れをまた見逃す
+    return None if got.missed else [r["country"] for r in got.rows]
 
 
 def entered_without_page(w: World) -> list[Gap]:
