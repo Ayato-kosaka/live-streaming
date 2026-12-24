@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -236,8 +237,12 @@ def main() -> int:
     if bad:
         print(f"\n{len(bad)}/{len(res)}本 落ちた")
         return 1
-    fails = [b for b in WANT if subprocess.run([sys.executable, __file__], env={**os.environ, "BREAK": b},
-                                               capture_output=True, text=True).returncode != 0]
+    # 対照は1本ずつ別の子で、口（ポート）も別。ほとんどが待ちなので並べる
+    def lost(b):
+        return subprocess.run([sys.executable, __file__], env={**os.environ, "BREAK": b},
+                              capture_output=True, text=True).returncode != 0
+    with ThreadPoolExecutor(3) as pool:
+        fails = [b for b, x in zip(WANT, pool.map(lost, WANT)) if x]
     if fails:
         print(f"\n対照で落ちなかった: {', '.join(fails)}（見張りが空回りしている）")
         return 1

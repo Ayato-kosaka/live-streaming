@@ -143,7 +143,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           }
           count={most > 1 ? <Count4x n={n} max={most} all={false} onChange={setCount} /> : null}
           action={
-            <button type="button" className="u4-btn" aria-label={most < 1 ? undefined : `${n}つ買う ${n * f.price}コイン`} disabled={busy || most < 1} onClick={() => void act({ type: "shop.buy", key: f.key, n }).then((r) => r.ok && setCount(1))}>
+            <button type="button" className="u4-btn" data-spend4="" aria-label={most < 1 ? undefined : `${n}つ買う ${n * f.price}コイン`} disabled={busy || most < 1} onClick={() => void act({ type: "shop.buy", key: f.key, n }).then((r) => r.ok && setCount(1))}>
               {most < 1 ? (
                 "コイン不足"
               ) : (
@@ -162,6 +162,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
         <button
           type="button"
           className={canUse ? "u4-btn is-sub" : "u4-btn"}
+          data-spend4=""
           disabled={busy || !b.open || view.coins < b.price}
           onClick={() => void act({ type: "shop.buy", key: `b:${b.app}`, n: 1 })}
         >
@@ -186,7 +187,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           extra={canUse ? buyBtn : null}
           action={
             canUse ? (
-              <button type="button" className="u4-btn" disabled={busy} onClick={() => void act({ type: "buff.use", app: b.app })}>
+              <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void act({ type: "buff.use", app: b.app })}>
                 使う
               </button>
             ) : (
@@ -217,7 +218,7 @@ export default function Store4({ view, busy, send, api, notice, onBack }: PlaceP
           }
           count={x.r.n > 1 ? <Count4x n={n} max={Math.min(x.r.n, SELL_MAX4)} all={sellAll4(x.r)} onChange={setCount} /> : null}
           action={
-            <button type="button" className="u4-btn" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>
+            <button type="button" className="u4-btn" data-spend4="" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>
               売る <Price4 n={n * x.r.value} />
             </button>
           }

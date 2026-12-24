@@ -1344,6 +1344,8 @@ a.chip:active, button.chip:active, .chip.link:active {
 .scroll-cue i { font-style: normal; font-size: var(--fs-body); animation: cue 1.8s ease-in-out infinite; }
 @keyframes cue { 0%, 100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(5px); opacity: 1; } }
 @media (min-width: 640px) { .scroll-cue { display: flex; } }
+/* 遊ぶ島の表紙では出さない。同じ下のまん中に「島を歩く」が在り、字がその裏に隠れて読めず、島をながめるの途中では地面の上に浮いた */
+.hero:has(.gi-frame) .scroll-cue { display: none; }
 
 /* --- 島の案内役(カモメのミナト) --- */
 .gsay {

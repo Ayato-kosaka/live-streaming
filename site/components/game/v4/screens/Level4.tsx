@@ -90,7 +90,7 @@ export default function Level4({
     <FullScreen4 title="島民レベル" onBack={onBack} help={<Help4 id="level" />} id="level" wide>
       <div className="lv5-wrap">
       <div className="lv5-ribbon">
-        <button type="button" className="lv5-arrow" aria-label="前のレベル" disabled={lv <= first} onClick={() => setLv(clamp(lv - 1))}>
+        <button type="button" className="lv5-arrow" data-quick4="" aria-label="前のレベル" disabled={lv <= first} onClick={() => setLv(clamp(lv - 1))}>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -98,7 +98,7 @@ export default function Level4({
         <p className="lv5-title" aria-live="polite">
           島民レベル <b>{lv}</b>
         </p>
-        <button type="button" className="lv5-arrow" aria-label="次のレベル" disabled={lv >= last} onClick={() => setLv(clamp(lv + 1))}>
+        <button type="button" className="lv5-arrow" data-quick4="" aria-label="次のレベル" disabled={lv >= last} onClick={() => setLv(clamp(lv + 1))}>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

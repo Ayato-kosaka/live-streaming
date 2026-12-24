@@ -26,16 +26,15 @@
  * 札が消えることを見る。消えなければ、その札は鍵を見ていない（何か別のもので結んでいる）。
  * 壊すのは組み立てたものの中の表（読み込んだあとの配列）で、ファイルは触らない。1組ずつ戻す。
  */
-import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import Module, { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 
 let BAD = 0;
 let OK = 0;
@@ -77,11 +76,8 @@ writeFileSync(
     files: ["lib/tags.ts"].map((f) => join(work, f)),
   }),
 );
-try {
-  execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-} catch {
-  /* 型の文句はここでは数えない（`next build` が見る）。組み立てられたものだけ読む */
-}
+/* 型の文句はここでは数えない（`next build` が見る）。組み立てられたものだけ読む */
+emitProject(join(work, "tsconfig.json"));
 const orig = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...rest) {
   if (request.startsWith("@/") && parent?.filename?.startsWith(out + sep)) return orig.call(this, join(out, request.slice(2)), parent, ...rest);

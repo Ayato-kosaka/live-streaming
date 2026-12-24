@@ -62,6 +62,7 @@
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import sys
@@ -197,7 +198,8 @@ SUGITA = "SUGITA"  # もう過ぎた日。いま嘘
 # 先に見る作り）。写しが3つに増えていて、片方だけ直した日に見ているものが
 # 違う形だった（`ts_read.py` の頭）。**ここは TSX も読む**が、文字列と注釈の
 # 見分けは TS と同じなので、同じ歩きで足りる。
-spans = ts_read.spans
+# 同じ字は同じ区切り。自己テストは同じ1,000本を足ごとに読み直すので控える（返す並びは読むだけ）
+spans = functools.cache(ts_read.spans)
 
 
 # JSX の地の文は `>` と `<` のあいだにいる。`{}` は差し込みなので境目になる
@@ -349,9 +351,12 @@ def scan(path: Path, today: date, rel: str = "") -> Facts:
     f = Facts(name=path.name)
     src = path.read_text(encoding="utf-8")
     carry = _carry_map(src, rel)
+    line, seen = 1, 0
     for off, t in texts(src):
         f.texts += 1
-        line = src[:off].count("\n") + 1
+        # 行は前の字の続きから数える（頭から数え直すと、長い本ほど字の数×長さで重くなる）
+        line += src.count("\n", seen, off)
+        seen = off
         ds = dates_in(t, today)
         if not ds and line in carry:
             ds = [carry[line]]

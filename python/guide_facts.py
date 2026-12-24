@@ -64,6 +64,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import functools
 import json
 import math
 import re
@@ -128,10 +129,22 @@ def norm(s: str) -> str:
     return unicodedata.normalize("NFKC", s or "")
 
 
+class _Letters(dict):
+    """字 → 残すか（空白・句読点・記号・制御の字は None で落とす）。1字ごとに1度だけ調べる。"""
+
+    def __missing__(self, code: int) -> int | None:
+        self[code] = None if unicodedata.category(chr(code))[0] in "PSZC" else code
+        return self[code]
+
+
+_LETTERS = _Letters()
+
+
+# 同じ行を項目ごとに何十回も比べるので、寄せた形を控える（街1つを確かめる時間の9割がここだった）
+@functools.cache
 def squash(s: str) -> str:
     """比べるための形。空白・句読点・記号・字幕の注記（[笑い]）を落とす。字そのものは変えない。"""
-    s = ANNOT.sub("", norm(s))
-    return "".join(c for c in s if unicodedata.category(c)[0] not in "PSZC").casefold()
+    return ANNOT.sub("", norm(s)).translate(_LETTERS).casefold()
 
 
 def numval(tok: str) -> str:

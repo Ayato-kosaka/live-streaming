@@ -74,7 +74,7 @@ export default function StoveRow4({
           const last = f.last;
           return (
             <li key={f.no} data-stove={f.no}>
-              <button type="button" className="kc4-stove is-empty" disabled={busy || !canStart} aria-label="このコンロで火にかける" onClick={() => onStart(f.no)}>
+              <button type="button" className="kc4-stove is-empty" data-spend4="" disabled={busy || !canStart} aria-label="このコンロで火にかける" onClick={() => onStart(f.no)}>
                 <span className="kc4-pot">
                   <img className="kc4-art" src={art(f.no, false)} alt="" draggable={false} />
                   {last ? <span className="kc4-last"><Dish id={last.dish} /></span> : null}
@@ -103,6 +103,7 @@ export default function StoveRow4({
                 className={f.live ? "kc4-stove is-cook is-live" : f.wait ? "kc4-stove is-cook is-wait" : "kc4-stove is-cook"}
                 aria-label={f.live ? `${dishName(f.dish)}。いま押す` : f.wait ? `${dishName(f.dish)}。つながりを待っています` : `${dishName(f.dish)}を作っています`}
                 aria-disabled={!f.live}
+                data-quick4=""
                 onPointerDown={press}
                 onClick={() => f.live && onTap(f.no)}
               >

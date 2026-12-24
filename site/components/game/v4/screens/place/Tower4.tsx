@@ -24,7 +24,7 @@ import { useGameClock } from "../../ui";
 import { camAt } from "../../photoCam";
 import type { Body4, Res4 } from "../../api4";
 import { Stars4 } from "../../ui/state";
-import { PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { PlaceScreen4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { useSteady4 } from "./steady4";
 import { clock4, towerOf, type Shot4 } from "./fields4";
@@ -205,7 +205,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
     </PlaceScreen4>
   );
   if (!p) return null;
-  if (!p.open) return head(<p className="pl4-empty">名所写真家を始めると、ここから名所を撮れるよ。</p>);
+  if (!p.open) return head(<Soon4 view={view} hobby="photo" />, soonMain4(onBack));
 
   const finish = async () => {
     const r = await send({ type: "photo.finish" });
@@ -379,6 +379,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           <button
             type="button"
             className="u4-btn"
+            data-spend4=""
             disabled={busy || blind || weather || !p.canPay || p.playsLeft < 1}
             onClick={() => {
               /* 「もう一度ながめる」と同じ所に出る（続けて押した指で、次の機会とスタミナを使わない） */
@@ -392,7 +393,7 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack }: 
           </button>
         ) : null}
         {phase === "shoot" || phase === "hold" ? (
-          <button type="button" className="tw4-shutter" onPointerDown={(e) => void shoot(e)} onClick={(e) => e.detail === 0 && void shoot(e)} aria-label="撮る" disabled={phase !== "shoot"}>
+          <button type="button" className="tw4-shutter" data-quick4="" onPointerDown={(e) => void shoot(e)} onClick={(e) => e.detail === 0 && void shoot(e)} aria-label="撮る" disabled={phase !== "shoot"}>
             <span />
           </button>
         ) : null}

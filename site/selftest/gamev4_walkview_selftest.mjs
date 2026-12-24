@@ -737,7 +737,7 @@ function check(src, M) {
       isle.includes("face: (npc) => {\n      talkTo.current = npc;\n      scene.current?.talk(npc);") &&
       isle.includes('if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);');
     const midCam = scene.includes("const gx = talkF ? (me.x + talkF.x) / 2 : me.x;") && scene.includes("const gy = talkF ? (me.y + talkF.y) / 2 : me.y;");
-    const talkFoot = scene.includes("return talkF ? FOOT_TALK : FOOT;");
+    const talkFoot = scene.includes("return talkF ? (vh() < LOW_H ? FOOT_TALK_LOW : FOOT_TALK) : FOOT;");
     const framed = passes && wired && midCam && talkFoot;
     const s = L.sNear(W, H);
     const viewH = H / s;
