@@ -52,7 +52,7 @@ export const RESIDENTS: Resident[] = [
   { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", emoji: "🐯", days: 67, score: 0.971, channel: "UCL08aPtZiZQ5wigmTKlUjeg" },
   { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", emoji: "🪟", days: 61, score: 0.913, channel: "UCaHTatQmUMV4TEkSDIeSzHw" },
   { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", emoji: "🇨🇦", days: 58, score: 0.466, channel: "UCsBjGz8D3lLxUhV_eNxN0CQ" },
-  { icon: "0c8468a6411842cdb144f70eefee5b7b0", emoji: "🐂", days: 53, score: 0.938, channel: "UCsMubXzZi2kznysLnAv5kQQ" },
+  { icon: "0c8468a6411842cdb144f70eefee5b7b0", emoji: "🐂", days: 53, score: 0.933, channel: "UCsMubXzZi2kznysLnAv5kQQ" },
   { icon: "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K", emoji: "🐟", days: 40, score: 0.947, channel: "UCTXgxriwnTlJ0y1tff0yU5A" },
   { icon: "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt", emoji: "🐼", days: 39, score: 0.933, channel: "UCceC2uQXoN9wt2POovos37Q" },
   { icon: "1oRv9hYOkvlbBvDepLcDWEd6CWm19BJkS", emoji: "🐕", days: 30, score: 0.933, channel: "UCEw49OqT87MZEDQJVkjWNRA" },
