@@ -126,7 +126,8 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
                                                       "lastDownloaded": "2026-11-18T03:00:00Z", "errors": "0",
                                                       "warnings": "0", "contents": [{"submitted": "4"}]}]})
             if "/issues/1262/comments" in p:
-                return self._send(200, [{"body": 'x\n<!-- seo-weekly v1 {"indexed": 1, "inspected": 4, "end": "2026-11-08"} -->'}])
+                more = [{"body": "## 2026-11-17 Act（直した）"}] if "acted" in fake.mode else []
+                return self._send(200, [{"created_at": "2026-11-16T00:00:00Z", "body": 'x\n<!-- seo-weekly v1 {"indexed": 1, "inspected": 4, "end": "2026-11-08"} -->'}] + more)
             return self._send(404, {"error": {"message": "no"}})
 
         def do_POST(self):  # noqa: N802
@@ -222,6 +223,28 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     img = next((ln for ln in out.splitlines() if ln.startswith("| 「見どころマップ」を含む語 |")), "")
     leg("画像", img.startswith("| 「見どころマップ」を含む語 | 3（前週 —）"), f"画像の行: {img!r}")
     leg("全部読めた", code == 0 and "読めなかった" not in out, f"終了コード {code}")
+
+    leg("Actなし", "2026-11-16 の表に、次の手（Act）が書かれていない" in out, "Act の無い週に、そう書いていない")
+    fake.mode = {"acted"}
+    _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("Actあり", "次の手（Act）が書かれていない" not in out, "Act を書いた週にも、無いと書いた")
+
+    # 名前の検索（0節）。本物の検索結果は引かない
+    cfg = {"origin": "https://a.example", "brand": {"queries": ["名"], "old": "old.example"}}
+    A, B, O = ({"rank": n, "url": u} for n, u in ((1, "https://a.example/"), (1, "https://b.example/"), (2, "https://old.example/")))
+    pic = [{"rank": 1, "img": "https://a.example/og/x.jpg", "page": "https://a.example/"}]
+    def brand(seq, pics):
+        it, un = iter(seq), []
+        lines, act = m.brand_section(cfg, un, lambda q: next(it), lambda q: pics, 0)
+        return "\n".join(lines), " ".join(act), un
+    txt, act, un = brand([[A]] * 3, pic)
+    leg("名前が出る", "3/3回" in txt and not act and not un, f"{act} {un}")
+    txt, act, un = brand([[A], [B], [B]], pic)
+    leg("名前が揺れる", "1/3回" in txt and "圏外" in txt and "3回中 2回" in act, f"{txt} {act}")
+    txt, act, un = brand([[A, O]] * 3, [])
+    leg("旧い家", "旧ドメイン" in act and len(un) == 1 and "画像検索は**読めなかった**" in txt, f"{act} {un}")
+    txt, act, un = brand([[], [], []], pic)
+    leg("0件は圏外でない", "圏外" not in txt and "1位に出ていない" not in act and un, f"{txt} {act}")
 
     fake.mode = {"sa403"}
     code, out = run(m, fake, ["--dry-run"])
