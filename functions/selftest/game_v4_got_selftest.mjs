@@ -313,7 +313,7 @@ const reply = (a, b) => S("screens/reply4.ts", a, b);
 const breaks = {
   quietcoin: {why: "直す前: コインが増えたことを言わない", patches: reply("if (coin > 0) notices.push", "if (false) notices.push"),
     red: ["GT-sell", "GT-market.cancel", "GT-market.claim", "GT-lost"]},
-  twice: {why: "同じコインを、市場の言い方でも言う（2倍になる）", patches: reply('one(m.n > 0 ? "取り下げて、持ち物にもどした" : "売り場から下げた")', 'one(`取り下げて、持ち物にもどした　コイン +${m.coins}`)'), red: ["GT-market.cancel"]},
+  twice: {why: "同じコインを、市場の言い方でも言う（2倍になる）", patches: reply('one(m.n > 0 ? "取り下げて、持ち物に戻した" : "売り場から下げた")', 'one(`取り下げて、持ち物にもどした　コイン +${m.coins}`)'), red: ["GT-market.cancel"]},
   choose: {why: "直す前: 開いた趣味を、レベルが上がったときだけ祝う", patches: reply("for (const h of p.unlocked) if (!told.has(h))", "for (const h of p.unlocked) if (false)"), red: ["GT-choose"]},
   short: {why: "直す前: 頼んだ数より少なく買えたことを言わない", patches: reply("m.want && m.n < m.want", "false"), red: ["GT-market.buy"]},
   xpfield: {why: "直す前: 物語の終わりに入る経験値を、答えに入れない", patches: {"game/v4/engine": [["if (n > 0)\n            xp[h] = n;", "if (n > 0 && act.type !== \"story.step\")\n            xp[h] = n;"]]}, red: ["GT-petstory"]},
