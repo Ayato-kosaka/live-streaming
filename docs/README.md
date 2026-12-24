@@ -89,7 +89,7 @@
 | `docs/island-tickets.md` | 手順 | issue の片づけの回りかた | 有効 |
 | `docs/island-backup.md` | 手順 | 退避と、戻しかた | 有効 |
 | `docs/island-mcp.md` | 手順 | 外の口が切れたときの直しかた | 有効 |
-| `docs/seo.md` | 手順 | 検索と AI からの入口の回しかた | 有効 |
+| `docs/seo.md` | 手順 | 検索と AI からの入口の回しかた。週の表の読みかた（YouTube へ出た人の数まで） | 有効 |
 | `docs/shorts.md` | 手順 | ショートを作る仕組みの回りかた | 有効 |
 | `docs/clip-download.md` | 手順 | 配信の動画を落とす | 有効 |
 | `docs/mymaps.md` | 手順 | マイマップを面に埋める | 有効 |
@@ -102,7 +102,7 @@
 | --- | --- | --- | --- |
 | `docs/README.md` | 台帳 | この表 | 有効 |
 | `docs/island-db.md` | 台帳 | データの置き場。ERD・用語・責務・列 | 有効 |
-| `docs/island-api.md` | 台帳 | 口（`/island-api/*`）の一覧。応援所（`/tip/*`）の受け取るもの・演出・キャラクターの希望は13章 | 有効 |
+| `docs/island-api.md` | 台帳 | 口（`/island-api/*`）の一覧。応援所（`/tip/*`）の受け取るもの・演出・キャラクターの希望は13章、島に着いた・YouTube へ出たの数は17章 | 有効 |
 | `docs/island-audit.md` | 台帳 | いま何が、どこに、いくつ在るか | 有効 |
 | `docs/island-card-data.md` | 台帳 | カードのデータの棚卸し | 有効 |
 | `docs/island-misses-map.md` | 台帳 | 記録（`island-misses.md`）の決めごとの行き先。節番号 → 仕様の条 | 有効 |
