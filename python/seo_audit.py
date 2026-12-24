@@ -1856,6 +1856,9 @@ def run(a: argparse.Namespace, base: str, terms: list[dict]) -> int:
         print(f"  {mark[state]} {raw}  {said}")
     na = sum(1 for _, st, _ in verdicts if st == "na")
     ng = sum(1 for _, st, _ in verdicts if st == "ng")
+    # 「外れた線が N本」は stderr に出る。`> audit.txt 2>&1` では、溜まっている stdout の途中に割り込んで、読む側が
+    # 後ろの × を取りこぼした（2026-12-24）。先に吐き切る
+    sys.stdout.flush()
     if na:
         print(f"\n**測れなかった線が {na}本。** 通ったとは言っていません（終了コード 2）。", file=sys.stderr)
         return 2

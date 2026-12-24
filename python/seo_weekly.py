@@ -95,6 +95,10 @@ INSPECT_WORKERS = 4
 BRAND_TRIES = 3
 # 「前から在る面」と呼ぶ、公開からの日数（`docs/seo.md` 3章の4週の線と同じ）
 OLD_DAYS = 28
+# 判定のコメントの見出しに要る、結論の字
+JUDGE_WORDS = "合格|不合格|続ける|変える|やめる"
+# 語の順位を引くとき、次の語まで空ける秒
+RANK_PAUSE = 5
 BRAND_PAUSE = 6
 # 理由の字は長いと表が崩れる。API の返事には鍵は入らない（入るのはサービスアカウントの名前まで）
 WHY_MAX = 140
@@ -433,14 +437,15 @@ def judge_section(cfg: dict, today: date, coms: list[dict] | None) -> tuple[list
     """先に決めた判定の日。(表に出す行, 要対応の行)
 
     11月の計画にあった 12-02 と 12-16 の判定は、どこにも書かれないまま過ぎた（2026-12-24 に数えた）。日付が文書の中に
-    あるだけでは、過ぎても何も起きない。**過ぎた判定日は、見出しに「判定 YYYY-MM-DD」の在るコメントが出るまで、
-    毎週「要対応」に出す。**
+    あるだけでは、過ぎても何も起きない。**過ぎた判定日は、見出し「判定 YYYY-MM-DD（結論）」のコメントが出るまで、
+    毎週「要対応」に出す。** 結論の字（`JUDGE_WORDS`）が無い見出し（「来週書く」「日付を動かす理由」）は数えない。
     """
     rows, act = [], []
-    heads = [ln for c in coms or [] if MARK not in (c.get("body") or "")
-             for ln in re.findall(r"^#{2,3} .*$", c.get("body") or "", re.M)]
+    said = [((c.get("created_at") or "")[:10], ln) for c in coms or [] if MARK not in (c.get("body") or "")
+            for ln in re.findall(r"^#{2,3} (.*)$", c.get("body") or "", re.M)]
     for g in sorted(cfg.get("judge") or [], key=lambda g: g["on"]):
-        done = any(f"判定 {g['on']}" in h for h in heads)
+        # 見出しの頭が「判定 日付」で、続きに結論の字が在り、判定日より前に書かれたのではないものだけ
+        done = any(at >= g["on"] and re.match(rf"判定 {g['on']}\b.*({JUDGE_WORDS})", h) for at, h in said)
         left = (date.fromisoformat(g["on"]) - today).days
         if done:
             word = "書いた"
@@ -451,7 +456,7 @@ def judge_section(cfg: dict, today: date, coms: list[dict] | None) -> tuple[list
         else:
             word = "**まだ書いていない**"
             act.append(f"{g['on']} の判定が書かれていない（{g['what']}。合格の線: {g['line']}）。"
-                       f"見出しに「判定 {g['on']}」を入れて書く")
+                       f"見出しを「## 判定 {g['on']}（合格／不合格・続ける／変える）」の形にして書く")
         rows.append([g["on"], g["what"], g["line"], word])
     return ([table(["判定日", "何を決めるか", "合格の線", "いま"], rows)] if rows else []), act
 
@@ -493,32 +498,51 @@ def read_published(origin: str, paths: list[str]) -> tuple[dict[str, date | None
     return out, bad
 
 
-def age_section(p_now: dict, p_prev: dict, p_base: dict | None, base: str, pub: dict[str, date | None],
+def age_section(p_now: dict, p_prev: dict, p_base: dict | None, base: list[date], pub: dict[str, date | None],
                 bad: list[str], start: date, seasonal: list[str]) -> list[str]:
     """面を足した分と、前から在る面の伸びを分ける。**同じ面の集まりを、この週と前週で比べる。**
 
     表示が 36 → 261 に増えたとき、増えた分の 92% は途中で足した面だった（2026-12-24 の診断）。ぜんたいの数だけを
     読むと、面を足し続けるかぎり「伸びている」に見える。季節の面（クリスマスなど）は、時季が過ぎれば下がるので別の行にする。
-    「基準の週」は判定の日に比べる相手（`seo_targets.json` の `baseline`）。前週と同じく、同じ面で数える。
+
+    **基準の週と比べるのは、いちばん下の「動かさない集まり」の行だけ**（`seo_targets.json` の `baseline`）。
+    「この週に4週以上」の面を基準の週に当てると、基準の週には公開したばかりだった面が大半になり（1/17 の表なら
+    60面のうち50面）、公開直後の立ち上がりが「直したから伸びた」に化ける。基準の週の始まりに4週以上だった面で固定する。
     """
+    def kind(p: str, d: date | None, day: date) -> str:
+        return "季節" if p in seasonal else "日付なし" if d is None else (
+            "4週以上" if d <= day - timedelta(days=OLD_DAYS) else "4週未満")
+
     old = start - timedelta(days=OLD_DAYS)
-    sets: dict[str, list[str]] = {"4週以上": [], "4週未満": [], "季節": [], "日付なし": []}
-    for p, d in pub.items():
-        sets["季節" if p in seasonal else "日付なし" if d is None else ("4週以上" if d <= old else "4週未満")].append(p)
+    names = {"4週以上": f"**公開から4週以上**（{old.month}/{old.day} までに公開）", "4週未満": "公開から4週未満",
+             "季節": "季節の面（クリスマスなど）", "日付なし": "公開日の書いていない面（表紙・料理・記事だけの街など）",
+             "読めなかった": "読めなかった面"}
+    seen = {p for p in pub if p in p_now or p in p_prev}
+    sets = {k: [p for p in seen if kind(p, pub[p], start) == k] for k in list(names)[:4]}
     if bad:
         sets["読めなかった"] = bad
-    names = {"4週以上": f"**公開から4週以上**（{old.month}/{old.day} までに公開）", "4週未満": "公開から4週未満",
-             "季節": "季節の面（クリスマスなど）", "日付なし": "公開日の書いていない面（表紙・料理・一覧など）", "読めなかった": "読めなかった面"}
-    rows = []
-    for k, ps in sets.items():
+
+    def row(name: str, ps: list[str], other: dict) -> list[str]:
         a = total([r for p in ps for r in p_now.get(p, [])])
-        b = total([r for p in ps for r in p_prev.get(p, [])])
-        c = total([r for p in ps for r in p_base.get(p, [])]) if p_base is not None else None
-        rows.append([names[k], num(len(ps)), cell(a, b, "impressions"), cell(a, b, "clicks"), cell(a, b, "position")]
-                    + ([cell(c, c, "impressions").split("（")[0]] if base else []))
-    return [table(["表示のあった面", "面の数", "表示", "クリック", "平均順位"]
-                  + ([f"基準の週（{base}）の表示"] if base else []), rows),
-            "\n**伸びたかどうかは「4週以上」の行で読む。** 面の集まりはこの週の始まりで決めて、前週も同じ面で数えている。"]
+        b = total([r for p in ps for r in other.get(p, [])])
+        return [name, num(len(ps)), cell(a, b, "impressions"), cell(a, b, "clicks"), cell(a, b, "position")]
+
+    out = [table(["表示のあった面", "面の数", "表示", "クリック", "平均順位"],
+                 [row(names[k], ps, p_prev) for k, ps in sets.items()]),
+           "\n**伸びたかどうかは「4週以上」の行で読む。** 面の集まりはこの週の始まりで決めて、前週も同じ面で数えている"
+           "（国の面だけは、公開日の代わりに旅の初日で数えている）。"]
+    if base:
+        day = base[0] - timedelta(days=OLD_DAYS)
+        if p_base is None:
+            return out + ["\n基準の週との比べは**読めなかった**。"]
+        fixed = [p for p in pub if (p in p_now or p in p_base) and kind(p, pub[p], base[0]) == "4週以上"]
+        a, b = (total([r for p in fixed for r in g.get(p, [])]) for g in (p_now, p_base))
+        out.append(f"\n**基準の週との比べ**（参考。面が少ないので合否には使わない。{day.month}/{day.day} までに公開した面で固定。季節の面と公開日の無い面は入れない。"
+                   f"基準の週は {base[0].month}/{base[0].day}〜{base[1].month}/{base[1].day}）: "
+                   f"表示 **{num(a['impressions'])}**（基準 {num(b['impressions'])}）・"
+                   f"クリック {num(a['clicks'])}（基準 {num(b['clicks'])}）"
+                   + (f"・読めなかった面 {len(bad)}（この数に入っていない）" if bad else ""))
+    return out
 
 
 def click_section(p_now: dict, p_28: dict | None, t: dict) -> list[str]:
@@ -530,13 +554,60 @@ def click_section(p_now: dict, p_28: dict | None, t: dict) -> list[str]:
     one = lambda g, k, key: num(g[k][key]) if k in g else "—"  # noqa: E731
     d = (lambda k, key: one(d28, k, key)) if p_28 is not None else (lambda k, key: "読めなかった")
     rows = [[f"`{k}`", one(now, k, "clicks"), d(k, "clicks"), d(k, "impressions")] for k in hit]
-    lines = [table(["クリックのあった面", "この週のクリック", "28日のクリック", "28日の表示"], rows)] if rows else ["クリックのあった面は無い。"]
+    lines = [table(["クリックのあった面", "この週のクリック", "28日のクリック", "28日の表示"], rows)] if rows else [
+        "クリックのあった面は無い。" if p_28 is not None else "この週にクリックのあった面は無い。28日の分は**読めなかった**。"]
     gap = [f"{lbl} {t[k]['clicks'] - sum(v['clicks'] for v in g.values())}回"
            for lbl, k, g, ok in (("この週", "now", now, True), ("28日", "d28", d28, p_28 is not None))
            if ok and t.get(k) and t[k]["clicks"] > sum(v["clicks"] for v in g.values())]
     if gap:
         lines.append("\nどの面か分からないクリック（ぜんたいとの差）: " + "・".join(gap))
     return lines
+
+
+def rank_of(q: str, host: str, serp) -> tuple[int | None, str]:
+    """1語を引いて、上位20件での自分の順位（1枚目と2枚目）。（順位, 道）。**圏外は 0、読めなければ None**"""
+    got: list[dict] = []
+    for start in (1, 11):
+        page = serp(q, start)
+        if not page:
+            return None, ""
+        got += page
+        me = next((r for r in got if urllib.parse.urlsplit(r["url"]).netloc == host and r["rank"] <= 20), None)
+        if me:
+            return me["rank"], urllib.parse.urlsplit(me["url"]).path or "/"
+        time.sleep(RANK_PAUSE)
+    return 0, ""
+
+
+def rank_section(cfg: dict, unread: list[str], prev_mark: dict | None, mark: dict, serp) -> list[str]:
+    """絞った語（`focus` の印）の順位を、検索結果を実際に引いて数える（語ごとに `queries` の先頭の1つ）。
+
+    **合否の物差しはこれ1つ。** Search Console の平均順位は、表示が無い語と打つ人の少ない語を出さない
+    （2026-12-21 の表は 58語のうち6語しか行が無かった）ので、20位以内かどうかを言えない。
+    """
+    host = urllib.parse.urlsplit(cfg["origin"]).netloc
+    want = [t for t in cfg["targets"] if t.get("focus")]
+    before = (prev_mark or {}).get("rank") or {}
+    say = lambda n: "圏外" if n == 0 else f"{n}位" if n else "—"  # noqa: E731
+    now: dict[str, int] = {}
+    rows, lost = [], []
+    for t in want:
+        n, path = rank_of(t["queries"][0], host, serp)
+        time.sleep(RANK_PAUSE)
+        if n is None:
+            lost.append(t["queries"][0])
+        else:
+            now[t["label"]] = n
+        rows.append([t["queries"][0], f"`{t['page']}`",
+                     ("読めなかった" if n is None else say(n)) + (f"（別の面 `{path}`）" if path and path != t["page"] else ""),
+                     say(before.get(t["label"]))])
+    if lost:
+        unread.append(f"絞った語の順位: {len(lost)}語 読めなかった（{lost[0]}）")
+    mark["rank"] = now
+    hit = sum(1 for n in now.values() if n)
+    return [f"**絞った語のうち20位以内 {hit}語／{len(want)}語**" + (f"（読めなかった {len(lost)}語）" if lost else "")
+            + "。Yahoo! JAPAN の検索結果を1回ずつ引いた順位（Google の順位そのものではない）。\n",
+            table(["引いた語", "狙う面", "順位", "前週"], rows), "\nSearch Console の数（言い換えを束ねた。絞った語と、行の在った語だけ）:\n"]
 
 
 def audit_lines(path: str | None) -> tuple[list[str], bool]:
@@ -551,11 +622,19 @@ def audit_lines(path: str | None) -> tuple[list[str], bool]:
     if i < 0:
         tail = [ln for ln in text.strip().splitlines() if ln.strip()][-1:] or ["（出力が空）"]
         return [f"seo_audit が合否まで行かなかった: {tail[0][:WHY_MAX]}"], False
+    # **空行で読み終わりにしない。** 前はそこで止めていて、途中に割り込んだ1行のせいで後ろの線を読まず、
+    # × が在る週も「ぜんぶ通った」と書いた（2026-12-24 に見つけた。143行のうち102行しか読んでいなかった）
     out = []
     for ln in text[i:].splitlines()[1:]:
-        if ln.startswith("==") or not ln.strip():
+        if ln.startswith("=="):
             break
-        out.append(ln.strip())
+        if ln.strip().startswith(("○", "×", "？")):
+            out.append(ln.strip())
+    # 道具の側が数えた本数と合わなければ、読み落とし。「通った」と書かない
+    for mark, pat in (("×", r"外れた線が (\d+)本"), ("？", r"測れなかった線が (\d+)本")):
+        m = re.search(pat, text[i:])
+        if m and int(m.group(1)) != sum(1 for ln in out if ln.startswith(mark)):
+            return [f"{mark} の行を読み落とした（道具は {m.group(1)}本と言っている）"], False
     return out, True
 
 
@@ -656,12 +735,18 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
         if inspect_n is not None:
             todo = todo[:inspect_n]
         def one(u: str) -> tuple[str, dict | None, str | None]:
-            try:
-                return u, con.inspect(u), None
-            except Unread as e:
-                return u, None, str(e)
-            finally:
-                time.sleep(INSPECT_PAUSE)
+            err = ""
+            # 向こうの 5xx は、続けて引くと通る（2026-12-24 は 309面のうち5面が HTTP 500）。1回だけやり直す
+            for _ in range(2):
+                try:
+                    return u, con.inspect(u), None
+                except Unread as e:
+                    err = str(e)
+                finally:
+                    time.sleep(INSPECT_PAUSE)
+                if not err.startswith("HTTP 5"):
+                    break
+            return u, None, err
 
         # 1本目だけ先に。権限・止められた（401/403/429）は、続けても同じ答えなので、そこで止める
         first = one(todo[0]) if todo else None
@@ -722,7 +807,7 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
         if bad:
             unread.append(f"公開日: {len(bad)}面 読めなかった（{bad[0]}）")
         if pub or bad:
-            out += ["", *age_section(p_now, p_prev, p_base, md(bl) if bl else "", pub, bad, w["now"][0],
+            out += ["", *age_section(p_now, p_prev, p_base, bl, pub, bad, w["now"][0],
                                      cfg.get("seasonal") or [])]
     if p_now is not None:
         out += ["", *click_section(p_now, p_28, t)]
@@ -730,14 +815,23 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
         out += ["\n先に決めた判定の日（`python/data/seo_targets.json` の `judge`）:\n", *judge_lines]
 
     # 2. 狙う語
-    out.append(f"\n### 2. 狙う語（{len(cfg['targets'])}語・`python/data/seo_targets.json`）\n")
-    rows = []
+    focus = sum(1 for t in cfg["targets"] if t.get("focus"))
+    out.append(f"\n### 2. 狙う語（絞った {focus}語と、見ているだけの {len(cfg['targets']) - focus}語・`python/data/seo_targets.json`）\n")
+    if SCORE:
+        out += rank_section(cfg, unread, prev_mark, mark, lambda q, start: seo_compete.serp(q, start=start))
+    rows, silent = [], 0
     for tg in cfg["targets"]:
         a = pick(q_now, tg["queries"]) if q_now is not None else None
         b = pick(q_prev, tg["queries"]) if q_prev is not None else None
-        rows.append([tg["label"], f"`{tg['page']}`", cell(a, b, "impressions"), cell(a, b, "clicks"),
+        # 見ているだけの語は、行の在るものだけ（「—」が50行並ぶと、絞った語が読めない）
+        if not tg.get("focus") and not any((x or {}).get("impressions") for x in (a, b)):
+            silent += 1
+            continue
+        rows.append([("**絞** " if tg.get("focus") else "") + tg["label"], f"`{tg['page']}`", cell(a, b, "impressions"), cell(a, b, "clicks"),
                      cell(a, b, "position")])
     out.append(table(["語", "狙う面", "表示", "クリック", "平均順位"], rows))
+    if silent:
+        out.append(f"\n見ているだけの語のうち {silent}語は" + ("行が無い。" if q_now is not None else "**読めなかった**。"))
     if q_now is not None:
         hit = {norm_q(q) for tg in cfg["targets"] for q in tg["queries"]}
         others = [r for k, rs in q_now.items() if k not in hit for r in rs]
@@ -792,7 +886,8 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
         mark["indexed"], mark["inspected"], mark["sitemap"] = len(on), len(sm_insp), len(urls)
         pv = prev_mark or {}
         prev_s = (f"（前週 {pv['indexed']}/{pv['inspected']}・{pv.get('end', '')} の表）"
-                  if isinstance(pv.get("indexed"), int) and isinstance(pv.get("inspected"), int) else "（前週の表が無い）")
+                  if isinstance(pv.get("indexed"), int) and isinstance(pv.get("inspected"), int)
+                  else "（前週の表を読めなかった）" if gh and coms is None else "（前週の表が無い）")
         part = "" if len(sm_insp) == len(urls) else f"（sitemap {len(urls)}面のうち {len(sm_insp)}面を検査）"
         out.append(f"載っている **{len(on)}/{len(sm_insp)}**{part}{prev_s}")
         # 「載っている」は URL 検査の verdict が PASS（Search Console の「有効」）。内訳の字（coverageState）も

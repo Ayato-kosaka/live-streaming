@@ -223,7 +223,7 @@ YT = '<a href="https://www.youtube.com/@fake">配信</a>'
 IMG = '<img src="/x.webp" alt="イラスト：卵サンドのスタンプ">'
 # 中身の写真（借りた写真の置き場 `/photos/`）と、街の面から記事へのリンク（`img-photo-blank`・`article-unlinked`）
 PHOTO = ('<img src="/travel/bg/photos/nevsky-960.webp" alt="金色の屋根の大聖堂"><a href="#">写真: <!-- -->だれか</a>'
-         '<ul><li>写真は、それぞれの下に名前を書いた作者のもの</li></ul>')
+         '<ul><li>写真は、ほかの人が撮ったもの</li></ul>')
 TO_ARTICLE = '<a href="/travel/bg/sofia/wine">ホットワインの記事</a>'
 
 
@@ -401,7 +401,7 @@ FAULTS: list[tuple[str, dict, str]] = [
     ("`Article` に image が無い", {"pages": {"/travel/bg/sofia/wine": page(
         "/travel/bg/sofia/wine", ld=(LD_ARTICLE_BARE,), crumbs=("歩いた国", "ソフィア", "ホットワイン"))}}, "article-no-image=0"),
     ("借りた写真だけの面が「あやとがその日に撮ったもの」と言う", {"pages": {"/travel/bg/sofia": city(
-        photo=PHOTO.replace("それぞれの下に名前を書いた作者のもの", "あやとがその日に撮ったもの"))}}, "photo-claim=0"),
+        photo=PHOTO.replace("ほかの人が撮ったもの", "あやとがその日に撮ったもの"))}}, "photo-claim=0"),
     ("1面の HTML が 150KB（線は 100KB）", {"pages": {"/about": page("/about", ld=(LD_PROFILE,), crumbs=("あやとのこと",))
                                                 + "<!--" + "x" * 150_000 + "-->"}}, "html-max<=100000"),
 ]

@@ -482,13 +482,16 @@ export function photosOf(a: GuideArticle): Photo[] {
 /**
  * 写真の出どころの1行。**在る写真に合わせて言う。** 前は全部の記事が「あやとがその日に撮ったもの」と出していて、
  * 借りた写真だけの記事 60本で、作者の名前のすぐ下に嘘が並んでいた（2026-12-24。本番の記事119本で数えた）
+ *
+ * 字は、記事の面がもう引いている書体の中から選んである。「それぞれの下に名前を書いた作者」と書くと、
+ * 60本がこの1行のために書体をもう 21〜39KB 引いた
  */
 function photoLine(photos: Photo[]): string | null {
   const lent = photos.filter((p) => "page" in p).length;
   if (!photos.length) return null;
   if (!lent) return "写真は、あやとがその日に撮ったもの";
-  if (lent === photos.length) return "写真は、それぞれの下に名前を書いた作者のもの";
-  return "写真は、「あやと撮影」とあるものはあやとがその日に撮ったもの、ほかは下に名前を書いた作者のもの";
+  if (lent === photos.length) return "写真は、ほかの人が撮ったもの";
+  return "写真は、「あやと撮影」のほかは、ほかの人が撮ったもの";
 }
 
 /** 出どころの一覧 */

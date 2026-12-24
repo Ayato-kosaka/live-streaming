@@ -16,7 +16,7 @@
 | 足 | 偽の側でやること | 当たるはずのこと |
 | --- | --- | --- |
 | 束ねる | 「ソフィア 観光 マップ」と「ソフィア観光マップ」を別の行で返す | 1語にまとめて 表示 4・順位 14.0位（表示で重み付け） |
-| 行なし | 狙う語に行を返さない | 「—」（0 と書かない） |
+| 行なし | 絞った語に行を返さない | 「—」（0 と書かない）。見ているだけの語は行に出さず、数だけ |
 | 人の語 | 狙う語以外に人の名前らしい語を混ぜる | 語は1つも出さず、数だけ |
 | 錨 | 同じ面を `#see-x` 付きでも返す | 1面に束ねる |
 | 載った面 | URL 検査で2面だけ PASS、表紙は Google の正が別 | 2/4・前週は前のコメントの印から・表紙の正を名指し |
@@ -75,6 +75,7 @@ class Fake:
         if dims == ["page"]:
             if body["startDate"] == "2026-12-12":  # 基準の週（`baseline`）
                 return [{"keys": [f"{o}/travel/bulgaria/sofia"], "clicks": 0, "impressions": 7, "position": 9.0},
+                        {"keys": [f"{o}/travel/late"], "clicks": 0, "impressions": 50, "position": 9.0},
                         {"keys": [f"{o}/gone"], "clicks": 0, "impressions": 4, "position": 9.0}]
             if "newpage" in self.mode and week != "d28":
                 n = {"now": (3, 90, 40, 6), "prev": (2, 0, 30, 5)}[week]
@@ -132,7 +133,7 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
                 locs = "".join(f"<url><loc>{fake.origin}{x}</loc></url>"
                                for x in ("", "/travel", "/travel/bulgaria", "/travel/bulgaria/sofia"))
                 return self._send(200, f'<?xml version="1.0"?><urlset>{locs}</urlset>', "application/xml")
-            page = {"/travel/bulgaria/sofia": "2026-10-12", "/travel/new": "2026-11-05",
+            page = {"/travel/bulgaria/sofia": "2026-10-12", "/travel/new": "2026-11-05", "/travel/late": "2026-12-08",
                     "/travel/bulgaria/sofia/xmas": "2026-10-01", "/kitchen": ""}.get(p)
             if page is not None:
                 if "page500" in fake.mode and p == "/travel/bulgaria/sofia":
@@ -148,7 +149,11 @@ def serve(fake: Fake) -> tuple[ThreadingHTTPServer, str]:
                     return self._send(500, {"message": "no"})
                 more = [{"body": "## 2026-11-17 Act（直した）"}] if "acted" in fake.mode else []
                 if "judged" in fake.mode:
-                    more.append({"body": "本文\n### 判定 2026-11-10（続ける）"})
+                    more.append({"created_at": "2026-11-11T00:00:00Z", "body": "本文\n### 判定 2026-11-10（続ける）"})
+                if "judgeno" in fake.mode:
+                    more += [{"created_at": "2026-11-11T00:00:00Z", "body": f"## {h}"} for h in (
+                        "判定 2026-11-10 は来週書く", "判定 2026-11-10 の日付を動かす理由", "次に見る日（判定 2026-11-10 で続けるか）")]
+                    more.append({"created_at": "2026-11-09T00:00:00Z", "body": "## 判定 2026-11-10（続ける見込み）"})
                 if "judgetext" in fake.mode:
                     more.append({"body": "判定 2026-11-10 は来週書く"})
                 return self._send(200, [{"created_at": "2026-11-16T00:00:00Z", "body": 'x\n<!-- seo-weekly v1 {"indexed": 1, "inspected": 4, "end": "2026-11-08"} -->'}] + more)
@@ -215,6 +220,14 @@ def run(m, fake: Fake, args: list[str], token: str = "tok", env: dict | None = N
     tmp = Path(tempfile.mkdtemp())
     cfg = json.loads((HERE / "data" / "seo_targets.json").read_text(encoding="utf-8"))
     cfg["origin"] = fake.origin
+    # 本物の判定の週が動いても、対照は落ちない
+    cfg["targets"] = [{"label": "ソフィア 観光 マップ／地図", "page": "/travel/bulgaria/sofia", "image": True,
+                       "queries": ["ソフィア 観光 マップ", "ソフィア 地図"]},
+                      {"label": "ブルガリア ヨーグルト 本場", "page": "/travel/bulgaria/sofia", "focus": True,
+                       "queries": ["ブルガリア ヨーグルト 本場"]},
+                      {"label": "行の無い語", "page": "/travel/bulgaria", "queries": ["行の無い語"]}]
+    cfg["baseline"] = ["2026-12-12", "2026-12-18"]
+    cfg["seasonal"] = ["/travel/bulgaria/sofia/xmas"]
     cfg["judge"] = [{"on": "2026-11-10", "what": "続けるか", "line": "20位"}, {"on": "2026-12-01", "what": "次", "line": "10位"}]
     (tmp / "t.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
     os.environ["SEO_WEEKLY_FAKE_TOKEN"] = token
@@ -229,6 +242,20 @@ def run(m, fake: Fake, args: list[str], token: str = "tok", env: dict | None = N
     return code, out.getvalue()
 
 
+def _mid(m, near: Path) -> str:
+    """stderr の1行が、線の途中に割り込んだ形（2026-12-24 の本番の出力）"""
+    f = near.with_name("mid.txt")
+    f.write_text("\n== 合否（--expect） ==\n  ○ a=0  0/3\n\n外れた線が 1本（3本中）。\n  ○ b=0  0/3\n  × photo-claim=0  7/9\n", encoding="utf-8")
+    lines, ok = m.audit_lines(str(f))
+    return " ".join(lines) if ok and len(lines) == 3 else ""
+
+
+def _short(m, near: Path) -> bool:
+    f = near.with_name("short.txt")
+    f.write_text("\n== 合否（--expect） ==\n  ○ a=0  0/3\n\n外れた線が 2本（3本中）。\n  × b=0  1/3\n", encoding="utf-8")
+    return not m.audit_lines(str(f))[1]
+
+
 def legs(m, fake: Fake) -> dict[str, str | None]:
     """足ごとに、落ちたら理由（通れば None）"""
     res: dict[str, str | None] = {}
@@ -240,8 +267,9 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     code, out = run(m, fake, ["--dry-run"])
     row = next((ln for ln in out.splitlines() if ln.startswith("| ソフィア 観光 マップ／地図 |")), "")
     leg("束ねる", "4（前週 1）" in row and "14.0位（前週 30.0位）" in row, f"束ねた行が違う: {row!r}")
-    yog = next((ln for ln in out.splitlines() if ln.startswith("| ブルガリア ヨーグルト 本場 |")), "")
+    yog = next((ln for ln in out.splitlines() if ln.startswith("| **絞** ブルガリア ヨーグルト 本場 |")), "")
     leg("行なし", yog.endswith("| — | — | — |") and "| 0" not in yog, f"行の無い語: {yog!r}")
+    leg("見ているだけの語", "| 行の無い語 |" not in out and "のうち 1語は行が無い" in out, "行の無い語を表に並べたか、数が違う")
     leg("人の語", "やまだたろう" not in out and "この週 2語" in out, "狙う語以外の語が出たか、数が違う")
     sofia = next((ln for ln in out.splitlines() if ln.startswith("| ソフィア `/travel/bulgaria/sofia` |")), "")
     leg("錨", sofia.count("3（前週 —）") == 1 and "載っている" in sofia, f"面の行: {sofia!r}")
@@ -266,6 +294,9 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     fake.mode = {"judgetext"}
     _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
     leg("本文に日付だけ", late in out, "見出しでない字を、判定を書いたと数えた")
+    fake.mode = {"judgeno"}
+    _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
+    leg("結論の無い見出し", late in out, "結論の無い見出しか、判定日の前の見出しを、判定を書いたと数えた")
     fake.mode = {"judged"}
     _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
     leg("判定を書いた", late not in out and "| 書いた |" in out, "書いた判定を、書いていないと言った")
@@ -278,15 +309,34 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     _, out = run(m, fake, ["--dry-run", "--inspect", "0"])
     def line(head: str) -> str:
         return next((ln for ln in out.splitlines() if ln.startswith(head)), "")
-    leg("4週以上", line("| **公開から4週以上**（10/12 まで").startswith("| **公開から4週以上**（10/12 までに公開） | 1 | 3（前週 2） |")
-        and line("| **公開から4週以上**").endswith("| 7 |"), line("| **公開から4週以上**"))
+    leg("4週以上", line("| **公開から4週以上**（10/12 まで").startswith("| **公開から4週以上**（10/12 までに公開） | 1 | 3（前週 2） |"), line("| **公開から4週以上**"))
+    # 基準の週の始まり（12/12）に4週以上だったのは、ソフィア（この週3・基準7）と new（90・0）。直前に公開した late の 50 は入れない
+    leg("動かさない集まり", "表示 **93**（基準 7）" in out, line("**基準の週との比べ**"))
     leg("4週未満", "| 1 | 90（前週 —） | 1（前週 —） |" in line("| 公開から4週未満 |"), line("| 公開から4週未満"))
     leg("季節の面", "| 1 | 40（前週 30） |" in line("| 季節の面"), line("| 季節の面"))
-    leg("公開日なし", "| 2 | 6（前週 5） |" in line("| 公開日の書いていない面"), line("| 公開日の書いていない面"))
+    leg("公開日なし", "| 1 | 6（前週 5） |" in line("| 公開日の書いていない面"), line("| 公開日の書いていない面"))
     leg("クリックの面", "| `/travel/new` | 1 | 1 | 4 |" in out and "28日 2回" in out, "クリックの面の表か、どの面か分からない分が違う")
     fake.mode = {"page500"}
     code, out = run(m, fake, ["--dry-run", "--inspect", "0"])
     leg("面が読めない", code == 1 and "公開日: 1面 読めなかった" in out and "| 読めなかった面 | 1 |" in out, f"終了コード {code}")
+
+    leg("28日が読めない", "28日の分は**読めなかった**" in m.click_section({}, None, {"now": None, "d28": {"clicks": 28}})[0],
+        "28日の面が読めないのに、クリックは無いと言い切った")
+
+    # 狙う語の順位。20位の外（21番目）は圏外、0件は「読めなかった」
+    m.RANK_PAUSE = 0
+    rc = {"origin": "https://a.example", "targets": [{"label": x, "page": "/p", "queries": [x], "focus": True} for x in "いろはに"]
+          + [{"label": "見るだけ", "page": "/q", "queries": ["見"]}]}
+    def fakeserp(q, start):
+        mine = {"い": 3, "ろ": 15, "は": 21}.get(q)
+        if q == "に":
+            return []
+        rs = [{"rank": n, "url": "https://b.example/"} for n in range(start, start + 10)]
+        return rs + ([{"rank": mine, "url": "https://a.example/p"}] if mine and (mine > 10) == (start > 1) else [])
+    un, mk = [], {}
+    txt = "\n".join(m.rank_section(rc, un, {"rank": {"い": 9}}, mk, fakeserp))
+    leg("順位", "20位以内 2語／4語" in txt and "読めなかった 1語" in txt and mk["rank"] == {"い": 3, "ろ": 15, "は": 0}
+        and "| 3位 | 9位 |" in txt and len(un) == 1, f"{txt} {mk}")
 
     # 名前の検索（0節）。本物の検索結果は引かない
     cfg = {"origin": "https://a.example", "brand": {"queries": ["名"], "old": "old.example"}}
@@ -333,6 +383,8 @@ def legs(m, fake: Fake) -> dict[str, str | None]:
     tmp.write_text("…\n== 合否（--expect） ==\n  ○ （読めた面）  4/4\n  × title-short<=5  9/143\n"
                    "  ○ canonical=all  4/4\n\n外れた線が 1本\n", encoding="utf-8")
     code, out = run(m, fake, ["--dry-run", "--audit", str(tmp)])
+    leg("合否の途中の空行", "× photo" in _mid(m, tmp), "空行の後ろの × を読み落とした")
+    leg("合否の数が合わない", _short(m, tmp), "道具の本数と合わないのに、読めたと言った")
     leg("合否", "通った 2本・**外れた／測れなかった 1本**" in out and "- × title-short<=5" in out, "合否の節が違う")
     return res
 
