@@ -15,7 +15,7 @@
  * あわせて、受入の巡回の場面の選びかた（`SCENES=accept`・名指しの場面・物語を進める場面の順）と、場面を絞った行の表を見る。
  */
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -148,12 +148,10 @@ const siteHooks = () =>
   const signs = await import(new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url).href);
   const { SPOT_ACT4, TRIP_HOME_ACT4 } = signs;
   hooks.deregister();
-  /* 飲食店のボタンの字は、店ごとの名前（`world/gourmet/store.ts` の `actWord4`）。店の名前は、問いの在庫（`tools/game/quiz/stock/*.json`）から引く */
+  /* 飲食店のボタンの字（`world/gourmet/store.ts` の `actWord4`）。店の名前は、店先の看板が出すので、ボタンには入れない */
   const store = readFileSync(join(root, "site/components/game/v4/world/gourmet/store.ts"), "utf8");
-  ok(store.includes('(o.resume ? "席にもどる" : `${o.dish.shop}に入る`)'), "飲食店のボタンの字は「席にもどる」か「（店の名前）に入る」");
-  const stock = join(root, "tools/game/quiz/stock");
-  const shops = readdirSync(stock).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(stock, f), "utf8")).dish.shop);
-  const eats = [...shops.map((x) => `${x}に入る`), "席にもどる"];
+  ok(store.includes('(o.resume ? "席にもどる" : "入る")'), "飲食店のボタンの字は「席にもどる」か「入る」");
+  const eats = ["入る", "席にもどる"];
   ok(eats.length > 0 && eats.every((x) => dailyFits("dine", x)), `デイリー「dine」: 画面の字「${eats.join("・") || "引けない"}」を押す`);
   ok(eats.length > 0 && eats.every((x) => ["cook", "trip", "photo", "edit", "pet", "gather"].every((k) => !dailyFits(k, x))) && Object.values(SPOT_ACT4).every((x) => !dailyFits("dine", x)), "対照: 飲食店のボタンはほかの依頼では押さず、食べる依頼ではほかの施設（売店・レシピ屋に入る）のボタンを押さない");
   ok(eats.filter((x) => x.endsWith("入る")).every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");

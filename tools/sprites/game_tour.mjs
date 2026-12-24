@@ -1655,6 +1655,13 @@ async function reset(t) {
   for (let i = 0; i < 8; i++) {
     const s = await look(page);
     if (!s.hook || s.url !== "/index.html" && s.url !== "/") return boot(t);
+    /* 塔の上・店の席に居たまま終わった場面のあと（登ったままだと、次の場面が塔の眺めと島の混ざった形から始まる） */
+    if (await page.$('.ph4[data-phase="aim"], .ph4[data-phase="shoot"], .ge-meal')) {
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector(".ph4[data-phase], .ge-meal"), null, { timeout: 10_000 }).catch(() => {});
+      await sleep(600);
+      continue;
+    }
     if (s.view !== "near") {
       if (await page.$(SEL.walk)) await page.click(SEL.walk).catch(() => {});
       await page.waitForFunction((S) => document.querySelector(S)?.dataset.view === "near", SEL.frame, { timeout: 30_000 }).catch(() => {});
@@ -3009,12 +3016,12 @@ export function dailyAim(me, task, spots, where) {
 }
 
 /** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`TRIP_HOME_ACT4`。
-    飲食店は、店ごとの名前の「◯◯に入る」と「席にもどる」。入る字のほかの施設は通さない） */
+    飲食店は「入る」と「席にもどる」（店の名前は、店先の看板が出す）。「◯◯に入る」のほかの施設は通さない） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
   cook: /^(宿の台所で料理する|料理を受け取る|片づける)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
-  dine: /^(?!(?:売店|レシピ屋|ショート編集所|ペットの家)に入る$).+に入る$|^席にもどる$/,
+  dine: /^(入る|席にもどる)$/,
   photo: /^展望の塔にのぼる$/,
   edit: /^ショート編集所に入る$/,
   pet: /^ペットの家に入る$/,
