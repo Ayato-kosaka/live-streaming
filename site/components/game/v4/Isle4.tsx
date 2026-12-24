@@ -104,28 +104,27 @@ import Kitchen4 from "./screens/place/Kitchen4";
 import RecipeShop4 from "./screens/place/RecipeShop4";
 import Store4 from "./screens/place/Store4";
 import MarketPlace4 from "./screens/place/MarketPlace4";
-import { V4Defs } from "./ui";
 import Guard from "./Guard";
 import Menu4, { MenuSignIn4, HOBBY4_NAME, type Tile4 } from "./Menu4";
-import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4 } from "./slot4";
+import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type HobbyBoard4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
-import { aimOf, bandStep, isleOrder, storyAsks } from "./story/aim";
-import { closeAfter, dishesUp, eatFull, hudAim, menuAim, nearestGatherAt, needFoods, petLead, potsAt, reachable, shortNow, tripAim, tripLead, veilAim, veilLead, wearStart, withLack } from "./story/now";
-import { dailyDone, storyOver, todayNext } from "./story/today";
+import { isleOrder, storyAsks } from "./story/aim";
+import { goOf4, leadOf4, leadWay4, tileOf4, type Lead4 } from "./story/lead4";
+import { closeAfter, gatherGo, wearStart, withLack } from "./story/now";
 import { cookOf4, type Cooked4 } from "./screens/place/useStoves4";
 import { holdsOf } from "@/components/wardrobe/model";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
 import { plotArt4 } from "./screens/hobby/hobby4";
-import { PLACE_SPOT4, SPOT_ACT4, eatAct4, farLine4 } from "./signs4";
-import { askClaim4, DUE4, NO_DUE4, dueAct4, dueCount4, dueLine4, dueNews4, dueTimes4, type Due4, type DueCount4 } from "./due4";
+import { ISLE_STATE4, LINKING4, NO_RETRY4, PLACE_BOARD4, PLACE_SPOT4, PLOT_DO4, SPOT_ACT4, eatAct4, farLine4, isleState4 } from "./signs4";
+import { askClaim4, NO_DUE4, dueAct4, dueAgain4, dueCount4, dueLine4, dueNews4, dueTaken4, dueTimes4, sameDue4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
 import Route4 from "./screens/Route4";
 import Eatery4 from "./screens/place/Eatery4";
 import Tower4 from "./screens/place/Tower4";
-import { eateryOf, petHouseOf, towerOf } from "./screens/place/fields4";
+import { eateryOf, towerOf } from "./screens/place/fields4";
 import PetHouse4 from "./screens/place/PetHouse4";
 import EditRoom4 from "./screens/place/EditRoom4";
 import { LANDED4, MISSED4, NEW_DAY4, replyOf4 } from "./screens/reply4";
@@ -178,8 +177,6 @@ function hasWords(icon: string): boolean {
 }
 /** くらしが読めなかったときに読み直すまでの間（ミリ秒。最後の間をくり返す。いまの版の層と同じ） */
 const ME_RETRY_MS = [2000, 5000, 15000, 30000, 60000];
-/** 読み直さない断り（切り替えの前でテスターではない。待っても替わらない） */
-const NO_RETRY = new Set(["closed"]);
 /** 表紙の絵を押してから描けるまでがこれより空いたら、板もページも開かず、名前だけ言う（忘れたころに飛ばされない） */
 const TAP_LATE_MS = 2000;
 /** いる所と休んでいるかを突き合わせる間（`rest4.ts`） */
@@ -187,7 +184,6 @@ const REST_TICK_MS = 500;
 /** つないでいるあいだに押したときの1行 */
 /** 入ると扉の音がする遊び場（飲食店は `eat:` の全部が鈴。`v4/act/bus.ts` の `door`） */
 const DOOR4: Readonly<Record<string, "wood" | "bell">> = { recipe: "wood", kitchen: "wood", seedShed: "wood", store: "bell", petshop: "bell" };
-const LINKING = "つないでいます…";
 
 /** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。いまの版の層と同じ数え方） */
 const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
@@ -198,21 +194,7 @@ const WEAR_OK = { pet: (id: string) => PETS.some((p) => p.id === id), dish: (slu
 /** 撮影の台（`?v4mock=1`）で、見本の歩く人のうち2人に連れさせるペット（ほかの人の画面のペット。V-A03-1） */
 const MOCK_PETS4 = mockWalk.petsOf(PETS, new Date());
 
-/** 施設の板の見出し（島民レベル・デイリー依頼・持ち物・行き方・着せ替え・趣味は、画面が自分で見出しを持つ） */
-const TITLE: Partial<Record<Board4, string>> = {
-  store: "売店",
-  market: "市場",
-  cook: "クッキング",
-  recipe: "レシピ屋",
-  travel: "旅歩き",
-  gourmet: "美食家",
-  photo: "名所写真家",
-  pet: "ペット",
-};
 
-
-/** 自分で見出しと枠を持つ画面（`screens/`。全画面と世界を残す板。施設の画面は `screens/place/`） */
-const SCREENS4: ReadonlySet<Board4> = new Set<Board4>(["level", "daily", "bag", "route", "wear", "store", "market", "cook", "recipe", "travel", "gourmet", "photo", "pet", "album"]);
 
 /** 食材の名前（決まりの表に無い都市の素材は、口の `travel.names`） */
 /** 物語で話す人（顔の絵の先読み） */
@@ -221,21 +203,20 @@ const foodLabel = (id: string, more?: Record<string, string>) => MATERIALS.find(
 
 /** 場所の ID → 描き手の遊び場の鍵（行き方の行き先） */
 const PLACE_SPOT: Record<string, string> = {
-  busstop: "busstop",
+  ...PLACE_SPOT4,
   hostel: "inn",
-  kitchen: "kitchen",
-  store: "store",
-  market: "market",
   /* 料理通りは地区の配置の表が決める（`district.ts` の `EATS_STORY`。境目の広場の飲食店街。決定の記録 0094） */
   diner: `eat:${PLACES4.diner.district}`,
-  tower: "tower",
-  recipe: "recipe",
-  edit: "seedShed",
-  petshop: "petshop",
 };
 
 /** 描き手の遊び場の鍵 → 行き先（使えない施設の入口に、錠と始まるレベルを出す） */
 const SPOT_PLACE: ReadonlyMap<string, PlaceId4> = new Map(Object.entries(PLACE_SPOT4).map(([id, spot]) => [spot, id as PlaceId4]));
+
+/** 描き手の遊び場の鍵 → 開く画面（`signs4.ts` の2つの表をつないだもの。宿の戸口は中庭の台所から入るので持たない） */
+const SPOT_BOARD: Readonly<Record<string, Board4>> = Object.fromEntries(Object.entries(PLACE_SPOT4).flatMap(([id, spot]) => (PLACE_BOARD4[id as PlaceId4] ? [[spot, PLACE_BOARD4[id as PlaceId4]!]] : [])));
+
+/** いまの1つが島民レベルの画面なら、開く頁（趣味を選ぶ段を通り過ぎてから選ぶ人にも、選べる頁を出す） */
+const levelPage = (l: Lead4): number | null => (l.at.kind === "board" ? (l.at.page ?? null) : null);
 
 /** 布をかぶった名所の立つ点に「着いた」とみる近さ（縦は 1.4 倍に縮めて測る。遊び場の近さ `REACH` に、立つ点が区画の際にあって届き切らない分を足す） */
 const VEIL_NEAR = REACH * 1.4;
@@ -254,11 +235,10 @@ type Action = { label: string; run: () => void; tone: "main" | "go"; key?: strin
 const flightOf4 = (b: Body4): string | null =>
   b.type === "gather" ? `g:${String(b.point)}` : b.type === "landmark.unveil" ? `plot:${String(b.landmark)}` : storyOp4(b.type) ? null : "board";
 /**
- * 開いているシート。板か、ログインの1行か、建った名所か、ショート編集所か（編集所は島の施設からだけ開く全画面。
- * メニューにも板の名前にも無い。VU-16）
+ * 開いているシート。板か、ログインの1行か、建った名所か
  */
  /* signin の `lost` は、遊んでいる途中でログインが切れたとき。`then` は、ログインが確かめられたら開くもの（つないでいるあいだに押した板を、押し直させない） */
-type Sheet4 = { kind: "board"; id: Board4 } | { kind: "signin"; then?: Board4 | "studio"; lost?: boolean } | { kind: "landmark"; id: string } | { kind: "studio" };
+type Sheet4 = { kind: "board"; id: Board4 } | { kind: "signin"; then?: Board4; lost?: boolean } | { kind: "landmark"; id: string };
 
 /** 確かめる道具の口（手元の配りで `?v4mock=1` のときだけ。撮影の台が読む） */
 export type Game4Hook = {
@@ -330,7 +310,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [down, setDown] = useState(false);
   /** 案内鳥の1行（`img` は鳥の代わりに出す姿。一般住宅の住人。VU-56） */
   const [toast, setToast] = useState<{ text: string; img?: string; due?: boolean } | null>(null);
-  const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
+  /** まだ言っていない受け取り（`due4.ts`）と、いま言っているもの */
+  const [news, setNews] = useState<readonly Due4[]>([]);
+  const saying = useRef<{ ids: readonly Due4[]; at: number }>({ ids: [], at: 0 });
   /** 送っている途中の操作（`flightOf4` の鍵）。押せなくするのは、その操作のボタンだけ */
   const flights = useRef(new Set<string>());
   const [flying, setFlying] = useState<ReadonlySet<string>>(() => new Set());
@@ -384,7 +366,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const follow = useFollow();
   /* 口の欄を受け取った時刻（火にかけた料理のでき上がりは、口の調理の時計とこの時刻から見積もる。`story/now.ts` の `potsAt`） */
   const seenAt = useMemo(() => now4(), [view0]); // eslint-disable-line react-hooks/exhaustive-deps -- 受け取るたびに取り直す
-  /* 島で待っている受け取り（旅の荷物・料理・ショート・市場の売り上げ）の数と、いまの分（下の数え直しが入れる） */
+  /* 島で待っている受け取りの数（`due4.ts` の表の種類ごと）と、いまの分（下の数え直しが入れる） */
   const [due, setDue] = useState<DueCount4>(NO_DUE4);
   const [minute, setMinute] = useState(0);
   const view = useMemo(() => {
@@ -404,6 +386,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    */
   const say = useCallback((text: string, img?: string) => {
     setToast({ text, img });
+    /* 受け取りの知らせを、読む前に置き換えた。このあと、もう一度言う */
+    const again = dueAgain4(saying.current.ids, performance.now() - saying.current.at);
+    saying.current = { ids: [], at: 0 };
+    if (again.length) setNews((w) => [...again, ...w]);
   }, []);
   /* 消すまでの長さは、**見えてから**数える（描き手を待つあいだに出した知らせが、見える前に消えていた）。字の長い1枚は長めに */
   useEffect(() => {
@@ -487,7 +473,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 待てば抜ける。2秒・5秒・15秒・30秒、そのあとは1分おきに読み直し、電波が戻った・画面に戻ってきたときはすぐ読む。
    * ログインしていない・切り替えの前でテスターではない（`closed`）は、待っても替わらないので読み直さない
    */
-  const retry = !!why && !NO_RETRY.has(why);
+  const retry = !!why && !NO_RETRY4.has(why);
   useEffect(() => {
     if (!retry) return;
     let gone = false;
@@ -550,25 +536,21 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   }, [view, pushNotice]);
 
   /**
-   * 送った答えを映す。施設の操作の1行は、板が開いていれば板の頭に、閉じていれば帯に出す。
+   * 送った答えを映す。島の上の操作の1行を出す（画面を開いているあいだは、その画面が自分の知らせで返す。`screens/place/facility4.tsx` の `useAct4`）。
    * `quiet` のときは断りの字を出さない（物語の操作の断りは物語の層が自分の言い方で出す。`slot4.ts` の `send`）
    */
   const take = useCallback(
     (r: Res4, op: Op4, quiet = false) => {
       let line: string | null;
-      let bad = false;
       if (r.ok) {
         /* 旅・売店・市場・クッキングの結果は、施設の画面が自分の知らせで返す（`screens/place/`） */
         line = boostLine(r.got);
       } else {
         if (quiet || r.why === "signin") return;
         line = why4(op, r.why);
-        bad = true;
         emit({ id: "deny" });
       }
-      if (!line) return;
-      if (sheetRef.current) setNote({ text: line, bad });
-      else tell(line);
+      if (line && !sheetRef.current) tell(line);
     },
     [tell],
   );
@@ -939,6 +921,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   useEffect(() => {
     scene.current?.setPaused(!may.walk);
   }, [may.walk, tick]);
+  /* 話しているあいだ・思い出のあいだは、帯やボタンと一緒に、行き先の足あと・矢印・印も消す（矢印だけが会話の画に残っていた） */
+  useEffect(() => {
+    scene.current?.hud(may.hud);
+  }, [may.hud, tick]);
 
   /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */
 
@@ -998,13 +984,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     bagTab.current = null;
   }, [sheet]);
   const openBoard = useCallback((id: Board4) => {
-    setNote(null);
     setSheet({ kind: "board", id });
     up.current.setMenuOpen(false);
   }, []);
   const closeSheet = useCallback(() => {
     setSheet(null);
-    setNote(null);
     els.keys.focus({ preventScroll: true });
   }, [els.keys]);
   const sheetOpen = sheet !== null;
@@ -1035,8 +1019,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const goThen = useCallback(() => {
     const s = sheetRef.current;
     if (s?.kind !== "signin") return;
-    if (s.then === "studio") setSheet({ kind: "studio" });
-    else if (s.then) openBoard(s.then);
+    if (s.then) openBoard(s.then);
     else setSheet(null);
   }, [openBoard]);
   /* ログインが確かめられたら、その1枚を閉じて、押した板をそのまま開く（ログインしている人に「ログインすると遊べます」を残さない） */
@@ -1046,8 +1029,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   lostIn.current = () => {
     const s = sheetRef.current;
     if (s?.kind === "signin") return;
-    setNote(null);
-    setSheet({ kind: "signin", lost: true, then: s?.kind === "board" ? s.id : s?.kind === "studio" ? "studio" : undefined });
+    setSheet({ kind: "signin", lost: true, then: s?.kind === "board" ? s.id : undefined });
   };
 
   /* ------------------------------------------------------------ 住人と話す（いまの版の層と同じ。近景だけ） */
@@ -1130,7 +1112,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const id = spot.slice(2);
       const p = viewRef.current?.gather?.points?.find((q) => q.id === id);
       if (!p) return;
-      if (!signedIn) return linking ? tell(LINKING) : setSheet({ kind: "signin" });
+      if (!signedIn) return linking ? tell(LINKING4) : setSheet({ kind: "signin" });
       if (flights.current.has(spot)) return;
       /* 押した瞬間に実を揺らす（答えは待たない。拾えたら跳ね、断られたら止まる） */
       scene.current?.gatherFx?.(spot, "wait", p.verb);
@@ -1138,6 +1120,59 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     },
     [send, signedIn, linking, tell],
   );
+
+  /** 島の物から物語の層へ頼む物語（`StoryHost4.ask`） */
+  const [ask, setAsk] = useState<{ chapter: string } | null>(null);
+  /** 布を外す（V-F01-1・決定の記録 0092）。送るのは、近景で決めるボタンを押したときだけ */
+  const unveil = (plot: string, name: string) => {
+    if (!signedIn) return setSheet({ kind: "signin" });
+    /* 布が外れたら、島の中で布が落ちて名所が姿を現すところを見せてから、名前を添えて祝う（前は札が先に開いて、その裏で
+       終わっていた）。描き手が作り直されて終わりを知らせないことがあるので、時間でも祝う */
+    void send({ type: "landmark.unveil", landmark: plot }).then((r) => {
+      const art = plotArt4(plot);
+      if (!r.ok) return;
+      let shown = false;
+      setUnveiling(true);
+      /* 札の絵は、見せ場のあいだに読んでおく（前は札が先に開き、絵の所が空のまま名前だけ出た） */
+      const pic = new Image();
+      if (art) pic.src = art;
+      const cheer = () => {
+        if (shown) return;
+        shown = true;
+        setUnveiling(false);
+        const late = new Promise((r) => window.setTimeout(r, 1500));
+        void Promise.race([art ? pic.decode().catch(() => null) : null, late]).then(() => celebrate({ quick: true, title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{name}</span> }] : [] }));
+      };
+      window.setTimeout(cheer, UNVEIL_MAX_MS);
+      if (scene.current) scene.current.unveil(plot, cheer);
+      else cheer();
+    });
+  };
+  /** 名所の区画を押した（様子ごとにどうするかは `signs4.ts` の `PLOT_DO4`） */
+  const plotDo = useRef<(plot: string, zoom: "near" | "far") => void>(() => {});
+  plotDo.current = (plot, zoom) => {
+    const pl = PLOTS.find((p) => p.id === plot);
+    if (!pl) return;
+    const to = PLOT_DO4[plot4(plot, island?.open, veils)][zoom];
+    switch (to.then) {
+      case "quest":
+        return needIn(hobbyBoard4("photo", "quest"));
+      case "landmark":
+        return setSheet({ kind: "landmark", id: plot });
+      case "unveil":
+        return unveil(plot, pl.name);
+      case "story":
+        return setAsk({ chapter: `landmark:${plot}` });
+      case "walk": {
+        tell(to.line(pl.name));
+        scene.current?.setMode("near");
+        const at = ISLAND4.plotSites.find((p) => p.id === plot)?.stand;
+        return at && routeTo(at);
+      }
+      default:
+        return to satisfies never;
+    }
+  };
 
   /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
   const doSpot = useCallback(
@@ -1150,13 +1185,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         eatStreet.current = eatOf4(id)?.street ?? null;
         return needIn("gourmet");
       }
-      if (id === "seedShed") {
-        /* ショート編集所（島の施設だけから開く全画面。VU-16・VU-60） */
-        if (!signedIn) return setSheet({ kind: "signin", then: "studio" });
-        setNote(null);
-        up.current.setMenuOpen(false);
-        return setSheet({ kind: "studio" });
-      }
       if (id.startsWith("town:")) {
         const place = PLACES.find((p) => `town:${p.id}` === id);
         if (!place) return;
@@ -1164,53 +1192,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         return;
       }
       if (id.startsWith("plot:")) {
-        const plot = id.slice(5);
-        /* 布をかぶった名所は、押すと布を外して物語が始まる（V-F01-1・決定の記録 0092）。物語の途中は帯から進める */
-        const at = plot4(plot, island?.open, veils);
-        if (at === "veil") {
-          if (!signedIn) return setSheet({ kind: "signin" });
-          /* 布が外れたら、島の中で布が落ちて名所が姿を現すところを見せてから、名前を添えて祝う（前は札が先に開いて、その裏で
-             終わっていた）。描き手が作り直されて終わりを知らせないことがあるので、時間でも祝う */
-          void send({ type: "landmark.unveil", landmark: plot }).then((r) => {
-            const pl = PLOTS.find((p) => p.id === plot);
-            const art = plotArt4(plot);
-            if (!r.ok || !pl) return;
-            let shown = false;
-            setUnveiling(true);
-            /* 札の絵は、見せ場のあいだに読んでおく（前は札が先に開き、絵の所が空のまま名前だけ出た） */
-            const pic = new Image();
-            if (art) pic.src = art;
-            const cheer = () => {
-              if (shown) return;
-              shown = true;
-              setUnveiling(false);
-              const late = new Promise((r) => window.setTimeout(r, 1500));
-              void Promise.race([art ? pic.decode().catch(() => null) : null, late]).then(() => celebrate({ quick: true, title: "名所が、姿を見せた！", rows: art ? [{ art, label: <span className="p4-unveil">{pl.name}</span> }] : [] }));
-            };
-            window.setTimeout(cheer, UNVEIL_MAX_MS);
-            if (scene.current) scene.current.unveil(plot, cheer);
-            else cheer();
-          });
-          return;
-        }
-        if (at === "story") return;
-        /* 建つ前の予定地は、名所写真家の画面の島クエストの札（VU-23） */
-        if (at === "built") setSheet({ kind: "landmark", id: plot });
-        else needIn(hobbyBoard4("photo", "quest"));
+        plotDo.current(id.slice(5), "near");
         return;
       }
-      const board: Record<string, Board4> = {
-        kitchen: "cook",
-        recipe: "recipe",
-        store: "store",
-        market: "market",
-        petshop: "pet",
-        busstop: "travel",
-        tower: "photo",
-      };
-      if (board[id]) needIn(board[id]);
+      if (SPOT_BOARD[id]) needIn(SPOT_BOARD[id]);
     },
-    [gatherAt, needIn, leave, island, openBoard, signedIn, veils, send, celebrate],
+    [gatherAt, needIn, leave, signedIn],
   );
   /**
    * 一般住宅を押したとき（VU-56）。家の番号の順に、島に出るえらばれやすい順の住人を1人ずつ住まわせ、その住人の名前と姿を出す。
@@ -1230,7 +1217,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const n = PLACES.find((p) => `town:${p.id}` === id)?.label ?? PLOTS.find((p) => `plot:${p.id}` === id)?.name;
       return n ? tell(n) : undefined;
     }
-    if (id.startsWith("plot:") || id.startsWith("town:")) return doSpot(id);
+    if (id.startsWith("plot:")) return plotDo.current(id.slice(5), "far");
+    if (id.startsWith("town:")) return doSpot(id);
     /* 名前は島の看板の字の表から（`signs4.ts` の `farLine4`。休む場所・3つの地区の飲食店も返事をする。G-155） */
     const line = farLine4(id);
     if (line) tell(line);
@@ -1243,42 +1231,38 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 前は `isleActFits`・`onlyPlace` が施設をふさぎ、料理の回数の手順のあいだレシピ屋に入れなかった
    */
   const story = view?.story ?? null;
-  /* 2つ目の街へ旅に出る手順で、行ける街が1つなら、物語の求める施設はレシピ屋（帯・印と同じ。`story/now.ts` の `tripLead`） */
-  const trip = tripLead(story, view?.travel ?? null);
-  /* なでる手順で迎えた子がまだ家にいなければ、その子の物語の続き（帯・印と同じ。`now.ts` の `petLead`） */
-  const petSt = petLead(story, view ? petHouseOf(view) : null);
+  /** いまの1つ（帯・目的地の印・メニューの印・決めるボタンの優先・「いまやること」が、同じこれを読む。`story/lead4.ts`） */
+  const led = leadOf4(view, { pos: pos ? [pos.x, pos.y] : null, district: pos?.district ?? null, points: view?.gather?.points ?? [] }, now4());
+  const ledRef = useRef(led);
+  ledRef.current = led;
   /* 着せ替えの手順のあいだは、メニューからでも物語からでも、作った料理を選んだ形で開く（持ち物の「手に持つ」と同じ。VU-32・VU-43） */
   const wearFirst = useMemo(() => wearStart(story, holdsOf(view).map((h) => h.key)), [story, view]);
   /*
-   * **島で待っている受け取り**（旅の荷物・できた料理・仕上がったショート・市場の売り上げ。種類と字は `due4.ts` の1つの表）。
+   * **島で待っている受け取り**（種類・数え方・字は `due4.ts` の1つの表）。
    * 前は届いたことを島の画面で言うところが無く、本番で遊んだ10人中6人に受け取っていない旅が7件残っていた（2026-12-21。
    * 読むだけの道具 `python/admin/game_v4_coop_check.py`）。時刻は口を読み直さなくても過ぎるので、15秒ごとと、その時刻に数え直す。
    * 増えたとき（島に来たときに待っていたものを含む）に、**島に降りきって何も重なっていないときを待って**知らせを1枚出し、
    * 施設の前の決めるボタンを受け取りに替える
    */
   const dueSeen = useRef<DueCount4 | null>(null);
-  /** まだ言っていない受け取り */
-  const [news, setNews] = useState<readonly Due4[]>([]);
   /** この来島で、もう1枚出したか（最初の1枚に「おかえり」を付ける） */
   const greeted = useRef(false);
-  const pots = view0 ? cookOf4(view0)?.row : undefined;
   useEffect(() => {
     const count = () => {
       const now = now4();
-      const next = dueCount4(viewRef.current, dishesUp(pots, seenAt, now), now);
-      setDue((d) => (DUE4.every((x) => d[x.id] === next[x.id]) ? d : next));
+      const next = dueCount4(view0, now);
+      setDue((d) => (sameDue4(d, next) ? d : next));
       setMinute(Math.floor(now / 60_000));
     };
     count();
     /* できあがりは1分ほどなので、その時刻に合わせて数える（15秒おきでは、立ちつくして待つ） */
-    const at = [...potsAt(pots, seenAt).flatMap((t) => (t !== null && t > now4() ? [t] : [])), ...dueTimes4(view0, now4())];
-    const soon = at.filter((t) => t - now4() < 24 * 3600_000).map((t) => window.setTimeout(count, t - now4() + 100));
+    const soon = dueTimes4(view0, now4()).filter((t) => t - now4() < 24 * 3600_000).map((t) => window.setTimeout(count, t - now4() + 100));
     const id = window.setInterval(count, 15_000);
     return () => {
       soon.forEach((t) => window.clearTimeout(t));
       window.clearInterval(id);
     };
-  }, [view0, pots, seenAt]);
+  }, [view0]);
   const openNow = sheet?.kind === "board" ? sheet.id : (sheet?.kind ?? null);
   useEffect(() => {
     if (!view0) return;
@@ -1286,7 +1270,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     dueSeen.current = due;
     setNews((w) => dueNews4(w, was, due, openNow));
     /* 受け取ったら、知らせはすぐ消す（受け取ったあとも「受け取れます」と言い続けない） */
-    if (DUE4.some((d) => (was?.[d.id] ?? 0) > 0 && due[d.id] === 0)) setToast((t) => (t?.due ? null : t));
+    if (dueTaken4(was, due)) {
+      saying.current = { ids: [], at: 0 };
+      setToast((t) => (t?.due ? null : t));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ
   }, [due, !view0]);
   /** 島に降りきって、知らせを隠すものが何も重なっていない（`ui/layer4.ts`） */
@@ -1296,13 +1283,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const text = dueLine4(news, !greeted.current);
     greeted.current = true;
     setNews([]);
+    saying.current = { ids: news, at: performance.now() };
     if (text) setToast({ text, img: "", due: true });
   }, [clear, news, toast]);
   /** 遊び場1つの決めるボタン（字の無い遊び場は null。物語の手順では変えない） */
   const spotAction = (id: string): Action | null => {
     const run = () => doSpot(id);
     const got = dueAct4(id, due);
-    if (got) return { label: got, run: () => (askClaim4(id), run()), tone: "main" };
+    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };
     if (id.startsWith("g:")) {
       const p = view?.gather?.points?.find((q) => `g:${q.id}` === id);
       if (!p) return null;
@@ -1318,10 +1306,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       const pl = PLOTS.find((p) => `plot:${p.id}` === id);
       if (!pl) return null;
       const at = plot4(pl.id, island?.open, veils);
-      if (at === "site") return { label: "予定地を見る", run, tone: "main" };
-      if (at === "veil") return { label: "布を外す", run, tone: "main", key: id };
-      if (at !== "built") return null; /* 布を外して、物語の途中 */
-      return { label: pl.name.length > 8 ? "建物を見る" : `${pl.name}を見る`, run, tone: "main" };
+      return { label: PLOT_DO4[at].near.act(pl.name), run, tone: "main", ...(at === "veil" ? { key: id } : {}) };
     }
     /* まだ始まっていない趣味の施設: 入る前に、錠と始まるレベルを言う（前は「料理する」と出し、入ると1行だけの空の部屋だった） */
     const at = SPOT_PLACE.get(id);
@@ -1340,8 +1325,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const askedId: string | null = (() => {
     if (mode !== "near" || !pos || !story) return null;
     const here4 = { district: pos.district ?? null, points: view?.gather?.points ?? [] };
-    /* 帯・印がレシピ屋を指しているあいだは、求める施設もレシピ屋（`story/now.ts` の `tripAim`） */
-    const to = trip ? tripAim(trip, here4, story.done) : petSt ? aimOf(petSt, here4, story.done) : null;
+    const to = leadWay4(led.at);
     let best: { id: string; q: number } | null = null;
     /** 遊び場1つを、届く近さの割合 `q`（1 未満で届く）で候補にする */
     const take = (id: string, q: number) => {
@@ -1353,8 +1337,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const q = (x: number, y: number, reach: number) => Math.hypot(pos.x - x, (pos.y - y) * 1.4) / reach;
     /* 撮れる名所が0で、帯・印が布をかぶった名所を指しているあいだは、その名所の立つ点に着けば、その名所の区画が求める遊び場
        （「布を外す」）。そばの住人や、ほかの遊び場のほうを向いていても出す */
-    const vl = veilLead(story, view ? towerOf(view) : null);
-    if (vl?.kind === "veil" && Math.hypot(pos.x - vl.at[0], (pos.y - vl.at[1]) * 1.4) < VEIL_NEAR) return `plot:${vl.id}`;
+    if (led.at.kind === "plot" && Math.hypot(pos.x - led.at.at[0], (pos.y - led.at.at[1]) * 1.4) < VEIL_NEAR) return `plot:${led.at.plot}`;
     /* 描き手が向いている遊び場が求めるものなら、それ（描き手と同じ1つ） */
     if (focus) take(focus, 0);
     for (const sp of [...geo.spots, ...spots]) {
@@ -1503,46 +1486,22 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (id in HOBBY4_NAME) return needIn(hobbyBoard4(id as Hobby4));
       /* 着せ替えは、ログインしていなくても開く（板がログインの1押しを出す。VU-35）。島のきせかえ小屋からは開かない（VU-37） */
       if (id === "wear") {
-        if (!WearScreen4) return;
         setWearItem(null);
         return openBoard("wear");
       }
-      if (id === "level") setLevelAt(null);
+      if (id === "level") setLevelAt(levelPage(ledRef.current));
       needIn(id);
     },
     [leave, needIn, markTile, openBoard],
   );
 
-  /** 「いまやること」: 物語の次の手順の目的地か、デイリー依頼の画面（VU-26） */
+  /** 「いまやること」: いまの1つの所へ行く（島の上なら道を引き、画面でするならその画面を開く。その場で始める・待つものは、島の帯へ戻る。VU-26） */
   const doNow = useCallback(() => {
-    const v = viewRef.current;
-    const st = v?.story ? bandStep(v.story) : null;
-    /* 手順の料理の材料が足りなければ、いま要る食材のポイントへ（帯・印と同じ。`now.ts` の `shortNow`） */
-    const need = v ? needFoods(shortNow(v, cookOf4(v))) : [];
-    /* なでる手順で迎えた子がまだ家にいなければ、その子の物語の続きへ（`now.ts` の `petLead`） */
-    const st1 = petLead(v?.story, v ? petHouseOf(v) : null) ?? st;
-    const a = st1 ? aimOf(st1, { district: district.current, points: v?.gather?.points ?? [], need }, v?.story?.done ?? []) : null;
-    /* 撮る手順で撮れる名所が0なら、展望台でなく布をかぶった名所か、名所の物語の続きへ（帯・印と同じ。`now.ts` の `veilLead`） */
-    const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;
-    /* 2つ目の街へ旅に出る手順で行ける街が1つなら、乗り場でなくレシピ屋か、買った行き先の物語の続きへ（帯・印と同じ。`now.ts` の `tripLead`） */
-    const trip = v?.story ? tripLead(v.story, v.travel ?? null) : null;
-    const to = veil
-      ? veilAim(veil, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? [])
-      : trip
-        ? tripAim(trip, { district: district.current, points: v?.gather?.points ?? [] }, v?.story?.done ?? [])
-        : a;
-    if (to) {
-      closeSheet();
-      routeTo(to.route);
-      return;
-    }
-    /* 進める物語が無い: 残っている依頼か、今日できること1つ（帯と同じ。`story/today.ts`） */
-    const next = storyOver(v?.story) || dailyDone(v) ? todayNext(v, now4()) : null;
-    if (next && "route" in next.go) {
-      closeSheet();
-      return routeTo(next.go.route);
-    }
-    openBoard(next && "board" in next.go ? next.go.board : "daily");
+    setLevelAt(levelPage(ledRef.current));
+    const go = goOf4(ledRef.current.at);
+    if (go && "board" in go) return openBoard(go.board);
+    closeSheet();
+    if (go) routeTo(go.route);
   }, [closeSheet, openBoard, routeTo]);
   /* シートを開いたら、パネルを閉じる（重ねない） */
   useEffect(() => {
@@ -1583,11 +1542,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     await Promise.all([reload(), new Promise((r) => window.setTimeout(r, 700))]);
     setAsking(false);
   }, [reload]);
+  /** くらしの様子（島の上で言うこと。`signs4.ts` の `ISLE_STATE4`） */
+  const wait4 = ISLE_STATE4[isleState4({ read: !!view, why, asking, restAt: view?.stamina.restAt })];
   /** くらしが読めていないときの板の中身（ひとりでに読み直しているので、つながればそのまま開く） */
   const waitBody = why && !asking ? (
     <>
-      <p className="lv4-msg">{NO_RETRY.has(why) ? whyLoad4(why) : "電波が弱いようです。つながったら、このまま開きます。"}</p>
-      {NO_RETRY.has(why) ? null : (
+      <p className="lv4-msg">{NO_RETRY4.has(why) ? whyLoad4(why) : "電波が弱いようです。つながったら、このまま開きます。"}</p>
+      {NO_RETRY4.has(why) ? null : (
         <button type="button" className="u4-btn p4-again" onClick={() => void askMe()}>
           もう一度
         </button>
@@ -1645,6 +1606,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   const host: StoryHostFace4 = {
     view,
+    lead: led,
+    ask,
     pos,
     mode,
     /* 遊び場の前は、物語の層にも「遊び場の前」と見せる（長く続く手順・画面を開く手順は、遊び場の前では借りない） */
@@ -1673,10 +1636,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   const boost = view ? boostOf(view) : undefined;
   const jewels = boost?.jewels?.n ?? null;
-  const goRoute = (id: string) => {
+  /** 行き方で選んだ所へ。`kind` は採集の種類（デイリー依頼「木をゆする」の行き方が、いちばん近い拾う所へ引いていた） */
+  const goRoute = (id: string, kind?: string | null) => {
     closeSheet();
     /* 採集の場所は、いま採れるポイントのうち立っている所にいちばん近いもの（決まった1点へ引かない。#384 の12） */
-    const g = id === "gather" && pos ? nearestGatherAt(reachable(view?.gather), pos.x, pos.y, view ? needFoods(shortNow(view, cookOf4(view))) : []) : null;
+    const g = id === "gather" && pos ? gatherGo(view, view ? cookOf4(view) : null, pos, kind) : null;
     /* 休む場所は、いる地区のもの */
     const rest = id === "rest" ? (RESTS4.find((r) => r.district === district.current) ?? RESTS4[0]).at : null;
     /* 料理通りは、いま食べられる席のある通り */
@@ -1687,29 +1651,26 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     openBoard("bag");
     bagTab.current = "dish";
   };
-  const holdItem = WearScreen4
-    ? (item: string) => {
-        setWearItem(item);
-        openBoard("wear");
-      }
-    : null;
+  const holdItem = (item: string) => {
+    setWearItem(item);
+    openBoard("wear");
+  };
   const boardOf = (id: Board4, v: View4): ReactNode => {
-    /* 趣味の画面（次の段）。差し込まれるまでは、その趣味の施設の板で代える */
+    /** 施設の画面へ渡すもの（どの施設にも同じ。前は行き方を3つの施設にしか渡さず、ほかの施設の案内は押しても道を引けなかった） */
+    const at = { view: v, busy, send, api: boardApi, notice: pushNotice, onBack: closeSheet, onRoute: goRoute };
     const hb = hobbyOfBoard4(id);
     if (hb) {
-      return HobbyScreen4 ? (
+      return (
         <Guard name="趣味" reset={v}>
           <HobbyScreen4 view={v} id={hb.id} tab={hb.tab} busy={busy} send={send} api={boardApi} close={closeSheet} open={needIn} />
         </Guard>
-      ) : (
-        boardOf(hb.id, v)
       );
     }
     switch (id) {
       case "level":
         return (
           <Guard name="島民レベル" reset={v}>
-            <Level4 view={v} at={levelAt} onBack={closeSheet} onNow={doNow} opened={boardApi.act} choose={(hobby) => boardApi.act({ type: "choose", hobby })} />
+            <Level4 key={levelAt ?? 0} view={v} at={levelAt} onBack={closeSheet} onNow={doNow} opened={boardApi.act} choose={(hobby) => boardApi.act({ type: "choose", hobby })} />
           </Guard>
         );
       case "daily":
@@ -1733,94 +1694,83 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "route":
         return (
           <Guard name="行き方" reset={v}>
-            <Route4 view={v} onClose={closeSheet} onGo={goRoute} />
+            <Route4 view={v} due={due} onClose={closeSheet} onGo={goRoute} />
           </Guard>
         );
       case "wear":
-        return WearScreen4 ? (
+        return (
           <Guard name="着せ替え" reset={v}>
             <WearScreen4 view={v} item={wearItem} suggest={wearItem ? null : wearFirst} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
           </Guard>
-        ) : null;
+        );
       case "store":
         return (
           <Guard name="売店" reset={v}>
-            <Store4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <Store4 {...at} />
           </Guard>
         );
       case "market":
         return (
           <Guard name="市場" reset={v}>
-            <MarketPlace4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <MarketPlace4 {...at} />
           </Guard>
         );
       case "recipe":
         return (
           <Guard name="レシピ屋" reset={v}>
-            <RecipeShop4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} />
+            <RecipeShop4 {...at} />
           </Guard>
         );
       case "cook":
         return (
           <Guard name="宿の台所" reset={v}>
-            <Kitchen4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <Kitchen4 {...at} />
           </Guard>
         );
       case "travel":
         return (
           <Guard name="乗り場" reset={v}>
-            <Station4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} depart={depart.start} />
+            <Station4 {...at} depart={depart.start} />
           </Guard>
         );
       case "gourmet":
         return (
           <Guard name="飲食店" reset={v}>
-            <Eatery4 view={v} street={eatStreet.current} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} onEat={eatNow} />
+            <Eatery4 {...at} street={eatStreet.current} onEat={eatNow} />
           </Guard>
         );
       case "photo":
         return (
           <Guard name="名所写真家の塔" reset={v}>
-            <Tower4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} onRoute={goRoute} onEat={eatNow} />
+            <Tower4 {...at} onEat={eatNow} />
+          </Guard>
+        );
+      case "edit":
+        return (
+          <Guard name="ショート編集所" reset={v}>
+            <EditRoom4 {...at} />
           </Guard>
         );
       case "pet":
         return (
           <Guard name="ペットの家" reset={v}>
-            <PetHouse4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
+            <PetHouse4 {...at} />
           </Guard>
         );
+      default:
+        /* 画面を足したら、ここに書くまで型検査で落ちる（開いても空の画面を作らない） */
+        return (id satisfies HobbyBoard4, null);
     }
   };
 
-  /** 開いている板が、自分で見出しと枠を持つ画面か（施設の板は、いままでのシートに入れる） */
   const boardId = sheet?.kind === "board" ? sheet.id : null;
-  const facility = boardId ? (hobbyOfBoard4(boardId) && !HobbyScreen4 ? hobbyOfBoard4(boardId)!.id : boardId) : null;
-  const ownFrame = !!boardId && (SCREENS4.has(boardId) || (!!hobbyOfBoard4(boardId) && !!HobbyScreen4));
-
-  /** 自分で枠を持つ画面を、いま描けるか（くらしが読めていない間は、行き方だけ描ける） */
-  const ownNow = ownFrame && (!!view || boardId === "route" || (boardId === "wear" && !!WearScreen4));
-  /** ショート編集所（島の施設だけから開く全画面。くらしが読めるまでは読み込みの1枚） */
-  const studioOf = (v: View4) => (
-    <Guard name="ショート編集所" reset={v}>
-      <EditRoom4 view={v} busy={busy} send={send} api={boardApi} notice={pushNotice} onBack={closeSheet} />
-    </Guard>
-  );
-  const studio = sheet?.kind === "studio" && view ? studioOf(view) : null;
-  const sheets = sheet && !ownNow && !studio && (
+  /** 開いている画面を、いま描けるか（くらしが読めていないあいだは、行き方と着せ替えだけ） */
+  const ownNow = !!boardId && (!!view || boardId === "route" || boardId === "wear");
+  const sheets = sheet && !ownNow && (
     <div className="play-sheets p4-sheets">
-      {((sheet.kind === "board" && ownFrame) || sheet.kind === "studio") && (
+      {sheet.kind === "board" && (
         <Sheet title="あやと島" onClose={closeSheet}>
           {waitBody}
-        </Sheet>
-      )}
-      {sheet.kind === "board" && !ownFrame && facility && (
-        <Sheet title={TITLE[facility] ?? "あやと島"} onClose={closeSheet} wide>
-          <div className="lv4 p4-board">
-            <V4Defs />
-            {note ? <p className={`lv4-note${note.bad ? " is-why" : ""}`} role="status">{note.text}</p> : null}
-            {view ? boardOf(sheet.id, view) : waitBody}
-          </div>
         </Sheet>
       )}
       {sheet.kind === "signin" && (
@@ -1828,7 +1778,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
             {linking ? (
-              <p className="g-lead" role="status">{LINKING}</p>
+              <p className="g-lead" role="status">{LINKING4}</p>
             ) : sheet.lost ? (
               /* 途中で切れた人は、まだログインしているように見えてメニューに入口が出ない。その場で入り直せるようにする */
               <MenuSignIn4
@@ -1870,7 +1820,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     ownNow && boardId
       ? view
         ? boardOf(boardId, view)
-        : boardId === "wear" && WearScreen4
+        : boardId === "wear"
           ? <WearScreen4 view={null} item={null} busy={busy} api={boardApi} close={closeSheet} self={charId} selfWait={selfChar.wait} />
           : <Route4 view={null} onClose={closeSheet} onGo={goRoute} />
       : null;
@@ -1888,7 +1838,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     };
   }, [els.host]);
   /** 物語の目的地の印（メニューのボタン。島に行き先を持たない手順。VS-3-1） */
-  const hudMark = mode === "near" && !sheet && !actionHidden ? hudAim(story, eatFull(story, view?.stamina)) : null;
+  const markTile4 = mode === "near" && !sheet && !actionHidden ? tileOf4(led.at) : null;
   const zoomBtn = useLookAround(scene, mode, tick, els, backToIsle);
   /* 案内の帯は歩きながら押せる所に出るので、2本目の指でも効かせる */
   const askPress = usePress4(() => void askMe(), undefined);
@@ -1907,10 +1857,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
           <p><Ph4 t={toast.text} /></p>
         </div>
       )}
-      {waitMe && !toast && bare && (
+      {waitMe && !toast && bare && wait4.at === "band" && (
         <div className="play-band is-say is-wait" role="status">
-          <p>{asking || !why ? LINKING : NO_RETRY.has(why) ? whyLoad4(why) : "つながるのを待っています"}</p>
-          {why && !NO_RETRY.has(why) ? (
+          <p>{typeof wait4.line === "string" ? wait4.line : whyLoad4(why ?? "down")}</p>
+          {wait4.again ? (
             <button type="button" className="play-band-go" disabled={asking} {...askPress}>
               もう一度
             </button>
@@ -1962,7 +1912,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         near={mode === "near"}
         dot={dots.any}
         menuOpen={props.menuOpen}
-        aim={hudMark}
+        aim={markTile4 ? "menu" : null}
         onButton={() => props.setMenuOpen(!props.menuOpen)}
         onStamina={() => {
           props.setMenuOpen(false);
@@ -1981,7 +1931,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         look={look}
         fresh={dots.fresh}
         onTile={onTile}
-        aim={hudMark ? menuAim(story, eatFull(story, view?.stamina)) : null}
+        aim={markTile4}
         extra={tagline}
         signedOut={signedOut}
       />
@@ -1993,7 +1943,6 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       ) : null}
 
       {own}
-      {studio}
       {sheets && createPortal(sheets, document.body)}
       {notices.node}
       {depart.node}

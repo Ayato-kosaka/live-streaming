@@ -18,7 +18,7 @@
 /**
  * 右上のボタン（上から順に）。**メニューだけ**（オーナー 2026-12-16 #384「持ち物・デイリー依頼のボタンは不要」）。
  * 持ち物・デイリー依頼はメニューの基本の段から開き、物語の目的地の印はメニューのボタンと、メニューの中のその項目に付ける
- * （物語の仕様 VS-3-1。`story/now.ts` の `hudAim`・`menuAim`）
+ * （物語の仕様 VS-3-1。`story/lead4.ts` の `tileOf4`）
  */
 export const HUD4_BUTTONS = ["menu"] as const;
 export type HudButton4 = (typeof HUD4_BUTTONS)[number];

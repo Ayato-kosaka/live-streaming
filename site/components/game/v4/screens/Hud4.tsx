@@ -4,7 +4,7 @@
  * **島の上に常に出るもの（HUD）の右上のメニューと、左上のスタミナ。**（VU-13〜VU-15。置き場は `../hud4.ts` の1か所）
  *
  * - 右上: メニューのボタンだけ（ラベルはいつも付ける）。持ち物・デイリー依頼はメニューから開く（オーナー 2026-12-16 #384）。
- *   物語の手順が画面を開く・食べる・身に付ける手順なら、メニューのボタンに目的地の印を付ける（VS-3-1。`story/now.ts` の `hudAim`）
+ *   物語の手順が画面を開く・食べる・身に付ける手順なら、メニューのボタンに目的地の印を付ける（VS-3-1。`story/lead4.ts` の `tileOf4`）
  * - 左上（帯の下の段）: 「島をながめる」の右にスタミナ（帯と分数）。島の上で常に出す数はこれだけ（近景だけ）。押すと持ち物の
  *   料理の札（食べるとスタミナが戻る。VU-32）
  * - 左上の帯は物語の層、見わたすと右下の操作は `Isle4.tsx` が描く
@@ -16,6 +16,7 @@ import { HUD4_BUTTONS, HUD4_LABEL, hudButtonTop4, hudVars4, type HudButton4 } fr
 import { Meter4 } from "../ui/state";
 import type { View4 } from "../api4";
 import { usePress4 } from "../ui/press4";
+import { ISLE_STATE4, isleState4 } from "../signs4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -31,13 +32,16 @@ type Props = {
   onButton: (id: HudButton4) => void;
   /** スタミナを押した（持ち物の料理の札を開く） */
   onStamina: () => void;
-  /** 物語のいまの手順の目的地の印を付けるボタン（島に行き先を持たない手順。`story/now.ts` の `hudAim`。VU-43） */
+  /** 物語のいまの手順の目的地の印を付けるボタン（島に行き先を持たない手順。`story/lead4.ts` の `tileOf4`。VU-43） */
   aim?: HudButton4 | null;
 };
 
 /** HUD。`ref` はメニューのボタン（メニューを閉じたら焦点をここへ返す） */
 const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton, onStamina, aim = null }, ref) {
   const st = view?.stamina;
+  /* 休む場所で休んでいるあいだ、札に「休憩中」を添える（スタミナが戻り始めたことが、どこにも出ていなかった） */
+  const now = ISLE_STATE4[isleState4({ read: !!view, why: null, asking: false, restAt: st?.restAt })];
+  const mark = now.at === "meter" ? now.mark : null;
   /* 歩きながら、もう片方の指でも押せる（`ui/press4.ts`） */
   const menuPress = usePress4(() => onButton("menu"));
   const stPress = usePress4(onStamina);
@@ -73,13 +77,14 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
         </span>
       ) : null}
       {near && st ? (
-        <button type="button" className="h4-st" data-hud="stamina" aria-label={`スタミナ ${st.v} / ${st.max}。持ち物の料理を開く`} {...stPress}>
+        <button type="button" className="h4-st" data-hud="stamina" aria-label={`スタミナ ${st.v} / ${st.max}。${mark ? `${mark}。` : ""}持ち物の料理を開く`} {...stPress}>
           <span className="h4-st-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M13.5 2 5 13.2h5.6L9.6 22 19 9.8h-5.7z" fill="currentColor" />
             </svg>
           </span>
           <Meter4 n={st.v} need={st.max} label="スタミナ" />
+          {mark ? <b className="h4-st-rest" aria-hidden="true">{mark}</b> : null}
         </button>
       ) : null}
     </div>

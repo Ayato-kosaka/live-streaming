@@ -26,6 +26,7 @@ const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const V4 = join(SITE, "components", "game", "v4");
 const NOW = "now.ts";
 const TODAY = "today.ts";
+const LEAD4 = "lead4.ts";
 const TEXT = Object.fromEntries(
   ["story/Layer4.tsx", "Isle4.tsx", "screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"].map((p) => [p, readFileSync(join(V4, p), "utf8")]),
 );
@@ -33,10 +34,10 @@ const TEXT = Object.fromEntries(
 const CONTROLS = [
   ["trip", "away", NOW, "    if (!v.travel?.slots || trips.length < v.travel.slots) return null;", "    if (trips) return null;"],
   ["tired", "rest", NOW, "    return n > 0 ? { step: \"k77:lack:rest\"", "    return n > 999 ? { step: \"k77:lack:rest\""],
-  ["bags", "today", TODAY, "t.ready || t.endsAt <= now", "false"],
+  ["bags", "today", TODAY, "DUE4[id].count(v!, now) > 0", "false"],
   ["done", "today", TODAY, "v?.daily?.tasks.some((t) => !t.done)", "v?.daily?.tasks.length"],
   ["level", "over", TODAY, "!s.chooseAt && ", ""],
-  ["band", "wire", "story/Layer4.tsx", "ended ? DAILY_DONE_HINT : ", ""],
+  ["band", "wire", LEAD4, "sub: over ? t.act : DAILY_DONE_HINT", "sub: null"],
   ["foot", "wire", "screens/place/Eatery4.tsx", "<Tired4 ", "<i "],
 ];
 const LEGS = ["away", "rest", "today", "over", "wire"];
@@ -84,7 +85,7 @@ const NOW_AT = 1_000_000;
 const read = async (ctl) => {
   const q = ctl ? `?ctl=${ctl}` : "";
   const u = (f) => pathToFileURL(join(V4, "story", f)).href + q;
-  return { ...(await import(u(NOW))), ...(await import(u(TODAY))) };
+  return { ...(await import(u(NOW))), ...(await import(u(TODAY))), ...(await import(u(LEAD4))) };
 };
 
 async function run(ctl) {
@@ -111,6 +112,14 @@ async function run(ctl) {
   const day = (...d) => ({ tasks: d.map((done) => ({ done })) });
   const at = (v) => JSON.stringify(m.todayNext({ hobbies: hob, ...v }, NOW_AT).go);
   ok("today", at({ travel: trips(NOW_AT - 1), daily: day(false) }) === '{"route":"busstop"}', "届いた荷物を先に言わない");
+  const pot = (o) => ({ cook: { row: [{ play: { durMs: 9, clock: 9, next: null, done: true, ...o } }] } });
+  for (const [v, act, route] of [
+    [pot({}), "できた料理", "kitchen"], [pot({ failed: true }), "こげた鍋", "kitchen"], [{ edit: { done: { n: 1 } } }, "できた動画", "edit"],
+    [{ market: { mine: [{ proceeds: 5, left: 0, status: "done" }] } }, "売り上げ", "market"], [{ market: { mine: [{ proceeds: 0, left: 2, status: "open", expiresAt: NOW_AT - 1 }] } }, "売れ残り", "market"],
+  ]) {
+    const t = m.todayNext({ hobbies: hob, daily: day(false), ...v }, NOW_AT);
+    ok("today", t.act.startsWith(act) && t.go.route === route, `${act}が待っているのに「${t.act}」`);
+  }
   ok("today", at({ daily: day(true, false) }) === '{"board":"daily"}', "残っている依頼を言わない");
   ok("today", at({ daily: day(true, true), coins: 100, shelf: { cook: [{ price: 50 }] } }) === '{"route":"recipe"}', "依頼を終えた人に、買えるレシピを言わない");
   ok("today", at({ daily: day(true, true), coins: 1, shelf: { cook: [{ price: 50 }] } }) === '{"board":"hobby:cook:book"}', "することの無い日に、行き先が無い");
@@ -119,8 +128,15 @@ async function run(ctl) {
   ok("over", m.storyOver(end), "最後の話を読み終えた人に、帯が無い");
   ok("over", !m.storyOver({ ...end, chooseAt: 9 }), "つぎの趣味を選ぶのを待つ人を、読み終えたと言う");
   ok("over", !m.storyOver({ ...end, open: [{ chapter: "pet:x", step: "p" }] }) && !m.storyOver({ ...end, done: [] }) && !m.storyOver(null), "物語の途中の人を、読み終えたと言う");
-  ok("wire", text["story/Layer4.tsx"].includes("over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling"), "帯の補足が、今日の答えを使わない");
-  ok("wire", text["Isle4.tsx"].includes("todayNext("), "「いまやること」が、今日の答えを使わない");
+  /* いまの1つ（帯と「いまやること」が読む）が、今日の答えになる */
+  const lead4 = (s, v) => m.leadOf4({ story: s, resident: { level: 5 }, levels: [], hobbies: hob, ...v }, { pos: null, district: null, points: [] }, NOW_AT);
+  const bags = { travel: trips(NOW_AT - 1), daily: day(true, true) };
+  const read8 = lead4(end, bags);
+  ok("wire", read8.sub === m.todayNext({ hobbies: hob, ...bags }, NOW_AT).act && read8.at.place === m.todayNext({ hobbies: hob, ...bags }, NOW_AT).go.route, `読み終えた人の帯の補足が、今日の答えを使わない（「${read8.sub}」・${JSON.stringify(read8.at)}）`);
+  const wait4 = { ...end, chapter: "c6", level: 9, left: 30, done: ["c5g"] };
+  const stop = lead4(wait4, bags);
+  ok("wire", stop.sub === m.DAILY_DONE_HINT && stop.at.place === m.todayNext({ hobbies: hob, ...bags }, NOW_AT).go.route && lead4(wait4, { daily: day(true, false) }).at.board === "daily", `今日の依頼を終えた人の帯が、今日の答えを使わない（「${stop.sub}」・${JSON.stringify(stop.at)}）`);
+  ok("wire", text["Isle4.tsx"].includes("const go = goOf4(ledRef.current.at);") && text["story/Layer4.tsx"].includes("const go = goOf4(led.at);"), "「いまやること」・帯が、今日の答えを使わない");
   for (const p of ["screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"]) ok("wire", text[p].includes("<Tired4 "), `${p}: スタミナが足りないとき、休む・食べるの道を出さない`);
   return bad;
 }

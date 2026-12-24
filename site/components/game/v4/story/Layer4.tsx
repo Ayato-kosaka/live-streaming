@@ -50,35 +50,28 @@ import { V4Defs } from "../ui";
 import MemoryCard from "./MemoryCard";
 import { OpenStep, Quiz3, TapStep, WaitStep } from "./Steps";
 import { Say, TalkPage } from "./Talk";
-import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, waitHint, type Line, type Who } from "./script";
+import { GREET, ISLE_WORDS, NPCS, hadLine, resumeLine, talkAct, type Line, type Who } from "./script";
 import { stepOf } from "./items";
 import {
   aimKey,
-  aimOf,
   arrivedGo,
-  bandOf,
-  actOf,
   bandStep,
   chainable,
   doneLine,
   enteredGo,
   ownReady,
   goLeadOf,
-  bandStarts,
   kindOf,
   layerSends,
-  levelWait,
   leadSay,
   leadToSay,
   npcOf,
-  openBoardOf,
   stepKey,
   wantLabel,
   wantOf,
   wearFilled,
   whyLine,
   type Aim,
-  type Band,
   type Here,
   type StepNow,
   type SteppedNow,
@@ -86,15 +79,12 @@ import {
   type Want,
   type WearNow,
 } from "./aim";
-import { foodName4 } from "../screens/place/look4";
-import { cookOf4 } from "../screens/place/useStoves4";
-import { boardStepOf, eatFull, FULL_HINT, gatherLead, landmarkWait, LANDMARK_WAIT, LANDMARK_WAIT_BAND, leadBand, leadHint, ledStory, needFoods, petLead, pointDist, reachable, shortNow, TRIP_HINT, tripAim, tripBack, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead, wantOff } from "./now";
-import { petHouseOf, towerOf } from "../screens/place/fields4";
+import { LANDMARK_WAIT, ledStory, wantOff } from "./now";
+import { boardOfStep4, goOf4, hintOpt4, leadIf4, leadKey4, leadWay4 } from "./lead4";
 import "./story4.css";
 import Tips4 from "./Tips4";
 import { holdBack } from "../../backStack";
 import { now4 } from "../clock4";
-import { DAILY_DONE_HINT, OVER_BAND, dailyDone, storyOver, todayNext } from "./today";
 import { again4, useAuto4, type AutoEnd } from "./again4";
 import { usePress4 } from "../ui/press4";
 import { followChoices, writeFollow, type FollowChoice } from "./follow";
@@ -194,21 +184,14 @@ const AUTO_WAIT = "電波が弱いようです。つながったら、続きが�
 /** 動きを減らす設定か */
 const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/**
- * 採集ポイントのうち、その点にいちばん近いもの（島の上の置き場は `district.ts` の `GATHER4`）。
- * @param points ポイント（1つ以上）
- * @param x 点
- * @param y 点
- * @return いちばん近いポイント
- */
-function nearestPoint<P extends { kind: string; spot: number }>(points: readonly P[], x: number, y: number): P {
-  return points.reduce((a, b) => (pointDist(b, x, y) < pointDist(a, x, y) ? b : a));
-}
-
 export default function Layer4(host: StoryHostFace4) {
   const hostRef = useRef(host);
   hostRef.current = host;
-  const { view, pos, mode, focus, board } = host;
+  const { view, pos, mode, focus, board, lead: led, ask } = host;
+  const follow = useRef<(id: string) => void>(() => {});
+  useEffect(() => {
+    if (ask) follow.current(ask.chapter);
+  }, [ask]);
   const story: StoryNow | null = view?.story ?? null;
 
   const auth = useAuth();
@@ -280,44 +263,17 @@ export default function Layer4(host: StoryHostFace4) {
       ? panel
       : null;
   useLayer4(shown ? LAYER_OF[shown.kind] : null);
-  /*
-   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の料理の課題（回数は K-77））: 帯・印は、足りない食材の採集の場所を指す（物語の手順で
-   * 売店の品を買わせない。`now.ts` の `dishShort`・`gatherLead`）。島の画面の「いまやること」・行き方の「採集の場所」も
-   * 同じ答え（`shortNow`）を使う
-   */
-  /* いま採れるポイント（元気が足りないあいだは揺する・掘るを数えない） */
-  const reach = reachable(view?.gather);
-  const short = view ? shortNow(view, cookOf4(view)) : null;
   const here: Here = {
     near: (at) => host.near(at),
     focus,
     pos: pos ? [pos.x, pos.y] : null,
     district: pos?.district ?? null,
     points: view?.gather?.points ?? [],
-    /* 採集の行き先は、いま要る食材のポイントへ（`aim.ts` の `aimOf`。決まらなければ食材を問わず近いもの） */
-    need: needFoods(short),
   };
-  /* 足りない食材のポイントのうち、いま立っている所にいちばん近いもの（宿から測ると、行ったり来たりになる）。足りない食材の
-     ポイントがどれも出ていなければ、出ているポイントのうちいちばん近いもの（待たせない。`now.ts` の `gatherLead`） */
-  const lead0 = gatherLead(short, reach, pos ? (p) => pointDist(p, pos.x, pos.y) : undefined);
-  const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
-  /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 帯・印は、元気を使う採集（揺する・掘る）を指す（`now.ts` の `eatFull`） */
-  const full = eatFull(story, view?.stamina);
-  /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 展望台では撮れないので、帯・印は布をかぶった名所か、
-     布を外した名所の物語の続きを指す（`now.ts` の `veilLead`。口の `pool` を読む） */
-  const veil = veilLead(story, view ? towerOf(view) : null);
-  /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない（`now.ts` の `landmarkWait`） */
-  const lmWait = landmarkWait(story, view ? towerOf(view) : null);
-  /* 2つ目の街へ旅に出る手順で、行ける街が1つ（ほかの街はレシピ屋で買って物語を終えると行ける）: 乗り場では出せないので、帯・印は
-     レシピ屋か、買った行き先の物語の続きを指す（`now.ts` の `tripLead`。口の旅歩きの欄を読む） */
-  const trip = tripLead(story, view?.travel ?? null);
-  /* なでる手順で、迎えた子がまだ家に来ていない: 帯・印はその子の物語の続きを指す（`now.ts` の `petLead`） */
-  const pet = petLead(story, view ? petHouseOf(view) : null);
   /* 帯・印が帯の手順の代わりに物語の続きの手順を指している（布を外した名所の物語・買った行き先の物語・迎えた子の物語）あいだは、決めるボタンを借りる
      判断もその手順を帯の手順として見る。帯の手順ではない会話として返すと、帯が「タカシおじさんと話す」なのに、そばに着いても
      決めるボタンが出なかった（`now.ts` の `wantOff`） */
-  const nextSt = veil?.kind === "step" ? veil.st : trip?.kind === "step" ? trip.st : pet;
-  const storyLed: StoryNow | null = ledStory(story, nextSt);
+  const storyLed: StoryNow | null = ledStory(story, led.step);
 
   /* ------------------------------------------------------------ 送る */
 
@@ -434,7 +390,7 @@ export default function Layer4(host: StoryHostFace4) {
 
   /** 画面を開く（層からは送らない。板の部品が開いたときに送る） */
   const openBoard = (st: StepNow) => {
-    const b = openBoardOf(st.step);
+    const b = boardOfStep4(st.step);
     seen.current.add(stepKey(st));
     open(null);
     if (b) hostRef.current.open(b);
@@ -479,29 +435,9 @@ export default function Layer4(host: StoryHostFace4) {
 
   /* ------------------------------------------------------------ 目的地の印（帯の手順の行き先。替わったときだけ出し直す） */
 
-  /* 帯の手順の行き先（帯・印・決めるボタンは同じ1つの手順を指す。VU-43） */
-  /* 板でする手順（食べる）は島に行き先を持たない（`now.ts` の `BOARD_STEP`。台所へ印を引くと、台所の画面に食べるが無く止まった）。
-     手順の料理の材料が足りないあいだは、足りない食材の採集ポイントのうち宿にいちばん近いものへ引く（また実るのを待つあいだは
-     引かない）。食べる手順で満タンのあいだは、揺する・掘るのポイントへ引く（`now.ts` の `gatherLead`・`eatFull`） */
-  const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
-    story ? aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done) : null;
-  const aim: Aim | null = !story
-    ? null
-    : full
-      ? gatherTo("shake", here.points.filter((p) => p.kind === "shake"))
-      : boardStepOf(story)
-        ? null
-        : lead
-          ? lead.points.length
-            ? gatherTo(lead.points[0].kind, lead.points)
-            : null
-          : lmWait
-            ? null
-            : veil
-            ? veilAim(veil, here, story.done)
-            : trip
-              ? tripAim(trip, here, story.done)
-              : aimOf(pet ?? bandStep(story), here, story.done);
+  /* いまの1つの行き先（帯・印・決めるボタンは同じ1つを指す。VU-43）。物語の手順のあいだだけ、頼まれなくても印を出す
+     （読み終えた人・島民レベルを待つ人の「今日できること」へは、帯を押したときに引く） */
+  const aim: Aim | null = led.step ? leadWay4(led.at) : null;
   /* 描き手が動き出す（`pos` が来る）までは頼まない。描き手より先に頼んだ印は島の画面に捨てられ、行き先が替わるまで
      出し直さないので、開いた直後の手順に印も矢印も出なかった。物語の板を開いているあいだも出さない（VS-3-1）。
      引き直した回数（`routeN`）も鍵に入れる（足あとが消えたら、手順が変わらなくても出し直す。VU-43） */
@@ -519,8 +455,7 @@ export default function Layer4(host: StoryHostFace4) {
     if (awayKey === "in") setInAt(here0);
     else if (awayKey === "out" || awayKey === "") setInAt("");
   }, [awayKey, here0]);
-  const talkAim = !!storyLed && !lead && !full && kindOf(bandStep(storyLed)?.step ?? "") === "talk";
-  const atAim = talkAim && !!here0 && inAt === here0;
+  const atAim = led.at.kind === "npc" && !!here0 && inAt === here0;
 
   /* ------------------------------------------------------------ 決めるボタン（effect の中だけで借りる・返す）
 
@@ -545,11 +480,11 @@ export default function Layer4(host: StoryHostFace4) {
        住人の「話す」より先にしない */
     const here = w.kind === "talk" || (w.kind === "step" && kindOf(w.st.step) === "tap");
     act = { key, label: wantLabel(w), run: () => begin(w), here };
-  } else if (!shown && near && may.story && !full) {
+  } else if (!shown && near && may.story && led.act && led.at.kind === "board" && led.step) {
     /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
        満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
-    const b = boardStepOf(story);
-    if (b) act = { key: `board:${stepKey(b.st)}`, label: b.act, run: () => hostRef.current.open(b.board) };
+    const b = led.at.board;
+    act = { key: `board:${stepKey(led.step)}`, label: led.act, run: () => hostRef.current.open(b) };
   }
   const runRef = useRef<() => void>(() => {});
   runRef.current = act?.run ?? (() => {});
@@ -911,6 +846,16 @@ export default function Layer4(host: StoryHostFace4) {
   const bandRun = useRef<() => void>(() => {});
   const bandPress = usePress4(() => bandRun.current());
 
+  /** 物語を1つ選んで追う（一覧の行・名所の「お話の続きを見る」）。次が、どこでもできる手順なら、そのまま始める（補足「ここを押すと、…」） */
+  follow.current = (id) => {
+    writeFollow(id);
+    const l = view ? leadIf4(view, id, here, now4()) : null;
+    if (l?.step?.chapter === id && l.at.kind === "here") return begin({ kind: "step", st: l.step });
+    open(null);
+    asked.current = true;
+    setRouteN((n) => n + 1);
+  };
+
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
   const tips = <Tips4 {...host} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
@@ -921,68 +866,32 @@ export default function Layer4(host: StoryHostFace4) {
     </>
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */
-  const over = storyOver(story);
-  const band0: Band | null = story && near && may.band && !shown && !reading && !flying ? (over ? { text: OVER_BAND, n: null } : bandOf(story)) : null;
-  /* 足りない食材を採る（出ていなければ、いちばん近いポイントを採って空いた所に実りを出す）・満タンなら揺すっておなかをすかせる、の1行（帯は印と同じ1つを指す。VU-43） */
-  const names = view?.travel?.names?.foods;
-  const shake0 = full ? (view?.gather?.points ?? []).find((p) => p.kind === "shake") : undefined;
+  const band = story && near && may.band && !shown && !reading && !flying && led.title ? led : null;
   const isTalk = shown?.kind === "talk" || shown?.kind === "greet";
   /* 帯の題と補足（どの物語の・どこで・いくつ。VU-66） */
   const bandSt = story ? bandStep(story) : null;
-  const cityName = (id: string) => view?.travel?.cities.find((c) => c.id === id)?.name ?? null;
-  const hintOpt = { name: (f: string) => foodName4(f, names), now: now4(), done: story?.done, city: cityName, back: tripBack(view?.travel ?? null, now4()) };
-  /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
-     言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
-  const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);
-  /* 帯の手順の代わりに出す案内（採集・満腹・名所・旅）の字と補足。補足にも、どこで・何を・いくつを出す（#1934。§36.19）。
-     物語の続きの手順を指すときは、その手順の補足。板（一覧）を開いて帯が隠れているあいだも同じものを一覧の行に出すので、帯とは別に組む */
-  const sub: { text: string; hint: string | null; n?: string | null; wait?: boolean; one?: boolean } | null = !story
-    ? null
-    : lead
-      ? { text: leadBand(lead, hintOpt.name), hint: leadHint(lead, short, hintOpt.name), n: band0?.n ?? null, wait: !lead.verb, one: true }
-      : full
-        ? { text: shake0?.food ? `${foodName4(shake0.food, names)}を${shake0.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT }
-        : lmWait
-          ? { text: LANDMARK_WAIT_BAND, hint: LANDMARK_WAIT }
-          : veil
-            ? { text: veilBand(veil), hint: veil.kind === "step" ? hintOf(veil.st, hintOpt) : VEIL_HINT }
-            : trip
-              ? { text: tripBand(trip), hint: trip.kind === "step" ? hintOf(trip.st, hintOpt) : TRIP_HINT }
-              : pet
-                ? { text: actOf(pet) ?? "", hint: hintOf(pet, hintOpt) }
-                : story.lack
-                  ? /* 物が無くて先にすることを指しているあいだは、足りないものを先に言う（VU-67） */
-                    { text: actOf(story.lack.st) ?? "", hint: [story.lack.why, hintOf(story.lack.st, hintOpt)].filter(Boolean).join("。") }
-                  : null;
-  const band: (Band & { wait?: boolean; one?: boolean }) | null = !band0 ? null : sub ? { text: sub.text, n: sub.n ?? null, wait: sub.wait, one: sub.one } : band0;
-  const plain = band !== null && band === band0;
-  /* つぎの話・つぎの趣味が島民レベルを待っているあいだ: あといくつ・何でたまるかを補足に出し、押すとデイリー依頼を開く（VU-43・VS-3） */
-  const leveling = plain && levelWait(story);
-  const bandHint = plain && bandSt ? hintOf(bandSt, hintOpt) : band && sub ? sub.hint : null;
-  /* 今日の依頼を終えていれば、終わりを言う。物語を読み終えた人には、今日できること1つ（どちらも、押すとそこへ） */
-  const ended = leveling && dailyDone(view);
-  const next = over || ended ? todayNext(view, now4()) : null;
-  const bandSub = over ? (next?.act ?? null) : ended ? DAILY_DONE_HINT : leveling ? waitHint(story?.left) : bandHint;
   const bandTitle = band && bandSt ? storyLabel(bandSt.chapter) : null;
   /* 帯を押すと、追う物語の一覧（2つ以上あるとき）。1つなら目的地を引き直す（VU-43） */
-  /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
-     「宿のみんなに、料理をふるまう／宿の台所でできます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
-  const subbed = sub && bandSt ? bandSt.chapter : null;
-  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c)) : [];
+  /* 一覧のうち、いま帯に出している物語の行は、帯と同じ字・補足にする（#1934。行が台本の「宿のみんなに、料理をふるまう／宿の台所で
+     できます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
+  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (c.id === bandSt.chapter ? { ...c, act: led.title } : c)) : [];
   /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
   const hintOfChoice = (c: FollowChoice) => {
-    if (sub && c.id === subbed) return sub.hint;
+    if (c.id === bandSt?.chapter) return led.sub;
     const st = story?.open.find((x) => x.chapter === c.id);
-    return st ? hintOf(st, hintOpt) : null;
+    return st ? hintOf(st, hintOpt4(view, now4())) : null;
   };
-  const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
+  const bandKeyNow = led.step ? leadKey4(led) : "";
   bandRun.current = () => {
     if (choices.length > 1) return open({ kind: "follow" });
-    if (next) return "board" in next.go ? hostRef.current.open(next.go.board) : hostRef.current.route(next.go.route);
-    if (leveling) return hostRef.current.open("daily");
-    /* どこでもできる手順（思い出・受け取る・品をそろえる…）は、帯を押せば始まる（補足「ここを押すと、…」。
-       決めるボタンは遊び場・住人のそばでは遊び場・「話す」のものになる。`aim.ts` の `bandStarts`） */
-    if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });
+    /* 進める手順が無い: 今日できること1つか、島民レベルのたまるデイリー依頼へ（VU-43・VS-3） */
+    if (!led.step) {
+      const go = goOf4(led.at);
+      return go && ("board" in go ? hostRef.current.open(go.board) : hostRef.current.route(go.route));
+    }
+    /* どこでもできる手順（思い出・受け取る・待ち終えた…）は、帯を押せば始まる（補足「ここを押すと、…」。決めるボタンは遊び場・
+       住人のそばでは遊び場・「話す」のものになる）。名所・旅・ペットの続きを指しているあいだは、その続きの手順が始まる */
+    if (led.at.kind === "here") return begin({ kind: "step", st: led.step });
     /* 1つなら目的地を引き直し、切れていた補足・題を全文で出す（もう一度押すと1行に戻す） */
     setBandOpen((k) => (k === bandKeyNow ? "" : bandKeyNow));
     asked.current = true;
@@ -1021,9 +930,9 @@ export default function Layer4(host: StoryHostFace4) {
               </small>
             ) : null}
             <p>
-              <Ph4 t={band.text} />
+              <Ph4 t={band.title} />
             </p>
-            {bandSub ? <small className="st4-band-h">{bandOpen !== bandKeyNow && bandSub === LANDMARK_WAIT ? LANDMARK_WAIT.split("（")[0] : bandSub}</small> : null}
+            {band.sub ? <small className="st4-band-h">{bandOpen !== bandKeyNow && band.sub === LANDMARK_WAIT ? LANDMARK_WAIT.split("（")[0] : band.sub}</small> : null}
           </span>
         </button>
       ) : null}
@@ -1047,18 +956,10 @@ export default function Layer4(host: StoryHostFace4) {
             choiceHint={hintOfChoice}
             hint={(st) => {
               /* 板の中では「ここを押すと」は言わない（板の金のボタンがそれ） */
-              const h = hintOf(st, { name: (f) => foodName4(f, names), now: now4(), city: cityName });
+              const h = hintOf(st, hintOpt4(view, now4()));
               return h?.startsWith(ANYWHERE) ? null : h;
             }}
-            onFollow={(id) => {
-              writeFollow(id);
-              /* 選んだ物語の次が、どこでもできる手順なら、そのまま始める（一覧の行の補足「ここを押すと、どこでもできます」） */
-              const st = story?.open.find((x) => x.chapter === id);
-              if (st && startsHere(st)) return begin({ kind: "step", st });
-              open(null);
-              asked.current = true;
-              setRouteN((n) => n + 1);
-            }}
+            onFollow={follow.current}
           />
         </div>
       ) : null}

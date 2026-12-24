@@ -1,21 +1,4 @@
-/* Ver.4 の島の包む側（`Isle4.tsx`）。板の中の見た目は各板の css が持ち、ここは板を島のシートに入れる枠だけ */
-
-/* 板は確かめ台で 1120px まで広がる作り。大きい画面ではシートを広げ、2〜3列の並びが詰まらないようにする */
-@media (min-width: 900px) {
-  .p4-sheets .g-sheet.is-wide {
-    width: min(880px, calc(100vw - 128px));
-  }
-}
-
-.p4-board {
-  max-width: none;
-  padding-top: 4px;
-}
-/* 板の外の枠（シート）が紙を持つので、板の頭の余白を詰める */
-.p4-board > .lv4-card:first-of-type,
-.p4-board > section:first-of-type {
-  margin-top: 0;
-}
+/* Ver.4 の島の包む側（`Isle4.tsx`）。画面の中の見た目は各画面の css が持つ */
 
 /*
  * HUD の四隅（VU-13。置き場の数は `hud4.ts` の1か所。島の画面が枠に `--h4-*` と `data-v4` を付ける）。
@@ -152,3 +135,18 @@ html:not([data-gi-keys]) .st4-talk-text:focus-visible { outline: none; }
 /* くらしが届くのを待つ1行は、狭い画面でも「もう一度」を横に置く（下に回すと2段になり、「島をながめる」のボタンに掛かる） */
 .p4 .play-band.is-wait { flex-wrap: nowrap; }
 .p4 .play-band.is-wait .play-band-go { flex-basis: auto; }
+
+/* 休んでいるあいだの印（スタミナの札の下のふちに掛ける。札の中の数と帯の幅を減らさない） */
+.h4-st-rest {
+  position: absolute;
+  left: 44px;
+  top: calc(100% - 6px);
+  padding: 1px 10px 2px;
+  border-radius: 999px;
+  background: var(--u4-main);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}

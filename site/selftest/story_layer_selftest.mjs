@@ -244,7 +244,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js("v4/story/script.ts")), ...(await js("v4/story/aim.ts")), ...(await js("v4/district.ts")), ...(await js("keepers.ts")) };
+  const m = { ...(await js("v4/story/script.ts")), ...(await js("v4/story/aim.ts")), ...(await js("v4/story/lead4.ts")), ...(await js("v4/district.ts")), ...(await js("keepers.ts")) };
   built.set(key, m);
   return m;
 }
@@ -371,7 +371,7 @@ const EXPECT_TAP = {
   "tap:recipe:acqua-pazza.8": null, "tap:recipe:acqua-pazza.10": "kitchen",
 };
 /** 行き先を持たない種類 */
-const NO_AIM = new Set(["memory", "quiz", "wait", "open", "wear", "own", "reward"]);
+const NO_AIM = new Set(["memory", "wait", "open", "wear", "own", "reward"]);
 
 /**
  * 字の中の `useEffect(` の呼び出しの範囲（括弧を数える。字の中の括弧は数えない）。
@@ -448,7 +448,7 @@ function check(m, text) {
     ok("aim", guides.every((g) => keys.includes(g)) && keys.every((k) => guides.includes(k)), `導入クエストの行動と場所の表が合わない（表 ${keys.join("・")}）`);
     const inn = m.placeOf("hostel").at;
     /* 第1話の「拾う」は、第3話のパスタに使うトマトのうち近いもの（決定の記録 0115）。揺するは食材を問わない */
-    const nearest = (kind) => m.GATHER4[kind].filter((_, i) => kind !== "pick" || m.GATHER_FOODS4.pick[i] === "tomato").reduce((a, p) => (Math.hypot(p[0] - inn[0], p[1] - inn[1]) < Math.hypot(a[0] - inn[0], a[1] - inn[1]) ? p : a));
+    const nearest = (kind, from = inn) => m.GATHER4[kind].filter((_, i) => kind !== "pick" || m.GATHER_FOODS4.pick[i] === "tomato").reduce((a, p) => (Math.hypot(p[0] - from[0], (p[1] - from[1]) * 1.4) < Math.hypot(a[0] - from[0], (a[1] - from[1]) * 1.4) ? p : a));
     const points = [...m.GATHER4.pick.map((_, i) => ({ kind: "pick", spot: i })), ...m.GATHER4.shake.map((_, i) => ({ kind: "shake", spot: i }))];
     const here = { district: "newtown", points };
     for (const [id, want] of Object.entries(EXPECT_GUIDE)) {
@@ -461,6 +461,8 @@ function check(m, text) {
       else if (want.startsWith("gather:")) {
         const kind = want.slice(7);
         ok("aim", !!a && same(a.at, nearest(kind)), `${id} の印 ${fmt(a?.at)} が、宿にいちばん近い${kind}の点（拾うはトマト） ${fmt(nearest(kind))} でない`);
+        /* 立っている所が分かれば、そこからいちばん近いもの（宿から測ると、目の前の実を通り過ぎる） */
+        for (const p of ["tower", "petshop", "recipe"]) ok("aim", same(m.aimOf(st, { ...here, pos: m.placeOf(p).at }, [])?.at, nearest(kind, m.placeOf(p).at)), `${id}: ${p} にいる人を、いちばん近い${kind}の点へ導かない`);
         ok("aim", m.aimOf(st, { district: "newtown", points: [] }, []) === null, `${id}: 出ている点が無いのに印を出す`);
       } else if (want === "media:chosen") {
         ok("aim", m.aimOf({ ...st, chapter: "c5g" }, here, [])?.route === "diner" && m.aimOf({ ...st, chapter: "c5p" }, here, [])?.route === "tower", `${id} が選んだ趣味の場所（美食家は料理通り・名所写真家は展望台）でない`);
@@ -479,6 +481,9 @@ function check(m, text) {
         ok("aim", want !== undefined, `${id}: 押す手順の行き先を決めていない`);
         const a = m.aimOf(st, here, []);
         ok("aim", want ? a?.route === want : a === null, `${id} の行き先 ${a?.route ?? null}（決めたのは ${want}）`);
+      } else if (s.kind === "quiz") {
+        /* 帯は「（名前）と話す」。話す手順と同じ、相手の前 */
+        ok("aim", same(m.aimOf(st, here, [])?.at, m.standOf(s.who)), `${id} の印 ${fmt(m.aimOf(st, here, [])?.at)} が、話す人の立ち位置でない`);
       } else if (NO_AIM.has(s.kind)) {
         ok("aim", m.aimOf(st, here, []) === null, `${id}（${s.kind}）に印を出している`);
       } else {
@@ -541,7 +546,7 @@ function check(m, text) {
     /* 図鑑はクッキングの画面の図鑑の札、デイリー依頼は自分の画面（担当 A の取り込み 2026-12-14） */
     const WANT_BOARD = { "open:book": "hobby:cook:book", "open:level": "level", "open:daily": "daily", "open:buffs": "store" };
     for (const id of ids.filter((x) => m.STEPS[x].kind === "open")) {
-      ok("no-open", m.openBoardOf(id) === WANT_BOARD[id], `${id} の開く板が ${m.openBoardOf(id)}（${WANT_BOARD[id]} のはず）`);
+      ok("no-open", m.boardOfStep4(id) === WANT_BOARD[id], `${id} の開く板が ${m.boardOfStep4(id)}（${WANT_BOARD[id]} のはず）`);
     }
     const layer = stripComments(text["Layer4.tsx"]);
     ok("no-open", layer.split('type: "story.step"').length - 1 === 1, "層の送り口が1つでない");
