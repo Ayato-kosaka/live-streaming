@@ -58,6 +58,7 @@
 | 街の面 `/travel/bg/sofia` から記事 `/travel/bg/sofia/wine` へのリンクを外す | `article-unlinked=0` |
 | 街の面の写真（`/photos/`）を alt 空にする（飾りの絵は alt を持ったまま） | `img-photo-blank=0` |
 | 記事の `Article` から `image` を消す | `article-no-image=0` |
+| 借りた写真だけの面に「あやとがその日に撮ったもの」と書く | `photo-claim=0` |
 | 1面だけ HTML を 150KB にする（線は 100KB） | `html-max<=100000` |
 
 ## 測れないものを、通さない
@@ -221,7 +222,8 @@ DESC = ("偽の島の面の一文。検索結果に出る長さ（80字）に届
 YT = '<a href="https://www.youtube.com/@fake">配信</a>'
 IMG = '<img src="/x.webp" alt="イラスト：卵サンドのスタンプ">'
 # 中身の写真（借りた写真の置き場 `/photos/`）と、街の面から記事へのリンク（`img-photo-blank`・`article-unlinked`）
-PHOTO = '<img src="/travel/bg/photos/nevsky-960.webp" alt="金色の屋根の大聖堂">'
+PHOTO = ('<img src="/travel/bg/photos/nevsky-960.webp" alt="金色の屋根の大聖堂"><a href="#">写真: <!-- -->だれか</a>'
+         '<ul><li>写真は、ほかの人が撮ったもの</li></ul>')
 TO_ARTICLE = '<a href="/travel/bg/sofia/wine">ホットワインの記事</a>'
 
 
@@ -328,7 +330,8 @@ LINES = ["canonical=all", "canonical-other<=0", "sitemap-dup=0", "priority=0", "
          "lastmod-future=0", "lastmod-bad=0", "jsonld:/=WebSite", "jsonld:/about=ProfilePage+Person",
          "jsonld-bad=0", "crumbs=jsonld", "time-plain<=0", "tools-noindex=all",
          "jsonld:/kitchen/egg=Article", "title-short<=0", "desc-short<=0", "img-main-blank<=0", "youtube-none<=0",
-         "file:/llms.txt=200", "article-unlinked=0", "img-photo-blank=0", "article-no-image=0", "html-max<=100000"]
+         "file:/llms.txt=200", "article-unlinked=0", "img-photo-blank=0", "article-no-image=0", "photo-claim=0",
+         "html-max<=100000"]
 
 
 def run(site: dict, lines: list[str] | None = None) -> tuple[int, list[str], list[str]]:
@@ -394,9 +397,11 @@ FAULTS: list[tuple[str, dict, str]] = [
     # 2026-12-08（SEO の技術の穴・第1便）の4本
     ("親の街の面から記事へのリンクが無い", {"pages": {"/travel/bg/sofia": city(link="")}}, "article-unlinked=0"),
     ("中身の写真の alt が空（飾りの絵は alt あり）", {"pages": {"/travel/bg/sofia": city(
-        photo='<img src="/travel/bg/photos/nevsky-960.webp" alt="">')}}, "img-photo-blank=0"),
+        photo=PHOTO.replace('alt="金色の屋根の大聖堂"', 'alt=""'))}}, "img-photo-blank=0"),
     ("`Article` に image が無い", {"pages": {"/travel/bg/sofia/wine": page(
         "/travel/bg/sofia/wine", ld=(LD_ARTICLE_BARE,), crumbs=("歩いた国", "ソフィア", "ホットワイン"))}}, "article-no-image=0"),
+    ("借りた写真だけの面が「あやとがその日に撮ったもの」と言う", {"pages": {"/travel/bg/sofia": city(
+        photo=PHOTO.replace("ほかの人が撮ったもの", "あやとがその日に撮ったもの"))}}, "photo-claim=0"),
     ("1面の HTML が 150KB（線は 100KB）", {"pages": {"/about": page("/about", ld=(LD_PROFILE,), crumbs=("あやとのこと",))
                                                 + "<!--" + "x" * 150_000 + "-->"}}, "html-max<=100000"),
 ]
@@ -425,7 +430,7 @@ code, ng, na = run(P(drop=tuple(WANT)), ["canonical=all", "tools-noindex=all"])
 ok("道具の面が1つも返らないとき、`tools-noindex=all` は通らない", (code, na), (2, ["tools-noindex=all"]))
 prod = SA.parse_expect("prod")
 NEW = {"title-short", "desc-short", "img-main-blank", "youtube-none", "file",
-       "article-unlinked", "img-photo-blank", "article-no-image", "html-max"}
+       "article-unlinked", "img-photo-blank", "article-no-image", "photo-claim", "html-max"}
 ok("本番の線の束（`--expect prod`）が読めて、新しい線を持つ",
    sorted({t.get("name") or t["kind"] for t in prod} & NEW), sorted(NEW))
 ok("本番の HTML の線は、Google が読む上限（2MiB）より手前",
