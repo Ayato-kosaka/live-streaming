@@ -83,6 +83,11 @@ export type GuideArticle = {
   h1: string[];
   description: string;
   lead: string;
+  /**
+   * 行く前に知りたいこと（料金・時間・行き方）。旅の記録より先に答える枠。**字は案内鳥のもので、出どころが要る**
+   * （あやとの一人称の本文に混ぜない。`docs/guide-blog.md` 6章）。確かめられなかった項目は行を置かない
+   */
+  before?: { title: string; rows: { head: string; text: string }[]; ext: Ext[] };
   cover: Photo | null;
   /** 値段の表の品の数（会計の行を除く）。題の数と同じ */
   items: number;

@@ -365,6 +365,35 @@ export function Keyword({ k }: { k: NonNullable<ArticleSection["keyword"]> }) {
   );
 }
 
+/**
+ * 行く前に知りたいこと（料金・時間・行き方）。検索で来た人は、旅の話より先にこれを探している。
+ * 出どころは枠の下に畳まずに並べる（いつ見た値段かが、値段と同じところで読めるように）
+ */
+export function Before({ b }: { b: NonNullable<GuideArticle["before"]> }) {
+  return (
+    <section className="ta-before" aria-labelledby="before-h">
+      <h2 id="before-h" className="ta-before-h">
+        {b.title}
+      </h2>
+      {/* 額は外の出どころが正（`tg-ext` は見張りの印） */}
+      <div className="tg-ext">
+        <Pairs pairs={b.rows} />
+      </div>
+      {/* 出どころは名前だけ。中身の字は上の行がもう言っている */}
+      <ul className="ta-before-src">
+        {b.ext.map((e) => (
+          <li key={e.src}>
+            <a href={e.src} target="_blank" rel="noopener noreferrer" data-quote="src">
+              {e.name}
+            </a>
+            （<time dateTime={e.seen}>{jpDate(e.seen)}</time>に見た）
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- 面の終わり */
 
 /** この記事の配信。場面をよく引いた回を先に。**題はそのまま**（`tg-vids` は見張りの印）。同じ日に同じ題が2本ある回は、題の外に「この日の何本目か」（`lib/streamPart.ts`） */
@@ -495,7 +524,8 @@ function photoLine(photos: Photo[]): string | null {
 }
 
 /** 出どころの一覧 */
-export function Sources({ ext, photos }: { ext: Ext[]; photos: Photo[] }) {
+/** `before` は「行く前に」の枠の在る記事。値段の出どころが配信だけではないので、そう書き分ける */
+export function Sources({ ext, photos, before }: { ext: Ext[]; photos: Photo[]; before?: boolean }) {
   const line = photoLine(photos);
   return (
     <section className="ta-sources" aria-labelledby="sources-h">
@@ -504,8 +534,8 @@ export function Sources({ ext, photos }: { ext: Ext[]; photos: Photo[] }) {
       </h2>
       <ul>
         {line && <li>{line}</li>}
-        <li>値段・本人の一言・場面は、あやとの YouTube の配信</li>
-        {ext.map((e) => (
+        <li>{before ? "旅の記録の" : ""}値段・本人の一言・場面は、あやとの YouTube の配信</li>
+        {ext.filter((e, i) => ext.findIndex((x) => x.src === e.src) === i).map((e) => (
           <li key={e.src}>
             <a href={e.src} target="_blank" rel="noopener noreferrer" data-quote="src">
               {e.name}

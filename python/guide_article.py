@@ -350,6 +350,17 @@ class ArticleBaker:
             "answer": answer,
             "sections": out_secs,
         }
+        if s.get("before"):
+            # 行く前に知りたいこと。数は、並べた外の出どころか、結んだ facts の行に在るものだけ（`text()` が止める）
+            bf = s["before"]
+            ext = [self.b.ext(e, f"before.ext[{j}]") for j, e in enumerate(bf.get("ext") or [])]
+            if not ext:
+                self.errors.append("before: 外の出どころ（ext）が1つも無い")
+            self.tone(bf["title"], "before")
+            out["before"] = {"title": bf["title"],
+                             "rows": [{"head": r["head"], "text": self.text(r, f"before.rows[{j}]", ext=ext)}
+                                      for j, r in enumerate(bf["rows"])],
+                             "ext": ext}
         shorts = self.shorts(s.get("shorts") or [])
         if shorts:
             # 空の間は欄ごと出さない（鍵も置かない。指紋が変わらないように）
