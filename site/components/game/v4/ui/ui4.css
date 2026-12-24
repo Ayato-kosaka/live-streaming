@@ -359,7 +359,8 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-notices[data-at="isle"] > .u4-notice > img { width: 34px; height: 34px; }
 .u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }
 .u4-notices[data-at="full"] { top: calc(66px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
-.u4-notices[data-at="world"] { top: calc(10px + env(safe-area-inset-top)); bottom: auto; gap: 4px; }
+/* 着せ替えの板の上には案内鳥の1行も出る（上の端 14）。出ているあいだは、その下 */
+.u4-notices[data-at="world"] { top: calc(10px + env(safe-area-inset-top) + var(--p4-tip-room, 0px)); bottom: auto; gap: 4px; }
 .u4-notice {
   position: relative;
   display: flex;
