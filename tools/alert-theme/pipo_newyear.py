@@ -12,6 +12,9 @@
 - 体のスカーフ: 橙 → 赤（下のふちに白い線）、赤白のたすきを足す。鈴はそのまま
 - 耳の付け根と結び目: 帽子に隠れていた紫のふちが頭の上に出るので、頭の中に入るぶんを消す
 顔・目・口・足・しっぽの形は変えない。
+
+丸い地面のふちを流れる飾り（`public/alert/themes/jan2027/road/`）も、沿道の帯の絵（`fx_art/jan2027/bank/roadside-near.png`）
+から1つずつ切り出す。大きな1枚を回さず、小さな飾りを1つずつ回すため。暗い地でも形が出るように細いクリームのふちを足す。
 """
 import json
 import pathlib
@@ -206,7 +209,29 @@ def trim(a, p, solid):
     return a
 
 
+ROAD = {"pine-a": (30, 221), "nobori-red": (320, 420), "flags-a": (455, 574), "kadomatsu": (760, 845), "pine-b": (975, 1125), "nobori-white": (1215, 1317), "flags-b": (1350, 1458)}
+
+
+def road():
+    out = ROOT / "public/alert/themes/jan2027/road"
+    out.mkdir(parents=True, exist_ok=True)
+    im = Image.open(ROOT / "tools/alert-theme/fx_art/jan2027/bank/roadside-near.png").convert("RGBA")
+    pad = 6
+    for name, (a, b) in ROAD.items():
+        q = im.crop((a, 0, b, im.height))
+        q = q.crop(q.getbbox())
+        c = Image.new("RGBA", (q.width + pad * 2, q.height + pad), (0, 0, 0, 0))
+        c.alpha_composite(q, (pad, pad))
+        d = ndi.distance_transform_edt(np.asarray(c.getchannel("A")) < 128)
+        under = Image.new("RGBA", c.size, (*map(int, CREAM), 255))
+        under.putalpha(Image.fromarray((np.clip(pad - 1 - d, 0, 1) * 255).astype("uint8")))
+        under.alpha_composite(c)
+        under.save(out / f"{name}.png", optimize=True)
+        print(name, under.size)
+
+
 def main():
+    road()
     OUT.mkdir(parents=True, exist_ok=True)
     rig = json.loads((SRC / "rig.json").read_text())
     by = {p["id"]: p for p in rig["parts"]}

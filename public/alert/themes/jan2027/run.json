@@ -1,202 +1,23 @@
 {
- "_note": "1月（お正月）の駅伝のピポ（赤いたすき・鉢巻）と中継所の札。ChatGPT の同じ会話で描いた（#1936）。ポーズ絵は顔の幅 120px にそろえた（tools/alert-theme/poses.py --face。走る4コマは両目の重心から足もとを決め、頭の高さをそろえた）。wave は左右を返して使う（振り返る）。ハートは赤と桃（桃は赤の面だけを桃色に塗り替えた）。沿道（松・のぼり・応援の小旗・門松・遠くの富士）は同じ会話で描き、地面に足を揃えて横に継ぎ目なく並べた1枚（左右の端をまたぐ絵を置かない）",
- "pipo": {
-  "face": 0.135,
-  "treatIn": [
-   0.8526,
-   0.3989
-  ],
-  "poses": {
-   "run0": {
-    "file": "pipo-run0.png",
-    "size": [
-     208,
-     198
-    ],
-    "foot": [
-     0.5126,
-     0.9778
-    ],
-    "face": [
-     79.6,
-     5.7,
-     199.6,
-     127.1
-    ]
-   },
-   "run1": {
-    "file": "pipo-run1.png",
-    "size": [
-     214,
-     180
-    ],
-    "foot": [
-     0.5094,
-     1.0759
-    ],
-    "face": [
-     82.0,
-     5.7,
-     202.0,
-     127.1
-    ]
-   },
-   "run2": {
-    "file": "pipo-run2.png",
-    "size": [
-     202,
-     200
-    ],
-    "foot": [
-     0.4996,
-     0.9686
-    ],
-    "face": [
-     73.9,
-     5.7,
-     193.9,
-     127.2
-    ]
-   },
-   "run3": {
-    "file": "pipo-run3.png",
-    "size": [
-     188,
-     189
-    ],
-    "foot": [
-     0.4634,
-     1.0216
-    ],
-    "face": [
-     60.1,
-     5.7,
-     180.1,
-     126.5
-    ]
-   },
-   "jump": {
-    "file": "pipo-jump.png",
-    "size": [
-     181,
-     215
-    ],
-    "foot": [
-     0.4187,
-     0.9754
-    ],
-    "face": [
-     49.9,
-     5.9,
-     169.9,
-     131.1
-    ]
-   },
-   "wave": {
-    "file": "pipo-wave.png",
-    "size": [
-     197,
-     237
-    ],
-    "foot": [
-     0.5376,
-     0.9777
-    ],
-    "face": [
-     47.7,
-     5.9,
-     167.7,
-     131.2
-    ]
-   },
-   "catch": {
-    "file": "pipo-catch.png",
-    "size": [
-     207,
-     236
-    ],
-    "foot": [
-     0.5242,
-     0.9776
-    ],
-    "face": [
-     49.5,
-     5.9,
-     169.5,
-     128.5
-    ]
-   },
-   "cheer": {
-    "file": "pipo-cheer.png",
-    "size": [
-     185,
-     232
-    ],
-    "foot": [
-     0.5389,
-     0.9772
-    ],
-    "face": [
-     42.1,
-     5.9,
-     162.1,
-     131.9
-    ]
-   }
-  }
+ "daruma": {
+  "size": [332, 330],
+  "empty": "daruma/daruma-empty.png",
+  "full": "daruma/daruma-full.png",
+  "ink": "daruma/eye-ink.png",
+  "inkSize": [68, 72],
+  "eyes": [[0.333, 0.374], [0.671, 0.377]],
+  "eyeWhite": 0.168,
+  "body": [0.035, 0.955]
  },
- "heart": {
-  "files": [
-   "heart.png",
-   "heart-pink.png"
-  ],
-  "size": [
-   128,
-   116
-  ]
- },
- "roadside": {
-  "near": {
-   "file": "roadside-near.png",
-   "size": [
-    1600,
-    200
-   ]
-  },
-  "far": {
-   "file": "roadside-far.png",
-   "size": [
-    1040,
-    200
-   ]
-  }
- },
- "goal": {
-  "file": "goal.png",
-  "size": [
-   342,
-   153
-  ],
-  "text": [
-   0.07,
-   0.29,
-   0.93,
-   0.89
-  ]
- },
- "colors": {
-  "track": "rgba(52, 12, 18, 0.82)",
-  "trackEdge": "rgba(255, 220, 130, 0.95)",
-  "fill": [
-   "#C8102E",
-   "#FF5A3C"
-  ],
-  "over": [
-   "#F2B705",
-   "#FFE38A"
-  ],
-  "post": "#B3261E",
-  "pebble": "#FFC7D6",
-  "grass": "#4E9A4A"
- }
+ "props": [
+  {"file": "road/pine-a.png", "size": [203, 162], "h": 0.25},
+  {"file": "road/flags-a.png", "size": [131, 116], "h": 0.16},
+  {"file": "road/nobori-red.png", "size": [112, 206], "h": 0.29},
+  {"file": "road/kadomatsu.png", "size": [97, 130], "h": 0.21},
+  {"file": "road/pine-b.png", "size": [162, 166], "h": 0.26},
+  {"file": "road/flags-b.png", "size": [120, 106], "h": 0.15},
+  {"file": "road/nobori-white.png", "size": [114, 206], "h": 0.29}
+ ],
+ "heart": {"files": ["heart.png", "heart-pink.png"], "size": [128, 116]},
+ "colors": {"ground": "#62A84A", "blade": "#4A8A36", "line": "#2A0A1C", "rim": "#FFF4D6"}
 }

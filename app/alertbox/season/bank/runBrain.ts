@@ -1,23 +1,17 @@
 /**
- * 走るピポ（`RunBank.tsx`）が**次に何をするか**を決める。ここは決めるだけで、動かさない。
- * 純粋な関数なので、90秒ぶんを机の上で回して確かめられる（`__tests__/run.test.ts`）。
+ * だるまの貯金箱（`RunBank.tsx`）のピポが**次に何をするか**を決める。ここは決めるだけで、動かさない
+ * （動かすのは `runner.ts`）。純粋な関数なので、90秒ぶんを机の上で回して確かめられる。
  *
- * 考え方は城のピポ（`castleBrain.ts`）・ハロウィンのクロ（`kuroBrain.ts`）と同じく、くじで次を決める。違うのは
- * **止まりきらないこと**（疾走感が主役。オーナー 2026-12-21）。座る・眠るは持たず、どの出来事のあいだも地面は流れ続ける。
- *
- * - ふだんは走る（2.2〜4.2 秒）。そのあと**出来事を1つ**（重み付きのくじ。**同じ芸を2回続けない**）:
- *   - `dash` 一気に加速して前へ出る（線が増え、地面が速く流れる）
- *   - `hop` 小さく跳ぶ（着地でハートがぽんと出る）
- *   - `wave` 振り返って手を振る（走りながら）
- *   - `lookUp` ゴールの札を見上げる（札がきらっと光る）
- *   - `cheer` バンザイで跳ねる（100% を超えたときだけ）
- * - 最初の出来事は開いて 1.2〜2.4 秒後（録画の頭で、走るだけが続かないように）
- *
- * 「次に何をするか分からない」が見続けさせる。走る長さ・芸の順番を毎回くじで決める。
+ * 決めごと:
+ * - 芸と芸のあいだは必ず**走る**（地面が回り続けているので、走っているのがふだん）。走るだけの長さは 1.6 秒まで
+ * - いちばん多いのは**だるまのまわりを1周**（後ろを抜けて、手前か後ろから戻る）。10月のかわいさは、
+ *   貯金箱のまわりを駆け回ることから出ていたので
+ * - 頭に乗る・のぞき込むは目立つので、間をあける。居眠りは約70秒に1回
+ * - **同じ芸を2回続けない**。`joy`（喜ぶ）は 100% を超えたときだけ
  */
 import { range, weighted, type Rand } from "../rig/motion";
 
-export type RunTrick = "dash" | "hop" | "wave" | "lookUp" | "cheer";
+export type RunTrick = "lap" | "ride" | "peek" | "dash" | "hop" | "spin" | "wash" | "tilt" | "nap" | "joy";
 
 export type RunAction = { kind: "run"; ms: number } | { kind: "trick"; trick: RunTrick };
 
@@ -26,34 +20,47 @@ export type RunBrain = {
   t: number;
   /** 100% を超えているか */
   overflow: boolean;
-  nextTrickAt: number;
+  /** 次は走る番か */
+  runNext: boolean;
   lastTrick: RunTrick | null;
+  nextRideAt: number;
+  nextNapAt: number;
 };
 
-/** 出来事の重み。`cheer` は 100% を超えたときだけ */
-export const RUN_WEIGHTS: Record<RunTrick, number> = { dash: 3, hop: 3, wave: 2, lookUp: 2, cheer: 0 };
-export const CHEER_WEIGHT = 3;
+/** 芸の重み。`joy` は 100% を超えたときだけ・`nap` は時刻で決める */
+export const RUN_WEIGHTS: Record<RunTrick, number> = { lap: 5, ride: 4, peek: 3, dash: 2, hop: 2, spin: 1.5, wash: 1.5, tilt: 1.5, nap: 0, joy: 0 };
+export const JOY_WEIGHT = 4;
+/** 芸のあいだに走る長さ（ms） */
+export const RUN_GAP: [number, number] = [600, 1600];
+export const RIDE_GAP: [number, number] = [11000, 18000];
+export const NAP_GAP: [number, number] = [60000, 80000];
 
-/** 出来事のあいだに走る長さ（ms） */
-export const RUN_GAP: [number, number] = [2200, 4200];
-
-/** 出来事の長さ（ms）。`RunBank` はこの長さで動かす（机の上で回すときも同じ） */
-export const TRICK_MS: Record<RunTrick, number> = { dash: 1500, hop: 700, wave: 1500, lookUp: 1400, cheer: 1200 };
+/** 芸のだいたいの長さ（ms）。机の上で回すとき（試験）に使う */
+export const TRICK_MS: Record<RunTrick, number> = {
+  lap: 2400, ride: 5200, peek: 4600, dash: 1900, hop: 900, spin: 1300, wash: 2700, tilt: 1700, nap: 4600, joy: 1700,
+};
 
 export function initialRunBrain(r: Rand, overflow: boolean): RunBrain {
-  return { t: 0, overflow, nextTrickAt: range(r, 1200, 2400), lastTrick: null };
+  return { t: 0, overflow, runNext: true, lastTrick: null, nextRideAt: range(r, 3000, 9000), nextNapAt: range(r, 40000, 60000) };
 }
 
-/**
- * 次の動きを1つ決めて、状態を進める（`st` を書き換える）。呼ぶ側は、動き終わったあとに `st.t` を進める。
- * 出来事の時刻が来ていなければ「その時刻まで走る」を返す
- */
+/** 次の動きを1つ決めて、状態を進める（`st` を書き換える）。呼ぶ側は、動き終わったあとに `st.t` を進める */
 export function nextRunAction(st: RunBrain, r: Rand): RunAction {
-  if (st.t < st.nextTrickAt) return { kind: "run", ms: Math.max(1, st.nextTrickAt - st.t) };
-  const w = { ...RUN_WEIGHTS, cheer: st.overflow ? CHEER_WEIGHT : 0 };
-  const trick = weighted<RunTrick>(r, w, st.lastTrick);
+  if (st.runNext) {
+    st.runNext = false;
+    return { kind: "run", ms: range(r, RUN_GAP[0], RUN_GAP[1]) };
+  }
+  st.runNext = true;
+  let trick: RunTrick;
+  if (st.t >= st.nextNapAt && st.lastTrick !== "nap") {
+    trick = "nap";
+    st.nextNapAt = st.t + range(r, NAP_GAP[0], NAP_GAP[1]);
+  } else {
+    const w = { ...RUN_WEIGHTS, ride: st.t >= st.nextRideAt ? RUN_WEIGHTS.ride * 2 : 0, joy: st.overflow ? JOY_WEIGHT : 0 };
+    trick = weighted<RunTrick>(r, w, st.lastTrick);
+  }
+  if (trick === "ride") st.nextRideAt = st.t + TRICK_MS.ride + range(r, RIDE_GAP[0], RIDE_GAP[1]);
   st.lastTrick = trick;
-  st.nextTrickAt = st.t + TRICK_MS[trick] + range(r, RUN_GAP[0], RUN_GAP[1]);
   return { kind: "trick", trick };
 }
 

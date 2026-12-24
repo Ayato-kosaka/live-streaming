@@ -54,7 +54,7 @@ export const PiggyGauge: React.FC<PiggyGaugeProps> = ({
   /* 季節の貯金箱。絵を読んでいる途中は何も出さない（豚を一瞬出してから
      差し替えると、OBS を開いた直後に豚がちらつく）。読めなかったら豚 */
   if (season?.theme && season.bank === "loading") return null;
-  /* 走るピポの貯金箱（2027年1月〜。#1936）。部品は RunBank が自分で読む。コマ送りの絵は持たないので、
+  /* だるまの貯金箱（2027年1月〜。#1936）。部品は RunBank が自分で読む。コマ送りの絵は持たないので、
      読めなければ豚（季節を渡さない PiggyGauge）に落ちる */
   const rn = season?.theme?.runBank;
   if (season?.theme && rn) {
