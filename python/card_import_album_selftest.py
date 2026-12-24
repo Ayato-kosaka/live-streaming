@@ -22,6 +22,7 @@
 | 8 | 落としたものは手元から消える（ランナーの一時の場所に残さない） |
 | 9 | 素材だけ（mode `footage`）: `/cards/import` に1枚も書かず、全部が素材の置き場と目録に入る |
 | 10 | 撮影の素材の ID に載せる（mode `footage-take`。`--take` でこれだけ）: 作業用に音の流れが無い・名指した1本だけ音を残した窓がある・上げるのは `footage/<中身の sha256>` だけ・台帳の行は公開の欄だけで置き場の道が出ない・写真の位置（EXIF）を落とす・手元に残さない・音が残る組なら止まる |
+| 11 | 素材の台帳の1本を載せる（mode `album-keep`・`footage-need`。`--take` でも回る）: URL は私有の道にだけ覚え、返すのは本数だけ・頼まれた1本だけを落とす・同じ秒の別の動画と取り違えない・取れないものは理由つきで返す |
 
 ## わざと壊して落ちるところまで見る
 
@@ -501,6 +502,95 @@ def run_take() -> None:
               stopped and not any(n == "footage/" + x["sha256"] for n in put for x in vids))
 
 
+def run_need() -> None:
+    """素材の台帳（#1985）の album-keep・footage-need の芯（card_import/need.py）を、偽の頁と小さな動画で回す。"""
+    import hashlib
+    import subprocess
+    from card_import import need, take
+
+    print("# 11 素材の台帳の、使うと決めた1本だけを載せる（album-keep・footage-need）")
+    sec = ms(2024, 9, 13, 8, 0, 0)
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        files = {}
+        for n, (dur, size) in enumerate(((2, "720x1280"), (4, "720x1280"), (2, "720x1280"), (2.1, "720x1280"),
+                                          (4, "360x640"), (4, "720x1280"))):
+            f = d / f"{n}.mov"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s={size}:r=30:d={dur}",
+                            "-f", "lavfi", "-i", f"sine=f={300 + n}:d={dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-shortest", str(f)], check=True)
+            files[n] = (f.read_bytes(), "video/quicktime")
+        # 0・1・3 は同じ秒の別の動画（0 と 3 は長さが 0.1秒しか違わない）。4・5 は同じ動画の小さい写しと元。2 は別の秒
+        entries = [{"n": n, "video": True, "w": w, "h": h, "ts": t} for n, (t, w, h) in
+                   enumerate(((sec + 100, 720, 1280), (sec + 700, 720, 1280), (sec + 60_000, 720, 1280), (sec + 300, 720, 1280),
+                              (sec + 9_000, 360, 640), (sec + 9_000, 720, 1280)))]
+        calls: list = []
+        get = fake_get(entries, files, calls)
+        kept: dict[str, str] = {}
+        got = need.keep_core({"gp-2024-09-1": LINK}, get=get, put_text=kept.__setitem__)
+        check("覚える: 鍵ごとの本数だけを返し、URL は私有の道にだけ置く",
+              got == {"gp-2024-09-1": {"items": 6, "videos": 6}} and kept == {"footage/albums/gp-2024-09-1.link": LINK})
+
+        def refuse(url, cap):
+            raise album_mod.AlbumError("落とせなかった（HTTP 404）")
+        gone = need.keep_core({"gp-x": LINK}, get=refuse, put_text=kept.__setitem__)
+        check("覚える: 開けないリンクは覚えない", "error" in gone["gp-x"] and len(kept) == 1)
+        for what, text in (("鍵が無い", LINK), ("鍵が重なる", f"a {LINK}\na {LINK}"), ("リンクの形が違う", "a https://example.com/x")):
+            try:
+                need.read_lines(text)
+                why = ""
+            except need.NeedError as e:
+                why = str(e)
+            check(f"覚える: {what}と断る（URL は言わない）", bool(why) and "http" not in why)
+
+        def run(spec: str) -> tuple[dict, dict]:
+            put: dict[str, bytes] = {}
+            work = d / "work"
+            work.mkdir(exist_ok=True)
+            r = need.need_core(need.parse_spec(spec), "need-1", link_of=lambda k: kept.get(need.link_name(k)), get=get,
+                               put_obj=lambda n, p, ct: put.__setitem__(n, p.read_bytes()), has_obj=lambda n: n in put,
+                               work=work, today="2026-12-24")
+            return r, put
+
+        calls.clear()
+        r, put = run(f"f000000001:gp-2024-09-1:{sec // 1000}:4.0,f000000002:gp-none:{sec // 1000}:2.0,"
+                     f"f000000003:gp-2024-09-1:{sec // 1000 + 5}:2.0")
+        rows = r["rows"]
+        check("載せる: 同じ秒の2本のうち、長さの合うほうを台帳の ID のまま載せる",
+              len(rows) == 1 and rows[0]["id"] == "f000000001" and abs(rows[0]["seconds"] - 4) < 0.15)
+        near, _ = run(f"f000000004:gp-2024-09-1:{sec // 1000}:2.1")
+        check("載せる: 同じ秒に長さの近い2本が在れば、いちばん近いほう", abs(near["rows"][0]["seconds"] - 2.1) < 0.03)
+        big, _ = run(f"f000000005:gp-2024-09-1:{sec // 1000 + 9}:4.0")
+        check("載せる: 同じ秒・同じ長さなら、縦横の大きいほう", (big["rows"][0]["w"], big["rows"][0]["h"]) == (720, 1280))
+        far, _ = run(f"f000000006:gp-2024-09-1:{sec // 1000}:3.0")
+        check("載せる: 同じ秒でも長さがどれも合わなければ載せない", not far["rows"] and "長さが違う" in far["missing"][0]["why"])
+        check("載せる: 頼まれていない動画は落とさない", not any(u.startswith(base(2)) for u in calls))
+        check("載せる: 取れないものは理由つきで返し、ほかは止めない",
+              [m["id"] for m in r["missing"]] == ["f000000002", "f000000003"] and all(m["why"] for m in r["missing"]))
+        check("載せる: 置くのは footage/<中身の sha256> だけ・作業用に音が無い",
+              len(put) == 2 and all(hashlib.sha256(b).hexdigest() == n[8:] for n, b in put.items()))
+        (d / "p.mp4").write_bytes(put["footage/" + rows[0]["sha256"]])
+        check("載せる: 作業用に音の流れが無い", take.audio_streams(d / "p.mp4") == 0)
+        blob = json.dumps(r, ensure_ascii=False)
+        check("載せる: 返す行に URL も鍵も出ない", "http" not in blob and "AF1Qip" not in blob
+              and set(rows[0]) <= set(take.PUBLIC_KEYS))
+        check("載せる: 手元に残さない", not [p for p in (d / "work").rglob("*") if p.is_file()])
+        for what, spec in (("形が違う", "f000000001:gp:1"), ("空", ""), ("同じ ID が2つ", ",".join([f"f000000001:gp:{sec // 1000}:2.0"] * 2))):
+            try:
+                need.parse_spec(spec)
+                refused = False
+            except need.NeedError:
+                refused = True
+            check(f"載せる: 頼みの{what}なら断る", refused)
+        # 対照: 長さの線を外すと、長さの合わない動画を載せてしまう
+        real, need.SAME_SEC = need.SAME_SEC, 99
+        try:
+            wrong, _ = run(f"f000000006:gp-2024-09-1:{sec // 1000}:3.0")
+        finally:
+            need.SAME_SEC = real
+        check("対照: 長さの線を外すと、違う動画が載る（この見張りが赤くなる）", len(wrong["rows"]) == 1)
+
+
 def main() -> int:
     global ok, bad
     have_ff = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
@@ -509,14 +599,17 @@ def main() -> int:
             print("✕ 回せない: ffmpeg・ffprobe が無い（footage-take の前に入れる）")
             return 2
         run_take()
+        run_need()
         print(f"\n通った {ok}件 / 落ちた {bad}件")
         return 1 if bad or not ok else 0
     legs(album_mod)
     if have_ff:
         run_take()
+        run_need()
     else:
         # 見張りをまとめて回す箱には ffmpeg が無い。10 は card_import.yml の footage-take が --take で回す
         print("# 10 撮影の素材の ID に載せる（footage-take）: ffmpeg が無いので飛ばす（footage-take の前に --take で回る）")
+        print("# 11 素材の台帳の1本を載せる（footage-need）: 同じ理由で飛ばす")
     print("\n# 対照（壊した写しで回して、狙った行が赤くなるか）")
     src = (HERE / "card_import" / "album.py").read_text(encoding="utf-8")
     for what, frm, to, want in BREAKS:

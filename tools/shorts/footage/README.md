@@ -46,6 +46,45 @@ python3 $F stash --key <秘密鍵.pem> --out <リポジトリの外>       # 私
 元の画質は、あやとのアカウントで入った Chrome から落とすしかない。EC2 の `~/cdp-gphotos` は 2026-11-25 には
 共有のページで「Sign in」が出ていて、入れていなかった。
 
+## 台帳から引く（10秒以内の動画。`library.py`・#1985）
+
+2024年9月からの10秒以内の動画に、国・街・配信・写っている物のタグを付けた台帳が `shorts/footage/library/<YYYY-MM>.json` に在る。
+決まりは `docs/card-import.md` 7章「素材の台帳」。上の `index.json` は「もう私有の置き場に在って、指示書から呼べるもの」、
+こちらは「引けるもの全部」。**素材さがしは、まずここから。**
+
+```bash
+L=tools/shorts/footage/library.py
+python3 $L find フィッシュ&チップス --country イギリス        # 語はタグ・1行・国・街に当てる。いくつ書いても全部に当たるものだけ
+python3 $L find 猫 --quality 4 --hook 2 --from 2026-09       # 画の質 4 以上・出だしに使える強さ 2 以上
+python3 $L find --stream <配信の id>                          # その配信の最中と前後
+python3 $L need <ID…>                                        # 使う1本を私有の置き場に載せ、index.json に行を足す
+```
+
+`find` の「使う」の欄: `` `f…` で使える `` はその ID を指示書に書くだけ（先に載った同じ動画は、別の ID で在る）。`need` は `need` を1回。
+`take <回>` は毎週の回の素材で `footage.py take --batch <回>`。`アルバム待ち` は共有アルバムにまだ入っていない。
+
+**台帳を作る・足す**（毎週の回は `/import-ayatojima-cards` の W章）:
+
+1. `context --items <一覧> --out <リポジトリの外>` … 担当に渡す補助。担当は `context --in … --show 1-60` で読む
+2. `tag_prompt.md` を埋めて担当に渡す（欄・個人的とする線はそこ）
+3. `build --items <一覧> --tags <結果の置き場> --batch <名前>` … 足りない行だけ足す。同じ ID は触らない。個人的なものは件数だけ
+4. `check`（`--free 50` で自由語の多い順。よく出る語は `vocab.json` に足す）
+5. `albums --items <一覧> --out <リポジトリの外>/albums.json` … 共有アルバムの割り（鍵 → 一覧の n）。その割りで共有する
+6. `album-put --links <「鍵 URL」を1行ずつ書いたファイル>` … リンクを私有の置き場に覚えさせる。**ファイルはリポジトリの外に置く**
+
+**台帳の語**は `vocab.json` の1か所。言い換え（`alias`）は `build` が統制語に寄せ、`find` も同じ表で当てる。
+見張りは `library_selftest.py`（ffmpeg 不要）。Actions の側（`python/card_import/need.py`）は `python/card_import_album_selftest.py --take`。
+
+## 共有リンクの回を載せる（毎週の回・原稿に貼られたリンク。`docs/card-import.md` 7章）
+
+```bash
+python3 tools/shorts/footage/footage.py take --batch 2026-12-02-nightlife-club [--batch …] [--audio <置き場の頭16字>]
+```
+
+`card_import.yml` の mode `footage-take` が、目録（`shorts/footage/<回>.json`）の素材を1本ずつ落として pull と同じ組の
+音なしの作業用を `footage/<sha256>` に置き、台帳の行を返す（作業箱には落とさない）。ID は `f` + sha256(`upload:` + 元の中身の sha256) の頭9桁。
+`--audio` に名指した素材だけ、音つきの窓（`<置き場>/windows/<ID>/index.json`・`build_edit.py --clips` に足す。秒は 25:00:00 から）も渡す。
+
 ## 使いかた（制作の担当）
 
 その回に撮った素材は、配信の id で引く。読むのは表と1枚の絵だけでよい。

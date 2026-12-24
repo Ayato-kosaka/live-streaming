@@ -38,11 +38,27 @@ description: Google フォトの旅の写真をまとめて取り込み、機械
 4. **本番で確かめる**: `card_import.yml` を `mode=status` で押し、回の行の candidate の数が `counts.json` の
    「候補に書いた」と合うか
 5. **あやとに知らせる**（`/ask-ayato` の形）: 週の issue（初回は #1551）に、
-   落とした数（写真・動画）・選んだ数・外した理由ごとの数と、`https://live-streaming-d3cac.web.app/cards/import` を書き、
+   落とした数（写真・動画）・選んだ数・外した理由ごとの数と、`https://ayato-arigato.com/cards/import` を書き、
    「要らないものを押して外して、最後に『残り N 枚を登録』」と頼む。札 `待ち-あやと` と理由1行、`call_ayato.yml`（inputs `issue`・`text`）。
    **リンクは書かない**
 6. **ショートの素材**: 目録は `git show origin/claude/card-import-inbox:shorts/footage/<回>.md`。報告とショートの担当への依頼にはこの道を書く
-7. **登録されたら**: 7章の最初の2つ（写真の数が増えたか・`status`）。Takeout の zip を消す段は無い。アルバムはあやとのものなので触らない
+7. **10秒以内の動画にタグを付けて台帳に足す**（あやと 2026-12-24、#1985。決まりは `docs/card-import.md` 7章「素材の台帳」）。
+   登録を待たずに進めてよい。**元は30日で消えるので、`take` までをその週のうちに済ませる**:
+
+   ```bash
+   B=<回>; S=<スクラッチパッド>; L=tools/shorts/footage/library.py
+   gh api "repos/Ayato-kosaka/live-streaming/contents/shorts/footage/$B.json?ref=claude/card-import-inbox" \
+     -H "Accept: application/vnd.github.raw" > $S/$B.json               # 目録だけ取る（枝をまるごと取らない）
+   python3 $L context --items $S/$B.json --out $S/$B.context.json --ref origin/master
+   #   → 担当に tools/shorts/footage/tag_prompt.md を埋めて渡す（一覧画は 3 の sheet_N.jpg。結果は $S/$B.tags/ に）
+   python3 $L build --items $S/$B.json --tags $S/$B.tags --batch $B --album $B --private-out $S/$B.private.json --ref origin/master
+   python3 $L check
+   python3 tools/shorts/footage/footage.py take --batch $B              # 指示書から ID で使える形にする
+   ```
+
+   「直しが要る」が0になるまで `build` を流し直す（足した行は変わらない）。`shorts/footage/library/` と `index.json` をコミットする。
+   週の issue には、足した本数と、個人的として外した本数を1行で書く（中身・理由は書かない）
+8. **登録されたら**: 7章の最初の2つ（写真の数が増えたか・`status`）。Takeout の zip を消す段は無い。アルバムはあやとのものなので触らない
 
 つまずいたら:
 

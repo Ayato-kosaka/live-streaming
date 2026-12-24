@@ -20,6 +20,10 @@ name: 写真の取り込み
 #            1本ずつ落として音なしの作業用（tools/shorts/footage/footage.py の pull と同じ組）と一覧の絵を作り、
 #            私有の置き場 footage/<sha256> へ上げて消す。台帳の行は作業枝の <回>.take.json。audio に名指した
 #            素材だけ音を残した窓も作る。作業箱からは `python3 tools/shorts/footage/footage.py take --batch <回>`
+# - album-keep … 10秒以内の素材の台帳（shorts/footage/library/）の共有アルバムの URL を、受け取り口の「鍵 URL」の行から
+#            私有の置き場 footage/albums/<鍵>.link に覚える。返すのは鍵ごとの本数だけ。作業箱からは `library.py album-put`
+# - footage-need … その台帳の、使うと決めた1本だけを覚えたアルバムから落とし、footage-take と同じ組で
+#            footage/<sha256> に載せる（need に ID:鍵:撮った秒:長さ）。作業箱からは `library.py need <ID…>`（#1985）
 #
 # **なぜ暗号化か。** このリポジトリは公開で、Actions のログも誰でも読める。URL は持っている人なら
 # 誰でも上げられる鍵なので、ログにも summary にも出さない（`shorts_preview.yml` と同じ形）。
@@ -32,10 +36,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "url / url-link / album / footage / footage-take / ingest / labels / status / register-dry / register"
+        description: "url / url-link / album / footage / footage-take / album-keep / footage-need / ingest / labels / status / register-dry / register"
         required: true
         type: choice
-        options: [url, url-link, album, footage, footage-take, ingest, labels, status, register-dry, register]
+        options: [url, url-link, album, footage, footage-take, album-keep, footage-need, ingest, labels, status, register-dry, register]
       batch:
         description: "取り込みの名前（英数字と . _ -。url / ingest は必須・labels は空なら全部）"
         required: false
@@ -45,7 +49,7 @@ on:
         required: false
         default: ""
       nonce:
-        description: "url / url-link / album / footage / footage-take のとき: 作業箱が作った乱数（結果の置き場の名前になる）"
+        description: "status・labels・ingest・register のほか: 作業箱が作った乱数（結果の置き場の名前になる）"
         required: false
         default: ""
       expect:
@@ -53,11 +57,15 @@ on:
         required: false
         default: ""
       branch:
-        description: "url / url-link / album / footage / footage-take のとき: 結果を置く枝（claude/ で始まる）"
+        description: "status・labels・ingest・register のほか: 結果を置く枝（claude/ で始まる）"
         required: false
         default: "claude/card-import-inbox"
       audio:
         description: "footage-take のとき: 音を残した窓も作る素材（目録の置き場の頭16字を , でつなぐ・all）。空なら作らない"
+        required: false
+        default: ""
+      need:
+        description: "footage-need のとき: 載せる素材（ID:アルバムの鍵:撮った秒:長さ を , でつなぐ）"
         required: false
         default: ""
 
@@ -100,7 +108,7 @@ jobs:
           python3 -m pip install --quiet "google-cloud-storage==3.17.1"
 
       - name: footage-take の道具を入れる（ffmpeg・HEIC）
-        if: inputs.mode == 'footage-take'
+        if: inputs.mode == 'footage-take' || inputs.mode == 'footage-need'
         # album と同じ 20分。apt の鏡が遅い日に 10分で切れたことがある（2026-12-02 zekkei）。
         # 待ちっぱなしにせず、切れたら取り直す
         timeout-minutes: 20
@@ -111,7 +119,7 @@ jobs:
           ffprobe -version | head -1
 
       - name: footage-take の約束を偽物で先に回す（作業用に音が残らない・窓だけ音がある・公開の欄だけ）
-        if: inputs.mode == 'footage-take'
+        if: inputs.mode == 'footage-take' || inputs.mode == 'footage-need'
         run: python3 python/card_import_album_selftest.py
 
       - name: album の道具を入れる（CLIP・HEIC・ffmpeg）
@@ -149,6 +157,7 @@ jobs:
           IN_BRANCH: ${{ inputs.branch }}
           IN_EXPECT: ${{ inputs.expect }}
           IN_AUDIO: ${{ inputs.audio }}
+          IN_NEED: ${{ inputs.need }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 python/card_import_actions.py
 

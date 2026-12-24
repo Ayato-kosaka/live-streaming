@@ -277,6 +277,13 @@ jobs:
           echo "tools/shorts の見張り ${n}本（名指し $(grep -o "! -path 'tools/[a-z_/]*[.]py'" "$wf" | wc -l)本・残りは下の find で全部）"
           exit "$bad"
 
+      # 10秒以内の素材の台帳（#1985、2026-12-24）。公開の台帳に URL・Google の鍵・ハンドル・個人的な動画が入らない・
+      # 手で直した行を流し直しで戻さない・引ける、を偽の一覧で見る。守り14個を1つずつ外して30秒ほど（ffmpeg は要らない。
+      # Selftests でも走るが、台帳を触る人が探す名前なので名指しで置く）
+      - name: 素材の台帳の見張り（秘密と個人的なものを入れない・引ける）
+        if: ${{ !cancelled() }}
+        run: python3 tools/shorts/footage/library_selftest.py
+
       # 取り込みの見張りは Selftests でも走るが、ショートを触った PR では
       # ここにも並べておく（ショートの道具が全部緑か、を1つの run で読めるように）。
       # 上で名指しで済ませたものは除く。1本も拾えなければ 2 で落とす（0本で緑にしない）
@@ -294,6 +301,7 @@ jobs:
             ! -path 'tools/shorts/render/talk_selftest.py' ! -path 'tools/shorts/render/polish_selftest.py' \
             ! -path 'tools/shorts/script/lint_selftest.py' ! -path 'tools/shorts/feedback/ledger_selftest.py' \
             ! -path 'tools/shorts/feedback/watch_selftest.py' ! -path 'tools/shorts/footage/footage_selftest.py' \
+            ! -path 'tools/shorts/footage/library_selftest.py' \
             ! -path 'tools/shorts/script/brief_selftest.py' \
             -print0 | sort -z)
           if [ "${#found[@]}" -eq 0 ]; then

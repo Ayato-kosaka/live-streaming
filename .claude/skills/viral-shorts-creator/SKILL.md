@@ -74,7 +74,10 @@ master からは `workflow_dispatch` でも回せる。
 中身は非公開の置き場 `gs://live-streaming-d3cac-shorts-preview/uploads/<回>/`（30日で消える）にあり、書き出しの Actions の中で読む。
 **元の動画・顔の写る画をリポジトリに置かない**（`docs/card-import.md` 7章）。
 
-**週の共有アルバムに無い画は、まず登録済みのあやと島カードから探す**（あやと 2026-12-02 #1551）。一覧は誰でも読める `GET https://live-streaming-d3cac.web.app/island-api/nordic/photos`（日ごと。メモの無い日は `site/content/stays.ts` と `streams/` の議事録で居た所を当て、画を見て確かめる）。カードにも無ければ、その画だけ送ってもらうよう回の issue に1行書く。
+**素材さがしは、まず台帳から引く。** `python3 tools/shorts/footage/library.py find <語…> [--country 国] [--quality 4] [--hook 2]`
+（2024年9月からの10秒以内の動画。料理・街・動物・乗り物・国・街・配信の id で引ける）。「使う」の欄が `need` の素材は `library.py need <ID…>` で載せてから指示書に ID を書く（`tools/shorts/footage/README.md`「台帳から引く」）。
+
+**週の共有アルバムにも台帳にも無い画は、まず登録済みのあやと島カードから探す**（あやと 2026-12-02 #1551）。一覧は誰でも読める `GET https://live-streaming-d3cac.web.app/island-api/nordic/photos`（日ごと。メモの無い日は `site/content/stays.ts` と `streams/` の議事録で居た所を当て、画を見て確かめる）。カードにも無ければ、その画だけ送ってもらうよう回の issue に1行書く。
 
 ## 3. 見どころ（いちばん大事な段）
 
