@@ -14,7 +14,7 @@
  * **同じ人が複数の島に出てよい**（`docs/island-atlas.md` 3章）。
  * 島ごとに重複を消さない。ずっと来てくれている人は、ずっと島にいる。
  *
- * 数えた日: 2026-12-23
+ * 数えた日: 2026-12-24
  */
 export type ChapterResident = {
   /** キャラクターの絵（Google Drive の id）。`content/residents.ts` の icon と同じ */
@@ -266,26 +266,26 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
   },
   // バルカン諸国周遊
   "balkans": {
-    people: 334,
-    streams: 97,
+    people: 337,
+    streams: 98,
     residents: [
-      { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 85 },
-      { icon: "f203e9529b7941c89940a568e03b83b00", days: 84 },
-      { icon: "cf129e7ea06f499693a002543dcd7c290", days: 83 },
-      { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", days: 73 },
-      { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", days: 72 },
+      { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 87 },
+      { icon: "cf129e7ea06f499693a002543dcd7c290", days: 85 },
+      { icon: "f203e9529b7941c89940a568e03b83b00", days: 85 },
+      { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", days: 74 },
+      { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", days: 74 },
       { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", days: 71 },
       { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", days: 64 },
-      { icon: "0c8468a6411842cdb144f70eefee5b7b0", days: 60 },
-      { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", days: 56 },
+      { icon: "0c8468a6411842cdb144f70eefee5b7b0", days: 61 },
+      { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", days: 58 },
       { icon: "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt", days: 48 },
-      { icon: "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K", days: 38 },
+      { icon: "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K", days: 39 },
       { icon: "1oRv9hYOkvlbBvDepLcDWEd6CWm19BJkS", days: 30 },
-      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 20 },
+      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 22 },
       { icon: "1t-p13QOO6AKU1hfzLERn9UtQi7KaCkj_", days: 18 },
       { icon: "508cd9231743446bb25a93ae17dd3abf0", days: 17 },
+      { icon: "a43e965774df4900b7c8724c66f5deba0", days: 16 },
       { icon: "1pnLoE5eN_KBshkVkc-im25pkffjC3mwc", days: 15 },
-      { icon: "a43e965774df4900b7c8724c66f5deba0", days: 15 },
       { icon: "5cc99a90acad4e7997d92b27c5207c6c0", days: 12 },
       { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", days: 9 },
       { icon: "1yzAcYk81VKiWiONNJnyLvTTjIv5VgpDO", days: 8 },

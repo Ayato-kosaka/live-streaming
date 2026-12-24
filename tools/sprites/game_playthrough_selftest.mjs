@@ -473,6 +473,12 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
     const hooks = siteHooks();
     const { CHAPTER_STEPS } = await import(new URL("../../site/components/game/v4/story/aim.ts", import.meta.url).href);
     hooks.deregister();
+    /* 島民レベルの待ちの帯は、画面が作る字そのもので読めること（#1977。字を替えた PR が、毎晩の回まで気づかなかった） */
+    const h2 = siteHooks();
+    const { waitChapterLine, waitChooseLine } = await import(new URL("../../site/components/game/v4/story/script.ts", import.meta.url).href);
+    h2.deregister();
+    ok([waitChapterLine("c8", 6), waitChooseLine(3)].every((x) => T.levelWaits(x)), `島民レベルの待ちの帯を、画面の字（「${waitChapterLine("c8", 6)}」）で読む`);
+    ok(![waitChapterLine("c8", null), "島民レベルを開く", "コンロで料理を作る"].some((x) => T.levelWaits(x)), "対照: 待ちでない帯は、島民レベルの待ちと読まない");
     const last = `c${Math.max(...Object.keys(CHAPTER_STEPS).filter((x) => x[0] === "c" && x[1] >= "0" && x[1] <= "9").map((x) => parseInt(x.slice(1), 10)))}`;
     ok(!!last && ["tutorial", "tutorial-photo", `chapter${last?.slice(1)}`].every((r) => T.TEXT_ROUTES[r]?.goal === last), `長い回の2つの道と、最後の話だけの道の終点が、メインの最後の話（${last}）`);
     const wait = T.STATES.find((x) => x.id === "after7");

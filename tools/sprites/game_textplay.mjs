@@ -1,7 +1,7 @@
 /**
  * **画面の字だけで進む通しのプレイ**（記録 #398・#399。`docs/island-standards.md` §36.20）。
  *
- *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 4つの道（PR の長さ）
+ *   ORIGIN=http://127.0.0.1:4326 node tools/sprites/game_textplay.mjs                     # 既定の4つの道（PR のワークフローは side-* と chapter8 も回す）
  *   ORIGIN=... TEXT=recipe node tools/sprites/game_textplay.mjs                           # 1つの道だけ
  *   ORIGIN=... MODE=long TEXT=tutorial node tools/sprites/game_textplay.mjs               # 第8話の終わりまで（日をまたぐ）
  *   ORIGIN=... MODE=long TEXT=tutorial-photo node tools/sprites/game_textplay.mjs         # 名所写真家を選んで第8話の終わりまで
