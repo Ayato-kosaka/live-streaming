@@ -223,7 +223,7 @@ def daruma():
 
 # ------------------------------------------------------------------ 小判
 
-COINS_W = 380
+COINS_W = 300
 
 
 def coins():
@@ -231,8 +231,12 @@ def coins():
     a = rgba(ART / "coins.webp")
     ys, xs = np.nonzero(a[..., 3] > 128)
     a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    b = shrink(a, COINS_W / a.shape[1])
-    size = save(b, "daruma/coins.webp")
+    b = Image.fromarray(shrink(a, COINS_W / a.shape[1]))
+    # 満タンでも窓の底に隙間が空かないよう、左右を返したもう1枚を下に重ねて背を伸ばす（上の端の輪郭が、手前の山に見える）
+    c = Image.new("RGBA", (b.width, round(b.height * 1.5)))
+    c.alpha_composite(b)
+    c.alpha_composite(b.transpose(Image.FLIP_LEFT_RIGHT), (0, c.height - b.height))
+    size = save(c, "daruma/coins.webp")
     j = json.loads((OUT / "run.json").read_text())["daruma"]
     update("daruma", {**j, "coins": "daruma/coins.webp", "coinsSize": size})
 
@@ -251,7 +255,12 @@ POSES = {
     "catch": ("p2", (1, 0), (1130, 202, 280), 1128, (1322, 196)),
     "jump": ("p2", (0, 1), (475, 719, 282), 475, None),
     "wash": ("p2", (1, 1), (1135, 754, 281), 1126, None),
+    "sleep": ("p3", (0, 0), (384, 314, 295), 384, None),
+    "balance": ("p3", (1, 0), (1138, 195, 282), 1121, None),
+    "peek": ("p3", (0, 1), (458, 765, 312), 458, None),
+    "tilt": ("p3", (1, 1), (1145, 726, 290), 1167, None),
 }
+MIRROR = {"sleep"}  # 頭が左にある絵。ほかと同じ右向き（頭が前）にそろえて書き出す
 FACE_PX = 178  # 書き出しの顔の幅（配信の画面では 126px ほどに出る）
 RIM = 5  # いちばん外の光のふち。足の裏はこのぶん内側
 
@@ -275,6 +284,9 @@ def pipo():
         ys, xs = np.nonzero(m)
         x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
         q = np.where(m[..., None], a, 0)[y0:y1, x0:x1]
+        if name in MIRROR:
+            q = q[:, ::-1]
+            fx, footx = x0 + x1 - fx, x0 + x1 - footx
         k = FACE_PX / fw
         size = save(shrink(np.pad(q, ((2, 2), (2, 2), (0, 0))), k), f"pipo/{name}.webp")
         at = lambda x, y: [round((x - x0 + 2) * k, 1), round((y - y0 + 2) * k, 1)]  # noqa: E731

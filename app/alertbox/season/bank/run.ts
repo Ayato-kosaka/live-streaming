@@ -194,8 +194,8 @@ export const eyeOpen = (level: number) => level >= 1;
 
 /** 少しでも溜まっていれば、窓の底に小判が見える（円の底は狭いので、額のとおりだと数 % が見えない） */
 const COIN_MIN = 0.1;
-/** 小判の山の幅（窓の直径に対する割合。揺れて傾いても窓の端に隙間が出ない） */
-export const COINS_WIDE = 1.16;
+/** 小判の山の幅（窓の直径に対する割合。揺れて傾いても窓の端に隙間が出ず、小判が横に3〜4枚見える） */
+export const COINS_WIDE = 1.45;
 
 /** 窓に見えている小判の高さ（窓の直径に対する割合）。0円は 0、100% は 1 */
 export const coinLevel = (level: number) => (level <= 0 ? 0 : COIN_MIN + (1 - COIN_MIN) * Math.min(1, level));
@@ -209,8 +209,8 @@ export function windowRect(L: RunLayout, def: RunDef): Rect {
 /** 小判の山の上の端（窓の上の端から。px）。0円は窓の下、100% は窓の上の外 */
 export function coinTop(L: RunLayout, def: RunDef, level: number): number {
   const w = windowRect(L, def);
-  // 山の上の端はでこぼこ（窓の高さの約1割）。空なら丸ごと下、満タンなら丸ごと上
-  return w.h * (1.06 - 1.18 * coinLevel(level));
+  // 山の上の端はでこぼこ（窓の高さの約 1/4）。空なら丸ごと下、満タンなら谷まで丸ごと上
+  return w.h * (1.02 - 1.32 * coinLevel(level));
 }
 
 /** 目の置き場（だるまの左上からの px）。左・右 */
@@ -343,7 +343,8 @@ export function heartFlights(L: RunLayout, from: { x: number; y: number }, n: nu
     const rise = across ? Math.min(L.H * (0.05 + 0.13 * rnd()), Math.max(0, y0 - chin)) : Math.min(L.H * (0.08 + 0.1 * rnd()), Math.max(0, y0 - half - 1));
     const y1 = across ? Math.min(low, chin + (low - chin) * (0.35 + 0.65 * rnd())) : Math.min(low, y0 + L.H * (perched ? 0.34 : 0.04));
     const y2 = Math.max(half + 1, y1 - lift);
-    const xAt = (t: number) => (t <= HOP1 ? x0 + (x1 - x0) * (t / HOP1) : x1 + (x2 - x1) * (1 - Math.pow(1 - (t - HOP1) / (1 - HOP1), 1.6)));
+    // 頭の上からは、先に横へ出てから落ちる（だるまの目の前を通らない）
+    const xAt = (t: number) => (t <= HOP1 ? x0 + (x1 - x0) * (perched ? 1 - Math.pow(1 - t / HOP1, 5) : t / HOP1) : x1 + (x2 - x1) * (1 - Math.pow(1 - (t - HOP1) / (1 - HOP1), 1.6)));
     const yAt = (t: number) => {
       if (t <= HOP1) {
         const u = t / HOP1;

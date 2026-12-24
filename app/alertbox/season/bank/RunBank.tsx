@@ -182,8 +182,8 @@ const ROLL_DEG = 8;
 /** 小判の山が、窓の中でだるまの揺れに遅れて傾く（度） */
 const SLOSH_DEG = 3.5;
 
-/** 重なり（奥から）。ピポは後ろを抜けるときだけ `back` へ回る */
-const Z = { props: 1, ground: 2, blades: 3, back: 4, halo: 5, daruma: 6, hearts: 7, dust: 8, front: 9 } as const;
+/** 重なり（奥から）。ピポは、だるまの後ろを抜けるときは `back`、丘のかげから顔を出すときは `under` へ回る */
+const Z = { props: 1, under: 2, ground: 3, blades: 4, halo: 5, back: 6, daruma: 7, hearts: 8, dust: 9, front: 10 } as const;
 
 /** 地面のふちの草の筋（円の面の上で、飾りと一緒に流れる。小さいのを数本だけ） */
 const BLADES = 6;
@@ -262,9 +262,10 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
     // 空を横切る速さの線（1周の前半で抜けて、後半は休む）
     WIND.forEach((w, i) => {
       const a = m.play(windRefs.current[i], [
-        { transform: `translateX(${W * 1.25}px)`, opacity: 0.9 },
-        { transform: `translateX(${-W * (w.len + 0.25)}px)`, opacity: 0.9, offset: 0.5 },
-        { transform: `translateX(${-W * (w.len + 0.25)}px)`, opacity: 0 },
+        // 景色を引いているあいだも、枠の外まで抜けてから休む
+        { transform: `translateX(${W * 1.35}px)`, opacity: 0.9 },
+        { transform: `translateX(${-W * (w.len + 0.35)}px)`, opacity: 0.9, offset: 0.5 },
+        { transform: `translateX(${-W * (w.len + 0.35)}px)`, opacity: 0 },
       ], { duration: w.ms, delay: -w.delay, iterations: Infinity, easing: "linear" });
       if (a) loops.push(a);
     });
@@ -466,8 +467,8 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       (f) => imgs.get(f)!.url,
       kbox!,
       rand,
-      (front) => {
-        if (kbox) kbox.style.zIndex = String(front ? Z.front : Z.back);
+      (depth) => {
+        if (kbox) kbox.style.zIndex = String(Z[depth]);
       },
       puff,
       {
@@ -515,9 +516,8 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
       });
     const heartBase = W * HEART.size;
     function burst(n: number) {
-      const p = pipo.now();
-      const from = { x: p.x - pipo.facing * L.pipoH * 0.3, y: p.y - L.pipoH * 0.46 };
-      for (const f of heartFlights(L, from, n, rand, (pipo.facing * -1) as 1 | -1)) {
+      const from = pipo.hearts();
+      for (const f of heartFlights(L, from, n, rand, from.dir)) {
         const i = heartNext;
         const el = heartRefs.current[i];
         heartNext = (heartNext + 1) % HEART_POOL;
@@ -875,7 +875,7 @@ const RunScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, currentAm
             ref={haloRef}
             style={{
               position: "absolute",
-              zIndex: Z.back - 1,
+              zIndex: Z.halo,
               // 枠の上の端で丸が切れない大きさまで
               left: D.x - D.w * 0.62,
               top: D.top + D.h * 0.5 - D.w * 0.62,

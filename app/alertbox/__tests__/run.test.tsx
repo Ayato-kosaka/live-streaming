@@ -20,6 +20,7 @@ import React from "react";
 import renderer, { act } from "react-test-renderer";
 import { THEMES, themeAt, themeFromParam } from "../themes";
 import {
+  COINS_WIDE,
   HEART_GAP,
   HEART_GAP_OVER,
   HEART_LIFE,
@@ -250,11 +251,11 @@ describe("5. 窓の小判と、右の目", () => {
       expect(top(0)).toBeGreaterThan(w.h);
       expect(top(1)).toBeLessThan(-w.h * 0.05);
       expect(top(0.02)).toBeLessThan(w.h * 0.95);
-      // 50% は、窓のおよそ真ん中
-      expect(Math.abs(top(0.5) / w.h - 0.5)).toBeLessThan(0.1);
+      // 50% は、山の表面（上の端は、いちばん高い所から谷まで窓の 1/4 ほど）が窓のおよそ真ん中
+      expect(Math.abs(top(0.5) / w.h + 0.12 - 0.5)).toBeLessThan(0.1);
       for (let i = 1; i <= 100; i++) expect(top(i / 100)).toBeLessThan(top((i - 1) / 100));
       // 満タンでも、山の下の端は窓の底より下（底に隙間が空かない）
-      const pileH = (w.w * 1.16 * def.daruma.coinsSize[1]) / def.daruma.coinsSize[0];
+      const pileH = (w.w * COINS_WIDE * def.daruma.coinsSize[1]) / def.daruma.coinsSize[0];
       expect(top(1) + pileH).toBeGreaterThan(w.h * 1.03);
     });
   });
@@ -310,6 +311,10 @@ describe("7. ハート", () => {
             expect(inside(b, L.W, L.H)).toBe(true);
             expect(b.y + b.h).toBeLessThan(L.text.y);
           }
+          // 頭の上（だるまの天辺）から出ても、目に掛からない
+          if (i < 60)
+            for (const g of heartFlights(L, { x: L.daruma.x + dir * L.pipoH * 0.3, y: L.daruma.top - L.pipoH * 0.3 }, 1, r, dir))
+              for (const k of g.keys.filter((q) => q.o > 0.5)) for (const e of eyesOf(L)) expect(hit(heartKeyBounds(g, k), e)).toBe(false);
           // ふだん（だるまの右を走って、左へ跳ねる）は、はっきり見えているあいだ目に掛からない
           if (x >= s.right[0] && dir < 0)
             for (const k of f.keys.filter((q) => q.o > 0.5)) for (const e of eyesOf(L)) expect(hit(heartKeyBounds(f, k), e)).toBe(false);

@@ -22,6 +22,10 @@ const LEAN = { run: 4, dash: 9 } as const;
 const DRIFT = 0.06;
 /** 絵のまわりの余白とふち（顔の幅に対する割合）。端に寄せるとき、ここまでは枠の外でも切れて見えない */
 const TRIM = 0.03;
+/** ハートが出る所（足もとから後ろへ・上へ。座った背に対する割合） */
+const HEART_AT = { x: 0.3, y: 0.46 } as const;
+/** のぞき込む絵を、丘のふちから下へ沈める深さ（場面の高さ）。水平に切れた胸の下が、手をふって傾いても見えない */
+export const PEEK_SINK = 0.06;
 
 const wait = (m: Motion, ms: number) => new Promise<void>((res) => m.after(ms, res));
 /** 動きが終わるのを待つ（消されたときも、遅れて終わらないときも、時計で抜ける） */
@@ -46,7 +50,8 @@ export function poseReach(L: RunLayout, def: RunDef, p: PoseName): { front: numb
 /** 走る場所（px）。右はだるまの右の空き、左はだるまの後ろから体が半分出る所 */
 export function runnerSpots(L: RunLayout, def: RunDef) {
   const reach = RUN_CYCLE.map((p) => poseReach(L, def, p));
-  const front = Math.max(...reach.map((r) => r.front));
+  // 前傾（`LEAN.dash`）で、頭は足より前へ出る
+  const front = Math.max(...reach.map((r) => r.front)) + L.face * 0.16;
   const back = Math.max(...reach.map((r) => r.back));
   const max = L.W - front;
   return {
@@ -57,6 +62,15 @@ export function runnerSpots(L: RunLayout, def: RunDef) {
     right: [Math.min(max - L.W * 0.05, L.daruma.right + back - L.daruma.w * 0.16), max] as [number, number],
     left: front,
   };
+}
+
+/**
+ * だるまの方を向いて喜ぶ・受け取る所（px）。だるまのすぐ右。背中の側（右）に空きがあるので、ハートは外へ跳ねる
+ * （枠の端に寄ると、束のハートがだるまの前へ並び、小判が上がるのを隠す）
+ */
+export function cheerSpot(L: RunLayout, def: RunDef): number {
+  const paw = Math.max(poseReach(L, def, "catch").front, poseReach(L, def, "cheer").front);
+  return Math.min(L.daruma.right + paw - L.daruma.w * 0.08, L.W * 0.8 - L.pipoH * HEART_AT.x - 1);
 }
 
 /** 丸みに沿った体の傾き（度）。こちらを向いた絵なので、傾けすぎると転んで見える */
@@ -118,8 +132,8 @@ export class Runner {
     url: (file: string) => string,
     host: HTMLDivElement,
     private r: Rand,
-    /** 手前（だるまより前）に出すか */
-    private setFront: (front: boolean) => void,
+    /** 手前（だるまより前）・だるまの後ろ・丘のかげ（地面より奥）のどこに出すか */
+    private setDepth: (depth: "front" | "back" | "under") => void,
     /** 足もとに土ぼこりを出す */
     private puff: (x: number, y: number, dir: number, n: number) => void,
     private hooks: RunnerHooks,
@@ -260,10 +274,10 @@ export class Runner {
         easing: "linear",
       }));
     loop(this.bob, [
-      ...seg(0, [[0, 0.23, 1, -4], [0.5, 0.27, 1, -1], [1, 0.18, 1, 2]]),
-      ...seg(1, [[0, 0.14, 1.02, 2], [0.5, 0.05, 1, 4], [1, 0, 0.95, 5]]),
-      ...seg(2, [[0, 0, 0.96, 5], [0.5, 0, 1, 3], [1, 0, 1.06, 0]]),
-      ...seg(3, [[0, 0, 0.9, 0], [0.5, 0.01, 0.98, -2], [1, 0.02, 1.02, -4]]),
+      ...seg(0, [[0, 0.18, 1, -4], [0.5, 0.2, 1, -1], [1, 0.14, 1, 2]]),
+      ...seg(1, [[0, 0.09, 1, 2], [0.5, 0.03, 1, 4], [1, 0, 0.975, 4.5]]),
+      ...seg(2, [[0, 0, 1, 4.5], [0.5, 0, 0.99, 3], [1, 0, 1.05, 0]]),
+      ...seg(3, [[0, 0, 0.88, 0], [0.5, 0.005, 0.94, -2], [1, 0.01, 0.975, -4]]),
     ]);
   }
 
@@ -327,7 +341,7 @@ export class Runner {
   }
 
   private setLane(l: keyof typeof LANE) {
-    this.setFront(l === "front");
+    this.setDepth(l);
     return this.L.H * LANE[l];
   }
 
@@ -353,7 +367,8 @@ export class Runner {
     to = this.clampX(to);
     const y1 = o.lane ? this.setLane(o.lane) : this.y;
     this.startRun(o.step ?? STEP.run);
-    await this.flip(o.face ?? (to >= this.x ? 1 : -1));
+    // 向きは走り出しながら変える（右の端で裏返ると、しっぽが枠で切れたまま止まって見える）
+    void this.flip(o.face ?? (to >= this.x ? 1 : -1));
     await this.slide(to, y1, ms, (t) => (o.ease === "none" ? t : o.ease === "out" ? 1 - (1 - t) * (1 - t) : t * t * (3 - 2 * t)));
   }
 
@@ -519,34 +534,44 @@ export class Runner {
     await wait(this.m, ms);
   }
 
-  /** だるまの後ろに隠れて、左から、右からのぞき込む */
+  /**
+   * だるまの後ろに隠れて、左から、右から、丘のかげからひょこっと顔を出して手をふる。
+   * のぞく絵は胸から上だけなので、下の端は地面のかげに入れる（`PEEK_SINK`）
+   */
   async peekOut() {
-    const { m, L, def } = this;
+    const { m, L } = this;
     const D = L.daruma;
-    // のぞく側へ、顔の3分の2ほどが出る所
-    const out = poseReach(L, def, "peek").front - L.face * 0.72;
+    this.hooks.brush(-1);
     await this.go(D.x, 480, { face: -1, lane: "back", step: STEP.run });
     this.stopRun();
-    this.hooks.brush(-1);
-    const look = async (to: number, face: 1 | -1) => {
+    this.setDepth("under");
+    const up = L.H * PEEK_SINK;
+    const down = L.H * 0.5;
+    const look = async (x: number, face: 1 | -1) => {
+      this.facing = face;
+      this.place(x, down);
       this.show("peek", false);
-      await this.flip(face);
-      await this.slide(to, this.y, 300, (t) => 1 - Math.pow(1 - t, 3));
-      m.play(this.tilt, [
-        { transform: "rotate(0deg)", easing: EASE.back },
-        { transform: "rotate(9deg)", offset: 0.3 },
-        { transform: "rotate(9deg)", offset: 0.55, easing: EASE.back },
-        { transform: "rotate(-3deg)", offset: 0.8, easing: "ease-in-out" },
-        { transform: "rotate(0deg)" },
-      ], { duration: 1050 });
-      await wait(m, 1050);
+      this.sq([[0.94, 1.08], [1.05, 0.95], [1, 1]], 420);
+      await this.slide(x, up, 280, (t) => 1 - (1 - t) * (1 - t));
+      m.play(this.tilt, [{ transform: "rotate(-4deg)" }, { transform: "rotate(5deg)" }], { duration: 190, iterations: 5, direction: "alternate", easing: "ease-in-out" });
+      await wait(m, 960);
+      await this.slide(x, down, 230, (t) => t * t);
     };
-    await look(D.left - out, -1);
-    await this.slide(D.x, this.y, 260, (t) => t * t);
-    await look(D.right + out, 1);
-    this.x = Math.min(this.x, this.spots.max);
-    await this.go(this.spots.right[0] + 8, 360, { face: 1, step: STEP.run });
+    await look(D.left - L.face * 0.34, -1);
+    await look(D.right + L.face * 0.34, 1);
+    // 丘のかげから飛び出して、また走る
+    this.place(this.spots.right[0], L.H * 0.3);
+    this.setDepth("back");
+    this.startRun(STEP.dash);
+    await this.slide(this.spots.right[0] + 6, L.H * LANE.back, 200, (t) => 1 - (1 - t) * (1 - t));
     this.setLane("front");
+  }
+
+  /** その場に置く（動かさずに） */
+  private place(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+    this.commit();
   }
 
   /** だるまの頭に飛び乗って、玉乗りのように足踏みする。景色は少し引く */
@@ -589,26 +614,42 @@ export class Runner {
 
   // ------------------------------------------------------------------ 喜ぶ・受け取る
 
-  /** ばんざいして弾む */
+  /** だるまの方を向いて、ばんざいして弾む */
   async joy() {
-    if (this.step) await this.stopAt(this.x, "cheer");
-    else this.show("cheer");
+    if (this.step) {
+      await this.go(cheerSpot(this.L, this.def), 420, { face: -1, lane: "front", ease: "out" });
+      await this.stopAt(this.x, "cheer");
+    } else this.show("cheer");
     const h = Math.min(this.L.face * 0.34, jumpRoom(this.L, this.def, "cheer", this.x));
     await this.drifting(async () => {
       await this.bounceBy(3, h, 330);
       await this.greet(620);
-    }, Math.min(this.x, this.spots.right[0]));
+    }, this.x);
   }
 
   /** ちゅ～るを受け取る形（上を見て両手を上げる）。返した関数で元に戻る */
   async reach(): Promise<() => void> {
-    // いちばん右へ寄って、だるまの方（アラートの面が明ける真ん中）を向く
-    await this.go(this.spots.max, 320, { face: 1, lane: "front", ease: "out" });
+    // だるまのすぐ右で止まり、だるまの方（アラートの面が明ける真ん中）を向く
+    await this.go(cheerSpot(this.L, this.def), 320, { lane: "front", ease: "out" });
     this.stopRun();
-    await this.flip(-1);
     this.show("catch");
+    await this.flip(-1);
     const wag = this.m.play(this.tilt, [{ transform: "rotate(-2deg)" }, { transform: "rotate(3deg)" }], { duration: 210, iterations: 14, direction: "alternate", easing: "ease-in-out" });
     return () => wag?.cancel();
+  }
+
+  /**
+   * ハートが出る所（場面の px）と、飛んでいく向き。ふだんは背中から後ろへ。顔をのぞかせているあいだは、
+   * だるまの反対側から外へ（ハートはだるまの手前を通るので、のぞいた顔に重なる）
+   */
+  hearts(): { x: number; y: number; dir: 1 | -1 } {
+    const { L } = this;
+    const p = this.now();
+    if (this.pose === "peek") {
+      const x = this.x < L.daruma.x ? L.daruma.right + L.W * 0.02 : L.daruma.left - L.W * 0.02;
+      return { x, y: L.ground.top - L.pipoH * 0.4, dir: this.x < L.daruma.x ? 1 : -1 };
+    }
+    return { x: p.x - this.facing * L.pipoH * HEART_AT.x, y: p.y - L.pipoH * HEART_AT.y, dir: (this.facing * -1) as 1 | -1 };
   }
 
   /** 受け取る手もと（場面の px） */
