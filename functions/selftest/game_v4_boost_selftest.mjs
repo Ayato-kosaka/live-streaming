@@ -542,9 +542,11 @@ add("AD2 広告の券（いまの G-56）: 券を出してから決まった時�
 
 add("JW1 ジュエル: はじめのジュエルから、そのあとは消える日の近いものから使う。切れたもの・取り消したもの・使い切ったものは使わない。足りない・負い目があるときは何も書かずに断る。1件ずつの欄は残りと使えるかのほかを変えない（G-53・G-54）", async (env) => {
   const K = env.K;
-  const s = onTrip(env);
-  const cost = costOf(K, K["K-21"].bus * MIN);
-  need(cost >= 4, "見本の前提（バスの旅のジュエルが4つ以上）が崩れた");
+  /* 台帳の3件にまたがって使わせるので、ジュエル4つぶんの残りの旅にする（長さは K-65 から。旅の時間 K-21 には寄りかからない） */
+  const rest = 4 * K["K-65"].jewelMin * MIN;
+  const trip = onTrip(env);
+  const s = {...trip, trips: {...trip.trips, "trip-1": {...trip.trips["trip-1"], endsAt: T0 + rest}}};
+  const cost = costOf(K, rest);
   const lots = {
     soon: lot(env, 2, {at: T0 - 170 * DAY}),
     later: lot(env, cost + 3),
@@ -570,7 +572,7 @@ add("JW1 ジュエル: はじめのジュエルから、そのあとは消える
   const short = place(env, s, {lots: {a: lot(env, cost - 1), gone: lots.gone}});
   const sr = await short.post({type: "boost.jewel", ...TRIP});
   need(!sr.ok && sr.why === "jewels" && same(short.lots().a, lot(env, cost - 1)) &&
-    short.doc().trips["trip-1"].endsAt === T0 + K["K-21"].bus * MIN, `足りないのに使う・縮む（${sr.why}）`);
+    short.doc().trips["trip-1"].endsAt === T0 + rest, `足りないのに使う・縮む（${sr.why}）`);
   /* ちょうど */
   const just = place(env, s, {lots: {a: lot(env, cost)}});
   need((await just.post({type: "boost.jewel", ...TRIP})).ok && just.lots().a.left === 0, "ちょうどの数で使えない");
@@ -649,6 +651,8 @@ add("API-1 口: 画面の欄（ジュエルの残り・1つで進む分・広告
     ads: {on: true, left: K["K-65"].adPerDay, perDay: K["K-65"].adPerDay, waitSec: Math.ceil(env.rules.SKIP.adMinMs / SEC)},
     trips: {"trip-1": costOf(K, K["K-21"].bus * MIN - 3 * MIN)}, edit: costOf(K, editMin(K) * MIN - 3 * MIN), trial: n}),
   `画面の欄が違う: ${JSON.stringify(v)}`);
+  /* ジュエル1つと広告1回は、同じ分だけ進む（決定の記録 0056 決定1・0131。片方だけ変えると、投げ銭のお礼が無料の広告より弱くなる） */
+  need(v.jewelMin === v.adMin, `ジュエル1つ（${v.jewelMin} 分）と広告1回（${v.adMin} 分）の進む分が違う`);
   const g = await p.post({type: "trial.jewels"});
   need(g.ok && g.me.boost.jewels.n === n && g.me.boost.jewels.nextExpiry === p.clock.t + env.rules.SKIP.jewelDays * DAY,
     "試しのジュエルの数か期限が違う");
@@ -794,6 +798,9 @@ const breaks = {
   "jw-free": {why: "使うジュエルの数を0にする",
     patches: B(BO, "return rest > 0 ? Math.ceil(rest / jewelMs4()) : 0;", "return 0;"),
     red: ["D6-1", "C1-6", "B8-9", "JW1", "X7-2", "API-1", "LK-1"]},
+  "jw-half": {why: "ジュエル1つで進む分を、広告1回の半分にする（決定の記録 0131 の前の形）",
+    patches: B("game/v4/k.gen", "\"jewelMin\": 30", "\"jewelMin\": 15"),
+    red: ["API-1", "SIM-1"]},
   "jw-short": {why: "足りなくても、あるだけ使って縮める",
     patches: B(PB, "const used = (0, ledger_1.spend)((0, boost_1.lotsOf)(rows), cost, c.now);",
       "const used = (0, ledger_1.spend)((0, boost_1.lotsOf)(rows), cost, c.now) || (0, boost_1.lotsOf)(rows).map((g) => ({ id: g.id, left: 0 }));"),
