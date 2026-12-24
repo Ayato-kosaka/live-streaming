@@ -212,7 +212,7 @@ const checks: Check[] = [
 const BREAKS: { why: string; patch: [string, string]; red: string[] }[] = [
   { why: "珍品の絵の置き場を間違える", patch: ["`/game/item/${art}.webp`", "`/game/rare/${art}.webp`"], red: ["W1"] },
   { why: "写真の道を確かめない", patch: ['h.kind === "media" && typeof h.photo === "string" && PHOTO_PATH.test(h.photo)', 'h.kind === "media" && typeof h.photo === "string"'], red: ["W2"] },
-  { why: "幅（WEAR_RANGE）を確かめない", patch: ["if (!within(o.x, WEAR_RANGE.x) || !within(o.y, WEAR_RANGE.y) || !within(o.s, WEAR_RANGE.s)) return null;\n  return { src, photo", "return { src, photo"], red: ["W2"] },
+  { why: "幅（WEAR_RANGE）を確かめない", patch: ["if (!within(o.x, WEAR_RANGE.x) || !within(o.y, WEAR_RANGE.y) || !within(o.s, WEAR_RANGE.s)) return null;\n  /* 向き", "/* 向き"], red: ["W2"] },
   { why: "Ver.4 の写しを読まない（いつもいまの版の料理）", patch: ['if (w && typeof w === "object") {', "if (false) {"], red: ["W3"] },
   { why: "子を箱に収める範囲に入れない", patch: ["  if (!pet) return u;\n  const p = petBox", "  return u;\n  const p = petBox"], red: ["W4"] },
   { why: "子を足もとでなく体の上の端に立たせる", patch: ["const y = body[1] + body[3] - h;", "const y = body[1];"], red: ["W4"] },
@@ -375,6 +375,19 @@ describe("本物の CharFit", () => {
     );
     expect(rare.find((n) => n.props.testID === "held-item")).toBeTruthy();
     expect(rare.find((n) => n.props["data-held"] === "photo")).toBeUndefined();
+  });
+
+  it("R4b 品の傾きと左右の反転（#1979）は、写真にも珍品にも掛かる。向きの無い品には transform を付けない", async () => {
+    const at = { src: "/guide/a/b-400.webp", photo: true, x: 0.7, y: 0.6, s: 0.34 };
+    const gear = { ...at, src: "/game/item/rare-gear.webp", photo: false };
+    const one = async (carry: typeof at & { r?: number; f?: boolean }) =>
+      (await draw(<CharFit url="/c/tall.webp" width={W} height={H} carry={carry} pet={null} />)).find(
+        (n) => n.props["data-held"] === "photo" || n.props.testID === "held-item"
+      )!;
+    expect(styleOf(await one(at)).transform).toBeUndefined();
+    expect(styleOf(await one(gear)).transform).toBeUndefined();
+    expect(styleOf(await one({ ...at, r: -45, f: true })).transform).toBe("rotate(-45deg) scaleX(-1)");
+    expect(styleOf(await one({ ...gear, r: -45, f: true })).transform).toEqual([{ rotate: "-45deg" }, { scaleX: -1 }]);
   });
 
   it("R5 子の絵を測り終わるまでは全体を出さない（体だけ先に出して、子が来た瞬間に縮ませない）。読めない子は出さず、体は出す", async () => {

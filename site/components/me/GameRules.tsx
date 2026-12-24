@@ -253,6 +253,7 @@ const isObj = (v: unknown): v is Record<string, Json> => !!v && typeof v === "ob
 const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> = {
   PLOTS_DRAWN: { name: "絵のある建物（置く順に入るもの）", note: "建った絵がある建物だけが、島に置かれる。" },
   WEAR_RANGE: { name: "手に持つ品の、置ける範囲", note: "姿の枠に対する割合（横・縦・大きさ）。" },
+  WEAR_TILT: { name: "手に持つ品の、傾けられる範囲", note: "度。右まわりが正。" },
   WEAR_DEFAULT: { name: "手に持つ品の、はじめの位置", note: "姿の枠に対する割合。" },
   WEAR_HEAD: { name: "頭にのせる品の、はじめの位置", note: "姿の枠に対する割合。" },
 };

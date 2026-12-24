@@ -390,7 +390,7 @@ python3 python/card_import_album.py --footage-only --batch 2026-12-02-zekkei \
 ### 素材の台帳（10秒以内の動画。`shorts/footage/library/`）
 
 Google フォトの2024年9月以降の**10秒以内（10.5秒まで）の動画**に、国・街・関係する配信・写っている物のタグを付けた台帳
-（あやと 2026-12-24。#1985。[`adr/0130`](./adr/0130-footage-library.md)）。ショートの素材は、まずここから引く。
+（あやと 2026-12-24。#1985。[`adr/0131`](./adr/0131-footage-library.md)）。ショートの素材は、まずここから引く。
 
 - **リポジトリに置くのは台帳だけ。動画は Google フォトの共有アルバムに在るまま**にし、使うと決めた1本だけを `footage-need` で私有の置き場に写す
 - 台帳は撮った月ごとの `shorts/footage/library/<YYYY-MM>.json`。1行1本。**公開してよい欄だけ**（下の表）

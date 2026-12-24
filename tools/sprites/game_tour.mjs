@@ -896,6 +896,19 @@ export const SCENES = [
     states: [`hold-${k}`],
     do: [["peek", "place:store", 1.7], ["wait", 2500], ["shot"]],
   })),
+  /* 品の向き（#1979。決定の記録 0130）: つまみで傾け、ボタンで左右を返し、見本・配信での姿・島を歩く姿が同じ向きになる */
+  {
+    id: "wear-turn",
+    label: "手に持つ品を傾けて左右を反転する（着せ替え → 島を歩く姿）",
+    accept: "#1979",
+    named: true,
+    states: ["hold-dine", "hold-rare"],
+    do: [
+      ["tile", "wear"], ["wait", 800], ["tab", "手に持つもの"], ["wait", 400],
+      ["slide", ".wd-tilt input", -45], ["click", ".wd-flip"], ["waitFor", '.wd-flip[aria-pressed="true"]'], ["wait", 1500], ["shot"],
+      ["close"], ["peek", "place:store", 1.4], ["wait", 2500], ["shot", "walk"],
+    ],
+  },
   { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", accept: "#1909", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   { id: "coop", label: "島の発展（クッキングの島クエストタブ）", states: ["existing"], do: [["tile", "cook"], ["wait", 800], ["tab", "島クエスト"], ["wait", 600], ["shot"]] },
@@ -2066,6 +2079,18 @@ async function op(t, [name0, ...args]) {
         if (!el) throw new Missing(`「${args[0]}」が出ない`);
         await el.click();
         return sleep(400);
+      }
+      case "slide": {
+        /* つまみを、決まった値へ動かす（矢印のキー。遊ぶ人の操作と同じ道で `input` が起きる） */
+        const el = await page.waitForSelector(args[0], { state: "visible", timeout: 8000 }).catch(() => null);
+        if (!el) throw new Missing(`「${args[0]}」が出ない`);
+        await el.focus();
+        for (let i = 0; i < 200; i++) {
+          const v = Number(await el.inputValue());
+          if (v === args[1]) return;
+          await page.keyboard.press(v < args[1] ? "ArrowRight" : "ArrowLeft");
+        }
+        throw new Error(`つまみが ${args[1]} にならない`);
       }
       case "hit": {
         /* 動いている場面の中のボタンを、止まるのを待たずに押す（`click` は止まるのを待つので、押す前に場面が終わって「外れた」で落ちた） */
