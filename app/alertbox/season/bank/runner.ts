@@ -352,10 +352,10 @@ export class Runner extends Kuro {
     await done(a, 0, m);
     this.stopCycle();
     this.face_(null);
-    // 右へ飛び降りる
-    this.hooks.zoom(false, 620);
+    // 右へ飛び降りる。景色を戻すのは落ち始めてから（先に戻すと、まだ高い所にいるピポの耳が枠の上で切れる）
+    m.after(380, () => this.hooks.zoom(false, 460));
     m.after(170, () => this.hooks.left());
-    await this.leap((this.spots.right[0] + this.spots.right[1]) / 2, L.H * LANE.front, 500, this.H * 0.18);
+    await this.leap((this.spots.right[0] + this.spots.right[1]) / 2, L.H * LANE.front, 500, this.H * 0.08);
     this.startRun();
   }
 

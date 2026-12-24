@@ -295,7 +295,7 @@ export function heartFlights(L: RunLayout, from: { x: number; y: number }, n: nu
     const lift = L.H * (0.16 + 0.24 * rnd());
     const chin = chinY(L) + half;
     const y0 = Math.max(half + 1, Math.min(low, across ? Math.max(chin, from.y) : from.y));
-    const x1 = across || perched ? clampX(gate) : clampX(x0 + dir * L.W * (0.12 + 0.08 * rnd()));
+    const x1 = across ? clampX(gate) : perched ? clampX(gate + dir * half * 0.8) : clampX(x0 + dir * L.W * (0.12 + 0.08 * rnd()));
     const x2 = clampX(x1 + dir * far);
     const rise = across ? Math.min(L.H * (0.05 + 0.13 * rnd()), Math.max(0, y0 - chin)) : Math.min(L.H * (0.08 + 0.1 * rnd()), Math.max(0, y0 - half - 1));
     const y1 = across ? Math.min(low, chin + (low - chin) * (0.35 + 0.65 * rnd())) : Math.min(low, y0 + L.H * (perched ? 0.34 : 0.04));
