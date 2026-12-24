@@ -36,7 +36,7 @@
   border-radius: 50%;
   background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
   box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
-  color: var(--frame-deep);
+  color: var(--u4-head, #955410);
   font-size: 16px;
   font-weight: 900;
   line-height: 1;

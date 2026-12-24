@@ -16,7 +16,7 @@
  *   島クエストの板と図鑑はほかの人と同じ。趣味の操作は画面に置かない。オーナー 2026-12-21「名所写真館が押せない」。VU-17・
  *   決定の記録 0105）。島民レベルの画面へは飛ばない（2026-12-16 #384「突然開いて意味が分からない」）
  * - 物語の手順がメニューの項目を指すとき（食べる・デイリー依頼・身に付ける ほか）は、その項目に HUD と同じ目的地の印（VS-3-1。
- *   `story/now.ts` の `menuAim`）
+ *   `story/lead4.ts` の `tileOf4`）
  * - アイコンは `site/public/game/ui/menu4/<鍵>.webp`（地の色＋手にする物。`screens/table4.ts`）
  * - 赤い点は「新しく開いた趣味をまだ開いていない」だけ（VU-15。`fresh4.ts`）。色だけに頼らず、読み上げにも出す
  * - 閉じ方: 幕・とじる・Esc・戻る・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
@@ -71,7 +71,7 @@ export function lockLine4(view: View4 | null, id: Hobby4): string {
 }
 
 /** まだ開いていない趣味が開く島民レベル（表に無ければ undefined） */
-export const lockLevel4 = (view: View4 | null, id: Hobby4): number | undefined =>
+const lockLevel4 = (view: View4 | null, id: Hobby4): number | undefined =>
   view?.levels?.find((r) => r.hobbies.includes(id) && r.level > (view?.resident?.level ?? 0))?.level;
 
 /** アイコンの丸（地の色＋絵）。HUD のボタンも同じものを使う（VU-6） */
@@ -114,7 +114,7 @@ export default function Menu4({
   fresh?: Partial<Record<Tile4, boolean>>;
   /** 項目を押した（まだ開いていない趣味の影絵も、その趣味の画面を開く） */
   onTile: (id: Tile4) => void;
-  /** 物語の手順が指す項目（目的地の印。`story/now.ts` の `menuAim`） */
+  /** 物語の手順が指す項目（目的地の印。`story/lead4.ts` の `tileOf4`） */
   aim?: MenuAim | null;
   /** 板の下に足すもの（低い広い枠の一言） */
   extra?: ReactNode;

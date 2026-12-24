@@ -17,9 +17,28 @@
 import hooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
-/** 画面の重なりと板の箱は、決まった部品だけが持つ */
-const RAW_Z = { selector: "JSXAttribute[name.name='style'] Property[key.name='zIndex']", message: "重なりの数を直に書かない。段は components/game/v4/ui/strata4.ts の表から引く" };
-const RAW_BOX = { selector: "JSXAttribute[name.name='role'] Literal[value='dialog']", message: "板の箱を手で書かない。ui/panel.tsx・ui/gotcard4.tsx の部品を使う（戻る・焦点・重なりを一緒に持つ）" };
+/** 重なりの数は、段の表（`ui/strata4.ts` の `zOf4`）からだけ引く */
+const RAW_Z = { selector: "JSXAttribute[name.name='style'] Property[key.name='zIndex']:not([value.callee.name='zOf4'])", message: "重なりの数を直に書かない。段は components/game/v4/ui/strata4.ts の zOf4 から引く" };
+/**
+ * 板の箱（role が dialog の箱）は、いま前にある層の列に載っている。箱の**すぐ中**に `<Modal4>` を置くか、歩ける層なら `data-layer` を書く。
+ * 名前で許す部品の一覧は持たない（一覧にすると、許した部品の中で書き忘れても通ってしまう）
+ */
+const box = {
+  meta: { schema: [] },
+  create: (ctx) => {
+    const named = (el, name) => el.openingElement.attributes.find((a) => a.name?.name === name);
+    /** 箱の子（式・三項・断片の中まで。ほかの箱の中は見ない） */
+    const inner = (n) => (!n ? [] : n.type === "JSXElement" ? [n] : n.type === "JSXFragment" ? n.children.flatMap(inner) : n.type === "JSXExpressionContainer" ? inner(n.expression) : n.type === "ConditionalExpression" ? [...inner(n.consequent), ...inner(n.alternate)] : n.type === "LogicalExpression" ? inner(n.right) : []);
+    return {
+      JSXElement(el) {
+        const role = named(el, "role")?.value;
+        if (!role || !/\b(alert)?dialog\b/.test(ctx.sourceCode.getText(role))) return;
+        if (named(el, "data-layer") || el.children.flatMap(inner).some((c) => c.openingElement.name.name === "Modal4")) return;
+        ctx.report({ node: el.openingElement, message: "板の箱（role=\"dialog\"）が、いま前にある層の列に載っていない。ui/panel.tsx・ui/gotcard4.tsx の部品を使うか、箱のすぐ中に <Modal4 kind=…> を置く（戻る・焦点・外を押せなくする・知らせの待ちが、これで決まる）" });
+      },
+    };
+  },
+};
 
 /** 1つの関数の分岐の数の上限。いまの最大で止めてある（下げるだけ。上げない） */
 const MOST = 86;
@@ -32,25 +51,30 @@ const BIG = {
   "components/game/mock.ts": 164,
   "components/game/PlayLayer.tsx": 120,
 };
-/** 板の箱を持つ部品（ここだけは、箱を手で書く） */
-const BOX_OWNERS = ["components/game/v4/ui/panel.tsx", "components/game/v4/ui/gotcard4.tsx"];
+/** 前の版（Ver.3）の板。Ver.4 からは開けない。まとめて片づける日まで、箱の書き方だけは見ない */
+const OLD_BOXES = ["components/game/Help.tsx", "components/game/Hobby.tsx", "components/game/PetShopSheet.tsx"];
 
 export default [
   { ignores: [".next*/**", "node_modules/**"] },
   {
     files: ["components/game/**/*.{ts,tsx}", "components/wardrobe/**/*.{ts,tsx}"],
-    linterOptions: { reportUnusedDisableDirectives: "warn" },
+    linterOptions: { reportUnusedDisableDirectives: "error" },
     languageOptions: { parser: tseslint.parser, parserOptions: { project: ["./tsconfig.json"], tsconfigRootDir: import.meta.dirname } },
-    plugins: { "@typescript-eslint": tseslint.plugin, "react-hooks": hooks },
+    plugins: { "@typescript-eslint": tseslint.plugin, "react-hooks": hooks, island: { rules: { box } } },
     rules: {
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
       "@typescript-eslint/switch-exhaustiveness-check": ["error", { requireDefaultForNonUnion: true, considerDefaultExhaustiveForUnions: false }],
       "@typescript-eslint/no-floating-promises": "error",
-      "no-restricted-syntax": ["error", RAW_Z, RAW_BOX],
+      "no-restricted-syntax": ["error", RAW_Z],
+      "island/box": "error",
       complexity: ["error", MOST],
     },
   },
-  { files: BOX_OWNERS, rules: { "no-restricted-syntax": ["error", RAW_Z] } },
+  /* 作られる表（`functions/tools/v4k.mjs`）。字の長さの決まりを外す印が付いているだけで、書く人はいない */
+  { files: ["components/game/v4/k4.gen.ts"], linterOptions: { reportUnusedDisableDirectives: "off" } },
+  /* 要らなくなった「見なくてよい」の印が3つ残っている。物語の持ち主が消したら、この行も消す（数は自己テストが見る） */
+  { files: ["components/game/v4/story/Layer4.tsx"], linterOptions: { reportUnusedDisableDirectives: "warn" } },
+  { files: OLD_BOXES, rules: { "island/box": "off" } },
   ...Object.entries(BIG).map(([file, max]) => ({ files: [file], rules: { complexity: ["error", max] } })),
 ];

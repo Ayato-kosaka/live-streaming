@@ -76,7 +76,7 @@ export const hintOpt4 = (view: View4 | null | undefined, now: number): Parameter
 });
 
 /** くらしが読めていない・物語が無いとき（帯は出さない。「いまやること」はデイリー依頼） */
-export const NO_LEAD4: Lead4 = { title: "", sub: null, n: null, at: { kind: "board", board: "daily", tile: "daily" }, act: null, step: null };
+const NO_LEAD4: Lead4 = { title: "", sub: null, n: null, at: { kind: "board", board: "daily", tile: "daily" }, act: null, step: null };
 
 /** 画面でする手順が開く画面（図鑑はクッキングの画面の札。VU-22。アプリの棚は売店の中） */
 const SCREEN_AT4: Readonly<Record<string, LeadAt4>> = {

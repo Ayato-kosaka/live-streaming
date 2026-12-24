@@ -115,7 +115,7 @@ function check(src) {
       }
     }
     /* どの画面も自分の枠を持ち、足したら `boardOf` に書くまで型検査で落ちる（板の名前の表を2つ持たない） */
-    if (!body.includes("return (id satisfies HobbyBoard4, null);") || isle.includes("SCREENS4")) return "画面を足しても、開くと空になる（`boardOf` の書き漏れを型検査が止めない）";
+    if (!body.includes("return (own satisfies never, null);") || isle.includes("SCREENS4")) return "画面を足しても、開くと空になる（`boardOf` の書き漏れを型検査が止めない）";
     if (!isle.includes("const at = { view: v, busy, send, api: boardApi, notice: pushNotice, onBack: closeSheet, onRoute: goRoute };")) return "施設の画面へ渡すものが1つでない";
     for (const screens of Object.values(BOARDS)) if (!body.includes(`<${screens[0]} {...at}`)) return `${screens[0]} に、道を引く口（onRoute）を渡さない`;
     /* 戸口 → 板（台所は cook・レシピ屋は recipe。着いた戸口を覚える状態に頼らない） */

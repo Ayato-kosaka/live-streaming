@@ -60,6 +60,8 @@ export type HobbyTab4 = "mastery" | "book" | "quest" | "care";
 
 /** 趣味の画面の板の名前（`hobby:<趣味>` は習熟度から。`hobby:<趣味>:<札>` はその札から） */
 export type HobbyBoard4 = `hobby:${Hobby4}` | `hobby:${Hobby4}:${HobbyTab4}`;
+/** 趣味の画面のほかの板（施設と、島の画面） */
+export type OtherBoard4 = Exclude<Board4, HobbyBoard4>;
 
 /**
  * 趣味の画面の板の名前を作る。

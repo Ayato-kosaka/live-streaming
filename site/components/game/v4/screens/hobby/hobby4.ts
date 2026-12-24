@@ -113,7 +113,11 @@ export function gainShort4(g: HobbyShow4): string {
       return g.where ? (MARK_SHORT4[g.where] ?? "") : "";
     case "marks":
       return marksHow4(g);
-    default:
+    /* 名前がそのまま「何が増えるか」を言う物 */
+    case "pets":
+    case "ride":
+    case "skill":
+    case "star":
       return "";
   }
 }

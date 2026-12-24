@@ -31,7 +31,7 @@ export const BoardView4 = createContext<View4 | null>(null);
 const OWN_MARK: ReadonlySet<string> = new Set(["tower"]);
 
 /** 残りの字（旅のアプリは、出かけた旅が終わるまで効く） */
-export const buffLeft4 = (b: Buff4): string => (b.active?.trip ? "この旅に効いています" : `あと${b.active?.left ?? 0}回`);
+const buffLeft4 = (b: Buff4): string => (b.active?.trip ? "この旅に効いています" : `あと${b.active?.left ?? 0}回`);
 
 /**
  * @param place 施設（`all` は売店の棚。効いているもの全部）

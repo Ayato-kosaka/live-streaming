@@ -106,7 +106,7 @@ import Store4 from "./screens/place/Store4";
 import MarketPlace4 from "./screens/place/MarketPlace4";
 import Guard from "./Guard";
 import Menu4, { MenuSignIn4, HOBBY4_NAME, type Tile4 } from "./Menu4";
-import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type HobbyBoard4 } from "./slot4";
+import { HobbyScreen4, StoryLayer4, WearScreen4, hobbyBoard4, hobbyOfBoard4, type Board4, type OtherBoard4 } from "./slot4";
 import type { StoryHostFace4 } from "./story/Layer4";
 import { isleOrder, storyAsks } from "./story/aim";
 import { goOf4, leadOf4, leadWay4, tileOf4, type Lead4 } from "./story/lead4";
@@ -1189,7 +1189,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       if (id.startsWith("town:")) {
         const place = PLACES.find((p) => `town:${p.id}` === id);
         if (!place) return;
-        leave(place.href, id);
+        void leave(place.href, id);
         return;
       }
       if (id.startsWith("plot:")) {
@@ -1667,7 +1667,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         </Guard>
       );
     }
-    switch (id) {
+    /* 趣味の画面は上で返した。ここに残るのは施設と島の画面だけ */
+    const own = id as OtherBoard4;
+    switch (own) {
       case "level":
         return (
           <Guard name="島民レベル" reset={v}>
@@ -1760,7 +1762,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         );
       default:
         /* 画面を足したら、ここに書くまで型検査で落ちる（開いても空の画面を作らない） */
-        return (id satisfies HobbyBoard4, null);
+        return (own satisfies never, null);
     }
   };
 

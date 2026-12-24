@@ -70,6 +70,11 @@ export const stoveCue = (slot = 1): CueId => `cook.now${Math.max(1, Math.min(6, 
 /** コンロの左右の位置（1台目が左、6台目が右） */
 export const stovePan = (slot = 1): number => (Math.max(1, Math.min(6, slot)) - 3.5) / 5;
 
+/** 表 `PLAIN` で決まる合図か。ほかの合図は `routeOf` の分岐が1つずつ受ける（合図を足したら、どちらかに書くまで型と lint が落ちる） */
+const isPlain = (id: ActId): id is keyof typeof PLAIN => Object.hasOwn(PLAIN, id);
+/** コンロの左右から鳴る合図 */
+const AT_STOVE: ReadonlySet<ActId> = new Set<ActId>(["cookStart", "cookHit", "cookDone"]);
+
 let left = false;
 
 /**
@@ -78,6 +83,11 @@ let left = false;
  * @return 鳴らす音（0〜6つ。硬貨だけが2つ以上になる）
  */
 export function routeOf(e: ActEvent): Play[] {
+  if (isPlain(e.id)) {
+    const id = PLAIN[e.id];
+    if (!id) return [];
+    return [AT_STOVE.has(e.id) ? { id, pan: stovePan(e.slot ?? 3.5) } : { id }];
+  }
   switch (e.id) {
     /* 採集のボタンは、押す音を鳴らさない。葉や土の音は、体が対象に届く 0.1〜0.3 秒あとに来るので、重なった音を1つにする決まり
        （60ms）では消せず、1回押して2つ鳴る。返事は、体が動くことと、届いた瞬間の音でする */
@@ -109,13 +119,5 @@ export function routeOf(e: ActEvent): Play[] {
       return e.door ? [{ id: DOOR[e.door], rate: 0.94, gain: 0.8 }] : [];
     case "busOut":
       return [{ id: "bus.door" }, { id: "bus.go", delay: 0.5 }];
-    case "cookStart":
-    case "cookHit":
-    case "cookDone":
-      return [{ id: PLAIN[e.id] as CueId, pan: stovePan(e.slot ?? 3.5) }];
-    default: {
-      const id = PLAIN[e.id];
-      return id ? [{ id }] : [];
-    }
   }
 }

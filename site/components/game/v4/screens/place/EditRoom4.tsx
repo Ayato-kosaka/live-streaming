@@ -172,7 +172,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   };
 
   const lanes = Array.from({ length: e.lanes }, (_, i) => e.busy.find((b) => b.lane === i + 1) ?? null);
-  const queue = e.queue.filter((q) => photoOf(q));
+  /* 同じ品を分けて入れると、口は並んだ順に別の束で返す。持ち物に戻すのは品ごとなので、1つのマスに合わせる（同じ見た目のマスが2つ並び、
+     片方を押すと両方が選ばれていた） */
+  const queue = [...new Map(e.queue.filter((q) => photoOf(q)).map((q) => [q.key, q])).values()].map((q) => ({ ...q, n: e.queue.reduce((a, x) => a + (x.key === q.key ? x.n : 0), 0) }));
   const backNow = queue.find((q) => q.key === back) ?? null;
   const boost = boostOf(view);
   const doneItems = e.done.items.filter((x) => photoOf(x));

@@ -101,7 +101,7 @@ export function FusenMark4({ size = 52, done = false }: { size?: number; done?: 
 /** 入口の3つの顔（今日の1回がまだ・取っておいてある・今日は使った） */
 export type FusenFace4 = "open" | "held" | "used";
 /** いまの顔 */
-export const fusenFace4 = (tip: Pick<Fusen4View, "held" | "today" | "perDay">): FusenFace4 => (tip.held ? "held" : tip.today >= tip.perDay ? "used" : "open");
+const fusenFace4 = (tip: Pick<Fusen4View, "held" | "today" | "perDay">): FusenFace4 => (tip.held ? "held" : tip.today >= tip.perDay ? "used" : "open");
 
 /**
  * 顔ごとの字とボタン。**どの顔にも、書くボタンの字（`act`）を必ず書く**（1回を取ってある人にだけ、もう1枚書くボタンが

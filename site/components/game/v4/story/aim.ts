@@ -201,7 +201,13 @@ export function actOf(st: StepNow): string | null {
       return talkAct(s.who);
     case "memory":
       return ISLE_WORDS.memory;
-    default:
+    case "go":
+    case "open":
+    case "own":
+    case "reward":
+    case "tap":
+    case "wait":
+    case "wear":
       return s.act;
   }
 }

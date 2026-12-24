@@ -209,13 +209,3 @@ export function hintOf(
       return null;
   }
 }
-
-/**
- * 手順の字と補足をつないだ1行（準備中の行・追う物語の一覧）。
- * @param act 手順の字
- * @param hint 補足
- * @return 字
- */
-export function withHint(act: string, hint: string | null): string {
-  return hint ? `${act}（${hint}）` : act;
-}

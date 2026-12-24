@@ -191,7 +191,7 @@ export default function Arrive({ p, out, still, weak, hero, late, onRetry, onBac
 
       <div className="ar-low">
         {late && (
-          <div className="ar-late" role="alertdialog" aria-label={UI.arriveLate}>
+          <div className="ar-late" data-layer="arrive" role="alertdialog" aria-label={UI.arriveLate}>
             <p>{UI.arriveLate}</p>
             <button type="button" className="is-main" ref={first} onClick={onRetry}>
               {UI.arriveRetry}

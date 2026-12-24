@@ -527,7 +527,7 @@ export default function GameLive({
     setWoke(true);
     focusNext.current = "surface";
     setWant("near");
-  }, [open]);
+  }, [open, paused]);
 
   /* 束が届く前に押されていたら、いま押されたのと同じに島へ降りる（`early.ts`） */
   useEffect(() => {
@@ -601,7 +601,7 @@ export default function GameLive({
       stop?.();
     };
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
-  }, [island, wake, open]);
+  }, [island, wake, open, paused]);
 
   /* 枠の中が送られたら 0 に戻す（`overflow: clip` を持たない端末。`gameisle.css` の `.gi-frame`） */
   useEffect(() => {
@@ -804,7 +804,7 @@ export default function GameLive({
       if (cic) cic(idle);
       else window.clearTimeout(idle);
     };
-  }, [wake, open]);
+  }, [wake, open, paused]);
 
   /*
    * 押す面。触れたら描き手を呼ぶ。引きで遊びの場所を押しても降りない（ワープを置かない。G-128・G-129）。
@@ -991,7 +991,7 @@ export default function GameLive({
       </div>
 
       {/* 島の連なり（ほかの島）へ。島の移動は全景だけ */}
-      <Link className="gi-atlas" href="/island" prefetch={false} aria-label={UI.atlas}>
+      <Link className="gi-atlas" href="/island" prefetch={false} aria-label={`${UI.atlasCap}（${UI.atlas}）`}>
         <span className="gi-atlas-btn">
           <AtlasArt />
         </span>

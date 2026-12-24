@@ -32,10 +32,10 @@ export type Npc = { name: string; art: string; color: string };
 
 /** **話す人**（表2-1。名前は配信での呼び名のまま。VS-9。絵は人物の表の鍵） */
 export const NPCS: Readonly<Record<Who, Npc>> = {
-  bird: { name: "案内鳥", art: "npc-guide", color: "#3d7fb8" },
-  nextlevel: { name: "ネクストレベルニキ", art: "npc-nextlevel", color: "#3f8a4f" },
-  takashi: { name: "タカシおじさん", art: "npc-takashi", color: "#2f8f83" },
-  chef: { name: "シェフおじ", art: "npc-chef", color: "#c2701f" },
+  bird: { name: "案内鳥", art: "npc-guide", color: "#3977ad" },
+  nextlevel: { name: "ネクストレベルニキ", art: "npc-nextlevel", color: "#3b8049" },
+  takashi: { name: "タカシおじさん", art: "npc-takashi", color: "#2a7f75" },
+  chef: { name: "シェフおじ", art: "npc-chef", color: "#a9611b" },
   fred: { name: "フレッド", art: "npc-fred", color: "#b5483b" },
   /* 子猫の絵（島の立ち姿と顔）はまだ無い。人物の表に `npc-kitten` の行が入るまで、顔は枠だけ（自己テストが待ちとして数える） */
   kitten: { name: "子猫", art: "npc-kitten", color: "#6b6258" },

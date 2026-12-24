@@ -661,7 +661,6 @@ export default function Layer4(host: StoryHostFace4) {
       setFlying(false);
     };
     // 開くのは鍵（始める種類）が立ったときだけ。開く関数は描くたびに作り直す
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startKey]);
 
   /* ログインが確かめられたら、ログインしていない人へのあいさつは閉じる */
@@ -689,7 +688,6 @@ export default function Layer4(host: StoryHostFace4) {
     const who = resumeRef.current;
     if (who) say(resumeLine(who).text);
     // 1回だけ。島を開いて、近景で物語の欄と足元がそろったときに見る
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeReady]);
 
   /* ------------------------------------------------------------ 歩く手順（着いたら1回送る） */
@@ -749,7 +747,6 @@ export default function Layer4(host: StoryHostFace4) {
     const line = unseenLead(st);
     if (line) say(leadSay(line));
     // 一言を引く関数は描くたびに作り直すので、鍵（今の歩く手順）だけで見る
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leadKey]);
 
   /* ------------------------------------------------------------ 身に付ける手順（着せ替えが替わったら送る） */
@@ -995,7 +992,9 @@ function titleOf(p: Panel): string {
       const s = stepOf(p.st.step)!;
       return s.kind === "memory" ? s.memory.title : ISLE_WORDS.memory;
     }
-    default: {
+    case "open":
+    case "step":
+    case "wear": {
       const s = stepOf(p.st.step)!;
       return s.kind === "quiz" ? talkAct(s.who) : s.kind === "memory" || s.kind === "talk" ? "" : s.act;
     }
@@ -1138,8 +1137,14 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
               </div>
             </>
           );
-        default:
-          body = null;
+        /* 島の上でする手順・別の板が持つ手順は、ここに中身を持たない */
+        case "go":
+        case "guide":
+        case "memory":
+        case "open":
+        case "talk":
+        case "wear":
+          break;
       }
       return (
         <>
