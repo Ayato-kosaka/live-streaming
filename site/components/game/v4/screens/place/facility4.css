@@ -372,11 +372,11 @@
   .st4-got .u4-gotlist > li { width: 54px; }
   .st4-got .u4-gotlist small { margin: 3px -6px 0; }
   .st4-got .u4-gotlist { column-gap: 8px; }
-  /* 写真も珍品も無い札（仕上がったショート）: 札を広げて、8つの名前が隣にぶつからない幅にする */
+  /* 写真も珍品も無い札（仕上がったショート）: 札を広げて、8つの名前が隣にぶつからない幅にする（狭い幅では、6文字の折り目が入るよう左右へ 3px だけ広げる） */
   .st4-got:not(:has(.st4-post)):not([data-rare]) { width: min(720px, calc(100vw - 32px)); }
   .st4-got:not(:has(.st4-post)):not([data-rare]) .u4-gotlist { column-gap: 4px; }
   .st4-got:not(:has(.st4-post)):not([data-rare]) .u4-gotlist > li { width: clamp(54px, calc((100% - 28px) / 8), 76px); }
-  .st4-got:not(:has(.st4-post)):not([data-rare]) .u4-gotlist small { margin: 3px -3px 0; font-size: 11px; }
+  .st4-got:not(:has(.st4-post)):not([data-rare]) .u4-gotlist small { margin: 3px clamp(-3px, calc(100vw - 720px), 0px) 0; font-size: 11px; }
   .st4-got[data-rare] .st4-post .st4-mo-print { width: 102px; margin: 4px 0 12px; }
   .st4-got > .st4-rare { grid-template-columns: minmax(0, 1fr) !important; justify-items: center !important; text-align: center !important; }
   .st4-got > .st4-rare > img { grid-row: auto !important; width: 60px !important; height: 60px !important; }
