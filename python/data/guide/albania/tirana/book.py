@@ -19,6 +19,8 @@ MAPS_AREA = "Tiranë"
 # 日帰りの町の、地図の検索語に足す名前（鍵は cities.json の trips）。店の地区がこの町なら「Tiranë」ではなくこちらを足す
 TRIP_AREAS = {"kruja": "Krujë", "durres": "Durrës", "berat": "Berat"}
 DISH_LOCAL_SRC = "wval"
+# 空港の公式のタクシーの額は、空港の頁が正（2026-12-24 に見た。ほかの出どころと見た日が違うので SRC に入れない）
+TIA_TAXI = {"name": "ティラナ国際空港「By Taxi」", "url": "https://www.tirana-airport.com/en/transport-and-directions/13/By-Taxi", "seen": "2026-12-24"}
 
 SRC = {
     "wv": ("Wikivoyage「Tirana」", "https://en.wikivoyage.org/wiki/Tirana"),
@@ -459,7 +461,7 @@ basics = {
         {"key": "airport", "title": "空港から市内へ", "points": [
             t("ティラナ国際空港（TIA）は街の中心から17km。", "wv"),
             t("市の空港バス（LU-NA）がスカンデルベグ広場まで、24時間・毎正時に出る。400レク（約780円）で30〜40分。現金・カード・サイトで払える。", "wvtia"),
-            t("空港の公式のタクシーは中心まで2,200〜2,500レク（約4,270〜4,850円）。電話やアプリで呼ぶ電気自動車のタクシーは1,100〜1,300レク（約2,140〜2,520円。2025年7月）。", "wvtia")]},
+            {"text": "空港の公式のタクシーは中心まで約2,200レク（約4,270円）で、20〜25分。電話やアプリで呼ぶ電気自動車のタクシーは1,100〜1,300レク（約2,140〜2,520円。2025年7月）。", "src": [TIA_TAXI] + s("wvtia")}]},
         {"key": "transit", "title": "市内の乗り物", "points": [
             t("地下鉄は無い。中心は歩いて回れる広さ。", "wv"),
             t("2024年4月から、市バスの路線と時刻がGoogleマップで引ける。", "wv"),
@@ -492,7 +494,7 @@ basics = {
     ],
     "budget": {"days": [], "extras": [
         {"label": "空港バス（広場まで）", "local": "400", "yen": "780", "src": s("wvtia")},
-        {"label": "空港から中心まで公式のタクシー", "local": "2,200〜2,500", "yen": "4,270〜4,850", "src": s("wvtia")},
+        {"label": "空港から中心まで公式のタクシー", "local": "2,200", "yen": "4,270", "src": [TIA_TAXI]},
         {"label": "空港から中心まで電気自動車のタクシー", "local": "1,100〜1,300", "yen": "2,140〜2,520", "src": s("wvtia")},
         {"label": "中心からダイティ・エクスプレスまでタクシー", "local": "750", "yen": "1,460", "src": s("dajtigo")},
         {"label": "スカンデルベグ博物館（クルヤ）", "local": "500", "yen": "970", "src": s("wvkruja")},

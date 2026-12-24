@@ -3375,7 +3375,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "airport",
     "icon": "plane",
     "title": "空港から市内へ",
-    "lead": "201番のバスで街のまん中へ",
+    "lead": "201番か100番のバスで街のまん中へ",
     "parts": [
      {
       "h": "",
@@ -3383,7 +3383,15 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      },
      {
       "h": "",
-      "text": "201番のバスが7時〜23時は30分おき、0時〜6時は1時間おきに出る。片道300ドラム（約130円）で約30分。終点はアミリャン通り。"
+      "text": "201番のバスは、7時〜22時に30分おき。片道300ドラム（約130円）を現金で払う。"
+     },
+     {
+      "h": "",
+      "text": "201番は街の中心まで約30分で、終点はアミリャン通り。"
+     },
+     {
+      "h": "",
+      "text": "100番のバスは片道500ドラム（約220円）。6時50分〜22時は30分おき、夜は1時間おきに出る。現金ではなく、Telcell の切符（アプリか、空港の端末で買う）か、VisaかMastercardのカードで払う。"
      },
      {
       "h": "",
@@ -3395,6 +3403,11 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "name": "Wikipedia「Zvartnots International Airport」",
       "url": "https://en.wikipedia.org/wiki/Zvartnots_International_Airport",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+      "url": "https://zvartnots.aero/EN/Content/Transport",
+      "seen": "2026-12-24"
      },
      {
       "name": "外務省 海外安全ホームページ（アルメニア 安全対策基礎データ。2024年6月20日更新）",
@@ -3442,11 +3455,11 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "date": "2026-05-10"
      },
      "story": [
-      "切符は券売機テルセルで買う形で、バスでは現金もカードも使えませんでした。待っていた49番はなかなか来ず、降りる場所にも迷いました。"
+      "切符は券売機テルセルで買う形で、バスでは現金が使えませんでした。待っていた49番はなかなか来ず、降りる場所にも迷いました。"
      ],
      "more": {
       "href": "/travel/armenia/yerevan/bus",
-      "title": "エレバンの市バスに乗ってきた【2026年5月】"
+      "title": "エレバンのバスの乗り方【2026年5月】"
      }
     }
    },
@@ -3762,9 +3775,21 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
      "yen": "130円",
      "src": [
       {
-       "name": "Wikipedia「Zvartnots International Airport」",
-       "url": "https://en.wikipedia.org/wiki/Zvartnots_International_Airport",
-       "seen": "2026-11-23"
+       "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+       "url": "https://zvartnots.aero/EN/Content/Transport",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "空港バス100番（街のまん中まで。夜も走る）",
+     "local": "500ドラム",
+     "yen": "220円",
+     "src": [
+      {
+       "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+       "url": "https://zvartnots.aero/EN/Content/Transport",
+       "seen": "2026-12-24"
       }
      ]
     },
@@ -4045,7 +4070,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-23",
- "updated": "2026-12-08",
- "hash": "2a28eab41c4b3968"
+ "updated": "2026-12-24",
+ "hash": "49e96a5ac21182bd"
 }
 /* END GUIDE */;

@@ -10,13 +10,13 @@ import type { GuideArticle } from "@/components/travel/article/types";
 export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
 {
  "slug": "walk",
- "title": "リエージュの階段と旧市街を歩いた【2025年3月】374段を登った一日の記録",
+ "title": "リエージュの階段374段を登ってきた【2025年3月】旧市街と市場を歩いた一日の記録",
  "h1": [
-  "リエージュの階段と旧市街を歩いた【2025年3月】",
-  "374段を登った一日の記録"
+  "リエージュの階段374段を登ってきた【2025年3月】",
+  "旧市街と市場を歩いた一日の記録"
  ],
- "description": "2025年3月、ベルギーのリエージュを歩いた配信者あやとの記録。駅から旧市街の裏道と市場を抜け、374段の階段を登って、丘の上から街を見た一日。",
- "lead": "リエージュの駅から裏道と市場を歩き、374段あると聞いた階段を登りました。丘の上から街を見るまでの、一日の記録です。",
+ "description": "リエージュの階段モンターニュ・ド・ビューレンは374段。登る時間は10〜20分が目安で、24時間いつでも登れます。2025年3月に登ってみたら、80段ほどでもう街が見えてきました。旧市街の裏道と市場も歩いた一日の記録。",
+ "lead": "リエージュの駅から裏道と市場を歩き、374段の階段モンターニュ・ド・ビューレン（Montagne de Bueren）を登りました。丘の上から街を見るまでの、一日の記録です。",
  "cover": {
   "src": "/travel/belgium/liege/stairs-960.webp",
   "srcSet": "/travel/belgium/liege/stairs-480.webp 480w, /travel/belgium/liege/stairs-960.webp 960w",
@@ -41,12 +41,12 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "h": "リエージュの階段と旧市街はどうだった？",
   "toc": "どうだった？",
   "icon": "walk",
-  "text": "階段は374段あると言われていて、登りきると街を一望できました。旧市街の裏道は、レンガの家が多い道でした。",
+  "text": "374段の階段を登りきると、街を一望できました。旧市街の裏道は、レンガの家が多い道でした。",
   "days": [],
   "points": [
    {
     "head": "階段",
-    "text": "無限階段は374段あると言われていて、80段ほどで景色が見えてきました。"
+    "text": "374段のうち、80段ほど登ったところで景色が見えてきました。"
    },
    {
     "head": "頂上",
@@ -88,10 +88,10 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "無限階段は登れる？",
    "toc": "階段",
    "icon": "mountain",
-   "answer": "374段あると聞いていて、80段ほどで景色が見えてきて、頂上まで登りました。",
+   "answer": "374段を、途中で休憩しながら頂上まで登りました。80段ほどで、もう景色が見えてきます。",
    "body": [
     {
-     "text": "リエージュの無限階段に登りました。374段あると聞いていました。階段の途中で、この階段を100本登っているお兄さんがいました。"
+     "text": "リエージュの無限階段、モンターニュ・ド・ビューレン（Montagne de Bueren）に登りました。段数は374段。階段の途中で、この階段を100本登っているお兄さんがいました。"
     },
     {
      "text": "階段の札は「黙って登れ」と意訳しました。それでも20段登ったところで、しんどかったです。"
@@ -175,8 +175,93 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    }
   }
  ],
+ "before": {
+  "title": "行く前に知りたいリエージュの階段",
+  "rows": [
+   {
+    "head": "段数",
+    "text": "374段で、勾配は30%。名前はモンターニュ・ド・ビューレン（Montagne de Bueren）。"
+   },
+   {
+    "head": "時間",
+    "text": "屋外の公共の場所で、24時間いつでも登れる。入場の制限は無い。"
+   },
+   {
+    "head": "登る時間",
+    "text": "一定のペースで登って10〜20分が目安。途中に踊り場があり、休みながら登れる。"
+   },
+   {
+    "head": "行き方",
+    "text": "上り口は、旧市街のオル・シャトー通り（Rue Hors-Château）。リエージュ・ギユマン駅からは、階段まで歩いてすぐのリエージュ・サン・ランベール駅へ、電車で約7分。2025年4月28日からは、ギユマン駅とサン・ランベール広場を結ぶトラムも走っている。"
+   },
+   {
+    "head": "注意",
+    "text": "観光局が、まわりの静けさを守るよう呼びかけている。階段だけなので、車いすとベビーカーは通れない。冬は雪や氷で滑りやすい。"
+   },
+   {
+    "head": "由来",
+    "text": "19世紀の終わりに、丘の上の城塞の兵舎と街の中心を直接つなぐために造られた。造られたときは404段だったと書く地元紙の記事（2024年9月）もある。"
+   }
+  ],
+  "ext": [
+   {
+    "text": "階段は374段。兵舎と城塞を街の中心と直接結んだ、19世紀の土木の仕事。屋外の公共の場所で、出入りに制限は無い。静けさを守る区域として協力を呼びかけている",
+    "src": "https://visitezliege.be/en/offre/montagne-de-bueren",
+    "name": "リエージュ地方観光局「Montagne de Bueren」",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "374段、勾配30%。毎日24時間、だれにでも開いている",
+    "src": "https://visitwallonia.com/en-gb/attraction/montagne-de-bueren/29365",
+    "name": "ワロン地方観光局（VISITWallonia）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "374段の階段が19世紀の終わりに造られ、城塞の兵舎と街の下のほうを直接つないだ",
+    "src": "https://www.visitezliege.be/Photos/WPA_MediaSource/city_fr_220124.pdf",
+    "name": "リエージュ観光局の街の案内（PDF。フランス語）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "一定のペースで登って10〜20分。リエージュ・パレ駅（サン・ランベール駅の前の名前）から歩いてすぐ。冬は雪や氷で滑りやすい。車いすとベビーカーには向かない",
+    "src": "https://www.komoot.com/highlight/345156",
+    "name": "komoot「Montagne de Bueren」",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "374段の階段は、オル・シャトー通りから丘の上へ続く",
+    "src": "https://fr.wikipedia.org/wiki/Montagne_de_Bueren",
+    "name": "Wikipedia フランス語版「Montagne de Bueren」",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "登りはきついが、途中の踊り場に休憩用のベンチがある",
+    "src": "https://www.pariszigzag.fr/insolite/escalier-montagne-bueren-liege/",
+    "name": "Paris ZigZag",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "リエージュ・ギユマン駅からリエージュ・サン・ランベール駅までは、直通の電車で平均約7分",
+    "src": "https://www.thetrainline.com/en/train-times/liege-guillemins-to-liege-saint-lambert",
+    "name": "Trainline",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "トラムはギユマン駅とサン・ランベール広場を通り、2025年4月28日に走り始めた",
+    "src": "https://fr.wikipedia.org/wiki/Tramway_de_Li%C3%A8ge",
+    "name": "Wikipedia フランス語版「Tramway de Liège」",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "いまの374段に対して、造られたときは404段だった（2024年9月16日の記事）",
+    "src": "https://www.dhnet.be/regions/2024/09/16/a-la-decouverte-des-rues-de-liege-JPRJQRH7URC6BERGD2G5XH4IMI/",
+    "name": "La DH（ベルギーの新聞。フランス語）",
+    "seen": "2026-12-24"
+   }
+  ]
+ },
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "e5266a21646462d0"
+ "updated": "2026-12-24",
+ "hash": "b05930136f64c7c6"
 }
 /* END GUIDE */;

@@ -9,8 +9,8 @@ import type { Went } from "./types";
 
 export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, { went: Went }> } = /* BEGIN GUIDE */
 {
- "updated": "2026-11-26",
- "hash": "7faaa7b2a34ad992",
+ "updated": "2026-12-24",
+ "hash": "8a2c4797e3c0df2a",
  "items": {
   "todo/yogurt": {
    "went": {
@@ -51,7 +51,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     },
     "say": "引くほどまずいです"
    }
@@ -138,7 +138,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     },
     "pic": {
      "src": "/travel/bulgaria/sofia/serdica-960.webp",
@@ -164,7 +164,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     }
    }
   },
@@ -199,7 +199,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     }
    }
   },

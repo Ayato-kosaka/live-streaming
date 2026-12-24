@@ -12,7 +12,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「シワの塩湖に入ってきた【2025年5月】」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
+ * 記事「シワオアシスの塩湖に入ってきた【2025年5月】」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
  * 街のガイドの窓には要約と「続きを読む」だけを残す。
  *
  * - **読む人**: シワに着いた個人旅行者が、前の晩に「塩湖で本当に浮くのか」「出入りは大変か」「電波は届くか」を調べる

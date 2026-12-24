@@ -12,11 +12,11 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「ティラナ空港からバスで市街へ出てきた【2026年9月】」。#1228。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
+ * 記事「ティラナ空港から市内へバスで出てきた【2026年9月】」。#1228。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
  * 街のガイドの「空港から」の窓には要約と「続きを読む」だけを残す。
  *
  * - **読む人**: ティラナ空港に夜遅く着く個人旅行者が、前の日に「空港で夜を明かせるか」「市街へのバスはいくらか」を調べる
- * - **狙う語**: ティラナ空港 バス／ティラナ空港 市内／ティラナ空港 夜
+ * - **狙う語**: ティラナ 空港から市内／ティラナ空港 バス／ティラナ空港 市内／ティラナ空港 夜
  *
  * **字は1つもここに書かない。** 記事の字は `content/travel/albania/tirana-airport.ts`（`python/guide_article.py` が台本
  * `python/data/guide/albania/tirana/airport.json` と facts.json から焼く）。本文はあやとの一人称の旅の記録（`docs/guide-blog.md`）。

@@ -29,7 +29,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「ソフィアの物価」。#1262。型はスコピエの物価（`../../../north-macedonia/skopje/prices/page.tsx`）と同じ。
+ * 記事「ブルガリアの物価【2026年11月】」。#1262。型はスコピエの物価（`../../../north-macedonia/skopje/prices/page.tsx`）と同じ。
  *
  * - **読む人**: スコピエかブカレストからソフィアへ入る前の個人旅行者。外食・宿・服がいくらか、
  *   北マケドニアより高いのかを知りたい

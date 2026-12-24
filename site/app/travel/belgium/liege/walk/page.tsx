@@ -12,7 +12,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「リエージュの階段と旧市街を歩いた」。#1537。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じ。
+ * 記事「リエージュの階段374段を登ってきた【2025年3月】」。#1537。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じ。
  * リエージュはガイドを書かない街（入口の面。`docs/adr/0045-city-entry-page.md`）なので、窓の「続きを読む」は無く、街の入口の面の札から来る。
  *
  * **字は1つもここに書かない。** 記事の字は `content/travel/belgium/liege-walk.ts`（`python/guide_article.py` が台本

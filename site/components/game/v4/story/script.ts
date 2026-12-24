@@ -202,7 +202,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     title: "空港の床で一晩、そして朝のバス",
     quotes: ["体中が冷え切ってる", "奇跡的にバスに乗れました"],
     video: "HjSLfg57t7E", at: 390,
-    links: [{ label: "記事「ティラナ空港からバスで市街へ」", href: "/travel/albania/tirana/airport" }],
+    links: [{ label: "記事「ティラナ空港から市内へバスで」", href: "/travel/albania/tirana/airport" }],
   } },
   /* 帯は島で名前の見える場所で言う（宿の戸口は行き方に出さない。VU-38）。拾う所は宿と乗り場のあいだで、乗り場に近い（VU-43） */
   "k77:pick": { kind: "guide", act: "乗り場の近くで、落ちているものを拾う" },

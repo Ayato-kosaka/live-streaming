@@ -30,7 +30,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「スコピエの物価」。#1203（親 #1196）。型は `docs/guide-design.md` の ★ の章。
+ * 記事「スコピエの物価【2026年10月】北マケドニアで1か月暮らした実際の値段25品」。#1203（親 #1196）。型は `docs/guide-design.md` の ★ の章。
  *
  * ## 誰が、何を調べて読むか（`docs/seo-2026-11/G_skopje_intent.md` 5章の1）
  *

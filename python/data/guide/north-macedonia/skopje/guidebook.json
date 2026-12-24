@@ -1550,12 +1550,22 @@
       ]
      },
      {
-      "text": "タクシーなら800デナル（約2,310円）ほど。",
+      "text": "タクシーなら片道500〜800デナル（約1,440〜2,310円）ほど。",
       "src": [
        {
         "name": "Wikivoyage「Skopje/Outer Skopje」",
         "url": "https://en.wikivoyage.org/wiki/Skopje/Outer_Skopje",
         "seen": "2026-11-15"
+       },
+       {
+        "name": "Tara O’Reilly「Matka Canyon」（2026年1月更新）",
+        "url": "https://taraohreilly.com/all-you-need-to-know-before-going-to-matka-canyon/",
+        "seen": "2026-12-24"
+       },
+       {
+        "name": "Adventures of Nicole「Matka Canyon」（2026年9月更新）",
+        "url": "https://adventuresoflilnicki.com/matka-canyon-skopje/",
+        "seen": "2026-12-24"
        }
       ]
      }
@@ -7578,8 +7588,8 @@
     },
     {
      "label": "タクシー（市内）",
-     "den": "300まで",
-     "yen": "860まで",
+     "den": "〜300",
+     "yen": "〜860",
      "src": [
       {
        "name": "Wikivoyage「Skopje」",
@@ -7590,20 +7600,30 @@
     },
     {
      "label": "マトカ渓谷までタクシー",
-     "den": "約800",
-     "yen": "2310",
+     "den": "500〜800",
+     "yen": "1,440〜2,310",
      "src": [
       {
        "name": "Wikivoyage「Skopje/Outer Skopje」",
        "url": "https://en.wikivoyage.org/wiki/Skopje/Outer_Skopje",
        "seen": "2026-11-15"
+      },
+      {
+       "name": "Tara O’Reilly「Matka Canyon」（2026年1月更新）",
+       "url": "https://taraohreilly.com/all-you-need-to-know-before-going-to-matka-canyon/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "Adventures of Nicole「Matka Canyon」（2026年9月更新）",
+       "url": "https://adventuresoflilnicki.com/matka-canyon-skopje/",
+       "seen": "2026-12-24"
       }
      ]
     },
     {
      "label": "旧市街の食堂（主菜・野菜・ビール・マスティカ）",
-     "den": "1,000まで",
-     "yen": "2,880まで",
+     "den": "〜1,000",
+     "yen": "〜2,880",
      "src": [
       {
        "name": "Wikivoyage「Skopje/Stara Čaršija」",
