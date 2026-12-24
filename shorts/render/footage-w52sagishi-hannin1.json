@@ -1,0 +1,26 @@
+{
+ "name": "footage-w52sagishi-hannin1",
+ "nonce": "d73371b089b4a874dcf43d51",
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsK4MxfAvM9VRek1hy6bk\npB6A7mix5S5FAV7xmpGw0CJADqP6ROgt5pRkfjptyDGnHurM86vGElq5pNpP5fsh\nLGVuPyVwDPmbxC33CTG5CX7+4KLsTpNkgmK9QQ/s4nFGK+nCk0TxOsdiqnZVnM9p\ng93uy1kALEGpertGYRlz089y25cgcZyH4uIknkdix0g+qo/SYucKJRDObpa1lsKZ\nWkOh3ljOc3nwBpxby3Dl6W5Pzm9vic6uQcjKuXqP1iW7mH8Q3MPsiXtpOokD8Kss\nxKkZw6GpIY9TMB8zAFLRlYeYMby+oGqwny7KBOw+kgYctIDD2VKSRcZr40Dvx3Vh\nrtJw7Yzpl40HmfVZuK9JrFHdHs/sqO3KRdutFVP2Wpc7NzEvV2foqAtBAckg3Inm\nTltCLg8SzpW6qNWBWUrP9991uoRHxjY9EWVvgw7ZoVYBzhDnNomyteA/au915lGF\niVVDXXyp9+STQnwd3rtbxlI8iDuNAqCjUEFQwyh/RyNXAgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "footage": true,
+ "items": [],
+ "objects": [],
+ "look": [
+  "06f564ac8c44d3fceb3fbd67e01814568b2052aeed0a3cd38748c7cf08bf59fa",
+  "116babb21fcb7c93a9194097e0943d55ffab56d2033cf4f03eed762bb112f7d7",
+  "2143ee2ec59fe0172f4d925b5f433edda409cbed59f9db72cfda900b8a18bcb4",
+  "4822b60b53da2d44dc4572e7341a7fc0a11340b9dc94c6678b5a0d4f026ccc13",
+  "4bb2bab0c611be4f7532ef9fb88d015407369ae4f433e211341ba2d5950a6b8c",
+  "5b01e39f09b5265ed8d2f83640f7ef70f46c4bc15f6030991750b6fb3b09da97",
+  "5e2419c62eac4a9e8e82608e2212cbbf34b5a4929ea86f6d24c69345b1595f66",
+  "675ece9a8c4c1433641adeca9ce7b753ebed7dbcbdf6ce4ee063b049fc3b0620",
+  "7351ed0b0f1a7820ca44115869bb83639313704aba8ebbab7c4138c8d2b5cc2a",
+  "75e99737e35093629287f4711bd28dace9540f3d5bb0fa1748ecf2841ae6ae3d",
+  "7a08ea243fbf0d7844fa606f2adee71dc29620f6e699d8da5393b90dde48f99b",
+  "7c7dd1feb306cfede6b52a065d3f659c6c5bf0c9c89d0412ca5d953aa74ee1a6",
+  "9c6523c943372b19f109321c76c7c3d34029137e7baa53f0df8c684877346c11",
+  "ccd0f40ac56a9245935d3b15a3ce3a55d0590bdbe5c80ce7681a636dcce0e7fc",
+  "f2b2de01e8f98a5a1a9970b28f409d0eb83a6158c3f0a2f7319f1f6266ae24ff",
+  "fa6108cbcec5fa44afc39b0b15f3d4e9d267efded03c1141d4ec358f78da220e"
+ ]
+}
