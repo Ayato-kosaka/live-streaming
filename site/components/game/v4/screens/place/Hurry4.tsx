@@ -60,7 +60,7 @@ export default function Hurry4({
   return (
     <div className="st4-hurry">
       {have > 0 ? (
-        <button type="button" className="u4-btn is-sub" disabled={busy || !can} onClick={() => void send({ type: "boost.jewel", ...aim })}>
+        <button type="button" className="u4-btn is-sub" data-spend4="" disabled={busy || !can} onClick={() => void send({ type: "boost.jewel", ...aim })}>
           <img src={UI_ART.jewel} alt="" width={20} height={20} draggable={false} />
           <span>
             {cost}で{label}

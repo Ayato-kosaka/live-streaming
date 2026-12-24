@@ -53,6 +53,13 @@
   .gi-hold { --gi-h: clamp(520px, 86svh, 840px); }
 }
 
+/* 横に持ったスマホ: 枠を画面の高さに合わせる。下限の 520px のままだと、「島を歩く」が画面の下に出て、戻り方が分からなかった
+   （2026-12-23） */
+@media (max-height: 519.98px) {
+  .gi-frame,
+  .gi-hold { --gi-h: max(300px, 100svh); }
+}
+
 /* ---- 近景は全画面（G-80）。島を歩くあいだ、枠を画面いっぱいにしてページを止める ----
    - 枠は `position: fixed` で画面いっぱい（100dvh。セーフエリアの下まで塗り、道具は env() で内へ寄せる）
    - 元の場所には同じ高さの空き（`.gi-hold`）を残す。下の面は詰まらない
@@ -599,14 +606,23 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 .gi-look,
 .gi-stick,
 .gm { transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s; }
+/* 島をながめる: 看板と「島を歩く」「ほかの島」は、島が引き始めたらすぐ薄く出し始める（置き場所が動かない物。待たせると、島が出そろったあとも
+   押せる物が何も無い画が続いた）。建物に付く札だけは、引き終わりに合わせて上の 0.25 秒を待つ（先に出すと、建物からずれて見える） */
+.gi-walk,
+.gi-atlas { transition: opacity 0.2s ease, visibility 0s linear 0s; }
 .gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),
 .gi-frame:not([data-view="near"]) :is(.gi-look, .gi-stick) {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.15s ease, visibility 0s linear 0.4s;
 }
+/* 島をながめるを押したら、スティックと「島をながめる」はその場で消す。枠が全画面から縮むので、薄くなるのを待つと、下のふちから測る
+   スティックが約120px 上へ飛んで残って見えた（2026-12-23） */
+.gi-frame:not([data-view="near"]) :is(.gi-look, .gi-stick) { transition: none; }
+/* 島を歩くも同じ。全景の札とボタンが、もう大きく映った町の上に残って見えた */
+.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas) { transition: none; }
 /* 章の島の名前の札は、ロゴと同じく近景で透明にする（h1 は読み上げの見出しに残す） */
-.gi-frame .gi-sign { transition: opacity 0.15s ease 0.25s; }
+.gi-frame .gi-sign { transition: opacity 0.2s ease; }
 .gi-frame[data-view="near"] .gi-sign { opacity: 0; transition: opacity 0.15s ease; }
 /* 決めるボタンと案内の帯は近景だけ（案内は全景では札の輪で出す。2.3）。
    財布と下の横帯のメニューは、包み D が時計のメニューへ移すまでの古い道具。全景の HUD は 1.6 の表の箱だけにする */

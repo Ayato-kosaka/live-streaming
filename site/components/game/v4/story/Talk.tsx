@@ -12,7 +12,7 @@
  * - 動きを減らす設定の人には、はじめから全文を出す
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gameSize } from "../../art";
 import { useReading4 } from "../ui/layer4";
 import { phrases4 } from "../ui/phrase4";
@@ -158,9 +158,12 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
   const npc = NPCS[line.who];
   const len = line.text.length;
   const [n, setN] = useState(() => (reducedMotion() ? len : 0));
+  const from = useRef(0);
   useEffect(() => {
     if (n >= len) return;
-    const t = window.setTimeout(() => setN((x) => Math.min(len, x + 1)), TYPE_MS);
+    /* 出始めてからの時間で字の数を決める。1回に1字ずつ足すと、混んだ端末では遅れたぶんが積もり、20字に8秒かかった */
+    from.current ||= performance.now();
+    const t = window.setTimeout(() => setN((x) => Math.min(len, Math.max(x + 1, Math.floor((performance.now() - from.current) / TYPE_MS)))), TYPE_MS);
     return () => window.clearTimeout(t);
   }, [n, len]);
   const full = n >= len;
@@ -179,8 +182,9 @@ export function TalkPage({ line, busy, onNext, onSkip, end }: {
           </button>
         ) : null}
       </div>
-      {/* 本文の箱そのものが押せるもの（Enter・Space でも押せるよう、板の金のボタンとして数える） */}
-      <button type="button" className="st4-talk-text is-gold" onClick={press} aria-label={full ? ISLE_WORDS.next : line.text}>
+      {/* 本文の箱そのものが押せるもの（Enter・Space でも押せるよう、板の金のボタンとして数える）。押すのは送りだけなので、続けて
+          押した指をいつでも読む（`data-quick4`。`ui/tap4.ts`） */}
+      <button type="button" className="st4-talk-text is-gold" data-quick4="" onClick={press} aria-label={full ? ISLE_WORDS.next : line.text}>
         <span className="st4-talk-words">
           <Words line={line} upto={n} />
         </span>
