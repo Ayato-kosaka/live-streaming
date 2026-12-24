@@ -456,6 +456,9 @@ catch = [
 ]
 
 # ------------------------------------------------------------------ 基本情報
+# 空港の公式の案内。空港バスは201番（現金）と100番（切符かカード）の2本。見た日がほかの出どころと違うので、ここで組む
+ZV = [{"name": "ズヴァルトノツ国際空港の公式サイト「Transport」", "url": "https://zvartnots.aero/EN/Content/Transport", "seen": "2026-12-24"}]
+
 basics = {
     "summary": [
         {"key": "season", "title": "旬の季節", "text": "平年の最高気温は5月24.3℃・9月29.0℃・10月20.7℃。7月は34.0℃、1月は0.6℃。雨は1年を通じて少ない。", "src": s("jawp", "mofa")},
@@ -466,7 +469,10 @@ basics = {
     "guide": [
         {"key": "airport", "title": "空港から市内へ", "points": [
             t("ズヴァルトノツ国際空港（EVN）。街の中心まで車で12km、約20分。", "evn"),
-            t("201番のバスが7時〜23時は30分おき、0時〜6時は1時間おきに出る。片道300ドラム（約130円）で約30分。終点はアミリャン通り。", "evn"),
+            {"text": "201番のバスは、7時〜22時に30分おき。片道300ドラム（約130円）を現金で払う。", "src": ZV},
+            t("201番は街の中心まで約30分で、終点はアミリャン通り。", "evn"),
+            {"text": "100番のバスは片道500ドラム（約220円）。6時50分〜22時は30分おき、夜は1時間おきに出る。"
+                     "現金ではなく、Telcell の切符（アプリか、空港の端末で買う）か、VisaかMastercardのカードで払う。", "src": ZV},
             t("タクシーは配車アプリの gg か Yandex Go を使うと、法外な料金を求められにくい。", "mofa")]},
         {"key": "transit", "title": "市内の乗り物", "points": [
             t("地下鉄は南北に1本の路線。2024年11月からトークンは使えず、QRコード（Telcellのアプリか端末で買う）か、NFCの銀行カードで払う。", "metro"),
@@ -500,7 +506,8 @@ basics = {
          "phrases_src": s("wvphr")},
     ],
     "budget": {"days": [], "extras": [
-        {"label": "空港バス201番（街のまん中まで）", "local": "300", "yen": "130", "src": s("evn")},
+        {"label": "空港バス201番（街のまん中まで）", "local": "300", "yen": "130", "src": ZV},
+        {"label": "空港バス100番（街のまん中まで。夜も走る）", "local": "500", "yen": "220", "src": ZV},
         {"label": "カフェスジアン美術館（カスケード）", "local": "1,000", "yen": "440", "src": s("wv")},
         {"label": "アルメニア歴史博物館", "local": "2,000", "yen": "880", "src": s("wv")},
         {"label": "エレブニ要塞（博物館と遺跡）", "local": "1,000", "yen": "440", "src": s("wv")},
@@ -638,7 +645,7 @@ def own(key: str, text: str, ids: list) -> None:
     g["points"].append({"text": text, "facts": [fx(i) for i in ids]})
 
 
-own("transit", "バスでは現金もカードも使えず、乗車券は街なかの券売機テルセルで買いました。待っていた49番はなかなか来ず、"
+own("transit", "バスでは現金が使えず、乗車券は街なかの券売機テルセルで買いました。待っていた49番はなかなか来ず、"
                "乗れたのは、位置の分かるアプリで見つけてからです。",
     ["ey_pIoeVo_8@690#move", "ey_pIoeVo_8@600#place", "ey_pIoeVo_8@2310#caution", "ey_pIoeVo_8@2460#move"])
 own("pay", "ATMで下ろすときに間違えて、1,000円ほどしか下ろせておらず、パン屋で払ったら所持金がちょうど0円になりました。"
@@ -762,7 +769,7 @@ compose = {
                                              "干し柿は3つで200円。硬めで、思ったより悪くなかったです。",
                                      "facts": ["74c2AutI7PY@3960#place", "74c2AutI7PY@4530#caution", "74c2AutI7PY@4650#price", "74c2AutI7PY@4680#food"]},
                            "article": "market"},
-        "guide/transit": {"story": {"text": "切符は券売機テルセルで買う形で、バスでは現金もカードも使えませんでした。待っていた49番はなかなか来ず、降りる場所にも迷いました。",
+        "guide/transit": {"story": {"text": "切符は券売機テルセルで買う形で、バスでは現金が使えませんでした。待っていた49番はなかなか来ず、降りる場所にも迷いました。",
                                     "facts": ["ey_pIoeVo_8@600#place", "ey_pIoeVo_8@690#move", "ey_pIoeVo_8@2310#caution", "ey_pIoeVo_8@4050#caution"]},
                           "article": "bus"},
     },
@@ -776,7 +783,7 @@ compose = {
         "transit": {"icon": "bus", "value": "地下鉄は1路線", "lead": "QRコードかカードで乗る", "to": "#guide-transit"},
     },
     "guides": {
-        "airport": {"icon": "plane", "lead": "201番のバスで街のまん中へ"},
+        "airport": {"icon": "plane", "lead": "201番か100番のバスで街のまん中へ"},
         "transit": {"icon": "bus", "lead": "地下鉄はQRコードかカード。タクシーはアプリで"},
         "pay": {"icon": "currency", "lead": "通貨はドラム。サービス料に気をつける"},
         "sim": {"icon": "sim", "lead": "旅行者には Ucom か Viva"},

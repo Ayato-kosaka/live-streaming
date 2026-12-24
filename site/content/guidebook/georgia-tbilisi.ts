@@ -450,11 +450,11 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      "date": "2026-06-16"
     },
     "story": [
-     "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。調べでは150円ぐらいのはずでした。極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。"
+     "ロープウェイ乗り場は、45人ぐらい並んでいて、ディズニーランド並みの混みようでした。払ったのは350円。150円ぐらいと思っていたのに、謎のカードも買わされました。極度の高所恐怖症なのでゴンドラは結構怖かったのですが、上からは赤い屋根の街が真下に見えました。"
     ],
     "more": {
      "href": "/travel/georgia/tbilisi/ropeway",
-     "title": "ロープウェイで上まで行ってきた【2026年6月】"
+     "title": "トビリシのロープウェイの料金と乗り方【2026年6月】"
     }
    }
   },
@@ -1256,7 +1256,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      ],
      "more": {
       "href": "/travel/georgia/tbilisi/ropeway",
-      "title": "ロープウェイで上まで行ってきた【2026年6月】"
+      "title": "トビリシのロープウェイの料金と乗り方【2026年6月】"
      }
     },
     "geo": {
@@ -1322,7 +1322,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
      ],
      "more": {
       "href": "/travel/georgia/tbilisi/botanical",
-      "title": "国立植物園に行ってきた【2026年6月】"
+      "title": "トビリシの植物園の入場料と回り方【2026年6月】"
      }
     },
     "geo": {
@@ -4274,7 +4274,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-12",
- "hash": "f914925cc81579d4"
+ "updated": "2026-12-24",
+ "hash": "8c53781ccba52003"
 }
 /* END GUIDE */;
