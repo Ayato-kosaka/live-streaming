@@ -12,6 +12,7 @@ import { layout4 } from "./rules4";
 import { page4, pct4, sums4, text4, type Cell4, type Chapter4, type Item4, type Jump4, type Pic4, type Table4 } from "./rulesPage4";
 import { FEATURE4 } from "./screens/feature4";
 import { rideArt4 } from "./screens/place/look4";
+import { brName4 } from "./ui/ItemCell4";
 import "./rules4.css";
 
 /**
@@ -63,8 +64,9 @@ function Cell({ c }: { c: Cell4 }): ReactNode {
         <span className="r4-name">
           <Pic p={c.item.pic} size={36} />
           <span>
-            {c.item.t}
-            {c.sub ? <small>{c.sub}</small> : null}
+            {brName4(c.item.t)}
+            {c.sub ? <small>{brName4(c.sub).replace("に効く", "に\u200b効く")}</small> : null}
+            {c.brief ? <small className="r4-brief">{c.brief.map((x) => <i key={x}>{x}</i>)}</small> : null}
           </span>
         </span>
       );

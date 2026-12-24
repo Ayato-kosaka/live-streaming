@@ -131,11 +131,12 @@ const dishes = cook.RECIPES4.map((r) => {
     items.chapterGiven4({kind: "recipe", id: r.id}) ? chapterNo(C4.CHAPTER_ITEMS4.recipe[r.id].chapter) : null;
   const after = items.SHELF_AFTER4[items.storyId4("recipe", r.id)];
   return {
-    id: r.id, name: dishName(r.id), level: r.tier,
+    /* もらうレシピは、レベルを見ずに持ち物へ入る（レベルは、レシピ屋に並ぶ条件だけ） */
+    id: r.id, name: dishName(r.id), level: given ? null : r.tier,
     uses: Object.entries(r.uses).map(([id, n]) => ({id, name: catalog.foodName4(id), n})),
     given, price: given ? null : cook.recipePrice4(r),
     after: after ? chapterNo(after) : null,
-    travel: cook.recipeTravel4(r),
+    travel: given ? null : cook.recipeTravel4(r),
     sell: STARS.map((s) => cook.dishValue(r, s)),
     eat: STARS.map((s) => stamina.eatGain(cook.ingredientCount(r), s)),
     pet: r.pet,
@@ -155,6 +156,10 @@ const cities = C4.CITIES4.map((c, i) => {
     rares: c.rares.map((id) => ({id, ...catalog.rareInfo4(id)})),
   };
 });
+/** 山札の枚数。同じ行き先の荷物は、この数ごとにちょうど上の割合になる（`cardAt4`） */
+const decks = uniq(C4.CITIES4.map((c) => travel.deckCards(c).length));
+if (decks.length !== 1) nothing("山札の枚数が行き先で違う（面は1つの数で書いている）");
+const deck = decks[0];
 const rides = travel.RIDES4.map((id) => ({
   id, name: travel.RIDE_NAMES[id], level: travel.rideLevel(id), min: travel.rideMs(id) / 60_000,
   items: travel.haulSize(id, 0, 1).items, coins: travel.haulSize(id, 0, 1).coins,
@@ -308,10 +313,11 @@ const ad = {waitSec: rules.SKIP.adMinMs / 1000, live: on("GAME_ADS_MOCK")};
 /* ------------------------------------------------------------ 書く */
 
 const BOOK = {
-  foods, gather: gatherRows.map((g) => ({...g, name: catalog.foodName4(g.food)})), dishes, cities, rides,
+  foods, gather: gatherRows.map((g) => ({...g, name: catalog.foodName4(g.food)})), dishes, cities, deck, rides,
   cookStars, tiers, grace, meals, streets, meet, landmarks, shots, shotsPerTurn: photo.SHOTS4,
   people: PEOPLE, activeDays: rules.QUEST.activeDays, projects, weights, media, editMin, apps,
-  market: {kinds: market.MARKET_KINDS4.map((k) => k.what), lots: market.MARKET_LOTS4, buyMax: market.MARKET_BUY_MAX4, unclaimed: market.MARKET_UNCLAIMED4},
+  market: {kinds: market.MARKET_KINDS4.map((k) => k.what), lots: market.MARKET_LOTS4, buyMax: market.MARKET_BUY_MAX4, unclaimed: market.MARKET_UNCLAIMED4,
+    feeMin: market.marketFee4(1)},
   pets, cares, tricks, trickNeed, staminaMax, rest, calm, features, chapters, waits,
   starter: starter ? {id: starter.id, name: dishName(starter.id)} : null, jewel, ad,
 };
@@ -346,14 +352,17 @@ export type Book4 = {
   foods: { id: string; name: string; gather: string[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
   /** \`spots\` は場所の数、\`points\` は同時に採れる数 */
   gather: { kind: string; food: string; verb: string; spots: number; points: number; name: string }[];
+  /** \`level\`・\`travel\` は、レシピ屋に並ぶレベル（もらうレシピは null） */
   dishes: {
-    id: string; name: string; level: number; uses: { id: string; name: string; n: number }[]; given: string | null; price: number | null;
-    after: string | null; travel: number; sell: number[]; eat: number[]; pet: boolean;
+    id: string; name: string; level: number | null; uses: { id: string; name: string; n: number }[]; given: string | null; price: number | null;
+    after: string | null; travel: number | null; sell: number[]; eat: number[]; pet: boolean;
   }[];
   cities: {
     id: string; name: string; level: number; given: string | null; price: number | null; only: string;
     cards: { id: string; name: string; share: number }[]; rares: { id: string; name: string; art: string | null }[];
   }[];
+  /** 荷物の食材が、ちょうど \`cities.cards\` の割合になる個数（山札の枚数） */
+  deck: number;
   rides: { id: string; name: string; level: number; min: number; items: number; coins: number }[];
   cookStars: number[][];
   tiers: { level: number; signals: number; sec: number }[];
@@ -378,7 +387,7 @@ export type Book4 = {
   media: { kind: "video" | "photo"; rarity: Rarity4; edit: number[]; direct: number[] }[];
   editMin: number[];
   apps: { id: string; name: string; hobby: string; on: string; price: number; uses: number }[];
-  market: { kinds: string[]; lots: number[]; buyMax: number; unclaimed: number };
+  market: { kinds: string[]; lots: number[]; buyMax: number; unclaimed: number; /** 手数料の最低額 */ feeMin: number };
   pets: { id: string; name: string; art: string; from: string }[];
   cares: { id: string; energy: number }[];
   tricks: string[];

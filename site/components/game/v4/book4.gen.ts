@@ -14,14 +14,17 @@ export type Book4 = {
   foods: { id: string; name: string; gather: string[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
   /** `spots` は場所の数、`points` は同時に採れる数 */
   gather: { kind: string; food: string; verb: string; spots: number; points: number; name: string }[];
+  /** `level`・`travel` は、レシピ屋に並ぶレベル（もらうレシピは null） */
   dishes: {
-    id: string; name: string; level: number; uses: { id: string; name: string; n: number }[]; given: string | null; price: number | null;
-    after: string | null; travel: number; sell: number[]; eat: number[]; pet: boolean;
+    id: string; name: string; level: number | null; uses: { id: string; name: string; n: number }[]; given: string | null; price: number | null;
+    after: string | null; travel: number | null; sell: number[]; eat: number[]; pet: boolean;
   }[];
   cities: {
     id: string; name: string; level: number; given: string | null; price: number | null; only: string;
     cards: { id: string; name: string; share: number }[]; rares: { id: string; name: string; art: string | null }[];
   }[];
+  /** 荷物の食材が、ちょうど `cities.cards` の割合になる個数（山札の枚数） */
+  deck: number;
   rides: { id: string; name: string; level: number; min: number; items: number; coins: number }[];
   cookStars: number[][];
   tiers: { level: number; signals: number; sec: number }[];
@@ -46,7 +49,7 @@ export type Book4 = {
   media: { kind: "video" | "photo"; rarity: Rarity4; edit: number[]; direct: number[] }[];
   editMin: number[];
   apps: { id: string; name: string; hobby: string; on: string; price: number; uses: number }[];
-  market: { kinds: string[]; lots: number[]; buyMax: number; unclaimed: number };
+  market: { kinds: string[]; lots: number[]; buyMax: number; unclaimed: number; /** 手数料の最低額 */ feeMin: number };
   pets: { id: string; name: string; art: string; from: string }[];
   cares: { id: string; energy: number }[];
   tricks: string[];
@@ -101,14 +104,14 @@ export const BOOK4: Book4 = {
     {"kind":"shake","food":"garlic","verb":"dig","spots":1,"points":1,"name":"にんにく"},
   ],
   dishes: [
-    {"id":"assassins-pasta","name":"暗殺者のパスタ","level":3,"uses":[{"id":"flour","name":"小麦","n":1},{"id":"tomato","name":"トマト","n":2},{"id":"spice","name":"スパイス","n":1},{"id":"olive","name":"オリーブ","n":1}],"given":"第3話","price":null,"after":null,"travel":1,"sell":[28,35,42,56,70],"eat":[30,33,36,40.5,45],"pet":false},
+    {"id":"assassins-pasta","name":"暗殺者のパスタ","level":null,"uses":[{"id":"flour","name":"小麦","n":1},{"id":"tomato","name":"トマト","n":2},{"id":"spice","name":"スパイス","n":1},{"id":"olive","name":"オリーブ","n":1}],"given":"第3話","price":null,"after":null,"travel":null,"sell":[28,35,42,56,70],"eat":[30,33,36,40.5,45],"pet":false},
     {"id":"choco-cheesecake","name":"チョコチーズケーキ","level":4,"uses":[{"id":"milk","name":"ミルクとチーズ","n":1},{"id":"honey","name":"あまいもの","n":2},{"id":"albanian-cheese","name":"アルバニアのチーズ","n":1}],"given":null,"price":600,"after":null,"travel":1,"sell":[53,67,80,106,133],"eat":[24,26.4,28.8,32.4,36],"pet":false},
     {"id":"chicken-cream-stew","name":"チキンクリームシチュー","level":2,"uses":[{"id":"chicken","name":"鶏肉","n":1},{"id":"onion","name":"玉ねぎ","n":1},{"id":"potato","name":"じゃがいも","n":1},{"id":"milk","name":"ミルクとチーズ","n":1},{"id":"flour","name":"小麦","n":1}],"given":null,"price":300,"after":null,"travel":1,"sell":[59,74,88,118,147],"eat":[30,33,36,40.5,45],"pet":false},
     {"id":"cheese-olive-focaccia","name":"チーズオリーブフォカッチャ","level":2,"uses":[{"id":"flour","name":"小麦","n":2},{"id":"olive","name":"オリーブ","n":1},{"id":"milk","name":"ミルクとチーズ","n":1}],"given":null,"price":300,"after":null,"travel":1,"sell":[38,47,57,76,95],"eat":[24,26.4,28.8,32.4,36],"pet":true},
     {"id":"olive-margherita","name":"オリーブのマルゲリータ","level":3,"uses":[{"id":"flour","name":"小麦","n":1},{"id":"tomato","name":"トマト","n":1},{"id":"milk","name":"ミルクとチーズ","n":1},{"id":"olive","name":"オリーブ","n":1},{"id":"spice","name":"スパイス","n":1}],"given":null,"price":450,"after":null,"travel":1,"sell":[43,54,65,87,109],"eat":[30,33,36,40.5,45],"pet":false},
     {"id":"hottarakashi-bread","name":"ほったらかしパン","level":1,"uses":[{"id":"flour","name":"小麦","n":2}],"given":null,"price":150,"after":"第3話","travel":1,"sell":[11,14,17,22,28],"eat":[12,13.2,14.4,16.2,18],"pet":true},
     {"id":"ajillo","name":"アヒージョ","level":4,"uses":[{"id":"olive","name":"オリーブ","n":2},{"id":"chicken","name":"鶏肉","n":1},{"id":"garlic","name":"にんにく","n":1},{"id":"spice","name":"スパイス","n":1}],"given":null,"price":600,"after":"「ほったらかしパン」","travel":1,"sell":[43,54,65,87,109],"eat":[30,33,36,40.5,45],"pet":false},
-    {"id":"raisin-walnut-bread","name":"レーズンくるみパン","level":1,"uses":[{"id":"flour","name":"小麦","n":2},{"id":"honey","name":"あまいもの","n":1}],"given":"はじめの配りもの","price":null,"after":null,"travel":1,"sell":[17,21,25,34,42],"eat":[18,19.8,21.6,24.3,27],"pet":false},
+    {"id":"raisin-walnut-bread","name":"レーズンくるみパン","level":null,"uses":[{"id":"flour","name":"小麦","n":2},{"id":"honey","name":"あまいもの","n":1}],"given":"はじめの配りもの","price":null,"after":null,"travel":null,"sell":[17,21,25,34,42],"eat":[18,19.8,21.6,24.3,27],"pet":false},
     {"id":"tavce-gravce","name":"白インゲンのトマトグラタン","level":2,"uses":[{"id":"onion","name":"玉ねぎ","n":1},{"id":"paprika","name":"パプリカ","n":1},{"id":"tomato","name":"トマト","n":1},{"id":"spice","name":"スパイス","n":2},{"id":"white-beans","name":"白インゲン豆","n":1}],"given":null,"price":300,"after":null,"travel":1,"sell":[49,61,74,98,123],"eat":[36,39.6,43.2,48.6,54],"pet":false},
     {"id":"biryani","name":"ビリヤニ","level":6,"uses":[{"id":"rice","name":"お米","n":2},{"id":"chicken","name":"鶏肉","n":1},{"id":"spice","name":"スパイス","n":2},{"id":"onion","name":"玉ねぎ","n":1},{"id":"bulgarian-yogurt","name":"ブルガリアのヨーグルト","n":1}],"given":null,"price":1000,"after":null,"travel":2,"sell":[101,126,151,202,252],"eat":[42,46.2,50.4,56.7,63],"pet":false},
     {"id":"chicken-couscous","name":"チキンクスクス","level":4,"uses":[{"id":"flour","name":"小麦","n":1},{"id":"chicken","name":"鶏肉","n":1},{"id":"carrot","name":"にんじん","n":1},{"id":"paprika","name":"パプリカ","n":1},{"id":"tomato","name":"トマト","n":1},{"id":"spice","name":"スパイス","n":1},{"id":"olive","name":"オリーブ","n":1}],"given":null,"price":600,"after":null,"travel":1,"sell":[55,68,82,109,137],"eat":[42,46.2,50.4,56.7,63],"pet":false},
@@ -125,6 +128,7 @@ export const BOOK4: Book4 = {
     {"id":"timisoara","name":"ティミショアラ","level":4,"given":null,"price":600,"only":"サルマーレのキャベツ","cards":[{"id":"flour","name":"小麦","share":0.1},{"id":"honey","name":"あまいもの","share":0.1},{"id":"paprika","name":"パプリカ","share":0.1},{"id":"potato","name":"じゃがいも","share":0.1},{"id":"garlic","name":"にんにく","share":0.1},{"id":"sarmale-cabbage","name":"サルマーレのキャベツ","share":0.3},{"id":"milk","name":"ミルクとチーズ","share":0.2}],"rares":[{"id":"carousel","name":"回転木馬","art":"rare-carousel"}]},
     {"id":"belgrade","name":"ベオグラード","level":5,"given":null,"price":800,"only":"ドナウの川魚","cards":[{"id":"honey","name":"あまいもの","share":0.1},{"id":"flour","name":"小麦","share":0.1},{"id":"tomato","name":"トマト","share":0.1},{"id":"garlic","name":"にんにく","share":0.1},{"id":"olive","name":"オリーブ","share":0.1},{"id":"danube-fish","name":"ドナウの川魚","share":0.3},{"id":"rice","name":"お米","share":0.2}],"rares":[{"id":"commemorative-mic","name":"2000人記念のマイク","art":"rare-commemorative-mic"},{"id":"bananacake","name":"バナナケーキ","art":"rare-bananacake"}]},
   ],
+  deck: 10,
   rides: [
     {"id":"walk","name":"徒歩","level":1,"min":10,"items":2,"coins":25},
     {"id":"bus","name":"市バス","level":1,"min":60,"items":5,"coins":45},
@@ -250,7 +254,7 @@ export const BOOK4: Book4 = {
     {"id":"nanikore","name":"なにこれオーディオガイド","hobby":"photo","on":"shot","price":200,"uses":5},
     {"id":"nanitabeyo","name":"なに食べよ","hobby":"gourmet","on":"seat","price":150,"uses":4},
   ],
-  market: {"kinds":["食材","料理","動画素材","写真素材"],"lots":[1,3,5,10],"buyMax":10,"unclaimed":20},
+  market: {"kinds":["食材","料理","動画素材","写真素材"],"lots":[1,3,5,10],"buyMax":10,"unclaimed":20,"feeMin":1},
   pets: [
     {"id":"pipo-castle","name":"城主のピポ","art":"pet-pipo-castle","from":"11月のブラン城"},
     {"id":"kuro","name":"まじょのクロ","art":"pet-kuro","from":"10月のハロウィン"},

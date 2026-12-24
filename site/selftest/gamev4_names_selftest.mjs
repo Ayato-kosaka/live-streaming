@@ -10,7 +10,7 @@
  *
  * 足:
  *  1. fit    どの品の名前も、切れ目で分けた1かたまりが6字まで（360 の幅のマス・12px）で、6字ずつ詰めて3行まで
- *  2. css    名前を出す箱が、切れ目のほかで折らない（`word-break: keep-all`）
+ *  2. css    名前を出す箱が、切れ目のほかで折らない（`word-break: keep-all`）。ゲームの仕様のページの表も同じ切れ目を使う
  *  3. dine   クイズの料理の写真が、どれも切りそろえた写しの表に在り、写しの絵が置いてある（`tools/game/dine_thumb.py`）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -42,6 +42,8 @@ const SRC = {
   place: readFileSync(join(V4, "screens/place/facility4.css"), "utf8"),
   eatery: readFileSync(join(V4, "screens/place/eatery4.css"), "utf8"),
   hobby: readFileSync(join(V4, "screens/hobby/hobby4.css"), "utf8"),
+  rules: readFileSync(join(V4, "rules4.css"), "utf8"),
+  rulesTsx: readFileSync(join(V4, "Rules4.tsx"), "utf8"),
 };
 
 /** 画面に名前が出る品（料理・都市・食材・外食・珍品・名所・アプリ） */
@@ -108,9 +110,10 @@ const LEGS = {
     need(!bad.length, bad.join("・"));
   },
   async css(s) {
-    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["eatery", ".ea4-own b"], ["eatery", ".ea4-name b"], ["hobby", ".hb5-cell-name"]]) {
+    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["eatery", ".ea4-own b"], ["eatery", ".ea4-name b"], ["hobby", ".hb5-cell-name"], ["rules", ".r4-name > span"]]) {
       need(rule(s[file], sel).includes("word-break: keep-all"), `${sel} が、語の途中でも折る`);
     }
+    need(s.rulesTsx.includes("{brName4(c.item.t)}"), "ゲームの仕様のページの表の名前に、切れ目が無い（スマホで「ティミショア／ラ」と折れる）");
   },
   async dine(s) {
     const map = Object.fromEntries(readMap(s.pics, "DINE_THUMB4"));
@@ -122,6 +125,7 @@ const LEGS = {
 const BREAKS = {
   nosplit: ["切れ目を入れない（直す前）", "fit", "cell", "アクア|", ""],
   autowrap: ["名前の箱を、どこでも折れるようにする（直す前）", "css", "hobby", "word-break: keep-all;\n  overflow-wrap: anywhere;\n}", "overflow-wrap: anywhere;\n}"],
+  rulesname: ["ゲームの仕様のページの表の名前に、切れ目を入れない（直す前）", "css", "rulesTsx", "{brName4(c.item.t)}", "{c.item.t}"],
   nothumb: ["写しの表から1品落とす", "dine", "pics", '  "/travel/north-macedonia/skopje/panpan-480.webp": "bakery",\n', ""],
 };
 async function run(s) {
