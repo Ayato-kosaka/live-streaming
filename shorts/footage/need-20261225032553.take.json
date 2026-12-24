@@ -1,0 +1,26 @@
+{
+ "format": "footage-take/1",
+ "batch": "need-20261225032553",
+ "rows": [
+  {
+   "id": "f6fc0c6880",
+   "kind": "video",
+   "taken_utc": "2026-12-02T13:19:12+00:00",
+   "taken_local": "2026-12-02 15:19:12",
+   "tz": "+0200",
+   "taken_jst": "2026-12-02 22:19:12",
+   "seconds": 2.6,
+   "w": 720,
+   "h": 1280,
+   "desc": "",
+   "sha256": "9f80139945b6b72cc9df85641119c2370c057b8792eb25978671e010e672f495",
+   "bytes": 181284,
+   "ext": ".mp4",
+   "sheet": "29cfafb5dbe1338f3a047739426c69cafcc16df0994c53ee50299b1e54fdae07",
+   "added": "2026-12-25"
+  }
+ ],
+ "windows": [],
+ "missing": [],
+ "nonce": "lDeJGS_FLk7wbjGjrk81G-Kj"
+}
