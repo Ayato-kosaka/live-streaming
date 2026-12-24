@@ -37,6 +37,8 @@
   font-weight: 900;
 }
 
+.ta-h1-when { display: inline-block; }
+
 .ta-h1-sub {
   display: block;
   margin-top: 4px;

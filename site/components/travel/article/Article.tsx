@@ -124,7 +124,10 @@ export function Head({
   return (
     <header className="ta-head">
       <h1>
-        <span className="ta-h1-main">{main}</span>
+        {/* 「【2026年12月】」の途中で折らない */}
+        <span className="ta-h1-main">
+          {main.split(/(【[^】]*】)/).map((x) => (x.startsWith("【") ? <span key={x} className="ta-h1-when">{x}</span> : x))}
+        </span>
         {sub.map((s) => (
           <span key={s} className="ta-h1-sub">
             {s}
@@ -379,17 +382,20 @@ export function Before({ b }: { b: NonNullable<GuideArticle["before"]> }) {
       <div className="tg-ext">
         <Pairs pairs={b.rows} />
       </div>
-      {/* 出どころは名前だけ。中身の字は上の行がもう言っている */}
-      <ul className="ta-before-src">
-        {b.ext.map((e) => (
-          <li key={e.src}>
-            <a href={e.src} target="_blank" rel="noopener noreferrer" data-quote="src">
-              {e.name}
-            </a>
-            （<time dateTime={e.seen}>{jpDate(e.seen)}</time>に見た）
-          </li>
-        ))}
-      </ul>
+      {/* 出どころは名前だけ。**畳んでおく**（街のガイドの `guidebook/Sources.tsx` と同じ形）。
+          並べると、スマートフォンで画面1枚ぶん本文が遠くなる */}
+      <Fold title="出どころ" note={`${b.ext.length}件`}>
+        <ul className="ta-before-src">
+          {b.ext.map((e) => (
+            <li key={e.src}>
+              <a href={e.src} target="_blank" rel="noopener noreferrer" data-quote="src">
+                {e.name}
+              </a>
+              （<time dateTime={e.seen}>{jpDate(e.seen)}</time>に見た）
+            </li>
+          ))}
+        </ul>
+      </Fold>
     </section>
   );
 }
