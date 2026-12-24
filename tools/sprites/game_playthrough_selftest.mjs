@@ -457,7 +457,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.judgeText({ ...good, quests: [{ stage: "第3話", board: "宿の台所のコンロ", bad: ["いまの数が 3（口は 2）"] }] }).length === 1, "対照: 板の数が合わなければ不合格");
   ok(T.judgeText({ ...good, reached: false }).length === 1, "対照: 目標に届かなければ不合格");
   const tv = T.VIDEOS.filter((v) => v.id.startsWith("text-"));
-  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 11 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの11の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つと、第8話だけの道）は通しのプレイとして名指しでだけ回る");
+  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 12 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの12の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つと、第8話・第9話だけの道）は通しのプレイとして名指しでだけ回る");
   /* 長い回のチュートリアルは、本番と同じく名所が1つ建った島から始める（名所が無い島では、撮る手順が名所が建つまで進まない。VS-14） */
   const isle = T.STATES.find((x) => x.id === "isle1");
   ok(!!isle?.seed && ["text-tutorial", "text-tutorial-photo"].every((id) => T.VIDEOS.find((v) => v.id === id)?.states?.[0] === "isle1"), "チュートリアルの2つの道は、名所が1つ建った島（isle1）から始める");
@@ -478,6 +478,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
     ok(!!last && ["tutorial", "tutorial-photo", `chapter${last?.slice(1)}`].every((r) => T.TEXT_ROUTES[r]?.goal === last), `長い回の2つの道と、最後の話だけの道の終点が、メインの最後の話（${last}）`);
     const wait = T.STATES.find((x) => x.id === "after7");
     ok(!!wait?.seed && !!wait?.patch && T.TEXT_ROUTES.chapter8?.daily && T.VIDEOS.find((v) => v.id === "text-chapter8")?.states?.[0] === "after7", "第8話だけの道は、第8話が開くのを待つ帯から始める");
+    const wait9 = T.STATES.find((x) => x.id === "after8");
+    ok(!!wait9?.seed && !!wait9?.patch && T.TEXT_ROUTES.chapter9?.daily && T.VIDEOS.find((v) => v.id === "text-chapter9")?.states?.[0] === "after8", "第9話だけの道は、第9話が開くのを待つ帯から始める");
   }
   ok(T.STATES.some((x) => x.id === "reset" && x.named), "一般公開の戻しのあとの人（reset）で始める");
   const wf = readFileSync(join(root, ".github/workflows/game_tour.yml"), "utf8");

@@ -95,7 +95,7 @@ async function sideDoc(doc, now, chapter, step, o) {
   const load = (f) => import(pathToFileURL(fromRoot(f)).href);
   const [{ K }, L, { CHAPTER_STEPS }] = await Promise.all([load("functions/src/game/v4/k.gen.ts"), load("functions/src/game/v4/level.ts"), load("site/components/game/v4/story/aim.ts")]);
   const t = now - 3_600_000;
-  const order = ["c1", "c2", "c3", "c4", "c5g", "c6", "c7", "c8"];
+  const order = ["c1", "c2", "c3", "c4", "c5g", "c6", "c7", "c8", "c9"];
   const story = {};
   const intro = { done: {}, seen: {} };
   const pass = (st) => {
@@ -322,6 +322,22 @@ export const STATES = [
       const d = await sideDoc(doc, now, "c8", "talk:bird.c8", { level: "pet" });
       const marks = Object.fromEntries(P.landmarks4().map((m) => [`landmark:${m.plot.id}`, now - 3_600_000]));
       return { ...d, story: { done: { ...d.story.done, ...marks } }, residentXp: L.levelFloor(K["K-82"].c8.level) - K["K-06"].xp };
+    },
+    seed: (db, now) => STATES.find((s) => s.id === "isle1").seed(db, now),
+  },
+  /* **第8話を終えて、第9話が開く島民レベルを待っている人**（VS-27）。`after7` と同じ島・同じ始め方。字だけのプレイ（`text-chapter9`）が使う */
+  {
+    id: "after8",
+    label: "第8話を終えて、第9話が開くのを待っている人",
+    from: "existing",
+    named: true,
+    patch: async (doc, now) => {
+      const load = (f) => import(pathToFileURL(fromRoot(f)).href);
+      const [{ K }, L, P] = await Promise.all([load("functions/src/game/v4/k.gen.ts"), load("functions/src/game/v4/level.ts"), load("functions/src/game/v4/photo.ts")]);
+      const d = await sideDoc(doc, now, "c9", "talk:takashi.c9", { level: "pet" });
+      const marks = Object.fromEntries(P.landmarks4().map((m) => [`landmark:${m.plot.id}`, now - 3_600_000]));
+      /* 待っている荷物は無い（第9話の手順は旅に出る。枠が空いているところから始める） */
+      return { ...d, trips: {}, story: { done: { ...d.story.done, ...marks } }, residentXp: L.levelFloor(K["K-82"].c9.level) - K["K-06"].xp };
     },
     seed: (db, now) => STATES.find((s) => s.id === "isle1").seed(db, now),
   },
@@ -1090,8 +1106,8 @@ export const VIDEOS = [
    * **画面の字だけで進む通しのプレイ**（記録 #398・#399。`tools/sprites/game_textplay.mjs` が名指しして回す）。手順の id・行き先の表を
    * 使わず、帯の題・字・補足と、決めるボタン・板・行き方の字だけで押すものを選ぶ（`textPlay`）。島クエストの板（4種）は段ごとに口の数と比べる
    */
-  { id: "text-tutorial", label: "字だけのプレイ: 新しく始めた人のチュートリアル（美食家を選ぶ。第1話〜第8話の終わり。PR では第4話の料理の手順まで）", states: ["isle1"], play: true, do: [["textPlay", "tutorial"]] },
-  { id: "text-tutorial-photo", label: "字だけのプレイ: 新しく始めた人のチュートリアル（名所写真家を選ぶ。第1話〜第8話の終わり）", states: ["isle1"], play: true, do: [["textPlay", "tutorial-photo"]] },
+  { id: "text-tutorial", label: "字だけのプレイ: 新しく始めた人のチュートリアル（美食家を選ぶ。第1話〜第9話の終わり。PR では第4話の料理の手順まで）", states: ["isle1"], play: true, do: [["textPlay", "tutorial"]] },
+  { id: "text-tutorial-photo", label: "字だけのプレイ: 新しく始めた人のチュートリアル（名所写真家を選ぶ。第1話〜第9話の終わり）", states: ["isle1"], play: true, do: [["textPlay", "tutorial-photo"]] },
   { id: "text-photo-wait", label: "字だけのプレイ: 名所が建っていない島で、名所写真家の撮る手順の待ちの補足が出るまで", states: ["nolm"], play: true, do: [["textPlay", "photo-wait"]] },
   { id: "text-recipe", label: "字だけのプレイ: 一般公開の戻しのあとの人が、チュートリアル途中でレシピを買い、帯から物語を切り替えて受け取るまで", states: ["reset"], play: true, do: [["textPlay", "recipe"]] },
   { id: "text-trip", label: "字だけのプレイ: 一般公開の戻しのあとの人が、旅先を買って受け取り、旅に出て荷物を受け取るまで", states: ["reset"], play: true, do: [["textPlay", "trip"]] },
@@ -1101,6 +1117,7 @@ export const VIDEOS = [
   { id: "text-side-coins", label: "字だけのプレイ: コインの足りない人が、第4話の「レシピを買う」を越えるまで", states: ["side-coins"], play: true, do: [["textPlay", "side-coins"]] },
   { id: "text-side-pet", label: "字だけのプレイ: 前からペットを飼っている人が、第7話を終えるまで", states: ["side-pet"], play: true, do: [["textPlay", "side-pet"]] },
   { id: "text-chapter8", label: "字だけのプレイ: 第7話を終えた人が、第8話が開くのを待つ帯から始めて、第8話を終えるまで", states: ["after7"], play: true, do: [["textPlay", "chapter8"]] },
+  { id: "text-chapter9", label: "字だけのプレイ: 第8話を終えた人が、第9話が開くのを待つ帯から始めて、第9話を終えるまで", states: ["after8"], play: true, do: [["textPlay", "chapter9"]] },
   {
     id: "continue",
     label: "既存のプレイヤーのデータから続ける（帯と目的地が出て、次の手順へ進む）",
@@ -1136,6 +1153,7 @@ export const TUTORIAL = {
     "k77:receiveTrip": "place:busstop",
     "k77:trip2city": "place:busstop",
     "k77:dispatch2": "place:busstop",
+    "play:dispatch": "place:busstop",
     "reward:recipe:assassins-pasta": "place:kitchen",
     "k77:cook": "board:cook",
     "k77:eat": "tile:bag",
@@ -4324,11 +4342,11 @@ async function questCheck(t, stage) {
 
 /** 字のプレイの運転（A の3つの道と、美食家の料理の道） */
 export const TEXT_ROUTES = {
-  /* (1) 新しく始めた人が、第1話から第8話の終わりまで（PR では第4話の料理の手順まで。毎晩・手で起こしたときに第8話まで）。
+  /* (1) 新しく始めた人が、第1話から第9話の終わりまで（PR では第4話の料理の手順まで。毎晩・手で起こしたときに第9話まで）。
      第4話の終わりで美食家を選ぶ。島には本番と同じく名所が1つ建っている（状態 `isle1`。第6話で展望台で撮る） */
-  tutorial: { label: "チュートリアル第1話〜第8話の終わり（美食家を選ぶ）", goal: "c8", floor: "k77:n:cook:40", hobby: "美食家" },
+  tutorial: { label: "チュートリアル第1話〜第9話の終わり（美食家を選ぶ）", goal: "c9", floor: "k77:n:cook:40", hobby: "美食家" },
   /* (1') 同じ。第4話の終わりで名所写真家を選ぶ（第5話で展望台で撮り、第6話で美食家の章の始まりのスフラキを受け取る。VS-14・VS-14-1） */
-  "tutorial-photo": { label: "チュートリアル第1話〜第8話の終わり（名所写真家を選ぶ）", goal: "c8", floor: "k77:n:cook:40", hobby: "名所写真家" },
+  "tutorial-photo": { label: "チュートリアル第1話〜第9話の終わり（名所写真家を選ぶ）", goal: "c9", floor: "k77:n:cook:40", hobby: "名所写真家" },
   /* (1'') 名所が1つも建っていない島で、名所写真家の撮る手順に来た人。撮る手順は名所が建つまで進まない（VS-14。U-11 のご回答 C）ので、
      帯の補足に、なぜ進まないかと進みの見どころが出れば合格（帯の字だけで「待つ」と分かる） */
   "photo-wait": { label: "名所が建っていない島で、撮る手順の待ちの補足が出るまで", waitHint: /名所を建てています.*建つと撮れます/ },
@@ -4346,6 +4364,8 @@ export const TEXT_ROUTES = {
   /* (6) 第7話を終えて第8話を待つ人（VS-3・VS-27）。待ちの帯の補足のとおりに帯を押すとデイリー依頼の画面が開き（`daily`）、1つ終えると
      島民レベルが届いて第8話が始まる。場面ごと（板の字が替わるたび）に撮る（`shots`） */
   chapter8: { label: "第7話を終えて、第8話が開くのを待つところから、第8話の終わりまで", goal: "c8", daily: true, shots: true },
+  /* (7) 第8話を終えて第9話を待つ人（VS-27）。(6) と同じ */
+  chapter9: { label: "第8話を終えて、第9話が開くのを待つところから、第9話の終わりまで", goal: "c9", daily: true, shots: true },
 };
 
 /**

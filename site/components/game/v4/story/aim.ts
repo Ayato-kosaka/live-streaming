@@ -127,6 +127,7 @@ export const CHAPTER_STEPS: Readonly<Record<string, readonly string[]>> = {
     "wear:pet", "talk:bird.c7end",
   ],
   c8: ["talk:bird.c8", "go:tower", "play:photo", "talk:nextlevel.c8", "memory:c8", "talk:bird.c8end"],
+  c9: ["talk:takashi.c9", "play:dispatch", "talk:nextlevel.c9", "memory:c9", "talk:takashi.c9end"],
   "recipe:hottarakashi-bread": [
     "talk:fred.bread", "memory:bread1", "go:market", "own:flour:2", "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead",
     "wait:ferment", "tap:lid", "memory:bread2", "wait:rest", "tap:bake", "memory:bread3", "reward:recipe:hottarakashi-bread",
@@ -290,6 +291,7 @@ export const GUIDE_AT: Readonly<Record<string, string | null>> = {
   choose: null,
   /* 第8話から先の趣味の手順（`play:<行動>`。VS-27。口が行動から読む） */
   "play:photo": "tower",
+  "play:dispatch": "busstop",
 };
 
 /** 物が無いあいだに先にすること（`script.ts` の `LACK_STEPS`）の行き先 */

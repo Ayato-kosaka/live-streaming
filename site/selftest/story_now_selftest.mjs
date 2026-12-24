@@ -89,6 +89,7 @@ const CONTROLS = [
   ["dish-named", "dish", NOW, "if (named && recipes.some((r) => r.id === named)) return named;", ""],
   /* 旅の荷物・鍋の合図・空いたコンロを見ない、できたことを島で知らせない（待ちの案内） */
   ["wait-trip", "wait", NOW, "荷物が届くまで、${left}` } : null;", "荷物が届くまで、${left}` } && null : null;"],
+  ["wait-slots", "wait", NOW, "(v.travel?.trips?.length ?? 0) >= (v.travel?.slots ?? Infinity)", "false"],
   ["wait-call", "wait", NOW, ": r.play.next ? null : seen", ": seen"],
   ["wait-free", "wait", NOW, 'if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;', ""],
   ["wait-tell", "wait", "Isle4.tsx", "return tell(DISH_UP_LINE4)", "return"],
@@ -718,6 +719,12 @@ function check(m, text) {
     ok("wait", led(trip, out(9 * MIN, 3 * MIN)) === "c4:k77:lack:wait" && /3分/.test(why(trip, out(9 * MIN, 3 * MIN))), "荷物が届くまで、残り時間と「待つあいだ、島で拾う」を出さない");
     ok("wait", led(trip, out(3 * MIN), T + 3 * MIN) === "c4:k77:receiveTrip", "荷物が届いても、受け取りの手順に戻らない");
     ok("wait", led(trip, { travel: { cities: [], trips: [] } }) === "c4:k77:receiveTrip", "旅が出ていないのに待たせる");
+    /* 第9話の「旅に出る」（VS-27）: 荷物を待つ数がいっぱいなら乗り場へ行かせない。空きがある・届いた荷物があるなら乗り場のまま */
+    const go = storyAt("c9", "play:dispatch", ["c1", "c2", "c3", "c4", "c5g", "c6", "c7", "c8"]);
+    const slot = (slots, ...ends) => ({ travel: { ...out(...ends).travel, slots } });
+    ok("wait", led(go, slot(2, 9 * MIN, 3 * MIN)) === "c9:k77:lack:wait" && /3分/.test(why(go, slot(2, 9 * MIN, 3 * MIN))), "第9話の旅に出る手順で、荷物を待つ数がいっぱいなのに乗り場を指す");
+    ok("wait", led(go, slot(2, 9 * MIN)) === "c9:play:dispatch" && led(go, slot(2, 9 * MIN, 3 * MIN), T + 3 * MIN) === "c9:play:dispatch" && m.aimOf(m.bandStep(go), HERE0, go.done)?.route === "busstop",
+      "第9話の旅に出る手順で、出発できるのに乗り場を指さない");
     const pot = (o) => ({ play: { durMs: 60_000, clock: 20_000, next: null, done: false, ...o } });
     const cook = storyAt("c3", "k77:cook", ["c1", "c2"]);
     const many = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);

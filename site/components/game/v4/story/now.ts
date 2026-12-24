@@ -704,9 +704,9 @@ export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "n
 
 /**
  * 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities` と `trips`。`open` は持っていて、旅歩きのレベルも届いて
- * いる街。`trips` は待っている荷物）
+ * いる街。`trips` は待っている荷物・`slots` は同時に待てる数）
  */
-export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null };
+export type TravelNow = { cities: readonly { id: string; open: boolean }[]; slots?: number; trips?: readonly { ready: boolean; endsAt: number }[] | null };
 
 /**
  * **待っている旅の荷物のうち、いちばん早く届く時刻**（1つでも届いている・待っている荷物が無いなら null）。荷物の受け取りの手順で、
@@ -924,6 +924,11 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
       /* 荷物がまだ届かない: 乗り場へ行かせて待たせず、島で拾うを指す（拾ったものは、次の「売店で売る」と料理に使う） */
       const left = waitLeft(tripBack(v.travel, now), now);
       return left ? { step: "k77:lack:wait", why: `荷物が届くまで、${left}` } : null;
+    }
+    case "play:dispatch": {
+      /* 荷物を待つ数がいっぱいで、1つも届いていない: 乗り場へ行っても出発できないので、島で拾うを指す。届いていれば、乗り場で受け取って出発できる */
+      const rest = (v.travel?.trips?.length ?? 0) >= (v.travel?.slots ?? Infinity) ? waitLeft(tripBack(v.travel, now), now) : null;
+      return rest ? { step: "k77:lack:wait", why: `荷物が届くまで、${rest}` } : null;
     }
     case "k77:receiveEdit": {
       /* 編集がまだできない: 編集所の前で待たせない（旅の荷物と同じ） */
