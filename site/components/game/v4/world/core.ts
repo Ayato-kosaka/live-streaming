@@ -387,6 +387,7 @@ export function makeCore4(h: CoreHost4) {
   const locks = new Set<symbol>();
   const huds = new Set<symbol>();
   const dims = new Map<symbol, number>();
+  const play = new Set<symbol>();
   let dim = 1;
   /** 高い所からの眺めを出している口（主人公はその手前に立つ） */
   let high: { owner: symbol } | null = null;
@@ -645,6 +646,8 @@ export function makeCore4(h: CoreHost4) {
       dim(on) {
         if (on && !gone) dims.set(id, on === "off" ? 0 : DIM);
         else dims.delete(id);
+        if (on && on !== true && !gone) play.add(id);
+        else play.delete(id);
       },
       dispose() {
         if (gone) return;
@@ -660,6 +663,7 @@ export function makeCore4(h: CoreHost4) {
         locks.delete(id);
         huds.delete(id);
         dims.delete(id);
+        play.delete(id);
         if (move?.owner === id) endMove();
         if (shot?.owner === id && !shot.over) {
           shot.over = true;
@@ -686,6 +690,8 @@ export function makeCore4(h: CoreHost4) {
     shooting: () => !!shot,
     /** 物語の足あと・矢印の濃さ（1 がいつも） */
     dimmed: () => dim,
+    /** 台の前・選び口・見せ場（通りすがりの人が、主人公と台のあいだを隠さないようにする） */
+    playing: () => play.size > 0 || !!shot,
     destroy() {
       dead = true;
       endMove();

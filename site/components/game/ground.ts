@@ -2943,7 +2943,8 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       const y1 = Math.max(...bs.map((b) => b.y + b.h));
       const cx = all[0]?.x ?? (x0 + x1) / 2;
       const F = 56;
-      const n = Math.ceil((x1 - x0) / 2 / F) * 2 + 2;
+      /* 柄のまん中は広場に置くので、列は遠い側のはしまで足りる数にする（西の飲食店の通りまで石が届くように） */
+      const n = Math.ceil(Math.max(cx - x0, x1 - cx) / F) * 2 + 2;
       const within = (x: number, y: number) =>
         all.some((a) => ((x - a.x) / (a.rx + 8)) ** 2 + ((y - a.y) / (a.ry + 8)) ** 2 <= 1) ||
         lanes.some((p) => p.pts.slice(1).some((b, i) => segDist(x, y, p.pts[i], b) <= p.w / 2 + 8));

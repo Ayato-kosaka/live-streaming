@@ -640,8 +640,9 @@ const PATHS: PathDef[] = [
   /* 海沿いの大通りの南の歩道のふちがオリーブの林（浜の小道は置かない。大通りの南の歩道から揺する） */
 
   /* 公園の小道（砂利。川沿いの路地の続きで、島の外へ出る大通りから海沿いの大通りへ。あずまやの前を東西に） */
-  path("park-walk", "alley", "gravel", [[X_RIVER_LANE, Y_BLVD + W_AV / 2 - 4], [X_RIVER_LANE, Y_SEA - W_AV / 2 + 4]], W_ALLEY, "new"),
-  path("park-path", "alley", "gravel", [[PARK.x - 190, PARK.y + 80], [X_RIVER_LANE, PARK.y + 80]], 72, "new"),
+  path("park-walk", "alley", "gravel", [[X_RIVER_LANE, Y_BLVD + W_AV / 2 - 4], [X_RIVER_LANE, Y_SEA - W_AV / 2 + 4]], 76, "new"),
+  /* あずまやの前から、飲食店の通りへ入る道 */
+  path("park-path", "alley", "gravel", [[GAZEBO_X - 56, EATS_PARK_Y + 14], [1890, EATS_PARK_Y + 14]], 70, "new"),
   /* 小さな飲食店の前の細い道（広場の北東のふち・市場の通りの南の中庭・公園の小道の両わき。
      並べ方は旧市街の決まり〈前庭 0〜20・間 0〜30〉で、軒を寄せて並べる） */
   path("eats-ring", "lane", "cobble-ochre", [[3640, 1926], [3840, 1926]], W_LANE, "old"),
@@ -992,7 +993,6 @@ const DECOR_R4: Record<string, number> = {
   "market-stall-bakery-v4": 22,
   "eatery-bazaar": 0,
   "pergola-winter": 0,
-  "string-lights-warm": 0,
   "eatery-newtown": 0,
   "eatery-oldtown": 0,
   "errand-coach-v4": 0,
@@ -1066,12 +1066,10 @@ const EATERY_FRONT: PropDef[] = [
      左右 21 の外に置く */
   prop("eats-park", "eatery-oldtown", 1982, EATS_PARK_Y + 62),
   prop("eats-park", "eatery-newtown", 2259, EATS_PARK_Y + 62, true),
-  /* 通りの入口の門（公園の小道の北と南。くぐって入る）と、店の並びに渡した電球 */
+  /* 通りの入口の門（公園の小道の北と南。くぐって入る） */
   prop("eats-park", "pergola-winter", X_RIVER_LANE, 2552),
   prop("eats-park", "pergola-winter", X_RIVER_LANE, EATS_PARK_Y + 72),
-  prop("eats-park", "string-lights-warm", 1982, 2606),
-  prop("eats-park", "string-lights-warm", 2259, 2606, true),
-  prop("lamps", "lamp-gas-snow", 1886, EATS_PARK_Y + 42),
+  prop("lamps", "lamp-gas-snow", 1886, EATS_PARK_Y + 54),
   prop("lamps", "lamp-gas-snow", 2072, EATS_PARK_Y + 42),
   prop("lamps", "lamp-gas-snow", 2168, EATS_PARK_Y + 42),
   prop("lamps", "lamp-gas-snow", 2354, EATS_PARK_Y + 42),
@@ -1396,7 +1394,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   placed.push(prop("rest-oldtown", "rest-bench", restOld.x - 70, restOld.y + 6), prop("rest-oldtown", "rest-bench", restOld.x + 70, restOld.y + 6, true), prop("rest-oldtown", "courtyard-well", restOld.x, restOld.y - 34));
   const restRing = AREAS.find((a) => a.id === "rest-ring")!;
   placed.push(prop("rest-ring", "rest-bench", restRing.x - REST_RING_BENCH, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + REST_RING_BENCH, restRing.y + 6, true));
-  placed.push(prop("rest-newtown", "rest-bench", GAZEBO_X - 56, PARK.y + 44), prop("rest-newtown", "rest-bench", GAZEBO_X + 56, PARK.y + 44, true));
+  placed.push(prop("rest-newtown", "rest-bench", GAZEBO_X - 52, PARK.y + 86), prop("rest-newtown", "rest-bench", GAZEBO_X + 52, PARK.y + 86, true));
   /* 公園の木（赤い実の木。小道と面のふちを避ける） */
   for (const [dx, dy] of [[-268, -46], [-116, -66], [395, -40], [120, 130], [-70, 130]] as XY[]) {
     const x = PARK.x + dx;

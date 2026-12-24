@@ -57,7 +57,7 @@ export default function World4({ scene, away, ...rest }: { scene: Scene | null }
     base?.hud(!now.scene);
   }, [base, now.scene]);
   useEffect(() => {
-    base?.dim(now.scene ? false : now.pick ? "off" : now.air || now.stove);
+    base?.dim(now.scene ? false : now.pick ? "off" : now.stove ? "play" : now.air);
   }, [base, now.air, now.scene, now.pick, now.stove]);
   return (
     <div className="wd4" data-scene={now.scene ?? undefined} data-air={now.air ? "" : undefined}>

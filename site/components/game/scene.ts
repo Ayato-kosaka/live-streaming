@@ -3285,7 +3285,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function stepWalkers(dt: number) {
     const show = mode === "near" || !!tr;
     /* 遊び（コンロ・選び口・店の中）の最中は、通りすがりの人が主人公と台のあいだに入ったら、透かして通す */
-    const playing = !!core && (core.shooting() || core.dimmed() < 1);
+    const playing = !!core?.playing();
     for (const v of walkers.values()) {
       if (v.fig.texture === Texture.EMPTY) continue;
       v.box.visible = show;
