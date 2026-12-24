@@ -186,6 +186,8 @@ const FOLK_GAP_KEEPER = AVATAR_H * 1.5;
 const FOLK_MAKE_ROOM = 0.6;
 /** 話し終わった住人が、また歩き出すまでの間（秒。前の島の `hush` と同じ） */
 const FOLK_RESUME = 0.4;
+/** 決めるボタンの的になった住人が、話しかけられるのを待ってその場に残る長さ（秒。そばに立ったままの人のまわりに、いつまでも固まらない） */
+const FOLK_STAY = 20;
 /** 話し始めに、主人公の体1つ分の内から横へよける一歩の速さ（単位/秒。`BODY_GAP` ぶんを 0.4 秒ほどで） */
 const FOLK_ASIDE_SPEED = 120;
 /** 会話のあいだ、話す2人のまわりに空ける距離（体1つ半） */
@@ -5340,6 +5342,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       /* いま決めるボタンの的の住人（話そうとして主人公が近づいた人）は、空ける距離に縛らない */
       const free = f.keeper || f === folkNear;
+      /*
+       * 的の住人は、話しかけられるまでその場に残る（`FOLK_STAY` 秒まで）。前は縛りを外しただけで、次の行き先を選んで歩いて
+       * 行ってしまい、そばに立っても早い人で1秒、遅くても8秒で「話す」が消えた（記録 #432）。横へよける一歩は続ける
+       */
+      if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {
+        folkStay -= dt;
+        if (f.wait > 0) f.wait = Math.max(f.wait, FOLK_MAKE_ROOM);
+        else if (footDist(f.tx, f.ty, me.x, me.y) >= TALK_REACH) {
+          f.tx = f.x;
+          f.ty = f.y;
+        }
+      }
       if (f.wait > 0) {
         f.wait -= dt;
         f.body.y = 0;
@@ -5478,6 +5492,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   let focus: string | null = null;
   let folkNear: FolkV | null = null;
+  /** 的の住人が、話しかけられるのを待って残る残り（秒） */
+  let folkStay = 0;
   /** いちばん近い遊び場と、近さ ÷ その届く距離（1 未満なら届いている） */
   function nearestSpot(): { spot: string | null; ratio: number; led: boolean } {
     const all: SpotNear[] = [];
@@ -5515,6 +5531,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     if (f !== folkNear) {
       folkNear = f;
+      folkStay = f ? FOLK_STAY : 0;
       ev.onFolk(f ? { icon: f.icon } : null);
     }
   }
@@ -5591,6 +5608,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       talkF.body.rotation = 0;
       talkF.wait = FOLK_RESUME;
     }
+    /* 話し終えた人は、待たせずに歩かせる */
+    folkStay = 0;
     talkF = null;
     /* 話しているあいだ隠さなかった同じ人の住人を、話し終わったら隠す */
     showFolk();

@@ -1025,8 +1025,10 @@ node functions/selftest/api_trust_selftest.mjs
 Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
 （2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
 
-**公開のしかた**（決定の記録 0035）: `/tip` は直に開けば使える。**島の面・フッター・「Doneru で応援する」・サイトの地図からリンクせず、
-検索にも出さない**（`robots: noindex, nofollow`）。道をつなぐのは、Google の審査（#147）が通ってログインで警告が出なくなってから。
+**公開のしかた**（決定の記録 0035）: **つないだ（2026-12-24）。** Google の審査（#147）が通ったので、島の中から `/tip` へ入口を置き、
+検索にも出す（sitemap・`/all`・`llms.txt`）。入口は、表紙の「見にいく」（Doneru の行のすぐ下）・全部の面の足もと・
+「Doneru で応援する」と並ぶ所（`/friends` と北欧の旅の「応援する」）。カードの「もらいかた」（`/cards`）は、投げ銭のしかたの1つとして名前を言う。
+**Doneru の入口は消さず、並べて置く。** 入口が外れたら `site/selftest/tipdoor_selftest.mjs` が落ちる。
 PayPay は使わない（決定の記録 0077）。
 
 **配信エフェクト**（決定の記録 0036・0038）: エフェクトは**島の応援（通知の `id` の頭が `island-`）にだけ**出し、スパチャと Doneru には出さない。

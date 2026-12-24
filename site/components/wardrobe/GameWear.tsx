@@ -4,8 +4,7 @@
  * **島のくらしの入口**（メニューの「着せ替え」・持ち物の「手に持つ」。`slot4.ts` の `WearScreen4`）。
  *
  * 島の画面が持つくらしの答え（`view`）と口（`api`）をそのまま渡す。答えを映すのは島の画面（`Isle4.tsx` の `boardApi`）。
- * ログインしていなければ `view` は null で、板はあやとの姿と「ログインすると着せ替えができます」の1行だけになる
- * （遊びの中にはログインのボタンを置かない。ADR 0051 決定3）。キャラクターの棚は、チャンネルを結んだ人だけ読みに行く。
+ * ログインしていなければ `view` は null で、板はあやとの姿とログインの1押しだけになる。キャラクターの棚は、チャンネルを結んだ人だけ読みに行く。
  */
 
 import { useMemo } from "react";
@@ -19,12 +18,12 @@ import { useSelfRead } from "./useSelfChar";
 
 export default function GameWear({ view, item, api, close, self, selfWait }: WearScreenProps4) {
   const { user, me } = useAuth();
-  /* 撮影の台（`?v4mock=1`）は、ログインしていなくても島の画面が遊べる。板もそれに合わせる */
-  const mock = useMemo(() => onLocal() && new URLSearchParams(window.location.search).has("v4mock"), []);
+  /* 撮影の台（`?v4mock=1`）は、ログインしていなくても島の画面が遊べる。板もそれに合わせる（`guest` はログインしていない人） */
+  const mock = useMemo(() => (onLocal() ? new URLSearchParams(window.location.search).get("v4mock") : null), []);
   const read = useSelfRead();
   const shelfOn = !!read.me?.channel;
   const shelf = useMyShelf(shelfOn);
-  const who = mock || user ? "in" : user === undefined ? "wait" : "out";
+  const who = mock === "guest" ? "out" : mock !== null || user ? "in" : user === undefined ? "wait" : "out";
   return (
     <WearPanel
       who={who}
@@ -36,7 +35,6 @@ export default function GameWear({ view, item, api, close, self, selfWait }: Wea
       petFirst={wearPetFirst(view?.story)}
       name={me?.nickname || user?.name || null}
       onClose={close}
-      signIn={false}
       self={self ?? null}
       selfWait={!!selfWait}
       me={read.me}

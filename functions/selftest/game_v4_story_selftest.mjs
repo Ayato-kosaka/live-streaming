@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の物語（島民レベルの物語 第1話〜第8話・レシピの物語 ほったらかしパン）が、
+ * **島のくらし Ver.4 の物語（島民レベルの物語 第1話〜第9話・レシピの物語 ほったらかしパン）が、
  * 仕様（`docs/island-game-v4-story.md` VS-5・VS-6・VS-12〜VS-20・`island-game-v4.md` V-G01-3。
  * 決定の記録 0083）どおりか。**
  *
@@ -148,15 +148,17 @@ const WANT = {
   /* 第8話から先（VS-27）: 島民レベルで開く。趣味の行動は `play:`、最後は会話 */
   c8: [["c7"], "level", 5, ["talk:bird.c8", "go:tower", "play:photo", "talk:nextlevel.c8",
     "memory:c8", "talk:bird.c8end"]],
+  c9: [["c8"], "level", 5, ["talk:takashi.c9", "play:dispatch", "talk:nextlevel.c9",
+    "memory:c9", "talk:takashi.c9end"]],
   [BR]: [[], null, null, ["talk:fred.bread", "memory:bread1", "go:market", "own:flour:2",
     "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead", "wait:ferment", "tap:lid",
     "memory:bread2", "wait:rest", "tap:bake", "memory:bread3",
     "reward:recipe:hottarakashi-bread"]],
 };
 /** メインの章（第5話は2通り） */
-const MAIN = ["c1", "c2", "c3", "c4", "c5g", "c5p", "c6", "c7", "c8"];
+const MAIN = ["c1", "c2", "c3", "c4", "c5g", "c5p", "c6", "c7", "c8", "c9"];
 /** 第8話から先の、開く島民レベルと報酬（表3-1-2。見張りが別に持つ） */
-const GATE = {c8: {level: 6, xp: 100, coins: 200}};
+const GATE = {c8: {level: 6, xp: 100, coins: 200}, c9: {level: 7, xp: 100, coins: 200}};
 /** 待ち時間（VS-20: 発酵8時間・二度目2時間） */
 const WAIT = {ferment: 8 * H, rest: 2 * H};
 /** 水の量の3択（表4-1。500ml のペットボトルでコップ1杯と3分の1） */
@@ -333,7 +335,7 @@ function play(env, o = {}) {
       send(id);
     }
   };
-  const order = ["c1", "c2", "c3", BR, "c4", pick === "gourmet" ? "c5g" : "c5p", "c6", "c7", "c8"]
+  const order = ["c1", "c2", "c3", BR, "c4", pick === "gourmet" ? "c5g" : "c5p", "c6", "c7", "c8", "c9"]
     .filter((id) => id !== BR || o.bread !== false);
   for (const id of order) {
     if (o.stop === id) break;
@@ -438,7 +440,7 @@ add("ST-1 章の骨組みは取り決めのとおり（章・先の章・段の�
   /* パンと同時に進む章（第4話〜第7話）と、同じ手順の id を持たない（どちらの手順か決まる）。
      着く手順（go:）だけは同じ場所なので、両方を同じ書き込みで済ませる（ST-21） */
   const bread = new Set(WANT[BR][3]);
-  for (const id of ["c4", "c5g", "c5p", "c6", "c7", "c8"]) {
+  for (const id of ["c4", "c5g", "c5p", "c6", "c7", "c8", "c9"]) {
     const dup = WANT[id][3].filter((st) => bread.has(st) && !st.startsWith("go:"));
     need(!dup.length, `${id} とパンが同じ手順を持つ: ${dup}`);
   }
@@ -474,7 +476,7 @@ add("ST-2 K-77 の19行（ev）は、第1話〜第7話にちょうど1回ずつ�
   return true;
 });
 
-add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・袋・スタミナ・導入クエスト・デイリーを動かさない（報酬の手順はレシピと、第3話のパスタに添える食材だけ。ST-12。第8話から先の話を終えた書き込みは K-82 の報酬だけ）。第1話〜第8話とパンを通すと、K-77 の19手順が全部終わる（VS-12・VS-19）", (env) => {
+add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・袋・スタミナ・導入クエスト・デイリーを動かさない（報酬の手順はレシピと、第3話のパスタに添える食材だけ。ST-12。第8話から先の話を終えた書き込みは K-82 の報酬だけ）。第1話〜第9話とパンを通すと、K-77 の19手順が全部終わる（VS-12・VS-19）", (env) => {
   let n = 0;
   const check = (pre, r, id) => {
     n++;
@@ -518,7 +520,7 @@ add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・�
     const v = view(env, s);
     const five = pick === "gourmet" ? "c5g" : "c5p";
     need(v.chapter === null && v.step === null && !v.open.length, `${pick}: 最後の話のあとも章が残る`);
-    need(same(v.done, ["c1", "c2", "c3", "c4", five, "c6", "c7", "c8", BR]), `${pick}: 終えた章が違う: ${v.done}`);
+    need(same(v.done, ["c1", "c2", "c3", "c4", five, "c6", "c7", "c8", "c9", BR]), `${pick}: 終えた章が違う: ${v.done}`);
     const unsealed = v.done.filter((ch) => typeof s.story.done[ch] !== "number");
     need(!unsealed.length, `${pick}: 章を終えた記録が無い: ${unsealed}`);
   }
@@ -1113,9 +1115,45 @@ add("ST-24 第8話は、第7話を終えて島民レベル6に届くまで始ま
   need(!twice.ok && twice.s.residentXp === r.s.residentXp, "報酬が2度入った");
   const more = drive(env, r.s, [ev("photo"), step("talk:fred.bread")]);
   need(more.residentXp === r.s.residentXp && more.coins === r.s.coins, "終えたあとの操作で報酬が入った");
-  need(view(env, more).chapter === null, "第8話を終えても章が残る");
+  v = view(env, more);
+  need(v.chapter === "c9" && !v.ready && v.step === null && v.level === GATE.c9.level, `第8話を終えたあとに、第9話を待っていない: ${JSON.stringify(v.chapter)}`);
     return true;
   });
+
+add("ST-27 第9話は、第8話を終えて島民レベル7に届くまで始まらず、第8話まで終えていた人の記録がそのまま続きになる。旅の手順（play:dispatch）は、来たあとの出発だけで進み、画面からは送れない。終えると島民経験値100・コイン200が1度だけ入る（VS-27・K-82）", (env) => {
+  const head = env.lv.levelFloor(GATE.c9.level);
+  /* 第9話が無かったころに第8話まで終えた人（待つ章は出ていなかった）。書類の形は変わっていない */
+  let s = play(env, {stop: "c9", bread: false}).s;
+  s = drive(env, s, [ev("dispatch"), ev("dispatch")]);
+  let v = view(env, s);
+  need(s.residentXp < head, "見本の前提: 第8話を終えた時点でレベル7に届いている");
+  need(v.chapter === "c9" && !v.ready && v.step === null && v.level === 7 && v.left === head - s.residentXp,
+    `第9話の待ちが違う: ${JSON.stringify({...v, done: undefined})}`);
+  need(v.done.includes("c8"), `終えた第8話が消えた: ${v.done}`);
+  const early = act(env, s, step("talk:takashi.c9"));
+  need(!early.ok && early.why === "not-now", "島民レベルが届く前に第9話を進めた");
+  env.lv.gainResident(s, head - s.residentXp);
+  v = view(env, s);
+  need(v.ready && v.step.step === "talk:takashi.c9", `レベル7で始まらない: ${JSON.stringify(v.step)}`);
+  /* 手順に来る前に出発した分は数えない。ほかの趣味の行動でも進まない */
+  s = drive(env, s, [ev("dispatch"), step("talk:takashi.c9")]);
+  need(view(env, s).step.step === "play:dispatch", "来る前の出発で、旅の手順が済んだ");
+  need(env.en.parseAct4({op: newOp(), ...step("play:dispatch")}, env.reg) === null, "旅の手順を画面から送れる");
+  s = drive(env, s, [ev("photo")]);
+  need(view(env, s).step.step === "play:dispatch", "ほかの趣味の行動で、旅の手順が済んだ");
+  s = drive(env, s, [ev("dispatch")]);
+  need(view(env, s).step.step === "talk:nextlevel.c9", "出発しても、旅の手順が済まない");
+  s = drive(env, s, [step("talk:nextlevel.c9"), step("memory:c9")]);
+  const r = act(env, s, step("talk:takashi.c9end"));
+  need(r.ok && r.s.residentXp === s.residentXp + GATE.c9.xp && r.s.coins === s.coins + GATE.c9.coins &&
+    same(r.got.progress.chapter, {id: "c9", xp: GATE.c9.xp, coins: GATE.c9.coins}), `話を終えた報酬が違う: ${JSON.stringify(r.got)}`);
+  const twice = act(env, r.s, step("talk:takashi.c9end"));
+  need(!twice.ok && twice.s.residentXp === r.s.residentXp && twice.s.coins === r.s.coins, "報酬が2度入った");
+  const more = drive(env, r.s, [ev("dispatch")]);
+  need(more.residentXp === r.s.residentXp && more.coins === r.s.coins, "終えたあとの出発で報酬が入った");
+  need(view(env, more).chapter === null, "第9話を終えても章が残る");
+  return true;
+});
 
 add("ST-left 買った中身の物語は、終えるまでに残っている手順の数（いまの手順を含む）を返す。最後の手順で1。メインの章には付けない", (env) => {
   const steps = env.it.itemSteps4(BR);
@@ -1242,10 +1280,10 @@ const breaks = {
       "    mark(s, ch, step, now);\n    (0, level_1.gainResident)(s, 10);\n"),
     /* 仕組みを教える手順（開く・着せ替え）も、物語の外が動いたと見る。物語で島民経験値が増えると、料理の回数を終えた
        時点で選ぶ段に届き、選ぶ手順が島民レベルを待たなくなる（ST-6。決定の記録 0102） */
-    red: ["ST-3", "ST-6", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24"]},
+    red: ["ST-3", "ST-6", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24", "ST-27"]},
   "st-coins": {why: "物語の手順を記録するたびにコインを付ける",
     patches: B("game/v4/story", "    mark(s, ch, step, now);\n", "    mark(s, ch, step, now);\n    s.coins += 5;\n"),
-    red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24"]},
+    red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24", "ST-27"]},
   "st-events": {why: "物語の操作が行動を出す",
     patches: B("game/v4/parts/story", "return { ok: true, got: { story: r }, sealed: r.sealed };",
       "return { ok: true, got: { story: r }, sealed: r.sealed, events: [\"sellShop\"] };"),
@@ -1259,14 +1297,14 @@ const breaks = {
     red: ["ST-22"]},
   "st-need": {why: "段の趣味を見ずに、前の章を終えたら始める",
     patches: B("game/v4/story", "return before && needMet(s, ch);", "return before;"),
-    red: ["ST-4", "ST-24"]},
+    red: ["ST-4", "ST-24", "ST-27"]},
   "st-play": {why: "趣味の手順（play:）を、来る前にした行動でも済ませる",
     patches: B("game/v4/story", "const hit = openChapters(s).filter((ch) => stepNow(s, ch) === step);",
       "const hit = openChapters(s).filter((ch) => ch.steps.includes(step) && !stepDone(s, ch, step));"),
-    red: ["ST-24"]},
+    red: ["ST-24", "ST-27"]},
   "st-gift": {why: "話を終えた報酬を付けない",
     patches: B("game/v4/parts/story", "sealed: r.sealed", "sealed: []"),
-    red: ["ST-3", "ST-24"]},
+    red: ["ST-3", "ST-24", "ST-27"]},
   "st-after": {why: "並ぶのを待つ物語の条件（ほったらかしパンは第3話のあと）を見ず、いつでもレシピ屋で買える",
     patches: B("game/v4/items", "return !after || itemTime4(s, after, after) !== null;", "return true;"),
     red: ["ST-4"]},
@@ -1280,12 +1318,12 @@ const breaks = {
     patches: B("game/v4/story", "const out = { chapter: ch.id, step: st, until: waitUntil(s, ch) };",
       "const out = { chapter: ch.id, step: ch.steps[0], until: waitUntil(s, ch) };"),
     red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15", "ST-16", "ST-17", "ST-18", "ST-19",
-      "ST-21", "ST-22", "ST-23", "ST-24", "ST-left"]},
+      "ST-21", "ST-22", "ST-23", "ST-24", "ST-27", "ST-left"]},
   "st-seen": {why: "K-77 の手順を、経験値の入る順（intro.done）で済ませる",
     patches: B("game/v4/story", "return row ? (0, level_1.stepProgress)(s, row) : null;",
       "return row ? { n: s.intro.done[ev] === undefined ? 0 : 1, need: 1 } : null;"),
     red: ["ST-3", "ST-4", "ST-6", "ST-14", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-21", "ST-22", "ST-23",
-      "ST-24", "ST-25"]},
+      "ST-24", "ST-27", "ST-25"]},
   "st-wait": {why: "待ちの締め切りを見ない",
     patches: B("game/v4/story", "if (at === null || now < at)", "if (at === null)"),
     red: ["ST-7"]},
@@ -1324,11 +1362,11 @@ const breaks = {
     patches: B("game/v4/story", "return `${ch.id}:${step}`;", "return step;"),
     /* パンの市場が第4話の記録で済み、パンを通す見本が途中で断られる（第4話の市場も、パンの記録で済む） */
     red: ["ST-3", "ST-4", "ST-5", "ST-7", "ST-10", "ST-11", "ST-14", "ST-17", "ST-19", "ST-20", "ST-21", "ST-22",
-      "ST-23", "ST-24", "ST-25"]},
+      "ST-23", "ST-24", "ST-27", "ST-25"]},
   "st-seal": {why: "章を終えた記録を書かない（手順から見て終えたかだけで読む形に戻す）",
     patches: B("game/v4/story", "const sealed = sealChapters(s, now);", "const sealed = [];"),
     // パンが並ぶのは第3話を終えた記録を見てから（決定の記録 0092）なので、ST-4 も赤くなる
-    red: ["ST-3", "ST-4", "ST-16", "ST-23", "ST-24"]},
+    red: ["ST-3", "ST-4", "ST-16", "ST-23", "ST-24", "ST-27"]},
   "st-sealread": {why: "章を終えた記録を読まず、いまの手順が無いかだけで終えたかを決める",
     patches: B("game/v4/story", "return sealedAt(s, ch) !== null || stepNow(s, ch) === null;",
       "return stepNow(s, ch) === null;"),
@@ -1368,7 +1406,7 @@ const breaks = {
   "st-k77count": {why: "回数の条件の手順を、id の字のとおりの K-77 の行でしか引かない（回数を K-77 から読まない）",
     patches: B("game/v4/story", "(m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined)", "undefined"),
     /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:10）が済まなくなり、第4話より先を通す確かめが全部止まる */
-    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22", "ST-23", "ST-24", "ST-25"]},
+    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22", "ST-23", "ST-24", "ST-27", "ST-25"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",
       "shape_1.NAMES.players"),
@@ -1398,7 +1436,7 @@ for (const c of checks) {
 }
 
 await runAll({
-  title: "島のくらし Ver.4 の物語（第1話〜第8話・ほったらかしパン）",
+  title: "島のくらし Ver.4 の物語（第1話〜第9話・ほったらかしパン）",
   checks,
   breaks,
   envOf,

@@ -14,6 +14,7 @@ import { PLAY_LEAD } from "@/content/play";
 import { DAY_PAGES, NORDIC_GUIDE_HREF, cityName, dayHref } from "@/content/nordic";
 import { RECIPES, kindLabel } from "@/content/recipes";
 import { STREAM_TYPES } from "@/content/streamTypes";
+import { TIP_LEAD, TIP_NAME } from "@/content/tip";
 import { listedPages, pageAt, type Page } from "@/lib/pages";
 
 /**
@@ -108,6 +109,8 @@ const SINGLE: Record<string, Line> = {
     note: PLAY_LEAD,
     q: q("島のくらし play ゲーム game あそぶ 遊ぶ 遊び方 料理 図鑑 おつかい 小鳥 かまど 市場 建物 バルカン"),
   },
+  /* 島の投げ銭。「投げ銭」「スパチャ」で探す人がここへ着くようにする（面の題には「投げ銭」の字が無い） */
+  "/tip": { note: TIP_LEAD.join(""), q: q(TIP_NAME, "tip 投げ銭 応援 スパチャ スーパーチャット doneru ドネル ドネ カード apple pay google pay") },
 };
 
 /** 街の探し言葉。**人が書く字**（面の中身の見どころ・食べもの）。無い街は名前と slug だけで引く */
@@ -359,7 +362,7 @@ export const SHELVES: Shelf[] = [
     id: "misc",
     title: "そのほか",
     /* 入口を持たない面（表紙と、建物の外。種類の表の「表紙」「建物の外」） */
-    note: "島そのものと、部品の見本",
+    note: "島そのものと、応援所と、部品の見本",
     items: ON_SHELF.filter((p) => !PLACES.some((d) => d.label === entranceOf(p.path))).map(destOf),
   },
 ];

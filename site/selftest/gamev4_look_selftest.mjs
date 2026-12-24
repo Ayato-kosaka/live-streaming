@@ -23,7 +23,7 @@
  *             「ほかの島」（`.gi-atlas`。/island へ）にする（G-129・記録 #362）。前は HUD を全景でも描き、道具の層（z 7）の
  *             メニューのボタンが枠の「ほかの島」（z 4）の上に重なって覆っていた（オーナー 2026-12-18）
  *  6. guest   ログインしていない人がメニューを開くと、頭の下にログインの入口が1つ出る（島のほかのログインと同じ字・流れ・
- *             押す前の一言 `SignInWarn`。オーナー 2026-12-18「メニューを開くとログインが表示されてたら嬉しい」）
+ *             押す前の一言 `SignInNote`。オーナー 2026-12-18「メニューを開くとログインが表示されてたら嬉しい」）
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 読むのは字だけ（組み立てない）。型は `npx tsc --noEmit` が見る。
@@ -48,6 +48,8 @@ const FILES = {
   frame: join(SITE, "app", "css", "gameisle.css"),
   live: join(SITE, "components", "game", "GameLive.tsx"),
   menu: join(SITE, "components", "game", "v4", "Menu4.tsx"),
+  go: join(SITE, "components", "game", "v4", "ui", "SignInGo4.tsx"),
+  wear: join(SITE, "components", "wardrobe", "WearPanel.tsx"),
   spec: join(SITE, "..", "docs", "island-game-v4-screens.md"),
 };
 for (const [k, p] of Object.entries(FILES)) {
@@ -90,7 +92,9 @@ const BREAKS = [
   ["atlasnear", "far", "frame", '.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),', '.gi-frame :is(.gi-doors, .gi-walk, .gi-atlas),'],
   ["noguest", "guest", "isle", "        signedOut={signedOut}\n", ""],
   ["guestload", "guest", "isle", "const signedOut = guestMock || (!mock && auth.user === null);", "const signedOut = guestMock || !auth.user;"],
-  ["nowarn", "guest", "menu", "      <SignInWarn />\n", ""],
+  ["nonote", "guest", "go", "      <SignInNote />\n", ""],
+  ["nosheetgo", "guest", "isle", "                <SignInGo4 />\n", ""],
+  ["noweargo", "guest", "wear", "      <SignInGo4 />\n", ""],
 ];
 const LEGS = ["corner", "plots", "gain", "folk", "far", "guest"];
 
@@ -195,9 +199,14 @@ function check(src, hud) {
     if (!isle.includes("signedOut={signedOut}")) return "島の画面が、ログインしていない人をメニューに渡さない";
     if (!menu.includes("{signedOut ? <MenuSignIn4 /> : null}")) return "メニューが、ログインしていない人にログインの入口を出さない";
     const box = menu.slice(menu.indexOf("function MenuSignIn4("));
-    if (!box.includes("<SignInWarn />")) return "メニューのログインが、押す前の一言（SignInWarn）を出さない（島のほかのログインと揃わない）";
-    if (!box.includes("onClick={() => void signIn()}") || !box.includes('"YouTubeでログイン"')) return "メニューのログインが、島のほかのログインと同じ字・流れでない";
-    if (!box.includes("void readySignIn()")) return "メニューのログインが、ログインの一式を先に取っておかない（iPhone がポップアップを塞ぐ）";
+    if (!box.includes("<SignInGo4 />")) return "メニューが、ログインの1押し（SignInGo4）を出さない";
+    const ask = isle.slice(isle.indexOf('sheet.kind === "signin" && ('));
+    if (!ask.slice(0, 900).includes("<SignInGo4 />")) return "遊びの場所を押した1枚が、その場でログインできない（決定の記録 0128）";
+    if (!bare(src.wear).includes("<SignInGo4 />")) return "着せ替えが、ログインしていない人にログインの1押しを出さない";
+    const go = bare(src.go);
+    if (!go.includes("<SignInNote />")) return "ログインの1押しが、押す前の一言（SignInNote）を出さない（島のほかのログインと揃わない）";
+    if (!go.includes("onClick={() => void signIn()}") || !go.includes('"YouTubeでログイン"')) return "メニューのログインが、島のほかのログインと同じ字・流れでない";
+    if (!go.includes("void readySignIn()")) return "メニューのログインが、ログインの一式を先に取っておかない（iPhone がポップアップを塞ぐ）";
     return true;
   })();
   return out;
