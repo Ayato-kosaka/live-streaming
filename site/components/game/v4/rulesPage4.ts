@@ -37,11 +37,13 @@ export type Cell4 =
   | { item: Item4; sub?: string }
   | { items: Item4[] }
   | { features: Feature4[] };
-/** 欄の見出し（`u` は単位。`left` は左寄せの欄） */
-export type Col4 = { t: string; u?: string; left?: boolean };
+/** 欄の見出し（`u` は単位。`left` は左寄せの欄。`line` は折らずに1行で出す欄） */
+export type Col4 = { t: string; u?: string; left?: boolean; line?: boolean };
 export type Table4 = {
   id: string;
   title: string;
+  /** 近道に出す短い名前（無ければ見出しから「の一覧」を取った字） */
+  short?: string;
   /** 表の前の1〜2文 */
   note?: string;
   cols: Col4[];
@@ -52,13 +54,19 @@ export type Table4 = {
   fold?: boolean;
   /** はじめに出す行の数（長い一覧だけ。残りは押すと出る） */
   first?: number;
+  /** 「決まり → 値」の表（1列目は文、2列目が答え） */
+  facts?: true;
+  /** 品の一覧（早見表の下の近道に、確率の表と並べて出す） */
+  list?: true;
 };
 /** 目立たせる1枚（いま動いているか など） */
 export type State4 = { t: string; on: boolean; why: string };
 export type Chapter4 = { id: string; title: string; claim: string; states: State4[]; tables: Table4[] };
-/** 早見表の1行 */
-export type Quick4 = { t: string; v: string; to: string };
-export type Page4 = { quick: Quick4[]; chapters: Chapter4[]; loose: Loose4[]; slips: string[] };
+/** 早見表の1行（`to` は飛ぶ先の表。`off` は、いま止めているもの） */
+export type Quick4 = { t: string; v: string; to: string; off?: boolean };
+/** 表への近道のまとまり1つ */
+export type Jump4 = { t: string; to: { id: string; t: string }[] };
+export type Page4 = { quick: Quick4[]; jumps: Jump4[]; chapters: Chapter4[]; loose: Loose4[]; slips: string[] };
 
 /* ============================================================ 言葉 */
 
@@ -76,9 +84,12 @@ const SLOT: Readonly<Record<string, string>> = { tripSlot: "旅の枠", stove: "
 /** 知らない鍵は、そのまま出さずに目に付く字にする（自己テストが落ちる） */
 const say = (map: Readonly<Record<string, string>>, key: string): string => map[key] ?? "（名前がまだ無い）";
 
-const num = (n: number) => n.toLocaleString("ja-JP", { maximumFractionDigits: 2 });
-/** 割合の字（端数があれば小数1けた。小さい割合だけ2けた） */
-export const pct4 = (p: number, digits = 1): string => `${(p * 100).toLocaleString("ja-JP", { maximumFractionDigits: digits })}%`;
+const NUM = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 2 });
+const PCT = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 1 });
+const FINE = new Intl.NumberFormat("ja-JP", { maximumFractionDigits: 3 });
+const num = (n: number) => NUM.format(n);
+/** 割合の字（端数があれば小数1けた。合計が合わないときだけ、`fine` でこまかく出す） */
+export const pct4 = (p: number, fine = false): string => `${(fine ? FINE : PCT).format(p * 100)}%`;
 /** 秒を「8時間」「3分43秒」の字に */
 export function time4(sec: number): string {
   const s = Math.round(sec * 100) / 100;
@@ -95,7 +106,7 @@ const L = (t: string): Col4 => ({ t, left: true });
 const R = (t: string, u?: string): Col4 => ({ t, u });
 /** 「決まり → 値」の2列の表 */
 const facts = (id: string, title: string, rows: [string, Cell4][], more: { note?: string; fold?: boolean } = {}): Table4 =>
-  ({ id, title, ...more, cols: [L("決まり"), R("値")], rows: rows.map(([t, v]) => [t, v]) });
+  ({ id, title, ...more, facts: true, cols: [L("決まり"), R("値")], rows: rows.map(([t, v]) => [t, v]) });
 
 type Nums = Readonly<Record<string, number>>;
 
@@ -145,15 +156,15 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
         [lv(at), dots(opensAt(at)), { features: b.features.filter((f) => stageLv[f.stage] === at).map((f) => f.id) }]),
     },
     facts("daily", "デイリーの報酬", [
-      ["1日の件数", { n: count, u: "件" }],
+      ["1日の件数", { n: count, u: "件まで" }],
       ["1件の島民経験値", { n: pay.xp }],
       ["1件のコイン", { n: pay.coins, u: "コイン" }],
-      ["ぜんぶ終えたときの島民経験値", { n: pay.xp * count }],
-      ["ぜんぶ終えたときのコイン", { n: pay.coins * count, u: "コイン" }],
+      [`${num(count)}件そろった日に、ぜんぶ終えたときの島民経験値`, { n: pay.xp * count }],
+      [`${num(count)}件そろった日に、ぜんぶ終えたときのコイン`, { n: pay.coins * count, u: "コイン" }],
       ["新しくなる時刻（日本時間）", { n: v<Nums>("K-76").hourJst, u: "時" }],
       ["1件にかかる時間の上限", { sec: daily.maxMin * 60 }],
       ["1日分にかかる時間の上限", { sec: daily.totalMaxMin * 60 }],
-    ]),
+    ], { note: "できる遊びが少ないうちは、件数が減ります。時間の上限を超える依頼は、回数を減らすか、軽い依頼に替わります。" }),
     {
       id: "daily-kinds", title: "デイリーで頼まれること",
       cols: [L("頼まれること"), R("少ない日", "回"), R("多い日", "回")],
@@ -204,6 +215,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     {
       id: "plots", title: "名所が建つまでの量", first: 8,
       note: `上から順に建ちます。量は、遊び1回を1点として数えた、島の1人あたりの点です。${side ? `同時に${side.parallel}軒まで進みます。` : "前の名所が建つと、次が始まります。"}`,
+      list: true,
       cols: [L("名所"), L("見た国"), R("1人あたりの量", "点"), ...(likes ? [L("よく進む遊び")] : [])],
       rows: b.landmarks.map((m) => [{ item: { t: m.name, pic: { k: "mark", id: m.id } } }, m.country, { n: m.need },
         ...(likes ? [{ items: m.likes.map((t) => ({ t })) }] : [])]),
@@ -211,7 +223,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     {
       id: "points", title: "名所に入る点（遊び1回）",
       note: side ? `その名所の「よく進む遊び」なら、${num(side.like)}倍入ります。` : undefined,
-      cols: [L("遊び"), R("入る点", "点")],
+      cols: [L("遊び"), R("入る点")],
       rows: Object.entries(b.weights).map(([t, x]) => [say(PLAY, t), { n: x }]),
     },
     {
@@ -235,23 +247,27 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const perPoint = v<Nums>("K-13").secPerPoint;
   const restPoint = v<Nums>("K-75").secPerPoint;
   const maxOf = n("K-11");
-  const spotTable = (kind: "pick" | "shake", id: string, title: string): Table4 => {
+  const spotTable = (kind: "pick" | "shake", id: string, title: string, short: string): Table4 => {
+    const verbs = new Set(b.gather.filter((g) => g.kind === kind).map((g) => g.verb)).size;
     const rows = b.gather.filter((g) => g.kind === kind);
-    const all = rows.reduce((a, g) => a + g.spots, 0);
-    return { id, title, sum: "cols", cols: [L("食材"), R("出やすさ"), R("場所の数", "か所"), L("採り方")],
-      rows: rows.map((g) => [{ item: { t: g.name, pic: { k: "food", id: g.food } } }, { p: g.spots / all }, { n: g.spots }, say(VERB, g.verb)]) };
+    const all = rows.reduce((a, g) => a + g.points, 0);
+    const places = rows.reduce((a, g) => a + g.spots, 0);
+    return { id, title, short, sum: "cols",
+      note: `${num(places)}か所のうち、同時に採れるのは${num(all)}か所です。出やすさは、その${num(all)}か所のうちの割合です。採ったあとも、同じ食材の場所にまた出ます。`,
+      cols: [L("食材"), R("出やすさ"), R("同時に採れる数", "か所"), R("場所の数", "か所")],
+      rows: rows.map((g) => [{ item: { t: g.name, pic: { k: "food", id: g.food } }, sub: verbs > 1 ? say(VERB, g.verb) : undefined }, { p: g.points / all }, { n: g.points }, { n: g.spots }]) };
   };
   const gather: Table4[] = [
     {
-      id: "foods", title: "食材の一覧", first: 8,
+      id: "foods", title: "食材の一覧", first: 8, list: true,
       note: "売店で売ると「売る値段」になり、買うと「買う値段」です。買う値段の無い食材は、売店に並びません。",
-      cols: [L("食材"), R("売る値段", "コイン"), R("買う値段", "コイン"), R("使う料理", "品"), L("手に入る所")],
+      cols: [L("食材"), R("売る値段", "コイン"), R("買う値段", "コイン"), R("使う料理", "品"), L("島で採る"), { ...L("旅で手に入る行き先"), line: true }],
       rows: b.foods.map((f) => [{ item: { t: f.name, pic: { k: "food", id: f.id } } },
         { n: f.sell }, f.buy === null ? null : { n: f.buy }, { n: f.dishes },
-        [...f.gather.map((g) => `島で${say(VERB, g.verb)}`), ...(f.cities.length ? [`旅（${dots(f.cities)}）`] : [])].join("／") || null]),
+        dots(f.gather.map((g) => say(VERB, g))) || null, dots(f.cities) || null]),
     },
-    spotTable("pick", "pick", "拾う場所の出やすさ"),
-    spotTable("shake", "shake", "揺する・掘る場所の出やすさ"),
+    spotTable("pick", "pick", "拾う食材の出やすさ", "拾う食材"),
+    spotTable("shake", "shake", "揺する・掘る食材の出やすさ", "揺する・掘る食材"),
     {
       id: "spots", title: "採れる場所の決まり",
       cols: [L("決まり"), R("拾う"), R("揺する・掘る")],
@@ -287,32 +303,32 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const deckFoods = [...new Map(b.cities.flatMap((c) => c.cards.map((x) => [x.id, x.name] as const)))];
   const travel: Table4[] = [
     {
-      id: "rides", title: "乗り物の一覧",
+      id: "rides", title: "乗り物の一覧", list: true,
       note: "旅歩きのレベルが上がると、持ち帰る食材が増えます（「趣味のレベルで良くなること」の表）。",
       cols: [L("乗り物"), R("使えるレベル"), R("届くまで"), R("食材", "つ"), R("コイン"), R("旅歩きの経験値")],
-      rows: b.rides.map((r) => [{ item: { t: r.name, pic: { k: "ride", id: r.id } } }, lv(r.level), { sec: r.min * 60 }, { n: r.items[0] }, { n: r.coins },
+      rows: b.rides.map((r) => [{ item: { t: r.name, pic: { k: "ride", id: r.id } } }, lv(r.level), { sec: r.min * 60 }, { n: r.items }, { n: r.coins },
         { n: v<Nums>("K-26")[r.id] }]),
     },
     {
-      id: "cities", title: "行き先の一覧",
+      id: "cities", title: "行き先の一覧", list: true,
       cols: [L("行き先"), R("行けるレベル"), R("値段", "コイン"), L("ここだけの食材")],
       rows: b.cities.map((c) => [{ item: { t: c.name }, sub: c.given ? `${c.given}でもらう` : undefined }, lv(c.level), c.price === null ? null : { n: c.price }, c.only]),
     },
     {
-      id: "rare-rate", title: "珍品が当たる確率（旅1回）", sum: "rows",
+      id: "rare-rate", title: "珍品が当たる確率（旅1回）", short: "珍品が当たる", sum: "rows",
       note: `アプリの「${spelieve}」を使うと、確率が${num(rareMult)}倍になります。その行き先の珍品がそろったら、もう当たりません。`,
       cols: [L("乗り物"), R("当たる"), R("当たらない")],
       rows: b.rides.flatMap((r) => ([["", 1], [`＋${spelieve}`, rareMult]] as const).map(([t, x]): Cell4[] =>
         [`${r.name}${t}`, { p: Math.min(1, rare[r.id] * x) }, { p: 1 - Math.min(1, rare[r.id] * x) }])),
     },
     {
-      id: "rares", title: "珍品の一覧",
+      id: "rares", title: "珍品の一覧", list: true,
       note: "まだ持っていない品が、上から順に当たります。",
       cols: [L("珍品"), L("行き先"), R("当たる順")],
       rows: b.cities.flatMap((c) => c.rares.map((x, i): Cell4[] => [{ item: { t: x.name, pic: { k: "rare", id: x.id } } }, c.name, { n: i + 1, u: "番目" }])),
     },
     {
-      id: "cards", title: "荷物に入る食材の出やすさ", sum: "cols", first: 8,
+      id: "cards", title: "荷物に入る食材の出やすさ", short: "旅の荷物の食材", sum: "cols", first: 8,
       cols: [L("食材"), ...b.cities.map((c) => R(c.name))],
       rows: deckFoods.map(([id, t]) => [{ item: { t, pic: { k: "food", id } } }, ...b.cities.map((c): Cell4 => {
         const x = c.cards.find((y) => y.id === id);
@@ -328,16 +344,18 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   /* ---------------------------------------- 6 料理 */
   const teach = v<Record<string, number>>("K-84");
   const net = v<Nums>("K-80");
+  /* はじめの「料理を◯回」の手順を終えるまで（回数は手順の字から取る） */
+  const learn = v<readonly { ev: string; label: string }[]>("K-77").find((s) => s.ev.startsWith("n:cook:"))?.label;
   const cook: Table4[] = [
     {
-      id: "recipes", title: "料理とレシピの一覧", first: 8,
+      id: "recipes", title: "料理とレシピの一覧", first: 8, list: true,
       note: "レシピは、クッキングのレベルと、材料が採れる行き先のレベルの両方に届くとレシピ屋に並びます。",
-      cols: [L("料理"), L("材料"), R("クッキング"), R("旅歩き"), R("レシピ", "コイン")],
+      cols: [L("料理"), R("クッキング", "要るレベル"), R("旅歩き", "要るレベル"), R("レシピ", "コイン"), { ...L("材料"), line: true }],
       rows: b.dishes.map((d) => [{ item: { t: d.name, pic: { k: "dish", id: d.id } }, sub: d.given ? `${d.given}でもらう` : d.after ? `${d.after}のあとに並ぶ` : undefined },
-        { items: d.uses.map((u) => ({ t: u.name, n: u.n, pic: { k: "food", id: u.id } })) }, lv(d.level), lv(d.travel), d.price === null ? null : { n: d.price }]),
+        lv(d.level), lv(d.travel), d.price === null ? null : { n: d.price }, { items: d.uses.map((u) => ({ t: u.name, n: u.n, pic: { k: "food", id: u.id } })) }]),
     },
     {
-      id: "dish-price", title: "料理の売値", first: 8,
+      id: "dish-price", title: "料理の売値", first: 8, list: true,
       note: `売店に売ったときの値段です。材料を売った値段の合計の${num(v<Nums>("K-56").factor)}倍に、星の倍率を掛けます。`,
       cols: [L("料理"), ...starCols("コイン")],
       rows: b.dishes.map((d) => [{ item: { t: d.name, pic: { k: "dish", id: d.id } } }, ...d.sell.map((x): Cell4 => ({ n: x }))]),
@@ -348,9 +366,9 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       rows: b.dishes.map((d) => [{ item: { t: d.name, pic: { k: "dish", id: d.id } } }, ...d.eat.map((x): Cell4 => ({ n: x })), d.pet ? "あげられる" : null]),
     },
     {
-      id: "cook-stars", title: "料理の星が出る確率", sum: "rows",
-      note: "上限より上の星が出たときは、上限の星になります。",
-      cols: [L("クッキング"), ...starCols()],
+      id: "cook-stars", title: "料理の星が出る確率", short: "料理の星", sum: "rows",
+      note: "レベルの上限より上の星は、上限の星に含めて数えています。",
+      cols: [{ ...L("クッキング"), u: "レベル" }, ...starCols()],
       rows: b.cookStars.map((d, i) => [lv(i + 1), ...d.map((p): Cell4 => ({ p }))]),
     },
     {
@@ -358,12 +376,14 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       cols: [L("レシピのレベル"), R("できるまで"), R("合図", "回")],
       rows: b.tiers.map((t) => [lv(t.level), { sec: t.sec }, { n: t.signals }]),
     },
-    facts("cook-more", "料理のこまかい決まり", [
-      ["覚えているあいだ、合図が出るまで", { sec: teach.signalSec }],
-      ["覚えているあいだ、次の品からの1品", { sec: teach.againSec }],
-      ...(teach.graceTimes === undefined ? [] : [["覚えているあいだ、合図を押せる時間", { n: teach.graceTimes, u: "倍" }] as [string, Cell4]]),
-      ["覚えているあいだ、材料をもらえるのは", { n: teach.treatEvery, u: "品ごと" }],
+    facts("cook-learn", "料理を覚えている途中の決まり", [
+      ["合図が出るまで", { sec: teach.signalSec }],
+      ["次の品からの、1品ができるまで", { sec: teach.againSec }],
+      ...(teach.graceTimes === undefined ? [] : [["合図を押せる時間", { n: teach.graceTimes, u: "倍" }] as [string, Cell4]]),
+      ["材料をもらえるのは", { n: teach.treatEvery, u: "品ごと" }],
       ["そのときもらえる材料", { n: teach.treatDishes, u: "品ぶん" }],
+    ], { fold: true, note: learn ? `料理を覚えている途中とは、はじめの手順の「${learn}」を終えるまでのことです。` : undefined }),
+    facts("cook-more", "料理のこまかい決まり", [
       ["島を離れたとき、合図の何秒前で待つか", { sec: net.holdMs / 1000 }],
       ["通信の遅れを待つ時間", { sec: net.netMs / 1000 }],
       ["合図が早く届いてもよい幅", { sec: net.earlyMs / 1000 }],
@@ -376,32 +396,30 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const k35 = v<{ perQuestion: string; starAt: readonly number[] }>("K-35");
   const seats = v<Nums>("K-15");
   const stock = v<Nums>("K-36");
-  const meetLv = [...new Set([...b.meals.map((m) => m.level), last(lvs)])].sort((x, y) => x - y);
   const gourmet: Table4[] = [
     {
-      id: "meals", title: "お店の料理の一覧", first: 8,
-      cols: [L("料理"), R("値段", "コイン"), R("出会えるレベル"), L("珍しさ"), L("街"), L("店")],
-      rows: b.meals.map((m) => [{ item: { t: m.name, pic: { k: "meal", id: m.id } }, sub: m.given ? `${m.given}でもらう` : undefined },
-        m.price === null ? null : { n: m.price }, lv(m.level), RARITY_NAME4[m.rarity], m.city, m.shop]),
+      id: "meals", title: "お店の料理の一覧", first: 8, list: true,
+      cols: [L("料理と街"), R("値段", "コイン"), R("出会えるレベル"), L("珍しさ"), L("店")],
+      rows: b.meals.map((m) => [{ item: { t: m.name, pic: { k: "meal", id: m.id } }, sub: m.given ? `${m.city}・${m.given}でもらう` : m.city },
+        m.price === null ? null : { n: m.price }, lv(m.level), RARITY_NAME4[m.rarity], m.shop]),
     },
-    ...b.streets.map((s): Table4 => {
-      const here = b.meals.filter((m) => m.street === s.id);
-      const w = (x: number, r: Rarity4) => b.meet[x - 1][r];
-      return {
-        id: `street-${s.id}`, title: `${s.name}の席に出る確率`, sum: "cols",
-        note: "この通りの料理を、ぜんぶ持っているときの確率です。",
-        cols: [L("料理"), ...meetLv.map((x) => R(`Lv${x}`))],
-        rows: here.map((m) => [{ item: { t: m.name, pic: { k: "meal", id: m.id } }, sub: RARITY_NAME4[m.rarity] }, ...meetLv.map((x): Cell4 => {
-          const sum = here.reduce((a, y) => a + w(x, y.rarity), 0);
-          return sum && w(x, m.rarity) ? { p: w(x, m.rarity) / sum } : null;
-        })]),
-      };
-    }),
+    ...b.streets.map((s): Table4 => ({
+      id: `street-${s.id}`, title: `${s.name}の席に出る確率`, short: `席の料理（${s.name.replace(/の通り$/, "")}）`, sum: "cols",
+      note: `美食家のレベルごとの、1席あたりの確率です。${num(seats.seatsPerStreet)}席のどちらかに出る確率は、この${num(seats.seatsPerStreet)}倍（上限は${pct4(1)}）です。`,
+      cols: [L("料理"), ...lvs.map((x) => R(`Lv${x}`))],
+      rows: b.meals.filter((m) => m.street === s.id).map((m) => [{ item: { t: m.name, pic: { k: "meal", id: m.id } }, sub: RARITY_NAME4[m.rarity] },
+        ...lvs.map((x): Cell4 => (b.meet[x - 1][m.id] ? { p: b.meet[x - 1][m.id] } : null))]),
+    })),
+    facts("seat-rule", "席に出る料理の決まり", [
+      ["上の確率になるのは", "通りの料理をぜんぶ持っていて、ぜんぶ食べたことがあるとき"],
+      ["同じ通りの席に、同じ料理は", "並ばない（出せる料理が1つだけのときは並ぶ）"],
+      ["まだ食べていない料理は", "空いた席に先に出る"],
+    ]),
     {
       id: "quiz-star", title: "クイズの点と星",
       note: `満点は${full}点です。レベルの上限より上の星は付きません。`,
-      cols: [L("星"), R("要る点", "点")],
-      rows: stars.map((s) => [`星${s}`, { n: k35.starAt[s - 1], u: "以上" }]),
+      cols: [L("星"), R("要る点")],
+      rows: stars.map((s) => [`星${s}`, { n: k35.starAt[s - 1], u: "点以上" }]),
     },
     facts("quiz", "クイズと席の決まり", [
       ["問題の数", { n: quiz.questions, u: "問" }],
@@ -435,17 +453,23 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     });
   };
   const shotTable = (id: string, title: string, times: number, note: string, fold = false): Table4 => ({
-    id, title, note, fold, sum: "rows", cols: [L("名所写真家"), R("ぶれた"), ...starCols()],
+    id, title, short: `写真の星（${num(times)}枚）`, note, fold, sum: "rows", cols: [{ ...L("名所写真家"), u: "レベル" }, R("ぶれた"), ...starCols()],
     rows: b.shots.map((s, i) => [lv(i + 1), ...best(s, times).map((p): Cell4 => ({ p }))]),
   });
   const photo: Table4[] = [
     {
-      id: "marks", title: "名所の一覧と、撮れる名所の出やすさ", sum: "cols", first: 8,
+      id: "photo-open", title: "名所を撮れるようになるまで",
+      cols: [L("順番"), L("すること")],
+      rows: ["島のみんなで、名所を建てる（島クエスト）", "建った名所の布を外す", "その名所の物語を終える", "名所写真家のレベルが、下の表の「撮れるレベル」に届く"]
+        .map((t, i) => [`${i + 1}つ目`, t]),
+    },
+    {
+      id: "marks", title: "名所の一覧と、撮れる名所の出やすさ", short: "撮れる名所", sum: "cols", first: 8, list: true,
       note: "出やすさは、名所がぜんぶ建って、ぜんぶ撮れるようになったときの確率です。",
       cols: [L("名所"), R("出やすさ"), R("撮れるレベル"), L("珍しさ")],
       rows: b.landmarks.map((m) => [{ item: { t: m.name, pic: { k: "mark", id: m.id } } }, { p: m.share }, lv(m.level), RARITY_NAME4[m.rarity]]),
     },
-    shotTable("shot-best", `${b.shotsPerTurn}枚撮って、いちばんよい1枚の星の確率`, b.shotsPerTurn, `1回の機会で${b.shotsPerTurn}枚撮り、いちばんよい1枚が残ります。`),
+    shotTable("shot-best", `${b.shotsPerTurn}枚撮って、いちばんよい1枚の星の確率`, b.shotsPerTurn, `1回の機会で${b.shotsPerTurn}枚撮り、いちばんよい1枚が残ります。レベルの上限より上の星は、上限の星に含めて数えています。`),
     shotTable("shot", "1枚の写真の星の確率", 1, "ふつうの腕前で押したときの確率です。", true),
     facts("photo-more", "撮影のこまかい決まり", [
       ["ためておける機会", { n: shoot.count, u: "回" }],
@@ -453,8 +477,8 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ["レベルが1つ上がるごとに撮れるようになる名所", { n: v<Nums>("K-39").unlockLvStep, u: "軒ずつ" }],
       ["新しい名所ほど出やすくなる割合", v<Nums>("K-39").newerWeightBonus ? { p: v<Nums>("K-39").newerWeightBonus } : "変わらない"],
       ["カメラの揺れの速さ（はじめ）", { n: cam.cameraSpeed, u: "倍" }],
-      ["レベルが1つ上がるごとに、揺れが遅くなる割合", { p: cam.cameraSlowPerLevel }],
-      ["いちばん遅いときの揺れの速さ", { p: tech.minRate }],
+      ["レベルが1つ上がるごとに、下がる揺れの速さ", { n: cam.cameraSpeed * cam.cameraSlowPerLevel, u: "倍ずつ" }],
+      ["揺れの速さの下限（これより遅くならない）", { n: cam.cameraSpeed * tech.minRate, u: "倍" }],
       ["撮れる確率の上限（1枚）", { p: tech.hitMax }],
       ["続けて押せない時間", { sec: tech.freezeMs / 1000 }],
       ["ふつうの腕前のずれ", { sec: tech.skillSdMs / 1000 }],
@@ -479,9 +503,11 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const care = v<{ intimacy: Nums; xp: Nums }>("K-49");
   const energy = v<Nums>("K-17");
   const belly = v<Nums>("K-72");
+  /** ご飯をあげられるおなか（1皿ぶんの空きが在るとき） */
+  const hungry = belly.max - belly.perDish;
   const pet: Table4[] = [
     {
-      id: "pets", title: "ペットの一覧",
+      id: "pets", title: "ペットの一覧", list: true,
       cols: [L("ペット"), L("もとになった場面")],
       rows: b.pets.map((p) => [{ item: { t: p.name, pic: { k: "pet", id: p.art } } }, p.from]),
     },
@@ -494,7 +520,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     {
       id: "cares", title: "世話の一覧",
       cols: [L("世話"), R("またできるまで"), R("使う元気"), R("仲よし度"), R("ペットの経験値")],
-      rows: b.cares.map((c) => [say(CARE, c.id), gap[c.id] === undefined ? "おなか次第" : { sec: gap[c.id] * 60 }, { n: c.energy }, { n: care.intimacy[c.id] }, { n: care.xp[c.id] }]),
+      rows: b.cares.map((c) => [say(CARE, c.id), gap[c.id] === undefined ? `おなかが${num(hungry)}以下のとき` : { sec: gap[c.id] * 60 }, { n: c.energy }, { n: care.intimacy[c.id] }, { n: care.xp[c.id] }]),
     },
     {
       id: "tricks", fold: true, title: "覚える芸",
@@ -508,7 +534,8 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ["おなかの上限", { n: belly.max }],
       ["1時間に減るおなか", { n: belly.lossPerHour }],
       ["ご飯1皿で戻るおなか", { n: belly.perDish }],
-      ["機嫌が下がるおなか", { n: belly.moodLine, u: "以下" }],
+      ["ご飯をあげられるおなか", { n: hungry, u: "以下" }],
+      ["機嫌が下がるおなか", { n: belly.moodLine, u: "未満" }],
       ["機嫌が下がったときの、仲よし度と経験値", { n: belly.growthMult, u: "倍" }],
     ]),
   ];
@@ -543,9 +570,9 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
         k57.sale[t] === undefined ? "売っていない" : { n: k57.sale[t] }]),
     },
     {
-      id: "apps", title: "アプリの棚",
-      cols: [L("アプリ"), L("効く趣味"), R("値段", "コイン"), R("効く回数", "回"), L("効き目")],
-      rows: b.apps.map((a) => [{ item: { t: a.name, pic: { k: "app", id: a.id } } }, say(HOBBY, a.hobby), { n: a.price }, { n: a.uses }, effect(a.on)]),
+      id: "apps", title: "アプリの棚", list: true,
+      cols: [L("アプリ"), R("値段", "コイン"), R("効く回数", "回"), L("効き目")],
+      rows: b.apps.map((a) => [{ item: { t: a.name, pic: { k: "app", id: a.id } }, sub: `${say(HOBBY, a.hobby)}に効く` }, { n: a.price }, { n: a.uses }, effect(a.on)]),
     },
     {
       id: "recipe-shop", title: "レシピ屋の値段の決まり方",
@@ -596,7 +623,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     facts("jewel", "ジュエルの決まり", [
       ["1つで早まる時間", { sec: skip.jewelMin * 60 }],
       ["1つ付く投げ銭", { n: b.jewel.yen, pre: "¥" }],
-      ["付く投げ銭", "島の投げ銭だけ（配信中のもの）"],
+      ["付く投げ銭", "配信中に、メッセージが配信に出た島の投げ銭だけ"],
       ["付かない投げ銭", "スパチャ・Doneru"],
       ["消えるまで", { n: b.jewel.days, u: "日" }],
       ["人に渡せるか", "渡せない"],
@@ -607,7 +634,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ["1回に見る時間", { sec: b.ad.waitSec }],
     ]),
     facts("note", "付箋の特典", [
-      ["もらえること", "ショートの案の付箋を貼る"],
+      ["もらい方", "ショートの案の付箋を貼る"],
       ["効き目", "編集所に入っている素材が、ぜんぶ仕上がる"],
       ["1人1日の回数", { n: perDay, u: "回" }],
       ["編集所が空のとき", "次に入れるときまで取っておける"],
@@ -628,7 +655,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const gift = v<{ pick: number; shake: number; coins: number }>("K-66");
   const story: Table4[] = [
     {
-      id: "chapters", title: "物語の一覧",
+      id: "chapters", title: "物語の一覧", list: true,
       cols: [L("話"), R("開く島民レベル"), R("終えたとき", "経験値"), R("終えたとき", "コイン")],
       rows: b.chapters.map((c) => [c.title, lv(c.level), c.xp === null ? null : { n: c.xp }, c.coins === null ? null : { n: c.coins }]),
     },
@@ -670,24 +697,30 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
 
   const tables: Readonly<Record<string, Table4[]>> = { level, mastery, coop, gather, travel, cook, gourmet, photo, pet, studio, shop, boost, story, ops };
   const lay = layout4(k);
+  /* 近道は表から組む（表を足したら、近道にも出る） */
+  const all = RULES4_CHAPTERS.flatMap((c) => tables[c.id] ?? []);
+  const jump = (t: string, xs: Table4[]): Jump4 => ({ t, to: xs.map((x) => ({ id: x.id, t: x.short ?? x.title.replace(/の一覧$/, "") })) });
+  const dishSec = b.tiers.map((t) => t.sec);
   return {
+    /* 動いている数を先に、止めているものは最後に */
     quick: [
-      { t: "ジュエル1つで早まる時間", v: time4(skip.jewelMin * 60), to: "boost" },
-      { t: "ジュエルが1つ付く投げ銭", v: `¥${num(b.jewel.yen)}`, to: "boost" },
-      { t: "ジュエルが消えるまで", v: `${num(b.jewel.days)}日`, to: "boost" },
-      { t: `広告1回で早まる時間（1日${num(skip.adPerDay)}回）`, v: time4(skip.adMin * 60), to: "boost" },
-      { t: `付箋の特典（1日${num(perDay)}回）`, v: "編集がぜんぶ終わる", to: "boost" },
-      { t: "旅の時間", v: b.rides.map((r) => time4(r.min * 60)).join("・"), to: "travel" },
-      { t: "編集1本の時間", v: `${time4(b.editMin[0] * 60)}（最短${time4(Math.min(...b.editMin) * 60)}）`, to: "studio" },
-      { t: "料理1品の時間", v: [...new Set(b.tiers.map((t) => t.sec))].length > 1 ? `${time4(b.tiers[0].sec)}〜${time4(last(b.tiers).sec)}` : time4(b.tiers[0].sec), to: "cook" },
-      { t: "スタミナの上限", v: `${num(maxOf)}（最大${num(Math.max(...b.staminaMax))}）`, to: "gather" },
-      { t: "スタミナが1戻るまで", v: time4(perPoint), to: "gather" },
-      { t: "休む場所でスタミナが1戻るまで", v: time4(restPoint), to: "gather" },
-      { t: "デイリー", v: `1日${num(count)}件`, to: "level" },
-      { t: "デイリー1件の報酬", v: `経験値${num(pay.xp)}・${num(pay.coins)}コイン`, to: "level" },
-      { t: "星の上限", v: caps.map(([at, s]) => `Lv${at} 星${s}`).join("・"), to: "mastery" },
-      { t: "星ごとの売値の倍率", v: starMult.map(num).join("・"), to: "mastery" },
+      { t: "旅の時間", v: b.rides.map((r) => time4(r.min * 60)).join("・"), to: "rides" },
+      { t: "編集1本の時間", v: `${time4(b.editMin[0] * 60)}（最短${time4(Math.min(...b.editMin) * 60)}）`, to: "gains" },
+      { t: "料理1品の時間", v: new Set(dishSec).size > 1 ? `${time4(dishSec[0])}〜${time4(last(dishSec))}` : time4(dishSec[0]), to: "cook-time" },
+      { t: "スタミナの上限", v: `${num(maxOf)}（最大${num(Math.max(...b.staminaMax))}）`, to: "stamina" },
+      { t: "スタミナが1戻るまで", v: time4(perPoint), to: "stamina" },
+      { t: "休む場所でスタミナが1戻るまで", v: time4(restPoint), to: "stamina" },
+      { t: "デイリー", v: `1日${num(count)}件まで`, to: "daily" },
+      { t: "デイリー1件の報酬", v: `経験値${num(pay.xp)}・${num(pay.coins)}コイン`, to: "daily" },
+      { t: "趣味のレベルごとの星の上限", v: caps.map(([at, s]) => `Lv${at}で星${s}`).join("・"), to: "mastery" },
+      { t: "売値の倍率（星1から順に）", v: starMult.map((x) => `${num(x)}倍`).join("・"), to: "stars" },
+      { t: `付箋の特典（1日${num(perDay)}回）`, v: "編集がぜんぶ終わる", to: "note" },
+      { t: "ジュエル1つで早まる時間", v: time4(skip.jewelMin * 60), to: "fast" },
+      { t: "ジュエルが消えるまで", v: `${num(b.jewel.days)}日`, to: "jewel" },
+      { t: "ジュエルが1つ付く投げ銭", v: `¥${num(b.jewel.yen)}`, to: "tips", off: !b.jewel.live },
+      { t: `広告1回で早まる時間（1日${num(skip.adPerDay)}回）`, v: time4(skip.adMin * 60), to: "ads", off: !b.ad.live },
     ],
+    jumps: [jump("確率の表", all.filter((t) => t.sum)), jump("一覧", all.filter((t) => t.list))],
     chapters: RULES4_CHAPTERS.map((c) => ({ id: c.id, title: c.title, claim: c.claim, states: c.id === "boost" ? states : [], tables: tables[c.id] ?? [] })),
     loose: loose4(k),
     slips: [...lay.ghosts.map((g) => `${g} は写しに無い`), ...lay.twice.map((t) => `${t} を複数の章に載せている`)],

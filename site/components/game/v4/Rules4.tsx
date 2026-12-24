@@ -9,7 +9,7 @@ import { BOOK4 } from "./book4.gen";
 import { K4, type K4Json, type K4Row } from "./k4.gen";
 import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "./pics";
 import { layout4 } from "./rules4";
-import { page4, pct4, sums4, text4, type Cell4, type Chapter4, type Item4, type Pic4, type Table4 } from "./rulesPage4";
+import { page4, pct4, sums4, text4, type Cell4, type Chapter4, type Item4, type Jump4, type Pic4, type Table4 } from "./rulesPage4";
 import { FEATURE4 } from "./screens/feature4";
 import { rideArt4 } from "./screens/place/look4";
 import "./rules4.css";
@@ -20,7 +20,7 @@ import "./rules4.css";
  * いま公開しているゲームの数を、遊ぶ人が出会う順の章に分けて、同じ形の表で並べる。表の中身は `rulesPage4.ts` が、
  * K の写しとサーバーの一覧の写しから組む（この1枚は並べるだけで、数を持たない）。
  *
- * 並び: 早見表 → 章の目次 → 章 → まだ表にしていない数（在るときだけ）→ 運営の控え（元の値。畳んである）。
+ * 並び: 早見表 → 確率の表と一覧への近道 → 章の目次 → 章 → まだ表にしていない数（在るときだけ）→ 運営の控え（元の値。畳んである）。
  * K の番号と欄の英語の名前は、最後の2つにだけ出す。
  */
 
@@ -91,13 +91,20 @@ function Cell({ c }: { c: Cell4 }): ReactNode {
 /** 割合の合計（100% に届かない・超えるときは、そうと分かるように出す） */
 function Sum({ x }: { x: number }) {
   const ok = Math.abs(x - 1) < 1e-6;
-  return <b className={ok ? undefined : "r4-bad"}>{pct4(x, ok ? 1 : 3)}{ok ? "" : "（合わない）"}</b>;
+  return <b className={ok ? undefined : "r4-bad"}>{pct4(x, !ok)}{ok ? "" : "（合わない）"}</b>;
 }
 
 /** 表1つ。長い一覧は、はじめの数行だけ出して、残りは押すと出る。こまかい表は見出しだけ出して、押すと開く */
 function Table({ t, wide }: { t: Table4; wide: boolean }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const card = useRef<HTMLElement>(null);
+  /* たたむと表が縮み、見ていた所が画面の外へ飛ぶ。その表の頭へ戻す */
+  const was = useRef(false);
+  useEffect(() => {
+    if (was.current && !open) card.current?.scrollIntoView();
+    was.current = open;
+  }, [open]);
   const cut = t.first !== undefined && t.rows.length > t.first + 2;
   const rows = cut && !open ? t.rows.slice(0, t.first) : t.rows;
   const sum = sums4(t);
@@ -105,7 +112,7 @@ function Table({ t, wide }: { t: Table4; wide: boolean }) {
     <>
       {t.note ? <p className="r4-note">{t.note}</p> : null}
       <div className="r4-scroll" role="region" aria-labelledby={id} tabIndex={0}>
-        <table className="r4-t">
+        <table className={t.facts ? "r4-t is-facts" : "r4-t"}>
           <thead>
             <tr>
               {t.cols.map((c) => (
@@ -123,7 +130,7 @@ function Table({ t, wide }: { t: Table4; wide: boolean }) {
                 {r.map((c, j) =>
                   j === 0 ?
                     <th key={j} scope="row"><Cell c={c} /></th> :
-                    <td key={j} className={t.cols[j].left ? "is-l" : typeof c === "string" ? "is-w" : undefined}><Cell c={c} /></td>)}
+                    <td key={j} className={t.cols[j].line ? "is-l is-line" : t.cols[j].left ? "is-l" : typeof c === "string" ? "is-w" : undefined}><Cell c={c} /></td>)}
                 {t.sum === "rows" ? <td>{sum[i] === null ? "—" : <Sum x={sum[i]!} />}</td> : null}
               </tr>
             ))}
@@ -159,10 +166,33 @@ function Table({ t, wide }: { t: Table4; wide: boolean }) {
     );
   }
   return (
-    <section className={cls} id={`t-${t.id}`}>
+    <section ref={card} className={cls} id={`t-${t.id}`}>
       <h3 className="r4-h" id={id}>{t.title}</h3>
       {body}
     </section>
+  );
+}
+
+/** 表への近道の並び */
+function Links({ to, label, onPick }: { to: Jump4["to"]; label: string; onPick?: () => void }) {
+  return (
+    <ul className="r4-links" aria-label={label}>
+      {to.map((x) => <li key={x.id}><a href={`#t-${x.id}`} onClick={onPick}>{x.t}</a></li>)}
+    </ul>
+  );
+}
+
+/** 確率の表と一覧への近道（章の名前を知らなくても、聞きたい表へ1回で飛べる） */
+function Jumps({ jumps, onPick }: { jumps: readonly Jump4[]; onPick?: () => void }) {
+  return (
+    <div className="r4-jumps">
+      {jumps.map((j) => (
+        <div key={j.t}>
+          <p className="r4-jump-h">{j.t}</p>
+          <Links to={j.to} label={j.t} onPick={onPick} />
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -199,6 +229,7 @@ function Chapter({ c, no }: { c: Chapter4; no: number }) {
           ))}
         </ul>
       ) : null}
+      {c.tables.length > 2 ? <Links to={c.tables.map((t) => ({ id: t.id, t: t.title }))} label={`${c.title}の表`} /> : null}
       <div className="r4-cards">{c.tables.map((t, i) => <Table key={t.id} t={t} wide={wide[i]} />)}</div>
     </section>
   );
@@ -219,7 +250,7 @@ function Toc({ chapters, onPick }: { chapters: readonly Chapter4[]; onPick?: () 
 }
 
 /** どの章からも親指で開ける目次（右下のボタン → 下から出る一覧） */
-function TocButton({ chapters }: { chapters: readonly Chapter4[] }) {
+function TocButton({ chapters, jumps }: { chapters: readonly Chapter4[]; jumps: readonly Jump4[] }) {
   const box = useRef<HTMLDialogElement>(null);
   const close = () => box.current?.close();
   return (
@@ -235,6 +266,7 @@ function TocButton({ chapters }: { chapters: readonly Chapter4[] }) {
             <button type="button" className="r4-more" onClick={close}>閉じる</button>
           </p>
           <Toc chapters={chapters} onPick={close} />
+          <Jumps jumps={jumps} onPick={close} />
         </div>
       </dialog>
     </>
@@ -301,12 +333,19 @@ const PAGE = page4();
 const LAYOUT = layout4();
 
 export default function Rules4() {
-  const { quick, chapters, loose, slips } = PAGE;
+  const { quick, jumps, chapters, loose, slips } = PAGE;
   const { chapters: raws, rest } = LAYOUT;
-  /* 目次の番地つきで開いたとき（この束は降りてくるのが遅れるので、ブラウザはその場所を見つけられない） */
+  /* 番地の所へ行く。番地つきで開いたとき（この束は降りてくるのが遅れるので、ブラウザはその場所を見つけられない）と、
+     近道の先が畳んだ表のとき（開いてから行く） */
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id) document.getElementById(id)?.scrollIntoView();
+    const go = () => {
+      const el = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      el?.scrollIntoView();
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
   }, []);
   return (
     <div className="r4">
@@ -317,15 +356,16 @@ export default function Rules4() {
         <dl>
           {quick.map((q) => (
             <div key={q.t}>
-              <dt><a href={`#c-${q.to}`}>{q.t}</a></dt>
+              <dt><a href={`#t-${q.to}`}>{q.t}{q.off ? <span className="r4-off">止めています</span> : null}</a></dt>
               <dd>{q.v.split(/(?<=・)/).map((x) => <span key={x}>{x}</span>)}</dd>
             </div>
           ))}
         </dl>
       </section>
 
+      <nav className="r4-card" aria-label="確率の表と一覧"><Jumps jumps={jumps} /></nav>
       <nav aria-label="章の目次"><Toc chapters={chapters} /></nav>
-      <TocButton chapters={chapters} />
+      <TocButton chapters={chapters} jumps={jumps} />
 
       {chapters.map((c, i) => <Chapter key={c.id} c={c} no={i + 1} />)}
 

@@ -54,7 +54,7 @@ export const RULES4_CHAPTERS: readonly Rules4Chapter[] = [
   },
   {
     id: "photo", title: "名所写真家",
-    claim: "建った名所を撮ります。1回の機会に続けて撮り、いちばんよい1枚が残ります。",
+    claim: "建って、物語を終えた名所を撮ります。1回の機会に続けて撮り、いちばんよい1枚が残ります。",
     ks: ["K-16", "K-39", "K-40", "K-79"],
   },
   {

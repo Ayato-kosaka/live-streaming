@@ -9,10 +9,11 @@
 import type { Feature4 } from "./api4";
 
 export type Rarity4 = "common" | "uncommon" | "rare";
-/** 並びの番号は、趣味のレベル − 1（`cookStars`・`grace`・`meet`・`shots`・`editMin`・`trickNeed`・`rides.items`）か、星 − 1（`sell`・`eat`・`edit`・`direct`・`stars`） */
+/** 並びの番号は、趣味のレベル − 1（`cookStars`・`grace`・`meet`・`shots`・`editMin`・`trickNeed`）か、星 − 1（`sell`・`eat`・`edit`・`direct`・`stars`） */
 export type Book4 = {
-  foods: { id: string; name: string; gather: { verb: string; spots: number }[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
-  gather: { kind: string; food: string; verb: string; spots: number; name: string }[];
+  foods: { id: string; name: string; gather: string[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
+  /** `spots` は場所の数、`points` は同時に採れる数 */
+  gather: { kind: string; food: string; verb: string; spots: number; points: number; name: string }[];
   dishes: {
     id: string; name: string; level: number; uses: { id: string; name: string; n: number }[]; given: string | null; price: number | null;
     after: string | null; travel: number; sell: number[]; eat: number[]; pet: boolean;
@@ -21,16 +22,17 @@ export type Book4 = {
     id: string; name: string; level: number; given: string | null; price: number | null; only: string;
     cards: { id: string; name: string; share: number }[]; rares: { id: string; name: string; art: string | null }[];
   }[];
-  rides: { id: string; name: string; level: number; min: number; items: number[]; coins: number }[];
+  rides: { id: string; name: string; level: number; min: number; items: number; coins: number }[];
   cookStars: number[][];
-  tiers: { level: number; price: number; signals: number; sec: number }[];
+  tiers: { level: number; signals: number; sec: number }[];
   grace: number[];
   meals: {
     id: string; name: string; shop: string; city: string; photo: string; street: string; rarity: Rarity4; level: number;
     given: string | null; price: number | null;
   }[];
   streets: { id: string; name: string }[];
-  meet: Record<Rarity4, number>[];
+  /** 料理 → その通りの1席に出る割合（まだ出会えない料理は無い） */
+  meet: Record<string, number>[];
   /** `need` は1人あたりの建てる量、`share` は全部の名所が撮れるときの出やすさ */
   landmarks: { id: string; name: string; country: string; rarity: Rarity4; level: number; need: number; share: number; likes: string[] }[];
   shots: { miss: number; stars: number[] }[];
@@ -60,18 +62,18 @@ export type Book4 = {
 
 export const BOOK4: Book4 = {
   foods: [
-    {"id":"flour","name":"小麦","gather":[{"verb":"pick","spots":6}],"cities":["ティラナ","ソフィア","ティミショアラ","ベオグラード"],"buy":16,"sell":4,"dishes":8},
-    {"id":"onion","name":"玉ねぎ","gather":[{"verb":"dig","spots":1}],"cities":["スコピエ","ソフィア","ブカレスト"],"buy":16,"sell":4,"dishes":4},
-    {"id":"carrot","name":"にんじん","gather":[{"verb":"dig","spots":2}],"cities":["ソフィア","ブカレスト"],"buy":16,"sell":4,"dishes":2},
-    {"id":"potato","name":"じゃがいも","gather":[{"verb":"dig","spots":2}],"cities":["スコピエ","ティミショアラ"],"buy":16,"sell":4,"dishes":1},
-    {"id":"paprika","name":"パプリカ","gather":[{"verb":"pick","spots":2}],"cities":["スコピエ","ソフィア","ティミショアラ"],"buy":16,"sell":4,"dishes":2},
-    {"id":"spice","name":"スパイス","gather":[{"verb":"pick","spots":3}],"cities":["ティラナ","スコピエ","ソフィア","ブカレスト"],"buy":16,"sell":4,"dishes":7},
-    {"id":"garlic","name":"にんにく","gather":[{"verb":"dig","spots":1}],"cities":["ティラナ","ティミショアラ","ベオグラード"],"buy":16,"sell":4,"dishes":1},
+    {"id":"flour","name":"小麦","gather":["pick"],"cities":["ティラナ","ソフィア","ティミショアラ","ベオグラード"],"buy":16,"sell":4,"dishes":8},
+    {"id":"onion","name":"玉ねぎ","gather":["dig"],"cities":["スコピエ","ソフィア","ブカレスト"],"buy":16,"sell":4,"dishes":4},
+    {"id":"carrot","name":"にんじん","gather":["dig"],"cities":["ソフィア","ブカレスト"],"buy":16,"sell":4,"dishes":2},
+    {"id":"potato","name":"じゃがいも","gather":["dig"],"cities":["スコピエ","ティミショアラ"],"buy":16,"sell":4,"dishes":1},
+    {"id":"paprika","name":"パプリカ","gather":["pick"],"cities":["スコピエ","ソフィア","ティミショアラ"],"buy":16,"sell":4,"dishes":2},
+    {"id":"spice","name":"スパイス","gather":["pick"],"cities":["ティラナ","スコピエ","ソフィア","ブカレスト"],"buy":16,"sell":4,"dishes":7},
+    {"id":"garlic","name":"にんにく","gather":["dig"],"cities":["ティラナ","ティミショアラ","ベオグラード"],"buy":16,"sell":4,"dishes":1},
     {"id":"chicken","name":"鶏肉","gather":[],"cities":["スコピエ","ブカレスト"],"buy":null,"sell":15,"dishes":6},
-    {"id":"olive","name":"オリーブ","gather":[{"verb":"shake","spots":4}],"cities":["ティラナ","ベオグラード"],"buy":16,"sell":4,"dishes":6},
+    {"id":"olive","name":"オリーブ","gather":["shake"],"cities":["ティラナ","ベオグラード"],"buy":16,"sell":4,"dishes":6},
     {"id":"milk","name":"ミルクとチーズ","gather":[],"cities":["ティラナ","ティミショアラ"],"buy":null,"sell":15,"dishes":4},
-    {"id":"tomato","name":"トマト","gather":[{"verb":"pick","spots":5}],"cities":["ティラナ","スコピエ","ブカレスト","ベオグラード"],"buy":16,"sell":4,"dishes":5},
-    {"id":"honey","name":"あまいもの","gather":[{"verb":"pick","spots":4}],"cities":["ブカレスト","ティミショアラ","ベオグラード"],"buy":16,"sell":4,"dishes":2},
+    {"id":"tomato","name":"トマト","gather":["pick"],"cities":["ティラナ","スコピエ","ブカレスト","ベオグラード"],"buy":16,"sell":4,"dishes":5},
+    {"id":"honey","name":"あまいもの","gather":["pick"],"cities":["ブカレスト","ティミショアラ","ベオグラード"],"buy":16,"sell":4,"dishes":2},
     {"id":"rice","name":"お米","gather":[],"cities":["ソフィア","ベオグラード"],"buy":null,"sell":15,"dishes":3},
     {"id":"albanian-cheese","name":"アルバニアのチーズ","gather":[],"cities":["ティラナ"],"buy":null,"sell":15,"dishes":1},
     {"id":"white-beans","name":"白インゲン豆","gather":[],"cities":["スコピエ"],"buy":null,"sell":15,"dishes":1},
@@ -81,16 +83,16 @@ export const BOOK4: Book4 = {
     {"id":"danube-fish","name":"ドナウの川魚","gather":[],"cities":["ベオグラード"],"buy":null,"sell":15,"dishes":1},
   ],
   gather: [
-    {"kind":"pick","food":"tomato","verb":"pick","spots":5,"name":"トマト"},
-    {"kind":"pick","food":"flour","verb":"pick","spots":6,"name":"小麦"},
-    {"kind":"pick","food":"paprika","verb":"pick","spots":2,"name":"パプリカ"},
-    {"kind":"pick","food":"honey","verb":"pick","spots":4,"name":"あまいもの"},
-    {"kind":"pick","food":"spice","verb":"pick","spots":3,"name":"スパイス"},
-    {"kind":"shake","food":"olive","verb":"shake","spots":4,"name":"オリーブ"},
-    {"kind":"shake","food":"potato","verb":"dig","spots":2,"name":"じゃがいも"},
-    {"kind":"shake","food":"carrot","verb":"dig","spots":2,"name":"にんじん"},
-    {"kind":"shake","food":"onion","verb":"dig","spots":1,"name":"玉ねぎ"},
-    {"kind":"shake","food":"garlic","verb":"dig","spots":1,"name":"にんにく"},
+    {"kind":"pick","food":"tomato","verb":"pick","spots":5,"points":4,"name":"トマト"},
+    {"kind":"pick","food":"flour","verb":"pick","spots":6,"points":4,"name":"小麦"},
+    {"kind":"pick","food":"paprika","verb":"pick","spots":2,"points":1,"name":"パプリカ"},
+    {"kind":"pick","food":"honey","verb":"pick","spots":4,"points":3,"name":"あまいもの"},
+    {"kind":"pick","food":"spice","verb":"pick","spots":3,"points":2,"name":"スパイス"},
+    {"kind":"shake","food":"olive","verb":"shake","spots":4,"points":3,"name":"オリーブ"},
+    {"kind":"shake","food":"potato","verb":"dig","spots":2,"points":1,"name":"じゃがいも"},
+    {"kind":"shake","food":"carrot","verb":"dig","spots":2,"points":1,"name":"にんじん"},
+    {"kind":"shake","food":"onion","verb":"dig","spots":1,"points":1,"name":"玉ねぎ"},
+    {"kind":"shake","food":"garlic","verb":"dig","spots":1,"points":1,"name":"にんにく"},
   ],
   dishes: [
     {"id":"assassins-pasta","name":"暗殺者のパスタ","level":3,"uses":[{"id":"flour","name":"小麦","n":1},{"id":"tomato","name":"トマト","n":2},{"id":"spice","name":"スパイス","n":1},{"id":"olive","name":"オリーブ","n":1}],"given":"第3話","price":null,"after":null,"travel":1,"sell":[28,35,42,56,70],"eat":[30,33,36,40.5,45],"pet":false},
@@ -118,10 +120,10 @@ export const BOOK4: Book4 = {
     {"id":"belgrade","name":"ベオグラード","level":5,"given":null,"price":800,"only":"ドナウの川魚","cards":[{"id":"honey","name":"あまいもの","share":0.1},{"id":"flour","name":"小麦","share":0.1},{"id":"tomato","name":"トマト","share":0.1},{"id":"garlic","name":"にんにく","share":0.1},{"id":"olive","name":"オリーブ","share":0.1},{"id":"danube-fish","name":"ドナウの川魚","share":0.3},{"id":"rice","name":"お米","share":0.2}],"rares":[{"id":"commemorative-mic","name":"2000人記念のマイク","art":"rare-commemorative-mic"},{"id":"bananacake","name":"バナナケーキ","art":"rare-bananacake"}]},
   ],
   rides: [
-    {"id":"walk","name":"徒歩","level":1,"min":10,"items":[2,2,2,2,2,3,3,4,4,5],"coins":25},
-    {"id":"bus","name":"市バス","level":1,"min":60,"items":[5,5,5,5,5,6,6,7,7,8],"coins":45},
-    {"id":"mini","name":"ミニバス","level":2,"min":180,"items":[10,10,10,10,10,11,11,12,12,13],"coins":100},
-    {"id":"flix","name":"FlixBus","level":4,"min":480,"items":[18,18,18,18,18,19,19,20,20,21],"coins":220},
+    {"id":"walk","name":"徒歩","level":1,"min":10,"items":2,"coins":25},
+    {"id":"bus","name":"市バス","level":1,"min":60,"items":5,"coins":45},
+    {"id":"mini","name":"ミニバス","level":2,"min":180,"items":10,"coins":100},
+    {"id":"flix","name":"FlixBus","level":4,"min":480,"items":18,"coins":220},
   ],
   cookStars: [
     [0.3,0.35,0.35,0,0],
@@ -136,12 +138,12 @@ export const BOOK4: Book4 = {
     [0.03,0.35,0.25,0.205,0.165],
   ],
   tiers: [
-    {"level":1,"price":150,"signals":1,"sec":60},
-    {"level":2,"price":300,"signals":1,"sec":60},
-    {"level":3,"price":450,"signals":1,"sec":60},
-    {"level":4,"price":600,"signals":1,"sec":60},
-    {"level":5,"price":800,"signals":1,"sec":60},
-    {"level":6,"price":1000,"signals":1,"sec":60},
+    {"level":1,"signals":1,"sec":60},
+    {"level":2,"signals":1,"sec":60},
+    {"level":3,"signals":1,"sec":60},
+    {"level":4,"signals":1,"sec":60},
+    {"level":5,"signals":1,"sec":60},
+    {"level":6,"signals":1,"sec":60},
   ],
   grace: [3,3.6,3.713,3.825,3.938,4.05,4.163,4.275,4.387,4.5],
   meals: [
@@ -165,16 +167,16 @@ export const BOOK4: Book4 = {
     {"id":"s3","name":"ソフィアとブカレストの通り"},
   ],
   meet: [
-    {"common":6,"uncommon":0,"rare":0},
-    {"common":6,"uncommon":3,"rare":0},
-    {"common":6,"uncommon":3,"rare":0},
-    {"common":6,"uncommon":3,"rare":1},
-    {"common":6,"uncommon":3,"rare":1.25},
-    {"common":6,"uncommon":3,"rare":1.5},
-    {"common":6,"uncommon":3,"rare":1.75},
-    {"common":6,"uncommon":3,"rare":2},
-    {"common":6,"uncommon":3,"rare":2.25},
-    {"common":6,"uncommon":3,"rare":2.5},
+    {"sufllaqe":1,"bakery":0.5,"leca-chorba":0.5,"sarmale":0.5,"papanasi":0.5},
+    {"sufllaqe":0.5,"qofte":0.5,"kebapi":0.183333333333,"doner":0.183333333333,"bakery":0.316666666667,"leca-chorba":0.316666666667,"banitsa":0.183333333333,"mekitsa":0.183333333333,"sarmale":0.316666666667,"papanasi":0.316666666667},
+    {"sufllaqe":0.5,"qofte":0.5,"kebapi":0.183333333333,"doner":0.183333333333,"bakery":0.316666666667,"leca-chorba":0.316666666667,"banitsa":0.183333333333,"mekitsa":0.183333333333,"sarmale":0.316666666667,"papanasi":0.316666666667},
+    {"byrek":0.146428571429,"sufllaqe":0.461904761905,"qofte":0.391666666667,"kebapi":0.171010458839,"tavche":0.060475708502,"doner":0.171010458839,"bakery":0.29875168691,"leca-chorba":0.29875168691,"banitsa":0.171010458839,"musaka":0.060475708502,"mekitsa":0.171010458839,"sarmale":0.29875168691,"papanasi":0.29875168691},
+    {"byrek":0.172290110325,"sufllaqe":0.454443509952,"qofte":0.373266379723,"kebapi":0.168289886214,"tavche":0.073860102162,"doner":0.168289886214,"bakery":0.294780062705,"leca-chorba":0.294780062705,"banitsa":0.168289886214,"musaka":0.073860102162,"mekitsa":0.168289886214,"sarmale":0.294780062705,"papanasi":0.294780062705},
+    {"byrek":0.195238095238,"sufllaqe":0.447619047619,"qofte":0.357142857143,"kebapi":0.165695415695,"tavche":0.0866355866356,"doner":0.165695415695,"bakery":0.290986790987,"leca-chorba":0.290986790987,"banitsa":0.165695415695,"musaka":0.0866355866356,"mekitsa":0.165695415695,"sarmale":0.290986790987,"papanasi":0.290986790987},
+    {"byrek":0.215718403285,"sufllaqe":0.441360340085,"qofte":0.34292125663,"kebapi":0.163219289055,"tavche":0.098838946808,"doner":0.163219289055,"bakery":0.287361237541,"leca-chorba":0.287361237541,"banitsa":0.163219289055,"musaka":0.098838946808,"mekitsa":0.163219289055,"sarmale":0.287361237541,"papanasi":0.287361237541},
+    {"byrek":0.234090909091,"sufllaqe":0.435606060606,"qofte":0.330303030303,"kebapi":0.160854341737,"tavche":0.110504201681,"doner":0.160854341737,"bakery":0.283893557423,"leca-chorba":0.283893557423,"banitsa":0.160854341737,"musaka":0.110504201681,"mekitsa":0.160854341737,"sarmale":0.283893557423,"papanasi":0.283893557423},
+    {"byrek":0.250649350649,"sufllaqe":0.430303030303,"qofte":0.319047619048,"kebapi":0.15859394864,"tavche":0.121662852784,"doner":0.15859394864,"bakery":0.280574624968,"leca-chorba":0.280574624968,"banitsa":0.15859394864,"musaka":0.121662852784,"mekitsa":0.15859394864,"sarmale":0.280574624968,"papanasi":0.280574624968},
+    {"byrek":0.265635898628,"sufllaqe":0.425404944587,"qofte":0.308959156785,"kebapi":0.15643197565,"tavche":0.132344106692,"doner":0.15643197565,"bakery":0.277395971004,"leca-chorba":0.277395971004,"banitsa":0.15643197565,"musaka":0.132344106692,"mekitsa":0.15643197565,"sarmale":0.277395971004,"papanasi":0.277395971004},
   ],
   landmarks: [
     {"id":"white-stairs","name":"ピラミッドの白い大階段","country":"アルバニア","rarity":"common","level":1,"need":109,"share":0.0594059405941,"likes":[]},

@@ -113,11 +113,13 @@ const gatherRows = gather.POINT_KINDS.flatMap((kind) =>
   uniq(spots[kind].map((s) => s.food)).map((food) => ({
     kind, food, verb: spots[kind].find((s) => s.food === food).verb,
     spots: spots[kind].filter((s) => s.food === food).length,
+    /* 出やすさは場所の数ではなく、同時に採れる数で決まる（採ったポイントは、同じ食材の場所にだけ戻る。`poolsOf`） */
+    points: gather.poolsOf(kind).find((p) => p.food === food)?.points.length ?? 0,
   })));
 
 const foods = catalog.FOODS4.map((id) => ({
   id, name: catalog.foodName4(id),
-  gather: gatherRows.filter((g) => g.food === id).map((g) => ({verb: g.verb, spots: g.spots})),
+  gather: gatherRows.filter((g) => g.food === id).map((g) => g.verb),
   cities: C4.CITIES4.filter((c) => travel.deckCards(c).includes(id)).map((c) => c.name),
   buy: shop.foodSalePrice(id),
   sell: cook.foodValue(id),
@@ -155,7 +157,7 @@ const cities = C4.CITIES4.map((c, i) => {
 });
 const rides = travel.RIDES4.map((id) => ({
   id, name: travel.RIDE_NAMES[id], level: travel.rideLevel(id), min: travel.rideMs(id) / 60_000,
-  items: LVS.map((lv) => travel.haulSize(id, 0, lv).items), coins: travel.haulSize(id, 0, 1).coins,
+  items: travel.haulSize(id, 0, 1).items, coins: travel.haulSize(id, 0, 1).coins,
 }));
 
 /* ------------------------------------------------------------ 料理の1品・星（サーバーの引きを細かく刻んで数える） */
@@ -168,7 +170,7 @@ const cookStars = LVS.map((lv) => {
 });
 /** 1品の長さ。段ごとの秒の表が在ればレシピの段から、無ければ合図の数から（K-68 の形で決まる） */
 const dishMs = (tier) => cook.dishMs(K["K-68"].secByLevel ? tier : cook.signalsOf(tier));
-const tiers = K["K-33"].byTier.map((price, i) => ({level: i + 1, price, signals: cook.signalsOf(i + 1), sec: dishMs(i + 1) / 1000}));
+const tiers = K["K-33"].byTier.map((_, i) => ({level: i + 1, signals: cook.signalsOf(i + 1), sec: dishMs(i + 1) / 1000}));
 const grace = LVS.map((lv) => cook.graceMs(lv) / 1000);
 
 /* ------------------------------------------------------------ 美食家・名所写真家 */
@@ -179,7 +181,29 @@ const meals = shelf.dishTable4().map((r) => ({
   price: r.chapter ? null : r.price,
 }));
 const streets = gourmet.STREETS4.map((s) => ({id: s.id, name: s.name}));
-const meet = LVS.map((lv) => Object.fromEntries(gourmet.RARITIES4.map((r) => [r, gourmet.weightOf(r, lv)])));
+/**
+ * 1つの通りの席に出る料理の、1席あたりの割合（合計 1）。引き方は `gourmet.ts` の `drawSeat`・`streetDishes` のとおり:
+ * 引く対象と重みは `poolOf`、先の席に出た料理は引き直す、出ていない料理が1つも無いときだけ重なる。
+ * 料理をぜんぶ持っていて、どれも食べたことがある人の割合。サーバーの `streetDishes` を大勢ぶん呼んだ割合と同じなことは、
+ * `functions/selftest/game_v4_pages_selftest.mjs` が見る。
+ */
+const seatShare = (street, lv) => {
+  const pool = gourmet.poolOf(street, lv);
+  const seats = gourmet.seatCount();
+  const out = {};
+  (function draw(seat, p, taken) {
+    if (seat === seats) return;
+    const left = pool.filter((x) => !taken.includes(x.d.id));
+    const from = left.length ? left : pool;
+    const sum = from.reduce((a, x) => a + x.w, 0);
+    for (const x of from) {
+      out[x.d.id] = (out[x.d.id] ?? 0) + p * x.w / sum / seats;
+      draw(seat + 1, p * x.w / sum, [...taken, x.d.id]);
+    }
+  })(0, 1, []);
+  return out;
+};
+const meet = LVS.map((lv) => Object.assign({}, ...gourmet.STREETS4.map((s) => seatShare(s, lv))));
 
 const marks = photo.landmarks4();
 const top = LVS[LVS.length - 1];
@@ -294,10 +318,11 @@ const text = `/* eslint-disable */
 import type { Feature4 } from "./api4";
 
 export type Rarity4 = "common" | "uncommon" | "rare";
-/** 並びの番号は、趣味のレベル − 1（\`cookStars\`・\`grace\`・\`meet\`・\`shots\`・\`editMin\`・\`trickNeed\`・\`rides.items\`）か、星 − 1（\`sell\`・\`eat\`・\`edit\`・\`direct\`・\`stars\`） */
+/** 並びの番号は、趣味のレベル − 1（\`cookStars\`・\`grace\`・\`meet\`・\`shots\`・\`editMin\`・\`trickNeed\`）か、星 − 1（\`sell\`・\`eat\`・\`edit\`・\`direct\`・\`stars\`） */
 export type Book4 = {
-  foods: { id: string; name: string; gather: { verb: string; spots: number }[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
-  gather: { kind: string; food: string; verb: string; spots: number; name: string }[];
+  foods: { id: string; name: string; gather: string[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
+  /** \`spots\` は場所の数、\`points\` は同時に採れる数 */
+  gather: { kind: string; food: string; verb: string; spots: number; points: number; name: string }[];
   dishes: {
     id: string; name: string; level: number; uses: { id: string; name: string; n: number }[]; given: string | null; price: number | null;
     after: string | null; travel: number; sell: number[]; eat: number[]; pet: boolean;
@@ -306,16 +331,17 @@ export type Book4 = {
     id: string; name: string; level: number; given: string | null; price: number | null; only: string;
     cards: { id: string; name: string; share: number }[]; rares: { id: string; name: string; art: string | null }[];
   }[];
-  rides: { id: string; name: string; level: number; min: number; items: number[]; coins: number }[];
+  rides: { id: string; name: string; level: number; min: number; items: number; coins: number }[];
   cookStars: number[][];
-  tiers: { level: number; price: number; signals: number; sec: number }[];
+  tiers: { level: number; signals: number; sec: number }[];
   grace: number[];
   meals: {
     id: string; name: string; shop: string; city: string; photo: string; street: string; rarity: Rarity4; level: number;
     given: string | null; price: number | null;
   }[];
   streets: { id: string; name: string }[];
-  meet: Record<Rarity4, number>[];
+  /** 料理 → その通りの1席に出る割合（まだ出会えない料理は無い） */
+  meet: Record<string, number>[];
   /** \`need\` は1人あたりの建てる量、\`share\` は全部の名所が撮れるときの出やすさ */
   landmarks: { id: string; name: string; country: string; rarity: Rarity4; level: number; need: number; share: number; likes: string[] }[];
   shots: { miss: number; stars: number[] }[];

@@ -27,6 +27,8 @@
  * - **V-X04-1 「ゲームの仕様」のページ**（`rules4.ts`・`rulesPage4.ts`・`Rules4.tsx`・関所 `GameRulesGate.tsx`）:
  *   写し（`k4.gen.ts`）の K を全部、1回ずつ載せる・表に出していない K と欄が「まだ表にしていない数」に出る・
  *   一覧（素材・料理・行き先・珍品・店の料理・名所・ペット・アプリ）が1件も欠けない・確率の合計が 100%・
+ *   採集と席の割合が、口の関数の引く割合と1件ずつ同じ（合計が 100% でも、割りかたが違えば赤い）・表に出したことにした
+ *   K の欄と一覧の数を1つずつ変えると、面の字も変わる（数を直書きしていない）・
  *   載せた島民レベルの式とジュエル・広告の要る数が口と同じ・表の字に K の番号・欄の英語の名前・内輪の言い方が無い・
  *   数を字に書いていない・写し2つ（K と一覧）が正と同じ・オーナーのほかには何も出さず、表の束も降ろさない
  *
@@ -118,6 +120,8 @@ const LEVEL = load("game/v4/level", {holder});
 const STORY = load("game/v4/story", {holder}).STORY;
 const K = load("game/v4/k.gen", {holder}).K;
 const BOOST = load("game/v4/boost", {holder});
+const GATHER = load("game/v4/gather", {holder});
+const GOURMET = load("game/v4/gourmet", {holder});
 
 const read = (rel) => readFileSync(join(REPO, rel), "utf8");
 
@@ -607,6 +611,41 @@ const checks = [
     },
   },
   {
+    key: "r-rate",
+    name: "X04-1 割合: 採集の出やすさと、席に出る確率が、口の関数（poolsOf・streetDishes）の引く割合と1件ずつ同じ",
+    run: (e) => {
+      const tables = e.rpage.page4(e.k4, e.book).chapters.flatMap((c) => c.tables);
+      const rows = (id) => tables.find((t) => t.id === id)?.rows ?? [];
+      for (const kind of GATHER.POINT_KINDS) {
+        const pools = GATHER.poolsOf(kind);
+        const all = GATHER.pointCount(kind);
+        if (rows(kind).length !== pools.length) return `表 ${kind} の食材が ${rows(kind).length} 件 / 口は ${pools.length} 件`;
+        for (const [name, share, points] of rows(kind)) {
+          const n = pools.find((p) => p.food === name.item.pic.id)?.points.length ?? 0;
+          if (points.n !== n) return `${name.item.t}: 同時に採れる数が 面 ${points.n} / 口 ${n}`;
+          if (Math.abs(share.p - n / all) > 1e-6) return `${name.item.t}: 出やすさが 面 ${share.p.toFixed(3)} / 口 ${(n / all).toFixed(3)}`;
+        }
+      }
+      for (const st of GOURMET.STREETS4) {
+        const got = rows(`street-${st.id}`);
+        if (!got.length) return `${st.name}の表が無い`;
+        for (const [i, want] of SEATS[st.id].entries()) {
+          for (const row of got) {
+            const p = row[i + 1]?.p ?? 0;
+            const w = want[row[0].item.pic.id] ?? 0;
+            if (Math.abs(p - w) > SEAT_GAP || (p === 0) !== (w === 0)) return `${st.name} Lv${i + 1} ${row[0].item.t}: 面 ${p.toFixed(3)} / 口を ${SEAT_N} 人ぶん引くと ${w.toFixed(3)}`;
+          }
+        }
+      }
+      return true;
+    },
+  },
+  {
+    key: "r-moves",
+    name: "X04-1 直書き: 表に出した K の欄と一覧の数を1つずつ変えると、面の字も変わる",
+    run: (e) => stuckOf(e.rpage),
+  },
+  {
     key: "r-fast",
     name: "X04-1 時間短縮: 乗り物と編集ごとのジュエルの数・円・広告の回数が、口の数えかた（boost.ts）と同じで、K を変えると付いてくる",
     run: (e) => {
@@ -703,6 +742,101 @@ const ART_HAVE = new Set(PLAY4.play4Arts().filter((id) => existsSync(join(SITE, 
 console.log(`# 遊び方の挿し絵: 置き場 ${PLAY4.play4Arts().length} 個のうち、絵が在るのは ${ART_HAVE.size} 個`);
 console.log(`# 遊び方の図: 置き場 ${PLAY4.play4Figs().length} 個のうち、絵が在るのは ${FIG_HAVE.size} 個` +
   `（島のくらしの一時停止 ${PAUSED ? "中。解く前に全部そろえる" : "は解いている。全部そろっていなければ赤"}）`);
+
+/* ---------------------------------------------- 席に出る料理を、口に引かせて数える（V-X04-1 の席の確率の相手） */
+
+/** 数える人の数（1つの通り・1つのレベルにつき。種は人の id なので、何回回しても同じ答え） */
+const SEAT_N = 3000;
+/** 許す差（この人数の数えのぶれの、標準偏差のおよそ4つ分） */
+const SEAT_GAP = 0.03;
+/** 数える時刻（使っていない席が、どれも空いている時刻なら何でもよい） */
+const SEAT_AT = 2e12;
+const SEATS = Object.fromEntries(GOURMET.STREETS4.map((st) => [st.id, Array.from({length: K["K-51"].cap}, (_, i) => {
+  const n = GOURMET.seatCount();
+  const out = {};
+  for (let u = 0; u < SEAT_N; u++) {
+    for (const d of GOURMET.streetDishes("balkans", `u${u}`, st, Array(n).fill(0), i + 1, SEAT_AT)) {
+      if (d) out[d.id] = (out[d.id] ?? 0) + 1 / (n * SEAT_N);
+    }
+  }
+  return out;
+})]));
+
+/* ---------------------------------------------- 数を1つずつ変えて、面の字が変わるかを見る */
+
+/**
+ * 面が K の写しから読まず、口が計算し終えた数（`book4.gen.ts`）で出している K の欄 → その数の在る一覧の欄。
+ * 一覧の数も下で1つずつ変えて見るので、どちらを直書きしても落ちる
+ */
+const VIA_BOOK = {
+  "K-17.play": "cares", "K-17.trick": "cares", "K-19": "apps", "K-20.audioGuideUses": "apps", "K-20.nanitabeyoUses": "apps", "K-21": "rides",
+  "K-22.items": "rides", "K-22.coins": "rides", "K-23": "cities", "K-25.cities": "cities", "K-25.vehicles": "rides", "K-33.trip": "cities",
+  "K-37": "meet", "K-39.weights": "landmarks", "K-40.hitBase": "shots", "K-40.hitPerLevel": "shots", "K-40.starDist": "shots",
+  "K-40.highPerLevel": "shots", "K-43.need": "projects", "K-43.tiers": "projects", "K-44.baseMin": "editMin", "K-45.base": "media", "K-50": "trickNeed",
+  "K-60": "projects", "K-68": "tiers", "K-69": "grace", "K-71": "cookStars", "K-81": "waits", "K-82": "chapters",
+  "K-85.unit": "weights", "K-85.step": "landmarks",
+};
+const viaOf = (path) => Object.keys(VIA_BOOK).find((x) => path === x || path.startsWith(`${x}.`));
+/** 値の中の数の道（`["types", "trip", "0"]`） */
+const leaves = (v, path = []) => typeof v === "number" ? [path] :
+  v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => leaves(x, [...path, k])) : [];
+/** 道の先の数だけを変えた写し */
+const bump = (root, path) => {
+  const more = (x) => x * 1.5 + 1;
+  if (!path.length) return more(root);
+  const out = Array.isArray(root) ? [...root] : {...root};
+  out[path[0]] = bump(root[path[0]], path.slice(1));
+  return out;
+};
+const stuckSaid = new Map();
+/**
+ * 変えても面の字が変わらない数を1つ返す（無ければ true）。見るのは面の組みかたで、データは崩していない写しを使う
+ * @param {object} rpage 面の組みかた（`rulesPage4.ts`）
+ * @return {string|true} 答え
+ */
+function stuckOf(rpage) {
+  if (stuckSaid.has(rpage)) return stuckSaid.get(rpage);
+  const words = (k, b) => {
+    try {
+      const p = rpage.page4(k, b);
+      return JSON.stringify([p.quick, p.chapters.map((c) => [c.claim, c.states, c.tables.map((t) => [t.title, t.note, t.cols, t.rows.map((row) => row.map(rpage.text4))])])]);
+    } catch {
+      /* 段の数を変えると、一覧の写しの長さと合わずに組めない（段の数を読んでいる印） */
+      return "";
+    }
+  };
+  const base = words(K4, BOOK4);
+  const look = () => {
+    if (!base) return "いまの写しで面が組めない";
+    let seen = 0;
+    const used = new Set();
+    for (const [id, s] of Object.entries(RULES.SHOWN4)) {
+      if (!K4[id] || (s !== true && !Array.isArray(s))) continue;
+      const v = K4[id].value;
+      for (const path of leaves(v)) {
+        if (s !== true && !s.includes(path[0])) continue;
+        seen += 1;
+        const name = [id, ...path].join(".");
+        const moved = words({...K4, [id]: {...K4[id], value: bump(v, path)}}, BOOK4) !== base;
+        const via = viaOf(name);
+        if (!moved && !via) return `${name} を変えても、面の字が変わらない（直書きか、出していないのに名簿に載せた）`;
+        if (!moved) used.add(via);
+      }
+    }
+    const idle = Object.keys(VIA_BOOK).filter((x) => K4[x.split(".")[0]] && !used.has(x));
+    if (idle.length) return `一覧から出していることにした欄が、面で直に読まれている: ${idle.join("・")}`;
+    const gone = Object.values(VIA_BOOK).filter((x) => !(x in BOOK4));
+    if (gone.length) return `一覧に無い欄: ${gone.join("・")}`;
+    for (const path of leaves(BOOK4)) {
+      seen += 1;
+      if (words(K4, bump(BOOK4, path)) === base) return `一覧の ${path.join(".")} を変えても、面の字が変わらない（直書きか、面に出していない数を写している）`;
+    }
+    return seen > 1000 ? true : `変えた数が ${seen} 個しか無い`;
+  };
+  const said = look();
+  stuckSaid.set(rpage, said);
+  return said;
+}
 
 /** 写しの K を1つだけ古くした置き場（v4k.mjs の V4K_SITE_OUT に渡す） */
 const STALE = (() => {
@@ -893,6 +1027,23 @@ async function envOf(patches) {
     case "r-fast":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["Math.ceil(min / skip.jewelMin)", "Math.floor(min / skip.jewelMin)"]]);
       break;
+    case "r-spots":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ p: g.points / all }", "{ p: g.spots / places }"]]);
+      break;
+    case "r-seat":
+      /* 席を1つ引くときの重みの割合に戻す（2席に同じ料理を並べない引き直しを数えない） */
+      env.book.meet = env.book.meet.map((_, i) => Object.assign({}, ...GOURMET.STREETS4.map((st) => {
+        const pool = GOURMET.poolOf(st, i + 1);
+        const sum = pool.reduce((a, x) => a + x.w, 0);
+        return Object.fromEntries(pool.map((x) => [x.d.id, x.w / sum]));
+      })));
+      break;
+    case "r-hard":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ n: belly.moodLine,", "{ n: 45,"]]);
+      break;
+    case "r-hard-book":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ n: c.energy }", "{ n: 8 }"]]);
+      break;
     case "r-key": env.book.cares[0].id = "brush"; break;
     case "r-ver":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [['title: "趣味のレベルの表"', 'title: "趣味のレベルの表（Ver.4）"']]);
@@ -959,6 +1110,10 @@ const breaks = {
   "r-lists": {why: "料理を1品、一覧から落とした", red: [C["r-lists"]]},
   "r-sum": {why: "クッキングのレベル5の星1の確率を 1% 増やした", red: [C["r-sum"]]},
   "r-nosum": {why: "画面が合計を足さない", red: [C["r-sum"]]},
+  "r-spots": {why: "採集の出やすさを、場所の数で割る形に戻した（合計は 100% のまま）", red: [C["r-rate"]]},
+  "r-seat": {why: "席の確率を、席を1つ引くときの重みの割合に戻した（合計は 100% のまま）", red: [C["r-rate"]]},
+  "r-hard": {why: "ペットの機嫌の線を、数で直書きした", red: [C["r-moves"]]},
+  "r-hard-book": {why: "世話で使う元気を、数で直書きした", red: [C["r-moves"]]},
   "r-fast": {why: "ジュエルの数を切り捨てで数えた", red: [C["r-fast"]]},
   "r-key": {why: "世話に、名前の無い鍵（brush）が増えた", red: [C["r-words"]]},
   "r-ver": {why: "表の見出しに「Ver.4」と書いた", red: [C["r-words"]]},
