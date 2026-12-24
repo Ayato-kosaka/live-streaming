@@ -11,6 +11,7 @@ import { bookOf } from "@/content/legends/index";
 import { PROJECTS } from "@/content/projects";
 import { MONTHS } from "@/content/months";
 import { PLAY_LEAD } from "@/content/play";
+import { TIP_NAME } from "@/content/tip";
 import { DAY_PAGES, NORDIC_GUIDE_HREF, cityName, dayHref } from "@/content/nordic";
 import { RECIPES, kindLabel } from "@/content/recipes";
 import { STREAM_TYPES } from "@/content/streamTypes";
@@ -107,6 +108,12 @@ const SINGLE: Record<string, Line> = {
   "/play": {
     note: PLAY_LEAD,
     q: q("島のくらし play ゲーム game あそぶ 遊ぶ 遊び方 料理 図鑑 おつかい 小鳥 かまど 市場 建物 バルカン"),
+  },
+  /* 応援所（決定の記録 0035。2026-12-24 に道をつないだ）。そのほかの棚（建物の外）に並ぶ。
+     1行は面の頭の一言と同じ（`app/tip/page.tsx`）。探し言葉は面に在る語だけ */
+  "/tip": {
+    note: `${TIP_NAME}とメッセージを、あやとの配信に届ける`,
+    q: q(`応援所 tip 投げ銭 応援 ${TIP_NAME} ちゅーる メッセージ アラート 演出 キャラクター`),
   },
 };
 

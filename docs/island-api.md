@@ -1025,9 +1025,16 @@ node functions/selftest/api_trust_selftest.mjs
 Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
 （2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
 
-**公開のしかた**（決定の記録 0035）: `/tip` は直に開けば使える。**島の面・フッター・「Doneru で応援する」・サイトの地図からリンクせず、
-検索にも出さない**（`robots: noindex, nofollow`）。道をつなぐのは、Google の審査（#147）が通ってログインで警告が出なくなってから。
-PayPay は使わない（決定の記録 0077）。
+**公開のしかた**（決定の記録 0035）: **`/tip` への道は、島の面・フッター・「Doneru で応援する」・サイトの地図からつなぎ、検索にも出す。**
+0035 により、Google の審査（#147）が通った 2026-12-24 につないだ。PayPay は使わない（決定の記録 0077）。
+
+| 道 | どこで |
+| --- | --- |
+| 島の面 | `/all`（島のなか ぜんぶ）の「そのほか」の棚。1行は `content/directory.ts` の `SINGLE` |
+| フッター | 島の全部の面の足もと（`components/ui/PageShell.tsx` の `IslandFooter`）。字は面の題（`TIP_PLACE`） |
+| 「Doneru で応援する」 | `/friends` の「自分のキャラクターも作れる?」と、北欧の旅の面（`app/island/[chapter]/nordic.tsx`）の「応援する」。応援所を先に置き、Doneru のリンクは残す |
+| サイトの地図 | `lib/pages.ts` で `listed: true`（`docs/spec/routes.md` R-25 の例外） |
+| 検索 | 面（`app/tip/page.tsx`）に `robots` を付けない。支払いのあとの戻り（`?session=…`）は同じ面で、canonical は `/tip` |
 
 **配信エフェクト**（決定の記録 0036・0038）: エフェクトは**島の応援（通知の `id` の頭が `island-`）にだけ**出し、スパチャと Doneru には出さない。
 **どの演出を出すかは、応援する人が応援所で選ぶ。選べる演出は額で変わる**（試作の10個は全部残す）。

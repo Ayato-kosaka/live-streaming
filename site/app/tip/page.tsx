@@ -13,9 +13,9 @@ export const metadata: Metadata = share({
   key: "home",
   title: TIP_PLACE,
   description: `${TIP_NAME}とメッセージを、あやとの配信のアラートに出す。1${TIP_NAME}は1円。`,
-  /* 道具（建物の外）。索引に載せない（R-25。`lib/pages.ts` でも `listed: false`）。
-     **公開するまで、島のどこからも繋がない**（#1405 の段1） */
-  robots: { index: false, follow: false },
+  /* 道具（建物の外）だが、**検索にも索引にも出す**（R-25 の例外。決定の記録 0035。`lib/pages.ts` でも `listed: true`）。
+     Google の審査（#147）が通るまで `robots: noindex, nofollow` で隠していて、2026-12-24 に外した。
+     支払いのあとの戻り（`?session=…`）は同じ面なので、canonical（`/tip`）が1本にまとめる */
   path: "/tip",
 });
 

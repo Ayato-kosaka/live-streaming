@@ -124,6 +124,8 @@
 `/play`（島のくらし）は建物の外に置くが、道具ではないので索引に出す（[ADR 0055](../adr/0055-island-game-v1.md) 決定4）。
 ただし出す日までは、`site/content/game.ts` の `GAME_PUBLIC` が false のあいだ、面は `robots: index: false` で、索引（sitemap・`/all`）に出さない。
 
+`/tip`（応援所）は道具だが、索引（sitemap・`/all`）に出し、検索にも出す（[ADR 0035](../adr/0035-tip-release-after-google-review.md)。どこから道をつなぐかは [`../island-api.md`](../island-api.md) 13章「公開のしかた」）。
+
 ## 5. 島の外の道（動かさない）
 
 `site/app` の外に在る道。見張りの対象ではないが、動かさない。

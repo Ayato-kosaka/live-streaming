@@ -3,6 +3,8 @@ import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
 import { LINKS } from "@/content/site";
+import { TIP_PLACE } from "@/content/tip";
+import { hrefOf } from "@/content/kinds";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import FriendsWall from "@/components/live/FriendsWall";
@@ -88,6 +90,16 @@ export default function FriendsPage() {
               100円から投げ銭してくれた方に、1人ずつ描いています。描いた絵は投げ銭の演出に出てきて、そのままこの島を歩きます。
             </p>
             <div className="pap-gos" style={{ marginTop: "var(--sp-3)" }}>
+              {/* 応援所（決定の記録 0035。「Doneru で応援する」の所に道をつなぐ。2026-12-24）。島の中の行き先なので先に置き、
+                  Doneru は残す（どちらで投げてもキャラクターを描く）。字はあやとの文面（`content/tip.ts` の `TIP_GAINS_HEAD`）と面の題 */}
+              <Link prefetch={false} className="pap-go" href={hrefOf("/tip")}>
+                <img src="/tip/bird-s.webp" alt="" />
+                <span>
+                  <b>あやと島から投げ銭する</b>
+                  <i>{TIP_PLACE}へ</i>
+                </span>
+                <Icon name="right" size={14} />
+              </Link>
               <a className="pap-go" href={doneru.href} target="_blank" rel="noopener noreferrer">
                 <img src={doneru.logo} alt="" />
                 <span>

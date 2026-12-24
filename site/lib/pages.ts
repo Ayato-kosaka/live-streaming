@@ -174,6 +174,10 @@ const MEMBERS: Record<Route, Member> = {
   /* 特商法の表記（#1469）。**索引に出さない**（面も `robots: index: false`）。法が求めるのは表示で、
      Stripe の審査が見るのは足もとのリンク。本名を検索で引けるようにする理由は無い */
   "/tokushoho": { listed: false, pages: () => one("/tokushoho", "特定商取引法に基づく表記") },
+  /* 島の投げ銭（#1405）。**道具だが索引に出す**（R-25 の例外。決定の記録 0035）。Google の審査（#147）が通った
+     2026-12-24 に道をつないだ。`/all` では「そのほか」の棚に並ぶ（1行は `content/directory.ts` の `SINGLE`）。
+     `listed` を字で書くのは、索引の見張り（`selftest/sitemapgap_selftest.mjs`）が面の答えを字で読むから */
+  "/tip": { listed: true, pages: () => one("/tip", TIP_PLACE) },
   /* ここから下の道具は、索引に出さない（R-25。面も自分で `robots: index: false` を言っている） */
   "/design": { listed: false, pages: () => one("/design", "デザインの見本") },
   "/me": { listed: false, pages: () => one("/me", "じぶんのこと") },
@@ -185,8 +189,6 @@ const MEMBERS: Record<Route, Member> = {
   "/me/game-v4": { listed: false, pages: () => one("/me/game-v4", "島のくらし Ver.4 の確かめ台") },
   "/cards/import": { listed: false, pages: () => one("/cards/import", "写真をまとめて登録") },
   "/roulette": { listed: false, pages: () => one("/roulette", "ルーレット") },
-  /* 島の投げ銭（#1405）。**公開するまで、島のどこからも繋がない**（面は `robots: index: false`） */
-  "/tip": { listed: false, pages: () => one("/tip", TIP_PLACE) },
   /* `/next` と `/next/new` は #1277 で畳んだ（`/board` へ 301）。`/now` は #1278 で畳んだ（`/` へ 301）。
      `/nordic/photos` は #1279 で面を消した（`/cards` へ 301。`firebase.json`）。廃止予定の道は、もう無い */
 };

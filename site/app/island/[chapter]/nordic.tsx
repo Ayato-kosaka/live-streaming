@@ -35,6 +35,7 @@ import {
 import { GUIDE_CHAPTERS } from "./guide/chapters";
 import MAP from "@/content/nordic/map.json";
 import { LINKS } from "@/content/site";
+import { hrefOf } from "@/content/kinds";
 import "./themes.css";
 
 const MOVE: Record<string, string> = {
@@ -406,6 +407,12 @@ export default function NordicTrip() {
             <p key={i}>{t}</p>
           ))}
         </div>
+        {/* 応援所（決定の記録 0035。「Doneru で応援する」の所に道をつなぐ。2026-12-24）。島の中の行き先なので先に置き、
+            Doneru は残す。字はあやとの文面（`content/tip.ts` の `TIP_GAINS_HEAD`「あやと島から投げ銭すると」） */}
+        <Link className="carry-go" href={hrefOf("/tip")} prefetch={false}>
+          あやと島から投げ銭で応援する
+          <Icon name="right" size={14} />
+        </Link>{" "}
         <a className="carry-go" href={doneru.href} target="_blank" rel="noopener noreferrer">
           投げ銭で応援する（Doneru）
           <Icon name="external" size={14} />
