@@ -49,7 +49,7 @@ export default function BookLd({ b, drawn, path }: { b: LegendBook; drawn: BookD
           path,
           headline: b.meta.title,
           description: b.meta.description,
-          datePublished: b.updated,
+          datePublished: b.published,
           dateModified: b.updated,
           /* 表紙を描いていなければ、貼られたときの顔（`legends` の札）と同じ1枚。名札から絵を欠かさない（2026-12-08） */
           image: drawn.cover?.src ?? cardImage("legends"),

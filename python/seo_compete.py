@@ -79,9 +79,9 @@ def get(url: str, timeout: float = 25) -> tuple[int, str]:
         return st, raw.decode("utf-8", "replace")
 
 
-def serp(q: str, n: int = 10) -> list[dict]:
-    """Yahoo! JAPAN のウェブ検索の上位（広告とニュースの枠を除いた、ふつうの結果）。"""
-    st, h = get(f"https://search.yahoo.co.jp/search?p={quote(q)}&ei=UTF-8")
+def serp(q: str, n: int = 10, start: int = 1) -> list[dict]:
+    """Yahoo! JAPAN のウェブ検索の上位（広告とニュースの枠を除いた、ふつうの結果）。`start=11` で2枚目。"""
+    st, h = get(f"https://search.yahoo.co.jp/search?p={quote(q)}&ei=UTF-8" + (f"&b={start}" if start > 1 else ""))
     out: list[dict] = []
     for m in re.finditer(r'<a href="(https?://[^"]+)"[^>]*data-cl-params="_cl_vmodule:sr;_cl_link:title;'
                          r'_cl_position:(\d+)[^"]*"[^>]*>(.*?)</a>', h, re.S):

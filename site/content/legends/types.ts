@@ -58,6 +58,8 @@ export type BookFaq = { q: string; a: string; src: Src[] };
 
 export type LegendBook = {
   slug: string;
+  /** 下書きをやめて出した日。構造化データの `datePublished` */
+  published: string;
   /** 材料の日付（中身の字が変わった日。ビルドの日にしない） */
   updated: string;
   /** 焼いた中身の指紋（面には出さない） */
