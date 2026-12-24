@@ -81,7 +81,7 @@ export function dayOf(on: string): string {
  */
 export const UPDATES: Update[] = [
   {
-    on: "2026-12-25",
+    on: "2026-12-24",
     /* 的の住人が残る（`game/scene.ts` の `FOLK_STAY`）・+N の置き場（`v4/isle4.css`）。記録 #431 */
     text: "島の住人に近づくと、話しかけるまでその場で待つようにしました。コインが増えた知らせも、案内鳥の言葉に重ならない場所に出します。",
   },
