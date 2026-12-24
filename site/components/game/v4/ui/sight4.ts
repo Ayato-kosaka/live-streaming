@@ -9,7 +9,7 @@
  */
 
 /** 並びの下の端の、薄く消える帯の高さ（ここに掛かるものは見えない。px） */
-export const SEEN_PAD4 = 40;
+const SEEN_PAD4 = 40;
 /** 上の端の余白（見出しにくっつけない。px） */
 const HEAD_PAD = 8;
 
@@ -23,14 +23,14 @@ type Span4 = { top: number; bottom: number };
  * @param mode `center`＝まん中へ・`top`＝上へ（続きを一緒に見せる）
  * @return 送る量（px。見えていれば 0）
  */
-export function shift4(one: Span4, box: Span4, mode: "center" | "top" = "center"): number {
+function shift4(one: Span4, box: Span4, mode: "center" | "top" = "center"): number {
   if (one.top >= box.top && one.bottom <= box.bottom - SEEN_PAD4) return 0;
   if (mode === "top") return one.top - box.top - HEAD_PAD;
   return (one.top + one.bottom) / 2 - (box.top + box.bottom) / 2;
 }
 
 /** その部品を送っている箱（無ければ null） */
-export function boxOf4(el: HTMLElement): HTMLElement | null {
+function boxOf4(el: HTMLElement): HTMLElement | null {
   let box = el.parentElement;
   while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
   return box;

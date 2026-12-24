@@ -633,7 +633,7 @@ export function landmarkWait(story: StoryNow | null | undefined, photo: PhotoNow
 }
 
 /** 撮れる名所が0で、布をかぶった名所へ案内するときの帯の1行 */
-export const veilText = (name: string): string => `${name}の布を外す`;
+const veilText = (name: string): string => `${name}の布を外す`;
 
 /** 案内の先: 布をかぶった名所（名所の予定地の id と立つ点）か、布を外した名所の物語の次の手順 */
 export type VeilLead = { kind: "veil"; id: string; at: [number, number] } | { kind: "step"; st: StepNow };

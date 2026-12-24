@@ -280,8 +280,8 @@ function check(m, text) {
   {
     /** サーバーが出す依頼の型（K-07 の鍵）と、採集の食材ごとの動き */
     const FN4 = join(SITE, "..", "functions/src/game/v4");
-    const kinds = Object.keys(JSON.parse(/"K-07": (\{.*\}),\n/.exec(readFileSync(join(FN4, "k.gen.ts"), "utf8"))[1]).types);
-    const foods = [...readFileSync(join(FN4, "gather.ts"), "utf8").matchAll(/\{food: "([\w-]+)", verb: "(\w+)"/g)].map((x) => ({ on: `m:${x[1]}`, verb: x[2] }));
+    const kinds = Object.keys(JSON.parse(`{${readFileSync(join(FN4, "k.gen.ts"), "utf8").split("\n").find((l) => l.trim().startsWith('"K-07":')).trim().slice(0, -1)}}`)["K-07"].types);
+    const foods = readFileSync(join(FN4, "gather.ts"), "utf8").split('{food: "').slice(1).map((x) => x.split('"')).filter((x) => x[1] === ", verb: ").map((x) => ({ on: `m:${x[0]}`, verb: x[2] }));
     ok("daily", kinds.length >= 7 && kinds.includes("gather") && foods.length >= 8 && foods.some((f) => f.verb !== "pick"), `サーバーの依頼の型・食材が読めない（${kinds.length}・${foods.length}）`);
     /** 依頼の型が数える行動をする所 */
     const WHERE = { gather: "gather", trip: "busstop", cook: "kitchen", dine: "diner", photo: "tower", edit: "edit", pet: "petshop" };

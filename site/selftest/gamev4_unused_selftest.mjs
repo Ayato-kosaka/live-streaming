@@ -31,10 +31,11 @@ if (only && only !== "dead") die(`BREAK=${only} という対照は無い`);
 /** 残す物（ファイル:名前 → 理由） */
 const TEST = "画面の中でも使っている物の一部を、検査がじかに読むために出してある";
 const KEEP = {
-  "district.ts:SHAKE_TREES4": "口の採集の表（木の数と場所）と同じかを、検査が突き合わせる", "district.ts:MARKET_Y4": "市場の場所が、島の定義と同じかを検査が突き合わせる",
+  "district.ts:MARKET_Y4": "市場の場所が、島の定義と同じかを検査が突き合わせる",
   "help4.ts:HELP4_PLACE": "「？」を置く場所の表。遊び方の字が、置いてある場所を言い当てているかを検査が見る", "island4.ts:FACILITY_HOMES": "施設の家の並び。主人公が隠れないかを検査が測る",
   "photoCam.ts:fitDist": "撮る枠の合いぐあいの式。口と同じ答えかを検査が突き合わせる",
   "play4.ts:play4Figs": "遊び方の図を撮る道具（tools/sprites/play_figs.mjs）が、図の並びを引く", "play4.ts:play4Arts": "遊び方の絵が在るかを検査が見る", "signs4.ts:ROUTE_NOSIGN4": "看板を立てない場所の、理由つきの一覧。看板の漏れを数える検査が引く",
+  "screens/table4.ts:DAILY_DO4": "デイリー依頼ですることの一覧。名指しと折り返しの検査が、抜けなく当てるための母数",
   "sound/bank.ts:cueWave": "音を書き出して測る道具が、鳴らさずに波だけを作る", "sound/bank.ts:loopWave": "音を書き出して測る道具が、鳴らさずに波だけを作る", "sound/dsp.ts:loud": "音の大きさを測る。検査と道具が読む",
   "story/hint.ts:HINT_EM": "帯の補足の1行の長さ。どの補足も収まるかを検査が見る", "story/script.ts:sends": "台本の手順を、画面が口へ送るか。送り忘れの手順が無いかを検査が見る",
   "ui/ink4.ts:INK4": "css に書いてよい字の色の表。css を直す人と、対比を計算する検査が読む", "ui/ink4.ts:FADE4": "同じ表の、薄くしてよい箱",
@@ -42,7 +43,7 @@ const KEEP = {
   "words/chat.data.ts:CHATS4": TEST, "words/facts.data.ts:FACTS4": TEST, "words/tones.data.ts:TONES4": TEST, "words/said4.ts:forgetSaid4": "言った言葉の控えを消す。検査が、毎回まっさらから始めるために使う",
 };
 /** 自分のファイルの中だけで使うのに `export` が付いている物の数（下げるだけ。まとめて外すと、ほかの作業とぶつかる） */
-const WIDE = 78;
+const WIDE = 76;
 
 const files = [];
 const go = (d) => {

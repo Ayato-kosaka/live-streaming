@@ -609,7 +609,7 @@ const CONTROLS = [
   /* 選ぶ所の1つが、依頼の品と違う品を選んで開く */
   ["other", ["choose"], { [F("screens", "place", "Station4.tsx")]: [["askedFirst4(view, \"trip\", openCities, (c) => `t:${c.id}`) ?? ", ""]] }],
   /* 名所に効くものを、名前だけで言う */
-  ["nodo", ["ways"], { [F("screens", "hobby", "hobby4.ts")]: [["askText4({ type: \"\", on: key }, { as, short: true })", "nameOfKey4(key)"]] }],
+  ["nodo", ["ways"], { [F("screens", "hobby", "hobby4.ts")]: [["askText4({ on: key }, { as, short: true })", "nameOfKey4(key)"]] }],
   /* まだ作れない人に、1品だけを例に出す */
   ["single1", ["ways"], { [F("screens", "hobby", "hobby4.ts")]: [["() => true).slice(0, NEED_MAX4);", "() => true).slice(0, NEED_MAX4).concat(needs([\"d:assassins-pasta\"], () => false));"]] }],
 ];

@@ -13,7 +13,7 @@ import { veilNames4 } from "./screens/hobby/hobby4";
 import { towerOf } from "./screens/place/fields4";
 
 /** 覚えの置き場（言い終えた名所の id） */
-export const BUILT_KEY4 = "ayato-v4-built";
+const BUILT_KEY4 = "ayato-v4-built";
 
 /** 本人がまだ布を外していない名所（建つ順） */
 export const veiledOf4 = (view: View4 | null | undefined): string[] => (view ? (towerOf(view)?.veils ?? []) : []).filter((v) => v.state === "veil").map((v) => v.id);

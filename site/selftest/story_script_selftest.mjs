@@ -54,8 +54,8 @@ const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
 const BENCH = join(SITE, "components", "game", "v4", "StoryBench.tsx");
 /* `items.ts` は中身の物語（決定の記録 0092）の手順の引き方。台本に無い中身の物語の手順は、ここが送るだけの手順に置き換える */
-/* `say4.ts`（すること → 文の表）は1つ上の置き場に在る */
-const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts"];
+/* `say4.ts`（すること → 文の表）と、それが読む `terms4.ts`（用語の表）は1つ上の置き場に在る */
+const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts", "../terms4.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 /** 画面の部品（字の見張りだけが読む。tsc には通さない） */
 const VIEW_SRC = [

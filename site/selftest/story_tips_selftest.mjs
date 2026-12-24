@@ -50,8 +50,8 @@ const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
-/* `say4.ts`（頼みの文の表。台本が読む）は1つ上の置き場に在る */
-const FILES = ["tips.ts", "script.ts", "../say4.ts"];
+/* `say4.ts`（頼みの文の表。台本が読む）と、それが読む `terms4.ts`（用語の表）は1つ上の置き場に在る */
+const FILES = ["tips.ts", "script.ts", "../say4.ts", "../terms4.ts"];
 /** 字だけを見るもの */
 const TEXT = ["Tips4.tsx"];
 const SRC = Object.fromEntries([...FILES, ...TEXT].map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));

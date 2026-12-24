@@ -39,7 +39,7 @@ type Q4 = { id: string; add: number; hot: boolean };
 type Say4 = Said & { quest?: readonly Q4[] };
 
 /** 同じ名所の分を足す（続けた採集・編集のまとめ受け取り）。並びは、効いた名所が先・多く入った順 */
-export function sumQuest4(a: readonly Q4[], b: readonly Q4[]): Q4[] {
+function sumQuest4(a: readonly Q4[], b: readonly Q4[]): Q4[] {
   const ids = [...new Set([...a, ...b].map((q) => q.id))];
   return ids
     .map((id) => {

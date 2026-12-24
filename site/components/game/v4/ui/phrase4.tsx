@@ -17,8 +17,9 @@ const KEEP =
 const LONG = 13;
 /** これより長い塊は、品の名前の切れ目（`wrap4.ts`）でも折ってよい（「チーズオリーブ／フォカッチャを」。帯の1行は9字ほど） */
 const NAME_LONG = 8;
-/** 助詞のあとで、ひらがなから始まる語の頭（ひらがなの続きは前の塊に付くので、「ピポにごはんを」が1つの長い塊になり、幅 360 の帯で端が切れた） */
-const HEADS = /(?<=[をにへがはのでと、])(?:ごはん|お風呂|おなか|さっぱり|はちみつ)/gu;
+/** 助詞のあとで、ひらがなから始まる語の頭（ひらがなの続きは前の塊に付くので、「ピポにごはんを」が1つの長い塊になり、幅 360 の帯で端が切れた）。
+    助詞の1字から当て、切るのはそのうしろ。後読み（`(?<=…)`）では書かない（iOS 16.3 までの Safari が落ちる。`lib/cut.ts`） */
+const HEADS = /[をにへがはのでと、](?:ごはん|お風呂|おなか|さっぱり|はちみつ)/gu;
 /** 語の切り出し（`Intl.Segmenter`）が分けてしまう所: 漢字と漢字のあいだ（「お風／呂」「大／階段」「土産／話」）と、片仮名に続く1字
     （「スケート／場」「ジョージア／風」） */
 const GLUED = [/\p{Script=Han}$/u, /^\p{Script=Han}/u, /[ァ-ヴー]$/u, /^(?:場|風|屋|店|人|語|駅|製|用|島|号|代)/u] as const;
@@ -38,10 +39,10 @@ export function phrases4(t: string): string[] {
     /* 言葉のとちゅうの切れ目を外し、言葉の頭では折ってよい */
     for (let i = from + 1; i < from + m[0].length; i++) cuts.delete(i);
   }
-  for (const m of t.matchAll(HEADS)) cuts.add(m.index ?? 0);
+  for (const m of t.matchAll(HEADS)) cuts.add((m.index ?? 0) + 1);
   /* 「を」と、閉じのかっこのあとの助詞は、前の語に付ける（行の頭に「を」が来ない）。「を」のあとの語の頭では折ってよい */
-  for (const m of t.matchAll(/を|(?<=）)[にへがはでと](?=[^ぁ-ん])/gu)) {
-    const i = m.index ?? 0;
+  for (const m of t.matchAll(/を|）[にへがはでと](?=[^ぁ-ん])/gu)) {
+    const i = (m.index ?? 0) + m[0].length - 1;
     cuts.delete(i);
     if (/^[^、。，．！？!?）」』\sぁ-ん]/u.test(t.slice(i + 1))) cuts.add(i + 1);
   }

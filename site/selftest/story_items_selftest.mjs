@@ -33,8 +33,8 @@ const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
-/* `say4.ts`（すること → 文の表）は1つ上の置き場に在る */
-const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts"];
+/* `say4.ts`（すること → 文の表）と、それが読む `terms4.ts`（用語の表）は1つ上の置き場に在る */
+const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts", "../terms4.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "shelf.ts");
 

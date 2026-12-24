@@ -31,6 +31,13 @@ const place = (id, file, name, more = {}) => ({
 const steps = (R, kind) => Object.entries(R.script.STEPS).filter(([, s]) => s.kind === kind).map(([k]) => k);
 const step = (id, name, el) => ({ id: `step-${id}`, is: ["stage:step"], file: `${V}story/Steps.tsx`, person: false, all: (R) => steps(R, id), el: (C, S, k, R) => h(C[name], { s: R.script.STEPS[k], busy: false, onDone: no, ...el }) });
 
+/** 「いまやること」の1つ（島の画面 `Isle4.tsx` と同じ組み立て。帯と同じ `leadOf4` の答え） */
+const nowOf = (R, me) => {
+  const { lead, now, follow, named } = R.lead;
+  const story = named.withNames(now.withLack(follow.withFollow(me?.story, null), me, Date.now()), me);
+  return lead.leadOf4(me && { ...me, story }, { pos: null, district: null, points: me?.gather?.points ?? [] }, Date.now()).todo;
+};
+
 export const SCREENS = [
   place("store", "Store4", "売店", { pick: true }),
   place("market", "MarketPlace4", "市場", { pick: "売りに出す" }),
@@ -45,7 +52,7 @@ export const SCREENS = [
     id: `hobby-${id}-${tab}`, is: [`board:hobby:${id}`, `board:hobby:${id}:${tab}`, "stage:full"], file: `${V}screens/hobby/Hobby4.tsx`, name: `${id} の ${tab}`, tabbed: true,
     el: (C, S) => h(C.default, { view: S.me, id, tab, busy: false, send: S.send, api: S.api, close: S.open, open: S.open, onRoute: S.route }), look: { state: "life", do: [["board", `hobby:${id}:${tab}`]] },
   }))),
-  { id: "level", is: ["board:level", "stage:full"], file: `${V}screens/Level4.tsx`, name: "島民レベル", el: (C, S) => h(C.default, { view: S.me, at: null, onBack: S.open, onNow: S.open, opened: S.send, choose: (hobby) => S.send({ type: "choose", hobby }) }), look: { state: "life", do: [["board", "level"]] } },
+  { id: "level", is: ["board:level", "stage:full"], file: `${V}screens/Level4.tsx`, name: "島民レベル", el: (C, S, _k, R) => h(C.default, { view: S.me, at: null, onBack: S.open, onNow: S.open, now: nowOf(R, S.me), opened: S.send, choose: (hobby) => S.send({ type: "choose", hobby }) }), look: { state: "life", do: [["board", "level"]] } },
   { id: "daily", is: ["board:daily", "stage:full"], file: `${V}screens/Daily4.tsx`, name: "デイリー依頼", el: (C, S) => h(C.default, { view: S.me, onBack: S.open, opened: S.send, onRoute: S.route }), look: { state: "life", do: [["board", "daily"]] } },
   { id: "bag", is: ["board:bag", "stage:world"], file: `${V}screens/Bag4.tsx`, name: "持ち物", el: (C, S) => h(C.default, { view: S.me, jewels: 3, busy: false, onClose: S.open, send: S.send, onHold: S.open, onRoute: S.route, tab: null }), look: { state: "life", do: [["board", "bag"]], pick: true } },
   { id: "route", is: ["board:route", "stage:world"], file: `${V}screens/Route4.tsx`, name: "行き方", el: (C, S) => h(C.default, { view: S.me, onClose: S.open, onGo: S.route }), look: { state: "life", do: [["board", "route"]] } },
@@ -107,6 +114,8 @@ export async function load(R, ids = null) {
   R.names = { item: (kind, id) => (kind === "recipe" ? B.recipeBySlug(id) : T4[kind].find((x) => x.id === id)).name, app: (id) => A.appBySlug(id).name };
   /* 施設の頭の「効いているアプリ」は、開いている板のくらしから読む（本物は `Isle4.tsx` が渡す） */
   R.board = await R.imp(`${V}screens/place/buffs4.tsx`);
+  const [lead, now, follow, named] = await Promise.all(["lead4", "now", "follow", "named"].map((f) => R.imp(`${V}story/${f}.ts`)));
+  R.lead = { lead, now, follow, named };
   R.comp = {};
   for (const s of SCREENS) if (s.file && (!ids || ids.includes(s.id))) R.comp[s.file] ??= await R.imp(s.file);
   return R;
