@@ -5521,9 +5521,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       talkF.body.rotation = 0;
       talkF.wait = FOLK_RESUME;
     }
-    talkF = null;
     /* 話し終えた人は、待たせずに歩かせる */
     folkStay = 0;
+    talkF = null;
     /* 話しているあいだ隠さなかった同じ人の住人を、話し終わったら隠す */
     showFolk();
   }

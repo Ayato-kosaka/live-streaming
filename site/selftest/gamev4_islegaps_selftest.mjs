@@ -208,6 +208,10 @@ function petLeg(src, { walk }) {
 
 /* ---------------------------------------------------------------- 3. purse */
 
+/** Ver.4 の +N の置き場の決まりが持つ、縦の位置の行 */
+const toastTops = (css) =>
+  css.split(".gi-frame[data-v4] .gm-toast {").slice(1).flatMap((x) => x.slice(0, x.indexOf("}")).split(";").map((l) => l.trim()).filter((l) => l.startsWith("top" + ":")));
+
 function purseLeg(src, { money }) {
   const v = (coins, jewels) => ({ coins, ...(jewels === undefined ? {} : { boost: { jewels: { n: jewels, debt: 0, nextExpiry: null } } }) });
   const p0 = money.purseOf4(v(100, 5));
@@ -231,12 +235,12 @@ function purseLeg(src, { money }) {
     j < 0 || c < 0 || j > c ? "並びがジュエル、コインでない（G-152）" : null,
     has(band, 'role="status" aria-live="polite"', "+N の読み上げの場所が無い"),
     /* 上の段に出る字どうしが重ならない（記録 #431）。置き場は、案内鳥の1行・小さい写真の背の分だけ下がる */
-    /\.gi-frame\[data-v4\] \.gm-toast \{[^}]*\btop:/.test(src["game.css"]) ? "+N の高さを game.css が決まった数で決める（1行の背に合わせて下がらない）" : null,
-    (src["isle4.css"].match(/\.gm-toast \{[^}]*top: [^;]*var\(--tip-at\) \+ var\(--p4-tip-room, 0px\)/g) ?? []).length === 2 ? null : "+N が、縦持ちと広い画面の両方で案内鳥の1行の下に出ない",
+    toastTops(src["game.css"]).length ? "+N の高さを game.css が決まった数で決める（1行の背に合わせて下がらない）" : null,
+    toastTops(src["isle4.css"]).length === 2 && toastTops(src["isle4.css"]).every((v) => v.includes("var(--tip-at) + var(--p4-tip-room, 0px)")) ? null : "+N が、縦持ちと広い画面の両方で案内鳥の1行の下に出ない",
     has(src["tipRoom4.ts"], 'setProperty("--p4-tip-room", `${el.offsetHeight + GAP}px`)', "案内鳥の1行の背を渡さない"),
     has(src["Tips4.tsx"], "ref={room}", "案内鳥の1行が、自分の背を渡さない"),
     has(src["Moment4.tsx"], '<div ref={room} className="st4-mo-chip"', "小さい写真が、自分の背を渡さない"),
-    (src["sending4.css"].match(/var\(--p4-tip-room, 0px\)/g) ?? []).length >= 3 ? null : "通信の1行が、案内鳥の1行の下に出ない",
+    src["sending4.css"].split("var(--p4-tip-room, 0px)").length - 1 >= 3 ? null : "通信の1行が、案内鳥の1行の下に出ない",
   );
 }
 
