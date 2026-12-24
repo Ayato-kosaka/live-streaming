@@ -168,8 +168,10 @@ export function runnerFrame(rig: LoadedRig): KuroFrame {
 /**
  * 試し表示（`?preview=`）のときだけ効く、ピポの動きの決め方（城・スノードームの `previewPipo` と同じ書き方）。
  * - `pipoSeed=<数>`: くじの並び（同じ数なら同じ動き）
- * - `pipoAct=lap,ride,peek,run:2000`: 最初にこの順で動く。そのあとはくじ。城の名前も読み替える
+ * - `pipoAct=lap,ride,peek,run:2000`: 最初にこの順で動く。そのあとはくじ。城の名前も読み替える。
+ *   `|` で区切ると、アラートが明けて出直すたびに次の組を使う（投げ銭が続く録画で、毎回ちがう動きを見せるため）
  */
+let previewRound = 0;
 function previewRun(): { seed: string | null; acts: RunAction[] } {
   if (typeof window === "undefined" || !window.location) return { seed: null, acts: [] };
   const q = new URLSearchParams(window.location.search);
@@ -177,7 +179,8 @@ function previewRun(): { seed: string | null; acts: RunAction[] } {
   const NAMES: RunTrick[] = ["lap", "ride", "peek", "dash", "hop", "spin", "wash", "tilt", "nap", "joy"];
   const ALIAS: Record<string, RunTrick> = { flag: "joy", look: "peek", walk: "lap", dance: "joy", sleep: "nap", cheer: "joy" };
   const acts: RunAction[] = [];
-  for (const raw of (q.get("pipoAct") ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+  const rounds = (q.get("pipoAct") ?? "").split("|");
+  for (const raw of rounds[Math.min(previewRound++, rounds.length - 1)].split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)) {
     const [k, v] = raw.split(":");
     const trick = NAMES.find((n) => n === k) ?? ALIAS[k];
     if (k === "run") acts.push({ kind: "run", ms: Number(v ?? 2000) || 2000 });

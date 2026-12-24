@@ -222,7 +222,7 @@ export const WIND = [
  * - `inset` … 足を置く所（だるまの天辺から下へ。だるまの高さに対する割合）
  * - `sway` … 玉乗りの揺れ（度）
  */
-export const RIDE = { zoom: 0.67, inset: 0.15, sway: 6, beat: 420 } as const;
+export const RIDE = { zoom: 0.65, inset: 0.17, sway: 6, beat: 420 } as const;
 
 /** 玉乗りの足の置き場（だるまが `deg` 度傾いたとき。場面の px） */
 export function rideFoot(L: RunLayout, deg: number): { x: number; y: number } {
