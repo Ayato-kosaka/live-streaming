@@ -101,8 +101,11 @@ const CONTROLS = [
   ["wired-own", "wired", "Layer4.tsx", "const ownSt = story && near && board === null && !shown ? ownReady(story) : null;", "const ownSt = null as StepNow | null;"],
   /* どこでもできる手順を帯から始めない・補足が「下のボタンから」に戻る・一覧の行で始めない・図鑑の行も「ここを押すと」と言う */
   ["press-starts", "press", AIM, 'if (k === "memory" || k === "reward" || k === "own") return true;', ""],
-  ["press-band", "press", "Layer4.tsx", 'if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });', ""],
-  ["press-row", "press", "Layer4.tsx", 'if (st && startsHere(st)) return begin({ kind: "step", st });', ""],
+  ["press-band", "press", "Layer4.tsx", 'if (startsHere(go)) return begin({ kind: "step", st: go });', ""],
+  /* 案内に替わった帯・行（名所の布・旅・足りない物）が、出している補足の手順でなく元の手順の側を見る（「ここを押すと、受け取れます」を押しても何も起きない） */
+  ["press-sub", "press", "Layer4.tsx", "const go = plain ? bandSt : subSt;", "const go = plain ? bandSt : null;"],
+  ["press-subrow", "press", "Layer4.tsx", "(sub && id === subbed ? subSt : (story?.open.find((x) => x.chapter === id) ?? null))", "(story?.open.find((x) => x.chapter === id) ?? null)"],
+  ["press-row", "press", "Layer4.tsx", 'if (startsHere(st)) return begin({ kind: "step", st });', ""],
   ["press-full", "press", "Layer4.tsx", ' && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);', ";"],
   ["press-hint", "press", HINT, 'export const ANYWHERE = "ここを押すと、";', 'export const ANYWHERE = "どこでも、下から";'],
   ["press-book", "press", HINT, "const anywhere = opt.book ? ANYWHERE_BOOK :", "const anywhere = false ? ANYWHERE_BOOK :"],
@@ -350,10 +353,12 @@ function check(m, text) {
     ok("press", m.bandStarts(reward, NOW) && m.bandStarts(memory, NOW), "受け取る・思い出の手順を、帯を押して始められない");
     ok("press", !m.bandStarts(talk, NOW) && !m.bandStarts({ chapter: "c3", step: "open:book", until: null }, NOW), "話す・画面を開く手順を、帯を押して始める（話すは相手のそば、開くは補足の全文を出すはず）");
     ok("press", wait && !m.bandStarts({ ...wait, until: NOW + 60_000 }, NOW) && m.bandStarts({ ...wait, until: NOW - 1 }, NOW), "待つ手順を、待ち終える前に帯から始める・待ち終えても始められない");
-    ok("press", l.includes('if (plain && bandSt && startsHere(bandSt)) return begin({ kind: "step", st: bandSt });'), "帯を押しても、どこでもできる手順が始まらない");
-    ok("press", l.includes('if (st && startsHere(st)) return begin({ kind: "step", st });'), "一覧の行を押しても、どこでもできる手順が始まらない");
+    ok("press", l.includes('if (startsHere(go)) return begin({ kind: "step", st: go });'), "帯を押しても、どこでもできる手順が始まらない");
+    ok("press", l.includes('if (startsHere(st)) return begin({ kind: "step", st });'), "一覧の行を押しても、どこでもできる手順が始まらない");
+    ok("press", l.includes("const go = plain ? bandSt : subSt;") && l.includes("const stepOfChoice = (id: string): StepNow | null => (sub && id === subbed ? subSt : (story?.open.find((x) => x.chapter === id) ?? null));") && l.includes("const st = stepOfChoice(id);") && l.includes('veil ? (veil.kind === "step" ? veil.st : null)'),
+      "案内に替わった帯・一覧の行が、補足を出している手順を始めない（「ここを押すと、受け取れます」を押しても何も起きない）");
     /* 補足が「ここを押すと」と言わない手順（品の数を言う品をそろえる・画面を開く）は、押すと補足の全文を出す（帯の補足が切れても読める） */
-    ok("press", l.includes('const startsHere = (st: StepNow) => bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);'), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
+    ok("press", l.includes('const startsHere = (st: StepNow | null | undefined): st is StepNow => !!st && bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);'), "補足が品の数を言う手順でも帯を押すと始まり、切れた補足の全文が読めない");
   }
 
   /* 9. landmark */

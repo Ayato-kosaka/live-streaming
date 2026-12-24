@@ -911,7 +911,7 @@ export default function Layer4(host: StoryHostFace4) {
   const hintOpt = { name: (f: string) => foodName4(f, names), now: now4(), done: story?.done, city: cityName, back: tripBack(view?.travel ?? null, now4()) };
   /* 帯（一覧の行）を押せば始まる手順: 補足が「ここを押すと」と言っているものだけ（`aim.ts` の `bandStarts`）。画面を開く・品の数を
      言う補足の手順は、押すと補足の全文を出す（今までどおり。補足が1行で切れていても読める） */
-  const startsHere = (st: StepNow | null | undefined): st is StepNow => !!st && bandStarts(st) && (hintOf(st, hintOpt) ?? "").includes(ANYWHERE);
+  const startsHere = (st: StepNow | null | undefined): st is StepNow => !!st && bandStarts(st) && (hintOf(st, hintOpt) ?? "").startsWith(ANYWHERE);
   /* 帯の手順の代わりに指している、物語の手順（無ければ null）。補足はこの手順のものを出すので、押して始めるのもこの手順にする
      （前は補足だけが替わり、押すと帯の手順の側を見ていた。「ここを押すと、受け取れます」の行を押しても何も起きなかった） */
   const subSt: StepNow | null = !story || lead || full || lmWait ? null : veil ? (veil.kind === "step" ? veil.st : null) : trip ? (trip.kind === "step" ? trip.st : null) : pet ? pet : (story.lack?.st ?? null);

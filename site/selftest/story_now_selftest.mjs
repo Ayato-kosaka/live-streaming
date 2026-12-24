@@ -176,6 +176,8 @@ const CONTROLS = [
   ["veil-isle", "veil", "Isle4.tsx", "      routeTo(to.route);", "      routeTo((a ?? to).route);"],
   /* 塔の眺めで布をかぶった名所に触れても、降りるだけで足あとが出ない */
   ["veil-tower", "veil", "world/photo/play.ts", "this.leave([at[0], at[1]]);", "this.leave();"],
+  /* 降りたあと、足あとは出すが、歩き出さない */
+  ["veil-walk", "veil", "world/photo/play.ts", "      void this.stage.goTo({ x: to[0], y: to[1] });\n", ""],
   /* 行ける街が2つ以上かを、持っているか（`open`）でなく並んでいる数で見る（影絵の街も数え、乗り場を指したまま） */
   ["trip-open", "trip", NOW, "if (travel.cities.filter((c) => c.open).length >= 2) return null;", "if (travel.cities.length >= 2) return null;"],
   /* 買った行き先の物語の途中でも、レシピ屋を指す（物語の続きのタカシおじさんへ導かない） */
@@ -631,8 +633,8 @@ function check(m, text) {
     const isle = stripComments(text["Isle4.tsx"]);
     ok("veil", isle.includes("const veil = v?.story ? veilLead(v.story, towerOf(v)) : null;") && isle.includes("      routeTo(to.route);"), "島の画面の「いまやること」が、撮れる名所が0のときの案内を通さない");
     const tw = stripComments(text["world/photo/play.ts"]);
-    ok("veil", tw.includes("const can = !dark && list.length > 0 && this.p.open;") && tw.includes("this.leave([at[0], at[1]]);") && tw.includes("if (to) this.host.route(to);"),
-      "塔の眺めが、撮れる名所が0でも「撮る」を出す・布の名所に触れても足あとを出さない");
+    ok("veil", tw.includes("const can = !dark && list.length > 0 && this.p.open;") && tw.includes("this.leave([at[0], at[1]]);") && tw.includes("if (!to) return;") && tw.includes("this.host.route(to);") && tw.includes("void this.stage.goTo({ x: to[0], y: to[1] });"),
+      "塔の眺めが、撮れる名所が0でも「撮る」を出す・布の名所に触れても、足あとを出して歩き出さない");
   }
   /* 8. trip */
   {
