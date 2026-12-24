@@ -135,9 +135,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-12",
      "scene": {
-      "v": "UQdkUSro9Ck",
-      "t": 1200,
-      "date": "2026-10-14"
+      "v": "NY9pzYrA-5o",
+      "t": 3480,
+      "date": "2026-10-12"
      },
      "story": [
       "モスクが多く、古めかしい建物が並ぶ旧市街。着いた日は祝日、次の日は雨で、歩くなら晴れた日がいちばんでした。"
@@ -415,9 +415,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
    "went": {
     "date": "2026-10-12",
     "scene": {
-     "v": "UQdkUSro9Ck",
-     "t": 1200,
-     "date": "2026-10-14"
+     "v": "NY9pzYrA-5o",
+     "t": 3480,
+     "date": "2026-10-12"
     },
     "pic": {
      "src": "/travel/north-macedonia/skopje/umbrellas-960.webp",
@@ -852,9 +852,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-12",
      "scene": {
-      "v": "UQdkUSro9Ck",
-      "t": 1200,
-      "date": "2026-10-14"
+      "v": "NY9pzYrA-5o",
+      "t": 3480,
+      "date": "2026-10-12"
      },
      "pic": {
       "src": "/travel/north-macedonia/skopje/umbrellas-960.webp",
@@ -872,7 +872,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "href": "/travel/north-macedonia/skopje/oldtown",
       "title": "スコピエの旧市街を歩いてきた【2026年10月】"
      },
-     "say": "やっぱ晴れてる時に限るな"
+     "say": "すごい美しい"
     },
     "geo": {
      "lat": 42.0018,
@@ -1851,7 +1851,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 41.977,
      "lon": 21.374
     },
-    "line": "中心から5.2km"
+    "line": "中心から直線で約5.2km"
    },
    {
     "id": "millennium-cross",
@@ -1902,7 +1902,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 41.96502,
      "lon": 21.394421
     },
-    "line": "中心から4.6km"
+    "line": "中心から直線で約4.6km"
    },
    {
     "id": "aqueduct",
@@ -1945,7 +1945,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 42.022388,
      "lon": 21.418843
     },
-    "line": "中心から3.1km"
+    "line": "中心から直線で約3.1km"
    },
    {
     "id": "matka",
@@ -1997,7 +1997,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 41.950724,
      "lon": 21.299731
     },
-    "line": "中心から12km"
+    "line": "中心から直線で約12km"
    }
   ],
   "far": [
@@ -2294,9 +2294,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-19",
      "scene": {
-      "v": "vZ2O8pabk1g",
-      "t": 9840,
-      "date": "2026-10-23"
+      "v": "misSMBhPlkc",
+      "t": 2370,
+      "date": "2026-10-19"
      },
      "pic": {
       "src": "/travel/north-macedonia/skopje/panpan-960.webp",
@@ -4574,6 +4574,6 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-11-14",
  "updated": "2026-12-24",
- "hash": "cef7102dd8cd0ff9"
+ "hash": "f95e6e8a4742abdc"
 }
 /* END GUIDE */;

@@ -614,7 +614,7 @@ went(see, "cascade", [f"{SUNSET}@19830#move", f"{SUNSET}@19950#quote", f"{SUNSET
                       f"{LAST}@6300#move", f"{LAST}@6360#fact", f"{LAST}@7170#caution"], f"{SUNSET}@19950#quote")
 went(see, "genocide", [f"{WALK}@8910#place", f"{WALK}@8960#fact", f"{WALK}@9060#fact", f"{WALK}@9120#quote", f"{WALK}@9360#place",
                        "2u4HfAvQdsI@1290#place"], f"{WALK}@8910#place")
-went(see, "opera", ["5cWmE-KqHLA@14310#place", "2u4HfAvQdsI@200#place", "2u4HfAvQdsI@270#caution"], "2u4HfAvQdsI@200#place")
+went(see, "opera", ["2u4HfAvQdsI@200#place", "2u4HfAvQdsI@270#caution"], "2u4HfAvQdsI@200#place")
 went(see, "bluemosque", ["1KWNenbPR5A@1190#place"], "1KWNenbPR5A@1190#place")
 went(see, "yerevanlake", [f"{LAKE}@1170#move", f"{LAKE}@4140#place", f"{LAKE}@4145#quote", f"{LAKE}@4260#caution"], f"{LAKE}@4140#place")
 went(see, "sevanavank", [f"{GO}@14070#place", f"{GO}@14880#fact", f"{GO}@15780#place", f"{BACK}@1110#place", f"{BACK}@1230#fact"],
@@ -627,7 +627,7 @@ went(todos, "sevan", [f"{GO}@1800#move", f"{GO}@3540#price", f"{GO}@8880#move", 
 went(eat_items, "kebab", ["o7OIStvxT0Q@4440#fact", "o7OIStvxT0Q@4530#food", "o7OIStvxT0Q@4870#quote", "o7OIStvxT0Q@4890#price",
                           "o7OIStvxT0Q@5130#food", "o7OIStvxT0Q@5170#food"], "o7OIStvxT0Q@4870#quote")
 went(eat_items, "lavash", ["k-3fN6Ynsok@5200#food", "gHTWAMKCITo@2100#food", f"{LAST}@3300#quote", "1KWNenbPR5A@2820#fact"],
-     f"{LAST}@3300#quote")
+     "k-3fN6Ynsok@5200#food")
 went(eat_items, "lahmajo", ["j_yInDStbKg@1000#food", "j_yInDStbKg@1020#caution", "j_yInDStbKg@3100#caution", "j_yInDStbKg@3180#place", "j_yInDStbKg@3330#food", "j_yInDStbKg@3450#food",
                             "j_yInDStbKg@6030#caution", "j_yInDStbKg@6090#food"], "j_yInDStbKg@3450#food")
 went(eat_items, "khachapuri", ["k-3fN6Ynsok@3365#place", "k-3fN6Ynsok@3695#price"], "k-3fN6Ynsok@3695#price")

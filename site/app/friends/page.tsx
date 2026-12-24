@@ -3,6 +3,8 @@ import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
 import { LINKS } from "@/content/site";
+import { hrefOf } from "@/content/kinds";
+import { TIP_PLACE } from "@/content/tip";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import FriendsWall from "@/components/live/FriendsWall";
@@ -96,6 +98,15 @@ export default function FriendsPage() {
                 </span>
                 <Icon name="external" size={14} />
               </a>
+              {/* 島の投げ銭でも描く（`content/tip.ts` の `TIP_GAINS`）。どんなキャラクターがいいかは、応援所の紙に欄がある */}
+              <Link prefetch={false} className="pap-go" href={hrefOf("/tip")}>
+                <img src="/tip/bird-deliver.webp" alt="" />
+                <span>
+                  <b>{TIP_PLACE}で作る</b>
+                  <i>キャラクターの希望も書けます</i>
+                </span>
+                <Icon name="right" size={14} />
+              </Link>
             </div>
           </section>
 

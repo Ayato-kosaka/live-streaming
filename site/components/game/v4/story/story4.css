@@ -337,7 +337,8 @@
    が渡す）。左右 80px のままだと画面いっぱいに伸びて、左上の「島をながめる」にかかっていた */
 @media (min-width: 640px) {
   .st4-tip {
-    top: max(calc(14px + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 10px));
+    /* 18 は、吹き出しの上に出る名札（14）が帯の下のふちに掛からない分 */
+    top: max(calc(14px + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 18px));
     left: 50%;
     right: auto;
     width: min(480px, calc(100% - 208px));

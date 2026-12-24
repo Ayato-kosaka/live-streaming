@@ -9,9 +9,9 @@ import Phrase from "@/components/ui/Phrase";
 /**
  * 島へのログイン。
  *
- * Google の審査を通していないので、同意画面の前に
- * 「このアプリは確認されていません」という警告が出る。
- * 隠すとかえって怖いので、押す前に何が起きるかを先に書いておく。
+ * 押すと Google の画面が開く。はじめての人は、そこで YouTube の行にチェックを入れないと
+ * チャンネルが結べない（結べなかったときの1枚は `ChannelFix`）ので、押す前に、選ぶものを先に書いておく。
+ * 「確認されていないアプリ」の警告は、Google の審査が通って出なくなった（2026-12-24。#147）。
  *
  * **ログアウトと「島での見え方」は、ここから出ていった（#163）。**
  * 掲示板の折りたたみの中にあって、あやとにもレビューでも
@@ -20,14 +20,13 @@ import Phrase from "@/components/ui/Phrase";
  * ここが持つのは**入る道だけ**にする。
  */
 /**
- * 押す前に言っておく1枚。**島でログインのボタンを出すところは、どこもこれを出す**
+ * 押す前の一言（開いた画面で選ぶもの）。**島でログインのボタンを出すところは、どこもこれを出す**
  * （投げ銭の `/tip` も。同じ意味の字を2か所に書かない。`docs/island-standards.md` 33.1）。
  */
-export function SignInWarn() {
+export function SignInNote() {
   return (
-    <p className="signin-warn">
-      Google の画面に移ります。<b>「このアプリは確認されていません」</b>と出たら、
-      「詳細」→「あやと島（安全ではないページ）に移動」。
+    <p className="signin-note">
+      <Phrase parts={["開いた画面で、", "配信に", "コメントしている", "アカウントを", "選んでね。", "はじめてなら、", "「YouTube」の行に", "チェックを入れてね。"]} />
     </p>
   );
 }
@@ -104,8 +103,8 @@ export const FIX: Record<LinkWhy | "none", Fix> = {
  * **理由はサーバーの答え（`useAuth().link`）だけで決める。** 紙（`.panel.paper`）は置く側が持つ。
  *
  * 混んでいた・届かなかった（`quota`/`down`）は**入りなおさせない。** 手元の合言葉が
- * 生きていれば `/me` だけ送り直す（`retryLink`）。そのときは Google の画面が開かないので、
- * 「確認されていません」の但し書きも出さない。
+ * 生きていれば `/me` だけ送り直す（`retryLink`）。開いた画面で選ぶものは、理由ごとの `note` が言う
+ * （押す前の一言 `SignInNote` を重ねない）。
  */
 export function ChannelFix({ name }: { name: string }) {
   const { link, signIn, busy, error, retryLink, linkFresh, linking } = useAuth();
@@ -135,7 +134,6 @@ export function ChannelFix({ name }: { name: string }) {
         )}
         <Phrase parts={f.lead} />
       </p>
-      {google && <SignInWarn />}
       <button
         ref={go}
         type="button"
@@ -218,13 +216,15 @@ export default function SignIn({ compact = false }: { compact?: boolean }) {
     <div className="signin">
       <b>YouTubeのアカウントでログインすると</b>
       <ul>
+        <li>島のくらしで遊べて、続きが残る</li>
+        <li>じぶんのキャラクターとカードを見られる</li>
         <li>出した企画が、自分のものになる</li>
         <li>名前を毎回書かなくていい</li>
         {/* 2026-10-08 から。**ログインでできることが1つ増えた**ので、
             ここに足す（入る理由は、この一覧にしか書いていない） */}
         <li>付箋に絵を貼れる</li>
       </ul>
-      <SignInWarn />
+      <SignInNote />
       <button ref={go} className="signin-go" onClick={() => void signIn()} disabled={busy}>
         {busy ? "つないでいます…" : "YouTubeでログイン"}
       </button>

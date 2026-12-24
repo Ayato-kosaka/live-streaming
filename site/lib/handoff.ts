@@ -26,6 +26,9 @@
  *   何度も往復しないよう、出る前に「済み」を置く
  * - **新しいドメインに在るものは上書きしない。** 配列（JSON の `[...]`）だけ合わせる
  *   （いいね済み・自分の企画）
+ * - **どこから来たかの頭（`https://ホスト`）を、出る前に控える**（`ayato-handoff-ref`。道と検索語は切り落とす）。
+ *   戻ってくると参照元が古いドメインに替わり、検索から来た人が検索から来たことにならない。
+ *   `lib/flow.ts` が1回だけ読んで消す。この端末の外へは出ない（決定の記録 0125）
  * - **ログインの状態は持ってこない**（`SKIP`）。ログインそのもの（Firebase Auth）は
  *   持ってこられないので、印だけ持ってくると「ログインしているつもり」の画面になる
  *
@@ -63,6 +66,6 @@ export const HANDOFF_SCRIPT =
   'history.replaceState(history.state,"",location.pathname+(h.length>M.length?h.slice(M.length):location.search));' +
   "if(ls.getItem(D)||/bot|crawl|spider|slurp|lighthouse|inspectiontool|headless/i.test(navigator.userAgent))return;" +
   'var r=new Uint8Array(12),n="",i;crypto.getRandomValues(r);for(i=0;i<r.length;i++)n+=(r[i]+256).toString(16).slice(1);' +
-  'ss.setItem(N,n);ls.setItem(D,"1");' +
+  'ss.setItem(N,n);ls.setItem(D,"1");ss.setItem("ayato-handoff-ref",document.referrer.split("/").slice(0,3).join("/"));' +
   'location.replace(L+"/handoff#n="+n+"&to="+encodeURIComponent(location.pathname+location.search))' +
   "}catch(e){}})()";

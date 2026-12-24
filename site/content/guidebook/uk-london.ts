@@ -818,7 +818,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.508217,
      "lon": -0.076188
     },
-    "line": "中心から3.5km",
+    "line": "中心から直線で約3.5km",
     "area": "city"
    },
    {
@@ -880,7 +880,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.505516,
      "lon": -0.075367
     },
-    "line": "中心から3.4km",
+    "line": "中心から直線で約3.4km",
     "area": "city"
    },
    {
@@ -1296,7 +1296,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.496511,
      "lon": -0.176002
     },
-    "line": "中心から3.6km"
+    "line": "中心から直線で約3.6km"
    },
    {
     "id": "vam",
@@ -1349,7 +1349,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.496884,
      "lon": -0.171637
     },
-    "line": "中心から3.3km"
+    "line": "中心から直線で約3.3km"
    },
    {
     "id": "shard",
@@ -1407,7 +1407,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.504365,
      "lon": -0.086474
     },
-    "line": "中心から2.7km",
+    "line": "中心から直線で約2.7km",
     "area": "city"
    },
    {
@@ -1618,7 +1618,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.507489,
      "lon": -0.162207
     },
-    "line": "中心から2.7km"
+    "line": "中心から直線で約2.7km"
    },
    {
     "id": "kensington",
@@ -1666,7 +1666,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.505086,
      "lon": -0.187628
     },
-    "line": "中心から4.4km"
+    "line": "中心から直線で約4.4km"
    },
    {
     "id": "portobello",
@@ -1725,7 +1725,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.516086,
      "lon": -0.205117
     },
-    "line": "中心から5.8km"
+    "line": "中心から直線で約5.8km"
    },
    {
     "id": "camden",
@@ -1778,7 +1778,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.541263,
      "lon": -0.146192
     },
-    "line": "中心から4.8km"
+    "line": "中心から直線で約4.8km"
    },
    {
     "id": "greenwich",
@@ -1844,7 +1844,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.47685,
      "lon": -0.000532
     },
-    "line": "中心から9km"
+    "line": "中心から直線で約9km"
    },
    {
     "id": "kew",
@@ -1897,7 +1897,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.483291,
      "lon": -0.293095
     },
-    "line": "中心から12km"
+    "line": "中心から直線で約12km"
    },
    {
     "id": "piccadilly",
@@ -2003,7 +2003,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "lat": 51.506078,
      "lon": -0.081447
     },
-    "line": "中心から3km",
+    "line": "中心から直線で約3km",
     "area": "city"
    },
    {
@@ -4284,7 +4284,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-05",
- "updated": "2026-12-11",
- "hash": "9dd09a6357a77074"
+ "updated": "2026-12-24",
+ "hash": "da12c4832fa3846f"
 }
 /* END GUIDE */;

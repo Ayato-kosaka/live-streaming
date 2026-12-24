@@ -103,7 +103,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "払ったのは350円。調べた運賃は150円ぐらいでしたが、交通系ICのようなカードも買うことになりました。",
    "body": [
     {
-     "text": "並びながら調べると、入場は150円ぐらいのはず。5000円なら乗らないと思っていました。"
+     "text": "並びながら調べると、入場は150円ぐらいのはず。5,000円なら乗らないと思っていました。"
     },
     {
      "text": "チケットは、乗り場の売り場で買いました。払ってみたら、350円も。謎のカードまで買わされてしまいました。渡されたカードは、交通系ICのようなものです。"
@@ -191,6 +191,10 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    {
     "head": "所要",
     "text": "片道1.5〜2分。ゴンドラは続けて回っていて、夕方は列ができることがある。"
+   },
+   {
+    "head": "上の要塞",
+    "text": "ナリカラ要塞は修復工事が続き、2026年12月19日時点の案内では一時閉鎖。城壁には登れない。"
    }
   ],
   "ext": [
@@ -219,6 +223,12 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     "seen": "2026-12-24"
    },
    {
+    "text": "ナリカラ要塞は修復工事中で一時閉鎖。一部が閉じていることがあり、城壁には登らないように書く。2026年12月19日時点の案内。",
+    "src": "https://madloba.info/en/tbilisi/castles/narikala-fortress",
+    "name": "Madloba「Narikala Fortress」（2026年12月19日時点の案内）",
+    "seen": "2026-12-24"
+   },
+   {
     "text": "1ラリは62.55円（2026年12月24日のレート）。2.5ラリは約160円、5ラリは約310円、2ラリは約130円。",
     "src": "https://open.er-api.com/v6/latest/GEL",
     "name": "ExchangeRate-API（ジョージアのラリの為替レート。2026年12月24日）",
@@ -228,6 +238,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  },
  "published": "2026-12-12",
  "updated": "2026-12-24",
- "hash": "1227d046bbc63b08"
+ "hash": "695ecfa1cd79c953"
 }
 /* END GUIDE */;

@@ -33,7 +33,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
   }
  },
  "title": "イスタンブール観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜トルコ",
- "description": "トルコの街イスタンブールの観光ガイド。見どころマップと、やりたいこと8つ（ボスポラス海峡のクルーズ、ハマムのアカスリ、グランドバザール、サバサンド）、ケバブとバクラヴァ。",
+ "description": "アヤソフィア25ユーロ・地下宮殿2,250リラなど2026年12月に確かめた入場料と、空港から旧市街への直通バス470リラ。何日いるか、治安、食べたいものまで。2025年春に2週間いた記録つき。",
  "rate": {
   "unit": "リラ",
   "yen": 3.14,
@@ -261,7 +261,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     {
      "name": "e-Yaşam Rehberi「Şehir Hatları Uzun Boğaz Turu」（2026年9月7日更新）",
      "url": "https://e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-uzun-bogaz-turu.htm",
-     "seen": "2026-11-23"
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikipedia（日本語）「イスタンブール」",
@@ -295,7 +295,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Çemberlitaş Hamamı（浴場のサイト。料金の表）",
      "url": "https://www.cemberlitashamami.com/en/",
-     "seen": "2026-11-23"
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
@@ -346,11 +346,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
    "id": "balik",
    "title": "エミノニュでサバサンドを食べたい！",
    "lead": "焼いた魚をパンに挟む、船着き場の名物",
-   "what": "サバなどの脂ののった魚を焼くか揚げて、野菜といっしょにトルコのパンに挟んだサンドイッチ「バルック・エキメッキ」を食べる。焼いた魚にトマト・香草・玉ねぎを合わせてパンに挟むのが、エミノニュの人気の軽食。エミノニュの広場で、船の上で作って出すのが定番。",
+   "what": "サバなどの脂ののった魚を焼くか揚げて、野菜といっしょにトルコのパンに挟んだサンドイッチ「バルック・エキメッキ」を食べる。焼いた魚にトマト・香草・玉ねぎを合わせてパンに挟むのが、エミノニュの人気の軽食。2026年11月に「エミノニュのサバサンド」がトルコの地理的表示（産地の名前を守る印）に登録された。印を使えるのは、決まりを満たした岸の3つの店。",
    "how": "エミノニュには、エミノニュ・バルック・エキメッキと、デニズ・ユルドゥズ・バルクチュの店がある。",
    "time": "",
    "money": "",
-   "tip": "いまは漁師が船から直に売ることは許されていない。",
+   "tip": "船から直に売ることは許されていないので、買うのは岸の店で。",
    "route": "",
    "see": [
     "galatabridge"
@@ -365,6 +365,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "name": "Wikipedia「Turkish cuisine」",
      "url": "https://en.wikipedia.org/wiki/Turkish_cuisine",
      "seen": "2026-11-23"
+    },
+    {
+     "name": "NTV「Eminönü balık ekmeğine coğrafi işaret」（2026年11月25日）",
+     "url": "https://www.ntv.com.tr/gundem/eminonu-balik-ekmegine-cografi-isaret-1752498",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
@@ -382,9 +387,9 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
    "lead": "6世紀の貯水槽に、大理石の柱が336本",
    "what": "地下の貯水槽「地下宮殿」に下りて、柱の森を歩き、メドゥーサの顔の柱の台を見る。6世紀にユスティニアヌス1世の時代に造り、約8万立方メートルの水をためた。メドゥーサの顔の台が2つある。どこから運んだかは分かっていない。1963年のボンド映画「ロシアより愛をこめて」に出てくる。",
    "how": "イェレバタン通り1/3番。トラムT1のスルタンアフメット駅から260m。",
-   "time": "毎日9時〜18時30分と、19時30分〜22時。",
-   "money": "大人は9時〜18時30分が1,500リラ（約4,710円）、19時30分〜22時が2,400リラ（約7,530円）。",
-   "tip": "2020〜2022年の修復のあと、LEDの明かりとデジタルの展示「ダハ・デリネ（もっと深く）」で開き直した。",
+   "time": "毎日9時〜18時。",
+   "money": "2,250リラ（約7,060円）。",
+   "tip": "払うのはクレジットカードかデビットカードだけで、現金は使えない。2020〜2022年の修復のあと、LEDの明かりとデジタルの展示「ダハ・デリネ（もっと深く）」で開き直した。",
    "route": "",
    "see": [
     "cistern"
@@ -399,6 +404,16 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
      "url": "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
      "seen": "2026-11-23"
+    },
+    {
+     "name": "Yerebatan Sarnıcı「Bilet Satın Al」（地下宮殿の公式サイト）",
+     "url": "https://yerebatansarnici.gov.tr/tr/bilet-satin-al/",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "Yerebatan Sarnıcı（地下宮殿の公式の券売サイト）",
+     "url": "https://bilet.yerebatansarnici.gov.tr/",
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -428,9 +443,9 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-11-23"
     },
     {
-     "name": "sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-     "url": "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809",
-     "seen": "2026-11-23"
+     "name": "euronews「İstanbul'da toplu ulaşım ve belediye kreşlerine zam」（2026年7月17日）",
+     "url": "https://tr.euronews.com/2026/07/17/istanbulda-toplu-ulasim-ve-belediye-kreslerine-zam-iste-yeni-tarife",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikivoyage「Istanbul」",
@@ -489,14 +504,14 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "adana"
    ],
    "went": {
-    "date": "2025-03-30",
+    "date": "2025-04-11",
     "scene": {
      "v": "UULcHjBHSJM",
      "t": 8350,
      "date": "2025-04-11"
     },
     "story": [
-     "アヤソフィア近くの観光客向けの店では、ケバブが350リラ、1,400円もしました。イギリスでも、そこまではしません。別の日に100gで頼んだケバブは800円ぐらいで、炭火焼きのような焦げ目があって、断然うまかったです。"
+     "肉を100gで注文しました。前に食べたケバブ屋より断然うまくて、肉の味付けがいい。炭火焼きのような焦げ目もありました。800円のつもりでいたら、会計は400円でした。"
     ]
    }
   },
@@ -504,11 +519,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
    "id": "islands",
    "title": "プリンスィズ諸島へ日帰りしたい！",
    "lead": "馬車が電気の車に替わった、ビュユック島へ船で",
-   "what": "シェヒル・ハトラルの船で、マルマラ海のプリンスィズ諸島でいちばん大きいビュユック島へ渡り、島を歩く。2020年まで島の乗り物は馬車だけだった。いまは電気の車に替わっている。大きな丘ユジェテペの上に、聖ゲオルギオスのギリシャ正教の修道院がある。",
+   "what": "シェヒル・ハトラルの船で、マルマラ海のプリンスィズ諸島でいちばん大きいビュユック島へ渡り、島を歩く。2020年まで島の乗り物は馬車だけだった。その後、電気の車に替わった。大きな丘ユジェテペの上に、聖ゲオルギオスのギリシャ正教の修道院がある。",
    "how": "ヨーロッパ側のエミノニュ・カバタシュ、アジア側のカドゥキョイ・ボスタンジュから、シェヒル・ハトラルの船が出る。",
    "time": "",
-   "money": "ボスタンジュと島の船は171.89リラ（約540円。2026年7月20日から）。",
-   "tip": "トロツキーが1929年から1933年まで暮らした屋敷ヤナロス邸は、いまは廃墟。",
+   "money": "シェヒル・ハトラルの船は、どの船着き場から乗っても島まで151.23リラ（約470円）。",
+   "tip": "トロツキーが1929年から1933年まで暮らした屋敷ヤナロス邸は、廃墟になっている。",
    "route": "",
    "see": [
     "buyukada"
@@ -520,9 +535,14 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-11-23"
     },
     {
-     "name": "sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-     "url": "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809",
-     "seen": "2026-11-23"
+     "name": "e-Yaşam Rehberi「Bostancı Adalar Vapur Saatleri」（2026〜2027年の冬の運賃と時刻。2026年12月21日更新。公式ではない）",
+     "url": "https://www.e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-bostanci-adalar.htm",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "e-Yaşam Rehberi「Kabataş Adalar Vapur Saatleri」（2026〜2027年の冬の運賃と時刻。2026年12月21日更新。公式ではない）",
+     "url": "https://www.e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-kabatas-adalar.htm",
+     "seen": "2026-12-24"
     }
    ]
   }
@@ -558,8 +578,16 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "アヤソフィア広場。トラムT1のスルタンアフメット駅から300m"
      },
      {
+      "label": "入場料",
+      "text": "旅行者が見て回る上の回廊は25ユーロ（約4,360円）。ミュージアムパスは使えない"
+     },
+     {
+      "label": "開いている時間",
+      "text": "4〜9月は8時〜19時30分、10〜3月は9時〜19時30分。券の販売は19時まで。金曜の12時〜14時は礼拝で見学できない"
+     },
+     {
       "label": "見学",
-      "text": "いまも礼拝の場なので、礼拝の時間と服装に気をつける"
+      "text": "礼拝の場なので、礼拝の時間と服装に気をつける"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Ayasofya+%C4%B0stanbul",
@@ -575,6 +603,16 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-11-23"
      },
      {
+      "name": "muze.gen.tr「Hagia Sophia」（入場料と時間の案内。公式ではない）",
+      "url": "https://muze.gen.tr/muze-detay/ayasofya",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "karekod.org「Ayasofya Müzesi Bilet Ücretleri」（2026年10月7日更新。公式ではない）",
+      "url": "https://www.karekod.org/blog/ayasofya-muzesi-bilet-ucretleri/",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "Wikimedia Commons（ファイルのページ）",
       "url": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
       "seen": "2026-11-23"
@@ -588,7 +626,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "date": "2025-04-03"
      },
      "story": [
-      "ブルーモスクより先に行きました。前は大渋滞で道も狭く、最近まで無料だったのが、観光客が増えすぎて有料になったそうです。横から見ると、お城みたいでかっこよかったです。"
+      "ブルーモスクより先に行きました。前は大渋滞で道も狭く、最近まで無料だったのが、観光客が増えすぎて有料になったそうです。入場が高いので、中には入らず、外を回りました。横から見ると、お城みたいでかっこよかったです。"
      ],
      "more": {
       "href": "/travel/turkey/istanbul/blue",
@@ -724,6 +762,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-11-23"
      },
      {
+      "name": "Milli Saraylar「Topkapı Sarayı」（公式の開館日と入場料）",
+      "url": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "Wikimedia Commons（ファイルのページ）",
       "url": "https://commons.wikimedia.org/wiki/File:Palacio_de_Topkap%C4%B1,_Estambul,_Turqu%C3%ADa,_2024-09-30,_DD_90-92_HDR.jpg",
       "seen": "2026-11-23"
@@ -762,6 +805,14 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      {
       "label": "行きかた",
       "text": "イェレバタン通り1/3番。トラムT1のスルタンアフメット駅から260m"
+     },
+     {
+      "label": "開いている時間",
+      "text": "毎日9時〜18時"
+     },
+     {
+      "label": "入場料",
+      "text": "2,250リラ（約7,060円）。払うのはカードだけ"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Yerebatan+Sarn%C4%B1c%C4%B1+%C4%B0stanbul",
@@ -778,6 +829,16 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
       "url": "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "Yerebatan Sarnıcı「Bilet Satın Al」（地下宮殿の公式サイト）",
+      "url": "https://yerebatansarnici.gov.tr/tr/bilet-satin-al/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Yerebatan Sarnıcı（地下宮殿の公式の券売サイト）",
+      "url": "https://bilet.yerebatansarnici.gov.tr/",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -959,7 +1020,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      },
      {
       "label": "開いている時間",
-      "text": "毎日8時30分〜23時（最後の入場は22時）"
+      "text": "毎日8時30分〜18時30分（券の販売は18時14分まで）。夜の部は18時30分〜22時"
+     },
+     {
+      "label": "入場料",
+      "text": "30ユーロ（約5,230円）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Galata+Kulesi+%C4%B0stanbul",
@@ -973,6 +1038,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Istanbul/Galata」",
       "url": "https://en.wikivoyage.org/wiki/Istanbul/Galata",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "トルコ文化観光省「Galata Tower」（公式の開館時間と入場料）",
+      "url": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -1080,7 +1150,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Obelisk_of_Theodosius,_Hippodrome_of_Constantinople,_Istanbul,_Turkey_(Ank_Kumar)_02.jpg"
      }
     },
-    "body": "東ローマ帝国の都の戦車競走の場で、街の社交の中心だった所。いまはスルタンアフメット広場。テオドシウス1世が390年にエジプトのカルナックから運んだオベリスク、デルフォイの蛇の柱、10世紀の切り石のオベリスクが残る。",
+    "body": "東ローマ帝国の都の戦車競走の場で、街の社交の中心だった所。その跡がスルタンアフメット広場。テオドシウス1世が390年にエジプトのカルナックから運んだオベリスク、デルフォイの蛇の柱、10世紀の切り石のオベリスクが残る。",
     "facts": [],
     "maps": "https://www.google.com/maps/search/?api=1&query=Sultanahmet+Meydan%C4%B1+%C4%B0stanbul",
     "src": [
@@ -1131,7 +1201,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      },
      {
       "label": "開いている時間",
-      "text": "毎日9時〜17時30分。入場料は大人15ユーロ（約2,620円）"
+      "text": "毎日9時〜18時30分（券の販売は17時30分まで）"
+     },
+     {
+      "label": "入場料",
+      "text": "15ユーロ（約2,620円）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stanbul+Arkeoloji+M%C3%BCzeleri",
@@ -1145,6 +1219,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
       "url": "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "トルコ文化観光省「Istanbul Archaeological Museums」（公式の開館時間と入場料）",
+      "url": "https://muze.gov.tr/muze-detay?SectionId=IAR01&DistId=IAR",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -1262,7 +1341,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.033861,
      "lon": 28.978167
     },
-    "line": "中心から2.8km",
+    "line": "中心から直線で約2.8km",
     "area": "beyoglu"
    },
    {
@@ -1287,7 +1366,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Fishermen_on_Galata_Bridge.JPG"
      }
     },
-    "body": "金角湾をまたいで、エミノニュとカラキョイを結ぶ長さ490メートルの橋。いまの橋はこの場所の5代目で、1994年12月にできた。",
+    "body": "金角湾をまたいで、エミノニュとカラキョイを結ぶ長さ490メートルの橋。この場所の5代目の橋で、1994年12月にできた。",
     "facts": [
      {
       "label": "歩いて",
@@ -1347,6 +1426,10 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      {
       "label": "開いている日",
       "text": "火〜日曜の9時〜17時（月曜は休み）"
+     },
+     {
+      "label": "入場料",
+      "text": "セラムルク・ハレム・絵画館の共通券で2,000リラ（約6,270円）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Dolmabah%C3%A7e+Saray%C4%B1+%C4%B0stanbul",
@@ -1360,9 +1443,9 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-11-23"
      },
      {
-      "name": "Wikivoyage「Istanbul/European Bosphorus」",
-      "url": "https://en.wikivoyage.org/wiki/Istanbul/European_Bosphorus",
-      "seen": "2026-11-23"
+      "name": "Milli Saraylar「Dolmabahçe Sarayı」（公式の開館日と入場料）",
+      "url": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -1374,7 +1457,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.038961,
      "lon": 28.999773
     },
-    "line": "中心から3.8km"
+    "line": "中心から直線で約3.8km"
    },
    {
     "id": "ortakoy",
@@ -1425,7 +1508,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.047287,
      "lon": 29.026772
     },
-    "line": "中心から5.8km"
+    "line": "中心から直線で約5.8km"
    },
    {
     "id": "maiden",
@@ -1449,11 +1532,15 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Maiden_tower,_Istanbul_(P1100204).jpg"
      }
     },
-    "body": "ボスポラス海峡の南の入口、アジア側のユスキュダルの岸から約200メートルの小島に立つ塔。1110年に皇帝アレクシオス1世が木の塔を建て、いまの石の塔は1763年のもの。2021年に修復を始め、2023年5月に開き直した。皇帝の娘が蛇にかまれる言い伝えがある。",
+    "body": "ボスポラス海峡の南の入口、アジア側のユスキュダルの岸から約200メートルの小島に立つ塔。1110年に皇帝アレクシオス1世が木の塔を建て、石の塔は1763年のもの。2021年に修復を始め、2023年5月に開き直した。皇帝の娘が蛇にかまれる言い伝えがある。",
     "facts": [
      {
       "label": "渡りかた",
-      "text": "岸との間を小舟が一日じゅう行き来する"
+      "text": "ユスキュダルのサラジャックと、カラキョイの船着き場から小舟が出る"
+     },
+     {
+      "label": "入場料",
+      "text": "27ユーロ（約4,710円）。渡る船の代金は別"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=K%C4%B1z+Kulesi+%C4%B0stanbul",
@@ -1462,6 +1549,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "name": "Wikipedia「Maiden's Tower」",
       "url": "https://en.wikipedia.org/wiki/Maiden%27s_Tower",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "muze.gen.tr「Maiden's Tower」（入場料と船の案内。公式ではない）",
+      "url": "https://muze.gen.tr/muze-detay/kizkulesi",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -1542,7 +1634,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 40.992908,
      "lon": 29.022868
     },
-    "line": "中心から4km",
+    "line": "中心から直線で約4km",
     "area": "asian"
    },
    {
@@ -1586,7 +1678,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.032003,
      "lon": 28.948293
     },
-    "line": "中心から3.7km"
+    "line": "中心から直線で約3.7km"
    },
    {
     "id": "chora",
@@ -1629,7 +1721,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.031214,
      "lon": 28.938955
     },
-    "line": "中心から4.3km"
+    "line": "中心から直線で約4.3km"
    },
    {
     "id": "pierreloti",
@@ -1672,7 +1764,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.053291,
      "lon": 28.933368
     },
-    "line": "中心から6.3km"
+    "line": "中心から直線で約6.3km"
    },
    {
     "id": "rumeli",
@@ -1723,7 +1815,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.084917,
      "lon": 29.056712
     },
-    "line": "中心から11km"
+    "line": "中心から直線で約11km"
    },
    {
     "id": "beylerbeyi",
@@ -1748,7 +1840,16 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "ボスポラス海峡のアジア側の岸に、スルタンのアブデュルアズィズのため1861〜1865年に建てた宮殿。設計はバルヤン家のサルキス・バルヤン。夏の住まいで、外国の元首を迎える場にも使い、フランスの皇后ウジェニーも訪れた。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "開いている日",
+      "text": "火〜日曜の9時〜17時（月曜は休み）"
+     },
+     {
+      "label": "入場料",
+      "text": "800リラ（約2,510円）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Beylerbeyi+Saray%C4%B1+%C4%B0stanbul",
     "todo": [
      "bosphorus"
@@ -1760,6 +1861,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-11-23"
      },
      {
+      "name": "Milli Saraylar「Beylerbeyi Sarayı」（公式の開館日と入場料）",
+      "url": "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "Wikimedia Commons（ファイルのページ）",
       "url": "https://commons.wikimedia.org/wiki/File:Beylerbeyi_Palace_-_wide.jpg",
       "seen": "2026-11-23"
@@ -1769,7 +1875,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 41.042718,
      "lon": 29.040036
     },
-    "line": "中心から6.3km"
+    "line": "中心から直線で約6.3km"
    },
    {
     "id": "buyukada",
@@ -1820,7 +1926,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "lat": 40.856355,
      "lon": 29.119037
     },
-    "line": "中心から21km"
+    "line": "中心から直線で約21km"
    }
   ],
   "far": [
@@ -2598,7 +2704,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2025-03-31",
+     "date": "2025-04-01",
      "scene": {
       "v": "Q2nn9RXxN7Q",
       "t": 380,
@@ -2644,7 +2750,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2025-03-31",
+     "date": "2025-04-01",
      "scene": {
       "v": "Q2nn9RXxN7Q",
       "t": 380,
@@ -3152,7 +3258,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Çemberlitaş Hamamı（浴場のサイト。料金の表）",
       "url": "https://www.cemberlitashamami.com/en/",
-      "seen": "2026-11-23"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -3283,36 +3389,36 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
  "basics": {
   "summary": [
    {
-    "id": "season",
-    "icon": "sun",
-    "label": "旬の季節",
-    "value": "4〜10月",
-    "lead": "平年の最高気温が16〜28℃",
-    "to": "#guide-season"
+    "id": "access",
+    "icon": "bus",
+    "label": "行き方",
+    "value": "バス 470リラ",
+    "lead": "旧市街へ直通。約1,470円",
+    "to": "#guide-airport"
+   },
+   {
+    "id": "days",
+    "icon": "suitcase",
+    "label": "何日いる？",
+    "value": "2〜4日",
+    "lead": "しっかり回るなら4日",
+    "to": "#guide-days"
+   },
+   {
+    "id": "budget",
+    "icon": "wallet",
+    "label": "お金",
+    "value": "入場料 25ユーロ",
+    "lead": "アヤソフィア。約4,360円",
+    "to": "#budget"
    },
    {
     "id": "safety",
     "icon": "key",
     "label": "治安",
-    "value": "ぼったくりに注意",
-    "lead": "旧市街とタクシムの夜のバー",
+    "value": "夜のバーに注意",
+    "lead": "危険情報はレベル1（十分注意）",
     "to": "#guide-safety"
-   },
-   {
-    "id": "budget",
-    "icon": "wallet",
-    "label": "乗り物の目安",
-    "value": "カードで乗る",
-    "lead": "メトロ・トラム・バス",
-    "to": "#budget"
-   },
-   {
-    "id": "transit",
-    "icon": "tram",
-    "label": "移動",
-    "value": "トラムT1",
-    "lead": "旧市街の名所を結ぶ",
-    "to": "#guide-transit"
    }
   ],
   "guides": [
@@ -3320,30 +3426,78 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "airport",
     "icon": "plane",
     "title": "空港から市内へ",
-    "lead": "メトロM11かバスのハヴァイストで",
+    "lead": "旧市街へは直通のバスか、メトロM11で",
     "parts": [
      {
-      "h": "",
-      "text": "イスタンブール空港（IST）は市の北西30km。メトロM11が市内と結び、6時15分から0時15分まで走る。"
+      "h": "空港バス",
+      "text": "イスタンブール空港（IST）から、ハヴァイストのバスが旧市街のスルタンアフメットへ直通で走る。470リラ（約1,470円）で、車内でもカードで払える。乗り場は空港の地下2階。"
      },
      {
-      "h": "",
-      "text": "空港バスのハヴァイストは、アクサライのメトロ駅まで約90分。5.42ユーロ（2024年10月）。"
+      "h": "タクシムとカドゥキョイへ",
+      "text": "ハヴァイストは、新市街のタクシムまで470リラ（約1,470円）、アジア側のカドゥキョイまで515リラ（約1,620円）。"
      },
      {
-      "h": "",
-      "text": "タクシーはスルタンアフメットまで約50km・約50分で、約27.92ユーロ（2024年10月）。"
+      "h": "メトロM11",
+      "text": "空港からガイレッテペまで約30分で、メトロM2に乗り換える。朝6時台から夜0時すぎまで走る。運賃は乗った距離で変わるので、降りるときもカードをかざす。"
      },
      {
-      "h": "",
-      "text": "アジア側のサビハ・ギョクチェン空港（SAW）は市の東30km。メトロM4でカドゥキョイまで約1時間。"
+      "h": "タクシー",
+      "text": "スルタンアフメットまで約50km・約50分。2026年の目安は2,200リラ（約6,900円）で、タクシムまでなら1,700リラ（約5,330円）。"
+     },
+     {
+      "h": "サビハ・ギョクチェン空港（SAW）から",
+      "text": "アジア側の空港。メトロM4でカドゥキョイまで約52分、46.20リラ。船でエミノニュへ渡ると65.21リラで、旧市街まで合わせて約350円。"
+     },
+     {
+      "h": "直行便とビザ",
+      "text": "成田・羽田からの直行便は約13〜14時間。観光で90日以内（180日のうち合計90日まで）なら、ビザは要らない。パスポートは残り150日以上が必要で、足りないと飛行機に乗れないことがある。"
      }
     ],
     "src": [
      {
+      "name": "Havaist「Sultanahmet Hattı Yeniden Hizmette」（空港バスの会社。2026年5月17日）",
+      "url": "https://blog.hava.ist/havaist-sultanahmet-hatti-yeniden-hizmette/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "イスタンブール空港「Airport Transportation」（空港の公式サイト）",
+      "url": "https://www.istairport.com/en/airport/airport-transportation",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "e-Yaşam Rehberi「İstanbul Havalimanı Ulaşım」（2026年の運賃の案内。公式ではない）",
+      "url": "https://www.e-yasamrehberi.com/havaalanlari/istanbul-havalimani-ulasim.html",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "Wikivoyage「Istanbul」",
       "url": "https://en.wikivoyage.org/wiki/Istanbul",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "e-Yaşam Rehberi「Sabiha Gökçen Havalimanı Ulaşım」（2026年の運賃の案内。公式ではない）",
+      "url": "https://www.e-yasamrehberi.com/havaalanlari/sabiha-gokcen-havalimani-ulasim.html",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "euronews「İstanbul'da toplu ulaşım ve belediye kreşlerine zam」（2026年7月17日）",
+      "url": "https://tr.euronews.com/2026/07/17/istanbulda-toplu-ulasim-ve-belediye-kreslerine-zam-iste-yeni-tarife",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "駅探「成田国際空港からイスタンブールまでの飛行機時刻表」",
+      "url": "https://ekitan.com/timetable/airplane/international/section/all/sf-air_NRT/st-city_IST",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "駅探「羽田空港からイスタンブール空港までの飛行機時刻表」",
+      "url": "https://ekitan.com/timetable/airplane/international/section/all/sf-air_HND/st-air_IST",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
+      "seen": "2026-12-24"
      }
     ],
     "went": {
@@ -3363,14 +3517,75 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     }
    },
    {
+    "id": "days",
+    "icon": "suitcase",
+    "title": "何日いる？",
+    "lead": "2日で旧市街、4日で海峡まで",
+    "parts": [
+     {
+      "h": "1日目",
+      "text": "旧市街。スルタンアフメット広場のまわりのアヤソフィア・ブルーモスク・地下宮殿を歩いて回る。"
+     },
+     {
+      "h": "2日目",
+      "text": "トプカプ宮殿と、グランドバザール・エジプシャン・バザール。トプカプは火曜、グランドバザールは日曜が休み。"
+     },
+     {
+      "h": "3日目",
+      "text": "ガラタ橋を渡って新市街へ。ガラタ塔とイスティクラル通り、岸のドルマバフチェ宮殿（月曜は休み）。"
+     },
+     {
+      "h": "4日目",
+      "text": "ボスポラス海峡の船でアナドル・カヴァウまで往復（約6時間）。半日なら、フェリーでアジア側のカドゥキョイへ。"
+     }
+    ],
+    "src": [
+     {
+      "name": "Rick Steves「Istanbul Itinerary」（日数の目安）",
+      "url": "https://www.ricksteves.com/europe/turkey/istanbul-itinerary",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
+      "url": "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
+      "seen": "2026-11-23"
+     },
+     {
+      "name": "Milli Saraylar「Topkapı Sarayı」（公式の開館日と入場料）",
+      "url": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Milli Saraylar「Dolmabahçe Sarayı」（公式の開館日と入場料）",
+      "url": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikivoyage「Istanbul/Galata」",
+      "url": "https://en.wikivoyage.org/wiki/Istanbul/Galata",
+      "seen": "2026-11-23"
+     },
+     {
+      "name": "e-Yaşam Rehberi「Şehir Hatları Uzun Boğaz Turu」（2026年9月7日更新）",
+      "url": "https://e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-uzun-bogaz-turu.htm",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikivoyage「Istanbul/Kadıköy」",
+      "url": "https://en.wikivoyage.org/wiki/Istanbul/Kad%C4%B1k%C3%B6y",
+      "seen": "2026-11-23"
+     }
+    ]
+   },
+   {
     "id": "transit",
     "icon": "tram",
     "title": "市内の乗り物",
-    "lead": "イスタンブールカードで乗る",
+    "lead": "乗り物はイスタンブールカードで",
     "parts": [
      {
       "h": "",
-      "text": "カードのイスタンブールカードは、街角の小さな店や駅の券売機で買える。足すのは現金かクレジットカード。"
+      "text": "イスタンブールカードは、街角の小さな店や駅の券売機で買える。足すのは現金かクレジットカード。"
      },
      {
       "h": "",
@@ -3392,9 +3607,9 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-11-23"
      },
      {
-      "name": "sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-      "url": "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809",
-      "seen": "2026-11-23"
+      "name": "euronews「İstanbul'da toplu ulaşım ve belediye kreşlerine zam」（2026年7月17日）",
+      "url": "https://tr.euronews.com/2026/07/17/istanbulda-toplu-ulasim-ve-belediye-kreslerine-zam-iste-yeni-tarife",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
@@ -3446,7 +3661,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-      "seen": "2026-11-23"
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Istanbul」",
@@ -3474,7 +3689,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "parts": [
      {
       "h": "",
-      "text": "トルコの携帯の会社はどこも 4G が使える。5G は一部の場所だけで、2026年に本格的に始まる見込み。"
+      "text": "トルコの携帯の会社はどこも 4G が使える。5G は2026年4月に、県の中心部から始まった。"
      },
      {
       "h": "",
@@ -3486,6 +3701,11 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Istanbul」",
       "url": "https://en.wikivoyage.org/wiki/Istanbul",
       "seen": "2026-11-23"
+     },
+     {
+      "name": "Alomaliye「Türkiye'de 5G Dönemi Başladı」（2026年4月1日）",
+      "url": "https://www.alomaliye.com/2026/04/01/turkiyede-5g-donemi-basladi-81-ilde-kademeli-hizmete-gecildi/",
+      "seen": "2026-12-24"
      }
     ],
     "went": {
@@ -3507,20 +3727,24 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "lead": "ぼったくりバーと流しのタクシー",
     "parts": [
      {
-      "h": "",
+      "h": "危険情報",
+      "text": "外務省の危険情報は、イスタンブール県がレベル1（十分注意）。2024年5月15日の発表。2022年11月13日にイスティクラル通りで爆弾テロがあった。外務省は、その後もテロ事件が起きているとして注意を呼びかけている。"
+     },
+     {
+      "h": "ぼったくりバー",
       "text": "夕方と夜、スルタンアフメット地区とタクシム地区（とくにイスティクラル通り）で、ぼったくりバーの被害が多い。知らない人に誘われた店には行かない。"
      },
      {
-      "h": "",
-      "text": "日本語で話しかけて親しくなり、高いじゅうたんを売りつける手口がある。"
+      "h": "気をつける手口",
+      "text": "日本語で話しかけて親しくなり、高いじゅうたんを売りつける手口がある。ブラシを落として拾わせ、「ただで」磨いたあとに高いお金を求める靴磨きがいる。払わない。"
      },
      {
-      "h": "",
+      "h": "タクシー",
       "text": "流しのタクシーで、遠回りやメーターを消して高い料金を求められる例が多い。ホテルを通すか配車のアプリで呼び、メーターが動いているか確かめる。"
      },
      {
-      "h": "",
-      "text": "ブラシを落として拾わせ、「ただで」磨いたあとに高いお金を求める靴磨きがいる。払わない。"
+      "h": "緊急",
+      "text": "警察・救急・消防は、どれも 112。"
      },
      {
       "h": "水道水",
@@ -3529,9 +3753,14 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     ],
     "src": [
      {
+      "name": "外務省 海外安全ホームページ（トルコの危険情報。2024年5月15日）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_052.html",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-      "seen": "2026-11-23"
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikivoyage「Istanbul」",
@@ -3547,7 +3776,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "date": "2025-03-31"
      },
      "story": [
-      "着いた初日に、公園で声をかけてきたおじさんについて行きました。親戚の絨毯屋とケバブ屋を回って、ビール代は全部こちらが払うと思われていて、最後は走って帰りました。"
+      "着いた初日に、公園で声をかけてきたおじさんについて行きました。親戚の絨毯屋とケバブ屋を回って、ビール代は全部こちらが払うと思われていて、最後は走って帰りました。それでも帰る日に振り返ると、トルコは綺麗で、危険は感じませんでした。"
      ],
      "more": {
       "href": "/travel/turkey/istanbul/touts",
@@ -3716,14 +3945,38 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
    "days": [],
    "extras": [
     {
+     "label": "空港バス スルタンアフメットまで",
+     "local": "470リラ",
+     "yen": "1,470円",
+     "src": [
+      {
+       "name": "Havaist「Sultanahmet Hattı Yeniden Hizmette」（空港バスの会社。2026年5月17日）",
+       "url": "https://blog.hava.ist/havaist-sultanahmet-hatti-yeniden-hizmette/",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "空港タクシー スルタンアフメットまで（目安）",
+     "local": "2,200リラ",
+     "yen": "6,900円",
+     "src": [
+      {
+       "name": "e-Yaşam Rehberi「İstanbul Havalimanı Ulaşım」（2026年の運賃の案内。公式ではない）",
+       "url": "https://www.e-yasamrehberi.com/havaalanlari/istanbul-havalimani-ulasim.html",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
      "label": "メトロ・トラム・バス1回",
      "local": "46.20リラ",
      "yen": "140円",
      "src": [
       {
-       "name": "sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-       "url": "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809",
-       "seen": "2026-11-23"
+       "name": "euronews「İstanbul'da toplu ulaşım ve belediye kreşlerine zam」（2026年7月17日）",
+       "url": "https://tr.euronews.com/2026/07/17/istanbulda-toplu-ulasim-ve-belediye-kreslerine-zam-iste-yeni-tarife",
+       "seen": "2026-12-24"
       }
      ]
     },
@@ -3733,21 +3986,26 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "yen": "200円",
      "src": [
       {
-       "name": "sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-       "url": "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809",
-       "seen": "2026-11-23"
+       "name": "euronews「İstanbul'da toplu ulaşım ve belediye kreşlerine zam」（2026年7月17日）",
+       "url": "https://tr.euronews.com/2026/07/17/istanbulda-toplu-ulasim-ve-belediye-kreslerine-zam-iste-yeni-tarife",
+       "seen": "2026-12-24"
       }
      ]
     },
     {
-     "label": "船 ボスタンジュ〜島",
-     "local": "171.89リラ",
-     "yen": "540円",
+     "label": "船 島まで（シェヒル・ハトラル）",
+     "local": "151.23リラ",
+     "yen": "470円",
      "src": [
       {
-       "name": "sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-       "url": "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809",
-       "seen": "2026-11-23"
+       "name": "e-Yaşam Rehberi「Bostancı Adalar Vapur Saatleri」（2026〜2027年の冬の運賃と時刻。2026年12月21日更新。公式ではない）",
+       "url": "https://www.e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-bostanci-adalar.htm",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "e-Yaşam Rehberi「Kabataş Adalar Vapur Saatleri」（2026〜2027年の冬の運賃と時刻。2026年12月21日更新。公式ではない）",
+       "url": "https://www.e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-kabatas-adalar.htm",
+       "seen": "2026-12-24"
       }
      ]
     },
@@ -3759,19 +4017,84 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       {
        "name": "e-Yaşam Rehberi「Şehir Hatları Uzun Boğaz Turu」（2026年9月7日更新）",
        "url": "https://e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-uzun-bogaz-turu.htm",
-       "seen": "2026-11-23"
+       "seen": "2026-12-24"
       }
      ]
     },
     {
-     "label": "地下宮殿（昼）",
-     "local": "1,500リラ",
-     "yen": "4,710円",
+     "label": "アヤソフィア（上の回廊）",
+     "local": "25ユーロ",
+     "yen": "4,360円",
      "src": [
       {
-       "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
-       "url": "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
-       "seen": "2026-11-23"
+       "name": "muze.gen.tr「Hagia Sophia」（入場料と時間の案内。公式ではない）",
+       "url": "https://muze.gen.tr/muze-detay/ayasofya",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "karekod.org「Ayasofya Müzesi Bilet Ücretleri」（2026年10月7日更新。公式ではない）",
+       "url": "https://www.karekod.org/blog/ayasofya-muzesi-bilet-ucretleri/",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "地下宮殿",
+     "local": "2,250リラ",
+     "yen": "7,060円",
+     "src": [
+      {
+       "name": "Yerebatan Sarnıcı（地下宮殿の公式の券売サイト）",
+       "url": "https://bilet.yerebatansarnici.gov.tr/",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "トプカプ宮殿（ハレムとの共通券）",
+     "local": "2,750リラ",
+     "yen": "8,630円",
+     "src": [
+      {
+       "name": "Milli Saraylar「Topkapı Sarayı」（公式の開館日と入場料）",
+       "url": "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ガラタ塔",
+     "local": "30ユーロ",
+     "yen": "5,230円",
+     "src": [
+      {
+       "name": "トルコ文化観光省「Galata Tower」（公式の開館時間と入場料）",
+       "url": "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "ドルマバフチェ宮殿（共通券）",
+     "local": "2,000リラ",
+     "yen": "6,270円",
+     "src": [
+      {
+       "name": "Milli Saraylar「Dolmabahçe Sarayı」（公式の開館日と入場料）",
+       "url": "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "考古学博物館",
+     "local": "15ユーロ",
+     "yen": "2,620円",
+     "src": [
+      {
+       "name": "トルコ文化観光省「Istanbul Archaeological Museums」（公式の開館時間と入場料）",
+       "url": "https://muze.gov.tr/muze-detay?SectionId=IAR01&DistId=IAR",
+       "seen": "2026-12-24"
       }
      ]
     },
@@ -3783,7 +4106,19 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       {
        "name": "Çemberlitaş Hamamı（浴場のサイト。料金の表）",
        "url": "https://www.cemberlitashamami.com/en/",
-       "seen": "2026-11-23"
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "食堂の食事（目安）",
+     "local": "250〜400リラ",
+     "yen": "780〜1,260円",
+     "src": [
+      {
+       "name": "NEWT「トルコの物価」（2026年3月の値段。2026年12月21日更新）",
+       "url": "https://newt.net/tur/mag-942912957",
+       "seen": "2026-12-24"
       }
      ]
     }
@@ -3795,18 +4130,41 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
      "seen": "2026-11-23"
     }
-   ]
+   ],
+   "note": {
+    "date": "2025-03-30",
+    "scene": {
+     "v": "aUpMiuFhaMk",
+     "t": 790,
+     "date": "2025-03-30"
+    },
+    "story": [
+     "2025年3月30日、アヤソフィア近くの観光客向けの店では、ケバブが350リラ、1,400円もしました。イギリスでも、そこまではしません。翌日にいちばん大手のスーパーで買い物をしたら、全部で203リラ、約800円でした。"
+    ]
+   }
   },
   "pack": [
    {
-    "icon": "passport",
-    "label": "パスポート",
-    "why": "",
+    "icon": "firstaid",
+    "label": "海外旅行の保険",
+    "why": "外務省が、補償の十分な保険に入るよう勧めている。旅行者の食中毒も多い。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-      "seen": "2026-11-23"
+      "seen": "2026-12-24"
+     }
+    ]
+   },
+   {
+    "icon": "passport",
+    "label": "パスポート",
+    "why": "残りの期間が150日以上あるもの。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -3825,7 +4183,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
    {
     "icon": "shirt",
     "label": "モスクに入るときの、きちんとした服",
-    "why": "アヤソフィアはいまも礼拝の場で、服装に気をつける。",
+    "why": "アヤソフィアも礼拝の場で、服装に気をつける。",
     "src": [
      {
       "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
@@ -3842,19 +4200,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-      "seen": "2026-11-23"
-     }
-    ]
-   },
-   {
-    "icon": "firstaid",
-    "label": "海外旅行の保険",
-    "why": "旅行者の食中毒が多く、腹痛・熱・下痢のときは医療機関へ。",
-    "src": [
-     {
-      "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
-      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-      "seen": "2026-11-23"
+      "seen": "2026-12-24"
      }
     ]
    },
@@ -3953,7 +4299,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       {
        "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-       "seen": "2026-11-23"
+       "seen": "2026-12-24"
       }
      ]
     },
@@ -3965,7 +4311,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       {
        "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-       "seen": "2026-11-23"
+       "seen": "2026-12-24"
       }
      ]
     }
@@ -3980,7 +4326,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
      {
       "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html",
-      "seen": "2026-11-23"
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikipedia（日本語）「イスタンブール」",
@@ -3997,7 +4343,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-23",
- "updated": "2026-12-08",
- "hash": "6b0c1e667dc478fb"
+ "updated": "2026-12-24",
+ "hash": "4863f302d2705584"
 }
 /* END GUIDE */;

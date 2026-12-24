@@ -170,6 +170,9 @@ export const STORY: readonly Chapter4[] = [
   {id: "c8", kind: "main", stage: 5, after: ["c7"], need: "level", steps: [
     "talk:bird.c8", "go:tower", "play:photo", "talk:nextlevel.c8",
     "memory:c8", "talk:bird.c8end"]},
+  {id: "c9", kind: "main", stage: 5, after: ["c8"], need: "level", steps: [
+    "talk:takashi.c9", "play:dispatch", "talk:nextlevel.c9",
+    "memory:c9", "talk:takashi.c9end"]},
   /* ほったらかしパン（表4-1）: 手順を書いた中身の物語。第3話のあとレシピ屋に並び、買うと始まる（VS-20） */
   {id: "recipe:hottarakashi-bread", kind: "item", stage: 2, after: [],
     need: null, steps: ITEM_STEPS_BY_ID4["recipe:hottarakashi-bread"]},

@@ -105,6 +105,10 @@ const TS_SRC = Object.fromEntries(Object.entries(TS).map(([k, p]) => [k, readFil
 const BREAKS = [
   /* よける点を返さない（体1つ分の内でも、そのまま重なって立つ） */
   ["touch", "body", "layout.ts", "  if (footDist(fx, fy, mx, my) >= BODY_GAP) return null;\n  const d = BODY_GAP + 4;", "  return null;\n  const d = BODY_GAP + 4;"],
+  /* 決めるボタンの的の住人が、話しかけられる前に歩いて行く（記録 #432） */
+  ["folkleaves", "body", "scene", "if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {", "if (false) {"],
+  /* 的になっても、残る秒を数え始めない */
+  ["nostay", "body", "scene", "folkStay = f ? FOLK_STAY : 0;", "folkStay = 0;"],
   /* 話し始めに、よけない */
   ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));", "const aside = null;"],
   /* 話し始めによける先に、車道を選ぶ */
@@ -369,6 +373,8 @@ function check(src, M) {
     if (!step.includes("const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));")) return "立ち止まっている的の住人が、主人公の内に居ても、よけない";
     if (!step.includes("const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP")) return "的の住人が、主人公の体1つ分の内を行き先に選ぶ";
     if (!step.includes("if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {")) return "的の住人が、歩いて主人公の体1つ分の内へ入る";
+    if (!step.includes("if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {") || !scene.includes("folkStay = f ? FOLK_STAY : 0;")) return "的の住人が、話しかけられる前に歩いて行く（「話す」が消える。記録 #432）";
+    if (Number(/const FOLK_STAY = (\d+);/.exec(scene)?.[1] ?? 0) < 10) return "的の住人が残る長さが、読んで押すには短い（10 秒未満）";
     return true;
   })();
 

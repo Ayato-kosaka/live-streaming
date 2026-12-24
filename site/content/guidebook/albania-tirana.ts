@@ -818,7 +818,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.35314,
      "lon": 19.861207
     },
-    "line": "中心から4.5km"
+    "line": "中心から直線で約4.5km"
    },
    {
     "id": "pyramid",
@@ -1224,7 +1224,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.350831,
      "lon": 19.861161
     },
-    "line": "中心から4.4km"
+    "line": "中心から直線で約4.4km"
    },
    {
     "id": "pazari",
@@ -1486,7 +1486,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.30854,
      "lon": 19.840069
     },
-    "line": "中心から2.8km"
+    "line": "中心から直線で約2.8km"
    },
    {
     "id": "petrela",
@@ -1534,7 +1534,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.254849,
      "lon": 19.854581
     },
-    "line": "中心から8.7km"
+    "line": "中心から直線で約8.7km"
    },
    {
     "id": "kruja",
@@ -1580,7 +1580,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.506891,
      "lon": 19.793933
     },
-    "line": "中心から20km"
+    "line": "中心から直線で約20km"
    },
    {
     "id": "skmuseum",
@@ -1636,7 +1636,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.507457,
      "lon": 19.794066
     },
-    "line": "中心から20km"
+    "line": "中心から直線で約20km"
    },
    {
     "id": "krujabazaar",
@@ -1687,7 +1687,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.509793,
      "lon": 19.794221
     },
-    "line": "中心から20km"
+    "line": "中心から直線で約20km"
    },
    {
     "id": "berat",
@@ -1738,7 +1738,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 40.705387,
      "lon": 19.949939
     },
-    "line": "中心から70km"
+    "line": "中心から直線で約70km"
    },
    {
     "id": "durres",
@@ -1781,7 +1781,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      "lat": 41.312123,
      "lon": 19.445002
     },
-    "line": "中心から31km"
+    "line": "中心から直線で約31km"
    }
   ],
   "far": [
@@ -2296,7 +2296,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2026-09-28",
+     "date": "2026-09-30",
      "scene": {
       "v": "cpOZCgtD4GI",
       "t": 1380,
@@ -3380,9 +3380,9 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-09-28",
      "scene": {
-      "v": "-XSFRIeEpSw",
-      "t": 5520,
-      "date": "2026-09-29"
+      "v": "HjSLfg57t7E",
+      "t": 2490,
+      "date": "2026-09-28"
      },
      "story": [
       "支払いは現金ばかりの国だと感じました。カフェで最初は現金のみと言われましたが、粘るとカードリーダーが出てきて、カードで払えました。"
@@ -3470,9 +3470,9 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-02",
      "scene": {
-      "v": "XKpFeM0mQ2I",
-      "t": 480,
-      "date": "2026-10-05"
+      "v": "2zJMCF5TfJ8",
+      "t": 1775,
+      "date": "2026-10-02"
      },
      "story": [
       "泊まったホステルで、1週間に2回、物を盗まれました。料理中に椅子に置いたカバンの携帯と、寝ている間のポーチです。街では、歩道の信号が青でも車が突っ込んでくることがあります。"
@@ -3933,6 +3933,6 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-11-23",
  "updated": "2026-12-24",
- "hash": "c8158609a1eac4cb"
+ "hash": "41c4e78630e4f8f2"
 }
 /* END GUIDE */;
