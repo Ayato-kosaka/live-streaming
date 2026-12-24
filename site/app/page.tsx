@@ -14,6 +14,7 @@ import { RESIDENTS } from "@/content/residents";
 import { LiveNumber } from "@/lib/liveStats";
 import { IslandFooter } from "@/components/ui/PageShell";
 import { LINKS, STATS_FALLBACK } from "@/content/site";
+import { TIP_LEAD, TIP_PLACE } from "@/content/tip";
 import { HERO, HOME } from "@/content/voice";
 import { GUIDE_LABEL, GUIDE_TOWN_LABEL, guidesOf } from "@/components/isle/spec";
 import { cityRow } from "@/content/cities";
@@ -402,6 +403,16 @@ export default function Home() {
               </a>
             ))}
           </div>
+          {/* 応援所（島の投げ銭）。**すぐ上の並びのいちばん下が Doneru なので、その隣に置く**（2026-12-24。決定の記録 0035）。
+              島の中の行き先なので、外へ出る口（水色の `.hout`）には混ぜず、金のふちの板にする。字は面の頭と同じ1文 */}
+          <Link prefetch={false} className="hjoin" href={hrefOf("/tip")}>
+            <img className="hjoin-art" src="/tip/bird-deliver.webp" alt="" loading="lazy" />
+            <span className="hjoin-body">
+              <b>{TIP_PLACE}</b>
+              <i>{TIP_LEAD.join("")}</i>
+            </span>
+            <Icon name="right" size={16} className="hjoin-go" />
+          </Link>
           {/* 島をなおしたところへの1本（あやと 2026-12-11「トップページの見に行くの下にも導線欲しい」）。
               ------------------------------------------------
               **さりげなく。** 2026-10-13 の「気にしてる人少ないのでさりげなく」は残す——絵も一言も付けず、

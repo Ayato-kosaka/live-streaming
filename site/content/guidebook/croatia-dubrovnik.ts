@@ -1446,7 +1446,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "lat": 42.654003,
      "lon": 18.077169
     },
-    "line": "中心から3.1km"
+    "line": "中心から直線で約3.1km"
    },
    {
     "id": "lokrum",
@@ -1572,7 +1572,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "lat": 42.65835,
      "lon": 18.088725
     },
-    "line": "中心から2.6km"
+    "line": "中心から直線で約2.6km"
    },
    {
     "id": "cavtat",
@@ -1625,7 +1625,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "lat": 42.581431,
      "lon": 18.217746
     },
-    "line": "中心から11km"
+    "line": "中心から直線で約11km"
    },
    {
     "id": "ston",
@@ -1687,7 +1687,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "lat": 42.838348,
      "lon": 17.69627
     },
-    "line": "中心から40km"
+    "line": "中心から直線で約40km"
    },
    {
     "id": "mostar",
@@ -1740,7 +1740,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "lat": 43.337264,
      "lon": 17.815037
     },
-    "line": "中心から81km"
+    "line": "中心から直線で約81km"
    },
    {
     "id": "kotor",
@@ -1793,7 +1793,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "lat": 42.42492,
      "lon": 18.771333
     },
-    "line": "中心から59km"
+    "line": "中心から直線で約59km"
    }
   ],
   "far": [
@@ -3927,7 +3927,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-04",
- "updated": "2026-12-08",
- "hash": "ffdfb02e4fb09045"
+ "updated": "2026-12-24",
+ "hash": "1d1414a802e20929"
 }
 /* END GUIDE */;

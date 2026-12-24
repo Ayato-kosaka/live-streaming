@@ -352,10 +352,10 @@
 @media (min-width: 640px) {
   .gm-toast { top: calc(78px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right)); }
 }
-/* Ver.4 の島は、上に物語の帯とスタミナの段があるので、その下のまん中（帯の裏に回って数字が読めなかった。記録 #425） */
-.gi-frame[data-v4] .gm-toast { z-index: 5; top: calc(174px + env(safe-area-inset-top)); right: 0; left: 0; display: flex; justify-content: center; }
+/* Ver.4 の島は、上に物語の帯とスタミナの段があるので、その下のまん中（帯の裏に回って数字が読めなかった。記録 #425）。縦の位置は
+   `v4/isle4.css`（案内鳥の1行と帯の背に合わせて下がる。記録 #432） */
+.gi-frame[data-v4] .gm-toast { z-index: 5; right: 0; left: 0; display: flex; justify-content: center; }
 .gi-frame[data-v4] .gm-toast:empty { display: none; }
-@media (min-width: 640px) { .gi-frame[data-v4] .gm-toast { top: calc(96px + env(safe-area-inset-top)); } }
 
 /* ---------------------------------------------------------------- 住人と話す板（近景だけ。interaction.md 4.4） */
 
@@ -943,7 +943,7 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 @keyframes g-rare-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .g-haul-rare { animation: none; } }
 .g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.g-signin .signin-warn { margin: 0; }
+.g-signin .signin-note { margin: 0; }
 
 .g-wear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .g-wear-stage {

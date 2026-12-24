@@ -86,6 +86,27 @@
   .p4 .st4-tip { top: max(calc(var(--h4-tip-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top))); }
 }
 /*
+ * コインとジュエルの +N（`purse4.tsx`）は、案内鳥の1行・小さい写真の下に出す。前は決まった高さ（縦持ち 174・広い画面 96）で、
+ * 同じ段に出る1行の字の上に乗って読めなかった（記録 #432）。1行の上の端は上の `.st4-tip`・`story4.css` と同じ式、背は
+ * `ui/tipRoom4.ts` が渡す（1行が無ければ 0）
+ */
+.gi-frame[data-v4] .gm-toast {
+  --tip-at: max(calc(var(--h4-tip-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top)));
+  top: calc(var(--tip-at) + var(--p4-tip-room, 0px));
+}
+/* 縦持ちで1行の下に出すと、まん中では主人公の頭に掛かるので、左へ寄せる */
+@media (max-width: 639.98px) {
+  .gi-frame[data-v4] .gi-play:has(> .st4-tip, > .st4-mo-chip) > .gm-toast { justify-content: flex-start; left: 16px; }
+}
+@media (min-width: 640px) {
+  .gi-frame[data-v4] .gm-toast {
+    --tip-at: max(calc(14px + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 18px));
+    top: max(calc(96px + env(safe-area-inset-top)), calc(var(--tip-at) + var(--p4-tip-room, 0px)));
+  }
+}
+/* 通信の1行（`ui/sending4.tsx`）が同じ段に出ているあいだは、その下 */
+body:has(.sd4[data-at="isle"] > p) .gi-frame[data-v4] .gm-toast { margin-top: 52px; }
+/*
  * 画面の外の行き先を指す矢印（描き手 `scene.ts` の `routeArrow`。白い丸にオレンジの三角）を置く枠の、画面のふちからの余白。
  * 前はどのふちからも 34 に置いていて、左上では帯と「島をながめる」の丸の裏に隠れた（受入の撮影の審査 2026-12-16 `c1-folk-stand`）。
  * 縦持ちでは、上は帯・スタミナ・メニューの列の下、左は「島をながめる」「見わたす」の列の右、下は右下の操作のボタン

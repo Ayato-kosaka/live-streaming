@@ -704,9 +704,9 @@ export function veilAim(v: VeilLead, here: Pick<Here, "district" | "points" | "n
 
 /**
  * 口の旅歩きの欄のうち、ここが読む所（`api4.ts` の `Travel4` の `cities` と `trips`。`open` は持っていて、旅歩きのレベルも届いて
- * いる街。`trips` は待っている荷物）
+ * いる街。`trips` は待っている荷物・`slots` は同時に待てる数）
  */
-export type TravelNow = { cities: readonly { id: string; open: boolean }[]; trips?: readonly { ready: boolean; endsAt: number }[] | null };
+export type TravelNow = { cities: readonly { id: string; open: boolean }[]; slots?: number; trips?: readonly { ready: boolean; endsAt: number }[] | null };
 
 /**
  * **待っている旅の荷物のうち、いちばん早く届く時刻**（1つでも届いている・待っている荷物が無いなら null）。荷物の受け取りの手順で、
@@ -899,6 +899,11 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
     const dine = !!v.hobbies?.find((h) => h.id === "gourmet")?.open;
     return { ...(dine ? { step: "k77:lack:dine" } : { step: "k77:media1", chapter: "c5p" }), why: `${what}素材が、手もとにありません` };
   };
+  /** 旅に出る手順で、荷物を待つ数がいっぱいで1つも届いていない: 乗り場へ行っても出発できないので、島で拾うを指す。届いていれば、乗り場で受け取って出発できる */
+  const full = () => {
+    const rest = (v.travel?.trips?.length ?? 0) >= (v.travel?.slots ?? Infinity) ? waitLeft(tripBack(v.travel, now), now) : null;
+    return rest ? { step: "k77:lack:wait", why: `荷物が届くまで、${rest}` } : null;
+  };
   switch (st.step) {
     case "k77:eat":
       return v.bag && !v.bag.items.some((x) => x.tab === "dish" && x.n > 0) ? { step: "k77:cook", why: "食べる料理が、手もとにありません" } : null;
@@ -925,6 +930,9 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
       const left = waitLeft(tripBack(v.travel, now), now);
       return left ? { step: "k77:lack:wait", why: `荷物が届くまで、${left}` } : null;
     }
+    case "k77:dispatch2":
+    case "play:dispatch":
+      return full();
     case "k77:receiveEdit": {
       /* 編集がまだできない: 編集所の前で待たせない（旅の荷物と同じ） */
       const ends = v.edit?.done?.n ? [] : (v.edit?.busy ?? []).map((x) => x.endsAt);
@@ -937,7 +945,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
     case "k77:buyRecipe":
       return coin(cheap(v.shelf?.cook), "レシピ");
     case "k77:trip2city":
-      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : null;
+      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : full();
     case "k77:adoptPet":
       return coin(v.pet?.price, "ペット");
     default:

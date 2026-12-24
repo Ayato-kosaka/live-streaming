@@ -4,7 +4,7 @@ import Fold from "@/components/ui/Fold";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import { Gull } from "@/components/island/Guide";
 import Sheet from "@/components/guidebook/Sheet";
-import { Credit, FlagMarks, LocalName, MapsLink, Marks, Picture, Sec, jpDate, sheetId, shortName } from "@/components/guidebook/parts";
+import { Credit, FlagMarks, LocalName, MapsLink, Marks, Picture, Sec, jpDate, sheetId, shortName, tsu } from "@/components/guidebook/parts";
 import type { BookDrawn } from "@/content/legends/drawn";
 import type { BookDish, BookSection, BookWord, Eaten, LegendBook } from "@/content/legends/types";
 import type { Src } from "@/content/guidebook/types";
@@ -45,7 +45,7 @@ export const secNo = (s: BookSection) => ORDER.indexOf(s) + 1;
 /** 目次の札（`components/guidebook/Toc.tsx` に渡す）。数の後ろの字は単位だけ */
 export function bookToc(b: LegendBook, eaten: Eaten[]): { id: string; label: string; icon: IconName; note: string }[] {
   const note: Record<BookSection, string> = {
-    rules: `${b.rules.length}つ`,
+    rules: tsu(b.rules.length),
     stamps: `${eaten.length}/${b.goal.n}${b.goal.unit}`,
     words: `${b.words.length}語`,
     regions: `${b.regions.length}地域`,
@@ -53,7 +53,7 @@ export function bookToc(b: LegendBook, eaten: Eaten[]): { id: string; label: str
     dishes: `${b.dishes.length}品`,
     route: `${b.route.length}街・${b.sights.length}か所`,
     sights: `${b.sights.length}か所`,
-    tips: `${b.tips.length}つ`,
+    tips: tsu(b.tips.length),
     faq: `${b.faq.length}問`,
   };
   return ORDER.map((s) => ({ id: s, label: b.sections[s], icon: ICON[s], note: note[s] }));

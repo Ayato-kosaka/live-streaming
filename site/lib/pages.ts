@@ -57,7 +57,7 @@ export type Page = {
   unlisted?: boolean;
 };
 
-/** 道の型ごとの面。`listed` は索引（sitemap と `/all`）に出すか——道具・送るだけの面・公開前の面は出さない（R-25） */
+/** 道の型ごとの面。`listed` は索引（sitemap と `/all`）に出すか——道具（`/tip` のほか）・送るだけの面・公開前の面は出さない（R-25） */
 type Member = { listed: boolean; pages: () => Page[] };
 
 const one = (path: string, name: string, o: Omit<Page, "path" | "name"> = {}): Page[] => [{ path, name, ...o }];
@@ -185,8 +185,9 @@ const MEMBERS: Record<Route, Member> = {
   "/me/game-v4": { listed: false, pages: () => one("/me/game-v4", "島のくらし Ver.4 の確かめ台") },
   "/cards/import": { listed: false, pages: () => one("/cards/import", "写真をまとめて登録") },
   "/roulette": { listed: false, pages: () => one("/roulette", "ルーレット") },
-  /* 島の投げ銭（#1405）。**公開するまで、島のどこからも繋がない**（面は `robots: index: false`） */
-  "/tip": { listed: false, pages: () => one("/tip", TIP_PLACE) },
+  /* 島の投げ銭（#1405）。**道具のうち、これだけは索引に出す**（R-25 の例外。2026-12-24 につないだ。決定の記録 0035）。
+     入口が残っているかは `selftest/tipdoor_selftest.mjs` が見る */
+  "/tip": { listed: true, pages: () => one("/tip", TIP_PLACE) },
   /* `/next` と `/next/new` は #1277 で畳んだ（`/board` へ 301）。`/now` は #1278 で畳んだ（`/` へ 301）。
      `/nordic/photos` は #1279 で面を消した（`/cards` へ 301。`firebase.json`）。廃止予定の道は、もう無い */
 };

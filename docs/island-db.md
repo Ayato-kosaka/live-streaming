@@ -1587,6 +1587,7 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `ask` | 5 | 非公開の付箋（応援所の問い合わせ。#1480） |
 | `askall` | 100 | 非公開の付箋の、**島ぜんぶ**の枠（書類IDの最後は `island`） |
 | `step-<段>` | 1 | 応援所の道のりの「この端末はきょうこの段を数えた」の印。**`day` は日本時間**（ほかの行は UTC）。印と数は同じ取引で書く |
+| `flow-<出来事>-<来かた>` | 1 | 島に着いた・YouTube へ出たの「この端末はきょう数えた」の印（#1262・決定の記録 0125）。**`day` は日本時間。書類IDの最後は端末IDではなくハッシュ**（`functions/src/flow.ts` の `markOf`）**。着いた面の道は入れない。きのうより前のものは毎晩消す**（`python/island_daily_stats.py` の `sweep_flow_marks`） |
 | `game-me` | 1500 | 島のくらしを読む（`GET /game/me`。1人ずつ、uid で数える） |
 | `game-act` | 800 | 島のくらしの1操作（`POST /game/act`）。**形の違う要求は数えない** |
 | `game-market` | 300 | 市場の1操作（`POST /game/market`）。形の違う要求は数えない |
@@ -1605,6 +1606,12 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 数え始めた 2026-11-29 から配った日までの数には、試しの回が入ったまま）。
 読むのは毎晩の島の集計（`python/island_daily_stats.py`。きのうの1行をログに出す）。ブラウザからは読めない
 （`firestore.rules` は名指ししていない。最後の囲いの deny に落ちる）。退避は取る（`python/backup/plan.py`）。
+
+**`islandFlow/{YYYY-MM-DD}`** — その日（日本時間）に島に着いた人と、YouTube へ出た人の**人数**（2026-12-24・#1262・決定の記録 0125）。
+`{ day, updatedAt, land: { <来かた>: { <着いた面の道>: 人数 } }, out: { 同じ形 } }`。来かたは `functions/src/flow.ts` の `FLOW_SOURCES`、
+道は本番の索引に在る面だけ。**`out` も着いた面に付く**（押した面ではない）ので、`out ÷ land` がそのまま率になる。**誰が来たかは持たない。**
+欄が無いのは 0人、書類が無いのは「数え始める前」か「1人も来なかった・口が止まっていた」。書くのは `POST /flow` だけ、
+読むのは毎晩の島の集計と週の検索の表（どちらも `python/island_flow.py` を通す）。ブラウザからは読めない・書けない（最後の囲いの deny）。退避は取る
 
 **`islandPolls/{id}` / `islandPollVotes/{pollId_uid|cid}`** — おたずねとわかれ道
 

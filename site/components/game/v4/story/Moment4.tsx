@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { dateLabel, memoryHref, timeLabel } from "./script";
 import { useReading4 } from "../ui/layer4";
+import { useTipRoom4 } from "../ui/tipRoom4";
 import { useTapGuard } from "./tapGuard";
 import type { Shown4 } from "./useMoments";
 import { Ph4 } from "../ui/phrase4";
@@ -43,8 +44,9 @@ export function DateStamp({ date }: { date: string }) {
  */
 export function MomentChip({ shown }: { shown: Shown4 }) {
   const { m } = shown;
+  const room = useTipRoom4();
   return (
-    <div className="st4-mo-chip" role="status" aria-live="polite" data-moment-chip={shown.key}>
+    <div ref={room} className="st4-mo-chip" role="status" aria-live="polite" data-moment-chip={shown.key}>
       <span className="st4-mo-chip-print">
         <img src={m.photo} alt="" width={60} height={48} decoding="async" />
       </span>

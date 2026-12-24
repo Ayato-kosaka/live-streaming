@@ -45,6 +45,8 @@ export const metadata: Metadata = share({
  *   アラートの1枚（`islandAlertFeed`。名前・額・メッセージ・時刻だけ）。支払いの画面を作るときに Stripe へ渡す
  *   `metadata`（uid・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。決定の記録 0050）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
  * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
+ * - 島に着いた数と YouTube へ出た数 … `functions/src/flow.ts`（人数と印）・印を消すのは `python/island_daily_stats.py` の
+ *   `sweep_flow_marks`・端末の覚え書きは `site/lib/flow.ts` の `Memo`・古い住所からの控えは `site/lib/handoff.ts`（決定の記録 0125）
  * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *
  * 「Google のユーザーデータ」の節は、Google の審査の点検表（Data Access・Use・Transfer・Protection・
@@ -71,7 +73,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-12-10";
+const UPDATED = "2026-12-24";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -260,6 +262,9 @@ function Japanese() {
           <li>
             応援所の道のりの数 … 応援所で、どの段（開いた・ログイン・金額・たしかめる・支払い・困ったとき など）まで進んだ人が1日に何人いたか。残すのは日ごとの人数だけで、誰が進んだかは残しません。同じ端末を1日1回だけ数えるために、端末ごとのランダムな ID をその日の印にだけ使います。入力した中身や画面の録画は集めません
           </li>
+          <li>
+            島に着いた数と、YouTube へ出た数 … 最初に開いたページと、どこから来たかの種類（検索・AI・YouTube・そのほかのサイト・分からない、の5つ）ごとに、島に着いた人と YouTube へのリンクを押した人が1日に何人いたか。残すのは日ごとの人数だけで、誰が来たかは残しません。検索した言葉や、前に見ていたページの URL は送りません。同じ端末を1日1回だけ数えるために、端末ごとのランダムな ID を別の字に変えた印を置き、数日で消します
+          </li>
         </ul>
       </Panel>
 
@@ -376,7 +381,7 @@ function Japanese() {
       <Panel>
         <h2>いつまで置いておくか</h2>
         <ul>
-          <li>消してほしいと言われるまで置きます。期限で消えることはありません</li>
+          <li>消してほしいと言われるまで置きます。期限で消えることはありません。例外は、島に着いた数と YouTube へ出た数を1日1回だけ数えるための印で、数日で消します</li>
           <li>
             毎晩のバックアップ（Google Cloud）にも写しが入り、写しは90日で消えます。消したあとも、最長90日はバックアップに残ります
           </li>
@@ -418,12 +423,13 @@ function Japanese() {
           <li>この端末でログインしたことがある印と、アカウントの ID。ログアウトすると消えます</li>
           <li>Google のログインの状態（Firebase Authentication が、ブラウザの保存領域に置きます）</li>
           <li>
-            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりを1日1回だけ数えるため）と、押したハート・選んだ票・来た日などの覚え書き
+            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりと、島に着いた数・YouTube へ出た数を1日1回だけ数えるため）と、押したハート・選んだ票・来た日・その日に最初に開いたページと時刻・どこから来たかの種類・YouTube へのリンクを押したかなどの覚え書き
           </li>
+          <li>島の前の住所から移ってきたときだけ、その前にいたサイトの名前（ページの URL は含みません）。どこから来たかの種類を決めたら消します</li>
           <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
           <li>島のくらしの案内をどこまで見たかと、島で見たものの覚え書き</li>
         </ul>
-        <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
+        <p>外の会社のアクセス解析や、広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
 
       <Panel>
@@ -584,6 +590,13 @@ function English() {
             checkout, help and so on) on each day. We keep only the daily number of people, not who they were. To count
             a device once a day, we use its random device ID only as that day&rsquo;s mark. We do not collect what you
             type, and we do not record your screen
+          </li>
+          <li>
+            Counts of arrivals and of visits to YouTube: for each page people first opened and each kind of place they
+            came from (search, AI, YouTube, another site, or unknown), how many people arrived and how many followed a
+            link to YouTube on each day. We keep only the daily number of people, not who they were. We do not send the
+            words you searched for or the address of the page you came from. To count a device once a day, we keep a mark
+            made by scrambling its random device ID, and delete it within a few days
           </li>
         </ul>
       </Panel>
@@ -746,7 +759,10 @@ function English() {
       <Panel>
         <h2>How long we keep it</h2>
         <ul>
-          <li>Until you ask us to delete it. It does not expire on its own</li>
+          <li>
+            Until you ask us to delete it. It does not expire on its own. The one exception is the marks we use to count
+            arrivals and visits to YouTube once a day, which we delete within a few days
+          </li>
           <li>
             A copy goes into our nightly backup (Google Cloud), and each copy is deleted after 90 days. After we delete
             your data, it may remain in backups for up to 90 days
@@ -798,8 +814,13 @@ function English() {
           <li>Your sign-in session, kept by Firebase Authentication in your browser&rsquo;s storage</li>
           <li>
             Even without signing in: a random ID for this device (for one vote per person, limits on posting, and
-            counting the support page&rsquo;s steps once a day), and
-            small notes such as the hearts you pressed, the votes you chose and the days you visited
+            counting the support page&rsquo;s steps, arrivals and visits to YouTube once a day), and
+            small notes such as the hearts you pressed, the votes you chose, the days you visited, the first page
+            you opened that day and when, the kind of place you came from, and whether you followed a link to YouTube
+          </li>
+          <li>
+            Only when you were moved here from the island&rsquo;s old address: the name of the site you were on before
+            that (not the page address). We remove it once we have worked out the kind of place you came from
           </li>
           <li>
             The amount and message of a tip you started (so you do not have to type them again when you come back from
@@ -807,7 +828,7 @@ function English() {
           </li>
           <li>How far you have gone in the island&rsquo;s guide, and notes on what you have seen on the island</li>
         </ul>
-        <p>We do not use analytics or advertising tools. You can clear all of this in your browser settings.</p>
+        <p>We do not use other companies&rsquo; analytics tools or any advertising tools. You can clear all of this in your browser settings.</p>
       </Panel>
 
       <Panel>

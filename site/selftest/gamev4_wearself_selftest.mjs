@@ -99,6 +99,7 @@ const panelOf = (src, self) =>
     "@/components/game/v4/ui/panel": { WorldPanel4: pass, Tabs4: nothing },
     "@/components/game/v4/ui/ItemCell4": { ItemCell4: nothing },
     "@/components/game/v4/Help4": { Help4: nothing },
+    "@/components/game/v4/ui/SignInGo4": { SignInGo4: nothing },
     "@/components/me/Wardrobe": { outfitName: (o) => o.id, outfitPic: (o) => o.pic },
     "@/lib/charImg": { charImg: (id) => `char:${id}` },
     "./Dressed": { Dressed: ({ body, mode }) => el("img", { "data-mode": mode, src: body }) },
@@ -142,7 +143,7 @@ const TABLE = [
 function draw(Panel, [, who, me, self, selfWait, s]) {
   const shelf = s && { s, busy: null, say: "", wear: nothing, reload: nothing };
   const html = server.renderToStaticMarkup(
-    el(Panel, { who, view: null, game: "wait", act: nothing, self, selfWait, me, onSelfRetry: nothing, shelf, signIn: false, name: "ためし", onClose: nothing }),
+    el(Panel, { who, view: null, game: "wait", act: nothing, self, selfWait, me, onSelfRetry: nothing, shelf, name: "ためし", onClose: nothing }),
   );
   const fig = /<figure class="wd-mini">[\s\S]*?<\/figure>/.exec(html)?.[0] ?? null;
   const looks = /<ul class="wd-looks"[\s\S]*?<\/ul>/.exec(html)?.[0] ?? "";

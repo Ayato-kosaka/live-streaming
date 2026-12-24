@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -54,6 +54,11 @@ ok(stallOf({ idleMs: 41_000, waitMs: 0, ...clock }) === "idle", "進まないま
 ok(stallOf({ idleMs: 1_000, waitMs: 120_000, ...clock }) === null, "画面が待っていると示していた 120 秒は止まりに数えない（待ちのあいだは idle が進まない）");
 ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照: 同じ 120 秒でも、待ちを示していなければ止まり");
 ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
+{
+  const seen = new Set();
+  ok(freshLine(seen, "talk:chef.c3", "おっ") && freshLine(seen, "talk:chef.c3", "お近づきのしるしに"), "会話が次の台詞へ送られたら、進んだと数える");
+  ok(!freshLine(seen, "talk:chef.c3", "おっ") && !freshLine(seen, "talk:chef.c3", null), "対照: 同じ台詞のまま・開き直しただけ・字が無いなら、進んだと数えない");
+}
 
 /* ---------------------------------------------------------------- 帯に合うボタンだけ押す */
 ok(bandFits("k77:n:cook:40", "トマトを拾う", "トマトを拾う") && !bandFits("k77:n:cook:40", "トマトを拾う", "パプリカを拾う"), "帯が採集の1つなら、その字のボタンだけ押す");
@@ -457,7 +462,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.judgeText({ ...good, quests: [{ stage: "第3話", board: "宿の台所のコンロ", bad: ["いまの数が 3（口は 2）"] }] }).length === 1, "対照: 板の数が合わなければ不合格");
   ok(T.judgeText({ ...good, reached: false }).length === 1, "対照: 目標に届かなければ不合格");
   const tv = T.VIDEOS.filter((v) => v.id.startsWith("text-"));
-  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 11 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの11の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つと、第8話だけの道）は通しのプレイとして名指しでだけ回る");
+  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 12 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの12の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つと、第8話・第9話だけの道）は通しのプレイとして名指しでだけ回る");
   /* 長い回のチュートリアルは、本番と同じく名所が1つ建った島から始める（名所が無い島では、撮る手順が名所が建つまで進まない。VS-14） */
   const isle = T.STATES.find((x) => x.id === "isle1");
   ok(!!isle?.seed && ["text-tutorial", "text-tutorial-photo"].every((id) => T.VIDEOS.find((v) => v.id === id)?.states?.[0] === "isle1"), "チュートリアルの2つの道は、名所が1つ建った島（isle1）から始める");
@@ -478,6 +483,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
     ok(!!last && ["tutorial", "tutorial-photo", `chapter${last?.slice(1)}`].every((r) => T.TEXT_ROUTES[r]?.goal === last), `長い回の2つの道と、最後の話だけの道の終点が、メインの最後の話（${last}）`);
     const wait = T.STATES.find((x) => x.id === "after7");
     ok(!!wait?.seed && !!wait?.patch && T.TEXT_ROUTES.chapter8?.daily && T.VIDEOS.find((v) => v.id === "text-chapter8")?.states?.[0] === "after7", "第8話だけの道は、第8話が開くのを待つ帯から始める");
+    const wait9 = T.STATES.find((x) => x.id === "after8");
+    ok(!!wait9?.seed && !!wait9?.patch && T.TEXT_ROUTES.chapter9?.daily && T.VIDEOS.find((v) => v.id === "text-chapter9")?.states?.[0] === "after8", "第9話だけの道は、第9話が開くのを待つ帯から始める");
   }
   ok(T.STATES.some((x) => x.id === "reset" && x.named), "一般公開の戻しのあとの人（reset）で始める");
   const wf = readFileSync(join(root, ".github/workflows/game_tour.yml"), "utf8");
@@ -499,6 +506,51 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(/if \(\/出発\/\.test\(gold\.text\)\) departed = rk;/.test(tour) && /sh\.title === "乗り場" && departed && departed === rk/.test(tour), "字だけのプレイは、旅に出したら乗り場の板を閉じて帯を読み直す（受け取りと出発を繰り返さない）");
   ok(/p === "\/game\/island" && req\.method\(\) === "GET" && !state\.noIsland/.test(tour), "撮影の台は、島の開きの口（建った名所）を置き場の書類から返す");
   ok(tour.includes("return { at: G.aim.standOf(who), side: spotOf(G, `npc:${who}`)"), "手助けは相手の立ち位置そのものへ引く（横の点へ引くと、話せる近さの外で止まる）");
+}
+
+{
+  /* 静止画の失敗・撮り直し・字の重なり（記録 #432。同じ2場面の失敗が、緑のまま何日も見過ごされた） */
+  const T = await import(new URL("./game_tour.mjs", import.meta.url).href);
+  const shot = (o) => ({ kind: "shot", device: "pc", state: "new", scene: "npc-folk", ok: true, missing: false, reason: null, ...o });
+  ok(T.shotFails([shot(), shot({ ok: false, reason: "失敗: 時間切れ" })]).length === 1, "静止画の「失敗」が1つでもあれば数える");
+  ok(T.shotFails([shot({ ok: false, missing: true, reason: "決めるボタンに「話す」が出ない" })]).length === 0, "対照: 画面に無いもの（受入の材料）は、赤に数えない");
+  ok(T.shotFails([shot(), { kind: "video", ok: false }, { kind: "context" }]).length === 0, "対照: 撮れた画・動画・文脈の行は数えない");
+  const again = [shot({ retried: "失敗: 時間切れ" })];
+  ok(T.shotFails(again).length === 0 && T.retakes(again).length === 1 && T.retakes([shot(), shot({ ok: false, retried: "x" })]).length === 0, "撮り直して撮れたものは赤にせず、名前だけ出す");
+  const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
+  ok(/const failed = shotFails\(rows\);[\s\S]{0,140}?if \(failed\.length\) process\.exitCode = 1;/.test(tour), "静止画の失敗を終了コード 1 にする");
+  ok(tour.includes("throw t.notes.folk ? new Error(why) : new Missing(why);") && /if \(row\.ok \|\| row\.missing\) break;/.test(tour), "住人と話せないのは「無い」でなく失敗");
+  ok(tour.includes("take < (sc.own ? 1 : 2)"), "撮り直しは1回まで。表紙は撮り直さない");
+
+  /* 重なりの見張りを、箱の置き場だけを持つ見せかけの画面で回す */
+  const run = (els) => {
+    const told = [];
+    let tick = null;
+    const g = globalThis;
+    const keep = { document: g.document, window: g.window, getComputedStyle: g.getComputedStyle, setInterval: g.setInterval };
+    const node = ([x, y, w, h], o) => ({ parentElement: null, offsetWidth: o.full ?? w, op: o.op ?? 1, contains: (x) => !o.behind && x === "front", checkVisibility: () => !o.hidden, getBoundingClientRect: () => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }) });
+    try {
+      g.document = { elementFromPoint: () => (Object.values(els).some((e) => e[1]?.behind) ? { closest: () => null } : "front"), querySelectorAll: (s) => (els[s] ? [node(els[s][0], els[s][1] ?? {})] : []) };
+      g.window = { __tourLap: (x) => told.push(x) };
+      g.getComputedStyle = (e) => ({ opacity: String(e.op) });
+      g.setInterval = (f) => (tick = f);
+      T.lapWatch([T.LAP_MOVERS, T.LAP_FIXED]);
+      tick();
+      const once = told.length;
+      tick();
+      tick();
+      return { once, told };
+    } finally {
+      Object.assign(g, keep);
+    }
+  };
+  const tip = [[464, 72, 416, 66]];
+  const hit = run({ ".gm-toast-in": [[602, 96, 78, 36]], ".st4-tip .st4-bubble": tip });
+  ok(hit.once === 0 && hit.told.length === 1 && hit.told[0].startsWith("コインの +N × 案内鳥の1行"), `コインの +N が案内鳥の1行に重なる置き場（直す前の PC の実測）を1回だけ知らせる（${hit.told.join("・")}）`);
+  ok(run({ ".gm-toast-in": [[602, 146, 78, 36]], ".st4-tip .st4-bubble": tip }).told.length === 0, "対照: 1行の下に出ていれば知らせない");
+  const look = [0, 64, 72, 92];
+  ok(run({ ".u4-notice": [[16, 66, 300, 52]], ".gi-look": [look] }).told.length === 1 && run({ ".u4-notice": [[16, 66, 300, 52]], ".gi-look": [look, { behind: true }] }).told.length === 0, "いつも出ている部品への重なりを知らせ、開いた板の後ろの部品は数えない");
+  ok(run({ ".gm-toast-in": [[602, 96, 78, 36], { op: 0.2 }], ".st4-tip .st4-bubble": tip }).told.length === 0 && run({ ".gm-toast-in": [[602, 96, 78, 36], { hidden: true }], ".st4-tip .st4-bubble": tip }).told.length === 0, "対照: うすくなった字・隠れている字は数えない");
 }
 
 console.log(`game_playthrough_selftest: ${n - fail} / ${n} 通った`);

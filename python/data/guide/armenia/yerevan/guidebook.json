@@ -2267,14 +2267,6 @@
    "went": {
     "facts": [
      {
-      "id": "5cWmE-KqHLA@14310#place",
-      "ref": "04-25 3:58:30",
-      "video": "5cWmE-KqHLA",
-      "t": 14310,
-      "kind": "place",
-      "url": "https://www.youtube.com/watch?v=5cWmE-KqHLA&t=14310s"
-     },
-     {
       "id": "2u4HfAvQdsI@200#place",
       "ref": "05-19 0:03:20",
       "video": "2u4HfAvQdsI",
@@ -3723,10 +3715,10 @@
      ]
     },
     "scene": {
-     "id": "YFxoJhKOasQ@3300#quote",
-     "video": "YFxoJhKOasQ",
-     "t": 3300,
-     "url": "https://www.youtube.com/watch?v=YFxoJhKOasQ&t=3300s"
+     "id": "k-3fN6Ynsok@5200#food",
+     "video": "k-3fN6Ynsok",
+     "t": 5200,
+     "url": "https://www.youtube.com/watch?v=k-3fN6Ynsok&t=5200s"
     }
    },
    {
@@ -5785,12 +5777,32 @@
       ]
      },
      {
-      "text": "201番のバスが7時〜23時は30分おき、0時〜6時は1時間おきに出る。片道300ドラム（約130円）で約30分。終点はアミリャン通り。",
+      "text": "201番のバスは、7時〜22時に30分おき。片道300ドラム（約130円）を現金で払う。",
+      "src": [
+       {
+        "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+        "url": "https://zvartnots.aero/EN/Content/Transport",
+        "seen": "2026-12-24"
+       }
+      ]
+     },
+     {
+      "text": "201番は街の中心まで約30分で、終点はアミリャン通り。",
       "src": [
        {
         "name": "Wikipedia「Zvartnots International Airport」",
         "url": "https://en.wikipedia.org/wiki/Zvartnots_International_Airport",
         "seen": "2026-11-23"
+       }
+      ]
+     },
+     {
+      "text": "100番のバスは片道500ドラム（約220円）。6時50分〜22時は30分おき、夜は1時間おきに出る。現金ではなく、Telcell の切符（アプリか、空港の端末で買う）か、VisaかMastercardのカードで払う。",
+      "src": [
+       {
+        "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+        "url": "https://zvartnots.aero/EN/Content/Transport",
+        "seen": "2026-12-24"
        }
       ]
      },
@@ -5841,7 +5853,7 @@
       ]
      },
      {
-      "text": "バスでは現金もカードも使えず、乗車券は街なかの券売機テルセルで買いました。待っていた49番はなかなか来ず、乗れたのは、位置の分かるアプリで見つけてからです。",
+      "text": "バスでは現金が使えず、乗車券は街なかの券売機テルセルで買いました。待っていた49番はなかなか来ず、乗れたのは、位置の分かるアプリで見つけてからです。",
       "facts": [
        {
         "id": "ey_pIoeVo_8@690#move",
@@ -6161,9 +6173,21 @@
      "yen": "130",
      "src": [
       {
-       "name": "Wikipedia「Zvartnots International Airport」",
-       "url": "https://en.wikipedia.org/wiki/Zvartnots_International_Airport",
-       "seen": "2026-11-23"
+       "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+       "url": "https://zvartnots.aero/EN/Content/Transport",
+       "seen": "2026-12-24"
+      }
+     ]
+    },
+    {
+     "label": "空港バス100番（街のまん中まで。夜も走る）",
+     "local": "500",
+     "yen": "220",
+     "src": [
+      {
+       "name": "ズヴァルトノツ国際空港の公式サイト「Transport」",
+       "url": "https://zvartnots.aero/EN/Content/Transport",
+       "seen": "2026-12-24"
       }
      ]
     },

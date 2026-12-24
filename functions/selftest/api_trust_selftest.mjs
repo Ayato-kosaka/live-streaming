@@ -184,6 +184,9 @@ const KNOWN_ROUTES = [
   /* 応援所の道のりを数える(#1480。決定の記録 0028)。誰でも叩ける。
      素性が入らないこと・知らない段の断りは `sticky_ask_selftest.mjs` */
   "islandApi.ts method === 'POST' && path === '/steps'",
+  /* 島に着いた・YouTube へ出たを数える（決定の記録 0125）。誰でも叩ける。
+     素性が入らないこと・でたらめの道の断りは `flow_selftest.mjs` */
+  "islandApi.ts method === 'POST' && path === '/flow'",
   "islandApi.ts method === 'POST' && path === '/stickies'",
   "islandApi.ts method === 'POST' && path === '/visit'",
   "islandApi.ts method === 'POST' && planVideos",

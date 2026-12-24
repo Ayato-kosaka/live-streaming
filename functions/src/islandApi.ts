@@ -138,6 +138,8 @@ import {
 } from "./askGuard";
 /* 応援所の道のりを段ごとに数だけ数える（#1480。決定の記録 0028）。 */
 import {countStep, isStep} from "./steps";
+/* 検索・AI から着いた人が YouTube へ出たかを、数だけ数える（#1262。決定の記録 0125）。 */
+import {takeFlow} from "./flow";
 /* 島で受ける投げ銭（#1405。決定の記録 0017）。同じ理由で外に置いてある。
    **額は Stripe の知らせの値だけ**、名前とチャンネルは口が引く（`tip.ts` 冒頭）。
    字数と額の線は向こうが正で、`GET /state` の `limits` はそれを配るだけ。 */
@@ -4141,6 +4143,21 @@ export const islandApi = onRequest(
         );
         res.set("Cache-Control", "no-store");
         res.json({counted});
+        return;
+      }
+
+      /* ---------------- 着いた・YouTube へ出た（#1262。決定の記録 0125） ----------------
+         出来事・来かた・着いた面の道・着いた日・端末IDの5つを受けて、
+         **その日の人数を1つ増やす。**
+         ログインしていても uid を使わない。ほかの欄は読まない（`flow.ts` 冒頭）。 */
+      if (method === "POST" && path === "/flow") {
+        const r = await takeFlow({
+          db,
+          now: Date.now(),
+          inc: admin.firestore.FieldValue.increment(1),
+        }, body);
+        res.set("Cache-Control", "no-store");
+        res.status(r.code).json(r.json);
         return;
       }
 

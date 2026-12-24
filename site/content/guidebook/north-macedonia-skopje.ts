@@ -135,9 +135,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-12",
      "scene": {
-      "v": "UQdkUSro9Ck",
-      "t": 1200,
-      "date": "2026-10-14"
+      "v": "NY9pzYrA-5o",
+      "t": 3480,
+      "date": "2026-10-12"
      },
      "story": [
       "モスクが多く、古めかしい建物が並ぶ旧市街。着いた日は祝日、次の日は雨で、歩くなら晴れた日がいちばんでした。"
@@ -415,9 +415,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
    "went": {
     "date": "2026-10-12",
     "scene": {
-     "v": "UQdkUSro9Ck",
-     "t": 1200,
-     "date": "2026-10-14"
+     "v": "NY9pzYrA-5o",
+     "t": 3480,
+     "date": "2026-10-12"
     },
     "pic": {
      "src": "/travel/north-macedonia/skopje/umbrellas-960.webp",
@@ -538,7 +538,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
    "what": "トレスカ川をせき止めた湖のまわりの渓谷で、川沿いを歩き、中世の修道院を見て、ボートで洞窟ヴレロへ渡る。国でいちばん人気の外遊びの場所のひとつ。洞窟が10あり、ヴレロ洞窟は「新・世界七不思議（自然）」の候補77に入った。",
    "how": "交通センター（鉄道駅とバスターミナルの建物）の市バス乗り場から60番。乗る前に、時刻表の出るアプリ SkopjeBus で乗り場を確かめる。",
    "time": "中心から50分ほど。",
-   "money": "市バスは1回35デナル（アプリかスコプスカ・カード）、運転手に現金なら50デナル（約100〜140円）。タクシーなら800デナル（約2,310円）ほど。",
+   "money": "市バスは1回35デナル（アプリかスコプスカ・カード）、運転手に現金なら50デナル（約100〜140円）。タクシーなら片道500〜800デナル（約1,440〜2,310円）ほど。",
    "tip": "南ヨーロッパでいちばん毒の強いヘビ、ハナダカクサリヘビもすむ。",
    "route": "バスを降りる → 湖のほとりの聖アンドレイ修道院 → ボートでヴレロ洞窟（片道約20分）→ 帰りのバスの時刻を先に見ておく。",
    "see": [
@@ -564,6 +564,16 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "name": "Wikivoyage「Skopje/Outer Skopje」",
      "url": "https://en.wikivoyage.org/wiki/Skopje/Outer_Skopje",
      "seen": "2026-11-15"
+    },
+    {
+     "name": "Tara O’Reilly「Matka Canyon」（2026年1月更新）",
+     "url": "https://taraohreilly.com/all-you-need-to-know-before-going-to-matka-canyon/",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "Adventures of Nicole「Matka Canyon」（2026年9月更新）",
+     "url": "https://adventuresoflilnicki.com/matka-canyon-skopje/",
+     "seen": "2026-12-24"
     }
    ],
    "pic": {
@@ -596,7 +606,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "date": "2026-10-24"
     },
     "story": [
-     "スコピエから60番のバスで日帰りしました。岩山と紅葉と川が一度に見える渓谷だったのに、ボートには乗れず、帰りはバスも終わっていて、最後は通りがかりの車に助けてもらいました。"
+     "スコピエから60番のバスで日帰りしました。岩山と紅葉と川が一度に見える渓谷だったのに、ボートには乗れず、暗い帰り道は通りがかりの車に助けてもらい、最後は夜のバスを待って帰りました。"
     ],
     "more": {
      "href": "/travel/north-macedonia/skopje/matka",
@@ -842,9 +852,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-12",
      "scene": {
-      "v": "UQdkUSro9Ck",
-      "t": 1200,
-      "date": "2026-10-14"
+      "v": "NY9pzYrA-5o",
+      "t": 3480,
+      "date": "2026-10-12"
      },
      "pic": {
       "src": "/travel/north-macedonia/skopje/umbrellas-960.webp",
@@ -862,7 +872,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "href": "/travel/north-macedonia/skopje/oldtown",
       "title": "スコピエの旧市街を歩いてきた【2026年10月】"
      },
-     "say": "やっぱ晴れてる時に限るな"
+     "say": "すごい美しい"
     },
     "geo": {
      "lat": 42.0018,
@@ -1841,7 +1851,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 41.977,
      "lon": 21.374
     },
-    "line": "中心から5.2km"
+    "line": "中心から直線で約5.2km"
    },
    {
     "id": "millennium-cross",
@@ -1892,7 +1902,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 41.96502,
      "lon": 21.394421
     },
-    "line": "中心から4.6km"
+    "line": "中心から直線で約4.6km"
    },
    {
     "id": "aqueduct",
@@ -1935,7 +1945,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 42.022388,
      "lon": 21.418843
     },
-    "line": "中心から3.1km"
+    "line": "中心から直線で約3.1km"
    },
    {
     "id": "matka",
@@ -1987,7 +1997,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
      "lat": 41.950724,
      "lon": 21.299731
     },
-    "line": "中心から12km"
+    "line": "中心から直線で約12km"
    }
   ],
   "far": [
@@ -2284,9 +2294,9 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "went": {
      "date": "2026-10-19",
      "scene": {
-      "v": "vZ2O8pabk1g",
-      "t": 9840,
-      "date": "2026-10-23"
+      "v": "misSMBhPlkc",
+      "t": 2370,
+      "date": "2026-10-19"
      },
      "pic": {
       "src": "/travel/north-macedonia/skopje/panpan-960.webp",
@@ -4237,8 +4247,8 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     {
      "label": "タクシー（市内）",
-     "local": "300までデナル",
-     "yen": "860まで円",
+     "local": "〜300デナル",
+     "yen": "〜860円",
      "src": [
       {
        "name": "Wikivoyage「Skopje」",
@@ -4249,20 +4259,30 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     {
      "label": "マトカ渓谷までタクシー",
-     "local": "約800デナル",
-     "yen": "2310円",
+     "local": "500〜800デナル",
+     "yen": "1,440〜2,310円",
      "src": [
       {
        "name": "Wikivoyage「Skopje/Outer Skopje」",
        "url": "https://en.wikivoyage.org/wiki/Skopje/Outer_Skopje",
        "seen": "2026-11-15"
+      },
+      {
+       "name": "Tara O’Reilly「Matka Canyon」（2026年1月更新）",
+       "url": "https://taraohreilly.com/all-you-need-to-know-before-going-to-matka-canyon/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "Adventures of Nicole「Matka Canyon」（2026年9月更新）",
+       "url": "https://adventuresoflilnicki.com/matka-canyon-skopje/",
+       "seen": "2026-12-24"
       }
      ]
     },
     {
      "label": "旧市街の食堂（主菜・野菜・ビール・マスティカ）",
-     "local": "1,000までデナル",
-     "yen": "2,880まで円",
+     "local": "〜1,000デナル",
+     "yen": "〜2,880円",
      "src": [
       {
        "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -4553,7 +4573,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-14",
- "updated": "2026-12-08",
- "hash": "5605b169c0e12053"
+ "updated": "2026-12-24",
+ "hash": "f95e6e8a4742abdc"
 }
 /* END GUIDE */;

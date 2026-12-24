@@ -20,6 +20,7 @@
 | 一言を、本人の一言（quote）の無い場面の項目に | 一言の字は facts の場面の行から写す |
 | 確かめが要る行（verify）を結ぶ | 確かめの済んでいない行を面に出さない |
 | 場面が項目の行の外 | 場面のリンクは、その項目の行のうちの1つ |
+| 場面が、いちばん早い日の行でない | 箱の頭の日付と、場面のリンクの動画の日をそろえる |
 | 話の行が項目の行の外 | 話は、その項目の行だけから |
 | 使っていないカード | どこに出たかが追えない組み立てを残さない |
 | 無い行 | 結びの打ち間違い |
@@ -156,6 +157,18 @@ def scene_outside(c):
     c["items"][ks[0]]["scene"] = other
 
 
+def scene_late(c):
+    """場面を、結んだ行のうち、いちばん早い日でない行にする（箱の頭の日付と、押した先の動画の日がずれる）"""
+    by = {fid: x["date"] for fid, x in gw.Went(KEY).rows.items()}
+    for v in c["items"].values():
+        first_day = min(by[f] for f in v["facts"])
+        late = next((f for f in v["facts"] if by[f] != first_day), None)
+        if late:
+            v["scene"] = late
+            return None
+    return False
+
+
 def story_outside(c):
     ks = list(c["items"])
     other = next((f for k in ks[1:] for f in c["items"][k]["facts"] if f not in c["items"][ks[0]]["facts"]), None)
@@ -198,6 +211,7 @@ broken("カードの日が行った日に無い", wrong_day)
 broken("一言を、本人の一言の無い場面の項目に", say_no_quote)
 broken("確かめが要る行（verify）を結ぶ", verify_row)
 broken("場面が項目の行の外", scene_outside)
+broken("場面が、いちばん早い日の行でない", scene_late)
 broken("話の行が項目の行の外", story_outside)
 broken("使っていないカード", unused_card)
 broken("無い行を結ぶ", missing_row)

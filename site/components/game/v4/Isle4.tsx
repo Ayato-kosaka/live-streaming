@@ -42,6 +42,7 @@
  * - **自動で歩く**（いまの G-128）・くらしが読めなかったときの読み直し・低い広い枠のメニューの一言
  */
 
+import Phrase from "@/components/ui/Phrase";
 import "../game.css";
 import "./level4.css";
 import { Ph4 } from "./ui/phrase4";
@@ -82,6 +83,7 @@ import { now4 } from "./clock4";
 import { makeOrder4 } from "./order4";
 import { restNext4 } from "./rest4";
 import { usePress4 } from "./ui/press4";
+import { SignInGo4 } from "./ui/SignInGo4";
 import { LockMark4 } from "./ui/state";
 import { guardTaps4 } from "./ui/tap4";
 import { Sending4, beginSend4 } from "./ui/sending4";
@@ -1697,17 +1699,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
               <p className="g-lead" role="status">{LINKING}</p>
             ) : (
               <>
-                <p className="g-lead">ログインすると、料理を作ったり、旅に出たりできます。右上のメニューからログインできます。</p>
-                <button
-                  type="button"
-                  className="u4-btn"
-                  onClick={() => {
-                    setSheet(null);
-                    up.current.setMenuOpen(true);
-                  }}
-                >
-                  メニューを開く
-                </button>
+                <p className="g-lead"><Phrase parts={["ログインすると、", "料理を作ったり、", "旅に出たりできます。"]} /></p>
+                <SignInGo4 />
               </>
             )}
           </div>

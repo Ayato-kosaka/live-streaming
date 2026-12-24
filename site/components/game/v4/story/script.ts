@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の物語の台本**（第1話〜第8話・レシピの物語「ほったらかしパン」・中身の物語〈レシピ・行き先・料理・
+ * **島のくらし Ver.4 の物語の台本**（第1話〜第9話・レシピの物語「ほったらかしパン」・中身の物語〈レシピ・行き先・料理・
  * 名所・ペット。決定の記録 0092・表4-3〜表4-7〉）。
  * 決まりは `docs/island-game-v4-story.md`（VS-1〜VS-24）。台詞と思い出の場面は、試作の台本
  * `tools/game/story/scenario.js` から写し、品名と場所の名前だけを本番に合わせた（VS-24）。
@@ -56,6 +56,7 @@ export const CHAPTERS: Readonly<Record<string, ChapterScript>> = {
   c7: { no: "第7話", title: "弟頑張れ" },
   /* 第8話から先は、サーバーの章の骨組みと並べて1行ずつ足す（VS-27） */
   c8: { no: "第8話", title: "今まで見た夕日の中で一番" },
+  c9: { no: "第9話", title: "世界は狭いなあ" },
   "recipe:hottarakashi-bread": { no: "レシピの物語", title: "ほったらかしパン" },
   /* 中身の物語（決定の記録 0092・表4-3〜表4-7。題は台本 `tools/game/story/scenario.js` の章の題） */
   "recipe:choco-cheesecake": { no: "レシピの物語", title: "チョコチーズケーキ" },
@@ -202,7 +203,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
     title: "空港の床で一晩、そして朝のバス",
     quotes: ["体中が冷え切ってる", "奇跡的にバスに乗れました"],
     video: "HjSLfg57t7E", at: 390,
-    links: [{ label: "記事「ティラナ空港からバスで市街へ」", href: "/travel/albania/tirana/airport" }],
+    links: [{ label: "記事「ティラナ空港から市内へバスで」", href: "/travel/albania/tirana/airport" }],
   } },
   /* 帯は島で名前の見える場所で言う（宿の戸口は行き方に出さない。VU-38）。拾う所は宿と乗り場のあいだで、乗り場に近い（VU-43） */
   "k77:pick": { kind: "guide", act: "乗り場の近くで、落ちているものを拾う" },
@@ -491,6 +492,30 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   "talk:bird.c8end": { kind: "talk", who: "bird", lines: [
     { who: "bird", text: "あの夕日は、5分くらいで沈んじゃったんだって。見られてよかったね" },
     { who: "bird", text: "また夕日を見に行こうって、あやとも言ってたよ" },
+  ] },
+
+  /* ───────── 第9話 世界は狭いなあ（表3-1-3。2026-10-27 スコピエの配信。前の日の宿での再会の話。第6話の終わりの台詞の続き） ───────── */
+  "talk:takashi.c9": { kind: "talk", who: "takashi", lines: [
+    { who: "takashi", text: "タカシ、覚えてるか。世界は狭いぞ、と言ったのを" },
+    { who: "takashi", text: "スコピエで会うかもしれん、とも言ったな。……会ったんだよ、あやとに", em: ["スコピエ"] },
+    { who: "takashi", text: "ばったり会うには、まず旅に出んとな。タカシも、ひとつ出かけてこい" },
+  ] },
+  "play:dispatch": { kind: "guide", act: "乗り場から、旅に出る" },
+  "talk:nextlevel.c9": { kind: "talk", who: "nextlevel", lines: [
+    { who: "nextlevel", text: "おかえり！ 旅先で、だれか知ってる顔に会えた？" },
+    { who: "nextlevel", text: "あやとはね、スコピエの宿でパソコンを打ってたら、『タカシ！』って呼ばれたんだって" },
+    { who: "nextlevel", text: "あやとをそう呼ぶ人、ぼくはひとりしか知らないよ" },
+  ] },
+  "memory:c9": { kind: "memory", memory: {
+    date: "2026-10-27", place: "北マケドニア・スコピエ",
+    title: "ジョージアで別れたおじさんと、同じ宿でばったり",
+    quotes: ["世界は狭いわ。世界は狭いなあ", "ちょっとね安心するわ"],
+    video: "_XzkJJIvpOE", at: 2100,
+  } },
+  "talk:takashi.c9end": { kind: "talk", who: "takashi", lines: [
+    { who: "takashi", text: "日本の人はみんなタカシと呼んでるが、あの宿にいたのは、あのタカシだった" },
+    { who: "takashi", text: "ちがう国の、同じ宿だ。な、世界は狭いだろう？" },
+    { who: "takashi", text: "だから別れるときは、『またな』でいい。……またな、タカシ" },
   ] },
 
   /* ───────── レシピの物語 ほったらかしパン ───────── */

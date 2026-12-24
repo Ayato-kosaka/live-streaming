@@ -8,7 +8,11 @@
   1. 段の並びを `functions/src/steps.ts` から読める（写しを持たない。読めなければ 2）
   2. 1行が道のりの順に並び、`day` `updatedAt` を出さない
   3. 表に無い名前も落とさず、後ろに並べる（数を黙って消さない）
-  4. 対照: 並びを渡さないと字の順になる（並びが本当に効いていることを見る）
+  4. 島に着いた人→YouTube へ出た人の1行（#1262。決定の記録 0125）が、面をまたいで足し、
+     面の道を出さず、書類の無い日を 0 と書かない
+  5. 着いた・出たの1日1回の印のうち、きのうより前のものを全部消す。きのう・きょうの印と、
+     ほかの種別の印には触らない。消せない晩も集計は止めない（決定の記録 0125・/privacy）
+  6. 対照: 並びを渡さないと字の順になる（並びが本当に効いていることを見る）
 """
 
 import sys
@@ -62,5 +66,91 @@ plain = m.steps_line("2026-11-28", doc, [])
 check("対照: 並びを渡さなければ字の順（並びが効いている）",
       plain.endswith("amount 5 → open 12 → pay 2 → zzz_new 1"), plain)
 check("空の日は 0件と言う", m.steps_line("2026-11-28", {"day": "x"}, order).endswith("0件"))
+
+import island_flow  # noqa: E402
+
+flow = {"day": "2026-12-24", "updatedAt": 1, "land": {"search": {"/a": 3, "/b": 1}, "none": {"/": 5}}, "out": {"search": {"/b": 1}}}
+line = island_flow.line("2026-12-24", flow)
+check("着いた→出たを、来かたごとに面をまたいで足す", "検索 4→1・" in line and "AI の回答 0→0" in line and "5→0" in line, line)
+check("面の道を出さない", "/a" not in line and "/b" not in line, line)
+none = island_flow.line("2026-12-24", None)
+check("書類の無い日は「書類なし」（0 と書かない）", none.endswith("書類なし") and "→0" not in none, none)
+
+
+
+# ---- 印の片づけ。書類IDの範囲で引く、偽の置き場 ----
+
+class Doc:
+    def __init__(self, box, name):
+        self.box, self.name, self.reference = box, name, self
+
+
+class Query:
+    def __init__(self, box, terms=(), top=None):
+        self.box, self.terms, self.top = box, terms, top
+
+    def where(self, field, op, ref):
+        assert field == "__name__" and op in (">=", "<"), (field, op)
+        return Query(self.box, (*self.terms, (op, ref.name)), self.top)
+
+    def limit(self, n):
+        return Query(self.box, self.terms, n)
+
+    def document(self, name):
+        return Doc(self.box, name)
+
+    def stream(self):
+        hit = [n for n in sorted(self.box) if all(n >= v if op == ">=" else n < v for op, v in self.terms)]
+        return iter([Doc(self.box, n) for n in hit[:self.top]])
+
+
+class Batch:
+    def __init__(self):
+        self.docs = []
+
+    def delete(self, ref):
+        self.docs.append(ref)
+
+    def commit(self):
+        assert len(self.docs) <= 500, "1回に載るのは500件まで"
+        for d in self.docs:
+            d.box.discard(d.name)
+
+
+class Db:
+    def __init__(self, box, broken=False):
+        self.box, self.broken = box, broken
+
+    def collection(self, name):
+        assert name == "islandRate", name
+        return Query(self.box)
+
+    def batch(self):
+        if self.broken:
+            raise RuntimeError("no")
+        return Batch()
+
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+today = datetime.now(timezone(timedelta(hours=9)))
+ago = [(today - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(5)]
+if len(island_flow.MARKS) != 10:
+    print(f"確かめられません: 印の種別が10でない（{island_flow.MARKS}）")
+    sys.exit(2)
+old = {f"{k}_{d}_{i:032x}" for k in island_flow.MARKS for d in ago[2:] for i in range(3)}
+old |= {f"flow-land-search_{ago[2]}_{i:032x}" for i in range(900)}
+kept = {f"{k}_{d}_{1:032x}" for k in island_flow.MARKS for d in ago[:2]}
+kept |= {f"{k}_{ago[4]}_x" for k in ("step-open", "visit", "flown", "game-me")}
+box = old | kept
+n = m.sweep_flow_marks(Db(box))
+check("きのうより前の印が1枚も残らない", not box & old and n == len(old), f"{len(box & old)}枚 残った・消した {n}")
+check("きのう・きょうの印と、ほかの種別には触らない", box == kept, str(sorted(kept - box)[:3]))
+box = set(old)
+check("消せない晩も、集計を止めない", m.sweep_flow_marks(Db(box, broken=True)) == 0 and box == old)
+src = (Path(__file__).resolve().parent / "island_daily_stats.py").read_text(encoding="utf-8")
+check("毎晩の集計が、片づけを呼んでいる", "\n    sweep_flow_marks(db)\n" in src.split("def main()", 1)[1])
+ts = (Path(__file__).resolve().parent.parent / "functions/src/flow.ts").read_text(encoding="utf-8")
+check("印の種別と書類IDの字が、口と同じ", "const kind = `flow-${ev}-${from}`;" in ts and "id: `${kind}_${day}_${hash}`" in ts)
 
 sys.exit(1 if bad else 0)

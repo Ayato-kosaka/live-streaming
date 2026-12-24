@@ -1783,7 +1783,7 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
      "lat": 37.941042,
      "lon": 23.693306
     },
-    "line": "中心から4.5km"
+    "line": "中心から直線で約4.5km"
    },
    {
     "id": "sounion",
@@ -1849,7 +1849,7 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
      "lat": 37.650316,
      "lon": 24.024585
     },
-    "line": "中心から44km"
+    "line": "中心から直線で約44km"
    },
    {
     "id": "delphi",
@@ -1906,7 +1906,7 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
      "lat": 38.481154,
      "lon": 22.500549
     },
-    "line": "中心から121km"
+    "line": "中心から直線で約121km"
    },
    {
     "id": "aegina",
@@ -1970,7 +1970,7 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
      "lat": 37.746703,
      "lon": 23.430625
     },
-    "line": "中心から36km"
+    "line": "中心から直線で約36km"
    }
   ],
   "far": [
@@ -4303,6 +4303,6 @@ export const ATHENS: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-17",
  "updated": "2026-12-24",
- "hash": "786e8c4c21cc1499"
+ "hash": "9a961d213edd09a7"
 }
 /* END GUIDE */;

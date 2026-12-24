@@ -1,4 +1,5 @@
 import Fold from "@/components/ui/Fold";
+import { hasDays } from "@/content/guidebook/heading";
 import type { Guidebook, Pic, Src } from "@/content/guidebook/types";
 
 /**
@@ -17,6 +18,8 @@ export default function Sources({ g, drawn }: { g: Guidebook; drawn: boolean }) 
     ...g.basics.season.src,
     ...g.basics.budget.rows.flatMap((x) => x.src),
     ...g.basics.budget.tips.flatMap((x) => x.src),
+    /* お金の目安の表の出どころ。頭の要約を持つ街から入れる（持たない街の一覧は前のまま。`docs/adr/0129`） */
+    ...(hasDays(g) ? (g.basics.budget.extras ?? []).flatMap((x) => x.src) : []),
     ...g.basics.pack.flatMap((x) => x.src),
     ...g.basics.climate.src,
     ...g.basics.help.embassy.src,

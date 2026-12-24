@@ -31,7 +31,7 @@ DATA_VERSION = 4
 DAY = 86_400_000
 # 帯の外にあると、直す前は決めるボタンに出なかった手順の種類（`aim.ts` の wantOf。話す・押す〈台所〉・歩くは出ていた）
 BLOCKED = ("memory", "own", "wait", "reward", "quiz")
-LAST_MAIN = "c8"
+LAST_MAIN = "c9"
 
 
 _PROBE = """

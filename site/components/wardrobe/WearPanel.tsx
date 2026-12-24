@@ -14,15 +14,14 @@
  *
  * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
  *   離したら送る。閉じたら残りを送る）。断られたら口の答えに戻し、理由を1行（VU-35）
- * - ログインしていない人には、あやとの姿と、`/me`・`/tip` ではログインの1押し、島のくらしでは「ログインすると着せ替えができます」の
- *   1行だけ（遊びの中にはログインのボタンを置かない。ADR 0051 決定3。#147 が通るまで。VU-35）
+ * - ログインしていない人には、あやとの姿とログインの1押しだけ（どの入口でも同じ。VU-35・決定の記録 0121）
  * - くらしが読めない入口（ゲームを止めているあいだの `/me`・`/tip`）では、姿の札だけ（札の並びを出さない）
  * - 送る値はサーバーが確かめ直す（図鑑・迎えた子・幅。`functions/src/game/v4/parts/book.ts`）。ここは幅の中へ入れて送るだけ
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
-import { readySignIn, useAuth } from "@/lib/auth";
+import { SignInGo4 } from "@/components/game/v4/ui/SignInGo4";
 import { WEAR_RANGE } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
 import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
@@ -59,8 +58,6 @@ export type WearPanelProps = {
   onClose: () => void;
   /** くらしを読み直す（`down` のとき） */
   onRetry?: () => void;
-  /** ログインしていない人に、ログインの1押しを出すか（島のくらしの中は false。ADR 0051 決定3。既定 true） */
-  signIn?: boolean;
   /**
    * 自分のキャラクター（id。居なければ null）。どの入口も `useSelfChar.ts` の1つの引き方で決めて渡し、着せ替えの対象を
    * この値に合わせる（`self.ts` の `wearSelfOf`）。渡さなければ棚だけで決める
@@ -95,43 +92,21 @@ const SEND_MS = 450;
 const KEY_STEP = 0.03;
 
 export default function WearPanel(props: WearPanelProps) {
-  const { who, onClose, signIn = true } = props;
+  const { who, onClose } = props;
   return (
     <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall={who !== "out"}>
-      {who === "out" ? signIn ? <SignedOut /> : <SignedOutLine /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
+      {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
     </WorldPanel4>
   );
 }
 
 /** ログインしていない人: あやとの姿と、ログインの1押しだけ */
 function SignedOut() {
-  const { signIn, busy, error } = useAuth();
-  const go = useRef<HTMLButtonElement>(null);
-  /* 押してからログインの一式を取りに行くと、iPhone がポップアップを塞ぐ。出たときに先に取っておく（`SignIn.tsx` と同じ） */
-  useEffect(() => {
-    void readySignIn().catch(() => {});
-  }, []);
   return (
     <div className="wd-out">
       <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
-      <button ref={go} type="button" className="u4-btn wd-signin" onClick={() => void signIn()} disabled={busy}>
-        {busy ? "つないでいます…" : "YouTubeでログイン"}
-      </button>
-      {error ? (
-        <p className="wd-say" role="status">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-/** 島のくらしの中でログインしていない人: あやとの姿と1行だけ（ログインのボタンは置かない。ADR 0051 決定3） */
-function SignedOutLine() {
-  return (
-    <div className="wd-out">
-      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
-      <p className="wd-line">ログインすると、着せ替えができます。右上のメニューからログインできます。</p>
+      <p className="wd-line">ログインすると、着せ替えができます。</p>
+      <SignInGo4 />
     </div>
   );
 }

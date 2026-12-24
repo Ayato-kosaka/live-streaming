@@ -827,12 +827,22 @@
     ],
     "how": [
      {
-      "text": "要塞と公園には24時間、ただで入れる。中に軍事博物館・教会・動物園がある。",
+      "text": "要塞と公園にはただで入れる。中に軍事博物館・教会・動物園がある。",
       "src": [
        {
         "name": "Wikivoyage「Belgrade」",
         "url": "https://en.wikivoyage.org/wiki/Belgrade",
         "seen": "2026-11-22"
+       }
+      ]
+     },
+     {
+      "text": "公園は一晩中開いているが、要塞の上の町の門は、0時30分〜4時30分に閉まる（2026年6月から）。",
+      "src": [
+       {
+        "name": "ベオグラード要塞 公式サイト「見学者へのお知らせ」（2026年6月1日、セルビア語）",
+        "url": "https://www.beogradskatvrdjava.co.rs/obavestenje-za-posetioce-beogradske-tvrdjave/",
+        "seen": "2026-12-24"
        }
       ]
      },
@@ -915,6 +925,11 @@
      "name": "Wikivoyage「Belgrade」",
      "url": "https://en.wikivoyage.org/wiki/Belgrade",
      "seen": "2026-11-22"
+    },
+    {
+     "name": "ベオグラード要塞 公式サイト「見学者へのお知らせ」（2026年6月1日、セルビア語）",
+     "url": "https://www.beogradskatvrdjava.co.rs/obavestenje-za-posetioce-beogradske-tvrdjave/",
+     "seen": "2026-12-24"
     },
     {
      "name": "地球の歩き方「セルビアの基本情報と観光ガイド」",
@@ -1957,12 +1972,17 @@
    "info": [
     {
      "label": "入る",
-     "text": "24時間、ただで入れる。中に軍事博物館・教会・動物園がある",
+     "text": "ただで入れる。中に軍事博物館・教会・動物園がある。上の町の門は、0時30分〜4時30分に閉まる",
      "src": [
       {
        "name": "Wikivoyage「Belgrade」",
        "url": "https://en.wikivoyage.org/wiki/Belgrade",
        "seen": "2026-11-22"
+      },
+      {
+       "name": "ベオグラード要塞 公式サイト「見学者へのお知らせ」（2026年6月1日、セルビア語）",
+       "url": "https://www.beogradskatvrdjava.co.rs/obavestenje-za-posetioce-beogradske-tvrdjave/",
+       "seen": "2026-12-24"
       }
      ]
     }
@@ -2486,12 +2506,17 @@
     },
     {
      "label": "行きかた",
-     "text": "トロリーバス40番か41番",
+     "text": "トロリーバス40番かバス41Aで、停留所「Muzej Jugoslavije」",
      "src": [
       {
-       "name": "Wikivoyage「Belgrade」",
-       "url": "https://en.wikivoyage.org/wiki/Belgrade",
-       "seen": "2026-11-22"
+       "name": "busevi.rs「Line 41A」（市の会社とは別の、時刻の案内）",
+       "url": "https://busevi.rs/en/linija-41a",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "busevi.rs「Line 40」",
+       "url": "https://busevi.rs/en/linija-40",
+       "seen": "2026-12-24"
       }
      ]
     }

@@ -432,6 +432,16 @@ def job(job_path, state_path):
         json.dump(state, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         os.replace(tmp, state_path)
 
+    # ファイルの送り先は docs.google.com。**マイマップが開けても、そちらのログインだけ切れていることがある**
+    # （送信が「Anonymous uploads are not allowed.」で断られ、画面には何も出ずアップロードの所で止まる。
+    # 2026-12-24 に3街で落ちた）。先に1回開けば、ログイン済みの Chrome なら引き継がれる
+    try:
+        fresh("https://docs.google.com/document/u/0/")
+    except LoginNeeded as e:
+        say(f"LOGIN_NEEDED {e}")
+        print("STATE " + json.dumps(state, ensure_ascii=False))
+        return 3
+
     bad = 0
     for m in jb["maps"]:
         st = state.setdefault(m["key"], {})

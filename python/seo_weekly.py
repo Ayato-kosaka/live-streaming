@@ -24,6 +24,7 @@
 | 画像検索 | searchAnalytics（`type: image`） | 画像検索ぜんたいと、「見どころマップ」を含む語・地図の語 |
 | 載った面 | URL 検査（sitemap の全面） | Google に載っている面の数（前週比は前の週のコメントの印から） |
 | sitemap | sitemaps.list | 最終読み込み・送った数・エラー |
+| YouTube へ出た人 | Firestore の `islandFlow`（口 `POST /flow` が数えた日ごとの人数） | 検索・AI から着いた人数 → YouTube へ出た人数・率。来かた別・着いた面の種類別・着いた面の上位（`python/island_flow.py`） |
 | 点数 | `seo_score.py`（YouTube Data API で説明欄も） | 決めた面の 100点満点と、いちばん失っている3つ |
 
 **手元の採点（`python3 python/seo_score.py`）が引く数も、ここで印に残す**（#1262）。この箱からは Search Console も
@@ -50,6 +51,8 @@ YouTube の説明欄も読めないので、週の表の印から引く:
 新しい秘密は作らない。`FIREBASE_SERVICE_ACCOUNT` のサービスアカウントを Search Console の
 `sc-domain:ayato-arigato.com` に「制限付き」で足し（2026-11-18）、プロジェクト `live-streaming-d3cac` で
 Search Console API を有効にした（同じ日）。読むだけの scope（`webmasters.readonly`）しか求めない。
+9節の Firestore も同じサービスアカウントで読む（毎晩の島の集計がもう使っている鍵）。Firestore には読むだけの
+scope が無いので、**札を分けて作る**（Search Console の札は読むだけのまま）。こちらが送るのは読む要求2本だけ。
 
 ## 対照
 
@@ -78,6 +81,8 @@ TARGETS = ROOT / "python" / "data" / "seo_targets.json"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 # 偽の口へ向けるのは対照だけ（`seo_weekly_selftest.py`）。本番では読まない
 API = os.environ.get("SEO_WEEKLY_API_BASE", "https://searchconsole.googleapis.com").rstrip("/")
+FS_SCOPE = "https://www.googleapis.com/auth/datastore"
+FS_API = os.environ.get("SEO_WEEKLY_FS_BASE", "https://firestore.googleapis.com").rstrip("/")
 GH_API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
 REPO = os.environ.get("GITHUB_REPOSITORY", "Ayato-kosaka/live-streaming")
 
@@ -159,7 +164,7 @@ def why(code: int, got) -> str:
     return f"HTTP {code}" + (f": {msg[:WHY_MAX]}" if msg else "")
 
 
-def google_token() -> str:
+def google_token(scope: str = SCOPE) -> str:
     """鍵は `GOOGLE_APPLICATION_CREDENTIALS` から。**値はどこにも出さない**"""
     fake = os.environ.get("SEO_WEEKLY_FAKE_TOKEN")
     if fake is not None:  # 対照だけ
@@ -172,7 +177,7 @@ def google_token() -> str:
     except ImportError as e:
         raise Unread(f"google-auth が入っていない（{e.name}）") from None
     try:
-        creds, _ = google.auth.default(scopes=[SCOPE])
+        creds, _ = google.auth.default(scopes=[scope])
         creds.refresh(google.auth.transport.requests.Request())
     except Exception as e:  # noqa: BLE001 — どの形で落ちても「読めなかった」に寄せる
         raise Unread(f"鍵が読めない（{type(e).__name__}）") from None
@@ -697,6 +702,28 @@ def score_section(cfg: dict, origin: str, p_now: dict | None, insp: dict, prev_m
     return out
 
 
+def flow_section(w: dict, unread: list[str]) -> list[str]:
+    """9節。検索・AI から着いた人が YouTube へ出たか（`island_flow.py`）。**読めなかった・まだ数えていない・0人を書き分ける**"""
+    import island_flow
+
+    out = ["\n### 9. 検索・AI から着いた人が、YouTube へ出たか（島が数えた人数）\n"]
+    try:
+        token = google_token(FS_SCOPE)
+
+        def call(method: str, path: str, body: dict | None):
+            code, got, _ = http(method, f"{FS_API}/v1/{path}", token, body)
+            if code != 200:
+                raise Unread(why(code, got))
+            return got
+
+        days = [w[k][0] + timedelta(days=i) for k in ("prev", "now") for i in range(7)]
+        first, docs = island_flow.read(call, days)
+        return out + island_flow.section(first, docs, w["now"], w["prev"], table)
+    except (Unread, OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        unread.append(f"YouTube へ出た人（Firestore）: {e if isinstance(e, Unread) else type(e).__name__}")
+        return out + ["**読めなかった**。0 ではない。"]
+
+
 def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
           prev_mark: dict | None, inspect_n: int | None, audit: str | None,
           coms: list[dict] | None = None, gh: bool = False) -> tuple[str, int, dict]:
@@ -938,6 +965,9 @@ def build(cfg: dict, today: date, con: Console | None, auth_err: str | None,
     # 8. 点数（seo_score の採点表。上位の面と同じ物差しで 100点満点）
     if SCORE:
         out += score_section(cfg, origin, p_now, insp, prev_mark, mark, unread)
+
+    # 9. 着いた人が YouTube へ出たか。Search Console が読めない週も、こちらは別に読む
+    out += flow_section(w, unread)
 
     if unread:
         out.append("\n### 読めなかったもの\n")

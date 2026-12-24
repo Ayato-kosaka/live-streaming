@@ -26,6 +26,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { StoryHost4 } from "../slot4";
+import { useTipRoom4 } from "../ui/tipRoom4";
 import { Say } from "./Talk";
 import { TIPS } from "./script";
 import { tipShowsOver, tipsBetween, wearOpenTip, type TipView } from "./tips";
@@ -56,6 +57,7 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
   sendRef.current = send;
   const [queue, setQueue] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
+  const room = useTipRoom4();
   const onShownRef = useRef(onShown);
   onShownRef.current = onShown;
 
@@ -124,6 +126,7 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
   if (!text) return null;
   const node = (
     <div
+      ref={room}
       className={`st4-tip${board ? " is-over" : ""}`}
       role="status"
       aria-live="polite"

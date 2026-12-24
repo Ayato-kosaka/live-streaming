@@ -653,7 +653,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.068581,
      "lon": 19.515571
     },
-    "line": "中心から3km",
+    "line": "中心から直線で約3km",
     "area": "idromeno"
    },
    {
@@ -710,7 +710,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.067494,
      "lon": 19.514127
     },
-    "line": "中心から2.9km",
+    "line": "中心から直線で約2.9km",
     "area": "idromeno"
    },
    {
@@ -757,7 +757,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.06542,
      "lon": 19.51992
     },
-    "line": "中心から3km",
+    "line": "中心から直線で約3km",
     "area": "idromeno"
    },
    {
@@ -861,7 +861,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.067742,
      "lon": 19.514022
     },
-    "line": "中心から2.9km",
+    "line": "中心から直線で約2.9km",
     "area": "idromeno"
    },
    {
@@ -957,7 +957,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.069291,
      "lon": 19.509253
     },
-    "line": "中心から2.8km",
+    "line": "中心から直線で約2.8km",
     "area": "idromeno"
    },
    {
@@ -1001,7 +1001,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.068066,
      "lon": 19.513008
     },
-    "line": "中心から2.9km",
+    "line": "中心から直線で約2.9km",
     "area": "idromeno"
    },
    {
@@ -1068,7 +1068,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.059002,
      "lon": 19.457538
     },
-    "line": "中心から3.3km"
+    "line": "中心から直線で約3.3km"
    },
    {
     "id": "mes",
@@ -1133,7 +1133,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.114486,
      "lon": 19.575149
     },
-    "line": "中心から10km"
+    "line": "中心から直線で約10km"
    },
    {
     "id": "drisht",
@@ -1189,7 +1189,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 42.126722,
      "lon": 19.612136
     },
-    "line": "中心から13km"
+    "line": "中心から直線で約13km"
    },
    {
     "id": "lezhe",
@@ -1250,7 +1250,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
      "lat": 41.783692,
      "lon": 19.649916
     },
-    "line": "中心から32km"
+    "line": "中心から直線で約32km"
    }
   ],
   "far": [
@@ -3395,7 +3395,7 @@ export const SHKODER: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-17",
- "updated": "2026-12-18",
- "hash": "d8149e831ac5e45d"
+ "updated": "2026-12-24",
+ "hash": "55a09c22d1b29bd7"
 }
 /* END GUIDE */;

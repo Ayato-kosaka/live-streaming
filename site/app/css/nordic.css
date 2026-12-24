@@ -923,6 +923,8 @@ p.nback-asof b { font-weight: 900; color: var(--ink); font-variant-numeric: tabu
   font-weight: 800;
   color: var(--ink-2);
 }
+/* 応援する先が2つ（Doneru と応援所）。並べて、狭い幅では縦に積む */
+.carry-gos { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); }
 .carry-go {
   display: inline-flex;
   align-items: center;

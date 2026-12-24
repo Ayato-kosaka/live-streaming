@@ -108,6 +108,6 @@
     {"label": "バトゥミ", "path": "/travel/georgia/batumi", "kind": "guide", "head": "バトゥミ観光"},
     {"label": "シワ・オアシス", "path": "/travel/egypt/siwa", "kind": "guide", "head": "シワ・オアシス観光"},
     {"label": "スコピエの物価", "path": "/travel/north-macedonia/skopje/prices", "kind": "article", "head": "スコピエの物価"},
-    {"label": "ソフィアの物価", "path": "/travel/bulgaria/sofia/prices", "kind": "article", "head": "ソフィアの物価"}
+    {"label": "ソフィアの物価", "path": "/travel/bulgaria/sofia/prices", "kind": "article", "head": "ブルガリアの物価"}
   ]
 }

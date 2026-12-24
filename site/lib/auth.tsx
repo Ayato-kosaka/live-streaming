@@ -14,9 +14,9 @@ import { API_BASE, loadMe, type Me } from "@/lib/api";
  * ようになる。
  *
  * ログインには YouTube のチャンネル情報を読む許可をもらう。
- * これは Google の審査を通していない「機密スコープ」なので、
- * 同意画面の前に「このアプリは確認されていません」という警告が出る。
- * それを隠さず、押す前に説明する。
+ * これは Google の「機密スコープ」で、審査は 2026-12-24 に通った（#147。対象は `youtube.readonly` だけ）。
+ * **許可（スコープ）を足す・同意画面の設定（アプリ名・ドメイン・ロゴ）を変えると、審査の出し直しになり、
+ * 「このアプリは確認されていません」の警告が戻る。** 変える前に審査を出す。
  *
  * ## firebase/auth は、ログインのボタンが画面に出てから読む
  *
@@ -239,6 +239,15 @@ function rememberedOwner(uid: string): boolean | null {
     return v && v.uid === uid ? !!v.admin : null;
   } catch {
     return null;
+  }
+}
+
+/** この端末が、あやとのものか（前に口が返した答え）。ログインの道具が届く前に、その場で分かる。数に入れない印に使う（`lib/flow.ts`） */
+export function rememberedAsOwner(): boolean {
+  try {
+    return JSON.parse(localStorage.getItem(OWNER) || "null")?.admin === true;
+  } catch {
+    return false;
   }
 }
 

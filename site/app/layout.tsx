@@ -8,6 +8,7 @@ import { CARDS } from "@/lib/share";
 import { HANDOFF_SCRIPT } from "@/lib/handoff";
 import { BOOT_SCRIPT } from "@/lib/fresh";
 import Fresh from "@/components/fresh/Fresh";
+import Flow from "@/components/flow/Flow";
 
 /* 島の書体は `app/css/fonts.css`（自動生成。`tools/fonts/subset.py`）が持っている。
  * 丸ゴシックは、あつ森の字の「角が無い・字面が大きい・線が均一」に近い。
@@ -126,6 +127,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* 画面で起きた出来事を運営の記録へ送る（決定の記録 0086）。何も描かない。
               ページより前に置く（歩く画面の段上げの知らせ先を、ページが動く前につなぐ） */}
           <ClientLog />
+          {/* 検索・AI から着いた人が YouTube へ出たかを、数だけ数える（決定の記録 0125）。何も描かない */}
+          <Flow />
           {/* 開きっぱなしの画面を、失うものが無いところで新しい版へ替える（決定の記録 0113）。何も描かない */}
           <Fresh />
           {children}

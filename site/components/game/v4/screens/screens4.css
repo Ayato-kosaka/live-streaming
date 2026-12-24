@@ -64,7 +64,7 @@
   box-shadow: inset 0 0 0 2px #f0dcb4;
 }
 .m4-in-lead { margin: 0; font-size: 15px; font-weight: 800; color: var(--u4-ink); }
-.m4-in .signin-warn { margin: 0; font-size: 13px; }
+.m4-in .signin-note { margin: 0; font-size: 13px; }
 .m4-in-go { width: 100%; }
 .m4-in-say { margin: 0; font-size: 13px; color: #b3261e; }
 .m4-basic,

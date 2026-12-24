@@ -167,9 +167,9 @@ export function Places({ rows, items, kind }: { rows: Place[]; items: Item[]; ki
                 {p.name}
                 {p.went && <span className="gb-went">行った</span>}
               </b>
-              {p.roman && <i>{p.roman}</i>}
+              {p.roman && p.roman !== p.name && <i>{p.roman}</i>}
               <em>{p.what}</em>
-              {p.km !== undefined && <span className="gb-far-km">中心から{p.km}km</span>}
+              {p.km !== undefined && <span className="gb-far-km">中心から直線で約{p.km}km</span>}
               {here.length > 0 && (
                 <span className="gb-places-it">
                   {here.map((it) => (
@@ -219,7 +219,7 @@ export function See({ g, n }: { g: Guidebook; n: number }) {
           {g.see.far.map((f) => (
             <li key={f.id}>
               <a href={`#${sheetId("see", f.id)}`}>{f.name}</a>
-              <i>中心から{f.km}km</i>
+              <i>中心から直線で約{f.km}km</i>
               <MapsLink href={f.maps} of={f.name} label="マップ" />
             </li>
           ))}

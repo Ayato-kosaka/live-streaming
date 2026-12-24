@@ -299,9 +299,9 @@ export type TravelArticle = {
 const ARTICLES: Omit<TravelArticle, "href">[] = [
   /* 街の面と同じ日に印を外した（2026-11-19。あやと「スコピエのところにリンクを入れてほしい」） */
   { country: "north-macedonia", city: "skopje", slug: "prices", crumb: "物価" },
-  /* ソフィアの物価（#1262）。配信で言った額だけで組むので、公開前の印は付けない */
+  /* ブルガリアの物価（#1262。首都ソフィアの値段）。配信で言った額だけで組むので、公開前の印は付けない */
   { country: "bulgaria", city: "sofia", slug: "prices", crumb: "物価" },
-  /* マトカ渓谷に行ってきた（#1228。あやと 2026-11-19「がっつり書いた行ったは、ページ遷移でもいい」）。
+  /* マトカ渓谷に行ってきた【2026年10月】スコピエからの行き方・ボート・帰りのバス（#1228。あやと 2026-11-19「がっつり書いた行ったは、ページ遷移でもいい」）。
      配信の facts だけで書いた一人称の旅の記録なので、公開前の印は付けない。街のガイドの窓から「続きを読む」で繋ぐ */
   { country: "north-macedonia", city: "skopje", slug: "matka", crumb: "マトカ渓谷" },
   /* スコピエ城塞に行ってきた【2026年10月】（#1228。マトカ渓谷と同じ型） */
@@ -326,7 +326,7 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "bulgaria", city: "sofia", slug: "xmas", crumb: "クリスマスマーケット" },
   /* ソフィアのパン屋でバニツァを食べてきた【2026年11月】（#1228。マトカ渓谷と同じ型） */
   { country: "bulgaria", city: "sofia", slug: "banitsa", crumb: "バニツァ" },
-  /* ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】（#1228。マトカ渓谷と同じ型） */
+  /* ソフィアの温泉水を蛇口で飲んできた【2026年11月】（#1228。マトカ渓谷と同じ型） */
   { country: "bulgaria", city: "sofia", slug: "hotspring", crumb: "温泉の蛇口" },
   /* ソフィアのアレクサンドル・ネフスキー大聖堂に行ってきた【2026年11月】（#1228。マトカ渓谷と同じ型） */
   { country: "bulgaria", city: "sofia", slug: "nevsky", crumb: "ネフスキー大聖堂" },
@@ -353,15 +353,15 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "romania", city: "bucharest", slug: "curry", crumb: "カレー" },
   /* ティミショアラで乗り換えの4時間、誕生日の朝ごはんはマクドだった【2026年12月】（F-097。夜行バス明けの誕生日のショートの行き先。制作 #1668。パパナシと同じ型）。街は入口の面（ADR 0045） */
   { country: "romania", city: "timisoara", slug: "mcdonalds", crumb: "マクド" },
-  /* ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
+  /* ブカレストの軍事博物館に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
   /* 冬のベオグラードに着いたら道が凍っていた【2026年12月】（F-097。セルビアに着いた次の日のショートの行き先。制作 #1669。すき焼きと同じ型）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "ice", crumb: "凍った道" },
   /* ベオグラードでマイクを探したら「どの店にも売ってない」と言われた【2026年12月】（F-097。マイクのショートの行き先。制作 #1864。凍った道と同じ型）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "mic", crumb: "マイク" },
-  /* ベオグラード要塞に行ったら恐竜がいた【2026年12月】（F-097。要塞のショートの行き先。制作 #1857。凍った道と同じ型に Keyword）。街の面はもう公開 */
+  /* ベオグラード要塞の入場料は無料【2026年12月】戦車の先に恐竜がいた（F-097。要塞のショートの行き先。制作 #1857。凍った道と同じ型に Keyword）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "fortress", crumb: "要塞" },
-  /* ベオグラードのバスターミナルで「300」と言われたら入場料だった【2026年12月】（F-097。バス乗り場のショートの行き先。制作 #1862。要塞と同じ型）。街の面はもう公開 */
+  /* ベオグラードのバスターミナルは入場料300ディナール【2026年12月】QRが読めず窓口へ（F-097。バス乗り場のショートの行き先。制作 #1862。要塞と同じ型）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "bus-station", crumb: "バスターミナル" },
   /* ベオグラードのクリスマスマーケットで現金を使い切ろうとしたら、ケチが出た【2026年12月】（F-097。クリスマスマーケットのショートの行き先。制作 #1861。要塞と同じ型）。街の面はもう公開 */
   { country: "serbia", city: "belgrade", slug: "xmas-market", crumb: "クリスマスマーケット" },
@@ -401,7 +401,7 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "albania", city: "tirana", slug: "mosque", crumb: "大きなモスク" },
   /* ティラナの大衆食堂でミートボールのスープを食べてきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "gjelltore", crumb: "大衆食堂ジェルトレ" },
-  /* ティラナ空港からバスで市街へ出てきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
+  /* ティラナ空港から市内へバスで出てきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "airport", crumb: "空港から市街へ" },
   /* ティラナのホステルで2回盗まれた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "hostel", crumb: "ホステルの盗難" },
@@ -417,7 +417,7 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "turkey", city: "istanbul", slug: "arrival", crumb: "着いた日" },
   /* セヴァン湖に行ってきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "sevan", crumb: "セヴァン湖" },
-  /* エレバンの市バスに乗ってきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
+  /* エレバンのバスの乗り方【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "bus", crumb: "市バス" },
   /* エレバン湖まで歩いてきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "lake", crumb: "エレバン湖" },
@@ -429,7 +429,7 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "armenia", city: "yerevan", slug: "bakery", crumb: "パン屋とガタ" },
   /* エレバンの市場を歩いてきた【2026年4〜5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "market", crumb: "市場" },
-  /* シワの塩湖に入ってきた【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した */
+  /* シワオアシスの塩湖に入ってきた【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した */
   { country: "egypt", city: "siwa", slug: "lake", crumb: "塩湖" },
   /* シワのオアシスで夕日を待った【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した */
   { country: "egypt", city: "siwa", slug: "sunset", crumb: "オアシスの夕日" },
