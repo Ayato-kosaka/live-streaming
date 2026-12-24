@@ -248,10 +248,11 @@ class Scene(Stage):
             string = catmull([at(f) for f in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)], 22)
             rope(top, string[string[:, 1] > 926], k=fk, width=3.4)
             sky_pts = string[string[:, 1] < 942]
-            rope(cv, string[(string[:, 1] < 940) & (string[:, 1] > 248)], k=fk * kk_, width=2.6, ink=1.8)
+            # 空の糸は細く（箱の上半分に出てよい量は fx_check の 0.5% まで）
+            rope(cv, string[(string[:, 1] < 940) & (string[:, 1] > 248)], k=fk * kk_, width=2.0, ink=1.4)
             hi = string[string[:, 1] < 258]
             if len(hi) > 1:
-                rope(kfront, hi, k=fk * kk_, width=2.6, ink=1.8)
+                rope(kfront, hi, k=fk * kk_, width=2.0, ink=1.4)
             # 糸を昇る光の粒（ピポの走りが凧へ届く）
             m = len(sky_pts)
             for j in range(2):

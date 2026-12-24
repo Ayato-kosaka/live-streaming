@@ -35,8 +35,8 @@ HZ = 554.0                          # 水平線（背景の1枚の 43%）
 COME = (0.55, 1.98)                 # 船が水平線から来る
 LEAP = (1.98, 2.70)                 # 大波を越える
 RETREAT = (2.74, 3.08)
-FW_BIG, FW_BAND = 160.0, 76.0       # 顔の幅（寄り・上の帯）。船の高さは顔の幅の 5.4 倍
-BIG, BAND = (380.0, 590.0), (366.0, 152.0)       # 顔の真ん中（船とピポを合わせた真ん中が箱の真ん中）
+FW_BIG, FW_BAND = 160.0, 68.0       # 顔の幅（寄り・上の帯）。船の高さは顔の幅の 5.4 倍
+BIG, BAND = (380.0, 590.0), (366.0, 134.0)       # 顔の真ん中（船とピポを合わせた真ん中が箱の真ん中）
 BOW, PIPO_H = (1.20, 1.66), (2.05, 2.30)         # 船の先頭（顔の真ん中からの x, y。顔の幅の倍数）と、ピポの高さ（寄り・上の帯）
 WATER = 2.75                        # 顔の真ん中から水の線まで（顔の幅の倍数）
 CLIP = 230.0                        # これより下の船は、主役の層でなく奥の層に描く（キャラ絵の後ろへ回る画素を主役に数えない）
@@ -126,7 +126,7 @@ class Scene(Stage):
             return ("ganbaru" if Tp >= LEAP[0] + 0.10 else "kogu"), x, y, FW_BIG * s, rot, ease(ramp(T, COME[0], COME[0] + 0.2)), 0.0
         r = ease(ramp(T, *RETREAT)) if c.clip == "intro" else 1.0
         x = lerp(BIG[0], BAND[0], r) + 60 * math.sin(math.pi * r) + 12 * r * math.sin(2 * math.pi * t / self.STAY)
-        y = lerp(BIG[1], BAND[1], r) + 5 * r * math.sin(2 * math.pi * 2 * t / self.STAY)
+        y = lerp(BIG[1], BAND[1], r) + 4 * r * math.sin(2 * math.pi * 2 * t / self.STAY)
         rot = -5 * math.sin(math.pi * r) + 3.2 * r * math.sin(2 * math.pi * 2 * t / self.STAY + 0.9)
         if c.clip == "outro":
             q = ease_in(ramp(u, 0.0, 0.75))
@@ -135,7 +135,9 @@ class Scene(Stage):
         name = "ganbaru"
         if c.clip != "intro" or Tp > self.INTRO - 0.3:
             name = "kogu" if int(math.floor((Tp - self.INTRO + self.STAY) / 0.75 + 0.5)) % 2 else "ganbaru"
-        return name, x, y, lerp(FW_BIG, FW_BAND, r), rot, 1.0, r
+        # キャラ絵はふくらんで一瞬 1.05倍になる。そのあいだだけ、船は少し行きすぎて（小さく高く）から帯に落ち着く
+        far = env(T, RETREAT[1] - 0.2, self.REVEAL + 0.08, self.REVEAL + 0.3, self.REVEAL + 0.7) if c.clip == "intro" else 0.0
+        return name, x, y - 9 * far, lerp(FW_BIG, FW_BAND, r) * (1 - 0.09 * far), rot, 1.0, r
 
     def ship_items(self, c, only="ship"):
         """船とあやと（only="pipo" なら、船の先頭のピポだけ。ピポは跳ねるぶん速いので、ぶれを短くして顔を見せる）"""
@@ -251,7 +253,9 @@ class Scene(Stage):
 
     # ---------------- 部品
     def put_ship(self, c, heroc, wavec, hullc, k):
-        jh.moving(self, c, [heroc, wavec, hullc], self.ship_items, k=k, shutter=3.6 if c.T > LEAP[1] else 2.0, px=7, nmax=40)
+        # 流して見せるのは昇るあいだだけ。帯に着いてからの小さな戻りまで流すと、顔が2枚重なって見える
+        sh = 2.0 if c.T <= LEAP[1] else (3.6 if c.T < RETREAT[1] else 1.0)
+        jh.moving(self, c, [heroc, wavec, hullc], self.ship_items, k=k, shutter=sh, px=7, nmax=40)
         jh.moving(self, c, [heroc], lambda q: self.ship_items(q, "pipo"), k=k, shutter=1.0, px=6, nmax=16)
 
     def wave(self, c, cv, i, w, k, sunk):

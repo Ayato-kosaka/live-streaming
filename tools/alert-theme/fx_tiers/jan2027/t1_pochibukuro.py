@@ -37,7 +37,7 @@ G_DECO = 1184.0
 X_MOCHI, H_MOCHI = 612.0, 176.0
 FALLS = ((92.0, 0.12, 1), (196.0, 0.62, 3))    # 舞い降りる小さなぽち袋（x・位相・どの柄か）。抱えた1枚と合わせて3枚
 JUMP, CATCH, LAND = 0.48, 0.68, 0.92
-H_POCHI = 100.0                # 降ってくる大きなぽち袋（抱えた絵のぽち袋と同じ大きさ）
+H_POCHI = (66.0, 94.0)         # 降ってくる大きなぽち袋（奥で小さく、手もとで抱えた絵のぽち袋の大きさに。上の端が箱の下 30% から出る量を fx_check の 0.5% に収める）
 BLUE = np.float32([0.45, 0.75, 1.0])
 
 
@@ -177,8 +177,9 @@ class Scene(Stage):
         if intro and T < CATCH:
             q = clamp01(T / (JUMP + 0.06))
             x = CX - 4 + 120 * (1 - q) * math.cos(2.2 * math.pi * q)
-            y = 868 + 34 * q ** 1.2 + 10 * math.sin(2.2 * math.pi * q)
-            flutter(big, self.pochi[0], x, y, H_POCHI, 0.9 * math.sin(4 * math.pi * q), 30 * math.cos(2.2 * math.pi * q) * (1 - q),
+            h = lerp(*H_POCHI, q)
+            y = 846 + 13 * min(1.0, 1.6 * q) + 0.53 * h + 3 * math.sin(2.2 * math.pi * q)
+            flutter(big, self.pochi[0], x, y, h, 0.9 * math.sin(4 * math.pi * q), 30 * math.cos(2.2 * math.pi * q) * (1 - q),
                     k=ease(ramp(T, 0.0, 0.1)), min_sx=0.35)
             glow(cv, x, y, 34, GOLD * 0.6 + BLUE * 0.3, 0.35 * ramp(T, 0, 0.2))
         put_pose((hero,), pose, SEAT, self.ceiling(c), k=(1 - ease(ramp(u, 0.75, 1.0))), rim=0.35, light_dir=(-0.4, -1.0))
