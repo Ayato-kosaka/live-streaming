@@ -30,10 +30,10 @@
   "key": "p1/04",
   "plan": "p1",
   "n": 4,
-  "caption": "誰との勝負かは、知らん。",
-  "tts_text": "[indifferent]誰との勝負かは、知らん。",
-  "bytes": 49,
-  "emotion": "indifferent"
+  "caption": "誰との勝負やねん。",
+  "tts_text": "[sarcastic]誰との勝負やねん。",
+  "bytes": 38,
+  "emotion": "sarcastic"
  },
  {
   "key": "p1/05",
@@ -210,69 +210,60 @@
   "key": "p1/24",
   "plan": "p1",
   "n": 24,
-  "caption": "昨日、1時間聞き回ったくせに。",
-  "tts_text": "[sarcastic]きのう、一時間、聞き回ったくせに。",
-  "bytes": 62,
-  "emotion": "sarcastic"
- },
- {
-  "key": "p1/25",
-  "plan": "p1",
-  "n": 25,
   "caption": "トマト3個ときゅうりで、隠した。",
   "tts_text": "[whispering]トマト三個ときゅうりで、隠した。",
   "bytes": 60,
   "emotion": "whispering"
  },
  {
-  "key": "p1/26",
+  "key": "p1/25",
   "plan": "p1",
-  "n": 26,
+  "n": 25,
   "caption": "恥ずかしい本と、同じ買い方。",
   "tts_text": "[embarrassed]恥ずかしい本と、同じ買い方。",
   "bytes": 55,
   "emotion": "embarrassed"
  },
  {
-  "key": "p1/27",
+  "key": "p1/26",
   "plan": "p1",
-  "n": 27,
+  "n": 26,
   "caption": "カード、通った。",
   "tts_text": "[surprised]カード、とおった。",
   "bytes": 38,
   "emotion": "surprised"
  },
  {
-  "key": "p1/28",
+  "key": "p1/27",
   "plan": "p1",
-  "n": 28,
+  "n": 27,
   "caption": "これが「はい」か……。",
   "tts_text": "[moved]これが「はい」か……。",
   "bytes": 40,
   "emotion": "moved"
  },
  {
-  "key": "p1/29",
+  "key": "p1/28",
   "plan": "p1",
-  "n": 29,
+  "n": 28,
   "caption": "400円。ほぼ、見栄代。",
   "tts_text": "[resigned]四百円。ほぼ、みえだい。",
   "bytes": 46,
   "emotion": "resigned"
  },
  {
-  "key": "p1/30",
+  "key": "p1/29",
   "plan": "p1",
-  "n": 30,
-  "caption": "ATMは、行ってへん。",
-  "tts_text": "[proud]エーティーエムは、いってへん。",
+  "n": 29,
+  "caption": "ATM、いらんかった。",
+  "tts_text": "[proud]エーティーエム、いらんかった。",
   "bytes": 52,
   "emotion": "proud"
  },
  {
-  "key": "p1/31",
+  "key": "p1/30",
   "plan": "p1",
-  "n": 31,
+  "n": 30,
   "caption": "なあ、僕の勝ちやんな？",
   "tts_text": "[doubtful]なあ、僕の勝ちやんな？",
   "bytes": 43,

@@ -3,10 +3,10 @@
   "key": "p1/01",
   "plan": "p1",
   "n": 1,
-  "caption": "名前も知らないおじさんが、1か月ずっと僕に晩ご飯をくれた",
-  "tts_text": "[surprised]名前も知らないおじさんが、一か月ずっと、僕に晩ご飯をくれた",
-  "bytes": 98,
-  "emotion": "surprised"
+  "caption": "名前も知らないおじさんが、毎日僕に晩ご飯をくれた",
+  "tts_text": "[moved]名前も知らないおじさんが、毎日、僕に晩ごはんをくれた",
+  "bytes": 85,
+  "emotion": "moved"
  },
  {
   "key": "p1/02",
@@ -219,10 +219,10 @@
   "key": "p1/25",
   "plan": "p1",
   "n": 25,
-  "caption": "今、お客が一人もおらん。",
-  "tts_text": "[lonely]今、お客がひとりもおらん。",
-  "bytes": 47,
-  "emotion": "lonely"
+  "caption": "お客が、ずっとゼロやった。",
+  "tts_text": "[sad]お客が、ずっとゼロやった。",
+  "bytes": 44,
+  "emotion": "sad"
  },
  {
   "key": "p1/26",
@@ -246,10 +246,10 @@
   "key": "p1/28",
   "plan": "p1",
   "n": 28,
-  "caption": "1か月分、完食。ごちそうさま。",
-  "tts_text": "[grateful]一か月分、完食。ごちそうさま。",
-  "bytes": 55,
-  "emotion": "grateful"
+  "caption": "11分目、完食。ごちそうさま。",
+  "tts_text": "[satisfied]じゅういちぶんめ、完食。ごちそうさま。",
+  "bytes": 68,
+  "emotion": "satisfied"
  },
  {
   "key": "p1/29",

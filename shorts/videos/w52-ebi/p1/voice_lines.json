@@ -3,9 +3,9 @@
   "key": "p1/01",
   "plan": "p1",
   "n": 1,
-  "caption": "宿代を払ってない客に、1時間エビを狙われ続けた",
-  "tts_text": "[frustrated]やどだいを払ってない客に、一時間、エビを狙われ続けた",
-  "bytes": 90,
+  "caption": "宿代を払ってない客に、45分エビを狙われ続けた",
+  "tts_text": "[frustrated]宿代を払ってない客に、四十五分、エビを狙われ続けた",
+  "bytes": 87,
   "emotion": "frustrated"
  },
  {
@@ -48,10 +48,10 @@
   "key": "p1/06",
   "plan": "p1",
   "n": 6,
-  "caption": "昼から、エビ。",
-  "tts_text": "[satisfied]昼から、エビ。",
-  "bytes": 32,
-  "emotion": "satisfied"
+  "caption": "朝ごはんが、エビ。",
+  "tts_text": "[happy]朝ごはんが、エビ。",
+  "bytes": 34,
+  "emotion": "happy"
  },
  {
   "key": "p1/07",
@@ -84,10 +84,10 @@
   "key": "p1/10",
   "plan": "p1",
   "n": 10,
-  "caption": "でもエビ、まだ動いてる。",
-  "tts_text": "[nervous]でもエビ、まだ動いてる。",
-  "bytes": 45,
-  "emotion": "nervous"
+  "caption": "エビ、まだ動いてる。",
+  "tts_text": "[scared]エビ、まだ動いてる。",
+  "bytes": 38,
+  "emotion": "scared"
  },
  {
   "key": "p1/11",
@@ -183,10 +183,10 @@
   "key": "p1/21",
   "plan": "p1",
   "n": 21,
-  "caption": "あとで見たら、犯人が寝てる。",
-  "tts_text": "[whispering]あとで見たら、犯人が寝てる。",
-  "bytes": 54,
-  "emotion": "whispering"
+  "caption": "見たら、犯人が寝てる。",
+  "tts_text": "[surprised]見たら、犯人が寝てる。",
+  "bytes": 44,
+  "emotion": "surprised"
  },
  {
   "key": "p1/22",

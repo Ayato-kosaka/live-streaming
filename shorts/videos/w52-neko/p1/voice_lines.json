@@ -129,10 +129,10 @@
   "key": "p1/15",
   "plan": "p1",
   "n": 15,
-  "caption": "国を出たら、残りは手続きから。",
-  "tts_text": "[calm]国を出たら、残りは手続きから。",
-  "bytes": 51,
-  "emotion": "calm"
+  "caption": "出国したら、残りは手続きから。",
+  "tts_text": "[resigned]出国したら、残りは手続きから。",
+  "bytes": 55,
+  "emotion": "resigned"
  },
  {
   "key": "p1/16",
@@ -228,24 +228,15 @@
   "key": "p1/26",
   "plan": "p1",
   "n": 26,
-  "caption": "今度も、猫のせい。",
-  "tts_text": "[resigned]今度も、猫のせい。",
-  "bytes": 37,
-  "emotion": "resigned"
- },
- {
-  "key": "p1/27",
-  "plan": "p1",
-  "n": 27,
   "caption": "膝で子猫が寝てんねん。",
   "tts_text": "[soft tone]ひざで子猫が寝てんねん。",
   "bytes": 47,
   "emotion": "soft tone"
  },
  {
-  "key": "p1/28",
+  "key": "p1/27",
   "plan": "p1",
-  "n": 28,
+  "n": 27,
   "caption": "国どころか、椅子から出られへん。",
   "tts_text": "[satisfied]国どころか、椅子から出られへん。",
   "bytes": 59,
