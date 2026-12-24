@@ -47,11 +47,28 @@ export function poseReach(L: RunLayout, def: RunDef, p: PoseName): { front: numb
   return { front: b.x + b.w - t, back: -b.x - t };
 }
 
+/** 走りのコマの中でいちばん前へ傾く角（度。`gallop` の4コマの傾きの最大） */
+const GALLOP_LEAN = 4.5;
+/**
+ * 全力の前傾（`LEAN.dash`）と、立つ所の丸みで前へ倒れたとき、足もとから頭（ひげ・耳の先）がどこまで前へ出るか（px）。
+ * 足を軸に回るので、高い所ほど前へ出る
+ */
+export function dashReach(L: RunLayout, def: RunDef, x: number): number {
+  const a = ((LEAN.dash + GALLOP_LEAN + Math.abs(footTilt(L, x, 0))) * Math.PI) / 180;
+  return Math.max(
+    ...RUN_CYCLE.map((p) => {
+      const q = def.pipo.poses[p];
+      const eye = (q.foot[1] - q.face[1]) / q.face[2];
+      const at = (fx: number, up: number) => (((q.face[0] - q.foot[0]) / q.face[2] + fx) * Math.cos(a) + up * Math.sin(a)) * L.face;
+      return Math.max(poseReach(L, def, p).front, at(0.56, eye), at(0.42, eye + 0.5));
+    })
+  );
+}
+
 /** 走る場所（px）。右はだるまの右の空き、左はだるまの後ろから体が半分出る所 */
 export function runnerSpots(L: RunLayout, def: RunDef) {
   const reach = RUN_CYCLE.map((p) => poseReach(L, def, p));
-  // 前傾（`LEAN.dash`）で、頭は足より前へ出る
-  const front = Math.max(...reach.map((r) => r.front)) + L.face * 0.16;
+  const front = dashReach(L, def, L.W);
   const back = Math.max(...reach.map((r) => r.back));
   const max = L.W - front;
   return {
@@ -74,7 +91,9 @@ export function cheerSpot(L: RunLayout, def: RunDef): number {
 }
 
 /** 丸みに沿った体の傾き（度）。こちらを向いた絵なので、傾けすぎると転んで見える */
-const footTilt = (L: RunLayout, x: number, y: number) => groundTilt(L, x) * 0.4 * Math.max(0, Math.min(1, 1 + y / (L.H * 0.12)));
+function footTilt(L: RunLayout, x: number, y: number): number {
+  return groundTilt(L, x) * 0.4 * Math.max(0, Math.min(1, 1 + y / (L.H * 0.12)));
+}
 
 /** 丸い地面の上の `(x, 高さ)` を transform に。ふちに立つときだけ、丸みぶん傾く */
 export function groundAtFn(L: RunLayout) {

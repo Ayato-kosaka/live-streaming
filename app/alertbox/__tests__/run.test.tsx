@@ -54,7 +54,7 @@ import {
   type RunLayout,
 } from "../season/bank/run";
 import { NAP_GAP, RUN_GAP, initialRunBrain, nextRunAction, runActionMs, type RunTrick } from "../season/bank/runBrain";
-import { groundAtFn, jumpRoom, poseReach, runnerSpots } from "../season/bank/runner";
+import { dashReach, groundAtFn, jumpRoom, poseReach, runnerSpots } from "../season/bank/runner";
 import { seededRandom } from "../season/plan";
 
 /* 絵の読み込みは、この箱では DOM が無いので、すぐ読めたことにする */
@@ -168,6 +168,11 @@ describe("3. 大きさ", () => {
         expect(s.right[1] + r.front).toBeLessThanOrEqual(L.W + 1e-6);
         expect(s.min - r.front).toBeGreaterThanOrEqual(-1e-6);
       }
+      // 全力で前へ倒れても、頬と耳が枠の端で切れない（倒れたぶんは、まっすぐ立つ幅より顔の 1/8 は前へ出る）
+      const lean = dashReach(L, def, s.max);
+      expect(s.max + lean).toBeLessThanOrEqual(L.W + 1e-6);
+      expect(s.min - dashReach(L, def, s.min)).toBeGreaterThanOrEqual(-1e-6);
+      expect(lean - Math.max(...RUN_CYCLE.map((p) => poseReach(L, def, p).front))).toBeGreaterThan(L.face * 0.125);
     });
   });
   it("頭に乗っても、引いて見せるので鏡もちの上まで枠に入る。対照: 引かなければ上へ出る", () => {
