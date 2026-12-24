@@ -21,6 +21,9 @@
 
 2026-12-22 作り直し（オーナー「10月に比べてかわいさがなくなった」）: おそろいの紋付きのピポを、あやとの隣に。背景・富士・雲は
 彩度と細かさを落として淡くし、金の雲は開いたあと3つ（足もとの1つと、上の端の小さい2つ）だけにして、空と日の出の余白を作った。大扇（柄が細かく、2人の扇と重なる）は光の丸に替え、松と梅の枝はやめた。金箔・花びら・星は半分以下。
+
+2026-12-24 明滅を下げた（手元で1本ずつ録った本物の配信画面で 23.4%。線は 25%）: 舞い降りる鷹の羽の柄が、鶴と水引に重なる
+4.3〜5.3秒が効いていた。鷹は速いあいだ長くぶらし、水引を滑る光は幅を広く・淡くした。
 """
 import math
 import os
@@ -275,7 +278,7 @@ class Scene(Stage):
             star_burst(self.kit, back, sp_b, 360, BIG[1] + 60, a0, 1.0, 7210, n=14, reach=520, rays=0)
             self.boom.draw(back, 360, BIG[1] + 160, a0)
         birdk = 1 - ease(ramp(u, 0.5, 0.8))
-        jh.moving(self, c, [back], self.hawks, k=birdk, shutter=1.0, nmax=20)
+        jh.moving(self, c, [back], self.hawks, k=birdk, shutter=2.4 if intro else 1.0, px=3, nmax=40)
         jh.moving(self, c, [back], self.cranes, k=birdk, shutter=0.8, nmax=16)
         jh.moving(self, c, [back], lambda q: self.cloud_items(q, 5, 9), k=ck, px=6, nmax=24)
         if intro and T < OPEN[1]:
@@ -324,7 +327,7 @@ class Scene(Stage):
         if dst is not None:
             if not hasattr(self, "_km"):
                 self._km = fs.gold_mask(self.knot.levels[0])
-            em = fs.sweep(self._km, ramp(T, 4.92, 5.28), -0.4, 1.5, width=0.12)[..., None] * (GOLD * 0.5 + WHITE * 0.7) * k
+            em = fs.sweep(self._km, ramp(T, 4.92, 5.28), -0.4, 1.5, width=0.20)[..., None] * (GOLD * 0.5 + WHITE * 0.7) * 0.55 * k
             n = self._km.shape
             rr = fs.warp_into(em.astype(np.float32), np.float32([[0, 0], [n[1], 0], [n[1], n[0]], [0, n[0]]]), dst)
             if rr is not None:
