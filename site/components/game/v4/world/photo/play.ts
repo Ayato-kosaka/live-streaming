@@ -44,6 +44,9 @@ export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, t
 
 /** はじめて影の前に立った人への、ひとこと（選んだら消す） */
 const PICK = "気になる影に、触れてください。";
+/** 撮っている途中で「戻る」を押した人への確かめと、それが効く長さ（秒） */
+const BACK = "もう一度戻ると、塔を降ります。";
+const SURE_S = 3;
 
 /** 塔だけの断り（ほかは施設の `whyPlace4`） */
 const WHY: Record<string, string> = {
@@ -86,6 +89,9 @@ export class Play4 {
   private run: { spot: Spot; play: NonNullable<Tower4View["play"]>; t: number; n: number; hold: number; on: boolean; best: boolean; bad: Res4 | null; chain: Promise<unknown>; full: () => void } | null = null;
   private skip: (() => void) | null = null;
   private zoom = 1;
+  /** 撮っている途中の「戻る」の確かめが、効いている残り（秒）と、その前に出ていた字 */
+  private sure = 0;
+  private was: string | null = null;
   /** 段が替わった直後の押しを読まない（「撮る」は、投げる・撮る・先へ、で同じ所に出る。続けて押した指で、次の段まで進めない） */
   private hand = steady4();
 
@@ -152,6 +158,7 @@ export class Play4 {
       }
     }
     if (this.dead) return;
+    if (this.sure > 0 && (this.sure -= dt) <= 0 && this.ui.tell === BACK) this.set({ tell: this.was });
     const me = this.stage.me();
     const foot = this.stage.toScreen(me);
     this.deck.hand = { x: foot.x, y: foot.y - 44 * this.stage.scale() };
@@ -266,6 +273,14 @@ export class Play4 {
   /** 端末の戻る・Esc。閉じられない段なら false（戻るの段は残る） */
   back(): void | false {
     if (this.dead || this.away) return false;
+    /* 撮っている途中は、使ったスタミナと回が残っている。1度目は確かめるだけで、続けて押したら降りる */
+    if (this.ui.phase === "shoot" && this.sure <= 0) {
+      this.sure = SURE_S;
+      this.was = this.ui.tell;
+      this.set({ tell: BACK });
+      emit({ id: "deny" });
+      return false;
+    }
     if (this.ui.phase === "aim" || this.ui.phase === "shoot") return this.leave();
     if (this.ui.phase === "show") this.skip?.();
     return false;

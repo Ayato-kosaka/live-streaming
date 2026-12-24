@@ -3,13 +3,38 @@
  * 窯と灯り）。皿・湯気・ひと口も、ここが描く
  */
 
-import { Container, Graphics, Sprite, Texture } from "pixi.js";
+import { CanvasSource, Container, Graphics, Sprite, Texture } from "pixi.js";
 import type { P4, Stage4 } from "../stage";
 import type { XY } from "../../../islands/types";
 import { OWN4 } from "./shop";
-import { SEAT4 } from "./table";
+import { gameSize } from "../../../art";
+import { look4, SEAT4 } from "./table";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+/** 店の人の影の色（上から下へ。戸口の灯りを背にした、あたたかい茶） */
+const SHADE = ["#8a5a35", "#5f3b22"] as const;
+/** 絵の形だけを、灯りを背にした影にする（顔の線を残して染めると、別の人の顔に見える） */
+function backlit(t: Texture): Texture | null {
+  const src = t.source.resource as CanvasImageSource | undefined;
+  const cv = document.createElement("canvas");
+  cv.width = t.source.pixelWidth;
+  cv.height = t.source.pixelHeight;
+  const c = cv.getContext("2d");
+  if (!src || !c) return null;
+  try {
+    c.drawImage(src, 0, 0, cv.width, cv.height);
+  } catch {
+    return null;
+  }
+  c.globalCompositeOperation = "source-in";
+  const g = c.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, SHADE[0]);
+  g.addColorStop(1, SHADE[1]);
+  c.fillStyle = g;
+  c.fillRect(0, 0, cv.width, cv.height);
+  return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
+}
 
 export type Room4 = {
   /** 机と椅子を出す・しまう */
@@ -25,14 +50,16 @@ export type Room4 = {
   /** 皿を下げる */
   clear: () => void;
   plate: P4;
+  /** 店の人の頭の上（吹き出しの足を向ける所） */
+  keeper: P4;
   off: () => void;
 };
 
 /**
  * 席を1つ作る。
- * @param o `photo` 料理の写真・`left` 皿の残り（席にもどったとき）
+ * @param o `at` 店の置き場の字・`photo` 料理の写真・`left` 皿の残り（席にもどったとき）
  */
-export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; left?: number }): Room4 {
+export function room4(stage: Stage4, o: { at: string; foot: XY; stand: XY; photo: string; left?: number }): Room4 {
   const [sx, sy] = o.stand;
   /* 場面の中のもの（机・皿・湯気・ひと口）には `OWN4` の札を付け、透かさない。あとから通りかかった住人は透かす */
   const things = stage.layer("things");
@@ -41,7 +68,24 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
   const TX = sx + SEAT4.table;
   const TY = sy + 9;
   const desk = stage.sprite("/game/fx/eat-table.webp", { x: TX, y: TY, h: SEAT4.desk, z: sy + 1 });
-  chair.alpha = desk.alpha = 0;
+  /* 店の人: 戸口の灯りを背にして立つ影（だれが聞いているのか分からなかった）。屋台は、台の向こう */
+  const l = look4(o.at, false);
+  const cart = o.at.startsWith("cart:");
+  const tall = cart ? 52 : Math.min(48, l.door.h * 0.9);
+  const who = { x: o.foot[0] + l.door.x, y: o.foot[1] - (cart ? 5 : 1) };
+  const keeper = new Sprite(Texture.EMPTY);
+  keeper.anchor.set(0.5, 1);
+  keeper.position.set(who.x, who.y);
+  stage.put(keeper, "things", cart ? o.foot[1] - 0.2 : o.foot[1] + 0.45);
+  let dusk: Texture | null = null;
+  void stage.tex(gameSize("npc-chef")!.src, tall).then((t) => {
+    if (!t || keeper.destroyed) return;
+    /* 影にできない端末では、出さない（吹き出しは店へ向く） */
+    if (!(dusk = backlit(t))) return;
+    keeper.texture = dusk;
+    keeper.scale.set(tall / dusk.height);
+  });
+  chair.alpha = desk.alpha = keeper.alpha = 0;
   const plate = { x: TX, y: TY - SEAT4.desk * 0.84 };
   /* 皿: ふち・料理の写真（丸く切る）・湯気 */
   const dish = new Container();
@@ -50,10 +94,19 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
   const PH = PW * 0.6;
   const glow = new Graphics().ellipse(0, 1, PW + 6, PH + 5).fill({ color: 0xffe27a, alpha: 0.95 });
   glow.visible = false;
-  dish.addChild(glow, new Graphics().ellipse(0, 3.4, PW, PH).fill(0xcdb894).stroke({ color: 0x5a3416, width: 1.5 }), new Graphics().ellipse(0, 0, PW, PH).fill(0xfffdf6).stroke({ color: 0x5a3416, width: 1.5 }));
+  /* 机に落ちる影。無いと、写真の丸が机に貼って見えた */
+  const shade = new Graphics().ellipse(2, 5.6, PW + 1, PH * 0.94).fill({ color: 0x3a2414, alpha: 0.34 });
+  /* 島の絵の皿（`fx/eat-table` と同じ、茶のふちどりの焼き物）: 高台 → 厚みのあるふち → くぼみ */
+  dish.addChild(
+    shade,
+    glow,
+    new Graphics().ellipse(0, 3, PW * 0.94, PH * 0.94).fill(0xb98f62),
+    new Graphics().ellipse(0, 0, PW, PH).fill(0xfff6e2).stroke({ color: 0x8a5a34, width: 1.1 }),
+    new Graphics().ellipse(0, 0.5, PW * 0.84, PH * 0.82).fill(0xe6d2ab),
+  );
   const food = new Container();
-  const cut = new Graphics().ellipse(0, -0.5, PW * 0.84, PH * 0.82).fill(0xffffff);
-  dish.addChild(food, cut, new Graphics().ellipse(0, -0.5, PW * 0.84, PH * 0.82).stroke({ color: 0x5a3416, width: 0.9, alpha: 0.5 }));
+  const cut = new Graphics().ellipse(0, -0.3, PW * 0.76, PH * 0.74).fill(0xffffff);
+  dish.addChild(food, cut, new Graphics().ellipse(0, -0.3, PW * 0.76, PH * 0.74).stroke({ color: 0x8a5a34, width: 0.7, alpha: 0.55 }));
   food.mask = cut;
   let photo: Texture | null = null;
   void stage.tex(o.photo, 90).then((t) => {
@@ -61,8 +114,8 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
     photo = t;
     const s = new Sprite(t);
     s.anchor.set(0.5);
-    s.width = PW * 1.84;
-    s.height = PW * 1.84 * 0.74;
+    s.width = PW * 1.62;
+    s.height = PW * 1.62 * 0.74;
     food.addChildAt(s, 0);
   });
   /* 食べたところ: 皿の地と、かじった跡（右から左へ） */
@@ -80,7 +133,7 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
     for (const [dx, dy] of [[9, -4], [15, 3], [6, 6]] as const) if (x + dx < PW * 0.8) eaten.circle(x + dx, dy, 0.9).fill(0xc98a4a);
   };
   drawEaten();
-  for (const x of [chair, desk, dish]) x.label = OWN4;
+  for (const x of [chair, desk, dish, keeper]) x.label = OWN4;
   dish.visible = false;
   stage.put(dish, "things", sy + 1.2);
   const vapor = new Graphics();
@@ -120,7 +173,9 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
   const stop = stage.tick((dt, now, _lite, calm) => {
     v = calm ? want : v + (want - v) * (1 - Math.exp(-dt * 9));
     veil(dt, calm);
-    chair.alpha = desk.alpha = clamp(v * 1.3);
+    chair.alpha = desk.alpha = keeper.alpha = clamp(v * 1.3);
+    /* 聞きながら、小さくうなずく */
+    if (!calm) keeper.rotation = Math.sin(now * 0.0024) * 0.025;
     if (serving) {
       serving.t += dt;
       const q = clamp(serving.t / (calm ? 0.01 : 0.42));
@@ -178,6 +233,7 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
   });
   return {
     plate,
+    keeper: { x: who.x, y: who.y - tall },
     open: (on) => (want = on ? 1 : 0),
     serve: (done) => (serving = { t: 0, done }),
     steam: (n) => (power = clamp(n)),
@@ -209,7 +265,8 @@ export function room4(stage: Stage4, o: { foot: XY; stand: XY; photo: string; le
       }
       veiled.clear();
       for (const b of bites) if (!b.g.destroyed) b.g.destroy({ children: true });
-      for (const x of [chair, desk, dish, vapor]) if (!x.destroyed) x.destroy({ children: true });
+      for (const x of [chair, desk, dish, vapor, keeper]) if (!x.destroyed) x.destroy({ children: true });
+      dusk?.destroy(true);
     },
   };
 }

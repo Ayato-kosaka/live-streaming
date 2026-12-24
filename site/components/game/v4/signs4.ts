@@ -17,8 +17,8 @@ const name = (id: PlaceId4): string => PLACES4[id].name;
  * 施設の名前を含む。行き方で選んだ名前が、着いた所のボタンに見える）
  */
 export const SPOT_ACT4: Readonly<Record<string, string>> = {
-  /* 台所に画面は無い。空いたコンロの前で、この字が出る（`world/cook/index.tsx`） */
-  kitchen: `${name("kitchen")}で料理する`,
+  /* 台所に画面は無い。中庭の空いたコンロの前で、この字が出る（`world/cook/index.tsx`）。家の中に入るようには言わない */
+  kitchen: `${name("kitchen")}のコンロで料理する`,
   recipe: `${name("recipe")}に入る`,
   store: `${name("store")}に入る`,
   market: `${name("market")}をのぞく`,

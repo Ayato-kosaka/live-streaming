@@ -786,7 +786,7 @@ add("SH-4 無い番号の影では始めず、機会もスタミナも影も減�
   return true;
 });
 
-add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、型の決まらない影になる（別の型の形で見せない）。2つ以上ある型は、その形で見える（V-C06-2）", (env) => {
+add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、型の決まらない影になる（別の型の形で見せない）。2つ以上ある型と、撮れる名所が1つだけの島は、その形で見える（V-C06-2）", (env) => {
   const all = env.ph.landmarks4();
   const pool = (ids) => ids.map((id) => ({m: env.ph.landmarkOf(id), w: 1}));
   const forms = (id, ids) => {
@@ -803,6 +803,8 @@ add("SH-5 形は手がかりまで: 撮れる名所が1つしか無い型は、�
   }
   const two = forms("mineral-baths", ["mineral-baths", "column-theatre", "white-stairs"]);
   need(same(Object.keys(two), ["dome"]), `同じ型が2つあるのに、その形で見えない: ${JSON.stringify(two)}`);
+  const only = forms("white-stairs", ["white-stairs"]);
+  need(same(Object.keys(only), ["stairs"]), `撮れる名所が1つだけなのに、その形で見えない: ${JSON.stringify(only)}`);
   /* きらめくのは、珍しい名所と、やや珍しい名所の半分だけ */
   for (const m of all.slice(0, 8)) {
     const ks = Array.from({length: 600}, (_, i) => env.ph.shadeView({lm: m.plot.id, n: i}, i % 5, pool([m.plot.id]), ME).kira);
@@ -1286,7 +1288,7 @@ const breaks = {
     patches: B("game/v4/photo", "const mine = shades[shade];", "const mine = shades[shade] || shades[0];"),
     red: ["SH-4"]},
   "sh-form": {why: "1つしか無い型も、そのままの形で見せる",
-    patches: B("game/v4/photo", "alike > 1 ? form", "alike > 0 ? form"),
+    patches: B("game/v4/photo", "alike > 1 || pool", "alike > 0 || pool"),
     red: ["SH-5"]},
   "sh-far": {why: "選んだ影の遠さを、撮影に入れない（どれを選んでも同じ）",
     patches: B("game/v4/photo", "w: widths4(lv, look.far) }", "w: widths4(lv) }"),

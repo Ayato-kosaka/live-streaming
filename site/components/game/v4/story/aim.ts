@@ -546,6 +546,12 @@ export function bandStarts(st: StepNow, now: number = now4()): boolean {
   return false;
 }
 
+/** その場で1度で済む手順か（思い出・受け取る）。済めば決めるボタンは住人に戻るので、住人の「話す」より先に出してよい */
+export const settles4 = (st: StepNow): boolean => {
+  const k = kindOf(st.step);
+  return k === "memory" || k === "reward";
+};
+
 /** 遊び場の前でも借りる手順（1回で済み、物語の板からしかできない） */
 const STRONG = new Set<StepScript["kind"]>(["memory", "reward", "quiz", "tap"]);
 /** 遊び場の前では借りない手順（長く続く・メニューからも開ける） */
@@ -707,6 +713,8 @@ export type IsleChoice<A> = {
   asked: A | null;
   /** `asked` が、向いている遊び場（`spot`）そのものか */
   askedIsSpot: boolean;
+  /** 物語の層が借りた、その場で1度で済む手順（`settles4`）。遊び場の外でだけ、「話す」より先 */
+  soon?: A | null;
   /** 近くの住人の「話す」 */
   folk: A | null;
   /** 描き手が向いている遊び場（施設・乗り場・採集ポイント・島の外へ出る）。物語の手順では消さない */
@@ -718,7 +726,7 @@ export type IsleChoice<A> = {
 /**
  * **決めるボタンの順**（VU-43 の注。オーナー 2026-12-16 #384・2026-12-20）。上から1つ:
  * 1. その場でしかできない物語の手順 1の2. 開いている店・屋台に「入る」（VU-95） 2. 物語の求める島の操作 3. 近くの住人の「話す」 4. 向いている遊び場
- * 5. どこでもできる物語の手順。
+ * 5. どこでもできる物語の手順。ただし、その場で1度で済む手順（思い出・受け取る）は、遊び場の外では 3 より先
  * - 物語の求める操作（2）が、向いている遊び場と別の遊び場なら、向いている遊び場を先にする（手順が無いときと同じ並び）。
  *   レシピ屋の戸口から拾う所まで届く近さなので、料理の回数の手順のあいだ、レシピ屋の前で「トマトを拾う」が先に出ていた。
  *   求める操作が住人の「話す」に勝つのは、描き手が住人のほうを向いて遊び場の向きが無いときだけ
@@ -729,7 +737,8 @@ export type IsleChoice<A> = {
  */
 export function isleOrder<A>(c: IsleChoice<A>): A | null {
   const asked = c.spot !== null && !c.askedIsSpot ? null : c.asked;
-  return c.here ?? c.shop ?? asked ?? c.folk ?? c.spot ?? c.anywhere ?? null;
+  const soon = c.spot === null ? c.soon : null;
+  return c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.spot ?? c.anywhere ?? null;
 }
 
 /** 料理を作る物語の手順（第3話の作る・第4話の料理の回数・第6話の2つ目のレシピ。`now.ts` の `COOK_STEP` と同じ） */

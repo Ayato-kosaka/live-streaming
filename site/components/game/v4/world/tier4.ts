@@ -5,6 +5,7 @@
  * **気配** → 物語の足あと。
  *
  * - 場面が始まったら、知らせ・帯の1行・コインの +N は、場面が終わるまで待つ
+ * - 島を歩いたままの短い見せ場（できた皿を掲げる）も、知らせ・コインの +N は終わるまで待つ（`holdShow4`。料理の名前と星に重なる）
  * - 会話・思い出は、場面の前で始めない（物語の層には「その遊びの板が開いている」と見せる）
  * - 帳面・メニュー・会話が前に来たら、場面は**終わらせず止める**（`away`）。閉じたら続きから
  * - 気配どうしは、火の合図が先。コンロが呼んでいるあいだと、選び口を開いているあいだは、店の匂いを引っ込める
@@ -77,17 +78,20 @@ export type World4Now = {
   pick: boolean;
   /** 火にかけた台の前に立っている（店の匂いを止め、足あとを薄くする） */
   stove: boolean;
+  /** 短い見せ場の途中（知らせとコインの +N を待たせる。帯とボタンは引っ込めない） */
+  show: boolean;
 };
 
 const airs = new Set<PlayId4>();
 let picks = 0;
-let now: World4Now = { scene: null, air: false, pick: false, stove: false };
+let shows = 0;
+let now: World4Now = { scene: null, air: false, pick: false, stove: false, show: false };
 /** 場面を始めてよいか（島の画面が入れる） */
 let may = true;
 const subs = new Set<() => void>();
 function settle(next: Partial<World4Now>) {
   const v = { ...now, ...next };
-  if (v.scene === now.scene && v.air === now.air && v.pick === now.pick && v.stove === now.stove) return;
+  if (v.scene === now.scene && v.air === now.air && v.pick === now.pick && v.stove === now.stove && v.show === now.show) return;
   now = v;
   for (const f of [...subs]) f();
 }
@@ -136,6 +140,19 @@ export function holdPick4(): () => void {
     done = true;
     picks--;
     settle({ pick: picks > 0 });
+  };
+}
+
+/** 短い見せ場を始める。返す関数で終える（2度呼んでもよい） */
+export function holdShow4(): () => void {
+  shows++;
+  settle({ show: true });
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    shows--;
+    settle({ show: shows > 0 });
   };
 }
 

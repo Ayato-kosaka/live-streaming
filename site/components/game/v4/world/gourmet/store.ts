@@ -56,6 +56,22 @@ export function openOf4(v: View4): Open4[] {
   return list;
 }
 
+/** 匂いを流す店の数と、入れ替える間（ms） */
+const SCENT_MAX = 2;
+const SCENT_TURN = 150_000;
+/**
+ * いま匂いを流している店。料理をたくさん持つ人の島では6軒が同時に開くので、匂いは2軒ずつ順に回す（いつも足もとに匂いがあると、
+ * 気配に気づく遊びにならない）。流していない店も灯りは点いていて、見つければ入れる
+ * @param list 開いている店
+ * @param now いま（ms）
+ */
+export function scentful4(list: readonly Open4[], now: number): readonly Open4[] {
+  if (list.length <= SCENT_MAX) return list;
+  const ring = [...list].sort((a, b) => (a.at < b.at ? -1 : 1));
+  const from = (Math.floor(now / SCENT_TURN) * SCENT_MAX) % ring.length;
+  return ring.filter((o, i) => o.resume || (i - from + ring.length) % ring.length < SCENT_MAX);
+}
+
 /** 層がすること（決めるボタンから） */
 export const doing4: { enter: ((spot: string) => void) | null } = { enter: null };
 

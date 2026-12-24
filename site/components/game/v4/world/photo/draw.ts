@@ -78,36 +78,52 @@ function whiten(t: Texture): Texture | null {
 }
 
 /**
- * **型の決まらない影。** 家と木の影を重ねて、足元を霧に溶かす（町か林か、行ってみるまで分からない塊になる）。
- * 塔・城・階段・橋の形は混ぜない。混ぜると、その形に見えて別の名所が出る（うそになる）。
- * [形, まん中の x（0〜1）, 足元からの上がり, 幅（0〜1）, 背（0〜1）, 裏返す]
+ * **型の決まらない影。** 屋根の並んだ家の影を寄せて描き、足元を霧に溶かす（何かの建物だと分かり、どの名所かは分からない塊になる。
+ * 前は木の影が前に出て、林か岩に見えていた）。塔・城・階段・橋の形は混ぜない。混ぜると、その形に見えて別の名所が出る（うそになる）。
+ * 家1軒 = [まん中の x（0〜1）, 幅（0〜1）, 壁の背（0〜1）, 屋根の背（0〜1）, 煙突（-1 左・0 無し・1 右）]
  */
-const HEAPS: Readonly<Record<string, readonly (readonly [string, number, number, number, number, boolean?])[]>> = {
-  any1: [["any", 0.54, 0, 0.96, 0.6, true], ["any", 0.42, 0.12, 0.6, 0.84], ["dome", 0.58, 0, 0.76, 0.36]],
-  any2: [["any", 0.28, 0, 0.56, 0.58], ["any", 0.68, 0, 0.64, 0.94, true], ["dome", 0.5, 0, 0.86, 0.3]],
-  any3: [["any", 0.2, 0, 0.42, 0.56, true], ["any", 0.5, 0, 0.52, 0.98], ["any", 0.82, 0, 0.38, 0.62, true], ["dome", 0.5, 0, 0.8, 0.3]],
-  any4: [["any", 0.3, 0, 0.6, 0.98], ["any", 0.74, 0, 0.52, 0.62, true], ["dome", 0.6, 0, 0.76, 0.32]],
+const HEAPS: Readonly<Record<string, readonly (readonly [number, number, number, number, -1 | 0 | 1])[]>> = {
+  any1: [[0.21, 0.36, 0.34, 0.24, 0], [0.5, 0.38, 0.52, 0.32, 1], [0.79, 0.36, 0.38, 0.22, 0]],
+  any2: [[0.29, 0.5, 0.36, 0.26, -1], [0.71, 0.5, 0.56, 0.34, 1]],
+  any3: [[0.17, 0.28, 0.42, 0.24, 0], [0.4, 0.28, 0.56, 0.36, -1], [0.62, 0.28, 0.38, 0.26, 0], [0.83, 0.28, 0.5, 0.26, 1]],
+  any4: [[0.35, 0.56, 0.5, 0.42, 1], [0.76, 0.42, 0.32, 0.24, 0]],
 };
-function heap(parts: (typeof HEAPS)[string], sil: Readonly<Record<string, Texture>>, a: number): Texture | null {
+function heap(parts: (typeof HEAPS)[string], a: number): Texture {
   const cv = document.createElement("canvas");
   cv.width = Math.round(Math.min(268, 230 * a));
   cv.height = Math.round(cv.width / a);
   const c = cv.getContext("2d")!;
-  for (const [f, x, up, w, h, flip] of parts) {
-    const src = sil[f]?.source.resource as CanvasImageSource | undefined;
-    if (!src) return null;
-    c.save();
-    c.translate(cv.width * x, cv.height * (1 - up));
-    if (flip) c.scale(-1, 1);
-    c.drawImage(src, (-cv.width * w) / 2, -cv.height * h, cv.width * w, cv.height * h);
-    c.restore();
+  const [W, H] = [cv.width, cv.height];
+  /* 白で描く（色はほかの型の影と同じに、あとで付ける）。角は少し丸める */
+  c.fillStyle = c.strokeStyle = "#fff";
+  c.lineWidth = W * 0.022;
+  c.lineJoin = "round";
+  for (const [x, w, wall, roof, stack] of parts) {
+    const [cx, half, top, peak] = [W * x, (W * w) / 2, H * (1 - wall), H * (1 - wall - roof)];
+    const eave = half + W * 0.012;
+    if (stack) {
+      const at = cx + stack * half * 0.5;
+      c.fillRect(at - W * 0.022, peak + (top - peak) * 0.12, W * 0.044, top - peak);
+    }
+    c.beginPath();
+    c.moveTo(cx - half * 0.88, H);
+    c.lineTo(cx - half * 0.88, top);
+    c.lineTo(cx - eave, top);
+    c.lineTo(cx - half * 0.12, peak);
+    c.lineTo(cx + half * 0.12, peak);
+    c.lineTo(cx + eave, top);
+    c.lineTo(cx + half * 0.88, top);
+    c.lineTo(cx + half * 0.88, H);
+    c.closePath();
+    c.fill();
+    c.stroke();
   }
   c.globalCompositeOperation = "destination-out";
-  const g = c.createLinearGradient(0, cv.height * 0.55, 0, cv.height);
+  const g = c.createLinearGradient(0, H * 0.55, 0, H);
   g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,.6)");
+  g.addColorStop(1, "rgba(0,0,0,.94)");
   c.fillStyle = g;
-  c.fillRect(0, 0, cv.width, cv.height);
+  c.fillRect(0, 0, W, H);
   return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
 }
 
@@ -236,8 +252,7 @@ export class Deck {
         /* 全部そろったら、型の決まらない影を組む */
         if (FORMS.every((x) => this.sil[x]))
           for (const [k, parts] of Object.entries(HEAPS)) {
-            const h = heap(parts, this.sil, ASPECT[k]);
-            if (!h) continue;
+            const h = heap(parts, ASPECT[k]);
             this.sil[k] = h;
             this.owned.push(h);
           }
@@ -277,6 +292,7 @@ export class Deck {
     bg.rect(-wide, horizon, W + wide * 2, H).fill(0x7fdcec);
     this.sky.addChild(bg);
     this.img(`${FX}view-sea.webp`, H, (t) => {
+      this.seaTex = t;
       const s = new Sprite(t);
       const k = Math.max((H * 1.12) / t.height, (W * 1.22) / t.width);
       s.scale.set(k);
@@ -740,9 +756,7 @@ export class Deck {
     const mask = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xffffff);
     const y0 = (LINE.sea * this.H - this.cam.y) * this.cam.z + this.cam.sy - from.y;
     const light = lightOf(s.v);
-    const sky = new Graphics().rect(-w / 2, -h / 2, w, h).fill(light.sky);
-    if (y0 < h / 2) sky.rect(-w / 2, Math.max(-h / 2, y0), w, h).fill(light.sea);
-    win.addChild(sky);
+    win.addChild(this.scenery(w, h, Math.max(-h / 2, Math.min(h / 2, y0)), light, s, (this.H * 1.12 * this.cam.z) / Math.max(1, this.seaTex?.height ?? 1)));
     const m = this.mid(s);
     const pic = new Sprite(s.body.texture);
     pic.anchor.set(0.5, 0.5);
@@ -757,6 +771,23 @@ export class Deck {
     this.prints.addChild(c);
     const k = 66 / w;
     this.shots.push({ c, t: 0, from, to: { x: 16 + (w * k) / 2 + n * 30, y: this.H * 0.625 - n * 5 }, k, rot: [-0.13, 0.03, 0.15][n % 3] });
+  }
+  /** 写真の後ろの空と海: 塔から見えている絵の切り取り（届くまでは2色）。`y0` 水平線の高さ */
+  private seaTex: Texture | null = null;
+  private scenery(w: number, h: number, y0: number, light: { sky: number; sea: number }, s: Spot | undefined, k: number): Container {
+    const box = new Container();
+    box.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(light.sky).rect(-w / 2, y0, w, h / 2 - y0).fill(light.sea));
+    const t = this.seaTex;
+    if (!t || t.destroyed) return box;
+    const far = Math.max(k, (w * 1.02) / t.width);
+    const pic = new Sprite(t);
+    pic.anchor.set(0.5, 0.515);
+    pic.scale.set(far);
+    pic.position.set(0, y0);
+    /* 沖の影は夕日の光。写真の空と海も、同じ光に染める */
+    if (s?.v.far === 1) pic.tint = 0xffcf9a;
+    box.addChild(pic);
+    return box;
   }
   private shots: { c: Container; t: number; from: Pt; to: Pt; k: number; rot: number }[] = [];
   dropPrints(): void {
@@ -882,7 +913,10 @@ export class Deck {
     const h = 84;
     const light = s ? lightOf(s.v) : { sky: 0xaadffb, sea: 0x84d9e8 };
     this.card.addChild(new Graphics().roundRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 25, 5).fill(0xffffff).stroke({ color: 0x4a2f1b, width: 2.5, alpha: 0.45 }));
-    this.card.addChild(new Graphics().rect(-w / 2, -h / 2, w, h).fill(light.sky).rect(-w / 2, h * 0.12, w, h * 0.38).fill(light.sea));
+    const back = this.scenery(w, h, h * 0.12, light, s, (h * 1.9) / Math.max(1, this.seaTex?.height ?? 1));
+    const edge = new Graphics().rect(-w / 2, -h / 2, w, h).fill(0xffffff);
+    back.mask = edge;
+    this.card.addChild(back, edge);
     /* 沖の1枚は、夕日を背負う */
     if (s?.v.far === 1) this.card.addChild(new Graphics().circle(w * 0.24, -h * 0.12, 11).fill(0xfff0b8));
     const pic = new Sprite(tex);

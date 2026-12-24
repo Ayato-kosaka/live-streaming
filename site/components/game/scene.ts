@@ -6067,9 +6067,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   function stepXray(dt: number) {
     const k = Math.min(1, dt * 10);
-    const want = mode === "near" && !tr && avatar.visible && hiddenBehind() ? XRAY_A : 0;
+    /* 写しは体だけなので、手に物を持つ・腰かけているあいだは重ねない（手元の皿が、写しの体に覆われて見えなかった。立つ所は、体の見える
+       所に決めてある） */
+    const want = mode === "near" && !tr && avatar.visible && !core?.laden() && hiddenBehind() ? XRAY_A : 0;
     xray.alpha += (want - xray.alpha) * k;
-    if (want === 0 && xray.alpha < 0.02) xray.alpha = 0;
+    if (want === 0 && (xray.alpha < 0.02 || core?.laden())) xray.alpha = 0;
     xray.visible = xray.alpha > 0;
     if (!xray.visible) return;
     xray.position.copyFrom(avatar.position);

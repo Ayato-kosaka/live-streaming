@@ -8,7 +8,7 @@
  * （時計・選び・送る）、星は口が決める（V-C05-11）
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Body4, Res4, View4 } from "../../api4";
 import { mediaPic4 } from "../../pics";
 import { InnerBack4 } from "../../ui/inner4";
@@ -24,10 +24,11 @@ import { emit } from "../../act/bus";
 import type { Moving4, Stage4 } from "../stage";
 import { Fly4, Name4 } from "../Tell4";
 import { useTick4 } from "../World4";
+import { seatFit4 } from "./fit";
 import { room4, type Room4 } from "./room";
 import { mark4, puffs4 } from "./shop";
 import type { Open4 } from "./store";
-import { DISH4, SEAT4 } from "./table";
+import { callOf4, SEAT4 } from "./table";
 
 /** 段: 席に着く・撮る・写真になる・食べながら答える・平らげる・名前と星・店を出る */
 type Step = "sit" | "shoot" | "print" | "eat" | "last" | "show" | "out";
@@ -94,6 +95,28 @@ export default function Meal({
     else cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] + SEAT4.front - SEAT4.h / 2 }, zoom: s / near, fy: 0.42, ms });
   };
   const near0 = useRef(stage.scale());
+  const talkEl = useRef<HTMLDivElement>(null);
+  const askEl = useRef<HTMLElement>(null);
+  const fitted = useRef<{ s: number; feet: number; w: number } | null>(null);
+  /** 食べながら答える画: 吹き出しと木札の段に合わせて、主人公と皿が隠れない大きさと高さへ寄せ直す（少しの違いでは動かさない） */
+  const askShot = (ms: number) => {
+    const t = talkEl.current;
+    const a = askEl.current;
+    const { w, h } = stage.size();
+    if (low() || !t || !a) {
+      /* 低い窓は、左の部屋の画のまま（向きを替えたときだけ寄せ直す） */
+      if (fitted.current?.w !== -w) seatShot(ms);
+      return void (fitted.current = { s: 0, feet: 0, w: -w });
+    }
+    /* 動きの途中の大きさではなく、置き場で測る */
+    const top = t.offsetTop + t.offsetHeight + 12;
+    const bottom = a.offsetTop - 10;
+    const f = seatFit4({ w, h, top, bottom }, SEAT4);
+    const was = fitted.current;
+    if (was?.w === w && was.feet - SEAT4.up * was.s >= top - 1 && was.feet + SEAT4.down * was.s <= bottom + 1 && was.s > f.s * 0.86) return;
+    fitted.current = { ...f, w };
+    cam.current = stage.shot({ at: { x: shop.stand[0], y: shop.stand[1] }, zoom: f.s / near0.current, fy: f.feet / h, ms });
+  };
 
   /** 席にもどったとき、もう答えてある数（1つでも答えていれば、写真は撮ってある） */
   const done0 = shop.resume ? (play?.steps.length ?? 0) : 0;
@@ -111,7 +134,7 @@ export default function Meal({
   /* ------------------------------------------------------------ 席に着く */
   useEffect(() => {
     let gone = false;
-    const r = room4(stage, { foot: shop.foot, stand: shop.stand, photo, left: done0 ? leftOf(done0, play!.total) : 1 });
+    const r = room4(stage, { at: shop.at, foot: shop.foot, stand: shop.stand, photo, left: done0 ? leftOf(done0, play!.total) : 1 });
     room.current = r;
     emit({ id: "door", door: "bell" });
     seatShot(520);
@@ -239,7 +262,6 @@ export default function Meal({
     room.current?.shine(false);
     window.setTimeout(() => {
       if (live.current.step !== "print") return;
-      seatShot(380);
       sitDown();
       setStep("eat");
     }, PRINT_MS);
@@ -254,6 +276,13 @@ export default function Meal({
       const w = SEAT4.plate * 1.5 * stage.scale();
       Object.assign(finder.current.style, { left: `${f.x.toFixed(1)}px`, top: `${f.y.toFixed(1)}px`, width: `${w.toFixed(1)}px`, height: `${(w * 0.86).toFixed(1)}px` });
     }
+    /* 吹き出しの足は、戸口の店の人へ */
+    const talkBox = talkEl.current;
+    if (r && talkBox) {
+      const x = Math.round(Math.max(22, Math.min(talkBox.offsetWidth - 42, stage.toScreen(r.keeper).x - talkBox.offsetLeft - 10)));
+      if (x !== tail.current.x || talkBox !== tail.current.on) talkBox.style.setProperty("--ge-tail", `${x}px`);
+      tail.current = { on: talkBox, x };
+    }
     if (!e || !r) return;
     const m = stage.me();
     const to = s === "print" ? { x: r.plate.x, y: r.plate.y - 10 } : { x: m.x, y: m.y - 62 };
@@ -265,6 +294,7 @@ export default function Meal({
     held.current = was ? { x: was.x + (at.x - was.x) * k, y: was.y + (at.y - was.y) * k } : at;
     e.style.transform = `translate(${held.current.x.toFixed(1)}px, ${held.current.y.toFixed(1)}px) translate(-50%, -50%)`;
   });
+  const tail = useRef<{ on: HTMLElement | null; x: number }>({ on: null, x: -1 });
   const held = useRef<{ x: number; y: number } | null>(null);
 
   /* ------------------------------------------------------------ 名前と星 → 店を出る */
@@ -280,7 +310,8 @@ export default function Meal({
     emit({ id: "door", door: "bell" });
     cam.current?.(480);
     void stage.body("stand").done.then(() => stage.body("notice", { to: { x: shop.foot[0], y: shop.foot[1] - 60 } }));
-    window.setTimeout(() => live.current.onEnd(ate), ate && dined?.first ? 1150 : 700);
+    /* 図鑑へ飛ぶ写真（`Fly4`）が着いてから場面を終える。知らせは場面の終わりで出るので、写真に「スフラキ +1」が隠れない */
+    window.setTimeout(() => live.current.onEnd(ate), ate && dined?.first ? 1300 : 700);
   }
   useEffect(() => {
     if (step !== "show" || !dined || away) return;
@@ -288,6 +319,17 @@ export default function Meal({
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 見せ始めてから数える
   }, [step, dined, away]);
+
+  /* 問い・答え・ヒントで、吹き出しと木札の段が替わる。替わったら寄せ直す */
+  const layout = step === "eat" ? `${ask.phase}:${ask.q?.i}:${ask.hint}` : "";
+  useLayoutEffect(() => {
+    if (!layout) return void (fitted.current = null);
+    askShot(fitted.current ? 300 : 420);
+    const again = () => askShot(200);
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 段が替わったときだけ
+  }, [layout]);
 
   /* ------------------------------------------------------------ 押すもの */
   /* 段が替わった直後の押しは読まない（続けて押した指で、最後の答え合わせと、料理の名前と星を読まずに飛ばさない） */
@@ -303,7 +345,7 @@ export default function Meal({
   const q = step === "eat" ? ask.q : null;
   const word = !mark ? null : all ? "ぜんぶ正解！" : mark.pts > 0 ? "おしい！" : null;
   /** 店の人の言葉。答えたあとは、配信の答えを先に言う（まちがいを責める字は出さない） */
-  const talk = q ? (mark ? q.hint : q.q) : step === "shoot" ? (DISH4[shop.dish.id]?.call ?? "") : null;
+  const talk = q ? (mark ? q.hint : q.q) : step === "shoot" ? callOf4(shop.dish.id, shop.key) : null;
   const back = (): void | false => {
     if (step === "show") return leave(true);
     if (step === "sit" || step === "last" || leaving.current) return false;
@@ -319,7 +361,7 @@ export default function Meal({
         </button>
       ) : null}
       {talk ? (
-        <div className="ge-talk" data-review={mark ? "" : undefined} key={step === "shoot" ? "dish" : `${judged || q?.i}`} role="status">
+        <div ref={talkEl} className="ge-talk" data-review={mark ? "" : undefined} key={step === "shoot" ? "dish" : `${judged || q?.i}`} role="status">
           {step === "shoot" ? <b>お待たせしました</b> : word ? <b data-good="">{word}</b> : null}
           <p>
             <Ph4 t={talk} />
@@ -338,7 +380,7 @@ export default function Meal({
         </div>
       ) : null}
       {q ? (
-        <section className="ge-ask" data-review={mark ? "" : undefined} aria-live="polite">
+        <section ref={askEl} className="ge-ask" data-review={mark ? "" : undefined} aria-live="polite">
           <ul className="ge-opts" key={q.i} data-one={q.pick === 1 ? "" : undefined}>
             {q.opts.map((t, i) => {
               const on = mark ? mark.picked.includes(i) : ask.picked.includes(i);

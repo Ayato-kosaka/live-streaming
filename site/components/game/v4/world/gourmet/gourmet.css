@@ -29,7 +29,7 @@
 .ge-say > b { font-size: 16px; font-weight: 900; color: #ffe39a; }
 .ge-say > * { animation: wd-in 0.22s ease-out both; }
 
-/* 匂いの帯を押す所（見えない。帯そのものが目印） */
+/* 匂いの帯を押す所（見えない。帯そのものが目印）。店の絵より前・ボタンより後ろ（`Floor4`） */
 .ge-smell {
   position: absolute;
   left: 0;
@@ -46,7 +46,7 @@
 .ge-smell:focus-visible { outline: 3px solid #ff8a3d; }
 
 /* 店の絵を押す所（見えない。店そのものが目印） */
-.ge-shop { position: absolute; left: 0; top: 0; z-index: 1; padding: 0; border: 0; background: none; pointer-events: auto; }
+.ge-shop { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; }
 .ge-shop:focus-visible { outline: 3px solid #ff8a3d; border-radius: 16px; }
 
 /* ---------------------------------------------------------------- 食べながら答える（吹き出しと、皿のまわりの木札） */
@@ -95,7 +95,7 @@
 .ge-talk::after {
   content: "";
   position: absolute;
-  left: calc(50% + 14px);
+  left: var(--ge-tail, calc(50% + 14px));
   bottom: -13px;
   width: 20px;
   height: 20px;
@@ -279,8 +279,9 @@
   .ge-opts > li { flex: none; max-width: calc(50% - 3px); }
   .ge-opt > .u4-ph { white-space: normal; }
   .wd4 .ge-opt { padding: 5px 12px 6px; line-height: 1.25; }
-  /* 右は吹き出しと木札でいっぱいになる。決めるボタンは、左の皿の下へ */
-  .wd4 .ge-go { right: auto; left: calc(14px + env(safe-area-inset-left)); }
+  /* 決めるボタンは、横にしても右下（持ち替えると左へ動いて、押し間違えた）。木札の最後の段は、その左で終える */
+  .wd4 .ge-meal .ge-go { right: calc(12px + env(safe-area-inset-right)); left: auto; bottom: 8px; min-width: 132px; max-width: 170px; min-height: 48px; padding: 0 12px; }
+  .ge-opts::after { content: ""; order: 9; flex: none; width: 144px; height: 48px; margin-left: auto; }
   .ge-shutter { bottom: 14px; width: 76px; height: 76px; margin-left: -38px; }
   .ge-oops { right: 63%; bottom: 84px; }
   /* 名前と思い出も右へ（写真は、左の主人公の手の上） */

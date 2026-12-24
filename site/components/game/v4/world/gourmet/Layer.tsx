@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { emit } from "../../act/bus";
-import { SHOPS4 } from "../../district";
+import { DECK4, SHOPS4, STOVES4 } from "../../district";
 import { eateryOf } from "../../screens/place/fields4";
 import { Ph4 } from "../../ui/phrase4";
 import { usePress4 } from "../../ui/press4";
@@ -17,12 +17,12 @@ import { scent4 } from "../fx";
 import type { PlayProps4 } from "../plays";
 import type { P4 } from "../stage";
 import { mayScent4, setAir4, setScene4 } from "../tier4";
-import { useTick4 } from "../World4";
+import { Floor4, useTick4 } from "../World4";
 import Meal from "./Meal";
 import { roadTo4, warmRoad4 } from "./road";
 import { mark4, openShop4, shutShop4, type Shop4View } from "./shop";
-import { doing4, near4, openOf4, type Open4 } from "./store";
-import { AIR4, DISH4, look4 } from "./table";
+import { doing4, near4, openOf4, scentful4, type Open4 } from "./store";
+import { AIR4, callOf4, DISH4, look4 } from "./table";
 import "./gourmet.css";
 
 const RANK = { common: 0, uncommon: 1, rare: 2 } as const;
@@ -51,6 +51,9 @@ function tail(pts: readonly P4[], gap: number, len: number): P4[] {
   }
   return out.reverse();
 }
+
+/** ほかの用事（塔の扉・コンロ）の前に立っているか。そこでは、店の正面へ画を寄せない（`d` は、店の扉までの遠さ） */
+const elsewhere = (me: P4, d: number) => [DECK4, ...STOVES4].some((p) => dist(me, p) < Math.min(72, d));
 
 type Say = { at: P4; key: string; head?: string; text: string };
 
@@ -230,6 +233,7 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     /* 2. いちばん近い開いた店の、気配 */
     let best: Open4 | null = null;
     let bd = Infinity;
+    const scents = new Set(scentful4(opens, performance.now()).map((o) => o.key));
     for (const o of opens) {
       const d = dist(me, o.stand);
       /* 狭い画面では、扉に手が届いても店のまん中が画面の端に残る。届いたら、見つけたことにする（印より先に入る字を出さない） */
@@ -281,7 +285,7 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       }
     }
     if (!after.current) {
-      if (best && bd < AIR4.scent && bd > AIR4.door * 0.8) {
+      if (best && scents.has(best.key) && bd < AIR4.scent && bd > AIR4.door * 0.8) {
         const o = best;
         /* 近いほど濃い。店が見えたら、帯はひと歩み引いて、灯りに主役をゆずる */
         const seen = stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
@@ -298,7 +302,7 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       setAir4("gourmet", !!band.current);
     }
     ring.current -= dt;
-    if (best && bd < AIR4.sound && ring.current <= 0) {
+    if (best && scents.has(best.key) && bd < AIR4.sound && ring.current <= 0) {
       ring.current = AIR4.every;
       emit({ id: "scent", near: 1 - bd / AIR4.sound, pan: Math.max(-1, Math.min(1, (best.foot[0] - me.x) / 320)) });
     }
@@ -308,14 +312,14 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     if (ups !== shopsRef.current) setShopsUp((shopsRef.current = ups));
 
     /* 扉が近づいたら、画を少し寄せて、店の正面と軒先の看板を、帯の下に収める（「入る」が、店の見える前に出ていた） */
-    if (best && bd < AIR4.door * 1.7) {
+    if (best && bd < AIR4.door * 1.7 && !elsewhere(me, bd)) {
       const l = look4(best.at, false);
       stage.lean({ x: best.foot[0], top: best.foot[1] - Math.min(l.h, 118) - 52 / stage.scale(), w: Math.min(l.w, 150) });
     } else stage.lean(null);
 
     /* 4. 扉の前: ひとこと（店の名前は、看板の下と決めるボタン） */
     let want: Say | null = null;
-    if (best && bd < AIR4.door && calmed(best.key, dt)) want = { at: { x: best.foot[0], y: best.foot[1] - look4(best.at, RANK[best.dish.rarity] === 2).h }, key: best.key, head: best.dish.shop, text: DISH4[best.dish.id]?.call ?? "" };
+    if (best && bd < AIR4.door && calmed(best.key, dt)) want = { at: { x: best.foot[0], y: best.foot[1] - look4(best.at, RANK[best.dish.rarity] === 2).h }, key: best.key, head: best.dish.shop, text: callOf4(best.dish.id, best.key) };
 
     /* 5. 閉まった店の前で立ち止まると、のぞきこむ */
     still.current.t = me.walking ? 0 : still.current.t + dt;
@@ -351,14 +355,20 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       const s = stage.safe();
       const w = e.offsetWidth / 2;
       const hh = e.offsetHeight;
-      const y = Math.max(s.y0 + hh + 4, p.y - 6);
+      let y = Math.max(s.y0 + hh + 4, p.y - 6);
       let x = Math.max(s.x0 + w, Math.min(stage.size().w - 8 - w, p.x));
-      /* 主人公の顔には重ねない（横にしたスマホは、軒先が顔の高さに来る）。顔の横へずらす */
+      /* 主人公の顔には重ねない（横にしたスマホは、軒先が顔の高さに来る。屋台は裏に回れて、屋根より上に顔が出る）。
+         頭の上に空きが在ればその上へ、無ければ顔の横の空いているほうへずらす */
       const k = stage.scale();
       const head = stage.toScreen({ x: me.x, y: me.y - 70 });
-      if (y > head.y && Math.abs(x - head.x) < w + 24 * k) {
+      if (y > head.y && y - hh < head.y + 46 * k && Math.abs(x - head.x) < w + 24 * k) {
+        const sw = stage.size().w;
         const right = head.x + w + 26 * k;
-        x = right + w < stage.size().w - 8 ? right : Math.max(8 + w, head.x - w - 26 * k);
+        const left = head.x - w - 26 * k;
+        if (head.y - 6 - hh >= s.y0) y = head.y - 6;
+        else if (right + w <= sw - 8) x = right;
+        else if (left - w >= 8) x = left;
+        else y = Math.max(y, head.y + 78 * k + hh);
       }
       /* 案内鳥が話しているあいだは、看板を出さない（字どうしを重ねない） */
       tip.current -= dt;
@@ -472,12 +482,16 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
 
   return (
     <>
-      {smell && !meal && !away ? <button ref={smellEl} type="button" className="ge-smell" aria-label="匂いのするほうへ歩く" {...follow} /> : null}
-      {!meal && !away
-        ? openOf4(view)
+      {!meal && !away ? (
+        <Floor4>
+          {openOf4(view)
             .filter((o) => shopsUp.split("|").includes(o.key))
-            .map((o) => <ShopTap key={o.key} stage={stage} shop={o} onPress={() => void visit(o.key)} />)
-        : null}
+            .map((o) => (
+              <ShopTap key={o.key} stage={stage} shop={o} onPress={() => void visit(o.key)} />
+            ))}
+          {smell ? <button ref={smellEl} type="button" className="ge-smell" aria-label="匂いのするほうへ歩く" {...follow} /> : null}
+        </Floor4>
+      ) : null}
       {say && !meal && !away ? (
         <div ref={sayEl} key={say.key + say.text} className="ge-say" role="status">
           {say.head ? <b>{say.head}</b> : null}

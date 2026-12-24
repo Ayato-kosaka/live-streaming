@@ -20,11 +20,11 @@ import { usePress4 } from "../../ui/press4";
 import { Bubble4, RING4, type Dial4 } from "../Bubble4";
 import { Pick4, type PickItem4 } from "../Pick4";
 import type { PlayProps4 } from "../plays";
-import type { P4, Stage4 } from "../stage";
+import type { Moving4, P4, Stage4 } from "../stage";
 import { Name4, Tell4 } from "../Tell4";
-import { atStove4, setAir4, setScene4 } from "../tier4";
-import { useTick4 } from "../World4";
-import { burst4, twinkle4 } from "../fx";
+import { atStove4, holdShow4, setAir4, setScene4 } from "../tier4";
+import { Floor4, useTick4 } from "../World4";
+import { burst4, twinkle4, type Fx4 } from "../fx";
 import { keepLast, keepSeen, readLast, readSeen, setDesk } from "./desk";
 import { dishes4, soonest4, TREATS4, type Dish4 } from "./pick";
 import { CHAR, crumble4, flyArt4, holdUp4, makeRange4, PAN, unveil4, type Range4 } from "./range";
@@ -37,6 +37,10 @@ const ICON = { pot: "/game/fx/ic-pot.webp", turner: "/game/fx/ic-turner.webp", m
 const GOLD = "#ffc21a";
 /** 押せたあと、金の輪を見せる長さ（ms） */
 const GOLD_MS = 620;
+/** 焦げた皿を見つめて肩を落とす近さ（台の足元から。すぐ横に立っているあいだだけ） */
+const MOURN = 92;
+/** 焦げた皿を、手元で見つめる長さ（ms） */
+const GAZE_MS = 760;
 const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 const wait = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 const foodArts = (dish: string): string[] => Object.keys(recipeBySlugUses(dish)).flatMap((f) => foodPic4(f) ?? []);
@@ -96,6 +100,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   /* ------------------------------------------------------------ 時計と口 */
 
   const free = useRef(true);
+  /** 頭を抱えているあいだ（終わったら、そのまま肩を落とす） */
+  const panicking = useRef(false);
   const onStep = (no: number, g: "hit" | "miss" | "undo") => {
     if (g === "hit") {
       goldAt.current[no] = performance.now();
@@ -105,7 +111,10 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     else {
       emit({ id: "burnt", near: near(no) ? 1 : 0.4 });
       /* 焦げた瞬間に頭を抱える（歩いているあいだ・ほかの台を回っているあいだは、しない） */
-      if (free.current && !stage.me().walking && near(no, 420)) stage.body("panic", { to: stoveAt(no) });
+      if (free.current && !stage.me().walking && near(no, 420)) {
+        panicking.current = true;
+        void stage.body("panic", { to: stoveAt(no) }).done.then(() => (panicking.current = false));
+      }
     }
   };
   const st = useStoves4(c, call, (why) => tell(whyCook4(why)), onStep, {
@@ -224,6 +233,36 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     const m = stage.me();
     return { x: m.x, y: m.y - 66 };
   }, [stage]);
+  /** 肩を落としたときの手元（皿を見つめる所） */
+  const lap = useCallback((): P4 => {
+    const m = stage.me();
+    return { x: m.x, y: m.y - 24 };
+  }, [stage]);
+
+  /* 焦げた皿の横に立っているあいだは、片づけるまで肩を落としている（頭を抱えたすぐあとに、笑った顔で立っていた）。
+     歩く・ほかの台の用事・選び口・会話が始まったら、やめる */
+  const mourn = useRef<Moving4 | null>(null);
+  useTick4(stage, () => {
+    const on = free.current && !panicking.current && !live.current.away && pickRef.current === null && !stage.me().walking && faceRef.current.some((f) => f.kind === "burnt" && near(f.no, MOURN));
+    if (on && !mourn.current) {
+      const m = (mourn.current = stage.body("down", { ms: Infinity }));
+      void m.done.then(() => mourn.current === m && (mourn.current = null));
+    } else if (!on && mourn.current && free.current) mourn.current.stop();
+  });
+
+  /** 見せ場のあいだ、知らせとコインの +N を待たせる（口の答えより前に始める。答えと同時に札が出る） */
+  const shows = useRef(new Set<() => void>());
+  const hush = useCallback(() => {
+    const off = holdShow4();
+    const end = () => {
+      shows.current.delete(end);
+      off();
+    };
+    shows.current.add(end);
+    return end;
+  }, []);
+  /** 掲げた皿のまわりの光（掲げ終わったら消す。残すと、立ち去ったあとも星が島に浮いている） */
+  const glow = useRef<Fx4 | null>(null);
 
   const give = async (foods: Record<string, number>, line: string, art?: string) => {
     tell(line, { art, ms: 3600 });
@@ -272,9 +311,11 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       emit({ id: "plate" });
       const face = faceRef.current.find((f) => f.no === j.no);
       const art = face && face.kind !== "empty" ? dishPic4(face.dish) : null;
+      const show = hush();
       const x = await st.collect(j.no);
-      if (x) await serve(j.no, x, art);
+      if (x) await serve(j.no, x, art, show);
       else {
+        show();
         /* 受け取れなかった（電波が切れた）: 皿は台に残り、体が肩を落とす。わけは上の1行 */
         r?.hop();
         const m = stage.body("down", { ms: 700 });
@@ -283,32 +324,48 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     },
     async sweep(j) {
       stage.face(stoveAt(j.no));
+      /* 肩を落としたまま（片づけは、掲げない）。炭の皿が手元へ来て、見つめる → 崩れる */
+      const show = hush();
+      const sad = stage.body("down", { ms: Infinity });
       const x = await st.collect(j.no);
-      if (!x) return;
+      if (!x) {
+        await wait(400);
+        sad.stop();
+        return show();
+      }
       emit({ id: "clear" });
-      await flyArt4(stage, CHAR, shelfAt(j.no), hands, { h: 26, s: 0.36 });
-      const hold = stage.body("lift", { hold: "plate", art: CHAR, ms: 620 });
-      await Promise.race([hold.done, wait(430)]);
-      hold.stop();
+      await flyArt4(stage, CHAR, shelfAt(j.no), lap, { h: 24, s: 0.36, up: 20, meet: true });
+      const still = !stage.me().walking;
+      const look = still ? stage.body("down", { hold: "plate", art: CHAR, ms: Infinity }) : null;
+      if (look) await Promise.race([look.done, wait(GAZE_MS)]);
+      look?.drop();
       emit({ id: "crumble" });
-      crumble4(stage, hands());
-      const sad = stage.body("down", { ms: x.back ? 800 : 1100 });
-      if (x.back) await Promise.all([sad.done, wait(420).then(() => give(x.back!, "宿の人が、材料をくれました", gameSize(NPCS.chef.art)?.src))]);
-      else await Promise.race([sad.done, wait(1100)]);
+      crumble4(stage, lap());
+      await wait(420);
+      if (x.back) await give(x.back, "宿の人が、材料をくれました", gameSize(NPCS.chef.art)?.src);
+      else await wait(520);
+      look?.stop();
+      show();
     },
   };
 
   /** 皿が弧で飛び、受けて掲げる。星が1つずつ */
-  const serve = async (no: number, x: Cooked4, art: string | null) => {
+  const serve = async (no: number, x: Cooked4, art: string | null, show: () => void) => {
     /* はじめて作れた皿は、見せ終わるまで場面にする（すぐに思い出の札が出て、1.5秒で皿が隠れていた） */
     if (x.first && setScene4("cook", true)) window.setTimeout(() => setScene4("cook", false), 3400);
     if (art) await flyArt4(stage, art, shelfAt(no), hands, { h: 30, s: 0.4 });
     const long = x.first;
     const back = long ? stage.shot({ at: () => ({ x: stage.me().x, y: stage.me().y - 44 }), zoom: 1.5, ms: 260 }) : null;
-    setGot({ n: ++n.current, name: dishName(x.dish), stars: x.star ?? 0, fresh: x.first, ms: long ? 2400 : 1700 });
+    const ms = long ? 2400 : 1700;
+    setGot({ n: ++n.current, name: dishName(x.dish), stars: x.star ?? 0, fresh: x.first, ms });
+    window.setTimeout(show, ms + 120);
     const m = stage.body("lift", { hold: "plate", art, ms: long ? 1900 : 1500 });
     burst4(stage, { x: stage.me().x, y: stage.me().y - 78 }, { n: long ? 14 : 7, color: 0xffe08a, r: long ? 56 : 36 });
-    if (long) twinkle4(stage, { x: stage.me().x, y: stage.me().y - 70 }, { w: 80, h: 60 });
+    if (long) {
+      /* 皿の左右で光らせる（上は、料理の名前と星に重なる） */
+      const g = (glow.current = twinkle4(stage, { x: stage.me().x, y: stage.me().y - 50 }, { w: 104, h: 44, gap: 24 }));
+      void m.done.then(() => g.off());
+    }
     await Promise.race([m.done, wait(long ? 1900 : 700)]);
     back?.(320);
     if (x.treat) {
@@ -325,6 +382,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     return () => {
       gone.current = true;
       setScene4("cook", false);
+      glow.current?.off();
+      for (const end of [...shows.current]) end();
     };
   }, []);
   const run = useCallback(async () => {
@@ -553,8 +612,8 @@ function Bubbles({
 }) {
   const rankOf = (f: StoveFace4) => (f.no === hot?.no ? 9 : f.kind === "cook" && f.live ? 8 : f.kind === "ready" || f.kind === "burnt" ? 3 : f.kind === "cook" ? 2 : 1);
   /** 泡の置き場。重なる泡は、後まわしの泡をずらす（合図の出ている泡は動かさない） */
-  const spots = useRef<Record<number, P4 & { dx: number; dy: number }>>({});
-  const at = (no: number) => (spots.current[no] ??= { ...stoveAt(no), dx: 0, dy: 0 });
+  const spots = useRef<Record<number, P4 & { dx: number; dy: number; under: boolean }>>({});
+  const at = (no: number) => (spots.current[no] ??= { ...stoveAt(no), dx: 0, dy: 0, under: false });
   /**
    * 火の合図が出ているあいだは、火の泡だけにする（受け取る・片づける・空きは、待っていても無くならない）。印が4つ並ぶと、
    * どれを急ぐのか分からなかった。煮えている台の時計は、見えている台だけ残す
@@ -566,7 +625,8 @@ function Bubbles({
   /** 前に立っている台（この台の泡だけ大きくする。隣の台の泡が、主人公の手元に被らない） */
   const [front, setFront] = useState(0);
   const frontRef = useRef(0);
-  const watch = !!front && !away && faces.some((f) => f.no === front && f.kind !== "empty");
+  /* 皿を受け取ると台は空くが、掲げ終わるまでは続ける（通りかかった住人が、掲げた皿の前に濃く出ていた） */
+  const watch = !!front && !away && (quiet || faces.some((f) => f.no === front && f.kind !== "empty"));
   useEffect(() => {
     atStove4(watch);
     return () => atStove4(false);
@@ -596,7 +656,7 @@ function Bubbles({
       /* 主人公の顔には重ねない（横にしたスマホは、上のふちが顔の高さに来る） */
       const head = stage.toScreen({ x: m.x, y: m.y - 44 });
       const kept: { x: number; y: number; r: number }[] = [{ x: head.x, y: head.y, r: 15 * stage.scale() }];
-      for (const x of live.current.faces.filter((y) => !live.current.hush(y)).sort((a, b) => live.current.rankOf(b) - live.current.rankOf(a))) {
+      for (const x of live.current.faces.filter((y) => !live.current.hush(y)).sort((a, b) => live.current.rankOf(b) - live.current.rankOf(a) || Number(b.no === frontRef.current) - Number(a.no === frontRef.current))) {
         const s = stoveAt(x.no);
         const p = at(x.no);
         let best: { dx: number; dy: number; x: number; y: number; r: number; hit: number } | null = null;
@@ -611,7 +671,9 @@ function Bubbles({
           if (!best || hit < best.hit) best = { dx: ox * k, dy: oy * k, x: px, y: py, r, hit };
           if (hit <= 0) break;
         }
-        if (best) {
+        /* どこへずらしても重なる空きの泡は、出さない（同じ「料理する」が2つ重なり、押したほうと別の台へ歩いた。台そのものは押せる） */
+        p.under = x.kind === "empty" && x.no !== frontRef.current && !!best && best.hit > 6;
+        if (best && !p.under) {
           kept.push(best);
           p.dx = best.dx;
           p.dy = best.dy;
@@ -651,7 +713,7 @@ function Bubbles({
               if (pick === f.no || (pick !== null && f.kind === "empty") || (quiet && !live1) || hush(f)) return { off: true };
               const gold = goldAt.current[f.no];
               if (gold && performance.now() - gold < GOLD_MS) return { ring: 1, color: GOLD };
-              if (f.kind === "empty") return {};
+              if (f.kind === "empty") return { off: at(f.no).under };
               const p = peek(f.no);
               if (live1 && p.left >= 0) {
                 const h = heat4(p.left);
@@ -664,7 +726,7 @@ function Bubbles({
           />
         );
       })}
-      {faces.map((f) => (f.kind === "cook" && !f.live ? null : <Touch key={f.no} stage={stage} no={f.no} press={press} />))}
+      <Floor4>{faces.map((f) => (f.kind === "cook" && !f.live ? null : <Touch key={f.no} stage={stage} no={f.no} press={press} />))}</Floor4>
     </>
   );
 }
@@ -700,7 +762,22 @@ function Over({ stage, name, children }: { stage: Stage4; name: string; children
     const m = stage.me();
     const s = stage.toScreen({ x: m.x, y: m.y - 104 });
     const w = stage.size().w;
-    if (el.current) el.current.style.transform = `translate3d(${Math.max(172, Math.min(w - 172, s.x)).toFixed(1)}px, ${Math.max(stage.safe().y0, 124, s.y).toFixed(1)}px, 0)`;
+    const y0 = Math.max(stage.safe().y0, 124);
+    let x = Math.max(172, Math.min(w - 172, s.x));
+    let y = Math.max(y0, s.y);
+    /* 横にしたスマホは、頭の上に名前の入る高さが無い。掲げた皿と顔に重ねず、体の横に出す */
+    if (s.y < y0) {
+      const side = 26 * stage.scale();
+      /* 名前の字の幅の半分（箱の幅で決めると、画面のまん中に立つといつも入らず、皿の上に戻っていた） */
+      const half = (el.current?.querySelector<HTMLElement>(".wd-name-1 > b")?.offsetWidth ?? 336) / 2;
+      const right = s.x + side + half * 2 <= w - 6;
+      const over = right ? s.x + side + half : s.x - side - half;
+      if (over - half >= 6) {
+        x = over;
+        y = Math.max(y0, stage.toScreen({ x: m.x, y: m.y - 40 }).y);
+      }
+    }
+    if (el.current) el.current.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
   });
   return (
     <div ref={el} className="ck-over" style={{ "--ck-name": `${Math.min(27, Math.floor(336 / [...name].length))}px` } as React.CSSProperties}>

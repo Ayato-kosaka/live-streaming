@@ -371,7 +371,8 @@ export function shadeView(
     i,
     n: x.n,
     size: Math.min(3, Math.max(1, tall + drift)),
-    form: alike > 1 ? form : "any",
+    /* 撮れる名所が1つだけなら、形を隠しても何も守れない（どの影もその名所）。その形で見せる */
+    form: alike > 1 || pool.length === 1 ? form : "any",
     kira: rare === "rare" ? 2 : rare === "uncommon" && kr < 0.5 ? 1 : 0,
     x: Math.round((bx + (xr * 2 - 1) * BERTH_DX) * 1000) / 1000,
     y: Math.round(Math.min(1, Math.max(0,

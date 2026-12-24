@@ -65,6 +65,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
+import { coveredIn, PRESS_PLACES, PRESS_SIZES } from "./game_covered.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
 import { offline, relayChars, relayTally, standInTally, RELAY_ORIGIN, STAND_INS } from "./route.mjs";
 
@@ -820,6 +821,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
+ * | `presses` | 6つの画面の広さで、塔・屋台の裏・台所・広場に立ち、見えているボタンが何かに覆われていないか（`game_covered.mjs`） |
  * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
  * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
@@ -848,6 +850,8 @@ export const SCENES = [
    */
   { id: "cover", label: "トップページの表紙（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover"]] },
   { id: "cover-chapter", label: "章の島の面（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover", "/island/balkans.html"]] },
+  /* 店の絵を押す見えない広さが、塔の前で決めるボタンを覆い、「展望の塔にのぼる」で飲食店に入っていた（2026-12-24 の審査） */
+  { id: "presses", label: "見えているボタンが、店・コンロの押せる広さに覆われていないか", states: ["cook"], do: [["presses"], ["near", "tower"], ["wait", 800], ["shot"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -1903,6 +1907,37 @@ async function op(t, [name0, ...args]) {
         const scale = (t.baseS || (await look(page)).where?.s || 2) * (Number(args[1]) || 1);
         await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, p[0], p[1], scale]);
         t.notes.at = `${args[0]} (${p[0]}, ${p[1]})`;
+        return;
+      }
+      case "presses": {
+        /* 立つ所 × 画面の広さ。見えているボタンが、店・匂い・コンロの見えない広さや、ほかの部品に覆われていないか */
+        const size = page.viewportSize();
+        const bad = [];
+        const shops = new Set();
+        try {
+          for (const [w, h] of PRESS_SIZES) {
+            await page.setViewportSize({ width: w, height: h });
+            await sleep(500);
+            for (const [name, [x, y], spot] of PRESS_PLACES) {
+              await page.evaluate(([H, at, px, py]) => {
+                const g = window[H];
+                g.near(at ?? "square");
+                if (!at) g.peek(px, py, g.where().s);
+              }, [HOOK, spot ?? null, x, y]);
+              await sleep(900);
+              const r = await page.evaluate(coveredIn);
+              if (r.seen.length < 4) bad.push(`${w}×${h} ${name}: 見えているボタンが ${r.seen.length} つしか無い`);
+              for (const b of r.bad) bad.push(`${w}×${h} ${name}: ${b}`);
+              for (const e of await page.$$eval(".wd-floor > button", (a) => a.map((b) => b.className))) shops.add(e);
+            }
+          }
+        } finally {
+          if (size) await page.setViewportSize(size);
+        }
+        t.notes.presses = { bad, floor: [...shops] };
+        /* 見えない広さが1つも無い島では、覆うものが無いので、見たことにならない */
+        if (!shops.has("ge-shop") || !shops.has("ck-touch")) throw new Missing(`店か台の押せる広さが、1度も画に入らない（${[...shops].join("・") || "無し"}）`);
+        if (bad.length) throw new Error(`覆われているボタンが ${bad.length} つ: ${bad.slice(0, 4).join(" / ")}`);
         return;
       }
       case "reroute":
@@ -3022,7 +3057,7 @@ export function dailyAim(me, task, spots, where) {
     飲食店は「入る」と「席にもどる」（店の名前は、店先の看板が出す）。「◯◯に入る」のほかの施設は通さない） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
-  cook: /^(宿の台所で料理する|料理を受け取る|片づける)$/,
+  cook: /^(宿の台所のコンロで料理する|料理を受け取る|片づける)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
   dine: /^(入る|席にもどる)$/,
   photo: /^展望の塔にのぼる$/,

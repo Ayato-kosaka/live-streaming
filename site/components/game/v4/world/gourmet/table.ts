@@ -32,22 +32,37 @@ export const AIR4 = {
 /** 窓に浮かぶ料理の影の形 */
 export type Shape4 = "pie" | "wrap" | "bowl" | "sticks" | "bread" | "sweets" | "rolls";
 
-/** 料理 → 影の形・匂いの帯の色・店先のひとこと（**在庫の `intro`・`memory` の字のまま**。自己テストが突き合わせる） */
-export const DISH4: Readonly<Record<string, { shape: Shape4; color: number; call: string }>> = {
-  sufllaqe: { shape: "wrap", color: 0xffab57, call: "どれもポテト入りで大きい" },
-  byrek: { shape: "pie", color: 0xffc061, call: "薄い生地を重ねて焼くパイ" },
-  qofte: { shape: "bowl", color: 0xff9d5c, call: "牛肉のミートボールのスープ" },
-  kebapi: { shape: "sticks", color: 0xff8f4d, call: "炭火で焼いた料理" },
-  tavche: { shape: "bowl", color: 0xff8a52, call: "北マケドニアの豆の料理" },
-  doner: { shape: "wrap", color: 0xffa04a, call: "旧市街でいちばん安いと言われる店" },
-  bakery: { shape: "bread", color: 0xffcf7d, call: "祝日でも開いていたパン屋" },
-  "leca-chorba": { shape: "bowl", color: 0xffb35c, call: "パン込みで300円のスープ" },
-  sarmale: { shape: "rolls", color: 0xe9b45c, call: "ルーマニアのロールキャベツ" },
-  banitsa: { shape: "pie", color: 0xffcb6b, call: "ブルガリアの朝の定番" },
-  mekitsa: { shape: "sweets", color: 0xffc46e, call: "蜂蜜ナッツの揚げパン" },
-  papanasi: { shape: "sweets", color: 0xf7a3c4, call: "黒いジャムのパパナシ2個" },
-  musaka: { shape: "pie", color: 0xff9b66, call: "念願のムサカ" },
+/** 料理 → 影の形・匂いの帯の色・店先のひとこと（`more` は、同じ料理の店に続けて来たときの、もう1つ。**在庫の `intro`・`memory` の字のまま**。自己テストが突き合わせる） */
+export const DISH4: Readonly<Record<string, { shape: Shape4; color: number; call: string; more: string }>> = {
+  sufllaqe: { shape: "wrap", color: 0xffab57, call: "どれもポテト入りで大きい", more: "ビッグマックを100点とすると115点" },
+  byrek: { shape: "pie", color: 0xffc061, call: "薄い生地を重ねて焼くパイ", more: "公園で食べたほうれん草のパイ" },
+  qofte: { shape: "bowl", color: 0xff9d5c, call: "牛肉のミートボールのスープ", more: "歩いて1分の大衆食堂" },
+  kebapi: { shape: "sticks", color: 0xff8f4d, call: "炭火で焼いた料理", more: "バーベキューのソーセージのよう" },
+  tavche: { shape: "bowl", color: 0xff8a52, call: "北マケドニアの豆の料理", more: "土鍋に入れて焼き、そのまま出てくる" },
+  doner: { shape: "wrap", color: 0xffa04a, call: "旧市街でいちばん安いと言われる店", more: "外側から薄くそいで出すトルコの料理" },
+  bakery: { shape: "bread", color: 0xffcf7d, call: "祝日でも開いていたパン屋", more: "小麦のおいしいパン" },
+  "leca-chorba": { shape: "bowl", color: 0xffb35c, call: "パン込みで300円のスープ", more: "レンズ豆を主役に煮たスープ" },
+  sarmale: { shape: "rolls", color: 0xe9b45c, call: "ルーマニアのロールキャベツ", more: "挽き肉と米を包んで煮込む" },
+  banitsa: { shape: "pie", color: 0xffcb6b, call: "ブルガリアの朝の定番", more: "白チーズと卵を挟んで焼く" },
+  mekitsa: { shape: "sweets", color: 0xffc46e, call: "蜂蜜ナッツの揚げパン", more: "ヨーグルト入りの生地を揚げた、膨らんだ揚げパン" },
+  papanasi: { shape: "sweets", color: 0xf7a3c4, call: "黒いジャムのパパナシ2個", more: "ジャムとサワークリームをかける" },
+  musaka: { shape: "pie", color: 0xff9b66, call: "念願のムサカ", more: "ヨーグルトと卵のソースをのせて焼く" },
 };
+
+const told = new Map<string, string[]>();
+/**
+ * 店先のひとこと。同じ料理の、次の席では言葉を替える（はじめの2軒が、同じ料理・同じひとことだった）
+ * @param dish 料理
+ * @param key 席の字（`store.ts` の `key`）
+ */
+export function callOf4(dish: string, key: string): string {
+  const d = DISH4[dish];
+  if (!d) return "";
+  const keys = told.get(dish) ?? [];
+  if (!keys.includes(key)) told.set(dish, [...keys, key]);
+  const i = keys.includes(key) ? keys.indexOf(key) : keys.length;
+  return i % 2 ? d.more : d.call;
+}
 
 type Box = { x: number; y: number; w: number; h: number };
 /** 店の絵の、足元のまん中から測った寸法 */
@@ -122,5 +137,5 @@ export const footOf4 = (at: string, foot: readonly [number, number]): { at: read
   return at.startsWith("cart:") ? { at: foot, w: l.w, d: 30 } : { at: foot, w: l.w > 120 ? l.w * 0.5 : l.w, d: 38 };
 };
 
-/** 席の寸法（扉の前の立つ所から測る）。`me` 主人公・`table` 机・`plate` 皿の幅・`desk` 机の背・`front` 画に入れる手前のふち・`h` 画に入れる背 */
-export const SEAT4 = { w: 134, h: 116, front: 16, me: -30, table: 27, plate: 42, desk: 44 } as const;
+/** 席の寸法（扉の前の立つ所から測る）。`me` 主人公・`table` 机・`plate` 皿の幅・`desk` 机の背・`front` 画に入れる手前のふち・`h` 画に入れる背・`up` `down` 木札を重ねない、足元から上と下（`fit.ts`） */
+export const SEAT4 = { w: 134, h: 116, front: 16, up: 68, down: 10, me: -30, table: 27, plate: 34, desk: 44 } as const;

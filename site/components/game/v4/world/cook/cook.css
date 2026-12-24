@@ -2,7 +2,7 @@
  * **コンロの前の、部品に無い4つだけ。** 台を押せる広さ・材料の丸・頭の上の名前・「火を見る」のボタン（VU-96）
  */
 
-.wd4 .ck-touch { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; }
+.ck-touch { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; }
 
 /* 選んだ料理の材料。選び口のすぐ上に、絵と数だけ（板は敷かない） */
 .ck-need {
@@ -28,6 +28,9 @@
 .ck-need b { font-size: 14px; font-weight: 900; }
 .ck-need > [data-short] { background: #ffe3da; color: #b3261e; }
 .ck-need > [data-short] img { filter: grayscale(0.85); opacity: 0.7; }
+
+/* 選んでいるあいだは、案内鳥の話も引っ込める（主人公の顔・コンロ・材料に重なっていた。閉じたら続きが出る） */
+.gi-frame:has(.wd-pick, .ck-need) .st4-tip { visibility: hidden; }
 
 /* できた皿の名前と星。主人公の頭の上について動く */
 .ck-over { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; }

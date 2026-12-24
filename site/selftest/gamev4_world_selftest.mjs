@@ -11,6 +11,8 @@
  *  4. motion 体の動き14種が、数として読め（NaN が無い）、終わりでいつもの姿に戻り、互いにちがう姿になる
  *  4b. pose  「遊びの姿」の絵の並び・寸法が、焼く道具（`posebake.mjs`）・絵・画面の表で同じ。どの姿も、どれかの動きから使う
  *  5. wired  島の画面が、板を開く口・決めるボタン・知らせ・帯の1行を、この表と並びに通している
+ *  5b. lean   歩きながら店へ画を寄せても、主人公の体が、いつも画面の左右の内に在る（4つの広さ × 店が左右どちらに在るか）
+ *  5c. burnt  焦げた皿の片づけは「掲げる」を通らない。手に物を持つあいだ、物陰の写しを体に重ねない
  *  6. route  行き方の一覧が、どの店が開いているかを言わない
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -43,6 +45,10 @@ const FILES = {
   isle: join(V4, "Isle4.tsx"),
   route: join(V4, "screens", "Route4.tsx"),
   world: join(W, "World4.tsx"),
+  core: join(W, "core.ts"),
+  gear: join(W, "gear.ts"),
+  cook: join(W, "cook", "Layer.tsx"),
+  scene: join(V4, "..", "scene.ts"),
 };
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, read(p)]));
 
@@ -60,9 +66,26 @@ const BREAKS = [
   ["pose", "pose", "pose", '"hmm", "yum"] as const', '"yum", "hmm"] as const'],
   ["orphan", "pose", "pose", 'return of("hmm")', 'return of("sit")'],
   ["board", "wired", "isle", "const play = playOf4(id);", "const play = null as ReturnType<typeof playOf4>;"],
-  ["say", "wired", "isle", "if (worldNow4().scene) return void", "if (false) return void"],
+  ["say", "wired", "isle", "if (worldNow4().scene || worldNow4().show) return void", "if (false) return void"],
+  /* できた皿を掲げているあいだに、「コイン +25」の札が料理の名前と星に重なる */
+  ["show", "wired", "isle", "holdGain(hudHidden || world.show)", "holdGain(hudHidden)"],
+  /* 塔の前で横へ寄せすぎて、主人公が画面の外に出る */
+  ["lean", "lean", "core", "lean.x = clamp(lean.x, ...keep(near));", ""],
+  ["glad", "burnt", "cook", 'const sad = stage.body("down", { ms: Infinity });', 'const sad = stage.body("lift", { hold: "plate", art: CHAR, ms: 900 });'],
+  ["ghost", "burnt", "scene", "avatar.visible && !core?.laden() && hiddenBehind()", "avatar.visible && hiddenBehind()"],
   ["seats", "route", "route", "e.name", "e.name + 空き"],
 ];
+
+/** 描かない pixi（カメラの寄せの数だけを読む） */
+const PIXI = (() => {
+  class Box {
+    addChild(x) {
+      return x;
+    }
+    destroy() {}
+  }
+  return { Container: Box, Graphics: Box, Sprite: Box, Texture: { EMPTY: {} } };
+})();
 
 /** TS を1枚ずつ JS にして読む（中の相対の読み込みは、同じ箱の中だけたどる。画面の部品は空にする） */
 function load(src, name) {
@@ -73,6 +96,7 @@ function load(src, name) {
     const m = { exports: {} };
     cache.set(file, m);
     new Function("module", "exports", "require", js)(m, m.exports, (q) => {
+      if (q === "pixi.js") return PIXI;
       if (!q.startsWith(".")) return {};
       const key = Object.keys(FILES).find((k) => [`${resolve(dirname(file), q)}.ts`, `${resolve(dirname(file), q)}.tsx`].includes(FILES[k]));
       /* 遊びの箱（`gourmet`・`cook`・`photo`）は、名前と `ready` だけの見本にする（中身は、その遊びの検査が見る） */
@@ -244,13 +268,49 @@ const LEGS = {
       has("const play = playOf4(id);", "板を開く口が、島の中へ来た遊びを通らない（板が開いてしまう）") ??
       has("goPlay.current(PLACE_OF4[play.id])", "板の代わりに、場所への道を出さない") ??
       has("play.act(id, v)?.run()", "遊びの点を押しても、その遊びが受けない") ??
-      has("if (worldNow4().scene) return void", "場面のあいだに、帯の1行が出る") ??
+      has("if (worldNow4().scene || worldNow4().show) return void", "場面・見せ場のあいだに、帯の1行が出る") ??
+      has("holdGain(hudHidden || world.show)", "皿を掲げているあいだに、知らせが出る") ??
+      has("!!world.scene || world.show)", "皿を掲げているあいだに、コインの +N が出る") ??
       has("setHush(hush4())", "台所の点が、遊びの点と二重に在る") ??
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??
       has("const hudHidden = !!talk || held || !!world.scene ||", "場面のあいだに、手に入れた知らせが出る") ??
       has("away={front.away}", "会話や板が前に来ても、遊びが止まらない") ??
       (/badge/.test(isle) ? "店の扉の上に、料理の写真の吹き出しがまだ在る（VU-95）" : null)
     );
+  },
+  lean(src) {
+    const { makeCore4 } = load(src, "core");
+    const fig = { w: 56, h: 96 };
+    /* [画面の幅, 背, 近景の倍率]。塔の扉の前（3550,1571）に立ち、匂いの出ている店が左右に在る */
+    for (const [W, H, s] of [[360, 640, 1.62], [390, 664, 1.62], [844, 390, 1.4], [1280, 720, 1.62]])
+      for (const off of [-240, -160, 160, 240]) {
+        const me = { x: 3550, y: 1571, dir: "front", left: false, walking: false, target: null };
+        const near = { x0: me.x - W / s / 2, y0: me.y - H / s / 2, w: W / s, h: H / s };
+        const box = new PIXI.Container();
+        const el = { dataset: {} };
+        const core = makeCore4({ under: box, things: box, over: box, avatar: box, body: box, held: {}, posed: () => false, me, rect: () => ({ ...near, s }), size: () => ({ w: W, h: H }), world: { w: 5000, h: 4000 }, near: () => s, free: () => true, busy: () => false, lite: () => false, calm: () => false, insets: () => [100, 0, 160], plan: () => [], goTo() {}, halt() {}, face() {}, figure: () => fig, load: async () => null, el, canvas: el, walkSpeed: 100 });
+        core.open().lean({ x: me.x + off, top: me.y - 330, w: 170 });
+        let moved = 0;
+        for (let i = 0; i < 180; i++) {
+          const v = core.view(near, i * 16);
+          core.frame(1 / 60, i * 16);
+          moved = Math.max(moved, Math.abs(v.x0 - near.x0) + Math.abs(v.y0 - near.y0));
+          const [l, r] = [(me.x - fig.w / 2 - v.x0) * s, (me.x + fig.w / 2 - v.x0) * s];
+          if (l < 0 || r > W) return `${W}×${H}・店が ${off}: 主人公の体が画面の外（${Math.round(l)}〜${Math.round(r)}）`;
+        }
+        if (moved < 1) return `${W}×${H}・店が ${off}: 画が寄らないので、見たことにならない`;
+      }
+    return null;
+  },
+  burnt(src) {
+    const s = src.cook.replace(/\/\*[\s\S]*?\*\//g, "");
+    const from = s.indexOf("async sweep(j)");
+    const body = s.slice(from, s.indexOf("const serve", from));
+    if (from < 0 || !body.includes("crumble4(")) return "焦げた皿の片づけが読めない";
+    const poses = [...body.matchAll(/stage\.body\("(\w+)"/g)].map((m) => m[1]);
+    if (!poses.length || poses.some((x) => x !== "down")) return `焦げた皿の片づけで、肩を落とす以外の姿になる（${poses.join("・")}）`;
+    if (!src.scene.includes("!core?.laden() && hiddenBehind()")) return "手に物を持つあいだも、物陰の写しが体に重なり、手元の皿を隠す";
+    return null;
   },
   route(src) {
     const s = src.route.replace(/\/\*[\s\S]*?\*\//g, "");

@@ -73,7 +73,7 @@ const CONTROLS = [
   ["nopet", "pet", "walk4.ts", "    pet: w.pet && ok.pet(w.pet) ? w.pet : null,", "    pet: null,"],
   ["walkdist", "pet", "Isle4.tsx", "  /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */", '  const walked = () => void api.act({ type: "pet.walk", d: 1 });'],
   ["firstshow", "purse", "money4.ts", "  if (!was) return null;", "  if (!was) was = { coins: 0, jewels: 0 };"],
-  ["nohold", "purse", "Isle4.tsx", "usePurse4(view, !!sheet || !!talk || !!world.scene)", "usePurse4(view, false)"],
+  ["nohold", "purse", "Isle4.tsx", "usePurse4(view, !!sheet || !!talk || !!world.scene || world.show)", "usePurse4(view, false)"],
   ["coinfirst", "purse", "purse4.tsx",
     '          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
     '          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
@@ -216,7 +216,7 @@ function purseLeg(src, { money }) {
   const j = band.indexOf('kind="jewel"');
   const c = band.indexOf('kind="coin"', band.indexOf("export function PurseBand4"));
   return first(
-    has(isle, "usePurse4(view, !!sheet || !!talk || !!world.scene)", "板が開いている・話しているあいだに +N を貯めない"),
+    has(isle, "usePurse4(view, !!sheet || !!talk || !!world.scene || world.show)", "板が開いている・話しているあいだに +N を貯めない"),
     has(isle, "<PurseBand4 purse={purse} />", "Ver.4 の島が +N を描かない"),
     j < 0 || c < 0 || j > c ? "並びがジュエル、コインでない（G-152）" : null,
     has(band, 'role="status" aria-live="polite"', "+N の読み上げの場所が無い"),

@@ -375,15 +375,16 @@ export function burst4(stage: Stage4, at: P4, o: { n?: number; color?: number; r
   return { off };
 }
 
-/** きらめき（まわりで順に光る。きらめく影・珍しい店） */
-export function twinkle4(stage: Stage4, at: P4, o: { w: number; h: number; n?: number; color?: number }): Fx4 {
+/** きらめき（まわりで順に光る。きらめく影・珍しい店）。`gap` は、まん中から左右へ空ける幅（顔や皿の上で光らせない） */
+export function twinkle4(stage: Stage4, at: P4, o: { w: number; h: number; n?: number; color?: number; gap?: number }): Fx4 {
   const n = stage.lite() ? 3 : (o.n ?? 6);
   const box = new Container();
   box.position.set(at.x, at.y);
   const drop = stage.put(box, "over");
   const list = Array.from({ length: n }, (_, i) => {
     const g = star(new Graphics(), 8, o.color ?? 0xffe27a);
-    g.position.set(Math.sin(i * 2.4) * o.w * 0.5, -o.h * (0.15 + 0.8 * ((i * 0.618) % 1)));
+    const [side, gap] = [Math.sin(i * 2.4), o.gap ?? 0];
+    g.position.set(side * (o.w * 0.5 - gap) + (side < 0 ? -gap : gap), -o.h * (0.15 + 0.8 * ((i * 0.618) % 1)));
     box.addChild(g);
     return g;
   });

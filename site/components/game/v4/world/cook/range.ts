@@ -208,22 +208,24 @@ export type Range4 = ReturnType<typeof makeRange4>;
 
 /**
  * 絵が弧を描いて飛ぶ（皿が手に渡る・材料が渡される）。動きを減らす設定では、着く先にふわっと出る
- * @param o `h` 島での大きさ・`s` 秒・`up` 弧の高さ・`wait` 遅れて出る秒
+ * @param o `h` 島での大きさ・`s` 秒・`up` 弧の高さ・`wait` 遅れて出る秒・`meet` 着いた所に1コマだけ残す（手の物に替わる継ぎ目で、皿が1コマ消える）
  * @return 着いたら解ける
  */
-export function flyArt4(stage: Stage4, url: string, a: P4, b: () => P4, o: { h?: number; s?: number; up?: number; wait?: number } = {}): Promise<void> {
-  const { h = 26, s: T = 0.42, up = 54, wait = 0 } = o;
+export function flyArt4(stage: Stage4, url: string, a: P4, b: () => P4, o: { h?: number; s?: number; up?: number; wait?: number; meet?: boolean } = {}): Promise<void> {
+  const { h = 26, s: T = 0.42, up = 54, wait = 0, meet = false } = o;
   return new Promise((ok) => {
     const s = new Sprite(Texture.EMPTY);
     s.anchor.set(0.5);
     s.visible = false;
     let t = -wait;
     let over = false;
+    let came = false;
     const drop = stage.put(s, "over");
     void stage.tex(url, h).then((x) => !over && put(s, x, h));
     const stop = stage.tick((dt, _n, _l, calm) => {
       t += dt;
       if (t < 0) return;
+      if (came) return end();
       const p = Math.min(1, t / T);
       const e = calm ? 1 : p * (2 - p);
       const to = b();
@@ -231,7 +233,10 @@ export function flyArt4(stage: Stage4, url: string, a: P4, b: () => P4, o: { h?:
       s.alpha = calm ? p : 1;
       s.position.set(a.x + (to.x - a.x) * e, a.y + (to.y - a.y) * e - (calm ? 0 : Math.sin(p * Math.PI) * up));
       s.rotation = calm ? 0 : Math.sin(p * Math.PI) * 0.25 * Math.sign(to.x - a.x || 1);
-      if (p >= 1) end();
+      if (p < 1) return;
+      if (!meet) return end();
+      came = true;
+      ok();
     });
     function end() {
       if (over) return;
@@ -245,7 +250,7 @@ export function flyArt4(stage: Stage4, url: string, a: P4, b: () => P4, o: { h?:
   });
 }
 
-/** 炭が崩れる（黒い粒が、手元から下へこぼれる） */
+/** 炭が崩れる（黒い粒が、手元から下へこぼれる。上へは跳ねさせない: 跳ねると、見つめている顔に掛かる） */
 export function crumble4(stage: Stage4, at: P4): void {
   const g = new Container();
   g.position.set(at.x, at.y);
@@ -256,7 +261,7 @@ export function crumble4(stage: Stage4, at: P4): void {
     b.poly([-r, -r * 0.6, r * 0.3, -r, r, r * 0.2, -r * 0.2, r]).fill(i % 5 === 0 ? 0xff6a2a : 0x2a2428);
     b.position.set(((i % 7) - 3) * 3, (i % 3) * -2.5);
     g.addChild(b);
-    return { b, vx: (((i * 37) % 11) - 5) * 7, vy: -26 - ((i * 53) % 9) * 5, r: ((i * 29) % 7) - 3 };
+    return { b, vx: (((i * 37) % 11) - 5) * 4, vy: ((i * 53) % 9) * 5 - 14, r: ((i * 29) % 7) - 3 };
   });
   const drop = stage.put(g, "over");
   let t = 0;

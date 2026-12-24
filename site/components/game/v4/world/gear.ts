@@ -11,17 +11,24 @@ const HAND = 0xffd9b8;
 
 const fist = (g: Graphics, x: number, y: number, r = 4) => g.circle(x, y, r).fill(HAND).stroke({ color: INK, width: 1.4 });
 
-/** 載せる絵の置き場（握る所から）と背 */
-export const LOAD4: Readonly<Record<Hold4, { x: number; y: number; h: number } | null>> = {
+/** 載せる絵の置き場（握る所から）と背。`w` は幅の上限（皿は、両手のあいだに渡る幅にそろえる） */
+export const LOAD4: Readonly<Record<Hold4, { x: number; y: number; h: number; w?: number } | null>> = {
   pan: { x: 21, y: -4, h: 15 },
   turner: { x: 25, y: -5, h: 13 },
   camera: null,
-  plate: { x: 0, y: -3, h: 24 },
+  plate: { x: 0, y: 1.5, h: 32, w: 38 },
   broom: null,
 };
 
-/** @param bare 手を描かない（姿の絵に、手が描いてある） */
-export function drawGear(g: Graphics, k: Hold4, bare = false): void {
+/** 肩を落とした手（両手を体の前に下げる）に渡る皿の幅 */
+export const LOW_PLATE = 25;
+
+/**
+ * @param bare 手を描かない（姿の絵に、手が描いてある）
+ * @param laden 載せる絵が在る。料理の絵は皿ごと描いてあるので、`plate` の空の皿は描かない（描くと、皿の下にもう1枚の皿が見えた）
+ * @param reach 皿を持つ両手の、まん中からの離れ
+ */
+export function drawGear(g: Graphics, k: Hold4, bare = false, laden = false, reach = 13.4): void {
   g.clear();
   const hand = (...a: [Graphics, number, number, number?]) => void (bare || fist(...a));
   switch (k) {
@@ -50,11 +57,13 @@ export function drawGear(g: Graphics, k: Hold4, bare = false): void {
       hand(g, 7.4, 7.4, 3.6);
       return;
     case "plate":
-      g.ellipse(0, 2.4, 17, 5.6).fill(0xd8cbb4).stroke({ color: INK, width: 1.4 });
-      g.ellipse(0, 0, 17, 5.4).fill(0xfffdf6).stroke({ color: INK, width: 1.5 });
-      g.ellipse(0, 0, 11.4, 3.2).fill(0xf0e7d6);
-      hand(g, -13.4, 3.6, 3.6);
-      hand(g, 13.4, 3.6, 3.6);
+      if (!laden) {
+        g.ellipse(0, 2.4, 17, 5.6).fill(0xd8cbb4).stroke({ color: INK, width: 1.4 });
+        g.ellipse(0, 0, 17, 5.4).fill(0xfffdf6).stroke({ color: INK, width: 1.5 });
+        g.ellipse(0, 0, 11.4, 3.2).fill(0xf0e7d6);
+      }
+      hand(g, -reach, laden ? -1.5 : 3.6, 3.6);
+      hand(g, reach, laden ? -1.5 : 3.6, 3.6);
       return;
     case "broom":
       g.roundRect(-2, -26, 4, 42, 2).fill(0xb97a3c).stroke({ color: INK, width: 1.4 });

@@ -56,7 +56,7 @@ const CONTROLS = [
   /* 塔のボタンの字だけを書き直す（行き方は「展望の塔」、島のボタンは「展望台にのぼる」と食い違っていた） */
   ["names-tower", "names", "signs4.ts", 'tower: `${name("tower")}にのぼる`,', 'tower: "展望台にのぼる",'],
   /* 行き先の表の名前だけを1字変える（施設の画面の見出し「宿の台所」と食い違う） */
-  ["names-kitchen", "names", "signs4.ts", 'kitchen: `${name("kitchen")}で料理する`,', 'kitchen: "コンロで料理する",'],
+  ["names-kitchen", "names", "signs4.ts", 'kitchen: `${name("kitchen")}のコンロで料理する`,', 'kitchen: "コンロで料理する",'],
   /* 島に名前の見えない「宿」の戸口を、行き方に戻す */
   ["names-hostel", "names", "signs4.ts", 'export const ROUTE_HIDE4: readonly PlaceId4[] = ["hostel"];', "export const ROUTE_HIDE4: readonly PlaceId4[] = [];"],
   /* 行き方の画面が、表を通さずに行き先を並べる */

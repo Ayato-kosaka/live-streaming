@@ -26,7 +26,7 @@ export type P4 = { x: number; y: number };
  * | `toss` | 振りかぶって、材料が手から `to` へ飛ぶ（`art`） | 0.7秒 |
  * | `swing` | 鍋・フライ返し・ほうきを振る（`hold`） | 0.9秒 |
  * | `lift` | 受けて、頭の上へ掲げる（`art`） | 1.4秒 |
- * | `down` | 肩を落とす | 1.4秒 |
+ * | `down` | 肩を落とす（`hold: "plate"` と `art` で、皿を手元で見つめる） | 1.4秒 |
  * | `aim` | カメラを構える（`to` へ向ける） | `stop()` まで |
  * | `sit` | 椅子に座る | `stand` か `stop()` まで |
  * | `eat` | 座ったまま、匙をひと口ずつ運ぶ | 1.24秒（2口） |
@@ -58,6 +58,8 @@ export type Moving4 = {
   stop: () => void;
   /** 向ける先を替える（`aim` の構えたまま追う） */
   to: (p: P4) => void;
+  /** 手の物だけを消す（体の動きは続ける。持っていた物が崩れた・飛んでいった） */
+  drop: () => void;
 };
 
 export type ShotOpt4 = {

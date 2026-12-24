@@ -82,7 +82,7 @@ const BREAKS = [
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
   ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
   ["gain", "gain", "notice", "const quiet = held || front.reading;", "const quiet = false;"],
-  ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);", ""],
+  ["nohold", "gain", "isle", "useEffect(() => holdGain(hudHidden || world.show), [hudHidden, world.show, holdGain]);", ""],
   ["walk", "folk", "scene", "const ok = (free || roomy(nx, ny, me.x, me.y)) && ", "const ok = true && "],
   ["home", "folk", "scene", "if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };", "return { x, y };"],
   ["farhud", "far", "css", '.gi-frame[data-v4]:not([data-view="near"]) .h4 {', '.gi-frame[data-v4][data-talk] .h4 {'],
@@ -159,7 +159,7 @@ function check(src, hud) {
     if (!n.includes("const [held, hold] = useState(false);")) return "知らせの部品に、祝いを待たせる口が無い";
     if (!n.includes("const quiet = held || front.reading;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
     if (!n.includes("return { push, celebrate, hold, node };")) return "知らせの部品が hold を返さない";
-    if (!isle.includes("useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);")) return "島の画面が、会話・全画面のあいだ祝いを待たせない";
+    if (!isle.includes("useEffect(() => holdGain(hudHidden || world.show), [hudHidden, world.show, holdGain]);")) return "島の画面が、会話・全画面のあいだ祝いを待たせない";
     return true;
   })();
 

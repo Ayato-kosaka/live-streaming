@@ -72,6 +72,8 @@ const CONTROLS = [
   ["band-stale", "band", FOLLOW, "if (!follow || !story.open.some((x) => x.chapter === follow))", "if (!follow)"],
   /* 一覧が始めた順に並ばない・印が付かない */
   ["choices-order", "choices", FOLLOW, ".sort((a, b) => order(a.st.chapter) - order(b.st.chapter) || a.i - b.i)", ".reverse()"],
+  /* 名所の布を2つ外したあと、同じ「名所を撮れるようにする」が2行並び、どれを進めるかを聞く */
+  ["choices-same", "choices", FOLLOW, "const key = `${c.act}\\n${hintOf(c) ?? \"\"}`;", "const key = c.id;"],
   ["choices-on", "choices", FOLLOW, "on: band?.chapter === st.chapter", "on: false"],
   /* 建物に入っても歩く手順を済ませない・済ませたあとに板を閉じる */
   ["entered-store", "entered", AIM, '  store: ["store"],\n', ""],
@@ -243,6 +245,9 @@ function check(m, text) {
     const c = m.followChoices(s, s.open[1]);
     ok("choices", c.map((x) => x.id).join(",") === "c4,recipe:olive-margherita,recipe:chicken-cream-stew", `一覧が ${c.map((x) => x.id).join(",")}（メインの章、買った順のはず）`);
     ok("choices", c.filter((x) => x.on).map((x) => x.id).join(",") === "recipe:olive-margherita", "いま帯に出している物語に印が付かない");
+    const row = (id, act, on = false) => ({ id, label: id, act, on });
+    const same = m.mergeSame4([row("a", "名所を撮れるようにする"), row("b", "名所を撮れるようにする", true), row("c", "名所を撮れるようにする"), row("d", "別の事")], (x) => (x.id === "c" ? "別の補足" : null));
+    ok("choices", same.map((x) => x.id).join(",") === "b,c,d", `同じ用事（字も補足も同じ）を1行にまとめない・いま帯に出している行を残さない（${same.map((x) => x.id).join(",")}）`);
     ok("choices", c[1]?.label === "レシピの物語 オリーブのマルゲリータ" && c[1]?.act === m.actOf({ chapter: "recipe:olive-margherita", step: "go:store", until: null }), `一覧の行が ${JSON.stringify(c[1])}`);
   }
 
@@ -329,6 +334,7 @@ function check(m, text) {
     const i = stripComments(text["Isle4.tsx"]);
     ok("wired", i.includes("const story = withLack(withFollow(view0?.story, follow), view0, now4(), seenAt);") && i.includes("const follow = useFollow();"), "島の画面が、追う物語を口の欄に足さない");
     const l = stripComments(text["Layer4.tsx"]);
+    ok("wired", l.includes("mergeSame4(followChoices(story, bandSt)"), "札を押して出す一覧に、同じ用事が2行並ぶ");
     ok("wired", l.includes('if (choices.length > 1) return open({ kind: "follow" })'), "帯を押しても、追う物語の一覧が出ない");
     ok("wired", l.includes("const entered = story && board !== null ? enteredGo(story, board) : null;"), "建物に入っても、歩く手順を送らない");
     ok("wired", l.includes("const ownSt = story && near && board === null && !shown ? ownReady(story) : null;"), "品がそろっても、品をそろえる手順を送らない");

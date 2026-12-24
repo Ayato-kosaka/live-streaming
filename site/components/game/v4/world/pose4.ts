@@ -19,6 +19,7 @@ const HAND: Partial<Record<PoseId4, { x: number; y: number; rot: number }>> = {
   cook0: { x: 13.5, y: -23, rot: 0.12 },
   cook1: { x: 13.5, y: -31, rot: -0.34 },
   lift: { x: 0.6, y: -64, rot: 0 },
+  sad: { x: -0.6, y: -13, rot: 0 },
 };
 
 /**

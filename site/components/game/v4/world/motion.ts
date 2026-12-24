@@ -139,7 +139,8 @@ export function poseOf(kind: Motion4, t0: number, o: { total: number; hold: Hold
       /* 受けるときは胸の前、掲げると頭の上。少し反る */
       p.gear = { x: 17 * (1 - up), y: -20 - 46 * up, rot: 0 };
       p.rot = 0.1 * dip * (1 - up);
-      p.mark = { k: "spark", v: o.calm ? 1 : Math.min(ramp(t, 0.44, 0.56), 1 - ramp(t, T - 0.2, T)) };
+      /* 皿を掲げるときは、頭の上に料理の名前と星が出る。開く光の線は出さない（星の字に重なっていた） */
+      if (o.hold !== "plate") p.mark = { k: "spark", v: o.calm ? 1 : Math.min(ramp(t, 0.44, 0.56), 1 - ramp(t, T - 0.2, T)) };
       return p;
     }
     case "down": {
@@ -149,6 +150,7 @@ export function poseOf(kind: Motion4, t0: number, o: { total: number; hold: Hold
       p.rot = 0.11 * on;
       p.y = 1.5 * on;
       p.mark = { k: "gloom", v: on };
+      if (o.hold) p.gear = { x: 5, y: -20, rot: 0 };
       return p;
     }
     case "aim": {

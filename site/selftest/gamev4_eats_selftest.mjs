@@ -116,8 +116,12 @@ const LEGS = {
     const flat = (s) => s.replace(/[。、\s]/g, "");
     const lost = Object.values(stock).filter((d) => !DISH4[d.id]).map((d) => d.id);
     need(!lost.length, `ひとことの無い料理: ${lost.join("・")}`);
-    const bad = Object.entries(DISH4).filter(([id, x]) => !flat(`${stock[id]?.intro}／${stock[id]?.memory}`).includes(flat(x.call))).map(([id, x]) => `${id}「${x.call}」`);
+    const bad = Object.entries(DISH4).flatMap(([id, x]) => [x.call, x.more].filter((w) => !w || !flat(`${stock[id]?.intro}／${stock[id]?.memory}`).includes(flat(w))).map((w) => `${id}「${w}」`));
     need(!bad.length, `在庫に無いひとこと: ${bad.join("・")}`);
+    /* 同じ料理の、次の席では言葉が替わる。同じ席では替わらない */
+    const { callOf4 } = L(join(V4, "world/gourmet/table.ts"));
+    const [a, b, again] = [callOf4("byrek", "s1:0:byrek"), callOf4("byrek", "s1:3:byrek"), callOf4("byrek", "s1:0:byrek")];
+    need(a !== b && a === again, `同じ料理の2軒目が、同じひとこと（${a}／${b}／${again}）`);
   },
   stands(L) {
     const { SHOPS4, CARTS4 } = L(join(V4, "district.ts"));

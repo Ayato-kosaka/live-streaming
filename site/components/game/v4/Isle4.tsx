@@ -319,7 +319,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const busy = flying.has("board");
   const [island, setIsland] = useState<IslandState | null>(null);
   const [pos, setPos] = useState<StoryHostFace4["pos"]>(null);
-  const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean } | null>(null);
+  const [claimed, setClaimed] = useState<{ label: string; run: () => void; here?: boolean; soon?: boolean } | null>(null);
   const [held, setHeld] = useState(false);
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
   const [actionHidden, setActionHidden] = useState(false);
@@ -385,7 +385,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const lateSay = useRef<{ text: string; img?: string } | null>(null);
   const say = useCallback((text: string, img?: string) => {
     /* 島の中の遊びの場面のあいだは、終わるまで待つ（最後の1行だけ。`world/tier4.ts`） */
-    if (worldNow4().scene) return void (lateSay.current = { text, img });
+    if (worldNow4().scene || worldNow4().show) return void (lateSay.current = { text, img });
     setToast({ text, img });
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), SAY_MS);
@@ -1282,6 +1282,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const claim = claimed ? { label: claimed.label, run: claimed.run, tone: "main" as const } : null;
     return isleOrder<Action>({
       here: claimed?.here ? claim : null,
+      soon: claimed?.soon ? claim : null,
       asked: askedId ? spotAction(askedId) : null,
       /* 布を外す名所（区画）と、向いている隣の予定地（区画）が違うときは、布を外す名所を先に（上の `askedId`） */
       askedIsSpot: !!askedId && (askedId === focus || (askedId.startsWith("plot:") && !!focus?.startsWith("plot:"))),
@@ -1321,11 +1322,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const shownAction = actionHidden ? null : action;
   /* 場面が終わったら、待たせた1行を出す */
   useEffect(() => {
-    if (world.scene || !lateSay.current) return;
+    if (world.scene || world.show || !lateSay.current) return;
     const l = lateSay.current;
     lateSay.current = null;
     say(l.text, l.img);
-  }, [world.scene, say]);
+  }, [world.scene, world.show, say]);
   /** 押した操作の答えを待っているか（そのボタンだけを押せなくする） */
   const waiting = !!shownAction?.key && flying.has(shownAction.key);
   /* 決めるキー: 画面に出ているボタンと同じものを、同じ条件で押す */
@@ -1392,7 +1393,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* ------------------------------------------------------------ +N と赤い点 */
 
   /** コインとジュエルの増減。板が開いている・話しているあいだは貯めて、閉じたあとに出す（`purse4.tsx`） */
-  const purse = usePurse4(view, !!sheet || !!talk || !!world.scene);
+  const purse = usePurse4(view, !!sheet || !!talk || !!world.scene || world.show);
   /** メニューのタイルの赤い点と、時計の赤い点（`fresh4.ts`） */
   const dots = useFresh4(view, mock);
   const markTile = dots.mark;
@@ -1760,7 +1761,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const hudHidden = !!talk || held || !!world.scene || (!!boardId && !WORLD4.has(boardId)) || sheet?.kind === "landmark" || sheet?.kind === "signin" || sheet?.kind === "studio";
   /* 島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせ、閉じてから出す（カードが会話と台所の画面をふさいでいた。Q1-3） */
   const holdGain = notices.hold;
-  useEffect(() => holdGain(hudHidden), [hudHidden, holdGain]);
+  useEffect(() => holdGain(hudHidden || world.show), [hudHidden, world.show, holdGain]);
   useEffect(() => setLookOut(zoomBtn.zoom === "small"), [zoomBtn.zoom]);
 
 

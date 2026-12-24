@@ -4,7 +4,13 @@
  */
 
 .gi-play > .wd4 { position: absolute; inset: 0; pointer-events: none; }
-.wd4 button { -webkit-tap-highlight-color: transparent; touch-action: none; }
+/*
+ * 島の絵そのものを押せる広さ（`World4.tsx` の `Floor4`）。枠の直下、島の面（`.gi-surface` の 1）の上・入口と丸いボタン（2〜4）と
+ * 道具の層（7）の下。ここに置くものは見えないので、見えているボタンの前に出してはいけない
+ */
+.wd-floor { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.wd-floor > button { cursor: pointer; }
+:is(.wd4, .wd-floor) button { -webkit-tap-highlight-color: transparent; touch-action: none; }
 
 /* ---------------------------------------------------------------- 泡 */
 

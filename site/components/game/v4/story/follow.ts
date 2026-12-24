@@ -64,6 +64,23 @@ export function followChoices(story: StoryNow & { items?: readonly string[] }, b
 }
 
 /**
+ * **同じ用事は1行にまとめる。** 字も補足も同じ行（名所の布を続けて外した人の「名所を撮れるようにする」）は、どれを選んでも
+ * することが同じなので、選ばせない。いま帯に出している物語の行を残す
+ * @param list 一覧
+ * @param hintOf 行の補足
+ * @return まとめた一覧
+ */
+export function mergeSame4(list: readonly FollowChoice[], hintOf: (c: FollowChoice) => string | null): FollowChoice[] {
+  const by = new Map<string, FollowChoice>();
+  for (const c of list) {
+    const key = `${c.act}\n${hintOf(c) ?? ""}`;
+    const had = by.get(key);
+    if (!had || (c.on && !had.on)) by.set(key, c);
+  }
+  return list.filter((c) => [...by.values()].includes(c));
+}
+
+/**
  * 端末に保存した選びを読む（読めなければ null）。
  * @return 物語の id
  */

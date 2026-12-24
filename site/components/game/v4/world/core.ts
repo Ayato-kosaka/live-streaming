@@ -6,7 +6,7 @@
  */
 
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
-import { LOAD4, drawGear, drawMark, drawSeat } from "./gear";
+import { LOAD4, LOW_PLATE, drawGear, drawMark, drawSeat } from "./gear";
 import { FRONT4, MOTION_S, SEAT_MOVE4, SIDE4, TOSS_AT, holdOf, poseOf, type Pose4 } from "./motion";
 import { artOf4, type PoseId4 } from "./pose4";
 import type { Edge4, Hold4, Motion4, MotionOpt4, Moving4, P4, Point4, ShotOpt4, StageScope4, Tick4 } from "./stage";
@@ -71,6 +71,8 @@ const REACH_STEP = 40;
 const DETOUR = 1.3;
 /** 掲げた皿と料理のぶん、印を上げる（単位） */
 const LIFT_UP = 34;
+/** 動きが終わってから、つぎの動きを待って姿を保つ長さ（秒） */
+const LINGER = 0.09;
 /** 画面の左右のふちに寄せるときの余白（px。泡の半径 32 と、あいだ） */
 const EDGE_SIDE = 40;
 /** 左右の丸いボタンの下の名前（「島をながめる」「見わたす」）に、泡が掛からないぶん（px） */
@@ -79,6 +81,8 @@ const EDGE_LABEL = 46;
 const EDGE_BARE = 44;
 /** 歩きながら画を寄せる長さの上限（単位） */
 const LEAN_MAX = 120;
+/** 画を寄せても、体の左右に残す余白（単位） */
+const LEAN_EDGE = 14;
 /** 気配のあいだの、物語の足あとの濃さ */
 const DIM = 0.3;
 
@@ -111,6 +115,10 @@ export function makeCore4(h: CoreHost4) {
     hold: Hold4 | null;
     seat: boolean;
     to: P4 | null;
+    /** 持つ物に載せる絵が在るか（在れば、空の皿を描かない） */
+    laden: boolean;
+    /** 終わりぎわの姿を保つ残り（秒。`LINGER`） */
+    rest: number;
     /** 飛ばす前の材料（`toss`） */
     fly: string[];
     onLand?: () => void;
@@ -123,10 +131,13 @@ export function makeCore4(h: CoreHost4) {
   function dress(on: boolean) {
     const g = gearOf();
     bare = on;
-    if (move?.hold) drawGear(g.item, move.hold, on);
+    /* 肩を落として見つめる皿は、下げた両手で体の前に持つ（姿の絵の手は脇に在るので、手も描く） */
+    const low = move?.kind === "down";
+    if (move?.hold) drawGear(g.item, move.hold, on && !low, move.laden, low ? LOW_PLATE / 2 - 1.5 : undefined);
+    g.front.setChildIndex(g.item, move?.laden ? 1 : 0);
     const box = h.avatar;
     for (const x of [g.seat, g.front]) box.removeChild(x);
-    if (on) for (const x of [g.seat, g.front]) box.addChildAt(x, box.getChildIndex(h.body));
+    if (on && !low) for (const x of [g.seat, g.front]) box.addChildAt(x, box.getChildIndex(h.body));
     else for (const x of [g.seat, g.front]) box.addChildAt(x, box.getChildIndex(g.mark));
   }
   function endMove() {
@@ -159,6 +170,8 @@ export function makeCore4(h: CoreHost4) {
     else if (FRONT4.has(kind)) h.me.dir = "front";
   }
   function startMove(owner: symbol, kind: Motion4, o: MotionOpt4 = {}): Moving4 {
+    /* 肩を落としたまま、皿を持つ・放す。はじめの沈みをやり直すと、体が1度立ち上がって見える */
+    const on = move?.kind === kind && kind === "down" ? Math.min(move.t, 0.34) : 0;
     endMove();
     let end = () => {};
     const done = new Promise<void>((ok) => (end = ok));
@@ -166,8 +179,10 @@ export function makeCore4(h: CoreHost4) {
     const hold = holdOf(kind, o.hold, o.art);
     const m: Move = {
       kind,
-      t: 0,
+      t: on,
       total: o.ms !== undefined ? o.ms / 1000 : MOTION_S[kind],
+      laden: kind !== "toss" && !!arts[0],
+      rest: LINGER,
       hold,
       seat: SEAT_MOVE4.has(kind) && o.seat !== false,
       to: o.to ?? null,
@@ -181,8 +196,8 @@ export function makeCore4(h: CoreHost4) {
     const g = gearOf();
     g.front.visible = !!hold;
     g.back.visible = g.seat.visible = m.seat;
+    if (hold || m.seat) dress(h.posed());
     if (hold) {
-      dress(h.posed());
       /* 手に物を持つあいだ、着せ替えで持たせた品は引っ込める（手が2つに増えて見える） */
       h.held.alpha = 0;
       const at = LOAD4[hold];
@@ -190,7 +205,8 @@ export function makeCore4(h: CoreHost4) {
         void h.load(arts[0], (px) => at.h / px).then((t) => {
           if (!t || move !== m) return;
           g.load.texture = t;
-          g.load.scale.set(at.h / t.height);
+          const w = hold !== "plate" ? Infinity : kind === "down" ? LOW_PLATE : (at.w ?? Infinity);
+          g.load.scale.set(Math.min(at.h / t.height, w / t.width));
           g.load.position.set(at.x, at.y + 2);
         });
     }
@@ -202,6 +218,10 @@ export function makeCore4(h: CoreHost4) {
       to: (p) => {
         m.to = p;
         if (move === m) turn(kind, p);
+      },
+      drop: () => {
+        m.hold = null;
+        if (move === m) g.front.visible = false;
       },
     };
   }
@@ -257,8 +277,15 @@ export function makeCore4(h: CoreHost4) {
     m.t += dt;
     if (m.fly.length && m.t >= TOSS_AT) throwArts(m);
     if (m.t >= m.total) {
-      endMove();
-      return null;
+      /* 終わったことを先に知らせ、つぎの動きが始まるまでの間は、終わりぎわの姿のまま待つ（食べる動きの継ぎ目の1コマに、椅子の上で
+         立っている姿が出ていた）。つぎが来なければ、いつもの姿に戻る */
+      m.end();
+      if (move !== m) return null;
+      m.rest -= dt;
+      if (m.rest <= 0) {
+        endMove();
+        return null;
+      }
     }
     const side = h.me.left ? -1 : 1;
     const calm = h.calm();
@@ -359,6 +386,11 @@ export function makeCore4(h: CoreHost4) {
   /* ---- 歩きながらの寄せ（見せ場と違い、歩きは止めない。店の正面を、帯の下に収める） */
   let leanTo: { owner: symbol; x: number; y0: number; w: number } | null = null;
   const lean = { x: 0, y: 0, gx: 0, gy: 0 };
+  /** 主人公の体が、左右とも窓の内に残る、横の寄せの幅（扉の前で店へ寄せすぎて、主人公が画面の外に出ていた） */
+  function keep(near: View): [number, number] {
+    const half = h.figure().w / 2 + LEAN_EDGE;
+    return [Math.min(0, h.me.x + half - near.x0 - near.w), Math.max(0, h.me.x - half - near.x0)];
+  }
   function leaned(near: View): View {
     const b = leanTo;
     lean.gx = lean.gy = 0;
@@ -374,6 +406,8 @@ export function makeCore4(h: CoreHost4) {
       lean.gx = x < side ? Math.max(-LEAN_MAX, x - side) : x > near.w - side ? Math.min(LEAN_MAX, x - near.w + side) : 0;
     }
     if (Math.abs(lean.x) + Math.abs(lean.y) < 0.05) return near;
+    /* 寄せは遅れてついてくるので、いま映す窓でも体を外さない */
+    lean.x = clamp(lean.x, ...keep(near));
     return { ...near, x0: clamp(near.x0 + lean.x, 0, Math.max(0, h.world.w - near.w)), y0: clamp(near.y0 + lean.y, 0, Math.max(0, h.world.h - near.h)) };
   }
   function stepLean(dt: number) {
@@ -604,7 +638,7 @@ export function makeCore4(h: CoreHost4) {
         h.goTo(p.x, p.y);
         return new Promise<boolean>((ok) => (going = { p, ok }));
       },
-      body: (kind, opt) => (gone ? { done: Promise.resolve(), stop: () => {}, to: () => {} } : startMove(id, kind, opt)),
+      body: (kind, opt) => (gone ? { done: Promise.resolve(), stop: () => {}, to: () => {}, drop: () => {} } : startMove(id, kind, opt)),
       reach,
       shot: (o) => (gone ? () => {} : shoot(id, o)),
       lean(b) {
@@ -682,6 +716,8 @@ export function makeCore4(h: CoreHost4) {
     frame,
     press,
     cut,
+    /** 手に物を持つ・腰かけている（`endMove` まで） */
+    laden: () => !!move && (!!move.hold || move.seat),
     /** 主人公が指・矢印で歩けない（遊びが止めている・見せ場のあいだ） */
     still: () => locks.size > 0 || (!!shot && !shot.over),
     /** 遊び場・住人の的を出さない */

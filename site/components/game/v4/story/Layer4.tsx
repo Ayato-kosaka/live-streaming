@@ -65,6 +65,7 @@ import {
   ownReady,
   goLeadOf,
   bandStarts,
+  settles4,
   kindOf,
   layerSends,
   levelWait,
@@ -96,7 +97,7 @@ import { holdBack } from "../../backStack";
 import { now4 } from "../clock4";
 import { again4, useAuto4, type AutoEnd } from "./again4";
 import { usePress4 } from "../ui/press4";
-import { followChoices, writeFollow, type FollowChoice } from "./follow";
+import { followChoices, mergeSame4, writeFollow, type FollowChoice } from "./follow";
 import { ANYWHERE, hintOf } from "./hint";
 import { Ph4 } from "../ui/phrase4";
 import { redraws4, yields4 } from "../host4";
@@ -135,7 +136,7 @@ type Panel =
 const STOPS_WALK: ReadonlySet<Panel["kind"]> = new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear", "moment"]);
 
 /** 借りる決めるボタン（`here` はその場でしかできない手順: 物語の相手と話す・行き先で押す。住人の「話す」より先。`Isle4.tsx`） */
-type Act = { key: string; label: string; run: () => void; here?: boolean };
+type Act = { key: string; label: string; run: () => void; here?: boolean; soon?: boolean };
 
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
@@ -515,7 +516,10 @@ export default function Layer4(host: StoryHostFace4) {
     /* その場でしかできない手順（物語の相手と話す・行き先で押す）だけ。物語の先生の一言（`recall`）は手順が求めていないので、
        住人の「話す」より先にしない */
     const here = w.kind === "talk" || (w.kind === "step" && kindOf(w.st.step) === "tap");
-    act = { key, label: wantLabel(w), run: () => begin(w), here };
+    /* 帯の「ここを押すと、受け取れます」のように、その場で済む手順は、遊び場の外では住人の「話す」より先（帯と決めるボタンが別の事を
+       言い、「話す」が同じ会話をくり返していた） */
+    const soon = w.kind === "step" && settles4(w.st);
+    act = { key, label: wantLabel(w), run: () => begin(w), here, soon };
   } else if (!shown && near && board === null && !full) {
     /* 板でする手順（食べるは持ち物の板。VU-32）: 決めるボタンでその板を開く（帯・決めるボタンが同じ1つを指す。VU-43。`now.ts`）。
        満タンで食べられないあいだは借りない（島の採集のボタンを出す） */
@@ -527,11 +531,12 @@ export default function Layer4(host: StoryHostFace4) {
   const actKey = act ? `${act.key}|${act.label}` : "";
   const actLabel = act?.label ?? "";
   const actHere = !!act?.here;
+  const actSoon = !!act?.soon;
   useEffect(() => {
     if (!actKey) return;
-    hostRef.current.claim({ label: actLabel, run: () => runRef.current(), here: actHere });
+    hostRef.current.claim({ label: actLabel, run: () => runRef.current(), here: actHere, soon: actSoon });
     return () => hostRef.current.claim(null);
-  }, [actKey, actLabel, actHere]);
+  }, [actKey, actLabel, actHere, actSoon]);
 
   /* ------------------------------------------------------------ 歩かせない・決めるボタンを隠す（板を開いているあいだ）
 
@@ -946,7 +951,6 @@ export default function Layer4(host: StoryHostFace4) {
   /* 帯を採集・満腹・名所・旅の案内に替えているあいだは、一覧のその物語の行も帯と同じ字・補足にする（#1934。一覧の行が台本の
      「宿のみんなに、料理をふるまう／宿の台所でできます」のままで、帯「あまいものを拾う」と食い違い、台所へ行って止まった） */
   const subbed = sub && bandSt ? bandSt.chapter : null;
-  const choices = story && bandSt ? followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c)) : [];
   /* 一覧の行にも補足を全文で添える（帯の補足は1行で「…」になることがある。押せば全部読める。記録 #398 のあと 2026-12-21） */
   const stepOfChoice = (id: string): StepNow | null => (sub && id === subbed ? subSt : (story?.open.find((x) => x.chapter === id) ?? null));
   const hintOfChoice = (c: FollowChoice) => {
@@ -954,6 +958,7 @@ export default function Layer4(host: StoryHostFace4) {
     const st = stepOfChoice(c.id);
     return st ? hintOf(st, hintOpt) : null;
   };
+  const choices = story && bandSt ? mergeSame4(followChoices(story, bandSt).map((c) => (sub && c.id === subbed ? { ...c, act: sub.text } : c)), hintOfChoice) : [];
   const bandKeyNow = bandSt ? `${bandSt.chapter}|${bandSt.step}|${band?.text ?? ""}` : "";
   bandRun.current = () => {
     if (choices.length > 1) return open({ kind: "follow" });
