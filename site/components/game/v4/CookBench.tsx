@@ -273,7 +273,6 @@ function CookCard({
         await resume(no);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [call, resume],
   );
 
@@ -336,7 +335,6 @@ function CookCard({
       window.removeEventListener("pagehide", away);
       window.removeEventListener("pageshow", back);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, step, resume]);
 
   /* 判定の字は少しで消す */

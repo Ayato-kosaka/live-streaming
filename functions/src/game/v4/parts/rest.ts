@@ -14,7 +14,7 @@
  * - 行動（`did`）を出さない（導入クエストとデイリーに、休む手順・依頼は無い）
  */
 
-import {defineOp, type Part4} from "../engine";
+import {NEVER4, defineOp, type Part4} from "../engine";
 import {restAt, restStart, restStop} from "../stamina";
 
 /** 立たせない操作（休む部品の操作と、本人が押さずに画面が送る控え） */
@@ -51,4 +51,6 @@ export const restPart: Part4 = {
   beforeOp(s, type, now) {
     if (!REST_OPS.has(type)) restStop(s, now);
   },
+  /* 休んで戻る分は、受け口がスタミナの次の1つ（`staminaView`）で数える */
+  next: NEVER4,
 };

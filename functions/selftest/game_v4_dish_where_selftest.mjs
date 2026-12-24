@@ -112,7 +112,7 @@ function take(env, s, id, c) {
   for (const step of env.items.itemSteps4(story)) x = act(env, x, {type: "story.step", step}, c);
   return x;
 }
-const viewOf = (env, s, c) => ({gourmet: env.go.gourmetView(s, ISL, c.uid, c.now), book: env.bv.bookView4(s)});
+const viewOf = (env, s, c) => ({gourmet: env.go.gourmetView(s, ISL, c.uid, c.now), book: env.bv.bookView4(s, c.world)});
 const find = (v, key) => v.book.parts.flatMap((p) => p.items).find((x) => x.key === key);
 /** 行き方の行き先が島に在り、降り立つ所から歩いて着く */
 function reach(go) {

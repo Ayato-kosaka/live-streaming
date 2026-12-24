@@ -36,6 +36,7 @@ import { Ph4 } from "./phrase4";
 import { Modal4 } from "./modal4";
 import { Target4 } from "./Target4";
 import type { Quest4 } from "../api4";
+import { Stars4 } from "./state";
 import "./ui4.css";
 
 export type Notice4 = {
@@ -44,6 +45,10 @@ export type Notice4 = {
   quest?: readonly Quest4[];
   /** 左に置く絵（品・趣味のアイコン） */
   art?: string | null;
+  /** 品の鍵（星ちがいの同じ品を、1枚に足し合わせない） */
+  item?: string;
+  /** 品の星（字の前に出す） */
+  star?: number;
   /** 品の絵をメニューのボタンへ飛ばす（持ち物はメニューから開く。板を開いているあいだはボタンが見えず、棚の字の上を横切るので飛ばさない） */
   fly?: boolean;
   tone?: "plain" | "done";
@@ -109,6 +114,7 @@ function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: bool
         {n.art ? <img src={n.art} alt="" width={40} height={40} /> : null}
         {n.text ? (
           <span key={n.bump} className={n.bump ? "is-bump" : undefined}>
+            {n.star ? <Stars4 n={n.star} size={14} inline /> : null}
             {sum ? <SumText {...sum} /> : typeof n.text === "string" ? <Ph4 t={n.text} /> : n.text}
           </span>
         ) : null}

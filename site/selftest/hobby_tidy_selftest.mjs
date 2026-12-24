@@ -173,7 +173,7 @@ function legs(edit) {
 
   out.gone = (() => {
     for (const v of [{}, { hobbies: null }, { ...good(), hobbies: [] }]) {
-      const r = sweep(v, (html) => (html.includes("開き直してください") ? null : "戻れる1枚が出ていない"));
+      const r = sweep(v, (html) => (html.replace(/<[^>]+>/g, "").includes("開き直してください") ? null : "戻れる1枚が出ていない"));
       if (r !== true) return r;
     }
     return true;

@@ -36,6 +36,7 @@ import {learnCook4} from "./level";
 import {payStamina, staminaCost, staminaNow} from "./stamina";
 import {rng, seedOf} from "./seed";
 import {type Life4, type Local4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /** 採集ポイントの種類（V-D01-2）。並びは画面に返す順 */
 export const POINT_KINDS: readonly PointKind[] = ["pick", "shake"];
@@ -469,7 +470,7 @@ export function takePoint(
   island: string,
   uid: string,
   now: number,
-): Gathered | {why: string} {
+): Gathered | {why: WhyOf4<"gather">} {
   const p = parsePoint(id);
   if (!p) return {why: "bad-request"};
   const ms = recoverMs("point", p.kind);

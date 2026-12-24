@@ -171,7 +171,9 @@ const siteHooks = () =>
   const hooks = siteHooks();
   /* `SIGNS4` で、ほかの枝の看板の表を当てて見られる（既定は手元の表） */
   const signs = await import(new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url).href);
-  const { SPOT_ACT4, TRIP_HOME_ACT4 } = signs;
+  const { SPOT_ACT4 } = signs;
+  /* 待っている受け取りがあるときの、施設の前の字（`due4.ts`）。依頼の施設のものは、その依頼で押す */
+  const { DUE4 } = await import(new URL("due4.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
   const { EATS4 } = await import(new URL("district.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
   hooks.deregister();
   /* 飲食店のボタンの字は、画面の字を作る所から引く（通りの名前から作る `eatAct4`。まだ無い版は、島の画面に書いてある字）。
@@ -186,7 +188,7 @@ const siteHooks = () =>
     ok(dailyFits(type, SPOT_ACT4[spot]), `デイリー「${type}」: 画面の字「${SPOT_ACT4[spot]}」を押す`);
     ok(Object.entries(SPOT_ACT4).every(([id, act]) => id === spot || !dailyFits(type, act)), `対照: デイリー「${type}」は、ほかの施設のボタンを押さない`);
   }
-  ok(dailyFits("trip", TRIP_HOME_ACT4) && dailyFits("gather", "玉ねぎを掘る"), "帰った旅の受け取り・採集のボタンは、その依頼なら押す");
+  ok(Object.entries({ trip: "trip", dish: "cook", burnt: "cook", edit: "edit", hungry: "pet" }).every(([d, type]) => dailyFits(type, DUE4[d].act)) && dailyFits("gather", "玉ねぎを掘る"), "帰った旅の受け取り・採集のボタンは、その依頼なら押す");
   ok(!dailyFits("dine", "乗り場から旅に出る") && !dailyFits("trip", "話す") && !dailyFits("dine", "フレッドと話す") && !dailyFits("edit", "配信へ") && !dailyFits("dine", null), "食べる依頼で乗り場に入らない（止まった回の形）。話す・島の外へ出るボタンも押さない");
   ok(dailyStray("dine", "busstop") && dailyStray("gather", "diner") && !dailyStray("dine", "diner") && !dailyStray("trip", "busstop") && !dailyStray("trip", null), "依頼と違う施設の画面は閉じる。依頼の施設と、施設でない板は閉じない");
   /* 長い回 2026-12-23（run 51217503136・51217506966）: 着くと行き方の道が消え、帯の相手（フレッド）への「自動で歩く」が出直す */

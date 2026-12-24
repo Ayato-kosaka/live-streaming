@@ -27,8 +27,8 @@ export function day4(now: number): string {
 }
 
 /**
- * ゲームの日が替わる時刻（いまの日の終わり。epoch ms）。
- * @param {number} now いま
+ * いまのゲームの日が終わる時刻（この時刻から次の日）。
+ * @param {number} now いま（epoch ms）
  * @return {number} 時刻
  */
 export function dayEnd4(now: number): number {

@@ -501,21 +501,23 @@ async function readSide(
 }
 
 /**
- * 書いた入れ物の控えを捨てる（自分の取引で書いた出品を、次の答えの売り台に出す）。
+ * 入れ物の控えを捨てる。書いたときは、自分の取引で書いた出品を次の答えの売り台に出すため。断ったときは、画面が
+ * 押した品がもう無い（ほかの人が先に買った）ので、断りといっしょに返す売り台からもその品を下げるため
+ * （控えのままだと「売り切れました」と言いながら、同じ品がまだ並ぶ）。
  * @param {Db} db 置き場
  * @param {"trial" | "live"} route 関所の答え
- * @param {Put4[]} puts 書いたもの
+ * @param {{col: SideCol4}[]} cols 書いたもの・断った操作の問い
  * @param {string} uid 本人（ジュエルの台帳の道）
  */
 function dropCache(
   db: Db,
   route: "trial" | "live",
-  puts: readonly Put4[],
+  cols: readonly {col: SideCol4}[],
   uid: string,
 ): void {
   const m = lookCache.get(db);
   if (!m) return;
-  for (const p of puts) {
+  for (const p of cols) {
     const path = JSON.stringify(sidePath(route, p.col, uid));
     for (const k of [...m.keys()]) if (k.startsWith(`[${path},`)) m.delete(k);
   }
@@ -731,8 +733,10 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
       puts: out.puts,
     };
   });
-  if (isRead1(out) && out.puts.length) {
-    dropCache(db, out.route, out.puts, job.uid);
+  if (isRead1(out)) {
+    const asked = out.ok ? [] :
+      job.act?.def.reads?.(job.act.act.body, out.c) ?? [];
+    dropCache(db, out.route, [...out.puts, ...asked], job.uid);
   }
   return out;
 }

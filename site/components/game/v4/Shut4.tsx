@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal4 } from "./ui/modal4";
 import { zOf4 } from "./ui/strata4";
+import { TERMS4 } from "./terms4";
 
 const paper = { border: "3px solid #c98a3c", borderRadius: 26, background: "#fffae8", boxShadow: "0 5px 0 #a86115, 0 16px 32px rgba(20,50,70,.3)" } as const;
 const pill = { minHeight: 52, padding: "0 20px", borderRadius: 999, border: "2.5px solid #5b3a15", color: "#5b3a15", font: "inherit", fontSize: 17, fontWeight: 900, cursor: "pointer" } as const;
@@ -25,7 +26,7 @@ export function Shut4({ name }: { name: string }) {
         </p>
         <div style={{ display: "grid", gap: 12 }}>
           <button type="button" style={{ ...pill, background: "#ffd34d", boxShadow: "0 4px 0 #c98a1d" }} onClick={() => window.history.back()}>
-            島にもどる
+            {TERMS4.home}
           </button>
           <button
             type="button"

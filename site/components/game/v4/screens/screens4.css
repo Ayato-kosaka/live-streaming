@@ -129,8 +129,8 @@
   .m4 .m4-me, .m4 .m4-me > img { width: 44px; height: 44px; }
   .m4-lv { padding: 0 9px; font-size: 12px; white-space: nowrap; }
 }
-.m4-item[data-locked] .m4-label { color: rgba(91, 63, 21, 0.62); }
-/* 物語の目的地の印（メニューのボタンと同じ橙の輪。VS-3-1。`story/now.ts` の `menuAim`） */
+.m4-item[data-locked] .m4-label { color: var(--u4-dim); }
+/* 物語の目的地の印（メニューのボタンと同じ橙の輪。VS-3-1。`story/lead4.ts` の `tileOf4`） */
 .m4-item[data-aim] .m4-ico-box::after {
   content: "";
   position: absolute;
@@ -289,10 +289,6 @@
 
 /* ---------------------------------------------------------------- 共通 */
 
-.u4-panel.is-tall .u5-empty { margin-top: 28svh; }
-.u5-empty > img { display: block; margin: 0 auto 6px; }
-.u5-empty > p { margin: 0 0 14px; }
-.u5-empty { margin: 24px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; }
 
 /* ---------------------------------------------------------------- 島民レベル（`Level4.tsx`） */
 
@@ -531,7 +527,7 @@
 }
 .rt5-place:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 .rt5-place.is-dim .rt5-art img { filter: grayscale(1) opacity(0.5); }
-.rt5-place.is-dim b { color: rgba(91, 63, 21, 0.62); }
+.rt5-place.is-dim b { color: var(--u4-dim); }
 .rt5-art { display: grid; place-items: center; flex: none; width: 96px; height: 68px; }
 .rt5-art > img { max-width: 96px; max-height: 68px; width: auto; height: auto; object-fit: contain; }
 .rt5-place b { font-weight: 800; line-height: 1.3; word-break: keep-all; }

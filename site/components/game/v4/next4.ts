@@ -1,39 +1,81 @@
+"use client";
+
 /**
- * **くらしを読み直す時刻。**（スタミナ・採集のポイントが戻る・日が替わる。`Isle4.tsx` が、この時刻に `GET /me` を読む）
+ * **くらしを読み直す時刻。**（画面で自分から `GET /me` を読むのは、この1か所だけ）
  *
- * 日の切れ目を数えていなかったので、0時をまたいで遊んでいる人の画面には、前の日のデイリー依頼が出続けた（3周目の点検
- * 2026-12-23）。画面と口を知らない純粋な部品（自己テスト `gamev4_net_selftest.mjs` の day）
+ * 「次に替わる時刻」は口が `view.nextAt` で言う（スタミナ・採集・旅・コンロ・席・撮影・編集・ペット・市場・日の切れ目の
+ * いちばん早いもの。口の部品は、替わる時刻を書かないと型検査が通らない）。画面は自分で数えない。前は画面が元気と採集だけを
+ * 数え、施設ごとに同じ式を書き足していたので、書き忘れた所（ペットの元気・市場の期限・飲食店の席）は、開いているあいだ
+ * 古いままだった（2026-12-23 の総点検）。
+ *
+ * 秒ごとに減る残り時間の字と鍋の針は、これまでどおり画面が手元の時計で数える。
  */
 
+import { useEffect, useRef } from "react";
 import type { View4 } from "./api4";
-
-/** ゲームの日の切れ目（日本時間の時。K-76。`gamev4_net_selftest.mjs` が仕様の値と突き合わせる） */
-const DAY_HOUR = 0;
+import { now4 } from "./clock4";
 
 /**
- * くらしの日（`view.day`）が終わる時刻。
- * @param day 島の日付（`2026-12-14`）
- * @return 時刻（読めなければ null）
- */
-export function dayEnd4(day: unknown): number | null {
-  const at = typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00+09:00`) : NaN;
-  return Number.isFinite(at) ? at + (24 + DAY_HOUR) * 3600_000 : null;
-}
-
-/**
- * 次に何かが替わる時刻（スタミナの次の1つ・採集のポイント・日の切れ目。読み直す合図）。欄が無くても投げない。
+ * 次に何かが替わる時刻（読み直す合図）。
  * @param v 口の答え
- * @return 時刻（無ければ null）
+ * @return 時刻（無い・前の口の答えなら null。null のあいだは30分おきに読む）
  */
-export function nextChange4(v: View4): number | null {
-  const at = [v.stamina?.nextAt, v.gather?.waiting?.pick?.nextAt, v.gather?.waiting?.shake?.nextAt, dayEnd4(v.day)].filter((x): x is number => typeof x === "number");
-  return at.length ? Math.min(...at) : null;
-}
+export const nextChange4 = (v: Pick<View4, "nextAt"> | null | undefined): number | null => (typeof v?.nextAt === "number" ? v.nextAt : null);
 
 /**
  * 読み直すまで待つ長さ。長くても30分で1度読み直す。過ぎているのに口がまだ替わっていない（時計が少し進んでいる）ときは、
  * 15秒おき（続けて叩かない）
- * @param due 次に替わる時刻
+ * @param due 次に替わる時刻（無ければ null）
  * @param now 島の時計の、いま
  */
-export const waitChange4 = (due: number, now: number): number => (due <= now - 1000 ? 15_000 : Math.min(30 * 60_000, Math.max(1000, due - now + 500)));
+export const waitChange4 = (due: number | null, now: number): number =>
+  due !== null && due <= now - 1000 ? 15_000 : Math.min(30 * 60_000, Math.max(1000, (due ?? Infinity) - now + 500));
+
+/**
+ * **次に替わる時刻に、1度だけ読み直す。** 見えていないタブでは読まず、見えたときに1度読む。端末が眠っていて時計が進まなかった
+ * ときも、見えた・板を開いた（`look` が替わった）ときに、過ぎていれば読む。読めなかったら、同じ待ちかたでまた読む。
+ * @param view いまのくらし（読む前は null。読む前は待たない）
+ * @param read 読み直す
+ * @param look 開いている板（替わったときに、過ぎていないかを見る）
+ */
+export function useNext4(view: View4 | null | undefined, read: () => Promise<unknown> | void, look?: unknown): void {
+  const ref = useRef(read);
+  useEffect(() => {
+    ref.current = read;
+  });
+  const due = nextChange4(view);
+  const dueRef = useRef(due);
+  useEffect(() => {
+    dueRef.current = due;
+  }, [due]);
+  useEffect(() => {
+    let gone = false;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (document.visibilityState === "hidden") return;
+        void go();
+      }, waitChange4(due, now4()));
+    };
+    const go = async () => {
+      window.clearTimeout(timer);
+      await ref.current();
+      /* くらしが替わっていれば、この組は片づいている。替わらなかった（届かなかった）ときだけ、もう1度待つ */
+      if (!gone && view) arm();
+    };
+    const onShow = () => {
+      if (document.visibilityState === "visible") void go();
+    };
+    if (view) arm();
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [view, due]);
+  useEffect(() => {
+    if (look && dueRef.current !== null && now4() > dueRef.current + 1000) void ref.current();
+  }, [look]);
+}

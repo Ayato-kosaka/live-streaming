@@ -19,6 +19,7 @@ import type { DistrictId4, Place4 } from "./district";
 import type { Mode } from "../scene";
 import type { Goal4 } from "./goal4";
 import type { Who } from "./story/script";
+import type { Lead4 } from "./story/lead4";
 import HobbyScreen from "./screens/hobby/Hobby4";
 
 /** 島の画面が開ける板（`open` に渡す名前） */
@@ -29,7 +30,7 @@ export type Board4 =
   | "daily"
   /** 持ち物（世界を残す板。VU-31） */
   | "bag"
-  /** 着せ替え（世界を残す板。VU-34。中身は次の段の `WearScreen4`） */
+  /** 着せ替え（世界を残す板。VU-34。中身は `WearScreen4`） */
   | "wear"
   /** 行き方（世界を残す板。VU-38） */
   | "route"
@@ -49,9 +50,11 @@ export type Board4 =
   | "photo"
   /** ペットの家 */
   | "pet"
+  /** ショート編集所（全画面。島の施設だけから開く。メニューには無い。VU-16） */
+  | "edit"
   /** アルバム（世界を残す板。物語の仕様 VS-4-1。`story/Album4.tsx`） */
   | "album"
-  /** 趣味の画面（全画面。VU-20。中身は次の段の `HobbyScreen4`） */
+  /** 趣味の画面（全画面。VU-20。中身は `HobbyScreen4`） */
   | HobbyBoard4;
 
 /** 趣味の画面の札（VU-20 の順。ペットだけ3つ目が「お世話」） */
@@ -59,6 +62,8 @@ export type HobbyTab4 = "mastery" | "book" | "quest" | "care";
 
 /** 趣味の画面の板の名前（`hobby:<趣味>` は習熟度から。`hobby:<趣味>:<札>` はその札から） */
 export type HobbyBoard4 = `hobby:${Hobby4}` | `hobby:${Hobby4}:${HobbyTab4}`;
+/** 趣味の画面のほかの板（施設と、島の画面） */
+export type OtherBoard4 = Exclude<Board4, HobbyBoard4>;
 
 /**
  * 趣味の画面の板の名前を作る。
@@ -89,8 +94,8 @@ export type HobbyScreenProps4 = {
   api: { me: () => Promise<Res4>; act: (body: Body4) => Promise<Res4> };
   close: () => void;
   open: (board: Board4) => void;
-  /** 行き方（板を閉じて、そこへの道を引く。島クエストの「布を外しに行く」） */
-  onRoute?: (to: Goal4) => void;
+  /** 行き方（画面を閉じて、施設・採集の場所・人・名所への道を引く） */
+  onRoute: (to: Goal4) => void;
 };
 
 /**
@@ -114,19 +119,19 @@ export type WearScreenProps4 = {
   selfWait?: boolean;
 };
 
-/*
- * 次の段（趣味の画面・着せ替え）が、この2行を自分の部品に差し替える。null のあいだ、趣味の画面はその趣味の施設の板で代え、
- * 着せ替えは開かない（持ち物の「手に持つ」も出さない）
- */
 /** 趣味の画面（VU-20〜VU-24。`screens/hobby/Hobby4.tsx`） */
-export const HobbyScreen4: ComponentType<HobbyScreenProps4> | null = HobbyScreen;
+export const HobbyScreen4: ComponentType<HobbyScreenProps4> = HobbyScreen;
 /** 着せ替え（VU-34。`/me`・`/tip` と同じ部品。`components/wardrobe/`） */
-export const WearScreen4: ComponentType<WearScreenProps4> | null = GameWear;
+export const WearScreen4: ComponentType<WearScreenProps4> = GameWear;
 
 /** 物語の層に渡すもの（`Isle4.tsx` が描くたびに作る） */
 export type StoryHost4 = {
   /** 遊ぶ人の Ver.4 のくらし（口の `me`。読めていない・ログインしていなければ null）。物語の欄は `view.story` */
   view: View4 | null;
+  /** いまの1つ（帯・印・決めるボタン・「いまやること」が読む同じ答え。`story/lead4.ts`） */
+  lead: Lead4;
+  /** 島の物から頼まれた物語（布を外した名所の「お話の続きを見る」）。替わるたびに、その物語を追い、その場でできる手順なら始める */
+  ask?: { chapter: string } | null;
   /** 主人公の足元（ワールド座標）といる地区。描き手が動き出す前は null */
   pos: { x: number; y: number; district: DistrictId4 } | null;
   /** 全景（引き）か近景（歩く画面）か。会話・帯・印は近景だけで出す */

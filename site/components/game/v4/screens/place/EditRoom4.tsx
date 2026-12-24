@@ -34,17 +34,23 @@ import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
-import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
-import { clock4, editRoomOf, type Line4 } from "./fields4";
+import { editRoomOf, type Line4 } from "./fields4";
+import { clockAt } from "../../story/left";
+import { GuideTo4 } from "../../ui/guide4";
+import { GotList4, type Got4 } from "../../ui/item4";
 import "./editroom4.css";
 
 /** 素材の写真（絵の無い素材は並べない。VU-10） */
 const photoOf = (x: Line4) => mediaPic4(x.media?.photo);
 /** 素材の名前（動画か写真かを添える） */
 const nameOf = (x: Line4) => `${x.name}（${x.kind === "video" ? "動画" : "写真"}）`;
+
+/** 受け取りの並びの1つ */
+const gotOf = (x: Line4 & { n: number }): Got4 => ({ key: x.key, art: photoOf(x)!, name: x.name, n: x.n, star: x.star, media: x.kind === "video" ? "video" : "camera" });
 
 /** 素材の写真の小さなカード（写真・動画か写真の印） */
 function Thumb({ x, size = 64 }: { x: Line4; size?: number }) {
@@ -57,7 +63,7 @@ function Thumb({ x, size = 64 }: { x: Line4; size?: number }) {
   );
 }
 
-export default function EditRoom4({ view, busy, send, api, notice, onBack }: PlaceProps4) {
+export default function EditRoom4({ view, busy, send, api, notice, onBack, onRoute }: PlaceNow4) {
   const e = editRoomOf(view);
   const now = useNow4(15_000);
   const act = useAct4(send, notice);
@@ -73,7 +79,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   /** もどす素材（始まる前の1つ） */
   const [back, setBack] = useState<string | null>(null);
   /** 受け取った（乗り場の受け取りと同じ板） */
-  const [got, setGot] = useState<{ coins: number; items: Line4[] } | null>(null);
+  const [got, setGot] = useState<{ coins: number; items: (Line4 & { n: number })[] } | null>(null);
   /** 付箋を書く板 */
   const [pad, setPad] = useState(false);
   /** 入口を揺らす（はじめの声かけ） */
@@ -84,15 +90,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   const apiRef = useRef(api);
   apiRef.current = api;
 
-  /* 次の1本が仕上がる時刻に、読み直す */
-  const due = e?.busy.length ? Math.min(...e.busy.map((b) => b.endsAt)) : null;
-  useEffect(() => {
-    if (!due) return;
-    const timer = window.setTimeout(() => void apiRef.current.me(), Math.min(30 * 60_000, Math.max(1000, due - now4() + 500)));
-    return () => window.clearTimeout(timer);
-  }, [due]);
-
-  /* 島の「動画を受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
+  /* 島の「ショートを受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
   const takeNow = useRef(() => {});
   useEffect(() => {
     if (takeClaim4("edit")) takeNow.current();
@@ -185,23 +183,30 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
   };
 
   const lanes = Array.from({ length: e.lanes }, (_, i) => e.busy.find((b) => b.lane === i + 1) ?? null);
-  const queue = e.queue.filter((q) => photoOf(q));
+  /* 同じ品を分けて入れると、口は並んだ順に別の束で返す。持ち物に戻すのは品ごとなので、1つのマスに合わせる（同じ見た目のマスが2つ並び、
+     片方を押すと両方が選ばれていた） */
+  const queue = [...new Map(e.queue.filter((q) => photoOf(q)).map((q) => [q.key, q])).values()].map((q) => ({ ...q, n: e.queue.reduce((a, x) => a + (x.key === q.key ? x.n : 0), 0) }));
   const backNow = queue.find((q) => q.key === back) ?? null;
   const boost = boostOf(view);
   const doneItems = e.done.items.filter((x) => photoOf(x));
 
+  const road = { view, onRoute, onHome: onBack };
   /* 一番の操作（1つ）: 仕上がりがあれば受け取る、無ければ選んだ素材を編集に入れる */
   const main = e.done.n ? (
     <button type="button" className="u4-btn" disabled={busy} onClick={() => void take()}>
       仕上がったショートを受け取る
     </button>
+  ) : room < 1 ? (
+    /* もう入らない（素材を持っていても選べない）: 押せない「素材を選んでね」を置かず、島に戻る（仕上がったら島で知らせる） */
+    <GuideTo4 g={{ why: "full", line: "いまは、ぜんぶ編集中だよ。仕上がったら、また入れてね", go: { home: true } }} {...road} />
   ) : media.length ? (
     <>
-      {room < 1 ? <p className="pl4-foot-line">いまは、ぜんぶ編集中だよ。仕上がったら、また入れてね</p> : null}
       {cur ? (
         <PickBar4
           art={photoOf(cur)}
           name={cur.name}
+          star={cur.star}
+          have={cur.n}
           sub={
             <>
               {cur.kind === "video" ? "動画" : "写真"}
@@ -235,15 +240,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
       {e.done.n ? (
         <section className="er4-done" aria-label="できあがり">
           <h3 className="pl4-h">できあがり</h3>
-          <ul className="er4-done-list">
-            {doneItems.slice(0, 8).map((x) => (
-              <li key={x.key}>
-                <Thumb x={x} size={72} />
-                <Stars4 n={x.star} size={12} />
-                {x.n > 1 ? <span className="u4-count">{x.n}</span> : null}
-              </li>
-            ))}
-          </ul>
+          <GotList4 items={doneItems.map(gotOf)} max={8} label="できあがったショート" />
           <p className="er4-done-coins">
             <Coin n={`+${e.done.coins.toLocaleString("ja-JP")}`} size={22} />
           </p>
@@ -252,7 +249,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
 
       <h3 className="pl4-h">
         編集中
-        {e.lastAt && e.lastAt > now ? <small className="er4-last">ぜんぶ仕上がるのは {clock4(e.lastAt)}ごろ</small> : null}
+        {e.lastAt && e.lastAt > now ? <small className="er4-last">ぜんぶ仕上がるのは {clockAt(e.lastAt)}</small> : null}
       </h3>
       <ul className={e.busy.length ? "er4-lanes" : "er4-lanes is-idle"}>
         {lanes.map((b, i) =>
@@ -291,7 +288,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           {backNow ? (
             <button type="button" className="u4-btn is-sub er4-back" disabled={busy} onClick={() => void act({ type: "edit.back", key: backNow.key, n: 1 }).then((r) => r.ok && setBack(null))}>
               <Mark4 k="back" size={18} />
-              {backNow.name}を持ち物にもどす
+              {backNow.name}を持ち物に戻す
             </button>
           ) : null}
         </>
@@ -324,14 +321,14 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
           ))}
         </ul>
       ) : (
-        <p className="pl4-empty">{tryLine4(view, "dine", "料理通りで、", "料理通りか、展望の塔をのぞいてみよう")}</p>
+        <GuideTo4 g={{ why: "empty", line: tryLine4(view, "dine", "料理通りで、", "料理通りか、展望の塔をのぞいてみよう"), go: [{ to: "diner" }, { to: "tower" }] }} {...road} />
       )}
 
       {pad ? <FusenPad4 dests={dests} work={editWork} perk={e.tip.today < e.tip.perDay && !e.tip.held} onClose={() => setPad(false)} onPosted={(perk) => void posted(perk)} /> : null}
       {swept ? (
         <FusenDone4
           n={swept.n}
-          photos={doneItems.flatMap((x) => Array.from({ length: x.n }, (_, i) => ({ key: `${x.key}#${i}`, src: photoOf(x)! })))}
+          items={doneItems.map(gotOf)}
           coins={e.done.coins}
           busy={busy}
           onTake={() => void take(true)}
@@ -341,16 +338,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack }: Pla
       {got ? (
         <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>
           <h3>ショートが仕上がった！</h3>
-          <ul className="er4-got-list">
-            {got.items
-              .filter((x) => photoOf(x))
-              .slice(0, 6)
-              .map((x) => (
-                <li key={x.key}>
-                  <Thumb x={x} size={72} />
-                </li>
-              ))}
-          </ul>
+          <GotList4 items={got.items.filter((x) => photoOf(x)).map(gotOf)} max={8} label="受け取ったショート" />
           <span className="st4-coins">
             <Coin n={`+${got.coins.toLocaleString("ja-JP")}`} size={24} />
           </span>

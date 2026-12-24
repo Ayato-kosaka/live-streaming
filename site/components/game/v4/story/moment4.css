@@ -307,7 +307,7 @@
 .st4-al-zero { margin: 24px 0; text-align: center; font-size: 16px; line-height: 1.7; }
 /* 1枚を大きく */
 .st4-al-one { display: grid; gap: 12px; max-width: 460px; margin: 0 auto; }
-/* 写真は、題と「配信で見る」まで1画面に入る高さに抑え、「一覧にもどる」は送らなくても下に見せる */
+/* 写真は、題と「配信で見る」まで1画面に入る高さに抑え、「一覧に戻る」は送らなくても下に見せる */
 .st4-al-one .st4-mo-print { width: min(100%, calc(29svh * 1.25)); animation: none; }
 .st4-al-one > .u4-btn { position: sticky; bottom: 0; }
 .st4-al-one .st4-mo-stamp { animation: none; }

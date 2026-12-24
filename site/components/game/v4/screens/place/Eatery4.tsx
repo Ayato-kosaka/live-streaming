@@ -26,7 +26,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { now4 } from "../../clock4";
 import { EATS4, placeOf } from "../../district";
-import type { Body4, Res4 } from "../../api4";
+import type { Body4, Res4, View4 } from "../../api4";
 import { mediaPic4 } from "../../pics";
 import { brName4 } from "../../ui/ItemCell4";
 import { PickMark4 } from "../../ui/Target4";
@@ -56,6 +56,34 @@ const STAR_WORD = ["", "食べてきた！", "おいしかった！", "いい食
 
 /** `2026-09-03` → 2026年9月3日 */
 const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
+
+/**
+ * まだ買っていない料理が棚に在るとき、手持ちの隣に並べる。下の通りの見出しまで送らないと見えず、「レベルが上がっても店が
+ * 1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #429）。下の決めるボタンがもう「レシピ屋への道を出す」の
+ * ときは出さない（`hide`。同じことをする入口が、1つの画面に2つ並ぶ）
+ */
+function ShopTile4({ view, hide, go }: { view: View4; hide: boolean; go?: PlaceProps4["onRoute"] }) {
+  if (!go || hide || !view.shelf?.gourmet?.length) return null;
+  const art = placeArt4("recipe");
+  return (
+    <li>
+      <button type="button" className="ea4-own is-shop" onClick={() => go({ place: "recipe" })}>
+        {art ? <img src={art} alt="" width={56} height={56} loading="lazy" draggable={false} /> : null}
+        <span>
+          <b>ほかの料理</b>
+          <small>レシピ屋で買えるよ</small>
+          <em>道を出す</em>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/** 答え合わせのひとこと（全部合っていた・時間切れ・一部だけ合っていた・外れ） */
+function markWord(step: { right: readonly number[]; picked: readonly number[]; pts: number }, late: boolean): string {
+  if (step.right.length === step.picked.length && step.right.every((i) => step.picked.includes(i))) return "ぜんぶ正解！";
+  return late ? "時間切れ" : step.pts > 0 ? "おしい！" : "ざんねん…";
+}
 
 /** 飲食店街（district の `street`）の店の絵。無ければ料理通りの絵 */
 function eateryArt(street: string | null): string | null {
@@ -122,7 +150,6 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
   const art = eateryArt(street ?? streets[0]?.id ?? null);
-  const shopArt = placeArt4("recipe");
   const head = (body: ReactNode, main?: ReactNode) => (
     <PlaceScreen4 top={`${phase}:${q?.i}`} place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
       {body}
@@ -206,21 +233,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                   </button>
                 </li>
               ))}
-              {/* まだ買っていない料理が棚に在るとき、手持ちの隣に並べる。下の通りの見出しまで送らないと見えず、「レベルが上がっても店が
-                  1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #429）。下の決めるボタンがもう「レシピ屋への道を出す」の
-                  ときは出さない（同じことをする入口が、1つの画面に2つ並ぶ） */}
-              {onRoute && !toShop && view.shelf?.gourmet?.length ? (
-                <li>
-                  <button type="button" className="ea4-own is-shop" onClick={() => onRoute({ place: "recipe" })}>
-                    {shopArt ? <img src={shopArt} alt="" width={56} height={56} loading="lazy" draggable={false} /> : null}
-                    <span>
-                      <b>ほかの料理</b>
-                      <small>レシピ屋で買えるよ</small>
-                      <em>道を出す</em>
-                    </span>
-                  </button>
-                </li>
-              ) : null}
+              <ShopTile4 view={view} hide={toShop} go={onRoute} />
             </ul>
           </section>
         ) : null}
@@ -344,7 +357,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   if (!play) return null;
   const step = phase === "review" ? (play.steps.find((s) => s.i === q?.i) ?? null) : null;
   const answered = play.steps.length;
-  const word = step ? (step.right.every((i) => step.picked.includes(i)) && step.picked.every((i) => step.right.includes(i)) ? "ぜんぶ正解！" : ask.late ? "時間切れ" : step.pts > 0 ? "おしい！" : "ざんねん…") : null;
+  const word = step ? markWord(step, ask.late) : null;
 
   return head(
     <div className="ea4-play">

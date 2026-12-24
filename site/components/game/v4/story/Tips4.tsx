@@ -105,11 +105,12 @@ export default function Tips4({ view, mode, board, send, quiet = false, onShown 
       setShown(null);
       return;
     }
-    const [from, had] = [performance.now(), spent.current[shown] ?? 0];
+    const was = spent.current;
+    const [from, had] = [performance.now(), was[shown] ?? 0];
     const seen = setTimeout(() => read(shown), Math.max(0, READ_MS - had));
     const t = setTimeout(() => setShown(null), SHOW_MS);
     return () => {
-      spent.current[shown] = had + performance.now() - from;
+      was[shown] = had + performance.now() - from;
       clearTimeout(seen);
       clearTimeout(t);
     };

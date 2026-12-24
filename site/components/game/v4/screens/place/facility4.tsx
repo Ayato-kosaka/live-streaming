@@ -13,7 +13,7 @@
  * | `Price4` | 値段（コインの絵と数）。品のマスの下に置く |
  * | `Lock4` | まだ選べないもの（影絵の上に置く錠の図） |
  * | `Bought4` | 買ったが、まだ使えない品の行（絵・名前・いつ使えるかの札・次にすることの1行。`story/bought.ts`）。レシピ屋・台所・乗り場の一覧に置く |
- * | `whyPlace4` | 断りの1行（遊ぶ人の言葉。`reply4.ts` の `why4` に、施設だけの断りを足したもの） |
+ * | `whyPlace4` | 断りの1行（字は `why4.ts` の1枚。送った操作の名前を渡す） |
  * | `useAct4` | 送って、断られたら知らせ（`ui/notice.tsx`）で1行返す口 |
  *
  * - 見出しの字に習熟度・経験値の数を出さない（VU-61）。遊んだ結果は島の画面の知らせが返す（`reply4.ts`）
@@ -43,6 +43,9 @@ import { lockLine4 } from "../../Menu4";
 import type { Hobby4 } from "../../api4";
 import { why4 } from "../reply4";
 import { placeArt4 } from "../table4";
+import { TERMS4 } from "../../terms4";
+import { Buffs4 } from "./buffs4";
+import { Stars4 } from "../../ui/state";
 import "../../ui/ui4.css";
 import "./facility4.css";
 
@@ -62,13 +65,18 @@ export type PlaceProps4 = {
   /** 持ち物の「料理」を開く（食べる・撮る分のスタミナが足りない人へ） */
   onEat?: () => void;
 };
+/**
+ * **これから作る・直す施設は、こちらを使う。** 道を引く口が必ず在る（省けると、受け取らない画面で、空の案内が行き先を失って
+ * 行き止まりになった）。省ける `PlaceProps4` は、島の中の遊びに作り替えている3枚（台所・料理通り・塔）だけに残す
+ */
+export type PlaceNow4 = PlaceProps4 & { onRoute: (to: Goal4) => void };
 
 /**
  * **スタミナが足りない人へ**（料理通り・展望の塔の下の帯）。いくつ足りないかを言い（「あと4」は、残りが4とも読める）、すぐ戻せるほう（持っている料理を、名前で言う。押すと持ち物がその料理で開く）と、休む場所への
  * 道を出す。前は「次の1つは 18:52」とだけ言い、1つ戻っても足りないうえ、どうすれば戻るかが出なかった
  * @param cost 1回に使う数
  */
-export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onRoute" | "onEat"> & { cost: number }) {
+export function Tired4({ view, cost, onRoute, onEat }: Pick<PlaceProps4, "view" | "onEat"> & { onRoute?: (to: Goal4) => void; cost: number }) {
   const n = cost - view.stamina.v;
   const first = dishInBag4(view);
   const eat = first ? (askText4({ type: "cook", on: `d:${first.id}` }, { as: "eat", short: true }) ?? null) : null;
@@ -105,28 +113,13 @@ export function Cost4({ n }: { n: number | undefined }) {
   ) : null;
 }
 
-/** 施設だけの断り（ほかは `why4`） */
-const WHY_PLACE: Record<string, string> = {
-  "no-material": "材料が足りません。",
-  "no-recipe": "そのレシピを、まだ持っていません。",
-  stove: "そのコンロは、まだ使えません。",
-  early: "少し早かったみたい。もう一度どうぞ。",
-  "not-done": "まだできあがっていません。",
-  owned: "それは、もう持っています。",
-  story: "それは、お話の中で手に入ります。",
-  gone: "その品は、もう売り切れました。",
-  "sold-out": "その品は、もう売り切れました。",
-  claimed: "売れた分は、もう受け取っています。",
-  "bad-play": "うまくいきませんでした。もう一度どうぞ。",
-};
-
 /**
  * 断りの1行。
  * @param why 口の断りの理由
  * @param type 送った操作
  * @return 遊ぶ人に出す1行
  */
-export const whyPlace4 = (why: string, type?: string): string => WHY_PLACE[why] ?? why4(why, type);
+export const whyPlace4 = (why: string, type?: string): string => why4(why, type);
 
 /**
  * 送って、断られたら知らせで1行返す。
@@ -233,6 +226,7 @@ export function PlaceScreen4({
             {art ? <img src={art} alt="" draggable={false} /> : null}
           </div>
         ) : null}
+        <Buffs4 place={place} />
         <div className="pl4-main">{children}</div>
       </div>
       {main ? <div className="pl4-foot">{main}</div> : null}
@@ -395,7 +389,7 @@ export function Soon4({ view, hobby }: { view: View4; hobby: Hobby4 }) {
 /** 施設がまだ使えないときの、下の1つのボタン（島に戻ると、帯が次にすることを言う） */
 export const soonMain4 = (onBack: () => void): ReactNode => (
   <button type="button" className="u4-btn" onClick={onBack}>
-    島にもどる
+    {TERMS4.home}
   </button>
 );
 
@@ -419,7 +413,10 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
  * 格子で選んだ品の帯（画面の下。絵・名前・ひとこと・値段と、一番の操作）。
  * @param art 品の絵
  * @param name 名前
- * @param sub 名前の下の1行（星・持っている数など）
+ * @param star 星（食材・レシピのように星の無い品は null）
+ * @param have いま持っている数（1つしか持てない品・材料の側で数を言う品は null）
+ * @param price 1つの値段（買う・売る品だけ）
+ * @param sub 名前の下に足す1行（残り・効き目など）
  * @param action 一番の操作（`.u4-btn` を1つ）
  * @param extra 二番目の操作（`.u4-btn.is-sub`）
  * @param count 数を選ぶ口（`Count4x`）
@@ -433,6 +430,9 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
 export function PickBar4({
   art,
   name,
+  star,
+  have,
+  price,
   sub,
   action,
   extra,
@@ -442,6 +442,9 @@ export function PickBar4({
 }: {
   art: string | null;
   name: string;
+  star: number | null;
+  have: number | null;
+  price?: number;
   sub?: ReactNode;
   action: ReactNode;
   extra?: ReactNode;
@@ -451,10 +454,18 @@ export function PickBar4({
 }) {
   return (
     <div className={app ? "pl4-pick is-app" : "pl4-pick"} role="group" aria-label={name} data-two={extra || count || below ? true : undefined}>
-      <span className="pl4-pick-art">{art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}</span>
+      <span className="pl4-pick-art">
+        {art ? <img src={art} alt="" width={56} height={56} draggable={false} /> : null}
+        {/* 星は棚のマスと同じに、絵の下に重ねる（字の段に置くと、狭い画面で1段増えて上の棚を隠す） */}
+        <Stars4 n={star ?? 0} size={11} />
+      </span>
       <span className="pl4-pick-t" style={{ "--name-em": nameEm4(name) } as CSSProperties}>
         <b>{brName4(name)}</b>
-        {sub ? <span className="pl4-pick-sub">{sub}</span> : null}
+        <span className="pl4-pick-sub">
+          {price === undefined ? null : <Price4 n={price} />}
+          {have === null ? null : <span className="u4-ph">持っている {have.toLocaleString("ja-JP")}</span>}
+          {sub}
+        </span>
       </span>
       <span className="pl4-pick-do">
         {count}
@@ -551,7 +562,7 @@ export function Bought4({ rows, label, onStory }: {
           </span>
           {r.needs ? <Needs4 rows={r.needs} /> : null}
           {r.go ? (
-            <button type="button" className="u4-btn is-sub pl4-bought-go" onClick={r.go.run}>
+            <button type="button" className="u4-btn is-sub pl4-bought-go" data-story={r.story} onClick={r.go.run}>
               {r.go.word}
             </button>
           ) : onStory && r.story ? (

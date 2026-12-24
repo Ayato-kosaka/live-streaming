@@ -1,0 +1,7 @@
+{
+  "components/game/v4/screens/place/useStoves4.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  }
+}

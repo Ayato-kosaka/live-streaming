@@ -18,6 +18,7 @@ import { HOBBY_NAME4, PLACE_ART4, iconSrc4 } from "../table4";
 import { cityArt4 } from "../place/look4";
 import type { Mark4Key } from "../place/Marks4";
 import { tidyRow4 } from "./tidy4";
+import { TERMS4 } from "../../terms4";
 
 /* ================================================================ 口の欄の形 */
 
@@ -114,7 +115,11 @@ export function gainShort4(g: HobbyShow4): string {
       return g.where ? (MARK_SHORT4[g.where] ?? "") : "";
     case "marks":
       return marksHow4(g);
-    default:
+    /* 名前がそのまま「何が増えるか」を言う物 */
+    case "pets":
+    case "ride":
+    case "skill":
+    case "star":
       return "";
   }
 }

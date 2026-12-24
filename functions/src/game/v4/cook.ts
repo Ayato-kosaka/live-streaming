@@ -472,6 +472,19 @@ export function doneOf(p: Play4, plan: CookPlan, now: number): boolean {
 }
 
 /**
+ * 押し終えた1品が、終えられるようになる時刻（合図が残っている・もう終えられるなら null）。
+ * @param {Play4} p 1品
+ * @param {CookPlan} plan 中身
+ * @param {number} now いま
+ * @return {number | null} 時刻
+ */
+export function doneAtOf(p: Play4, plan: CookPlan, now: number):
+  number | null {
+  if (p.steps.length < plan.n || doneOf(p, plan, now)) return null;
+  return now + plan.durMs - K["K-80"].earlyMs - cookClock(p, plan, now);
+}
+
+/**
  * 押した入力の判定（形が違えば null）。`t` は押した、調理の時計の時刻（ms）。`null` は押さずに
  * 過ぎた（逃した）。合図の出ているあいだ（出た時刻から猶予まで）なら押せた。
  * @param {CookPlan} plan 中身

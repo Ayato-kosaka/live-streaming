@@ -33,6 +33,7 @@ import {
   feed4,
   isTimedCare,
   petView,
+  petsNextAt4,
 } from "../pet";
 import {parseDishKey} from "../quality";
 import {type CareKind} from "../cooldown";
@@ -85,4 +86,6 @@ export const petPart: Part4 = {
   name: "pet",
   ops: [adoptOp, careOp, feedOp],
   view: (s, c) => petView(s, c.now),
+  /* 元気と世話が戻る・おなかが減る */
+  next: (s, c) => petsNextAt4(s, c.now),
 };

@@ -23,9 +23,6 @@ export function starCap(lv: number): number {
   return cap;
 }
 
-/** 星の段の数（K-53） */
-export const STARS = 5;
-
 export const LV_MIN = 1;
 export const LV_MAX = 10;
 

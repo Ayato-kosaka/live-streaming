@@ -18,7 +18,7 @@
  * 画面に返す欄 `shelf`（`shelf.ts` の `shelfView4`）は、開いている趣味の棚の並び・開く習熟度・値段だけ。
  */
 
-import {defineOp, type Part4} from "../engine";
+import {NEVER4, defineOp, type Part4} from "../engine";
 import {findCity} from "../travel";
 import {RARITY4} from "../gourmet";
 import {buyDish4, buyTrip4, shelfView4, unveil4} from "../shelf";
@@ -66,4 +66,6 @@ export const shelfPart: Part4 = {
   name: "shelf",
   ops: [tripOp, dishOp, unveilOp],
   view: (s) => shelfView4(s),
+  /* 棚は、操作と習熟度だけで替わる */
+  next: NEVER4,
 };

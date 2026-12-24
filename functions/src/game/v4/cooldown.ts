@@ -73,6 +73,24 @@ export function sizeOf(system: System4): number {
   return 1;
 }
 
+/**
+ * いまより後の、いちばん早い時刻（部品の `next` が使う）。
+ * @param {Array<number | null>} times 時刻（待っていなければ null）
+ * @param {number} now いま
+ * @return {number | null} 時刻（無ければ null）
+ */
+export function soonest4(
+  times: readonly (number | null | undefined)[],
+  now: number,
+): number | null {
+  let out: number | null = null;
+  for (const t of times) {
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= now) continue;
+    if (out === null || t < out) out = t;
+  }
+  return out;
+}
+
 /* ------------------------------------------------------- 1つずつの単位 */
 
 /**

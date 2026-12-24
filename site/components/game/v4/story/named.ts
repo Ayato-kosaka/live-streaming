@@ -20,6 +20,19 @@ import { needFoods, shoots, shortNow } from "./now";
 /** 手順の行動 → 口の名指しの鍵（同じ名前でないものだけ） */
 const EV_OF: Readonly<Record<string, string>> = { "lack:sell": "sellShop", "play:photo": "photo" };
 
+/**
+ * 採集の手順の名指し（印の付いたポイントの食材を、その食材の動きで言う。揺するか掘るかは食材で違う）。
+ * @param p 印の付いたポイント
+ * @return 文と、対象の鍵（食材の分からないポイントは null）
+ */
+export function sayPoint4(p: { food?: string; verb?: string } | null | undefined): { say: string; on: string } | null {
+  const verb = p?.verb as Ask4["verb"];
+  if (!p?.food || !verb) return null;
+  const on = `m:${p.food}`;
+  const say = askText4({ type: "gather", on, verb }, { short: true, as: verb });
+  return say ? { say, on } : null;
+}
+
 /** 手順1つの名指し（文と、対象の鍵） */
 function sayOf(st: StepNow, story: StoryNow, view: View4): { say: string; on?: string } | null {
   const s = stepOf(st.step);
@@ -27,16 +40,12 @@ function sayOf(st: StepNow, story: StoryNow, view: View4): { say: string; on?: s
   const ev = st.step.startsWith("k77:") ? st.step.slice("k77:".length) : st.step;
   /* 選んだ趣味・残りの趣味の手順は、食べるか撮るかが人で違う */
   const fork = ev === "media1" || ev === "media2" || ev === "lack:dine";
-  let as: Do4 = fork ? (shoots(st, story.done) ? "photo" : "dine") : s.act.do;
+  const as: Do4 = fork ? (shoots(st, story.done) ? "photo" : "dine") : s.act.do;
   let ask: Ask4 | null = null;
   if (as === "pick" || as === "shake") {
-    /* 印と同じポイント。揺する・掘るは、その食材の動きで言う */
-    const p = pointFor(st, view.gather?.points ?? [], needFoods(shortNow(view, cookOf4(view))));
-    const verb = p?.verb as Ask4["verb"];
-    if (p?.food && verb) {
-      ask = { type: "gather", on: `m:${p.food}`, verb };
-      as = verb;
-    }
+    /* 立っている所が分かれば、`lead4.ts` が、印と同じいちばん近いポイントの食材で言い直す */
+    const said = sayPoint4(pointFor(st, { points: view.gather?.points ?? [] }, needFoods(shortNow(view, cookOf4(view)))));
+    if (said) return said;
   } else if (as === "dish") {
     /* コンロの上の、できあがった料理 */
     const done = (cookOf4(view)?.row ?? []).find((r) => r.play && !r.play.failed && (r.play.done || !r.play.next));

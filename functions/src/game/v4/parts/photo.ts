@@ -21,6 +21,8 @@
  * 判定の幅は返さない。
  */
 
+import {soonest4} from "../cooldown";
+import {dayEnd4} from "../day";
 import {defineOp, type Part4} from "../engine";
 import {wishOf4} from "../daily";
 import {
@@ -28,6 +30,7 @@ import {
   finishPhoto,
   parseShotT,
   photoView,
+  shotsNextAt4,
   shootPhoto,
   startPhoto,
 } from "../photo";
@@ -86,4 +89,7 @@ export const photoPart: Part4 = {
   name: "photo",
   ops: [startOp, shootOp, finishOp],
   view: (s, c) => photoView(s, c.world, c.now),
+  /* 次に戻る撮影の機会 */
+  next: (s, c) => soonest4([shotsNextAt4(s, c.world.island, c.now),
+    dayEnd4(c.now)], c.now),
 };

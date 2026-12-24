@@ -149,6 +149,17 @@ function Land() {
   );
 }
 
+/**
+ * 名所は建ったのに、まだ見えないわけ。布をかぶった名所を先に、なければ話の途中の名所を、名前で言う（V-G02-6）。
+ * @param veils まだ見えない名所
+ * @return 1行
+ */
+function veilWhy4(veils: NonNullable<ReturnType<typeof towerOf>>["veils"]): string {
+  const veil = veils?.find((v) => v.state === "veil") ?? veils?.[0];
+  const veilName = shortName4(nameOfKey4(`l:${veil?.id}`, "名所"));
+  return veil?.state === "veil" ? `${veilName}の布を外しに行こう。` : `${veilName}の話を聞き終えると、見えるよ。`;
+}
+
 export default function Tower4({ view, busy, send: post, api, notice, onBack, onRoute, onEat }: PlaceProps4) {
   const p = towerOf(view);
   const [done, setDone] = useState<Shot4 | null>(null);
@@ -293,18 +304,13 @@ export default function Tower4({ view, busy, send: post, api, notice, onBack, on
 
   const playing = phase === "shoot" || phase === "hold" || phase === "finish";
   const say = blind ? "まだ、遠くに何も見えない" : weather ? "天候が悪くなって、よく見えない" : "遠くに、何かが見える";
-  /* 布をかぶった名所を先に、なければ話の途中の名所を、名前で言う（V-G02-6） */
-  const veil = p.veils?.find((v) => v.state === "veil") ?? p.veils?.[0];
-  const veilName = shortName4(nameOfKey4(`l:${veil?.id}`, "名所"));
   const why =
     phase !== "deck"
       ? null
       : !p.ready
         ? "島に名所が建つと、ここから見えるよ。"
         : veiled
-          ? veil?.state === "veil"
-            ? `${veilName}の布を外しに行こう。`
-            : `${veilName}の話を聞き終えると、見えるよ。`
+          ? veilWhy4(p.veils)
           : weather
           ? p.chances.nextAt
             ? `${clock4(p.chances.nextAt)}ごろ、晴れてきそう。`

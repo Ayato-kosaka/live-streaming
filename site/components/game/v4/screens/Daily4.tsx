@@ -32,6 +32,8 @@ import { waitLeft } from "../story/left";
 import { useNow4 } from "./place/Time4";
 import { foodName4 } from "./place/look4";
 import { dailyLook4, personOf } from "./table4";
+import { TERMS4 } from "../terms4";
+import { GuideTo4 } from "../ui/guide4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -41,7 +43,7 @@ const dayLabel = (day: string) => {
   return m ? `${Number(m[1])}月${Number(m[2])}日` : day;
 };
 
-export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; /** 行き方（どの依頼かも渡す。達成するまで案内を続ける。`errand4.ts`） */ onRoute?: (to: Goal4, ask: string) => void }) {
+export default function Daily4({ view, onBack, opened, onRoute }: { view: View4; onBack: () => void; opened: SendStep4; /** 行き方（どの依頼かも渡す。達成するまで案内を続ける。`errand4.ts`） */ onRoute: (to: Goal4, ask?: string) => void }) {
   useOpened("daily", view.story, opened);
   const d = view.daily;
   const now = useNow4(15_000);
@@ -91,9 +93,9 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
                       <small className="dl5-lack" data-wait="0">{t.type === "trip" ? "荷物が届きました" : "仕上がりました"}</small>
                     ) : null}
                   </span>
-                  {go && onRoute ? (
-                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={wait?.ready ? `${look.what}: 受け取りに行く` : `${look.what}の行き方`} onClick={() => onRoute(go.goal, t.id)}>
-                      {wait?.ready ? "受け取る" : "行き方"}
+                  {go ? (
+                    <button type="button" className="u4-btn is-sub dl5-go" aria-label={wait?.ready ? `${look.what}: 受け取りに行く` : `${look.what}へ${TERMS4.route}`} onClick={() => onRoute(go.goal, t.id)}>
+                      {wait?.ready ? "受け取る" : TERMS4.route}
                     </button>
                   ) : null}
                 </b>
@@ -115,7 +117,7 @@ export default function Daily4({ view, onBack, opened, onRoute }: { view: View4;
           })}
         </ul>
       ) : (
-        <p className="u5-empty">今日の依頼は、まだ届いていないよ</p>
+        <GuideTo4 g={{ why: "empty", line: "今日の依頼は、まだ届いていないよ", go: { home: true } }} view={view} onRoute={onRoute} onHome={onBack} />
       )}
       {tasks.length && done === tasks.length ? (
         <p className="dl5-end">

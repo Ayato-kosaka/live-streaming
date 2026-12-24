@@ -27,7 +27,7 @@ import { SignInWarn } from "@/components/live/SignIn";
 import { WEAR_RANGE } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
 import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
-import { ItemCell4 } from "@/components/game/v4/ui/ItemCell4";
+import { ItemCell4, brName4 } from "@/components/game/v4/ui/ItemCell4";
 import { Help4 } from "@/components/game/v4/Help4";
 import { outfitName, outfitPic, type MyShelf, type ShelfHook } from "@/components/me/Wardrobe";
 import { charImg } from "@/lib/charImg";
@@ -329,11 +329,12 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
             {holds.map((h) => (
               <li key={h.key}>
                 <ItemCell4 art={h.pic} name={h.name} selected={shown === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+                <span className="wd-name">{brName4(h.name)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="wd-line">料理を作ると、ここに並びます。</p>
+          <p className="wd-line">料理を作るか、お店で食べるか、名所を撮るか、旅で珍しい物を見つけると、ここに並びます。</p>
         )
       ) : null}
       {live && tab === "pet" ? (

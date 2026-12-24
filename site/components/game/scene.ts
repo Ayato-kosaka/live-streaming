@@ -397,6 +397,8 @@ export type Scene = {
    * 着いたあと、行き先の頭の上の印だけは残す（物語の相手を示す印）。`pin: false` なら印も消す（行き方の一覧から引いた道）
    */
   setRoute: (spot: string | null, opt?: { pin?: boolean }) => void;
+  /** 行き先の足あと・矢印・印を出すか（島の画面が、会話・思い出のあいだ消す。`v4/ui/layer4.ts` の `hud`） */
+  hud: (on: boolean) => void;
   /** 行き方の道を自動で歩く（G-128。見わたしのあいだは何もしない） */
   walkRoute: () => void;
   /** 島の枠の中の点を押したのと同じ（描き手が届く前に押された1回を、届いてから渡す） */
@@ -4116,13 +4118,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const ROUTE_FACE = 46;
   /** 足元から頭のてっぺんの上（印の下の角が髪に掛からない高さ）まで */
   const ROUTE_HEAD = 96;
+  let hudOn = true;
   function drawRoute(t: number, v: View) {
-    if (!route || mode !== "near" || tr || show) {
+    if (!route || !hudOn || mode !== "near" || tr || show) {
       routeDots.visible = false;
       routeArrow.visible = false;
       /* 着いたあとも、物語が次の行き先を出すか消すまで、相手の頭の上の印は残す（近くに別の決めるボタンが
          先に出ていても、誰と話すのかが見える。2026-12-14 の通しで、印も足あとも無い所で止まった） */
-      if (!(pin && mode === "near" && !tr && !show && markAt(t, v, pin))) routeMark.visible = false;
+      if (!(pin && hudOn && mode === "near" && !tr && !show && markAt(t, v, pin))) routeMark.visible = false;
       return;
     }
     /* 着いたら足あとは消える（`ARRIVE_STOP`。話す・着くの近さ `ARRIVE` の内側。島の画面が同じ定数から引く）。
@@ -6830,6 +6833,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     },
     walkTo,
     setRoute,
+    hud(on) {
+      hudOn = on;
+    },
     walkRoute,
     tapAt,
     setMode,

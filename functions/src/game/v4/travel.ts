@@ -45,6 +45,7 @@ import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {rng, seedOf} from "./seed";
 import {isObj, type Life4, type Trip4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 乗り物と都市 */
 
@@ -373,7 +374,7 @@ export function dispatchTrip(
   slots: number,
   seed: number,
   now: number,
-): Dispatched | {why: string} {
+): Dispatched | {why: WhyOf4<"trip.go">} {
   const i = CITIES4.findIndex((c) => c.id === cityId);
   const city = CITIES4[i];
   if (!city) return {why: "bad-request"};
@@ -453,7 +454,7 @@ export function receiveTrip(
   slot: string,
   island: string,
   now: number,
-): Received | {why: string} {
+): Received | {why: WhyOf4<"trip.take">} {
   const trips = isObj(s.trips) ? s.trips : {};
   const t = trips[slot];
   if (!isObj(t)) return {why: "no-trip"};
@@ -575,7 +576,10 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
       .filter((id) => isObj(trips[id]))
       .map((id) => {
         const t = trips[id];
-        return {slot: id, city: t.city ?? null, ride: t.ride ?? null,
+        /* 表から消えた街・乗り物は、前の冒険から移した旅と同じく、名前なしで返す */
+        const city = CITIES4.find((c) => c.id === t.city)?.id ?? null;
+        const ride = RIDES4.find((x) => x === t.ride) ?? null;
+        return {slot: id, city, ride,
           startedAt: Number(t.startedAt), endsAt: Number(t.endsAt),
           ready: now >= Number(t.endsAt), old: !!t.old};
       }),

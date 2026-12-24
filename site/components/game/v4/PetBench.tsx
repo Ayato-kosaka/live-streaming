@@ -237,7 +237,7 @@ export default function PetBench({ v, busy, setBusy, api, setView }: Props) {
               </button>
             )}
             {ask?.id === s.id && p.price !== null ? (
-              <div className="pt4-ask" role="dialog" aria-label={PET_ASK.q(s.name)}>
+              <div className="pt4-ask" role="group" aria-label={PET_ASK.q(s.name)}>
                 <p><b>{PET_ASK.q(s.name)}</b>（コイン {p.price}）</p>
                 <p className="lv4-sub">{PET_ASK.note}</p>
                 <div className="pt4-row">

@@ -7,6 +7,8 @@
  * React も `@/` も読まない（物語の判断 `story/aim.ts`・`story/script.ts` の自己テストが、その場で組み立てて読む）。
  */
 
+import { TERMS4 } from "./terms4";
+
 /** デイリーの依頼ですること */
 export type DailyDo4 =
   | "pick" | "shake" | "dig" | "trip" | "cook" | "dine" | "photo" | "edit"
@@ -78,7 +80,7 @@ export const TRY4 = {
  */
 export const BARE4: Readonly<Record<Do4, string>> = {
   pick: "食材を拾う", shake: "木を揺する", dig: "土を掘る", trip: "旅の荷物を受け取る", cook: "料理を作る", dine: "お店で食べる",
-  photo: "名所を撮る", edit: "動画を仕上げる", pet: "ペットのお世話", feed: "ペットのお世話", bath: "ペットのお世話", play: "ペットのお世話",
+  photo: "名所を撮る", edit: TERMS4.shortDone, pet: "ペットのお世話", feed: "ペットのお世話", bath: "ペットのお世話", play: "ペットのお世話",
   trick: "ペットのお世話", walk: "ペットのお世話", go: "旅に出る", home: "旅の荷物を受け取る", put: "素材を入れる", take: "編集ができたら受け取る",
   dish: "できた料理を受け取る", sell: "手もとの品を売る", eat: "料理を食べる",
 };

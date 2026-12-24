@@ -22,7 +22,7 @@ import {CITIES4} from "../content4";
 import {RECIPES4} from "../cook";
 import {askOf4, ensureDaily} from "../daily";
 import {DEED4, DID_EVS4, deedOf4, type Did4} from "../did";
-import {defineOp, fresh4, type Part4} from "../engine";
+import {NEVER4, defineOp, fresh4, type Part4} from "../engine";
 import {GATHER_FOODS} from "../gather";
 import {PLAY_EV, condOf, introSteps} from "../level";
 import {QUIZ_DISHES4} from "../quiz.gen";
@@ -183,8 +183,8 @@ const xpOp = defineOp<{hobby: Hobby4; n: number}>({
     b.n <= 10000 ? {hobby: b.hobby as Hobby4, n: b.n} : null,
   run(s, b) {
     if (!s.hobbies?.[b.hobby]) return {ok: false, why: "locked"};
-    s.xp = {...s.xp, [b.hobby]: (Number(s.xp?.[b.hobby]) || 0) + b.n};
-    return {ok: true, got: {hobby: b.hobby, xp: b.n}};
+    s.xp = {...s.xp, [b.hobby]: s.xp[b.hobby] + b.n};
+    return {ok: true, got: {}};
   },
 });
 
@@ -205,4 +205,6 @@ export const trialPart: Part4 = {
   name: "trial",
   ops: [eventOp, xpOp, resetOp],
   view: (_s, c) => c.place === "trial" ? {events: trialEvents()} : null,
+  /* 試しの行動の一覧だけを返す */
+  next: NEVER4,
 };

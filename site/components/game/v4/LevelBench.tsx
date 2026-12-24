@@ -327,7 +327,7 @@ export default function LevelBench() {
   useEffect(() => {
     if (!signedIn) return;
     let live = true;
-    api.me().then((r) => {
+    void api.me().then((r) => {
       if (!live) return;
       if (r.ok) {
         setView(r.me);

@@ -26,6 +26,16 @@ const buttons = (file) => {
   walk(src);
   return out;
 };
+/** 物を使う決定の印の数（`ui/buy4.tsx` の `Buy4` は、中のボタンが印を持つ） */
+const spends = (file) => {
+  let n = buttons(file).filter((a) => a.has("data-spend4")).length;
+  const walk = (x) => {
+    if ((ts.isJsxOpeningElement(x) || ts.isJsxSelfClosingElement(x)) && x.tagName.getText() === "Buy4") n++;
+    ts.forEachChild(x, walk);
+  };
+  walk(ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+  return n;
+};
 const { stale4, guardTaps4, FRESH_MS, NEAR_PX, SCRIM, SPEND_CAP_MS, SPEND_MS, WATCH_MS } = await import(pathToFileURL(join(V4, "ui", "tap4.ts")).href);
 let bad = 0;
 const ok = (c, w) => {
@@ -153,6 +163,7 @@ const FREE = ["trip.take", "pet.care", "cook.step", "cook.show", "cook.end", "go
 const screens = readdirSync(join(V4, "screens"), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
 const sent = new Set();
 let marks = 0;
+ok(buttons(join(V4, "ui", "buy4.tsx")).every((a) => a.has("data-spend4")), "買うボタンの部品（Buy4）に、物を使う決定の印がある");
 for (const f of screens) {
   const file = join(V4, "screens", f);
   const walk = (n) => {
@@ -164,13 +175,13 @@ for (const f of screens) {
     ts.forEachChild(n, walk);
   };
   walk(ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS));
-  if (file.endsWith("x")) marks += buttons(file).filter((a) => a.has("data-spend4")).length;
+  if (file.endsWith("x")) marks += spends(file);
 }
 const lost = [...sent].filter((t) => !SPEND.includes(t) && !FREE.includes(t));
 ok(sent.size > 20 && !lost.length, `施設の画面が送る操作は、使う・使わないに分けてある（${lost.join("・") || `${sent.size} 種類`}）`);
 for (const [file, n] of [
   ["Station4", 1],
-  ["PetHouse4", 2],
+  ["PetHouse4", 3],
   ["Kitchen4", 1],
   ["StoveRow4", 1],
   ["Eatery4", 1],
@@ -182,7 +193,7 @@ for (const [file, n] of [
   ["Hurry4", 1],
   ["../Bag4", 1],
 ]) {
-  const got = buttons(join(V4, "screens", "place", `${file}.tsx`)).filter((a) => a.has("data-spend4")).length;
+  const got = spends(join(V4, "screens", "place", `${file}.tsx`));
   marks -= got;
   ok(got === n, `${file} の物を使う決定（${n}つ）に印がある（${got}）`);
 }

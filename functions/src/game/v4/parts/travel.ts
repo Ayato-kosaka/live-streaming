@@ -15,7 +15,9 @@
  * 画面に返す欄 `travel` は、都市・乗り物・かかる時間と、出ている旅の帰る時刻だけ（V-C01-5）。
  */
 
+import {soonest4} from "../cooldown";
 import {defineOp, type Part4} from "../engine";
+import {isObj} from "../shape";
 import {
   dispatchTrip,
   findCity,
@@ -67,4 +69,7 @@ export const travelPart: Part4 = {
   name: "travel",
   ops: [goOp, takeOp],
   view: (s, c) => travelView(s, slotsOf(c.world), c.now),
+  /* 旅が着く時刻 */
+  next: (s, c) => soonest4(Object.values(isObj(s.trips) ? s.trips : {})
+    .map((t) => (isObj(t) ? Number(t.endsAt) : null)), c.now),
 };

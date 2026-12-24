@@ -13,6 +13,7 @@ import { artOfKey4, askText4, doOf4, nameOfKey4 } from "../name4";
 import { foodPic4, mediaPic4, rarePic4 } from "../pics";
 import { BARE4, shortName4, type DailyDo4 } from "../say4";
 import type { BagItem4, Hobby4, Task4 } from "../api4";
+import type { PlaceId4 } from "../district";
 
 /* ================================================================ メニューのアイコン（VU-6・VU-18） */
 
@@ -84,7 +85,7 @@ export const HOBBY_LINE4: Record<Hobby4, string> = {
   cook: "宿の台所へ来い。まずは1品、作ってみな",
   gourmet: "料理通りに、おいしい店がたくさんあるんだよね。いっしょに行こうよ",
   photo: "展望の塔からの夕日、いっしょに撮りに行こうよ",
-  pet: "ペットの家の前で、小さな子猫が待っているみたい",
+  pet: "料理通りの奥で、小さな子猫が待っているみたい",
 };
 
 /** 島民レベル1の1行（案内鳥） */
@@ -101,7 +102,7 @@ export const BIRD_LINES4: readonly string[] = [
 /* ================================================================ デイリー依頼（VU-28〜VU-30） */
 
 /** すること → 頼む人・一言（対象の名前を入れる）・しに行く所（行き先の表の id） */
-const DAILY4: Readonly<Record<DailyDo4, { who: Who; line: (name: string) => string; place: string }>> = {
+const DAILY4: Readonly<Record<DailyDo4, { who: Who; line: (name: string) => string; place: PlaceId4 }>> = {
   pick: { who: "bird", line: (n) => `${n}、拾ってきてくれる？`, place: "gather" },
   shake: { who: "bird", line: (n) => `${n}の木、揺すってみようよ`, place: "gather" },
   dig: { who: "bird", line: (n) => `${n}、そろそろ掘りごろだよ`, place: "gather" },
@@ -125,7 +126,7 @@ export const DAILY_DO4 = Object.keys(DAILY4) as DailyDo4[];
 const BARE_LINE4 = "今日も、お願いできるかな";
 
 /** 依頼1件の見せ方。`key` は対象の鍵（絵は部品 `Target4`）・`art` は対象の無い依頼の絵・`place` は行き先（無ければボタンを出さない） */
-export type DailyLook4 = { who: Who; line: string; what: string; key: string | null; art: string; place: string | null };
+export type DailyLook4 = { who: Who; line: string; what: string; key: string | null; art: string; place: PlaceId4 | null };
 
 /**
  * 依頼1件の、頼む人・一言・何を・行き先（VU-28・VU-30）。
@@ -183,7 +184,7 @@ export function itemLook4(it: BagItem4): ItemLook4 {
  * 行き方・デイリー依頼・島クエストは、全部この表を引く（前は画面ごとに前の島の建物の絵を持っていて、行き方で見た建物を
  * 探しても島に無かった。レビュー 2026-12-22）。島の建物を替えたらここも替える（`isle_cover_selftest.mjs` が突き合わせる）
  */
-export const PLACE_ART4: Record<string, string> = {
+export const PLACE_ART4: Readonly<Record<PlaceId4, string>> = {
   busstop: "bus-terminal",
   hostel: "han",
   kitchen: "stove-1:open",
@@ -197,7 +198,7 @@ export const PLACE_ART4: Record<string, string> = {
   gather: "gather-olive-ripe",
 };
 export const placeArt4 = (id: string): string | null => {
-  const k = PLACE_ART4[id];
+  const k = Object.hasOwn(PLACE_ART4, id) ? PLACE_ART4[id as PlaceId4] : null;
   if (!k) return null;
   return k.startsWith("/") ? k : picSrc(k);
 };
@@ -209,14 +210,3 @@ export const EATERY_ART4: Readonly<Record<string, string>> = { oldtown: "eatery-
  * @param district 地区
  */
 export const eateryArt4 = (district: string): string | null => (EATERY_ART4[district] ? picSrc(EATERY_ART4[district]) : null) ?? placeArt4("diner");
-
-/** 場所で遊ぶ趣味（無い場所は、いつでも行ける） */
-export const PLACE_HOBBY4: Record<string, Hobby4> = {
-  busstop: "travel",
-  kitchen: "cook",
-  recipe: "cook",
-  diner: "gourmet",
-  edit: "gourmet",
-  tower: "photo",
-  petshop: "pet",
-};

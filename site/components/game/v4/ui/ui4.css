@@ -14,8 +14,11 @@
   --u4-ink: var(--ink, #5b3f15);
   /* 2. 主役の操作と値（1色。紙の上の字で 7:1・白い字を載せて 7:1） */
   --u4-main: var(--accent-2, #005f80);
-  /* 3. 見出しと選択中（1色。紙の上の字で 4.6:1） */
-  --u4-head: var(--frame-deep, #a86115);
+  /* 3. 見出しと選択中（1色。紙の上の字で 5.6:1・濃い紙の上で 5.2:1）。前はサイトの枠の色 `--frame-deep` を引いていて、
+        濃い紙の上の見出しが 4.25:1 だった。枠と影は、そのまま `--frame-deep` */
+  --u4-head: #955410;
+  /* 薄い字（まだ使えない・空いている・補足）。濃い字を透かして薄めると、地しだいで 3.3:1 まで落ちるので、色で持つ（5.3:1・4.9:1） */
+  --u4-dim: #7a6644;
   /* 4. 注意（赤い点だけ） */
   --u4-alert: var(--flower-c, #f4595f);
   /* 5. 達成（緑。地は明るい緑、字は濃い緑で 6:1） */
@@ -116,7 +119,6 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 48px;
   min-height: 48px;
   padding: 0 20px;
   border: 0;
@@ -129,6 +131,10 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   box-shadow: var(--u4-thick);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  /* ボタンの字は、語の途中で折らない（狭い行で「取り下／げる」と2行になっていた）。折れるのは空きと読点だけ。ボタンは字の幅より縮まない */
+  min-width: min-content;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .u4-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28); }
 .u4-btn:disabled { opacity: 0.5; cursor: default; }
@@ -137,6 +143,36 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-x:focus-visible,
 .u4-tab:focus-visible,
 .u4-cell:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
+/* 手に入れた品の並び（`ui/item4.tsx`） */
+.u4-gotlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 4px; width: 100%; margin: 0; padding: 0; list-style: none; }
+/* 4つ並ぶ幅（狭い札の中でも3つに減らさない。高さが足りなくなって、下のコインが見えなくなる） */
+.u4-gotlist > li { width: clamp(66px, calc((100% - 12px) / 4), 76px); }
+.u4-gotlist .u4-cell { cursor: default; }
+.u4-gotlist .u4-cell > img.is-photo { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.u4-gotlist .mk4-badge { position: absolute; top: 3px; left: 3px; }
+.u4-gotlist small { display: block; margin: 3px -2px 0; color: var(--u4-ink); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.u4-gotlist > .u4-gotlist-more { align-self: center; width: auto; padding: 0 6px; color: var(--u4-head); font-size: 14px; font-weight: 900; white-space: nowrap; }
+.u4-gotlist.is-done > li { animation: fs4-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.u4-gotlist.is-done i { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--u4-done); color: var(--u4-done-ink); animation: fs4-pop 0.3s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .u4-gotlist.is-done > li, .u4-gotlist.is-done i { animation: none; }
+}
+/* 珍しい品の印 */
+.u4-rare { padding: 1px 8px; border-radius: 999px; background: var(--u4-head); color: #fff; font-size: 12px; font-weight: 900; line-height: 1.4; white-space: nowrap; }
+.u4-rare.is-rare { background: #fff; color: var(--u4-head); box-shadow: inset 0 0 0 2px var(--u4-head); }
+
+/* 足りないときの、買うボタンの字（`ui/buy4.tsx`。2段） */
+.u4-lack { display: grid; justify-items: center; gap: 2px; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.u4-lack > small { font-size: 13px; font-weight: 800; }
+
+/* 行き止まりの無い案内（`ui/guide4.tsx`）。背の高い板では、まん中より少し上に置く */
+.u4-guide { display: grid; justify-items: center; gap: 12px; margin: 24px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; line-height: 1.6; text-align: center; }
+.u4-guide > p { margin: 0; }
+.u4-guide > p + p { margin-top: -12px; }
+.u4-guide > p > .u4-lock { position: static; display: inline-grid; margin-right: 8px; vertical-align: -4px; }
+.u4-guide > img { display: block; }
+.u4-panel.is-tall .u4-guide { margin-top: 24svh; }
 
 /* 閉じる・戻る（48px の丸） */
 .u4-x {
@@ -427,6 +463,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-notice > img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
 .u4-notice > span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; white-space: pre-line; }
 .u4-notice b { color: var(--u4-main); }
+.u4-notice .u4-stars { display: inline-flex; margin-right: 6px; vertical-align: -2px; }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
 .u4-notice.is-done b { color: var(--u4-done-ink); }
 @keyframes u4-pop {

@@ -465,7 +465,7 @@ const checks = [
       const city = env.content.CITIES4[0];
       const s = {dex: {[`d:${dish}`]: T0, [`d:${old}`]: T0 - 1, [`r:${city.rares[0]}`]: T0, [`t:${city.id}`]: T0},
         cooked: {[dish]: 7, [other]: 2}, rares: {[city.rares[0]]: 2}, best: {}, fails: {}, pets: [], wear: {}};
-      const b = env.bk.bookView4(s);
+      const b = env.bk.bookView4(s, {island: ISL, landmarks: 0});
       const items = [];
       const each = (xs) => xs.forEach((x) => {
         items.push(x);
@@ -528,7 +528,7 @@ const breaks = {
   },
   mark: {
     why: "直す前: 建っていない名所も、レベルが届けば撮れると言う",
-    patches: {[HV]: [["!built.has(m.plot.id) ? \"build\" :", ""]]},
+    patches: {"game/v4/where4": [["if (!at.built.has(id))\n        return \"build\";", ""]]},
     red: ["HB-where"],
   },
   cityart: {

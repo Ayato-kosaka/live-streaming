@@ -48,6 +48,7 @@ import {
   cookXp,
   dishMs,
   dishValue,
+  doneAtOf,
   doneOf,
   failedOf,
   foodValue,
@@ -67,7 +68,8 @@ import {
   STOVES_MAX,
   type CookPlan,
 } from "../cook";
-import {day4} from "../day";
+import {soonest4} from "../cooldown";
+import {day4, dayEnd4} from "../day";
 import {sourceOf4, type Did4} from "../did";
 import {learnCook4} from "../level";
 import {itemStarted4, startItem4, storyId4} from "../items";
@@ -224,9 +226,9 @@ const startOp = defineOp<{stove: number; recipe: string | null}>({
       busy >= stovesOpen(c.world))) {
       return {ok: false, why: "stove"};
     }
-    const r = beginPlay(s, slot, c.now, () => {
+    const r = beginPlay<"no-material" | "no-recipe">(s, slot, c.now, () => {
       const rec = recipe4(String(b.recipe));
-      if (!rec || !(s.recipes ?? []).includes(rec.id)) {
+      if (!rec || !s.recipes.includes(rec.id)) {
         return {why: "no-recipe"};
       }
       const isl = c.world.island;
@@ -372,9 +374,9 @@ const endOp = defineOp<{stove: number}>({
     const dk = `d:${dish}`;
     /* 図鑑と最高品質の入口は `book.ts` の1本（段10） */
     const first = firstDex(s, dk, c.now, star);
-    s.cooked = {...s.cooked, [dish]: (Number(s.cooked?.[dish]) || 0) + 1};
+    s.cooked = {...s.cooked, [dish]: (s.cooked[dish] ?? 0) + 1};
     const xp = cookXp(star, first);
-    s.xp = {...s.xp, cook: (Number(s.xp?.cook) || 0) + xp};
+    s.xp = {...s.xp, cook: s.xp.cook + xp};
     const starter = starterRecipe();
     const second = !!starter && dish !== starter.id;
     const on = `d:${dish}` as const;
@@ -408,7 +410,7 @@ const buyOp = defineOp<{recipe: string}>({
     if (!r) return {ok: false, why: "bad-request"};
     const story = storyId4("recipe", r.id);
     // 持っている・物語のあいだ（買ってある）は、持っている扱いで断る
-    if ((s.recipes ?? []).includes(r.id) || itemStarted4(s, story)) {
+    if (s.recipes.includes(r.id) || itemStarted4(s, story)) {
       return {ok: false, why: "owned"};
     }
     /* 物語で開くレシピはレシピ屋で売らない（V-C03-7・物語の仕様 VS-19） */
@@ -417,10 +419,10 @@ const buyOp = defineOp<{recipe: string}>({
       return {ok: false, why: "not-yet"};
     }
     const price = recipePrice4(r);
-    if ((Number(s.coins) || 0) < price) return {ok: false, why: "coins"};
+    if (s.coins < price) return {ok: false, why: "coins"};
     /* 買うと、そのレシピの物語が始まる。レシピは物語の最後の手順で開く（V-C03-7・VS-19。決定の記録 0092） */
     if (!startItem4(s, story)) return {ok: false, why: "owned"};
-    s.coins = (Number(s.coins) || 0) - price;
+    s.coins = s.coins - price;
     return {ok: true, got: {bought: {recipe: r.id, coins: price, story}},
       did: [{ev: "buyRecipe", on: `d:${r.id}`}]};
   },
@@ -484,7 +486,7 @@ const FOOD_IDS = new Set<string>(FOODS4);
  * @return {number} コイン
  */
 function soldToday(s: Life4, now: number): number {
-  return s.stall?.day === day4(now) ? Number(s.stall.coins) || 0 : 0;
+  return s.stall.day === day4(now) ? s.stall.coins : 0;
 }
 
 const sellOp = defineOp<{key: string; n: number}>({
@@ -506,11 +508,11 @@ const sellOp = defineOp<{key: string; n: number}>({
     const coins = price * b.n;
     const paid = soldToday(s, c.now);
     takeItem4(s, c.world.island, b.key, b.n);
-    s.coins = (Number(s.coins) || 0) + coins;
+    s.coins = s.coins + coins;
     const day = day4(c.now);
-    const same = s.stall?.day === day;
-    s.stall = {day, n: same ? Number(s.stall.n) || 0 : 0,
-      sold: (same ? Number(s.stall.sold) || 0 : 0) + b.n, coins: paid + coins};
+    const same = s.stall.day === day;
+    s.stall = {day, n: same ? s.stall.n : 0,
+      sold: (same ? s.stall.sold : 0) + b.n, coins: paid + coins};
     return {ok: true, got: {sold: {key: b.key, n: b.n, coins}},
       did: [{ev: "sellShop", on: b.key},
         ...(isMediaKey(b.key) ?
@@ -567,7 +569,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
   const isl = c.world.island;
   const lv = cookLevel(s);
   const stoves = stovesOpen(c.world);
-  const learned = s.recipes ?? [];
+  const learned = s.recipes;
   const own = new Set(learned);
   const recipes = RECIPES4.filter((r) => own.has(r.id)).map((r) => {
     let can = Infinity;
@@ -604,7 +606,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
   }
   return {
     level: lv,
-    xp: Number(s.xp?.cook) || 0,
+    xp: s.xp.cook,
     cap: starCap(lv),
     stoves,
     grace: graceMs(lv),
@@ -620,7 +622,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
     dishes,
     foods,
     stall: {coins: soldToday(s, c.now), cap: NO_CAP4},
-    fails: Object.entries(s.fails ?? {})
+    fails: Object.entries(s.fails)
       .filter(([d, at]) => recipe4(d) && typeof at === "number")
       .map(([dish, at]) => ({dish, at: at as number})),
     row,
@@ -648,4 +650,13 @@ export const cookPart: Part4 = {
   ops: [startOp, showOp, stepOp, endOp, buyOp, eatOp, sellOp],
   settle: settleStoves,
   view: (s, c) => cookView(s, c),
+  /*
+   * 押し終えた1品ができあがる時刻と、日の切れ目（売店で売った額）。鍋の合図は、画面が手元の時計で数える
+   * （`clock` と `next` を渡してある）
+   */
+  next: (s, c) => soonest4([...Object.keys(stoveRow(s.play?.cook))
+    .map((no) => {
+      const x = cur(s, Number(no));
+      return x ? doneAtOf(x.p, x.plan, c.now) : null;
+    }), dayEnd4(c.now)], c.now),
 };

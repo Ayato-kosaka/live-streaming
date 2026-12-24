@@ -3038,16 +3038,16 @@ export function dailyAim(me, task, spots, where, eats = []) {
   return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
 }
 
-/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`TRIP_HOME_ACT4`・`eatAct4`。
+/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`eatAct4` と、`due4.ts` の `DUE4` の `act`。
     飲食店は「店に入る」と、通りの街の名前の付く「ティラナの店に入る」のどちらも。「売店に入る」は通さない） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
-  cook: /^宿の台所(で料理する|で、料理を受け取る)$/,
+  cook: /^宿の台所(で料理する|で、料理を受け取る|で、鍋を片づける)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
   dine: /^(?:.+の)?店に入る$/,
   photo: /^展望の塔にのぼる$/,
-  edit: /^ショート編集所に入る$/,
-  pet: /^ペットの家に入る$/,
+  edit: /^ショート編集所(に入る|で、ショートを受け取る)$/,
+  pet: /^ペットの家(に入る|で、ご飯をあげる)$/,
 };
 
 /**
@@ -5010,7 +5010,8 @@ async function textPlay(t, route) {
             did(`乗り場で「${city.label}」を選ぶ`);
             continue;
           }
-          const go = sh.buttons.find((b) => !b.off && /出す|出発/.test(b.text));
+          /* 「出す」では当てない: 乗り場の「レシピ屋への道を出す」を出発と取り違え、旅に出ないまま待ち続けた（2026-12-24） */
+          const go = sh.buttons.find((b) => !b.off && /出発/.test(b.text));
           /* 乗り物の並び（行き先の並びの外）で、まだ何も選んでいなければ、乗れる最初の1つを選ぶ */
           if (city?.on && !go) {
             const groups = new Map();
@@ -5130,7 +5131,7 @@ async function textPlay(t, route) {
         }
       }
       /* 金のボタン（板の一番の操作）を2回まで */
-      const golds = sh.buttons.filter((b) => !b.off && b.gold && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|コイン不足/.test(b.text));
+      const golds = sh.buttons.filter((b) => !b.off && b.gold && b.text && !/とじる|閉じる|戻る|もどる|物語を見る|が足りません/.test(b.text));
       const gold = golds.find((b) => !b.sub) ?? golds[0];
       if (gold && hit(sh.title, text) && tryOnce(`gold|${sk}`, 2)) {
         await pressText(page, SEL.sheet, "button", gold.text);

@@ -30,32 +30,26 @@ import { now4 } from "../../clock4";
 import { takeClaim4 } from "../../due4";
 import type { StartTrip4 } from "../../depart/useDepart";
 import { homeLine } from "../../depart/scene";
-import { boughtOf } from "../../story/bought";
-import { waitLeft } from "../../story/left";
+import { leftAt, waitLeft } from "../../story/left";
 import { movedOf } from "../../story/moments";
 import { askedFirst4, pickOf4 } from "../../quest4";
 import { closeAfter } from "../../story/now";
 import { offline4 } from "../../ui/net4";
 import { GotCard4 } from "../../ui/gotcard4";
-import { ItemCell4 } from "../../ui/ItemCell4";
+import { brName4 } from "../../ui/ItemCell4";
 import { PickMark4 } from "../../ui/Target4";
 import { itemLook4 } from "../table4";
 import Hurry4 from "./Hurry4";
 import TripPhoto4, { warmTripPhoto } from "./TripPhoto4";
-import { Bought4, Lock4, PlaceScreen4, useAct4, type PlaceProps4 } from "./facility4";
+import { Lock4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
+import { BoughtList4, boughtRows4 } from "./bought4";
 import { cityArt4, rideArt4 } from "./look4";
+import { TERMS4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
+import { GotList4 } from "../../ui/item4";
 
 /** かかる時間を「10分」「8時間」「1時間30分」に */
 const span = (min: number) => (min % 60 === 0 ? `${min / 60}時間` : min > 60 ? `${Math.floor(min / 60)}時間${min % 60}分` : `${min}分`);
-
-/** 届くまでの残りを「あと 9:41」「あと 2:05:00」に */
-function left(ms: number): string {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = String(s % 60).padStart(2, "0");
-  return h ? `あと ${h}:${String(m).padStart(2, "0")}:${ss}` : `あと ${m}:${ss}`;
-}
 
 /** 配信の日付（`2025-10-03` → 2025年10月3日の配信） */
 const streamDay = (date: string) => {
@@ -70,7 +64,7 @@ type Got = { r: Received4; bonus: number; photo: boolean; rare: BagItem4 | null;
 /** 電波が切れているあいだに「出発」を押したとき */
 const OFFLINE_GO = "いまは電波が届いていません。つながったら、出発できます。";
 
-export default function Station4({ view, busy, send, notice, onBack, depart }: PlaceProps4 & { depart: StartTrip4 }) {
+export default function Station4({ view, busy, send, notice, onBack, onRoute, depart }: PlaceNow4 & { depart: StartTrip4 }) {
   const t = view.travel;
   /** 旅歩きのレベル（習熟度は届いていて、まだ持っていない行き先は、レシピ屋で買うと行ける。決定の記録 0092） */
   const tlv = view.hobbies.find((h) => h.id === "travel")?.level ?? 0;
@@ -94,10 +88,9 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
 
   const cityOf = (id: string | null) => t.cities.find((c) => c.id === id);
   /* レシピ屋で買って、まだ受け取っていない行き先（準備中の行。もう行ける都市は入れない） */
-  const bought = boughtOf(view.story, "trip", now).flatMap((b) => {
-    const c = cityOf(b.id);
-    return c && !c.open ? [{ ...b, art: cityArt4(b.id), name: c.name }] : [];
-  });
+  const bought = boughtRows4(view, "trip", now, onBack).filter((b) => !cityOf(b.id)?.open);
+  /** レベルは届いていて、まだ買っていない行き先があるか（錠の都市を押したときだけ言っていて、道が無かった） */
+  const shelf = t.cities.some((c) => !c.open && c.owned === false && c.lv <= tlv && !bought.some((b) => b.id === c.id));
   const boughtOfCity = (id: string) => bought.find((b) => b.id === id);
   const rideOf = (id: string | null) => t.rides.find((r) => r.id === id);
   const pick = t.cities.find((c) => c.id === city && c.open);
@@ -190,7 +183,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
     <>
       <p className="pl4-foot-line">荷物が届いたら、次の旅に出られます。届いたら島で知らせるね</p>
       <button type="button" className="u4-btn" onClick={onBack}>
-        島に戻る
+        {TERMS4.home}
       </button>
     </>
   ) : (
@@ -242,7 +235,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                     <span className="u4-meter-bar" aria-hidden="true">
                       <i style={{ width: `${pct}%` }} />
                     </span>
-                    <b className="st4-left">{left(Math.min(total, x.endsAt - now))}</b>
+                    <b className="st4-left">{leftAt(Math.min(x.endsAt, now + total), now)}</b>
                   </span>
                 </span>
               )}
@@ -278,14 +271,15 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
                 }}
               >
                 <span className="st4-card-art">{art ? <img src={art} alt="" width={96} height={76} draggable={false} /> : null}</span>
-                <b>{c.name}</b>
+                <b>{brName4(c.name)}</b>
                 {c.open ? <PickMark4 p={pickOf4(view, "trip", `t:${c.id}`)} /> : <Lock4 />}
               </button>
             </li>
           );
         })}
       </ul>
-      <Bought4 rows={bought} label="行き先（準備中）" />
+      <BoughtList4 rows={bought} label="行き先（準備中）" />
+      {shelf ? <GuideTo4 g={{ why: "empty", line: "レシピ屋で行き先を買うと、行ける街が増えるよ", go: { to: "recipe" } }} soft view={view} onRoute={onRoute} onHome={onBack} /> : null}
 
       <h3 className="pl4-h">乗り物</h3>
       <ul className="st4-pick is-ride" aria-label="乗り物">
@@ -311,7 +305,10 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
 
       {got ? (
         <GotCard4 label="届いた旅の荷物" got="trip" rare={!!rare?.art} onClose={shut}>
-          <h3>{cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた</h3>
+          <h3>
+            {cityOf(got.r.city)?.name ?? "旅"}の荷物が届いた
+            {got.r.firstCity ? <span className="st4-first">はじめての街</span> : null}
+          </h3>
           {got.photo && !rare?.art ? <TripPhoto4 story={view.story ?? null} city={got.r.city} name={cityOf(got.r.city)?.name} /> : null}
           {rare?.art ? (
             <div className="st4-rare">
@@ -321,16 +318,7 @@ export default function Station4({ view, busy, send, notice, onBack, depart }: P
               {rareFrom?.src ? <span>{[rareFrom.city, streamDay(rareFrom.src.date)].filter(Boolean).join("・")}</span> : null}
             </div>
           ) : null}
-          {got.items.length ? (
-            <ul className="u4-grid">
-              {got.items.map((x) => (
-                <li key={x.it.key}>
-                  <ItemCell4 art={x.art} name={x.name} n={x.n} star={x.it.star} />
-                  <small className="st4-got-n">{x.name}</small>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <GotList4 items={got.items.map((x) => ({ key: x.it.key, art: x.art, name: x.name, n: x.n, star: x.it.star || null }))} max={12} label="荷物の中身" />
           {got.r.coins > 0 ? (
             <span className="st4-coins">
               <Coin n={`+${got.r.coins.toLocaleString("ja-JP")}`} size={24} />

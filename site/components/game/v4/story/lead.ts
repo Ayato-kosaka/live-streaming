@@ -1,9 +1,8 @@
 /**
- * **帯の手順の代わりに、先に指す1つ**（採集・満腹・名所の待ち・布・旅・迎えた子）と、その帯の字。島の帯（`Layer4.tsx`）・
- * 「いまやること」（`Level4.tsx`・`Isle4.tsx`）が、ここの同じ答えを読む。前は帯の側だけが字を組み、島民レベルの画面の
- * 「いまやること」は、何をするのかを1字も言わずに歩き出していた（VU-26・VU-43）。
+ * **帯の手順の代わりに、先に指す1つ**（採集・満腹・名所の待ち・布・旅・迎えた子）と、その字・行き先。
  *
- * どう決めるかは `now.ts` の関数、名前は `named.ts`。ここは、くらしの欄から順に当てるだけ。
+ * どう決めるかは `now.ts` の関数。ここは、くらしの欄から順に当てるだけ。**読むのは `lead4.ts` の `leadOf4` だけ**で、画面は
+ * `leadOf4` の答えを読む（前は帯・決めるボタン・「いまやること」が、それぞれこの当て方を写して持っていて、写しごとに抜けがあった）
  */
 
 import type { View4 } from "../api4";
@@ -12,13 +11,13 @@ import { shortName4 } from "../say4";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
 import { cookOf4 } from "../screens/place/useStoves4";
 import { dailyLook4 } from "../screens/table4";
-import { actOf, aimOf, bandOf, bandStep, type Aim, type Here, type StepNow, type StoryNow } from "./aim";
+import { actOf, aimOf, bandOf, bandStep, type Aim, type AimHere, type Here, type StepNow, type StoryNow } from "./aim";
 import { hintOf } from "./hint";
 import {
-  boardStepOf, eatFull, FULL_HINT, gatherLead, LANDMARK_WAIT, landmarkBand, landmarkWait, leadBand, leadHint, menuAim, nearestPoint, needFoods, petLead, pointDist, reachable, shortNow,
+  boardStepOf, eatFull, FULL_HINT, gatherLead, LANDMARK_WAIT, landmarkBand, landmarkWait, leadBand, leadHint, nearestPoint, petLead, pointDist, reachable, shortNow,
   TRIP_HINT, tripAim, tripBand, tripLead, VEIL_HINT, veilAim, veilBand, veilLead,
 } from "./now";
-import { dailyDone, storyOver, todayNext, type Today4 } from "./today";
+import { todayNext, type Today4 } from "./today";
 
 /** 名所の名前（1行で言う形） */
 const siteName = (id: string): string => shortName4(nameOfKey4(`l:${id}`, "名所"));
@@ -26,9 +25,9 @@ const siteName = (id: string): string => shortName4(nameOfKey4(`l:${id}`, "名�
 /**
  * 帯の手順の代わりに指すもの（どれも無ければ、帯の手順のまま）。
  * @param view くらし
- * @param story 物語の欄（名前と、物が無いときの先にすることを足したもの）
+ * @param story 物語の欄（追う物語と、物が無いときの先にすることを足したもの）
  * @param pos 主人公のいる所
- * @return 足りない食材・採る所・満腹か・布・名所の待ち・旅・迎えた子
+ * @return 足りない食材・採る所・満腹か・そのとき揺する所・布・名所の待ち・旅・迎えた子
  */
 export function leadsOf(view: View4 | null | undefined, story: StoryNow | null, pos: { x: number; y: number } | null) {
   /*
@@ -42,6 +41,10 @@ export function leadsOf(view: View4 | null | undefined, story: StoryNow | null, 
   const lead = lead0 && pos && lead0.points.length > 1 ? { ...lead0, points: [nearestPoint(lead0.points, pos.x, pos.y)] } : lead0;
   /* 食べる手順で元気が満タン（食べる操作は断られる。V-D03-6）: 元気を使う採集（揺する・掘る）を指す */
   const full = eatFull(story, view?.stamina);
+  /* どれを揺するかは1つに決めて、帯の字と印の両方がそれを読む（字が口の並びの先頭、印がいちばん近い所を引いていて、帯が「オリーブを
+     揺すって」なのに、印はにんじんの花壇に付いた。2026-12-23） */
+  const shake = full ? (view?.gather?.points ?? []).filter((p) => p.kind === "shake") : [];
+  const fullAt = shake.length ? (pos ? nearestPoint(shake, pos.x, pos.y) : shake[0]) : null;
   /* 撮る手順で、撮れる名所が0（本人がまだ布を外して物語を終えていない）: 布をかぶった名所か、布を外した名所の物語の続きを指す */
   const veil = veilLead(story, view ? towerOf(view) : null);
   /* 名所が1つも建っていない島で撮る手順を待つあいだ（VS-14）。帯は待つことを言い、展望台を指さない */
@@ -50,7 +53,7 @@ export function leadsOf(view: View4 | null | undefined, story: StoryNow | null, 
   const trip = tripLead(story, view?.travel ?? null);
   /* なでる手順で、迎えた子がまだ家に来ていない: その子の物語の続き */
   const pet = petLead(story, view ? petHouseOf(view) : null);
-  return { reach, short, lead, full, veil, lmWait, trip, pet };
+  return { reach, short, lead, full, fullAt, veil, lmWait, trip, pet };
 }
 export type Leads4 = ReturnType<typeof leadsOf>;
 
@@ -69,7 +72,7 @@ export function subBandOf(view: View4 | null | undefined, story: StoryNow | null
   if (!story) return null;
   if (l.lead) return { text: leadBand(l.lead, opt.name), hint: leadHint(l.lead, l.short, opt.name), n: bandOf(story)?.n ?? null, wait: !l.lead.verb, one: true };
   if (l.full) {
-    const p = (view?.gather?.points ?? []).find((x) => x.kind === "shake");
+    const p = l.fullAt;
     return { text: p?.food ? `${opt.name(p.food)}を${p.verb === "dig" ? "掘って" : "揺すって"}、おなかをすかせる` : "おなかがすくまで、島を歩く", hint: FULL_HINT };
   }
   /* 待つのは、建設中のうち、いちばん早く建つ名所（進みの割合が大きいもの） */
@@ -92,7 +95,8 @@ export function leadKeyOf(story: StoryNow | null, l: Leads4): string | null {
   const step = (st: StepNow | null | undefined) => st?.on ?? null;
   if (!story) return null;
   if (l.lead) return `m:${l.lead.food}`;
-  if (l.full || l.lmWait) return null;
+  if (l.full) return l.fullAt?.food ? `m:${l.fullAt.food}` : null;
+  if (l.lmWait) return null;
   if (l.veil) return l.veil.kind === "veil" ? `l:${l.veil.id}` : step(l.veil.st);
   if (l.trip) return l.trip.kind === "step" ? step(l.trip.st) : null;
   return step(l.pet ?? story.lack?.st ?? bandStep(story));
@@ -108,11 +112,11 @@ export function leadKeyOf(story: StoryNow | null, l: Leads4): string | null {
  * @param here いまのようす
  * @return 行き先（無ければ null）
  */
-export function leadAimOf(story: StoryNow | null, l: Leads4, here: Pick<Here, "district" | "points" | "need">): Aim | null {
+export function leadAimOf(story: StoryNow | null, l: Leads4, here: AimHere): Aim | null {
   if (!story) return null;
   const gatherTo = (kind: string, points: Here["points"]): Aim | null =>
     aimOf({ ...(bandStep(story) ?? { chapter: "", until: null }), step: `k77:${kind}` }, { ...here, points }, story.done);
-  if (l.full) return gatherTo("shake", here.points.filter((p) => p.kind === "shake"));
+  if (l.full) return gatherTo("shake", l.fullAt ? [l.fullAt] : []);
   if (boardStepOf(story)) return null;
   if (l.lead) return l.lead.points.length ? gatherTo(l.lead.points[0].kind, l.lead.points) : null;
   if (l.lmWait) return null;
@@ -147,32 +151,4 @@ export function todayOf(view: View4 | null | undefined, now: number): Today4 & {
   if (t.go.route === "busstop") return named(view?.travel?.trips.filter((x) => x.city && (x.ready || x.endsAt <= now)).map((x) => `t:${x.city}`)[0], "trip", "home");
   if (t.go.route === "kitchen") return named(((view && cookOf4(view))?.row ?? []).filter((r) => r.play && !r.play.failed && (r.play.done || !r.play.next)).map((r) => `d:${r.play!.recipe}`)[0], "cook", "dish");
   return { ...t, key: null };
-}
-
-/** 「いまやること」（字・対象の鍵・行き先・開く板。行き先も板も無ければ、島に戻って帯から始める） */
-export type Now4 = { text: string | null; key: string | null; aim: { route: Aim["route"] } | null; board: "bag" | "wear" | Extract<Today4["go"], { board: string }>["board"] | null };
-
-/**
- * **島民レベルの画面の「いまやること」。** 島の帯と同じ1つ。物語が待っているあいだ（島民レベル・名所の完成）は、終えていない
- * デイリー依頼の最初の1件（VU-26・VU-43）。依頼も終えた・物語を読み終えたなら、今日できること1つ（`todayOf`）。
- * @param view くらし（物語に名前を入れたあと）
- * @param at 主人公のいる所と地区
- * @param opt 補足に要るもの（`hintOf` に渡す）
- * @return すること
- */
-export function nowOf(view: View4, at: { pos: { x: number; y: number } | null; district: Here["district"] }, opt: Parameters<typeof hintOf>[1]): Now4 {
-  const story = view.story ?? null;
-  const l = leadsOf(view, story, at.pos);
-  if (story && bandStep(story) && !l.lmWait) {
-    const text = subBandOf(view, story, l, opt)?.text ?? bandOf(story)?.text ?? null;
-    const aim = leadAimOf(story, l, { district: at.district, points: view.gather?.points ?? [], need: needFoods(l.short) });
-    const m = aim ? null : menuAim(story, l.full);
-    return { text, key: leadKeyOf(story, l), aim, board: m === "bag" || m === "wear" || m === "daily" ? m : null };
-  }
-  if (storyOver(story) || dailyDone(view)) {
-    const t = todayOf(view, opt.now);
-    return { text: t.act, key: t.key, ...("route" in t.go ? { aim: { route: t.go.route }, board: null } : { aim: null, board: t.go.board }) };
-  }
-  const look = firstAsk(view);
-  return { text: look?.what ?? null, key: look?.key ?? null, aim: null, board: "daily" };
 }

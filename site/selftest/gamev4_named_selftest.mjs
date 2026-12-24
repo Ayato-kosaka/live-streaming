@@ -130,7 +130,7 @@ const ALLOW = [
   ["screens/place/RecipeShop4.tsx", "〈名〉から旅に出られるよ", "買った行き先の使い道。行き先の名前と絵は、同じ行の頭に出ている"],
   ["screens/place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅の枠が空くのを待つあいだの状態。行き先は、上の一覧から選ぶ"],
   ["screens/place/Station4.tsx", "旅に出られます", "空いている旅の枠の状態。行き先は、下の一覧から選ぶ"],
-  ["screens/reply4.ts", "受け取ってから、次の旅に出てね", "枠がいっぱいのときの断り。行き先は選んだあと"],
+  ["why4.ts", "受け取ってから、次の旅に出てね", "枠がいっぱいのときの断り。行き先は選んだあと"],
   ["signs4.ts", "〈名〉から旅に出る", "乗り場の札（その場所で何ができるか）。行き先は中で選ぶ"],
   ["story/items.ts", "材料をそろえる", "台本の無い物語の受け皿。台本の足りない物語は0本（`story_script_selftest.mjs` の items の足）なので、画面には出ない"],
   ["story/script.ts", "まずは近くの街まで、旅に出てごらん", "タカシおじさんの台詞。頼みは、すぐ下の帯が「ティラナへ旅に出る」と名前で言う"],
@@ -210,7 +210,7 @@ async function legs(edit = {}) {
   const { withFollow } = load(join(V4, "story", "follow.ts"));
   const { STEPS } = load(join(V4, "story", "script.ts"));
   const { bandOf, actOf } = load(join(V4, "story", "aim.ts"));
-  const { nowOf } = load(join(V4, "story", "lead.ts"));
+  const { leadOf4 } = load(join(V4, "story", "lead4.ts"));
   const Daily4 = load(join(V4, "screens", "Daily4.tsx")).default;
   const Level4 = load(join(V4, "screens", "Level4.tsx")).default;
   const Bag4 = load(join(V4, "screens", "Bag4.tsx")).default;
@@ -226,7 +226,7 @@ async function legs(edit = {}) {
   const el = (c, p) => server.renderToStaticMarkup(React.createElement(c, p)).replaceAll("\u200b", "");
   const draw = (me) => {
     const view = lifeOf(me);
-    const now = nowOf(view, { pos: { x: 0, y: 0 }, district: null }, { name: (f) => name4.nameOfKey4(`m:${f}`, f), now: Date.now(), done: view.story?.done ?? [] });
+    const now = leadOf4(view, { pos: [0, 0], district: null, points: view.gather?.points ?? [] }, Date.now()).todo;
     const got = {
       デイリー依頼: el(Daily4, { view, onBack() {}, opened: none, onRoute() {} }),
       島民レベル: el(Level4, { view, at: null, onBack() {}, onNow() {}, now, opened: none }),

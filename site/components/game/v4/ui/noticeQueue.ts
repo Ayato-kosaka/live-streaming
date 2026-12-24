@@ -19,6 +19,9 @@ export const KEEP_MAX = 6;
 /** 列の1枚（`bump` はまとめた回数。変わったら出す長さを数え直す） */
 export type Queued4<T> = T & { id: number; bump: number };
 
+/** 知らせのうち、列が見るところ（`item` は品の鍵。星ちがいの同じ品は鍵が違う） */
+type Said = { text: unknown; item?: string };
+
 /**
  * 「コイン +4」を、名前と数に分ける（足し算でまとめられる字だけ。数が2つ在る字はまとめない）。
  * @param text 知らせの字
@@ -33,7 +36,7 @@ export function sumOf4(text: unknown): { name: string; n: number } | null {
 /** 名所の進みの1軒（`api4.ts` の `Quest4`） */
 type Q4 = { id: string; add: number; hot: boolean };
 /** 列に入れるもの */
-type Say4 = { text: unknown; quest?: readonly Q4[] };
+type Say4 = Said & { quest?: readonly Q4[] };
 
 /** 同じ名所の分を足す（続けた採集・編集のまとめ受け取り）。並びは、効いた名所が先・多く入った順 */
 export function sumQuest4(a: readonly Q4[], b: readonly Q4[]): Q4[] {
@@ -64,7 +67,7 @@ export function shownNotices4<T extends Say4>(q: readonly Queued4<T>[], isle: bo
 }
 
 /**
- * 列に1枚足す（同じ種類が残っていれば、その1枚に足す）。
+ * 列に1枚足す（同じ種類が残っていれば、その1枚に足す。品は、名前が同じでも星が違えば別の1枚にする）。
  * @param q いまの列
  * @param n 知らせ
  * @param id 新しい1枚の番号
@@ -77,7 +80,7 @@ export function addNotice4<T extends Say4>(q: readonly Queued4<T>[], n: T, id: n
     if (was >= 0) return q.map((x, i) => (i === was ? { ...x, quest: sumQuest4(x.quest ?? [], add), bump: x.bump + 1 } : x));
   }
   const s = sumOf4(n.text);
-  const at = n.quest ? -1 : q.findIndex((x) => (s ? sumOf4(x.text)?.name === s.name : typeof n.text === "string" && x.text === n.text));
+  const at = n.quest ? -1 : q.findIndex((x) => x.item === n.item && (s ? sumOf4(x.text)?.name === s.name : typeof n.text === "string" && x.text === n.text));
   if (at >= 0) {
     const old = q[at];
     const text = s ? `${s.name}${(s.n + (sumOf4(old.text)?.n ?? 0)).toLocaleString("ja-JP")}` : n.text;

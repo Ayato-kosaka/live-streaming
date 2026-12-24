@@ -305,7 +305,8 @@ add("IT-5 名所は共同クエストで建つと布をかぶって立ち、本�
   need(b.ok && env.ph.veilsOf4(b.s, W4)[0].state === "story" && !env.ph.unveiledOf4(b.s, W4).has(id),
     `布を外せない・物語の前に撮れる（${b.why}）`);
   const twice = act(env, b.s, {type: "landmark.unveil", landmark: id});
-  need(!twice.ok && twice.why === "owned" && !twice.write, "布を2度外せた");
+  /* 買い物の断り（もう持っている）と同じ理由で返さない（「それは、もう持っています。」と出ていた） */
+  need(!twice.ok && twice.why === "already" && !twice.write, `布を2度外せた（${twice.why}）`);
   const {s: fin} = finishStory(env, b.s, `landmark:${id}`);
   need(env.ph.unveiledOf4(fin, W4).has(id) && !env.ph.veilsOf4(fin, W4).some((x) => x.id === id),
     "物語を終えても撮れない・布の一覧に残る");

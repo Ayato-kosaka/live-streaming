@@ -48,3 +48,31 @@ export function nextTick(until: number | null, now: number): number | null {
 export function clock(at: number): string {
   return new Date(at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" });
 }
+
+/* ================================================================ 画面に出す3つの言い方（残り・ごろ・まで） */
+
+/**
+ * 残り「あと7時間12分」。1分を切った・過ぎたら「まもなく」（秒は出さない。乗り場だけが「あと 9:41」と言っていた）。
+ * @param at 終わる時刻（ミリ秒）
+ * @param now いま（ミリ秒）
+ * @return 字
+ */
+export const leftAt = (at: number, now: number): string => (at - now < 60_000 ? "まもなく" : (waitLeft(at, now) ?? "まもなく"));
+
+/** 日本時間の月日（日をまたぐ時刻に、日を付けるため） */
+const dayAt = (at: number): string => new Date(at).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric", timeZone: "Asia/Tokyo" });
+
+/**
+ * 見込みの時刻「14:05ごろ」（できあがる・押せるようになる時刻）。
+ * @param at 時刻（ミリ秒）
+ * @return 字
+ */
+export const clockAt = (at: number): string => `${clock(at)}ごろ`;
+
+/**
+ * 締め切り「14:05まで」。日をまたぐときは「12/25 14:05まで」。
+ * @param at 時刻（ミリ秒）
+ * @param now いま（ミリ秒）
+ * @return 字
+ */
+export const untilAt = (at: number, now: number): string => `${dayAt(at) === dayAt(now) ? "" : `${dayAt(at)} `}${clock(at)}まで`;

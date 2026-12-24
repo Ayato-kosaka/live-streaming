@@ -205,7 +205,8 @@ function samplePart(env) {
     run(s, _b, c) {
       const r = st.beginPaid(s, slot, use, c.now, () => {
         env.made.n += 1;
-        return {id: c.op, seed: c.seed >>> 0, plan: {answer: 1}, paid: {seat: 1}};
+        /* 品の表に在る料理と名所（無いものは、取引の頭が続けられない1回として終わらせる。`repair4.ts`） */
+        return {id: c.op, seed: c.seed >>> 0, plan: {answer: 1, dish: "byrek", lm: "white-stairs"}, paid: {seat: 1}};
       });
       if ("why" in r) return {ok: false, why: r.why};
       return {ok: true, got: {resumed: r.resumed,
@@ -253,6 +254,7 @@ function samplePart(env) {
   });
   return {
     name: "sample",
+    next: en.NEVER4,
     ops: [start("paid.dine", "gourmet", "dine"), start("paid.photo", "photo", "photo"),
       end("paid.dineEnd", "gourmet"), end("paid.photoEnd", "photo"),
       drain("bad.drain", null, 5), drain("bad.wrong", "dine", 5), buy, rest, eat],

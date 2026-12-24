@@ -39,6 +39,7 @@ import {type World4} from "./level";
 import {editReward4, mediaPrice, parseMediaKey} from "./shop";
 import {isStar} from "./quality";
 import {isObj, type ItemKey4, type Life4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /** 枠1つの処理中（品の鍵・始めた時刻・終わる時刻だけ） */
 export type Lane4 = {key: ItemKey4; startedAt: number; endsAt: number};
@@ -207,7 +208,7 @@ function editOf(s: Life4): Edit4 {
  * @param {Edit4} e 編集所
  * @return {Array<[string, Lane4]>} 枠の id と処理中
  */
-function busyLanes(e: Edit4): [string, Lane4][] {
+export function busyLanes(e: Edit4): [string, Lane4][] {
   return Object.entries(e.lanes)
     .filter(([, l]) => isObj(l) && typeof l.endsAt === "number")
     .sort((a, b) => a[1].endsAt - b[1].endsAt ||
@@ -377,7 +378,8 @@ export function settleEdit(s: Life4, lanes: number, now: number): boolean {
  * @return {number} 数
  */
 function used(e: Edit4): number {
-  return e.queue.length + busyLanes(e).length;
+  const k = shownEdit4(e);
+  return k.queue.length + busyLanes(k).length;
 }
 
 /**
@@ -394,7 +396,7 @@ export function addEdit(
   items: readonly [string, number][],
   lanes: number,
   now: number,
-): {n: number} | {why: string} {
+): {n: number} | {why: WhyOf4<"edit.add">} {
   const need: Record<string, number> = {};
   for (const [key, n] of items) {
     if (!isMediaKey4(key) || !parseMediaKey(key)) return {why: "bad-request"};
@@ -430,7 +432,7 @@ export function backEdit(
   key: string,
   n: number,
   now: number,
-): {n: number} | {why: string} {
+): {n: number} | {why: WhyOf4<"edit.back">} {
   const e = editOf(s);
   const at: number[] = [];
   for (let i = e.queue.length - 1; i >= 0 && at.length < n; i--) {
@@ -455,7 +457,7 @@ export type Taken4 = {
  * @param {Life4} s 書類（書き換える）
  * @return {Taken4 | {why: string}} 受け取った分か、断る理由
  */
-export function takeEdit(s: Life4): Taken4 | {why: string} {
+export function takeEdit(s: Life4): Taken4 | {why: WhyOf4<"edit.take">} {
   const e = editOf(s);
   if (!e.done.length) return {why: "no-done"};
   const by = new Map<string, {n: number; coins: number}>();
@@ -523,6 +525,18 @@ function lineOf(key: string): MediaLine4 {
   return v ? {key, kind: v.kind, name: v.name, star: v.star, media} :
     {key, kind: key.startsWith("v:") ? "video" : "photo",
       name: key.split(":")[1] ?? key, star, media};
+}
+
+/**
+ * 編集所のうち、画面に返す分（品の表から消えた素材は、書類に残して返さない。番号の字がそのまま出ていた）。
+ * @param {Edit4} e 編集所
+ * @return {Edit4} 返す分
+ */
+function shownEdit4(e: Edit4): Edit4 {
+  const known = (x: {key: string}) => parseMediaKey(x.key) !== null;
+  return {...e, queue: e.queue.filter(known), done: e.done.filter(known),
+    lanes: Object.fromEntries(Object.entries(e.lanes)
+      .filter(([, l]) => known(l)))};
 }
 
 /** 画面に返す編集所の欄 */
@@ -598,7 +612,7 @@ export function lastAtOf(
  * @return {EditView4} 形
  */
 export function editView(s: Life4, world: World4, now: number): EditView4 {
-  const e = editOf(s);
+  const e = shownEdit4(editOf(s));
   const lanes = lanesOf(world);
   const lv = gourmetLevel(s);
   const ms = editMs4(lv);

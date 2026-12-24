@@ -14,7 +14,7 @@
  */
 
 import {CHAPTER4, awayOf4, pastIslands4} from "../chapter";
-import {defineOp, type Part4} from "../engine";
+import {NEVER4, defineOp, type Part4} from "../engine";
 
 /** 島の名前の形（`site/content/chapters.ts` の slug と同じ） */
 const ISLAND_RE = /^[a-z][a-z0-9-]{0,31}$/;
@@ -53,4 +53,6 @@ export const regionPart: Part4 = {
     here: awayOf4(s.away) ?? CHAPTER4,
     past: pastIslands4(),
   }),
+  /* 章の島は、操作だけで替わる */
+  next: NEVER4,
 };
