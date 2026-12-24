@@ -1739,7 +1739,10 @@ async function op(t, [name0, ...args]) {
         return sleep(300);
       case "close": {
         const was = (await look(page)).view;
-        if (await page.$(SEL.sheetClose)) await page.click(SEL.sheetClose);
+        /* 施設の画面の上に開いた付箋の板は、その板の × から。先頭の「戻る」は下の画面のもので、板に隠れて押せない（#1977） */
+        const pad = await page.$('[data-panel="fusen"] .u4-x');
+        if (pad) await pad.click();
+        else if (await page.$(SEL.sheetClose)) await page.click(SEL.sheetClose);
         else await page.keyboard.press("Escape");
         await sleep(1000);
         /* 板を閉じただけで表紙（全景）へ戻されたら、気づいたこととして残す */
@@ -3033,12 +3036,13 @@ export const levelWaits = (band) => /^島民レベル\s*\d+\s*で、/.test(Strin
 
 /**
  * 板の一番の操作のボタン。脇のボタン（`.is-sub`。「レシピ屋への道を出す」など）は、一番の操作が無いときだけ。文書の順の先頭を押すと、
- * 店の「この店に入る」より上にある脇のボタンで店を離れ、第5話の「食べる」で止まった（夜の長い回 2026-12-23 #1977）
+ * 店の「この店に入る」より上にある脇のボタンで店を離れ、第5話の「食べる」で止まった（夜の長い回 2026-12-23 #1977）。
+ * 編集所の「付箋を貼る」（`.fs4-go`）も押さない。字を書く板が開くだけで、物語は進まない
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<import("playwright-core").ElementHandle | null>} ボタン
  */
 async function goldOf(page) {
-  const any = `:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story])`;
+  const any = `:is(${SEL.sheet}) :is(button.is-gold, button.u4-btn):not(:disabled):not(.pl4-bought-go):not([data-story]):not(.fs4-go)`;
   return (await page.$(any.replaceAll("):not(:disabled)", "):not(.is-sub):not(:disabled)"))) ?? page.$(any);
 }
 
@@ -4176,7 +4180,7 @@ async function textLook(page) {
           tabs: inSheet("[role=tab]").map((b) => ({ text: tx(b), on: b.getAttribute("aria-selected") === "true" })),
           cells: inSheet("button[aria-pressed]").map((b) => ({ label: b.getAttribute("aria-label") ?? tx(b), on: b.getAttribute("aria-pressed") === "true", off: b.disabled, shelf: b.closest("ul")?.getAttribute("aria-label") ?? null })),
           buttons: inSheet("button:not([role=tab]):not([aria-pressed])")
-            .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q"))
+            .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q, .fs4-go"))
             .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn"), sub: b.matches(".is-sub") })),
           stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),

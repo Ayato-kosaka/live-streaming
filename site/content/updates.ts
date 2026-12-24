@@ -82,7 +82,7 @@ export function dayOf(on: string): string {
 export const UPDATES: Update[] = [
   {
     on: "2026-12-24",
-    /* 店の画面の「ほかの料理」（`v4/screens/place/Eatery4.tsx`。記録 #431） */
+    /* 店の画面の「ほかの料理」（`v4/screens/place/Eatery4.tsx`。記録 #429） */
     text: "料理通りのお店で、まだ持っていない料理の買える場所が、ひらいてすぐ分かるようにしました。そのままレシピ屋への道を出せます。",
   },
   {

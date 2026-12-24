@@ -198,7 +198,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                 </li>
               ))}
               {/* まだ買っていない料理が棚に在るとき、手持ちの隣に並べる。下の通りの見出しまで送らないと見えず、「レベルが上がっても店が
-                  1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #431） */}
+                  1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #429） */}
               {onRoute && view.shelf?.gourmet?.length ? (
                 <li>
                   <button type="button" className="ea4-own is-shop" onClick={() => onRoute("recipe")}>
