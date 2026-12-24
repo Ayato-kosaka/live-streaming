@@ -725,6 +725,12 @@ function check(m, text) {
     ok("wait", led(go, slot(2, 9 * MIN, 3 * MIN)) === "c9:k77:lack:wait" && /3分/.test(why(go, slot(2, 9 * MIN, 3 * MIN))), "第9話の旅に出る手順で、荷物を待つ数がいっぱいなのに乗り場を指す");
     ok("wait", led(go, slot(2, 9 * MIN)) === "c9:play:dispatch" && led(go, slot(2, 9 * MIN, 3 * MIN), T + 3 * MIN) === "c9:play:dispatch" && m.aimOf(m.bandStep(go), HERE0, go.done)?.route === "busstop",
       "第9話の旅に出る手順で、出発できるのに乗り場を指さない");
+    /* 第5話「2つ目の街へ」・第6話「もう一度、旅に出る」も同じ。行ける街が1つの人は、待つあいだに次の行き先を買えるので待たせない */
+    const again = storyAt("c6", "k77:dispatch2", ["c1", "c2", "c3", "c4", "c5g"]);
+    const city2 = storyAt("c5g", "k77:trip2city", ["c1", "c2", "c3", "c4"]);
+    const open = (n, v) => ({ travel: { ...v.travel, cities: ["a", "b"].map((id, i) => ({ id, open: i < n })) } });
+    ok("wait", led(again, slot(1, 3 * MIN)) === "c6:k77:lack:wait" && led(again, slot(1)) === "c6:k77:dispatch2" && led(again, slot(1, 3 * MIN), T + 3 * MIN) === "c6:k77:dispatch2", "第6話の旅に出る手順で、荷物を待つ数がいっぱいなのに乗り場を指す");
+    ok("wait", led(city2, open(2, slot(1, 3 * MIN))) === "c5g:k77:lack:wait" && led(city2, open(2, slot(1))) === "c5g:k77:trip2city" && led(city2, open(1, slot(1, 3 * MIN))) !== "c5g:k77:lack:wait", "第5話の2つ目の街へ出る手順で、荷物を待つ数がいっぱいなのに乗り場を指す");
     const pot = (o) => ({ play: { durMs: 60_000, clock: 20_000, next: null, done: false, ...o } });
     const cook = storyAt("c3", "k77:cook", ["c1", "c2"]);
     const many = storyAt("c4", "k77:n:cook:40", ["c1", "c2", "c3"]);

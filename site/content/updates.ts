@@ -81,7 +81,7 @@ export function dayOf(on: string): string {
  */
 export const UPDATES: Update[] = [
   {
-    on: "2026-12-25",
+    on: "2026-12-24",
     /* 第9話（`v4/story/script.ts` の `c9`。VS-27） */
     text: "島のくらしの物語に、第9話「世界は狭いなあ」を足しました。島民レベル7になると、乗り場のタカシおじさんが、スコピエでの再会の話をしてくれます。",
   },

@@ -899,6 +899,11 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
     const dine = !!v.hobbies?.find((h) => h.id === "gourmet")?.open;
     return { ...(dine ? { step: "k77:lack:dine" } : { step: "k77:media1", chapter: "c5p" }), why: `${what}素材が、手もとにありません` };
   };
+  /** 旅に出る手順で、荷物を待つ数がいっぱいで1つも届いていない: 乗り場へ行っても出発できないので、島で拾うを指す。届いていれば、乗り場で受け取って出発できる */
+  const full = () => {
+    const rest = (v.travel?.trips?.length ?? 0) >= (v.travel?.slots ?? Infinity) ? waitLeft(tripBack(v.travel, now), now) : null;
+    return rest ? { step: "k77:lack:wait", why: `荷物が届くまで、${rest}` } : null;
+  };
   switch (st.step) {
     case "k77:eat":
       return v.bag && !v.bag.items.some((x) => x.tab === "dish" && x.n > 0) ? { step: "k77:cook", why: "食べる料理が、手もとにありません" } : null;
@@ -925,11 +930,9 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
       const left = waitLeft(tripBack(v.travel, now), now);
       return left ? { step: "k77:lack:wait", why: `荷物が届くまで、${left}` } : null;
     }
-    case "play:dispatch": {
-      /* 荷物を待つ数がいっぱいで、1つも届いていない: 乗り場へ行っても出発できないので、島で拾うを指す。届いていれば、乗り場で受け取って出発できる */
-      const rest = (v.travel?.trips?.length ?? 0) >= (v.travel?.slots ?? Infinity) ? waitLeft(tripBack(v.travel, now), now) : null;
-      return rest ? { step: "k77:lack:wait", why: `荷物が届くまで、${rest}` } : null;
-    }
+    case "k77:dispatch2":
+    case "play:dispatch":
+      return full();
     case "k77:receiveEdit": {
       /* 編集がまだできない: 編集所の前で待たせない（旅の荷物と同じ） */
       const ends = v.edit?.done?.n ? [] : (v.edit?.busy ?? []).map((x) => x.endsAt);
@@ -942,7 +945,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number): { step: st
     case "k77:buyRecipe":
       return coin(cheap(v.shelf?.cook), "レシピ");
     case "k77:trip2city":
-      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : null;
+      return v.travel && v.travel.cities.filter((c) => c.open).length < 2 ? coin(cheap(v.shelf?.travel), "次の行き先") : full();
     case "k77:adoptPet":
       return coin(v.pet?.price, "ペット");
     default:
