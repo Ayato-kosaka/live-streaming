@@ -97,6 +97,9 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   const loop = tour.slice(tour.indexOf("if (t.long && (!now || bandWaits(s.band)) && !s.story && !s.sheet && me?.story) {"));
   ok(/const did = await dailyRound\(t, sec\(\)\);[\s\S]{0,400}?idleFrom = Date\.now\(\);[\s\S]{0,60}?continue;/.test(loop.slice(0, 700)),
     "デイリー依頼の1手のあとは止まりの時計を戻す（章の待ちのあいだの遊ぶ人の手を「進まない」に数えない）");
+  const back = tour.indexOf("if (talkNow && x.errand) {");
+  ok(back > tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {") && back < tour.indexOf("if (t.watch && s.auto && (await watchWalk(t, now, s))) {") && tour.split("x.errand").length === 2,
+    "行き方の用事をやめるのは、人と話す手順だけ（ほかの手順でやめると、帯とボタンの食い違いを見逃す。記録 #437）");
   const card = tour.indexOf("const got = s.sheet ? await page.$(`${SEL.got} button.u4-btn`) : null;");
   ok(card > 0 && card < tour.indexOf("const gold = n < 2 ? await goldOf(page) : null;") && !/if \(s\.sheet && daily\) \{\s*(?:\/\*[^*]*\*\/\s*)?const got/.test(tour),
     "受け取った品の札は、デイリーでない手順でも、下の板のボタンより先に押す（記録 #437）");

@@ -2832,11 +2832,12 @@ async function lookPlay(page) {
       return {
         hudAim: aim?.getAttribute("data-hud") ?? null,
         bandWait: !!band && band.getClientRects().length > 0,
+        errand: !!document.querySelector(".st4-band[data-errand]"),
         picks: picks.length,
         picked: picks.some((b) => b.getAttribute("aria-checked") === "true"),
       };
     })
-    .catch(() => ({ hudAim: null, bandWait: false, picks: 0, picked: false }));
+    .catch(() => ({ hudAim: null, bandWait: false, errand: false, picks: 0, picked: false }));
 }
 
 /**
@@ -3759,6 +3760,14 @@ async function tutorial(t, goal = "end", floor = undefined) {
     const talkNow = String(now ?? "").startsWith("talk:");
     if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {
       await tap(page, SEL.act);
+      await sleep(t.pace ?? 900);
+      continue;
+    }
+    /* 台所の「行き方」で頼んだ用事（VU-43-2）のあいだに、物語が人と話す手順へ進んだ: 帯の「物語にもどる」を押して、相手への道に戻す
+       （料理の40回のあと「オリーブの木を揺する」の用事が残って止まった。長い回 2026-12-24）。ほかの手順では押さない: 帯とボタンが食い違う
+       不具合（記録 #437）を、用事をやめて通り過ぎてしまう */
+    if (talkNow && x.errand) {
+      await tap(page, ".st4-band");
       await sleep(t.pace ?? 900);
       continue;
     }
