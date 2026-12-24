@@ -1499,6 +1499,8 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - 期限は投げ銭と同じ（付いた日から `SKIP.jewelDays` 日）。負い目があれば先に埋める
 - 切り替えの目印が `v4` でも付けられる。`stop`・`check` のあいだは 503 で、何も書かない
 - あやと自身に付けて前後を確かめるのは `python/admin/game_jewels_owner.py`（`run_admin_script.yml`）
+- 自動の付与（`GAME_JEWEL_TIPS`）を止めているあいだの島の投げ銭に、オーナーの指示があったときに付けるのは `python/admin/game_jewels_tips.py`。
+  `{"days": N}` で見るだけ、`"apply": true` を足すと付ける。同じ投げ銭には1回だけ。出どころは「運営」なので、返金で自動では取り消されない（手で直す）
 - まだ遊び始めていない人にも付けられる（はじめて `/game/v4/me` を開いたときに見える）
 - 形が違えば 400、あやとでなければ 403。どちらも何も書かない
 

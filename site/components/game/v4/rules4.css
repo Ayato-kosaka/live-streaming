@@ -1,39 +1,284 @@
 /*
- * 運営の定数のページの Ver.4 の章（`Rules4.tsx`）。器・見出し・表は、いまの版の章（`components/me/gamerules.css` の `gr-*`）を
- * そのまま使い、ここには K の値の読み方（欄の名前と値の並び）だけを置く。
+ * 「ゲームの仕様」のページ（`Rules4.tsx`。`/me/game-rules`。運営だけ）。表の読みやすさを先に、島の紙の色と書体で。
+ * 表はどれも同じ形（`.r4-t`）: 横に長いときは表の中だけを送り、1列目は残る。数は右、字は左。
  */
 
-.r4-lead { margin: 0; }
-.r4-warn { margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-1); background: #ffe3ea; color: var(--ink); }
-
-/* K の1件の値。数1つは大きめに、組は「欄の名前 → 値」の2列で */
-.r4-v { min-width: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.r4-v > .r4-leaf { font-size: 16px; font-weight: 800; }
-
-.r4-kv { display: grid; gap: 2px 0; margin: 0; }
-.r4-kv-row {
+.r4 {
   display: grid;
-  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+  /* 右下の目次のボタンが、最後の行に被らないぶん */
+  padding-bottom: 72px;
+  font-family: var(--font-body);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  /* 言葉の切れ目で折る（効かないブラウザでは、ふつうに折れる） */
+  word-break: auto-phrase;
+}
+.r4 h2, .r4 h3, .r4 h4, .r4 p, .r4 dl, .r4 dd, .r4 ol, .r4 ul { margin: 0; padding: 0; }
+.r4 ol, .r4 ul { list-style: none; }
+.r4 a { color: inherit; }
+.r4 img { object-fit: contain; flex: none; }
+
+/* 紙1枚（表1つ・早見表） */
+.r4-card {
+  min-width: 0;
+  padding: var(--sp-4);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  box-shadow: 0 2px 0 rgba(91, 63, 21, 0.14);
+  scroll-margin-top: 72px;
+}
+.r4-h { font-size: 17px; font-weight: 900; line-height: 1.4; }
+.r4-note, .r4-claim, .r4-states { word-break: normal; }
+.r4-note { margin-top: var(--sp-1) !important; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.r4-warn { padding: var(--sp-2) var(--sp-3) !important; border-radius: var(--r-1); background: #ffe3ea; }
+
+/* ---------------------------------------- 早見表 */
+.r4-quick dl { margin-top: var(--sp-2); }
+.r4-quick dl > div {
+  display: flex;
+  justify-content: space-between;
   gap: var(--sp-3);
-  align-items: baseline;
-  padding: 3px 0;
-  border-bottom: 1px dashed rgba(91, 63, 21, 0.16);
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid rgba(91, 63, 21, 0.14);
+  line-height: 1.4;
 }
-.r4-kv-row:last-child { border-bottom: 0; }
-.r4-kv dt { min-width: 0; }
-.r4-kv dd { min-width: 0; margin: 0; font-weight: 700; }
-/* 入れ子の組は、1段下げる */
-.r4-kv .r4-kv { padding-left: var(--sp-2); border-left: 2px solid rgba(91, 63, 21, 0.14); }
+.r4-quick dt { font-size: 13.5px; }
+.r4-quick dd span { display: inline-block; }
+.r4-quick dt a { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; text-decoration: none; }
+.r4-quick dd { font-size: 14px; font-weight: 800; text-align: right; }
 
-/* 欄の名前（正本の欄の名前のまま。コードで探せるように） */
-.r4-key {
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--ink-2);
+/* いま止めているものの印 */
+.r4-off { padding: 1px 8px; border-radius: 999px; background: #8a5a00; color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+/* ---------------------------------------- 表への近道 */
+.r4-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.r4-links a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px var(--sp-3);
+  border-radius: 20px;
+  background: var(--paper-2);
+  box-shadow: 0 2px 0 rgba(91, 63, 21, 0.22);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.r4-links a:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.22); }
+.r4-jumps { display: grid; gap: var(--sp-4); }
+.r4-jump-h { margin-bottom: var(--sp-2) !important; font-size: 17px; font-weight: 900; line-height: 1.4; }
+.r4-sheet .r4-jumps { margin-top: var(--sp-5); }
+.r4-sheet .r4-links a { background: var(--paper); }
+.r4-ch > .r4-links { margin-bottom: var(--sp-3); }
+.r4-ch > .r4-links a { background: var(--paper); }
+
+/* ---------------------------------------- 目次 */
+.r4-toc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.r4-toc a {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  height: 100%;
+  padding: 6px var(--sp-2);
+  border-radius: var(--r-1);
+  background: var(--paper);
+  box-shadow: 0 3px 0 rgba(91, 63, 21, 0.22);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.r4-toc a:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.22); }
+.r4-toc a > span, .r4-ch-h > span {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.r4-fab {
+  position: fixed;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 var(--sp-4) 0 var(--sp-3);
+  border: 0;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 4px 0 #3b280c;
+  font: 900 15px/1 var(--font-body);
+  cursor: pointer;
+}
+.r4-fab:active { transform: translateY(3px); box-shadow: 0 1px 0 #3b280c; }
+.r4-sheet {
+  width: min(100%, 640px);
+  max-width: none;
+  max-height: 86dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-2) var(--r-2) 0 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.r4-sheet::backdrop { background: rgba(59, 40, 12, 0.5); }
+.r4-sheet-in { padding: var(--sp-3) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
+.r4-sheet-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2) !important; font-size: 17px; }
+.r4-sheet-h .r4-more { width: auto; margin: 0; }
+
+/* ---------------------------------------- 章 */
+.r4-ch { min-width: 0; margin-top: var(--sp-3); scroll-margin-top: 72px; }
+.r4-ch-h { display: flex; align-items: center; gap: var(--sp-2); font-size: 21px; font-weight: 900; line-height: 1.35; }
+.r4-ch-h > span { width: 32px; height: 32px; font-size: 16px; }
+.r4-claim { margin: var(--sp-1) 0 var(--sp-3) !important; font-size: 14.5px; line-height: 1.7; }
+.r4-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+
+.r4-states { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3) !important; }
+.r4-states li { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-1); background: #fff1c2; border-left: 6px solid #d9a441; }
+.r4-states li.is-on { background: #e6f3d6; border-left-color: #6f9a3c; }
+.r4-states li p { font-size: 14px; line-height: 1.6; }
+.r4-states li p:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--sp-2); font-size: 15px; }
+.r4-states li span { padding: 1px 10px; border-radius: 999px; background: #8a5a00; color: #fff; font-size: 12.5px; font-weight: 800; }
+.r4-states li.is-on span { background: #4d7324; }
+
+/* 畳んで置く表 */
+.r4-card.is-fold { padding-block: 0; }
+.r4-card.is-fold[open] { padding-bottom: var(--sp-4); }
+.r4-card.is-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 56px; list-style: none; cursor: pointer; }
+.r4-card.is-fold > summary::-webkit-details-marker { display: none; }
+.r4-card.is-fold > summary svg { flex: none; }
+.r4-card.is-fold[open] > summary svg { transform: rotate(180deg); }
+
+/* ---------------------------------------- 表 */
+.r4-scroll {
+  margin-top: var(--sp-2);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--r-0);
+  /* 右にまだ続くときだけ、右の縁が陰る（白い幕は中身と一緒に送られ、陰は枠に留まる） */
+  background:
+    linear-gradient(to left, #fff 40%, transparent) right / 28px 100% no-repeat local,
+    linear-gradient(to left, rgba(91, 63, 21, 0.28), transparent) right / 12px 100% no-repeat scroll,
+    #fff;
+}
+.r4-t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.45; }
+.r4-t th, .r4-t td { padding: 8px 10px; border-bottom: 1px solid #efe4c4; text-align: right; vertical-align: middle; white-space: nowrap; }
+.r4-t thead th { white-space: normal; background: rgba(228, 208, 150, 0.34); font-size: 12.5px; font-weight: 700; color: var(--ink-2); vertical-align: bottom; line-height: 1.35; }
+.r4-t thead th small { display: block; font-size: 12px; font-weight: 400; }
+.r4-t th.is-l, .r4-t td.is-l, .r4-t tr > th:first-child { text-align: left; }
+.r4-t td.is-l { white-space: normal; min-width: 92px; }
+.r4-t td.is-w { white-space: normal; }
+.r4-t tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 84px;
+  max-width: 190px;
+  white-space: normal;
   overflow-wrap: anywhere;
+  background: #fff;
+  box-shadow: 1px 0 0 #e6d7ab;
 }
-.gr-left .r4-key + .r4-key { margin-left: 6px; }
+.r4-t thead tr > th:first-child, .r4-t tfoot tr > th { background: #f6ecd0; }
+.r4-t tbody th { font-weight: 700; }
+.r4-t tbody tr:last-child > * { border-bottom: 0; }
+.r4-t tfoot > tr > * { border-top: 2px solid #e0cd98; border-bottom: 0; background: rgba(228, 208, 150, 0.34); }
+/* 2列の表は、字の欄を広く取って折る。「決まり → 値」の表だけ、文は細く、答えを太く */
+.r4-t tr > th:first-child:nth-last-child(2) { max-width: none; }
+.r4-t.is-facts tbody th { min-width: 132px; font-weight: 400; }
+.r4-t.is-facts tbody td { font-weight: 700; }
+.r4-bad { color: #b3261e; }
 
-/* 組の並び（K-60・K-77）の表は、K の器の中で横に送る */
-.r4-sub { margin-top: var(--sp-1); }
-.r4-sub .gr-t td.gr-left { white-space: normal; min-width: 64px; }
+/* 絵の無い名前（「ティミショアラ」）は、1行で収まる幅を取る */
+.r4-t tr > th:has(.r4-name) { min-width: 124px; }
+.r4-t tr > th:has(.r4-name img) { min-width: 142px; }
+.r4-name { display: flex; align-items: center; gap: var(--sp-2); }
+/* 名前は、語のつなぎ目に入れた切れ目（`ui/ItemCell4.tsx` の `brName4`）でだけ折る。下の小さい字も同じ */
+.r4-name > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; text-wrap: balance; }
+.r4-name small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+/* 右へ送らないと見えない欄の要点。欄が全部見える幅では出さない */
+.r4-name .r4-brief { display: none; }
+.r4-brief i { display: block; font-style: normal; white-space: nowrap; }
+.r4-items { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 150px; }
+.r4-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+/* 狭い欄で折るときも、名前と同じ切れ目でだけ折る（「ルーマニアの／はちみつ」） */
+.r4-item > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.r4-item b { margin-left: 3px; white-space: nowrap; }
+
+.r4-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--sp-3);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--r-1);
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(91, 63, 21, 0.26);
+  font: 800 14.5px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.r4-more:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.26); }
+.r4-more .is-up { transform: rotate(180deg); }
+
+/* ---------------------------------------- 運営の控え（元の値） */
+.r4-raw-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.r4-raw { padding: var(--sp-3) 0; border-top: 1px solid rgba(91, 63, 21, 0.16); }
+.r4-card.r4-raw { padding: var(--sp-3) var(--sp-4); border-top: 0; }
+.r4-raw h4 { display: flex; align-items: baseline; gap: var(--sp-2); font-size: 14px; font-weight: 800; line-height: 1.5; }
+.r4-raw code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.r4-raw h4 code { flex: none; max-width: 45%; }
+.r4-raw > p { margin-top: 4px !important; font-size: 12px; line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+.r4-v { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.r4-kv > div { display: grid; grid-template-columns: minmax(96px, max-content) minmax(0, 1fr); gap: var(--sp-3); align-items: baseline; }
+.r4-kv .r4-kv { padding-left: var(--sp-2) !important; border-left: 2px solid rgba(91, 63, 21, 0.14); }
+.r4-raws > li + li { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(91, 63, 21, 0.18); }
+
+@media (max-width: 599px) {
+  .r4-card { padding: var(--sp-3); }
+  .r4-t th, .r4-t td { padding: 8px 6px; }
+  .r4-t tr > th:first-child { max-width: 142px; }
+  /* 1列目は「ティミショアラ」、右の欄は「ブルガリアの」が1行で入る幅にして、360px でも横に送らせない */
+  .r4-t tr > th:has(.r4-name) { min-width: 115px; }
+  .r4-t tr > th:has(.r4-name img) { min-width: 142px; }
+  .r4-t td:has(.r4-name) { min-width: 94px; font-size: 13px; }
+  .r4-name img { width: 30px; height: 30px; }
+  .r4-name .r4-brief { display: block; }
+  /* 品の並びは、残る1列目の隣にちょうど収まる幅で折る（1列目 142px と、左右の余白を引く） */
+  .r4-scroll { container-type: inline-size; }
+  .r4-t td.is-fit .r4-items { width: 180px; width: calc(100cqw - 142px - 14px); min-width: 0; gap: 4px 8px; }
+  /* 欄より長い名前だけは折る（360px で「アルバニアのチーズ ×1」の数が、欄の外に切れない） */
+  .r4-t td.is-fit .r4-item { max-width: 100%; white-space: normal; }
+}
+
+@media (min-width: 900px) {
+  .r4-toc { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .r4-sheet .r4-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r4-quick dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-6); }
+  .r4-t { font-size: 14.5px; }
+  .r4-t tr > th:first-child { max-width: 240px; }
+  .r4-t tr > th:has(.r4-name img) { min-width: 200px; }
+  .r4-ch > .r4-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .r4-cards > .is-wide { grid-column: 1 / -1; }
+}
