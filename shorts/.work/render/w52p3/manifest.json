@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__w52p3",
  "mode": "render",
- "dest": "render/w52p3/inbox",
+ "dest": "render/w52p3",
  "video": null,
  "channel": null,
  "request": "shorts/render/w52p3.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 4024,
-  "tar_gz": 1894,
-  "encrypted": 1904
+  "plain": 94860,
+  "tar_gz": 23605,
+  "encrypted": 23616
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1904,
-   "sha256": "1671c94863cd68b59638588026c5f474ab42146715b78ad8e4649e7e9ff99302"
+   "bytes": 23616,
+   "sha256": "95b082d2f01e42795f886b27d374be9e8b90e79586c239a482cec4cba49a19ea"
   }
  ],
- "hmac_sha256": "4f794e8d2e2774d79f5cd83dafde3f51afd59ed67543cb8827e6a46336929d4d",
+ "hmac_sha256": "5fe0b892a0abd97bf6814a41d1a47fc969f8cef5b40fd925a3da5df944d114c7",
  "pubkey_sha256": "da4dffcf0e0dbf20f9f1e255b0c1930a553370e4539ec2a6b84e026fb9869929",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-24T21:11:13+00:00",
+ "created_at": "2026-12-24T21:24:28+00:00",
  "nonce": "24bd1a0e52a46db72c86ce9e"
 }
