@@ -1115,6 +1115,8 @@ def plan(edit: dict, style: dict, base: Path, work: Path) -> dict:
             ti["font_size"] = ti_size
         if look:
             ti["look"] = look
+        if title.get("name"):
+            ti["name"] = True   # 札の1段目は名乗り（小さく1行。帳面 F-119・F-124）
         if title.get("highlight"):
             # 題の中の1〜2語だけ色を変える（対談系 #1104「『歩きました』じゃないんですよ」の「歩きました」。
             # 参考の題の帯は、強調を1〜2語に絞っていた）。書かない回は今までどおり1色
@@ -1301,8 +1303,11 @@ def _spread(lines: list[str], lk: dict, fpath: Path, s: int) -> float:
     return max(ws) - min(ws)
 
 
+NAME_SIZE = 56   # 題の札の1段目の名乗りの大きさ（px）。題の段（様式の lines。最小でも 52〜64）より大きくしない
+
+
 def title_card_img(text: str, st: dict, style: dict, drawn: list | None = None,
-                   hl: list[str] | None = None) -> Image.Image:
+                   hl: list[str] | None = None, name: bool = False) -> Image.Image:
     """題の札。黒い箱の中に、題の行ごとに様式の lines[k] の見た目で字を積む（参考の題は1行目と2行目で見た目が違う）。
 
     題の改行（\\n）ごとに1つの見た目。箱の幅に収まる大きさまで縮め、2つ目からは縮めすぎるなら文節で2行に割る。
@@ -1311,12 +1316,16 @@ def title_card_img(text: str, st: dict, style: dict, drawn: list | None = None,
     hl（題の中で色を変える語。指示書の title.highlight）があれば、その字だけ強調の色にする。色は行の見た目の
     highlight、無ければ札の様式の highlight、無ければ字幕の強調と同じ黄（大きさは変えない。札の幅で決めた大きさを崩さない）。
     どの行にも当たらない語は止める（書いたのに色が付かないまま出さない）。hl が無い回は今までと同じ絵。
+    name（指示書の title.name）なら、1段目は名乗り「脱サラ海外旅ライバー」。声では読まないので小さく1行で描き（NAME_SIZE）、
+    2段目からの題が様式の lines の1つ目から始まる（大きいのは題のほう。帳面 F-119・F-124）。
     """
     parts = [s for s in text.split("\n") if s]
     pad_x, pad_y = st.get("pad", [st.get("pad_x", 30), st.get("pad_y", 20)])
     inner = st["max_width"] - 2 * pad_x
     styles = st.get("lines") or [{"font": st["font"], "size": st["size"], "min_size": st["min_size"],
                                   "look": {k: v for k, v in TL.look_of(st).items() if k != "box"}}]
+    if name and len(parts) > 1:
+        styles = [{**styles[0], "size": min(NAME_SIZE, styles[0]["size"]), "min_size": 40, "max_lines": 1, "wrap_below": 0}, *styles]
     gap = st.get("gap", 0)
     hit = [False]   # 色を変える語が、どれかの行に当たったか
 
@@ -1848,7 +1857,7 @@ def layout(p: dict, style: dict, work: Path, faces: list | None = None) -> list[
         if it.get("look") == "card":
             ti_st = style["title_card"]
             drawn: list[str] = []
-            img = title_card_img("\n".join(it["lines"]), ti_st, style, drawn, hl=it.get("hl"))
+            img = title_card_img("\n".join(it["lines"]), ti_st, style, drawn, hl=it.get("hl"), name=bool(it.get("name")))
             it["drawn"] = drawn   # 題の改行のうえに、札の幅で文節に折った行（品質チェックが割れ目を見る）
         else:
             ti_st = style["title"]
