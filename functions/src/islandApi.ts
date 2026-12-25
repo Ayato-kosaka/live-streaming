@@ -38,6 +38,7 @@ import {
   peopleForEveryone,
   charactersByChannel,
   heldByIcon,
+  wear4ByIcon,
 } from "./cards";
 /* Doneru の どねID を YouTube のアカウントにつなぐ(#190)。同じ理由で外。
    **北欧からスマホで直せないと、毎朝の取り込みが赤いまま残る**
@@ -1565,9 +1566,12 @@ async function privateStickies():
  * | 返事のあるもの | もう返した |
  * | **既読にしたもの**（`seen`） | 読んだうえで、返さないと決めた |
  * | 運営者が立てたもの（`byOwner`） | こちらから出した選択肢。返事を待つ問いではない |
- * | あやと自身が貼ったもの | 自分の付箋に自分で返す用事は無い（あやと 2026-09-09） |
+ * | あやと自身が貼ったもの | 自分の付箋に自分で返す用事は無い（あやと 2026-09-09。下の注） |
  * | しまったもの・伏せたもの | 板から下ろしてある |
  * | 宛先の無いもの | 企画に貼られた旧来のぶん。返す机はテーマ付きだけを見る |
+ *
+ * あやとの付箋のうち**運営が返す分は、見回りの側が拾う**
+ * （`python/admin/_sticky_wait.py`。決定の記録 0137）。
  *
  * **名前で突き合わせない。** 表示名は本人が決めるもので、同じ名前の人が
  * 2人いた事故がこの島で実際にある。`uid` で見分ける。
@@ -3535,12 +3539,13 @@ export const islandApi = onRequest(
 
       /* ---------------- 読み取り ---------------- */
       if (method === "GET" && path === "/state") {
-        const [stateSnap, residents, days, held] = await Promise.all([
+        const [stateSnap, residents, days, held, wear4] = await Promise.all([
           STATE_DOC.get(),
           listResidents(),
           residentDays(),
           /* 名簿の控え（5分）を使い回す。温まっていれば1件も読まない */
           heldByIcon(),
+          wear4ByIcon(),
         ]);
         const state = stateSnap.exists ? stateSnap.data() ?? {} : {};
         res.set(
@@ -3567,6 +3572,10 @@ export const islandApi = onRequest(
              これを見て、絵の上に料理を重ねる（`site/lib/held.ts`）。
              名前もチャンネルも乗らない。読めなかったときは `null`。 */
           held,
+          /* Ver.4 の着せ替え（手に持つ品と、連れて歩く子。V-A03-1）。
+             キャラクターの書類ID -> `{item, pet}`。品か子のある人だけ。
+             島に立つ住人がこれを見る（決定の記録 0137）。 */
+          wear4,
           /* 北欧旅の、日付で言える事実。いまは「着いた日」だけ。
              ここが入ると、企画が「いま行っている」から「行ってきた」に変わる
              (`site/content/plans.ts` の planPhase)。 */

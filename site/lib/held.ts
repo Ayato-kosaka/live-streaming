@@ -137,6 +137,9 @@ export const turnOf = (t: Turn | null | undefined): Turn => ({ ...(t?.r ? { r: t
  */
 export type WearItem = { src: string; photo: boolean };
 
+/** 島に立つ人（住人・ほかの人）の手に持つ絵。料理は `dish` から引き、料理のほかの品は絵の道 `src` と写真か */
+export type HeldArt = Held & { src?: string; photo?: boolean };
+
 /** 描き手に渡す着せ替え（料理と連れて歩く子に、料理のほかの品を足したもの） */
 export type Wear4 = Wear & { item?: WearItem | null };
 
@@ -241,4 +244,20 @@ export function wearOf(c: { held?: unknown; wear4?: unknown }): Wearing {
     return { carry: carryOf(o.item), pet: petSrc(o.pet) };
   }
   return { carry: carryOfHeld(heldOf(c.held)), pet: null };
+}
+
+/**
+ * 島の `/state` の `held`・`wear4` から、住人ごとに手に持つ絵と連れて歩く子を決める（V-A03-1・決定の記録 0137）。
+ * 1人ごとの決め方はアラートと同じ `wearOf`（Ver.4 で外した人は、古い料理に戻さない）
+ */
+export function wornOf(s: { held?: Record<string, unknown> | null; wear4?: Record<string, unknown> | null }): { held: Map<string, HeldArt>; pets: Map<string, string> } {
+  const held = new Map<string, HeldArt>();
+  const pets = new Map<string, string>();
+  for (const id of new Set([...Object.keys(s.held ?? {}), ...Object.keys(s.wear4 ?? {})])) {
+    const wear4 = s.wear4?.[id] as { pet?: unknown } | undefined;
+    const w = wearOf({ held: s.held?.[id], wear4 });
+    if (w.carry) held.set(id, { dish: "", ...w.carry });
+    if (w.pet) pets.set(id, String(wear4?.pet));
+  }
+  return { held, pets };
 }

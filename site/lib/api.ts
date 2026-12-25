@@ -121,6 +121,12 @@ export type IslandState = {
    */
   held?: Record<string, unknown> | null;
   /**
+   * Ver.4 の着せ替え（手に持つ品と、連れて歩く子。V-A03-1・決定の記録 0137）。**キャラクターの書類ID -> `{item, pet}`。**
+   * 品か子のある人だけ。島に立つ住人が見る。読むのは `lib/liveStats.tsx` の `useWorn` だけ（`lib/held.ts` の `wearOf` を通す）。
+   * 前の口・読めなかったときは無い
+   */
+  wear4?: Record<string, unknown> | null;
+  /**
    * 応援所の上に出す、いまの目標の名前と使いみち（決定の記録 0050）。
    * 正は貯金箱の目標の行（机で書く）。目標が無い・古い口では無い
    */

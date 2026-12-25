@@ -18,7 +18,7 @@ import type { Gain4, Notice4 } from "../ui/notice";
 import { questLine4 } from "../quest4";
 import { CHAPTERS } from "../story/script";
 import { gotLines4, type WhereView4 } from "../story/whereNext";
-import { FEATURE4 } from "./feature4";
+import { featuresOf4 } from "./feature4";
 import { hobbyGainRows4, type HobbyRow4 } from "./hobby/hobby4";
 import { dailyLook4, HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./table4";
 
@@ -53,6 +53,9 @@ type Said4 = { notices?: Notice4[]; gains?: Gain4[] };
  */
 type Way4<K extends keyof Got4> = ((g: NonNullable<Got4[K]>, t: Turn4) => Said4) | "board" | "diff" | "quiet";
 
+/** この画面が名前を持っている趣味か（口だけ新しいあいだに、鍵や「undefined」を字に出さない） */
+const known4 = (h: string): h is Hobby4 => Object.hasOwn(HOBBY_NAME4, h);
+
 /** 開いた趣味の行（大きい絵と、先生の一言） */
 const openRow4 = (h: Hobby4, note = true): Gain4["rows"][number] => ({ as: "lead", art: iconSrc4(h), label: `${HOBBY_NAME4[h]}が始められます`, note: note ? HOBBY_LINE4[h] : undefined });
 
@@ -67,17 +70,18 @@ function sayProgress4(p: Progress4, { next }: Turn4): Said4 {
     const rows: Gain4["rows"] = [];
     /* いちばん大きいのは、始められる趣味（大きい絵と、先生の一言）。使えるようになった所は小さい絵で横に並べる */
     for (const h of row?.hobbies ?? []) {
+      if (!known4(h)) continue;
       if (!p.unlocked.includes(h) && row?.pick === "one") continue;
       told.add(h);
       rows.push(openRow4(h, row?.hobbies.length === 1));
     }
-    for (const f of row?.features ?? []) rows.push({ as: "tile", art: FEATURE4[f]?.art ?? iconSrc4("level"), label: FEATURE4[f]?.name ?? f });
+    for (const f of featuresOf4(row?.features)) rows.push({ as: "tile", art: f.art ?? iconSrc4("level"), label: f.name });
     if (row && row.stamina.to > row.stamina.from) rows.push({ art: STAMINA_ART4, label: `スタミナの上限 ${row.stamina.from} → ${row.stamina.to}` });
     if (row?.coins) rows.push({ art: UI_ART.coin, label: `コイン +${jp(row.coins)}` });
     gains.push({ title: `島民レベル ${lv}`, rows });
   }
   /* レベルが上がらずに開いた趣味（自分で選んだ）。前はレベルの行の中でしか見ず、選んでも何も出なかった */
-  for (const h of p.unlocked) if (!told.has(h)) gains.push({ title: `${HOBBY_NAME4[h]}`, rows: [openRow4(h)] });
+  for (const h of p.unlocked) if (!told.has(h) && known4(h)) gains.push({ title: `${HOBBY_NAME4[h]}`, rows: [openRow4(h)] });
   /* 話を終えた報酬（第8話から先。VS-27） */
   if (p.chapter) notices.push({ text: `${CHAPTERS[p.chapter.id]?.no ?? "物語"}のお礼　コイン +${p.chapter.coins}・島民経験値 +${p.chapter.xp}`, art: UI_ART.coin, tone: "done", ms: 2000 });
   /* デイリー依頼を達成した */
@@ -115,7 +119,7 @@ function sayMarket4(m: NonNullable<Got4["market"]>): Said4 {
  * （読まれない欄が残らない）。並びは知らせの出る順
  */
 export const SAY_GOT4 = {
-  xp: (g) => ({ notices: (Object.entries(g) as [Hobby4, number][]).map(([h, n]) => ({ text: `${HOBBY_NAME4[h]} +${n}`, art: iconSrc4(h) })) }),
+  xp: (g) => ({ notices: (Object.entries(g) as [Hobby4, number][]).filter(([h]) => known4(h)).map(([h, n]) => ({ text: `${HOBBY_NAME4[h]} +${n}`, art: iconSrc4(h) })) }),
   market: sayMarket4,
   used: (g) => ({ notices: [{ text: `${appBySlug(g.app)?.name ?? "アプリ"}を使った`, art: appBySlug(g.app)?.logo ?? null, tone: "done" }] }),
   /* 受け取った中身を、次にどこで使うか（VU-94。受け取った手順のすぐあとに、行く場所を1行で）。章の終わりの一言は物語の層が言う */
