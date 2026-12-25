@@ -214,7 +214,8 @@ const marks = photo.landmarks4();
 const top = LVS[LVS.length - 1];
 const pool = photo.landmarkPool4({landmarks: marks.length}, top);
 const poolSum = pool.reduce((a, x) => a + x.w, 0);
-/* 建てる量は、段の量の表（K-85）が在ればその段、無ければ共同クエストの表（K-60）。どちらも1人あたりの量 */
+/* 建てる量は、段の量の表（K-85）が在ればその段、無ければ共同クエストの表（K-60）。どちらも1人あたりの量。
+   段は、島クエストの画面に出る点にそろえる（`coop.ts` の `POINT` と同じく、料理1回の点を掛ける） */
 const steps = K["K-85"];
 /* 効くもの（料理・お店の料理・街・食材と、並びの前の名所の写真）は、点を数える側と同じ `likesOf4` から引く */
 const LIKED = {
@@ -229,7 +230,7 @@ const landmarks = marks.map((m) => {
   const at = chapter.islandPlots4(chapter.islandOfDate4(m.plot.seen.date)).findIndex((p) => p.id === m.plot.id);
   return {
     id: m.plot.id, name: m.plot.name, country: country(m.plot.country), rarity: m.rarity, level: photo.unlockLv(m.order),
-    need: steps ? steps.step[Math.min(at, steps.step.length - 1)] : catalog.goal4(catalog.landmark4(m.plot.id), 1),
+    need: steps ? steps.unit.cook * steps.step[Math.min(at, steps.step.length - 1)] : catalog.goal4(catalog.landmark4(m.plot.id), 1),
     share: (pool.find((x) => x.m.plot.id === m.plot.id)?.w ?? 0) / poolSum,
     likes: steps ? liked(m.plot.id) : [],
   };
@@ -247,8 +248,8 @@ const shots = LVS.map((lv) => {
 const PEOPLE = [1, 3, 5, 10];
 const projects = catalog.projects4().filter((p) => p.kind !== "landmark").sort((a, b) => a.kind.localeCompare(b.kind) || a.tier - b.tier)
   .map((p) => ({kind: p.kind, tier: p.tier, count: p.count, need: PEOPLE.map((n) => catalog.goal4(p, n))}));
-/* 遊び1回の点（作る・食べる1回を1とした比） */
-const weights = steps ? Object.fromEntries(Object.entries(steps.unit).map(([k, v]) => [k, v / steps.unit.cook])) : K["K-60"].weights;
+/* 遊び1回の点（島クエストの画面に出る点と同じ） */
+const weights = steps ? steps.unit : K["K-60"].weights;
 
 /* ------------------------------------------------------------ 編集所・売店・市場 */
 
