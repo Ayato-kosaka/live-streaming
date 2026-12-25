@@ -79,7 +79,7 @@ python3 tools/shorts/post/post.py clean      --video <元の動画ID>           
 | 1 | **その回の記事を探す。無ければ書く。** facts（`/guide-facts`）→ 台本 `python/data/guide/<国>/<街>/<話>.json`（その日の あやと島カードの写真を `photos` に。取るのは `python3 python/guide_bake.py <国>/<街>/<話> --photos`）→ `python3 python/guide_article.py <国>/<街>/<話>` → 面 `site/app/travel/<国>/<街>/<話>/page.tsx` と名簿（`content/travel.ts`・`content/travel/articles.ts`・`tools/fonts/subset.py`・`python/dead_stream_watch.py`）→ 札 `出す` | master から切った枝の PR |
 | 2 | **ショートの説明に記事の URL**（`https://ayato-arigato.com/travel/<国>/<街>/<話>`） | `post_<案>.json` の `youtube.description` と `tiktok.caption`（Instagram は TikTok と同じ字）。「配信のアーカイブ:」の段の次に「あやと島の記事:」の段 |
 | 3 | 予約（上の「手順」と下の「予約投稿」） | — |
-| 4 | **本編（配信アーカイブ）の説明に記事の URL** | Studio の動画の編集（`/youtube-studio`）。説明の終わりに「あやと島の記事:」の段を1つ足す。前の字は消さない |
+| 4 | **本編（配信アーカイブ）の説明に記事の URL** | **手で足さない。** 記事が本番に出ていれば、毎晩の `python/yt_desc.py`（`yt_desc.yml`・ADR 0049）が説明欄の終わりに「📝記事の題 URL」を入れる。こちらは翌日に入ったかを見るだけ。すぐ入れたいときは `yt_desc.yml` を `mode: write` で起こす |
 | 5 | **予約したら、記事にショートの URL** | 台本の `shorts`: `[{"youtube": "<ショートの id>", "tiktok": "<投稿の URL>", "instagram": "<リールの URL>", "at": "<公開の時刻 2026-11-27T21:30:00+09:00>"}]` → 焼き直す → 札 `出す`。**面は名簿（`content/shorts.ts`。公開されたショートだけを、公開の翌晩に `rebake.yml` の `build_shorts.py` が取り直す）に在るものだけを出す**——予約中のショートは開けないので、記事から先にリンクしない。名簿に入った晩の書き出しから欄がひとりでに出る（焼き直しは要らない）。Instagram のリールの URL は公開まで無いので、公開のあとに足す。`at` が無いのに名簿に無い・`at` から3日過ぎても名簿に無い id は、焼く道具が止める |
 
 - 記事がもう在る回（①ムサカ = `sofia/nevsky`、④クリスマスマーケット = `sofia/xmas`）は、在る記事に 2〜5 だけ当てる
@@ -275,7 +275,8 @@ python3 tools/shorts/post/post.py tt-post --video <元の動画ID> --option <案
   確認（dp）は無かった。**こちらでは打たない・アカウント復元は選ばない。** あやとに遠隔デスクトップの ytstudio の Chrome で
   本人確認をしてもらった。窓が出たまま進めると、題だけ入って説明欄の改行・改変コンテンツの問いが入らず、動画も保存されない
   （2026-12-25 から道具は窓を見て `error: reauth` で止まる。このときはスマホの確認（dp）で通った）。**本人確認が済むと、止まっていた動画が
-  下書きとして残る。** 上げ直さず、画面の「動画リンク」の ID で `post.py yt-draft … --resume <動画ID>` から続ける
+  下書きとして残る。** 上げ直さず（`--again` だと同じ動画が2本になる）、画面の「動画リンク」の ID を付けて、同じ `yt-draft` の
+  コマンドに `--resume <動画ID>` で続ける。台帳の `pending` はそのまま通る
 
 ## 1本目（2026-10-17）
 

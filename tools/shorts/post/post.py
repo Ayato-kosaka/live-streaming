@@ -208,6 +208,10 @@ def posting(a, place, body, timeout):
     if new["state"] == "done":
         print(f"台帳: {place} {new['plan']} → done（投稿 ID {new['id']}）")
         return 0
+    if r.get("error") == "reauth":
+        print(f"台帳: 本人確認で止まったので pending のまま残した（{new['plan']}・{place}）。**--again で上げ直さない**（同じ動画が2本になる）\n"
+              "  あやとの本人確認が済んだら、画面の「動画リンク」の ID で 同じコマンドに --resume <動画ID> を付けて続ける")
+        return 1
     print(f"台帳: 終わりを確かめられなかったので pending のまま残した（{new['plan']}・{place}）。\n" + posted.next_step(new))
     return 1
 
@@ -226,6 +230,18 @@ def cmd_yt_draft(a):
         if not re.fullmatch(r"[\w-]{11}", a.resume):
             print(f"止めた: --resume が動画 ID の形ではない: {a.resume}")
             return 1
+        # 止まった回の pending は、その下書きの続きをするのだから通す。控えた ID が違うときだけ止める
+        sha, _ = ledger_sha(a)
+        try:
+            last = posted.latest(posted.load(), sha, "youtube") if sha else None
+        except posted.Broken as e:
+            print(f"止めた: {e}")
+            return 1
+        if last and last["state"] == "pending":
+            if last["id"] not in (None, a.resume):
+                print(f"止めた: 台帳の pending の ID は {last['id']}。--resume の {a.resume} と違う")
+                return 1
+            a.again = True
         return posting(a, "youtube", f"cd {CDP} && timeout 400 python3 yt_post.py resume {a.resume} {d}/post_{a.option}.json\n", 450)
     return posting(a, "youtube", f"cd {CDP} && timeout 400 python3 yt_post.py draft {d}/{a.option}.mp4 {d}/post_{a.option}.json{rep}\n", 450)
 
