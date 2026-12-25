@@ -15,7 +15,7 @@
  * 本番にも資格情報にも1バイトも触らない。
  */
 
-import {execFileSync} from "node:child_process";
+import {execFile, execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {dirname, join, resolve} from "node:path";
@@ -26,6 +26,9 @@ export const FUNCTIONS = join(HERE, "..");
 export const LIB = join(FUNCTIONS, "lib");
 export const REPO = join(FUNCTIONS, "..");
 
+/** 並べて回す対照の子に付ける印（子は `tsc` を回さず、落ちた確かめの名前を1行の JSON で返す） */
+const CHILD = "SELFTEST_CHILD";
+
 /** 数えるものが無い・道具が壊れている。**数字を出さずに 2 で落ちる**（§15） */
 export function blind(why) {
   console.error(`見張れません: ${why}`);
@@ -34,6 +37,8 @@ export function blind(why) {
 
 /** `src/` を書き出す（見張りごとに1回） */
 export function build() {
+  /* 並べた対照の子は、親がいま書き出した lib/ を読む（子が書くと、隣の子が書きかけを読む） */
+  if (process.env[CHILD]) return;
   console.log("# tsc を回して、いまの src から読み込む");
   try {
     execFileSync(join(FUNCTIONS, "node_modules/.bin/tsc"), ["-b"],
@@ -607,6 +612,17 @@ export function caller(http, clock) {
 
 /* ================================================================ 回し方 */
 
+const oneBreak = (tag) => new Promise((done) => {
+  execFile(process.execPath, [process.argv[1]], {
+    env: {...process.env, BREAK: tag, [CHILD]: "1"}, maxBuffer: 1 << 26,
+  }, (_, out, err) => done(`${out}\n${err}`));
+});
+const readRed = (out) => {
+  const line = out.split("\n").find((x) => x.startsWith(`${CHILD} `));
+  if (!line) throw new Error(out.trim().split("\n").slice(-3).join(" / "));
+  return JSON.parse(line.slice(CHILD.length + 1));
+};
+
 /**
  * 確かめを全部回し、対照（守りを1本ずつ外した写し）で狙った確かめだけが
  * 赤くなるかを見る。終了コードまで決める。
@@ -618,8 +634,10 @@ export function caller(http, clock) {
  * @param {Object<string, {patches: object, red: string[]}>} o.breaks 対照
  * @param {Function} o.envOf `(patches) => env`（読み込み直したもの）
  * @param {number} o.mustPass 先に通らなければならない確かめの数（§15）
+ * @param {number} [o.jobs] 対照を何本ずつ並べるか（既定は1）。確かめ1周に数秒かかり、対照の数だけ掛け算になる見張りだけに使う。
+ *   子は同じファイルを `BREAK=` で1本ずつ回す。`lib/` は親が書き出したものを読む（子は書かない）
  */
-export async function runAll({title, checks, breaks, envOf, mustPass}) {
+export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1}) {
   const runChecks = async (patches, loud) => {
     const failed = [];
     for (const c of checks) {
@@ -642,6 +660,7 @@ export async function runAll({title, checks, breaks, envOf, mustPass}) {
     console.log(`# ${title}（BREAK=${only}: ${breaks[only].why}）`);
     const failed = await runChecks(breaks[only].patches, true);
     console.log(`\n落ちた ${failed.length} 本: ${failed.join(" / ") || "なし"}`);
+    if (process.env[CHILD]) console.log(`${CHILD} ${JSON.stringify(failed)}`);
     process.exit(failed.length ? 1 : 0);
   }
 
@@ -654,10 +673,17 @@ export async function runAll({title, checks, breaks, envOf, mustPass}) {
   let bad = failed.length;
 
   console.log("\n# 対照: 守りを1本ずつ外すと、狙った確かめだけが赤くなる");
+  const childs = new Map();
+  if (jobs > 1) {
+    const tags = Object.keys(breaks);
+    await Promise.all(Array.from({length: jobs}, async () => {
+      for (let tag = tags.shift(); tag; tag = tags.shift()) childs.set(tag, await oneBreak(tag));
+    }));
+  }
   for (const [tag, b] of Object.entries(breaks)) {
     let red;
     try {
-      red = await runChecks(b.patches, false);
+      red = jobs > 1 ? readRed(childs.get(tag)) : await runChecks(b.patches, false);
     } catch (e) {
       console.log(`  NG   BREAK=${tag} — 読み込めない: ${String(e).slice(0, 200)}`);
       bad += 1;
