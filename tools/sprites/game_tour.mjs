@@ -4979,7 +4979,7 @@ async function textLook(page) {
         sheet,
         menu: menu ? [...menu.querySelectorAll("[data-tile]")].filter(vis).map((b) => ({ id: b.getAttribute("data-tile"), text: tx(b) })) : null,
       };
-    }, { act: SEL.act, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, got: SEL.got, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
+    }, { act: SEL.act, cost: SEL.cost, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, got: SEL.got, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
     .then((r) => {
       /* 対照 `BREAK=hint`: 補足を読むところ（帯・帯を押して開いた全文・追う物語の一覧）のどれからも、入口の名前を外す */
       if (TEXT_BREAK === "hint") {

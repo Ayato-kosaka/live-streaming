@@ -188,7 +188,7 @@ const siteHooks = () =>
      「美食家の料理を買って食べる」の筋が止まった（2026-12-25） */
   const tour4 = readFileSync(join(root, "tools/sprites/game_tour.mjs"), "utf8");
   const cost4 = readFileSync(join(root, "site/components/game/v4/screens/place/facility4.tsx"), "utf8");
-  ok(!dailyFits("dine", "入る12") && cost4.includes(`className="${SEL.cost.slice(1)}"`) && tour4.split("matches?.(S.cost)").length === 3, "決めるボタンの字は、使うスタミナの数を外して読む（巡回と、字だけのプレイの2か所）");
+  ok(!dailyFits("dine", "入る12") && cost4.includes(`className="${SEL.cost.slice(1)}"`) && tour4.split("matches?.(S.cost)").length === 3 && tour4.includes("{ act: SEL.act, cost: SEL.cost, auto:"), "決めるボタンの字は、使うスタミナの数を外して読む（巡回と、字だけのプレイの2か所）");
   ok(eats.length > 0 && eats.every((x) => dailyFits("dine", x)), `デイリー「dine」: 画面の字「${eats.join("・") || "引けない"}」を押す`);
   ok(eats.length > 0 && eats.every((x) => ["cook", "trip", "photo", "edit", "pet", "gather"].every((k) => !dailyFits(k, x))) && Object.values(SPOT_ACT4).every((x) => !dailyFits("dine", x)), "対照: 飲食店のボタンはほかの依頼では押さず、食べる依頼ではほかの施設（売店・レシピ屋に入る）のボタンを押さない");
   ok(eats.filter((x) => x.endsWith("入る")).every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");
