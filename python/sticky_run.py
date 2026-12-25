@@ -5,7 +5,7 @@
     python3 python/sticky_run.py archive <付箋のID>
     python3 python/sticky_run.py key          # 封をする公開鍵が替わったときだけ
 
-毎日の回しかた: `.claude/skills/sticky-triage/SKILL.md`。決めた理由: 決定の記録 0104・0137。
+毎日の回しかた: `.claude/skills/sticky-triage/SKILL.md`。決めた理由: 決定の記録 0104・0139。
 どれも「管理スクリプトを実行」（`run_admin_script.yml`）を1回押して、注記を読んで帰る。`--ref` を
 付けなければ master のスクリプトで回る。
 
@@ -83,7 +83,7 @@ def cmd_read(a) -> int:
         print(f"書いた {a.out}（{got.get('total')} 件中 {len(got.get('rows') or [])} 件。"
               f"続き {'あり' if got.get('more') else 'なし'}）", file=sys.stderr)
         rows = got.get("rows") or []
-        # 先に見るもの。オーナーの付箋と、1日を越えたもの（決定の記録 0137）
+        # 先に見るもの。オーナーの付箋と、1日を越えたもの（決定の記録 0139）
         for name, key in (("オーナーの付箋", "owner"), ("1日を越えた付箋", "late")):
             ids = [r["id"] for r in rows if r.get(key)]
             if ids:

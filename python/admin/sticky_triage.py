@@ -4,11 +4,11 @@
     args:   {"theme": "game", "skip": 0, "pubkey": "<SPKI DER の base64>"}
 
 手元からは `python3 python/sticky_run.py read`（`pubkey` はそちらが足す。手で書かない）。
-毎日の回しかたは `.claude/skills/sticky-triage/SKILL.md`、決めた理由は決定の記録 0104 と 0137。
+毎日の回しかたは `.claude/skills/sticky-triage/SKILL.md`、決めた理由は決定の記録 0104 と 0139。
 
 ## 「まだ何もしていない」の物差し
 
-`_sticky_wait.py` の1か所。**あやと（オーナー）がゲームとショートの宛先に貼ったものも入る**（決定の記録 0137）。
+`_sticky_wait.py` の1か所。**あやと（オーナー）がゲームとショートの宛先に貼ったものも入る**（決定の記録 0139）。
 封の中ではあやとの付箋が先頭に来て `owner: true` が付く。返す相手がまだ居る宛先を見落とさないよう、
 頼んだ宛先のほかに残っている枚数も言う（内訳は封の中の `others`）。
 

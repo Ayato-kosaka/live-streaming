@@ -41,7 +41,7 @@ const URL_RE = /https?:\/\/[^\s<>"'`、。，．！？「」『』（）【】�
 const TRAIL = /[)\]}>,.;:'"!?]+$/;
 
 /**
- * `http(s)` だけ通す。`Notes.tsx` の `okLink` と同じ考えかた。
+ * `http(s)` だけ通す。下の `okLink`（リンクの欄）と同じ考えかた。
  *
  * **いまは `URL_RE` が `https?://` しか拾わないので、ここまで来る字は
  * もう安全。つまりこれは2枚目の守り。** 消してよさそうに見えるが、残す:
@@ -84,4 +84,39 @@ export function cutLinks(s: string): (string | { href: string }) [] {
   }
   if (at < s.length) out.push(s.slice(at));
   return out;
+}
+
+/**
+ * 貼ってよいリンクか。**サーバー側の `safeLink` と同じ規則を、わざと両方に置く。**
+ *
+ * こちらは「断られる前に言う」ためだけのもの。**守りはサーバー側**で、
+ * ここを抜かれても `POST /stickies` が 400 を返す（画面の判定は、
+ * 画面を通らない相手には効かない）。
+ *
+ * `javascript:` を弾くのに前方一致を使わないのは、サーバー側と同じ理由
+ * ——頭の空白やタブで姿を変えられるから。`new URL()` に解かせて
+ * `protocol` だけを見る。基準（第2引数）は渡さない。渡すと `/foo` が
+ * 本物の URL に化けて、島の中へ飛ばすリンクが通る。
+ */
+export function okLink(s: string): boolean {
+  try {
+    const u = new URL(s);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * リンクに出す札の字。**URL をそのまま出さない。**
+ *
+ * URL は2048字まで入る。素で出すと、1枚が URL で埋まって
+ * 本文が読めなくなる。出すのは行き先の名前（`hostname`）だけにする。
+ */
+export function linkLabel(href: string): string {
+  try {
+    return `${new URL(href).hostname.replace(/^www\./, "")}を見る`;
+  } catch {
+    return "リンクを見る";
+  }
 }

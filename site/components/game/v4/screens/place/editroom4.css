@@ -89,17 +89,19 @@
   background: #fff7d6;
   box-shadow: inset 0 0 0 2px #ffcf4d;
 }
-.fs4-band:is(.is-used, .is-held) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .fs4-band.is-used { background: #fff; box-shadow: inset 0 0 0 2px var(--u4-ground-2); }
 .fs4-band.is-held { background: #f4fdf0; box-shadow: inset 0 0 0 2px var(--u4-done); }
 .fs4-band-at.is-nudge { animation: fs4-nudge 0.5s ease-in-out 2; }
 .fs4-t { display: grid; justify-items: start; gap: 4px; margin: 0; }
 .fs4-t b { font-size: 17px; font-weight: 900; line-height: 1.45; }
 .fs4-t span { font-size: 15px; font-weight: 700; line-height: 1.45; }
-.fs4-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
-.fs4-once { flex: none; min-width: 52px; color: var(--u4-head); font-size: 14px; font-weight: 900; text-align: center; }
-.fs4-row .fs4-go { flex: 1 1 auto; width: auto; min-height: 48px; background: #ffcf4d; color: var(--u4-ink); }
-.fs4-more { min-height: 48px; padding: 0 6px; border: 0; background: none; color: var(--u4-main); font: inherit; font-size: 15px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.fs4-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.fs4-once { padding: 1px 10px; border-radius: 999px; background: #ffcf4d; font-size: 13px; font-weight: 900; }
+.fs4-row .fs4-go { flex: 1 1 auto; width: auto; min-height: 48px; }
+.fs4-row .fs4-go:not(.is-sub) { background: #ffcf4d; color: var(--u4-ink); }
+.fs4-road { grid-column: 1 / -1; }
+.fs4-road .u4-guide { margin: 0; padding: 4px 0 0; }
+.fs4-more { flex: none; min-height: 48px; padding: 0 8px; border: 0; background: none; color: var(--u4-main); font: inherit; font-size: 15px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fs4-more:focus-visible, .fs4-dest:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 
 .fs4-ph { display: inline-block; font-style: normal; }
@@ -107,18 +109,46 @@
 /* 書く板 */
 .fs4-pad { display: grid; gap: 12px; }
 .fs4-pad .u4-btn { width: 100%; }
-.fs4-name { margin: 0; color: var(--u4-head); font-size: 17px; font-weight: 900; }
-.fs4-dests { display: grid; gap: 6px; }
-.fs4-dest { min-height: 48px; padding: 8px 16px; border: 0; border-radius: 14px; background: #fff; color: var(--u4-ink); font: inherit; font-size: 16px; font-weight: 800; line-height: 1.35; text-align: left; box-shadow: inset 0 0 0 2px var(--u4-ground-2); cursor: pointer; }
+.fs4-name { margin: 0 0 8px; color: var(--u4-head); font-size: 17px; font-weight: 900; }
+.fs4-dests { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.fs4-dest { min-height: 48px; padding: 6px 10px; border: 0; border-radius: 14px; background: #fff; color: var(--u4-ink); font: inherit; font-size: 14px; font-weight: 800; line-height: 1.35; text-align: center; word-break: auto-phrase; box-shadow: inset 0 0 0 2px var(--u4-ground-2); cursor: pointer; }
 .fs4-dest[aria-pressed="true"] { background: #fff7d6; box-shadow: inset 0 0 0 3px var(--u4-head); font-weight: 900; }
-.fs4-paper { position: relative; display: block; padding: 18px 14px 10px; background: #ffe98a; box-shadow: 0 3px 0 rgba(91, 63, 21, 0.18); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
-.fs4-paper textarea { display: block; width: 100%; min-height: 112px; padding: 0; border: 0; background: none; color: var(--u4-ink); font: inherit; font-size: 17px; font-weight: 700; line-height: 1.6; resize: none; box-sizing: border-box; }
-.fs4-paper textarea::placeholder { color: var(--u4-dim); }
-.fs4-paper textarea:focus { outline: none; }
-.fs4-paper:focus-within { background: #fff0a6; }
-.fs4-by { display: block; padding-right: 26px; font-size: 14px; font-weight: 800; text-align: right; }
-.fs4-link { display: grid; gap: 4px; font-size: 14px; font-weight: 800; }
-.fs4-link input { min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; color: var(--u4-ink); font: inherit; font-size: 16px; box-shadow: inset 0 0 0 2px var(--u4-ground-2); box-sizing: border-box; width: 100%; }
+/* いま貼ると何本仕上がるか・先に入れる道 */
+.fs4-now { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 16px; background: #f4fdf0; box-shadow: inset 0 0 0 2px var(--u4-done); font-size: 16px; font-weight: 800; line-height: 1.45; }
+.fs4-now.is-empty { background: #fff7d6; box-shadow: inset 0 0 0 2px #ffcf4d; }
+.fs4-now b { color: var(--u4-done-ink); font-size: 21px; font-weight: 900; }
+.fs4-now small { display: block; font-size: 14px; font-weight: 800; }
+.fs4-pad .fs4-now > .u4-btn { flex: none; width: auto; min-height: 48px; padding: 0 16px; font-size: 15px; }
+.fs4-pad > .fs4-more { justify-self: center; }
+
+/* みんなの案 */
+.fs4-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fs4-wall > li { display: grid; gap: 6px; min-width: 0; padding: 12px 14px 10px; border-radius: 4px 4px 12px 12px; background: linear-gradient(#fff8bf, #fdefa2); box-shadow: 0 2px 4px rgba(91, 63, 21, 0.2); font-size: 16px; font-weight: 700; line-height: 1.7; overflow-wrap: anywhere; }
+.fs4-wall > li.is-mine { box-shadow: inset 0 0 0 3px var(--u4-head), 0 2px 4px rgba(91, 63, 21, 0.2); }
+.fs4-wall p { margin: 0; }
+.fs4-who { font-size: 14px; font-weight: 800; line-height: 1.5; }
+.fs4-who > span { color: var(--u4-dim); }
+.fs4-who > b { padding: 2px 10px; border-radius: 999px; background: var(--u4-head); color: #fff; font-weight: 900; }
+.fs4-reply { padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.72); font-size: 15px; }
+.fs4-reply > i { color: var(--u4-main); font-size: 13px; font-style: normal; font-weight: 900; }
+.fs4-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.fs4-foot > a { display: inline-flex; align-items: center; min-height: 48px; margin-right: auto; color: var(--u4-main); font-size: 14px; font-weight: 900; }
+.fs4-wall.is-wait > li { height: 132px; background: #fdf3bd; box-shadow: none; animation: fs4-wait 1.2s ease-in-out infinite alternate; }
+.fs4-wall.is-wait > li:nth-child(2) { animation-delay: 0.2s; }
+.fs4-wall.is-wait > li:nth-child(3) { animation-delay: 0.4s; }
+.fs4-blank { display: grid; justify-items: center; gap: 14px; padding: 28px 0; font-size: 16px; font-weight: 800; }
+.fs4-blank p { margin: 0; }
+/* 読むあいだ、次にすることを足元に置いておく。板の余白（`.u4-body` の左右16・下20）まで板の地の色を敷き、
+   ボタンのまわりから、下を通る写真や字をのぞかせない。上の端は、地の色へなじませる */
+.fs4-dock { position: sticky; bottom: -20px; z-index: var(--in4-1); margin: 0 -16px -20px; padding: 18px 16px 20px; background: linear-gradient(transparent, var(--u4-ground) 14px); }
+.fs4-dock > .u4-btn { width: 100%; }
+/* 広い画面の板は下の角も丸い（`.u4-panel`）。帯の角を合わせる */
+@media (min-width: 640px) { .fs4-dock { border-radius: 0 0 22px 22px; } }
+/* 横向きの端末は背が低く、足元のボタンが読むものを隠すので、並びの終わりに置く */
+@media (max-height: 480px) { .fs4-dock { position: static; margin: 0; padding: 0; background: none; } .fs4-dock.is-wall { margin-top: 14px; } }
+/* 横に広い所では板も広くして、見本を見ながら書けるようにする（`shortnote.css` の `.sn-two`） */
+@media (min-width: 760px) { .u4-panel[data-panel="fusen"] { width: min(900px, calc(100vw - 48px)); } }
+@keyframes fs4-wait { to { background: #fffae2; } }
 .fs4-err { margin: 0; padding: 10px 14px; border-radius: 14px; background: #ffe9e4; font-size: 15px; font-weight: 800; }
 
 /* ぜんぶ終わった */
@@ -129,5 +159,5 @@
 @keyframes fs4-pop { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fs4-nudge { 0%, 100% { transform: none; } 25% { transform: rotate(-1.2deg) scale(1.02); } 75% { transform: rotate(1.2deg) scale(1.02); } }
 @media (prefers-reduced-motion: reduce) {
-  .fs4-band-at.is-nudge, .fs4-done .fs4-mark { animation: none; }
+  .fs4-band-at.is-nudge, .fs4-done .fs4-mark, .fs4-wall.is-wait > li { animation: none; }
 }

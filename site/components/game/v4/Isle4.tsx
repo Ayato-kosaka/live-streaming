@@ -343,7 +343,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
   const [actionHidden, setActionHidden] = useState(false);
   const show = useResidentShow();
-  /** 住人（キャラクター）の着せ替え（手に持つ品と、連れて歩く子。V-A03-1・決定の記録 0137） */
+  /** 住人（キャラクター）の着せ替え（手に持つ品と、連れて歩く子。V-A03-1・決定の記録 0139） */
   const worn = useWorn();
   /** 行き方の行き先と、「自動で歩く」でその道を歩いている途中か（G-128。描き手が知らせる） */
   const [route, setRouteNow] = useState<{ id: string; auto: boolean; byMenu: boolean } | null>(null);

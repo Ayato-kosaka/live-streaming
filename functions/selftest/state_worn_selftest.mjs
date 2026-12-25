@@ -1,5 +1,5 @@
 /**
- * **着せ替えで選んだ品と子が、島に立つ住人（視聴者さんのキャラクター）にも出るか。**（V-A03-1・決定の記録 0137）
+ * **着せ替えで選んだ品と子が、島に立つ住人（視聴者さんのキャラクター）にも出るか。**（V-A03-1・決定の記録 0139）
  *
  *     node functions/selftest/state_worn_selftest.mjs
  *     BREAK=oldheld node functions/selftest/state_worn_selftest.mjs   # 対照を1本だけ

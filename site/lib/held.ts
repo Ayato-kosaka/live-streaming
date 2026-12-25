@@ -247,7 +247,7 @@ export function wearOf(c: { held?: unknown; wear4?: unknown }): Wearing {
 }
 
 /**
- * 島の `/state` の `held`・`wear4` から、住人ごとに手に持つ絵と連れて歩く子を決める（V-A03-1・決定の記録 0137）。
+ * 島の `/state` の `held`・`wear4` から、住人ごとに手に持つ絵と連れて歩く子を決める（V-A03-1・決定の記録 0139）。
  * 1人ごとの決め方はアラートと同じ `wearOf`（Ver.4 で外した人は、古い料理に戻さない）
  */
 export function wornOf(s: { held?: Record<string, unknown> | null; wear4?: Record<string, unknown> | null }): { held: Map<string, HeldArt>; pets: Map<string, string> } {

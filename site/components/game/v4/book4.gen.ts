@@ -66,6 +66,8 @@ export type Book4 = {
   /** `live` は、本番の設定で動いているか */
   jewel: { yen: number; days: number; live: boolean };
   ad: { waitSec: number; live: boolean };
+  /** 付箋の特典が付く長さと、書いてあることの数（決定の記録 0137） */
+  tip: { letters: number; parts: number };
 };
 
 export const BOOK4: Book4 = {
@@ -311,4 +313,5 @@ export const BOOK4: Book4 = {
   starter: {"id":"raisin-walnut-bread","name":"レーズンくるみパン"},
   jewel: {"yen":100,"days":180,"live":false},
   ad: {"waitSec":15,"live":false},
+  tip: {"letters":30,"parts":2},
 };

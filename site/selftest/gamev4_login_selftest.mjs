@@ -1,6 +1,6 @@
 /**
  * **ログインしていない人が、島の上でログインの入口までたどれるか。ログインした人には出ないか。**
- * （`docs/island-game-v4-screens.md` VU-15・VU-42。決定の記録 0137）
+ * （`docs/island-game-v4-screens.md` VU-15・VU-42。決定の記録 0139）
  *
  *     node site/selftest/gamev4_login_selftest.mjs
  *     BREAK=noband node site/selftest/gamev4_login_selftest.mjs     # わざと壊して赤にする

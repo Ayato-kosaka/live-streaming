@@ -1,5 +1,5 @@
 /**
- * **着せ替えは全画面で、見本を見ながら大きなマスから選べるか。**（`docs/island-game-v4-screens.md` VU-5・VU-34・VU-35。決定の記録 0137）
+ * **着せ替えは全画面で、見本を見ながら大きなマスから選べるか。**（`docs/island-game-v4-screens.md` VU-5・VU-34・VU-35。決定の記録 0139）
  *
  *     node site/selftest/gamev4_wearfull_selftest.mjs
  *     BREAK=world node site/selftest/gamev4_wearfull_selftest.mjs     # わざと壊して赤にする
