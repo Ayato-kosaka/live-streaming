@@ -16,7 +16,7 @@
 import { LEVEL, type Bus } from "./mix";
 import type { Part, Spec } from "./dsp";
 
-export type CueDef = { bus: Bus; db: number; rank?: number; vary?: number; jit?: readonly [number, number]; spec: Spec };
+export type CueDef = { bus: Bus; db: number; rank?: number; vary?: number; jit?: readonly [number, number]; /** 8kHz より上の中身を持たない音。半分の細かさで持つ（聞こえ方は変わらない） */ low?: true; spec: Spec };
 
 /** 使う音の高さ（Hz。A4 = 440） */
 export const NOTE = { D5: 587.33, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, F6: 1396.91, G6: 1567.98, A6: 1760 } as const;
@@ -152,6 +152,7 @@ const CUES_ = {
     },
   },
   get: {
+    low: true,
     ...HAND,
     rank: 3,
     spec: {
@@ -163,6 +164,7 @@ const CUES_ = {
     },
   },
   first: {
+    low: true,
     ...HAND,
     rank: 4,
     spec: {
@@ -235,6 +237,7 @@ const CUES_ = {
   "cook.now5": stove(NOTE.G6),
   "cook.now6": stove(NOTE.A6),
   "cook.hit": {
+    low: true,
     ...HAND,
     db: -2,
     rank: 3,
@@ -283,32 +286,32 @@ const CUES_ = {
       ],
     },
   },
-  sit: { ...HAND, db: -9, spec: { ms: 190, parts: [{ k: "tone", hz: 300, a: 3, tau: 26, h: THUD }, { k: "tone", hz: [620, 540], at: 80, ms: 90, a: 14, tau: 30, g: 0.35, h: [[1, 1], [2, 0.5], [3, 0.3]] }] } },
+  sit: { low: true, ...HAND, db: -9, spec: { ms: 190, parts: [{ k: "tone", hz: 300, a: 3, tau: 26, h: THUD }, { k: "tone", hz: [620, 540], at: 80, ms: 90, a: 14, tau: 30, g: 0.35, h: [[1, 1], [2, 0.5], [3, 0.3]] }] } },
   /* 皿が机に置かれる */
-  plate: { ...HAND, db: -7, spec: { ms: 260, parts: [{ k: "tone", hz: 1650, a: 0.8, tau: 26, h: [[1, 1], [2.6, 0.4, 0.5]] }, { k: "tone", hz: 1980, at: 60, a: 0.8, tau: 34, g: 0.45, h: [[1, 1], [2.6, 0.3, 0.5]] }] } },
-  bite: { ...HAND, db: -8, vary: 2, jit: [0.95, 1.05], spec: { ms: 170, parts: [{ k: "grains", n: 12, band: [900, 3600], len: [5, 10], a: 4, tau: 60 }, { k: "tone", hz: [520, 460], a: 4, tau: 24, g: 0.3 }] } },
-  right: { ...HAND, rank: 3, spec: { ms: 300, parts: [NOTE.F5, NOTE.A5, NOTE.D6].map((hz, i) => ({ k: "tone" as const, hz, at: i * 70, ms: i < 2 ? 130 : 160, a: 2, tau: 46, h: MALLET })) } },
+  plate: { low: true, ...HAND, db: -7, spec: { ms: 260, parts: [{ k: "tone", hz: 1650, a: 0.8, tau: 26, h: [[1, 1], [2.6, 0.4, 0.5]] }, { k: "tone", hz: 1980, at: 60, a: 0.8, tau: 34, g: 0.45, h: [[1, 1], [2.6, 0.3, 0.5]] }] } },
+  bite: { low: true, ...HAND, db: -8, vary: 2, jit: [0.95, 1.05], spec: { ms: 170, parts: [{ k: "grains", n: 12, band: [900, 3600], len: [5, 10], a: 4, tau: 60 }, { k: "tone", hz: [520, 460], a: 4, tau: 24, g: 0.3 }] } },
+  right: { low: true, ...HAND, rank: 3, spec: { ms: 300, parts: [NOTE.F5, NOTE.A5, NOTE.D6].map((hz, i) => ({ k: "tone" as const, hz, at: i * 70, ms: i < 2 ? 130 : 160, a: 2, tau: 46, h: MALLET })) } },
   /* ちがった: 首をかしげる2音。断り（deny）より高く、丸い */
-  wrong: { ...HAND, db: -8, rank: 3, spec: { ms: 240, parts: [{ k: "tone", hz: NOTE.F5, ms: 120, a: 4, tau: 40, h: MALLET }, { k: "tone", hz: NOTE.D5, at: 110, a: 4, tau: 44, h: MALLET }] } },
+  wrong: { low: true, ...HAND, db: -8, rank: 3, spec: { ms: 240, parts: [{ k: "tone", hz: NOTE.F5, ms: 120, a: 4, tau: 40, h: MALLET }, { k: "tone", hz: NOTE.D5, at: 110, a: 4, tau: 44, h: MALLET }] } },
   /* 灯りがともる */
-  lamp: { bus: "near", db: -8, spec: { ms: 420, parts: [{ k: "tone", hz: 2400, ms: 20, a: 0.6, tau: 4, g: 0.6 }, { k: "tone", hz: NOTE.D6, at: 40, a: 30, tau: 110, h: [[1, 1], [2, 0.15]] }, { k: "tone", hz: NOTE.A6, at: 110, a: 30, tau: 100, g: 0.4 }] } },
-  crumble: { bus: "near", db: -9, spec: { ms: 360, parts: [{ k: "grains", n: 22, band: [700, 3400], len: [6, 14], a: 10, tau: 130 }] } },
+  lamp: { low: true, bus: "near", db: -8, spec: { ms: 420, parts: [{ k: "tone", hz: 2400, ms: 20, a: 0.6, tau: 4, g: 0.6 }, { k: "tone", hz: NOTE.D6, at: 40, a: 30, tau: 110, h: [[1, 1], [2, 0.15]] }, { k: "tone", hz: NOTE.A6, at: 110, a: 30, tau: 100, g: 0.4 }] } },
+  crumble: { low: true, bus: "near", db: -9, spec: { ms: 360, parts: [{ k: "grains", n: 22, band: [700, 3400], len: [6, 14], a: 10, tau: 130 }] } },
   /* のぞきこむ: 上がりぎみの、ほそい一声 */
-  peek: { bus: "near", db: -13, spec: { ms: 150, parts: [{ k: "tone", hz: [880, 1174.66], a: 14, tau: 70, h: [[1, 1], [2, 0.12]] }] } },
-  sizzle: { bus: "near", db: -10, vary: 2, spec: { ms: 480, parts: [{ k: "noise", band: [2200, 7000], a: 20, tau: 150, am: [21, 0.4] }, { k: "grains", n: 16, band: [2500, 6500], len: [3, 6], a: 10, tau: 160, g: 0.6 }] } },
+  peek: { low: true, bus: "near", db: -13, spec: { ms: 150, parts: [{ k: "tone", hz: [880, 1174.66], a: 14, tau: 70, h: [[1, 1], [2, 0.12]] }] } },
+  sizzle: { low: true, bus: "near", db: -10, jit: [0.94, 1.06], spec: { ms: 480, parts: [{ k: "noise", band: [2200, 7000], a: 20, tau: 150, am: [21, 0.4] }, { k: "grains", n: 16, band: [2500, 6500], len: [3, 6], a: 10, tau: 160, g: 0.6 }] } },
   /* 焦げそう: 木のふたが、かたかた2つ（段が進むほど高い） */
-  warn: { ...HAND, db: -5, spec: { ms: 200, parts: [{ k: "tone", hz: NOTE.A5, ms: 70, a: 1, tau: 20, h: WOOD }, { k: "tone", hz: NOTE.A5, at: 110, a: 1, tau: 24, h: WOOD }] } },
-  burnt: { bus: "near", db: -9, spec: { ms: 480, parts: [{ k: "noise", band: [500, 2400], a: 12, tau: 130 }, { k: "tone", hz: [NOTE.F5, NOTE.D5], at: 90, a: 14, tau: 110, g: 0.3, h: [[1, 1], [2, 0.3]] }] } },
+  warn: { low: true, ...HAND, db: -5, spec: { ms: 200, parts: [{ k: "tone", hz: NOTE.A5, ms: 70, a: 1, tau: 20, h: WOOD }, { k: "tone", hz: NOTE.A5, at: 110, a: 1, tau: 24, h: WOOD }] } },
+  burnt: { low: true, bus: "near", db: -9, spec: { ms: 480, parts: [{ k: "noise", band: [500, 2400], a: 12, tau: 130 }, { k: "tone", hz: [NOTE.F5, NOTE.D5], at: 90, a: 14, tau: 110, g: 0.3, h: [[1, 1], [2, 0.3]] }] } },
   /* 片づいた・見せ場の終わり */
-  clear: { ...HAND, db: -5, rank: 3, spec: { ms: 420, parts: [NOTE.G5, NOTE.C6, NOTE.D6].map((hz, i) => ({ k: "tone" as const, hz, at: i * 90, ms: i < 2 ? 160 : 240, a: 2, tau: 60, h: MALLET })) } },
+  clear: { low: true, ...HAND, db: -5, rank: 3, spec: { ms: 420, parts: [NOTE.G5, NOTE.C6, NOTE.D6].map((hz, i) => ({ k: "tone" as const, hz, at: i * 90, ms: i < 2 ? 160 : 240, a: 2, tau: 60, h: MALLET })) } },
   /* 海の霧から、影が1つ浮かぶ */
-  shade: { bus: "near", db: -12, jit: [0.96, 1.04], spec: { ms: 320, parts: [{ k: "bubbles", n: 5, band: [620, 1500], g: 1 }, { k: "tone", hz: [587.33, 783.99], a: 40, tau: 100, g: 0.4 }] } },
+  shade: { low: true, bus: "near", db: -12, jit: [0.96, 1.04], spec: { ms: 320, parts: [{ k: "bubbles", n: 5, band: [620, 1500], g: 1 }, { k: "tone", hz: [587.33, 783.99], a: 40, tau: 100, g: 0.4 }] } },
   aim: { bus: "near", db: -10, spec: { ms: 60, parts: [{ k: "tone", hz: 1980, a: 0.8, tau: 12, h: WOOD }] } },
   /* 狙いを放す */
-  cast: { bus: "near", db: -9, spec: { ms: 260, parts: [{ k: "noise", band: [900, 4200], a: 70, tau: 60 }] } },
+  cast: { low: true, bus: "near", db: -9, spec: { ms: 260, parts: [{ k: "noise", band: [900, 4200], a: 70, tau: 60 }] } },
   /* シャッター: 幕が2回 */
   snap: { ...HAND, db: -4, rank: 3, spec: { ms: 130, parts: [{ k: "grains", n: 5, band: [1500, 5200], len: [4, 8], ms: 30, a: 1, tau: 10 }, { k: "tone", hz: 1250, a: 0.6, tau: 9, g: 0.6, h: WOOD }, { k: "tone", hz: 900, at: 72, a: 0.6, tau: 12, g: 0.7, h: WOOD }] } },
-  star: { ...HAND, db: -4, rank: 4, spec: { ms: 260, parts: [{ k: "tone", hz: NOTE.D6, a: 1.5, tau: 70, h: MALLET }, { k: "tone", hz: NOTE.D6 * 2, at: 20, a: 1.5, tau: 60, g: 0.35 }] } },
+  star: { low: true, ...HAND, db: -4, rank: 4, spec: { ms: 260, parts: [{ k: "tone", hz: NOTE.D6, a: 1.5, tau: 70, h: MALLET }, { k: "tone", hz: NOTE.D6 * 2, at: 20, a: 1.5, tau: 60, g: 0.35 }] } },
 
   /* ---- お金。硬貨1枚。飛ぶ枚数だけ、少しずつ高くして並べる（`route.ts` の `coins4`） */
   coin: {
@@ -327,6 +330,7 @@ const CUES_ = {
 
   /* ---- 扉とバス */
   "door.wood": {
+    low: true,
     ...HAND,
     db: -6,
     spec: {
@@ -385,6 +389,7 @@ const CUES_ = {
 
   /* ---- まわりの音のうち、点で鳴る小鳥 */
   bird: {
+    low: true,
     bus: "amb",
     db: -20,
     jit: [0.92, 1.08],
@@ -431,6 +436,6 @@ const LOOPS_ = {
 export type LoopId = keyof typeof LOOPS_;
 export const LOOPS: Readonly<Record<LoopId, CueDef>> = LOOPS_;
 
-/** 標本化。短い音は高い所まで要るので 44.1kHz、輪・楽器・半秒を超える音は 22.05kHz（記憶を半分にする。11kHz までは出る） */
+/** 標本化。短い音は高い所まで要るので 44.1kHz、輪・楽器・半秒を超える音と、高い所の無い音（`low`）は 22.05kHz（記憶を半分にする。11kHz までは出る） */
 export const RATE = { cue: 44100, long: 22050 } as const;
-export const rateOf = (d: Pick<CueDef, "spec">): number => (d.spec.ms > 500 ? RATE.long : RATE.cue);
+export const rateOf = (d: Pick<CueDef, "spec" | "low">): number => (d.low || d.spec.ms > 500 ? RATE.long : RATE.cue);
