@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, floorPassed, shopPick, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -54,6 +54,11 @@ const clock = { stallSec: 40, waitMaxSec: 300 };
 ok(stallOf({ idleMs: 41_000, waitMs: 0, ...clock }) === "idle", "進まないまま 40 秒を超えたら止まり");
 ok(stallOf({ idleMs: 1_000, waitMs: 120_000, ...clock }) === null, "画面が待っていると示していた 120 秒は止まりに数えない（待ちのあいだは idle が進まない）");
 ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照: 同じ 120 秒でも、待ちを示していなければ止まり");
+/* 知らせの1行が帯の場所に出ているあいだは、字だけのプレイの「押すものを選べない」に数えない。帯も知らせも無ければ数える */
+ok(bandCovered({ band: null, say: "料理ができました。宿の台所で受け取れます" }) === true, "知らせが帯を隠しているあいだは「選べない」に数えない");
+ok(bandCovered({ band: null, say: null }) === false, "対照: 帯も知らせも無ければ「選べない」に数える");
+ok(bandCovered({ band: { text: "シェフおじと話す" }, say: null }) === false, "対照: 帯が読めているのに押すものが無ければ「選べない」に数える");
+ok(/if \(!bandCovered\(s\)\) blind \+= 1;/.test(readFileSync(join(here, "game_tour.mjs"), "utf8")), "数える所が、この決まりを通っている");
 ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
 {
   const seen = new Set();
