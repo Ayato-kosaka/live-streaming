@@ -321,3 +321,106 @@
   .ge-shutter { animation: w4-fade 0.2s both; }
   .ge-print > img { transition: none; }
 }
+
+/* ---------------------------------------------------------------- 住人のひとこと（歩いたまま読める、横の吹き出し） */
+
+.ge-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--z4p-world);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(236px, calc(100% - 24px));
+  margin: 0;
+  padding: 8px 14px 9px;
+  border: 2.5px solid #6d3f1a;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 2.5px 0 rgba(74, 47, 27, 0.35);
+  color: #4a2f1b;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  animation: w4-fade 0.2s ease-out both;
+}
+.ge-word::after {
+  content: "";
+  position: absolute;
+  left: var(--ge-tail, 50%);
+  bottom: -9px;
+  width: 13px;
+  height: 13px;
+  border: solid #6d3f1a;
+  border-width: 0 2.5px 2.5px 0;
+  background: linear-gradient(135deg, transparent 50%, #fffaf0 50%);
+  transform: rotate(45deg);
+}
+
+/* ---------------------------------------------------------------- のぞく（料理の名前・店の人のひとこと） */
+
+.ge-peek { position: absolute; inset: 0; z-index: var(--z4p-play); }
+.ge-seen, .ge-invite {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(15% + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  width: fit-content;
+  max-width: 380px;
+  margin: 0 auto;
+  color: #4a2f1b;
+  text-align: center;
+  text-wrap: balance;
+}
+.ge-seen {
+  gap: 2px;
+  padding: 11px 24px 12px;
+  border: 2.5px solid #6d3f1a;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 rgba(74, 47, 27, 0.4);
+  pointer-events: none;
+  animation: w4-in 0.26s ease-out both;
+}
+.ge-seen > b { font-size: 21px; font-weight: 900; line-height: 1.35; }
+.ge-seen > span { font-size: 14px; font-weight: 800; line-height: 1.45; color: #8a5a2b; }
+.ge-invite { gap: 12px; pointer-events: none; animation: w4-in 0.26s ease-out both; }
+.ge-invite > p {
+  max-width: 250px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 13px 20px 14px;
+  border: 3px solid #6d3f1a;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 rgba(74, 47, 27, 0.4);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+.wd4 .ge-recipe {
+  min-height: 52px;
+  padding: 0 30px;
+  border: 3px solid #6d3f1a;
+  border-radius: 99px;
+  background: linear-gradient(#ffd97a, #ffbe35);
+  box-shadow: 0 4px 0 #b27512;
+  color: #4a2f1b;
+  font-size: 17px;
+  font-weight: 900;
+  pointer-events: auto;
+}
+.wd4 .ge-recipe:active { transform: translateY(3px); box-shadow: 0 1px 0 #b27512; }
+@media (max-height: 460px) {
+  .ge-seen, .ge-invite { bottom: 14px; }
+  .ge-invite { grid-auto-flow: column; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ge-seen, .ge-invite { animation-name: w4-fade; }
+}

@@ -12,8 +12,13 @@
  * | words | 店先のひとことが、問いの在庫の `intro`・`memory` の字のまま（言っていない言葉を作らない） |
  * | stands | どの店・屋台も、立つ所が足元の手前に在り、置き場の点が 1つずつ違う。歩いて着ける道が引ける |
  * | car | 屋台の足元（左右の車輪まで）と、その前に立つ所が、車道と石段の上に無い（道をふさがない） |
- * | hold | 見えている店は、口が置き場を替えても、離れるまで元の所に在る（歩いて行く途中で消えない） |
- * | quiet | 開いている店の並びを、歩いて見つける前に画面へ出さない（決めるボタンの的は開いた店だけ・行き先の点は12軒とも同じ形） |
+ * | arts | 在庫の料理の全部に、看板・窓・図鑑の影に使う絵が在り、どれも形が違う（どの影か見分けられる） |
+ * | time | 戸を押さえる長さ・残り香の長さが、数の表（K-15）と同じ |
+ * | phase | 店は「閉まる → 火を入れる → 開く（灯り3 → 2 → 1）→ 残り香 → 閉まる」の順に、切れ目なく替わる。食べ終えた店は出ない |
+ * | hold | 扉の前に人が居るあいだは、店じまいの時刻を過ぎても、押さえる長さだけ開いている。離れたら閉まる |
+ * | first | はじめの1軒は、近づくまで火を入れず、開いたら食べ終えるまで閉まらない |
+ * | quiet | 開いている店の並びを、歩いて見つける前に画面へ出さない（決めるボタンの的は開いた店だけ・行き先の点は12軒とも同じ形）。レシピのある店は「入る」、無い店は「のぞく」 |
+ * | hint | 匂わせの字（扉の前の匂い・住人のひとこと）が、料理の名前も、時間の数も言わない。住人のひとことは28字まで |
  * | reach | 開いた店と屋台は、裏・左右・正面のどこから着いても「入る」が出る。それより先に、住人やほかの点を選ばない |
  * | row | 小さな店は、通りごとに軒を寄せて並ぶ（1軒だけ離れない）。公園の通りは、小道の両わきに2軒ずつ |
  * | gone | 前の全画面の板（`Eatery4`）と、その字の作り手（`eatAct4`）が残っていない |
@@ -99,6 +104,13 @@ const serverTables = () => {
 };
 const SERVER = serverTables();
 
+/** 通り1つに、頼んだ店の開いているくらし */
+const view = (rows) => {
+  const now = Date.now();
+  const shops = rows.map((r) => ({ id: "s1:1", street: "s1", at: "shop:sufllaqe", face: "own", dish: { id: "sufllaqe", name: "x", shop: "x", rarity: "common" }, rarity: "common", scent: "meat", litAt: 0, openAt: 0, closeAt: now + 600_000, own: true, ate: false, ...r }));
+  return { gourmet: { open: true, canPay: true, sec: 20, play: null, streets: [{ id: "s1", name: "x", signs: [], seats: [] }], shops } };
+};
+
 const LEGS = {
   ids(L) {
     const { SHOPS4, CARTS4, EATS4 } = L(join(V4, "district.ts"));
@@ -155,23 +167,72 @@ const LEGS = {
     const bad = CARTS4.filter((c) => [c.foot, c.stand, [c.foot[0] - 30, c.foot[1]], [c.foot[0] + 30, c.foot[1]]].some(([x, y]) => gap(x, y) < 0));
     need(!bad.length, `車道か石段に掛かる屋台: ${bad.map((c) => c.id).join("・")}`);
   },
+  arts(L) {
+    const { DISH_ART4, dishUrl4 } = L(join(V4, "dishArt4.ts"));
+    const lost = Object.keys(stock).filter((id) => !DISH_ART4[id]?.length);
+    need(!lost.length, `絵の無い料理: ${lost.join("・")}`);
+    const shades = Object.keys(stock).map((id) => dishUrl4(id, "#000"));
+    need(new Set([...shades, dishUrl4(null, "#000")]).size === shades.length + 1, "同じ影の料理が在る");
+  },
+  time(L) {
+    const { TIME4 } = L(join(V4, "world/gourmet/table.ts"));
+    const k = L(join(ROOT, "functions/src/game/v4/k.gen.ts")).K["K-15"];
+    need(TIME4.hold === k.holdSec && TIME4.scent === k.scentSec, `押さえる ${TIME4.hold}・残り香 ${TIME4.scent} が、K-15 の ${k.holdSec}・${k.scentSec} と違う`);
+  },
+  phase(L) {
+    const { phaseOf4 } = L(join(V4, "world/gourmet/store.ts"));
+    const x = { litAt: 100_000, openAt: 190_000, closeAt: 430_000, ate: false };
+    const seen = [];
+    for (let t = 90_000; t < 500_000; t += 1000) {
+      const p = phaseOf4(x, t);
+      const k = p ? (p.phase === "open" ? `open${p.lamps}` : p.phase) : "shut";
+      if (seen.at(-1)?.[0] !== k) seen.push([k, t]);
+    }
+    need(seen.map((r) => r[0]).join() === "shut,lit,open3,open2,open1,ember,shut", `順が違う: ${seen.map((r) => r[0]).join()}`);
+    const at = Object.fromEntries(seen);
+    need(Math.abs(at.open2 - at.open3 - (at.open1 - at.open2)) <= 1000, "灯りの落ちる間が、等しくない");
+    need(phaseOf4({ ...x, ate: true }, 200_000) === null, "食べ終えた店が、まだ開いている");
+  },
   hold(L) {
-    const { openOf4, near4 } = L(join(V4, "world/gourmet/store.ts"));
-    const view = (at) => ({ gourmet: { open: true, canPay: true, sec: 20, play: null, streets: [{ id: "s1", name: "x", seats: [{ seat: 0, free: true, backAt: null, at, dish: { id: "sufllaqe", name: "x", shop: "x" } }] }] } });
-    const a = openOf4(view("shop:sufllaqe"))[0];
-    near4.set(a.key, a.at);
-    const { CARTS4 } = L(join(V4, "district.ts"));
-    need(openOf4(view(CARTS4[0].at))[0]?.at === "shop:sufllaqe", "見えている店が、読み直しで別の所へ移った");
-    near4.delete(a.key);
-    need(openOf4(view(CARTS4[0].at))[0]?.at === CARTS4[0].at, "離れても、元の所に残る");
+    const { shopsOf4, held4 } = L(join(V4, "world/gourmet/store.ts"));
+    const { TIME4 } = L(join(V4, "world/gourmet/table.ts"));
+    const v = view([{ closeAt: 1_000_000 }]);
+    const at = (t) => shopsOf4(v, t)[0]?.phase;
+    need(at(999_000) === "open" && at(1_001_000) === "ember", "時刻どおりに閉まらない");
+    held4.add("s1:1");
+    need(at(1_001_000) === "open" && at(1_000_000 + TIME4.hold * 1000 - 1000) === "open", "扉の前に居るのに、閉まった");
+    need(at(1_000_000 + TIME4.hold * 1000 + 1000) === "ember", "いつまでも閉まらない");
+    held4.delete("s1:1");
+    need(at(1_020_000) === "ember", "離れても、開いたまま");
+  },
+  first(L) {
+    const { shopsOf4, waiting4, rise4 } = L(join(V4, "world/gourmet/store.ts"));
+    const v = view([{ id: "first", first: true, litAt: 0, openAt: 0, closeAt: null }]);
+    const now = Date.now();
+    need(!shopsOf4(v, now).length && waiting4(v)?.key === "first", "近づく前から、火が入っている");
+    rise4("first");
+    need(shopsOf4(v, Date.now() + 500)[0]?.phase === "lit" && !waiting4(v), "近づいても、火が入らない");
+    need(shopsOf4(v, now + 9 * 3_600_000)[0]?.phase === "open", "食べる前に閉まった");
+    need(!shopsOf4(view([{ id: "first", first: true, litAt: 0, openAt: 0, closeAt: null, ate: true }]), now + 60_000).length, "食べ終えても、残っている");
   },
   quiet(L) {
     const { PLAYS4 } = L(join(V4, "world/plays.ts"));
     const g = PLAYS4.find((p) => p.id === "gourmet");
-    const v = { gourmet: { open: true, canPay: true, sec: 20, play: null, streets: [{ id: "s1", name: "x", seats: [{ seat: 0, free: true, backAt: null, at: "shop:sufllaqe", dish: { id: "sufllaqe", name: "x", shop: "料理通りのスフラキの店" } }] }] } };
+    const now = Date.now();
+    const soon = { litAt: now - 9000, openAt: now + 60_000, closeAt: now + 300_000 };
+    const v = view([{ own: true }, { id: "s1:2", at: "shop:byrek", own: false }, { id: "s1:3", at: "shop:gjelltore", ...soon }]);
     const spots = g.spots(v);
-    need(spots.length === 12 && spots.filter((s) => s.focus).map((s) => s.id).join() === "eat:ring", `的が ${spots.filter((s) => s.focus).map((s) => s.id).join("・")}`);
-    need(g.act("eat:ring", v)?.label === "入る" && g.act("eat:byrek", v) === null, "閉まった店に、入るボタンが出る");
+    const on = spots.filter((s) => s.focus).map((s) => s.id).sort().join();
+    need(spots.length === 12 && on === "eat:byrek,eat:ring", `的が ${on}`);
+    need(g.act("eat:ring", v)?.label === "入る" && g.act("eat:byrek", v)?.label === "のぞく", "レシピのある店・無い店の、決めるボタンの字が違う");
+    need(g.act("eat:gjelltore", v) === null && g.act("eat:doner", v) === null, "開いていない店に、ボタンが出る");
+  },
+  hint(L) {
+    const { SMELL4, HUSH4, LATE4 } = L(join(V4, "world/gourmet/table.ts"));
+    const names = Object.values(stock).flatMap((d) => [d.name, d.id]);
+    const all = [...Object.values(SMELL4).flatMap((x) => [x.door, x.soon]), HUSH4, LATE4];
+    const bad = all.filter((w) => names.some((n) => w.includes(n)) || /[0-9０-９]|分|秒/.test(w) || w.length > 28);
+    need(!bad.length, `言いすぎの匂わせ: ${bad.join("・")}`);
   },
   reach(L) {
     const { SHOPS4, CARTS4 } = L(join(V4, "district.ts"));
@@ -215,7 +276,12 @@ const BREAKS = {
   word: ["words", T("world/gourmet/table.ts"), "念願のムサカ", "世界一のムサカ"],
   far: ["stands", T("district.ts"), "stand: [c.at[0], c.at[1] + EAT_STAND]", "stand: [c.at[0], c.at[1] - EAT_STAND]"],
   road: ["car", T("island4.ts"), "at: [3420, 2320]", "at: [3420, 2420]"],
-  move: ["hold", T("world/gourmet/store.ts"), "near4.get(key) ?? x.at", "x.at"],
+  same: ["arts", T("dishArt4.ts"), "DISH_ART4[id ?? \"?\"]", "DISH_ART4[id && id === \"doner\" ? \"byrek\" : id ?? \"?\"]"],
+  short: ["time", T("world/gourmet/table.ts"), "scent: 45", "scent: 20"],
+  dark: ["phase", T("world/gourmet/store.ts"), "Math.ceil((3 *", "Math.ceil((2 *"],
+  slam: ["hold", T("world/gourmet/store.ts"), "held && now <", "false && now <"],
+  early: ["first", T("world/gourmet/store.ts"), "if (at === undefined) continue;", ""],
+  name: ["hint", T("world/gourmet/table.ts"), "お肉の焼ける匂いがする", "ムサカの焼ける匂いがする"],
   all: ["quiet", T("world/gourmet/index.tsx"), "focus: open || shut,", "focus: true,"],
   narrow: ["reach", T("world/gourmet/reach.ts"), "SHOP_REACH4 = 78", "SHOP_REACH4 = 14"],
   lone: ["row", T("island4.ts"), 'x: 1935, door: -28, y: 2632', 'x: 1765, door: -28, y: 2632'],

@@ -21,32 +21,50 @@ export const AIR4 = {
   drop: 1000,
   /** 匂いの音を鳴らし直す間（秒） */
   every: 2.6,
-  /** 閉まった店の前で、立ち止まってからのぞくまで（秒）と、のぞける近さ */
+  /** 閉まった店の前で、立ち止まってから看板を見上げるまで（秒）と、その近さ */
   peek: 0.6,
   peekNear: 58,
+  /** 通りに居るとみなす、店・屋台の置き場までの近さ（出るときは `away`） */
+  street: 430,
+  away: 640,
   /** 店を出たあと、次の気配が流れてくるまで・流れている長さ（秒） */
   nextIn: 1,
   nextFor: 3,
 } as const;
 
-/** 窓に浮かぶ料理の影の形 */
-export type Shape4 = "pie" | "wrap" | "bowl" | "sticks" | "bread" | "sweets" | "rolls";
+/**
+ * 店の時刻（秒）。`hold` 戸を押さえて待つ長さ・`scent` 閉まったあとに残り香の漂う長さ（K-15。自己テストが数の表と突き合わせる）。
+ * `first` は、はじめの1軒（VS-14-2）が目の前で火を入れてから開くまで
+ */
+export const TIME4 = { hold: 60, scent: 45, first: 4.2 } as const;
 
-/** 料理 → 影の形・匂いの帯の色・店先のひとこと（`more` は、同じ料理の店に続けて来たときの、もう1つ。**在庫の `intro`・`memory` の字のまま**。自己テストが突き合わせる） */
-export const DISH4: Readonly<Record<string, { shape: Shape4; color: number; call: string; more: string }>> = {
-  sufllaqe: { shape: "wrap", color: 0xffab57, call: "どれもポテト入りで大きい", more: "ビッグマックを100点とすると115点" },
-  byrek: { shape: "pie", color: 0xffc061, call: "薄い生地を重ねて焼くパイ", more: "公園で食べたほうれん草のパイ" },
-  qofte: { shape: "bowl", color: 0xff9d5c, call: "牛肉のミートボールのスープ", more: "歩いて1分の大衆食堂" },
-  kebapi: { shape: "sticks", color: 0xff8f4d, call: "炭火で焼いた料理", more: "バーベキューのソーセージのよう" },
-  tavche: { shape: "bowl", color: 0xff8a52, call: "北マケドニアの豆の料理", more: "土鍋に入れて焼き、そのまま出てくる" },
-  doner: { shape: "wrap", color: 0xffa04a, call: "旧市街でいちばん安いと言われる店", more: "外側から薄くそいで出すトルコの料理" },
-  bakery: { shape: "bread", color: 0xffcf7d, call: "祝日でも開いていたパン屋", more: "小麦のおいしいパン" },
-  "leca-chorba": { shape: "bowl", color: 0xffb35c, call: "パン込みで300円のスープ", more: "レンズ豆を主役に煮たスープ" },
-  sarmale: { shape: "rolls", color: 0xe9b45c, call: "ルーマニアのロールキャベツ", more: "挽き肉と米を包んで煮込む" },
-  banitsa: { shape: "pie", color: 0xffcb6b, call: "ブルガリアの朝の定番", more: "白チーズと卵を挟んで焼く" },
-  mekitsa: { shape: "sweets", color: 0xffc46e, call: "蜂蜜ナッツの揚げパン", more: "ヨーグルト入りの生地を揚げた、膨らんだ揚げパン" },
-  papanasi: { shape: "sweets", color: 0xf7a3c4, call: "黒いジャムのパパナシ2個", more: "ジャムとサワークリームをかける" },
-  musaka: { shape: "pie", color: 0xff9b66, call: "念願のムサカ", more: "ヨーグルトと卵のソースをのせて焼く" },
+/** 匂いの種類（口の `scent`。V-C04-15）ごとの、帯の色と言葉。料理の名前は言わない */
+export type Smell4 = "meat" | "dough" | "stew" | "sweet";
+export const SMELL4: Readonly<Record<Smell4, { color: number; door: string; soon: string }>> = {
+  meat: { color: 0xff9d55, door: "お肉の焼ける匂いがする", soon: "炭をおこす音がするね。もうすぐかな" },
+  dough: { color: 0xffc66a, door: "生地の焼ける香りがする", soon: "生地をたたく音がするね。もうすぐかな" },
+  stew: { color: 0xffa858, door: "ことこと煮込む匂いがする", soon: "お鍋のふたが鳴ってるね。もうすぐかな" },
+  sweet: { color: 0xf7a3c4, door: "甘い匂いがする", soon: "甘い匂いがしてきたね。もうすぐかな" },
+};
+/** 住人のひとこと: 近いうちに開く店の無い通り・灯りの落ちてきた店のある通り */
+export const HUSH4 = "いまは、しずかだね";
+export const LATE4 = "店の灯りが減ってきたね。もう店じまいかな";
+
+/** 料理 → 匂いの帯の色・店先のひとこと（`more` は、同じ料理の店に続けて来たときの、もう1つ。**在庫の `intro`・`memory` の字のまま**。自己テストが突き合わせる） */
+export const DISH4: Readonly<Record<string, { color: number; call: string; more: string }>> = {
+  sufllaqe: { color: 0xffab57, call: "どれもポテト入りで大きい", more: "ビッグマックを100点とすると115点" },
+  byrek: { color: 0xffc061, call: "薄い生地を重ねて焼くパイ", more: "公園で食べたほうれん草のパイ" },
+  qofte: { color: 0xff9d5c, call: "牛肉のミートボールのスープ", more: "歩いて1分の大衆食堂" },
+  kebapi: { color: 0xff8f4d, call: "炭火で焼いた料理", more: "バーベキューのソーセージのよう" },
+  tavche: { color: 0xff8a52, call: "北マケドニアの豆の料理", more: "土鍋に入れて焼き、そのまま出てくる" },
+  doner: { color: 0xffa04a, call: "旧市街でいちばん安いと言われる店", more: "外側から薄くそいで出すトルコの料理" },
+  bakery: { color: 0xffcf7d, call: "祝日でも開いていたパン屋", more: "小麦のおいしいパン" },
+  "leca-chorba": { color: 0xffb35c, call: "パン込みで300円のスープ", more: "レンズ豆を主役に煮たスープ" },
+  sarmale: { color: 0xe9b45c, call: "ルーマニアのロールキャベツ", more: "挽き肉と米を包んで煮込む" },
+  banitsa: { color: 0xffcb6b, call: "ブルガリアの朝の定番", more: "白チーズと卵を挟んで焼く" },
+  mekitsa: { color: 0xffc46e, call: "蜂蜜ナッツの揚げパン", more: "ヨーグルト入りの生地を揚げた、膨らんだ揚げパン" },
+  papanasi: { color: 0xf7a3c4, call: "黒いジャムのパパナシ2個", more: "ジャムとサワークリームをかける" },
+  musaka: { color: 0xff9b66, call: "念願のムサカ", more: "ヨーグルトと卵のソースをのせて焼く" },
 };
 
 const told = new Map<string, string[]>();
@@ -75,6 +93,8 @@ export type Look4 = {
   anchor: [number, number];
   /** 料理の影が浮かぶ窓 */
   win: Box;
+  /** 窓にガラスが無い（台所が外から見える店）。明るい板を重ねない */
+  bare?: boolean;
   /** 扉のまん中の x と、扉の上のふちの高さ */
   door: { x: number; h: number };
   /** 湯気の出る所 */
@@ -95,10 +115,10 @@ const SMALL: Readonly<Record<string, { win: Box; door: number; cloth: number; st
   papanasi: { win: { x: -17, y: -32, w: 40, h: 22 }, door: 23, cloth: 0x8b55c8, steam: [-16, -58] },
   musaka: { win: { x: 14, y: -35, w: 38, h: 18 }, door: -24, cloth: 0x22957f, steam: [-32, -96] },
 };
-const BIG: Readonly<Record<string, { win: Box; door: [number, number]; cloth: number; steam: [number, number]; w: number }>> = {
+const BIG: Readonly<Record<string, { win: Box; door: [number, number]; cloth: number; steam: [number, number]; w: number; bare?: boolean }>> = {
   sufllaqe: { win: { x: 20, y: -36, w: 60, h: 34 }, door: [-47, 58], cloth: 0xd9482e, steam: [22, -58], w: 150 },
-  kosmos: { win: { x: 36, y: -58, w: 84, h: 34 }, door: [-82, 86], cloth: 0xc2452d, steam: [44, -76], w: 220 },
-  panpan: { win: { x: 20, y: -58, w: 62, h: 28 }, door: [-52, 84], cloth: 0x2f6fd0, steam: [30, -74], w: 150 },
+  kosmos: { win: { x: 14, y: -58, w: 60, h: 34 }, door: [-82, 86], cloth: 0xc2452d, steam: [44, -76], w: 220, bare: true },
+  panpan: { win: { x: 20, y: -58, w: 62, h: 28 }, door: [-52, 84], cloth: 0x2f6fd0, steam: [30, -74], w: 150, bare: true },
   cafe: { win: { x: 82, y: -52, w: 46, h: 32 }, door: [0, 78], cloth: 0x17a2a2, steam: [70, -84], w: 220 },
 };
 
@@ -115,7 +135,7 @@ const lookOf = (id: string, home: string): Look4 => {
   const e = gameSize(`eat-shut-${def.kind}`)!;
   /* 重ね絵は、もとの建物の絵の半分の細かさで描いてある（同じ所を、同じ大きさで覆う） */
   const k = town4Art(def.kind, def.h, LOT_W4[home])!.k * 2;
-  return { shut: e.src, h: e.h * k, anchor: e.anchor as [number, number], win: b.win, door: { x: b.door[0], h: b.door[1] }, steam: { x: b.steam[0], y: b.steam[1] }, w: b.w, cloth: b.cloth };
+  return { shut: e.src, h: e.h * k, anchor: e.anchor as [number, number], win: b.win, door: { x: b.door[0], h: b.door[1] }, steam: { x: b.steam[0], y: b.steam[1] }, w: b.w, cloth: b.cloth, bare: b.bare };
 };
 
 let looks: Map<string, Look4> | null = null;
@@ -127,6 +147,16 @@ export function look4(at: string, rare: boolean): Look4 {
   const e = gameSize(rare ? "eat-cart-rare" : "eat-cart")!;
   return { open: e.src, h: e.h * K, anchor: e.anchor as [number, number], win: { x: -4, y: -36, w: 34, h: 16 }, door: { x: 0, h: 0 }, steam: { x: -4, y: -46 }, w: 74, cloth: 0xd9482e };
 }
+
+/** 軒の灯りを吊るす高さ（足元から上へ。負） */
+export const eaveOf4 = (at: string, l: Look4): number => (at.startsWith("cart:") ? -60 : l.win.y - l.win.h / 2 - 10);
+
+/** 看板（軒から通りへ突き出した板）の置き場。扉の側の壁の外。屋台は、置き場の杭 */
+export const signAt4 = (at: string, l: Look4, i: number): { x: number; y: number; arm: number } => {
+  if (at.startsWith("cart:")) return { x: -46, y: -34, arm: 0 };
+  const side = l.door.x < 0 ? -1 : 1;
+  return { x: side * (l.w / 2 + 11), y: (l.w > 120 ? -62 : -48) + i * 27, arm: side };
+};
 
 /** 店か屋台の置き場（`at` の字から。無い字は null） */
 export const placeAt4 = (at: string) => SHOPS4.find((s) => s.at === at) ?? CARTS4.find((c) => c.at === at) ?? null;

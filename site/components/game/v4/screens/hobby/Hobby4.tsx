@@ -120,6 +120,7 @@ function HobbyScreen({ view, id, tab: asked, close, api, onRoute }: HobbyScreenP
             v={v}
             onInner={setInner}
             onIsland={close}
+            road={road}
           />
         ) : null}
         {tab === "quest" ? <Quest h={id} v={v} veiled={veiledOf4(view)} road={road} /> : null}

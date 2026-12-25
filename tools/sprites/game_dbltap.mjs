@@ -15,13 +15,14 @@
  *
  * 料理・美食家・名所写真家は板を開かず、島の中で始まる（決定の記録 0134）。開いたとみる目印は、コンロの前の選び口・塔の上・店の席（`SEEN`）。
  * 飲食店の「入る」は、その1回が決定（スタミナを使う）なので、入ることだけは1回まで数えず、席に着いた先まで押されないことを見る。
- * 開いている店は日と席で替わるので、店先を順に回って見つける
+ * 店は時刻表で現れて消えるので、入れる店が開いている所まで、見本の口の時計を送る（`eats.mjs`）
  *
  * 守りの裏返しも見る。はじめの守りは、読まなかった押しのたびに時計を数え直していて、会話を 0.3〜0.5 秒おきに押すと、いつまでも
  * 進まなかった（出す前の点検で見つかった）。続けて押す所を本物の画面で押し続け、進むことを見る
  */
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { ownShop } from "./eats.mjs";
 
 /** 入口（遊び場の鍵）と、施設の画面の目印 */
 export const DOORS = ["kitchen", "petshop", "busstop", "store", "market", "recipe", "tower", "seedShed"];
@@ -55,16 +56,19 @@ export async function runDoubleTaps(browser, tools) {
 }
 
 /**
- * 開いている店の前に立つ（席の途中の店も）。
+ * 入れる店の前に立つ（席の途中の店も）。開いていなければ、開く所まで時計を送って、画面を開き直す
  * @param {import("playwright-core").Page} page 画面
+ * @param {object} server 見本の口
+ * @param {object} G 画面の表
+ * @param {() => Promise<unknown>} boot 画面を開き直す
  * @return {Promise<string | null>} 立った店先の遊び場の id
  */
-async function toShop(page) {
-  for (const id of await page.evaluate(() => window.__game4.spots().map((x) => x.id).filter((x) => x.startsWith("eat:")))) {
-    await page.evaluate((x) => window.__game4.near(x), id);
-    if (await page.waitForFunction(() => /^(入る|席にもどる)/.test(document.querySelector(".play-act")?.textContent ?? ""), null, { timeout: 900 }).then(() => true, () => false)) return id;
-  }
-  return null;
+async function toShop(page, server, G, boot) {
+  const own = await ownShop(server, G);
+  if (!own) return null;
+  if (own.moved) await boot();
+  await page.evaluate((x) => window.__game4.near(x), own.spot);
+  return page.waitForFunction(() => /^(入る|席にもどる)/.test(document.querySelector(".play-act")?.textContent ?? ""), null, { timeout: 8000 }).then(() => own.spot, () => null);
 }
 
 /** 1つの画面の大きさで回す */
@@ -162,7 +166,7 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
       const row = { door, gap, sent: [], why: null };
       await calm();
       if (door === "eat") {
-        if (!(await toShop(page))) return note({ ...row, why: "開いている店が見つからない" }), null;
+        if (!(await toShop(page, server, G, async () => (await boot(), await calm())))) return note({ ...row, why: "開いている店が見つからない" }), null;
       } else await page.evaluate((id) => window.__game4.near(id), door);
       const at = await middle(".play-act");
       if (!at) return note({ ...row, why: "入口の決めるボタンが出ない" }), null;
@@ -330,7 +334,7 @@ export async function runMashes(browser, { G, makeServer, states, origin }) {
       return at;
     };
     const read = (sel) => page.evaluate((q) => document.querySelector(q)?.textContent ?? "", sel);
-    return { ctx, page, tap, read };
+    return { ctx, page, tap, read, server };
   };
 
   /* 会話: 新しく始めた人の、最初の案内鳥の話を押し続ける（頁ごとに「全文を出す」「送る」の2回で足りる） */
@@ -364,7 +368,7 @@ export async function runMashes(browser, { G, makeServer, states, origin }) {
   let on = null;
   try {
     on = await stand("life");
-    const { page, tap, read } = on;
+    const { page, tap, read, server } = on;
     for (const m of list)
       for (const gap of gaps) {
         try {
@@ -381,9 +385,12 @@ export async function runMashes(browser, { G, makeServer, states, origin }) {
             /* 席に着いて1問目に答える／塔に登って影に光を投げるまで、1つずつ押して進める */
             const until = m.id === "quiz" ? ".ge-ask[data-review]" : ".ph4-top[data-phase=shoot]";
             /* 前の遊びの途中（席）から始めない */
-            await page.goto(`${origin}/index.html?v4mock=1&walk=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-            await page.waitForFunction(() => !!window.__game4 && document.querySelector(".gi-frame")?.dataset.view === "near" && document.querySelector(".gi-play")?.dataset.ready === "1", null, { timeout: 120_000 });
-            if (m.id === "quiz") await toShop(page);
+            const open = async () => {
+              await page.goto(`${origin}/index.html?v4mock=1&walk=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+              await page.waitForFunction(() => !!window.__game4 && document.querySelector(".gi-frame")?.dataset.view === "near" && document.querySelector(".gi-play")?.dataset.ready === "1", null, { timeout: 120_000 });
+            };
+            await open();
+            if (m.id === "quiz") await toShop(page, server, G, open);
             else await page.evaluate(() => window.__game4.near("tower"));
             await sleep(900);
             /* 混んだ箱では、決めるボタンが前の行き先から替わる前に押すことがある。入るところは2度押しの確かめが別に見る */

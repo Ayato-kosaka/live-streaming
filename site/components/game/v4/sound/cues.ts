@@ -295,6 +295,8 @@ const CUES_ = {
   wrong: { low: true, ...HAND, db: -8, rank: 3, spec: { ms: 240, parts: [{ k: "tone", hz: NOTE.F5, ms: 120, a: 4, tau: 40, h: MALLET }, { k: "tone", hz: NOTE.D5, at: 110, a: 4, tau: 44, h: MALLET }] } },
   /* 灯りがともる */
   lamp: { low: true, bus: "near", db: -8, spec: { ms: 420, parts: [{ k: "tone", hz: 2400, ms: 20, a: 0.6, tau: 4, g: 0.6 }, { k: "tone", hz: NOTE.D6, at: 40, a: 30, tau: 110, h: [[1, 1], [2, 0.15]] }, { k: "tone", hz: NOTE.A6, at: 110, a: 30, tau: 100, g: 0.4 }] } },
+  /* 軒の灯りが1つ落ちる: 灯りがともる音の、下がる向き */
+  "lamp.out": { low: true, bus: "near", db: -13, spec: { ms: 130, parts: [{ k: "tone", hz: [1174.66, 880], a: 10, tau: 60, h: [[1, 1], [2, 0.12]] }] } },
   crumble: { low: true, bus: "near", db: -9, spec: { ms: 360, parts: [{ k: "grains", n: 22, band: [700, 3400], len: [6, 14], a: 10, tau: 130 }] } },
   /* のぞきこむ: 上がりぎみの、ほそい一声 */
   peek: { low: true, bus: "near", db: -13, spec: { ms: 150, parts: [{ k: "tone", hz: [880, 1174.66], a: 14, tau: 70, h: [[1, 1], [2, 0.12]] }] } },

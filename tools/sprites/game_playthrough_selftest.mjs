@@ -137,9 +137,9 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   {
     const two = { ...me, cook: { ...me.cook, recipes: [{ ...me.cook.recipes[0], id: "soup", uses: { tomato: 1 }, can: 1 }, me.cook.recipes[0]] } };
     ok(at({ type: "cook", on: "d:bread" }, two) === "[900,120]" && at({ type: "cook", on: "d:soup" }, two) === '"kitchen"', "名指しの料理: ほかの品が作れても台所へ行かず、頼まれた料理の足りない食材へ（BREAK=dailyon の足）");
-    const shops = [{ at: "shop:burek", spot: "eat:b1" }, { at: "cart:2", spot: "eat:cart:2" }];
-    const e = { ...me, gourmet: { streets: [{ id: "balkan", seats: [{ free: true, at: "shop:burek", dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, at: "cart:2", dish: { id: "byrek" } }] }] } };
-    ok(dailyAim(e, { type: "dine", on: "o:byrek" }, spots, here0, shops)?.at === "eat:cart:2" && dailyAim(e, { type: "dine", on: "o:none" }, spots, here0, shops)?.at === "diner", "名指しの食べ歩き: その料理が出ている店・屋台の扉の前へ。席が無ければ料理通りの入口へ（BREAK=dailyon の足）");
+    const shops = [{ at: "shop:burek", spot: "eat:b1", street: "s1" }, { at: "shop:byrek", spot: "eat:b2", street: "s2" }];
+    const aim = (on) => dailyAim(me, { type: "dine", on }, spots, here0, shops);
+    ok(aim("s:s2")?.at === "eat:b2" && aim("s:s2")?.street === "s2" && aim("s:any")?.at === "diner" && !aim("s:any")?.street, "名指しの食べ歩き: 頼まれた通りの入口へ。どの通りでもよい依頼は料理通りへ（BREAK=dailyon の足）");
   }
   {
     /* 帯の字は画面の関数から取る（字を写しておくと、画面の言い方が替わった日に、島民レベルを待つあいだデイリーを1件もしなくなる。2026-12-23） */
@@ -182,7 +182,7 @@ const siteHooks = () =>
   hooks.deregister();
   /* 飲食店のボタンの字（`world/gourmet/store.ts` の `actWord4`）。店の名前は、店先の看板が出すので、ボタンには入れない */
   const store = readFileSync(join(root, "site/components/game/v4/world/gourmet/store.ts"), "utf8");
-  ok(store.includes('(o.resume ? "席にもどる" : "入る")'), "飲食店のボタンの字は「席にもどる」か「入る」");
+  ok(store.includes('(o.resume ? "席にもどる" : o.own ? "入る" : "のぞく")') && !dailyFits("dine", "のぞく"), "飲食店のボタンの字は「席にもどる」「入る」「のぞく」。レシピの無い店の「のぞく」を、食べる依頼のボタンと取り違えない");
   const eats = ["入る", "席にもどる"];
   /* 使うスタミナの数が付いたボタン（「入る ⚡12」）を、数を外して読む。外さない回は、開いている店の前に着いても通り過ぎ、
      「美食家の料理を買って食べる」の筋が止まった（2026-12-25） */

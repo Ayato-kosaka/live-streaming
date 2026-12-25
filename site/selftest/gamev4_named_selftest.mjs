@@ -465,7 +465,7 @@ async function legs(edit = {}) {
   const { dishPic4 } = load(join(V4, "pics.ts"));
   const hob = (view) => el(Choose4, { view, list: dishes4(view, view.cook, null, (id) => !!dishPic4(id)), bought: [], sel: null, onSelect() {}, onDish() {}, onClose() {} });
   /** 扉に立った料理の、店先の1行に付く印（`world/gourmet/Layer.tsx`）。開いている店の並びは口の席から */
-  const { openOf4, scentful4 } = load(join(V4, "world", "gourmet", "store.ts"));
+  const { openOf4 } = load(join(V4, "world", "gourmet", "store.ts"));
   const placeProps = { busy: false, send: none, api, notice() {}, onBack() {}, onRoute() {} };
 
   leg("route", () => {
@@ -587,39 +587,39 @@ async function legs(edit = {}) {
         if (extra.type && !html.includes(`>${name4.nameOfKey4(key)}</h3>`)) return `${file}: 依頼の子（${key}）でない子を開く`;
       }
     }
-    /* 食べる: 依頼は通りを名指すので、店には印を付けず、匂いの順も変えない（どの店でも終わる。VU-103）。効く名所の印は料理で付く。
-       前の口の、料理を名指した依頼だけは、その店が匂いの順番を待たず、印も付く */
+    /* 食べる: 依頼は通りを名指す。どの店が当たりかは言わない（店の「依頼」の印は付かない）ので、代わりに通りの看板へ札が下がる（VU-103）。
+       効く名所の印は料理で付く。料理を名指した前の口の依頼だけは、その店に印が付く。レシピの無い店には、どちらの印も付けない（料理の名前を先に言わない） */
     const EATS_AT = load(join(V4, "district.ts")).SHOPS4;
     const eating = copy(life);
-    for (const st of eating.gourmet.streets) st.seats = EATS_AT.filter((x) => x.street === st.id).slice(0, 1).map((x) => ({ seat: 0, free: true, backAt: null, at: x.at, dish: { ...eating.gourmet.dishes[0], id: x.dishes[0], rarity: "common" } }));
+    const t0 = Date.now();
+    const one = eating.gourmet.dishes[0];
+    eating.gourmet.play = null;
+    eating.gourmet.shops = eating.gourmet.streets.flatMap((st) =>
+      EATS_AT.filter((x) => x.street === st.id).slice(0, 2).map((x, i) => ({
+        id: `${st.id}:${i}`, street: st.id, at: x.at, face: i ? "met" : "own", own: !i, ate: false, rarity: "common", scent: "meat",
+        dish: i ? null : { ...one, id: x.dishes[0], rarity: "common" }, litAt: t0 - 120_000, openAt: t0 - 30_000, closeAt: t0 + 200_000,
+      })));
     const shops = openOf4(eating);
-    if (shops.length < 3) return `開いている店が ${shops.length} 軒しか無い（見張れない）`;
-    let waits = 0;
+    if (shops.length < 4 || !shops.some((o) => !o.own)) return `開いている店が ${shops.length} 軒しか無い（見張れない）`;
     for (const o of shops) {
-      const ask = (on) => only1(eating, { type: "dine", on }, (x) => (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [`o:${o.dish.id}`], shot: null }))));
-      const firstOf = (v) => quest4.askedFirst4(v, "dine", openOf4(v), (x) => `o:${x.dish.id}`);
-      const v = ask(`o:${o.dish.id}`);
-      const first = firstOf(v);
-      if (first?.dish.id !== o.dish.id) return `依頼の ${o.dish.id} の店を、匂いの先頭に選ばない`;
-      for (let k = 0; k < shops.length; k++) {
-        const now = k * 150_000;
-        if (!scentful4(openOf4(v), now).some((x) => x.key === first.key)) waits += 1;
-        if (!scentful4(openOf4(v), now, first.key).some((x) => x.key === first.key)) return `依頼の ${o.dish.id} の店が、匂いの順番を待つ`;
+      if (!o.own) {
+        if (o.dish) return `レシピの無い店（${o.at}）が、料理を名乗る`;
+        continue;
       }
+      const ask = (on) => only1(eating, { type: "dine", on }, (x) => (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [`o:${o.dish.id}`], shot: null }))));
+      const v = ask(`o:${o.dish.id}`);
       const street = ask(`s:${o.street}`);
-      if (firstOf(street)) return `通りを名指した依頼で、${o.at} の匂いを先頭にする`;
+      if (!quest4.pickOf4(street, "dine", `s:${o.street}`).asked) return `${o.street} の看板に、依頼の札が下がらない`;
       for (const inline of [false, true]) for (const [x, asked] of [[v, true], [street, false]]) {
         const mark = el(PickMark4, { inline, p: quest4.pickOf4(x, "dine", `o:${o.dish.id}`) });
         if (mark.includes('data-asked="1"') !== asked) return asked ? `店先の印に、依頼の ${o.dish.id} が無い` : `通りを名指した依頼で、${o.at} に依頼の印が付く`;
         if (!mark.includes(`data-key="l:${v.coop.plots[0].id}"`)) return `店先の印に、${o.dish.id} の効く名所が無い`;
       }
     }
-    if (!waits) return "依頼でない店が、いつも匂っている（匂いの順番を見ていない）";
     const street = textOf(join(V4, "world", "gourmet", "Layer.tsx"), edit);
     for (const [what, line] of [
-      ["依頼の店を、匂いの順番の外に置く", 'scentful4(opens, performance.now(), asked?.key)'],
-      ["匂いの帯は、依頼の店から先に出す", "const from: Open4 | null = lead ? asked : best;"],
-      ["開いた店の上に、依頼と名所の印", 'mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}'],
+      ["依頼の通りの看板に、札を下げる", 'asked(pickOf4(v, "dine", `s:${e.street}`).asked || pickOf4(v, "dine", "s:any").asked)'],
+      ["持っている店の上に、依頼と名所の印（レシピの無い店には出さない）", 'mark={say?.key === o.key || !o.dish ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}'],
       ["店先の1行に、依頼と名所の印", '{say.dish ? <PickMark4 inline p={pickOf4(view, "dine", `o:${say.dish}`)} /> : null}'],
     ]) if (!street.includes(line)) return `料理通りが「${what}」を守っていない`;
     /* 撮る: 依頼の名所が影の中に居ることを、塔に登ったところで言う */
@@ -715,10 +715,12 @@ const CONTROLS = [
   ["nomark", ["choose"], { [F("world", "cook", "Choose4.tsx")]: [["mark: <PickMark4 p={pickOf4(view, \"cook\", `d:${d.id}`)} />,", ""]] }],
   /* コンロの前が、依頼の品と違う料理を選んで開く */
   ["othercook", ["choose"], { [F("world", "cook", "pick.ts")]: [['    askedFirst4(v, "cook", items, (x) => `d:${x.id}`) ||\n', ""]] }],
-  /* 依頼の店も、匂いの順番を待つ */
-  ["queue", ["choose"], { [F("world", "gourmet", "store.ts")]: [[" || o.key === asked", ""]] }],
+  /* 依頼の通りの看板に、札を下げない */
+  ["noflag", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['.asked(pickOf4(v, "dine", `s:${e.street}`).asked || pickOf4(v, "dine", "s:any").asked)', ".asked(false)"]] }],
+  /* レシピの無い店が、料理を名乗る */
+  ["tell", ["choose"], { [F("world", "gourmet", "store.ts")]: [["own: x.own, dish: x.dish, rarity: x.rarity", 'own: x.own, dish: x.dish ?? { id: "byrek" }, rarity: x.rarity']] }],
   /* 開いた店に、依頼の印を出さない */
-  ["noshopmark", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}', "mark={null}"]] }],
+  ["noshopmark", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['mark={say?.key === o.key || !o.dish ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}', "mark={null}"]] }],
   /* 塔の上で、依頼の名所のことを言わない */
   ["nowish", ["choose"], { [F("world", "photo", "Photo4.tsx")]: [['t.type === "photo" && !t.done && t.on', "false"]] }],
   /* 選ぶ所の1つが、依頼の品と違う品を選んで開く */

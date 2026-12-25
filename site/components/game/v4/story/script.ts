@@ -359,7 +359,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第5話（美食家）ビッグマック基準で115点 ───────── */
   "talk:nextlevel.c5g": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "料理通りに、うまい店があるんだ。行こう" },
-    { who: "nextlevel", text: "空いてる席で食べると、店の人が料理のことを聞いてくるよ" },
+    { who: "nextlevel", text: "灯りのついた店で食べると、店の人が料理のことを聞いてくるよ" },
   ] },
   /* 美食家の章の始まりに渡すスフラキ（章が渡す料理。第6話で美食家が開く人は第6話で同じ手順。表4-7・決定の記録 0094） */
   "reward:dish:sufllaqe": { kind: "reward", act: "スフラキを料理通りのお店に出す", recipe: "スフラキ（ピタパンの包み）" },
