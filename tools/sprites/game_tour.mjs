@@ -3330,17 +3330,31 @@ async function pressPlace(page, m) {
   }
 }
 
+/** 塔から降りる（スタミナの1行が出ていれば、それを閉じてから） */
+async function leaveTower(page) {
+  for (let k = 0; k < 4 && (await page.$(".ph4-top[data-phase]")); k++) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForFunction(() => !document.querySelector(".ph4-top[data-phase]"), null, { timeout: 2500 }).catch(() => {});
+  }
+}
+
 /**
- * 料理通りの店の席（島の中。板は開かない）にいるあいだの1手。いなければ null。2つの回し方（手順の表・字だけ）が同じ手を使う
+ * 料理通りの店の席・塔の上（島の中。板は開かない）にいるあいだの1手。いなければ null。2つの回し方（手順の表・字だけ）が同じ手を使う
  * @param {object} t 撮る回の持ち物
  * @return {Promise<{ p: object, kind: string } | null>} 画面の様子と、押したもの
  */
 async function seatStep(t) {
-  const p = await lookPlace(t.page);
-  if (p?.place !== "diner") return null;
+  let p = await lookPlace(t.page);
+  /* 塔に着いたばかりは、影がまだ選べない（撮り終えて降りる形と同じに見える）。少し待って読み直す */
+  if (p?.place === "tower" && placeMove(p)?.kind === "close") {
+    await sleep(1500);
+    p = await lookPlace(t.page);
+  }
+  if (p?.place !== "diner" && p?.place !== "tower") return null;
   const m = placeMove(p);
   if (!m) return null;
-  if (m.kind === "rest") await restNearby(t, "diner");
+  if (m.kind === "rest") await restNearby(t, p.place);
+  else if (m.kind === "close") await leaveTower(t.page);
   else await pressPlace(t.page, m);
   await sleep(m.kind === "toggle" || m.kind === "wait" ? 300 : (t.pace ?? 900));
   return { p, kind: m.kind };
@@ -3371,6 +3385,7 @@ async function restNearby(t, back) {
   const need = K["K-12"].value[back === "tower" ? "photo" : "dine"];
   const perSec = K["K-75"].value.secPerPoint;
   await op(t, ["close"]).catch(() => {});
+  await leaveTower(page);
   await sleep(600);
   const s0 = await hudStamina(page);
   const at = restAt(G, (await look(page)).where);
@@ -4191,15 +4206,15 @@ async function tutorial(t, goal = "end", floor = undefined) {
       await sleep(t.pace ?? 1200);
       continue;
     }
-    /* 料理通りの店の席（島の中。板は開かない）: 段か問いが替わったら進んでいる（止まりの時計を戻す） */
+    /* 料理通りの店の席・塔の上（島の中。板は開かない）: 段か問いが替わったら進んでいる（止まりの時計を戻す） */
     const seat = await seatStep(t);
     if (seat) {
-      const pk = JSON.stringify([seat.p.phase, seat.p.q]);
+      const pk = JSON.stringify([seat.p.phase, seat.p.q, seat.p.shutter]);
       if (pk !== placeSig) {
         placeSig = pk;
         idleFrom = tick;
       }
-      dbg(`${sec()}秒 料理通りの席 ${seat.p.phase ?? "断り"} → ${seat.kind}`);
+      dbg(`${sec()}秒 ${seat.p.place === "tower" ? "塔の上" : "料理通りの席"} ${seat.p.phase ?? "断り"} → ${seat.kind}`);
       continue;
     }
     /* 料理通りに着いたが、店のボタンが出ていない: 匂いと灯りをたどって、開いている店を探す（1手順に2回まで） */
@@ -5442,7 +5457,7 @@ async function textPlay(t, route) {
       if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
       continue;
     }
-    /* 料理通りの店の席（島の中。板は開かない） */
+    /* 料理通りの店の席・塔の上（島の中。板は開かない） */
     const seat = s.sheet ? null : await seatStep(t);
     if (seat) {
       if (want?.kind === "dish" && seat.p.phase) want.entered = true;
@@ -5451,7 +5466,7 @@ async function textPlay(t, route) {
         did(`料理通りで「${want.name}」を食べ終える`);
       }
       if (seat.kind === "rest") tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
-      did(seat.kind === "rest" ? "スタミナが足りないので休む場所で休む（例外）" : `料理通りの席: ${seat.kind}`);
+      did(seat.kind === "rest" ? "スタミナが足りないので休む場所で休む（例外）" : `${seat.p.place === "tower" ? "塔の上" : "料理通りの席"}: ${seat.kind}`);
       continue;
     }
     if (s.sheet) {

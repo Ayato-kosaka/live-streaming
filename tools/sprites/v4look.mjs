@@ -318,7 +318,21 @@ async function go(P, s) {
       const p = G.aim.standOf(a.split(":")[1]);
       await page.evaluate(([H, x, y]) => window[H].peek(x, y), [HOOK, p[0] - 44, p[1] + 2]);
     } else if (what === "press") {
-      await page.waitForFunction(([S, t]) => document.querySelector(S)?.textContent.replace(/[\u200b\u2060\s]/g, "").includes(t), [SEL.act, a], { timeout: 12_000 });
+      const at = s.look.do.find(([w]) => w === "near")?.[1];
+      for (let k = 0; ; k++) {
+        const got = await page
+          .waitForFunction(([S, t]) => document.querySelector(S)?.textContent.replace(/[\u200b\u2060\s]/g, "").includes(t), [SEL.act, a], { timeout: 12_000 })
+          .catch((e) => e);
+        if (!(got instanceof Error)) break;
+        /* 降ろしたあとに会話が始まった（混んだ箱では、降ろしてから1秒より後に始まる）: 閉じてから、もう一度降ろす。会話でなければ赤 */
+        const talk = await page.evaluate(() => !!document.querySelector(".st4-isle button,.gt,.st4-mo"));
+        if (k > 1 || !at || !talk) {
+          const act = await page.evaluate((S) => document.querySelector(S)?.textContent ?? "無し", SEL.act);
+          throw new Error(`「${a}」が出ない（出ているのは ${act}${talk ? "・会話中" : ""}）`);
+        }
+        await calm(P);
+        await page.evaluate(([H, id]) => window[H].near(id), [HOOK, at]);
+      }
       await page.click(SEL.act);
     } else die(`${s.id}: ${what} という開き方を知らない`);
     await sleep(500);

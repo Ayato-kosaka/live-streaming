@@ -381,7 +381,12 @@ export async function runMashes(browser, { G, makeServer, states, origin }) {
             if (m.id === "quiz") await toShop(page);
             else await page.evaluate(() => window.__game4.near("tower"));
             await sleep(900);
-            await tap(".play-act");
+            /* 混んだ箱では、決めるボタンが前の行き先から替わる前に押すことがある。入るところは2度押しの確かめが別に見る */
+            const inside = m.id === "quiz" ? ".ge-meal" : ".ph4-top";
+            for (let i = 0; i < 3 && !(await page.$(inside)); i++) {
+              await tap(".play-act");
+              await page.waitForSelector(inside, { timeout: 8000 }).catch(() => {});
+            }
             await page.waitForSelector(m.id === "quiz" ? ".ge-meal" : ".ph4-go", { timeout: 15_000 });
             for (let i = 0; i < 24 && !(await page.$(until)); i++) {
               await sleep(900);

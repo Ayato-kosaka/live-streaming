@@ -372,6 +372,11 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
    */
   const tiredDiner = { place: "diner", phase: null, tired: true, q: null, hint: null, hintButton: false, opts: [] };
   ok(placeMove(tiredDiner)?.kind === "rest", "スタミナで断られた料理通りの店: 板を閉じ、そばの休む場所で休んでから戻る（長い回 2026-12-16 の第5話の止まり）");
+  const tourSrc = readFileSync(join(root, "tools/sprites/game_tour.mjs"), "utf8");
+  ok(
+    /p\?\.place !== "diner" && p\?\.place !== "tower"/.test(tourSrc) && tourSrc.split("await seatStep(t)").length === 3,
+    "塔の上も、店の席と同じく板が開かない: 2つの回し方が、板の無いときに塔の1手を選ぶ（塔の画面だけを板として読み、字だけの第8話が影の前で30回止まった。2026-12-25）",
+  );
   ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（影の前）: 同じく休む場所で休んでから戻る");
   ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: "on" })?.kind === "shoot", "対照: 断られていなければ、塔は撮り、席を選ぶ段は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
   ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
