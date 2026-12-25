@@ -3492,8 +3492,13 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
     "シュコドラ": [
       {
         "videoId": "vPRclj4cT2E",
-        "title": "🇦🇱アルバニア着いたから少し",
+        "title": "🇦🇱アルバニアに着いたので少し休憩",
         "date": "2026-12-22"
+      },
+      {
+        "videoId": "l6gYCmWA9ck",
+        "title": "🇦🇱アルバニア着いたから散策しよ！",
+        "date": "2026-12-23"
       }
     ]
   },
@@ -3912,8 +3917,13 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
       },
       {
         "videoId": "vPRclj4cT2E",
-        "title": "🇦🇱アルバニア着いたから少し",
+        "title": "🇦🇱アルバニアに着いたので少し休憩",
         "date": "2026-12-22"
+      },
+      {
+        "videoId": "l6gYCmWA9ck",
+        "title": "🇦🇱アルバニア着いたから散策しよ！",
+        "date": "2026-12-23"
       }
     ]
   }

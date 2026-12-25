@@ -233,7 +233,7 @@
 /* --- PC・タブレット: 島の隅に浮かせる --- */
 .today[data-place="corner"] {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z4i-tool);
   width: min(320px, 42vw);
 }
 /* タブレットは看板ロゴが上の中央にいるので、板は右下に置く */
@@ -295,7 +295,7 @@
        **島の上に残ってよいのは、この札1枚だけ。** ここは建物の立っていない
        帯（実測で、寄り・引きのどちらも当たりはここまで下りてこない）。 */
     bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 4;
+    z-index: var(--z4i-tool);
   }
 }
 

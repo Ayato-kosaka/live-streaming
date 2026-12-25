@@ -234,6 +234,66 @@ def log_tip_steps(db: firestore.Client) -> None:
         print(f"::notice::{line}", flush=True)
 
 
+def log_flow(db: firestore.Client) -> None:
+    """きのう（日本時間）の、島に着いた人→YouTube へ出た人を、毎晩のログに1行出す（#1262。決定の記録 0125）。
+
+    週の表は週に1回なので、口が止まった日に気づくのはこちら。出すのは来かたの種類と人数だけ。
+    """
+    import os
+
+    import island_flow
+
+    jst = timezone(timedelta(hours=9))
+    day = (datetime.now(jst) - timedelta(days=1)).strftime("%Y-%m-%d")
+    try:
+        snap = db.collection(island_flow.COLLECTION).document(day).get()
+        line = island_flow.line(day, (snap.to_dict() or {}) if snap.exists else None)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("島に着いた人の数を読めませんでした: %s", type(e).__name__)
+        return
+    logger.info("%s", line)
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print(f"::notice::{line}", flush=True)
+
+
+def sweep_flow_marks(db: firestore.Client) -> int:
+    """「この端末はきょう数えた」の印（`islandRate/flow-…`）のうち、きのうより前の日のものを消す（決定の記録 0125）。
+
+    **残すと「誰が来たかは残さない」（/privacy）が破れる。** 印は端末と日と来かたを結ぶので、
+    票や付箋の書類に並んだ端末IDから計算し直すと、誰の動きかが当たる。口が見るのは
+    きょうときのうの印だけなので、消しても数は変わらない。
+
+    書類IDの範囲で引く（種別・日の順に並ぶので索引が要らず、読むのは消す分だけ）。
+    消せなくても、この晩の集計は止めない——次の晩が、残った分もまとめて消す。
+    """
+    import os
+
+    import island_flow
+
+    jst = timezone(timedelta(hours=9))
+    keep = (datetime.now(jst) - timedelta(days=1)).strftime("%Y-%m-%d")
+    marks = db.collection("islandRate")
+    gone = 0
+    try:
+        for kind in island_flow.MARKS:
+            old = marks.where("__name__", ">=", marks.document(f"{kind}_")).where(
+                "__name__", "<", marks.document(f"{kind}_{keep}"))
+            # 1回の書き込みに載るのは500件まで。無くなるまで回す
+            while docs := list(old.limit(400).stream()):
+                batch = db.batch()
+                for doc in docs:
+                    batch.delete(doc.reference)
+                batch.commit()
+                gone += len(docs)
+    except Exception as e:  # noqa: BLE001
+        line = f"着いた・出たの印を消し切れませんでした: {type(e).__name__}"
+        logger.warning("%s", line)
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            print(f"::warning::{line}", flush=True)
+    logger.info("着いた・出たの印のうち、%s より前のものを %s 件消しました", keep, gone)
+    return gone
+
+
 def main() -> int:
     """エントリポイント。"""
     stats = fetch_stats()
@@ -262,6 +322,8 @@ def main() -> int:
 
     sweep_here(db)
     log_tip_steps(db)
+    log_flow(db)
+    sweep_flow_marks(db)
     return 0
 
 

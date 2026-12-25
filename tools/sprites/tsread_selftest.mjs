@@ -518,6 +518,11 @@ const ALLOW = {
     1,
     "着せ替えの部品（`.tsx`）が姿を `wearSelfOf` で決めているかの1行を当てる。焼き込みは読まない",
   ],
+  "site/selftest/gamev4_doors_selftest.mjs": [
+    4,
+    "島から出る入口が部品（`.tsx`）でどう繋がっているか（棚の分け方・「じぶんのこと」・ログインが切れたときの1枚・遊び方の字）の行の形を当てる。" +
+      "数は読み出さない。焼き込みは読まない",
+  ],
   "site/selftest/popdepth_selftest.mjs": [1, "CSS の変数を読む（TS ではない）"],
   "site/selftest/gamev4_walkview_selftest.mjs": [
     4,

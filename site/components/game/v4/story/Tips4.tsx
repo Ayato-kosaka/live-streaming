@@ -12,23 +12,19 @@
  * - **1人1回。** 読めたら（3秒出ていたか、押して消したら）`{type: "story.tip", tip}` を1回送る（口が `story.done` に覚え、
  *   端末を替えても2回出さない）
  * - 読み飛ばせる: タップか8秒で消える。説明の板は開かない。同時に2つ起きたら、1つずつ順に出す
- * - 出すのは近景（`mode === "near"`）で、会話の板が開いていないとき（`talking`）、かつ全画面（島民レベル・デイリー依頼・
- *   趣味・施設）を開いていないとき（`tips.ts` の `tipShowsOver`。1行が全画面の見出しに重なるため）。全画面のあいだに
- *   起きた1行は並べたまま待ち、閉じてから出す。世界を残す板（持ち物・着せ替え・行き方）はページの上に出るので、1行も
- *   板の上に重ねて出す。出ている途中で引きになった・会話が始まった・全画面を開いたら、そこで消す。
- *   3秒より前に消えたものは読めていないので、並びの頭に戻し、出せるようになったらもう一度出す
- * - 着せ替えの1行は、着せ替えの板の上に重ねて出す（板が開いているときと同じ）
- *
- * props は島の画面が物語の層に渡すもの（`slot4.ts` の `StoryHost4`）。会話の板は物語の層が持つので、
- * 開いているかだけ `talking` で受ける（渡さなければ開いていないとみなす）。
+ * - 出してよいかは `ui/layer4.ts` の `tip`（会話・メニュー・どの板のあいだも待つ。島の出来事の1行なので、読んでいる板の上に残さない）、
+ *   置き場は `ui/line4.tsx`（板の題・「？」・「×」にかけない）。出ている途中で引きになった・会話が始まった・全画面を開いたら、
+ *   そこで消す。読めていないものは並びの頭に戻し、もう一度出す。
+ *   読めたかは、出ていた時間の合計で数える（施設を続けて回る人に、島へ戻るたびに同じ1行が出続けた。2026-12-23）
  */
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import type { StoryHost4 } from "../slot4";
 import { Say } from "./Talk";
 import { TIPS } from "./script";
-import { tipShowsOver, tipsBetween, wearOpenTip, type TipView } from "./tips";
+import { tipsBetween, wearOpenTip, type TipView } from "./tips";
+import { useStage4 } from "../ui/layer4";
+import { Line4 } from "../ui/line4";
 import "./story4.css";
 
 /** 1行が出ている長さ（ミリ秒。タップでも消える） */
@@ -37,15 +33,13 @@ const SHOW_MS = 8000;
 const READ_MS = 3000;
 
 type Props = StoryHost4 & {
-  /** 物語の会話の板（思い出の場面を含む）が開いているか */
-  talking?: boolean;
   /** 小さい写真（`Moment4.tsx` の `MomentChip`）が出ているか。出ているあいだは次の1行を始めない（同じ場所に2枚重ねない） */
   quiet?: boolean;
   /** 1行が出た・消えた（小さい写真は、1行が消えるまで待つ） */
   onShown?: (on: boolean) => void;
 };
 
-export default function Tips4({ view, mode, board, send, talking = false, quiet = false, onShown }: Props) {
+export default function Tips4({ view, mode, board, send, quiet = false, onShown }: Props) {
   /** 前の口の答え（比べる相手） */
   const prev = useRef<TipView | null>(null);
   /** この画面で並べた名前（同じ1行を2度並べない） */
@@ -54,6 +48,8 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
   const sent = useRef<Set<string>>(new Set());
   const sendRef = useRef(send);
   sendRef.current = send;
+  /** 1行ごとの、これまでに出ていた長さ（ミリ秒） */
+  const spent = useRef<Record<string, number>>({});
   const [queue, setQueue] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
   const onShownRef = useRef(onShown);
@@ -76,7 +72,7 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
     setQueue((q) => [...q, ...got]);
   }, [board, view]);
 
-  const can = mode === "near" && !talking && tipShowsOver(board);
+  const can = useStage4().may.tip && mode === "near";
 
   /* 出せるときに、並びの頭を1つ出す（ほかの端末で出したものは、出さずに捨てる） */
   useEffect(() => {
@@ -109,9 +105,12 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
       setShown(null);
       return;
     }
-    const seen = setTimeout(() => read(shown), READ_MS);
+    const was = spent.current;
+    const [from, had] = [performance.now(), was[shown] ?? 0];
+    const seen = setTimeout(() => read(shown), Math.max(0, READ_MS - had));
     const t = setTimeout(() => setShown(null), SHOW_MS);
     return () => {
+      was[shown] = had + performance.now() - from;
       clearTimeout(seen);
       clearTimeout(t);
     };
@@ -119,22 +118,22 @@ export default function Tips4({ view, mode, board, send, talking = false, quiet 
 
   if (shown === null || !can) return null;
   /* 誰のことかを言う（何匹も暮らしていると、どの子か分からない） */
-  const who = shown === "petHungry" ? (view as TipView | null)?.pet?.pets?.find((p) => p.full?.room === true)?.name : null;
+  const who = shown === "petHungry" ? (view as TipView | null)?.pet?.pets?.find((p) => p.full?.low === true)?.name : null;
   const text = who ? TIPS[shown].replace(/^おなか/, `${who}、おなか`) : TIPS[shown];
   if (!text) return null;
-  const node = (
-    <div
-      className={`st4-tip${board ? " is-over" : ""}`}
-      role="status"
-      aria-live="polite"
-      onClick={() => {
-        read(shown);
-        setShown(null);
-      }}
-    >
-      <Say line={{ who: "bird", text }} />
-    </div>
+  return (
+    <Line4 from="tip">
+      <div
+        className="st4-tip"
+        role="status"
+        aria-live="polite"
+        onClick={() => {
+          read(shown);
+          setShown(null);
+        }}
+      >
+        <Say line={{ who: "bird", text }} />
+      </div>
+    </Line4>
   );
-  /* 世界を残す板はページの上（body の直下）に出るので、板が開いているときは1行も板の上に重ねる */
-  return board && typeof document !== "undefined" ? createPortal(node, document.body) : node;
 }

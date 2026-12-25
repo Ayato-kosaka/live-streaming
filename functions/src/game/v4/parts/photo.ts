@@ -22,27 +22,33 @@
  * 影が何の名所かと、判定の幅は返さない。
  */
 
+import {soonest4} from "../cooldown";
+import {dayEnd4} from "../day";
 import {defineOp, type Part4} from "../engine";
+import {wishOf4} from "../daily";
 import {
   SHOTS4,
   finishPhoto,
   parseShotT,
   photoView,
+  shotsNextAt4,
   shootPhoto,
   startPhoto,
 } from "../photo";
 
-const startOp = defineOp<{shade: number}>({
+const startOp = defineOp<{shade: number | null}>({
   type: "photo.start",
   hobby: "photo",
   stamina: "photo",
   parse: (b) => {
-    const i = b.shade ?? 0;
-    return typeof i === "number" && Number.isInteger(i) && i >= 0 ?
-      {shade: i} : null;
+    const i = b.shade ?? null;
+    const ok = i === null ||
+      (typeof i === "number" && Number.isInteger(i) && i >= 0);
+    return ok ? {shade: i as number | null} : null;
   },
   run(s, b, c) {
-    const r = startPhoto(s, c.world, c.now, c.seed, c.op, c.uid, b.shade);
+    const r = startPhoto(s, c.world, c.now, c.seed, c.op, c.uid, b.shade,
+      wishOf4(s, c.now));
     if ("why" in r) return {ok: false, why: r.why};
     return {ok: true, got: {started: {resumed: r.resumed, id: r.play.id}}};
   },
@@ -78,7 +84,9 @@ const finishOp = defineOp<Record<string, never>>({
   run(s, _b, c) {
     const r = finishPhoto(s, c.world, c.now, c.seed);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {photo: r}, events: r.star > 0 ? ["photo"] : []};
+    return {ok: true, got: {photo: r},
+      did: r.star > 0 && r.landmark ?
+        [{ev: "photo", on: `l:${r.landmark.id}`}] : []};
   },
 });
 
@@ -86,5 +94,8 @@ const finishOp = defineOp<Record<string, never>>({
 export const photoPart: Part4 = {
   name: "photo",
   ops: [startOp, shootOp, finishOp],
-  view: (s, c) => photoView(s, c.world, c.now, c.uid),
+  view: (s, c) => photoView(s, c.world, c.now, c.uid, wishOf4(s, c.now)),
+  /* 次に戻る撮影の機会 */
+  next: (s, c) => soonest4([shotsNextAt4(s, c.world.island, c.now),
+    dayEnd4(c.now)], c.now),
 };

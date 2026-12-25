@@ -2,10 +2,9 @@
   "_why": "貼られたときに出る1枚と、その面の呼び名。site/lib/share.ts と tools/sprites/ogcards.mjs と tools/sprites/ogmeta.mjs が、ここ1つを読む。手で増やすときは tools/sprites/ogcards.mjs の CAST にも絵を足す（足さないと絵が焼かれず、見張りが赤くなる）",
   "cards": {
     "home": {
-      "file": "/og.png",
+      "file": "/og/ayatojima.jpg",
       "label": "あやと島",
-      "alt": "空から見たあやと島",
-      "made": false
+      "alt": "あやと島 — スマホを片手に、雪のバルカンの街を歩くあやと"
     },
     "streams": {
       "file": "/og/streams.png",
@@ -70,9 +69,9 @@
       "alt": "島の屋台と荷車"
     },
     "about": {
-      "file": "/og/about.png",
+      "file": "/og/ayato-profile.jpg",
       "label": "あやとのこと",
-      "alt": "あやとの家"
+      "alt": "台所で桃を煮ているあやと"
     },
     "all": {
       "file": "/og/all.png",

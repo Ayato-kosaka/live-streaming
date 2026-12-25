@@ -64,8 +64,8 @@
   box-shadow: inset 0 0 0 2px #f0dcb4;
 }
 .m4-in-lead { margin: 0; font-size: 15px; font-weight: 800; color: var(--u4-ink); }
-.m4-in .signin-warn { margin: 0; font-size: 13px; }
-.m4-in-go { width: 100%; }
+.m4-in .signin-note { margin: 0; font-size: 13px; }
+.u4-btn.m4-in-go { width: 100%; }
 .m4-in-say { margin: 0; font-size: 13px; color: #b3261e; }
 .m4-basic,
 .m4-hobby,
@@ -75,9 +75,11 @@
   padding: 0;
   list-style: none;
 }
-.m4-basic { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* 列の幅は、いちばん長い名前（デイリー依頼・名所写真家）が入る字の幅から決める。端末の字を大きくした人は、重ならずに段が増える */
+.m4-basic { grid-template-columns: repeat(auto-fit, minmax(6.05em, 1fr)); gap: 6px; font-size: 14px; }
 .m4-hobby {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(5.05em, 1fr));
+  font-size: 13px;
   gap: 2px;
   margin-top: 14px;
   padding-top: 14px;
@@ -109,16 +111,24 @@
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
-  white-space: nowrap;
+  word-break: auto-phrase;
 }
 .m4-basic .m4-label { font-size: 14px; }
-/* 幅 380 未満では、いちばん長い名前（デイリー依頼・名所写真家）が1列に入る大きさにする */
-@media (max-width: 379px) {
-  .m4-label { font-size: 12px; }
-  .m4-basic .m4-label { font-size: 12.5px; }
+/* 狭い端末では、いちばん長い名前（デイリー依頼・名所写真家）が1列に入る大きさにする */
+@media (max-width: 389px) {
+  .m4-hobby, .m4-label { font-size: 12px; }
+  .m4-basic, .m4-basic .m4-label { font-size: 12.5px; }
 }
-.m4-item[data-locked] .m4-label { color: rgba(91, 63, 21, 0.62); }
-/* 物語の目的地の印（メニューのボタンと同じ橙の輪。VS-3-1。`story/now.ts` の `menuAim`） */
+@media (max-width: 339px) {
+  .m4-hobby, .m4-label { font-size: 11px; }
+  .m4-basic, .m4-basic .m4-label { font-size: 11.5px; }
+  .m4-basic { gap: 2px; }
+  .m4-head { gap: 6px; padding-inline: 10px 8px; }
+  .m4 .m4-me, .m4 .m4-me > img { width: 44px; height: 44px; }
+  .m4-lv { padding: 0 9px; font-size: 12px; white-space: nowrap; }
+}
+.m4-item[data-locked] .m4-label { color: var(--u4-dim); }
+/* 物語の目的地の印（メニューのボタンと同じ橙の輪。VS-3-1。`story/lead4.ts` の `tileOf4`） */
 .m4-item[data-aim] .m4-ico-box::after {
   content: "";
   position: absolute;
@@ -139,8 +149,9 @@
   .m4 .m4-me, .m4 .m4-me > img { width: 44px; height: 44px; }
   .m4-body:not(:has(.m4-in)) { display: grid; grid-template-columns: 9fr 10fr; column-gap: 12px; }
   /* 字の幅で並べる（同じ幅の4列だと「島民レベル」と「デイリー依頼」の字がくっついた） */
-  .m4-body:not(:has(.m4-in)) > .m4-basic { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; }
-  .m4 .m4-label, .m4-basic .m4-label { font-size: 12.5px; }
+  .m4-body:not(:has(.m4-in)) > .m4-basic { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px; }
+  .m4 .m4-label, .m4-basic .m4-label { font-size: 12px; white-space: nowrap; }
+  .m4-body:not(:has(.m4-in)) > .m4-hobby { grid-template-columns: repeat(5, auto); justify-content: space-between; }
   .m4-body:not(:has(.m4-in)) > .m4-links { grid-column: 1 / -1; }
   .m4-body:not(:has(.m4-in)) > .m4-hobby { margin-top: 0; padding: 0 0 0 12px; border-top: 0; border-left: 2px dashed rgba(168, 97, 21, 0.35); }
 }
@@ -157,7 +168,8 @@
 }
 
 .m4-links {
-  grid-template-columns: repeat(3, max-content);
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   margin-top: 16px;
@@ -180,7 +192,7 @@
 
 /* ---------------------------------------------------------------- HUD（`screens/Hud4.tsx`。置き場は `hud4.ts`） */
 
-.h4 { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.h4 { position: absolute; inset: 0; z-index: var(--z4p-hud); pointer-events: none; }
 .h4[hidden] { display: none; }
 .h4-btn {
   position: absolute;
@@ -224,6 +236,8 @@
   animation: h4-aim-poke 0.9s ease-in-out infinite alternate;
   pointer-events: none;
 }
+/* スマホでは、物語の帯がボタンのすぐ左まで来る（三角が帯の最後の字にくっついた）。橙の輪だけで指す */
+@media (max-width: 639.98px) { .h4-btn[data-aim]::before { display: none; } }
 @keyframes h4-aim { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.18); opacity: 0.15; } }
 @keyframes h4-aim-poke { from { transform: translateX(-4px); } to { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -273,10 +287,6 @@
 
 /* ---------------------------------------------------------------- 共通 */
 
-.u4-panel.is-tall .u5-empty { margin-top: 28svh; }
-.u5-empty > img { display: block; margin: 0 auto 6px; }
-.u5-empty > p { margin: 0 0 14px; }
-.u5-empty { margin: 24px 8px; color: var(--u4-ink); font-size: 17px; font-weight: 800; text-align: center; }
 
 /* ---------------------------------------------------------------- 島民レベル（`Level4.tsx`） */
 
@@ -358,14 +368,23 @@
 .lv5-state .u4-meter { width: 100%; }
 .lv5-state-h { color: var(--u4-head); font-size: 13px; font-weight: 900; }
 /* 「いまやること」はいつも画面の下に見える（解放の多いレベルでは、送らないと見えなかった） */
+/* 島のみんなで建てている名所（押すと名所の板） */
+.lv5-quest { display: flex; align-items: center; gap: 12px; width: 100%; margin: 14px 0; padding: 8px 12px; border: 0; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); color: var(--u4-ink); font: inherit; text-align: left; cursor: pointer; }
+.lv5-quest > span:not(.u4-target) { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.lv5-quest small { color: var(--u4-head); font-size: 14px; font-weight: 800; }
+.lv5-quest b { font-size: 16px; font-weight: 900; line-height: 1.3; word-break: keep-all; }
+.lv5-quest .u4-meter { width: 100%; }
+.lv5-quest > svg { flex: none; color: var(--u4-head); }
 .lv5-now {
   position: sticky;
   bottom: -20px;
-  z-index: 2;
+  z-index: var(--in4-2);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   margin: auto -16px -20px;
-  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px 16px 14px;
   background: var(--u4-ground);
   box-shadow: 0 -8px 16px rgba(255, 250, 228, 0.9);
 }
@@ -382,6 +401,7 @@
 .lv5-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 104px; padding: 12px 8px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22); color: var(--u4-ink); font-size: 16px; font-weight: 900; cursor: pointer; }
 .lv5-pick.is-on { box-shadow: inset 0 0 0 3.5px var(--u4-main); }
 .lv5-now .u4-btn { min-width: 220px; }
+.lv5-next { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 900; line-height: 1.35; word-break: keep-all; }
 
 /* ---------------------------------------------------------------- デイリー依頼（`Daily4.tsx`） */
 
@@ -395,11 +415,11 @@
 @media (min-width: 960px) { .dl5-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } }
 .dl5-card {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
   column-gap: 10px;
-  row-gap: 5px;
-  padding: 9px 12px;
+  row-gap: 3px;
+  padding: 7px 12px;
   border-radius: 18px;
   background: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(168, 97, 21, 0.22);
@@ -407,24 +427,32 @@
 .dl5-card.is-done { background: #f4fdf0; }
 .dl5-face {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   overflow: hidden;
   border-radius: 50%;
   background: var(--u4-ground-2);
 }
-.dl5-face > img { width: 44px; height: auto; min-height: 44px; object-fit: cover; object-position: 50% 0; transform: scale(1.7); transform-origin: 50% 8%; }
+.dl5-face > img { width: 40px; height: auto; min-height: 40px; object-fit: cover; object-position: 50% 0; transform: scale(1.7); transform-origin: 50% 8%; }
 .dl5-line { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.375; }
 /* 話し手の名札は、話す1行と同じ 16px（VU-1。12/14 の所見で 13px だった）。色と太さで分ける */
 .dl5-line b { margin-right: 6px; color: var(--u4-head); font-size: 16px; font-weight: 900; }
-.dl5-art { justify-self: center; width: 36px; height: 36px; object-fit: contain; }
+.dl5-art { display: grid; place-items: center; width: 40px; height: 40px; }
+.dl5-art > img { object-fit: contain; }
 .dl5-what { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 800; }
 /* 見た目は 34px（5件が1画面に収まる背を変えない）。押せる所は上下に 5px 広げて 44px */
-.dl5-go { position: relative; flex: none; min-height: 34px; padding: 0 14px; font-size: 14px; }
+.dl5-what > span { word-break: keep-all; line-height: 1.35; }
+.dl5-lack { display: flex; align-items: center; gap: 4px; margin-top: 2px; color: var(--u4-head); font-size: 14px; font-weight: 800; }
+.u4-btn.dl5-go { position: relative; flex: none; min-height: 34px; padding: 0 14px; font-size: 14px; }
 .dl5-go::after { content: ""; position: absolute; inset: -5px -4px; }
-.dl5-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 28px; }
-.dl5-prog { flex: 1 1 auto; min-width: 0; }
+/* 狭い画面と大きい字では、進みと報酬を2段に分ける（「0/2」にコインの絵が重なった） */
+.dl5-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 12px; min-height: 28px; }
+.dl5-prog { flex: 1 1 7em; min-width: 0; }
 .dl5-reward { display: inline-flex; gap: 10px; flex: none; font-size: 16px; font-weight: 900; color: var(--u4-main); }
+/* ぜんぶ終えた日の、案内鳥の1行 */
+.dl5-end { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 4px 4px; color: var(--u4-ink); font-size: 16px; font-weight: 800; line-height: 1.5; word-break: auto-phrase; }
+.dl5-end > img { flex: none; }
+.dl5-end b { display: block; color: var(--u4-head); font-size: 13px; }
 .dl5-reward > span { display: inline-flex; align-items: center; gap: 4px; }
 
 /* ---------------------------------------------------------------- 持ち物（`Bag4.tsx`） */
@@ -497,11 +525,14 @@
 }
 .rt5-place:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 .rt5-place.is-dim .rt5-art img { filter: grayscale(1) opacity(0.5); }
-.rt5-place.is-dim b { color: rgba(91, 63, 21, 0.62); }
+.rt5-place.is-dim b { color: var(--u4-dim); }
 .rt5-art { display: grid; place-items: center; flex: none; width: 96px; height: 68px; }
 .rt5-art > img { max-width: 96px; max-height: 68px; width: auto; height: auto; object-fit: contain; }
 .rt5-place b { font-weight: 800; line-height: 1.3; word-break: keep-all; }
 .rt5-hobby { position: absolute; top: 6px; right: 6px; }
 .rt5-sub { font-size: 13px; font-weight: 700; line-height: 1.3; }
-.rt5-n { position: absolute; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
+.rt5-n { position: absolute; white-space: nowrap; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
 .rt5-n.is-open { background: var(--u4-done); color: var(--u4-done-ink); }
+
+/* メニューの下の段の「じぶんのこと」。絵の代わりに、頭と同じ自分の顔 */
+.m4-link-me { width: 32px; height: 32px; object-fit: contain; object-position: 50% 100%; }

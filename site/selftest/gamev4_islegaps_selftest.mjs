@@ -22,7 +22,7 @@
  *  6. v3     いまの版の島を変えない: いまの版の層・メニュー・道具が Ver.4 の部品を読まない。印の置き場と赤い点の覚えの
  *            置き場が、いまの版と別
  *
- * TS は**その場で tsc に通して**動かす（`gamev4_island_selftest.mjs` と同じ手）。写しを置かない。
+ * TS は**その場で JS に直して**動かす（`gamev4_island_selftest.mjs` と同じ手）。写しを置かない。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -30,16 +30,15 @@
  * 赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const GAME = join(SITE, "components", "game");
 const V4 = join(GAME, "v4");
 const read = (p) => readFileSync(p, "utf8");
@@ -48,6 +47,13 @@ const SRC = {
   "money4.ts": read(join(V4, "money4.ts")),
   "walk4.ts": read(join(V4, "walk4.ts")),
   "purse4.tsx": read(join(V4, "purse4.tsx")),
+  "signs4.ts": read(join(V4, "signs4.ts")),
+  "game.css": read(join(GAME, "game.css")),
+  "line4.tsx": read(join(V4, "ui", "line4.tsx")),
+  "line4.css": read(join(V4, "ui", "line4.css")),
+  "sending4.tsx": read(join(V4, "ui", "sending4.tsx")),
+  "Tips4.tsx": read(join(V4, "story", "Tips4.tsx")),
+  "Layer4.tsx": read(join(V4, "story", "Layer4.tsx")),
   "Isle4.tsx": read(join(V4, "Isle4.tsx")),
   "Menu4.tsx": read(join(V4, "Menu4.tsx")),
   "PlayLayer.tsx": read(join(GAME, "PlayLayer.tsx")),
@@ -73,10 +79,14 @@ const CONTROLS = [
   ["nopet", "pet", "walk4.ts", "    pet: w.pet && ok.pet(w.pet) ? w.pet : null,", "    pet: null,"],
   ["walkdist", "pet", "Isle4.tsx", "  /* ------------------------------------------------------------ 歩いた先（地区・休む場所） */", '  const walked = () => void api.act({ type: "pet.walk", d: 1 });'],
   ["firstshow", "purse", "money4.ts", "  if (!was) return null;", "  if (!was) was = { coins: 0, jewels: 0 };"],
-  ["nohold", "purse", "Isle4.tsx", "usePurse4(view, !!sheet || !!talk || !!world.scene || world.show)", "usePurse4(view, false)"],
+  ["nohold", "purse", "purse4.tsx", "const hold = !useStage4().may.purse;", "const hold = false;"],
   ["coinfirst", "purse", "purse4.tsx",
-    '          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
-    '          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
+    '            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}\n            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}',
+    '            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}\n            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}'],
+  /* コインの +N を、上の1行の置き場から外す（同じ段に出る案内鳥の1行の字の上に乗る。記録 #432） */
+  ["overtip", "purse", "purse4.tsx", '<Line4 from="purse">', "<div>"],
+  ["notiproom", "purse", "Tips4.tsx", '<Line4 from="tip">', "<div>"],
+  ["sendover", "purse", "sending4.tsx", '<Line4 from="net">', "<div>"],
   ["nofirst", "dot", "fresh4.ts", "    if (v === undefined || now[id] < v) {", "    if (now[id] < (v ?? 0)) {"],
   ["lvdot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = h.open ? 1 + h.level : 0;"],
   ["dailydot", "dot", "fresh4.ts", "out[h.id] = h.open ? 1 : 0;", "out[h.id] = (h.open ? 1 : 0) + (v.daily?.tasks ?? []).filter((t) => !t.done).length;"],
@@ -84,8 +94,9 @@ const CONTROLS = [
   ["nomenudot", "dot", "Menu4.tsx", '            {dot && <i className="gm-tile-dot" aria-hidden="true" />}\n', ""],
   ["nohuddot", "dot", "Isle4.tsx", "        dot={dots.any}\n", "        dot={false}\n"],
   ["nowatch", "dot", "Isle4.tsx", "    up.current.onFresh(dots.any);", "    up.current.onFresh(false);"],
-  ["noauto", "extra", "Isle4.tsx", "        onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),\n", ""],
-  ["retryclosed", "extra", "Isle4.tsx", 'const NO_RETRY = new Set(["closed"]);', 'const NO_RETRY = new Set<string>();'],
+  ["noauto", "extra", "Isle4.tsx", "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", ""],
+  ["autoheld", "extra", "Isle4.tsx", '{route && !route.auto && mode === "near" && may.walk && !sheet', '{route && !route.auto && mode === "near" && !sheet'],
+  ["retryclosed", "extra", "signs4.ts", 'export const NO_RETRY4: ReadonlySet<string> = new Set(["closed"]);', 'export const NO_RETRY4: ReadonlySet<string> = new Set<string>();'],
   ["sharedseen", "v3", "fresh4.ts", 'export const SEEN_KEY4 = "menu4-seen-2";', 'export const SEEN_KEY4 = "menu-seen-2";'],
   ["leak", "v3", "PlayLayer.tsx", 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";', 'import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";\nimport { countsOf4 } from "./v4/fresh4";'],
 ];
@@ -93,7 +104,7 @@ const LEGS = ["walk", "pet", "purse", "dot", "extra", "v3"];
 
 /* ---------------------------------------------------------------- 組み立て */
 
-/** TS のファイルを tsc に通して読む（型の文句は数えない。組み立てられたものだけ読む） */
+/** TS のファイルを JS に直して読む（`tsout.mjs`）（型の文句は数えない。組み立てられたものだけ読む） */
 function compile(files) {
   const work = mkdtempSync(join(tmpdir(), "gv4gaps-"));
   const out = join(work, "out");
@@ -118,11 +129,8 @@ function compile(files) {
       files: Object.keys(files).map((n) => join(work, "src", n)),
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句はここでは数えない（tsc 2本が見る） */
-  }
+  /* 型の文句はここでは数えない（tsc 2本が見る） */
+  emitProject(join(work, "tsconfig.json"));
   const req = createRequire(join(work, "x.js"));
   const mods = {};
   try {
@@ -198,6 +206,10 @@ function petLeg(src, { walk }) {
 
 /* ---------------------------------------------------------------- 3. purse */
 
+/** Ver.4 の +N の置き場の決まりが持つ、縦の位置の行 */
+const toastTops = (css) =>
+  css.split(".gi-frame[data-v4] .gm-toast {").slice(1).flatMap((x) => x.slice(0, x.indexOf("}")).split(";").map((l) => l.trim()).filter((l) => l.startsWith("top" + ":")));
+
 function purseLeg(src, { money }) {
   const v = (coins, jewels) => ({ coins, ...(jewels === undefined ? {} : { boost: { jewels: { n: jewels, debt: 0, nextExpiry: null } } }) });
   const p0 = money.purseOf4(v(100, 5));
@@ -216,10 +228,23 @@ function purseLeg(src, { money }) {
   const j = band.indexOf('kind="jewel"');
   const c = band.indexOf('kind="coin"', band.indexOf("export function PurseBand4"));
   return first(
-    has(isle, "usePurse4(view, !!sheet || !!talk || !!world.scene || world.show)", "板が開いている・話しているあいだに +N を貯めない"),
+    has(isle, "usePurse4(view)", "Ver.4 の島が +N を数えない"),
+    /* 板・会話のあいだ貯めるかは、前にある層の表（`ui/layer4.ts` の `RULE4`。確かめは `gamev4_front_selftest.mjs`）が決める */
+    has(band, "const hold = !useStage4().may.purse;", "板が開いている・話しているあいだに +N を貯めない"),
+    has(band, "if (holdRef.current) return;", "貯めているあいだにも +N を出す"),
     has(isle, "<PurseBand4 purse={purse} />", "Ver.4 の島が +N を描かない"),
     j < 0 || c < 0 || j > c ? "並びがジュエル、コインでない（G-152）" : null,
     has(band, 'role="status" aria-live="polite"', "+N の読み上げの場所が無い"),
+    /* 上の段に出る字どうしが重ならない（記録 #432）。置き場は、案内鳥の1行・小さい写真の下 */
+    toastTops(src["game.css"]).length ? "+N の高さを game.css が決まった数で決める（1行の背に合わせて下がらない）" : null,
+    /* どれも「上の1行の置き場」（`ui/line4.tsx`）に上から順に積む。自分の置き場を持つと、また重なる */
+    has(src["line4.tsx"], 'const ORDER = ["net", "tip", "chip", "purse", "notice"] as const;', "上の1行を積む順に、通信・案内鳥の1行・小さい写真・+N の順で並んでいない"),
+    has(src["line4.css"], ".l4-in { display: flex; flex-direction: column;", "上の1行が、縦に積まれない"),
+    has(band, '<Line4 from="purse">', "+N が、上の1行の置き場に積まれない（案内鳥の1行の字の上に乗る）"),
+    has(src["Tips4.tsx"], '<Line4 from="tip">', "案内鳥の1行が、上の1行の置き場に積まれない"),
+    has(src["Layer4.tsx"], '<Line4 from="chip">', "小さい写真が、上の1行の置き場に積まれない"),
+    has(src["sending4.tsx"], '<Line4 from="net">', "通信の1行が、上の1行の置き場に積まれない"),
+    has(src["line4.css"], '.l4-in[data-line="tip"]:not(:empty) ~ .l4-in[data-line="purse"] { align-items: flex-start; }', "縦持ちで案内鳥の1行の下に出る +N が、主人公の頭に掛かる"),
   );
 }
 
@@ -337,14 +362,14 @@ function extraLeg(src) {
   const a = retry.exec(isle)?.[1];
   const b = retry.exec(play)?.[1];
   return first(
-    has(isle, "onRoute: (r) => setRouteNow(r && { ...r, byMenu: routeByMenu.current }),", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
+    has(isle, "setRouteNow(r && { ...r, byMenu: routeByMenu.current });", "行き方の道を描き手から受けない（自動で歩くを出せない）"),
     has(isle, "scene.current?.walkRoute()", "自動で歩くのボタンが道を歩かない"),
-    /\{route && !route\.auto && mode === "near" && !sheet && !talk && !held && !props\.menuOpen/.test(isle)
+    /\{route && !route\.auto && mode === "near" && may\.walk && !sheet /.test(isle)
       ? null
       : "自動で歩くを、歩いている途中・板・会話・メニュー・物語が止めているあいだにも出す",
     !a || a !== b ? `読み直す間がいまの版と違う（${a} / ${b}）` : null,
-    /const NO_RETRY = new Set\(\["closed"\]\);/.test(isle) ? null : "待っても替わらない断り（closed。signin は、ログインしている人の合言葉が電波のせいで取れないときなので読み直す）まで読み直す、または読み直さない断りが違う",
-    has(isle, "const retry = !!why && !NO_RETRY.has(why);", "くらしが読めなかったときに読み直さない"),
+    src["signs4.ts"].includes('export const NO_RETRY4: ReadonlySet<string> = new Set(["closed"]);') ? null : "待っても替わらない断り（closed。signin は、ログインしている人の合言葉が電波のせいで取れないときなので読み直す）まで読み直す、または読み直さない断りが違う",
+    has(isle, "const retry = !!why && !NO_RETRY4.has(why);", "くらしが読めなかったときに読み直さない"),
     has(isle, "extra={tagline}", "低い広い枠のメニューの一言を渡さない"),
     has(menu, '{extra && <div className="gm-today">{extra}</div>}', "メニューが一言を描かない"),
   );

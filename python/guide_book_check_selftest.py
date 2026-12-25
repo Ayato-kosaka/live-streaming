@@ -13,6 +13,9 @@
 いちばん大事なのは「行っていない街（オフリド）を行ったにする」2通り——
 オフリドの項目にスコピエの配信の行を結ぶ・スコピエの項目の街だけをオフリドに書き換える——を、どちらも落とすこと（#324）。
 
+**頭の要約の形（`docs/adr/0129`）だけは、焼く道具（`python/guidebook_bake.py`）もここで当てる**（`bake_cases`）。同じ写しを焼いて、
+通貨の違う行・日の小見出し・季節の窓・札の名前と押した先が思ったとおりに出ることと、札や説明の数を違えると止まることを見る。
+
 ## 対照
 
 `guide_book_check.py` の比較を1つ壊すと、ここが赤くなる。`python3 python/mutation_drill.py python/guide_book_check_selftest.py`
@@ -33,6 +36,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import guide_book_check as gb  # noqa: E402
+import guidebook_bake as gbb  # noqa: E402
 
 KEY = "north-macedonia/skopje"
 REAL = gb.ROOT / "python/data/guide" / KEY / "guidebook.json"
@@ -76,6 +80,139 @@ def fact_of(fid: str) -> dict:
             "url": f"https://www.youtube.com/watch?v={v}&t={t}s"}
 
 
+def head_form(d: dict) -> dict:
+    """本物の材料を、頭の要約の形（何日いる？の窓を持つ街。docs/adr/0129）に組み替えた写し。**本物で最初にこの形になる街が出るまで、
+    新しい決まりを当てる相手がここにしか無い。** 額はレートから計算する（材料のレートが動いても通る）"""
+    b, r = d["basics"], d["rate"]
+    src = copy.deepcopy(b["summary"][0]["src"])
+    per = r["eur_jpy"] / r.get("eur_local", r.get("eur_mkd"))
+    season = b["summary"][0]
+    b["season"] = {"text": season["text"], "src": season["src"]}
+    # 移動の札が引き継いでいたハブの鍵は、街の中の足の窓へ
+    transit = next(g for g in b["guide"] if g["key"] == "transit")
+    for s in b["summary"]:
+        if s["key"] in ("season", "transit") and s.get("from_hub"):
+            transit["from_hub"] = [*(transit.get("from_hub") or []), *s["from_hub"]]
+    old = {s["key"]: s for s in b["summary"]}
+    b["summary"] = [{"key": "access", "title": "行き方", "text": "空港からバスで30分。", "src": copy.deepcopy(src)},
+                    {"key": "days", "title": "何日いる？", "text": "街で1日、渓谷で1日の2日。", "src": copy.deepcopy(src)},
+                    {**old["budget"], "text": "要塞の入場料は150デナル。昼ごはんは300デナルから。"}, old["safety"]]
+    b["guide"].insert(1, {"key": "days", "title": "何日いる？", "points": [
+        {"h": "1日目", "text": "広場と旧市街を歩く。博物館は9時から開く。", "src": copy.deepcopy(src)},
+        {"h": "2日目", "text": "渓谷へ日帰り。バスで1時間。", "src": copy.deepcopy(src)}]})
+
+    def row(kind, label, local, unit=None, rate=per):
+        x = {"kind": kind, "label": label, "local": f"{local}", "yen": f"{round(local * rate, -1):,.0f}", "src": copy.deepcopy(src)}
+        return {**x, "unit": unit} if unit else x
+
+    b["budget"]["extras"] = [row("access", "空港のバス", 200), row("move", "市バス", 40), row("fee", "要塞", 150),
+                             row("fee", "博物館", 25, "ユーロ", r["eur_jpy"]), row("food", "昼ごはん", 300)]
+    return d
+
+
+def head_cases() -> list[tuple[str, object, set[str], set[str]]]:
+    """頭の要約の形の写しを、さらに1か所ずつ壊す"""
+    def days(d):
+        return next(g for g in d["basics"]["guide"] if g["key"] == "days")
+
+    def ex(d):
+        return d["basics"]["budget"]["extras"]
+
+    def swap(xs, i, j):
+        xs[i], xs[j] = xs[j], xs[i]
+
+    ten = "お金の目安は5行以上"
+    return [
+        ("要約の鍵が違う", lambda d: d["basics"]["summary"][0].__setitem__("key", "transit"), {"この順で"}, set()),
+        ("要約の順が違う", lambda d: swap(d["basics"]["summary"], 1, 2), {"この順で"}, set()),
+        ("要約が前の4枚のまま", lambda d: [s.__setitem__("key", k) for s, k in zip(d["basics"]["summary"], gb.SUM_OLD)], {"この順で"}, set()),
+        ("何日いる？の窓が無い", lambda d: d["basics"].__setitem__("guide", [g for g in d["basics"]["guide"] if g["key"] != "days"]), {"days の窓が要る"}, set()),
+        ("何日いる？の窓の置き場が違う", lambda d: swap(d["basics"]["guide"], 1, 2), {"airport の次"}, set()),
+        ("割り振りが1日ぶん", lambda d: days(d)["points"].pop(), {"1日ずつの割り振り"}, set()),
+        ("日の小見出しが無い", lambda d: days(d)["points"][0].pop("h"), {"小見出し（h。"}, set()),
+        ("同じ日が2つ", lambda d: days(d)["points"][1].__setitem__("h", "1日目"), {"日ごとに1つ"}, set()),
+        ("割り振りの出どころが無い", lambda d: days(d)["points"][0].pop("src"), {"外の出どころが無い", "出どころの無い事実"}, set()),
+        ("時刻つきの順路", lambda d: days(d)["points"][0].__setitem__("text", "9:00 広場 → 10時半に旧市街 → 昼ごはん。"), {"時刻つきの順路"}, set()),
+        ("季節の窓の字が無い", lambda d: d["basics"].pop("season"), {"basics.season"}, set()),
+        ("円がレートと違う", lambda d: ex(d)[0].__setitem__("yen", "1,500"), {"レートと合わない"}, set()),
+        ("ユーロの円がレートと違う", lambda d: ex(d)[3].__setitem__("yen", "2,500"), {"レートと合わない"}, set()),
+        ("額の数が揃わない", lambda d: ex(d)[0].__setitem__("local", "120〜200"), {"数が揃わない"}, set()),
+        ("ほかの通貨のレートが無い", lambda d: ex(d)[2].__setitem__("unit", "ドル"), {"rate.others の「ドル」"}, set()),
+        ("ほかの通貨のレートに出どころが無い", lambda d: [d["rate"].__setitem__("others", {"ドル": {"jpy": 150}}), ex(d)[2].update(local="10", unit="ドル", yen="1,500")], {"出どころが空"}, set()),
+        ("ほかの通貨の行は、レートと出どころが在れば通る", lambda d: [d["rate"].__setitem__("others", {"ドル": {"jpy": 150, "src": copy.deepcopy(ex(d)[0]["src"])}}),
+                                                                    ex(d)[2].update(local="10", unit="ドル", yen="1,500")], set(), set()),
+        ("1日の目安は先頭に置ける", lambda d: ex(d).insert(0, {**copy.deepcopy(ex(d)[1]), "kind": "day", "label": "1日の食費"}), set(), set()),
+        ("1日の目安が先頭でない", lambda d: ex(d).append({**copy.deepcopy(ex(d)[1]), "kind": "day", "label": "1日の食費"}), {"行の順は"}, set()),
+        ("行の種類が無い", lambda d: ex(d)[0].pop("kind"), {"行の種類"}, set()),
+        ("行の順が違う", lambda d: swap(ex(d), 0, 1), {"行の順は"}, set()),
+        ("行が4つ", lambda d: ex(d).pop(), {ten}, set()),
+        ("入場料が1つ", lambda d: ex(d)[2].__setitem__("kind", "access") or swap(ex(d), 1, 2), {ten}, set()),
+        ("入場料の無い街は、街の中の足2行で通る", lambda d: [ex(d)[i].__setitem__("kind", k) for i, k in ((2, "move"), (3, "food"))], set(), set()),
+    ]
+
+
+def head_compose(c: dict) -> dict:
+    """`head_form` の写しに合う組み立て（要約の短い字・何日いる？の札・面の説明）"""
+    old = c["summary"]
+    c["summary"] = {"access": {"icon": "bus", "value": "バスで30分", "lead": "空港から街の中心まで"},
+                    "days": {"icon": "suitcase", "value": "2日", "lead": "街で1日、渓谷で1日"},
+                    "budget": {"icon": "wallet", "value": "要塞150デナル", "lead": "昼ごはんは300デナルから"},
+                    "safety": {**{k: v for k, v in old["safety"].items() if k not in ("label", "to")}, "value": "スリに注意", "lead": "人混みで"}}
+    c["guides"]["days"] = {"icon": "suitcase", "lead": "1日目は街、2日目は渓谷"}
+    c["guides"]["airport"] = {**c["guides"]["airport"], "lead": "空港からバスで30分"}
+    c["description"] = {"text": "スコピエの観光ガイド。空港からバスで30分、要塞の入場料は150デナル、博物館は25ユーロ。", "facts": []}
+    return c
+
+
+def bake_cases(real: dict) -> list[tuple[str, bool]]:
+    """焼く道具に頭の要約の形の写しを当てた結果（名前, 思ったとおりか）"""
+    def bake(edit=None):
+        b = gbb.Book(KEY)
+        b.g, b.c = head_form(copy.deepcopy(real)), head_compose(copy.deepcopy(b.c))
+        air = next(g for g in b.g["basics"]["guide"] if g["key"] == "airport")
+        air["points"].append({"text": "空港からバスで30分。", "src": b.g["basics"]["summary"][0]["src"]})
+        if edit:
+            edit(b.g, b.c)
+        return b.build(), b.errors
+
+    g, errs = bake()
+    x = g["basics"]
+    out = [
+        (f"焼く: 頭の要約の形が焼ける（{errs[:2]}）", not errs),
+        ("焼く: 札の名前と押した先は、組み立てに書かなくても決まった字",
+         [(s["label"], s["to"]) for s in x["summary"]] == [(label, to) for _, label, to in gbb.HEAD_SUM]),
+        ("焼く: 街の通貨でない行は、元の通貨のまま（25ユーロ）", [e["local"] for e in x["budget"]["extras"]][2:4] == ["150デナル", "25ユーロ"]),
+        ("焼く: 何日いる？の窓に、日の小見出しが付く", [p["h"] for p in x["guides"][1]["parts"]] == ["1日目", "2日目"]),
+        ("焼く: 季節の窓は、要約から外しても残る", bool(x["season"]["parts"][0]["text"])),
+    ]
+
+    def stop(name, edit, want):
+        errs = bake(edit)[1]
+        out.append((f"焼く: {name}（{errs[:2]}）", bool(errs) and all(want in e for e in errs)))
+
+    stop("札の押した先が違うと止まる", lambda g, c: c["summary"]["access"].__setitem__("to", "#guide-transit"), "頭の要約の to")
+    stop("札の名前が違うと止まる", lambda g, c: c["summary"]["days"].__setitem__("label", "日数"), "頭の要約の label")
+    stop("札の数が、押した先に無いと止まる", lambda g, c: [g["basics"]["summary"][0].__setitem__("text", "空港からバスで45分。"),
+                                          c["summary"]["access"].__setitem__("value", "バスで45分")], "押した先")
+    stop("説明の数が、材料の字に無いと止まる", lambda g, c: c["description"].__setitem__("text", "空港から30分、要塞は150デナル、宿は777デナル。"), "777")
+    stop("説明の数が在っても、後ろの字が違えば止まる", lambda g, c: c["description"].__setitem__("text", "要塞は150デナル、博物館は25ユーロ、空港から150分。"), "150")
+
+    def late_scene(g, c):
+        """行ったやりたいことの場面を、結んだ行のうち、いちばん早い日でない行に差し替える"""
+        for t in g["todo"]:
+            fs = (t.get("went") or {}).get("facts") or []
+            first = min((f["ref"][:5] for f in fs), default="")
+            late = next((f for f in fs if f["ref"][:5] != first), None)
+            if late:
+                t["scene"] = {k: late[k] for k in ("id", "video", "t", "url")}
+                return
+        raise SystemExit("日の違う行を結んだやりたいことが無い（対照を当てられない）")
+
+    stop("行った箱の頭の日付と、場面の日付が違うと止まる", late_scene, "場面の日付")
+    stop("説明に額か所要が1つだけだと止まる", lambda g, c: c["description"].__setitem__("text", "空港からバスで30分の街。"), "2つ以上")
+    return out
+
+
 def cases(real: dict) -> list[tuple[str, object, set[str], set[str]]]:
     """（名前, 写しを壊す関数, 出てほしい札, ほかに出てよい札）"""
     verify_id = facts_ids(lambda it: bool(it.get("verify")))
@@ -89,9 +226,9 @@ def cases(real: dict) -> list[tuple[str, object, set[str], set[str]]]:
         return d["eat"]["items"][0]["stores"][0]
 
     def walk(d):
-        """場面が結んだ行の1つ目ではない、行ったやりたいこと（旧市街）。1つ目の行を壊しても、場面の札が混ざらない。
-        前は `todo[0]` だったが、並びを変えたら（2026-11-18）1つ目が場面と同じ行の項目になり、ほかの札が混ざった"""
-        return next(t for t in d["todo"] if t["key"] == "carsija-walk")
+        """場面が結んだ行の1つ目ではない、行ったやりたいこと。1つ目の行を壊しても、場面の札が混ざらない。
+        名前で決め打ちすると、並びや場面を直したときに1つ目が場面と同じ行の項目になり、ほかの札が混ざる（2026-11-18・2026-12-24）"""
+        return next(t for t in d["todo"] if t["town"] == "skopje" and t.get("went") and t["scene"]["id"] != t["went"]["facts"][0]["id"])
 
     def matka(d):
         return next(t for t in d["todo"] if t["town"] == "matka-canyon")
@@ -131,6 +268,8 @@ def cases(real: dict) -> list[tuple[str, object, set[str], set[str]]]:
         ("エリアが1", lambda d: d["about"].__setitem__("areas", d["about"]["areas"][:1]), {"2〜6"}, {"引き継いでいない"}),
         ("地区の名前の出どころが無い", lambda d: d["about"]["areas"][0].pop("name_src"), {"name_src"}, set()),
         ("多角形が3点", lambda d: d["about"]["areas"][0]["range"].__setitem__("polygon", d["about"]["areas"][0]["range"]["polygon"][:3]), {"4〜8点"}, set()),
+        ("頭の要約なのに何日いる？の窓が無い", lambda d: [s.__setitem__("key", k) for s, k in zip(d["basics"]["summary"], gb.SUM_HEAD)], {"days の窓が要る"}, set()),
+        ("前からの街でも、円がレートと違う", lambda d: d["basics"]["budget"]["extras"][0].__setitem__("yen", "90〜99,999"), {"レートと合わない"}, set()),
         ("ひとことが9個", lambda d: d["basics"]["guide"][5]["phrases"].pop(), {"10個"}, set()),
         ("実用ガイドが5つ", lambda d: d["basics"]["guide"].pop(0), {"6つ"}, {"引き継いでいない"}),
         ("豚が null で理由なし", lambda d: next(it for it in d["eat"]["items"] if not it.get("pork_note")).__setitem__("pork", None), {"pork_note"}, set()),
@@ -164,14 +303,19 @@ def main() -> int:
         # 通るはずのもの: 本物の材料
         errs = run(copy.deepcopy(real), tmp)
         (ok if not errs else ng).append(f"本物の材料が通る（{len(errs)}件: {errs[:3]}）")
-        for name, edit, want, allow in cases(real):
-            d = copy.deepcopy(real)
+        head = head_form(copy.deepcopy(real))
+        errs = run(copy.deepcopy(head), tmp)
+        (ok if not errs else ng).append(f"頭の要約の形に組み替えた写しが通る（{len(errs)}件: {errs[:3]}）")
+        for base, name, edit, want, allow in [*((real, *c) for c in cases(real)), *((head, f"頭の要約: {c[0]}", *c[1:]) for c in head_cases())]:
+            d = copy.deepcopy(base)
             edit(d)
             errs = run(d, tmp)
             hit = {w for w in want if any(w in e for e in errs)}
             stray = [e for e in errs if not any(w in e for w in want | allow)]
             good = hit == want and not stray
             (ok if good else ng).append(f"{name}: 出てほしい {sorted(want)} / 出た {sorted(hit)} / ほかの札 {stray[:2]}")
+        for name, good in bake_cases(real):
+            (ok if good else ng).append(name)
         # CSV が古い
         errs = run(copy.deepcopy(real), tmp, csv_edit=lambda m: (m / "see.csv").write_text("古い\n", encoding="utf-8"))
         (ok if any("CSV が材料と食い違う" in e for e in errs) and len(errs) == 1 else ng).append(f"CSV が古い: {errs[:2]}")

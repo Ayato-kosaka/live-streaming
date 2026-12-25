@@ -3,7 +3,7 @@
  *
  *     node site/selftest/arrive_selftest.mjs
  *
- * ## 何を見ているか（足は7本）
+ * ## 何を見ているか（足は8本）
  *
  *  1. words   旅の一言が、文字起こし（`streams/`）のその動画の、その時刻の前後 45 秒の行に**字のまま**在る。日付は配信の日
  *  2. motion  `arrive.css` の動き（@keyframes と transition）が、`transform` と `opacity` だけで出来ている。主の処理が
@@ -15,6 +15,7 @@
  *  4. turns   始める街が回ごとに1つ先へ進み、同じ街の一言が1周ごとに替わる。通る順はいつも旅した順の並び
  *  5. seat    どの形の絵（横に広い・縦に長い・余白のある絵）を乗せても、描かれた部分が窓の上と左右からはみ出さず、足元が浮かない
  *  6. wired   長くかかったときの戻り口（もう一度・トップへ戻る）があり、20秒以内に出る。待ちの画面に、回る輪だけのものが残っていない
+ *  8. fallen  降りる途中で島の束が落ちたとき、場面が隠さずに「ひらきなおす」を見せる
  *
  * 足ごとに、わざと壊した写しを通して落ちることも見る（下の `CONTROLS`）
  */
@@ -43,6 +44,7 @@ const SRC = {
   css: readFileSync(join(DIR, "arrive.css"), "utf8"),
   view: readFileSync(join(DIR, "Arrive.tsx"), "utf8"),
   ride: readFileSync(join(DIR, "useRide.ts"), "utf8"),
+  fallen: readFileSync(join(SITE, "components", "fresh", "Fallen.tsx"), "utf8"),
   live: readFileSync(join(SITE, "components", "game", "GameLive.tsx"), "utf8"),
 };
 
@@ -174,6 +176,7 @@ const LEGS = {
   },
   art(s) {
     const { LEGS: legs, PARTS, artOf, BIRD_SRC, FIR_SRC } = run(s.legs);
+    /* 1枚の見た目は字の中に書いてあり、いまは名前（class）を持たない。持ったときは、隠すものと突き合わせる */
     const own = [...PARTS, ...legs.map((l) => l.id)].map(artOf);
     const bad = [...own, BIRD_SRC, FIR_SRC].filter((f) => !existsSync(join(SITE, "public", f))).map((f) => `${f} が無い`);
     if (bad.length) return bad;
@@ -234,6 +237,21 @@ const LEGS = {
     if (s.live.includes("gi-veil")) bad.push("回る輪だけの幕が残っている");
     return bad;
   },
+  /* 降りる途中で島の束が落ちたときの「ひらきなおす」（role="alert"）が見える。場面のあいだ枠の中を隠す決まりが、これも隠していた */
+  fallen(s) {
+    const bad = [];
+    const hide = s.css.split("}").find((r) => r.includes(".gi-frame[data-ride] >") && r.includes("visibility: hidden")) ?? "";
+    if (!hide) bad.push("場面のあいだ枠の中を隠す決まりが読めない");
+    /* 隠すものは名前で挙げる（VU-100）。「自分のほか全部」の形は、あとから足したもの・落ちたときの1枚まで隠す */
+    const named = /\[data-ride\] > :is\(((?:\.[\w-]+(?:, )?)+)\) \{/.exec(hide)?.[1].split(", ") ?? [];
+    /* 1枚の見た目は字の中に書いてあり、いまは名前（class）を持たない。持ったときは、隠すものと突き合わせる */
+    const own = [...s.fallen.matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(" ")).map((c) => `.${c}`);
+    if (!named.length || hide.includes(":not(") || hide.includes("> *")) bad.push("場面のあいだ隠すものを、名前で挙げていない（落ちたときの「ひらきなおす」まで隠す。海だけの画面で止まる）");
+    if (named.some((c) => own.includes(c) || c === ".ar")) bad.push("落ちたときの「ひらきなおす」を、隠すものに挙げている");
+    if (!s.fallen.includes('role="alert"')) bad.push('落ちたときの1枚が role="alert" でない（隠さない相手を見分けられない）');
+    if (!s.live.includes("<Fallen walk />")) bad.push("島の束が落ちたときの1枚が、歩く画面に無い");
+    return bad;
+  },
 };
 
 /** わざと壊した写し: [落ちるはずの足, どの写しを, 何を, 何に] */
@@ -248,6 +266,7 @@ const CONTROLS = [
   ["seat", "hero", "Math.min(1.42, (winAr * share) / fig)", "1.42"],
   ["seat", "view", "const WINDOW_AR = ", "const WINDOW_AR = 2 * "],
   ["wired", "ride", "RIDE_LATE_MS = 20000", "RIDE_LATE_MS = 200000"],
+  ["fallen", "css", ".gi-frame[data-ride] > :is(.gi-world,", ".gi-frame[data-ride] > :not(.ar, .gi-world,"],
 ];
 
 let bad = 0;

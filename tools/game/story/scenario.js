@@ -1,5 +1,5 @@
 /*
- * 物語の台本（島民レベルの物語 第1話〜第8話・すべての中身の物語〈VS-19 表4-0〉）。
+ * 物語の台本（島民レベルの物語 第1話〜第9話・すべての中身の物語〈VS-19 表4-0〉）。
  * 決まりは docs/island-game-v4-story.md（VS- の番号）。本番はここから台詞と思い出の場面を写し、
  * 品名と場所の名前だけを本番のものに合わせる（VS-24）。島民経験値・島民レベル・待ち時間の値は
  * 試作の仮の値で、本番は数値の仕様（K-77・K-78）と VS-20 に従う。
@@ -191,7 +191,7 @@ window.SCENARIO = {
           quote: "「体中が冷え切ってる」\n「奇跡的にバスに乗れました」",
           links: [
             { label: "配信のこの場面を見る", url: YT("HjSLfg57t7E", 390) },
-            { label: "記事「ティラナ空港からバスで市街へ」", url: `${SITE}/travel/albania/tirana/airport` },
+            { label: "記事「ティラナ空港から市内へバスで」", url: `${SITE}/travel/albania/tirana/airport` },
           ],
         } },
         { t: "talk", npc: "bird", obj: "案内鳥と話す", lines: [
@@ -455,9 +455,39 @@ window.SCENARIO = {
       ],
     },
 
-    /* ───────── 第9話〜（予告だけ。試作では遊べない） ───────── */
-    /* 第9話から先は筋だけ。配信の日付の順（10/27 → 11/12 → 11/29） */
-    { id: "c9", kind: "main", no: 9, title: "世界は狭いなあ（スコピエでタカシおじさんと再会）", gate: 15, preview: true, steps: [] },
+    /* ───────── 第9話（開くレベルと報酬の正は数値の表 K-82。ここの gate は試作の数） ───────── */
+    {
+      id: "c9", kind: "main", no: 9, title: "世界は狭いなあ", gate: 15, xp: 100, coins: 200,
+      steps: [
+        { t: "talk", npc: "takashi", obj: "乗り場のタカシおじさんと話す", lines: [
+          { who: "takashi", text: "タカシ、覚えてるか。世界は狭いぞ、と言ったのを" },
+          { who: "takashi", text: "スコピエで会うかもしれん、とも言ったな。……会ったんだよ、あやとに" },
+          { who: "takashi", text: "ばったり会うには、まず旅に出んとな。タカシも、ひとつ出かけてこい" },
+        ] },
+        { t: "trip", place: "busstop", dest: "スコピエ", tier: "徒歩", seconds: 180,
+          returns: [ { item: "tomato", n: 3 }, { item: "garlic", n: 1 }, { item: "olive", n: 1 } ],
+          obj: "乗り場から、旅に出る" },
+        { t: "talk", npc: "nextlevel", obj: "ネクストレベルニキと話す", lines: [
+          { who: "nextlevel", text: "おかえり！ 旅先で、だれか知ってる顔に会えた？" },
+          { who: "nextlevel", text: "あやとはね、スコピエの宿でパソコンを打ってたら、『タカシ！』って呼ばれたんだって" },
+          { who: "nextlevel", text: "あやとをそう呼ぶ人、ぼくはひとりしか知らないよ" },
+        ] },
+        { t: "memory", card: {
+          photo: "mem/reunion-skopje.webp", date: "2026年10月27日", place: "北マケドニア・スコピエ",
+          title: "ジョージアで別れたおじさんと、同じ宿でばったり",
+          quote: "「世界は狭いわ。世界は狭いなあ」\n「ちょっとね安心するわ」",
+          links: [ { label: "配信のこの場面を見る", url: YT("_XzkJJIvpOE", 2100) } ],
+        } },
+        { t: "talk", npc: "takashi", obj: "タカシおじさんと話す", lines: [
+          { who: "takashi", text: "日本の人はみんなタカシと呼んでるが、あの宿にいたのは、あのタカシだった" },
+          { who: "takashi", text: "ちがう国の、同じ宿だ。な、世界は狭いだろう？" },
+          { who: "takashi", text: "だから別れるときは、『またな』でいい。……またな、タカシ" },
+        ] },
+      ],
+    },
+
+    /* ───────── 第10話〜（予告だけ。試作では遊べない） ───────── */
+    /* 第10話から先は筋だけ。配信の日付の順（11/12 → 11/29） */
     { id: "c10", kind: "main", no: 10, title: "乗客2人のミニバス（スコピエからソフィアへ）", gate: 17, preview: true, steps: [] },
     { id: "c11", kind: "main", no: 11, title: "一番絵本の世界や（ブカレストでフレッドと出会う）", gate: 19, preview: true, steps: [] },
 

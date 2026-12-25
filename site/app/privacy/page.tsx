@@ -39,12 +39,17 @@ export const metadata: Metadata = share({
  * - 読みに行く先 … `functions/src/youtubeOwner.ts` の1か所だけ。受け取ったトークンの発行先を Google の
  *   `tokeninfo` で確かめてから、`channels?mine=true` を1回（#1472 から。ブラウザは YouTube を引かない）
  * - 書き手の名前 … 同じ `islandApi.ts` の `POST /stickies`・`POST /nextplans` の `by`
+ * - 島のくらし … `functions/src/game/v4/shape.ts` の `Life4`（下の `LIFE_STORED`）と、市場・ジュエルの台帳（`docs/island-db.md`）
+ * - 島を歩く姿の印 … `site/components/game/walkers.ts`・`v4/walk4.ts`（`gameWalk/{島}/walkers/{uid}`。描いたキャラクターを持つ人の全員。
+ *   名前・アイコンを出すかの選択を見ない）
  * - いま島にいる人 … `site/components/live/Here.tsx`（`islandHere/{uid}`。出すと決めた人だけ）
  * - 毎晩の退避 … `python/backup/sink.py` の `KEEP_DAYS`（90日）
  * - 島の投げ銭 … `functions/src/tip.ts`。`onPaid` が `islandSiteTips/{checkoutSessionId}` に書く欄（下の `TIP_STORED`）と、
  *   アラートの1枚（`islandAlertFeed`。名前・額・メッセージ・時刻だけ）。支払いの画面を作るときに Stripe へ渡す
  *   `metadata`（uid・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。決定の記録 0050）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
  * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
+ * - 島に着いた数と YouTube へ出た数 … `functions/src/flow.ts`（人数と印）・印を消すのは `python/island_daily_stats.py` の
+ *   `sweep_flow_marks`・端末の覚え書きは `site/lib/flow.ts` の `Memo`・古い住所からの控えは `site/lib/handoff.ts`（決定の記録 0125）
  * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *
  * 「Google のユーザーデータ」の節は、Google の審査の点検表（Data Access・Use・Transfer・Protection・
@@ -71,7 +76,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-12-10";
+const UPDATED = "2026-12-24";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -184,6 +189,57 @@ const TIP_STORED: { field: string; ja: string; en: string }[] = [
   { field: "createdAt / updatedAt", ja: "記録を書いた時刻と、直した時刻", en: "When the record was written and last updated" },
 ];
 
+/**
+ * 島のくらし（遊び）で、アカウントごとに1つ保存するもの（`gamePlayers/{接頭辞}_{uid}`）。
+ * **`fields` は `functions/src/game/v4/shape.ts` の `Life4` の欄と1対1**（`site/selftest/privacy_selftest.mjs` が、載せていない欄が
+ * あると止める）。前の版の島の記録も、同じ書類の中に残る。
+ */
+const LIFE_STORED: { fields: string; ja: string; en: string }[] = [
+  {
+    fields: "uid island away made updatedAt v rev",
+    ja: "アカウントの ID、いる島、遊び始めた時刻と、最後に記録した時刻",
+    en: "Your account ID, the island you are on, when you started playing, and when the record was last updated",
+  },
+  {
+    fields: "coins bag bagAt starterAt stall",
+    ja: "持っているコイン・素材・品と、手に入れた時刻、売店で売った数とコイン",
+    en: "Your coins, ingredients and items, when you got them, and how much you have sold at the shop",
+  },
+  {
+    fields: "recipes cooked fails dex best seen",
+    ja: "覚えたレシピ、作った料理と作った回数・こがした回数、図鑑に載ったもの（料理・旅の写真・外食・名所の写真など）と、いちばん良い星",
+    en: "The recipes you know, the dishes you have cooked, burned and how many times, and what is in your book (dishes, trip photos, meals out, landmark photos and so on) with your best star for each",
+  },
+  {
+    fields: "residentXp xp hobbies",
+    ja: "島民レベルと、趣味（旅歩き・クッキング・美食家・名所写真家・ペット）を始めた時刻とレベル",
+    en: "Your resident level, and when you started each hobby (travel, cooking, gourmet, landmark photography, pets) and your level in it",
+  },
+  { fields: "intro story", ja: "物語と案内を、どこまで進めたか（進めた時刻）", en: "How far you have come in the story and the guide, with the times" },
+  {
+    fields: "stamina rest daily playDay quizRecent local rares decks",
+    ja: "スタミナと休み始めた時刻、その日の依頼と進みぐあい、採集する場所とお店の席を使った時刻、最近のクイズに出た問題、珍しい品の当たりの記録",
+    en: "Your stamina and when you started resting, the requests of the day and your progress, when you used each gathering spot and restaurant seat, recent quiz questions, and your record of rare finds",
+  },
+  {
+    fields: "trips play edit buffs",
+    ja: "始めたこと（旅・料理・飲食店のクイズ・写真の撮影・動画の編集）の、始めた時刻と終わる時刻・途中の入力と結果、食べた料理の効き目",
+    en: "What you have started (trips, cooking, restaurant quizzes, photo shoots, video editing): when it started and ends, your input and results so far, and the effects of dishes you have eaten",
+  },
+  { fields: "pets petState", ja: "迎えたペットと、お世話の記録", en: "The pets you have taken in, and your record of caring for them" },
+  {
+    fields: "wear",
+    ja: "着せ替えで選んだもの（手に持つ料理・品・旅や名所の写真と置き方、連れて歩くペット）。描いたキャラクターを持つ人は、島と配信のアラートで、あなたのキャラクターが持って出ます",
+    en: "What you chose in the wardrobe (the dish, item or trip and landmark photo you hold and how it is placed, and the pet that walks with you). If you have a drawn character, your character carries it on the island and in the stream\u2019s alert",
+  },
+  {
+    fields: "ops jewelDebt",
+    ja: "操作ごとの番号と結果（同じ操作を2回数えないため）と、1日の操作の回数（使いすぎの歯止め）、返金で戻しきれなかったジュエルの数",
+    en: "An ID and the result of each recent action (so the same action is not counted twice), how many actions you made that day (to limit overuse), and jewels still to be taken back after a refund",
+  },
+  { fields: "legacy pre", ja: "前の版の島で持っていたもの（かまどや冒険の用事など）の控え", en: "A copy of what you had in the earlier version of the island (such as stove and errand jobs)" },
+];
+
 /** よその場所への行き先。新しいタブで開く。 */
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -260,6 +316,9 @@ function Japanese() {
           <li>
             応援所の道のりの数 … 応援所で、どの段（開いた・ログイン・金額・たしかめる・支払い・困ったとき など）まで進んだ人が1日に何人いたか。残すのは日ごとの人数だけで、誰が進んだかは残しません。同じ端末を1日1回だけ数えるために、端末ごとのランダムな ID をその日の印にだけ使います。入力した中身や画面の録画は集めません
           </li>
+          <li>
+            島に着いた数と、YouTube へ出た数 … 最初に開いたページと、どこから来たかの種類（検索・AI・YouTube・そのほかのサイト・分からない、の5つ）ごとに、島に着いた人と YouTube へのリンクを押した人が1日に何人いたか。残すのは日ごとの人数だけで、誰が来たかは残しません。検索した言葉や、前に見ていたページの URL は送りません。同じ端末を1日1回だけ数えるために、端末ごとのランダムな ID を別の字に変えた印を置き、数日で消します
+          </li>
         </ul>
       </Panel>
 
@@ -289,16 +348,21 @@ function Japanese() {
           ログインして表紙の島で遊ぶと、アカウントごとに1つ、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
         </p>
         <ul>
-          <li>持っているコイン・素材・レシピ、作った料理と作った回数、図鑑に載った料理</li>
-          <li>かまどと冒険の用事（始めた時刻と、終わる時刻）</li>
-          <li>手に持たせた料理（描いたキャラクターを持つ人だけ。島と配信のアラートで、あなたのキャラクターが持って出ます）</li>
+          {LIFE_STORED.map((s) => (
+            <li key={s.fields}>{s.ja}</li>
+          ))}
+        </ul>
+        <p>ほかに、次のものも残ります。</p>
+        <ul>
           <li>
             ジュエルの台帳（付いた数・出どころ・付いた日・消える日・使った数）。{TIP_NAME}で付く分には、その支払いの Stripe の ID を付けます（返金のときに取り消すため）
           </li>
           <li>市場に出した品（品・数・値段・出した時刻）。売った人と買った人の名前は、互いに見えません</li>
-          <li>操作ごとの番号（同じ操作を2回数えないため）と、1日の操作の回数（使いすぎの歯止め）</li>
+          <li>
+            島を歩く姿の印（キャラクターの番号・島の上の位置と向き・歩いているか・手に持つもの・連れているペット・時刻）。描いたキャラクターを持つ人が、ログインして島を歩いているあいだだけ、アカウントごとに1つ書きます。歩くのをやめると姿は消え、最後の1つが、次に歩くまで残ります
+          </li>
         </ul>
-        <p>島のみんなで数える料理の数（かまどや建物を開くため）は、誰が作ったかを残さず、数だけを残します。</p>
+        <p>島のみんなで数える数（料理・旅・外食・撮影・採集・動画。施設や名所を開くため）は、誰がしたかを残さず、数だけを残します。</p>
       </Panel>
 
       <Panel>
@@ -342,6 +406,9 @@ function Japanese() {
           </li>
           <li>出すと選ぶと、いま島にいることと、どのページを見ているかも、ほかの人の画面に出ます</li>
           <li>
+            描いたキャラクターを持つ人が、ログインして島を歩くと、あなたのキャラクターが歩いている姿（位置・手に持つもの・連れているペット）が、同じように自分のキャラクターで島を歩いている人の画面に出ます。名前とアイコンは付けません。「名前を島に出す」「アイコンを島に出す」の選択にかかわらず出ます
+          </li>
+          <li>
             {TIP_NAME}を届けると、名前（ハンドル。無ければチャンネル名）・数・メッセージが、配信のアラートと配信のチャットに出て、配信を見ている人に見えます。島に名前を出すかどうかの選択にかかわらず出ます。チャットの1行は、島のチャンネル「あやと島案内鳥」が書き、YouTube に残ります
           </li>
           <li>月ごとのふりかえりの応援の順位に、名前と、その月の応援の額（スパチャ・Doneru と合わせたもの）が出ることがあります</li>
@@ -366,7 +433,7 @@ function Japanese() {
             のとおりです
           </li>
           <li>
-            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「{TIP_NAME}で保存するもの」（Firebase・Google Cloud の上に置きます）。{TIP_NAME}の配信のチャットの1行は、YouTube に書きます。扱いは
+            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「{TIP_NAME}で保存するもの」「島のくらし（遊び）で保存するもの」（Firebase・Google Cloud の上に置きます）。{TIP_NAME}の配信のチャットの1行は、YouTube に書きます。扱いは
             <Out href={GOOGLE_PRIVACY}>Google のプライバシーポリシー</Out>
             のとおりです
           </li>
@@ -376,7 +443,7 @@ function Japanese() {
       <Panel>
         <h2>いつまで置いておくか</h2>
         <ul>
-          <li>消してほしいと言われるまで置きます。期限で消えることはありません</li>
+          <li>消してほしいと言われるまで置きます。期限で消えることはありません。例外は、島に着いた数と YouTube へ出た数を1日1回だけ数えるための印で、数日で消します</li>
           <li>
             毎晩のバックアップ（Google Cloud）にも写しが入り、写しは90日で消えます。消したあとも、最長90日はバックアップに残ります
           </li>
@@ -407,7 +474,7 @@ function Japanese() {
           </li>
           <li>「あやとにだけ送る」で送ったものを消す … 同じメールに書いてください。確かめたうえで消します</li>
           <li>
-            島のくらしの記録を消す … 同じメールに書いてください。確かめたうえで、上の「島のくらし（遊び）で保存するもの」とジュエルの台帳を消します。島のみんなで数えた料理の数は、誰のものかが分からないので残ります
+            島のくらしの記録を消す … 同じメールに書いてください。確かめたうえで、上の「島のくらし（遊び）で保存するもの」（ジュエルの台帳と、島を歩く姿の印を含みます）を消します。島のみんなで数えた数は、誰のものかが分からないので残ります
           </li>
         </ul>
       </Panel>
@@ -418,12 +485,13 @@ function Japanese() {
           <li>この端末でログインしたことがある印と、アカウントの ID。ログアウトすると消えます</li>
           <li>Google のログインの状態（Firebase Authentication が、ブラウザの保存領域に置きます）</li>
           <li>
-            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりを1日1回だけ数えるため）と、押したハート・選んだ票・来た日などの覚え書き
+            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりと、島に着いた数・YouTube へ出た数を1日1回だけ数えるため）と、押したハート・選んだ票・来た日・その日に最初に開いたページと時刻・どこから来たかの種類・YouTube へのリンクを押したかなどの覚え書き
           </li>
+          <li>島の前の住所から移ってきたときだけ、その前にいたサイトの名前（ページの URL は含みません）。どこから来たかの種類を決めたら消します</li>
           <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
           <li>島のくらしの案内をどこまで見たかと、島で見たものの覚え書き</li>
         </ul>
-        <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
+        <p>外の会社のアクセス解析や、広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
 
       <Panel>
@@ -585,6 +653,13 @@ function English() {
             a device once a day, we use its random device ID only as that day&rsquo;s mark. We do not collect what you
             type, and we do not record your screen
           </li>
+          <li>
+            Counts of arrivals and of visits to YouTube: for each page people first opened and each kind of place they
+            came from (search, AI, YouTube, another site, or unknown), how many people arrived and how many followed a
+            link to YouTube on each day. We keep only the daily number of people, not who they were. We do not send the
+            words you searched for or the address of the page you came from. To count a device once a day, we keep a mark
+            made by scrambling its random device ID, and delete it within a few days
+          </li>
         </ul>
       </Panel>
 
@@ -624,22 +699,27 @@ function English() {
           Firebase (Google Cloud) database, with:
         </p>
         <ul>
-          <li>Your coins, ingredients and recipes, the dishes you have cooked and how many times, and the dishes in your book</li>
-          <li>Your cooking and errand jobs (when they started and when they finish)</li>
-          <li>
-            The dish you chose to hold (only if you have a drawn character; your character holds it on the island and
-            in the stream&rsquo;s alert)
-          </li>
+          {LIFE_STORED.map((s) => (
+            <li key={s.fields}>{s.en}</li>
+          ))}
+        </ul>
+        <p>We also keep:</p>
+        <ul>
           <li>
             Your jewel ledger (how many, where they came from, when they were given, when they expire, and how many you
             used). Jewels given with a {TIP_NAME} carry that payment&rsquo;s Stripe ID, so that we can take them back on a refund
           </li>
           <li>What you put up at the market (item, quantity, price and time). Sellers and buyers cannot see each other&rsquo;s names</li>
-          <li>An ID for each action (so the same action is not counted twice) and how many actions you made that day (to limit overuse)</li>
+          <li>
+            A mark of your walking figure (your character&rsquo;s ID, its position and direction on the island, whether it is
+            walking, what it holds, the pet with it, and the time). We write it only while you walk on the island signed in
+            and have a drawn character, one mark per account. When you stop, your figure disappears, and the last mark stays
+            until you walk again
+          </li>
         </ul>
         <p>
-          The island&rsquo;s shared count of cooked dishes (which opens stoves and buildings) keeps only the numbers, not who
-          cooked them.
+          The island&rsquo;s shared counts (dishes, trips, meals out, photo shoots, gathering and videos, which open facilities and
+          landmarks) keep only the numbers, not who did it.
         </p>
       </Panel>
 
@@ -696,6 +776,11 @@ function English() {
           </li>
           <li>If you show them, other visitors can also see that you are on the island and which page you are viewing</li>
           <li>
+            If you have a drawn character and walk on the island signed in, your character&rsquo;s walking figure (its position,
+            what it holds and the pet with it) appears to others who are walking there with their own characters. It carries no
+            name or icon. This happens whether or not you chose to show your name or icon on the island
+          </li>
+          <li>
             When you send a tip, your name (your handle; if there is none, your channel name), the amount and your
             message appear in the stream&rsquo;s alert and live chat, and everyone watching the stream can see them.
             This happens whether or not you chose to show your name on the island. The chat message is posted by our
@@ -737,7 +822,7 @@ function English() {
           </li>
           <li>
             Google (sign-in, where we store data, and YouTube): your Google account&rsquo;s basic profile at sign-in,
-            and everything listed under &ldquo;What we store&rdquo; and &ldquo;What we store for a tip&rdquo; (kept on Firebase and Google Cloud). The live chat message for a tip is posted on YouTube.{" "}
+            and everything listed under &ldquo;What we store&rdquo;, &ldquo;What we store for a tip&rdquo; and &ldquo;What we store when you play on the island&rdquo; (kept on Firebase and Google Cloud). The live chat message for a tip is posted on YouTube.{" "}
             <Out href={GOOGLE_PRIVACY}>Google Privacy Policy</Out>
           </li>
         </ul>
@@ -746,7 +831,10 @@ function English() {
       <Panel>
         <h2>How long we keep it</h2>
         <ul>
-          <li>Until you ask us to delete it. It does not expire on its own</li>
+          <li>
+            Until you ask us to delete it. It does not expire on its own. The one exception is the marks we use to count
+            arrivals and visits to YouTube once a day, which we delete within a few days
+          </li>
           <li>
             A copy goes into our nightly backup (Google Cloud), and each copy is deleted after 90 days. After we delete
             your data, it may remain in backups for up to 90 days
@@ -785,8 +873,8 @@ function English() {
           <li>Delete a message you sent to Ayato only: email us at the same address. After checking, we delete it</li>
           <li>
             Delete your island play records: email us at the same address. After checking, we delete what is listed under
-            &ldquo;What we store when you play on the island&rdquo; and your jewel ledger. The island&rsquo;s shared count of
-            cooked dishes stays, because it does not say whose dishes they were
+            &ldquo;What we store when you play on the island&rdquo; (including your jewel ledger and the mark of your walking
+            figure). The island&rsquo;s shared counts stay, because they do not say who did what
           </li>
         </ul>
       </Panel>
@@ -798,8 +886,13 @@ function English() {
           <li>Your sign-in session, kept by Firebase Authentication in your browser&rsquo;s storage</li>
           <li>
             Even without signing in: a random ID for this device (for one vote per person, limits on posting, and
-            counting the support page&rsquo;s steps once a day), and
-            small notes such as the hearts you pressed, the votes you chose and the days you visited
+            counting the support page&rsquo;s steps, arrivals and visits to YouTube once a day), and
+            small notes such as the hearts you pressed, the votes you chose, the days you visited, the first page
+            you opened that day and when, the kind of place you came from, and whether you followed a link to YouTube
+          </li>
+          <li>
+            Only when you were moved here from the island&rsquo;s old address: the name of the site you were on before
+            that (not the page address). We remove it once we have worked out the kind of place you came from
           </li>
           <li>
             The amount and message of a tip you started (so you do not have to type them again when you come back from
@@ -807,7 +900,7 @@ function English() {
           </li>
           <li>How far you have gone in the island&rsquo;s guide, and notes on what you have seen on the island</li>
         </ul>
-        <p>We do not use analytics or advertising tools. You can clear all of this in your browser settings.</p>
+        <p>We do not use other companies&rsquo; analytics tools or any advertising tools. You can clear all of this in your browser settings.</p>
       </Panel>
 
       <Panel>

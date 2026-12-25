@@ -62,6 +62,7 @@ import {
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {rng, seedOf} from "./seed";
 import {type Life4, type Local4, type Play4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 店と料理の表 */
 
@@ -239,6 +240,21 @@ export function usable(q: QuizQ4): boolean {
     ![q.q, q.hint, ...all].some((x) => WHO.test(x));
 }
 
+/** `usable` の答え（問題ごとに1回だけ調べる。在庫は配ったあと変わらない） */
+const FIT = new WeakMap<QuizQ4, boolean>();
+
+/**
+ * 出してよい問題か（`usable` を問題ごとに1回だけ）。席の料理は操作のたびに読むので、前は毎回、在庫の全問の字を
+ * 調べ直していた（2026-12-23。自己テストが 80 秒から 300 秒に延びて分かった）。
+ * @param {QuizQ4} q 問題
+ * @return {boolean} 出してよいか
+ */
+function fit(q: QuizQ4): boolean {
+  let v = FIT.get(q);
+  if (v === undefined) FIT.set(q, v = usable(q));
+  return v;
+}
+
 /**
  * その料理の、出してよい問題。
  * @param {string} dish 料理
@@ -249,7 +265,7 @@ export function stockOf4(
   dish: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
 ): QuizQ4[] {
-  return stock.filter((q) => q.dish === dish && usable(q));
+  return stock.filter((q) => q.dish === dish && fit(q));
 }
 
 /**
@@ -334,21 +350,6 @@ export function freshDishes4(s: Life4): Set<string> {
   const eating = s.play?.gourmet ? planOf(s.play.gourmet).dish : "";
   return new Set([...ownedDishes4(s)]
     .filter((id) => id !== eating && !s.dex?.[`o:${id}`]));
-}
-
-/**
- * **飲食店で食べられるか**（美食家が開いていて、いまの習熟度で席に出る料理を1つでも持っている。席が準備中でも、待てば
- * 空く）。デイリーの外食を出してよいか（V-G02-5）がこれを読む。
- * @param {Life4} s 書類
- * @param {string} island 章の島
- * @return {boolean} 食べられれば true
- */
-export function canDine4(s: Life4, island: string): boolean {
-  if (!s.hobbies?.gourmet) return false;
-  const lv = gourmetLevel(s);
-  const owned = ownedDishes4(s);
-  return streetsOf4(island).some((st) =>
-    poolOf(st, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned).length > 0);
 }
 
 /**
@@ -993,13 +994,13 @@ export function enterShop(
   seed: number,
   op: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
-): {play: Play4; resumed: boolean} | {why: string} {
+): {play: Play4; resumed: boolean} | {why: WhyOf4<"gourmet.enter">} {
   const street = streetsOf4(island).find((x) => x.id === req.street);
   if (!street || !Number.isInteger(req.seat) || req.seat < 0 ||
     req.seat >= seatCount()) {
     return {why: "bad-request"};
   }
-  return beginPaid(s, "gourmet", "dine", now, () => {
+  return beginPaid<"gone" | "seat">(s, "gourmet", "dine", now, () => {
     const times = seatTimes(s.local?.[island], street.id);
     if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
     const lv = gourmetLevel(s);
@@ -1117,7 +1118,7 @@ export function finishMeal(
   s: Life4,
   island: string,
   now: number,
-): Dined4 | {why: string} {
+): Dined4 | {why: WhyOf4<"gourmet.finish">} {
   const p = s.play?.gourmet;
   if (!p) return {why: "no-play"};
   const plan = planOf(p);
@@ -1178,6 +1179,8 @@ export type SeatView4 = {
 export type OwnDish4 = {
   id: string;
   name: string;
+  /** 店の名前 */
+  shop: string;
   photo: string;
   /** 出る飲食店街（`STREETS4` の id と名前） */
   street: string;
@@ -1336,8 +1339,8 @@ function ownIn(
     .map((d) => {
       const at = st.seats.find((x) => x.free && x.dish?.id === d.id);
       const free = st.seats.some((x) => x.free);
-      return {id: d.id, name: d.name, photo: d.photo, street: st.id,
-        streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
+      return {id: d.id, name: d.name, shop: d.shop, photo: d.photo,
+        street: st.id, streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
         seat: at ? at.seat : null,
         backAt: at || free || !backs.length ? null : Math.min(...backs)};
     });

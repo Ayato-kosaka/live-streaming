@@ -280,7 +280,7 @@ function Go() {
     <Link prefetch={false} className="pl-go" href={ISLAND}>
       <img className="pl-go-pic" src={icon4("walk")} width={128} height={128} alt="" decoding="async" />
       <span className="pl-go-body">
-        <b>島に降りる</b>
+        <b>島を歩く</b>
         <i>無料。ログインなしでも歩けます</i>
       </span>
       <Icon name="right" size={20} className="pl-go-arrow" />

@@ -101,7 +101,7 @@
    近景では看板を透明にし（h1 は読み上げの見出しに残す）、一言の板は隠す（1.7）。
    看板は札（重なり 2）より上、HUD（4）とメニューのパネル（6）より下に置く（重なり 3）。
    島の上の暗がり（`:before`）は敷かない。札の字の濃さを落とすうえ、看板は自分の影と板で読める */
-.gi-frame ~ .hero-ui { display: block; z-index: 3; padding: 0; }
+.gi-frame ~ .hero-ui { display: block; z-index: var(--z4i-sign); padding: 0; }
 .gi-frame ~ .hero-ui:before { display: none; }
 .gi-frame ~ .hero-ui .hero-copy { position: static; max-width: none; text-align: left; }
 .gi-frame ~ .hero-ui .hero-logo {
@@ -112,7 +112,10 @@
   width: 250px;
   height: 122px;
   padding: calc(8px + env(safe-area-inset-top)) 0 0 12px;
-  transition: opacity 0.15s ease 0.25s;
+  transition: opacity 0.2s ease;
+  /* 近景で透明のあいだも、看板の絵を描いたまま持たせる。透明のあいだは描かれないので、島をながめるで戻るときに描き直しから始まり、
+     遅い端末では一言の板より 0.3〜1 秒遅れて急に出た */
+  will-change: opacity;
 }
 .gi-frame ~ .hero-ui .hero-logo-full { display: block; width: 226px; margin: 0; }
 .gi-frame ~ .hero-ui .hero-logo-mark { display: none; width: 124px; margin: 0; }
@@ -122,7 +125,7 @@
   position: absolute;
   left: 0;
   top: 122px;
-  z-index: 0;
+  z-index: var(--in4-0);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -135,13 +138,13 @@
   border-radius: 0;
   background: none;
   box-shadow: none;
-  transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
 }
 .gi-frame ~ .hero-ui .hero-say:before {
   content: "";
   position: absolute;
   inset: 0 0 0 8px;
-  z-index: -1;
+  z-index: var(--in4-under);
   border: 2px solid var(--frame-dark);
   border-radius: 14px 18px 14px 18px / 16px 13px 18px 14px;
   background: linear-gradient(var(--paper) 0 46%, var(--paper-2));

@@ -38,6 +38,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -1027,7 +1028,7 @@ add("EV-1 行動 photo は写真を得た撮影のときだけ1度（デイリ�
   const c = ctx({seed: 170});
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "photo", target: null, need: 2, n: 0, done: null, op: null}]};
+    task4("photo", `l:${env.ph.landmarks4()[0].plot.id}`, {need: 2})]};
   const a = act(env, s0, {type: "photo.start"}, c);
   need(a.ok && a.s.daily.tasks[0].n === 0, "始めただけでデイリーが動いた");
   const miss = round(env, s0, c, [b[0] + 80, b[0] + 80, b[0] + 80]);
@@ -1046,7 +1047,9 @@ add("LK-1 口が返すもの（読み出し・始める・撮る）に、撮っ�
   need(lm && last.got.photo.star > 0, "口から撮れた名所を明かさない");
   const m = env.ph.landmarkOf(lm);
   for (const b of bodies) {
-    const txt = JSON.stringify(b);
+    /* 名指しの依頼・いま撮れるものの一覧・建設中の名所・図鑑は、だれのくらしでも名前を持つ（V-G02-6・VU-31-1）。撮っている
+       最中の影がそのどれかは言わない。影と答えの欄だけを見る */
+    const txt = JSON.stringify(b, (k, v) => ["asks", "daily", "plots"].includes(k) ? undefined : v);
     for (const bad of [lm, m.plot.name, "bands", "\"seed\"", "\"lm\""]) {
       need(!txt.includes(bad), `撮っているあいだの口の返しに ${bad} が入る`);
     }
@@ -1143,12 +1146,12 @@ add("SIM-1 判定の秒の幅と当たりの割合は K-40 と試算に一致: �
   return true;
 });
 
-add("SIM-2 撮る対象の式は試算と同じ: 建った数・習熟度ごとに、試算の landmarkPool と同じ名所（建つ順）と重み。名所の希少度の並びは試算の仮の中身と同じ（K-39）", (env) => {
+add("SIM-2 撮る対象の式は試算と同じ: 建った数・習熟度ごとに、試算の landmarkPool と同じ名所（建つ順）と重み。名所の並びと希少度は試算の中身（ゲームの表から焼いた `list.gen.mjs`）と同じ（K-39）", (env) => {
   const K = env.K;
   const k = KSRC.cloneK();
   const ms = env.ph.landmarks4();
-  need(same(ms.slice(0, CONTENT.LANDMARKS.length).map((m) => m.rarity), CONTENT.LANDMARKS.map((m) => m.rarity)),
-    "名所の希少度の並びが試算の仮の中身と違う");
+  need(same(ms.map((m) => [m.plot.id, m.rarity]), CONTENT.LANDMARKS.map((m) => [m.id, m.rarity])),
+    "名所の並びか希少度が試算の中身と違う（node tools/game/v4sim/list.mjs --write）");
   for (let built = 0; built <= CONTENT.LANDMARKS.length; built++) {
     for (let lv = 1; lv <= K["K-51"].cap; lv++) {
       const sim = SIM.landmarkPool(k, built, lv).map((x) => [x.m.order, x.w]);
@@ -1341,7 +1344,7 @@ const breaks = {
       "if (system === \"shot\")\n        return k_gen_1.K[\"K-16\"].recoverMin * MIN * 2;"),
     red: ["SH-1", "CH-1", "CH-3", "CH-4"]},
   "ch-free": {why: "撮り始めても機会を使わない",
-    patches: B("game/v4/photo", "chance = (_a = (0, cooldown_1.takeFromMap)(shots, size, ms, now)) !== null && _a !== void 0 ? _a : \"\";",
+    patches: B("game/v4/photo", "chance = (_b = (0, cooldown_1.takeFromMap)(shots, size, ms, now)) !== null && _b !== void 0 ? _b : \"\";",
       "chance = \"\";"),
     red: ["CH-1", "CH-2", "CH-4", "CH-5"]},
   "ch-none": {why: "空いた機会が無くても撮り始められる",
@@ -1351,7 +1354,7 @@ const breaks = {
     patches: B("game/v4/photo", "if (!(0, buff_1.spendBuff)(s, \"nanikore\")) {", "if (true) {"),
     red: ["CH-5"]},
   "ev-miss": {why: "3回とも外れた撮影でも、行動 photo を出す",
-    patches: B("game/v4/parts/photo", "events: r.star > 0 ? [\"photo\"] : []", "events: [\"photo\"]"),
+    patches: B("game/v4/parts/photo", "r.star > 0 && r.landmark ?\n                [{ ev: \"photo\", on: `l:${r.landmark.id}` }] : []", "[{ ev: \"photo\", on: \"l:white-stairs\" }]"),
     red: ["EV-1"]},
   "tm-freeze": {why: "撮ったあとの間（700ms）を見ない",
     patches: B("game/v4/photo", "if (prev !== null && !(t >= prev + k_gen_1.K[\"K-79\"].freezeMs)) {", "if (false) {"),

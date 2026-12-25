@@ -7,6 +7,9 @@
  * | `GET /game/v4/me` | ログイン済み（関所は `serve.ts`） | くらし。書類とデイリーを作る |
  * | `POST /game/v4/act` | 同じ | 1操作（`parts.ts` の部品）→ `{ok, got?, me}` |
  *
+ * - **返事が消えた操作を確かめる**（V-X08-2）: `me` に `?ops=<番号>,…` を付けると、
+ *   そのうちもう済んでいるものの結果を `landed` で返す（何も実行しない。画面が二重に
+ *   買わないため）
  * - 名前（道・書類の置き場）は仮。決めるのは切り替えの決定の記録（V-X07-6・VM-7）
  * - **切り替えの目印が立つまでは、あやとと `GAME_TESTERS` だけ**が叩け、書くのは試しの書類
  *   （`gameTrial`）だけ。ほかの人は `closed`（403）。保守中は `maintenance`（503）
@@ -28,7 +31,8 @@ import {randomInt} from "crypto";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import type {GameDeps, GameReq, GameRes} from "../http";
-import {parseAct4} from "./engine";
+import {OP_ID} from "../reducer";
+import {NAMED_MARK4, parseAct4} from "./engine";
 import {K} from "./k.gen";
 import {REG4} from "./parts";
 import {
@@ -38,6 +42,7 @@ import {
   serve4,
   type Who4,
 } from "./serve";
+import {isObj} from "./shape";
 import {type Db} from "./store";
 
 /**
@@ -115,6 +120,17 @@ async function cardOf4(
   return typeof path === "string" && path !== "" ? path : null;
 }
 
+/** 1回に聞ける操作の番号の数 */
+const ASK_MAX4 = 8;
+
+/**
+ * 聞かれた操作の番号を読む（形の違うものは捨てる）。
+ * @param {string} raw カンマで並べた番号
+ * @return {string[]} 番号
+ */
+const askedOf4 = (raw: string): string[] =>
+  raw.split(",").filter((x) => OP_ID.test(x)).slice(0, ASK_MAX4);
+
 /**
  * Ver.4 の口。扱ったら true。
  * @param {GameReq} q 要求
@@ -182,7 +198,9 @@ export async function handleV4(
     world,
     route,
     act: parsed,
+    byKind: isAct && !(isObj(q.body) && q.body[NAMED_MARK4] === 1),
     card,
+    ...(isMe && q.ops !== undefined ? {asked: askedOf4(q.ops)} : {}),
   }, REG4);
   if (!("me" in out)) {
     refuse(res, out.route === "closed" ? 403 : 503, out.route);
@@ -198,6 +216,7 @@ export async function handleV4(
     refuse(res, out.why === "bad-request" ? 400 : 200, out.why ?? "?", out.me);
     return true;
   }
-  res.json({ok: true, me: out.me, ...(out.got ? {got: out.got} : {})});
+  res.json({ok: true, me: out.me, ...(out.got ? {got: out.got} : {}),
+    ...(out.landed ? {landed: out.landed} : {})});
   return true;
 }

@@ -17,7 +17,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneK, K_IDS } from "./k.mjs";
-import { CHECKS, BREAKS, PERSONAS, SEEDS, evaluate, runBreak, makeCtx, coopDays, COMMUNITIES } from "./checks.mjs";
+import { CHECKS, BREAKS, PERSONAS, SEEDS, evaluate, runBreak, makeCtx } from "./checks.mjs";
+import { COMMUNITIES, community, daysOf, longestGap } from "./coop.mjs";
 import { hobbyLevel, DAY } from "./sim.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -69,7 +70,7 @@ function personaTable(k) {
   }
   const co = ["| 共同クエスト | " + ["名所1", "旅枠2", "コンロ2", "同時処理枠3", "名所2", "名所3", "同時処理枠6"].join(" | ") + " |", "| --- |" + " --- |".repeat(7)];
   for (const [name, c] of Object.entries(COMMUNITIES)) {
-    const d = coopDays(ctx, c);
+    const d = daysOf(k, community(k, PERSONAS, c, { days: 42 }));
     co.push(`| ${name}（${c.n}人） | ` + ["名所1", "旅枠2", "コンロ2", "同時処理枠3", "名所2", "名所3", "同時処理枠6"].map((x) => `${d[x].toFixed(1)}日`).join(" | ") + " |");
   }
   return rows.join("\n") + "\n\n" + co.join("\n");

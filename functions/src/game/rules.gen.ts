@@ -278,8 +278,17 @@ function rng(seed: number): () => number {
   };
 }
 
-/** 1周ぶんの山札（並べ替え済み）。周ごとに並びが変わる */
-function deckCycle(seed: number, cycle: number): MaterialId[] {
+/** 直前にめくった1周ぶん。1回のおつかいは同じ周を続けて何枚もめくるので、枚数ぶん並べ直さない */
+let lastDeck: { seed: number; cycle: number; cards: readonly MaterialId[] } | null = null;
+
+/** 1周ぶんの山札（並べ替え済み）。同じ種・同じ周なら、いつも同じ並び */
+function deckCycle(seed: number, cycle: number): readonly MaterialId[] {
+  if (lastDeck?.seed !== seed || lastDeck.cycle !== cycle) lastDeck = { seed, cycle, cards: shuffledDeck(seed, cycle) };
+  return lastDeck.cards;
+}
+
+/** 1周ぶんの山札を並べ替える。周ごとに並びが変わる */
+function shuffledDeck(seed: number, cycle: number): MaterialId[] {
   const cards: MaterialId[] = [];
   for (const m of MATERIALS) for (let i = 0; i < m.cards; i++) cards.push(m.id);
   const r = rng((seed ^ Math.imul(cycle + 1, 0x9e3779b1)) >>> 0);
@@ -924,6 +933,18 @@ export function nextFacility(kind: FacilityKind, open: Readonly<Record<string, n
 
 /* ---- 名所の共同クエスト（G-117〜G-119） ---- */
 
+/** 1つ以上（空の並びを型で書けなくする） */
+type Some<T> = readonly [T, ...T[]];
+
+/**
+ * **その名所に効く遊び**（食材・街・料理・お店の料理の id。どれも1つ以上）。効く遊びは、ほかの遊びより多く進む
+ * （量は数値の表 K-85）。効かない遊びでも進むので、どれも持っていない島でも建つ。撮影と写真の編集は、並び
+ * （`plotOrder`）の4つ前の名所が効くので、ここに書かない（`functions/src/game/v4/catalog.ts` の `shotLikesOf`）。
+ * 決まり（1つの名所に2つずつ・はじめから手に入るものを入れるなど）は `docs/island-game-v4.md` の表20-1 と、
+ * 自己テスト `game_v4_quest` の足 QA-6 が見張る
+ */
+export type PlotLikes = { food: Some<string>; city: Some<string>; dish: Some<string>; eat: Some<string> };
+
 export type Plot = {
   id: string;
   /** 画面に出す名前 */
@@ -949,6 +970,8 @@ export type Plot = {
   stars: 1 | 2 | 3;
   /** 共同クエストの中身（2〜3つ。基準の数。G-118 の表。名所ごとに運営が1行で決める） */
   needs: readonly QuestNeed[];
+  /** この名所に効く遊び（島のくらし Ver.4。決定の記録 0126・V-F01-5 の表20-1） */
+  likes: PlotLikes;
 };
 
 /**
@@ -1058,6 +1081,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ティラナのピラミッドをてっぺんまで登って、夕日を見た日",
     stars: 1,
     needs: [dishNeed("hottarakashi-bread", 15), errandNeed("s", 10), cropNeed("flour", 40)],
+    likes: { food: ["olive", "garlic"], city: ["tirana"], dish: ["assassins-pasta", "choco-cheesecake"], eat: ["sufllaqe", "byrek"] },
   },
   {
     id: "river-galleon",
@@ -1070,6 +1094,7 @@ export const PLOTS: readonly Plot[] = [
        銅像の橋から受け取った（銅像の橋は3軒目になり、2品目がその国の料理の条件を持つ） */
     stars: 1,
     needs: [dishNeed("raisin-walnut-bread", 15), errandNeed("m", 4)],
+    likes: { food: ["honey", "onion"], city: ["skopje"], dish: ["raisin-walnut-bread", "cheese-olive-focaccia"], eat: ["bakery", "qofte"] },
   },
   {
     id: "queue-diner",
@@ -1080,6 +1105,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの旧市街で、行列の食堂に並んだ日",
     stars: 1,
     needs: [dishNeed("chicken-cream-stew", 10), cropNeed("flour", 60)],
+    likes: { food: ["tomato", "paprika"], city: ["skopje"], dish: ["hottarakashi-bread", "tavce-gravce"], eat: ["tavche", "kebapi"] },
   },
   {
     id: "statue-bridge",
@@ -1091,6 +1117,7 @@ export const PLOTS: readonly Plot[] = [
     /* 木の帆船の絵が届いて見た日の順で3軒目になったので、はじめの数軒の条件を帆船へ渡し、帆船の条件を受け取った */
     stars: 2,
     needs: [dishNeed("cheese-olive-focaccia", 20), errandNeed("m", 6), cropNeed("tomato", 30)],
+    likes: { food: ["flour", "carrot"], city: ["sofia"], dish: ["assassins-pasta", "olive-margherita"], eat: ["doner", "mekitsa"] },
   },
   {
     id: "city-arch",
@@ -1101,6 +1128,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの広場で、白い石の大きな門を見上げた日",
     stars: 2,
     needs: [dishNeed("tavce-gravce", 20), errandNeed("l", 4)],
+    likes: { food: ["olive", "potato"], city: ["tirana"], dish: ["raisin-walnut-bread", "chicken-cream-stew"], eat: ["leca-chorba", "sufllaqe"] },
   },
   {
     id: "hill-fortress",
@@ -1111,6 +1139,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの城塞の城壁を、ぐるっと一周歩いた日",
     stars: 2,
     needs: [dishNeed("hottarakashi-bread", 30), errandNeed("l", 2), cropNeed("onion", 30)],
+    likes: { food: ["honey", "garlic"], city: ["skopje"], dish: ["hottarakashi-bread", "cheese-olive-focaccia"], eat: ["bakery", "byrek"] },
   },
   {
     id: "canyon-boathouse",
@@ -1121,6 +1150,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "マトカ渓谷の、岩山と紅葉にかこまれた緑の水を見た日",
     stars: 2,
     needs: [dishNeed("olive-margherita", 20), errandNeed("m", 7)],
+    likes: { food: ["tomato", "onion"], city: ["belgrade"], dish: ["raisin-walnut-bread", "acqua-pazza"], eat: ["kebapi", "qofte"] },
   },
   {
     id: "terrace-cafe",
@@ -1131,6 +1161,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの紅葉の並木道で、テラスのカフェとクッキー屋に寄った日",
     stars: 1,
     needs: [dishNeed("ajillo", 8), errandNeed("s", 10)],
+    likes: { food: ["flour", "paprika"], city: ["skopje"], dish: ["hottarakashi-bread", "ajillo"], eat: ["tavche", "banitsa"] },
   },
   {
     id: "honey-fair",
@@ -1141,6 +1172,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの広場で、はちみつだけの屋台がずらりと並ぶお祭りを歩いた日",
     stars: 1,
     needs: [dishNeed("raisin-walnut-bread", 15), cropNeed("flour", 30)],
+    likes: { food: ["honey", "potato"], city: ["tirana"], dish: ["raisin-walnut-bread", "olive-margherita"], eat: ["doner", "sufllaqe"] },
   },
   {
     id: "spice-market",
@@ -1151,6 +1183,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "スコピエの大きな市場で、オリーブとスパイスの山を見て回った日",
     stars: 3,
     needs: [dishNeed("tavce-gravce", 45), errandNeed("l", 5), cropNeed("paprika", 55)],
+    likes: { food: ["olive", "spice"], city: ["skopje"], dish: ["assassins-pasta", "tavce-gravce"], eat: ["leca-chorba", "byrek"] },
   },
   {
     id: "mountain-cookie-stand",
@@ -1162,6 +1195,7 @@ export const PLOTS: readonly Plot[] = [
     stars: 2,
     /* お菓子の屋台なのでお菓子。パンにすると早い名所と小麦を取り合い、毎日2回の人の Lv6 が 42日を超える（G-118・0068 の9） */
     needs: [dishNeed("choco-cheesecake", 15), errandNeed("m", 7)],
+    likes: { food: ["flour", "carrot"], city: ["tirana"], dish: ["hottarakashi-bread", "choco-cheesecake"], eat: ["bakery", "qofte"] },
   },
   {
     id: "yogurt-shop",
@@ -1173,6 +1207,7 @@ export const PLOTS: readonly Plot[] = [
     stars: 2,
     /* 10皿では、育ちきった島に足される写しが置いた日のうちに建つ（G-64。0068 の9） */
     needs: [dishNeed("biryani", 20), errandNeed("m", 7)],
+    likes: { food: ["tomato", "onion"], city: ["sofia"], dish: ["raisin-walnut-bread", "biryani"], eat: ["banitsa", "kebapi"] },
   },
   {
     id: "xmas-market-theatre",
@@ -1183,6 +1218,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ソフィアの劇場の前のクリスマスマーケットを、はじめて歩いた日",
     stars: 2,
     needs: [dishNeed("hottarakashi-bread", 30), errandNeed("s", 12), cropNeed("flour", 60)],
+    likes: { food: ["honey", "garlic"], city: ["sofia"], dish: ["hottarakashi-bread", "chicken-cream-stew"], eat: ["musaka", "doner"] },
   },
   {
     id: "mineral-baths",
@@ -1193,6 +1229,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ソフィアの街の下にわく温泉を、蛇口から飲んでみた日",
     stars: 2,
     needs: [dishNeed("biryani", 15), errandNeed("l", 12)],
+    likes: { food: ["olive", "paprika"], city: ["belgrade"], dish: ["assassins-pasta", "acqua-pazza"], eat: ["mekitsa", "leca-chorba"] },
   },
   {
     id: "column-theatre",
@@ -1203,6 +1240,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ソフィアの国立劇場の、赤い壁と白い柱を見上げた日",
     stars: 3,
     needs: [dishNeed("biryani", 30), errandNeed("l", 5), cropNeed("potato", 55)],
+    likes: { food: ["flour", "potato"], city: ["tirana"], dish: ["raisin-walnut-bread", "ajillo"], eat: ["banitsa", "sufllaqe"] },
   },
   {
     id: "xmas-market-big",
@@ -1213,6 +1251,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ソフィアでいちばん大きなクリスマスマーケットで、スケート場越しのツリーと金の玉の乗り物を見た日",
     stars: 3,
     needs: [dishNeed("biryani", 30), errandNeed("m", 15), cropNeed("flour", 110)],
+    likes: { food: ["tomato", "spice"], city: ["sofia"], dish: ["hottarakashi-bread", "biryani"], eat: ["musaka", "byrek"] },
   },
   {
     id: "oldtown-terrace",
@@ -1223,6 +1262,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "雨のブカレストの旧市街で、冬でも外で食べられる囲いのテラス席に感心した日",
     stars: 2,
     needs: [dishNeed("chicken-couscous", 15), errandNeed("m", 6), cropNeed("paprika", 30)],
+    likes: { food: ["honey", "carrot"], city: ["bucharest"], dish: ["raisin-walnut-bread", "chicken-couscous"], eat: ["sarmale", "qofte"] },
   },
   {
     id: "drip-coffee",
@@ -1233,6 +1273,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "風邪の日に、ブカレストの小さな店のドリップコーヒーであったまった日",
     stars: 2,
     needs: [dishNeed("chicken-couscous", 15), errandNeed("s", 25)],
+    likes: { food: ["olive", "garlic"], city: ["bucharest"], dish: ["assassins-pasta", "chicken-curry"], eat: ["papanasi", "bakery"] },
   },
   {
     id: "light-bookstore",
@@ -1243,6 +1284,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ブカレストの光あふれる本屋で、1時間ほど過ごした日",
     stars: 3,
     needs: [dishNeed("chicken-curry", 35), errandNeed("l", 5), cropNeed("onion", 55)],
+    likes: { food: ["flour", "paprika"], city: ["tirana"], dish: ["raisin-walnut-bread", "choco-cheesecake"], eat: ["mekitsa", "kebapi"] },
   },
   {
     id: "ferris-wheel",
@@ -1253,6 +1295,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "国民の館の前のクリスマスマーケットで、フレッドと出会って観覧車に乗った夜",
     stars: 3,
     needs: [dishNeed("chicken-sukiyaki", 55), errandNeed("l", 5), cropNeed("flour", 55)],
+    likes: { food: ["tomato", "onion"], city: ["sofia"], dish: ["hottarakashi-bread", "chicken-sukiyaki"], eat: ["musaka", "byrek"] },
   },
   {
     id: "space-capsule",
@@ -1263,6 +1306,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ブカレストの博物館で、宇宙船のカプセルを見た日",
     stars: 3,
     needs: [dishNeed("chicken-sukiyaki", 45), errandNeed("l", 6)],
+    likes: { food: ["honey", "spice"], city: ["bucharest"], dish: ["assassins-pasta", "chicken-couscous"], eat: ["doner", "leca-chorba"] },
   },
   {
     id: "sarmale-diner",
@@ -1273,6 +1317,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "チャンネル登録2000人のお祝いに、ブカレストの食堂でサルマーレとママリガを食べた日",
     stars: 3,
     needs: [dishNeed("chicken-curry", 45), cropNeed("onion", 110), cropNeed("potato", 55)],
+    likes: { food: ["olive", "potato"], city: ["bucharest", "timisoara"], dish: ["hottarakashi-bread", "okonomiyaki"], eat: ["sarmale", "papanasi"] },
   },
   {
     id: "cobble-street",
@@ -1283,6 +1328,7 @@ export const PLOTS: readonly Plot[] = [
     memory: "ベオグラードの石畳の坂道で、食堂とカフェの並ぶ通りを歩いた日",
     stars: 2,
     needs: [dishNeed("raisin-walnut-bread", 25), errandNeed("m", 7), cropNeed("garlic", 30)],
+    likes: { food: ["flour", "garlic"], city: ["belgrade", "skopje"], dish: ["raisin-walnut-bread", "acqua-pazza"], eat: ["kebapi", "qofte"] },
   },
 ];
 
@@ -1325,7 +1371,11 @@ export function stepIsland(prev: IslandBook, t: IslandTally, active: number, now
       people[x.id] = who;
       return;
     }
-    for (const [k, n] of Object.entries(questSnapshot(x.needs ?? [], t))) if (!(k in was)) was[k] = n;
+    /* 足りない鍵だけ数える（ふだんは全部そろっている） */
+    for (const n of x.needs ?? []) {
+      const k = needKey(n);
+      if (!(k in was)) was[k] = tallyOf(k, t);
+    }
     if (people[x.id] === undefined) people[x.id] = who;
   };
   for (const p of PLOTS) if (base[p.id] !== undefined) start(p);

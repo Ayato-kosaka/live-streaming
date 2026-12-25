@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, Streams, Toc, Writer } from "@/components/travel/article/Article";
+import { Before, Body, Head, NextRead, Points, SceneButton, Sec, Sources, photosOf, Streams, Toc, Writer } from "@/components/travel/article/Article";
 import { jpRange } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
@@ -12,14 +12,14 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「国立植物園に行ってきた【2026年6月】」。#1228。国立植物園の日（2026-06-05）を1枚に厚く書く
+ * 記事「トビリシの植物園の入場料と回り方【2026年6月】」。#1228。国立植物園の日（2026-06-05）を1枚に厚く書く
  * （あやと 2026-11-19「がっつり書いた行ったは、モーダルではなくページ遷移でもいい」）。街のガイドの窓には要約と「続きを読む」だけを残す。
  *
  * ## 誰が、何を調べて読むか
  *
  * - **読む人**: トビリシに数日いる個人旅行者が、前の晩に「植物園はいくらか」「どう回るか」「閉園時間に間に合うか」を調べる
  * - **狙う語**: 「トビリシ 植物園」「トビリシ 国立植物園 入場料」「トビリシ 植物園 日本庭園」
- * - **得て帰るもの**: 入場料200円・地図の番号で決めたルート・森の道で迷ったこと・閉園時間を過ぎた崖の絶景・日本庭園、を1日の流れで
+ * - **得て帰るもの**: 入場料と時間・地図の番号で決めたルート・森の道で迷ったこと・閉園時間を過ぎた崖の絶景・日本庭園、を1日の流れで
  *
  * **字は1つもここに書かない。** 記事の字は `content/travel/georgia/tbilisi-botanical.ts`
  * （`python/guide_article.py` が台本 `python/data/guide/georgia/tbilisi/botanical.json` と facts.json から焼く）。
@@ -53,7 +53,7 @@ export default function TbilisiBotanicalPage() {
     if (!s) throw new Error(`tbilisi/botanical/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
     return s;
   });
-  const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
+  const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
   const n = A.sections.length + 2;
 
   return (
@@ -77,6 +77,7 @@ export default function TbilisiBotanicalPage() {
           published={A.published}
           updated={A.updated}
         />
+        {A.before && <Before b={A.before} />}
 
         {/* 先に答え → 目次。行けるかだけ知りたい人は、答えの箱で帰れるように */}
         <Sec id={A.answer.id} n={1} icon={A.answer.icon} h={A.answer.h} answer={A.answer.text} className="ta-first">
@@ -111,7 +112,7 @@ export default function TbilisiBotanicalPage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} before={!!A.before} />
       </article>
     </PageShell>
   );

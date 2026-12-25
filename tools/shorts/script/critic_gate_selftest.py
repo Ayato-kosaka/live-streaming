@@ -125,7 +125,12 @@ CUTS = {
 
 def setup(cut):
     c = CUTS[cut] if cut else None
-    return legs.load(HERE / "critic_gate.py", "gate", (c[1], c[2]) if c else None)
+    G = legs.load(HERE / "critic_gate.py", "gate", (c[1], c[2]) if c else None)
+    # 帳面（ayato_feedback.md）は1件判じるたびに読んで解く（77回で時間の3割）。外す字は critic_gate.py だけなので、
+    # 同じ字の帳面は1度だけ解く（足は、解いたものを書き換えない）
+    parse = G.ledger_mod.parse
+    G.ledger_mod.parse = lambda text: legs.kept(("ledger", text), lambda: parse(text))
+    return G
 
 
 SCRIPT = FIX / "approved/TDArug_te90_p1/script.txt"   # 20行。最後が「…アーカイブ見てね！」、その前が「みんなやったら…？」
@@ -361,10 +366,15 @@ def leg_as_of(G):
 
 
 def leg_cli(G):
+    # 起こすのは本物の critic_gate.py で、外した字の影響を受けない。対照の子は親の答えを引き継ぐ
     def rc(d):
+        text = d if isinstance(d, str) else json.dumps(d, ensure_ascii=False)
+        return legs.kept(("critic_gate cli", text), lambda: run_cli(text))
+
+    def run_cli(text):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "critic.json"
-            p.write_text(d if isinstance(d, str) else json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            p.write_text(text, encoding="utf-8")
             # 城塞 p1 は承認の時点で読む（今日の決まりでは、あとでできた L-NICK・L-PARTICLE・L-ATE が lint で当たる）
             return subprocess.run([sys.executable, str(HERE / "critic_gate.py"), str(p), str(SCRIPT), "--as-of", "2026-10-21:6306110329"],
                                   capture_output=True,
@@ -432,4 +442,4 @@ LEGS = {
 }
 
 if __name__ == "__main__":
-    sys.exit(legs.main(Path(__file__).resolve(), LEGS, CUTS, setup))
+    sys.exit(legs.main(Path(__file__).resolve(), LEGS, CUTS, setup, fork=True))

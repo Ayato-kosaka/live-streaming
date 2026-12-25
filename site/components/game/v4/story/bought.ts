@@ -17,8 +17,10 @@ import { hintOf, needRows, type NeedRows } from "./hint";
 /** 準備中の行の札の字（残りが分からないとき） */
 export const BOUGHT_WORD = "準備中";
 
+/** 中身の種類（`pet` は迎えた子。物語を終えると家に来る。`landmark` は布を外した名所）。絵と名前の引き方は `screens/place/bought4.tsx` */
+export type BoughtKind4 = "recipe" | "trip" | "dish" | "pet" | "landmark";
 /** 使えるようになると何ができるか（中身の種類ごと） */
-const SOON: Readonly<Record<"recipe" | "trip" | "dish", string>> = { recipe: "作れる", trip: "行ける", dish: "食べられる" };
+const SOON: Readonly<Record<BoughtKind4, string>> = { recipe: "作れる", trip: "行ける", dish: "食べられる", pet: "家に来る", landmark: "撮れる" };
 
 /**
  * 準備中の行の札（「お話のあとで作れる」。最後の1つだけは「つぎで作れる」）。「準備中」だけでは、買ったのに作れない理由も、いつ
@@ -28,7 +30,7 @@ const SOON: Readonly<Record<"recipe" | "trip" | "dish", string>> = { recipe: "�
  * @param left 残っている手順の数（いまの手順を含む。古い口は返さない）
  * @return 字
  */
-export const soonWord = (kind: "recipe" | "trip" | "dish", left?: number): string => `${left === 1 ? "つぎで" : "お話のあとで"}${SOON[kind]}`;
+export const soonWord = (kind: BoughtKind4, left?: number): string => `${left === 1 ? "つぎで" : "お話のあとで"}${SOON[kind]}`;
 
 /** 買って、まだ使えない中身1つ（`needs` は、品をそろえる手順の材料の並び。あるときは `hint` の代わりに絵で出す。`line` は次にすることの1行。決まらなければ null。`soon` は札の字。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
 export type Bought = { id: string; line: string | null; soon: string; story: string; hint: string | null; needs?: NeedRows };
@@ -59,14 +61,16 @@ export function boughtLine(st: StepNow, now: number): string | null {
 /**
  * **買って、まだ使えない中身**（買った順）。受け取ったもの・買っていないものは入れない。
  * @param story 物語の欄（無ければ空）
- * @param kind 中身の種類（レシピ・行き先・料理）
+ * @param kind 中身の種類（レシピ・行き先・料理・ペット）
  * @param now いま（ミリ秒）
  * @param names 食材・街の名前（渡すと補足を足す）
  * @return 中身の id と、次にすることの1行
+ *
+ * 画面は、これを直に呼ばずに `screens/place/bought4.tsx` の `boughtRows4` から取る（絵・名前・材料・押す所がそろう）
  */
 export function boughtOf(
   story: BoughtStory | null | undefined,
-  kind: "recipe" | "trip" | "dish",
+  kind: BoughtKind4,
   now: number,
   names?: { name: (food: string) => string; city?: (id: string) => string | null },
 ): Bought[] {

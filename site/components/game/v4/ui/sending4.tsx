@@ -20,7 +20,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { Line4 } from "./line4";
 import { useOffline4 } from "./net4";
 import "./sending4.css";
 
@@ -93,12 +93,8 @@ export function beginSend4(): () => void {
   };
 }
 
-/**
- * 画面の上の1行（島に1つ。板の上にも出す）。
- * @param at いま見えているもの。島の上ではスタミナの段の下、全画面の板では見出しの行の下、下から上がる板・メニューでは画面の
- *   いちばん上に出す（帯・見出し・「もどる」をふさがない。物語の板のあいだは `sending4.css` がいちばん上へ上げる）
- */
-export function Sending4({ at }: { at: "isle" | "full" | "over" }) {
+/** 電波の1行（島に1つ。置き場は `line4.tsx`。板の上にも出す） */
+export function Sending4() {
   const now = useSyncExternalStore(
     (f) => {
       subs.add(f);
@@ -108,18 +104,18 @@ export function Sending4({ at }: { at: "isle" | "full" | "over" }) {
     () => "" as Line,
   );
   const off = useOffline4();
-  if (typeof document === "undefined") return null;
-  return createPortal(
-    <div className="sd4" data-at={at} role="status" aria-live="polite">
-      {now ? (
-        <p>
-          <i aria-hidden="true" />
-          {now === "weak" ? "電波が弱いようです…" : "つながりを待っています…"}
-        </p>
-      ) : off ? (
-        <p data-off="">電波が切れています</p>
-      ) : null}
-    </div>,
-    document.body,
+  return (
+    <Line4 from="net">
+      <div className="sd4" role="status" aria-live="polite">
+        {now ? (
+          <p>
+            <i aria-hidden="true" />
+            {now === "weak" ? "電波が弱いようです…" : "つながりを待っています…"}
+          </p>
+        ) : off ? (
+          <p data-off="">電波が切れています</p>
+        ) : null}
+      </div>
+    </Line4>
   );
 }

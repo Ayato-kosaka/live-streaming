@@ -17,7 +17,7 @@ import { mapsSearch } from "@/lib/mapsSearch";
 
 import { SOFIA_WENT } from "./bulgaria-sofia-went";
 import { GUIDE_LABEL, GUIDE_TOPICS } from "./heading";
-import type { Area, Fact, Guidebook, Guide, Item, Mark, MyMap, Pic, Place, Src, Todo } from "./types";
+import type { Area, BudgetExtra, Fact, Guidebook, Guide, Item, Mark, MyMap, Pic, Place, Src, Todo, Went } from "./types";
 
 /**
  * **ソフィアのガイドブック**（`/travel/bulgaria/sofia`。前の `/bulgaria`）。#1228
@@ -65,7 +65,18 @@ const HOST: Record<string, string> = {
   "boyanachurch.info": "ボヤナ教会",
   "www.numbeo.com": "Numbeo",
   "www.novinite.com": "Novinite",
-  "www.metrosofia.com": "Metropolitan Sofia",
+  "www.metropolitan.bg": "ソフィア地下鉄（公式）",
+  "www.metrosofia.com": "metrosofia.com（非公式の案内）",
+  "www.anzen.mofa.go.jp": "外務省 海外安全ホームページ",
+  "rilskimanastir.org": "リラ修道院（公式）",
+  "sofiaglobe.com": "The Sofia Globe",
+  "sofiachristmasfest.bg": "Sofia Christmas Fest（公式）",
+  "council.sofia.bg": "ソフィア市議会",
+  "global.flixbus.com": "FlixBus",
+  "www.obilet.com": "obilet",
+  "www.bookaway.com": "Bookaway",
+  "www.hostelworld.com": "Hostelworld",
+  "www.sofia-escape.com": "Sofia Escape",
   "ca-voir.com": "ca-voir",
   "www.gov.uk": "GOV.UK",
   "www.maff.go.jp": "農林水産省 動物検疫所",
@@ -74,12 +85,39 @@ const HOST: Record<string, string> = {
   "www.across-magazine.com": "across",
 };
 
+/**
+ * 同じ所の別の頁に、同じ名前を付けない（出どころの一覧に「FlixBus」が3行並んで、どれを押せばよいか分からなかった）。
+ * 頁の道で引き、無ければ `HOST`
+ */
+const PAGE: Record<string, string> = {
+  "https://global.flixbus.com/bus-routes/bus-skopje-sofia": "FlixBus（スコピエ〜ソフィア）",
+  "https://global.flixbus.com/bus-routes/bus-sofia-bucharest": "FlixBus（ソフィア〜ブカレスト）",
+  "https://global.flixbus.com/bus/rila-monastery": "FlixBus（リラ修道院）",
+  "https://rilskimanastir.org/bg/kak-da-stignem/": "リラ修道院（公式）行き方",
+  "https://rilskimanastir.org/bg/za-kontakt/": "リラ修道院（公式）連絡先",
+  "https://rilskimanastir.org/bg/museums/": "リラ修道院（公式）博物館",
+  "https://rilskimanastir.org/bg/museums/ikonna-galeriia/": "リラ修道院（公式）イコンの展示",
+  "https://rilskimanastir.org/bg/museums/khrel-ova-kula/": "リラ修道院（公式）フレリョの塔",
+  "https://rilskimanastir.org/bg/museums/tc-rkovno-istoricheski-muzei/": "リラ修道院（公式）教会歴史博物館",
+  "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_171.html": "外務省 安全対策基礎データ（ブルガリア）",
+  "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_171.html": "外務省 危険情報（ブルガリア）",
+  "https://www.gov.uk/foreign-travel-advice/bulgaria/safety-and-security": "GOV.UK（ブルガリアの治安）",
+  "https://www.gov.uk/foreign-travel-advice/bulgaria/getting-help": "GOV.UK（ブルガリアの緊急の番号）",
+};
+
+/** 出どころの名前。Wikipedia は頁の題まで（道の最後の1区切りがそのまま題） */
+function srcName(url: string, u: URL): string {
+  const base = PAGE[url] ?? HOST[u.hostname] ?? u.hostname.replace(/^www\./, "");
+  if (!u.hostname.endsWith(".wikipedia.org")) return base;
+  const title = decodeURIComponent(u.pathname.replace(/^\/wiki\//, "")).replace(/_/g, " ");
+  return `${base}「${title}」`;
+}
+
 function src(url: string): Src {
   if (!url) throw new Error("content/guidebook/bulgaria-sofia.ts: 出どころの無い事実を載せようとした");
-  const host = new URL(url).hostname;
   // 見た日は材料（`facts.json` の `seen`）が道ごとに持つ。無い道は日を出さない（確かめていない日を作らない）
   const seen = BG_SEEN[url];
-  return { name: HOST[host] ?? host.replace(/^www\./, ""), url, ...(seen ? { seen } : {}) };
+  return { name: srcName(url, new URL(url)), url, ...(seen ? { seen } : {}) };
 }
 
 /** 同じ出どころを2回並べない */
@@ -161,6 +199,29 @@ const spotId = (name: string) => {
   if (miss.length) throw new Error(`content/guidebook/bulgaria-sofia.ts: SPOTS に無い見どころ（${miss.join("、")}）`);
 }
 
+/**
+ * 道のりで言う所（km）。`far` は直線で、リラ修道院は 62km と出るが、車の道は約120km（窓の「距離」と同じ字）。
+ * 直線と道のりを同じ面に並べると、どちらかが間違いに見える
+ */
+const ROAD_KM: Record<string, number> = { rila: 120 };
+const farKm = (id: string, far: number) => ROAD_KM[id] ?? far;
+
+/** 1つの道では足りない品の、残りの出どころ（材料は1件に1本しか持てない） */
+const MORE_SRC: Record<string, string[]> = {
+  "mineral-bath": ["https://council.sofia.bg/documents/d/guest/soa25-vk08-5390-kuzmov"],
+  ndk: ["https://sofiachristmasfest.bg/"],
+  rila: [
+    "https://en.wikipedia.org/wiki/Rila_Monastery",
+    "https://www.bookaway.com/routes/bulgaria/sofia-to-rila-monastery",
+    "https://global.flixbus.com/bus/rila-monastery",
+    "https://rilskimanastir.org/bg/za-kontakt/",
+    "https://rilskimanastir.org/bg/museums/tc-rkovno-istoricheski-muzei/",
+    "https://rilskimanastir.org/bg/museums/khrel-ova-kula/",
+    "https://rilskimanastir.org/bg/museums/ikonna-galeriia/",
+  ],
+  banitsa: ["https://www.sofia-escape.com/guides/banitsa-and-street-food/"],
+};
+
 /** 星の言葉（1＝必見） */
 const STAR = ["", "必見", "行けたら", "余裕があれば"] as const;
 
@@ -178,7 +239,7 @@ const SEE: Item[] = BG_SPOTS.map((s) => {
     local: { text: s.cyr, lang: "bg", roman: s.roman, kana: s.kana },
     rank: s.rank as 1 | 2 | 3,
     pic: photo(s),
-    line: s.far ? `中心から${s.far}km` : s.walk.replace(/（.*?）/, ""),
+    line: s.far ? `中心から直線で約${farKm(m.id, s.far)}km` : s.walk.replace(/（.*?）/, ""),
     body: s.what,
     facts,
     tip: s.advice,
@@ -186,7 +247,7 @@ const SEE: Item[] = BG_SPOTS.map((s) => {
     /* 座標は材料（`content/bulgaria.ts` の `BG_SPOTS`）のまま。ここで書き写さない */
     geo: { lat: s.lat, lon: s.lon },
     ...(m.area ? { area: m.area } : {}),
-    src: srcs(s.src, s.feesrc),
+    src: srcs(s.src, s.feesrc, ...(MORE_SRC[m.id] ?? [])),
   };
 });
 
@@ -220,12 +281,15 @@ function sumStay(names: string[]): string {
 }
 
 /**
- * ソフィアのドイツ・クリスマスマーケット。**毎年開かれる場所と期間を、2つの出どころで確かめた**（2026-11-16）:
- * Sofia Globe（2025年11月の記事。市庭園・11月14日〜12月21日・15回目・街でいちばん古い・ホットワインと食べもの・手仕事の品・子どもの遊び）と、
- * ブルガリア国営ラジオ（同じ日の記事。市庭園・12月21日まで・食べものの屋台・ホットワイン・コンサートと劇）。
- * 2026年の日程はまだ出ていない（見つかったのは「前の年からの見込み」の字だけ）ので、年は2025年の実績として書く
+ * 冬のクリスマスマーケット。**2つの会場を、出どころを開いて確かめた**（2026-12-24）:
+ * 市庭園のドイツ・クリスマスマーケット（The Sofia Globe 2026-11-09。11月14日〜12月21日・2011年に始まった・街でいちばん古い・
+ * ホットワインと手仕事の品・子どもの遊び）と、国立文化宮殿の前の Sofia Christmas Fest（公式。11月20日〜12月28日・スケート場・メリーゴーランド）。
+ * 値段は2つとも出どころに無いので書かない（払った額は行った箱の話に）
  */
-const XMAS_SRC = ["https://sofiaglobe.com/?p=125427", "https://bnrnews.bg/en/post/387631/sofias-city-garden-hosts-the-traditional-german-christmas-market"];
+const XMAS_SRC = [
+  "https://sofiaglobe.com/2026/11/09/german-christmas-market-in-sofias-city-garden-to-open-on-november-14/",
+  "https://sofiachristmasfest.bg/",
+];
 
 const yogurt = food("キセロ・ムリャコ");
 const tarator = food("タラトル");
@@ -246,6 +310,7 @@ const theatre = spot("イヴァン・ヴァゾフ国立劇場と市庭園");
 const rila = spot("リラ修道院（日帰り）");
 
 const nedelya = spot("聖ネデリャ教会");
+const ndk = spot("国立文化宮殿（NDK）");
 
 /** 札の印。**値段（`price`）と季節（`season`）だけ**——やりたいことの札は題がその街ならではの話なので、`local` は付けない */
 const price = (text: string): Mark => ({ kind: "price", text });
@@ -282,7 +347,7 @@ const TODO: Todo[] = [
     when: `お土産はいつでも買える。バラの収穫と祭りは、カザンラクで毎年6月第1週（ソフィアの街なかにバラ畑は無い）。`,
     how: `オイルは市内のバラ専門店で。ジャムとロクムは、土産物屋かスーパーでも買える。`,
     time: "",
-    money: `本物のオイルは小瓶で10ユーロ前後から（約1,800円〜）、ローズウォーターなら数ユーロ。ジャムは小瓶3〜6ユーロ（約530〜1,100円）。`,
+    money: `本物のオイルは1mlで45〜50レフ（約23〜26ユーロ・約4,100〜4,500円。ユーロになる前の額）。ローズウォーターのほうが安い。ジャムは小瓶3〜6ユーロ（約530〜1,100円）。`,
     tip: `土産物屋の安い小瓶は、中身が怪しいことがある。本物のオイルは密封したガラス瓶に入っている。香りだけ持ち帰るなら、ローズウォーターのほうが安くて外れにくい。`,
     route: "",
     see: [],
@@ -304,7 +369,7 @@ const TODO: Todo[] = [
     tip: bath.advice,
     route: `すぐ西のバーニャ・バシ・モスクも、同じ湯の上に建っている（名前はトルコ語で「たくさんの浴場」）。`,
     see: ["mineral-bath", "banya-bashi"],
-    src: srcs(bath.src, bath.feesrc, mosque.src, history("温泉の上に建った街").src),
+    src: srcs(bath.src, ...MORE_SRC["mineral-bath"], bath.feesrc, mosque.src, history("温泉の上に建った街").src),
   },
   {
     id: "faiths",
@@ -317,7 +382,7 @@ const TODO: Todo[] = [
     what: `正教会の聖ネデリャ教会、ヨーロッパでも最古級の現役モスク（バーニャ・バシ・モスク、1566年ごろ）、南東ヨーロッパ最大のシナゴーグ（1909年開堂）、カトリックの聖ヨシフ大聖堂。違う宗教の祈りの場が歩いて数分の範囲に並んでいて、この一角は「寛容のトライアングル」と呼ばれる。東へ15分ほど歩けば、金のドームのアレクサンドル・ネフスキー大聖堂（1912年完成）。`,
     how: `聖ネデリャ教会は中心そのもの。聖ヨシフ大聖堂は中心から${joseph.walk.replace(/^中心から/, "")}、シナゴーグは${synagogue.walk.replace(/^中心から/, "")}、モスクは${mosque.walk.replace(/^中心から/, "")}。ネフスキー大聖堂だけ東へ離れていて、${nevsky.walk}（地下鉄 Св. Климент Охридски 駅から6分ほど）。`,
     time: `4つの見学で約${sumStay(["聖ネデリャ教会", "聖ヨシフ大聖堂", "ソフィア・シナゴーグ", "バーニャ・バシ・モスク"])}。ネフスキー大聖堂まで入れて約${sumStay(["聖ネデリャ教会", "聖ヨシフ大聖堂", "ソフィア・シナゴーグ", "バーニャ・バシ・モスク", "アレクサンドル・ネフスキー大聖堂"])}`,
-    money: `本堂はどこも無料（モスクは礼拝の時間を外せば入れる）。シナゴーグは有料だが、いまの額は公式に載っていない（ユーロ導入前のガイドは5レフ＝約2.56ユーロ）。ネフスキー大聖堂の地下のイコン博物館は大人10.00ユーロ（約1,770円）・月曜休み。`,
+    money: `本堂はどこも無料（モスクは礼拝の時間を外せば入れる）。シナゴーグは有料だが、ユーロになってからの額は公式に載っていない（ユーロ導入前のガイドは5レフ＝約2.56ユーロ）。ネフスキー大聖堂の地下のイコン博物館は大人10.00ユーロ（約1,770円）・月曜休み。`,
     tip: `肩と膝を出さない服装で。モスクは入口で靴を脱ぎ、女性は髪を覆う布が要る（貸し出しがある）。シナゴーグは金曜の日没〜土曜に見学できない時間帯があり、入口はブロックの裏手。`,
     route: `聖ネデリャ教会 → 聖ヨシフ大聖堂 → シナゴーグ → モスクの順なら、戻らずに歩ける。モスクの向かいは温泉の蛇口。ネフスキー大聖堂まで足をのばすなら、隣は街の名前の由来になった6世紀の聖ソフィア教会。`,
     see: ["nedelya", "st-joseph", "synagogue", "banya-bashi", "nevsky", "sveta-sofia"],
@@ -352,28 +417,28 @@ const TODO: Todo[] = [
     what: `薄いパイ生地に白チーズと卵を挟んで焼いたバニツァは、朝の定番。長ネギ入り、かぼちゃ入り（тиквеник）などがある。これに、小麦やキビを発酵させた、とろりと甘酸っぱい飲みもののボザを合わせるのが地元の朝食。`,
     how: `ソフィアでは、Rainbow Factory、Furna（ステファン・スタンボロフ大通り脇。ボザもある）、ヴィトシャ大通り近くの Sweet and Salty がよく名前の挙がる店。`,
     time: "",
-    money: `バニツァはパン屋で1〜2ユーロ（約180〜350円）。ボザも1〜2ユーロ（約180〜350円）。`,
+    money: `バニツァはパン屋で1〜2ユーロ（約180〜350円）。大聖堂のまわりなど観光客の多い所では3〜4ユーロ（約530〜700円）。ボザも1〜2ユーロ（約180〜350円）。`,
     tip: `ボザはふつう0.5〜1.0%の微量のアルコールを含み、完全なノンアルコールではない。好き嫌いが割れる味。バニツァは店によって中身が違い、挽き肉やハム入りもあるので、肉を避けるなら焼き台の札を見る。`,
     route: "",
     see: [],
     eat: ["banitsa", "boza"],
-    src: srcs(banitsa.src, banitsa.meatsrc, boza.src, boza.meatsrc),
+    src: srcs(...MORE_SRC.banitsa, banitsa.src, banitsa.meatsrc, boza.src, boza.meatsrc),
   },
   {
     id: "xmas",
     icon: "pine",
     title: "冬はクリスマスマーケットでホットワインを飲みたい！",
-    catch: "国立劇場の前の庭園に、クリスマスマーケットが立つ",
+    catch: "国立劇場の前の庭園と、文化宮殿の前の公園に立つ",
     marks: [season("冬だけ")],
-    lead: "毎年11月中旬から。ソフィアでいちばん古いクリスマスマーケット",
-    what: `イヴァン・ヴァゾフ国立劇場の前の市庭園（アレクサンダル・バッテンベルク広場）に立つ、ドイツ・クリスマスマーケット。ホットワインと食べもの、手仕事の品の店、子どもの遊びがあり、コンサートや劇も開かれる。2025年で15回目の、ソフィアでいちばん古いクリスマスマーケット。`,
-    when: `毎年11月中旬〜12月下旬。2025年は11月14日〜12月21日。開く日は毎年動くので、行く年の告知を確かめる。`,
-    how: `市庭園は、中心（聖ネデリャ教会）から${theatre.walk.replace(/^中心から/, "")}。`,
+    lead: "11月中旬から12月下旬まで。街でいちばん古い市と、スケート場のある市",
+    what: `イヴァン・ヴァゾフ国立劇場の前の市庭園に立つのは、ドイツ・クリスマスマーケット。2011年に始まった、街でいちばん古いクリスマスマーケットで、ホットワインと食べもの、手仕事の品、子どもの遊びがある。国立文化宮殿（NDK）の前の公園に立つのは Sofia Christmas Fest。屋台の市に、スケート場とメリーゴーランドがつく。`,
+    when: `2026年は、市庭園が11月14日〜12月21日、文化宮殿の前が11月20日〜12月28日（毎日11〜22時）。始まる日は年で動くので、行く年の告知を確かめる。`,
+    how: `市庭園は${theatre.walk}。文化宮殿の前の公園は${ndk.walk}で、ヴィトシャ大通りの突き当たり。`,
     time: "",
-    money: `市庭園に入るのは無料。ホットワインや食べものの値段は、出どころの記事に載っていない。`,
+    money: `市庭園に入るのは無料。スケート場は別に券が要る。`,
     tip: `ホットワインはアルコール入り。11月でも朝晩は氷点下近くまで冷えるので、上着は厚めに。`,
     route: `市庭園から東へ歩くと、金のドームと緑の尖塔のロシア教会、その先にネフスキー大聖堂。`,
-    see: ["national-theatre", "russian-church", "nevsky"],
+    see: ["national-theatre", "ndk", "russian-church", "nevsky"],
     src: srcs(...XMAS_SRC, theatre.feesrc, basic("11月の気候と服装").src, spot("ロシア教会（奇蹟者聖ニコライ聖堂）").src),
   },
   {
@@ -385,13 +450,13 @@ const TODO: Todo[] = [
     lead: "ソフィアから南へ約120km。ブルガリア最大の修道院",
     pic: photo(rila),
     what: rila.what,
-    how: `${rila.how}（${rila.walk}）`,
+    how: rila.how,
     time: rila.stay,
-    money: rila.fee,
+    money: `${rila.fee}。ソフィアからのシャトルバスは、片道17.78ユーロ（約3,150円）が目安。`,
     tip: rila.advice,
     route: `移動を含めて丸1日。ほかの予定と同じ日に入れない。`,
     see: ["rila"],
-    src: srcs(rila.src, rila.feesrc),
+    src: srcs(rila.src, rila.feesrc, "https://www.obilet.com/bg/bus-ticket/sofia-rila_monastery", ...MORE_SRC.rila),
   },
 ];
 
@@ -595,7 +660,7 @@ const EAT: Item[] = BG_FOOD.map((d) => {
     kinds,
     marks: localMarks(id),
     flags: { pork: d.pork, alcohol: d.alcohol },
-    src: srcs(d.src, d.meatsrc),
+    src: srcs(d.src, d.meatsrc, ...(MORE_SRC[id] ?? [])),
   };
 });
 
@@ -657,22 +722,113 @@ const BUY: Item[] = BG_BUY.map((b) => {
 const b = basic;
 const part = (title: string, h = title) => ({ h, text: b(title).body });
 
+const MOFA_RISK = "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_171.html";
+const SKOPJE_BUS = "https://global.flixbus.com/bus-routes/bus-skopje-sofia";
+const BUCHAREST_BUS = "https://global.flixbus.com/bus-routes/bus-sofia-bucharest";
+const RILA_BUS = "https://www.obilet.com/bg/bus-ticket/sofia-rila_monastery";
+
+/**
+ * 実用ガイドとお金の「行った」（移動・払いかた・寒さ・宿）。**焼く道具（`python/guidebook_went.py`）は
+ * やりたいこと・見たいもの・食べたいもの・買いたいものの4節しか焼けない**ので、この5つだけここに字で持つ。
+ * 字は `streams/2026/11/*.facts.json` の行だけから（行の「動画@秒」を頭の注に書く。`verify` の付いた行は使わない）。
+ * 書きかたは went.json と同じ（`docs/guide-blog.md`）
+ * 場面は `{ v: "…" }` の形で書く（消えた配信へのリンクの見張り `python/dead_stream_watch.py` が、この形だけを拾う）
+ */
+const wentAt = (scene: NonNullable<Went["scene"]>, story: string[], more?: Went["more"]): Went => ({
+  date: scene.date,
+  scene,
+  story,
+  ...(more ? { more } : {}),
+});
+const GUIDE_WENT = {
+  /* 4izd3enURM8 @570（スコピエから）@510（ミニバス）@420（バス停の入場料） */
+  airport: wentAt({ v: "4izd3enURM8", t: 570, date: "2026-11-12" }, [
+    "北マケドニアのスコピエから、フリックスバスで入りました。バス停の入場料がかかって、これは初めての経験でした。",
+    "緑の大型バスだと思っていたのに、来たのは乗り心地の悪いミニバスでした。",
+  ]),
+  /* A_cJ9CNM0G8 @4830（2分前に出発）@3090（入口）@690（7時間） */
+  transit: wentAt({ v: "A_cJ9CNM0G8", t: 4830, date: "2026-11-21" },
+    [
+      "ソフィアを出た日は、バスで7時間ぐらいの移動。バスターミナルは最初に行った入口が閉まっていて、近くの人に聞いて反対側の乗り場へ回りました。",
+      "フリックスバスは、時間通りどころか2分前に出発しました。",
+    ],
+    { href: "/travel/bulgaria/sofia/flixbus", title: "ソフィアからブカレストへフリックスバスで移動してきた【2026年11月】" },
+  ),
+  /* tr_YBmyLGUc @3600（残高）@10680（カード払いはキャンセル不可） */
+  pay: wentAt({ v: "tr_YBmyLGUc", t: 3600, date: "2026-11-20" }, [
+    "Lidl のレジで、チャージ式の海外用デビットカードの残高が足りなくなりました。振り込みが届くまで約5分、店員さんに待ってもらいました。",
+  ]),
+  /* hJ6vFAGX3rI @810（気温）@900（日曜） */
+  season: wentAt({ v: "hJ6vFAGX3rI", t: 810, date: "2026-11-15" }, [
+    "11月の中旬で、朝は3度ほど、配信で歩いた時間は7度でした。日曜は閉まっている店が多いです。",
+  ]),
+  /* 4izd3enURM8 @4800（宿代）・jnKVIXn4qQs @1020（25人部屋）@1050（紅茶とお湯） */
+  budget: wentAt({ v: "4izd3enURM8", t: 4800, date: "2026-11-12" }, [
+    "ホステルは、連絡して安くしてもらって1,500円ぐらい。屋根裏の25人部屋でしたが、紅茶が飲み放題でお湯も出て、当たりの宿でした。",
+  ]),
+} satisfies Record<string, Went>;
+
 const GUIDES: Guide[] = [
   {
     id: "airport",
     icon: "airport",
     title: "空港から市内",
     lead: "地下鉄M4で約20分・0.80ユーロ",
-    parts: [part("空港から市内", "地下鉄で"), part("ビザ", "入国")],
-    src: srcs(b("空港から市内").src, b("ビザ").src),
+    parts: [
+      part("空港から市内", "地下鉄で"),
+      {
+        h: "となりの国から",
+        text: "スコピエからは FlixBus で4時間40分、27.38ユーロ（約4,850円）から。ブカレストとのあいだは6時間35分、25.88ユーロ（約4,580円）から。どちらも2026年12月24日に見た額で、日によって動く。",
+      },
+      part("ビザ", "入国"),
+      { h: "保険", text: "入国審査で、補償額3万ユーロ（約530万円）以上の医療保険の証書を見せるよう求められることがある。" },
+    ],
+    src: srcs(
+      b("空港から市内").src,
+      "https://bnrnews.bg/en/post/136995/sofia-municipality-launches-night-bus-service-from-airport-to-city-centre",
+      SKOPJE_BUS,
+      BUCHAREST_BUS,
+      b("ビザ").src,
+    ),
+    went: GUIDE_WENT.airport,
+  },
+  {
+    /* 日ごとの割り振りだけ。時刻つきの順路にしない（`docs/adr/0129`・`docs/guide-design.md` 9章 #8） */
+    id: "days",
+    icon: "suitcase",
+    title: "何日いる？",
+    lead: "中心だけなら1日。郊外で2日、リラ修道院で3日",
+    parts: [
+      {
+        h: "1日目",
+        text: "中心を歩く。聖ネデリャ教会から、聖ヨシフ大聖堂、シナゴーグ、モスクと温泉の蛇口、地下のセルディカ遺跡。東へ歩いてネフスキー大聖堂まで。見どころの多くは、中心から歩いて15分の中にある。月曜は、大聖堂の地下のイコン博物館とソフィア歴史博物館が休み。",
+      },
+      {
+        h: "2日目",
+        text: "郊外を1つ。世界遺産のボヤナ教会と、そこから歩いて15分の国立歴史博物館。中心からバスで30〜40分。晴れていれば、代わりにヴィトシャ山（バスで1時間前後）。",
+      },
+      { h: "3日目", text: "世界遺産のリラ修道院へ日帰り。移動を含めて丸1日かかるので、ほかの予定を入れない。" },
+    ],
+    src: srcs(
+      joseph.src,
+      nevsky.src,
+      nevsky.feesrc,
+      bath.src,
+      spot("ボヤナ教会（世界遺産）").src,
+      spot("国立歴史博物館（ボヤナ）").src,
+      spot("ヴィトシャ山（チェルニ・ヴラフ）").src,
+      rila.src,
+      "https://www.bookaway.com/routes/bulgaria/sofia-to-rila-monastery",
+    ),
   },
   {
     id: "transit",
     icon: "tram",
     title: "乗り物",
-    lead: "地下鉄・トラム・バス共通の1回券",
+    lead: "カードのタッチで1回0.80ユーロ",
     parts: [part("市内の移動", "地下鉄・トラム・バス"), part("タクシー")],
     src: srcs(b("市内の移動").src, b("タクシー").src),
+    went: GUIDE_WENT.transit,
   },
   {
     id: "pay",
@@ -681,6 +837,7 @@ const GUIDES: Guide[] = [
     lead: "ユーロ。カードはよく通る",
     parts: [part("通貨"), part("両替・カード", "カードと現金"), part("手数料無料のATM", "ATM"), part("チップ")],
     src: srcs(b("通貨").src, b("両替・カード").src, b("手数料無料のATM").src, b("チップ").src),
+    went: GUIDE_WENT.pay,
   },
   {
     id: "net",
@@ -694,9 +851,15 @@ const GUIDES: Guide[] = [
     id: "safety",
     icon: "key",
     title: "治安のコツ",
-    lead: "落ち着いている。夜は騒がない",
-    parts: [part("治安"), part("旅行者として気をつける法律", "気をつける法律"), part("水道水")],
-    src: srcs(b("治安").src, b("旅行者として気をつける法律").src, b("水道水").src),
+    lead: "多いのはスリ。流しのタクシーに乗らない",
+    parts: [
+      part("治安", "危険情報とスリ"),
+      part("流しのタクシーと夜の街", "タクシーと夜の街"),
+      part("旅行者として気をつける法律", "気をつける法律"),
+      part("水道水"),
+      part("緊急の番号", "緊急"),
+    ],
+    src: srcs(b("治安").src, MOFA_RISK, b("旅行者として気をつける法律").src, b("水道水").src, b("緊急の番号").src),
   },
   {
     id: "words",
@@ -746,7 +909,36 @@ const SEASON: Guide = {
     ...BG_EVENTS.map((e) => ({ h: `${e.what}（${e.when}）`, text: e.body })),
   ],
   src: srcs(CLIMATE.src[0].url, b("11月の気候と服装").src, ...BG_EVENTS.map((e) => e.src)),
+  went: GUIDE_WENT.season,
 };
+
+/**
+ * かかるお金の目安。**行の順は 行き方 → 街の中の足 → 入場料 → 食事 → 宿**（`docs/guide-design.md` ★6）。
+ * 円はユーロの数から面のレートで直す（`yen10`。10円の位まで）——字で持つと、額を直したときに円だけ古くなる
+ */
+const yen10 = (eur: number) => `${(Math.round((eur * RATE.yen) / 10) * 10).toLocaleString("ja-JP")}円`;
+const extra = (label: string, eur: number, ...from: string[]): BudgetExtra => ({
+  label,
+  local: `${eur.toFixed(2)}ユーロ`,
+  yen: yen10(eur),
+  src: srcs(...from),
+});
+const EXTRAS: BudgetExtra[] = [
+  extra("空港から市内への地下鉄", 0.8, b("空港から市内").src),
+  extra("スコピエからのバス（いちばん安い便）", 27.38, SKOPJE_BUS),
+  extra("ブカレストへのバス（いちばん安い便）", 25.88, BUCHAREST_BUS),
+  extra("リラ修道院へのシャトルバス（片道）", 17.78, RILA_BUS),
+  extra("地下鉄・トラム・バスの1回（カードのタッチ）", 0.8, b("市内の移動").src),
+  extra("地下鉄・トラム・バスの1日券", 2, b("市内の移動").src),
+  extra("72時間券", 7.6, b("市内の移動").src),
+  extra("ボヤナ教会", 10, spot("ボヤナ教会（世界遺産）").feesrc),
+  extra("国立歴史博物館", 9, spot("国立歴史博物館（ボヤナ）").feesrc),
+  extra("イコン博物館（ネフスキー大聖堂の地下）", 10, nevsky.feesrc),
+  extra("ソフィア歴史博物館（中央鉱泉浴場）", 5, bath.feesrc),
+  extra("リラ修道院の教会歴史博物館", 5, MORE_SRC.rila[4]),
+  extra("安い店の食事1人", 15, b("物価の目安").src),
+  extra("ホステルの相部屋1泊（いちばん安い宿）", 5.16, "https://www.hostelworld.com/hostels/europe/bulgaria/sofia/"),
+];
 
 /* 1日の予算（宿代は別）。値はユーロ。**数は全部、出どころの字から**（足し算だけこちらでする） */
 const BUDGET = {
@@ -755,7 +947,7 @@ const BUDGET = {
       label: "朝",
       what: "パン屋のバニツァ",
       eur: [1, 2] as [number, number],
-      src: srcs(must(BG_FOOD, (f) => f.jp === "バニツァ", "料理「バニツァ」").src),
+      src: srcs(...MORE_SRC.banitsa),
     },
     { label: "昼", what: "安い店の食事", eur: [15, 15] as [number, number], src: srcs(b("物価の目安").src) },
     { label: "夜", what: "安い店の食事", eur: [15, 15] as [number, number], src: srcs(b("物価の目安").src) },
@@ -768,6 +960,8 @@ const BUDGET = {
       src: srcs(spot("アレクサンドル・ネフスキー大聖堂").feesrc),
     },
   ],
+  extras: EXTRAS,
+  note: GUIDE_WENT.budget,
   tips: [
     {
       text: "見どころの多くは無料。聖ゲオルギ教会・セルディカの地下通路・ネフスキー大聖堂の本堂・温泉の蛇口は、1円もかからない。",
@@ -778,7 +972,8 @@ const BUDGET = {
         spot("中央鉱泉浴場（ソフィア歴史博物館）と無料の温泉の蛇口").feesrc,
       ),
     },
-    { text: "1日に何度も乗るなら1日券（2.00ユーロ・約350円）。1回券は0.80ユーロ（約140円）。", src: srcs(b("市内の移動").src) },
+    { text: "1日に3回以上乗るなら、交通カードに1日券（2.00ユーロ・約350円）を入れる。1回は0.80ユーロ（約140円）。", src: srcs(b("市内の移動").src) },
+    { text: "ネフスキー大聖堂の地下のイコン博物館は、木曜なら2.00ユーロ（約350円）。", src: srcs(nevsky.feesrc) },
     {
       text: "スーパーは Lidl・Kaufland・Billa。野菜と果物は、スーパーより青空市場（女性市場）のほうが安い。",
       src: srcs(b("いちばん安いスーパー").src),
@@ -795,6 +990,7 @@ const total = BUDGET.rows.reduce((a, r) => [a[0] + r.eur[0], a[1] + r.eur[1]], [
 const eurText = (v: number) => (Math.round(v) === v ? `${v}` : v.toFixed(0));
 
 const PACK = [
+  { icon: "firstaid", label: "海外旅行の保険", why: "入国審査で、補償3万ユーロ以上の証書を求められることがある", src: srcs(b("ビザ").src) },
   { icon: "plug", label: "変換プラグ（C・F）", why: "電気は230V。プラグは丸ピン2本", src: srcs(b("電源とプラグ").src) },
   { icon: "jacket", label: "冬の上着（11〜3月）", why: "11月でも朝晩は氷点下近く。雪の日もある", src: srcs(b("11月の気候と服装").src) },
   {
@@ -807,10 +1003,10 @@ const PACK = [
   {
     icon: "bottle",
     label: "空のペットボトル",
-    why: "水道水は飲める。温泉の蛇口の湯も、汲んで冷まして飲める",
-    src: srcs(b("水道水").src, spot("中央鉱泉浴場（ソフィア歴史博物館）と無料の温泉の蛇口").src),
+    why: "温泉の蛇口の湯は、無料で汲める",
+    src: srcs(bath.src),
   },
-  { icon: "passport", label: "パスポート", why: "観光はビザ不要。180日のうち90日まで", src: srcs(b("ビザ").src) },
+  { icon: "passport", label: "パスポート", why: "出国の日から3か月以上残っているもの。観光は90日までビザ不要", src: srcs(b("ビザ").src) },
 ] as Guidebook["basics"]["pack"];
 
 const HELP = {
@@ -819,7 +1015,7 @@ const HELP = {
       num: "112",
       label: "警察・救急・消防",
       note: "EU共通の緊急の番号。携帯から無料",
-      src: srcs(b("治安").src, b("旅行者として気をつける法律").src),
+      src: srcs(b("緊急の番号").src),
     },
   ],
   embassy: {
@@ -846,7 +1042,7 @@ const FAR: Place[] = BG_SPOTS.filter((s) => s.far > 0).map((s) => ({
   name: s.name.replace(/（.*?）$/, ""),
   what: "",
   maps: s.maps,
-  km: s.far,
+  km: farKm(spotId(s.name), s.far),
 }));
 
 // ---------------------------------------------------------------------------
@@ -882,7 +1078,7 @@ wear("buy", BUY);
 }
 
 /** 手で書いた中身の最終更新。行った箱の最終更新（焼いた日）と遅いほうを面に出す */
-const UPDATED = "2026-11-18";
+const UPDATED = "2026-12-24";
 
 // ---------------------------------------------------------------------------
 
@@ -904,7 +1100,8 @@ export const SOFIA: Guidebook = {
      「ブルガリア」は外さない（「ソフィア 見どころ」の候補にアヤソフィアが混ざる。#1262 の2章）。
      一文は「観光ガイド」と「見どころマップ」を1回ずつ（検索結果で打った語が太字になる）。やりたいことは数を言っても「◯選」と書かない */
   title: `ソフィア${GUIDE_LABEL}【2026年】${GUIDE_TOPICS}｜ブルガリア`,
-  description: `ブルガリアの首都ソフィアの観光ガイド。見どころマップと、やりたいこと${TODO.length}つ（本場ヨーグルトの食べ比べ、バラのお土産、街なかで湧く無料の温泉、冬のクリスマスマーケット、世界遺産リラ修道院への日帰り）、名物料理とお土産、2026年のユーロの値段まで。`,
+  /* 面に在る額と所要を2つ以上・120字まで（`docs/guide-design.md` 6章）。記事の狙う語（物価・温泉水）は入れない */
+  description: `ブルガリアの首都ソフィアの観光ガイド。空港から地下鉄で約20分・0.80ユーロ、1日の予算は宿代別で約${eurText(total[0])}ユーロから。見どころマップ${BG_SPOTS.length}か所、名物料理とお土産、リラ修道院への日帰り、冬のクリスマスマーケットまで。`,
   published: "2026-11-06",
   updated: SOFIA_WENT.updated > UPDATED ? SOFIA_WENT.updated : UPDATED,
   rate: RATE,
@@ -920,17 +1117,17 @@ export const SOFIA: Guidebook = {
   videos: { streams: { country: "bulgaria", city: "ソフィア" }, shorts: [] },
   basics: {
     summary: [
-      { id: "season", icon: "sun", label: "歩きやすい季節", value: "5〜6月・9月", lead: "平均最高 21〜25℃", to: "#guide-season" },
-      { id: "safety", icon: "key", label: "治安", value: "落ち着いている", lead: "スリに注意。緊急は112", to: "#guide-safety" },
+      { id: "access", icon: "airport", label: "行き方", value: "地下鉄で約20分", lead: "空港から。0.80ユーロ（約140円）", to: "#guide-airport" },
+      { id: "days", icon: "suitcase", label: "何日いる？", value: "1〜3日", lead: "中心は1日。リラ修道院まで行くなら3日", to: "#guide-days" },
       {
         id: "budget",
         icon: "wallet",
-        label: "1日の予算",
+        label: "お金",
         value: `約${eurText(total[0])}ユーロ〜`,
-        lead: `宿代は別。約${yen(total[0]).toLocaleString("ja-JP")}円〜`,
+        lead: `1日約${yen(total[0]).toLocaleString("ja-JP")}円。宿代は別`,
         to: "#budget",
       },
-      { id: "move", icon: "tram", label: "移動", value: "1回 0.80ユーロ", lead: "空港から地下鉄で約20分", to: "#guide-transit" },
+      { id: "safety", icon: "key", label: "治安", value: "危険情報なし", lead: "スリと流しのタクシー", to: "#guide-safety" },
     ],
     guides: GUIDES,
     season: SEASON,

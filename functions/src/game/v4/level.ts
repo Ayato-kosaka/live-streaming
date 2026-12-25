@@ -53,7 +53,8 @@ export type World4 = {
    * 形は `coop.ts` の `CoopView4`。ここで `coop.ts` を読み込まないのは、物語の台本の見張り
    * （`site/selftest/story_script_selftest.mjs`）が、この1枚を物語の骨組みと一緒に単独で通すため
    */
-  coop?: {rows: readonly unknown[]; counts: Readonly<Record<string, number>>};
+  coop?: {rows: readonly unknown[]; counts: Readonly<Record<string, number>>;
+    plots: readonly {id: string}[]};
 };
 
 /* ======================================================= 島民レベル */
@@ -243,6 +244,19 @@ export function syncUnlocks(s: Life4, _world: World4, now: number): Hobby4[] {
   if (c && lv >= u.remaining) open(otherOf(c));
   if (lv >= u.pet) open("pet");
   return out;
+}
+
+/**
+ * 趣味が開く島民レベル（K-03）。美食家と名所写真家は、選ぶ前は選ぶ段、片方を選んだあとは残りの段。
+ * @param {Life4} s 書類
+ * @param {Hobby4} h 趣味
+ * @return {number} 島民レベル
+ */
+export function hobbyLevelAt4(s: Life4, h: Hobby4): number {
+  const u = K["K-03"];
+  if (h !== "gourmet" && h !== "photo") return u[h];
+  const c = chosenOf(s);
+  return c && c !== h ? u.remaining : u.choice;
 }
 
 /** 次に開くもの（個人のロードマップ。V-A05-4）。全部開いていれば null */

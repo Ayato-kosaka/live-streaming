@@ -1344,6 +1344,8 @@ a.chip:active, button.chip:active, .chip.link:active {
 .scroll-cue i { font-style: normal; font-size: var(--fs-body); animation: cue 1.8s ease-in-out infinite; }
 @keyframes cue { 0%, 100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(5px); opacity: 1; } }
 @media (min-width: 640px) { .scroll-cue { display: flex; } }
+/* 遊ぶ島の表紙では出さない。同じ下のまん中に「島を歩く」が在り、字がその裏に隠れて読めず、島をながめるの途中では地面の上に浮いた */
+.hero:has(.gi-frame) .scroll-cue { display: none; }
 
 /* --- 島の案内役(カモメのミナト) --- */
 .gsay {
@@ -1459,7 +1461,7 @@ a.chip:active, button.chip:active, .chip.link:active {
 .signin > b { display: block; font-size: var(--fs-body); }
 .signin ul { margin: var(--sp-2) 0 var(--sp-2); padding-left: 1.15em; }
 .signin li { font-size: var(--fs-note); font-weight: 700; line-height: 1.8; color: var(--ink-2); }
-.signin-warn {
+.signin-note {
   margin: 0 0 var(--sp-3);
   font-size: var(--fs-min);
   line-height: 1.85;
@@ -1470,10 +1472,6 @@ a.chip:active, button.chip:active, .chip.link:active {
   border-radius: var(--r-1);
   padding: var(--sp-2) var(--sp-3);
 }
-/* --frame-deep は紙の上で 4.22 : 1（描いた画素で実測）。読ませる字なので墨にする。
-   ここが強いことは、太さと点線の枠がもう言っている
-   （`docs/island-review-3.md` 17章 10）。 */
-.signin-warn b { color: var(--ink); }
 .signin-go {
   /* 水色の上の白い字は 2.4:1。色相はそのままに、墨を混ぜて 5:1 まで沈める。 */
   background: color-mix(in srgb, var(--accent-2) 60%, var(--ink));
@@ -1493,7 +1491,7 @@ a.chip:active, button.chip:active, .chip.link:active {
   color: var(--ink-2);
   box-shadow: none;
 }
-.signin-skip { margin: var(--sp-2) 0 0; font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
+.signin .signin-skip { margin: var(--sp-4) 0 0; font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
 /* チャンネルが結べなかったときの1枚（`components/live/SignIn.tsx` の `ChannelFix`。/tip と /me）。
    字の柱は /tip の `.tip-lead` と同じ形。/me でも出るので、こちらに置く。
    紙（`.panel`）の中に置くので、`.panel p` より強く書く（弱いと字の大きさと余白が `.panel p` に戻る） */

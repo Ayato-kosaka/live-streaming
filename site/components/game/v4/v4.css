@@ -195,7 +195,7 @@
   position: absolute;
   top: 16%;
   left: 50%;
-  z-index: 4;
+  z-index: var(--in4-4);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -349,7 +349,7 @@
 }
 .gv4-frame {
   position: absolute;
-  z-index: 2;
+  z-index: var(--in4-2);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
@@ -377,7 +377,7 @@
 .gv4-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 8px; }
 .gv4-frame i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 8px; }
 .gv4-frame.is-ghost {
-  z-index: 1;
+  z-index: var(--in4-1);
   animation: gv4-ghost 700ms ease-out both;
 }
 .gv4-frame.is-ghost i {
@@ -393,7 +393,7 @@
 .gv4-flash {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: var(--in4-3);
   background: #fff;
   pointer-events: none;
   animation: gv4-flash 260ms ease-out both;
@@ -406,7 +406,7 @@
   position: absolute;
   bottom: 14px;
   left: 50%;
-  z-index: 2;
+  z-index: var(--in4-2);
   margin: 0;
   padding: 6px 14px;
   border-radius: var(--r-pill);

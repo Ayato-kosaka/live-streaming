@@ -9,6 +9,7 @@ import HashJump from "./HashJump";
 import { SayRoom } from "./Say";
 import { JsonLd, SITE_ROOT_LABEL, breadcrumbLd } from "@/lib/jsonld";
 import { LINKS } from "@/content/site";
+import { TIP_PLACE } from "@/content/tip";
 import { STAYS } from "@/content/stays";
 /* 街の名簿は軽い1枚（`content/cities.ts`）から。`content/travel.ts` は面の一覧（`lib/pages.ts`）まで連れてくるので、
    画面の部品（client）から読まない */
@@ -199,6 +200,8 @@ export function IslandFooter() {
           {UI.youtube}
         </a>
       )}
+      {/* 応援所（島の投げ銭）。配信を見に行く1本の隣に、どの面からも1本（2026-12-24。決定の記録 0035） */}
+      <Link href={hrefOf("/tip")} prefetch={false} className="ifoot-privacy">{TIP_PLACE}</Link>
       <Link href="/privacy" prefetch={false} className="ifoot-privacy">プライバシーポリシー</Link>
       {/* 特商法の表記（#1469）。**島の全部の面の足もとに置く**——Stripe の審査は「ヘッダーかフッターから
           特商法のページへ」を見る。字は面の題と同じ（Stripe の手引きが題に求める字）。

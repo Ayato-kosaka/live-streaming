@@ -18,7 +18,7 @@ import { waitLeft } from "./left";
 import type { Who } from "./script";
 
 /**
- * どこでもできる手順の補足（帯と、帯を押して出る一覧の行）。帯を押すと始まる（`aim.ts` の `bandStarts`）。前は「どこでも、下のボタンから
+ * どこでもできる手順の補足（帯と、帯を押して出る一覧の行）。帯を押すと始まる（`lead4.ts` の `here`）。前は「どこでも、下のボタンから
  * できます」と言っていたが、下のボタンは遊び場の前では遊び場の、住人のそばでは「話す」のものになり、言ったとおりにならなかった
  * （字だけの通しのプレイ 2026-12-21。宿の台所の前で「レシピを受け取る」を読むと、下のボタンは「宿の台所で料理する」）
  */
@@ -32,7 +32,7 @@ export const ANYWHERE_BOOK = "「物語を見る」で島に戻り、左上の�
 /**
  * 画面を開く手順の補足（どこにいても必ず開ける入口）。「どこでも、下のボタンから」は、遊び場（宿の台所など）の前では
  * 下のボタンが遊び場のボタンになり、言ったとおりにならなかった（字だけの通しのプレイ 2026-12-21。第3話「図鑑を開く」を
- * 台所の前で読むと、下のボタンは「宿の台所で料理する」）。メニューの印（`now.ts` の `menuAim`）と同じ入口を言う
+ * 台所の前で読むと、下のボタンは「宿の台所で料理する」）。メニューの印（`lead4.ts` の `tileOf4`）と同じ入口を言う
  */
 export const OPEN_AT: Readonly<Record<string, string>> = {
   "open:book": "メニューの「クッキング」の図鑑から",
@@ -189,7 +189,7 @@ export function hintOf(
       /* 導入クエストの行動: 行動の場所（食べる・趣味を選ぶは板でする） */
       if (st.step === "k77:eat") return "メニューの「持ち物」から";
       /* 待つあいだ: 帯の1行には、残りの時間（`now.ts` の `withLack`）が先に入る。足すと右で切れる（390 の画面）ので、何も足さない */
-      if (st.step === "k77:lack:wait") return null;
+      if (st.step === "k77:lack:wait" || st.step === "k77:lack:rest") return null;
       /* 荷物が届くまでは、残り時間（VU-66）。届いたら、下で乗り場を言う */
       if (st.step === "k77:receiveTrip") {
         const left = waitLeft(opt.back ?? null, opt.now);
@@ -207,14 +207,4 @@ export function hintOf(
     default:
       return null;
   }
-}
-
-/**
- * 手順の字と補足をつないだ1行（準備中の行・追う物語の一覧）。
- * @param act 手順の字
- * @param hint 補足
- * @return 字
- */
-export function withHint(act: string, hint: string | null): string {
-  return hint ? `${act}（${hint}）` : act;
 }

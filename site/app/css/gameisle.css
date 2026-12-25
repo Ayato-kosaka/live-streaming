@@ -53,6 +53,13 @@
   .gi-hold { --gi-h: clamp(520px, 86svh, 840px); }
 }
 
+/* 横に持ったスマホ: 枠を画面の高さに合わせる。下限の 520px のままだと、「島を歩く」が画面の下に出て、戻り方が分からなかった
+   （2026-12-23） */
+@media (max-height: 519.98px) {
+  .gi-frame,
+  .gi-hold { --gi-h: max(300px, 100svh); }
+}
+
 /* ---- 近景は全画面（G-80）。島を歩くあいだ、枠を画面いっぱいにしてページを止める ----
    - 枠は `position: fixed` で画面いっぱい（100dvh。セーフエリアの下まで塗り、道具は env() で内へ寄せる）
    - 元の場所には同じ高さの空き（`.gi-hold`）を残す。下の面は詰まらない
@@ -68,7 +75,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   top: 0;
   left: 0;
   right: 0;
-  z-index: 2147482000;
+  z-index: var(--z4-isle);
   width: auto;
   height: 100vh;
   height: 100dvh;
@@ -79,7 +86,10 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   -webkit-touch-callout: none;
 }
 .gi-frame[data-full] .gi-surface { touch-action: none; }
+/* 安全域は、近景では置き場（ここと `v4/isle4.css` の top）が足す。箱の余白と名札の余白では足さない（2回足すと、名札が丸から離れる） */
 .gi-frame[data-full] .gi-look { left: env(safe-area-inset-left); }
+.gi-frame[data-full][data-v4] .gi-look { padding-top: 12px; }
+.gi-frame[data-full] .gi-look-cap { margin-left: 4px; }
 .gi-frame[data-full] .gm-watch { right: env(safe-area-inset-right); }
 /* ジョイスティックの台は左の端から 44px 離す（端からのスワイプで戻る身ぶりの帯 約20〜24px に指が掛からない。記録 #362） */
 .gi-frame[data-full] .gi-stick { left: calc(44px + env(safe-area-inset-left)); }
@@ -88,7 +98,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-poster {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: var(--z4i-world);
   pointer-events: none;
 }
 .gi-poster img {
@@ -110,7 +120,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-frame[data-live] .gi-poster { opacity: 0; visibility: hidden; transition: opacity 0s linear 0.2s, visibility 0s linear 0.2s; }
 
 /* 描き手の絵。描き終わるまでは見せない（途中の島が、止まった1枚の上に出ないように） */
-.gi-world { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.2s ease; }
+.gi-world { position: absolute; inset: 0; z-index: var(--z4i-world); opacity: 0; transition: opacity 0.2s ease; }
 .gi-frame[data-live] .gi-world { opacity: 1; }
 .gi-world > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
@@ -119,7 +129,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-surface {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: var(--z4i-surface);
   touch-action: manipulation;
   outline: none;
 }
@@ -133,7 +143,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
+  z-index: var(--z4i-surface);
   height: 44px;
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='312' height='44' viewBox='0 0 312 44'%3E%3Cpath d='M0 44V11C26 11 38 3 70 3S118 16 156 16 208 6 240 6 288 11 312 11V44Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 44V17C26 17 38 9 70 9S118 22 156 22 208 12 240 12 288 17 312 17V44Z' fill='%236fcbdf'/%3E%3Cpath d='M0 44V25C26 25 38 18 70 18S118 30 156 30 208 21 240 21 288 25 312 25V44Z' fill='%2339a8c7'/%3E%3C/svg%3E") 50% 100% / 312px 44px repeat-x;
@@ -146,7 +156,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 
 /* ---- 入口の札（2.1・2.5） ----
    家の絵の箱が透明の押せる面、子の札が見える名前。札は親の外へはみ出してよい */
-.gi-doors { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.gi-doors { position: absolute; inset: 0; z-index: var(--z4i-doors); pointer-events: none; }
 .gi-door {
   position: absolute;
   left: 0;
@@ -162,7 +172,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 }
 .gi-door:focus-visible { outline: none; }
 /* 名札の出る軒を、札の無い軒の上に置く（家並みの詰まった島では、札が後ろの軒の絵に掛かる。札を押したら、その札の面へ行く） */
-.gi-door[data-sign] { z-index: 1; }
+.gi-door[data-sign] { z-index: var(--in4-1); }
 /* 家の絵の箱が 44px に満たない入口（スマホの配信 32×70・やってほしいこと 42×38 など）は、見た目を変えずに
    押せる範囲だけを箱の中心から 48×48 まで広げる（reachwatch の下限 48。44 だと「住んでる人」34x64 と「配信」30x66 が割れた）（第5周レビュー bugs 13。絵が大きい家は箱のまま） */
 .gi-door::before {
@@ -170,8 +180,9 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
   position: absolute;
   left: min(0px, calc(50% - 24px));
   right: min(0px, calc(50% - 24px));
-  top: min(0px, calc(50% - 24px));
-  bottom: min(0px, calc(50% - 24px));
+  /* --mt --mb は、隣の札に隠れて足りないぶん（`farCss`） */
+  top: min(calc(0px - var(--mt, 0px)), calc(50% - 24px));
+  bottom: min(calc(0px - var(--mb, 0px)), calc(50% - 24px));
 }
 .gi-door:focus-visible .gi-plate { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .gi-plate {
@@ -254,7 +265,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 .gi-look,
 .gm-watch,
 .gi-atlas,
-.gi-zoom { position: absolute; z-index: 4; box-sizing: border-box; }
+.gi-zoom { position: absolute; z-index: var(--z4i-tool); box-sizing: border-box; }
 
 /* 島を歩く（全景の下のまん中。どの枠でも横のまん中）。左に雪の札の絵（靴。`GameLive` の `WalkArt`・`walk.webp`）、右に字。
    **引きでいちばん押してほしいボタンなので、ほかの丸（紙の色）と色で分ける**: 金の札（時計の金の側と同じ黄）に茶の縁。
@@ -531,7 +542,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 }
 
 /* 章の島の面の見出し（島の名前の札）。ロゴの箱に座る（1.6） */
-.gi-frame .gi-sign { left: 8px; top: calc(8px + env(safe-area-inset-top)); z-index: 3; max-width: 234px; }
+.gi-frame .gi-sign { left: 8px; top: calc(8px + env(safe-area-inset-top)); z-index: var(--z4i-sign); max-width: 234px; }
 /* 章の島の名前の札は、表紙の看板・今日の島と同じクリームの板（茶の縁・真下の厚み）。濃い灰の半透明の箱は
    クリームと木の画面の中でシステムの吹き出しに見えた（r2〜r4） */
 .gi-frame .gi-sign {
@@ -548,7 +559,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 /* ---- ジョイスティック（近景の左下）。**いつも同じ場所に見えていて、ここだけが指を取る** ---- */
 .gi-stick {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z4i-tool);
   left: calc(44px + env(safe-area-inset-left));
   bottom: var(--gi-low);
   display: grid;
@@ -598,14 +609,23 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 .gi-look,
 .gi-stick,
 .gm { transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s; }
+/* 島をながめる: 看板と「島を歩く」「ほかの島」は、島が引き始めたらすぐ薄く出し始める（置き場所が動かない物。待たせると、島が出そろったあとも
+   押せる物が何も無い画が続いた）。建物に付く札だけは、引き終わりに合わせて上の 0.25 秒を待つ（先に出すと、建物からずれて見える） */
+.gi-walk,
+.gi-atlas { transition: opacity 0.2s ease, visibility 0s linear 0s; }
 .gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),
 .gi-frame:not([data-view="near"]) :is(.gi-look, .gi-stick) {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.15s ease, visibility 0s linear 0.4s;
 }
+/* 島をながめるを押したら、スティックと「島をながめる」はその場で消す。枠が全画面から縮むので、薄くなるのを待つと、下のふちから測る
+   スティックが約120px 上へ飛んで残って見えた（2026-12-23） */
+.gi-frame:not([data-view="near"]) :is(.gi-look, .gi-stick) { transition: none; }
+/* 島を歩くも同じ。全景の札とボタンが、もう大きく映った町の上に残って見えた */
+.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas) { transition: none; }
 /* 章の島の名前の札は、ロゴと同じく近景で透明にする（h1 は読み上げの見出しに残す） */
-.gi-frame .gi-sign { transition: opacity 0.15s ease 0.25s; }
+.gi-frame .gi-sign { transition: opacity 0.2s ease; }
 .gi-frame[data-view="near"] .gi-sign { opacity: 0; transition: opacity 0.15s ease; }
 /* 決めるボタンと案内の帯は近景だけ（案内は全景では札の輪で出す。2.3）。
    財布と下の横帯のメニューは、包み D が時計のメニューへ移すまでの古い道具。全景の HUD は 1.6 の表の箱だけにする */
@@ -613,7 +633,7 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
 /* 住人と話しているあいだは、時計・ながめる・ジョイスティックを隠す（4.5） */
 .gi-frame[data-talk] :is(.gm, .gi-look, .gi-stick, .gi-zoom) { opacity: 0; visibility: hidden; transition: none; }
 /* 名所の布が落ちる見せ場（`scene.ts` の `stepShow`）のあいだは、名所だけを見せる（帯が先に次の手順を読ませていた。記録 #425） */
-.gi-frame:has(.gi-world[data-show]) :is(.gm, .gi-look, .gi-stick, .gi-zoom, .h4, .play-side, .play-band, .play-act, .play-auto, .st4-tip) {
+.gi-frame:has(.gi-world[data-show]) :is(.gm, .gi-look, .gi-stick, .gi-zoom, .h4, .play-side, .play-band, .play-act, .play-auto) {
   opacity: 0;
   visibility: hidden;
   transition: none;

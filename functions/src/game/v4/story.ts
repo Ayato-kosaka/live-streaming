@@ -16,7 +16,7 @@
  *     `level.ts` の `stepProgress`（`intro.seen`）で読む。`intro.done` は経験値が入ったかで、
  *     K-77 の並びの順と段の関所で遅れるので、物語の進みには使わない
  *   - `play:<行動>`: 趣味を1回やる（第8話から。VS-27）。その手順に来た**あとに**した行動を、ほかの部品の
- *     行動（`events`）から記録する（`noteStory`。`engine.ts` の `credit` が呼ぶ）。画面は送らない
+ *     行動（`did`）から記録する（`noteStory`。`engine.ts` の `credit` が呼ぶ）。画面は送らない
  *   - `choose`: 3つ目の趣味を選んだか（書類の `hobbies` を読むだけ。記録しない）
  *   - `talk:`・`go:`・`memory:`・`tap:`・`open:<画面>`: 画面が送ったら、いまの手順なら記録する
  *     （`tap:` の回数は画面が数え、サーバーは1度記録する。`open:` は画面を開いた）。
@@ -84,7 +84,8 @@ import {
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
 import {HOBBIES4, type Life4} from "./shape";
-import {foodCity4, type Where4} from "./shelf";
+import {allItemStories4, foodCity4, type Where4} from "./shelf";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 章の骨組み */
 
@@ -170,6 +171,9 @@ export const STORY: readonly Chapter4[] = [
   {id: "c8", kind: "main", stage: 5, after: ["c7"], need: "level", steps: [
     "talk:bird.c8", "go:tower", "play:photo", "talk:nextlevel.c8",
     "memory:c8", "talk:bird.c8end"]},
+  {id: "c9", kind: "main", stage: 5, after: ["c8"], need: "level", steps: [
+    "talk:takashi.c9", "play:dispatch", "talk:nextlevel.c9",
+    "memory:c9", "talk:takashi.c9end"]},
   /* ほったらかしパン（表4-1）: 手順を書いた中身の物語。第3話のあとレシピ屋に並び、買うと始まる（VS-20） */
   {id: "recipe:hottarakashi-bread", kind: "item", stage: 2, after: [],
     need: null, steps: ITEM_STEPS_BY_ID4["recipe:hottarakashi-bread"]},
@@ -594,7 +598,7 @@ function needMet(s: Life4, ch: Chapter4): boolean {
  * @return {boolean} 始まっていれば true
  */
 export function chapterOpen(s: Life4, ch: Chapter4): boolean {
-  if (ch.kind === "item") return startedItems4(s).includes(ch.id);
+  if (ch.kind === "item") return startedKnown4(s).includes(ch.id);
   const before = ch.after.length === 0 || ch.after.some((id) => {
     const a = chapterOf(id);
     return a !== null && chapterDone(s, a);
@@ -619,13 +623,31 @@ export function mainNow(s: Life4): Chapter4 | null {
   return null;
 }
 
+/** 品の表に在る中身の物語（1回だけ組む。章が渡す中身も入れる） */
+let KNOWN4: ReadonlySet<string> | null = null;
+
+/**
+ * 始めた中身の物語のうち、品の表に在るもの（表から消えた中身は、書類に残し、画面にも進みにも出さない。番号の字が
+ * そのまま「買ったもの」に出ていた）。
+ * @param {Life4} s 書類
+ * @return {string[]} 物語の id（始めた順）
+ */
+export function startedKnown4(s: Life4): string[] {
+  KNOWN4 ??= new Set([...allItemStories4(), ...STORY.map((ch) => ch.id)]);
+  const known = KNOWN4;
+  return startedItems4(s).filter((id) => {
+    const it = parseStory4(id);
+    return known.has(id) || (it !== null && chapterGiven4(it));
+  });
+}
+
 /**
  * 始めた中身の物語の章（始めた順。`story.items`）。
  * @param {Life4} s 書類
  * @return {Chapter4[]} 章
  */
 export function itemChapters(s: Life4): Chapter4[] {
-  return startedItems4(s).map(itemChapter)
+  return startedKnown4(s).map(itemChapter)
     .filter((ch): ch is Chapter4 => ch !== null);
 }
 
@@ -747,7 +769,7 @@ export function sealChapters(s: Life4, now: number): string[] {
  * **した行動を、物語の趣味の手順（`play:<行動>`）に数える**（VS-27）。始まっている章のいまの手順が、その行動の手順なら
  * 記録する。手順に来る前の行動は数えない（来たあとの1回をしてもらう）。1つの行動で進むのは、章ごとに1手順だけ。
  * @param {Life4} s 書類（書き換える）
- * @param {string} ev 行動（部品の `events`）
+ * @param {string} ev 行動の名前（部品が返す `did` の `ev`）
  * @param {number} now いま
  * @return {string[]} 進めた章
  */
@@ -798,7 +820,7 @@ export function takeStep(
   pick: string | undefined,
   island: string,
   now: number,
-): Stepped4 | {why: string} {
+): Stepped4 | {why: WhyOf4<"story.step">} {
   if (!isStepId(step)) return {why: "bad-request"};
   const ch = openChapters(s).find((x) => stepNow(s, x) === step);
   if (!ch) return {why: "not-now"};
@@ -928,7 +950,7 @@ export function markTip(
   s: Life4,
   name: string,
   now: number,
-): Tipped4 | {why: string} {
+): Tipped4 | {why: WhyOf4<"story.tip">} {
   if (!TIP_NAMES.includes(name)) return {why: "bad-request"};
   const key = tipKey(name);
   const at = timeOf(s, key);
@@ -1116,7 +1138,7 @@ export function storyView(s: Life4): StoryView4 {
     open,
     done: [...STORY.filter((ch) => ch.kind === "main"), ...itemChapters(s)]
       .filter((ch) => chapterDone(s, ch)).map((ch) => ch.id),
-    items: startedItems4(s),
+    items: startedKnown4(s),
     tips: tipsOf(s),
     chooseAt,
   };

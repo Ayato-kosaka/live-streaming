@@ -173,19 +173,19 @@
    "src": "/game/lo/facility/bus-terminal.webp",
    "w": 925,
    "h": 790,
-   "of": "781f07b40891"
+   "of": "59fa5fd35414"
   },
   "md": {
    "src": "/game/md/facility/bus-terminal.webp",
    "w": 1850,
    "h": 1580,
-   "of": "781f07b40891"
+   "of": "59fa5fd35414"
   },
   "xs": {
    "src": "/game/xs/facility/bus-terminal.webp",
    "w": 592,
    "h": 506,
-   "of": "781f07b40891"
+   "of": "59fa5fd35414"
   }
  },
  "cafe-block": {
@@ -1109,19 +1109,19 @@
    "src": "/game/lo/facility/discount-store.webp",
    "w": 1336,
    "h": 704,
-   "of": "ae4070f2fd6c"
+   "of": "93d66e66486a"
   },
   "md": {
    "src": "/game/md/facility/discount-store.webp",
    "w": 2672,
    "h": 1408,
-   "of": "ae4070f2fd6c"
+   "of": "93d66e66486a"
   },
   "xs": {
    "src": "/game/xs/facility/discount-store.webp",
    "w": 855,
    "h": 451,
-   "of": "ae4070f2fd6c"
+   "of": "93d66e66486a"
   }
  },
  "drip-coffee:before": {
@@ -1882,33 +1882,21 @@
  },
  "gather-mill-idle": {
   "src": "/game/prop/gather-mill-idle.webp",
-  "w": 875,
-  "h": 846,
+  "w": 580,
+  "h": 392,
   "anchor": [
-   0.486,
-   0.967
-  ],
-  "md": {
-   "src": "/game/md/prop/gather-mill-idle.webp",
-   "w": 322,
-   "h": 311,
-   "of": "cac017087097"
-  }
+   0.5,
+   0.923
+  ]
  },
  "gather-mill-ripe": {
   "src": "/game/prop/gather-mill-ripe.webp",
-  "w": 876,
-  "h": 844,
+  "w": 580,
+  "h": 392,
   "anchor": [
-   0.486,
-   0.969
-  ],
-  "md": {
-   "src": "/game/md/prop/gather-mill-ripe.webp",
-   "w": 322,
-   "h": 310,
-   "of": "adaa0c2c8a50"
-  }
+   0.5,
+   0.923
+  ]
  },
  "gather-olive-idle": {
   "src": "/game/prop/gather-olive-idle.webp",
@@ -3498,6 +3486,33 @@
    0.975
   ]
  },
+ "parked-van-a": {
+  "src": "/game/prop/parked-van-a.webp",
+  "w": 480,
+  "h": 338,
+  "anchor": [
+   0.484,
+   0.974
+  ]
+ },
+ "parked-van-b": {
+  "src": "/game/prop/parked-van-b.webp",
+  "w": 480,
+  "h": 338,
+  "anchor": [
+   0.484,
+   0.974
+  ]
+ },
+ "parked-van-c": {
+  "src": "/game/prop/parked-van-c.webp",
+  "w": 480,
+  "h": 338,
+  "anchor": [
+   0.484,
+   0.974
+  ]
+ },
  "paving-1": {
   "src": "/game/prop/paving-1.webp",
   "w": 665,
@@ -5029,6 +5044,15 @@
   "anchor": [
    0.492,
    0.958
+  ]
+ },
+ "tree-fir-plain": {
+  "src": "/game/prop/tree-fir-plain.webp",
+  "w": 566,
+  "h": 784,
+  "anchor": [
+   0.504,
+   0.957
   ]
  },
  "tree-fir-snow": {

@@ -1587,6 +1587,7 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `ask` | 5 | 非公開の付箋（応援所の問い合わせ。#1480） |
 | `askall` | 100 | 非公開の付箋の、**島ぜんぶ**の枠（書類IDの最後は `island`） |
 | `step-<段>` | 1 | 応援所の道のりの「この端末はきょうこの段を数えた」の印。**`day` は日本時間**（ほかの行は UTC）。印と数は同じ取引で書く |
+| `flow-<出来事>-<来かた>` | 1 | 島に着いた・YouTube へ出たの「この端末はきょう数えた」の印（#1262・決定の記録 0125）。**`day` は日本時間。書類IDの最後は端末IDではなくハッシュ**（`functions/src/flow.ts` の `markOf`）**。着いた面の道は入れない。きのうより前のものは毎晩消す**（`python/island_daily_stats.py` の `sweep_flow_marks`） |
 | `game-me` | 1500 | 島のくらしを読む（`GET /game/me`。1人ずつ、uid で数える） |
 | `game-act` | 800 | 島のくらしの1操作（`POST /game/act`）。**形の違う要求は数えない** |
 | `game-market` | 300 | 市場の1操作（`POST /game/market`）。形の違う要求は数えない |
@@ -1605,6 +1606,12 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 数え始めた 2026-11-29 から配った日までの数には、試しの回が入ったまま）。
 読むのは毎晩の島の集計（`python/island_daily_stats.py`。きのうの1行をログに出す）。ブラウザからは読めない
 （`firestore.rules` は名指ししていない。最後の囲いの deny に落ちる）。退避は取る（`python/backup/plan.py`）。
+
+**`islandFlow/{YYYY-MM-DD}`** — その日（日本時間）に島に着いた人と、YouTube へ出た人の**人数**（2026-12-24・#1262・決定の記録 0125）。
+`{ day, updatedAt, land: { <来かた>: { <着いた面の道>: 人数 } }, out: { 同じ形 } }`。来かたは `functions/src/flow.ts` の `FLOW_SOURCES`、
+道は本番の索引に在る面だけ。**`out` も着いた面に付く**（押した面ではない）ので、`out ÷ land` がそのまま率になる。**誰が来たかは持たない。**
+欄が無いのは 0人、書類が無いのは「数え始める前」か「1人も来なかった・口が止まっていた」。書くのは `POST /flow` だけ、
+読むのは毎晩の島の集計と週の検索の表（どちらも `python/island_flow.py` を通す）。ブラウザからは読めない・書けない（最後の囲いの deny）。退避は取る
 
 **`islandPolls/{id}` / `islandPollVotes/{pollId_uid|cid}`** — おたずねとわかれ道
 
@@ -1853,8 +1860,18 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `first` | number または null（島で最初に料理か冒険を受け取ったと分かったまとめの時刻。**一度書いたら動かさない**。予定地は絵のあるものを見た日の順に、ここから待ちのあいだ1日1軒、建設中が3軒未満のときに置く（`nextPlot`）。`docs/island-game.md` G-35） |
 | `rolledAt` | number（まとめた時刻。1分に1回まで） |
 
+Ver.4 の島（`v: 4`）は、`cooks`・`errands`・`harvests` の代わりに次の欄を持つ（欄の意味は `docs/island-game-v4-migration.md` 表1-6）。
+
+| 項目（Ver.4） | 型 |
+| --- | --- |
+| `counts` | map（数えの種類6つ → 回数。数え札の合計の写し） |
+| `works` | map（建設中の名所 → `{n, need}`。点と建つ量の整数。最大4軒。`need` は置いたときに決め、動かすのは人が減って残りを軽くするときだけ。V-F01-4） |
+| `crowd` | map（計画 → 量を最後に決めた・軽くしたときの人数。無ければ `people`。同じ減り方で二度軽くしないための控え。施設の `people` は、このとき一緒に小さくする） |
+| `seen` | map（数え札の `plays` の鍵 → 名所に入れ終えた回数）。数え札との差だけを次のまとめで入れる。**消すと、まだ入れていない分が名所に入らない**ので、`works` と組で戻す。無い書類は、最初のまとめで建設中の名所を `works` に写す |
+
 **`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}, errands: {長さ: 回数}, harvests: {作物: 個数}}` を受け取り・収穫の取引が `increment` で足し、同じ書き込みで `active: {uid: 時刻}`（遊んだ人。人数を数えるだけで、島の開きには写さない）を書く
-（書類1枚に集まらないよう `SHARD_COUNT` 枚に散らす）。
+（書類1枚に集まらないよう `SHARD_COUNT` 枚に散らす）。Ver.4 は `{counts: {種類: 回数}, plays: {種類:対象: 回数}, active}` を、遊びの取引が読み直して足す
+（`plays` は名所の進みの元。人を指す字は持たない）。
 
 **`gameListings/{id}`** — 市場の出品
 

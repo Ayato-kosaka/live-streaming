@@ -33,7 +33,7 @@ export type CookRecipe = {
 };
 
 /** 合図1つの判定。`t` は押した調理の時計の時刻（押していなければ null） */
-export type CookMark = { g: Grade; t: number | null; by: "tap" | "late" | "leave" };
+export type CookMark = { g: Grade; t: number | null; by: "tap" | "late" };
 
 export type CookResult = { failed: boolean; hit: number; miss: number; star: number | null };
 
@@ -197,16 +197,14 @@ export function cookTap(run: CookRun, t: number, wall: number): CookRun {
 }
 
 /**
- * **島を離れた（V-X08-4）。** 出ていて判定の済んでいない合図は、その時点までの入力で判定する（押していないので逃した）。
- * まだ出ていない合図は残し、戻ってから出す
+ * **島を離れた（V-X08-4）。** 出ていて押していない合図は引っ込め、手前（COOK_HOLD_MS）まで戻す。まだ出ていない合図も残り、
+ * どちらも戻ってから出る（離れただけで焦がさない）
  */
 export function cookLeave(run: CookRun, wall: number): CookRun {
   if (run.result) return run;
   const i = liveSignal(run);
   if (i < 0) return { ...run, seenAt: wall };
-  const marks = run.marks.slice();
-  marks[i] = { g: "miss", t: null, by: "leave" };
-  return settle({ ...run, marks, seenAt: wall }, wall);
+  return { ...run, shown: i, elapsed: Math.max(i ? run.at[i - 1] : 0, run.at[i] - COOK_HOLD_MS), seenAt: wall };
 }
 
 /**

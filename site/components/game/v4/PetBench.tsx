@@ -15,7 +15,7 @@
  */
 
 import { useState } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { dishName4 } from "./screens/place/look4";
 import { gameSize } from "../art";
 import { PET_ASK } from "../words";
 import type { Api4, Body4, Res4, View4 } from "./api4";
@@ -74,7 +74,6 @@ const WHY: Record<string, string> = {
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
 };
 
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 const petSrc = (art: string | null) => (art ? (gameSize(art)?.src ?? "") : "");
 
 /** 世話のあとの1行（入ったなかよし度・経験値と、覚えた芸） */
@@ -191,7 +190,7 @@ export default function PetBench({ v, busy, setBusy, api, setView }: Props) {
                         onChange={(e) => setDish({ ...dish, [one.id]: e.target.value })}>
                         {p.dishes.map((d) => (
                           <option key={d.key} value={d.key}>
-                            {dishName(d.dish)} {"★".repeat(d.star)} ×{d.n}
+                            {dishName4(d.dish)} {"★".repeat(d.star)} ×{d.n}
                           </option>
                         ))}
                       </select>
@@ -238,7 +237,7 @@ export default function PetBench({ v, busy, setBusy, api, setView }: Props) {
               </button>
             )}
             {ask?.id === s.id && p.price !== null ? (
-              <div className="pt4-ask" role="dialog" aria-label={PET_ASK.q(s.name)}>
+              <div className="pt4-ask" role="group" aria-label={PET_ASK.q(s.name)}>
                 <p><b>{PET_ASK.q(s.name)}</b>（コイン {p.price}）</p>
                 <p className="lv4-sub">{PET_ASK.note}</p>
                 <div className="pt4-row">

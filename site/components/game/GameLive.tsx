@@ -38,7 +38,7 @@ import { GAME_PAUSED } from "@/content/game";
 import { useAuth, useOwner } from "@/lib/auth";
 import { hrefOf } from "@/content/kinds";
 import { UI } from "@/content/voice";
-import { doorBack, holdBack, replaceUrl, rootBack } from "./backStack";
+import { doorBack, doorHome, holdBack, replaceUrl, rootBack } from "./backStack";
 import { pausedFor } from "./pause";
 import { holdFrames } from "./hold";
 import { mayPrebuild, resumeWalk } from "./begin";
@@ -46,6 +46,7 @@ import { takeEarlyWalk } from "./early";
 import { checkStale, renew } from "@/lib/fresh";
 import Fallen from "@/components/fresh/Fallen";
 import Guard from "./v4/Guard";
+import { openSound } from "./v4/sound/tap";
 import { usePress4 } from "./v4/ui/press4";
 import Ride from "./v4/arrive/Ride";
 import { useRide } from "./v4/arrive/useRide";
@@ -53,6 +54,7 @@ import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
 import type { Mode } from "./scene";
+import { shutOthers } from "./v4/ui/inert4";
 
 /* 歩く画面の束（取りにいって落ちたときの取り直しは、サイトの全部の束と同じ `@/lib/fresh` の `steadyAll`）。分かれ道（`PlayPick.tsx`）が、いまの版の遊ぶ層と Ver.4 の島のどちらかを描く（切り替えの目印1つで決まる） */
 const PlayLayer = dynamic(() => import("./PlayPick"), { ssr: false });
@@ -445,6 +447,8 @@ export default function GameLive({
   const focusNext = useRef<"surface" | "walk" | null>(null);
   /** 島をながめる。歩きながら、もう片方の指でも押せる（VU-90） */
   const lookPress = usePress4(() => {
+    /* 物語の札・会話が出ているあいだは、島を離れない */
+    if (document.querySelector(".st4-isle")) return;
     focusNext.current = "walk";
     setWant("far");
   });
@@ -505,7 +509,8 @@ export default function GameLive({
       setWant("near");
       return;
     }
-    const at = doorBack();
+    /* 端末の戻るで扉の段へ帰ってきたか、扉から出たあと、ページの「島にもどる」・看板の島の印で帰ってきた */
+    const at = doorBack() ?? doorHome();
     if (at) {
       setWoke(true);
       setPendingAt(at);
@@ -522,7 +527,7 @@ export default function GameLive({
     setWoke(true);
     focusNext.current = "surface";
     setWant("near");
-  }, [open]);
+  }, [open, paused]);
 
   /* 束が届く前に押されていたら、いま押されたのと同じに島へ降りる（`early.ts`） */
   useEffect(() => {
@@ -596,7 +601,7 @@ export default function GameLive({
       stop?.();
     };
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
-  }, [island, wake, open]);
+  }, [island, wake, open, paused]);
 
   /* 枠の中が送られたら 0 に戻す（`overflow: clip` を持たない端末。`gameisle.css` の `.gi-frame`） */
   useEffect(() => {
@@ -754,7 +759,10 @@ export default function GameLive({
     };
     document.addEventListener("gesturestart", no, { passive: false });
     document.addEventListener("touchmove", two, { passive: false });
+    /* 枠の外の表紙（見出しの帯・下の章）は隠れている。Tab と読み上げが、見えないリンクへ抜けない */
+    const open = frame.current ? shutOthers(frame.current) : null;
     return () => {
+      open?.();
       de.classList.remove("gi-lock");
       document.removeEventListener("gesturestart", no);
       document.removeEventListener("touchmove", two);
@@ -796,7 +804,7 @@ export default function GameLive({
       if (cic) cic(idle);
       else window.clearTimeout(idle);
     };
-  }, [wake, open]);
+  }, [wake, open, paused]);
 
   /*
    * 押す面。触れたら描き手を呼ぶ。引きで遊びの場所を押しても降りない（ワープを置かない。G-128・G-129）。
@@ -884,6 +892,8 @@ export default function GameLive({
           holdFrames(250);
           /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
           if (busy) return;
+          /* 音は、人が押した操作の中でしか開けられない */
+          openSound();
           focusNext.current = "surface";
           /* 先に押した所より、いま頼んだ「島を歩く」。表紙で押した建物の板やページが、島に着いてから開かない */
           setFirstTap(null);
@@ -981,7 +991,7 @@ export default function GameLive({
       </div>
 
       {/* 島の連なり（ほかの島）へ。島の移動は全景だけ */}
-      <Link className="gi-atlas" href="/island" prefetch={false} aria-label={UI.atlas}>
+      <Link className="gi-atlas" href="/island" prefetch={false} aria-label={`${UI.atlasCap}（${UI.atlas}）`}>
         <span className="gi-atlas-btn">
           <AtlasArt />
         </span>

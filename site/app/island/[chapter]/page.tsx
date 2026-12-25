@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { fitTitle, lead, span } from "@/lib/seoText";
-import { countryNameBySlug } from "@/content/countries";
 import { CHAPTER_STATS } from "@/content/chapterStats";
 import Link from "next/link";
 
@@ -19,7 +18,7 @@ import { chapterIsle, type Neighbour } from "@/components/isle/spec";
 import { chapterHref, ISLE_CHAPTERS } from "@/components/chain/route";
 import { ISLAND_PATH, chapterNeighbours, type Chapter } from "@/content/chapters";
 import { crumbsOf } from "@/lib/pages";
-import { chapterCountrySlugs } from "@/content/stayChapters";
+import { chapterCountries } from "@/content/walked";
 import NordicTrip from "./nordic";
 
 /**
@@ -77,13 +76,13 @@ export async function generateMetadata({
     title: c.from
       ? fitTitle(
           `${c.name}の旅と配信（${span(c.from, c.to || undefined)}）`,
-          `${c.name}の旅と配信（${span(c.from, c.to || undefined)}、${chapterCountrySlugs(c).length}カ国）`,
+          `${c.name}の旅と配信（${span(c.from, c.to || undefined)}、${chapterCountries(c).length}カ国）`,
           `${c.name}の旅と配信`,
         )
       : c.name,
     description: c.from
       ? lead(
-          `${span(c.from, c.to || undefined)}、${chapterCountrySlugs(c).map((s) => countryNameBySlug(s)?.name ?? s).join("・")}をまわった${c.name}の記録。`,
+          `${span(c.from, c.to || undefined)}、${chapterCountries(c).map((k) => k.name).join("・")}をまわった${c.name}の記録。`,
           /* 島の一言は句点で終わらないことがある（表紙の札の字）。後ろに文を足すので、ここで閉じる */
           /[。！？]$/.test(c.note) ? c.note : `${c.note}。`,
           CHAPTER_STATS[c.slug] ? `この島で配信した${CHAPTER_STATS[c.slug].streams}本に、来てくれた人は${CHAPTER_STATS[c.slug].people.toLocaleString()}人。` : "",

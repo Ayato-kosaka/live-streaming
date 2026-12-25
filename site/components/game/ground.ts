@@ -1456,19 +1456,21 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     yield 1422;
     if (!h) continue;
     const sw = Math.min(46, h.footprint.w * 0.34);
+    /* 絵の扉の前（`stand` の x。Ver.4 の島の絵は扉がまん中に無い建物がある。前は建物のまん中に敷き、扉の無い壁の前にマットが在った） */
+    const dx = doorMatX(def, h);
     const box = ebox(h.x, h.y + 8, h.footprint.w / 2 + 30, 26);
     if (outside(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, box.h / 2)) continue;
     {
       const c = ctx;
       c.globalAlpha = 0.35;
-      rrect(c, h.x - sw / 2 + 1, h.y - 1 + 3, sw, 9, 3, "#6d6a78");
+      rrect(c, dx - sw / 2 + 1, h.y - 1 + 3, sw, 9, 3, "#6d6a78");
       c.globalAlpha = 1;
-      rrect(c, h.x - sw / 2, h.y - 2, sw, 9, 3, "#d4cfc5");
-      rrect(c, h.x - sw / 2 + 1.5, h.y - 2, sw - 3, 3.5, 2, "#ebe7df");
-      rrect(c, h.x - 13, h.y + 9, 26, 9, 2.5, "#9c4a3a");
-      rrect(c, h.x - 11, h.y + 10.6, 22, 5.8, 2, "#c4694f");
+      rrect(c, dx - sw / 2, h.y - 2, sw, 9, 3, "#d4cfc5");
+      rrect(c, dx - sw / 2 + 1.5, h.y - 2, sw - 3, 3.5, 2, "#ebe7df");
+      rrect(c, dx - 13, h.y + 9, 26, 9, 2.5, "#9c4a3a");
+      rrect(c, dx - 11, h.y + 10.6, 22, 5.8, 2, "#c4694f");
       c.globalAlpha = 0.6;
-      for (const o of [-6, 0, 6]) rrect(c, h.x + o - 1, h.y + 10.6, 2, 5.8, 1, "#e8b58f");
+      for (const o of [-6, 0, 6]) rrect(c, dx + o - 1, h.y + 10.6, 2, 5.8, 1, "#e8b58f");
       c.globalAlpha = 1;
     }
     soft(ctx, 3, box, (c) => {
@@ -2331,6 +2333,12 @@ function crossAt(a: XY, b: XY, c: XY, d: XY): XY | null {
   return t >= -0.02 && t <= 1.02 && u >= -0.02 && u <= 1.02 ? [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])] : null;
 }
 
+/** 2本の道の端どうしが付いた所か（曲がり角の続き。交わりではないので横断歩道を描かない） */
+function jointed(p: { pts: readonly XY[] }, q: { pts: readonly XY[] }, c: XY): boolean {
+  const atEnd = (r: readonly XY[]) => [r[0], r[r.length - 1]].some(([x, y]) => Math.hypot(x - c[0], y - c[1]) < 8);
+  return atEnd(p.pts) && atEnd(q.pts);
+}
+
 /** 横断歩道（交わりから外へ d の所に、車道の幅いっぱいの白い縞） */
 function zebra(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number, road: number) {
   const nx = -dy;
@@ -2500,9 +2508,6 @@ function gravelDots(ctx: CanvasRenderingContext2D, r: () => number, inside: (x: 
   }
 }
 
-/** 車の色（駐車場。冬の街の落ち着いた色。白い屋根の雪） */
-const CAR_C = ["#b5473f", "#3f6a8c", "#d8c9a6", "#5b6b4c", "#8a8f99", "#c77a3a", "#2f3d52"];
-
 /** 角の丸い四角の道（塗る前に呼ぶ） */
 function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, rad: number) {
   const r = Math.min(rad, w / 2, h / 2);
@@ -2525,24 +2530,24 @@ function hedge(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number) {
   stroke(ctx, pts.map(([x, y]) => [x, y - w * 0.22] as XY), w * 0.55, "#f6f8fc");
 }
 
-/** 上から見た車1台（3/4 の見下ろし。屋根に雪）。足元のまん中 x・y、向き（縦に止める） */
-function car(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
-  const w = 22;
-  const h = 34;
-  ellipse(ctx, x + 2, y + 3, w * 0.62, h * 0.55, "rgba(40, 48, 66, 0.25)");
-  roundRectPath(ctx, x - w / 2, y - h / 2, w, h, 6);
-  ctx.fillStyle = color;
-  ctx.fill();
-  /* 前と後ろの窓 */
-  roundRectPath(ctx, x - w / 2 + 3, y - h / 2 + 5, w - 6, 6, 2);
-  ctx.fillStyle = "#33405a";
-  ctx.fill();
-  roundRectPath(ctx, x - w / 2 + 3, y + h / 2 - 10, w - 6, 5, 2);
-  ctx.fill();
-  /* 屋根の雪 */
-  roundRectPath(ctx, x - w / 2 + 3, y - h / 2 + 12, w - 6, h - 24, 4);
-  ctx.fillStyle = "#f7f9fd";
-  ctx.fill();
+/** 戸口の段とマットのまん中の x（絵の扉の前＝立つ所の x。前の島の家は扉がまん中） */
+export const doorMatX = (def: Pick<Geo["def"], "townRules">, h: { x: number; stand: XY }): number => (def.townRules ? h.stand[0] : h.x);
+
+/** 駐車場の枠1つの幅と奥行き（単位）。止まっているワゴン（横から見た絵。`art.ts` の `parked-van-*`）が1台入る */
+const STALL_W = 124;
+const STALL_D = 50;
+/** 駐車場に止まっているワゴンの絵（3色。屋根に雪） */
+const VANS = ["parked-van-a", "parked-van-b", "parked-van-c"];
+/**
+ * 駐車場の枠（`paintLots` の白い線と、`lotProps` の止まっている車が同じ決まりで引く）
+ * @param q 区画の矩形（`lotRect`）
+ * @return 枠の左の x と奥の y
+ */
+export function lotStalls(q: { x0: number; y0: number; x1: number; y1: number }): { x: number; y: number }[] {
+  const k = Math.max(1, Math.floor((q.x1 - q.x0 - 40) / STALL_W));
+  const sx = q.x0 + (q.x1 - q.x0 - k * STALL_W) / 2;
+  const rows = q.y1 - q.y0 > 150 ? [q.y0 + 10, q.y1 - 14 - STALL_D] : [q.y0 + 10];
+  return rows.flatMap((y) => Array.from({ length: k }, (_, i) => ({ x: sx + i * STALL_W, y })));
 }
 
 /**
@@ -2574,7 +2579,7 @@ export function lotRect(site: { x: number; y: number; w: number; d: number }, st
 /**
  * 空き区画の木・ベンチ・街灯（`paintLots` の地面の上に立つ絵）。島の定義の飾りには入れない: 予定地の足元に立つので、
  * 名所が置かれたら描き手が消す（`scene.ts` の `lotDecor`）。飾りの決まり（足元が建物・予定地の足元に乗らない。
- * `tools/sprites/gamedef.mjs`）は、残り続ける飾りのためのもの。当たりも持たない（置かれたあとに通れない円を残さない）
+ * `tools/sprites/gamedef.mjs`）は、残り続ける飾りのためのもの。当たりは `lotBlocks`（名所が置かれたら外す）
  * @param def 島の定義（道と名所の予定地）
  * @return 予定地ごとの絵と足元
  */
@@ -2592,8 +2597,8 @@ export function lotProps(def: Pick<Geo["def"], "paths" | "plotSites">): { site: 
     if (kind === "park") {
       const cy = y0 + (y1 - y0) * 0.46;
       at("tree-fir-snow", x0 + 30, y0 + 34);
-      at("tree-plum", x1 - 30, y0 + 36, true);
-      at("tree-plum", x0 + 34, y1 - 14);
+      at("tree-berry-snow", x1 - 30, y0 + 36, true);
+      at("tree-berry-snow", x0 + 34, y1 - 14);
       at("tree-fir-snow", x1 - 32, y1 - 12, true);
       at("bench-snow", cx - 78, cy + 12);
       at("bench-snow", cx + 78, cy + 12, true);
@@ -2601,12 +2606,63 @@ export function lotProps(def: Pick<Geo["def"], "paths" | "plotSites">): { site: 
     } else if (kind === "parking") {
       at("lamp-gas-snow", x0 + 10, y1 - 6);
       at("lamp-gas-snow", x1 - 10, y1 - 6);
+      /* 止まっている車。枠を1つおきに空け、色を順に替える */
+      lotStalls({ x0, y0, x1, y1 }).forEach((s, i) => {
+        if (i % 2 === 0) at(VANS[(i / 2) % VANS.length], s.x + STALL_W / 2, s.y + STALL_D - 6, (i / 2) % 2 === 1);
+      });
     } else {
-      at("tree-plum", x0 + 22, y0 + 26);
-      at("flower-box", x1 - 30, y0 + 30, true);
+      at("tree-berry-snow", x0 + 22, y0 + 26);
     }
   }
   return out;
+}
+
+/** 空き区画の立ち物の、足元の当たりの半径（単位）。車は横に長いので、当たりは `lotBlocks` が3つの円に分ける */
+const LOT_R: Readonly<Record<string, number>> = { "bench-snow": 16, "lamp-gas-snow": 8, "tree-berry-snow": 14 };
+/**
+ * **空き区画の、通れない所**（木・ベンチ・街灯・止まっている車・植え込み・花壇・菜園の畝）。前は空き区画の物に当たりが無く、
+ * 畝と植え込みの上を歩けた（第3周）。名所が置かれたら描き手が外す（`scene.ts` の `lotObs`。飾りを消すのと同じ所）
+ * @param def 島の定義（道と名所の予定地）
+ * @return 予定地ごとの円
+ */
+export function lotBlocks(def: Pick<Geo["def"], "paths" | "plotSites">): { site: string; x: number; y: number; r: number }[] {
+  const out: { site: string; x: number; y: number; r: number }[] = [];
+  const kinds = lotKinds(def);
+  for (const o of lotProps(def)) {
+    if (VANS.includes(o.art)) for (const dx of [-36, 0, 36]) out.push({ site: o.site, x: o.x + dx, y: o.y - 10, r: 18 });
+    else out.push({ site: o.site, x: o.x, y: o.y, r: LOT_R[o.art] ?? 18 });
+  }
+  for (const site of def.plotSites) {
+    const kind = kinds.get(site.id);
+    if (!kind || kind === "parking") continue;
+    const st = def.paths.find((p) => p.id === site.street);
+    const edge = st && st.pts.length ? Math.min(...st.pts.map((q) => q[1])) - st.w / 2 : null;
+    const { x0, y0, x1, y1 } = lotRect(site, edge);
+    /** 帯（幅 `2r`）を、すき間の無い円の並びにする */
+    const band = (ax: number, ay: number, bx: number, by: number, r: number) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, (by - ay) * 2) / (r * 1.7)));
+      for (let i = 0; i <= n; i++) out.push({ site: site.id, x: ax + ((bx - ax) * i) / n, y: ay + ((by - ay) * i) / n, r });
+    };
+    if (kind === "garden") {
+      for (const b of lotBeds({ x0, y0, x1, y1 })) band(b.x + b.h / 2, b.y + b.h / 2, b.x + b.w - b.h / 2, b.y + b.h / 2, b.h / 2);
+    } else {
+      const cy = y0 + (y1 - y0) * 0.46;
+      const fr = Math.min(58, (y1 - y0) * 0.32) * 0.45;
+      band((x0 + x1) / 2 - fr * 0.4, cy, (x0 + x1) / 2 + fr * 0.4, cy, fr * 0.7);
+      band(x0 + 14, y0 + 12, x1 - 14, y0 + 12, 9);
+      band(x0 + 12, y0 + 18, x0 + 12, y1 - 18, 9);
+      band(x1 - 12, y0 + 18, x1 - 12, y1 - 18, 9);
+    }
+  }
+  return out;
+}
+
+/** 中庭の菜園の畝の矩形（`paintLots` の土と、`lotBlocks` の当たりが同じ決まりで引く） */
+function lotBeds(q: { x0: number; y0: number; x1: number; y1: number }): { x: number; y: number; w: number; h: number }[] {
+  const h = q.y1 - q.y0;
+  const n = Math.max(1, Math.min(3, Math.floor((h - 24) / 30)));
+  const w = Math.min(q.x1 - q.x0 - 40, 260);
+  return Array.from({ length: n }, (_, i) => ({ x: (q.x0 + q.x1) / 2 - w / 2, y: q.y0 + 16 + i * ((h - 34) / n), w, h: Math.min(20, (h - 34) / n - 6) }));
 }
 
 /**
@@ -2645,11 +2701,7 @@ function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       roundRectPath(ctx, x0 + 5, y0 + 5, w - 10, h - 16, 9);
       ctx.fillStyle = "#f3f5fa";
       ctx.fill();
-      const beds = Math.max(1, Math.min(3, Math.floor((h - 24) / 30)));
-      const bw = Math.min(w - 40, 260);
-      for (let i = 0; i < beds; i++) {
-        const by = y0 + 16 + i * ((h - 34) / beds);
-        const bh = Math.min(20, (h - 34) / beds - 6);
+      for (const { y: by, w: bw, h: bh } of lotBeds({ x0, y0, x1, y1 })) {
         roundRectPath(ctx, cx - bw / 2, by, bw, bh, 5);
         ctx.fillStyle = "#bb9b7a";
         ctx.fill();
@@ -2680,23 +2732,17 @@ function paintLots(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       roundRectPath(ctx, x0 + 5, y0 + 5, w - 10, h - 10, 8);
       ctx.fillStyle = TOWN_C.asphalt;
       ctx.fill();
-      const rows = h > 150 ? 2 : 1;
-      const stallW = 34;
-      const rowH = 46;
+      /* 枠の線（奥と両わき。車は描き手が絵で立てる。`lotProps`。前は上から見た平らな図形の車を地面に塗っていて、車に見えなかった） */
       ctx.strokeStyle = TOWN_C.mark;
       ctx.lineWidth = 2;
-      const k = Math.floor((w - 24) / stallW);
-      const sx = x0 + (w - k * stallW) / 2;
-      for (let row = 0; row < rows; row++) {
-        const ry = row === 0 ? y0 + 10 : y1 - 10 - rowH;
-        ctx.beginPath();
-        for (let i = 0; i <= k; i++) {
-          ctx.moveTo(sx + i * stallW, ry);
-          ctx.lineTo(sx + i * stallW, ry + rowH);
-        }
-        ctx.stroke();
-        for (let i = 0; i < k; i++) if (r() < 0.45) car(ctx, sx + i * stallW + stallW / 2, ry + rowH / 2 + 2, CAR_C[Math.floor(r() * CAR_C.length)]);
+      ctx.beginPath();
+      for (const s of lotStalls({ x0, y0, x1, y1 })) {
+        ctx.moveTo(s.x, s.y + STALL_D);
+        ctx.lineTo(s.x, s.y);
+        ctx.lineTo(s.x + STALL_W, s.y);
+        ctx.lineTo(s.x + STALL_W, s.y + STALL_D);
       }
+      ctx.stroke();
       /* 隅に寄せた雪の山 */
       for (const [ex, ey] of [[x0 + 14, y1 - 12], [x1 - 14, y0 + 14]] as XY[]) {
         ellipse(ctx, ex + 2, ey + 3, 20, 9, C.snowShadow);
@@ -2979,7 +3025,7 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       for (let i = 1; i < p.pts.length; i++) {
         for (let j = 1; j < q.pts.length; j++) {
           const c = crossAt(p.pts[i - 1], p.pts[i], q.pts[j - 1], q.pts[j]);
-          if (!c) continue;
+          if (!c || jointed(p, q, c)) continue;
           cuts.push(c);
           reach = Math.max(reach, q.w / 2 + 6 + 14 + 16);
         }
@@ -3004,7 +3050,7 @@ function paintTown(ctx: CanvasRenderingContext2D, def: Geo["def"]) {
       for (let i = 1; i < p.pts.length; i++) {
         for (let j = 1; j < q.pts.length; j++) {
           const c = crossAt(p.pts[i - 1], p.pts[i], q.pts[j - 1], q.pts[j]);
-          if (!c || !hits(ebox(c[0], c[1], p.w, p.w))) continue;
+          if (!c || jointed(p, q, c) || !hits(ebox(c[0], c[1], p.w, p.w))) continue;
           const [ax, ay] = p.pts[i - 1];
           const [bx, by] = p.pts[i];
           const len = Math.hypot(bx - ax, by - ay) || 1;

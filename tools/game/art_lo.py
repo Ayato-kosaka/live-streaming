@@ -63,8 +63,6 @@ PROPS = {
     "/game/prop/xmas-tree-plaza.webp": 5.9,
     "/game/prop/gather-olive-ripe.webp": 9.1,
     "/game/prop/gather-olive-idle.webp": 9.1,
-    "/game/prop/gather-mill-idle.webp": 13.6,
-    "/game/prop/gather-mill-ripe.webp": 13.6,
     "/game/stove/stove-1-open.webp": 10.0,
     "/game/stove/stove-1-closed.webp": 10.1,
     "/game/facility/errand-post.webp": 9.5,

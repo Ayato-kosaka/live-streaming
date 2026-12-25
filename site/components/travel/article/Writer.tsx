@@ -15,7 +15,8 @@ import "./writer.css";
  * 構造化データの書き手は変えない（島が author・あやとが founder。`lib/jsonld.tsx` の `articleLd`。#1287）
  *
  * - `by`: 誰が・何からまとめたかの1行。既定は記事の「あやとの配信から」。行く前に調べて書いたガイドは出どころから
- * - `went`: 行った街なら、街の名前と行った最初の日（配信の facts から焼いた「行った」の日のうち、いちばん早い日）
+ * - `went`: 行った街なら、街の名前と行った最初の日（配信の facts から焼いた「行った」の日のうち、いちばん早い日）。
+ *   **「〜」を付けない**——終わりの日を出さない「◯日〜」は、街を出たあとも居続けているように読める（2026-12-24）
  */
 export default function Writer({
   by = "あやとの配信から、あやと島案内鳥がまとめています。",
@@ -36,7 +37,7 @@ export default function Writer({
         <p className="ta-writer-sub">旅して、食べて、グルメアプリを作る、夜の居場所</p>
         {went && (
           <p className="ta-writer-went">
-            {went.city}は、あやとが<time dateTime={went.from}>{jpDate(went.from)}</time>〜に行った街
+            {went.city}は、あやとが<time dateTime={went.from}>{jpDate(went.from)}</time>に行った街
           </p>
         )}
         <p className="ta-writer-by">{by}</p>

@@ -9,6 +9,7 @@ import type { LegendBook } from "./types";
 export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
 {
  "slug": "india-street-food",
+ "published": "2026-11-29",
  "updated": "2026-12-07",
  "meta": {
   "title": "インド屋台飯100食、食べるまで出られません【インド・スリランカ2027】",
@@ -5585,6 +5586,6 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    ]
   }
  ],
- "hash": "3926ca377ef1"
+ "hash": "c80028c2957a"
 }
 /* ここまで */;

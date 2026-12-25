@@ -21,6 +21,13 @@ export const TIP_NAME = "ちゅ～る";
 /** 面の名前（題・頭の札・道しるべ・特商法とプライバシーポリシーの呼び方） */
 export const TIP_PLACE = "あやと配信の応援所";
 
+/**
+ * 応援所が何をする所か（折ってよい塊ごと）。**面の頭（`app/tip/page.tsx`）と、そこへ入る札が同じ字を引く**
+ * （同じものを2通りに言わない。`docs/island-standards.md` 33.1）。
+ * 札だけを読む人は呼び名を初めて見るので、「1ちゅ～るは1円」まで言う
+ */
+export const TIP_LEAD: readonly string[] = [`${TIP_NAME}とメッセージを、`, "あやとの配信に届ける。", `1${TIP_NAME}は1円。`];
+
 /** 掛け声。「ナイス」と呼び名を掛けたもの。呼び名を替えたら、ここも一緒に替わる */
 export const TIP_CHEER = `ない${TIP_NAME}👏👏👏`;
 

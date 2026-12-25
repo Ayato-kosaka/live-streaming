@@ -1333,7 +1333,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "lat": 43.549226,
      "lon": 16.478544
     },
-    "line": "中心から5.5km"
+    "line": "中心から直線で約5.5km"
    },
    {
     "id": "klis",
@@ -1393,7 +1393,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "lat": 43.560034,
      "lon": 16.524327
     },
-    "line": "中心から8.9km"
+    "line": "中心から直線で約8.9km"
    },
    {
     "id": "trogir",
@@ -1451,7 +1451,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "lat": 43.516414,
      "lon": 16.249716
     },
-    "line": "中心から15km"
+    "line": "中心から直線で約15km"
    },
    {
     "id": "krka",
@@ -1516,7 +1516,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "lat": 43.805149,
      "lon": 15.963996
     },
-    "line": "中心から51km"
+    "line": "中心から直線で約51km"
    },
    {
     "id": "hvar",
@@ -1574,7 +1574,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "lat": 43.172324,
      "lon": 16.442175
     },
-    "line": "中心から37km"
+    "line": "中心から直線で約37km"
    },
    {
     "id": "brac",
@@ -1622,7 +1622,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "lat": 43.25709,
      "lon": 16.634647
     },
-    "line": "中心から32km"
+    "line": "中心から直線で約32km"
    }
   ],
   "far": [
@@ -3500,7 +3500,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-07",
- "updated": "2026-12-08",
- "hash": "dceef9414bfe124a"
+ "updated": "2026-12-24",
+ "hash": "f115f3a5e1f70fef"
 }
 /* END GUIDE */;

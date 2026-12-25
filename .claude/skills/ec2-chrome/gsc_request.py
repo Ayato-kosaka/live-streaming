@@ -17,26 +17,43 @@
 ## 決めごと
 
 - **設定は何も変えない。** 押すのは URL 検査の「インデックス登録をリクエスト」だけ（あやと島の Search Console の決め。#1262）
-- 1日に押せる数には上限がある（Google の側。数は公表されていない）。**上限と出たら、残りを押さずに止める**
+- 1日に押せる数には上限がある（Google の側。数は公表されていない）。**上限と出たら、同じプロパティの残りは押さない**（上限はプロパティごと。
+  旧い家が上限の日に、新しい家まで止めない）
 - 画面の言葉は英語と日本語の両方を見る（あやとの Chrome は英語で出ていた。2026-11-18）
 - Chrome は `ytstudio` のプロファイル（あやとの Google でログイン済み。`/youtube-studio`）。ログインが切れていたら
   「入っていない」と1行出して止める（パスワードは打たない）
+- **アカウントは番号で選ばない。** 番号を付けずに開くと1番目のアカウントになり、Search Console の権限が無ければ入口の案内
+  （`/search-console/about`）へ回される。Google のアカウントを選ぶ画面で、控えてある印（`google_login.py` の `AYATO_SHA256`）に
+  合うものだけを押し、着いた番号（`/u/1` など）で開く。順に試さない（`docs/island-standards.md` §18 の4）
+- **`ytstudio` が切れていても、ほかの束は生きていることがある。** あやとが入り直すのは、そのとき画面に出ていた Chrome なので、
+  別の束に入る（2026-12-24 は `doneruyt`）。`GSC_CHROME=doneruyt` で選び、`ec2.py hold` の列も同じ名前にする
+- **開いたままのタブで「入れている」と判断しない。** ログアウトしたあとも、前の画面が残って見える（同じ日に読み違えた）
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import re
 import sys
 import time
 import urllib.parse
 
 sys.path.insert(0, "/home/ubuntu/cdp")
 from cdp import tab, up  # noqa: E402
+from google_login import AYATO_SHA256, FIND  # noqa: E402
 
+# どの Chrome で開くか。`ytstudio` のログインが切れていて、別の束（`doneruyt` など）だけ生きている日がある（2026-12-24）
+CHROME = os.environ.get("GSC_CHROME", "ytstudio")
 PROPERTY = "sc-domain:ayato-arigato.com"
+# 引っ越す前の家。Google は旧い表紙を 2026-09-05 に読んだきりで、301（2026-11-17）を知らないまま
+# 「正規のページ」として持ち続けていた（2026-12-23）。**旧い URL は旧いプロパティからしか検査できない**
+OLD_HOME = "https://live-streaming-d3cac.web.app/"
 BTN = ["REQUEST INDEXING", "Request indexing", "インデックス登録をリクエスト"]
 DONE = ["Indexing requested", "インデックス登録をリクエスト済み", "priority crawl queue", "優先クロール キュー", "優先クロールキュー"]
-QUOTA = ["Quota exceeded", "割り当て", "上限に達し"]
+# 画面の実物は「Quota Exceeded」（2026-12-23）。大文字小文字が違うだけで「4分で読めなかった」になったので、小文字で比べる
+QUOTA = ["quota exceeded", "daily quota", "割り当て", "上限に達し"]
 STATES = ["URL is on Google", "URL is not on Google", "URL is unknown to Google",
           "URL は Google に登録されています", "URL が Google に登録されていません", "URL は Google に認識されていません"]
 SIGNIN = ["Sign in", "ログイン"]
@@ -46,15 +63,43 @@ def body(t) -> str:
     return t.js("document.body ? document.body.innerText : ''") or ""
 
 
+def account(t) -> str | None:
+    """Search Console を持っている（あやとの）アカウントの番号（`/u/1` など。1番目なら空）。入れなければ None"""
+    t.go("https://accounts.google.com/AccountChooser?continue="
+         + urllib.parse.quote("https://search.google.com/search-console", safe=""), wait=5)
+    got = t.js(FIND) or {}
+    mine = [a for a in got.get("accounts", []) if hashlib.sha256(a["id"].encode()).hexdigest() == AYATO_SHA256]
+    if not mine:
+        print(f"アカウントを選ぶ画面に、あやとのアカウントが無い（{got.get('kind')}・{len(got.get('accounts', []))}件）")
+        return None
+    t.click_at(mine[0]["x"], mine[0]["y"])
+    for _ in range(15):
+        time.sleep(2)
+        m = re.match(r"https://search\.google\.com(/u/\d+)?/search-console(?!/about)", t.url() or "")
+        if m:
+            return m.group(1) or ""
+    print("アカウントを選んだあと、Search Console に着かなかった（パスワードを求められているなら、打たずに止める）")
+    return None
+
+
 def main(urls: list[str]) -> int:
     if not urls:
         print("URL を渡してください")
         return 2
-    up("ytstudio", "https://search.google.com/search-console")
-    t = tab("ytstudio")
+    up(CHROME, "https://search.google.com/search-console")
+    t = tab(CHROME, new=True)              # ほかの人が開いたままのタブを使わない
+    who = account(t)
+    if who is None:
+        t.shot("/home/ubuntu/shots/gsc-0.jpg")
+        return 1
     code = 0
-    home = f"https://search.google.com/search-console?resource_id={urllib.parse.quote(PROPERTY, safe='')}"
+    full = set()                              # 今日の上限に当たったプロパティ
     for n, u in enumerate(urls):
+        prop = OLD_HOME if u.startswith(OLD_HOME) else PROPERTY
+        if prop in full:
+            print(f"{u}\t押していない（このプロパティは今日の上限）", flush=True)
+            continue
+        home = f"https://search.google.com{who}/search-console?resource_id={urllib.parse.quote(prop, safe='')}"
         # 検査の頁へ URL で直に行くと 404 だった（2026-11-18）。人と同じく、頭の「Inspect any URL」の欄に打って Enter
         t.go(home, wait=8)
         box = ("[...document.querySelectorAll('input')].find(i => /Inspect any URL|URL を検査|URL の検査/"
@@ -64,7 +109,7 @@ def main(urls: list[str]) -> int:
         except RuntimeError:
             b = body(t)
             signed_out = any(x in b[:400] for x in SIGNIN)
-            print(f"{u}\t前: {'入っていない（ログインが切れている）' if signed_out else '検査の欄が見つからなかった'}")
+            print(f"{u}\t前: {'入っていない（ログインが切れている）' if signed_out else '検査の欄が見つからなかった'}", flush=True)
             t.shot(f"/home/ubuntu/shots/gsc-{n}.jpg")
             return 1
         time.sleep(0.5)
@@ -104,14 +149,15 @@ def main(urls: list[str]) -> int:
             if any(x in b for x in DONE):
                 res = "リクエスト済み"
                 break
-            if any(x in b for x in QUOTA):
+            if any(x in b.lower() for x in QUOTA):
                 res = "上限（今日はもう押せない）"
                 break
             time.sleep(2)
-        print(f"{u}\t前: {st}\t後: {res or '4分で読めなかった'}")
+        print(f"{u}\t前: {st}\t後: {res or '4分で読めなかった'}", flush=True)
         t.shot(f"/home/ubuntu/shots/gsc-{n}.jpg")
         if res and res.startswith("上限"):
-            return 1
+            full.add(prop)
+            code = 1
         if not res:
             code = 1
         # 窓を閉じて次へ（閉じなくても次の go で消えるが、押しどころを残さない）

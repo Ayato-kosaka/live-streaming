@@ -31,10 +31,23 @@ export const GUIDE_BY = {
 };
 
 /**
- * 行った最初の日（配信の facts から焼いた「行った」の日のうち、いちばん早い日）。行っていない街は `undefined`。
- * 表紙の「あやとが◯日いた」（`stay`）は国に入った日から数えるので、こちらは facts の日で別に数える
+ * 要約の4枚を目次のすぐ下に出す街か（`docs/adr/0129`・`docs/guide-design.md` ★6）。**材料に「何日いる？」の窓（`days`）を持つ街だけ。**
+ * 持たない街は、前の4枚が基本情報の頭のまま。**どちらに出すかは、この1つだけで決める**（`HeadSum` と `Basics` が同じ関数を見る）
  */
-export function firstWent(g: Pick<Guidebook, "todo" | "see" | "eat" | "buy">): string | undefined {
-  const days = [...g.todo, ...g.see.items, ...g.eat.items, ...g.buy.items].flatMap((it) => (it.went?.date ? [it.went.date] : []));
-  return days.sort()[0];
+export function hasDays(g: Pick<Guidebook, "basics">): boolean {
+  return g.basics.guides.some((x) => x.id === "days");
+}
+
+/**
+ * 行った最初の日（配信の facts から焼いた「行った」の日のうち、いちばん早い日）。行っていない街は `undefined`。
+ * 表紙の「あやとが◯日いた」（`stay`）は国に入った日から数えるので、こちらは facts の日で別に数える。
+ * **「行った」を持てる欄を全部見る**——前は品（やりたいこと・見たい・食べたい・買いたい）だけを見ていて、行った箱が
+ * 実用ガイドにしか無いカズベキは「行っていない街」と同じ書き手の字になり、エレバンは着いた日が2日遅れていた（2026-12-24）
+ */
+export function firstWent(g: Pick<Guidebook, "about" | "todo" | "see" | "eat" | "buy" | "basics">): string | undefined {
+  const { guides, season, budget } = g.basics;
+  const boxes = [...g.todo, ...g.about.areas, ...g.see.items, ...g.eat.items, ...g.buy.items, ...guides, season].map((it) => it.went);
+  const days = [...boxes, budget.note].flatMap((w) => (w?.date ? [w.date] : []));
+  const paid = (budget.days ?? []).flatMap((d) => d.parts.map((p) => p.at.date));
+  return [...days, ...paid].sort()[0];
 }

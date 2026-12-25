@@ -7,16 +7,20 @@
  * どこにも出さない。店に入ってからは `Meal.tsx`
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { emit } from "../../act/bus";
 import { DECK4, SHOPS4, STOVES4 } from "../../district";
+import { Cost4 } from "../../screens/place/facility4";
 import { eateryOf } from "../../screens/place/fields4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { Ph4 } from "../../ui/phrase4";
 import { usePress4 } from "../../ui/press4";
+import { PickMark4 } from "../../ui/Target4";
 import { scent4 } from "../fx";
 import type { PlayProps4 } from "../plays";
 import type { P4 } from "../stage";
 import { mayScent4, setAir4, setScene4 } from "../tier4";
+import { Weary4 } from "../Weary4";
 import { Floor4, useTick4 } from "../World4";
 import Meal from "./Meal";
 import { roadTo4, warmRoad4 } from "./road";
@@ -63,10 +67,21 @@ const BAND_GAP = 84;
 /** 店の絵の背のうち、日よけの上のふちまで（扉・窓・日よけが、この下にそろう） */
 const EAVE = 0.56;
 
-type Say = { at: P4; key: string; head?: string; text: string };
+/** `dish` は入れる店の料理（依頼・効く名所の印）、`cost` は入ると使うスタミナ */
+type Say = { at: P4; key: string; head?: string; text: string; dish?: string; cost?: number };
+
+/** 店先のひとこと */
+const sayOf = (o: Open4, cost: number | undefined): Say => ({
+  at: { x: o.foot[0], y: o.foot[1] - look4(o.at, RANK[o.dish.rarity] === 2).h },
+  key: o.key,
+  head: o.dish.shop,
+  text: callOf4(o.dish.id, o.key),
+  dish: o.dish.id,
+  cost: o.resume ? undefined : cost,
+});
 
 /** 開いている店の絵そのものを押せる広さ（押すと、正面まで歩いて席へ） */
-function ShopTap({ stage, shop, onPress }: { stage: PlayProps4["stage"]; shop: Open4; onPress: () => void }) {
+function ShopTap({ stage, shop, mark, onPress }: { stage: PlayProps4["stage"]; shop: Open4; /** 店先の印（依頼の料理・効く名所） */ mark: ReactNode; onPress: () => void }) {
   const el = useRef<HTMLButtonElement>(null);
   const b = usePress4(onPress);
   const was = useRef("");
@@ -85,13 +100,19 @@ function ShopTap({ stage, shop, onPress }: { stage: PlayProps4["stage"]; shop: O
     e.style.width = `${(w * k).toFixed(0)}px`;
     e.style.height = `${(h * k).toFixed(0)}px`;
   });
-  return <button ref={el} type="button" className="ge-shop" aria-label={`${shop.dish.shop}に入る`} {...b} />;
+  return (
+    <button ref={el} type="button" className="ge-shop" aria-label={`${shop.dish.shop}に入る`} data-spend4={shop.resume ? undefined : ""} {...b}>
+      {mark}
+    </button>
+  );
 }
 
-export default function Layer({ stage, view, call, away }: PlayProps4) {
+export default function Layer({ stage, view, call, away, route, eat }: PlayProps4) {
   const [say, setSay] = useState<Say | null>(null);
   const [meal, setMeal] = useState<Open4 | null>(null);
   const [smell, setSmell] = useState(false);
+  /** スタミナが足りない（数と、足す道を出している） */
+  const [weary, setWeary] = useState(false);
   const live = useRef({ view, away, meal });
   live.current = { view, away, meal };
   const sayEl = useRef<HTMLDivElement>(null);
@@ -243,7 +264,9 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     /* 2. いちばん近い開いた店の、気配 */
     let best: Open4 | null = null;
     let bd = Infinity;
-    const scents = new Set(scentful4(opens, performance.now()).map((o) => o.key));
+    /* 名指しの依頼の料理の店は、匂いがいつも流れていて、ほかの店より先に届く（決定の記録 0126） */
+    const asked = askedFirst4(v, "dine", opens, (o) => `o:${o.dish.id}`);
+    const scents = new Set(scentful4(opens, performance.now(), asked?.key).map((o) => o.key));
     for (const o of opens) {
       const d = dist(me, o.stand);
       /* 見つけたとみるのは、店のまん中と、日よけの上のふちが、上の帯と元気の下に出てから（通りの南側を歩くと、店が帯の裏に
@@ -281,11 +304,17 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       }
     }
 
+    /* 匂いの来る店: 依頼の店が匂いの届く所に在れば、それ（もうほかの店の扉の前に居るときは、目の前の店） */
+    const ad = asked ? dist(me, asked.stand) : Infinity;
+    const lead = asked && ad < AIR4.scent && bd > AIR4.door;
+    const from: Open4 | null = lead ? asked : best;
+    const fd = lead ? ad : bd;
+
     /* 3. 店を出たあとの、次の気配 */
     const next = after.current;
     if (next) {
       next.t += dt;
-      const o = next.key ? opens.find((x) => x.key === next.key) : best;
+      const o = next.key ? opens.find((x) => x.key === next.key) : from;
       if (!o || bd < AIR4.door || next.t > AIR4.nextIn + AIR4.nextFor) after.current = null;
       else if (next.t > AIR4.nextIn) {
         if (!next.key) {
@@ -301,14 +330,14 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       }
     }
     if (!after.current) {
-      if (best && scents.has(best.key) && bd < AIR4.scent && bd > AIR4.door * 0.8) {
-        const o = best;
+      if (from && scents.has(from.key) && fd < AIR4.scent && fd > AIR4.door * 0.8) {
+        const o = from;
         /* 近いほど濃い。店が見えたら、帯はひと歩み引いて、灯りに主役をゆずる */
         const seen = stage.inView({ x: o.foot[0], y: o.foot[1] - 36 }, -22);
         /* 気づいて素通りした匂いは、しばらくで薄れる（ずっと足もとに流れていると、どこへ行っても帯が目に入る） */
         const w = (worn.current = worn.current.key === o.key ? { key: o.key, t: worn.current.t + dt } : { key: o.key, t: 0 });
         const thin = Math.max(0.16, Math.min(1, 1 - (w.t - AIR4.wear) / 3));
-        drawBand(o, me, (0.55 + 0.45 * (1 - bd / AIR4.scent)) * (seen ? 0.62 : 1) * thin, 760);
+        drawBand(o, me, (0.55 + 0.45 * (1 - fd / AIR4.scent)) * (seen ? 0.62 : 1) * thin, 760);
         if (!turned.has(o.key) && band.current) {
           turned.add(o.key);
           mark4(stage, "smell");
@@ -318,9 +347,9 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       setAir4("gourmet", !!band.current);
     }
     ring.current -= dt;
-    if (best && scents.has(best.key) && bd < AIR4.sound && ring.current <= 0) {
+    if (from && scents.has(from.key) && fd < AIR4.sound && ring.current <= 0) {
       ring.current = AIR4.every;
-      emit({ id: "scent", near: 1 - bd / AIR4.sound, pan: Math.max(-1, Math.min(1, (best.foot[0] - me.x) / 320)) });
+      emit({ id: "scent", near: 1 - fd / AIR4.sound, pan: Math.max(-1, Math.min(1, (from.foot[0] - me.x) / 320)) });
     }
 
     /* 店の絵を押せるのは、見えている店だけ */
@@ -335,7 +364,7 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
 
     /* 4. 扉の前: ひとこと（店の名前は、看板の下と決めるボタン） */
     let want: Say | null = null;
-    if (best && bd < AIR4.door && found.has(best.key) && calmed(best.key, dt)) want = { at: { x: best.foot[0], y: best.foot[1] - look4(best.at, RANK[best.dish.rarity] === 2).h }, key: best.key, head: best.dish.shop, text: callOf4(best.dish.id, best.key) };
+    if (best && bd < AIR4.door && found.has(best.key) && calmed(best.key, dt)) want = sayOf(best, g?.cost);
 
     /* 5. 閉まった店の前で立ち止まると、のぞきこむ */
     still.current.t = me.walking ? 0 : still.current.t + dt;
@@ -362,7 +391,8 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
         want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `shelf:${shut.id}`, text: "この店の話が、レシピ屋にあります" };
     }
     if (want?.key !== tired.current?.key) tired.current = null;
-    if ((want?.key ?? null) !== (say?.key ?? null) && !tired.current) setSay(want);
+    /* 離れた所から店の絵を押した: 歩いているあいだ、その店のひとことと使うスタミナを先に出しておく */
+    if ((want?.key ?? null) !== (say?.key ?? null) && !tired.current && (!going.current || want?.key === going.current)) setSay(want);
 
     /* 6. 上に重ねる字と、帯を押す所 */
     const e = sayEl.current;
@@ -404,7 +434,9 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
       b.style.transform = `translate(${Math.max(s.x0 + 34, Math.min(s.x1 - 34, p.x)).toFixed(1)}px, ${Math.max(s.y0 + 34, Math.min(s.y1 - 34, p.y)).toFixed(1)}px) translate(-50%, -50%)`;
     }
   });
-  /** スタミナが足りないときなど、押したあとのひとこと（店の前を離れるまで、店のひとことと入れ替えて出す） */
+  /** 店の絵を押して、向かっている店 */
+  const going = useRef<string | null>(null);
+  /** 入れなかったときなど、押したあとのひとこと（店の前を離れるまで、店のひとことと入れ替えて出す） */
   const tired = useRef<{ key: string } | null>(null);
 
   /* ------------------------------------------------------------ 入る */
@@ -415,8 +447,7 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     if (!o || m || busy.current || !g) return;
     if (!o.resume && !g.canPay) {
       stage.body("down");
-      tired.current = { key: o.key };
-      setSay({ at: { x: o.foot[0], y: o.foot[1] - look4(o.at, false).h }, key: o.key, head: "スタミナが足りません", text: "ベンチで休むか、料理を食べましょう" });
+      setWeary(true);
       return;
     }
     if (!setScene4("gourmet", true)) return;
@@ -493,7 +524,11 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
     const o = openOf4(live.current.view).find((x) => x.key === key);
     if (!o || live.current.meal || live.current.away || busy.current) return;
     emit({ id: "press" });
-    if (await stage.goTo({ x: o.stand[0], y: o.stand[1] })) start(o.spot);
+    going.current = o.key;
+    setSay(sayOf(o, eateryOf(live.current.view)?.cost));
+    const ok = await stage.goTo({ x: o.stand[0], y: o.stand[1] });
+    if (going.current === o.key) going.current = null;
+    if (ok) start(o.spot);
   };
 
   return (
@@ -503,19 +538,26 @@ export default function Layer({ stage, view, call, away }: PlayProps4) {
           {openOf4(view)
             .filter((o) => shopsUp.split("|").includes(o.key))
             .map((o) => (
-              <ShopTap key={o.key} stage={stage} shop={o} onPress={() => void visit(o.key)} />
+              <ShopTap key={o.key} stage={stage} shop={o} mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />} onPress={() => void visit(o.key)} />
             ))}
           {smell ? <button ref={smellEl} type="button" className="ge-smell" aria-label="匂いのするほうへ歩く" {...follow} /> : null}
         </Floor4>
       ) : null}
       {say && !meal && !away ? (
         <div ref={sayEl} key={say.key + say.text} className="ge-say" role="status">
-          {say.head ? <b>{say.head}</b> : null}
+          {say.head ? (
+            <b>
+              {say.head}
+              {say.dish ? <PickMark4 inline p={pickOf4(view, "dine", `o:${say.dish}`)} /> : null}
+            </b>
+          ) : null}
           <span>
             <Ph4 t={say.text} />
+            <Cost4 n={say.cost} />
           </span>
         </div>
       ) : null}
+      {weary && !meal && !away ? <Weary4 view={view} cost={eateryOf(view)?.cost ?? 0} eat={eat} route={route} onClose={() => setWeary(false)} /> : null}
       {meal ? (
         <Meal
           key={meal.key}

@@ -11,6 +11,8 @@
 
 - 島の書類ごと（本番・試し）: 形（`v`）・戻しの印・まとめた時刻からの分・島の数え（種類ごと）
 - 数え札ごとの合計（種類ごと）と、Ver.4 の形でない札の枚数（1枚でもあると、まとめが島を進めない）
+- 建設中の名所ごとの点と量（`works`。決定の記録 0126）と、札に在って名所にまだ入れていない回数（`plays` − `seen`）。
+  札より多く入れた種類が在れば、数えが巻き戻っている
 - 始まった計画ごとの「いまの数え − 始まったときの数」（＝進み）と人数。負なら、数えが巻き戻っている
 - 人ごとの書類: 旅歩きの開いた人・出ている旅・帰ったのに受け取っていない旅・控えに残る受け取りの回数
 
@@ -44,6 +46,29 @@ def _map(v) -> dict:
 def _fmt(m: dict) -> str:
     return " ".join(f"{k}={int(m.get(k, 0)) if float(m.get(k, 0)).is_integer() else round(m.get(k, 0), 1)}"
                     for k in KINDS)
+
+
+def play_sums(shards: list, counts: dict) -> dict:
+    """遊びの回数（種類と対象の鍵 → 回数）。対象の無い数えは種類だけの鍵（`coop.ts` の `sumShards4` と同じ）。"""
+    out: dict = {}
+    for s in shards:
+        for k, n in _map((s if isinstance(s, dict) else {}).get("plays")).items():
+            out[k] = out.get(k, 0) + n
+    named = {k: sum(n for key, n in out.items() if key.split(":")[0] == k) for k in KINDS}
+    return {**out, **{k: max(0, counts.get(k, 0) - named[k]) for k in KINDS}}
+
+
+def work_lines(label: str, d: dict, plays: dict) -> list:
+    """建設中の名所の点と、名所に入れ残した回数。"""
+    works = d.get("works") if isinstance(d.get("works"), dict) else {}
+    out = [f"{label}: 建設中の名所 {pid} {_num(w.get('n')):g} / {_num(w.get('need')):g} 点"
+           for pid, w in sorted(works.items()) if isinstance(w, dict)]
+    if not isinstance(d.get("seen"), dict):
+        return [*out, f"{label}: 名所に入れた控え（seen）なし（次のまとめで、いまの進みを写す）"]
+    seen = _map(d["seen"])
+    left = sum(max(0, n - seen.get(k, 0)) for k, n in plays.items())
+    over = sorted({k.split(":")[0] for k, n in seen.items() if n > plays.get(k, 0) + 1e-9})
+    return [*out, f"{label}: 名所に入れ残した遊び {left:g} 回・札より多く入れた種類 {','.join(over) or 'なし'}"]
 
 
 def island_lines(label: str, d: dict | None, shards: list, now: float, secrets: set) -> list:
@@ -80,6 +105,7 @@ def island_lines(label: str, d: dict | None, shards: list, now: float, secrets: 
     out.append(f"{label}: 島の数えと札の合計の食い違い {','.join(diff) or 'なし'}")
     op = d.get("open") if isinstance(d.get("open"), dict) else {}
     out.append(f"{label}: 開いたもの {len(op)} 件 id={','.join(sorted(op)) or 'なし'}")
+    out += work_lines(label, d, play_sums(shards, total))
     base = d.get("base") if isinstance(d.get("base"), dict) else {}
     people = _map(d.get("people"))
     for pid in sorted(base):

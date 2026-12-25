@@ -18,7 +18,7 @@
 /**
  * 右上のボタン（上から順に）。**メニューだけ**（オーナー 2026-12-16 #384「持ち物・デイリー依頼のボタンは不要」）。
  * 持ち物・デイリー依頼はメニューの基本の段から開き、物語の目的地の印はメニューのボタンと、メニューの中のその項目に付ける
- * （物語の仕様 VS-3-1。`story/now.ts` の `hudAim`・`menuAim`）
+ * （物語の仕様 VS-3-1。`story/lead4.ts` の `tileOf4`）
  */
 export const HUD4_BUTTONS = ["menu"] as const;
 export type HudButton4 = (typeof HUD4_BUTTONS)[number];
@@ -88,20 +88,6 @@ export function hudVars4(): Record<string, string> {
     "--h4-tip-top": `${HUD4.tip.top}px`,
     /* 手に入れた品の絵が飛ぶ先（右上のメニューのボタンの丸のまん中。VU-45。`ui/ui4.css` の `.u4-fly`） */
     "--h4-fly-to": `${b.top + b.size / 2}px`,
-  };
-}
-
-/**
- * 左上の帯の箱（物語の層がそのまま `style` に渡せる形）。高さは最小 48px、幅は右上のボタンの列の手前まで。
- * @return style
- */
-export function bandBox4(): { position: "absolute"; left: string; top: string; minHeight: number; maxWidth: string } {
-  return {
-    position: "absolute",
-    left: `calc(${HUD4.band.left}px + env(safe-area-inset-left))`,
-    top: `calc(${HUD4.band.top}px + env(safe-area-inset-top))`,
-    minHeight: HUD4.band.height,
-    maxWidth: `calc(100% - ${HUD4.band.left + HUD4.band.right}px)`,
   };
 }
 

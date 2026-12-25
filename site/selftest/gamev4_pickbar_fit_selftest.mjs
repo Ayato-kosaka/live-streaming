@@ -116,10 +116,10 @@ function loader(swap) {
 const h = React.createElement;
 const btn = (...kids) => h("button", { className: "u4-btn" }, ...kids);
 const KINDS = {
-  "1つ売る": (m, name) => ({ name, sub: h("span", null, "持っている 1"), action: btn("売る ", h(m.Price4, { n: 48 })) }),
-  "高い品を1つ売る": (m, name) => ({ name, sub: h("span", null, "持っている 1"), action: btn("売る ", h(m.Price4, { n: 1280 })) }),
-  あげる: (m, name) => ({ name, sub: h("span", null, "持っている 1"), action: btn(h("svg", { width: 20, height: 20 }), "あげる") }),
-  数を選んで売る: (m, name) => ({ name, sub: h("span", null, "持っている 12"), count: h(m.Count4x, { n: 12, max: 12, all: true, onChange() {} }), action: btn("売る ", h(m.Price4, { n: 576 })) }),
+  "1つ売る": (m, name) => ({ name, star: 5, have: 1, price: 48, action: btn("売る ", h(m.Price4, { n: 48 })) }),
+  "高い品を1つ売る": (m, name) => ({ name, star: 5, have: 1, price: 1280, action: btn("売る ", h(m.Price4, { n: 1280 })) }),
+  あげる: (m, name) => ({ name, star: 5, have: 1, action: btn(h("svg", { width: 20, height: 20 }), "あげる") }),
+  数を選んで売る: (m, name) => ({ name, star: 5, have: 12, price: 48, count: h(m.Count4x, { n: 12, max: 12, all: true, onChange() {} }), action: btn("売る ", h(m.Price4, { n: 576 })) }),
 };
 
 /** 1つの枠の中で測る（切れた名前・はみ出した帯・高すぎる帯） */

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
-import { TIP_NAME, TIP_PLACE } from "@/content/tip";
+import { TIP_LEAD, TIP_NAME, TIP_PLACE } from "@/content/tip";
 import PageShell from "@/components/ui/PageShell";
 import Phrase from "@/components/ui/Phrase";
 import TipDesk from "@/components/tip/TipDesk";
@@ -13,9 +13,8 @@ export const metadata: Metadata = share({
   key: "home",
   title: TIP_PLACE,
   description: `${TIP_NAME}とメッセージを、あやとの配信のアラートに出す。1${TIP_NAME}は1円。`,
-  /* 道具（建物の外）。索引に載せない（R-25。`lib/pages.ts` でも `listed: false`）。
-     **公開するまで、島のどこからも繋がない**（#1405 の段1） */
-  robots: { index: false, follow: false },
+  /* 検索に出す（2026-12-24。決定の記録 0035）。支払いから戻ってきた紙（`?session=…`）も同じ1枚なので、
+     検索に出る居場所は `canonical`（`path`）の `/tip` 1つ */
   path: "/tip",
 });
 
@@ -52,7 +51,7 @@ export default function TipPage() {
           <div className="phead">
             <h1>{TIP_PLACE}</h1>
             <p className="phead-lead">
-              <Phrase parts={[`${TIP_NAME}とメッセージを、`, "あやとの配信に届ける。", `1${TIP_NAME}は1円。`]} />
+              <Phrase parts={[...TIP_LEAD]} />
             </p>
           </div>
           {/* 使いみちの札（決定の記録 0050）。目標の名前と使いみちは `/state` から */}

@@ -80,15 +80,6 @@
   "type": "artwork",
   "addr": "ნინო და ალი, ბულვარი, რუსთაველი, Batumi, Adjara, 6000, Georgia"
  },
- "fountain": {
-  "q": "Dancing Fountains, Batumi",
-  "lat": 41.641342,
-  "lon": 41.613206,
-  "name": "მოცეკვავე შადრევანი",
-  "osm": "https://www.openstreetmap.org/way/93574740",
-  "type": "fountain",
-  "addr": "მოცეკვავე შადრევანი, ბულვარი, რუსთაველი, Batumi, Adjara, 6000, Georgia"
- },
  "cablecar": {
   "q": "Argo Cable Car, Batumi",
   "lat": 41.636619,
@@ -259,5 +250,23 @@
   "osm": "https://www.openstreetmap.org/relation/15061261",
   "type": "administrative",
   "addr": "ჩაქვი, ქობულეთის მუნიციპალიტეტი, Adjara, 6400, Georgia"
+ },
+ "ardagani_fountain": {
+  "q": "Dancing Fountains, Batumi",
+  "lat": 41.641342,
+  "lon": 41.613206,
+  "name": "მოცეკვავე შადრევანი",
+  "osm": "https://www.openstreetmap.org/way/93574740",
+  "type": "fountain",
+  "addr": "მოცეკვავე შადრევანი, ბულვარი, რუსთაველი, Batumi, Adjara, 6000, Georgia"
+ },
+ "fountain": {
+  "q": "მოცეკვავე შადრევანი, ეგნატე ნინოშვილის ქუჩა, ბათუმი",
+  "lat": 41.654082,
+  "lon": 41.63528,
+  "name": "მოცეკვავე შადრევანი",
+  "osm": "https://www.openstreetmap.org/way/82490627",
+  "type": "fountain",
+  "addr": "მოცეკვავე შადრევანი, ეგნატე ნინოშვილის ქუჩა, ძველი ბათუმი, Batumi, Adjara, 6000, Georgia"
  }
 }

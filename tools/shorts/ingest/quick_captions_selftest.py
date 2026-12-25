@@ -44,6 +44,7 @@ import sys
 import tempfile
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -690,11 +691,20 @@ def drill() -> list[str]:
     """守りを1つずつ外して、**その守りの足だけ**が落ちるかを見る"""
     print("[対照] 守りを1つずつ外すと、その足だけが落ちるか")
     bad = []
-    for name, (_, _, _, want, why) in CUTS.items():
+
+    def one(name):
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         env["BREAK"] = name
-        r = subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True,
-                           text=True, env=env, timeout=240, check=False)
+        return subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True,
+                              text=True, env=env, timeout=240, check=False)
+
+    # 子の時間は計算でなく待ち（止まった apt・止まったコマンドを上限で切るまでの数秒。CPU は1本1秒あまり）。
+    # 1本ずつ待つと対照の数だけ待ちが足し算になり、回し役の列を3分近く塞いでいた（2026-12-23）。
+    # 子はそれぞれ自分の使い捨ての置き場で回るので、並べても混ざらない
+    with ThreadPoolExecutor(max(2, os.cpu_count() or 2)) as ex:
+        runs = dict(zip(CUTS, ex.map(one, CUTS)))
+    for name, (_, _, _, want, why) in CUTS.items():
+        r = runs[name]
         line = [ln for ln in r.stdout.splitlines() if ln.startswith("LEGS_FAILED ")]
         got = set(json.loads(line[-1][len("LEGS_FAILED "):])) if line else None
         hit = got == want and r.returncode == 1

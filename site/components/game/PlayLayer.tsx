@@ -1049,6 +1049,9 @@ export default function PlayLayer(props: PlayProps) {
           if (s.plot && builtOf(s.plot)) openSheet("landmark", s.plot);
           else openSheet("island", s.plot);
           return;
+        /* 着せ替えの家は、上の `WARDROBE_AT` で先に開いている */
+        case "wardrobe":
+          return;
       }
     },
     [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId, me, now, harvestAll],
@@ -1113,6 +1116,8 @@ export default function PlayLayer(props: PlayProps) {
         if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };
         return { label: built ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
+      case "wardrobe":
+        return null;
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- farmWake は畑の作物が実った時刻に字を替えるためだけ
@@ -1335,8 +1340,7 @@ export default function PlayLayer(props: PlayProps) {
     <div className="play-sheets">
       {sheet.id === "needlogin" && (
         /* 見出しで問いを立てず、答え（ログインすると何ができるか）と、ログインなしでできることを言う（レビュー r5 words）。
-           ログインのボタンは置かない: Google の審査（#147）が通るまで遊びの中に置かない（G-86・決定の記録 0051 決定3。
-           いま押すと「未確認アプリ」の警告が出る） */
+           ここは前の版の層。いまの島（`v4/Isle4.tsx`）は、この1枚にログインのボタンを出す（G-86・決定の記録 0128） */
         <Sheet title={down ? "少し待ってね" : "ログインすると遊べます"} onClose={closeSheet}>
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />

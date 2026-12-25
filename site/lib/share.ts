@@ -110,7 +110,7 @@ export function share(opts: {
  *
  * ## なぜ `share()` を通さないか
  *
- * `share()` は題と一文と絵まで出す。表紙の題（`title.default`）と絵（`/og.png`）は
+ * `share()` は題と一文と絵まで出す。表紙の題（`title.default`）と絵（`CARDS.home`）は
  * 器が持っていて、ここで出し直すと題が `%s｜あやと島` の型に入って変わる。
  * **表紙に足りなかったのは居場所だけ**なので、それだけを足す。
  * Next が親と混ぜないのは `openGraph` の中身で、鍵（`alternates`）が違えば器のぶんは残る。

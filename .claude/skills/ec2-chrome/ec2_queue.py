@@ -48,9 +48,7 @@ import fcntl
 import json
 import os
 import re
-import secrets
 import sys
-import tempfile
 import time
 
 DIR = os.environ.get("EC2_QUEUE_DIR", "/var/lib/ec2-queue")
@@ -181,6 +179,8 @@ def load() -> tuple[dict, str | None]:
 
 
 def _write_file(p: str, data: str):
+    # 書くときだけ読み込む（5分ごとの `busy` と、手元の1秒ごとの心拍の起こしが、読み込みだけで倍かかっていた）
+    import tempfile
     fd, tmp = tempfile.mkstemp(prefix=".state.", dir=DIR)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -417,7 +417,7 @@ def op_take(lane: str, who: str, purpose: str, ttl: int, pid: int | None, ticket
             return waiting(q, t, at), ch
         if stop_alive(st, at, boot):
             return answer("stopping", left=round(st["stop"]["ttl"] - (at - st["stop"]["t"])), by=st["stop"].get("by")), False
-        t = {"id": secrets.token_hex(6), "lane": lane, "who": clean(who, 80), "purpose": clean(purpose, 200),
+        t = {"id": os.urandom(6).hex(), "lane": lane, "who": clean(who, 80), "purpose": clean(purpose, 200),
              "kind": "pid" if pid else "beat", "t0": at, "beat": at, "ttl": ttl, "held": None}
         if pid:
             ps = proc_stat(pid)
@@ -471,7 +471,7 @@ def op_stop_mark(by: str, ttl: int):
         lv = live(st, at, boot)
         if lv:
             return answer("busy", lanes={l: [brief(t, at) for t in q] for l, q in lv.items()}), False
-        tok = secrets.token_hex(6)
+        tok = os.urandom(6).hex()
         st["stop"] = {"token": tok, "t": at, "by": clean(by, 80), "ttl": int(max(60, min(STOP_TTL, ttl)))}
         history(f"stop-mark by={clean(by, 80)} token={tok}")
         return answer("marked", token=tok), True

@@ -43,6 +43,7 @@ import {K} from "./k.gen";
 import {residentLevel} from "./level";
 import {beginPlay, type Fresh, type PlaySlot} from "./play";
 import {type Life4, type Play4} from "./shape";
+import {type Why4} from "./why4";
 
 /** スタミナを使う行動（V-D03-2。K-12 の鍵のうち、拾う採集を除く3つ） */
 export type StaminaAct = "shake" | "dine" | "photo";
@@ -210,14 +211,14 @@ export function payStamina(s: Life4, act: StaminaAct, now: number): boolean {
  * @param {Function} make 新しい1回の中身を作る（席・撮影の機会を使う）。断るなら理由の字
  * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
-export function beginPaid(
+export function beginPaid<W extends Why4>(
   s: Life4,
   slot: PlaySlot,
   act: StaminaAct,
   now: number,
-  make: () => Fresh | {why: string},
-): {play: Play4; resumed: boolean} | {why: string} {
-  return beginPlay(s, slot, now, () => {
+  make: () => Fresh | {why: W},
+): {play: Play4; resumed: boolean} | {why: W | "quota" | "stamina"} {
+  return beginPlay<W | "stamina">(s, slot, now, () => {
     if (!canPay(s, act, now)) return {why: "stamina"};
     const f = make();
     if ("why" in f) return f;
@@ -273,14 +274,14 @@ const EPS = 1e-6;
  * @param {Life4} before 操作の前の書類
  * @param {Life4} after 操作のあとの書類
  * @param {number} now いま
- * @return {string | null} 断る理由（許されるなら null）
+ * @return {Why4 | null} 断る理由（許されるなら null）
  */
 export function staminaGuard(
   use: StaminaUse | undefined,
   before: Life4,
   after: Life4,
   now: number,
-): string | null {
+): Why4 | null {
   const d = staminaNow(after, now) - staminaNow(before, now);
   /* 食べた端数（K-14 の倍率）を持つ値の引き算は、浮動小数の誤差が出るので幅を持たせて比べる */
   if (Math.abs(d) < EPS) return null;

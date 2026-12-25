@@ -577,7 +577,7 @@ class IdleRig:
         _script(self.bin / "pgrep", "#!/bin/sh\nexit 1\n")
         _script(self.d / "desktop-input", "#!/bin/sh\necho '2147483647 xi2-never'\n")
         if queue == "real":
-            qt = _script(self.d / "ec2-queue", f'#!/bin/sh\nexec "{PY}" "{b.tool}" "$@"\n')
+            qt = self.ask_here()
         elif queue == "missing":
             qt = self.d / "no-such-ec2-queue"
         elif queue == "hang":
@@ -608,6 +608,26 @@ class IdleRig:
             text = text.replace(old, new)
         self.sh = text
         self.last_busy = None
+
+    def ask_here(self) -> Path:
+        """本物の ec2_queue.py の main() を、このプロセスの中で答えさせる `ec2-queue`（`Q.raw` と同じ。main の字は同じで、
+        起こす手間だけ省く）。偽の cron は1つの対照で100回近く回り、そのたびに Python を起こすのがこの足の時間の半分だった。
+        聞かれるたびに名前付きのパイプで引数を受け、出した字と終了コードを返す（idle_stop.sh からは同じ道具に見える）"""
+        ask, ans, said = self.d / "ask", self.d / "answer", self.d / "said"
+        os.mkfifo(ask)
+        os.mkfifo(ans)
+
+        def serve():
+            while True:
+                try:
+                    rc, out, _ = self.q.raw(*ask.read_text().split(), json_=False)
+                except Exception:  # 起こした Python が例外で終わったときと同じ（字は出ず、1 で終わる）
+                    rc, out = 1, ""
+                said.write_text(out)
+                ans.write_text(f"{rc}\n")
+        threading.Thread(target=serve, daemon=True).start()
+        return _script(self.d / "ec2-queue",
+                       f'#!/bin/sh\necho "$*" > "{ask}"\nread -r rc < "{ans}"\ncat "{said}"\nexit "$rc"\n')
 
     def tick(self, t: float) -> str:
         """1回ぶんの cron。shutdown なら 'SHUTDOWN'、使っている判断なら 'busy'、それ以外は 'idle'"""
@@ -731,7 +751,7 @@ def leg_idle_stop_failsafe(b: Bench):
 # ---- 偽の EC2（aws の代わり） ---------------------------------------------------
 
 FAKEAWS = r'''
-import fcntl, json, os, subprocess, sys, time
+import fcntl, json, os, sys, time
 args = sys.argv[1:]
 d = args[args.index("--dir") + 1]
 rest, skip = [], 0
@@ -783,6 +803,7 @@ elif cmd == ["ec2", "wait"]:
 elif cmd == ["ssm", "describe-instance-information"]:
     print("Online" if state == "running" else "ConnectionLost")
 elif cmd == ["ssm", "send-command"]:
+    import subprocess   # ここでだけ使う（偽の aws は対照ぜんぶで数千回起きるので、ほかの呼びかたでは読み込まない）
     if state != "running":
         print("An error occurred (InvalidInstanceId) when calling the SendCommand operation", file=sys.stderr)
         sys.exit(255)
@@ -796,6 +817,11 @@ elif cmd == ["ssm", "send-command"]:
     wrapper = 'FAKE_SELF=$$; export FAKE_SELF; sh -c "$1"; exit $?'
     r = subprocess.run(["sh", "-c", wrapper, "ssm-worker", script], env=env, capture_output=True, text=True, timeout=120)
     os.makedirs(f"{d}/cmds", exist_ok=True)
+    whole = {"Status": "Success" if r.returncode == 0 else "Failed", "StandardOutputContent": r.stdout,
+             "StandardErrorContent": r.stderr}
+    for k, v in (("out", r.stdout), ("err", r.stderr), ("all", json.dumps(whole))):   # 入口の sh が読む（JSON の字を解かずに済むように）
+        with open(f"{d}/cmds/{cid}.{k}", "w") as f:
+            f.write(v)
     json.dump({"status": "Success" if r.returncode == 0 else "Failed", "out": r.stdout, "err": r.stderr},
               open(f"{d}/cmds/{cid}.json", "w"))
     print(cid)
@@ -813,6 +839,52 @@ elif cmd == ["ssm", "get-command-invocation"]:
 else:
     print(f"fakeaws: 知らない呼びかた {rest[:3]}", file=sys.stderr)
     sys.exit(2)
+'''
+
+# 偽の aws の入口。**読むだけの呼びかた（状態を聞く・待つ・返事を読む）を、Python を起こさずに sh で答える。**
+# 対照26個ぜんぶで偽の aws は4千回あまり起き、その8割がこの4つで、Python の起動がこの自己テストの時間の半分だった
+# （2026-12-23）。答えと控え（calls.jsonl）の形は上の fakeaws.py と同じ。ここで答えない呼びかたは、そのまま上へ渡す
+FAKEAWS_SH = r'''
+d= q= cid= c1= c2= c3= prev= n=0 hasq=
+for a in "$@"; do
+  case $prev in
+    --dir) d=$a; prev=; continue ;;
+    --profile|--region) prev=; continue ;;
+    --query) q=$a; hasq=1 ;;
+    --command-id) cid=$a ;;
+  esac
+  prev=$a
+  case $a in --dir|--profile|--region) continue ;; esac
+  n=$((n + 1))
+  case $n in 1) c1=$a ;; 2) c2=$a ;; 3) c3=$a ;; esac
+done
+up() { exec "@PY@" "@FAKE@" "$@"; }
+case "$q$c3" in *[\\\"]*) up "$@" ;; esac
+w=null
+case "$c1 $c2" in
+  "ec2 describe-instances"|"ssm describe-instance-information") ;;
+  "ec2 wait") w="\"$c3\"" ;;
+  "ssm get-command-invocation")
+    [ -f "$d/cmds/$cid.json" ] || up "$@"
+    case $q in ""|Status|StandardOutputContent|StandardErrorContent) ;; *) up "$@" ;; esac ;;
+  *) up "$@" ;;
+esac
+[ -n "$hasq" ] && jq="\"$q\"" || jq=null
+printf '{"t": %s, "cmd": ["%s", "%s"], "q": %s, "w": %s}\n' "$(date +%s.%N)" "$c1" "$c2" "$jq" "$w" >> "$d/calls.jsonl"
+pick() { v=${1#*\"$2\": \"}; v=${v%%\"*}; }
+case "$c1 $c2" in
+  "ec2 describe-instances") read -r j < "$d/aws.json"; pick "$j" state; echo "$v" ;;
+  "ssm describe-instance-information") read -r j < "$d/aws.json"; pick "$j" state
+    [ "$v" = running ] && echo Online || echo ConnectionLost ;;
+  "ssm get-command-invocation")
+    case $q in
+      Status) read -r j < "$d/cmds/$cid.json"; pick "$j" status; echo "$v" ;;
+      StandardOutputContent) cat "$d/cmds/$cid.out"; echo ;;
+      StandardErrorContent) cat "$d/cmds/$cid.err"; echo ;;
+      "") cat "$d/cmds/$cid.all"; echo ;;
+    esac ;;
+esac
+exit 0
 '''
 
 
@@ -836,7 +908,9 @@ class FakeEC2:
         self.bin.mkdir()
         self.fake = self.d / "fakeaws.py"
         self.fake.write_text(FAKEAWS, encoding="utf-8")
-        _script(self.bin / "aws", f'#!/bin/sh\nexec "{PY}" "{self.fake}" --dir "{self.d}" "$@"\n')
+        self.gate = self.d / "fakeaws.sh"
+        self.gate.write_text(FAKEAWS_SH.replace("@PY@", PY).replace("@FAKE@", str(self.fake)), encoding="utf-8")
+        _script(self.bin / "aws", f'#!/bin/sh\nexec sh "{self.gate}" --dir "{self.d}" "$@"\n')
         _script(self.bin / "pgrep", '#!/bin/sh\n[ "$1" = -f ] && [ "$2" = ssm-document-worker ] || exit 1\n'
                                     '[ -n "${FAKE_SELF:-}" ] && echo "$FAKE_SELF"\nexit 0\n')
         self.queue = _script(self.d / "ec2-queue", f'#!/bin/sh\nexec "{PY}" "{b.tool}" "$@"\n')
@@ -849,7 +923,7 @@ class FakeEC2:
             "subst": [["/usr/local/sbin/ec2-queue", str(self.queue)], ["/usr/local/sbin/desktop-input", str(di)],
                       ["/home/ubuntu", str(self.home)], ["/usr/local/lib/ec2-chrome", str(self.canon)],
                       ["/var/log/cdp-heal.log", str(self.d / "cdp-heal.log")]]}))
-        self.aws_cmd = [PY, str(self.fake), "--dir", str(self.d)]
+        self.aws_cmd = ["sh", str(self.gate), "--dir", str(self.d)]
 
     def shift(self, s: float) -> list[tuple[int, str]]:
         """偽の EC2 の時計を s 秒進める。返すのは、進める前から動いていた偽の aws（古い時計で書くかもしれない）。
@@ -861,14 +935,14 @@ class FakeEC2:
 
     def inflight(self) -> list[tuple[int, str]]:
         """いま動いている偽の aws（pid, 起動時刻）"""
-        me = str(self.fake).encode()
+        me = (str(self.fake).encode(), str(self.gate).encode())
         out = []
         for d in Path("/proc").glob("[0-9]*"):
             try:
                 argv = (d / "cmdline").read_bytes().split(b"\0")
             except OSError:
                 continue
-            if len(argv) > 1 and argv[1] == me and (ps := _pstat(d.name)):
+            if len(argv) > 1 and argv[1] in me and (ps := _pstat(d.name)):
                 out.append((int(d.name), ps[19]))
         return out
 

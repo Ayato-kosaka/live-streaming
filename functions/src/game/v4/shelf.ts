@@ -53,6 +53,7 @@ import {builtOf, landmarks4} from "./photo";
 import {QUIZ_DISHES4, type QuizDish4} from "./quiz.gen";
 import {type Life4} from "./shape";
 import {cityLevel, cityOwned4} from "./travel";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 値段（K-33） */
 
@@ -322,7 +323,7 @@ export type Bought4 = {kind: "trip" | "dish"; id: string; coins: number;
  * @return {Bought4 | {why: string}} 結果か、断る理由
  */
 function buy(s: Life4, kind: "trip" | "dish", id: string, price: number):
-  Bought4 | {why: string} {
+  Bought4 | {why: "coins" | "owned"} {
   const coins = Number(s.coins) || 0;
   if (coins < price) return {why: "coins"};
   const story = storyId4(kind, id);
@@ -337,7 +338,8 @@ function buy(s: Life4, kind: "trip" | "dish", id: string, price: number):
  * @param {string} id 都市
  * @return {Bought4 | {why: string}} 結果か、断る理由
  */
-export function buyTrip4(s: Life4, id: string): Bought4 | {why: string} {
+export function buyTrip4(s: Life4, id: string):
+  Bought4 | {why: WhyOf4<"shelf.trip">} {
   const i = CITIES4.findIndex((c) => c.id === id);
   if (i < 0) return {why: "bad-request"};
   if (cityOwned4(s, id) || itemStarted4(s, storyId4("trip", id))) {
@@ -354,7 +356,8 @@ export function buyTrip4(s: Life4, id: string): Bought4 | {why: string} {
  * @param {string} id 料理
  * @return {Bought4 | {why: string}} 結果か、断る理由
  */
-export function buyDish4(s: Life4, id: string): Bought4 | {why: string} {
+export function buyDish4(s: Life4, id: string):
+  Bought4 | {why: WhyOf4<"shelf.dish">} {
   if (!RARITY4[id] || !QUIZ_DISHES4.some((d) => d.id === id)) {
     return {why: "bad-request"};
   }
@@ -376,10 +379,10 @@ export type Unveiled4 = {landmark: string; story: string};
  * @return {Unveiled4 | {why: string}} 結果か、断る理由
  */
 export function unveil4(s: Life4, world: World4, id: string):
-  Unveiled4 | {why: string} {
+  Unveiled4 | {why: WhyOf4<"landmark.unveil">} {
   if (!builtOf(world).some((m) => m.plot.id === id)) return {why: "not-built"};
   const story = storyId4("landmark", id);
-  if (!startItem4(s, story)) return {why: "owned"};
+  if (!startItem4(s, story)) return {why: "already"};
   return {landmark: id, story};
 }
 

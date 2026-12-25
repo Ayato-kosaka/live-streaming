@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, Streams, Toc, Writer } from "@/components/travel/article/Article";
+import { Before, Body, Head, NextRead, Points, SceneButton, Sec, Sources, photosOf, Streams, Toc, Writer } from "@/components/travel/article/Article";
 import { jpDate } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
@@ -12,7 +12,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「シワの塩湖に入ってきた【2025年5月】」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
+ * 記事「シワオアシスの塩湖に入ってきた【2025年5月】」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
  * 街のガイドの窓には要約と「続きを読む」だけを残す。
  *
  * - **読む人**: シワに着いた個人旅行者が、前の晩に「塩湖で本当に浮くのか」「出入りは大変か」「電波は届くか」を調べる
@@ -47,7 +47,7 @@ export default function SiwaLakePage() {
     if (!s) throw new Error(`siwa/lake/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
     return s;
   });
-  const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
+  const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
   const n = A.sections.length + 2;
 
   return (
@@ -71,6 +71,7 @@ export default function SiwaLakePage() {
           published={A.published}
           updated={A.updated}
         />
+        {A.before && <Before b={A.before} />}
 
         {/* 先に答え → 目次。行けるかだけ知りたい人は、答えの箱で帰れるように */}
         <Sec id={A.answer.id} n={1} icon={A.answer.icon} h={A.answer.h} answer={A.answer.text} className="ta-first">
@@ -105,7 +106,7 @@ export default function SiwaLakePage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} before={!!A.before} />
       </article>
     </PageShell>
   );

@@ -61,15 +61,17 @@ const SCENT_MAX = 2;
 const SCENT_TURN = 150_000;
 /**
  * いま匂いを流している店。料理をたくさん持つ人の島では6軒が同時に開くので、匂いは2軒ずつ順に回す（いつも足もとに匂いがあると、
- * 気配に気づく遊びにならない）。流していない店も灯りは点いていて、見つければ入れる
+ * 気配に気づく遊びにならない）。流していない店も灯りは点いていて、見つければ入れる。**依頼の料理の店は、回さずにいつも流す**
+ * （名指しの依頼の店が順番待ちのあいだ、前を通っても何も匂わない。決定の記録 0126）
  * @param list 開いている店
  * @param now いま（ms）
+ * @param asked 依頼の料理の店（`Open4.key`）
  */
-export function scentful4(list: readonly Open4[], now: number): readonly Open4[] {
+export function scentful4(list: readonly Open4[], now: number, asked: string | null = null): readonly Open4[] {
   if (list.length <= SCENT_MAX) return list;
   const ring = [...list].sort((a, b) => (a.at < b.at ? -1 : 1));
   const from = (Math.floor(now / SCENT_TURN) * SCENT_MAX) % ring.length;
-  return ring.filter((o, i) => o.resume || (i - from + ring.length) % ring.length < SCENT_MAX);
+  return ring.filter((o, i) => o.resume || o.key === asked || (i - from + ring.length) % ring.length < SCENT_MAX);
 }
 
 /** 層がすること（決めるボタンから） */

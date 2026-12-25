@@ -104,6 +104,7 @@
 
 .pt5-cares { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .pt5-care {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 2px;
@@ -149,6 +150,8 @@
 /* ---------------------------------------------------------------- ご飯（料理の絵の格子） */
 
 .pt5-dishes { margin-bottom: 4px; }
+/* 横に2列に並ぶ画面では、6列だと1マスが狭く「ほったらか／しパン」「フォカッ…」になった */
+@media (min-width: 640px) { .u4-grid.pt5-dishes { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } }
 /* 迎える前の確かめ（板は施設の型の受け取りの板と同じ `.st4-got`） */
 .pt5-ask > img { width: 140px; height: 140px; object-fit: contain; }
 .pt5-ask > p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; }
@@ -177,7 +180,36 @@
 .pt5-cand-art > img { max-width: 100%; height: 104px; object-fit: contain; }
 .pt5-cand b { font-size: 17px; font-weight: 900; }
 .pt5-cand small { font-size: 13px; font-weight: 700; }
+/* 迎えて、まだ家に来ていない子（「家族」の印は、家に来てから） */
+.pt5-soon { margin-top: 4px; padding: 0 10px; border-radius: 999px; background: #fff; color: var(--u4-main); font-size: 13px; font-weight: 900; line-height: 26px; box-shadow: inset 0 0 0 2px var(--u4-ground-2); }
+.pt5-met { animation: pt5-hop 0.6s ease-out 0.12s; }
+.pl4-bought + .pt5-shop { margin-top: 14px; }
 /* 絵の上に重ねない（帽子や耳が隠れた） */
 .pt5-cand .u4-done { margin-top: 4px; min-height: 26px; font-size: 13px; }
 .pt5-cand:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-cheer { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pt5-art.is-happy, .pt5-met, .pt5-cheer { animation: none; } }
+
+/*
+ * PC の横幅: うちの子の画面を2列にする（左に子と世話、右におなか・芸・ご飯）。スマホの1列のままだと、左右が空いているのに、
+ * ご飯の列が下の札に隠れていた（2026-12-23）
+ */
+/* 横に持ったスマホも同じ2列（1列だと、お世話のボタンが「あげる」の帯の裏に半分隠れた） */
+@media (min-width: 960px), (min-width: 640px) and (max-height: 480px) {
+  .u4-full:not(.is-wide)[data-screen="place-petshop"] > :is(.u4-head, .u4-body) { max-width: 960px; }
+  .pl4[data-place="petshop"] .pl4-main:has(> .pt5-pet) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 32px; }
+  .pl4-main:has(> .pt5-pet) > * { grid-column: 2; }
+  .pl4-main:has(> .pt5-pet) > .u4-tabs { grid-column: 1 / -1; }
+  .pl4-main:has(> .pt5-pet) > .pt5-who { grid-column: 1; grid-row: 2; }
+  .pl4-main:has(> .pt5-pet) > .pt5-pet { grid-column: 1; grid-row: 2 / span 7; }
+  .pl4-main:has(> .pt5-who) > .pt5-pet { grid-row: 3 / span 6; }
+  .pl4-main:has(> .pt5-pet) > .pt5-cares { grid-column: 1; grid-row: 9; }
+}
+/* 横に持ったスマホは縦が足りない。お世話は右の列の先頭に置く（左の絵の下だと、下の帯に隠れる） */
+@media (min-width: 640px) and (max-width: 959.98px) and (max-height: 480px) {
+  .pl4-main:has(> .pt5-pet) > .pt5-cares { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .pl4[data-place="petshop"] { --pt5-h: 100px; }
+  /* 2匹いるときの顔の列は、札の右に並べる（1段使うと、子の絵が帯の下へ押し出される） */
+  .pl4-main:has(> .pt5-who) > .u4-tabs { grid-column: 1; }
+  .pl4-main:has(> .pt5-pet) > .pt5-who { grid-column: 2; grid-row: 1; margin: 0; }
+  .pl4-main:has(> .pt5-who) > .pt5-pet { grid-row: 2 / span 7; }
+}

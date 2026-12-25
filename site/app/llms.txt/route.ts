@@ -7,6 +7,7 @@ import { PROJECTS } from "@/content/projects";
 import { RECIPES } from "@/content/recipes";
 import { PLAY_DESCRIPTION, PLAY_NAME } from "@/content/play";
 import { LINKS, SITE } from "@/content/site";
+import { TIP_LEAD, TIP_PLACE } from "@/content/tip";
 import { STREAM_TYPES } from "@/content/streamTypes";
 import { TRAVEL, TRAVEL_PLACES, publicArticles, publicCities } from "@/content/travel";
 import { entryOf } from "@/content/travel/entry";
@@ -107,6 +108,7 @@ export function GET() {
     "## Optional",
     "",
     line("島をなおしたところ", "/updates", "サイトの更新の記録"),
+    line(TIP_PLACE, "/tip", `投げ銭のページ。${TIP_LEAD.join("")}`),
     line("プライバシーポリシー", "/privacy"),
     "",
   ];

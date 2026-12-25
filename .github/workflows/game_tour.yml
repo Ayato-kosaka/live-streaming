@@ -34,7 +34,9 @@
 # 通しのプレイ（`play`）は台本が手順の id を知って正しいボタンを押すので、「帯の字だけでは次に何をすればよいか分からない」
 # 「島クエストの板の数が合わない」を見つけられなかった。`tools/sprites/game_textplay.mjs` は、帯の題・字・補足と、決めるボタン・
 # 板・行き方の字だけで押すものを選び、選べない回が続いたらその場面を撮って赤にする。島クエストの板（4種）は段ごとに口の数と比べる。
-# 4つの道（新規のチュートリアル・途中でレシピを買って帯から切り替える・旅先を買って旅に出す・美食家の料理を買って料理通りで食べる）を並べて回す。PR ごとに回り、赤なら
+# 9つの道（新規のチュートリアル・途中でレシピを買って帯から切り替える・旅先を買って旅に出す・美食家の料理を買って料理通りで食べる・
+# 要る物が無い人の `side-*` の4つ・第8話を待つ人。1つ3〜18分。後ろの5つは、毎晩だけで回していて、帯の字と道具のずれを出したあとに
+# 知ったので PR に足した。#1977）を並べて回す。PR ごとに回り、赤なら
 # `ship.yml` は出さない（head の check が全部緑でないと出さない）。毎晩（と `long: yes`）はチュートリアルを第8話の終わりまで
 # （`MODE=long`）、美食家を選ぶ道（`tutorial`）と名所写真家を選ぶ道（`tutorial-photo`）の2つ。どちらも本番と同じく名所が1つ建った島から始める。
 # 名所が建っていない島で、撮る手順の待ちの補足が出ること（`photo-wait`。VS-14）と、第7話を終えて第8話を待つ人が、帯の案内だけで第8話を終えられること（`chapter8`。VS-27）も確かめる。
@@ -466,7 +468,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        route: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.text != '') && format('["{0}"]', inputs.text) || ((github.event_name == 'schedule' || inputs.long == 'yes') && '["tutorial","tutorial-photo","photo-wait","recipe","trip","dish","side-eat","side-media","side-coins","side-pet","chapter8"]' || '["tutorial","recipe","trip","dish"]')) }}
+        route: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.text != '') && format('["{0}"]', inputs.text) || ((github.event_name == 'schedule' || inputs.long == 'yes') && '["tutorial","tutorial-photo","photo-wait","recipe","trip","dish","side-eat","side-media","side-coins","side-pet","chapter8"]' || '["tutorial","recipe","trip","dish","side-eat","side-media","side-coins","side-pet","chapter8"]')) }}
 
     steps:
       - uses: actions/checkout@v5

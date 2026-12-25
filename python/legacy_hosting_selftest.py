@@ -57,6 +57,7 @@ LEGACY_NAMED = {
     "python/legacy_hosting.py": "古いドメイン用の設定を作り、数える",
     "python/legacy_hosting_selftest.py": "この見張り",
     "site/lib/handoff.ts": "手元の記録を取りに行く先",
+    "site/lib/flow.ts": "古いドメインと1往復して戻った人を、新しく着いたことにしない（ADR 0125）",
     "public/handoff.html": "受け渡しの面の説明",
     "tools/sprites/handoff.mjs": "引き継ぎの試し（本番のホスト名のまま）",
     ".github/workflows/legacy_preview.yml": "プレビューの説明",
@@ -69,6 +70,8 @@ LEGACY_NAMED = {
     "site/selftest/firebase_selftest.mjs": "上の一覧の見張り",
     "python/seo_audit.py": "比べる相手（同じ中身を配っていないか）としての古いドメイン",
     "tools/sprites/prodcurl_selftest.mjs": "PASS に当たる名前で試す（偽のサーバで受け、本番には出ない）",
+    # 出ていたら知らせる相手（宛先ではない）
+    "python/data/seo_targets.json": "名前の検索に古いドメインの表紙が出ていないかを、毎週見る字（#1262）",
     # 記録（宛先ではない）
     "site/content/site.ts": "説明のコメント",
     "tools/sprites/sitemap-2026-11-13.txt": "日付つきの写しの見出し",

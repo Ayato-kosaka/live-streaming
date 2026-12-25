@@ -1,12 +1,15 @@
 /**
  * **料理の選び口に並べるもの。**（VU-96 の段2）画面を知らない関数だけ（`Layer.tsx` が描く）
  *
- * - 作れる料理が先。はじめに選んでおくのは、物語の手順が名指す料理 → 最後に作った料理 → 作れる料理の1つ目
- * - 材料の足りない料理は色を落とす。足りない分は、絵と数で出す（`need`）
+ * - 作れる料理が先。はじめに選んでおくのは、物語の手順が名指す料理 → デイリー依頼の料理 → 最後に作った料理 → 作れる料理の1つ目
+ * - 材料の足りない料理は色を落とす。足りない分は、絵と数で出す（`need`）。先に行く所（`lack`）は、カード・物語の案内と同じ答え
+ *   （`goal4.ts` の `lackGoal4`）で、そろうまで続く用事になる
  * - レシピ屋で買って、まだ受け取っていないレシピも、色を落とした丸で並べる（「買ったものが消えた」に見せない。VU-61 の注）
  */
 
 import type { View4 } from "../../api4";
+import { lackGoal4, type Lack4 } from "../../goal4";
+import { askedFirst4 } from "../../quest4";
 import { boughtOf } from "../../story/bought";
 import { distFrom, firstDish, gatherLead, newestFirst, reachable, stepDish, VERB_JA } from "../../story/now";
 import type { Cook4 } from "./useStoves4";
@@ -19,6 +22,8 @@ export type Dish4 = {
   need: Need4[];
   /** 足りない材料を、いま島で採れる所（決めるボタンが、そこへの道を出す）。どれも出ていなければ、いちばん近い採れる所（`any`） */
   lead: { food: string; verb: string; kind: string; spot: number; any: boolean } | null;
+  /** 材料をそろえに行く所（足りていれば null） */
+  lack: Lack4 | null;
   /** まだ作れないわけ（買って、受け取っていないレシピ） */
   soon: string | null;
 };
@@ -40,17 +45,18 @@ export function dishes4(v: View4, c: Cook4, last: string | null, has: (id: strin
     const short = need.filter((x) => x.have < x.n).map((x): [string, number] => [x.food, x.n - x.have]);
     const lead = short.length ? gatherLead({ short }, reach, distFrom("kitchen")) : null;
     const p = lead ? (lead.points[0] as { kind: string; spot: number } | undefined) : undefined;
-    return { id: r.id, can: r.can > 0, need, lead: p && lead?.verb ? { food: lead.food, verb: VERB_JA[lead.verb] ?? "拾う", kind: p.kind, spot: p.spot, any: lead.any } : null, soon: null };
+    return { id: r.id, can: r.can > 0, need, lead: p && lead?.verb ? { food: lead.food, verb: VERB_JA[lead.verb] ?? "拾う", kind: p.kind, spot: p.spot, any: lead.any } : null, lack: r.can > 0 ? null : lackGoal4(v, short), soon: null };
   });
   items.sort((a, b) => Number(b.can) - Number(a.can));
   const named = stepDish(v.story ?? null);
   const pick =
     (named && items.find((x) => x.id === named)) ||
+    askedFirst4(v, "cook", items, (x) => `d:${x.id}`) ||
     items.find((x) => x.id === last && x.can) ||
     items.find((x) => x.can) ||
     items.find((x) => x.id === firstDish(v.story ?? null, own, { gatherable: (f) => Object.hasOwn(v.gather?.have ?? {}, f), have: bag, batch: c.stoves, out: (f) => reach.some((p) => p.food === f) })) ||
     items[0];
-  for (const b of boughtOf(v.story, "recipe", now)) if (has(b.id) && !items.some((x) => x.id === b.id)) items.push({ id: b.id, can: false, need: [], lead: null, soon: b.soon });
+  for (const b of boughtOf(v.story, "recipe", now)) if (has(b.id) && !items.some((x) => x.id === b.id)) items.push({ id: b.id, can: false, need: [], lead: null, lack: null, soon: b.soon });
   return { items, first: pick?.id ?? items[0]?.id ?? "" };
 }
 

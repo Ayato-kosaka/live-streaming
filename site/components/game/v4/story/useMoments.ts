@@ -15,13 +15,11 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Board4 } from "../slot4";
+import { useStage4 } from "../ui/layer4";
 import type { StoryNow } from "./aim";
 import { movedOf, type Moment4 } from "./moments";
 
 const load = () => import("./momentPack");
-/** 板の上に出してよい施設（1回で済む買い物の板） */
-const OVER: ReadonlySet<Board4> = new Set<Board4>(["store", "recipe"]);
 /** 板の返事（コインの動き・知らせ）を見せてから出すまで */
 const OVER_MS = 900;
 /** 見て閉じてから、次に大きく開くまでに空ける間（この間に来た1枚は小さく見せる） */
@@ -39,12 +37,12 @@ export type MomentsNow = { card: Shown4 | null; chip: Shown4 | null; done: () =>
 /**
  * @param story 物語の欄
  * @param near 近景か
- * @param board 開いている板
  * @param tip 案内鳥の1行（`Tips4.tsx`）が出ているか。小さい写真は、1行が消えてから出す（1行の字に重なるため）
- * @param covered 会話の板・メニュー・住人との会話などが開いているか（小さい写真は重ねない）
  * @return いま出す1枚（大きい1枚か、小さい写真。無ければどちらも null）と、大きい1枚を済ませる口
  */
-export function useMoments(story: StoryNow | null, near: boolean, board: Board4 | null, tip = false, covered = false): MomentsNow {
+export function useMoments(story: StoryNow | null, near: boolean, tip = false): MomentsNow {
+  /** 出してよいかは `ui/layer4.ts` の表（売店・レシピ屋の板だけが、上に重ねてよいと言う） */
+  const { may: ok, board, bare } = useStage4();
   const [queue, setQueue] = useState<readonly Shown4[]>([]);
   const was = useRef<StoryNow | null>(null);
   const seen = useRef(new Set<string>());
@@ -82,7 +80,7 @@ export function useMoments(story: StoryNow | null, near: boolean, board: Board4 
   }, [story]);
 
   const head = queue[0] ?? null;
-  const over = board !== null && OVER.has(board);
+  const over = board !== null && ok.moment;
   const [late, setLate] = useState("");
   const wait = head && over ? head.key : "";
   useEffect(() => {
@@ -95,11 +93,11 @@ export function useMoments(story: StoryNow | null, near: boolean, board: Board4 
     looked.current = performance.now();
     setQueue((q) => q.slice(1));
   }, []);
-  const may = head !== null && near && (board === null || (over && late === head.key));
+  const may = head !== null && near && ok.moment && (!over || late === head.key);
   const fresh = may && way.current.key !== head.key;
   const tiny = fresh ? performance.now() - looked.current < QUIET_MS : way.current.small;
   /* 小さい写真は、案内鳥の1行が消えて、島だけが見えるまで出さない */
-  const clear = near && board === null && !covered;
+  const clear = near && bare;
   const on = may && !(tiny && (tip || !clear));
   if (on && fresh) way.current = { key: head.key, small: tiny };
   /* 出ている途中で何かが開いた: 見たことにして、出し直さない */

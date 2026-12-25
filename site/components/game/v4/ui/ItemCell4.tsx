@@ -16,28 +16,13 @@
  * - `dim`: 色を落とす（まだ開いていない）・`shadow`: 影絵（まだ手に入れていない。図鑑）・`selected`: 選んでいる
  */
 
+import { brName4, wrapName4 } from "./wrap4";
+import type { Pick4 } from "../quest4";
 import { Count4, Stars4 } from "./state";
+import { PickMark4 } from "./Target4";
 import "./ui4.css";
 
-/**
- * 名前の折れる所。360 の幅のマス（12px で6字）に入る長さまで、語のつなぎ目に幅の無い切れ目を入れる（「アクアパッ／ツァ」
- * 「すき／焼き」「ドーナ／ツ」のように語の途中で折れていた）。**名前を出す箱は `word-break: keep-all`**（切れ目のほかでは折らない）。
- * 品を足して6字より長い切れ端が残ると、`site/selftest/gamev4_names_selftest.mjs` が赤くなる
- */
-const WORDS4 =
-  /(の|風|・|これ|2000人|白い|浮かぶ|川に|揚げ|飲み屋|宇宙|アクア|いちご|オーディオ|オリーブ|くるみ|クッキー|クリスマス|クリーム|スパイスと|チーズ|チキン|チョコ|ティミ|テラス|トマト|ドリップ|はちみつ|ほったらかし|ミート|ミルクと|レーズン|白インゲン)(?=[ぁ-んァ-ヶ一-龠])(?![のとー])/g;
-/**
- * 1行で流す所の名前（梯子の行など）。切れ目だけを入れ、「（」の前でも折れる。「（◯◯）」の中は折らない（この行はマスより広い）。
- * @param name 名前
- * @return 切れ目を入れた名前
- */
-export const wrapName4 = (name: string): string => name.replace(/^[^（]+/, (s) => s.replace(WORDS4, "$1\u200b")).replace(/(.)（/g, "$1\u200b（");
-/**
- * マスと帯の名前。「（」の前で必ず改める（2行目を「（」から始める）。箱は `white-space: pre-line`。
- * @param name 名前
- * @return 切れ目と改行を入れた名前
- */
-export const brName4 = (name: string): string => name.replace(WORDS4, "$1\u200b").replace(/(.)（/, "$1\n（");
+export { brName4, wrapName4 };
 
 /**
  * 名前が2行に収まる幅（字の大きさの何倍か）。切れ目で分けた1かたまりずつ詰めて数える（全角1・半角の英数字0.6）。
@@ -71,6 +56,7 @@ export function ItemCell4({
   dim = false,
   shadow = false,
   selected,
+  pick,
   onClick,
 }: {
   art: string;
@@ -80,14 +66,24 @@ export function ItemCell4({
   dim?: boolean;
   shadow?: boolean;
   selected?: boolean;
+  /** デイリー依頼の品・効く名所の印（`quest4.ts` の `pickOf4`。遊びの品を選ぶ所では必ず渡す） */
+  pick?: Pick4 | null;
   onClick?: () => void;
 }) {
   const cls = ["u4-cell", dim ? "is-dim" : "", shadow ? "is-shadow" : ""].filter(Boolean).join(" ");
-  return (
+  const cell = (
     <button type="button" className={cls} title={name} aria-label={`${name}${star > 0 ? ` 星${star}` : ""}${n > 1 ? ` ${n}こ` : ""}`} aria-pressed={selected} onClick={onClick}>
-      <img src={art} alt="" width={64} height={64} loading="lazy" draggable={false} />
+      <img src={art} alt="" width={64} height={64} draggable={false} />
       <Stars4 n={star} />
       <Count4 n={n} />
     </button>
+  );
+  /* 印を出す所では、印の無いあいだも同じ箱に入れておく。箱が付いたり外れたりすると、押したボタンが作り直されて、キーボードの焦点が飛ぶ */
+  if (pick === undefined) return cell;
+  return (
+    <span className="u4-cellbox">
+      {cell}
+      {pick ? <PickMark4 p={pick} /> : null}
+    </span>
   );
 }

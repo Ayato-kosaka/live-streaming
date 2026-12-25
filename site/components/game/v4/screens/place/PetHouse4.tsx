@@ -12,28 +12,39 @@
  *   送らずに押せる所に置く。#410）、様子（おなか・元気）、**ご飯は料理の絵の格子から選ぶ**（持ち物と同じマス `ItemCell4`。`<select>` を使わない）。
  *   主役のボタンは「◯◯をあげる」の1つ（VU-7）
  * - **迎える**: 配信で出会った子の絵の格子から選び、主役のボタン「迎える」→ 手放せないことを一言添えて確かめる
+ * - **迎えた子は、すぐには家にいない**（その子の物語を終えると来る。V-C09-1）。迎えた直後は「会いに行こう」の札を出し、来るまでは
+ *   印を「これから会う子」にして、次にすること（会いに行く）をここから追えるようにする。前は 600 コイン払ったあと一覧のままで、
+ *   印は「家族」、その子はどこにもいなかった
  * - 画面が送るのは「どの子に、何をするか」だけ（`pet.care`・`pet.feed`・`pet.adopt`）。数は口が返した値を出すだけ
  * - 見出しに習熟度・経験値の数を出さない（VU-61）。ペットの経験値は島の画面の知らせで返す。なかよし度の増えた分と
  *   覚えた芸は、子の絵の上の一言で返す
  */
 
-import { useState, type ReactNode } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { useEffect, useState, type ReactNode } from "react";
+import { dishName4 } from "./look4";
 import { gameSize } from "../../../art";
 import { placeOf } from "../../district";
 import { dishPic4 } from "../../pics";
 import type { Body4, Res4 } from "../../api4";
-import { InnerBack4 } from "../../ui/inner4";
+import { GotCard4 } from "../../ui/gotcard4";
 import { ItemCell4 } from "../../ui/ItemCell4";
-import { Reading4 } from "../../ui/layer4";
+import { PickMark4 } from "../../ui/Target4";
+import { Ph4 } from "../../ui/phrase4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { Tabs4 } from "../../ui/panel";
 import { Done4, Meter4 } from "../../ui/state";
-import { CellName4, PickBar4, PlaceScreen4, Price4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { why4, type Op4 } from "../../why4";
+import { CellName4, PickBar4, PlaceScreen4, type PlaceNow4 } from "./facility4";
+import { BoughtList4, boughtRows4 } from "./bought4";
 import { placeArt4 } from "../table4";
 import { Mark4, type Mark4Key } from "./Marks4";
 import { useNow4 } from "./Time4";
 import { now4 } from "../../clock4";
-import { clock4, petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
+import { petHouseOf, type Care4, type PetHouse4View, type PetOne4 } from "./fields4";
+import { clockAt } from "../../story/left";
+import { TERMS4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
+import { Buy4 } from "../../ui/buy4";
 import "./pethouse4.css";
 
 /** 世話の名前と図（V-C08-1。ご飯はご飯の段） */
@@ -45,28 +56,13 @@ const CARE: Record<Care4, { label: string; mark: Mark4Key }> = {
   walk: { label: "散歩", mark: "walk" },
 };
 
-const WHY: Record<string, string> = {
-  "not-now": "まだできません。少ししてから、もう一度ね。",
-  energy: "元気が足りません。少し休ませてあげてね。",
-  full: "おなかがいっぱいです。",
-  "not-food": "その料理は、ご飯にできません。",
-  "not-dex": "作ったことのある料理だけ、ご飯にできます。",
-  "no-pet": "その子はいません。",
-  already: "もう迎えています。",
-  cap: "いまは、これ以上迎えられません。",
-};
-const whyOf = (why: string) => WHY[why] ?? whyPlace4(why);
-
 /** 子の大きい絵（`pet-kuro` → `/game/pet/lg/kuro.webp`。背480）。`pet-` で始まらない絵は、絵の表の元の絵 */
 const petArt = (art: string | null) => (!art ? null : art.startsWith("pet-") ? `/game/pet/lg/${art.slice(4)}.webp` : (gameSize(art)?.src ?? null));
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 /** 世話のあとの一言（子の絵の上） */
 function cheerOf(r: Res4, p: PetHouse4View): string | null {
   if (!r.ok) return null;
   const got = r.got as Record<string, unknown> | undefined;
-  const a = got?.adopted as { pet: string } | undefined;
-  if (a) return `${p.shop.find((x) => x.id === a.pet)?.name ?? ""}が家族になった！`;
   const c = (got?.cared ?? got?.fed) as { kind: string; bond: number; trick: string | null } | undefined;
   if (!c) return null;
   if (c.trick) return `「${p.trickNames.find((t) => t.id === c.trick)?.name ?? ""}」を覚えた！`;
@@ -75,7 +71,10 @@ function cheerOf(r: Res4, p: PetHouse4View): string | null {
 
 type Tab = "home" | "adopt";
 
-export default function PetHouse4({ view, busy, send: post, notice, onBack }: PlaceProps4) {
+/** 世話の一言を出しておく長さ（`pethouse4.css` の `pt5-cheer` と同じ） */
+const CHEER_MS = 2200;
+
+export default function PetHouse4({ view, busy, send: post, notice, onBack, onRoute }: PlaceNow4) {
   const p = petHouseOf(view);
   /* 札の「◯:◯◯から」の時刻ちょうどに押せるようにする（前は最大30秒、時刻を過ぎても灰色のままだった） */
   const soonest = Math.min(...(p?.pets ?? []).flatMap((x) => x.cares.map((c) => c.at ?? 0)).filter((at) => at > now4()), Infinity);
@@ -86,6 +85,14 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   const [dish, setDish] = useState<string | null>(null);
   const [cand, setCand] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  /** いま迎えた子（「会いに行こう」の札を出す） */
+  const [met, setMet] = useState<string | null>(null);
+  /* 一言は時間で消す（動きの終わりが透明なのに任せると、動きを減らす設定の人には出たままになる） */
+  useEffect(() => {
+    if (!cheer) return;
+    const id = window.setTimeout(() => setCheer(null), CHEER_MS);
+    return () => window.clearTimeout(id);
+  }, [cheer]);
 
   const title = placeOf("petshop")?.name ?? "ペットの家";
   const head = (body: ReactNode, main?: ReactNode, hero = true) => (
@@ -93,14 +100,15 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {body}
     </PlaceScreen4>
   );
+  const road = { view, onRoute, onHome: onBack };
   if (!p) return null;
-  if (!p.open) return head(<p className="pl4-empty">ペットを始めると、ここで子を迎えられるよ。</p>);
+  if (!p.open) return head(<GuideTo4 g={{ why: "locked", hobby: "pet" }} {...road} />);
 
-  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ。ペットだけの断りを足す）。うまくいけば子の絵の上に一言 */
+  /* 送って、断られたら知らせで1行（施設の型の `useAct4` と同じ）。うまくいけば子の絵の上に一言 */
   const send = async (body: Body4, pet: string | null) => {
     try {
       const r = await post(body);
-      if (!r.ok) notice({ text: whyOf(r.why) });
+      if (!r.ok) notice({ text: why4(body.type as Op4, r.why) });
       const next = (r.me ? petHouseOf(r.me) : null) ?? p;
       const line = cheerOf(r, next);
       if (line && pet) setCheer((c) => ({ pet, text: line, n: (c?.n ?? 0) + 1 }));
@@ -111,7 +119,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   };
 
   const shown: Tab = p.pets.length ? (tab ?? "home") : "adopt";
-  const one: PetOne4 | null = p.pets.find((x) => x.id === who) ?? p.pets[0] ?? null;
+  const one: PetOne4 | null = p.pets.find((x) => x.id === who) ?? askedFirst4(view, "pet", p.pets, (x) => `p:${x.id}`) ?? p.pets[0] ?? null;
   const tabs = p.pets.length ? (
     <Tabs4
       label="ペットの家"
@@ -131,10 +139,15 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
     const price = p.price;
     /* もう上がらない人に「レベルが上がると」と言わない（段の終わり・みんな迎えた） */
     const nextLv = p.capAt ?? null;
-    const why = price === null ? (pickNow && nextLv ? `ペットのレベルが${nextLv}になると、もう1匹迎えられるよ。` : "みんな家族になったよ。うちの子と、いっしょに遊ぼう。") : view.coins < price ? "コインが足りません。" : null;
+    /* 迎えて、まだ家に来ていない子（その子の物語の途中） */
+    const coming = boughtRows4(view, "pet", now, onBack).filter((b) => !p.pets.some((x) => x.id === b.id));
+    const onWay = (id: string) => coming.some((x) => x.id === id);
+    const friend = coming.find((x) => x.id === met) ?? null;
+    const why = price === null ? (coming.length ? null : pickNow && nextLv ? `ペットのレベルが${nextLv}になると、もう1匹迎えられるよ。` : "みんな家族になったよ。うちの子と、いっしょに遊ぼう。") : null;
     return head(
       <>
         {tabs}
+        <BoughtList4 rows={coming} label="これから会う子" />
         <ul className="pt5-shop">
           {open.map((s) => (
             <li key={s.id}>
@@ -142,7 +155,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
                 type="button"
                 className={s.adopted ? "pt5-cand is-home" : "pt5-cand"}
                 aria-pressed={!s.adopted && pickNow?.id === s.id}
-                aria-label={`${s.name}（${s.from}で出会った子）${s.adopted ? "・いっしょに暮らしています" : ""}`}
+                aria-label={`${s.name}（${s.from}で出会った子）${onWay(s.id) ? "・これから会う子" : s.adopted ? "・いっしょに暮らしています" : ""}`}
                 onClick={() => !s.adopted && setCand(s.id)}
               >
                 <span className="pt5-cand-art">
@@ -150,28 +163,34 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
                 </span>
                 <b>{s.name}</b>
                 <small>{s.from}で出会った子</small>
-                {s.adopted ? <Done4 label="家族" /> : null}
+                {onWay(s.id) ? <span className="pt5-soon">これから会う子</span> : s.adopted ? <Done4 label="家族" /> : null}
               </button>
             </li>
           ))}
         </ul>
         {asking && pickNow && price !== null ? (
-          <>
-            <Reading4 />
-            <div className="st4-got-scrim" onClick={() => setAsking(false)} aria-hidden="true" />
-            <div className="st4-got pt5-ask" role="dialog" aria-modal="true" aria-label={`${pickNow.name}を、家族に迎える？`}>
-              <InnerBack4 onClose={() => !busy && setAsking(false)} />
-              <img src={petArt(pickNow.art)!} alt="" draggable={false} />
-              <h3>{pickNow.name}を、家族に迎える？</h3>
-              <p>一度迎えた子とは、ずっといっしょだよ。</p>
-              <button type="button" className="u4-btn" disabled={busy} onClick={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setTab("home"))} autoFocus>
-                迎える
-              </button>
-              <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
-                やめておく
-              </button>
-            </div>
-          </>
+          <GotCard4 label={`${pickNow.name}を、家族に迎える？`} className="pt5-ask" onClose={() => (busy ? false : setAsking(false))}>
+            <img src={petArt(pickNow.art)!} alt="" draggable={false} />
+            <h3>{pickNow.name}を、家族に迎える？</h3>
+            <p><Ph4 t="一度迎えた子とは、ずっといっしょだよ。" /></p>
+            <Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} focus onBuy={() => void send({ type: "pet.adopt", pet: pickNow.id }, pickNow.id).then((r) => r.ok && setMet(pickNow.id))} />
+            <button type="button" className="u4-btn is-sub" disabled={busy} onClick={() => setAsking(false)}>
+              やめておく
+            </button>
+          </GotCard4>
+        ) : null}
+        {friend ? (
+          <GotCard4 label={`${friend.name}に会いに行こう！`} className="pt5-ask" got="pet" onClose={() => setMet(null)}>
+            <img className="pt5-met" src={petArt(p.shop.find((x) => x.id === friend.id)?.art ?? null) ?? friend.art} alt="" draggable={false} />
+            <h3>{friend.name}に会いに行こう！</h3>
+            <p>{friend.name}が待っているよ。会えたら、いっしょに家へ帰ろう。</p>
+            <button type="button" className="u4-btn" onClick={friend.go.run} autoFocus>
+              {friend.go.word}
+            </button>
+            <button type="button" className="u4-btn is-sub" onClick={() => setMet(null)}>
+              あとで
+            </button>
+          </GotCard4>
         ) : null}
       </>,
       <>
@@ -180,11 +199,11 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           <PickBar4
             art={petArt(pickNow.art)}
             name={pickNow.name}
-            sub={<Price4 n={price} />}
+            star={null}
+            have={null}
+            price={price}
             action={
-              <button type="button" className="u4-btn" disabled={busy || view.coins < price} onClick={() => setAsking(true)}>
-                迎える
-              </button>
+              <Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} onBuy={() => setAsking(true)} />
             }
           />
         ) : null}
@@ -199,7 +218,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
   const dishes = p.dishes.filter((d) => dishPic4(d.dish));
   const chosen = dishes.find((d) => d.key === dish) ?? dishes[0] ?? null;
   const trickName = (id: string) => p.trickNames.find((t) => t.id === id)?.name ?? "";
-  const feedWhy = !dishes.length ? "あげられる料理がありません。宿の台所で作ってきてね。" : !one.full.room ? `${one.name}は、おなかがいっぱい。` : null;
+  const feedWhy = dishes.length && !one.full.room ? one.full.v >= one.full.max ? `${one.name}は、おなかがいっぱい。` : `${one.name}は、まだ食べきれないみたい。` : null;
   const c = cheer && cheer.pet === one.id ? cheer : null;
 
   return head(
@@ -212,6 +231,7 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
               <button type="button" className="pt5-who-b" aria-pressed={x.id === one.id} aria-label={x.name} onClick={() => setWho(x.id)}>
                 {petArt(x.art) ? <img src={petArt(x.art)!} alt="" draggable={false} /> : null}
                 {x.full.low ? <span className="u4-dot" aria-hidden="true" /> : null}
+                <PickMark4 p={pickOf4(view, "pet", `p:${x.id}`)} />
               </button>
             </li>
           ))}
@@ -248,12 +268,13 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
           if (!look) return null;
           return (
             <li key={x.kind}>
-              <button type="button" className="pt5-care" disabled={busy || wait || tired} onClick={() => void send({ type: "pet.care", pet: one.id, kind: x.kind }, one.id)}>
+              <button type="button" className="pt5-care" data-care={x.kind} disabled={busy || wait || tired} onClick={() => void send({ type: "pet.care", pet: one.id, kind: x.kind }, one.id)}>
                 <span className="pt5-care-ico">
                   <Mark4 k={look.mark} size={26} />
                 </span>
                 <b>{look.label}</b>
-                <small>{wait ? `${clock4(x.at as number)}から` : tired ? "元気が足りない" : " "}</small>
+                <small>{wait ? clockAt(x.at as number) : tired ? "元気が足りない" : " "}</small>
+                <PickMark4 p={pickOf4(view, "pet", `p:${one.id}`, x.kind)} />
               </button>
             </li>
           );
@@ -293,31 +314,39 @@ export default function PetHouse4({ view, busy, send: post, notice, onBack }: Pl
       {one.tricks.next ? (
         <div className="pt5-next">
           <span>つぎは「{trickName(one.tricks.next.id)}」</span>
-          <Meter4 n={one.tricks.next.n} need={one.tricks.next.need} label={`つぎの芸「${trickName(one.tricks.next.id)}」の練習`} />
+          <Meter4 n={one.tricks.next.n} need={one.tricks.next.need} label={`${TERMS4.nextTrick}「${trickName(one.tricks.next.id)}」の練習`} />
         </div>
       ) : null}
 
-      <h3 className="pl4-h">ご飯</h3>
+      <h3 className="pl4-h">
+        <span>
+          ご飯
+          <PickMark4 inline p={pickOf4(view, "pet", `p:${one.id}`, "feed")} />
+        </span>
+      </h3>
       {dishes.length ? (
         <ul className="u4-grid pt5-dishes">
           {dishes.map((d) => (
             <li key={d.key} className="pl4-cell">
-              <ItemCell4 art={dishPic4(d.dish)!} name={dishName(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
-              <CellName4 name={dishName(d.dish)} />
+              <ItemCell4 art={dishPic4(d.dish)!} name={dishName4(d.dish)} n={d.n} star={d.star} selected={chosen?.key === d.key} onClick={() => setDish(d.key)} />
+              <CellName4 name={dishName4(d.dish)} />
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <GuideTo4 g={{ why: "empty", line: "あげられる料理がありません。宿の台所で作ってきてね。", go: { to: "kitchen" } }} soft {...road} />
+      )}
     </>,
     <>
       {feedWhy ? <p className="pl4-foot-line">{feedWhy}</p> : null}
       {chosen ? (
         <PickBar4
           art={dishPic4(chosen.dish)}
-          name={dishName(chosen.dish)}
-          sub={<span>持っている {chosen.n}</span>}
+          name={dishName4(chosen.dish)}
+          star={chosen.star}
+          have={chosen.n}
           action={
-            <button type="button" className="u4-btn" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
+            <button type="button" className="u4-btn" data-spend4="" disabled={busy || !one.full.room} onClick={() => void send({ type: "pet.feed", pet: one.id, key: chosen.key }, one.id)}>
               <Mark4 k="feed" size={20} />
               あげる
             </button>

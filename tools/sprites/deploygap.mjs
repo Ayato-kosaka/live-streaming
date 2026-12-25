@@ -31,7 +31,8 @@
  * | `boot` | 控えの古い HTML（A）が、もう無い束を指している | 1回の読み直しで B の面 |
  * | `loop` | 読み直しても古い HTML が返り続ける | ひとりでの読み直しは2回まで。「ひらきなおす」が出る |
  * | `fallen` | 面の束がどうしても届かない | 白い面ではなく、島の絵と「ひらきなおす」 |
- * | `odd` | 歩いている画面に、知らない種類・欠けた欄の混ざった答えが届く（サーバーだけ新しい） | 5つの趣味の画面が、どれも開く |
+ * | `odd` | 歩いている画面に、知らない種類・欠けた欄の混ざった答えが届く（サーバーだけ新しい） | 5つの趣味の画面・デイリー依頼・島民レベルが、どれも開く |
+ * | `before` | 名指しの依頼と同時に建てている名所の欄が無い答えが届く（画面だけ新しい） | デイリー依頼・島民レベル・島クエストが開く |
  * | `shut` | 歩いている途中で、板の1枚がどうしても描けない | 島の上に1枚出て、「島にもどる」で歩ける |
  * | `health` | 何も起きていない | ひとりでに読み直さない・JS エラー 0 |
  *
@@ -451,6 +452,10 @@ LEGS.odd = async () => {
     for (const h of me.hobbies) for (const s of h.ladder) s.gains.push({ kind: "balloon", id: "x" }, { kind: "skill", id: "fly" });
     for (const p of me.book.parts) p.items.push({ key: "z:unknown", at: 1 }, { key: "d:no-such", at: 1, n: 2 });
     for (const h of ["travel", "cook", "gourmet", "photo"]) me.coop.rows.unshift({ kind: "tower-" + h, hobby: h, now: 1, next: 2, ratio: 0, by: ["fly"] });
+    /* 名指しの依頼と、同時に建てている名所（決定の記録 0126）: 知らない種類・知らない対象・読めない進み */
+    me.daily.tasks.push({ id: "x1", type: "balloon", on: "z:unknown", need: 1, n: 0, done: false }, { id: "x2", type: "cook", on: "d:no-such", need: 1, n: 0, done: false });
+    me.coop.plots = [...(me.coop.plots || []), { id: "no-such-plot", name: "まだ知らない名所", have: 1, need: 10, likes: ["d:no-such"], shot: null }, { id: "bad" }, null];
+    me.asks = { can: { cook: ["d:no-such"], fly: ["z:1"] }, ev: { "k77:cook": { type: "balloon", on: "z:1" } } };
   }`);
   const errs = [];
   for (const [id, name] of [["travel", "旅歩き"], ["cook", "クッキング"], ["gourmet", "美食家"], ["photo", "名所写真家"], ["pet", "ペット"]]) {
@@ -461,6 +466,28 @@ LEGS.odd = async () => {
       await page.goBack().catch(() => {});
       await sleep(500);
     }
+  }
+  for (const id of ["daily", "level"]) {
+    const w = await board(page, id);
+    if (w.shut || /undefined|NaN|no-such/.test(w.text)) errs.push(`${id === "daily" ? "デイリー依頼" : "島民レベル"}が、知らない対象で崩れる`);
+    await page.goBack().catch(() => {});
+    await sleep(500);
+  }
+  await ctx.close();
+  return errs.length ? errs.join("・") : null;
+};
+/* 前の口につないだ数分（画面だけ新しい）: 名指しの欄が1つも無い */
+LEGS.before = async () => {
+  const { ctx, page } = await life(`(me) => {
+    delete me.asks; delete me.coop.plots;
+    for (const t of me.daily.tasks) { delete t.on; delete t.verb; delete t.care; }
+  }`);
+  const errs = [];
+  for (const [id, word] of [["daily", "デイリー依頼"], ["level", "島民レベル"], ["hobby:photo:quest", "島クエスト"], ["hobby:cook:quest", "島クエスト"]]) {
+    const w = await board(page, id);
+    if (w.shut || !w.text.includes(word) || /undefined|NaN/.test(w.text)) errs.push(`${id} が、前の口で開かない`);
+    await page.goBack().catch(() => {});
+    await sleep(500);
   }
   await ctx.close();
   return errs.length ? errs.join("・") : null;

@@ -45,11 +45,14 @@ const LEGS = ["every", "title", "card"];
  */
 async function compile(edit = (x) => x) {
   const dir = mkdtempSync(join(tmpdir(), "story-memory-"));
-  writeFileSync(join(dir, "script.ts"), readFileSync(join(STORY_DIR, "script.ts"), "utf8"));
+  writeFileSync(join(dir, "script.ts"), readFileSync(join(STORY_DIR, "script.ts"), "utf8").replace('from "../say4"', 'from "./say4.js"'));
+  /* 台本が読むのは、頼みの文の表（`say4.ts`）と、それが読む用語の表（`terms4.ts`） */
+  writeFileSync(join(dir, "say4.ts"), readFileSync(join(STORY_DIR, "..", "say4.ts"), "utf8").replace('from "./terms4"', 'from "./terms4.js"'));
+  writeFileSync(join(dir, "terms4.ts"), readFileSync(join(STORY_DIR, "..", "terms4.ts"), "utf8"));
   writeFileSync(join(dir, "memoryArt.ts"), edit(readFileSync(join(STORY_DIR, "memoryArt.ts"), "utf8")));
   execFileSync(
     TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "script.ts"), join(dir, "memoryArt.ts")],
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "say4.ts"), join(dir, "script.ts"), join(dir, "memoryArt.ts")],
     { stdio: "inherit" },
   );
   return {

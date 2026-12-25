@@ -3,7 +3,7 @@
  * ここは YouTube の画と、画が読めないときの題の絵だけ。
  */
 /* YouTube の画（hqdefault は 4:3 で、16:9 の動画は上下に黒い帯が付く）。枠いっぱいに切って敷き、帯を見せない */
-.st4-mem-photo.is-thumb { object-fit: cover; background: #2b2218; }
+.st4-mem-photo.is-thumb { object-fit: cover; background: #f0e0b8; }
 /* 画の上の再生の印と時刻の札が、明るい画の上でも読めるように、下に薄い影を敷く */
 .st4-mem-play.is-thumb::after,
 .st4-mem-play.is-photo::after {
@@ -15,9 +15,9 @@
   pointer-events: none;
 }
 .st4-mem-play.is-thumb > svg,
-.st4-mem-play.is-photo > svg { z-index: 1; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
+.st4-mem-play.is-photo > svg { z-index: var(--in4-1); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
 .st4-mem-play.is-thumb > span,
-.st4-mem-play.is-photo > span { z-index: 1; }
+.st4-mem-play.is-photo > span { z-index: var(--in4-1); }
 /* 画が読めないときの題の絵（配信の題と日付。再生の印は下に重ねる） */
 .st4-mem-play.is-title { background: linear-gradient(160deg, #fff6dc 0%, #f6dfa6 58%, #ecc77a 100%); }
 .st4-mem-titleart {
@@ -54,4 +54,20 @@
   max-width: calc(100% - 16px);
   white-space: normal;
   text-align: center;
+}
+/*
+ * 低い画面（横向きの電話）: 写真が画面の高さをぜんぶ使い、日付・一言・リンクが、送らないと見えなかった。写真の1枚（`moment4.css`）と
+ * 同じに、画と字を左右に並べ、「とじる」は送らなくても下に見せる
+ */
+@media (max-height: 520px) and (min-width: 560px) {
+  .st4-mem { grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: start; gap: 6px 14px; padding: 8px 10px; }
+  .st4-mem-frame { position: sticky; top: 0; }
+  .st4-mem-frame[data-tall] { height: min(58svh, 380px); }
+  .st4-memwrap > .st4-end { position: sticky; bottom: -16px; padding: 6px 0 8px; background: var(--paper); }
+}
+/* 背の低い縦の電話（ブラウザの帯が出ている 390×664 など）: 縦の配信の画が高く、「とじる」が板の下に隠れて、送らないと見えなかった。
+   画を少し低くし、「とじる」は送らなくても下に見せる */
+@media (max-height: 760px) and (max-width: 639.98px) {
+  .st4-mem-frame[data-tall] { height: min(34svh, 380px); }
+  .st4-memwrap > .st4-end { position: sticky; bottom: -16px; padding: 6px 0 8px; background: var(--paper); }
 }

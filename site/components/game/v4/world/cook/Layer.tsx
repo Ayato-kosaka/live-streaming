@@ -8,13 +8,14 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { recipeBySlug } from "@/content/recipes";
 import { gameSize } from "../../../art";
 import { emit } from "../../act/bus";
 import { now4 } from "../../clock4";
-import { GATHER4, placeOf } from "../../district";
+import { placeOf } from "../../district";
+import { goalWay4 } from "../../goal4";
+import { pickOf4 } from "../../quest4";
 import { dishPic4, foodPic4 } from "../../pics";
-import { foodName4 } from "../../screens/place/look4";
+import { dishName4, foodName4 } from "../../screens/place/look4";
 import { NPCS } from "../../story/script";
 import { usePress4 } from "../../ui/press4";
 import { Bubble4, RING4, type Dial4 } from "../Bubble4";
@@ -31,7 +32,8 @@ import { dishes4, soonest4, TREATS4, type Dish4 } from "./pick";
 import { CHAR, crumble4, flyArt4, holdUp4, makeRange4, PAN, unveil4, type Range4 } from "./range";
 import { BUBBLE_UP, COURT_FAR, EDGE_FAR, GIVER, shelfAt, standAt, stoveAt } from "./spots";
 import { cookOf4, heat4, useStoves4, type Cook4, type Cooked4, type StoveFace4 } from "./useStoves4";
-import { whyCook4 } from "./why";
+import { PickMark4 } from "../../ui/Target4";
+import { why4 } from "../../why4";
 import "./cook.css";
 
 const ICON = { pot: "/game/fx/ic-pot.webp", turner: "/game/fx/ic-turner.webp", mitt: "/game/fx/ic-mitt.webp", broom: "/game/fx/ic-broom.webp" } as const;
@@ -42,12 +44,11 @@ const GOLD_MS = 620;
 const MOURN = 92;
 /** 焦げた皿を、手元で見つめる長さ（ms） */
 const GAZE_MS = 760;
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 const wait = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 const foodArts = (dish: string): string[] => Object.keys(recipeBySlugUses(dish)).flatMap((f) => foodPic4(f) ?? []);
 
 type Job = { no: number; what: "pick" | "fire" | "tend" | "take" | "sweep"; dish?: string };
-type Say = { text: string; art?: string; ms: number; n: number; go?: boolean };
+type Say = { text: string; art?: string; ms: number; n: number };
 type Got = { n: number; name: string; stars: number; fresh: boolean; ms: number };
 
 /** その料理の材料（選び口・鍋の中の絵）。口の欄から、部品が入れておく */
@@ -68,7 +69,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   /** 押した瞬間に火を見せる台（口の答えを待つあいだ） */
   const [lit, setLit] = useState<Record<number, string>>({});
   const n = useRef(0);
-  const tell = useCallback((text: string, o: { art?: string; ms?: number; go?: boolean } = {}) => setSay({ text, ms: 2600, ...o, n: ++n.current }), []);
+  const tell = useCallback((text: string, o: { art?: string; ms?: number } = {}) => setSay({ text, ms: 2600, ...o, n: ++n.current }), []);
   useEffect(() => {
     if (!say) return;
     const id = window.setTimeout(() => setSay((x) => (x?.n === say.n ? null : x)), say.ms);
@@ -118,7 +119,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       }
     }
   };
-  const st = useStoves4(c, call, (why) => tell(whyCook4(why)), onStep, {
+  const st = useStoves4(c, call, (why, op) => tell(why4(op, why)), onStep, {
     away,
     may: (no, sec) => stage.reach(standAt(no)) < sec,
   });
@@ -176,7 +177,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       const s = stage.toScreen(stoveAt(f.no));
       const pan = Math.max(-1, Math.min(1, (s.x / stage.size().w) * 2 - 1));
       if (b.heat !== heat) {
-        emit(heat === 1 ? { id: "now", pan } : { id: "warn", step, pan });
+        /* はじめの合図の音は `useStoves4.ts` の `chime4` が、台の番号の高さで鳴らす */
+        if (heat > 1) emit({ id: "warn", step, pan });
         Object.assign(b, { heat, at: now, twice: false });
       } else if (heat === 2 && !b.twice && now - b.at > 220) {
         b.twice = true;
@@ -204,11 +206,11 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       const before = was.current[f.no];
       was.current[f.no] = f.kind;
       if (f.kind !== "ready" || before !== "cook") continue;
-      emit({ id: "cookDone", near: near(f.no) ? 1 : 0.4 });
+      emit({ id: "cookDone", slot: f.no, near: near(f.no) ? 1 : 0.4 });
+      /* 見えていないときの知らせは、島で待っている受け取り（`due4.ts`）がほかの受け取りと1枚にまとめて言う */
       if (stage.inView(stoveAt(f.no), -10)) burst4(stage, { x: stoveAt(f.no).x, y: shelfAt(f.no).y - 16 }, { n: 10, color: 0xfff0b0, r: 34 });
-      else tell("料理ができました", { art: dishPic4(f.dish) ?? undefined, ms: 4200, go: true });
     }
-  }, [kinds, stage, near, tell]);
+  }, [kinds, stage, near]);
 
   /* 島クエストで台が増えた: 布が舞い上がって外れる（中庭が見えたときに1度だけ） */
   const seen = useRef(-1);
@@ -286,8 +288,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
         if (landed) return;
         landed = true;
         r?.land();
-        emit({ id: "fire" });
-        emit({ id: "sizzle", near: 1 });
+        emit({ id: "cookStart", slot: j.no });
       };
       const pot = shelfAt(j.no);
       const m = stage.body("toss", { to: { x: pot.x, y: pot.y - 6 }, art: arts.length ? arts : null, ms: 520, onLand: land });
@@ -302,7 +303,6 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     },
     async tend(j) {
       const s = stage.body("swing", { to: stoveAt(j.no), hold: "turner" });
-      emit({ id: "stir", near: 1 });
       await Promise.race([s.done, wait(jobs.current.length ? 480 : 900)]);
     },
     async take(j) {
@@ -358,7 +358,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     const long = x.first;
     const back = long ? stage.shot({ at: () => ({ x: stage.me().x, y: stage.me().y - 44 }), zoom: 1.5, ms: 260 }) : null;
     const ms = long ? 2400 : 1700;
-    setGot({ n: ++n.current, name: dishName(x.dish), stars: x.star ?? 0, fresh: x.first, ms });
+    setGot({ n: ++n.current, name: dishName4(x.dish), stars: x.star ?? 0, fresh: x.first, ms });
     window.setTimeout(show, ms + 120);
     const m = stage.body("lift", { hold: "plate", art, ms: long ? 1900 : 1500 });
     burst4(stage, { x: stage.me().x, y: stage.me().y - 78 }, { n: long ? 14 : 7, color: 0xffe08a, r: long ? 56 : 36 });
@@ -454,7 +454,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   pickRef.current = pick;
   const tapRef = useRef(st.tap);
   tapRef.current = st.tap;
-  useEffect(() => setDesk({ faces, press }));
+  const seenCourt = useCallback(() => !live.current.away && stage.inView(stoveAt(1), -10), [stage]);
+  useEffect(() => setDesk({ faces, press, seen: seenCourt }));
 
   /** 火を見る: いちばん先に焦げる台 */
   const see = useCallback(() => {
@@ -492,11 +493,12 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     setPick(null);
     if (!d.can) {
       keepLast(d.id);
-      const at = d.lead ? GATHER4[d.lead.kind as keyof typeof GATHER4]?.[d.lead.spot] : d.need.length ? placeOf("store")?.at : null;
-      if (!at) return;
-      /* 押したら、すぐ歩き出す（道の印も出す。止まっても「自動で歩く」で続けられる） */
-      route([at[0], at[1]]);
-      void stage.goTo({ x: at[0], y: at[1] });
+      if (!d.lack) return;
+      /* 押したら、すぐ歩き出す。道の印は、材料がそろうまで続く（`errand4.ts`。止まっても「自動で歩く」で続けられる） */
+      const way = goalWay4(d.lack.goal, view, stage.me());
+      const at = way && "at" in way ? way.at : placeOf(d.lack.goal.place)?.at;
+      route(d.lack.goal);
+      if (at) void stage.goTo({ x: at[0], y: at[1] });
       return;
     }
     keepLast(d.id);
@@ -512,7 +514,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     });
   };
   const cur = list?.items.find((x) => x.id === sel) ?? null;
-  const items: PickItem4[] = (list?.items ?? []).map((d) => ({ id: d.id, art: dishPic4(d.id) ?? undefined, label: dishName(d.id), line: d.soon ? `${dishName(d.id)} — ${d.soon}` : d.can || d.lead ? dishName(d.id) : `${dishName(d.id)} — 食材は、売店でも買えます`, dim: !d.can }));
+  const items: PickItem4[] = (list?.items ?? []).map((d) => ({ id: d.id, art: dishPic4(d.id) ?? undefined, label: dishName4(d.id), line: d.soon ? `${dishName4(d.id)} — ${d.soon}` : d.lack && d.lack.goal.place !== "gather" ? `${foodName4(d.lack.food, names)}は、旅先で手に入ります` : dishName4(d.id), dim: !d.can, mark: <PickMark4 p={pickOf4(view, "cook", `d:${d.id}`)} /> }));
 
   /* ------------------------------------------------------------ 描く */
 
@@ -527,7 +529,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
         <>
           <Look stage={stage} no={pick} foods={cur?.can ? cur.need.map((x) => x.food) : []} />
           {cur?.need.length ? (
-            <ul className="ck-need" aria-label={`${dishName(cur.id)}の材料`}>
+            <ul className="ck-need" aria-label={`${dishName4(cur.id)}の材料`}>
               {cur.need.map((x) => {
                 const lack = x.n - x.have;
                 const art = foodPic4(x.food);
@@ -548,7 +550,11 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
             onSelect={setSel}
             act={(id) => {
               const d = list.items.find((x) => x.id === id);
-              return !d ? null : d.can ? "火にかける" : d.lead ? (d.lead.any ? "食材を採りに行く" : `${foodName4(d.lead.food, names)}を${d.lead.verb}`) : d.need.length ? "売店へ行く" : null;
+              return !d ? null : d.can ? "火にかける" : !d.lack ? null : d.lack.goal.place !== "gather" ? `${placeOf(d.lack.goal.place)?.name ?? "乗り場"}へ行く` : d.lead && !d.lead.any ? `${foodName4(d.lead.food, names)}を${d.lead.verb}` : "食材を採りに行く";
+            }}
+            to={(id) => {
+              const d = list.items.find((x) => x.id === id);
+              return d && !d.can ? (d.lack?.goal.place ?? null) : null;
             }}
             onPick={(id) => {
               const d = list.items.find((x) => x.id === id);
@@ -564,7 +570,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
           <See heat={hot!.heat} onPress={see} />
         </>
       ) : say && !away ? (
-        <Tell4 key={say.n} text={say.text} art={say.art} onPress={say.go ? () => route("kitchen") : undefined} />
+        <Tell4 key={say.n} text={say.text} art={say.art} />
       ) : null}
       {got && !away ? (
         <Over stage={stage}>
@@ -579,7 +585,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
 function See({ heat, onPress }: { heat: 1 | 2 | 3; onPress: () => void }) {
   const b = usePress4(onPress);
   return (
-    <button type="button" className="play-act is-main ck-see" data-heat={heat} {...b}>
+    <button type="button" className="play-act is-main ck-see" data-heat={heat} data-quick4="" {...b}>
       <img src={ICON.turner} alt="" width={26} height={26} draggable={false} />
       <span>火を見る</span>
     </button>
@@ -707,6 +713,7 @@ function Bubbles({
             rank={rankOf(f)}
             near={f.no === front && !hot ? Infinity : 0}
             top={f.no === hot?.no}
+            quick={live1}
             edge={hot ? live1 : f.kind !== "empty" || f.no === idle}
             onPress={() => press(f.no)}
             art={icon ?? (f.kind === "cook" ? dishPic4(f.dish) ?? ICON.pot : undefined)}
@@ -727,7 +734,7 @@ function Bubbles({
           />
         );
       })}
-      <Floor4>{faces.map((f) => (f.kind === "cook" && !f.live ? null : <Touch key={f.no} stage={stage} no={f.no} press={press} />))}</Floor4>
+      <Floor4>{faces.map((f) => (f.kind === "cook" && !f.live ? null : <Touch key={f.no} stage={stage} no={f.no} live={f.kind === "cook"} press={press} />))}</Floor4>
     </>
   );
 }
@@ -735,7 +742,7 @@ function Bubbles({
 const SHIFT: readonly (readonly [number, number])[] = [[0, 0], [0, -40], [0, 40], [-46, 0], [46, 0], [-34, -34], [34, -34], [0, -72], [0, 72], [-84, 0], [84, 0], [0, -120], [0, 120], [-150, 0], [150, 0], [0, -190], [0, 190]];
 
 /** 台そのものを押せる広さ（泡と同じ働き。読み上げは泡に任せる） */
-function Touch({ stage, no, press }: { stage: Stage4; no: number; press: (no: number) => void }) {
+function Touch({ stage, no, live, press }: { stage: Stage4; no: number; /** 火の合図が出ている（出た合図をすぐ押す） */ live: boolean; press: (no: number) => void }) {
   const el = useRef<HTMLButtonElement>(null);
   const b = usePress4(() => press(no));
   const was = useRef("");
@@ -753,7 +760,7 @@ function Touch({ stage, no, press }: { stage: Stage4; no: number; press: (no: nu
     e.style.width = `${(54 * k).toFixed(0)}px`;
     e.style.height = `${(64 * k).toFixed(0)}px`;
   });
-  return <button ref={el} type="button" className="ck-touch" tabIndex={-1} aria-hidden="true" {...b} />;
+  return <button ref={el} type="button" className="ck-touch" tabIndex={-1} aria-hidden="true" data-quick4={live ? "" : undefined} {...b} />;
 }
 
 /** 名前の1行の、いちばん広い幅（字の大きさ 25px で10字。これより長い名前は2行に折る。1行のままだと、後ろの人や右の丸いボタンに掛かった） */

@@ -23,7 +23,7 @@
  *  8. claim     借りる決めるボタンの順: 近づいた NPC と話す・着いた所で押すは遊び場の前でも借りる。どこでもできる操作のうち
  *               品をそろえる・待つ・画面を開く・身に付けるは遊び場の前では借りない。物語の先生は終えた会話の最後の1行で、
  *               会っていなければ借りない。フレッドとネクストレベルニキは借りない
- *  9. effects   決めるボタン（`claim`）・印（`route`）・歩かせない（`hold`）・決めるボタンを隠す（`hideAction`）を、effect の
+ *  9. effects   決めるボタン（`claim`）・印（`route`）・決めるボタンを隠す（`hideAction`）を、effect の
  *               中だけで呼ぶ（描くたびに呼ばない）
  * 10. lead      歩く手順の一言は、着いたときに出さない。送ったあとに板へ出すのは次の手順の一言だけ（着いて送った手順そのものの
  *               一言は出さない）。層の板から進めた続きでなく今の手順になった歩く手順は、まだ着いていなければ帯の知らせで
@@ -135,10 +135,10 @@ const CONTROLS = [
   ["claim-side", "claim", "v4/story/aim.ts", "    const side = sideStepOf(story, band, here, now);\n", "    const side = null as StepNow | null;\n"],
   /* 品をそろえる・待つ手順を、遊び場の前でも借りる（市場の「市場をのぞく」をふさぐ） */
   ["claim-weak", "claim", "v4/story/aim.ts", "(k !== null && WEAK.has(k) && here.focus === null)", "(k !== null && WEAK.has(k))"],
-  /* 描くたびに、歩かせないを返す */
+  /* 描くたびに、決めるボタンを戻す */
   ["effects-render", "effects", "Layer4.tsx",
     "const story: StoryNow | null = view?.story ?? null;\n",
-    "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hold(false);\n"],
+    "const story: StoryNow | null = view?.story ?? null;\n  hostRef.current.hideAction(false);\n"],
   /* 着いた歩く手順の一言も、帯の知らせに出す（着いたあとに「まずは宿の台所へ行こう」） */
   ["lead-arrived", "lead", "v4/story/aim.ts", "return a && stepKey(a) === stepKey(st) ? null : st;", "return st;"],
   /* 送ったあとに、着いて送った歩く手順そのものの一言も板に出す */
@@ -150,7 +150,7 @@ const CONTROLS = [
   /* 板を開いても、板のボタンにフォーカスを移さない（キーボードで送れない） */
   ["hide-focus", "hide", "Layer4.tsx", "(primaryOf(box) ?? box).focus({ preventScroll: true });", ""],
   /* 思い出・3択など、どこでもできる物語の手順が、遊び場の前でも施設のボタンを取る（レシピ屋の前で「思い出を見る」。2026-12-20） */
-  ["isle-order", "isle", "v4/story/aim.ts", "return c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.spot ?? c.anywhere ?? null;", "return c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.anywhere ?? c.spot ?? null;"],
+  ["isle-order", "isle", "v4/story/aim.ts", "?? c.folk ?? c.spot ?? c.anywhere ?? null;", "?? c.folk ?? c.anywhere ?? c.spot ?? null;"],
   /* 物語の求める操作が別の遊び場でも先に出す（料理の回数のあいだ、レシピ屋の前で「トマトを拾う」が先に出て店に入れない。2026-12-20） */
   ["isle-asked", "isle", "v4/story/aim.ts", "const asked = c.spot !== null && !c.askedIsSpot ? null : c.asked;", "const asked = c.asked;"],
   /* 料理の回数の手順のあいだ、台所と乗り場のほかの施設・島の外へ出るボタンを出さない（前の isleActFits。レシピ屋に入れない。2026-12-20） */
@@ -158,9 +158,9 @@ const CONTROLS = [
   /* 施設を手順の場所1つに絞る（前の onlyPlace・spotFits。旅の受け取りの手順で乗り場だけ） */
   ["isle-only", "isle", "Isle4.tsx", "      spot: focus ? spotAction(focus) : null,\n", "      spot: focus && (!story || focus === askedId) ? spotAction(focus) : null,\n"],
   /* 物語の層に「遊び場の前」を見せない（前の focus の絞り） */
-  ["isle-focus", "isle", "Isle4.tsx", "    focus,\n    board: sheet", "    focus: story ? null : focus,\n    board: sheet"],
+  ["isle-focus", "isle", "Isle4.tsx", "    focus,\n    /* 島の中の遊びの場面", "    focus: story ? null : focus,\n    /* 島の中の遊びの場面"],
   /* 物語の手順のあいだ、住人の「話す」を出さない（チュートリアル中に住人と話せない。#384） */
-  ["isle-folk", "isle", "v4/story/aim.ts", "return c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.spot", "return c.here ?? c.shop ?? asked ?? soon ?? c.spot"],
+  ["isle-folk", "isle", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.spot", "c.here ?? c.shop ?? asked ?? soon ?? c.spot"],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
   /* 開いている店の前で、近くの住人の「話す」・採集が「入る」より先に出る（匂いをたどって着いたのに、店に入れない。VU-95） */
@@ -168,23 +168,23 @@ const CONTROLS = [
   ["isle-soon", "isle", "v4/story/aim.ts", "const soon = c.spot === null ? c.soon : null;", "const soon = null;"],
   /* その場で済む手順が、遊び場のボタンをふさぐ */
   ["isle-soon-spot", "isle", "v4/story/aim.ts", "const soon = c.spot === null ? c.soon : null;", "const soon = c.soon;"],
-  ["isle-shop", "isle", "v4/story/aim.ts", "return c.here ?? c.shop ?? asked ?? soon ?? c.folk ??", "return c.here ?? asked ?? soon ?? c.folk ?? c.shop ??"],
+  ["isle-shop", "isle", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ??", "c.here ?? asked ?? soon ?? c.folk ?? c.shop ??"],
   /* 住人が話せる近さから出た瞬間に「話す」を消す */
   ["isle-hold", "isle", "Isle4.tsx", "else folkLeave.current = window.setTimeout(() => setFolkNear(null), FOLK_HOLD_MS);", "else setFolkNear(null);"],
   /* どこでもできる物語の手順（思い出を見る…）が、住人のそばでも「話す」より先に決めるボタンを取る（#384） */
   ["isle-here", "isle", "v4/story/aim.ts", "c.folk ?? c.spot ?? c.anywhere ?? null;", "c.anywhere ?? c.folk ?? c.spot ?? null;"],
   /* 物語の板のどれでも歩かせない（待つ手順の板を開いたままだと歩けない。#384） */
-  ["isle-walk", "isle", "Layer4.tsx", "const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);", "const stopsWalk = shown !== null;"],
+  ["isle-walk", "isle", "Layer4.tsx", '  step: "step",', '  step: "talk",'],
   /* 料理を作る手順で、採集ポイントを物語の求める操作に数えない（第3話「オリーブを揺する」が、揺する所のそばの住人の「話す」に負ける） */
   ["asks-cook", "asks", "v4/story/aim.ts", '  if (COOKING.test(st.step)) return act.kind === "gather" || act.id === "kitchen";\n', ""],
   /* 第1話の「拾う」で、揺する所も物語の求める操作に数える（決めるボタンの先が帯と違う） */
   ["asks-kind", "asks", "v4/story/aim.ts", 'return act.kind === "gather" && act.point === st.step.slice("k77:".length);', 'return act.kind === "gather";'],
   /* 物語の手順が求める島の操作より、近くの住人の「話す」を先に出す */
-  ["asks-order", "asks", "v4/story/aim.ts", "return c.here ?? c.shop ?? asked ?? soon ?? c.folk ??", "return c.here ?? c.shop ?? soon ?? c.folk ?? asked ??"],
+  ["asks-order", "asks", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ??", "c.here ?? c.shop ?? soon ?? c.folk ?? asked ??"],
   /* 描き手が住人のほうを向いているあいだ（遊び場の向きが無い）は、求める遊び場を引かない */
   ["asks-focus", "asks", "Isle4.tsx", '      take(sp.id, q(sp.x, sp.y, sp.id === "kitchen" ? REACH_KITCHEN : SPOT_REACH));\n', ""],
   /* 物語の相手と話す手順の借りるボタンを、住人の「話す」・求める島の操作より後に出す（相手が先生でも消える） */
-  ["partner-first", "partner", "v4/story/aim.ts", "return c.here ?? c.shop ?? asked ?? soon ??", "return c.shop ?? asked ?? soon ?? c.folk ?? c.here ??"],
+  ["partner-first", "partner", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ??", "c.shop ?? asked ?? soon ?? c.folk ?? c.here ??"],
   /* 相手のそばに着いた（足あとを消した）あと、`ARRIVE` の外へ少し出ると「（名前）と話す」も足あとも出ない */
   ["partner-arrived", "partner", "Layer4.tsx", "wantOf(storyLed, hereTalk)", "wantOf(storyLed, here)"],
   /* コンロの前では、すぐそばの相手とも話せない（帯は「シェフおじと話す」、ボタンは料理） */
@@ -254,7 +254,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js("v4/story/script.ts")), ...(await js("v4/story/aim.ts")), ...(await js("v4/district.ts")), ...(await js("keepers.ts")) };
+  const m = { ...(await js("v4/story/script.ts")), ...(await js("v4/story/aim.ts")), ...(await js("v4/story/lead4.ts")), ...(await js("v4/district.ts")), ...(await js("keepers.ts")) };
   built.set(key, m);
   return m;
 }
@@ -381,7 +381,7 @@ const EXPECT_TAP = {
   "tap:recipe:acqua-pazza.8": null, "tap:recipe:acqua-pazza.10": "kitchen",
 };
 /** 行き先を持たない種類 */
-const NO_AIM = new Set(["memory", "quiz", "wait", "open", "wear", "own", "reward"]);
+const NO_AIM = new Set(["memory", "wait", "open", "wear", "own", "reward"]);
 
 /**
  * 字の中の `useEffect(` の呼び出しの範囲（括弧を数える。字の中の括弧は数えない）。
@@ -430,10 +430,10 @@ function check(m, text) {
     ok("band", m.bandOf(over)?.text === "生地をこねる", `メインが終わっているのに、帯がレシピの物語の手順でない（${m.bandOf(over)?.text}）`);
     const alone = { chapter: "c6", ready: false, level: 12, step: null, open: [], done: [] };
     ok("band", m.bandOf(alone)?.text === m.waitChapterLine("c6", 12) && /12/.test(m.bandOf(alone)?.text ?? ""), `待ちの章の1行が違う（${m.bandOf(alone)?.text}）`);
-    /* 島民レベルを待つあいだだけ、補足（あといくつ・何でたまるか）を出し、押すとデイリー依頼を開く（VU-43） */
+    /* 島民レベルを待つあいだだけ、補足（きょうの依頼の1件を名前で・あといくつ）を出し、押すとデイリー依頼を開く（VU-43） */
     const choosing = { chapter: "c4", ready: false, level: 3, chooseAt: 3, step: null, open: [], done: ["c1", "c2", "c3"] };
     ok("band", m.levelWait(alone) && m.levelWait(choosing) && !m.levelWait(both) && !m.levelWait(waiting) && !m.levelWait(over) && !m.levelWait(null), "島民レベルを待っているかの見分けが違う");
-    ok("band", m.waitHint(1100).length <= 22 && m.waitHint(380).includes("あと380") && m.waitHint(380).includes("デイリー依頼") && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined)), `待つあいだの補足が違う（${m.waitHint(380)}）`);
+    ok("band", m.waitHint(380, "暗殺者のパスタを作る") === "暗殺者のパスタを作る・あと380" && m.waitHint(3300, "ほうれん草のパイをティラナの通りで食べる").length <= 22 && m.waitHint(3300, "ほうれん草のパイをティラナの通りで食べる").startsWith("ほうれん草のパイ") && m.waitHint(380) === "あと380" && !/でたまる/.test(m.waitHint(380, "暗殺者のパスタを作る")) && !/undefined|null/.test(m.waitHint(null) + m.waitHint(undefined) + m.waitHint(null, "暗殺者のパスタを作る")), `待つあいだの補足が違う（${m.waitHint(380)}）`);
     ok("band", m.bandOf({ chapter: null, ready: false, level: null, step: null, open: [], done: [] }) === null, "全部読み終えて何も無いのに帯を出す");
     ok("band", m.bandOf(null) === null && m.bandOf(undefined) === null, "物語の欄が無いのに帯を出す");
     const cook = storyAt("c4", "k77:n:cook:40", { progress: { n: 12, need: 40 } });
@@ -445,7 +445,7 @@ function check(m, text) {
       const st = storyAt(ch, id, { main: isMain(ch) });
       const got = m.bandOf(st)?.text ?? null;
       const s = m.STEPS[id];
-      const want = s.kind === "guide" ? m.guideAct(s, ch) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
+      const want = s.kind === "guide" ? m.guideAct(s) : s.kind === "talk" || s.kind === "quiz" ? m.talkAct(s.who) : s.kind === "memory" ? m.ISLE_WORDS.memory : s.act;
       ok("band", got === want, `${id} の帯「${got}」が台本の字「${want}」でない`);
       ok("band", !!got && !EMOJI.test(got) && !BAN.test(got), `${id} の帯の字「${got}」に絵文字か仕組みの話がある`);
     }
@@ -458,7 +458,7 @@ function check(m, text) {
     ok("aim", guides.every((g) => keys.includes(g)) && keys.every((k) => guides.includes(k)), `導入クエストの行動と場所の表が合わない（表 ${keys.join("・")}）`);
     const inn = m.placeOf("hostel").at;
     /* 第1話の「拾う」は、第3話のパスタに使うトマトのうち近いもの（決定の記録 0115）。揺するは食材を問わない */
-    const nearest = (kind) => m.GATHER4[kind].filter((_, i) => kind !== "pick" || m.GATHER_FOODS4.pick[i] === "tomato").reduce((a, p) => (Math.hypot(p[0] - inn[0], p[1] - inn[1]) < Math.hypot(a[0] - inn[0], a[1] - inn[1]) ? p : a));
+    const nearest = (kind, from = inn) => m.GATHER4[kind].filter((_, i) => kind !== "pick" || m.GATHER_FOODS4.pick[i] === "tomato").reduce((a, p) => (Math.hypot(p[0] - from[0], (p[1] - from[1]) * 1.4) < Math.hypot(a[0] - from[0], (a[1] - from[1]) * 1.4) ? p : a));
     const points = [...m.GATHER4.pick.map((_, i) => ({ kind: "pick", spot: i })), ...m.GATHER4.shake.map((_, i) => ({ kind: "shake", spot: i }))];
     const here = { district: "newtown", points };
     for (const [id, want] of Object.entries(EXPECT_GUIDE)) {
@@ -471,6 +471,8 @@ function check(m, text) {
       else if (want.startsWith("gather:")) {
         const kind = want.slice(7);
         ok("aim", !!a && same(a.at, nearest(kind)), `${id} の印 ${fmt(a?.at)} が、宿にいちばん近い${kind}の点（拾うはトマト） ${fmt(nearest(kind))} でない`);
+        /* 立っている所が分かれば、そこからいちばん近いもの（宿から測ると、目の前の実を通り過ぎる） */
+        for (const p of ["tower", "petshop", "recipe"]) ok("aim", same(m.aimOf(st, { ...here, pos: m.placeOf(p).at }, [])?.at, nearest(kind, m.placeOf(p).at)), `${id}: ${p} にいる人を、いちばん近い${kind}の点へ導かない`);
         ok("aim", m.aimOf(st, { district: "newtown", points: [] }, []) === null, `${id}: 出ている点が無いのに印を出す`);
       } else if (want === "media:chosen") {
         ok("aim", m.aimOf({ ...st, chapter: "c5g" }, here, [])?.route === "diner" && m.aimOf({ ...st, chapter: "c5p" }, here, [])?.route === "tower", `${id} が選んだ趣味の場所（美食家は料理通り・名所写真家は展望台）でない`);
@@ -489,6 +491,9 @@ function check(m, text) {
         ok("aim", want !== undefined, `${id}: 押す手順の行き先を決めていない`);
         const a = m.aimOf(st, here, []);
         ok("aim", want ? a?.route === want : a === null, `${id} の行き先 ${a?.route ?? null}（決めたのは ${want}）`);
+      } else if (s.kind === "quiz") {
+        /* 帯は「（名前）と話す」。話す手順と同じ、相手の前 */
+        ok("aim", same(m.aimOf(st, here, [])?.at, m.standOf(s.who)), `${id} の印 ${fmt(m.aimOf(st, here, [])?.at)} が、話す人の立ち位置でない`);
       } else if (NO_AIM.has(s.kind)) {
         ok("aim", m.aimOf(st, here, []) === null, `${id}（${s.kind}）に印を出している`);
       } else {
@@ -551,7 +556,7 @@ function check(m, text) {
     /* 図鑑はクッキングの画面の図鑑の札、デイリー依頼は自分の画面（担当 A の取り込み 2026-12-14） */
     const WANT_BOARD = { "open:book": "hobby:cook:book", "open:level": "level", "open:daily": "daily", "open:buffs": "store" };
     for (const id of ids.filter((x) => m.STEPS[x].kind === "open")) {
-      ok("no-open", m.openBoardOf(id) === WANT_BOARD[id], `${id} の開く板が ${m.openBoardOf(id)}（${WANT_BOARD[id]} のはず）`);
+      ok("no-open", m.boardOfStep4(id) === WANT_BOARD[id], `${id} の開く板が ${m.boardOfStep4(id)}（${WANT_BOARD[id]} のはず）`);
     }
     const layer = stripComments(text["Layer4.tsx"]);
     ok("no-open", layer.split('type: "story.step"').length - 1 === 1, "層の送り口が1つでない");
@@ -662,12 +667,15 @@ function check(m, text) {
   /* 9. effects */
   {
     const src = stripComments(text["Layer4.tsx"]);
-    const ranges = effectRanges(src);
-    const calls = [...src.matchAll(/\.(claim|route|hold|hideAction)\(/g)];
+    /* 帯を押したときだけ走る手続き（`bandRun`）も、描くあいだには走らない */
+    const press = src.indexOf("  bandRun.current = () => {\n");
+    ok("effects", press > 0, "帯を押したときの手続きが読めない");
+    const ranges = [...effectRanges(src), [press, src.indexOf("\n  };\n", press)]];
+    const calls = [...src.matchAll(/\.(claim|route|hideAction)\(/g)];
     const outside = calls.filter((c) => !ranges.some(([a, b]) => c.index > a && c.index < b));
     ok("effects", outside.length === 0, `effect の外で呼んでいる: ${outside.map((c) => c[1]).join("・")}`);
-    for (const name of ["claim", "route", "hold"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
-    ok("effects", !/\{[^}]*\b(claim|route|hold|hideAction)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hold・hideAction を取り出している（呼ぶ所が見えない）");
+    for (const name of ["claim", "route", "hideAction"]) ok("effects", calls.some((c) => c[1] === name), `${name} を呼んでいない`);
+    ok("effects", !/\{[^}]*\b(claim|route|hideAction)\b[^}]*\}\s*=\s*host\b/.test(src), "host から claim・route・hideAction を取り出している（呼ぶ所が見えない）");
   }
 
   /* 10. lead */
@@ -782,7 +790,7 @@ function check(m, text) {
     const layer = stripComments(text["Layer4.tsx"]);
     ok("isle", !/warm|ISLE_WORDS\.warm|WARM_LINE/.test(layer), "物語と別に「近くの食材」を帯・印に出す形が、層に戻っている");
     /* 歩かせないのは会話の板と思い出の場面だけ（押す・3択・待つ・品をそろえる・レシピの板のあいだは歩ける。#384） */
-    ok("isle", layer.includes("const stopsWalk = shown !== null && STOPS_WALK.has(shown.kind);") && layer.includes('new Set<Panel["kind"]>(["talk", "greet", "recall", "lines", "memory", "open", "wear", "moment"])') && !/STOPS_WALK[^;]*"step"/.test(layer),
+    ok("isle", layer.includes('\n  step: "step",\n  follow: "step",\n') && layer.includes("useLayer4(shown ? LAYER_OF[shown.kind] : null);"),
       "物語の会話・思い出の場面のほかの板（待つ・3択…）のあいだも歩かせない");
     /* 島の「話す」は、ひとことを持つ人だけ（物語の先生は物語の層の「（名前）と話す」から話す。受入の巡回 npc-folk 2026-12-16） */
     ok(
@@ -840,7 +848,7 @@ function check(m, text) {
     /* 着いた（足あとを消した）あいだは、`ARRIVE` から少し出ても相手と話せる（足あとも「話す」も無い所を作らない） */
     const atAim = layer.indexOf("const atAim = ");
     const want0 = layer.indexOf("const want0 = ");
-    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = \(atAim \|\| \(talkAim && besideCook\(here\.focus, dist\)\)\) && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
+    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = \(atAim \|\| \(led\.at\.kind === "npc" && besideCook\(here\.focus, dist\)\)\) && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
       "話す相手のそばに着いて足あとを消したあと、少し離れると「（名前）と話す」も足あとも出ない");
     /* コンロの前で、帯の相手がすぐそばなら、その相手と話すのを先に出す。離れているとき・ほかの遊び場の前では、いまの遊びのまま */
     ok("partner", m.besideCook("cook:1", 90) && m.besideCook("kitchen", 90) && !m.besideCook("cook:1", 200) && !m.besideCook("cook:1", null) && !m.besideCook("busstop", 10) && !m.besideCook(null, 10),

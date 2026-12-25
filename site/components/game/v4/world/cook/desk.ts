@@ -10,6 +10,8 @@ export type Desk4 = {
   faces: readonly StoveFace4[];
   /** 台を押した（段に合わせて、見る・取る・片づける・選ぶ） */
   press: (no: number) => void;
+  /** 中庭が画面に見えているか（見えていれば、できた・こげたは台の上の皿と泡が見せる） */
+  seen: () => boolean;
 };
 let now: Desk4 | null = null;
 let sig = "";

@@ -144,11 +144,14 @@ class ArticleBaker:
                         f"{w}: 先に答えと本文の最初の段落が同じ文（答え「{as_}」／本文「{bs}」）。本文は答えの続きから書く")
                     return
 
-    def text(self, spec: dict, where: str, extra: set[str] | None = None, ext: list[dict] | None = None) -> str:
-        """案内鳥の文。結んだ行に無い数を止める（足し算の額・品の数は `extra` で通す）"""
+    def text(self, spec: dict, where: str, extra: set[str] | None = None, ext: list[dict] | None = None,
+             ext_only: bool = False) -> str:
+        """案内鳥の文。結んだ行に無い数を止める（足し算の額・品の数は `extra` で通す）。
+        `ext_only` は「行く前に」の枠の行——外の出どころだけで言ってよいので、facts に結ばなくてよい
+        （結ばせると、関係のない場面を出どころに見せかけることになる）"""
         t = spec["text"]
         xs = self.b.refs(spec.get("refs") or [], where)
-        if not spec.get("refs"):
+        if not spec.get("refs") and not (ext_only and ext):
             self.errors.append(f"{where}: 「{t}」が facts のどの行にも結ばれていない")
         bad = gf.numbers_in(t) - self.b.allowed_numbers(xs, ext) - (extra or set()) - self.sums
         if bad and "numbers" not in BREAK:
@@ -307,7 +310,9 @@ class ArticleBaker:
             self.text({"text": x, "refs": s.get("title_refs")}, f"h1[{j}]", extra)
         if "".join(h1) != title:
             self.errors.append("h1 をつないだ字が題（title）と違う（見出しと題は同じ字）")
-        desc = self.text({"text": s["description"], "refs": s.get("description_refs")}, "description")
+        # 検索結果に出る一文は、頭の枠が出どころつきで答えている額と時間を言ってよい
+        desc = self.text({"text": s["description"], "refs": s.get("description_refs")}, "description",
+                         ext=(s.get("before") or {}).get("ext"))
         if len(desc) > 120:
             self.errors.append(f"description が {len(desc)} 字（120字まで）")
 
@@ -350,6 +355,17 @@ class ArticleBaker:
             "answer": answer,
             "sections": out_secs,
         }
+        if s.get("before"):
+            # 行く前に知りたいこと。数は、並べた外の出どころか、結んだ facts の行に在るものだけ（`text()` が止める）
+            bf = s["before"]
+            ext = [self.b.ext(e, f"before.ext[{j}]") for j, e in enumerate(bf.get("ext") or [])]
+            if not ext:
+                self.errors.append("before: 外の出どころ（ext）が1つも無い")
+            self.tone(bf["title"], "before")
+            out["before"] = {"title": bf["title"],
+                             "rows": [{"head": r["head"], "text": self.text(r, f"before.rows[{j}]", ext=ext, ext_only=True)}
+                                      for j, r in enumerate(bf["rows"])],
+                             "ext": ext}
         shorts = self.shorts(s.get("shorts") or [])
         if shorts:
             # 空の間は欄ごと出さない（鍵も置かない。指紋が変わらないように）

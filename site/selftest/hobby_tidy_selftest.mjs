@@ -83,6 +83,14 @@ const row = (id, gains) => ({ id, open: true, by: null, level: 2, xp: 40, into: 
 const PARTS = { cook: "cook", gourmet: "dine", photo: "sight", travel: "trip", pet: "pet" };
 const KIND = { travel: "tripSlot", cook: "stove", gourmet: "editSlot", photo: "landmark" };
 
+/** 建設中の名所（同時に4軒。V-F02-4） */
+const PLOTS4 = [
+  { id: "white-stairs", name: "ピラミッドの白い大階段", have: 60, need: 200, likes: ["d:assassins-pasta"], shot: null },
+  { id: "queue-diner", name: "行列の食堂", have: 20, need: 200, likes: ["m:tomato"], shot: null },
+  { id: "cobble-street", name: "石だたみの通り", have: 0, need: 200, likes: [], shot: "l:white-stairs" },
+  { id: "statue-bridge", name: "像の橋", have: 199, need: 200, likes: ["o:souvlaki"], shot: null },
+];
+
 /** ふつうの答え */
 const good = () => ({
   resident: { level: 5 },
@@ -90,7 +98,8 @@ const good = () => ({
   levels: [],
   hobbies: IDS.map((id) => row(id, [{ kind: "skill", id: "carry" }, { kind: "pets", n: 3 }, { kind: "city", id: "sofia", name: "ソフィア", food: "tomato" }])),
   book: { parts: IDS.map((id) => ({ id: PARTS[id], got: 1, of: 2, items: [{ key: "r:rose", at: 1, name: "バラ", n: 2, src: { date: "2026-12-01", v: "abcdefghijk" }, items: [{ key: "m:tomato", at: 1, name: "トマト" }] }, { key: null, at: null }] })) },
-  coop: { rows: Object.entries(KIND).map(([hobby, kind]) => ({ kind, hobby, now: 1, next: 2, max: 4, ratio: 0.5, have: 3, need: 9, by: ["cook"], plot: null })) },
+  coop: { rows: Object.entries(KIND).map(([hobby, kind]) => ({ kind, hobby, now: 1, next: 2, max: 4, ratio: 0.5, have: 3, need: 9, by: ["cook"], plot: null })), plots: PLOTS4 },
+  asks: { can: { cook: ["d:assassins-pasta", "d:tomato-soup"], dine: ["o:souvlaki"], pick: ["m:tomato"] }, ev: {} },
   pet: { cap: 3, have: 1, pets: [{ id: "kuro", name: "クロ", art: "pet-kuro", bond: 3, energy: { v: 1, max: 5 }, full: { v: 2, max: 5, low: false }, tricks: { learned: ["sit"], next: { id: "paw", n: 1, need: 3 } } }], trickNames: [{ id: "sit", name: "おすわり" }, { id: "paw", name: "おて" }] },
 });
 
@@ -120,7 +129,7 @@ function legs(edit) {
   };
   const has = (html, words) => words.find((w) => !html.includes(w));
   const see = (html, id, tab) => {
-    const miss = has(html, tab === "mastery" ? ["ソフィア", "3匹"] : tab === "book" ? ["バラ"] : tab === "care" ? ["クロ", "おすわり", "おて"] : ["次に増えるもの"]);
+    const miss = has(html, tab === "mastery" ? ["ソフィア", "3匹"] : tab === "book" ? ["バラ"] : tab === "care" ? ["クロ", "おすわり", "おて"] : id === "photo" ? ["島のみんなで建てています", ...["white-stairs", "queue-diner", "cobble-street", "statue-bridge"].map((x) => `data-plot="${x}"`)] : ["次に増えるもの"]);
     return miss ? `「${miss}」が出ていない` : null;
   };
   const out = {};
@@ -134,6 +143,8 @@ function legs(edit) {
   for (const p of odd.book.parts) p.items.push({ key: "z:unknown", at: 1 }, { key: "d:no-such-dish", at: 1, n: 3 }, { key: null, at: null, how: "gift" });
   odd.coop.rows.unshift({ kind: "tower", hobby: "travel", now: 1, next: 2, ratio: 0, by: ["fly"] });
   odd.coop.rows[1].by.push("fly");
+  odd.coop.plots = [...odd.coop.plots.map((p) => ({ ...p, likes: [...p.likes, "z:unknown", "d:no-such-dish"] })), null, { id: "moon" }];
+  odd.asks = { can: { cook: ["d:no-such-dish"], fly: ["z:x"], dine: null }, ev: null };
   odd.pet.pets[0].tricks.learned.push("fly");
   out.kinds = sweep(odd, see);
 
@@ -145,6 +156,8 @@ function legs(edit) {
       "項目の並びが無い": (v) => (v.book.parts = v.book.parts.map(({ id }) => ({ id }))),
       "項目が欠けている": (v) => v.book.parts.forEach((p) => (p.items = [null, {}, { key: "r:rose", src: {}, art: {} }, { key: "d:x", items: null }])),
       "島クエストの行が欠けている": (v) => (v.coop.rows = v.coop.rows.map(({ kind }) => ({ kind }))),
+      "建設中の名所と名指しを返さない前の口": (v) => (delete v.coop.plots, delete v.asks),
+      "建設中の名所の並びが並びでない": (v) => ((v.coop.plots = {}), (v.asks = [])),
       "ペットの欄が欠けている": (v) => (v.pet = { pets: [{ id: "kuro" }, null] }),
       "物語の欄が欠けている": (v) => (v.story = { items: ["recipe:no-such"] }),
       "並びが並びでない": (v) => ((v.book = { parts: {} }), (v.coop = { rows: 3 }), (v.pet = [])),
@@ -160,7 +173,7 @@ function legs(edit) {
 
   out.gone = (() => {
     for (const v of [{}, { hobbies: null }, { ...good(), hobbies: [] }]) {
-      const r = sweep(v, (html) => (html.includes("開き直してください") ? null : "戻れる1枚が出ていない"));
+      const r = sweep(v, (html) => (html.replace(/<[^>]+>/g, "").includes("開き直してください") ? null : "戻れる1枚が出ていない"));
       if (r !== true) return r;
     }
     return true;

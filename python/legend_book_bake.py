@@ -167,6 +167,9 @@ def build(b: dict, slug: str) -> dict:
         raise Bad(f"材料の slug が {b.get('slug')!r}（{slug!r} のはず）")
     if not isinstance(b.get("updated"), str) or not DAY.match(b["updated"]):
         raise Bad("updated が YYYY-MM-DD でない")
+    # 公開日は updated と別に持つ。同じ日を渡すと、直すたびに「出したばかりの面」に見える（検索の週の表が4週未満に数える）
+    if not isinstance(b.get("published"), str) or not DAY.match(b["published"]) or b["published"] > b["updated"]:
+        raise Bad("published（下書きをやめて出した日）が YYYY-MM-DD でないか、updated より後")
     m = b.get("meta") or {}
     meta = {
         "title": text(m.get("title"), "meta.title", 25, 45),
@@ -306,6 +309,7 @@ def build(b: dict, slug: str) -> dict:
 
     out = {
         "slug": slug,
+        "published": b["published"],
         "updated": b["updated"],
         "meta": meta,
         # 入る便を取るまでは見立ての日なので「ごろ」。取ったら book.json の `booked` を true にして外す（#1618）

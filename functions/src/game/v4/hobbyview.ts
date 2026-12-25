@@ -29,10 +29,9 @@
 
 import {floorXp4, level4} from "./catalog";
 import {islandPlots4} from "./chapter";
-import {RECIPES4, cookLevel, graceMs} from "./cook";
+import {RECIPES4, graceMs} from "./cook";
 import {
   editMs4,
-  gourmetLevel,
   streetsOf4,
   weightOf,
 } from "./gourmet";
@@ -40,15 +39,14 @@ import {K} from "./k.gen";
 import {type World4} from "./level";
 import {petCap, trickNeed} from "./pet";
 import {
-  builtOf,
   camSpeed4,
   landmarks4,
+  type Landmark4,
   landmarkView,
-  photoLevel,
   unlockLv,
-  unveiledOf4,
 } from "./photo";
-import {hobbyLevel4} from "./mastery";
+import {heldLevel4, markWhere4, marks4, type Marks4, type MarkWhere4}
+  from "./where4";
 import {starCap} from "./quality";
 import {
   dishTable4,
@@ -117,16 +115,6 @@ export type HobbySkill4 =
   /** ペット: 芸を早く覚える（K-50） */
   | "trick";
 
-/**
- * 名所1つの、本人から見た様子（名前は返さない）。
- * - `shot`: 撮った
- * - `ready`: 撮れる（建って、布を外して、物語を終えた）
- * - `veil`: 建っていて、まだ布を外していない（物語のとちゅうも）
- * - `build`: まだ島に建っていない（レベルが届いていなくても。上がっただけでは撮れないので先に言う）
- * - `later`: 建っていて、名所写真家のレベルが上がると撮れる
- */
-export type MarkWhere4 = "shot" | "ready" | "veil" | "build" | "later";
-
 /** そのレベルで増えるもの1つ */
 export type HobbyGain4 =
   /** レシピ屋に並ぶ行き先（`food` はその都市でしか出ない地域の素材。絵に使う） */
@@ -183,7 +171,7 @@ function starGain(lv: number): HobbyGain4[] {
  * @return {HobbyGain4[]} 並び
  */
 function travelAt(s: Life4, lv: number): HobbyGain4[] {
-  const own = s.hobbies?.travel ? hobbyLevel4(s, "travel") : 0;
+  const own = heldLevel4(s, "travel");
   const out: HobbyGain4[] = [];
   CITIES4.forEach((c, i) => {
     if (cityLevel(i) === lv) {
@@ -209,7 +197,7 @@ function travelAt(s: Life4, lv: number): HobbyGain4[] {
  * @return {HobbyGain4[]} 並び
  */
 function cookAt(s: Life4, lv: number): HobbyGain4[] {
-  const own = s.hobbies?.cook ? cookLevel(s) : 0;
+  const own = heldLevel4(s, "cook");
   const out: HobbyGain4[] = RECIPES4
     .filter((r) => !r.story && r.tier === lv)
     .map((r) => ({kind: "recipe" as const, id: r.id,
@@ -237,7 +225,7 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
   const streets = new Set(streetsOf4(island).map((x) => x.id));
   /* まだ始めていない人のレシピ屋には美食家の棚が出ない（`shelfView4`）。習熟度は 0 と読み、「レシピ屋で買える」と言わない
      （決定の記録 0105。物語のとちゅう・持っている・章で受け取る料理は、始める前でもそのまま） */
-  const own = s.hobbies?.gourmet ? gourmetLevel(s) : 0;
+  const own = heldLevel4(s, "gourmet");
   const out: HobbyGain4[] = [];
   for (const row of dishTable4()) {
     if (row.level !== lv || !streets.has(row.street)) continue;
@@ -256,14 +244,14 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
 }
 
 /** 章の島ごとの名所（`marksOf` の答え。名所の並びは動かないので、島ごとに1回だけ組む） */
-const MARKS_OF = new Map<string, ReturnType<typeof landmarks4>>();
+const MARKS_OF = new Map<string, readonly Landmark4[]>();
 
 /**
  * その章の島の名所（読み出しのたび・段ごとに名所の並びを組み直さない。決定の記録 0105）。
  * @param {string} island 章の島
  * @return {Landmark4[]} 名所
  */
-function marksOf(island: string): ReturnType<typeof landmarks4> {
+function marksOf(island: string): readonly Landmark4[] {
   const hit = MARKS_OF.get(island);
   if (hit) return hit;
   const here = new Set(islandPlots4(island).map((p) => p.id));
@@ -276,21 +264,19 @@ function marksOf(island: string): ReturnType<typeof landmarks4> {
  * 名所写真家のそのレベルで増えるもの（その章の島の名所。撮ったことのある名所だけ名前と絵を返す）。
  * @param {Life4} s 書類
  * @param {number} lv レベル
- * @param {World4} world 島の様子（建った名所）
+ * @param {World4} world 島の様子（章の島）
+ * @param {Marks4} marks 建った名所と、撮れる名所（`marks4`）
  * @return {HobbyGain4[]} 並び
  */
-function photoAt(s: Life4, lv: number, world: World4): HobbyGain4[] {
-  const own = s.hobbies?.photo ? photoLevel(s) : 0;
-  const built = new Set(builtOf(world).map((m) => m.plot.id));
-  const open = unveiledOf4(s, world);
+function photoAt(s: Life4, lv: number, world: World4, marks: Marks4):
+  HobbyGain4[] {
   const out: HobbyGain4[] = [];
   for (const m of marksOf(world?.island ?? "")) {
     if (unlockLv(m.order) !== lv) continue;
-    const shot = s.dex?.[`l:${m.plot.id}`] !== undefined;
+    const where = markWhere4(s, m, marks);
+    const shot = where === "shot";
     out.push({kind: "landmark", name: shot ? m.plot.name : null,
-      photo: shot ? landmarkView(m).photo : null,
-      where: shot ? "shot" : !built.has(m.plot.id) ? "build" :
-        lv > own ? "later" : open.has(m.plot.id) ? "ready" : "veil"});
+      photo: shot ? landmarkView(m).photo : null, where});
   }
   out.push(...starGain(lv));
   if (grew(lv, (n) => -camSpeed4(n))) out.push({kind: "skill", id: "camera"});
@@ -322,12 +308,14 @@ export function hobbyLadder4(s: Life4, h: Hobby4, world: World4):
   HobbyStep4[] {
   const island = world?.island ?? "";
   const out: HobbyStep4[] = [];
+  /* 建った名所と撮れる名所は段で変わらない。段ごとに数え直さず、梯子の頭で1回だけ数える */
+  const marks = h === "photo" ? marks4(s, world) : null;
   for (let lv = 1; lv <= K["K-51"].cap; lv++) {
     const gains =
       h === "travel" ? travelAt(s, lv) :
         h === "cook" ? cookAt(s, lv) :
           h === "gourmet" ? gourmetAt(s, lv, island) :
-            h === "photo" ? photoAt(s, lv, world) : petAt(lv);
+            marks ? photoAt(s, lv, world, marks) : petAt(lv);
     out.push({level: lv, gains});
   }
   return out;

@@ -10,14 +10,33 @@
  * - 引けた答えを端末に覚え、次に開いたときは最初から自分の姿を出す（人ごと。居ないと分かったら消す）
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { RESIDENTS } from "@/content/residents";
-import { selfCharOf, type Answer, type SelfChar } from "./self";
+import { useAuth } from "@/lib/auth";
+import { selfCharOf, type Answer, type SelfChar, type SelfMe } from "./self";
 
 /** 聞き直すまでの間（ミリ秒）。使い切ったら、電波が戻る・画面に戻るのを待つ */
 const RETRY_MS = [2000, 6000, 15000, 45000];
 
 const KEY = "ayato-island-self";
+
+/** いま引いている面の「聞き直す」。着せ替えの読み直しで、島を歩く姿も同じ答えに追いつかせる */
+const askers = new Set<() => void>();
+
+/**
+ * 着せ替えの板に渡す、自分の読みと読み直し（島のくらし・`/me`・`/tip` で同じ）。
+ * @return `me` 自分の読み（ログインしていなければ undefined）・`again` 読めなかった分を読み直す（棚は板が読み直す）
+ */
+export function useSelfRead(): { me: SelfMe | undefined; again: () => void } {
+  const { user, me, meRead, linking, reloadMe } = useAuth();
+  const channel = !!(me?.channelId ?? user?.channelId);
+  const facts = useMemo(() => (user ? { read: meRead, channel, linking } : undefined), [user, meRead, channel, linking]);
+  const again = useCallback(() => {
+    if (meRead === "down") reloadMe();
+    askers.forEach((go) => go());
+  }, [meRead, reloadMe]);
+  return { me: facts, again };
+}
 
 function lastOf(uid: string): string | null {
   try {
@@ -71,21 +90,38 @@ export function useSelfChar(uid: string | null, channelId: string | undefined, a
     const back = () => {
       if (document.visibilityState === "visible") void go();
     };
+    const again = () => void go();
     void go();
+    askers.add(again);
     window.addEventListener("online", back);
     document.addEventListener("visibilitychange", back);
     return () => {
       alive = false;
+      askers.delete(again);
       window.clearTimeout(timer);
       window.removeEventListener("online", back);
       document.removeEventListener("visibilitychange", back);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 聞き直すのは、人か、結んだチャンネルが替わったとき
   }, [uid, channelId]);
+  const g = uid && got?.uid === uid ? got : null;
+  return useKnown(uid, channelId, g?.answer, g?.last ?? null);
+}
+
+/** 口の答え・名簿・端末の覚えから、1つに決める */
+function useKnown(uid: string | null, channelId: string | undefined, answer: Answer, last: string | null): SelfChar {
   const known = useMemo(() => (channelId ? (RESIDENTS.find((r) => r.channel === channelId)?.icon ?? null) : null), [channelId]);
-  return useMemo(() => {
-    if (!uid) return { id: null, wait: false };
-    const g = got?.uid === uid ? got : null;
-    return selfCharOf(g?.answer, known, g?.last ?? null);
-  }, [uid, got, known]);
+  return useMemo(() => (uid ? selfCharOf(answer, known, last) : { id: null, wait: false }), [uid, answer, known, last]);
+}
+
+/**
+ * 自分のキャラクター（棚をもう読んでいる面。`/me` の札）。口には聞かず、棚の読みを答えにする
+ * @param uid ログインしている人
+ * @param channelId 結んだチャンネル
+ * @param shelf 棚の読み（`none` は居ない。`wait`・`down` はまだ言えない）
+ */
+export function useShelfSelf(uid: string | null, channelId: string | undefined, shelf: { st: string; who?: string }): SelfChar {
+  const [last, setLast] = useState<string | null>(null);
+  useEffect(() => setLast(uid ? lastOf(uid) : null), [uid]);
+  return useKnown(uid, channelId, shelf.st === "ok" ? shelf.who : shelf.st === "none" ? null : undefined, last);
 }

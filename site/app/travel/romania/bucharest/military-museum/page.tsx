@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Body, Head, NextRead, Points, SceneButton, Sec, Shorts, Sources, Streams, Toc, Writer, shownShorts } from "@/components/travel/article/Article";
+import { Before, Body, Head, NextRead, Points, SceneButton, Sec, Shorts, Sources, photosOf, Streams, Toc, Writer, shownShorts } from "@/components/travel/article/Article";
 import { jpDate } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
@@ -12,7 +12,7 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】」。F-097 のショートの行き先の1枚（あやと 2026-11-26「ショート投稿する時に、
+ * 記事「ブカレストの軍事博物館に行ってきた【2026年12月】」。F-097 のショートの行き先の1枚（あやと 2026-11-26「ショート投稿する時に、
  * あやと島の記事書いて欲しい…あやと島カードの写真も使って…記事をショートと本編からリンクして、記事からショートをリンクする双方向」）。
  * 軍事博物館のショート（2026-12-01 の配信 MozFyJWAoBs から。制作 #1663）。型はナイトライフ（`../nightlife/page.tsx`）と同じ。
  *
@@ -48,7 +48,7 @@ export default function BucharestMilitaryMuseumPage() {
     if (!s) throw new Error(`bucharest/military-museum/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
     return s;
   });
-  const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
+  const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
   const n = A.sections.length + 2;
   /** この記事のショート（#1453）。名簿に在る（公開された）ものだけ。空の間は欄も目次の行も出さない */
   const shorts = shownShorts(A.shorts ?? []);
@@ -74,6 +74,7 @@ export default function BucharestMilitaryMuseumPage() {
           published={A.published}
           updated={A.updated}
         />
+        {A.before && <Before b={A.before} />}
 
         {/* 先に答え → 目次。行けるかだけ知りたい人は、答えの箱で帰れるように */}
         <Sec id={A.answer.id} n={1} icon={A.answer.icon} h={A.answer.h} answer={A.answer.text} className="ta-first">
@@ -115,7 +116,7 @@ export default function BucharestMilitaryMuseumPage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} before={!!A.before} />
       </article>
     </PageShell>
   );

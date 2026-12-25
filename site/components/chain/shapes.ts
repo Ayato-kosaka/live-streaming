@@ -61,9 +61,24 @@ export type IslandArt = {
        （2026-10-12 の統合）。残すと、島の色の表に「どの島のものでもない色」が
        1つ増えて、次に色を足す人がそこへ落ちる。 */
     | "lakeland";
+  /**
+   * 雪の島か（連なりの模型だけが読む）。いまのバルカンの島は、降りると冬の島（`components/game/v4/`）。連なりだけ緑の夏の
+   * 小島のままだと、同じ島に見えない（第3周）。模型の草木を雪の姿に替え、地の色は `app/css/chain.css` の `[data-ch]` が持つ
+   */
+  winter?: boolean;
   /** 配置を決める種。変えると草木の並びが変わる */
   seed: number;
 };
+
+/**
+ * 雪の島の草木。木は雪の樅、岩は雪の岩に替え、実りの物（畝・きのこ・水車）は雪だるまと雪の山に替える
+ * @param props その島の草木
+ * @return 雪の姿
+ */
+export const winterProps = (props: IslandArt["props"]): IslandArt["props"] =>
+  props.map((p) =>
+    p.once ? { ...p, n: "tree-snow-tall" } : /^tree-/.test(p.n) ? { ...p, n: "tree-snow" } : /^rock/.test(p.n) ? { ...p, n: "rocks-snow" } : /^bush/.test(p.n) ? { ...p, n: "snow-pile" } : { ...p, n: "snowman-hat", s: 0.13 },
+  );
 
 /**
  * かたちは、その章で回った土地から。
@@ -348,6 +363,7 @@ export const ISLAND_ART: Record<string, IslandArt> = {
        （`tools/sprites/islereach.mjs` で 8/9）。1012（北マケドニアへ移った日）
        にすると 9/9 で全部届く。**どちらもこの周遊の日付**なので、
        届くほうを採った。**目で見ずに決めない**——撮って測ってから。 */
+    winter: true,
     seed: 1012,
   },
 };

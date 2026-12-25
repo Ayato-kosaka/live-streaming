@@ -9,7 +9,7 @@
  *  1. cook-judge  島のコンロの合図: 出ているうちに1回押せば押せた、出ているあいだ（K-69。習熟度で広がる）を過ぎたら逃した。
  *                 合図の数と1品の長さ（K-68）・合図の時刻・コンロの台数（K-70）。値が正（k.mjs の K-68〜K-71）と同じ
  *  2. cook-star   1つ逃したら失敗。星は押す上手さで変わらず、習熟度で決まる確率（K-71）と上限（K-52）で決まる
- *  3. cook-leave  合図が出ているあいだに離れたら、その合図は逃した扱い。まだ出ていない合図は残り、離れているあいだは
+ *  3. cook-leave  合図が出ているあいだに離れたら、その合図は引っ込んで手前から出し直す。まだ出ていない合図は残り、離れているあいだは
  *                 次の合図の手前で止まって待つ。合図が残っていなければ、離れていてもできあがる（V-C03-11・V-X08-4）
  *  4. photo-best  撮影の1回の星（K-40）と、3回のいちばん良い出来を採ること・上限（V-C06-4・V-C06-5）。
  *                 カメラの速さが正（`tools/game/v4sim/k.mjs` の K-40 cameraSpeed・cameraSlowPerLevel）と同じ
@@ -36,6 +36,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -76,7 +77,9 @@ async function build(ctl) {
     }
     writeFileSync(join(dir, f), src.replace(/from "\.\/(\w+)"/g, 'from "./$1.js"'));
   }
-  execFileSync(
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (ctl) emitFiles(FILES.map((f) => join(dir, f)));
+  else execFileSync(
     TSC,
     ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, ...FILES.map((f) => join(dir, f))],
     { stdio: "inherit" },
@@ -206,7 +209,7 @@ function check(m) {
     ok("cook-leave", run.shown === 2 && m.liveSignal(run) === 1, "2つ目の合図が出た");
     const left = m.cookLeave(run, 3);
     ok("cook-leave", left.marks[0]?.g === "hit", "判定の済んだ合図は保つ");
-    ok("cook-leave", left.marks[1]?.g === "miss" && left.marks[1]?.by === "leave", "出ていた合図は、押していないので逃した");
+    ok("cook-leave", left.marks[1] === null && left.shown === 1 && left.elapsed === left.at[1] - m.COOK_HOLD_MS && !left.result, "出ていた合図は引っ込んで、手前へ戻る（離れただけで焦がさない）");
     ok("cook-leave", left.marks[2] === null, "まだ出ていない合図は残る");
     let quiet = m.newCook(22, big, 1, KM, 0, "1");
     quiet = runTo(quiet, quiet.at[0]);
@@ -229,7 +232,7 @@ function check(m) {
     ok("cook-leave", fin.result && !fin.result.failed && fin.elapsed === fin.durMs, "合図が残っていなければ、離れていてもできあがる");
     const open = m.newCook(24, recipe, 1, K, 0, "1");
     const shut = m.cookBack({ ...runTo(open, open.at[0] + 10) }, 50);
-    ok("cook-leave", shut.marks[0]?.g === "miss" && shut.marks[0]?.by === "leave", "出ていたまま閉じて開き直すと、出ていた合図は逃した");
+    ok("cook-leave", shut.marks[0] === null && !shut.result && m.liveSignal(shut) < 0, "出ていたまま閉じて開き直しても、合図は手前から出し直す");
   }
 
   /* 4. photo-best */

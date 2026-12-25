@@ -14,7 +14,7 @@
  *  5. flip     戻してすぐまた重くなったら、その回はもう戻さない（行き来をくり返さない）
  *  6. again    その場の作り直し: 描く置き場を失う・描くたびに投げる・WebGL を作れないとき、軽い段で作り直し、
  *              立っている所と近景を引き継ぐ。ページは読み直さない
- *  7. resume   落ちた・読み直したページは同じ所から続ける。古い控え・ほかの面・ふつうに開いた面・続けて落ちる端末では続けない
+ *  7. resume   落ちた・読み直した・ログインの画面から戻ってきたページは同じ所から続ける。古い控え・ほかの面・ふつうに開いた面・続けて落ちる端末では続けない
  *
  * 2枚とも**その場で TypeScript から JS に落として**動かす（写しを置かない）。時計・window・document は偽物。
  */
@@ -28,6 +28,8 @@ const SITE = join(HERE, "..");
 const GAME = join(SITE, "components", "game");
 const ts = createRequire(join(SITE, "package.json"))("typescript");
 const SRC = Object.fromEntries(["tier", "guard", "begin"].map((n) => [n, readFileSync(join(GAME, `${n}.ts`), "utf8")]));
+/** ログインの画面へ面ごと移った印の鍵。書く側（`lib/auth.tsx`）から読む */
+const AWAY = /const AWAY = "([^"]+)";/.exec(readFileSync(join(GAME, "..", "..", "lib", "auth.tsx"), "utf8"))?.[1] ?? "?";
 const LEGS = ["table", "device", "down", "up", "flip", "again", "resume"];
 
 /** [名前, 落ちるはずの足, 書き換える1枚, 元の字, 置き換える字] */
@@ -39,6 +41,7 @@ const CONTROLS = [
   ["nolock", ["flip"], "tier", "if (now - raisedAt < REGRET_MS) locked = true;", ""],
   ["nokeep", ["again"], "begin", "start = { x: w.x, y: w.y, near: w.mode === \"near\" };", ""],
   ["noveil", ["again"], "begin", "if (cur) cover(true);", ""],
+  ["signin", ["resume"], "begin", " && !backFromSignin()", ""],
   ["loop", ["resume"], "begin", "if (n >= AGAIN_MAX) return false;", ""],
 ];
 
@@ -53,7 +56,7 @@ function load(src, deps, win, doc) {
 }
 
 /** 1ページぶんの偽の世界 */
-function page(src, store, { search = "", path = "/", type = "navigate", nav = {} } = {}) {
+function page(src, store, { search = "", path = "/", type = "navigate", nav = {}, session = {} } = {}) {
   let seq = 0;
   const timers = new Map();
   const bag = () => {
@@ -73,6 +76,7 @@ function page(src, store, { search = "", path = "/", type = "navigate", nav = {}
   const doc = { visibilityState: "visible", addEventListener: D.add, removeEventListener: D.del, createElement: el };
   const every = [];
   const win = {
+    sessionStorage: { getItem: (k) => session[k] ?? null, setItem() {}, removeItem() {} },
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     location: { pathname: path, search, hostname: "127.0.0.1", reload: () => (w.reloads += 1) },
     navigator: { userAgent: "Chrome", maxTouchPoints: 0, ...nav },
@@ -297,6 +301,7 @@ async function legs(src) {
     const s3 = new Map();
     (await walked(s3)).w.leave();
     if (page(src, new Map(s3)).begin.resumeWalk()) return "ふつうに開いた面で、勝手に歩き始めた";
+    if (!page(src, new Map(s3), { session: { [AWAY]: "1" } }).begin.resumeWalk()) return "ログインの画面へ面ごと移って戻ったのに、表紙に着く";
     if (page(src, new Map(s3), { type: "reload", path: "/island" }).begin.resumeWalk()) return "ほかの面で歩き始めた";
     clock.now += 11 * 60_000;
     if (page(src, new Map(s3), { type: "reload" }).begin.resumeWalk()) return "古い控えで歩き始めた";

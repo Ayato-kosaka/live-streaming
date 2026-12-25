@@ -23,15 +23,19 @@
  * いまの問い。正しい項目は、判定の済んだ問いの分だけ。
  */
 
+import {soonest4} from "../cooldown";
 import {defineOp, type Part4} from "../engine";
 import {
   STREETS4,
   answerQ,
+  backAtOf,
   enterShop,
   finishMeal,
   gourmetView,
   holdSeats4,
   seatCount,
+  seatTimes,
+  streetsOf4,
   type EnterReq,
 } from "../gourmet";
 
@@ -96,7 +100,8 @@ const finishOp = defineOp<Record<string, never>>({
   run(s, _b, c) {
     const r = finishMeal(s, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {dined: r}, events: ["dine"]};
+    return {ok: true, got: {dined: r},
+      did: [{ev: "dine", on: `o:${r.dish}`}]};
   },
 });
 
@@ -107,4 +112,8 @@ export const gourmetPart: Part4 = {
   /* 席に出ている料理を、操作が書類を動かす前に決める（食べ終える・レベルが上がる、で見えている店を替えない） */
   settle: (s, now, world) => holdSeats4(s, world.island, s.uid, now),
   view: (s, c) => gourmetView(s, c.world.island, c.uid, c.now),
+  /* 次に空く席 */
+  next: (s, c) => s.hobbies?.gourmet ?
+    soonest4(streetsOf4(c.world.island).flatMap((st) =>
+      seatTimes(s.local?.[c.world.island], st.id).map(backAtOf)), c.now) : null,
 };

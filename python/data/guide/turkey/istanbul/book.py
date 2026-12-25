@@ -14,6 +14,8 @@
 """
 
 SEEN = "2026-11-23"
+#: 額・時刻・運賃・治安を開き直した日（下の `NEW_SRC` の出どころだけ、見た日をこの日にする）
+SEEN_DEC = "2026-12-24"
 TOWN = "istanbul"
 MAPS_AREA = "İstanbul"
 DISH_LOCAL_SRC = "tcuis"
@@ -54,12 +56,36 @@ SRC = {
     "cember": ("Çemberlitaş Hamamı（浴場のサイト。料金の表）", "https://www.cemberlitashamami.com/en/"),
     "bogaz": ("e-Yaşam Rehberi「Şehir Hatları Uzun Boğaz Turu」（2026年9月7日更新）",
               "https://e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-uzun-bogaz-turu.htm"),
-    "fare": ("sol haber「İstanbullunun ulaşım masrafına yeni zam: Tam bilet 46,20 TL」（2026年7月17日）",
-             "https://haber.sol.org.tr/haber/istanbullunun-ulasim-masrafina-yeni-zam-tam-bilet-4620-tl-411809"),
+    "fare": ("euronews「İstanbul'da toplu ulaşım ve belediye kreşlerine zam」（2026年7月17日）",
+             "https://tr.euronews.com/2026/07/17/istanbulda-toplu-ulasim-ve-belediye-kreslerine-zam-iste-yeni-tarife"),
     "mofa": ("外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）", "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_052.html"),
     "ecb": ("欧州中央銀行（ユーロの参照レート）", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"),
     "time": ("Wikipedia「Time in Turkey」", "https://en.wikipedia.org/wiki/Time_in_Turkey"),
     "hol": ("Wikipedia「Public holidays in Turkey」", "https://en.wikipedia.org/wiki/Public_holidays_in_Turkey"),
+    # 額・時刻・運賃・治安・日数（2026-12-24 に開き直した。公式が先。公式を開けなかったものだけ、ほかの頁）
+    "yereb": ("Yerebatan Sarnıcı「Bilet Satın Al」（地下宮殿の公式サイト）", "https://yerebatansarnici.gov.tr/tr/bilet-satin-al/"),
+    "yerebt": ("Yerebatan Sarnıcı（地下宮殿の公式の券売サイト）", "https://bilet.yerebatansarnici.gov.tr/"),
+    "galofc": ("トルコ文化観光省「Galata Tower」（公式の開館時間と入場料）", "https://muze.gov.tr/muze-detay?SectionId=GLT04&DistId=MRK"),
+    "archofc": ("トルコ文化観光省「Istanbul Archaeological Museums」（公式の開館時間と入場料）", "https://muze.gov.tr/muze-detay?SectionId=IAR01&DistId=IAR"),
+    "topkofc": ("Milli Saraylar「Topkapı Sarayı」（公式の開館日と入場料）", "https://www.millisaraylar.gov.tr/Lokasyon/2/Topkapi-Sarayi"),
+    "dolmaofc": ("Milli Saraylar「Dolmabahçe Sarayı」（公式の開館日と入場料）", "https://www.millisaraylar.gov.tr/Lokasyon/3/Dolmabahce-Sarayi"),
+    "beylofc": ("Milli Saraylar「Beylerbeyi Sarayı」（公式の開館日と入場料）", "https://www.millisaraylar.gov.tr/Lokasyon/4/Beylerbeyi-Sarayi"),
+    "ayagen": ("muze.gen.tr「Hagia Sophia」（入場料と時間の案内。公式ではない）", "https://muze.gen.tr/muze-detay/ayasofya"),
+    "ayakar": ("karekod.org「Ayasofya Müzesi Bilet Ücretleri」（2026年10月7日更新。公式ではない）", "https://www.karekod.org/blog/ayasofya-muzesi-bilet-ucretleri/"),
+    "kizgen": ("muze.gen.tr「Maiden's Tower」（入場料と船の案内。公式ではない）", "https://muze.gen.tr/muze-detay/kizkulesi"),
+    "havaist": ("Havaist「Sultanahmet Hattı Yeniden Hizmette」（空港バスの会社。2026年5月17日）", "https://blog.hava.ist/havaist-sultanahmet-hatti-yeniden-hizmette/"),
+    "istair": ("イスタンブール空港「Airport Transportation」（空港の公式サイト）", "https://www.istairport.com/en/airport/airport-transportation"),
+    "eyasist": ("e-Yaşam Rehberi「İstanbul Havalimanı Ulaşım」（2026年の運賃の案内。公式ではない）", "https://www.e-yasamrehberi.com/havaalanlari/istanbul-havalimani-ulasim.html"),
+    "eyassaw": ("e-Yaşam Rehberi「Sabiha Gökçen Havalimanı Ulaşım」（2026年の運賃の案内。公式ではない）", "https://www.e-yasamrehberi.com/havaalanlari/sabiha-gokcen-havalimani-ulasim.html"),
+    "ekinrt": ("駅探「成田国際空港からイスタンブールまでの飛行機時刻表」", "https://ekitan.com/timetable/airplane/international/section/all/sf-air_NRT/st-city_IST"),
+    "ekihnd": ("駅探「羽田空港からイスタンブール空港までの飛行機時刻表」", "https://ekitan.com/timetable/airplane/international/section/all/sf-air_HND/st-air_IST"),
+    "rsit": ("Rick Steves「Istanbul Itinerary」（日数の目安）", "https://www.ricksteves.com/europe/turkey/istanbul-itinerary"),
+    "mofad": ("外務省 海外安全ホームページ（トルコの危険情報。2024年5月15日）", "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_052.html"),
+    "adalar": ("e-Yaşam Rehberi「Bostancı Adalar Vapur Saatleri」（2026〜2027年の冬の運賃と時刻。2026年12月21日更新。公式ではない）", "https://www.e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-bostanci-adalar.htm"),
+    "adakab": ("e-Yaşam Rehberi「Kabataş Adalar Vapur Saatleri」（2026〜2027年の冬の運賃と時刻。2026年12月21日更新。公式ではない）", "https://www.e-yasamrehberi.com/deniz_ulasimi/sehir-hatlari-kabatas-adalar.htm"),
+    "ntvbal": ("NTV「Eminönü balık ekmeğine coğrafi işaret」（2026年11月25日）", "https://www.ntv.com.tr/gundem/eminonu-balik-ekmegine-cografi-isaret-1752498"),
+    "newt": ("NEWT「トルコの物価」（2026年3月の値段。2026年12月21日更新）", "https://newt.net/tur/mag-942912957"),
+    "g5": ("Alomaliye「Türkiye'de 5G Dönemi Başladı」（2026年4月1日）", "https://www.alomaliye.com/2026/04/01/turkiyede-5g-donemi-basladi-81-ilde-kademeli-hizmete-gecildi/"),
     # 店（2026-11-23）。店に結ぶ品は、その店のいまのサイトの品書き・品の一覧に載っているものだけ
     "hafiz": ("Hafız Mustafa 1864（店のサイトの品の一覧）", "https://www.hafizmustafa.com/"),
     "hacibekir": ("Hacı Bekir（店のサイト）", "https://www.hacibekir.com/"),
@@ -72,6 +98,9 @@ SRC = {
     "kiziltak": ("Kızılkayalar「Taksim」（店のサイト）", "https://kizilkayalar.com.tr/taksim-detayli-sayfasi/"),
     "haci": ("Hacı Abdullah「Menü」（店のサイトの献立）", "https://haciabdullah.com.tr/menu/"),
 }
+#: 2026-12-24 に開き直した出どころ（見た日は `SEEN_DEC`。材料を組んだあとに、いちばん下の `_seen` が付け替える）
+NEW_SRC = ("fare", "yereb", "yerebt", "galofc", "archofc", "topkofc", "dolmaofc", "beylofc", "ayagen", "ayakar", "kizgen", "havaist", "istair",
+           "eyasist", "eyassaw", "ekinrt", "ekihnd", "rsit", "mofad", "mofa", "adalar", "adakab", "ntvbal", "newt", "g5", "cember", "bogaz")
 
 
 STORES = {
@@ -103,7 +132,9 @@ see = [
      "rank": 1, "what": t("537年に東ローマ帝国のユスティニアヌス1世が建てた大聖堂。直径30メートルを超える丸屋根をのせる。1453年のコンスタンティノープルの陥落のあとモスクになり、1935年に博物館、2020年にふたたびモスクになった。1985年から世界遺産。", "hagia"),
      "went": False, **at("ayasofya"),
      "info": [{"label": "行きかた", "text": "アヤソフィア広場。トラムT1のスルタンアフメット駅から300m", "src": s("wvold")},
-              {"label": "見学", "text": "いまも礼拝の場なので、礼拝の時間と服装に気をつける", "src": s("wvold")}],
+              {"label": "入場料", "text": "旅行者が見て回る上の回廊は25ユーロ（約4,360円）。ミュージアムパスは使えない", "src": s("ayagen", "ayakar")},
+              {"label": "開いている時間", "text": "4〜9月は8時〜19時30分、10〜3月は9時〜19時30分。券の販売は19時まで。金曜の12時〜14時は礼拝で見学できない", "src": s("ayagen")},
+              {"label": "見学", "text": "礼拝の場なので、礼拝の時間と服装に気をつける", "src": s("wvold")}],
      "maps": maps("Ayasofya"),
      "photo": photo("ayasofya", "アヤソフィアの外観")},
     {"key": "blue", "town": "istanbul", "name": "スルタンアフメット・モスク（ブルーモスク）", "local": loc("Sultan Ahmet Camii", "Sultan Ahmet Camii", "bluewp"),
@@ -117,14 +148,16 @@ see = [
      "rank": 1, "what": t("メフメト2世が、コンスタンティノープルの征服から6年後の1459年に建て始めた宮殿。オスマン帝国の政治の中心で、スルタンの住まいだった。1924年に博物館になった。4つの中庭とハレムがあり、宝物館にはスプーン職人のダイヤモンドとトプカプの短剣が並ぶ。", "topk"),
      "went": False, **at("topkapi"),
      "info": [{"label": "行きかた", "text": "トラムT1のスルタンアフメット駅から650m", "src": s("wvold")},
-              {"label": "開いている日", "text": "水〜月曜の9時〜17時（火曜は休み）", "src": s("wvold")},
-              {"label": "入場料", "text": "宮殿・ハレム・アヤイリニの共通券で2,750リラ（約8,630円）", "src": s("wvold")}],
+              {"label": "開いている日", "text": "水〜月曜の9時〜17時（火曜は休み）", "src": s("topkofc")},
+              {"label": "入場料", "text": "宮殿・ハレム・アヤイリニの共通券で2,750リラ（約8,630円）", "src": s("topkofc")}],
      "maps": maps("Topkapı Sarayı"),
      "photo": photo("topkapi", "トプカプ宮殿の建物")},
     {"key": "cistern", "town": "istanbul", "name": "地下宮殿（バシリカ・シスタン）", "local": loc("Yerebatan Sarnıcı", "Yerebatan Sarnici", "cist"),
      "rank": 1, "what": t("6世紀にユスティニアヌス1世の時代に造った地下の貯水槽。広さは約138メートル×65メートルで、高さ9メートルの大理石の柱336本が天井を支える。北西の隅の2本の柱の台には、メドゥーサの顔が彫られている。トルコ語の名前は「地下の宮殿」の意味。", "cist"),
      "went": False, **at("cistern"),
-     "info": [{"label": "行きかた", "text": "イェレバタン通り1/3番。トラムT1のスルタンアフメット駅から260m", "src": s("wvold")}],
+     "info": [{"label": "行きかた", "text": "イェレバタン通り1/3番。トラムT1のスルタンアフメット駅から260m", "src": s("wvold")},
+              {"label": "開いている時間", "text": "毎日9時〜18時", "src": s("yereb")},
+              {"label": "入場料", "text": "2,250リラ（約7,060円）。払うのはカードだけ", "src": s("yerebt", "yereb")}],
      "maps": maps("Yerebatan Sarnıcı"), "links": {"todo": ["cistern"]},
      "photo": photo("cistern", "地下宮殿の柱の台に彫られたメドゥーサの顔")},
     {"key": "bazaar", "town": "istanbul", "name": "グランドバザール", "local": loc("Kapalıçarşı", "Kapalicarsi", "gbz"),
@@ -144,7 +177,8 @@ see = [
      "rank": 1, "what": t("ジェノヴァ人が14世紀に、ガラタの城壁のいちばん高い所に建てた塔。高さは屋根の先まで62.59メートルで、8階が展望のテラス。2020年10月6日に修復を終えて「ガラタ塔博物館」として開き直した。", "galwp", "wvgal"),
      "went": False, **at("galata"),
      "info": [{"label": "行きかた", "text": "メトロM2のシシハーネ駅から500m", "src": s("wvgal")},
-              {"label": "開いている時間", "text": "毎日8時30分〜23時（最後の入場は22時）", "src": s("wvgal")}],
+              {"label": "開いている時間", "text": "毎日8時30分〜18時30分（券の販売は18時14分まで）。夜の部は18時30分〜22時", "src": s("galofc")},
+              {"label": "入場料", "text": "30ユーロ（約5,230円）", "src": s("galofc")}],
      "maps": maps("Galata Kulesi"),
      "photo": photo("galata", "ガラタ塔")},
     {"key": "suleymaniye", "town": "istanbul", "name": "スレイマニエ・モスク", "local": loc("Süleymaniye Camii", "Suleymaniye Camii", "sul"),
@@ -155,14 +189,15 @@ see = [
      "maps": maps("Süleymaniye Camii"),
      "photo": photo("suleymaniye", "スレイマニエ・モスク")},
     {"key": "hippodrome", "town": "istanbul", "name": "ヒッポドローム（スルタンアフメット広場）", "local": loc("Sultanahmet Meydanı", "Sultanahmet Meydani", "hipp"),
-     "rank": 2, "what": t("東ローマ帝国の都の戦車競走の場で、街の社交の中心だった所。いまはスルタンアフメット広場。テオドシウス1世が390年にエジプトのカルナックから運んだオベリスク、デルフォイの蛇の柱、10世紀の切り石のオベリスクが残る。", "hipp"),
+     "rank": 2, "what": t("東ローマ帝国の都の戦車競走の場で、街の社交の中心だった所。その跡がスルタンアフメット広場。テオドシウス1世が390年にエジプトのカルナックから運んだオベリスク、デルフォイの蛇の柱、10世紀の切り石のオベリスクが残る。", "hipp"),
      "went": False, **at("hippodrome"), "info": [], "maps": maps("Sultanahmet Meydanı"),
      "photo": photo("hippodrome", "ヒッポドロームのテオドシウスのオベリスク")},
     {"key": "archaeology", "town": "istanbul", "name": "イスタンブール考古学博物館", "local": loc("İstanbul Arkeoloji Müzeleri", "Istanbul Arkeoloji Muzeleri", "arch"),
      "rank": 2, "what": t("ギュルハネ公園とトプカプ宮殿のそばに並ぶ、3つの考古学の博物館。1891年に開き、館長のオスマン・ハムディ・ベイが作った。100万点を超える品を持ち、シドンの王の墓所から出た「アレキサンダー大王の石棺」が知られる。", "arch"),
      "went": False, **at("archaeology"),
      "info": [{"label": "行きかた", "text": "トラムT1のギュルハネ駅から350m", "src": s("wvold")},
-              {"label": "開いている時間", "text": "毎日9時〜17時30分。入場料は大人15ユーロ（約2,620円）", "src": s("wvold")}],
+              {"label": "開いている時間", "text": "毎日9時〜18時30分（券の販売は17時30分まで）", "src": s("archofc")},
+              {"label": "入場料", "text": "15ユーロ（約2,620円）", "src": s("archofc")}],
      "maps": maps("İstanbul Arkeoloji Müzeleri"),
      "photo": photo("archaeology", "イスタンブール考古学博物館の門")},
     {"key": "rustem", "town": "istanbul", "name": "リュステム・パシャ・モスク", "local": loc("Rüstem Paşa Camii", "Rustem Pasa Camii", "rust"),
@@ -178,7 +213,7 @@ see = [
      "maps": maps("İstiklal Caddesi"),
      "photo": photo("istiklal", "イスティクラル通りを走るノスタルジック・トラム")},
     {"key": "galatabridge", "town": "istanbul", "name": "ガラタ橋", "local": loc("Galata Köprüsü", "Galata Koprusu", "gbr"),
-     "rank": 2, "what": t("金角湾をまたいで、エミノニュとカラキョイを結ぶ長さ490メートルの橋。いまの橋はこの場所の5代目で、1994年12月にできた。", "gbr"),
+     "rank": 2, "what": t("金角湾をまたいで、エミノニュとカラキョイを結ぶ長さ490メートルの橋。この場所の5代目の橋で、1994年12月にできた。", "gbr"),
      "went": False, **at("galatabridge"),
      "info": [{"label": "歩いて", "text": "エミノニュから橋を歩いてカラキョイ（ガラタ）の側へ渡れる", "src": s("wvgal")}],
      "maps": maps("Galata Köprüsü"), "links": {"todo": ["balik"]},
@@ -186,7 +221,8 @@ see = [
     {"key": "dolmabahce", "town": "istanbul", "name": "ドルマバフチェ宮殿", "local": loc("Dolmabahçe Sarayı", "Dolmabahce Sarayi", "dolma"),
      "rank": 2, "what": t("スルタンのアブデュルメジト1世の命で1843〜1853年に建てた宮殿。ボスポラス海峡のヨーロッパ側の岸、ベシクタシュにある。285の部屋と46の広間を持ち、天井の金箔に14トンの金を使った。儀式の間には、750の灯りを持つ重さ4.5トンの世界でいちばん大きなクリスタルのシャンデリア。1938年11月10日の9時5分にアタテュルクがここで亡くなり、部屋の時計はその時刻のまま。", "dolma"),
      "went": False, **at("dolmabahce"),
-     "info": [{"label": "開いている日", "text": "火〜日曜の9時〜17時（月曜は休み）", "src": s("wveb")}],
+     "info": [{"label": "開いている日", "text": "火〜日曜の9時〜17時（月曜は休み）", "src": s("dolmaofc")},
+              {"label": "入場料", "text": "セラムルク・ハレム・絵画館の共通券で2,000リラ（約6,270円）", "src": s("dolmaofc")}],
      "maps": maps("Dolmabahçe Sarayı"), "links": {"todo": ["bosphorus"]},
      "photo": photo("dolmabahce", "ドルマバフチェ宮殿")},
     {"key": "ortakoy", "town": "istanbul", "name": "オルタキョイ・モスク", "local": loc("Ortaköy Camii", "Ortakoy Camii", "ortwp"),
@@ -194,9 +230,10 @@ see = [
      "went": False, **at("ortakoy"), "info": [], "maps": maps("Ortaköy Camii"), "links": {"todo": ["bosphorus"]},
      "photo": photo("ortakoy", "オルタキョイ・モスクとボスポラス橋")},
     {"key": "maiden", "town": "istanbul", "name": "乙女の塔（クズ・クレスィ）", "local": loc("Kız Kulesi", "Kiz Kulesi", "maid"),
-     "rank": 2, "what": t("ボスポラス海峡の南の入口、アジア側のユスキュダルの岸から約200メートルの小島に立つ塔。1110年に皇帝アレクシオス1世が木の塔を建て、いまの石の塔は1763年のもの。2021年に修復を始め、2023年5月に開き直した。皇帝の娘が蛇にかまれる言い伝えがある。", "maid"),
+     "rank": 2, "what": t("ボスポラス海峡の南の入口、アジア側のユスキュダルの岸から約200メートルの小島に立つ塔。1110年に皇帝アレクシオス1世が木の塔を建て、石の塔は1763年のもの。2021年に修復を始め、2023年5月に開き直した。皇帝の娘が蛇にかまれる言い伝えがある。", "maid"),
      "went": False, **at("maiden"),
-     "info": [{"label": "渡りかた", "text": "岸との間を小舟が一日じゅう行き来する", "src": s("maid")}],
+     "info": [{"label": "渡りかた", "text": "ユスキュダルのサラジャックと、カラキョイの船着き場から小舟が出る", "src": s("kizgen")},
+              {"label": "入場料", "text": "27ユーロ（約4,710円）。渡る船の代金は別", "src": s("kizgen")}],
      "maps": maps("Kız Kulesi"),
      "photo": photo("maiden", "乙女の塔")},
     {"key": "kadikoy", "town": "istanbul", "name": "カドゥキョイの魚市場（バルック・パザル）", "local": loc("Kadıköy Balık Pazarı", "Kadikoy Balik Pazari", "wvkad"),
@@ -226,7 +263,9 @@ see = [
      "photo": photo("rumeli", "ルメリ・ヒサール")},
     {"key": "beylerbeyi", "town": "istanbul", "name": "ベイレルベイ宮殿", "local": loc("Beylerbeyi Sarayı", "Beylerbeyi Sarayi", "beyl"),
      "rank": 3, "what": t("ボスポラス海峡のアジア側の岸に、スルタンのアブデュルアズィズのため1861〜1865年に建てた宮殿。設計はバルヤン家のサルキス・バルヤン。夏の住まいで、外国の元首を迎える場にも使い、フランスの皇后ウジェニーも訪れた。", "beyl"),
-     "went": False, **at("beylerbeyi"), "info": [], "maps": maps("Beylerbeyi Sarayı"), "links": {"todo": ["bosphorus"]},
+     "went": False, **at("beylerbeyi"),
+     "info": [{"label": "開いている日", "text": "火〜日曜の9時〜17時（月曜は休み）", "src": s("beylofc")},
+              {"label": "入場料", "text": "800リラ（約2,510円）", "src": s("beylofc")}], "maps": maps("Beylerbeyi Sarayı"), "links": {"todo": ["bosphorus"]},
      "photo": photo("beylerbeyi", "ベイレルベイ宮殿")},
     {"key": "buyukada", "town": "istanbul", "name": "ビュユック島（プリンスィズ諸島）", "local": loc("Büyükada", "Buyukada", "buyuk"),
      "rank": 2, "what": t("マルマラ海のプリンスィズ諸島でいちばん大きい島（約5.4平方キロメートル）。2020年まで乗り物は馬車だけで、馬は電気の車に替わった。大きな丘ユジェテペの上に、聖ゲオルギオスのギリシャ正教の修道院がある。トロツキーが1929年4月から1933年7月まで亡命して暮らした。", "buyuk"),
@@ -269,9 +308,9 @@ todos = [
     todo("balik", "エミノニュでサバサンドを食べたい！", "焼いた魚をパンに挟む、船着き場の名物", {
         "what": [t("サバなどの脂ののった魚を焼くか揚げて、野菜といっしょにトルコのパンに挟んだサンドイッチ「バルック・エキメッキ」を食べる。", "balikwp")],
         "why": [t("焼いた魚にトマト・香草・玉ねぎを合わせてパンに挟むのが、エミノニュの人気の軽食。", "tcuis"),
-                t("エミノニュの広場で、船の上で作って出すのが定番。", "balikwp")],
+                t("2026年11月に「エミノニュのサバサンド」がトルコの地理的表示（産地の名前を守る印）に登録された。印を使えるのは、決まりを満たした岸の3つの店。", "ntvbal")],
         "how": [t("エミノニュには、エミノニュ・バルック・エキメッキと、デニズ・ユルドゥズ・バルクチュの店がある。", "wvold")],
-        "tips": [t("いまは漁師が船から直に売ることは許されていない。", "wvold")],
+        "tips": [t("船から直に売ることは許されていないので、買うのは岸の店で。", "wvold")],
     }, link_see=["galatabridge"], link_eat=["balik-ekmek"], ph="do"),
     todo("cistern", "地下宮殿のメドゥーサに会いたい！", "6世紀の貯水槽に、大理石の柱が336本", {
         "what": [t("地下の貯水槽「地下宮殿」に下りて、柱の森を歩き、メドゥーサの顔の柱の台を見る。", "cist")],
@@ -279,9 +318,10 @@ todos = [
                 t("メドゥーサの顔の台が2つある。どこから運んだかは分かっていない。", "cist"),
                 t("1963年のボンド映画「ロシアより愛をこめて」に出てくる。", "cist")],
         "how": [t("イェレバタン通り1/3番。トラムT1のスルタンアフメット駅から260m。", "wvold")],
-        "time": [t("毎日9時〜18時30分と、19時30分〜22時。", "wvold")],
-        "money": [t("大人は9時〜18時30分が1,500リラ（約4,710円）、19時30分〜22時が2,400リラ（約7,530円）。", "wvold")],
-        "tips": [t("2020〜2022年の修復のあと、LEDの明かりとデジタルの展示「ダハ・デリネ（もっと深く）」で開き直した。", "cist")],
+        "time": [t("毎日9時〜18時。", "yereb")],
+        "money": [t("2,250リラ（約7,060円）。", "yerebt")],
+        "tips": [t("払うのはクレジットカードかデビットカードだけで、現金は使えない。", "yereb"),
+                 t("2020〜2022年の修復のあと、LEDの明かりとデジタルの展示「ダハ・デリネ（もっと深く）」で開き直した。", "cist")],
     }, link_see=["cistern"], ph="do"),
     todo("ferry", "フェリーでアジア側へ渡りたい！", "カドゥキョイの魚市場まで、海峡を船で渡る", {
         "what": [t("船で、ヨーロッパ側からアジア側のカドゥキョイへ渡る。", "wvkad")],
@@ -300,11 +340,11 @@ todos = [
     }, link_eat=["doner", "iskender", "adana"], ph="do"),
     todo("islands", "プリンスィズ諸島へ日帰りしたい！", "馬車が電気の車に替わった、ビュユック島へ船で", {
         "what": [t("シェヒル・ハトラルの船で、マルマラ海のプリンスィズ諸島でいちばん大きいビュユック島へ渡り、島を歩く。", "buyuk")],
-        "why": [t("2020年まで島の乗り物は馬車だけだった。いまは電気の車に替わっている。", "buyuk"),
+        "why": [t("2020年まで島の乗り物は馬車だけだった。その後、電気の車に替わった。", "buyuk"),
                 t("大きな丘ユジェテペの上に、聖ゲオルギオスのギリシャ正教の修道院がある。", "buyuk")],
         "how": [t("ヨーロッパ側のエミノニュ・カバタシュ、アジア側のカドゥキョイ・ボスタンジュから、シェヒル・ハトラルの船が出る。", "buyuk")],
-        "money": [t("ボスタンジュと島の船は171.89リラ（約540円。2026年7月20日から）。", "fare")],
-        "tips": [t("トロツキーが1929年から1933年まで暮らした屋敷ヤナロス邸は、いまは廃墟。", "buyuk")],
+        "money": [t("シェヒル・ハトラルの船は、どの船着き場から乗っても島まで151.23リラ（約470円）。", "adalar", "adakab")],
+        "tips": [t("トロツキーが1929年から1933年まで暮らした屋敷ヤナロス邸は、廃墟になっている。", "buyuk")],
     }, link_see=["buyukada"], ph="do"),
 ]
 
@@ -462,19 +502,27 @@ catch = [
 # ------------------------------------------------------------------ 基本情報
 basics = {
     "summary": [
-        {"key": "season", "title": "旬の季節", "text": "平年の最高気温が16〜28℃になるのは4〜10月。11〜1月は雨が多く、月に100mm前後降る。", "src": s("jawp")},
-        {"key": "safety", "title": "治安", "text": "スルタンアフメット地区とタクシム地区（イスティクラル通り）で、夕方と夜にぼったくりバーの被害が多い。", "src": s("mofa")},
-        {"key": "budget", "title": "予算", "text": "メトロ・トラム・バスはカードで1回46.20リラ（約140円。2026年7月20日から）。", "src": s("fare")},
-        {"key": "transit", "title": "移動", "text": "観光にはトラムT1がいちばん便利。メトロ・船・ケーブルカーもイスタンブールカードで乗る。", "src": s("wv")},
+        {"key": "access", "title": "行き方", "text": "イスタンブール空港から旧市街のスルタンアフメットまで、空港バスのハヴァイストで470リラ（約1,470円）。", "src": s("havaist")},
+        {"key": "days", "title": "何日いる？", "text": "見どころをしぼって最低2日、しっかり回るなら4日。", "src": s("rsit")},
+        {"key": "budget", "title": "お金", "text": "アヤソフィアの入場料は25ユーロ（約4,360円）。ブルーモスクは無料。", "src": s("ayagen", "ayakar", "wvold")},
+        {"key": "safety", "title": "治安", "text": "外務省の危険情報はレベル1（十分注意）。夕方と夜は、旧市街とタクシムのぼったくりバーに注意。", "src": s("mofad", "mofa")},
     ],
+    "season": {"text": "平年の最高気温が16〜28℃になるのは4〜10月。11〜1月は雨が多く、月に100mm前後降る。", "src": s("jawp")},
     "guide": [
         {"key": "airport", "title": "空港から市内へ", "points": [
-            t("イスタンブール空港（IST）は市の北西30km。メトロM11が市内と結び、6時15分から0時15分まで走る。", "wv"),
-            t("空港バスのハヴァイストは、アクサライのメトロ駅まで約90分。5.42ユーロ（2024年10月）。", "wv"),
-            t("タクシーはスルタンアフメットまで約50km・約50分で、約27.92ユーロ（2024年10月）。", "wv"),
-            t("アジア側のサビハ・ギョクチェン空港（SAW）は市の東30km。メトロM4でカドゥキョイまで約1時間。", "wv")]},
+            {"h": "空港バス", **t("イスタンブール空港（IST）から、ハヴァイストのバスが旧市街のスルタンアフメットへ直通で走る。470リラ（約1,470円）で、車内でもカードで払える。乗り場は空港の地下2階。", "havaist", "istair")},
+            {"h": "タクシムとカドゥキョイへ", **t("ハヴァイストは、新市街のタクシムまで470リラ（約1,470円）、アジア側のカドゥキョイまで515リラ（約1,620円）。", "eyasist")},
+            {"h": "メトロM11", **t("空港からガイレッテペまで約30分で、メトロM2に乗り換える。朝6時台から夜0時すぎまで走る。運賃は乗った距離で変わるので、降りるときもカードをかざす。", "eyasist", "wv")},
+            {"h": "タクシー", **t("スルタンアフメットまで約50km・約50分。2026年の目安は2,200リラ（約6,900円）で、タクシムまでなら1,700リラ（約5,330円）。", "eyasist", "wv")},
+            {"h": "サビハ・ギョクチェン空港（SAW）から", **t("アジア側の空港。メトロM4でカドゥキョイまで約52分、46.20リラ。船でエミノニュへ渡ると65.21リラで、旧市街まで合わせて約350円。", "eyassaw", "fare", "wv")},
+            {"h": "直行便とビザ", **t("成田・羽田からの直行便は約13〜14時間。観光で90日以内（180日のうち合計90日まで）なら、ビザは要らない。パスポートは残り150日以上が必要で、足りないと飛行機に乗れないことがある。", "ekinrt", "ekihnd", "mofa")}]},
+        {"key": "days", "title": "何日いる？", "points": [
+            {"h": "1日目", **t("旧市街。スルタンアフメット広場のまわりのアヤソフィア・ブルーモスク・地下宮殿を歩いて回る。", "rsit", "wvold")},
+            {"h": "2日目", **t("トプカプ宮殿と、グランドバザール・エジプシャン・バザール。トプカプは火曜、グランドバザールは日曜が休み。", "rsit", "topkofc", "wvold")},
+            {"h": "3日目", **t("ガラタ橋を渡って新市街へ。ガラタ塔とイスティクラル通り、岸のドルマバフチェ宮殿（月曜は休み）。", "rsit", "dolmaofc", "wvgal")},
+            {"h": "4日目", **t("ボスポラス海峡の船でアナドル・カヴァウまで往復（約6時間）。半日なら、フェリーでアジア側のカドゥキョイへ。", "rsit", "bogaz", "wvkad")}]},
         {"key": "transit", "title": "市内の乗り物", "points": [
-            t("カードのイスタンブールカードは、街角の小さな店や駅の券売機で買える。足すのは現金かクレジットカード。", "wv"),
+            t("イスタンブールカードは、街角の小さな店や駅の券売機で買える。足すのは現金かクレジットカード。", "wv"),
             t("メトロ・トラム・バスは1回46.20リラ（2026年7月20日から）。", "fare"),
             t("トラムT1はカバタシュからバージュラルまで。旧市街の名所の多くはこの沿線。", "wv", "wvold"),
             t("地下のケーブルカーF2（1875年から）が、カラキョイとイスティクラル通りを結ぶ。", "wv")]},
@@ -484,13 +532,16 @@ basics = {
             t("両替は空港ではなく、街の銀行か両替所（ドヴィズ・ビュロス）で。", "wv"),
             t("ユーロと米ドルは旅行者の多い所では使えるが、リラしか受け取らない名所もある。", "wv")]},
         {"key": "sim", "title": "ネットと SIM", "points": [
-            t("トルコの携帯の会社はどこも 4G が使える。5G は一部の場所だけで、2026年に本格的に始まる見込み。", "wv"),
+            t("トルコの携帯の会社はどこも 4G が使える。5G は2026年4月に、県の中心部から始まった。", "wv", "g5"),
             t("広場とバスには無料の Wi-Fi がある。", "wv")]},
         {"key": "safety", "title": "治安のコツ", "points": [
-            t("夕方と夜、スルタンアフメット地区とタクシム地区（とくにイスティクラル通り）で、ぼったくりバーの被害が多い。知らない人に誘われた店には行かない。", "mofa"),
-            t("日本語で話しかけて親しくなり、高いじゅうたんを売りつける手口がある。", "mofa"),
-            t("流しのタクシーで、遠回りやメーターを消して高い料金を求められる例が多い。ホテルを通すか配車のアプリで呼び、メーターが動いているか確かめる。", "mofa"),
-            t("ブラシを落として拾わせ、「ただで」磨いたあとに高いお金を求める靴磨きがいる。払わない。", "wv")]},
+            {"h": "危険情報", **t("外務省の危険情報は、イスタンブール県がレベル1（十分注意）。2024年5月15日の発表。"
+                              "2022年11月13日にイスティクラル通りで爆弾テロがあった。外務省は、その後もテロ事件が起きているとして注意を呼びかけている。", "mofad")},
+            {"h": "ぼったくりバー", **t("夕方と夜、スルタンアフメット地区とタクシム地区（とくにイスティクラル通り）で、ぼったくりバーの被害が多い。知らない人に誘われた店には行かない。", "mofa")},
+            {"h": "気をつける手口", **t("日本語で話しかけて親しくなり、高いじゅうたんを売りつける手口がある。"
+                                  "ブラシを落として拾わせ、「ただで」磨いたあとに高いお金を求める靴磨きがいる。払わない。", "mofa", "wv")},
+            {"h": "タクシー", **t("流しのタクシーで、遠回りやメーターを消して高い料金を求められる例が多い。ホテルを通すか配車のアプリで呼び、メーターが動いているか確かめる。", "mofa")},
+            {"h": "緊急", **t("警察・救急・消防は、どれも 112。", "mofa")}]},
         {"key": "phrases", "title": "トルコ語のひとこと", "phrases": [
             {"local": "Merhaba", "roman": "merhaba", "kana": "メルハバ", "ja": "こんにちは"},
             {"local": "Günaydın", "roman": "gunaydin", "kana": "ギュナイドゥン", "ja": "おはようございます"},
@@ -505,18 +556,26 @@ basics = {
          "phrases_src": s("wvphr")},
     ],
     "budget": {"days": [], "extras": [
-        {"label": "メトロ・トラム・バス1回", "local": "46.20", "yen": "140", "src": s("fare")},
-        {"label": "船 カドゥキョイ〜エミノニュ", "local": "65.21", "yen": "200", "src": s("fare")},
-        {"label": "船 ボスタンジュ〜島", "local": "171.89", "yen": "540", "src": s("fare")},
-        {"label": "ボスポラス海峡の長いツアー（往復・外国人）", "local": "640", "yen": "2,010", "src": s("bogaz")},
-        {"label": "地下宮殿（昼）", "local": "1,500", "yen": "4,710", "src": s("wvold")},
-        {"label": "ハマム（垢すりと泡の洗いつき）", "local": "4,050", "yen": "12,710", "src": s("cember")}]},
+        {"kind": "access", "label": "空港バス スルタンアフメットまで", "local": "470", "yen": "1,470", "src": s("havaist")},
+        {"kind": "access", "label": "空港タクシー スルタンアフメットまで（目安）", "local": "2,200", "yen": "6,900", "src": s("eyasist")},
+        {"kind": "move", "label": "メトロ・トラム・バス1回", "local": "46.20", "yen": "140", "src": s("fare")},
+        {"kind": "move", "label": "船 カドゥキョイ〜エミノニュ", "local": "65.21", "yen": "200", "src": s("fare")},
+        {"kind": "move", "label": "船 島まで（シェヒル・ハトラル）", "local": "151.23", "yen": "470", "src": s("adalar", "adakab")},
+        {"kind": "move", "label": "ボスポラス海峡の長いツアー（往復・外国人）", "local": "640", "yen": "2,010", "src": s("bogaz")},
+        {"kind": "fee", "label": "アヤソフィア（上の回廊）", "local": "25", "unit": "ユーロ", "yen": "4,360", "src": s("ayagen", "ayakar")},
+        {"kind": "fee", "label": "地下宮殿", "local": "2,250", "yen": "7,060", "src": s("yerebt")},
+        {"kind": "fee", "label": "トプカプ宮殿（ハレムとの共通券）", "local": "2,750", "yen": "8,630", "src": s("topkofc")},
+        {"kind": "fee", "label": "ガラタ塔", "local": "30", "unit": "ユーロ", "yen": "5,230", "src": s("galofc")},
+        {"kind": "fee", "label": "ドルマバフチェ宮殿（共通券）", "local": "2,000", "yen": "6,270", "src": s("dolmaofc")},
+        {"kind": "fee", "label": "考古学博物館", "local": "15", "unit": "ユーロ", "yen": "2,620", "src": s("archofc")},
+        {"kind": "fee", "label": "ハマム（垢すりと泡の洗いつき）", "local": "4,050", "yen": "12,710", "src": s("cember")},
+        {"kind": "food", "label": "食堂の食事（目安）", "local": "250〜400", "yen": "780〜1,260", "src": s("newt")}]},
     "packing": [
-        {"key": "passport", "text": "パスポート。", "src": s("mofa")},
+        {"key": "insurance", "text": "海外旅行の保険。外務省が、補償の十分な保険に入るよう勧めている。旅行者の食中毒も多い。", "src": s("mofa")},
+        {"key": "passport", "text": "パスポート。残りの期間が150日以上あるもの。", "src": s("mofa")},
         {"key": "cash", "text": "少しのリラの現金。リラしか受け取らない名所もある。", "src": s("wv")},
-        {"key": "scarf", "text": "モスクに入るときの、きちんとした服。アヤソフィアはいまも礼拝の場で、服装に気をつける。", "src": s("wvold")},
+        {"key": "scarf", "text": "モスクに入るときの、きちんとした服。アヤソフィアも礼拝の場で、服装に気をつける。", "src": s("wvold")},
         {"key": "bottle", "text": "水のボトル。水道水は飲めない。", "src": s("mofa")},
-        {"key": "insurance", "text": "海外旅行の保険。旅行者の食中毒が多く、腹痛・熱・下痢のときは医療機関へ。", "src": s("mofa")},
         {"key": "umbrella", "text": "冬は傘。11〜1月は月に100mm前後の雨が降る。", "src": s("jawp")}],
     "climate": {"where": "イスタンブール（平年値）", "src": s("jawp"), "months": [
         {"month": f"{i + 1}月", "high": h, "low": lo, "rain_mm": mm} for i, (h, lo, mm) in enumerate([
@@ -535,19 +594,21 @@ basics = {
 }
 
 unknown = [
-    {"what": "アヤソフィアの入場料と、旅行者の入りかた（上の回廊）", "why": "Wikivoyage は大人25ユーロと書くが日付が無い。ほかの頁は25〜27.5ユーロと食い違う"},
-    {"what": "トプカプ宮殿の入場料", "why": "Wikivoyage の2,750リラ（共通券）は日付が無い"},
-    {"what": "地下宮殿の入場料", "why": "Wikivoyage の1,500リラ・2,400リラは日付が無く、ほかの頁は1,300リラや38ユーロと食い違う"},
-    {"what": "ガラタ塔の入場料", "why": "Wikivoyage は650リラ、ほかの頁は30ユーロと書き、いまの値段が分からない"},
-    {"what": "ドルマバフチェ宮殿・ルメリ・ヒサールの入場料", "why": "Wikivoyage の値段（1,200リラ・130リラ）は日付が無く古いとみられる"},
-    {"what": "イスタンブール考古学博物館の入場料と、いま見られる館", "why": "大人15ユーロは日付が無い。2025年10月の時点で、タイルのキオスクと古代オリエント博物館は閉まっていた"},
+    {"what": "アヤソフィアの公式の入場料と時間", "why": "公式サイト（ayasofyacamii.gov.tr）は証明書の誤りで開けなかった（2026年12月24日）。25ユーロは muze.gen.tr・karekod.org・Wikivoyage・DHA（2024年）の一致で書いた"},
+    {"what": "ルメリ・ヒサールの入場料", "why": "公式の頁を開けなかった。Wikivoyage の130リラは日付が無く、旅行のブログは6ユーロと書く"},
+    {"what": "イスタンブール考古学博物館の、見られる館", "why": "2025年10月の時点で、タイルのキオスクと古代オリエント博物館は閉まっていた。公式の頁には館ごとの開閉が無い"},
     {"what": "ボスポラス海峡のツアーの値段と時刻", "why": "出どころはシェヒル・ハトラルの公式ではなく、時刻表を写した頁（2026年9月7日更新）。公式の頁は開けなかった"},
+    {"what": "島の船の運賃", "why": "151.23リラは、時刻表と運賃を写した頁（公式ではない。2026年12月21日更新）の、シェヒル・ハトラルの船の額。イスタンブールカードで払うときの額。euronews（2026年7月17日）が書く171.89リラは、どの会社の船の額か分からないので載せていない"},
+    {"what": "メトロM11の運賃", "why": "距離で変わることまでしか確かめられない。2026年7月の値上げのあとの区間ごとの額が見つからない"},
+    {"what": "空港タクシーの額", "why": "公式ではない案内の2,200リラを目安として書いた。約1,200リラ（2026年3月）と書く頁もある"},
+    {"what": "ミュージアムパスの額", "why": "公式の頁で2026年の額を読めなかったので、面に書いていない"},
     {"what": "チェンベルリタシュ・ハマムの値段の日付", "why": "浴場のサイトの料金に日付が無い（Wikivoyage は約2,000リラ・7時30分〜22時30分と書き、食い違う）"},
-    {"what": "カーリエ・モスクのモザイクがいま見られるか、旅行者の入場料", "why": "2024年5月6日に礼拝の場として開いたことまでしか確かめられない。モザイクの一部は幕で覆われているとみられる"},
-    {"what": "乙女の塔へ渡る船の乗り場と値段", "why": "「岸との間を小舟が一日じゅう行き来する」までしか確かめられない"},
-    {"what": "エミノニュのサバサンドの値段と、いまの売りかた", "why": "Wikivoyage は「漁師が船から直に売ることは許されていない」と書き、Wikipedia は「船の上で作って出す」と書く。値段は見つからない"},
+    {"what": "カーリエ・モスクのモザイクが見られるか、旅行者の入場料", "why": "2024年5月6日に礼拝の場として開いたことまでしか確かめられない。モザイクの一部は幕で覆われているとみられる"},
+    {"what": "乙女の塔へ渡る船の代金", "why": "同じ頁の中で8ユーロと5ユーロに割れている。別に要ることだけを書いた"},
+    {"what": "エミノニュのサバサンドの値段", "why": "2026年の値段を書いた、開いて確かめられる出どころが見つからない"},
     {"what": "イスタンブールカードの、カードそのものの値段", "why": "2026年の値段を書いた出どころが見つからない"},
-    {"what": "ハジュ・アブドゥッラー・マド・ハフズ・ムスタファの、いまの店の場所", "why": "店の座標は OpenStreetMap の点。店のサイトで支店の住所を確かめていない（ケバプチュ・イスケンデルは通りの点）"},
+    {"what": "旧市街の宿の1泊の値段", "why": "予約サイトの最低の額しか見つからず、日で大きく変わる。配信の「1泊2,000円ぐらい」は字幕の額が割れて聞こえるので使っていない"},
+    {"what": "ハジュ・アブドゥッラー・マド・ハフズ・ムスタファの、店の場所", "why": "店の座標は OpenStreetMap の点。店のサイトで支店の住所を確かめていない（ケバプチュ・イスケンデルは通りの点）"},
 ]
 
 # ------------------------------------------------------------------ 行った（配信の facts。行った担当が足す）
@@ -611,8 +672,8 @@ ASIA = "UULcHjBHSJM"  # 04-11 フェリーでアジア側へ
 SPC = "nJzo0OMugaM"   # 04-12 エジプシャン・バザール
 BYE = "7Amy9E2U7wo"   # 04-13 帰りの空港
 
-went(see, "ayasofya", [f"{SARM}@1860#place", f"{SARM}@1650#caution", f"{SARM}@2100#fact", f"{SARM}@2550#quote", f"{BLUE}@2980#place"],
-     f"{SARM}@2550#quote")
+went(see, "ayasofya", [f"{SARM}@1860#place", f"{SARM}@1650#caution", f"{SARM}@2100#fact", f"{SARM}@2130#caution", f"{SARM}@2380#move",
+                       f"{SARM}@2550#quote", f"{BLUE}@2980#place"], f"{SARM}@2550#quote")
 went(see, "blue", [f"{BLUE}@2530#place", f"{BLUE}@3120#quote", f"{BLUE}@2710#price", f"{BLUE}@3290#caution", f"{RAIN}@1800#caution",
                    f"{RAIN}@2460#fact", f"{RAIN}@2520#place", f"{ASIA}@2560#quote"], f"{BLUE}@3120#quote")
 went(see, "galata", [f"{NEW}@6200#move", f"{NEW}@7150#quote", f"{NEW}@7470#place", f"{NEW}@7570#price"], f"{NEW}@7470#place")
@@ -626,8 +687,8 @@ went(see, "kadikoy", [f"{ASIA}@2920#fact", f"{ASIA}@2980#place", f"{ASIA}@3010#q
 went(todos, "ferry", [f"{ASIA}@790#price", f"{ASIA}@2150#move", f"{ASIA}@2200#caution", f"{ASIA}@2270#move", f"{ASIA}@3040#quote"],
      f"{ASIA}@3040#quote")
 went(todos, "bazaar", [f"{GBZ}@0#place", f"{GBZ}@2040#fact", f"{GBZ}@2760#fact", f"{GBZ}@2820#fact"], f"{GBZ}@2040#fact")
-went(todos, "kebab", [f"{TOWN}@790#price", f"{TOWN}@795#quote", f"{ASIA}@7520#food", f"{ASIA}@7840#price", f"{ASIA}@8350#food",
-                      f"{ASIA}@8500#food"], f"{ASIA}@8350#food")
+# 04-11 のケバブの額は、会計のとき（2:47）に言った400円。注文のときの「800円ぐらい」は本人の思い違い（同じ回の t=10040 の行）
+went(todos, "kebab", [f"{ASIA}@7520#food", f"{ASIA}@8350#food", f"{ASIA}@8500#food", f"{ASIA}@10040#price"], f"{ASIA}@8350#food")
 
 went(eat_items, "sarma", [f"{SARM}@720#food", f"{SARM}@1110#food", f"{SARM}@1140#quote", f"{SARM}@1170#food", f"{SARM}@1230#food",
                           f"{SARM}@1240#quote", f"{SARM}@1320#quote", f"{SARM}@1350#quote", f"{SARM}@1380#quote"], f"{SARM}@1380#quote")
@@ -637,8 +698,8 @@ went(eat_items, "baklava", [f"{NEW}@3460#caution", f"{NEW}@4060#food", f"{SPC}@1
 went(eat_items, "kahvalti", [f"{HOST}@280#stay", f"{HOST}@300#food", f"{HOST}@400#stay", f"{HOST}@430#caution", f"{ASIA}@1400#stay",
                              f"{SPC}@3760#stay"], f"{HOST}@300#food")
 went(eat_items, "ayran", [f"{NEW}@11950#food"], f"{NEW}@11950#food")
-went(eat_items, "cay", [f"{HOST}@380#food", f"{PARK}@1500#food"], f"{HOST}@380#food")
-went(eat_items, "kahve", [f"{HOST}@380#food", f"{PARK}@1500#food"], f"{HOST}@380#food")
+went(eat_items, "cay", [f"{HOST}@380#food"], f"{HOST}@380#food")
+went(eat_items, "kahve", [f"{HOST}@380#food"], f"{HOST}@380#food")
 
 went(buy_items, "kilim", [f"{GBZ}@2040#fact"], f"{GBZ}@2040#fact")
 went(buy_items, "spice", [f"{SPC}@1265#fact"], f"{SPC}@1265#fact")
@@ -663,8 +724,12 @@ own("sim", "外を歩いているときは電波が安定していましたが�
            "20GBのSIMが切れたときは、Wi-Fiをつないで復活しました。",
     [f"{BLUE}@2260#fact", f"{BLUE}@3600#caution", f"{ASIA}@15970#caution"])
 own("safety", "着いた初日、公園で声をかけてきたおじさんについて行くと、親戚の絨毯屋とケバブ屋に連れて行かれて、ビール代は全部こちらが払うと思われていました。"
-              "ブルーモスクの周りでは、日本語で声をかけられることもあります。",
-    [f"{PARK}@420#caution", f"{PARK}@600#place", f"{PARK}@990#caution", f"{BLUE}@2430#caution"])
+              "ブルーモスクの周りでは、日本語で声をかけられることもあります。それでも、帰る日に振り返ると、トルコは綺麗で、危険は感じませんでした。",
+    [f"{PARK}@420#caution", f"{PARK}@600#place", f"{PARK}@990#caution", f"{BLUE}@2430#caution", f"{BYE}@490#fact"])
+# 払った額・見た値札（お金の目安の表の下の箱）。スーパーの買い物は 04-01 の回で「前日」と言っているので 3月31日
+basics["budget"]["note"] = {"text": "2025年3月30日、アヤソフィア近くの観光客向けの店では、ケバブが350リラ、1,400円もしました。イギリスでも、そこまではしません。"
+                                    "翌日にいちばん大手のスーパーで買い物をしたら、全部で203リラ、約800円でした。",
+                            "facts": [fx(i) for i in [f"{TOWN}@790#price", f"{TOWN}@795#quote", f"{HOST}@790#price"]]}
 # 季節の行った話。道具（`guidebook_bake.Baker.season`）が読む欄の名前が `autumn` なのでそこに置くが、中身は春（3月末〜4月）の話
 basics["autumn"] = {"text": "3月30日に着いた日は、日差しが強くて南国のような暑さでした。ところが4月7日は6度の土砂降りで、今まで感じた中でいちばん寒い日。"
                             "4月のトルコは暑いと思っていたら、7〜9度ほどの寒い日もありました。",
@@ -708,7 +773,8 @@ compose = {
         "題": "「イスタンブール観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
     "title": "イスタンブール観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜トルコ",
-    "description": {"text": "トルコの街イスタンブールの観光ガイド。見どころマップと、やりたいこと{todo}つ（ボスポラス海峡のクルーズ、ハマムのアカスリ、グランドバザール、サバサンド）、ケバブとバクラヴァ。", "facts": []},
+    "description": {"text": "アヤソフィア25ユーロ・地下宮殿2,250リラなど2026年12月に確かめた入場料と、空港から旧市街への直通バス470リラ。何日いるか、治安、食べたいものまで。2025年春に2週間いた記録つき。",
+                    "facts": [f"{NEW}@7110#quote", f"{ASIA}@1400#stay"]},
     "persona": [
         "トルコやバルカンを安く回る20〜30代の個人旅行者。イスタンブールに何日いて、どこを回って何を食べるか決めかねている（いちばん大事な読み手）",
         "乗り継ぎや短い滞在で、旧市街の名所とボスポラス海峡をまとめて回りたい人",
@@ -721,8 +787,9 @@ compose = {
     "say": {"see": "blue", "todo": "ferry", "eat": "sarma"},
     "items": {
         "see/ayasofya": {"story": {"text": "ブルーモスクより先に行きました。前は大渋滞で道も狭く、最近まで無料だったのが、観光客が増えすぎて有料になったそうです。"
+                                           "入場が高いので、中には入らず、外を回りました。"
                                            "横から見ると、お城みたいでかっこよかったです。",
-                                   "facts": [f"{SARM}@1650#caution", f"{SARM}@2100#fact", f"{SARM}@2550#quote"]},
+                                   "facts": [f"{SARM}@1650#caution", f"{SARM}@2100#fact", f"{SARM}@2130#caution", f"{SARM}@2380#move", f"{SARM}@2550#quote"]},
                          "article": "blue"},
         "see/blue": {"story": {"text": "入場は無料ですが、中に入る列は2時間待ちでした。次に行った雨の月曜日は、礼拝の時間で30分待ってから、靴を脱いで入りました。"
                                        "中は空いていて、猫もいました。",
@@ -748,10 +815,9 @@ compose = {
         "todo/bazaar": {"story": {"text": "金銀財宝が売っていて、面白かったです。手織りの絨毯は、見る方向で色の濃さが変わるのを、実際に見て確かめました。"
                                           "今回は特に買うものはありませんでした。",
                                   "facts": [f"{GBZ}@2820#fact", f"{GBZ}@2040#fact", f"{GBZ}@2760#fact"]}},
-        "todo/kebab": {"story": {"text": "アヤソフィア近くの観光客向けの店では、ケバブが350リラ、1,400円もしました。イギリスでも、そこまではしません。"
-                                         "別の日に100gで頼んだケバブは800円ぐらいで、炭火焼きのような焦げ目があって、断然うまかったです。",
-                                 "facts": [f"{TOWN}@790#price", f"{TOWN}@795#quote", f"{ASIA}@7520#food", f"{ASIA}@7840#price", f"{ASIA}@8350#food",
-                                           f"{ASIA}@8500#food"]}},
+        "todo/kebab": {"story": {"text": "肉を100gで注文しました。前に食べたケバブ屋より断然うまくて、肉の味付けがいい。炭火焼きのような焦げ目もありました。"
+                                         "800円のつもりでいたら、会計は400円でした。",
+                                 "facts": [f"{ASIA}@7520#food", f"{ASIA}@8350#food", f"{ASIA}@8500#food", f"{ASIA}@10040#price"]}},
         "eat/sarma": {"story": {"text": "フォークを入れると、葉っぱの中に何か入っていました。食べてみるとぬめぬめしていて、初めての味。中身はふにゃふにゃのご飯で、"
                                         "ピクルスでお粥を包んだみたいです。思ったより癖がなくて、普通に美味しかったので、晩ごはんにすることにしました。",
                                 "facts": [f"{SARM}@720#food", f"{SARM}@1110#food", f"{SARM}@1140#quote", f"{SARM}@1170#food", f"{SARM}@1240#quote",
@@ -775,8 +841,8 @@ compose = {
                                     "facts": [f"{AIR}@185#place", f"{TOWN}@20#move", f"{BYE}@240#caution", f"{BYE}@375#caution"]},
                           "article": "arrival"},
         "guide/safety": {"story": {"text": "着いた初日に、公園で声をかけてきたおじさんについて行きました。親戚の絨毯屋とケバブ屋を回って、"
-                                           "ビール代は全部こちらが払うと思われていて、最後は走って帰りました。",
-                                   "facts": [f"{PARK}@420#caution", f"{PARK}@600#place", f"{PARK}@990#caution", f"{PARK}@1320#quote"]},
+                                           "ビール代は全部こちらが払うと思われていて、最後は走って帰りました。それでも帰る日に振り返ると、トルコは綺麗で、危険は感じませんでした。",
+                                   "facts": [f"{PARK}@420#caution", f"{PARK}@600#place", f"{PARK}@990#caution", f"{PARK}@1320#quote", f"{BYE}@490#fact"]},
                          "article": "touts"},
     },
     "about": {"crossroads": {"q": "なぜ「文明の十字路」？", "icon": "bridge"}, "history": {"q": "どんな歴史？", "icon": "castle"},
@@ -784,14 +850,15 @@ compose = {
     "areas": {"oldcity": {"color": "#ffd98a", "plan": [1, 2, 2]}, "beyoglu": {"color": "#d9ccf5", "plan": [1, 1, 2]},
               "asian": {"color": "#ffc4d2", "plan": [3, 2, 1]}},
     "summary": {
-        "season": {"icon": "sun", "value": "4〜10月", "lead": "平年の最高気温が16〜28℃", "to": "#guide-season"},
-        "safety": {"icon": "key", "value": "ぼったくりに注意", "lead": "旧市街とタクシムの夜のバー", "to": "#guide-safety"},
-        "budget": {"icon": "wallet", "label": "乗り物の目安", "value": "カードで乗る", "lead": "メトロ・トラム・バス", "to": "#budget"},
-        "transit": {"icon": "tram", "value": "トラムT1", "lead": "旧市街の名所を結ぶ", "to": "#guide-transit"},
+        "access": {"icon": "bus", "value": "バス 470リラ", "lead": "旧市街へ直通。約1,470円"},
+        "days": {"icon": "suitcase", "value": "2〜4日", "lead": "しっかり回るなら4日"},
+        "budget": {"icon": "wallet", "value": "入場料 25ユーロ", "lead": "アヤソフィア。約4,360円"},
+        "safety": {"icon": "key", "value": "夜のバーに注意", "lead": "危険情報はレベル1（十分注意）"},
     },
     "guides": {
-        "airport": {"icon": "plane", "lead": "メトロM11かバスのハヴァイストで"},
-        "transit": {"icon": "tram", "lead": "イスタンブールカードで乗る"},
+        "airport": {"icon": "plane", "lead": "旧市街へは直通のバスか、メトロM11で"},
+        "days": {"icon": "suitcase", "lead": "2日で旧市街、4日で海峡まで"},
+        "transit": {"icon": "tram", "lead": "乗り物はイスタンブールカードで"},
         "pay": {"icon": "currency", "lead": "通貨はリラ。両替は街で"},
         "sim": {"icon": "sim", "lead": "4G はどの会社でも使える"},
         "safety": {"icon": "key", "lead": "ぼったくりバーと流しのタクシー"},
@@ -800,3 +867,19 @@ compose = {
     "season": {"lead": "歩きやすいのは4〜10月"},
     "pack": {"passport": "passport", "cash": "coin", "scarf": "shirt", "bottle": "bottle", "insurance": "firstaid", "umbrella": "umbrella"},
 }
+
+
+def _seen(x) -> None:
+    """2026-12-24 に開き直した出どころの見た日を付け替える（道具の `s` は台本の `SEEN` を一律に入れるので、組んだあとに）"""
+    if isinstance(x, dict):
+        if x.get("url") in _NEW_URLS and "seen" in x:
+            x["seen"] = SEEN_DEC
+        for v in x.values():
+            _seen(v)
+    elif isinstance(x, list):
+        for v in x:
+            _seen(v)
+
+
+_NEW_URLS = {SRC[k][1] for k in NEW_SRC}
+_seen(book)

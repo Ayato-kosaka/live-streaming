@@ -9,8 +9,8 @@ import { camAt, fitDist, type PhotoCam, type PhotoLook } from "../../photoCam";
 export type Pt = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
-/** 影1つ（口の `ShadeView4`。何の名所かは入っていない） */
-export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true };
+/** 影1つ（口の `ShadeView4`。何の名所かは入っていない。`asked` はデイリー依頼の名所の影） */
+export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true; asked?: true };
 
 /** 影がまとう光（口の `photo.ts` の `LIGHTS4` と同じ並び） */
 export type Light4 = "morning" | "snow" | "sunset" | "night" | "day";
@@ -48,9 +48,9 @@ export const GLOWS4: Readonly<Record<Light4, Glow4>> = {
 /** 影の光。口が返す光。返さない口（版の違う間）では、遠さから */
 export const lightName = (s: Pick<Shade4, "far" | "light">): Light4 => (s.light && GLOWS4[s.light] ? s.light : s.far === 1 ? "sunset" : s.far === -1 ? "day" : "morning");
 export const lightOf = (s: Pick<Shade4, "far" | "light">): Glow4 => GLOWS4[lightName(s)];
-/** 影を選んだときの1行（光と、狙いやすさ） */
+/** 影を選んだときの1行（依頼の名所か・光・狙いやすさ） */
 export const sayOf = (s: Shade4): string =>
-  `${lightOf(s).name}の影です。${s.far === 1 ? "むずかしいけれど、星がつきやすい。" : s.far === -1 ? "近くて、ねらいやすい。" : "ほどよい近さです。"}`;
+  `${s.asked ? "デイリー依頼の名所です。" : ""}${lightOf(s).name}の影です。${s.far === 1 ? "むずかしいけれど、星がつきやすい。" : s.far === -1 ? "近くて、ねらいやすい。" : "ほどよい近さです。"}`;
 
 /** 型の決まらない影（`any`）の、描き分け。並んだ5つの枠で、同じ形が隣り合わない */
 export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1", "any2", "any3", "any4"][(((s.i * 3 + s.n) % 5) + 5) % 5] : s.form);

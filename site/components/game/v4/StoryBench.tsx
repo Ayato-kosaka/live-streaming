@@ -16,7 +16,7 @@
  * - 待つ手順は、口が返した締め切りの時刻から残りを出す。口が `not-yet` で断ったら残りを添える
  * - 断られたときは、相手に分かる言葉で次にすることを出す（仕組みの話はしない）
  *
- * 遊ぶ島の画面ではない。運営とテスターが、第1話〜第8話とパンを本物の口で通せるかを見るための台。
+ * 遊ぶ島の画面ではない。運営とテスターが、第1話〜第9話とパンを本物の口で通せるかを見るための台。
  * 島の上の会話の板・上の帯・目的地の印（VS-2・VS-3）は、あとの段で島の画面に載せる。
  */
 
@@ -24,6 +24,8 @@ import { useState } from "react";
 import type { Api4, StoryStep4, Stepped4, Story4, View4 } from "./api4";
 import { STORY_WHY, goLead, guideAct, waitChooseLine } from "./story/script";
 import { stepOf, storyLabel } from "./story/items";
+import { withNames } from "./story/named";
+import type { StepNow } from "./story/aim";
 import { waitLeft } from "./story/left";
 import Talk, { Say } from "./story/Talk";
 import MemoryCard from "./story/MemoryCard";
@@ -40,6 +42,7 @@ const ROW: { id: string; label: string; of: string[] }[] = [
   { id: "c6", label: "6", of: ["c6"] },
   { id: "c7", label: "7", of: ["c7"] },
   { id: "c8", label: "8", of: ["c8"] },
+  { id: "c9", label: "9", of: ["c9"] },
   { id: "bread", label: "パン", of: ["recipe:hottarakashi-bread"] },
 ];
 
@@ -95,7 +98,7 @@ function StepView({ st, busy, wrong, send }: {
       return (
         <p className="st4-next">
           <span className="st4-k">つぎ</span>
-          <span className="lv4-grow">{guideAct(s, st.chapter)}</span>
+          <span className="lv4-grow">{guideAct(s, (st as StepNow).say)}</span>
           {st.progress && st.progress.need > 1 ? <b className="lv4-n">{st.progress.n} / {st.progress.need}</b> : null}
         </p>
       );
@@ -137,7 +140,7 @@ function StepView({ st, busy, wrong, send }: {
 export default function StoryBench({ v, busy, setBusy, api, setView }: Props) {
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
-  const s = v.story;
+  const s = withNames(v.story ?? null, v);
   if (!s) return null;
 
   const send = async (st: StoryStep4, pick?: string) => {

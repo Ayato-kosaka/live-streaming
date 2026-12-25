@@ -14,7 +14,9 @@ import { RESIDENTS } from "@/content/residents";
 import { LiveNumber } from "@/lib/liveStats";
 import { IslandFooter } from "@/components/ui/PageShell";
 import { LINKS, STATS_FALLBACK } from "@/content/site";
+import { TIP_LEAD, TIP_PLACE } from "@/content/tip";
 import { HERO, HOME } from "@/content/voice";
+import { PLAY_LEAD, PLAY_NAME } from "@/content/play";
 import { GUIDE_LABEL, GUIDE_TOWN_LABEL, guidesOf } from "@/components/isle/spec";
 import { cityRow } from "@/content/cities";
 import NextUp from "@/components/live/NextUp";
@@ -30,7 +32,7 @@ import Say, { SayRoom } from "@/components/ui/Say";
 import { UPDATES, dayOf } from "@/content/updates";
 import { hrefOf } from "@/content/kinds";
 import { selfOnly } from "@/lib/share";
-import { JsonLd, websiteLd } from "@/lib/jsonld";
+import { JsonLd, orgLd, websiteLd } from "@/lib/jsonld";
 
 /* 一文・絵は器（`app/layout.tsx`）のまま。**題だけ表紙で持つ**（#332）。器の題（17字）は名前と標語だけで、
    検索結果で「何の面か」が言えていなかった（上位の面の題は 35〜53字）。器の題は 404 などにも出るので、そちらは触らない。
@@ -283,6 +285,15 @@ export default function Home() {
             </span>
             <Icon name="right" size={16} className="hjoin-go" />
           </Link>
+          {/* 表紙の「島を歩く」を押す前に、何の遊びかを読みたい人の道。前は、遊び方の面へ行く道が島の中のメニューにしか無かった */}
+          <Link prefetch={false} className="hjoin" href={hrefOf("/play")}>
+            <img className="hjoin-art" src="/sprites/hut-home.webp" alt="" loading="lazy" />
+            <span className="hjoin-body">
+              <b>{PLAY_NAME}</b>
+              <i>{PLAY_LEAD}</i>
+            </span>
+            <Icon name="right" size={16} className="hjoin-go" />
+          </Link>
         </Chapter>
 
         <Chapter id="now" kicker="いま" title={HOME.about} note={HOME.aboutNote}>
@@ -402,6 +413,16 @@ export default function Home() {
               </a>
             ))}
           </div>
+          {/* 応援所（島の投げ銭）。**すぐ上の並びのいちばん下が Doneru なので、その隣に置く**（2026-12-24。決定の記録 0035）。
+              島の中の行き先なので、外へ出る口（水色の `.hout`）には混ぜず、金のふちの板にする。字は面の頭と同じ1文 */}
+          <Link prefetch={false} className="hjoin" href={hrefOf("/tip")}>
+            <img className="hjoin-art" src="/tip/bird-deliver.webp" alt="" loading="lazy" />
+            <span className="hjoin-body">
+              <b>{TIP_PLACE}</b>
+              <i>{TIP_LEAD.join("")}</i>
+            </span>
+            <Icon name="right" size={16} className="hjoin-go" />
+          </Link>
           {/* 島をなおしたところへの1本（あやと 2026-12-11「トップページの見に行くの下にも導線欲しい」）。
               ------------------------------------------------
               **さりげなく。** 2026-10-13 の「気にしてる人少ないのでさりげなく」は残す——絵も一言も付けず、
@@ -422,6 +443,7 @@ export default function Home() {
           **いちばん後ろに置く。** 頭や章のあいだに入れると、並びを数える CSS
           （`:first-child` や隣どうしの指定）の数えが1つずれる。 */}
       <JsonLd data={websiteLd()} />
+      <JsonLd data={orgLd()} />
     </main>
   );
 }

@@ -691,7 +691,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "id": "sufllaqe-a5",
   "dish": "sufllaqe",
   "kind": "A",
-  "q": "ティラナのスフラチェ（ピタパンの包み）について、ガイドに書いてあることは？",
+  "q": "ティラナのスフラキ（ピタパンの包み）について、ガイドに書いてあることは？",
   "right": [
    "街の小さな店や屋台で売っている",
    "ドネルやジロと並んで売っている"
@@ -1334,7 +1334,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2142,
+    "line": 2152,
     "sec": "id: kebapi"
    },
    {
@@ -1400,7 +1400,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2142,
+    "line": 2152,
     "sec": "id: kebapi"
    }
   ]
@@ -1424,12 +1424,12 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2150,
+    "line": 2160,
     "sec": "id: kebapi"
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2142,
+    "line": 2152,
     "sec": "id: kebapi"
    }
   ]
@@ -1767,7 +1767,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2125,
+    "line": 2135,
     "sec": "id: tavche"
    }
   ]
@@ -1793,7 +1793,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2076,
+    "line": 2086,
     "sec": "id: tavche"
    }
   ]
@@ -1818,12 +1818,12 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2076,
+    "line": 2086,
     "sec": "id: tavche"
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2084,
+    "line": 2094,
     "sec": "id: tavche"
    }
   ]
@@ -2042,7 +2042,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2080,
+    "line": 2090,
     "sec": "id: tavche"
    }
   ]
@@ -2137,7 +2137,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2495,
+    "line": 2505,
     "sec": "id: doner"
    }
   ]
@@ -2161,7 +2161,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2495,
+    "line": 2505,
     "sec": "id: doner"
    }
   ]
@@ -2528,7 +2528,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2301,
+    "line": 2311,
     "sec": "id: bakery"
    }
   ]
@@ -2915,7 +2915,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2594,
+    "line": 2604,
     "sec": "id: leca-chorba"
    }
   ]
@@ -3060,7 +3060,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/north-macedonia-skopje.ts",
-    "line": 2620,
+    "line": 2630,
     "sec": "id: leca-chorba"
    }
   ]
@@ -3379,8 +3379,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/bulgaria-sofia-went.ts",
-    "line": 259,
-    "sec": "259行目"
+    "line": 278,
+    "sec": "278行目"
    }
   ]
  },
@@ -3403,7 +3403,7 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/guidebook/bulgaria-sofia.ts",
-    "line": 352,
+    "line": 417,
     "sec": "id: banitsa"
    }
   ]
@@ -3818,18 +3818,18 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    },
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    },
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    }
   ]
  },
@@ -3853,8 +3853,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
   "src": [
    {
     "file": "site/content/bulgaria.ts",
-    "line": 113,
-    "sec": "113行目"
+    "line": 115,
+    "sec": "115行目"
    }
   ]
  },
@@ -3971,8 +3971,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/bulgaria-sofia-went.ts",
-    "line": 276,
-    "sec": "276行目"
+    "line": 295,
+    "sec": "295行目"
    }
   ]
  },
@@ -4035,8 +4035,8 @@ export const QUIZ_STOCK4: readonly QuizQ4[] = [
    },
    {
     "file": "site/content/guidebook/bulgaria-sofia-went.ts",
-    "line": 276,
-    "sec": "276行目"
+    "line": 295,
+    "sec": "295行目"
    }
   ]
  },

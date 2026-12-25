@@ -3,7 +3,7 @@
 /**
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
- * 物語（第1話〜第8話・ほったらかしパン。`StoryBench`）と、
+ * 物語（第1話〜第9話・ほったらかしパン。`StoryBench`）と、
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
  * 旅歩き（段4。`TravelBench`）を、島の地区の配置と休む場所（段14。`DistrictBench`）を、名所写真家（段7。`PhotoBench`）を、ショート編集所（段8。`StudioBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、ペット（段9。`PetBench`）を、図鑑と着せ替え（段10。`BookBench`）を、島の発展とアラートに出る姿（段13。`CoopBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
@@ -38,6 +38,8 @@ import Guard from "./Guard";
 import { Head4, Help4 } from "./Help4";
 import { useOpened } from "./useOpened";
 import type { SendStep4 } from "./open4";
+import { K4 } from "./k4.gen";
+import { dailyLook4 } from "./screens/table4";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -48,41 +50,8 @@ const HOBBY: Record<Hobby4, string> = {
   pet: "ペット",
 };
 
-/** 行動の名前（試しの操作の札と、デイリーの依頼の名前） */
-const EV: Record<string, string> = {
-  pick: "拾う",
-  shake: "揺する・掘る",
-  dispatch: "旅に出る",
-  receiveTrip: "旅の荷物を受け取る",
-  trip2city: "2つ目の都市へ旅に出る",
-  dispatch2: "もう一度旅に出る",
-  cook: "料理を作る",
-  cook2: "2つ目のレシピで作る",
-  eat: "料理を食べる",
-  sellShop: "売店で売る",
-  buyRecipe: "レシピを買う",
-  dine: "店で食べる",
-  photo: "名所を撮る",
-  enqueue: "編集所に素材を入れる",
-  receiveEdit: "編集を受け取る",
-  sellMedia: "素材を売る",
-  adoptPet: "ペットを迎える",
-  petCare: "ペットの世話をする",
-};
-
-/** デイリーの依頼の名前 */
-function taskName(t: { type: string; target: string | null; need: number }): string {
-  const what: Record<string, string> = {
-    gather: t.target === "shake" ? "木を揺する・掘る" : "素材を拾う",
-    trip: "旅の荷物を受け取る",
-    cook: "料理を作る",
-    dine: "店で食べる",
-    photo: "名所を撮る",
-    edit: "編集を受け取る",
-    pet: "ペットの世話をする",
-  };
-  return `${what[t.type] ?? t.type}（${t.need}回）`;
-}
+/** 試しの操作の札（K-77 の手順の名前。表に無い行動は、行動の名前のまま） */
+const EV: Record<string, string> = Object.fromEntries((K4["K-77"].value as readonly { ev: string; label: string }[]).map((x) => [x.ev, x.label]));
 
 export const WHY: Record<string, string> = {
   signin: "ログインすると開きます。",
@@ -227,7 +196,7 @@ export function QuestCards({ view, busy, send, opened }: {
           {view.daily.tasks.map((t) => (
             <li key={t.id} className={t.done ? "is-done" : ""}>
               <span className="lv4-check" aria-hidden="true">{t.done ? "✓" : ""}</span>
-              <span className="lv4-grow">{taskName(t)}</span>
+              <span className="lv4-grow">{dailyLook4(t).what}</span>
               <span className="lv4-n">{t.n}/{t.need}</span>
             </li>
           ))}
@@ -358,7 +327,7 @@ export default function LevelBench() {
   useEffect(() => {
     if (!signedIn) return;
     let live = true;
-    api.me().then((r) => {
+    void api.me().then((r) => {
       if (!live) return;
       if (r.ok) {
         setView(r.me);

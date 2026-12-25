@@ -13,23 +13,24 @@
  *             「見渡すはメニューの下」・記録 #386）。左上は帯の下の段に「島をながめる」とその右のスタミナ（丸と縦のまん中を
  *             そろえ、背 48 以上、右上のメニューの列にかからない）。
  *             置き場の数は `hud4.ts` を組み立てて当てる。仕様の表（VU-13）の左上・右上の行に書いてある
- *  2. plots   Ver.4 の島には、建った名所と、いま建てている1つだけを描く。描き手（`scene.ts`）は `v4` を渡されたら
+ *  2. plots   Ver.4 の島には、建った名所と、いま建てている4軒だけを描く。描き手（`scene.ts`）は `v4` を渡されたら
  *             置かれていない予定地を何も描かず（工事まえの置き物も区画も無い）、その足元を歩ける所に戻す。
- *             島の画面は置く予定地を「建った・見た日の順の頭の建設中1つ」に絞る
- *  3. gain    島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせる（`ui/notice.tsx` の `hold`。島の画面が HUD を
- *             消す条件で立てる）
+ *             島の画面は置く予定地を「建った・口が建設中と返す区画」に絞る
+ *  3. gain    島民レベル・習熟度の祝いは、会話・全画面のあいだ待たせる（`ui/notice.tsx` が `ui/layer4.ts` の `gain` を読む）。HUD も
+ *             同じ表の `hud` で消す
  *  4. folk    住人は、主人公と島に立つ NPC から空けた所だけを行き先に選び、家も降り立つ点から空ける
  *  5. far     全景（引き。枠の `data-view` が near でない）では HUD（右上のメニューのボタン）を出さず、右上の角は枠の
  *             「ほかの島」（`.gi-atlas`。/island へ）にする（G-129・記録 #362）。前は HUD を全景でも描き、道具の層（z 7）の
  *             メニューのボタンが枠の「ほかの島」（z 4）の上に重なって覆っていた（オーナー 2026-12-18）
  *  6. guest   ログインしていない人がメニューを開くと、頭の下にログインの入口が1つ出る（島のほかのログインと同じ字・流れ・
- *             押す前の一言 `SignInWarn`。オーナー 2026-12-18「メニューを開くとログインが表示されてたら嬉しい」）
+ *             押す前の一言 `SignInNote`。オーナー 2026-12-18「メニューを開くとログインが表示されてたら嬉しい」）
+ *  7. order   決めるボタン（`.u4-btn`）の大きさを替える決まりは、名を2つ重ねて書く（CSS の届く順で見た目が替わらない）
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 読むのは字だけ（組み立てない）。型は `npx tsc --noEmit` が見る。
  */
 
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -48,6 +49,9 @@ const FILES = {
   frame: join(SITE, "app", "css", "gameisle.css"),
   live: join(SITE, "components", "game", "GameLive.tsx"),
   menu: join(SITE, "components", "game", "v4", "Menu4.tsx"),
+  screens: join(SITE, "components", "game", "v4", "screens", "screens4.css"),
+  go: join(SITE, "components", "game", "v4", "ui", "SignInGo4.tsx"),
+  wear: join(SITE, "components", "wardrobe", "WearPanel.tsx"),
   spec: join(SITE, "..", "docs", "island-game-v4-screens.md"),
 };
 for (const [k, p] of Object.entries(FILES)) {
@@ -80,20 +84,34 @@ const BREAKS = [
   ["stwide", "corner", "hud", "stamina: { gap: 6, width: 176, height: 48 },", "stamina: { gap: 6, width: 260, height: 48 },"],
   ["kit", "plots", "scene", "const bare = !here && bareYet;", "const bare = false;"],
   ["foot", "plots", "scene", "if (freeFoot(id, bare)) gridDirty = true;", ""],
-  ["three", "plots", "shape", "|| p.id === building]))", "|| isPlaced(isle, p.id)]))"],
-  ["gain", "gain", "notice", "const quiet = held || front.reading;", "const quiet = false;"],
-  ["nohold", "gain", "isle", "if (hudHidden || world.show) return holdGain(true);", ""],
-  ["nosettle", "gain", "isle", "}, SETTLE_MS);", "}, 0);"],
+  ["three", "plots", "shape", "|| building.includes(p.id)]))", "|| isPlaced(isle, p.id)]))"],
+  /* 4軒いっしょに建てているのに、島には1軒しか出さない（直す前の形。決定の記録 0126） */
+  ["one", "plots", "shape", 'isPlaced(isle, p.id)).map((p) => p.id);', 'isPlaced(isle, p.id)).slice(0, 1).map((p) => p.id);'],
+  ["gain", "gain", "notice", "const quiet = !may.gain;", "const quiet = false;"],
+  ["gainwalk", "gain", "notice", '<Modal4 kind="gain" but={{ walk: false }} />', '<Modal4 kind="gain" />'],
+  ["nohud", "gain", "isle", "hidden={!may.hud}", "hidden={false}"],
   ["walk", "folk", "scene", "const ok = (free || roomy(nx, ny, me.x, me.y)) && ", "const ok = true && "],
+  ["leave", "folk", "scene", "if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {", "if (false) {"],
   ["home", "folk", "scene", "if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };", "return { x, y };"],
   ["farhud", "far", "css", '.gi-frame[data-v4]:not([data-view="near"]) .h4 {', '.gi-frame[data-v4][data-talk] .h4 {'],
   ["noatlas", "far", "live", '<Link className="gi-atlas" href="/island"', '<Link className="gi-map" href="/island"'],
   ["atlasnear", "far", "frame", '.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),', '.gi-frame :is(.gi-doors, .gi-walk, .gi-atlas),'],
   ["noguest", "guest", "isle", "        signedOut={signedOut}\n", ""],
   ["guestload", "guest", "isle", "const signedOut = guestMock || (!mock && auth.user === null);", "const signedOut = guestMock || !auth.user;"],
-  ["nowarn", "guest", "menu", "      <SignInWarn />\n", ""],
+  ["order", "order", "screens", ".u4-btn.dl5-go {", ".dl5-go {"],
+  ["nonote", "guest", "go", "      <SignInNote />\n", ""],
+  ["nosheetgo", "guest", "isle", "                <SignInGo4 />\n", ""],
+  ["noweargo", "guest", "wear", "      <SignInGo4 />\n", ""],
+
 ];
-const LEGS = ["corner", "plots", "gain", "folk", "far", "guest"];
+const LEGS = ["corner", "plots", "gain", "folk", "far", "guest", "order"];
+
+const V4 = join(SITE, "components", "game", "v4");
+const under = (ext) => readdirSync(V4, { recursive: true }).filter((f) => String(f).endsWith(ext)).map((f) => join(V4, String(f)));
+/** 決めるボタン（`.u4-btn`）といっしょに付ける名（画面の部品の全部） */
+const WITH_BTN = [...new Set(under(".tsx").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/u4-btn([\w\- ]*)["`]/g)].flatMap((m) => m[1].split(" ").filter((c) => c && c !== "is-sub"))))];
+/** ほかの CSS（`screens4.css` は対照で書き換えるので `src` から読む） */
+const CSS = under(".css").filter((f) => f !== FILES.screens).map((f) => readFileSync(f, "utf8")).join("\n");
 
 /** 画面の幅（縦持ちのスマホ。VU-1） */
 const PHONE_W = 390;
@@ -150,18 +168,17 @@ function check(src, hud) {
     const arm = view.slice(view.indexOf("if (bare) {"), view.indexOf("if (!here) {"));
     if (!arm.includes("pl.kit.visible = false;") || !arm.includes("pl.lot.visible = false;") || !arm.includes("pl.stage = null;")) return "何も描かない予定地に、置き物か区画が残る";
     if (!view.includes("if (freeFoot(id, bare)) gridDirty = true;")) return "何も描かない予定地の足元が歩けないまま（見えない壁）";
-    if (!isle.includes("shape4(isleNow, landed ? veils : undefined)") || !src.shape.includes("plotOrder().find((p) => at(p.id) === \"site\" && isPlaced(")) return "島の画面が、いま建てている1つを見た日の順の頭から選ばない";
-    if (!isle.includes("placed: shape.placed,") || !src.shape.includes("placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== \"site\" || p.id === building]))")) return "島の画面が、建ったものと建てている1つのほかの予定地も置く";
+    if (!isle.includes("shape4(isleNow, landed ? veils : undefined)") || !src.shape.includes("plotOrder().filter((p) => at(p.id) === \"site\" && isPlaced(isle, p.id)).map((p) => p.id);")) return "島の画面が、いま同時に建てている名所（K-85 の軒数）を、見た日の順に全部出さない";
+    if (!isle.includes("placed: shape.placed,") || !src.shape.includes("placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== \"site\" || building.includes(p.id)]))")) return "島の画面が、建ったものと建てている名所のほかの予定地も置く";
     return true;
   })();
 
   out.gain = (() => {
     const n = bare(src.notice);
-    if (!n.includes("const [held, hold] = useState(false);")) return "知らせの部品に、祝いを待たせる口が無い";
-    if (!n.includes("const quiet = held || front.reading;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
-    if (!n.includes("return { push, celebrate, hold, node };")) return "知らせの部品が hold を返さない";
-    if (!isle.includes("if (hudHidden || world.show) return holdGain(true);") || !isle.includes("}, [hudHidden, world.scene, world.show, holdGain]);")) return "島の画面が、会話・全画面のあいだ祝いを待たせない";
-    if (!isle.includes("if (world.scene || world.show) sceneGone.current = true;") || !/window\.setTimeout\(\(\) => \{\s*sceneGone\.current = false;\s*holdGain\(false\);\s*\}, SETTLE_MS\);/.test(isle)) return "遊びの場面が終わって画が戻るまで、祝いを待たせない（または、待たせたまま出さない）";
+    if (!n.includes("const { may, board: front } = useStage4();")) return "知らせの部品が、前に出ている層を読んでいない";
+    if (!n.includes("const quiet = !may.gain;") || !n.includes("const gain = quiet ? undefined : gains[0];")) return "待たせているあいだも祝いを出す";
+    if (!n.includes('<Modal4 kind="gain" but={{ walk: false }} />')) return "増えたもののカードを読んでいるあいだも、後ろで歩き続ける";
+    if (!isle.includes("hidden={!may.hud}")) return "島の画面が、会話・全画面のあいだも HUD を出す";
     return true;
   })();
 
@@ -171,6 +188,7 @@ function check(src, hud) {
     if (!step) return "stepFolk が見つからない";
     if (!step.includes("const ok = (free || roomy(nx, ny, me.x, me.y)) && (!talkF || footDist(nx, ny, talkF.x, talkF.y) >= TALK_ROOM);")) return "住人が主人公・NPC の近くを行き先に選ぶ";
     if (!step.includes("const free = f.keeper || f === folkNear;")) return "話そうとして近づいた住人まで離れていく";
+    if (!step.includes("if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {")) return "話しかけられる近さの住人が、足を止めずに歩いて離れる（押そうとした「話す」が消える）";
     if (!scene.includes("if (roomy(x, y, def.spawn.x, def.spawn.y)) return { x, y };")) return "住人の家を、降り立つ点のすぐ近くに取る";
     if (!scene.includes("keeperAt.push([x, y]);")) return "NPC の立ち位置を住人が空ける相手にしていない";
     return true;
@@ -197,9 +215,21 @@ function check(src, hud) {
     if (!isle.includes("signedOut={signedOut}")) return "島の画面が、ログインしていない人をメニューに渡さない";
     if (!menu.includes("{signedOut ? <MenuSignIn4 /> : null}")) return "メニューが、ログインしていない人にログインの入口を出さない";
     const box = menu.slice(menu.indexOf("function MenuSignIn4("));
-    if (!box.includes("<SignInWarn />")) return "メニューのログインが、押す前の一言（SignInWarn）を出さない（島のほかのログインと揃わない）";
-    if (!box.includes("onClick={() => void signIn()}") || !box.includes('"YouTubeでログイン"')) return "メニューのログインが、島のほかのログインと同じ字・流れでない";
-    if (!box.includes("void readySignIn()")) return "メニューのログインが、ログインの一式を先に取っておかない（iPhone がポップアップを塞ぐ）";
+    if (!box.includes("<SignInGo4 onIn={onIn} />")) return "メニューが、ログインの1押し（SignInGo4）を出さない";
+    const ask = isle.slice(isle.indexOf('sheet.kind === "signin" && ('));
+    if (!ask.slice(0, 1600).includes("<SignInGo4 />")) return "遊びの場所を押した1枚が、その場でログインできない（決定の記録 0128）";
+    if (!bare(src.wear).includes("<SignInGo4 />")) return "着せ替えが、ログインしていない人にログインの1押しを出さない";
+    const go = bare(src.go);
+    if (!go.includes("<SignInNote />")) return "ログインの1押しが、押す前の一言（SignInNote）を出さない（島のほかのログインと揃わない）";
+    if (!go.includes("onClick={() => void signIn()}") || !go.includes('"YouTubeでログイン"')) return "メニューのログインが、島のほかのログインと同じ字・流れでない";
+    if (!go.includes("void readySignIn()")) return "メニューのログインが、ログインの一式を先に取っておかない（iPhone がポップアップを塞ぐ）";
+    return true;
+  })();
+  out.order = (() => {
+    if (WITH_BTN.length < 3) return "決めるボタンに付ける名が読めない";
+    const text = `${CSS}\n${src.screens}`;
+    /* 強さが同じ（名1つ）だと、CSS の届く順で勝ち負けが替わる。物語が先に開いた人だけ、デイリーの「行き方」が大きくなり、依頼の字が3行に割れた（2026-12-23） */
+    for (const c of WITH_BTN) if (new RegExp(`^\\s*\\.${c}\\s*\\{`, "m").test(text)) return `「.${c}」が決めるボタンの大きさを名1つで上書きしている（\`.u4-btn.${c}\` と書く）`;
     return true;
   })();
   return out;
@@ -248,4 +278,4 @@ if (failed.length || ctlBad) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log(`足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。右上はメニューだけ、左上は帯・島をながめるとスタミナ・望遠鏡の見わたす、予定地は建った名所と建てている1つ、祝いは会話・全画面のあと、住人は主人公と NPC から空ける、全景は右上に「ほかの島」でメニューは出さない、ログインしていない人のメニューにログインの入口`);
+console.log(`足 ${LEGS.length} 本・対照 ${BREAKS.length} 本。右上はメニューだけ、左上は帯・島をながめるとスタミナ・望遠鏡の見わたす、予定地は建った名所と建てている4軒、祝いは会話・全画面のあと、住人は主人公と NPC から空ける、全景は右上に「ほかの島」でメニューは出さない、ログインしていない人のメニューにログインの入口`);

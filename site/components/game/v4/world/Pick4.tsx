@@ -23,6 +23,8 @@ export type PickItem4 = {
   line?: string;
   /** 右下の小さい数・印 */
   badge?: ReactNode;
+  /** 右上の小さい絵（デイリー依頼の品・効く名所。`PickMark4`） */
+  mark?: ReactNode;
   /** 選べない（薄くする。選ぶと1行は読める） */
   dim?: boolean;
 };
@@ -33,6 +35,7 @@ const MS = 200;
 export function Pick4({
   items,
   act,
+  to,
   onPick,
   onClose,
   onSelect,
@@ -43,6 +46,8 @@ export function Pick4({
   items: readonly PickItem4[];
   /** 決めるボタンの字（選んだものごとに変えられる）。null なら押せない */
   act: string | ((id: string) => string | null);
+  /** 決めるボタンが道を出すだけのときの、行き先（物を使わない）。無ければ、決めると物を使う（続けて押した指では決めない。`ui/tap4.ts`） */
+  to?: (id: string) => string | null;
   onPick: (id: string) => void;
   onClose: () => void;
   /** 選び替えたとき（島の側の物を光らせる） */
@@ -99,6 +104,7 @@ export function Pick4({
             >
               {x.art ? <img src={x.art} alt="" draggable={false} /> : x.node}
               {x.badge != null ? <b>{x.badge}</b> : null}
+              {x.mark}
             </button>
           ))}
         </div>
@@ -107,7 +113,7 @@ export function Pick4({
         </p>
         {/* することが無いものには、押せないボタンを出さない（わけは上の1行が言う） */}
         {word ? (
-          <button type="button" className="w4-go" disabled={busy} {...go}>
+          <button type="button" className="w4-go" disabled={busy} data-spend4={it && to?.(it.id) ? undefined : ""} data-route={(it && to?.(it.id)) ?? undefined} {...go}>
             {word}
           </button>
         ) : null}

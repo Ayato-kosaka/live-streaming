@@ -92,6 +92,8 @@ export function useAsk4<Q extends Q4>({
   hint: boolean;
   /** 答えを送って待っている */
   waiting: boolean;
+  /** 時計が切れて送った問いか（答え合わせで「時間切れ」と言う） */
+  late: boolean;
   /** 答え合わせのあとに、次の問いがあるか */
   more: boolean;
   toggle: (i: number) => void;
@@ -155,6 +157,7 @@ export function useAsk4<Q extends Q4>({
     picked: mine.picked,
     hint: mine.hint,
     waiting,
+    late: !!key && fired.current === key,
     more: !!play?.next,
     toggle: (i) => write((p) => ({ hint: p.hint, picked: shown?.q.pick === 1 ? [i] : p.picked.includes(i) ? p.picked.filter((x) => x !== i) : [...p.picked, i] })),
     openHint: () => write((p) => ({ picked: p.picked, hint: true })),

@@ -37,6 +37,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -188,8 +189,11 @@ function quiet(env, c = ctx(), open = true) {
   /* 開いたあとの読み出し（空いた席の料理が書類に決まる。V-C04-3） */
   return me(env, s, c);
 }
-/** 画面に返す形の美食家の欄 */
-const view = (env, s, c = ctx()) => env.en.view4(s, c, env.reg).gourmet;
+/**
+ * 画面に返す形の美食家の欄。画面ぜんぶ（`view4`）は1回の確かめで何百回も作ると重い（31周で300秒の上限に届いた。
+ * 2026-12-23）ので、その欄を作る `gourmetView` を直に読む。`view4` の欄と同じことは GM-1 が確かめる
+ */
+const view = (env, s, c = ctx()) => env.go.gourmetView(s, c.world.island, c.uid, c.now);
 /** 空いている席の1つ目（飲食店街の順 → 席の番号の順） */
 function firstFree(g, skip = null) {
   for (const st of g.streets) {
@@ -327,6 +331,8 @@ const add = (name, run) => checks.push({name, run});
 add("GM-1 店と料理は在庫の料理と同じ並びで、飲食店街は K-15 の数。どの料理も1つの通りと希少度を持ち、どの通りにも普通の店がある（V-C04-1・V-C04-3）", (env) => {
   const K = env.K;
   const {go, qg} = env;
+  const doc = quiet(env, ctx());
+  need(same(env.en.view4(doc, ctx(), env.reg).gourmet, view(env, doc)), "画面ぜんぶ（view4）の美食家の欄が、その欄だけの読み出しと違う");
   const ids = qg.QUIZ_DISHES4.map((d) => d.id);
   need(ids.length > 0 && new Set(ids).size === ids.length, "料理が無い・重なる");
   need(same([...ids].sort(), Object.keys(go.RARITY4).sort()), "希少度の表と在庫の料理が違う");
@@ -609,7 +615,7 @@ add("GM-9 美食家の経験値は食事を終えたときだけ K-38（星で�
   const c = ctx();
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "dine", target: null, need: 1, n: 0, done: null, op: null}]};
+    task4("dine", `o:${planIn(act(env, s0, enterBody(firstFree(view(env, s0, c))), c).s).dish}`)]};
   const e = act(env, s0, enterBody(firstFree(view(env, s0, c))), c);
   need(e.ok && same(e.s.xp, s0.xp) && e.s.daily.tasks[0].n === 0, "入っただけで経験値・デイリーが動いた");
   const s1 = answerAll(env, e.s, c, "right");
@@ -865,10 +871,18 @@ add("GM-16 頼まれている料理（want）は、まだ食べていない料�
 
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
+/**
+ * 写しの道具の `--check`。読むのは木にあるファイルだけで、対照の細工（読み込んだ `lib/` の字）に関わらないので、
+ * 1度だけ起こす（対照ごとに起こすと、この自己テストの3割がここだった）
+ */
+let checked = null;
+const quizCheck = () => (checked ??= spawnSync(process.execPath,
+  [join(REPO, "functions/tools/v4quiz.mjs"), "--check"], {encoding: "utf8"}));
+
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
   need(same(env.qg.QUIZ_DISHES4, SITE_STOCK.QUIZ_DISHES), "店と料理が、島の画面の在庫と違う");
   need(same(env.qg.QUIZ_STOCK4, SITE_STOCK.QUIZ_STOCK), "問題が、島の画面の在庫と違う");
-  const r = spawnSync(process.execPath, [join(REPO, "functions/tools/v4quiz.mjs"), "--check"], {encoding: "utf8"});
+  const r = quizCheck();
   need(r.status === 0, `写しの道具の --check が落ちた（${r.status}: ${(r.stderr || r.stdout).slice(0, 200)}）`);
   return true;
 });
@@ -1394,7 +1408,7 @@ const breaks = {
     red: ["GM-8"]},
   "gm-early": {why: "入っただけで、行動 dine を数える",
     patches: B("game/v4/parts/gourmet", "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } } };",
-      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, events: [\"dine\"] };"),
+      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, did: [{ ev: \"dine\", on: `o:${r.play.plan.dish}` }] };"),
     red: ["GM-9"]},
   "gm-quota": {why: "答える・終えるを、始める呼び出しと同じ game4-act の枠で数える",
     patches: B("game/v4/parts/gourmet", "inPlay: true,", ""),

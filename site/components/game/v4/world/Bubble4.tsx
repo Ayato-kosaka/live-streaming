@@ -50,12 +50,14 @@ export type BubbleProps4 = {
   edge?: boolean;
   /** いま一番に押してほしい1つ。画面のふちでも大きいまま、脈を打つ */
   top?: boolean;
+  /** 出た合図をすぐ押す泡（続けて押した指でも読む。`ui/tap4.ts`） */
+  quick?: boolean;
 };
 
 /** 泡のふちの丸（`viewBox` 64） */
 const R = 28.5;
 
-export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, rank = 0, near = 170, edge = true, top = false }: BubbleProps4) {
+export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, rank = 0, near = 170, edge = true, top = false, quick = false }: BubbleProps4) {
   const box = useRef<HTMLDivElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const pie = useRef<SVGCircleElement>(null);
@@ -107,7 +109,7 @@ export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dia
   return (
     <div ref={box} className="w4-bubble" data-size="far" data-top={top ? "" : undefined} style={style}>
       {onPress ? (
-        <button type="button" className="w4-bub" aria-label={label} {...press}>
+        <button type="button" className="w4-bub" aria-label={label} data-quick4={quick ? "" : undefined} {...press}>
           {inner}
         </button>
       ) : (

@@ -67,14 +67,14 @@ const CONTROLS = [
   /* 準備中が無くても、空の一覧を描く */
   ["same-empty", "same", "facility4.tsx", "  if (!rows.length) return null;\n", ""],
   /* レシピ屋が準備中の行を出さない */
-  ["shop-unwired", "shop", "RecipeShop4.tsx", "<Bought4 key={s.kind} rows={boughtRows(s.kind)}", "<Bought4 key={s.kind} rows={[]}"],
-  ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtOf(view.story, "trip", now)', 'trip: boughtOf(null, "trip", now)'],
+  ["shop-unwired", "shop", "RecipeShop4.tsx", "<BoughtList4 key={s.kind} rows={boughtRows(s.kind)}", "<BoughtList4 key={s.kind} rows={[]}"],
+  ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtRows4(view, "trip", now, onBack)', "trip: []"],
   /* コンロの前の選び口が準備中のレシピを出さない・持っているレシピも準備中に出す・いつ作れるかを言わない */
   ["kitchen-unwired", "kitchen", PICK, 'boughtOf(v.story, "recipe", now)', '[] as ReturnType<typeof boughtOf>'],
   ["kitchen-owned", "kitchen", PICK, " && !items.some((x) => x.id === b.id)", ""],
   ["kitchen-soon", "kitchen", PICK, "soon: b.soon });", "soon: null });"],
   /* 乗り場が準備中の行き先を出さない・影絵を押すと「レシピ屋で行き先を買うと行けます」のまま */
-  ["station-unwired", "station", "Station4.tsx", '<Bought4 rows={bought} label="行き先（準備中）" />', ""],
+  ["station-unwired", "station", "Station4.tsx", '<BoughtList4 rows={bought} label="行き先（準備中）" />', ""],
   ["station-notice", "station", "Station4.tsx", "const b = boughtOfCity(c.id);", "const b = undefined as ReturnType<typeof boughtOfCity>;"],
 ];
 
@@ -202,8 +202,8 @@ function check(m, text) {
   /* 3. shop */
   {
     const s = stripComments(text["RecipeShop4.tsx"]);
-    ok("shop", s.includes("<Bought4 key={s.kind} rows={boughtRows(s.kind)}"), "レシピ屋の「買ったもの」に、準備中の行が無い");
-    ok("shop", s.includes('recipe: boughtOf(view.story, "recipe", now') && s.includes('trip: boughtOf(view.story, "trip", now)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
+    ok("shop", s.includes("<BoughtList4 key={s.kind} rows={boughtRows(s.kind)}"), "レシピ屋の「買ったもの」に、準備中の行が無い");
+    ok("shop", s.includes('recipe: boughtRows4(view, "recipe", now, onBack)') && s.includes('trip: boughtRows4(view, "trip", now, onBack)'), "レシピ屋が、準備中のレシピ・行き先を読んでいない");
     ok("shop", s.includes('["お話のあと、", whereOf(kind, street)]') && s.includes('where: buyLine("recipe"), uses: r.uses'), "買う前の帯に、お話のあとで使えることか材料が無い");
     ok("shop", s.includes("uses: r.uses, away: r.away") && s.includes("away.map(([f, c]) =>"), "買う前の帯が、まだ行けない街でしか採れない材料を言わない");
     ok("shop", s.includes("bought[k].filter((b) => !(gotRow && got?.kind === k && b.id === got.id))"), "いま買った品が、下の帯と「買ったもの」の2か所に出る");
@@ -222,7 +222,7 @@ function check(m, text) {
   /* 5. station */
   {
     const st = stripComments(text["Station4.tsx"]);
-    ok("station", st.includes('<Bought4 rows={bought} label="行き先（準備中）" />') && st.includes('boughtOf(view.story, "trip", now)'), "乗り場に、準備中の行き先の行が無い");
+    ok("station", st.includes('<BoughtList4 rows={bought} label="行き先（準備中）" />') && st.includes('boughtRows4(view, "trip", now, onBack)'), "乗り場に、準備中の行き先の行が無い");
     ok("station", st.includes("const b = boughtOfCity(c.id);") && st.includes("は、${b.soon}\\nつぎは「${b.line}」"), "準備中の都市を押しても、次にすることを返さない");
   }
   return bad;

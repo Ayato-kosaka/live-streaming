@@ -361,6 +361,10 @@ EXCUSES: dict[str, str] = {
         "（2026-12-23）",
     # `tools/sprites/play_figs.mjs` は 2026-12-15 に断りを外した。受入の巡回（`game_tour.mjs`）が人の状態（`rich`）を
     # 読みに import するので、巡回のワークフローの中で走る（数えられている）
+    "tools/sprites/v4look.mjs":
+        "2026-12-23。島のゲームの画面を本物のブラウザで開く検査。書き出しと Chromium が要るので、手元の自己テスト"
+        "（selftest_runner）では回せない。書き出しのある job（selftest.yml の build）に足す文案を取りまとめ役へ渡してあり、"
+        "ワークフローに入ったら、この行を消す。混んだ箱（負荷 22）の実測で 36 画面に 354 秒",
     "tools/sprites/deploygap.mjs":
         "開いたままの画面が配り直しをまたいでも、字だけの画面・動かない画面にならないかを、書き出し1つから2つ目の版を"
         "こしらえて14の道で見る（記録 #411）。書き出しとブラウザが要り、4〜8分かかる。早い形の見張り"
@@ -369,4 +373,13 @@ EXCUSES: dict[str, str] = {
     "tools/sprites/dexspot.mjs":
         "図鑑の札の「今日いるところ」を1枚ずつ開いて見る。`dexdays.mjs` と同じく"
         "本番の口が要る（2026-09-19）",
+    "tools/game/sound/measure.mjs":
+        "島の音の波形を測って表に出す道具。測る所（`checkAll`）は `site/selftest/gamev4_sound_selftest.mjs` が"
+        "読み込んで毎 PR で回しているので、表を出す入口だけを断る（2026-12-22。3秒）",
+    "tools/game/sound/listen.mjs":
+        "節と曲の案を、オーナーが聴き比べるための音声に書き出す道具。`ffmpeg` が要り、島に流していない曲を測る。"
+        "譜面と、節1つの鳴り方は `gamev4_sound_selftest.mjs` が毎 PR で見ている。**案を直したときに手で回す**（2026-12-22。50秒）",
+    "tools/game/sound/mixdown.mjs":
+        "撮った動画に、島が残した記録から同じ音を重ねる道具。動画と記録が要る。重ねる所とずれの数え方は"
+        "`gamev4_sound_selftest.mjs` が毎 PR で見ている（2026-12-22）",
 }

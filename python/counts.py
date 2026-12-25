@@ -57,6 +57,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import subprocess
@@ -146,6 +147,10 @@ def _scan_files() -> list[Path]:
                 if p.resolve() not in me:
                     out.append(p)
     return out
+
+
+# 字を落とす道具は、同じ字には同じ答え。欄ごとに同じファイルを読むので、落とした字を控える
+code_only = functools.cache(code_only)
 
 
 def _no_comment(p: Path, raw: str) -> str:
@@ -317,6 +322,14 @@ def n_api_routes() -> int:
     return len([ln for ln in out.splitlines() if ln.strip().startswith('"')])
 
 
+@functools.cache
+def _parsed(text: str) -> object:
+    """ワークフロー1枚の字を解く。5つの欄が同じ60枚を読むので、同じ字は1度だけ解く。"""
+    import yaml  # 置いていない箱では、この欄だけが「数えられません」になる
+
+    return yaml.safe_load(text)
+
+
 def _workflows() -> dict[str, dict]:
     """`.github/workflows/*.yml` を読む。**`on:` は `True` でも引く。**
 
@@ -324,12 +337,10 @@ def _workflows() -> dict[str, dict]:
     `python/workflow_link_selftest.py` が持っているので、そこから借りる。
     **自前でもう1つ書くと、あちらを直した日にこちらだけ黙って 0 本になる。**
     """
-    import yaml  # 置いていない箱では、この欄だけが「数えられません」になる
-
     wfdir = ROOT / ".github" / "workflows"
     docs = {}
     for p in sorted(wfdir.glob("*.yml")) + sorted(wfdir.glob("*.yaml")):
-        docs[p.name] = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        docs[p.name] = _parsed(p.read_text(encoding="utf-8")) or {}
     if not docs:
         raise ValueError(".github/workflows が空（置き場が動いた？）")
     return docs

@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の物語（島民レベルの物語 第1話〜第8話・レシピの物語 ほったらかしパン）が、
+ * **島のくらし Ver.4 の物語（島民レベルの物語 第1話〜第9話・レシピの物語 ほったらかしパン）が、
  * 仕様（`docs/island-game-v4-story.md` VS-5・VS-6・VS-12〜VS-20・`island-game-v4.md` V-G01-3。
  * 決定の記録 0083）どおりか。**
  *
@@ -23,6 +23,7 @@
 import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {
+  copy,
   LIB,
   UID,
   blind,
@@ -148,15 +149,17 @@ const WANT = {
   /* 第8話から先（VS-27）: 島民レベルで開く。趣味の行動は `play:`、最後は会話 */
   c8: [["c7"], "level", 5, ["talk:bird.c8", "go:tower", "play:photo", "talk:nextlevel.c8",
     "memory:c8", "talk:bird.c8end"]],
+  c9: [["c8"], "level", 5, ["talk:takashi.c9", "play:dispatch", "talk:nextlevel.c9",
+    "memory:c9", "talk:takashi.c9end"]],
   [BR]: [[], null, null, ["talk:fred.bread", "memory:bread1", "go:market", "own:flour:2",
     "go:kitchen", "talk:chef.bread", "quiz:water", "tap:knead", "wait:ferment", "tap:lid",
     "memory:bread2", "wait:rest", "tap:bake", "memory:bread3",
     "reward:recipe:hottarakashi-bread"]],
 };
 /** メインの章（第5話は2通り） */
-const MAIN = ["c1", "c2", "c3", "c4", "c5g", "c5p", "c6", "c7", "c8"];
+const MAIN = ["c1", "c2", "c3", "c4", "c5g", "c5p", "c6", "c7", "c8", "c9"];
 /** 第8話から先の、開く島民レベルと報酬（表3-1-2。見張りが別に持つ） */
-const GATE = {c8: {level: 6, xp: 100, coins: 200}};
+const GATE = {c8: {level: 6, xp: 100, coins: 200}, c9: {level: 7, xp: 100, coins: 200}};
 /** 待ち時間（VS-20: 発酵8時間・二度目2時間） */
 const WAIT = {ferment: 8 * H, rest: 2 * H};
 /** 水の量の3択（表4-1。500ml のペットボトルでコップ1杯と3分の1） */
@@ -252,7 +255,7 @@ function quiet(env, c = ctx()) {
 
 /** 物語の操作で動いてよいもの（`story`・操作の控え・書いた回数と時刻・レシピ）を除いた写し */
 function rest(d) {
-  const x = structuredClone(d);
+  const x = copy(d);
   for (const k of ["story", "ops", "rev", "updatedAt", "recipes"]) delete x[k];
   return x;
 }
@@ -278,7 +281,7 @@ function play(env, o = {}) {
   const fill = (key) => {
     const head = env.lv.levelFloor(typeof key === "number" ? key : env.K["K-03"][key]);
     if (s.residentXp < head) {
-      s = structuredClone(s);
+      s = copy(s);
       env.lv.gainResident(s, head - s.residentXp);
       env.lv.syncUnlocks(s, world, now);
     }
@@ -313,13 +316,13 @@ function play(env, o = {}) {
       now = env.sy.waitUntil(s, ch);
       send(id);
     } else if (kind === "own") {
-      s = structuredClone(s);
+      s = copy(s);
       s.bag = {...s.bag, "m:flour": Math.max(2, Number(s.bag["m:flour"]) || 0)};
       send(id);
     } else if (kind === "wear") {
       /* 着せ替えは本物の操作（wear.set）で付ける。図鑑とペットは、遊びの部品が書く分を置く
          （trial.event は図鑑もペットも書かない） */
-      s = structuredClone(s);
+      s = copy(s);
       if (id === "wear:dish") {
         s.dex = {[`d:${PASTA}`]: now, ...s.dex};
         s = drive(env, s, [{type: "wear.set", item: `d:${PASTA}`, pet: s.wear?.pet ?? null}], c());
@@ -333,7 +336,7 @@ function play(env, o = {}) {
       send(id);
     }
   };
-  const order = ["c1", "c2", "c3", BR, "c4", pick === "gourmet" ? "c5g" : "c5p", "c6", "c7", "c8"]
+  const order = ["c1", "c2", "c3", BR, "c4", pick === "gourmet" ? "c5g" : "c5p", "c6", "c7", "c8", "c9"]
     .filter((id) => id !== BR || o.bread !== false);
   for (const id of order) {
     if (o.stop === id) break;
@@ -349,7 +352,7 @@ function play(env, o = {}) {
     }
     if (id === "c3" && o.buy !== false) {
       /* 第3話を終えたら、レシピ屋でパンを買った形にする（買う操作そのものは ST-4 が見る） */
-      s = structuredClone(s);
+      s = copy(s);
       s.story = {...s.story, items: [...new Set([...(s.story.items ?? []), BR])]};
     }
   }
@@ -366,7 +369,7 @@ function play(env, o = {}) {
 function seedDb(docs = {}) {
   const f = makeDb();
   for (const [p, d] of Object.entries(docs)) {
-    f.docs.set(p, {v: structuredClone(d), ver: 0});
+    f.docs.set(p, {v: copy(d), ver: 0});
   }
   return f;
 }
@@ -438,7 +441,7 @@ add("ST-1 章の骨組みは取り決めのとおり（章・先の章・段の�
   /* パンと同時に進む章（第4話〜第7話）と、同じ手順の id を持たない（どちらの手順か決まる）。
      着く手順（go:）だけは同じ場所なので、両方を同じ書き込みで済ませる（ST-21） */
   const bread = new Set(WANT[BR][3]);
-  for (const id of ["c4", "c5g", "c5p", "c6", "c7", "c8"]) {
+  for (const id of ["c4", "c5g", "c5p", "c6", "c7", "c8", "c9"]) {
     const dup = WANT[id][3].filter((st) => bread.has(st) && !st.startsWith("go:"));
     need(!dup.length, `${id} とパンが同じ手順を持つ: ${dup}`);
   }
@@ -474,7 +477,7 @@ add("ST-2 K-77 の19行（ev）は、第1話〜第7話にちょうど1回ずつ�
   return true;
 });
 
-add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・袋・スタミナ・導入クエスト・デイリーを動かさない（報酬の手順はレシピと、第3話のパスタに添える食材だけ。ST-12。第8話から先の話を終えた書き込みは K-82 の報酬だけ）。第1話〜第8話とパンを通すと、K-77 の19手順が全部終わる（VS-12・VS-19）", (env) => {
+add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・袋・スタミナ・導入クエスト・デイリーを動かさない（報酬の手順はレシピと、第3話のパスタに添える食材だけ。ST-12。第8話から先の話を終えた書き込みは K-82 の報酬だけ）。第1話〜第9話とパンを通すと、K-77 の19手順が全部終わる（VS-12・VS-19）", (env) => {
   let n = 0;
   const check = (pre, r, id) => {
     n++;
@@ -518,7 +521,7 @@ add("ST-3 物語の操作は行動を出さず、島民経験値・コイン・�
     const v = view(env, s);
     const five = pick === "gourmet" ? "c5g" : "c5p";
     need(v.chapter === null && v.step === null && !v.open.length, `${pick}: 最後の話のあとも章が残る`);
-    need(same(v.done, ["c1", "c2", "c3", "c4", five, "c6", "c7", "c8", BR]), `${pick}: 終えた章が違う: ${v.done}`);
+    need(same(v.done, ["c1", "c2", "c3", "c4", five, "c6", "c7", "c8", "c9", BR]), `${pick}: 終えた章が違う: ${v.done}`);
     const unsealed = v.done.filter((ch) => typeof s.story.done[ch] !== "number");
     need(!unsealed.length, `${pick}: 章を終えた記録が無い: ${unsealed}`);
   }
@@ -542,7 +545,7 @@ add("ST-4 章は第1話から順に1つずつ。第3話はクッキング・第5
   s = play(env, {stop: "c3", bread: false}).s;
   v = view(env, s);
   need(v.chapter === "c3" && v.ready && v.step.step === "talk:chef.c3", `第2話のあとが第3話でない: ${JSON.stringify(v)}`);
-  const shut = structuredClone(s);
+  const shut = copy(s);
   delete shut.hobbies.cook;
   const vs = S.storyView(shut);
   need(vs.chapter === "c3" && !vs.ready && vs.step === null && vs.level === K3.cook && !vs.open.length,
@@ -552,7 +555,7 @@ add("ST-4 章は第1話から順に1つずつ。第3話はクッキング・第5
   const mid = play(env, {stop: "c3/talk:chef.c3end", bread: false}).s;
   const early = act(env, mid, step("talk:fred.bread"));
   need(!early.ok && early.why === "not-now", "第3話の途中でパンを始めた");
-  const midRich = structuredClone(mid);
+  const midRich = copy(mid);
   midRich.coins = 100000;
   const earlyBuy = act(env, me(env, midRich), {type: "recipe.buy", recipe: BREAD});
   need(!earlyBuy.ok && earlyBuy.why === "not-yet", `第3話の途中でパンを買えた（${earlyBuy.why}）`);
@@ -560,7 +563,7 @@ add("ST-4 章は第1話から順に1つずつ。第3話はクッキング・第5
   const unbought = play(env, {stop: "c4", bread: false, buy: false}).s;
   v = view(env, unbought);
   need(same(v.open.map((x) => x.chapter), ["c4"]), `買う前にパンが始まった: ${v.open.map((x) => x.chapter)}`);
-  const rich = structuredClone(unbought);
+  const rich = copy(unbought);
   rich.coins = 100000;
   const bought = act(env, me(env, rich), {type: "recipe.buy", recipe: BREAD});
   need(bought.ok && same(view(env, bought.s).open.map((x) => x.chapter), ["c4", BR]),
@@ -593,7 +596,7 @@ add("ST-4 章は第1話から順に1つずつ。第3話はクッキング・第5
       `${stop}: 段の趣味が開く前に始まる・開くレベルが違う: ${JSON.stringify(v)}`);
     const r = act(env, s, step(first));
     need(!r.ok && r.why === "not-now", `${stop}: 段の趣味が開く前に進めた`);
-    s = structuredClone(s);
+    s = copy(s);
     env.lv.gainResident(s, env.lv.levelFloor(K3[key]) - s.residentXp);
     s = me(env, s);
     v = view(env, s);
@@ -656,7 +659,7 @@ add("ST-6 K-77 の手順は、その行動をしたか（intro.seen）で済む�
   need(env.lv.residentLevel(w4.residentXp) < at, "見本の前提: 料理の回数を終えた時点で選ぶ段に届いている");
   need(w.chooseAt === at && w.ready === false && w.step === null && w.level === at &&
     !w.open.some((x) => x.chapter === "c4"), `選ぶ手順が島民レベルを待つ形でない: ${JSON.stringify({...w, done: undefined})}`);
-  const f4 = structuredClone(w4);
+  const f4 = copy(w4);
   env.lv.gainResident(f4, env.lv.levelFloor(at) - f4.residentXp);
   const g = view(env, f4);
   need(g.chooseAt === null && g.ready === true && g.step?.step === "choose", `選ぶ段に届いても「選ぶ」を出さない: ${JSON.stringify(g.step)}`);
@@ -735,7 +738,7 @@ add("ST-9 いまの手順でない id は断る（先の手順・済んだ手順
 });
 
 add("ST-10 story が空の人（いまの遊ぶ人も）は、開いている趣味に関わらず第1話から始まり、開いていた趣味の章も順に遊べる（VS-17・V-G01-4）", (env) => {
-  const mg = env.mg.migratePlayer(structuredClone(v3Doc(ME)), {now: T0});
+  const mg = env.mg.migratePlayer(copy(v3Doc(ME)), {now: T0});
   need(mg.kind === "write", `移行の見本が写らない: ${JSON.stringify(mg)}`);
   const moved = mg.doc;
   // 章の記録は空。切り替えの前から開いていた行き先だけは、物語を終えた記録で持ったまま（V-C09-5 の形。決定の記録 0092）
@@ -787,7 +790,7 @@ add("ST-12 報酬の手順は、物語で開くレシピを1つ開く（パン�
     [`${BR}/reward:recipe:hottarakashi-bread`, BREAD, BR]]) {
     const at = play(env, {stop}).s;
     /* はじめの配りもののレシピがパンでない形（VS-16）でも開くことを見る */
-    const s = me(env, {...structuredClone(at), recipes: at.recipes.filter((x) => x !== slug)});
+    const s = me(env, {...copy(at), recipes: at.recipes.filter((x) => x !== slug)});
     const id = stop.split("/")[1];
     const r = act(env, s, step(id));
     need(r.ok && r.got.story.recipe === slug && r.got.progress === undefined, `${slug} の報酬が通らない（${r.why}）`);
@@ -812,7 +815,7 @@ add("ST-12 報酬の手順は、物語で開くレシピを1つ開く（パン�
         !view(env, r.s).open.some((x) => x.chapter === BR), "パンを終えた扱いにならない");
     }
     /* 持っていれば重ねない */
-    const owned = me(env, {...structuredClone(at), recipes: [...at.recipes.filter((x) => x !== slug), slug]});
+    const owned = me(env, {...copy(at), recipes: [...at.recipes.filter((x) => x !== slug), slug]});
     const o = act(env, owned, step(id));
     need(o.ok && o.s.recipes.filter((x) => x === slug).length === 1, `${slug} を重ねて持たせた`);
     /* 持っていた人には「開いた」と言わず「持っていた」を返す（VU-47。移行者のほったらかしパン）。持っていない人には返さない */
@@ -826,7 +829,7 @@ add("ST-12 報酬の手順は、物語で開くレシピを1つ開く（パン�
 add("ST-13 そろえる手順（小麦2つ）は、袋の個数を読むだけ。足りなければ断り、袋を書かない", (env) => {
   const at = play(env, {stop: `${BR}/own:flour:2`}).s;
   for (const [n, ok] of [[0, false], [1, false], [2, true], [5, true]]) {
-    const s = structuredClone(at);
+    const s = copy(at);
     s.bag = {...s.bag};
     s.bagAt = {...s.bagAt};
     if (n) s.bag["m:flour"] = n;
@@ -893,7 +896,7 @@ add("ST-16 章を終えた記録（story.done[章]）は、章の最後の手順
   need(act(more, s, step("reward:dish:sufllaqe"), c).ok, "手順を足した表で、続きの章を進められない");
   /* 見本の確かめ: 章の記録が無ければ、終わりに足した手順で第4話に戻る（足した表が効いている）。途中に足した手順は、
      後ろの手順を済ませた人には出ない（追い越した手順へ戻さない。ST-24） */
-  const bare = structuredClone(s);
+  const bare = copy(s);
   for (const ch of ["c1", "c2", "c3", "c4"]) delete bare.story.done[ch];
   const vb = view(more, bare, c);
   need(vb.chapter === "c4" && vb.step?.step === "talk:nextlevel.c4more", `足した表が効いていない: ${JSON.stringify(vb)}`);
@@ -930,7 +933,7 @@ add("ST-18 料理を手に持つ手順（wear:dish）は、着せ替えの品の
   need(view(env, at).step.step === "wear:dish", "見本が料理を手に持つ手順で止まっていない");
   const dine = `o:${env.qg.QUIZ_DISHES4[0].id}`;
   const base = () => {
-    const s = structuredClone(at);
+    const s = copy(at);
     s.dex = {...s.dex, [`d:${PASTA}`]: T0, [dine]: T0, "l:x-sight": T0, "r:x-rare": T0};
     return s;
   };
@@ -961,13 +964,13 @@ add("ST-19 子を連れて歩く手順（wear:pet）は、着せ替えのペッ�
   need(view(env, at).step.step === "wear:pet", "見本が子を連れて歩く手順で止まっていない");
   const [a, b] = env.rules.PETS.map((x) => x.id);
   for (const [what, pet] of [["付いていない", null], ["迎えていない子", b]]) {
-    const s = structuredClone(at);
+    const s = copy(at);
     s.pets = [a];
     s.wear = {...s.wear, pet};
     const r = act(env, me(env, s), step("wear:pet"));
     need(!r.ok && r.why === "not-worn" && !r.write && same(r.s.story, s.story), `${what}で済んだ・書いた（${r.why}）`);
   }
-  const s0 = structuredClone(at);
+  const s0 = copy(at);
   s0.pets = [a];
   const s = drive(env, me(env, s0), [{type: "wear.set", item: s0.wear?.item ?? null, pet: a}]);
   const r = act(env, s, step("wear:pet"));
@@ -984,7 +987,7 @@ add("ST-20 仕組みを教える8つの手順は、どれも行動を出さず�
       const ch = r.got.story.chapter;
       if (!want.has(`${ch}/${id}`)) return;
       seen.add(`${ch}/${id}`);
-      need(r.got.progress === undefined && !r.got.events, `${id}: 行動が出た`);
+      need(r.got.progress === undefined && !r.got.did, `${id}: 行動が出た`);
       for (const k of ["residentXp", "coins", "bag", "bagAt", "stamina", "intro", "daily", "xp", "hobbies", "wear", "dex", "pets"]) {
         need(same(pre[k], r.s[k]), `${id}: ${k} が動いた`);
       }
@@ -1090,7 +1093,7 @@ add("ST-24 第8話は、第7話を終えて島民レベル6に届くまで始ま
   need(["c1", "c2", "c3", "c4", "c5g", "c6", "c7"].every((x) => v.done.includes(x)), `終えた章が消えた: ${v.done}`);
   const early = act(env, s, step("talk:bird.c8"));
   need(!early.ok && early.why === "not-now", "島民レベルが届く前に第8話を進めた");
-  const near = structuredClone(s);
+  const near = copy(s);
   env.lv.gainResident(near, head - 1 - near.residentXp);
   need(!view(env, near).ready && view(env, near).left === 1, "あと1で始まった・あといくつが違う");
   env.lv.gainResident(near, 1);
@@ -1113,9 +1116,45 @@ add("ST-24 第8話は、第7話を終えて島民レベル6に届くまで始ま
   need(!twice.ok && twice.s.residentXp === r.s.residentXp, "報酬が2度入った");
   const more = drive(env, r.s, [ev("photo"), step("talk:fred.bread")]);
   need(more.residentXp === r.s.residentXp && more.coins === r.s.coins, "終えたあとの操作で報酬が入った");
-  need(view(env, more).chapter === null, "第8話を終えても章が残る");
+  v = view(env, more);
+  need(v.chapter === "c9" && !v.ready && v.step === null && v.level === GATE.c9.level, `第8話を終えたあとに、第9話を待っていない: ${JSON.stringify(v.chapter)}`);
     return true;
   });
+
+add("ST-27 第9話は、第8話を終えて島民レベル7に届くまで始まらず、第8話まで終えていた人の記録がそのまま続きになる。旅の手順（play:dispatch）は、来たあとの出発だけで進み、画面からは送れない。終えると島民経験値100・コイン200が1度だけ入る（VS-27・K-82）", (env) => {
+  const head = env.lv.levelFloor(GATE.c9.level);
+  /* 第9話が無かったころに第8話まで終えた人（待つ章は出ていなかった）。書類の形は変わっていない */
+  let s = play(env, {stop: "c9", bread: false}).s;
+  s = drive(env, s, [ev("dispatch"), ev("dispatch")]);
+  let v = view(env, s);
+  need(s.residentXp < head, "見本の前提: 第8話を終えた時点でレベル7に届いている");
+  need(v.chapter === "c9" && !v.ready && v.step === null && v.level === 7 && v.left === head - s.residentXp,
+    `第9話の待ちが違う: ${JSON.stringify({...v, done: undefined})}`);
+  need(v.done.includes("c8"), `終えた第8話が消えた: ${v.done}`);
+  const early = act(env, s, step("talk:takashi.c9"));
+  need(!early.ok && early.why === "not-now", "島民レベルが届く前に第9話を進めた");
+  env.lv.gainResident(s, head - s.residentXp);
+  v = view(env, s);
+  need(v.ready && v.step.step === "talk:takashi.c9", `レベル7で始まらない: ${JSON.stringify(v.step)}`);
+  /* 手順に来る前に出発した分は数えない。ほかの趣味の行動でも進まない */
+  s = drive(env, s, [ev("dispatch"), step("talk:takashi.c9")]);
+  need(view(env, s).step.step === "play:dispatch", "来る前の出発で、旅の手順が済んだ");
+  need(env.en.parseAct4({op: newOp(), ...step("play:dispatch")}, env.reg) === null, "旅の手順を画面から送れる");
+  s = drive(env, s, [ev("photo")]);
+  need(view(env, s).step.step === "play:dispatch", "ほかの趣味の行動で、旅の手順が済んだ");
+  s = drive(env, s, [ev("dispatch")]);
+  need(view(env, s).step.step === "talk:nextlevel.c9", "出発しても、旅の手順が済まない");
+  s = drive(env, s, [step("talk:nextlevel.c9"), step("memory:c9")]);
+  const r = act(env, s, step("talk:takashi.c9end"));
+  need(r.ok && r.s.residentXp === s.residentXp + GATE.c9.xp && r.s.coins === s.coins + GATE.c9.coins &&
+    same(r.got.progress.chapter, {id: "c9", xp: GATE.c9.xp, coins: GATE.c9.coins}), `話を終えた報酬が違う: ${JSON.stringify(r.got)}`);
+  const twice = act(env, r.s, step("talk:takashi.c9end"));
+  need(!twice.ok && twice.s.residentXp === r.s.residentXp && twice.s.coins === r.s.coins, "報酬が2度入った");
+  const more = drive(env, r.s, [ev("dispatch")]);
+  need(more.residentXp === r.s.residentXp && more.coins === r.s.coins, "終えたあとの出発で報酬が入った");
+  need(view(env, more).chapter === null, "第9話を終えても章が残る");
+  return true;
+});
 
 add("ST-left 買った中身の物語は、終えるまでに残っている手順の数（いまの手順を含む）を返す。最後の手順で1。メインの章には付けない", (env) => {
   const steps = env.it.itemSteps4(BR);
@@ -1199,7 +1238,7 @@ add("ST-26 材料を添える前にレシピだけ受け取っていて、まだ
   const has = (s) => [s.bag["m:olive"] ?? 0, s.bag["m:spice"] ?? 0];
   const at = play(env, {stop: "c3/k77:cook"}).s;
   const strip = (s, over = {}) => {
-    const o = {...structuredClone(s), ...over};
+    const o = {...copy(s), ...over};
     o.bag = {...o.bag};
     delete o.bag["m:olive"];
     delete o.bag["m:spice"];
@@ -1208,10 +1247,10 @@ add("ST-26 材料を添える前にレシピだけ受け取っていて、まだ
   need(same(has(me(env, strip(at))), [0, 0]), "添えてもらった人に、もう一度渡した");
   const old = strip(at);
   delete old.story.done["gift:recipe:assassins-pasta"];
-  const a = me(env, structuredClone(old));
+  const a = me(env, copy(old));
   need(same(has(a), [1, 1]) && a.residentXp === old.residentXp && a.coins === old.coins, `レシピだけの人に渡さない（${has(a)}）`);
   need(same(has(me(env, strip(a))), [0, 0]), "2度渡した");
-  const cooked = structuredClone(old);
+  const cooked = copy(old);
   cooked.intro = {...cooked.intro, seen: {...cooked.intro.seen, cook: 1}, done: {...cooked.intro.done, cook: T0}};
   need(same(has(me(env, cooked)), [0, 0]), "もう作った人に渡した");
   const before = strip(play(env, {stop: "c3/reward:recipe:assassins-pasta"}).s);
@@ -1242,13 +1281,13 @@ const breaks = {
       "    mark(s, ch, step, now);\n    (0, level_1.gainResident)(s, 10);\n"),
     /* 仕組みを教える手順（開く・着せ替え）も、物語の外が動いたと見る。物語で島民経験値が増えると、料理の回数を終えた
        時点で選ぶ段に届き、選ぶ手順が島民レベルを待たなくなる（ST-6。決定の記録 0102） */
-    red: ["ST-3", "ST-6", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24"]},
+    red: ["ST-3", "ST-6", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24", "ST-27"]},
   "st-coins": {why: "物語の手順を記録するたびにコインを付ける",
     patches: B("game/v4/story", "    mark(s, ch, step, now);\n", "    mark(s, ch, step, now);\n    s.coins += 5;\n"),
-    red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24"]},
+    red: ["ST-3", "ST-12", "ST-17", "ST-18", "ST-19", "ST-20", "ST-24", "ST-27"]},
   "st-events": {why: "物語の操作が行動を出す",
     patches: B("game/v4/parts/story", "return { ok: true, got: { story: r }, sealed: r.sealed };",
-      "return { ok: true, got: { story: r }, sealed: r.sealed, events: [\"sellShop\"] };"),
+      "return { ok: true, got: { story: r }, sealed: r.sealed, did: [{ ev: \"sellShop\", on: \"m:flour\" }] };"),
     /* レシピを持っていれば「レシピを買う」が済むので（keptRecipe）、行動を出すと、開いたレシピで導入クエストも進む */
     red: ["ST-3", "ST-6", "ST-12"]},
   "st-dish-give": {why: "美食家の章でスフラキを渡す手順が、料理を持っている記録を書かない（前の形: 物語を終えた料理だけが席に出て、持っている料理が0のまま）",
@@ -1259,14 +1298,14 @@ const breaks = {
     red: ["ST-22"]},
   "st-need": {why: "段の趣味を見ずに、前の章を終えたら始める",
     patches: B("game/v4/story", "return before && needMet(s, ch);", "return before;"),
-    red: ["ST-4", "ST-24"]},
+    red: ["ST-4", "ST-24", "ST-27"]},
   "st-play": {why: "趣味の手順（play:）を、来る前にした行動でも済ませる",
     patches: B("game/v4/story", "const hit = openChapters(s).filter((ch) => stepNow(s, ch) === step);",
       "const hit = openChapters(s).filter((ch) => ch.steps.includes(step) && !stepDone(s, ch, step));"),
-    red: ["ST-24"]},
+    red: ["ST-24", "ST-27"]},
   "st-gift": {why: "話を終えた報酬を付けない",
     patches: B("game/v4/parts/story", "sealed: r.sealed", "sealed: []"),
-    red: ["ST-3", "ST-24"]},
+    red: ["ST-3", "ST-24", "ST-27"]},
   "st-after": {why: "並ぶのを待つ物語の条件（ほったらかしパンは第3話のあと）を見ず、いつでもレシピ屋で買える",
     patches: B("game/v4/items", "return !after || itemTime4(s, after, after) !== null;", "return true;"),
     red: ["ST-4"]},
@@ -1280,12 +1319,12 @@ const breaks = {
     patches: B("game/v4/story", "const out = { chapter: ch.id, step: st, until: waitUntil(s, ch) };",
       "const out = { chapter: ch.id, step: ch.steps[0], until: waitUntil(s, ch) };"),
     red: ["ST-4", "ST-5", "ST-6", "ST-7", "ST-8", "ST-14", "ST-15", "ST-16", "ST-17", "ST-18", "ST-19",
-      "ST-21", "ST-22", "ST-23", "ST-24", "ST-left"]},
+      "ST-21", "ST-22", "ST-23", "ST-24", "ST-27", "ST-left"]},
   "st-seen": {why: "K-77 の手順を、経験値の入る順（intro.done）で済ませる",
     patches: B("game/v4/story", "return row ? (0, level_1.stepProgress)(s, row) : null;",
       "return row ? { n: s.intro.done[ev] === undefined ? 0 : 1, need: 1 } : null;"),
     red: ["ST-3", "ST-4", "ST-6", "ST-14", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-21", "ST-22", "ST-23",
-      "ST-24", "ST-25"]},
+      "ST-24", "ST-27", "ST-25"]},
   "st-wait": {why: "待ちの締め切りを見ない",
     patches: B("game/v4/story", "if (at === null || now < at)", "if (at === null)"),
     red: ["ST-7"]},
@@ -1324,11 +1363,11 @@ const breaks = {
     patches: B("game/v4/story", "return `${ch.id}:${step}`;", "return step;"),
     /* パンの市場が第4話の記録で済み、パンを通す見本が途中で断られる（第4話の市場も、パンの記録で済む） */
     red: ["ST-3", "ST-4", "ST-5", "ST-7", "ST-10", "ST-11", "ST-14", "ST-17", "ST-19", "ST-20", "ST-21", "ST-22",
-      "ST-23", "ST-24", "ST-25"]},
+      "ST-23", "ST-24", "ST-27", "ST-25"]},
   "st-seal": {why: "章を終えた記録を書かない（手順から見て終えたかだけで読む形に戻す）",
     patches: B("game/v4/story", "const sealed = sealChapters(s, now);", "const sealed = [];"),
     // パンが並ぶのは第3話を終えた記録を見てから（決定の記録 0092）なので、ST-4 も赤くなる
-    red: ["ST-3", "ST-4", "ST-16", "ST-23", "ST-24"]},
+    red: ["ST-3", "ST-4", "ST-16", "ST-23", "ST-24", "ST-27"]},
   "st-sealread": {why: "章を終えた記録を読まず、いまの手順が無いかだけで終えたかを決める",
     patches: B("game/v4/story", "return sealedAt(s, ch) !== null || stepNow(s, ch) === null;",
       "return stepNow(s, ch) === null;"),
@@ -1368,7 +1407,7 @@ const breaks = {
   "st-k77count": {why: "回数の条件の手順を、id の字のとおりの K-77 の行でしか引かない（回数を K-77 から読まない）",
     patches: B("game/v4/story", "(m ? rows.find((r) => r.ev.startsWith(`n:${m[1]}:`)) : undefined)", "undefined"),
     /* 第4話の料理の回数の手順（id は k77:n:cook:40・K-77 は n:cook:10）が済まなくなり、第4話より先を通す確かめが全部止まる */
-    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22", "ST-23", "ST-24", "ST-25"]},
+    red: ["ST-3", "ST-4", "ST-6", "ST-15", "ST-16", "ST-17", "ST-19", "ST-20", "ST-22", "ST-23", "ST-24", "ST-27", "ST-25"]},
   "sw-place": {why: "試しの書類でなく、いまの書類に書く",
     patches: B("game/v4/serve", "route === \"trial\" ? shape_1.NAMES.trial : shape_1.NAMES.players",
       "shape_1.NAMES.players"),
@@ -1398,7 +1437,7 @@ for (const c of checks) {
 }
 
 await runAll({
-  title: "島のくらし Ver.4 の物語（第1話〜第8話・ほったらかしパン）",
+  title: "島のくらし Ver.4 の物語（第1話〜第9話・ほったらかしパン）",
   checks,
   breaks,
   envOf,

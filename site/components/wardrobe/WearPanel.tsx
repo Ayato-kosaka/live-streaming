@@ -3,8 +3,8 @@
 /**
  * **着せ替え。島のくらし・`/me`・`/tip` の3つの入口が開く、ただ1つの部品。**（VU-34〜VU-37。`docs/island-game-v4-screens.md` 8章）
  *
- * 世界を残す板（`WorldPanel4`）。上に大きな見本（いまの姿＋手に持つ品＋足元の子）と、キャラクターを持つ人には
- * 「配信での姿」（投げ銭のアラートと同じ式で収めた小さな見本）。下に札3つ。
+ * 世界を残す板（`WorldPanel4`）。上に大きな見本（いまの姿＋手に持つ品＋足元の子）と、「配信での姿」（投げ銭のアラートと
+ * 同じ式で収めた小さな見本。絵の無いあいだは、同じ枠に理由）。下に札3つ。誰の姿かは `self.ts`。
  *
  * | 札 | 中身 | 押すと |
  * | --- | --- | --- |
@@ -14,24 +14,23 @@
  *
  * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
  *   離したら送る。閉じたら残りを送る）。断られたら口の答えに戻し、理由を1行（VU-35）
- * - ログインしていない人には、あやとの姿と、`/me`・`/tip` ではログインの1押し、島のくらしでは「ログインすると着せ替えができます」の
- *   1行だけ（遊びの中にはログインのボタンを置かない。ADR 0051 決定3。#147 が通るまで。VU-35）
+ * - ログインしていない人には、あやとの姿とログインの1押しだけ（どの入口でも同じ。VU-35・決定の記録 0121）
  * - くらしが読めない入口（ゲームを止めているあいだの `/me`・`/tip`）では、姿の札だけ（札の並びを出さない）
  * - 送る値はサーバーが確かめ直す（図鑑・迎えた子・幅。`functions/src/game/v4/parts/book.ts`）。ここは幅の中へ入れて送るだけ
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
-import { readySignIn, useAuth } from "@/lib/auth";
+import { SignInGo4 } from "@/components/game/v4/ui/SignInGo4";
 import { WEAR_RANGE } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
 import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
-import { ItemCell4 } from "@/components/game/v4/ui/ItemCell4";
+import { ItemCell4, brName4 } from "@/components/game/v4/ui/ItemCell4";
 import { Help4 } from "@/components/game/v4/Help4";
 import { outfitName, outfitPic, type MyShelf, type ShelfHook } from "@/components/me/Wardrobe";
 import { charImg } from "@/lib/charImg";
 import { Dressed } from "./Dressed";
-import { wearSelfOf, type WearSelf } from "./self";
+import { wearSelfOf, type SelfMe, type WearSelf } from "./self";
 import type { Rect } from "./fit";
 import { WEAR_WHY, carryAt, clampWear, holdsOf, petsOf, sameWear, wearNowOf, type WearNow } from "./model";
 import "@/components/game/v4/ui/ui4.css";
@@ -52,6 +51,11 @@ export type WearPanelProps = {
   shelf: ShelfHook | null;
   /** 持ち物の「手に持つ」で選んだ品（開いたときに持たせる） */
   item?: string | null;
+  /**
+   * 物語の手順（第3話「作った料理を手に持つ」）で、見本に映しておく品。**送らない。** 開いただけで着せると、選ばないうちに
+   * 手順が済み、板がひとりでに閉じた（2026-12-23）。本人が品か「これを手に持つ」を押したときに着る
+   */
+  suggest?: string | null;
   /** 「いっしょに歩く子」の札で開くか（島のくらしの第7話。`item` があれば、そちらが先） */
   petFirst?: boolean;
   /** 配信での姿の札に出す名前（無ければ出さない） */
@@ -59,8 +63,6 @@ export type WearPanelProps = {
   onClose: () => void;
   /** くらしを読み直す（`down` のとき） */
   onRetry?: () => void;
-  /** ログインしていない人に、ログインの1押しを出すか（島のくらしの中は false。ADR 0051 決定3。既定 true） */
-  signIn?: boolean;
   /**
    * 自分のキャラクター（id。居なければ null）。どの入口も `useSelfChar.ts` の1つの引き方で決めて渡し、着せ替えの対象を
    * この値に合わせる（`self.ts` の `wearSelfOf`）。渡さなければ棚だけで決める
@@ -68,6 +70,10 @@ export type WearPanelProps = {
   self?: string | null;
   /** 自分のキャラクターがまだ決まっていないか */
   selfWait?: boolean;
+  /** 自分の読み（`useSelfRead`）。あやとの姿になっている理由と、読めなかったことを分ける。ログインの無い台は渡さない */
+  me?: SelfMe;
+  /** 自分のキャラクターを読み直す（棚の分は、この板が読み直す） */
+  onSelfRetry?: () => void;
 };
 
 type Tab = "look" | "hold" | "pet";
@@ -91,43 +97,21 @@ const SEND_MS = 450;
 const KEY_STEP = 0.03;
 
 export default function WearPanel(props: WearPanelProps) {
-  const { who, onClose, signIn = true } = props;
+  const { who, onClose } = props;
   return (
     <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall={who !== "out"}>
-      {who === "out" ? signIn ? <SignedOut /> : <SignedOutLine /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
+      {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
     </WorldPanel4>
   );
 }
 
 /** ログインしていない人: あやとの姿と、ログインの1押しだけ */
 function SignedOut() {
-  const { signIn, busy, error } = useAuth();
-  const go = useRef<HTMLButtonElement>(null);
-  /* 押してからログインの一式を取りに行くと、iPhone がポップアップを塞ぐ。出たときに先に取っておく（`SignIn.tsx` と同じ） */
-  useEffect(() => {
-    void readySignIn().catch(() => {});
-  }, []);
   return (
     <div className="wd-out">
-      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
-      <button ref={go} type="button" className="u4-btn wd-signin" onClick={() => void signIn()} disabled={busy}>
-        {busy ? "つないでいます…" : "YouTubeでログイン"}
-      </button>
-      {error ? (
-        <p className="wd-say" role="status">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-/** 島のくらしの中でログインしていない人: あやとの姿と1行だけ（ログインのボタンは置かない。ADR 0051 決定3） */
-function SignedOutLine() {
-  return (
-    <div className="wd-out">
-      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
-      <p className="wd-line">ログインすると、着せ替えができます。右上のメニューからログインできます。</p>
+      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} tight />
+      <p className="wd-line">ログインすると、着せ替えができます。</p>
+      <SignInGo4 />
     </div>
   );
 }
@@ -135,26 +119,39 @@ function SignedOutLine() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, selfWait }: WearPanelProps) {
-  const s = shelfOf(shelf);
+function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, onRetry, self, selfWait, me, onSelfRetry }: WearPanelProps) {
+  /* 読み直しているあいだは「読んでいる」。押したときの読みと同じなら、まだ答えが来ていない */
+  const [asked, setAsked] = useState<MyShelf | null>(null);
+  const raw = shelfOf(shelf);
+  const s: MyShelf = raw.st === "down" && raw === asked ? { st: "wait" } : raw;
+  const readAgain = () => {
+    if (raw.st === "down") {
+      setAsked(raw);
+      shelf?.reload();
+    }
+    onSelfRetry?.();
+  };
   /* 対象は、島を歩く姿と同じ値から決める（棚で引けない人・棚に絵の無い人も、自分のキャラクターに着せる。`self.ts`） */
   const all = s.st === "ok" ? s.w.outfits : [];
   const pics = all.filter((o) => !!outfitPic(o, 640));
-  const target = wearSelfOf(s.st === "ok" ? { st: "ok", who: s.who, pics: pics.length } : s, self, selfWait);
+  const target = wearSelfOf(s.st === "ok" ? { st: "ok", who: s.who, pics: pics.length } : s, self, selfWait, me);
   const walker = target.kind === "char" ? target.id : null;
-  const hasChar = !!walker || target.kind === "shelf";
   const worn = target.kind === "shelf" && s.st === "ok" ? (pics.find((o) => o.id === s.w.wearing.outfit) ?? pics[0]) : null;
   /* 決まるまでは何も描かない（あやとの姿を先に出すと、決まった瞬間に別の人へ替わる） */
   const body = target.kind === "wait" ? null : walker ? charImg(walker, 640) : (worn && outfitPic(worn, 640)) || AYATO_SRC;
-  const miniBody = walker ? charImg(walker, 256) : (worn && outfitPic(worn, 256)) || body;
+  const miniBody = walker ? charImg(walker, 256) : worn && outfitPic(worn, 256);
 
   const live = game === "ok" && !!view;
   const holds = useMemo(() => (live ? holdsOf(view) : []), [live, view]);
   const pets = useMemo(() => (live ? petsOf(view) : []), [live, view]);
   const server = wearNowOf(live ? view : null);
   const [draft, setDraft] = useState<WearNow>(server);
-  const [tab, setTab] = useState<Tab>(item ? "hold" : petFirst ? "pet" : "look");
+  const [tab, setTab] = useState<Tab>(item || suggest ? "hold" : petFirst ? "pet" : "look");
   const [say, setSay] = useState("");
+  /** 物語の手順で開いた板か（済むと `suggest`・`petFirst` は消えるので、開いたときの値で覚える） */
+  const [quest] = useState(() => (item ? null : suggest ? "hold" : petFirst ? "pet" : null));
+  /** この板で、本人が何か選んだか（選んだら、見本に映しておいた品は引っ込める） */
+  const [chose, setChose] = useState(false);
 
   /* ---------------------------------------------------------------- 送る（保存のボタンは無い） */
   const sent = useRef<WearNow>(server);
@@ -173,8 +170,9 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
     };
   }, []);
 
-  const push = useCallback(async (w: WearNow) => {
-    if (sameWear(w, sent.current)) return;
+  /* 物語の手順では、いまと同じ品・同じ子を選んだときも送る（送らないと、もう持っている人の手順が済まない） */
+  const push = useCallback(async (w: WearNow, force = false) => {
+    if (!force && sameWear(w, sent.current)) return;
     const before = sent.current;
     sent.current = w;
     inFlight.current++;
@@ -196,12 +194,13 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   const change = useCallback(
     (w: WearNow, soon = false) => {
       setDraft(w);
+      setChose(true);
       setSay("");
       window.clearTimeout(timer.current);
       if (dragging.current) return;
-      timer.current = window.setTimeout(() => void push(w), soon ? 0 : SEND_MS);
+      timer.current = window.setTimeout(() => void push(w, soon && !!quest), soon ? 0 : SEND_MS);
     },
-    [push],
+    [push, quest],
   );
 
   /* 閉じたら、まだ送っていない分を送る */
@@ -235,11 +234,14 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   }, [item, live, holds, change]);
 
   /* ---------------------------------------------------------------- 見本 */
-  const holding = holds.find((h) => h.key === draft.item) ?? null;
+  /** 見本に映しているだけの品（まだ着ていない。持っている品を勝手に替えない） */
+  const trying = !chose && suggest && holds.some((h) => h.key === suggest) ? suggest : null;
+  const shown = trying ?? draft.item;
+  const holding = holds.find((h) => h.key === shown) ?? null;
   const carry = carryAt(holding, draft);
   const petOne = pets.find((p) => p.id === draft.pet) ?? null;
   const petSrc = petOne?.src ?? null;
-  const movable = live && tab === "hold" && !!carry;
+  const movable = live && tab === "hold" && !!carry && !trying;
   const onMove = (x: number, y: number) => {
     dragging.current = true;
     setDraft((d) => ({ ...d, x: clampWear("x", x), y: clampWear("y", y) }));
@@ -250,7 +252,8 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   };
   const nudge = (dx: number, dy: number) => change({ ...latest.current, x: clampWear("x", latest.current.x + dx), y: clampWear("y", latest.current.y + dy) });
 
-  const mini = hasChar && miniBody ? { body: miniBody, name: name ?? null } : null;
+  /* 配信での姿の枠は、開いているあいだずっと出す（読めた答えで出たり消えたりしない）。絵が無いあいだは、枠の中に理由 */
+  const mini: Mini = { body: miniBody, name: name ?? null, note: MINI_NOTE[target.kind === "wait" || target.kind === "down" ? target.kind : "none"] };
 
   return (
     <div className="wd">
@@ -269,6 +272,16 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
             />
           </label>
         ) : null}
+        {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}
+        {trying && tab === "hold" ? (
+          <button type="button" className="u4-btn wd-go" onClick={() => change({ ...latest.current, item: trying }, true)}>
+            これを手に持つ
+          </button>
+        ) : quest && chose && (quest === "pet" ? draft.pet : draft.item) ? (
+          <button type="button" className="u4-btn wd-go" onClick={onClose}>
+            この姿で島を歩く
+          </button>
+        ) : null}
         {live ? <Tabs4 tabs={TABS} value={tab} onChange={setTab} label="着せ替えの札" /> : null}
       </div>
       {say ? (
@@ -276,23 +289,24 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
           {say}
         </p>
       ) : null}
-      {tab === "look" || !live ? <Looks shelf={shelf} hasChar={hasChar} target={target} /> : null}
+      {tab === "look" || !live ? <Looks shelf={shelf} s={s} target={target} onAgain={readAgain} /> : null}
       {live && tab === "hold" ? (
         holds.length ? (
           <ul className="u4-grid wd-grid">
             <li>
-              <button type="button" className="u4-cell wd-none" aria-pressed={!draft.item} onClick={() => change({ ...latest.current, item: null }, true)}>
+              <button type="button" className="u4-cell wd-none" aria-pressed={!shown} onClick={() => change({ ...latest.current, item: null }, true)}>
                 なし
               </button>
             </li>
             {holds.map((h) => (
               <li key={h.key}>
-                <ItemCell4 art={h.pic} name={h.name} selected={draft.item === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+                <ItemCell4 art={h.pic} name={h.name} selected={shown === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+                <span className="wd-name">{brName4(h.name)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="wd-line">料理を作ると、ここに並びます。</p>
+          <p className="wd-line">料理を作るか、お店で食べるか、名所を撮るか、旅で珍しい物を見つけると、ここに並びます。</p>
         )
       ) : null}
       {live && tab === "pet" ? (
@@ -341,12 +355,37 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   );
 }
 
-/** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの無い人は、あやとの姿 */
-function Looks({ shelf, hasChar, target }: { shelf: ShelfHook | null; hasChar: boolean; target: WearSelf }) {
-  const s = shelfOf(shelf);
+/** 配信での姿に絵が無いとき、枠の中に出す字（語の途中で折れないよう、ひとまとまりずつ） */
+const MINI_NOTE: Record<"wait" | "down" | "none", readonly string[]> = {
+  wait: ["読み込んで", "います…"],
+  down: ["読めません", "でした"],
+  none: ["あなたの絵が", "来ると、", "ここに出ます"],
+};
+
+/** あやとの姿になっている理由（姿の札の下。1行ずつ折る） */
+const WHY_AYATO: Record<"channel" | "character" | "down", readonly string[]> = {
+  channel: ["いまは、あやとの姿です。", "YouTubeのチャンネルがつながると、", "あなたのキャラクターを読み込みます。"],
+  character: ["いまは、あやとの姿です。", "あなたの絵が島に来ると、その姿で歩けます。"],
+  down: ["あなたのキャラクターを読めませんでした。"],
+};
+
+/** 姿の札: キャラクターの棚。1枚の人にも「いまの姿」として。キャラクターの居ない人は、あやとの姿と理由 */
+function Looks({ shelf, s, target, onAgain }: { shelf: ShelfHook | null; s: MyShelf; target: WearSelf; onAgain: () => void }) {
+  const again = (
+    <button type="button" className="u4-btn is-sub wd-retry" onClick={onAgain}>
+      もう一度よみこむ
+    </button>
+  );
   /* 棚で引けない人・棚に絵の無い人: 自分のキャラクターの1枚を「いまの姿」として（着替えの棚は出さない） */
-  if (target.kind === "char") return <OneLook src={charImg(target.id, 256)} />;
-  if (target.kind === "wait" || s.st === "wait") {
+  if (target.kind === "char") {
+    return (
+      <>
+        <OneLook src={charImg(target.id, 256)} />
+        {s.st === "down" ? <p className="wd-line is-why"><span>ほかの姿を読めませんでした。</span>{again}</p> : null}
+      </>
+    );
+  }
+  if (target.kind === "wait") {
     return (
       <ul className="wd-looks" aria-busy="true">
         <li>
@@ -355,19 +394,22 @@ function Looks({ shelf, hasChar, target }: { shelf: ShelfHook | null; hasChar: b
       </ul>
     );
   }
-  if (s.st === "down") {
+  if (target.kind !== "shelf" || s.st !== "ok") {
+    const why = target.kind === "down" ? "down" : target.kind === "ayato" ? target.why : undefined;
     return (
-      <p className="wd-line">
-        姿の棚を読めませんでした。
-        {shelf ? (
-          <button type="button" className="u4-btn is-sub wd-retry" onClick={shelf.reload}>
-            もう一度よみこむ
-          </button>
+      <>
+        <OneLook src={AYATO_SRC} />
+        {why ? (
+          <p className="wd-line is-why">
+            {WHY_AYATO[why].map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+            {why === "down" ? again : null}
+          </p>
         ) : null}
-      </p>
+      </>
     );
   }
-  if (!hasChar || s.st !== "ok" || target.kind !== "shelf") return <OneLook src={AYATO_SRC} />;
   const now = s.w.wearing.outfit;
   const one = s.w.outfits.length === 1;
   return (
@@ -444,8 +486,11 @@ const Check = () => (
   </span>
 );
 
+/** 配信での姿の枠。絵が無いとき（`body` が null）は、名札の代わりに `note` を出す */
+type Mini = { body: string | null; name: string | null; note: readonly string[] };
+
 /**
- * 見本の段。左に大きな見本、右に配信での姿（キャラクターを持つ人だけ）。
+ * 見本の段。左に大きな見本、右に配信での姿（ログインしている人だけ）。
  * `movable` のとき、見本の上を指でなぞると品が付いてくる（押した所へすぐ移る）。矢印のキーでも動く
  */
 function Stage({
@@ -457,16 +502,19 @@ function Stage({
   onMove,
   onMoveEnd,
   onNudge,
+  tight,
 }: {
   /** 体の絵。まだ決まらないあいだは null */
   body: string | null;
   carry: ReturnType<typeof carryAt>;
   pet: string | null;
-  mini: { body: string; name: string | null } | null;
+  mini: Mini | null;
   movable: boolean;
   onMove?: (x: number, y: number) => void;
   onMoveEnd?: () => void;
   onNudge?: (dx: number, dy: number) => void;
+  /** 背の低い縦のスマホで、見本を縮める（下のログインのボタンを、開いた直後の画面に入れる） */
+  tight?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<Rect | null>(null);
@@ -479,7 +527,7 @@ function Stage({
     if (!el) return;
     const read = () => {
       setW(Math.round(el.clientWidth));
-      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : STAGE_H);
+      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : tight && window.innerHeight < 620 ? STAGE_H - 60 : STAGE_H);
     };
     read();
     window.addEventListener("resize", read);
@@ -489,7 +537,7 @@ function Stage({
       window.removeEventListener("resize", read);
       ro?.disconnect();
     };
-  }, []);
+  }, [tight]);
   const at = (e: ReactPointerEvent<HTMLDivElement>) => {
     const f = frame.current;
     const r = box.current?.getBoundingClientRect();
@@ -547,12 +595,22 @@ function Stage({
       {mini ? (
         <figure className="wd-mini">
           <figcaption>配信での姿</figcaption>
-          <div className="wd-mini-box" style={{ width: MINI_W, height: MINI_H }} aria-hidden="true">
-            <span className="wd-mini-plate">{mini.name ?? ""}</span>
-            <div className="wd-mini-char">
-              <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={MINI_H - 18 - MINI_PLATE} mode="alert" />
+          {mini.body ? (
+            <div className="wd-mini-box" style={{ width: MINI_W, height: MINI_H }} aria-hidden="true">
+              <span className="wd-mini-plate">{mini.name ?? ""}</span>
+              <div className="wd-mini-char">
+                <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={MINI_H - 18 - MINI_PLATE} mode="alert" />
+              </div>
             </div>
-          </div>
+          ) : (
+            <p className="wd-mini-box is-note" style={{ width: MINI_W, height: MINI_H }}>
+              <span>
+                {mini.note.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </span>
+            </p>
+          )}
         </figure>
       ) : null}
     </div>

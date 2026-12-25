@@ -1,9 +1,15 @@
 /**
- * **合図の束。** 島の中で起きたことを、起きた瞬間に1か所へ流す。音（`v4/sound/`）は、これを聞いて鳴らす
- * （遊びの側は音を直接鳴らさない。決定の記録 0118）。聞く人がいなくても、出してよい
+ * **島で体や物が動いた瞬間の合図。口はここ1つ。**（決定の記録 0118・VU-71）
+ *
+ * 描き手（`scene.ts`）も、島の中の遊び（`world/`）も、板・会話の部品も、動いた瞬間にここへ1つ出す。音（`v4/sound/`）は聞くだけで、
+ * 出す側は鳴るかどうかを知らない。描き手の外に置くのは、描き手の無い所（板）でもお金の音が鳴るようにするため。
  *
  *     emit({ id: "scent", near: 0.6, pan: -0.4 });
+ *
+ * 見本の口が開いているときだけ、出た合図を `window.__act` に時刻つきで残す（`tools/game/sound/mixdown.mjs` が、鳴らなかった
+ * 合図を数える）。
  */
+import { watched } from "../../local";
 
 /** 足の下の地面 */
 export type Ground = "snow" | "cobble" | "pave" | "asphalt" | "gravel" | "board" | "stairs";
@@ -17,8 +23,8 @@ export type ActId =
   | "scent" | "shopBell" | "door" | "sit" | "plate" | "bite" | "right" | "wrong" | "lampOn" | "crumble"
   /* 気づく・のぞく（体の動きと同じ時に） */
   | "peek"
-  /* 料理: 火が入る・焼ける音・混ぜる・いま・焦げそう（`step` 1〜3）・焦げた・片づいた（`rare`） */
-  | "fire" | "sizzle" | "stir" | "now" | "warn" | "burnt" | "clear"
+  /* 料理: 焼ける音・焦げそう（`step` 1〜3）・焦げた・片づいた（`rare`）。火が入る・混ぜる・できたは `cookStart`・`cookHit`・`cookDone` */
+  | "sizzle" | "warn" | "burnt" | "clear"
   /* 名所写真: 登る・影（`kira`）・輪に入った・狙いを放す・撮れた・星（`n` 個目） */
   | "climb" | "shade" | "aimOn" | "cast" | "snap" | "star";
 
@@ -33,7 +39,7 @@ export type ActEvent = {
   slot?: number;
   n?: number;
   door?: "wood" | "bell" | "shutter" | "bus";
-  /** `press` だけに付ける。押したら採集の体の動きが始まるときの、その動き */
+  /** `press` だけに付ける。押したら採集の体の動きが始まるときの、その動き。採らずに画面が開くとき（ログインなど）は付けない */
   verb?: "shake" | "dig" | "pick";
   /** 近さ（0 遠い・1 目の前） */
   near?: number;
@@ -51,6 +57,11 @@ const ears = new Set<(e: ActEvent) => void>();
 
 /** 合図を出す（聞く側が投げても、遊びは止めない） */
 export function emit(e: ActEvent): void {
+  if (watched()) {
+    const w = window as unknown as { __act?: ActEvent[] };
+    const a = (w.__act ??= []);
+    if (a.length < 5000) a.push({ ...e, at: e.at ?? performance.now() });
+  }
   for (const f of [...ears]) {
     try {
       f(e);

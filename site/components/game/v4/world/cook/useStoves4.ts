@@ -16,7 +16,7 @@
  *   開き直してもらい、**その答えが来るまで、時計も合図も動かさない**（止めずに戻すと、離れていた秒数が丸ごと進み、出ていない
  *   合図まで出て、逃したことになって鍋が焦げる。V-C03-11）
  * - **押した瞬間に、押せたと見せる。** 答えは待たない。断られたら戻す
- * - **押した1回は捨てない**（V-X08-4）。電波が切れて届かなかった「押した」は、押した時刻のまま控え、つながりしだい送り直す。
+ * - **押した1回は捨てない**（V-X08-4）。届かなかった・島の手入れ中・ログインが切れていた（`LATER`）「押した」は、押した時刻のまま控え、つながりしだい送り直す。
  *   サーバーは、遅れて届いても、押した時刻が合図の出ているあいだなら押せたと判定する。そのあいだ鍋は止まって待つ。
  *   ページを開き直しても残し（`LATE`）、次に開いたときに、続きから開き直すより先に送る
  * - 口は1本ずつ順に叩く（合図を出したと届く前に、押したが届かないように）
@@ -24,10 +24,14 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Body4, Res4, View4 } from "../../api4";
-import { chime4, unlockChime4 } from "./chime4";
+import type { Body4, Res4, View4, Why4 } from "../../api4";
+import type { Op4 } from "../../why4";
+import { emit } from "../../act/bus";
+import { chime4, soon4, unlockChime4 } from "./chime4";
 
 export type Grade4 = "hit" | "miss";
+/** 口の判定。`wait` は、合図がもう引っ込んでいて数えなかった（同じ合図が、手前からもう一度出る。逃した扱いにしない） */
+type Judge4 = Grade4 | "wait";
 
 /** 口が返すコンロ1台の1品（`functions/src/game/v4/parts/cook.ts` の `CookPlay4`。種・控え・先の合図の時刻は来ない） */
 export type CookPlay4 = {
@@ -109,6 +113,12 @@ type Local = {
   from?: number;
 };
 
+/**
+ * **待てば通る断り**（届かなかった・島の手入れ中・混んでいる・ログインが切れた）。押した1回も鍋も、その人のせいではないので、
+ * 控えたまま止めて送り直す。前は届かなかったときだけ控え、ほかは控えを捨てて開き直していて、時間どおりに押した鍋がこげた
+ */
+const LATER: ReadonlySet<string> = new Set(["down", "maintenance", "closed", "quota", "signin"]);
+
 /** つながりが切れているあいだ、送り直すまでの間（ms） */
 const LATE_MS = 3000;
 
@@ -141,7 +151,7 @@ const keepLate = (no: number, late: Late | null): void => {
  * コンロを回す。
  * @param c 口のクッキングの欄（開いたときの形。あとは自分の時計で進める）
  * @param act 口を直に呼ぶ（答えは島の画面に映る）
- * @param refuse 断られたとき（理由を1行にして知らせる）
+ * @param refuse 断られたとき（理由と、送った操作。1行にして知らせる）
  * @param onStep 合図が押せた・逃した・取り消した（押した瞬間に `hit` を呼び、断られたら `undo`）
  * @param o `away` 島を離れている（時計を止める）・`may` その台へ `sec` 秒のうちに歩いて着けるか
  * @return いまの段と、毎フレーム読む口・押す・始める・受け取る口
@@ -149,7 +159,7 @@ const keepLate = (no: number, late: Late | null): void => {
 export function useStoves4(
   c: Cook4,
   act: (body: Body4) => Promise<Res4>,
-  refuse: (why: string) => void,
+  refuse: (why: Why4, op: Op4) => void,
   onStep: (no: number, g: Grade4 | "undo") => void,
   o: { away: boolean; may: (no: number, sec: number) => boolean },
 ): {
@@ -163,6 +173,12 @@ export function useStoves4(
   const redraw = () => setTick((x) => x + 1);
   const plays = useRef<Record<number, CookPlay4>>({});
   const local = useRef<Record<number, Local>>({});
+  /** 合図の前ぶれの音の予約（コンロの番号 → 取り消す関数） */
+  const soon = useRef<Record<number, () => void>>({});
+  const hush = (no: number) => {
+    soon.current[no]?.();
+    delete soon.current[no];
+  };
   const away = useRef(false);
   const refuseRef = useRef(refuse);
   refuseRef.current = refuse;
@@ -193,6 +209,7 @@ export function useStoves4(
   /* 時計をいまの所で止める（動かすのは、サーバーの答えを受けた `adopt` だけ） */
   const freeze = (no: number) => {
     const l = local.current[no];
+    hush(no);
     if (!l) return;
     l.base = clockOf(no);
     l.pending = true;
@@ -210,6 +227,7 @@ export function useStoves4(
   };
 
   const adopt = (no: number, p: CookPlay4 | null) => {
+    hush(no);
     if (!p) {
       delete plays.current[no];
       delete local.current[no];
@@ -217,6 +235,7 @@ export function useStoves4(
       plays.current[no] = p;
       local.current[no] = { base: p.clock, t0: performance.now(), shown: -1, pending: false, ready: !p.next && p.done, late: null, lost: false, held: false };
       if (away.current) freeze(no);
+      else if (p.next && !p.failed) soon.current[no] = soon4(no, p.next.at - p.clock);
     }
     redraw();
   };
@@ -230,7 +249,7 @@ export function useStoves4(
       if (!r.ok) {
         if (r.why === "no-play") return adopt(no, null);
         /* 届かなかった・断られた。止めたまま、間を置いて開き直す（同じ断りを何度も知らせない） */
-        if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why);
+        if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why, "cook.start");
         return hold(no, "resume");
       }
       const p = (r.got as { cook?: { play: CookPlay4 } } | undefined)?.cook?.play;
@@ -246,7 +265,7 @@ export function useStoves4(
       const l = local.current[no];
       if (!l) return;
       freeze(no);
-      /* 答えが来るまで控えておく。画面を離れて戻っても、開き直しより先に、これを送る */
+      /* 答えが来るまで控えておく。画面を離れて戻っても、開き直し（出ていた合図は引っ込む）より先に、これを送る */
       l.late = { i, t };
       if (t !== null) keepLate(no, { id: plays.current[no].id, i, t });
       redraw();
@@ -257,18 +276,22 @@ export function useStoves4(
       if (!r.ok && r.why === "bad-request" && t !== null && (await call({ type: "cook.show", stove: no, i })).ok) r = await send();
       sending.current.delete(no);
       if (!r.ok) {
-        if (r.why === "down") return hold(no, { i, t });
+        if (LATER.has(r.why)) {
+          if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why, "cook.step");
+          return hold(no, { i, t });
+        }
         keepLate(no, null);
         if (t !== null) stepRef.current(no, "undo");
-        refuseRef.current(r.why);
+        refuseRef.current(r.why, "cook.step");
         await resume(no);
         return;
       }
       keepLate(no, null);
-      const got = (r.got as { cook?: { step: { judge: Grade4 }; already: boolean; play: CookPlay4 } } | undefined)?.cook;
+      const got = (r.got as { cook?: { step: { judge: Judge4 }; already: boolean; play: CookPlay4 } } | undefined)?.cook;
       if (!got) return void (await resume(no));
       adopt(no, got.play);
       /* 押せたは、押した瞬間に知らせてある（`tap`）。ここで知らせるのは、逃したと、押したのに逃した扱いだけ */
+      if (got.step.judge === "wait" && t !== null) stepRef.current(no, "undo");
       if (got.step.judge === "miss") {
         if (t !== null) stepRef.current(no, "undo");
         /* 焦げたのを見届けていた（猶予が過ぎて、こちらから送った）なら、口が先に数え終えていても知らせる */
@@ -299,11 +322,12 @@ export function useStoves4(
       if (!r.ok) {
         /* 出したと届いていない合図は、サーバーでは出ていない。開き直せば、同じ合図が手前から出る。押したあとなら、押した控えが先 */
         const l = local.current[no];
-        if (r.why === "down") {
+        if (LATER.has(r.why)) {
+          if (r.why !== "down" && l && !l.lost) refuseRef.current(r.why, "cook.show");
           if (l && !(l.late && l.late !== "resume")) hold(no, "resume");
           return;
         }
-        refuseRef.current(r.why);
+        /* 早すぎた・もう引っ込んでいた。人は何も押していないので、断りは出さずに開き直す */
         await resume(no);
       }
     },
@@ -311,7 +335,7 @@ export function useStoves4(
   );
 
   /* 開いたとき: 作りかけのコンロを、いったん口の形で並べてから、続きから開き直す。前に押したまま届いていない1回があれば、
-     それを先に送る（押したことが先に伝わり、同じ合図をもう一度待たせない） */
+     それを先に送る（開き直しが先だと、合図が引っ込んで、押したのにもう1度押すことになる） */
   useEffect(() => {
     for (const x of c.row) if (x.play) adopt(x.stove, x.play);
     for (const x of c.row) {
@@ -352,6 +376,7 @@ export function useStoves4(
             l.base = Math.min(t, nx.at - EVE_MS);
             l.t0 = performance.now();
             if (!l.held) {
+              hush(no);
               l.held = true;
               redraw();
             }
@@ -363,7 +388,7 @@ export function useStoves4(
             if (l.shown !== nx.i && t >= nx.at) {
               l.shown = nx.i;
               redraw();
-              chime4();
+              chime4(no);
               void show(no, nx.i);
             } else if (l.shown === nx.i && !p.calm && t > nx.at + p.grace) {
               void step(no, nx.i, null);
@@ -420,7 +445,7 @@ export function useStoves4(
     unlockChime4();
     const r = await call({ type: "cook.start", stove: no, recipe });
     if (!r.ok) {
-      refuseRef.current(r.why);
+      refuseRef.current(r.why, "cook.start");
       return false;
     }
     const p = (r.got as { cook?: { play: CookPlay4 } } | undefined)?.cook?.play;
@@ -434,6 +459,8 @@ export function useStoves4(
     const p = plays.current[no];
     const l = local.current[no];
     if (!p?.next || !l || l.pending || l.shown !== p.next.i) return false;
+    unlockChime4();
+    emit({ id: "cookHit", slot: no });
     stepRef.current(no, "hit");
     void step(no, p.next.i, Math.max(p.next.at, Math.round(clockOf(no))));
     return true;
@@ -443,7 +470,7 @@ export function useStoves4(
   const collect = async (no: number): Promise<Cooked4 | null> => {
     const r = await call({ type: "cook.end", stove: no });
     if (!r.ok) {
-      refuseRef.current(r.why);
+      refuseRef.current(r.why, "cook.end");
       await resume(no);
       return null;
     }

@@ -758,10 +758,14 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   const after = book({...bought, story: {done: {}, ...bought.story, items: [...(bought.story?.items ?? []), `recipe:${one}`]}});
   need(n(after, "bought") === 1 && n(after, "shop") === n(book(bought), "shop") - 1, `買ったレシピの開き方: とちゅう ${n(after, "bought")}・買える ${n(after, "shop")}`);
   /* どの部の影絵にも、手に入れ方を付ける（料理だけに付けていたので、ほかの図鑑は「？？？」が並ぶだけだった） */
-  const WAYS = {dine: ["eat", "story", "bought", "shop", "later"], sight: ["shot"], trip: ["trip", "rare"], pet: ["adopt"]};
+  const WAYS = {dine: ["story", "bought", "shop", "later"], sight: ["shot", "veil", "build", "grow"], trip: ["trip", "rare", "goal", "bought", "story", "wait", "far"], pet: ["adopt"]};
   const parts = view(env, s).book.parts;
+  /* 見本の人は全部の料理を受け取っている。受け取って、まだ食べていない料理は影絵にせず、名前を返す（VU-94）。影絵は、はじめたばかりの人で見る */
+  const mine = parts.find((p) => p.id === "dine").items.filter((x) => x.at === null);
+  need(mine.length > 0 && mine.every((x) => x.own && x.key && x.name && !x.how), `受け取った料理が影絵のまま（${JSON.stringify(mine.find((x) => !x.own))}）`);
+  const none = view(env, {...s, story: env.en.fresh4(ME, T0, ISL).story}).book.parts;
   for (const [id, ways] of Object.entries(WAYS)) {
-    const part = parts.find((p) => p.id === id);
+    const part = (id === "dine" ? none : parts).find((p) => p.id === id);
     need(!!part, `図鑑の部 ${id} が無い`);
     const dark = part.items.flatMap((x) => (id === "trip" ? x.items : [x])).filter((x) => x.at === null);
     need(dark.length > 0 && dark.every((x) => ways.includes(x.how)), `${id} の影絵に、手に入れ方が無い（${JSON.stringify(dark.find((x) => !ways.includes(x.how)))}）`);
@@ -1033,7 +1037,7 @@ const breaks = {
     patches: B("game/v4/bookview", "if (it.at === null)\n        it.how = how;", "if (false)\n        it.how = how;"),
     red: ["BK-8"]},
   "bk-dine": {why: "棚に並んでいない外食の料理も「レシピ屋で買える」と言う（直す前）",
-    patches: B("game/v4/bookview", "\"eat\" : HOW_OF4[where];", "\"eat\" : where === \"chapter\" ? \"story\" : \"shop\";"),
+    patches: B("game/v4/bookview", "withHow(it, HOW_OF4[where])", "withHow(it, where === \"chapter\" ? \"story\" : \"shop\")"),
     red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",

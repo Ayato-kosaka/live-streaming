@@ -117,7 +117,7 @@ see = [
     {"key": "fatnas", "town": "siwa", "name": "ファトナス島（ファンタジー島）", "local": loc("جزيرة فطناس", "Fatnas Island", "arwp"),
      "rank": 1, "what": t("町の西6kmにあり、シワ湖が土でうまり、岸とつながった島。温泉が湧き、緑のなかのカフェで紅茶を飲みながら、湖に沈む夕日を見られる。", "wv"),
      "went": False, **at("fatnas"),
-     "info": [{"label": "行きかた", "text": "町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約740〜1,190円。待ち時間こみ）", "src": s("wild")},
+     "info": [{"label": "行きかた", "text": "町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,200円。待ち時間こみ）", "src": s("wild")},
               {"label": "島のカフェ", "text": "シワの紅茶と生ジュースを出す", "src": s("wild")},
               {"label": "注意", "text": "虫が多い。虫よけを持って行く", "src": s("wv")}],
      "maps": maps("Fatnas Island"), "links": {"todo": ["fatnas"]},
@@ -219,7 +219,7 @@ todos = [
     todo("fatnas", "湖に沈む夕日を見たい！", "ヤシの木のカフェで紅茶を飲みながら", {
         "what": [t("ファトナス島（ファンタジー島）のカフェで、シワ湖に沈む夕日を見る。", "wv", "wild")],
         "why": [t("シワ湖が土でうまり、岸とつながった島。温泉が湧き、緑のなかのカフェで紅茶を飲める。", "wv")],
-        "how": [t("町の西6km。町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,190円。待ち時間こみ）。", "wv", "wild")],
+        "how": [t("町の西6km。町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,200円。待ち時間こみ）。", "wv", "wild")],
         "tips": [t("虫が多いので、虫よけを持って行く。", "wv"),
                  t("島のカフェは、シワの紅茶と生ジュースを出す。", "wild")],
     }, link_see=["fatnas", "lake"], link_eat=["siwatea", "juice"], ph="do"),
@@ -418,7 +418,7 @@ basics = {
         {"key": "transit", "title": "町のなかの動きかた", "points": [
             t("町はせまく、見どころの多くは歩き・自転車・トゥクトゥクで行ける。", "wild"),
             t("自転車は1日60〜100ポンド（約180〜300円）。宿か近くの店で借りる。", "wild"),
-            t("トゥクトゥクは1台の値段で、塩湖やファトナス島への往復が250〜400ポンド（約750〜1,190円。待ち時間こみ）。乗る前に値段を決めておく。", "wild"),
+            t("トゥクトゥクは1台の値段で、塩湖やファトナス島への往復が250〜400ポンド（約750〜1,200円。待ち時間こみ）。乗る前に値段を決めておく。", "wild"),
             t("砂漠に入るには警察の許可が要る。町から車で10分ほどで砂漠に入り、入口で砂漠専門の運転手に代わる。自分の四輪駆動で入るのは、すすめられていない。", "arukikata", "swfaq"),
             t("四輪駆動の車は1日5,000ポンド（約14,900円）で、シワの町・マラキ・アブ・シュルーフのあたりまで行ける。シワの人の案内は1日1,500ポンド（約4,470円）。", "swprices")]},
         {"key": "pay", "title": "お金のこと", "points": [
@@ -450,10 +450,10 @@ basics = {
     ],
     "budget": {"days": [], "extras": [
         {"label": "自転車を借りる（1日）", "local": "60〜100", "yen": "180〜300", "src": s("wild")},
-        {"label": "トゥクトゥクの往復（塩湖・ファトナス島）", "local": "250〜400", "yen": "750〜1,190", "src": s("wild")},
+        {"label": "トゥクトゥクの往復（塩湖・ファトナス島）", "local": "250〜400", "yen": "750〜1,200", "src": s("wild")},
         {"label": "アモン神殿・死者の山の入場（外国人の大人）", "local": "120", "yen": "360", "src": s("mota")},
         {"label": "コシャリなどの食事", "local": "50〜90", "yen": "150〜270", "src": s("wild")},
-        {"label": "レストランの夕食", "local": "250〜400", "yen": "750〜1,190", "src": s("wild")},
+        {"label": "レストランの夕食", "local": "250〜400", "yen": "750〜1,200", "src": s("wild")},
         {"label": "安宿の1泊", "local": "600〜900", "yen": "1,790〜2,680", "src": s("wild")},
         {"label": "砂漠の泊まりのツアー（1〜2人で、1人あたり）", "local": "4,500", "yen": "13,400", "src": s("swprices")}]},
     "packing": [
@@ -556,22 +556,21 @@ CLEO = [f"{BUS}@2340#place", f"{SL}@905#place", f"{HEAT}@2500#fact"]
 ORACLE = [f"{SL}@965#place", f"{SL}@1140#fact"]
 FATNAS = [f"{NEXT}@390#place", f"{SUN}@1630#move", f"{SUN}@1935#fact", f"{SUN}@1690#quote"]
 STARS = [f"{NEXT}@700#fact", f"{NEXT}@760#quote"]
-DATES = [f"{DATE}@95#food", f"{NEXT}@555#price", f"{NEXT}@580#price", f"{NEXT}@1280#caution"]
 OLIVES = [f"{NEXT}@640#price", f"{NEXT}@650#caution", f"{NEXT}@840#food", f"{NEXT}@1180#fact"]
 
 went(see, "saltpools", LAKE, f"{SW}@455#quote")
 went(see, "aghurmi", ORACLE, f"{SL}@965#place")
 went(see, "cleopatra", CLEO, f"{BUS}@2340#place")
-went(see, "fatnas", FATNAS[:3], f"{NEXT}@390#place")
+went(see, "fatnas", FATNAS[:3], f"{SUN}@1935#fact")
 
 went(todos, "saltpool", LAKE, f"{SW}@455#quote")
 went(todos, "oracle", ORACLE, f"{SL}@965#place")
 went(todos, "cleopatra", CLEO, f"{BUS}@2340#place")
 went(todos, "fatnas", FATNAS, f"{SUN}@1690#quote")
 went(todos, "camp", STARS, f"{NEXT}@700#fact")
-went(todos, "dates", DATES, f"{DATE}@95#food")
+went(todos, "dates", [f"{DATE}@95#food"], f"{DATE}@95#food")
 
-went(eat_items, "dates", DATES, f"{DATE}@95#food")
+went(eat_items, "dates", [f"{DATE}@95#food"], f"{DATE}@95#food")
 went(eat_items, "olives", OLIVES, f"{NEXT}@840#food")
 went(eat_items, "juice", [f"{FOOD}@1490#food", f"{SUN}@1805#food", f"{SUN}@1930#food"], f"{SUN}@1805#food")
 went(eat_items, "feteer", [f"{DATE}@1410#food"], f"{DATE}@1410#food")
@@ -661,9 +660,9 @@ compose = {
         "todo/fatnas": {"story": {"text": "夕日の席は、水辺に決めました。川は少し臭かったけれど、この場所がとても気に入りました。",
                                   "facts": [f"{SUN}@1630#move", f"{SUN}@1935#fact"]}},
         "todo/camp": {"story": {"text": "砂漠の星は見えましたが、思っていた教科書のような星空ではなく、月が明るかったです。", "facts": [f"{NEXT}@700#fact"]}},
-        "todo/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。店先のデーツは、全部ゴリゴリ洗ってから食べました。",
+        "todo/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。5月11日に店先で買ったデーツは、全部ゴリゴリ洗ってから食べました。",
                                  "facts": [f"{DATE}@95#food", f"{NEXT}@1280#caution"]}},
-        "eat/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。1kgで75円ほど、500gなら50円ほどでした。",
+        "eat/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。5月11日に買ったデーツは、1kgで75円ほど、500gなら50円ほどでした。",
                                 "facts": [f"{DATE}@95#food", f"{NEXT}@555#price", f"{NEXT}@580#price"]}},
         "eat/olives": {"story": {"text": "瓶入りのオリーブは、あまり美味しくなくて、トルコのほうが美味しいと感じました。蓋が壊れていて、傾けると中の液体が全部出てきます。",
                                  "facts": [f"{NEXT}@840#food", f"{NEXT}@650#caution"]}},

@@ -89,25 +89,17 @@ button[data-sending="over"]::after {
 .gi-play:has(> .play-auto) > .play-side { margin-right: 60px; }
 .gi-play:has(> .play-side) > .play-auto.is-up { width: 52px; padding: 0; }
 .gi-play:has(> .play-side) > .play-auto.is-up > span { display: none; }
-@media (min-width: 640px) { .play-side { --side4: 86px; right: 16px; } }
-@media (min-width: 1024px) { .play-side { --side4: 18px; right: 20px; } }
+@media (min-width: 640px) { .play-side { --side4: calc(86px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); } }
+@media (min-width: 1024px) { .play-side { --side4: calc(18px + env(safe-area-inset-bottom)); right: calc(20px + env(safe-area-inset-right)); } }
 @media (prefers-reduced-motion: reduce) { .play-side { animation: none; } }
 .gi-frame:is([data-talk], [data-view="far"]) .play-side { visibility: hidden; }
 
-/* 画面の上の1行。押す所をふさがない（置き場は、いま見えているもので決める。`sending4.tsx` の `at`） */
-.sd4 {
-  position: fixed;
-  inset: calc(8px + env(safe-area-inset-top)) 0 auto;
-  z-index: 2147483040;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
+/* 電波の1行（置き場は `line4.css`） */
+.sd4 { display: flex; justify-content: center; max-width: 100%; }
 .sd4 p {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: calc(100% - 24px);
   min-height: 44px;
   margin: 0;
   padding: 0 18px 0 14px;
@@ -130,19 +122,9 @@ button[data-sending="over"]::after {
   animation: sd4-turn 0.9s linear infinite;
 }
 .sd4 p[data-off] { padding: 0 18px; }
-/* 島の上: 物語の帯・メニュー・スタミナの段の下 */
-.sd4[data-at="isle"] { inset-block-start: calc(174px + env(safe-area-inset-top)); }
-/* 広い画面は、スタミナが左に寄っていて、まん中が帯のすぐ下から空いている */
-@media (min-width: 768px) { .sd4[data-at="isle"] { inset-block-start: calc(96px + env(safe-area-inset-top)); } }
-/* 全画面の板: 見出しの行（64px）の下 */
-.sd4[data-at="full"] { inset-block-start: calc(68px + env(safe-area-inset-top)); }
-/* 会話・思い出の板は下から上がる。帯は消えているので、いちばん上 */
-body:has(.st4-isle, .gt) .sd4[data-at="isle"] { inset-block-start: calc(8px + env(safe-area-inset-top)); }
 @keyframes sd4-in { from { opacity: 0; transform: translateY(-10px); } }
 @keyframes sd4-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   button[data-sending]::after, .sd4 p { animation: none; }
   .sd4 i, .play-act-wait { animation-duration: 2.4s; }
 }
-/* 島をながめているあいだ（表紙の形）は、入口の名札に重なるので出さない。島へ戻れば出る */
-body:has(.gi-frame[data-view="far"]) .sd4 { visibility: hidden; }

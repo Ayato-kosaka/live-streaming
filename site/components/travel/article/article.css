@@ -37,6 +37,8 @@
   font-weight: 900;
 }
 
+.ta-h1-when { display: inline-block; }
+
 .ta-h1-sub {
   display: block;
   margin-top: 4px;
@@ -461,6 +463,18 @@
 .ta-ext-src { position: relative; display: inline-block; }
 .ta-ext a { color: var(--ink); font-weight: 700; }
 .ta-ext a::after { content: ""; position: absolute; inset: min(0px, calc((100% - 50px) / 2)) -4px; }
+
+/* ---- 行く前に（料金・時間・行き方。旅の記録より先に答える枠） ---------------- */
+
+.ta-before { margin: 0 0 var(--sp-4); }
+.ta-before-h { margin: 0 0 var(--sp-2); font-size: 18px; font-weight: 900; line-height: 1.5; color: var(--ink); }
+.ta-before .ta-pairs { margin-bottom: var(--sp-2); }
+.ta-before-src { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.75; color: var(--ink); }
+/* 1件の当たりは、その行ぜんぶ（下の `.ta-sources` と同じ形）。前はリンクに上下 9px で 41px しか無く、
+   指の下限 48px を割っていた。1行 23px に上下 13px で 48px */
+.ta-before-src li { position: relative; padding: 13px 0; overflow-wrap: anywhere; }
+.ta-before-src a { color: var(--ink); font-weight: 700; }
+.ta-before-src a::after { content: ""; position: absolute; inset: 0; }
 
 /* ---- 配信・次に読む・書き手・出どころ --------------------------------------- */
 

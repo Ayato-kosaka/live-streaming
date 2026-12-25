@@ -105,6 +105,10 @@ const TS_SRC = Object.fromEntries(Object.entries(TS).map(([k, p]) => [k, readFil
 const BREAKS = [
   /* よける点を返さない（体1つ分の内でも、そのまま重なって立つ） */
   ["touch", "body", "layout.ts", "  if (footDist(fx, fy, mx, my) >= BODY_GAP) return null;\n  const d = BODY_GAP + 4;", "  return null;\n  const d = BODY_GAP + 4;"],
+  /* 決めるボタンの的の住人が、話しかけられる前に歩いて行く（記録 #432） */
+  ["folkleaves", "body", "scene", "if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {", "if (false) {"],
+  /* 的になっても、残る秒を数え始めない */
+  ["nostay", "body", "scene", "folkStay = f ? FOLK_STAY : 0;", "folkStay = 0;"],
   /* 話し始めに、よけない */
   ["talkstay", "body", "scene", "const aside = f.keeper ? null : asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));", "const aside = null;"],
   /* 話し始めによける先に、車道を選ぶ */
@@ -120,7 +124,7 @@ const BREAKS = [
   /* 広場の南西の角の菜園を、乗り場の屋根の後ろ（前の位置）に戻す */
   ["p17", "gather", "v4/island4.ts", 'g("pick", 17, "garden", "tomato", [3200, 1990]),', 'g("pick", 17, "garden", "tomato", [3200, 2075]),'],
   /* 路地の菜園を、街の入口の家（住んでる人の家）の後ろ（前の位置）に戻す */
-  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2730, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
+  ["p2", "gather", "v4/island4.ts", 'g("pick", 2, "garden", "tomato", [2682, 1491]),', 'g("pick", 2, "garden", "tomato", onLane(LANE1, 2900, 30)),'],
   /* 畑を、名所の区画（像の橋）の後ろ（前の位置）に戻す（建った日に隠れる。既知の残りを増やす） */
   ["s5", "gather", "v4/island4.ts", 'g("shake", 5, "field", "carrot", [1160, 2340]),', 'g("shake", 5, "field", "carrot", [1222, 2499]),'],
   /* 同じ菜園を、乗り場の屋根のすぐ上（隠れはしないが、屋根に乗って見える。1回目の直しの位置）に戻す */
@@ -134,7 +138,11 @@ const BREAKS = [
   /* 写しを重ねない（隠れた主人公が見えない） */
   ["noxray", "xray", "scene", "      stepXray(dt);\n", "\n"],
   /* 手前の物を半透明にする前のやり方に戻す */
-  ["fade", "xray", "scene", "  const XRAY_A = 0.82;\n", "  const XRAY_A = 0.82;\n  const SEE_A = 0.45;\n"],
+  ["thick", "xray", "scene", "const XRAY_A = 0.34;", "const XRAY_A = 0.82;"],
+  ["norim", "xray", "scene", "rimOf(fig.texture,", "null && rimOf(fig.texture_,"],
+  /* 絵の矩形だけで「隠れた」とする */
+  ["boxhide", "xray", "scene", "if (cover ? cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)] : u > 0.14 && u < 0.86 && v > 0.1) under.add(i);", "under.add(i);"],
+  ["fade", "xray", "scene", "  const XRAY_A = 0.34;\n", "  const XRAY_A = 0.34;\n  const SEE_A = 0.45;\n"],
   /* 塊の中でも折る */
   ["nowrap", "wrap", "css", ".gt-ph { white-space: nowrap; }", ".gt-ph { }"],
   /* ひらがなの語（助詞・送りがな・語尾）を前の塊に付けない */
@@ -142,7 +150,7 @@ const BREAKS = [
   /* 住人の言葉の頭のあいさつを外さない */
   ["hello", "greet", "talk.ts", ".map(timeless).filter(sayable);", ".filter(sayable);"],
   /* 夜の「おやすみなさい」を残す */
-  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "").trim();', 'return t.replace(HELLO_AT, "").trim();'],
+  ["night", "greet", "talk.ts", 'return t.replace(HELLO_AT, "").replace(NIGHT_END, "$1").trim();', 'return t.replace(HELLO_AT, "").trim();'],
   /* 撮影の道具が、住人を配信者の絵で写す */
   ["ayato", "stand", "tour", "await offline(ctx, { stand: true });", "await offline(ctx);"],
   /* たかしを、大通りの車道の上（前の位置。中心線から 7）に戻す */
@@ -158,6 +166,7 @@ const BREAKS = [
   /* 描き手が枠の余白を使わない（どのふちからも 34） */
   ["arrowscene", "arrow", "scene", "const fits = v.w * lastS - ins[1] - ins[3] > 80 && v.h * lastS - ins[0] - ins[2] > 80;", "const fits = false;"],
   /* 縦の配信の枠を横（16:9）に戻す（左右の黒い帯が見える） */
+  ["memend", "memtall", "memCss", "@media (max-height: 760px) and (max-width: 639.98px) {", "@media (max-height: 1px) {"],
   ["memwide", "memtall", "memCss", ".st4-mem-frame[data-tall] {\n  justify-self: center;\n  width: auto;\n  height: min(46svh, 380px);\n  max-width: 100%;\n  aspect-ratio: 9 / 16;", ".st4-mem-frame[data-tall] {\n  justify-self: center;\n  width: auto;\n  height: min(46svh, 380px);\n  max-width: 100%;\n  aspect-ratio: 16 / 9;"],
   /* 縦の配信かを見ない（いつも横の枠） */
   ["memprobe", "memtall", "memCard", "if (pillarboxed(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)) setTall(true);", ""],
@@ -194,7 +203,7 @@ const BREAKS = [
   /* 乗り場の建物の絵を、読んでいない絵に差し替える */
   ["termpic", "terminal", "artJson", '"src": "/game/facility/bus-terminal.webp"', '"src": "/game/md/facility/bus-terminal.webp"'],
   /* 遠景の写しを、バスの入った前の絵から焼いたものに戻す */
-  ["termlo", "terminal", "artJson", '"of": "781f07b40891"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
+  ["termlo", "terminal", "artJson", '"of": "59fa5fd35414"\n  },\n  "md"', '"of": "5170bbe8e863"\n  },\n  "md"'],
   /* 乗り場の前のバスを、前の鍵（絵の表に無く、描かれない）に戻す */
   ["coachkey", "coach", "v4/island4.ts", 'prop("terminal", "errand-coach-v4", COACH[0], COACH[1])', 'prop("terminal", "errand-coach", COACH[0], COACH[1])'],
   /* バスを小さくする（主人公の頭が窓の段の上に出る） */
@@ -313,7 +322,7 @@ const READ4 = {
   "eatery-bazaar": { sha: "0b8d62636c0b", eave: 0.6 },
   "eatery-newtown": { sha: "eaec25b5c0a0", door: false },
   "eatery-oldtown": { sha: "3c6bfb4f5dd9", door: false },
-  "bus-terminal": { sha: "9474c81df0e7", bus: false },
+  "bus-terminal": { sha: "3e1e67a38fdf", bus: false },
   "errand-coach-v4": { sha: "082276cb577f", window: [0.43, 0.72] },
   "tirana-block": { sha: "71d13f237565" },
   "cafe-block": { sha: "312f0f3e6a16" },
@@ -369,6 +378,8 @@ function check(src, M) {
     if (!step.includes("const a = asideOf(f.x, f.y, me.x, me.y, (x, y) => clearOf(x, y, 8) && !onCarriage(def, x, y));")) return "立ち止まっている的の住人が、主人公の内に居ても、よけない";
     if (!step.includes("const room = footDist(nx, ny, me.x, me.y) >= BODY_GAP")) return "的の住人が、主人公の体1つ分の内を行き先に選ぶ";
     if (!step.includes("if (free && !f.keeper && !me.walking && footDist(f.tx, f.ty, me.x, me.y) < BODY_GAP) {")) return "的の住人が、歩いて主人公の体1つ分の内へ入る";
+    if (!step.includes("if (f === folkNear && !f.keeper && !talkF && folkStay > 0) {") || !scene.includes("folkStay = f ? FOLK_STAY : 0;")) return "的の住人が、話しかけられる前に歩いて行く（「話す」が消える。記録 #432）";
+    if (Number(/const FOLK_STAY = (\d+);/.exec(scene)?.[1] ?? 0) < 10) return "的の住人が残る長さが、読んで押すには短い（10 秒未満）";
     return true;
   })();
 
@@ -485,6 +496,9 @@ function check(src, M) {
     if (!scene.includes("world.addChildAt(xray, world.getChildIndex(over));")) return "主人公の写しが、物より上・印より下に置かれない";
     const x = body(scene, "function stepXray(");
     if (!x.includes("xray.position.copyFrom(avatar.position);") || !x.includes("xbody.rotation = body.rotation;")) return "主人公の写しが本体と重ならない";
+    if (!(Number(/const XRAY_A = ([\d.]+);/.exec(scene)?.[1]) <= 0.5)) return "写しが濃く、建物の壁の表に貼り付いて見える（奥に居ると分かる薄さは 0.5 まで）";
+    if (!body(scene, "function hiddenBehind(").includes("cover[Math.floor(v * COVER_N) * COVER_N + Math.floor(u * COVER_N)]")) return "絵の透けた角に掛かっただけで、見えている主人公に輪郭が付く（濃い所で見ていない）";
+    if (!x.includes("rimOf(fig.texture,")) return "薄い写しだけで輪郭が無く、屋根や葉の模様に溶ける";
     return true;
   })();
 
@@ -673,6 +687,9 @@ function check(src, M) {
     if (!/\.st4-mem-frame\[data-tall\] \.st4-mem-photo\.is-thumb \{ object-fit: cover;/.test(css)) return "縦の配信の画を切って敷かない（帯が残る）";
     const keep = frame / (4 / 3);
     if (!(0.5 - keep / 2 >= 0.285 && 0.5 + keep / 2 <= 0.715)) return `縦の枠に残る画の横 ${(keep * 100).toFixed(1)}% が、縦の画の幅（29〜71%）を越えて帯が入る`;
+    /* 背の低い縦の電話（390×664）で、「とじる」が板の下に隠れない */
+    const low = css.slice(css.indexOf("@media (max-height: 760px) and (max-width: 639.98px) {"));
+    if (!/^@media[^{]*\{[\s\S]*?\.st4-memwrap > \.st4-end \{ position: sticky; bottom: -16px;/.test(low)) return "背の低い縦の電話で、縦の配信の思い出の「とじる」が、送らないと見えない";
     return true;
   })();
 
@@ -737,7 +754,7 @@ function check(src, M) {
       isle.includes("face: (npc) => {\n      talkTo.current = npc;\n      scene.current?.talk(npc);") &&
       isle.includes('if (m === "near" && talkTo.current) scene.current?.talk(talkTo.current);');
     const midCam = scene.includes("const gx = talkF ? (me.x + talkF.x) / 2 : me.x;") && scene.includes("const gy = talkF ? (me.y + talkF.y) / 2 : me.y;");
-    const talkFoot = scene.includes("return talkF ? FOOT_TALK : FOOT;");
+    const talkFoot = scene.includes("return talkF ? (vh() < LOW_H ? FOOT_TALK_LOW : FOOT_TALK) : FOOT;");
     const framed = passes && wired && midCam && talkFoot;
     const s = L.sNear(W, H);
     const viewH = H / s;

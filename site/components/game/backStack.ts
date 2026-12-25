@@ -20,12 +20,18 @@
  * 出る直前に、いまの履歴の段（近景）へ扉の id を書く（`markDoor`）。端末の戻るでその段へ帰ってきたら、島の枠が
  * `doorBack` で読み、表紙を経ずに扉の前から歩く画面を起こす。段の数え方（上の2段の決まり）は変えない。
  * 履歴の状態が読めない端末のために、同じものを sessionStorage にも控える（同じ道・同じ深さのときだけ使う）。
+ *
+ * **ページの中の「島にもどる」で帰る**: 扉から出た人が、ページの看板の島の印や足もとの「島にもどる」で表紙の道を開いたときも、
+ * 扉の前から歩かせる（`doorHome`）。こちらは新しい段なので、履歴でなく控えだけで見分ける。
  */
 const KEY = "gameOverlay";
 /** 扉の id を書く鍵（履歴の状態と sessionStorage で同じ） */
 const DOOR = "gameDoor";
 /** sessionStorage の控えを信じる長さ（ページで遊んで戻るまで） */
 const DOOR_TTL = 2 * 60 * 60 * 1000;
+
+/** このページを開いてから、扉を通って出たか（ページを読み直さずに移った人は、これで分かる） */
+let went = false;
 
 /** 閉じるのを断る（送っている途中で、閉じると続きが消える）なら `false` を返す。段はそのまま残る */
 type OnPop = () => void | false;
@@ -185,6 +191,7 @@ export function backLayers(): string[] {
 export function markDoor(spot: string): void {
   const d = depth();
   if (d < 1) return;
+  went = true;
   window.history.replaceState({ ...(window.history.state ?? {}), [DOOR]: spot }, "");
   try {
     window.sessionStorage?.setItem(DOOR, JSON.stringify({ path: window.location.pathname, depth: d, spot, t: Date.now() }));
@@ -214,4 +221,35 @@ export function doorBack(): string | null {
     /* 読めなければ、扉の前には戻さない（表紙から） */
   }
   return null;
+}
+
+/**
+ * 扉から出たあと、サイトの中のリンク（看板の島の印・「島にもどる」）で同じ道を新しく開いたなら、その扉の id。
+ * 前は端末の「戻る」だけが扉の前へ帰れて、ページの「島にもどる」を押した人は表紙に着き、歩き直すと最初の広場からだった。
+ * 道を打って開いた・読み直した・よそのサイトから来た人には返さない（いままでどおり表紙から）。控えは1回だけ使う
+ */
+export function doorHome(): string | null {
+  if (depth() > 0) return null;
+  const same = went || linkedHere();
+  went = false;
+  try {
+    const raw = window.sessionStorage?.getItem(DOOR);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(DOOR);
+    const m = JSON.parse(raw) as { path?: string; spot?: string; t?: number };
+    return same && m.path === window.location.pathname && typeof m.spot === "string" && Date.now() - (m.t ?? 0) < DOOR_TTL ? m.spot : null;
+  } catch {
+    return null;
+  }
+}
+
+/** このページを、サイトの中のリンクから開いたか（読み直しと、戻る・進むは数えない） */
+function linkedHere(): boolean {
+  const nav = window.performance?.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (nav?.type !== "navigate") return false;
+  try {
+    return new URL(window.document.referrer).origin === window.location.origin;
+  } catch {
+    return false;
+  }
 }

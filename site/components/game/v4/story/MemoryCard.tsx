@@ -22,9 +22,8 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { memoryArts, memoryThumb, pillarboxed, THUMB_MIN_W } from "./memoryArt";
 import { Say } from "./Talk";
-import { useReading4 } from "../ui/layer4";
-import { Ph4 } from "../ui/phrase4";
 import { useTapGuard } from "./tapGuard";
+import { Ph4 } from "../ui/phrase4";
 import { dateLabel, MEMORY_PHOTO, memoryHref, timeLabel, type Memory } from "./script";
 import "./memory4.css";
 
@@ -36,8 +35,6 @@ type Props = {
 
 export default function MemoryCard({ m, busy, onDone }: Props) {
   const [play, setPlay] = useState(false);
-  /* 開いているあいだ、行動の知らせ（コイン・経験値）は待つ（題と一言の真上に重なって読めなかった） */
-  useReading4();
   /* 前の板のボタンを続けて押していた指で、見る前に閉じない（`Moment4.tsx` と同じ） */
   const tap = useTapGuard();
   /* いま試している画（読めなければ次へ。最後の題の絵は読み込みが無い） */

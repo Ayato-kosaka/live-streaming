@@ -39,7 +39,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -151,7 +151,8 @@ export const STATES = [
         petState: Object.fromEntries(Object.entries(d.petState ?? {}).map(([k, v]) => [k, { ...v, full: 45, fullAt: now }])),
       };
     },
-    seed: (db, now) => STATES.find((s) => s.id === "rich").seed(db, now),
+    /* 建った名所2つに、いま建てている名所を足す（島クエストの図に、並んで進む名所と、それぞれに合う料理・街が写る） */
+    works: 2,
   },
 ];
 
@@ -181,8 +182,8 @@ export const FIGS = [
    * 戸口（島の定義の遊び場 `seedShed`）の前へ降ろし、決めるボタン「ショート編集所に入る」で入る
    */
   { id: "studio", device: "phone", state: "life", do: [["near", "seedShed"], ["wait", 1500], ["press", "ショート編集所"], ["wait", 2500], ["click", ".er4-media .er4-cell button"], ["wait", 700], ["shot"]] },
-  /* 島クエスト: クッキングの画面の島クエストの札 */
-  { id: "coop", device: "phone", state: "life", do: [["board", "hobby:cook:quest"], ["wait", 1200], ["shot"]] },
+  /* 島クエスト: 名所写真家の画面の島クエストの札（いま建てている名所が並ぶ） */
+  { id: "coop", device: "phone", state: "life", do: [["board", "hobby:photo:quest"], ["wait", 1200], ["shot"]] },
   { id: "level", device: "phone", state: "life", do: [["board", "level"], ["wait", 1200], ["shot"]] },
   /* 図鑑: クッキングの画面の図鑑の札（料理の絵の格子） */
   { id: "book", device: "phone", state: "life", do: [["board", "hobby:cook:book"], ["wait", 1400], ["shot"]] },
@@ -199,6 +200,14 @@ const NOBODY = "http://127.0.0.1:9";
 
 /** game_tour に渡す静止画の台本（場面の id は `fig-<置き場>`。状態は図ごとに1つ） */
 export const SCENES = FIGS.map((f) => ({ id: `fig-${f.id}`, label: `遊び方の図 ${f.id}`, states: [f.state], fresh: f.fresh, do: f.do }));
+
+/**
+ * 図に写っている字の控え（頼みと名所の図だけ）。画は字として読めないので、画面の言い方を変えたのに図を焼き直していないことが
+ * 見えなかった（デイリーを名指しに替えたあとも、遊び方の図は「料理を作る」のままだった。2026-12-23）。
+ * `site/selftest/gamev4_named_selftest.mjs` の `figs` が読む
+ */
+export const SAID = "tools/sprites/play_figs.said.json";
+export const SAID_FIGS = ["daily", "coop", "level"];
 
 /** webp の質（面では幅 230px までで出す） */
 const QUALITY = 72;
@@ -258,6 +267,7 @@ async function main() {
     groups.get(k).push(f);
   }
   const rows = [];
+  const said = existsSync(fromRoot(SAID)) ? JSON.parse(readFileSync(fromRoot(SAID), "utf8")) : {};
   for (const [k, list] of groups) {
     const out = join(OUT, k);
     rmSync(out, { recursive: true, force: true });
@@ -271,6 +281,7 @@ async function main() {
         STATES: list[0].state,
         SCENES: list.map((f) => `fig-${f.id}`).join(","),
         VIDEOS: "none",
+        SAID: "1",
         OUT: out,
         /* 主人公のほかの人を写さない（頭の説明「守ること」） */
         CHAR_RELAY: NOBODY,
@@ -280,6 +291,7 @@ async function main() {
       console.error(`play_figs: ${k} の撮影が回せなかった（game_tour が 2 で落ちた）`);
       process.exit(2);
     }
+    const shots = existsSync(join(out, "index.json")) ? JSON.parse(readFileSync(join(out, "index.json"), "utf8")).rows ?? [] : [];
     for (const f of list) {
       const png = join(out, `${k}-fig-${f.id}.png`);
       if (!existsSync(png)) {
@@ -293,9 +305,15 @@ async function main() {
         .resize(size.w, size.h, { fit: "cover", position: "top", kernel: "lanczos3" })
         .webp({ quality: QUALITY })
         .toFile(dest);
+      if (SAID_FIGS.includes(f.id)) {
+        const lines = shots.find((s) => s.scene === `fig-${f.id}`)?.notes?.said ?? [];
+        /* 日付と数だけの行は、撮った日で変わるので控えない */
+        said[f.id] = lines.map((x) => x.replace(/\u200b/g, "")).filter((x) => !/^[\d\s,./+→]*$/.test(x) && !/^\d+月\d+日$/.test(x));
+      }
       rows.push({ id: f.id, ok: true, kb: buf.size / 1024, was: was / 1024 });
     }
   }
+  writeFileSync(fromRoot(SAID), `${JSON.stringify(said, null, 1)}\n`);
   console.log("\n| 図 | 焼けたか | 重さ | 前の重さ |\n| --- | --- | --- | --- |");
   for (const r of rows) {
     console.log(`| ${r.id} | ${r.ok ? "焼けた" : `× ${r.why}`} | ${r.ok ? `${r.kb.toFixed(1)}KB` : "-"} | ${r.was ? `${r.was.toFixed(1)}KB` : "-"} |`);

@@ -39,6 +39,7 @@
 | `article-unlinked=0` | 記事の面（`/travel/<国>/<街>/<話>`）のうち、**親の街の面**（`/travel/<国>/<街>`）から `<a href>` で指されていない面（2026-12-08） | 読めた記事の面 |
 | `img-photo-blank=0` | `<main>` の**中身の写真**（道に `/photos/` を含む絵。借りた写真の置き場）のうち、alt が無いか空の枚数（2026-12-08） | `<main>` の中身の写真 |
 | `article-no-image=0` | `Article` の名札に `image` が無い面（Google の推奨欄。記事の絵が検索結果の顔になる。2026-12-08） | `Article` を持つ面 |
+| `photo-claim=0` | 出どころの欄の「写真は、…」が、載っている写真と合わない面（借りた写真だけなのに「あやとがその日に撮ったもの」と言う、など。2026-12-24 に本番の記事 60本で見つけた） | 「写真は、」の行を持つ面 |
 | `html-max<=N` | いちばん大きい面の HTML の量（B）。Google は**はじめの 2MiB しか読まない**ので、手前で縛る（2026-12-08） | 読めた面 |
 | `file:<道>=200` | その道が 200 で、HTML でない中身を返すか（`/llms.txt` など。`--no-site` でも見る） | — |
 
@@ -615,6 +616,27 @@ def ld_types(blocks: list[str]) -> tuple[list[str], int]:
     return seen, bad
 
 
+# 記事の写真の札（`site/components/travel/article/Article.tsx` の `Figure`）と、出どころの欄の1行（同 `photoLine`）
+OWN_ONLY = "写真は、あやとがその日に撮ったもの"
+OWN_CAPTION, LENT_CAPTION = re.compile(r">\s*あやと撮影・"), re.compile(r">\s*写真: ")
+
+
+def photo_claim(html: str) -> str | None:
+    """写真の出どころの1行が、写真の札と合うか。`None` は「写真の話をしていない面」、空の字は「合っている」。
+
+    面の中の `<script>`（Next の書き出しの控え）には同じ字がもう1度入っているので、先に落とす。"""
+    seen = re.sub(r"<script\b.*?</script>", "", html, flags=re.S)
+    own, lent = len(OWN_CAPTION.findall(seen)), len(LENT_CAPTION.findall(seen))
+    says = re.findall(r"<li>(写真は、[^<]*)</li>", seen)
+    if not says:
+        return None
+    if OWN_ONLY in says and (lent or not own):
+        return f"「撮ったもの」と言うのに、本人の札 {own}・借りた札 {lent}"
+    if OWN_ONLY not in says and not lent:
+        return f"借りた写真が無いのに「{says[0][:20]}…」"
+    return ""
+
+
 def ld_article_noimage(blocks: list[str]) -> int:
     """`Article` の名札のうち、`image` の無いものの数（入れ子・`@graph` の中も）。読めない塊は数えない（`jsonld-bad` が数える）。"""
     n = 0
@@ -799,6 +821,7 @@ def measure(html: str, public_url: str, hosts: set[str]) -> dict:
     row["img_photo_count"] = len(photos)
     row["img_photo_noalt"] = sum(1 for alt in photos if not (alt or "").strip())
     row["article_noimage"] = ld_article_noimage(p.jsonld)
+    row["photo_claim"] = photo_claim(html)
 
     internal: list[str] = []
     ext = yt = frag = 0
@@ -1114,7 +1137,7 @@ def serve_dist(directory: str) -> tuple[http.server.ThreadingHTTPServer, str]:
 EXPECT_COUNTS = ("canonical", "canonical-other", "sitemap-dup", "priority", "lastmod-distinct", "lastmod-future",
                  "lastmod-bad", "jsonld-bad", "time-plain", "tools-noindex",
                  "title-short", "desc-short", "img-main-blank", "youtube-none",
-                 "article-unlinked", "img-photo-blank", "article-no-image", "html-max")
+                 "article-unlinked", "img-photo-blank", "article-no-image", "photo-claim", "html-max")
 
 # 本番に引く線の束（`--expect prod`）。週の表（`.github/workflows/seo_weekly.yml`）が毎週本番へ当てる。
 # **数の線は、入れた日（2026-11-18、#1262）の値で縛る。** 直して下がったら、ここも下げる（戻ったら落ちる）
@@ -1220,6 +1243,8 @@ PRESETS = {
         # （国の面・北欧の面の 254枚が空だった）・Article の絵（45面に無かった）・HTML の大きさ
         # （最大 1,956,300B。Google が読むのは 2MiB まで。1.9MiB＝1,992,294B を越えたら、面を軽くする番）
         "article-unlinked=0", "img-photo-blank=0", "article-no-image=0", "html-max<=1992294",
+        # 2026-12-24。借りた写真の記事 60本が「あやとがその日に撮ったもの」と言っていた
+        "photo-claim=0",
         "file:/llms.txt=200",
     ]),
 }
@@ -1320,6 +1345,10 @@ def judge(terms: list[dict], rows: list[dict], sm: dict, tools: dict | None,
             has = [r for r in ok if "Article" in r["_ld_types"]]
             miss = [r["path"] for r in has if r["article_noimage"]]
             return len(miss), len(has), miss, "`Article` を持つ面"
+        if name == "photo-claim":
+            has = [r for r in ok if r["photo_claim"] is not None]
+            miss = [f"{r['path']} {r['photo_claim']}" for r in has if r["photo_claim"]]
+            return len(miss), len(has), miss, "写真の出どころの行を持つ面"
         if name == "html-max":
             big = sorted(ok, key=lambda r: -r["html_bytes"])[:3]
             return (big[0]["html_bytes"] if big else 0), len(ok), [f"{r['path']} {r['html_bytes']:,}B" for r in big], "読めた面"
@@ -1827,6 +1856,9 @@ def run(a: argparse.Namespace, base: str, terms: list[dict]) -> int:
         print(f"  {mark[state]} {raw}  {said}")
     na = sum(1 for _, st, _ in verdicts if st == "na")
     ng = sum(1 for _, st, _ in verdicts if st == "ng")
+    # 「外れた線が N本」は stderr に出る。`> audit.txt 2>&1` では、溜まっている stdout の途中に割り込んで、読む側が
+    # 後ろの × を取りこぼした（2026-12-24）。先に吐き切る
+    sys.stdout.flush()
     if na:
         print(f"\n**測れなかった線が {na}本。** 通ったとは言っていません（終了コード 2）。", file=sys.stderr)
         return 2

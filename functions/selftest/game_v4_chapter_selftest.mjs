@@ -26,6 +26,7 @@
 import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {
+  KINDS,
   LIB,
   REPO,
   UID,
@@ -37,6 +38,7 @@ import {
   makeDb,
   ownAll,
   runAll,
+  sumOf,
 } from "./game_harness.mjs";
 import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
@@ -476,7 +478,7 @@ add("CH-3 施設（旅枠・コンロ・同時処理枠）と名所・共同ク�
   for (const id of Object.keys(BAL_OPEN)) need(nx.open?.[id] === undefined, `次の島に前の島の ${id} が在る`);
   /* 次の島のまとめに、どれだけ数えが来ても、置く名所は次の島で見た予定地だけ */
   const co = env.nxt.co;
-  const huge = {counts: {cook: 1e7, trip: 1e7, dine: 1e7, shot: 1e7, gather: 1e7, edit: 1e7}, cooks: {}, active: 1};
+  const huge = sumOf(Object.fromEntries(KINDS.map((k) => [k, 1e7])));
   const book = co.step4(co.bookOf4(null), huge, T0, NEXT);
   const marks = Object.keys(book.open).filter((id) => PLOTS0.some((x) => x.id === id));
   need(marks.length > 0, "次の島に名所が建たない");
@@ -567,8 +569,15 @@ add("CH-7 持ち越した調理は、次の章の島のコンロの台数を超�
   need(s0.ok === false && s0.why === "stove", `調理中3つで新しく始められた: ${JSON.stringify(s0).slice(0, 120)}`);
   p.clock.t += MIN;
   /* 台数（1台）の外の番号を、大きい順に終える。調理中が台数より少なくなるまでは新しく始められない */
+  /* 逃しは、合図を出して、出ているあいだを見ていて過ぎたときだけ（V-X08-4） */
+  const pass = async (stove) => {
+    const sh = await p.nxt.post({type: "cook.show", stove, i: 0});
+    need(sh.ok, `コンロ${stove}の合図を出せない（${sh.why}）`);
+    p.clock.t += 5000;
+    return p.nxt.post({type: "cook.step", stove, i: 0, t: null});
+  };
   for (const [no, left] of [[4, ["2", "3"]], [3, ["2"]]]) {
-    const miss = await p.nxt.post({type: "cook.step", stove: no, i: 0, t: null});
+    const miss = await pass(no);
     need(miss.ok, `コンロ${no}の合図を逃せない（${miss.why}）`);
     const end = await p.nxt.post({type: "cook.end", stove: no});
     need(end.ok && end.got?.cooked?.stove === no, `コンロ${no}（台数の外）を終えられない（${end.why}）`);
@@ -576,7 +585,7 @@ add("CH-7 持ち越した調理は、次の章の島のコンロの台数を超�
   }
   const s9 = await p.nxt.post({type: "cook.start", stove: 1, recipe: rec});
   need(s9.ok === false && s9.why === "stove", `調理中1つ・台数1台で新しく始められた: ${JSON.stringify(s9).slice(0, 120)}`);
-  need((await p.nxt.post({type: "cook.step", stove: 2, i: 0, t: null})).ok && (await p.nxt.post({type: "cook.end", stove: 2})).ok,
+  need((await pass(2)).ok && (await p.nxt.post({type: "cook.end", stove: 2})).ok,
     "コンロ2（台数の外）を終えられない");
   const s1 = await p.nxt.post({type: "cook.start", stove: 1, recipe: rec});
   need(s1.ok, `調理中0で始められない（${s1.why}）`);
@@ -759,7 +768,7 @@ const breaks = {
     patches: {prod: {"game/v4/chapter": [["{ id: \"balkans\", from: \"2026-09-28\" }", "{ id: \"balkans\", from: \"2026-09-29\" }"]]}},
     red: ["CH-2"]},
   "ch-plots": {why: "島ごとでなく、全部の予定地から次の名所を置く",
-    patches: G("game/v4/coop", "const next = plotsOf(island).find(", "const next = (0, rules_gen_1.plotOrder)().find("),
+    patches: G("game/v4/coop", "return island === undefined ? (0, rules_gen_1.plotOrder)() :", "return true ? (0, rules_gen_1.plotOrder)() :"),
     red: ["CH-3"]},
   "ch-carry": {why: "章が移ったら、持ち越した旅を次の島で出し直す（帰りを1時間のばす）",
     patches: G("game/v4/engine", "        s = clone(raw);", "        s = clone(raw);\n" +

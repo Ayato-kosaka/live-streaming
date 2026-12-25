@@ -424,6 +424,29 @@ if (!only) {
       console.log(`FAIL 段の路地の名所の表の ${id} が、立つ所に無い（表を直す）`);
     } else if (r.cover === 0) console.log(`お知らせ: ${id} が空いた。段の路地の名所の表（KNOWN）から外す`);
   }
+  /* 布を外す見せ場（`v4/unveil4.ts`）: 線の外の9か所でも、手前を薄くしているあいだは、立っている主人公も名所の下半分も隠れない。
+     全部の名所で、同じ通りの隣の家は薄くしない。対照: 何も薄くしない・隣の家まで薄くする、で落ちる */
+  const { hidesPlot4 } = await import(pathToFileURL(join(GAME, "v4", "unveil4.ts")).href);
+  const { rects } = drawn(M);
+  const show = (hides) => {
+    const out = [];
+    for (const p of M.D.ISLAND4.plotSites) {
+      const mine = rects.filter((r) => !r.id.startsWith(`plot:${p.id}`) && !r.id.startsWith(`lot:${p.id}:`));
+      const front = mine.filter((r) => hides(p, r));
+      const rest = mine.filter((r) => !front.includes(r));
+      const c = coverAt(M.L, rest, { x: p.stand[0], y: p.stand[1] });
+      if (c.cover > 0) out.push(`${p.id}: 見せ場でも主人公が ${(c.cover * 100).toFixed(0)}% 隠れる（${c.by.join("・")}）`);
+      const low = coverAt({ FIGURE_W: p.w * 0.6, AVATAR_H: p.h * 0.5 }, rest, { x: p.x, y: p.y });
+      if (low.cover > 0.05) out.push(`${p.id}: 見せ場でも名所の下半分が ${(low.cover * 100).toFixed(0)}% 隠れる（${low.by.join("・")}）`);
+      for (const r of front) if (r.z <= p.y + 20) out.push(`${p.id}: 隣の ${r.id} まで薄くする`);
+    }
+    return out;
+  };
+  for (const w of show(hidesPlot4)) (fail++, console.log(`FAIL ${w}`));
+  const none = show(() => false);
+  for (const id of KNOWN) if (!none.some((w) => w.startsWith(`${id.slice(5)}:`))) (fail++, console.log(`FAIL 対照: 何も薄くしないのに、${id} が隠れたと言わない`));
+  if (!show((p, o) => hidesPlot4({ ...p, y: p.y - 60 }, o)).some((w) => w.includes("まで薄くする"))) (fail++, console.log("FAIL 対照: 隣の家まで薄くしても、落ちない"));
+  if (!/for \(const f of show\.front\)/.test(readFileSync(join(GAME, "scene.ts"), "utf8")) || !/for \(const f of x\.front\)/.test(readFileSync(join(GAME, "scene.ts"), "utf8"))) (fail++, console.log("FAIL 描き手が、見せ場で薄くする・戻す のどちらかをしていない"));
   console.log(`立つ所 ${rows.length} 行のうち、線（覆われる割合 0%）を外れた所 ${bad.length}・段の路地の名所（線の外）${KNOWN.size}`);
 }
 /* 対照: 直しを1つ外すと、狙った所だけが落ちる */

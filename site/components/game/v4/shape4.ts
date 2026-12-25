@@ -24,21 +24,21 @@ export const COVER_ISLE: Isle4Open = {
 };
 
 /**
- * 島に描く予定地。**建った名所と、いま建てている1つだけ**（見た日の順の頭。ほかの予定地は何も置かない＝雪のまま）。
- * 置かれた時を持たない島（見本・巡回の偽の DB）では `isPlaced` が建設中の上限の軒数を返すので、ここで1つに絞る
+ * 島に描く予定地。**建った名所と、いま同時に建てている名所だけ**（K-85 の4軒。島の開きの `base` に載ったもの。ほかの予定地は
+ * 何も置かない＝雪のまま。決定の記録 0126）。どこを建てているかは口が決める（見た日の順）ので、画面で数え直さない。
  * 布を外した名所は、物語の途中でも建った姿で描く（足場のままだと、布を外しても何も外れて見えない）
  * @param isle 島の開き
  * @param veils 本人の布の欄（省くと、みんなの島の姿）
- * @return 建っているか・置かれているか・布をかぶっているか・いま建てている1つ
+ * @return 建っているか・置かれているか・布をかぶっているか・いま建てている名所（見た日の順）
  */
 export function shape4(isle: Isle4Open, veils: Veils = NONE) {
   const at = (id: string) => plot4(id, isle.open, veils);
-  const building = plotOrder().find((p) => at(p.id) === "site" && isPlaced(isle, p.id))?.id ?? null;
+  const building = plotOrder().filter((p) => at(p.id) === "site" && isPlaced(isle, p.id)).map((p) => p.id);
   return {
     building,
     built: Object.fromEntries(PLOTS.map((p) => [p.id, ["built", "story"].includes(at(p.id))])),
     veiled: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) === "veil"])),
-    placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== "site" || p.id === building])),
+    placed: Object.fromEntries(PLOTS.map((p) => [p.id, at(p.id) !== "site" || building.includes(p.id)])),
   };
 }
 

@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-84 の 77 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-85 の 78 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値（`value`）だけを写したもの。
  * ずれたら `functions/selftest/game_v4_migrate_selftest.mjs` が落ちる。
@@ -16,8 +16,8 @@ export const K = {
   "K-05": 5,
   /** デイリー1件のコインと島民経験値 */
   "K-06": {"coins":25,"xp":40},
-  /** デイリーの型ごとの量の幅（求める拘束の長さ） */
-  "K-07": {"types":{"gather":[3,6],"trip":[1,1],"cook":[1,2],"dine":[1,2],"photo":[1,2],"edit":[1,2],"pet":[2,3]},"maxMin":10,"totalMaxMin":20},
+  /** デイリーの型ごとの量の幅（求める拘束の長さ。採集はその食材が同時に出る場所の数まで、ほかは1） */
+  "K-07": {"types":{"gather":[1,4],"trip":[1,1],"cook":[1,1],"dine":[1,1],"photo":[1,1],"edit":[1,1],"pet":[1,1]},"maxMin":10,"totalMaxMin":20},
   /** 基本採集で同時に出ているポイントの割合 */
   "K-08": {"pickSpots":20,"shakeSpots":10,"activeShare":0.7},
   /** 基本採集のポイントごとのクールダウン */
@@ -157,9 +157,11 @@ export const K = {
   /** 中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない） */
   "K-81": {"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},
   /** 第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン */
-  "K-82": {"c8":{"level":6,"xp":100,"coins":200}},
+  "K-82": {"c8":{"level":6,"xp":100,"coins":200},"c9":{"level":7,"xp":100,"coins":200}},
   /** はじめての旅の荷物が届くまでの時間（どの乗り物でも。2回目からは K-21） */
   "K-83": {"min":3},
   /** 料理を覚えているあいだ（導入クエストの「料理を10回」まで）の1品の、合図が出るまでの秒と、2品目からの火の時間と、合図の猶予（K-69）の倍と、何品ごとに材料を何品ぶん渡すか。焦げた品の材料は返す（覚え終えたら K-68・K-69） */
   "K-84": {"signalSec":5,"againSec":15,"graceTimes":2,"treatEvery":3,"treatDishes":2},
+  /** 同時に進める名所の数・効く遊びの倍率・遊び1回の点・名所の順ごとの段の量 */
+  "K-85": {"parallel":4,"like":5,"unit":{"cook":5,"trip":5,"dine":5,"photo":5,"edit":5,"gather":1,"pet":1},"step":[150,180,260,300,360,420,480,540]},
 } as const;

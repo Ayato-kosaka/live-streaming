@@ -39,11 +39,13 @@ import {firstDex} from "./book";
 import {boardTrip, landTrip, rareMult} from "./buff";
 import {foodName4, rareInfo4} from "./catalog";
 import {CHAPTER_ITEMS4, CITIES4, CITY_FOODS4, type City4} from "./content4";
+import {type Did4} from "./did";
 import {itemDone4, storyId4} from "./items";
 import {K} from "./k.gen";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {rng, seedOf} from "./seed";
 import {isObj, type Life4, type Trip4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 乗り物と都市 */
 
@@ -112,10 +114,20 @@ export function cityLevel(i: number): number {
  * @return {number} レベル
  */
 export function foodTravelLevel4(food: string): number {
-  const at = CITIES4.flatMap((c, i) =>
-    c.regional.includes(food) ? [cityLevel(i)] : []);
-  return at.length ? Math.min(...at) : 1;
+  if (!FOOD_LEVEL4) {
+    FOOD_LEVEL4 = new Map();
+    for (const [i, c] of CITIES4.entries()) {
+      for (const f of c.regional) {
+        const had = FOOD_LEVEL4.get(f) ?? Infinity;
+        FOOD_LEVEL4.set(f, Math.min(had, cityLevel(i)));
+      }
+    }
+  }
+  return FOOD_LEVEL4.get(food) ?? 1;
 }
+
+/** 地域の素材 → 要るレベルの控え（都市の表は動かないので1回だけ組む。図鑑と棚が、レシピの材料ごとに引く） */
+let FOOD_LEVEL4: Map<string, number> | null = null;
 
 /**
  * 乗り物の段を開く旅歩きのレベル（K-25 の `vehicles`）。
@@ -237,6 +249,39 @@ export function freeSlot(s: Life4, slots: number): string | null {
   return null;
 }
 
+/**
+ * **その街の荷物を受け取れる、いちばん早い時刻**（デイリーの旅の依頼。V-G02-5）: もう向かっている（帰っている）
+ * 旅の荷物が届く時刻か、空いた旅枠からいま、届いている乗り物のうちいちばん早いもので出たときに届く時刻。
+ * @param {Life4} s 書類
+ * @param {string} id 都市
+ * @param {number} slots 旅枠の数
+ * @param {number} now いま
+ * @param {boolean} wait 旅枠がふさがっていれば、いちばん早く空く時刻に出るとして数えるか（もう出した依頼を残すかの判定）
+ * @return {number} 時刻（受け取れなければ Infinity）
+ */
+export function tripReady4(
+  s: Life4,
+  id: string,
+  slots: number,
+  now: number,
+  wait = false,
+): number {
+  if (!s.hobbies?.travel) return Infinity;
+  const trips = Object.values(isObj(s.trips) ? s.trips : {}).filter(isObj);
+  const at = trips.filter((t) => t.city === id).map((t) => t.endsAt);
+  const i = CITIES4.findIndex((c) => c.id === id);
+  const lv = hobbyLevel4(s, "travel");
+  /* 出られる時刻。枠の数を超えて出ている旅（前の章から持ち越した分）は、その数だけ終わるまで待つ */
+  const ends = trips.map((t) => t.endsAt).sort((a, b) => a - b);
+  const from = freeSlot(s, slots) !== null ? now :
+    wait ? Math.max(now, ends[trips.length - slots] ?? Infinity) : Infinity;
+  if (i >= 0 && cityOwned4(s, id) && lv >= cityLevel(i)) {
+    at.push(...RIDES4.filter((r) => lv >= rideLevel(r))
+      .map((r) => from + tripMs4(s, r)));
+  }
+  return Math.min(Infinity, ...at);
+}
+
 /* ======================================================= 山札 */
 
 /**
@@ -308,8 +353,8 @@ export type Dispatched = {
   city: string;
   ride: Ride4;
   endsAt: number;
-  /** 行動（導入クエストとデイリーの数え） */
-  events: string[];
+  /** 行動（導入クエストと物語の数え） */
+  did: Did4[];
 };
 
 /**
@@ -329,7 +374,7 @@ export function dispatchTrip(
   slots: number,
   seed: number,
   now: number,
-): Dispatched | {why: string} {
+): Dispatched | {why: WhyOf4<"trip.go">} {
   const i = CITIES4.findIndex((c) => c.id === cityId);
   const city = CITIES4[i];
   if (!city) return {why: "bad-request"};
@@ -369,10 +414,11 @@ export function dispatchTrip(
   };
   s.trips = {...(isObj(s.trips) ? s.trips : {}), [slot]: trip};
 
-  const events = ["dispatch"];
-  if (fresh && before + 1 >= 2) events.push("trip2city");
-  if (before > 0) events.push("dispatch2");
-  return {slot, city: city.id, ride, endsAt: trip.endsAt, events};
+  const on = `t:${city.id}` as const;
+  const did: Did4[] = [{ev: "dispatch", on}];
+  if (fresh && before + 1 >= 2) did.push({ev: "trip2city", on});
+  if (before > 0) did.push({ev: "dispatch2", on});
+  return {slot, city: city.id, ride, endsAt: trip.endsAt, did};
 }
 
 /* ======================================================= 受け取る */
@@ -408,7 +454,7 @@ export function receiveTrip(
   slot: string,
   island: string,
   now: number,
-): Received | {why: string} {
+): Received | {why: WhyOf4<"trip.take">} {
   const trips = isObj(s.trips) ? s.trips : {};
   const t = trips[slot];
   if (!isObj(t)) return {why: "no-trip"};
@@ -530,7 +576,10 @@ export function travelView(s: Life4, slots: number, now: number): TravelView {
       .filter((id) => isObj(trips[id]))
       .map((id) => {
         const t = trips[id];
-        return {slot: id, city: t.city ?? null, ride: t.ride ?? null,
+        /* 表から消えた街・乗り物は、前の冒険から移した旅と同じく、名前なしで返す */
+        const city = CITIES4.find((c) => c.id === t.city)?.id ?? null;
+        const ride = RIDES4.find((x) => x === t.ride) ?? null;
+        return {slot: id, city, ride,
           startedAt: Number(t.startedAt), endsAt: Number(t.endsAt),
           ready: now >= Number(t.endsAt), old: !!t.old};
       }),

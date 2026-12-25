@@ -15,7 +15,9 @@
  * 画面に返す欄 `travel` は、都市・乗り物・かかる時間と、出ている旅の帰る時刻だけ（V-C01-5）。
  */
 
+import {soonest4} from "../cooldown";
 import {defineOp, type Part4} from "../engine";
+import {isObj} from "../shape";
 import {
   dispatchTrip,
   findCity,
@@ -44,8 +46,8 @@ const goOp = defineOp<{city: string; ride: Ride4}>({
   run(s, b, c) {
     const r = dispatchTrip(s, b.city, b.ride, slotsOf(c.world), c.seed, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    const {events, ...sent} = r;
-    return {ok: true, got: {sent}, events};
+    const {did, ...sent} = r;
+    return {ok: true, got: {sent}, did};
   },
 });
 
@@ -57,7 +59,8 @@ const takeOp = defineOp<{slot: string}>({
   run(s, b, c) {
     const r = receiveTrip(s, b.slot, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {trip: r}, events: ["receiveTrip"]};
+    return {ok: true, got: {trip: r},
+      did: [{ev: "receiveTrip", on: r.city ? `t:${r.city}` : null}]};
   },
 });
 
@@ -66,4 +69,7 @@ export const travelPart: Part4 = {
   name: "travel",
   ops: [goOp, takeOp],
   view: (s, c) => travelView(s, slotsOf(c.world), c.now),
+  /* 旅が着く時刻 */
+  next: (s, c) => soonest4(Object.values(isObj(s.trips) ? s.trips : {})
+    .map((t) => (isObj(t) ? Number(t.endsAt) : null)), c.now),
 };

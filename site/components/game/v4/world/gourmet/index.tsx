@@ -17,18 +17,21 @@
 
 import type { ExtraSpot } from "../../../scene";
 import type { View4 } from "../../api4";
+import { eateryOf } from "../../screens/place/fields4";
 import { SHOPS4 } from "../../district";
 import type { WorldPlay4 } from "../plays";
 import Layer from "./Layer";
 import { actWord4, doing4, openOf4 } from "./store";
 import { footOf4 } from "./table";
 
-/** 開いた店と屋台だけが、決めるボタンの的になる。閉まった店は、行き先（道を出す先）としてだけ残す */
+/** 開いた店と屋台だけが、決めるボタンの的になる。閉まった店は、行き先（道を出す先）としてだけ残す。まだ美食家が始まっていない人には、
+    錠と始まるレベルを言う的として残す（`Isle4.tsx` の `spotAction`） */
 function spots(v: View4): ExtraSpot[] {
   const opens = openOf4(v);
+  const shut = v.places?.diner?.open === false;
   const shops = SHOPS4.map((s) => {
     const open = opens.some((o) => o.at === s.at);
-    return { id: s.spot, x: s.stand[0], y: s.stand[1], focus: open, ...(open ? { shop: footOf4(s.at, s.foot) } : {}) };
+    return { id: s.spot, x: s.stand[0], y: s.stand[1], focus: open || shut, ...(open ? { shop: footOf4(s.at, s.foot) } : {}) };
   });
   const carts = opens.filter((o) => o.at.startsWith("cart:")).map((o) => ({ id: o.spot, x: o.stand[0], y: o.stand[1], focus: true, shop: footOf4(o.at, o.foot) }));
   return [...shops, ...carts];
@@ -40,7 +43,7 @@ export const gourmet4: WorldPlay4 = {
   spots,
   act: (spot, v) => {
     const o = openOf4(v).find((x) => x.spot === spot);
-    return o ? { label: actWord4(o), run: () => doing4.enter?.(spot) } : null;
+    return o ? { label: actWord4(o), run: () => doing4.enter?.(spot), cost: o.resume ? undefined : eateryOf(v)?.cost } : null;
   },
   Layer,
 };

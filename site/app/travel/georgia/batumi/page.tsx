@@ -4,6 +4,7 @@ import Link from "next/link";
 import About from "@/components/guidebook/About";
 import Basics from "@/components/guidebook/Basics";
 import Cover from "@/components/guidebook/Cover";
+import HeadSum from "@/components/guidebook/HeadSum";
 import { Buy, Eat, See } from "@/components/guidebook/Items";
 import SheetHost from "@/components/guidebook/SheetHost";
 import Sources from "@/components/guidebook/Sources";
@@ -89,6 +90,7 @@ export default function BatumiPage() {
       <article className="gb">
         <Cover g={g} drawn={drawn} />
         <Toc items={toc} />
+        <HeadSum g={g} />
         <About g={g} drawn={drawn} n={1} />
         <Todo g={g} n={2} />
         <See g={g} n={3} />

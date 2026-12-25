@@ -52,5 +52,8 @@
   .ph4-go { min-height: 54px; }
   .ph4-top .w4-name { top: 4%; }
 }
+/* デイリー依頼の名所の影の印（影の上） */
+.ph4-ask { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ph4-ask .u4-pickmark { translate: -50% -100%; margin: 0; }
 /* 読み上げだけ */
 .ph4-read { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

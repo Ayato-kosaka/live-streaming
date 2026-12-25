@@ -15,9 +15,13 @@ import { ISLAND4 } from "../../district";
 import { HUD4 } from "../../hud4";
 import type { Body4, Res4 } from "../../api4";
 import { towerOf, type Shot4, type Tower4View } from "../../screens/place/fields4";
-import { whyPlace4 } from "../../screens/place/facility4";
 import { steady4 } from "../../screens/place/steady4";
 import { emit } from "../../act/bus";
+import type { Goal4 } from "../../goal4";
+import { nameOfKey4 } from "../../name4";
+import { shortName4 } from "../../say4";
+import { why4, type Op4 } from "../../why4";
+import type { Why4 } from "../../api4";
 import type { Moving4, Point4, Stage4 } from "../stage";
 import { setScene4 } from "../tier4";
 import { Deck, RISE, type Spot } from "./draw";
@@ -51,13 +55,14 @@ const darkLine = (ms: number): string => `${DARK}${ms > 60_000 ? `次の灯り�
 const BACK = "もう一度戻ると、塔を降ります。";
 const SURE_S = 3;
 
-/** 塔だけの断り（ほかは施設の `whyPlace4`） */
-const WHY: Record<string, string> = {
-  "no-landmark": "まだ、遠くに何も見えません。",
-  "no-chance": DARK,
-  "no-shade": "その影は、霧の奥へ消えてしまいました。",
-};
-const whyOf = (why: string, type: string) => WHY[why] ?? whyPlace4(why, type);
+/** 断りの1行（字は `why4.ts` の1枚） */
+const whyOf = (why: Why4, op: Op4): string => why4(op, why);
+/** 名所は建ったのに、まだ見えないわけ。布をかぶった名所を先に、なければ話の途中の名所を、名前で言う（V-G02-6） */
+function veilWhy4(veils: Tower4View["veils"]): string {
+  const v = veils?.find((x) => x.state === "veil") ?? veils?.[0];
+  const name = shortName4(nameOfKey4(`l:${v?.id}`, "名所"));
+  return v?.state === "veil" ? `${name}の布を外すと、ここから撮れます。` : `${name}の話を聞き終えると、ここから見えます。`;
+}
 const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 const builtArt = (id: string) => `/game/lo/plot/${id}-built.webp`;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -65,13 +70,17 @@ const ease = (p: number) => p * p * (3 - 2 * p);
 
 export type Host = {
   call: (b: Body4) => Promise<Res4>;
-  route: (to: readonly [number, number]) => void;
+  route: (to: Goal4) => void;
   ui: (u: Ui) => void;
   end: () => void;
   /** 枠が影に重なった・離れた（「撮る」を光らせる。毎フレームではなく、替わったときだけ） */
   hot: (on: boolean) => void;
   /** 撮り終えた回数が増えた */
   took: () => void;
+  /** デイリー依頼の名所の影の、印を置く点（画面の px。出さないとき null。毎フレーム） */
+  mark: (at: Pt | null) => void;
+  /** スタミナが足りない（数と、足す道を出す） */
+  weary: () => void;
 };
 
 export class Play4 {
@@ -174,6 +183,9 @@ export class Play4 {
     this.deck.ring.show += ((this.ui.phase === "aim" && this.ui.can && this.aim !== null ? 1 : 0) - this.deck.ring.show) * (1 - Math.exp(-dt * 12));
     if (this.ui.phase === "aim") this.follow(dt);
     this.deck.step(dt, this.aim);
+    const ask = this.ui.phase === "aim" && this.ui.can ? this.deck.spots.find((s) => s.v.asked && s.born > 0.5) : undefined;
+    const m = ask ? this.deck.mid(ask) : null;
+    this.host.mark(m ? { x: m.x, y: m.y - ask!.h * 0.5 - 14 } : null);
   }
 
   /* ------------------------------------------------------------ ランタン */
@@ -246,7 +258,7 @@ export class Play4 {
     this.shot = stage.shot({ at: () => ({ x: stage.me().x + aside / Math.max(0.2, stage.scale()), y: stage.me().y }), fy: LINE.feet, zoom: this.zoom, ms: 0 });
     this.look();
   }
-  leave(to?: readonly [number, number]): void {
+  leave(to?: Goal4): void {
     if (this.ui.phase !== "aim" && this.ui.phase !== "shoot") return;
     /* 撮っている途中で降りる: 撮った回は口が持っている。次に登ると、その影の前から続く（V-C06-13） */
     if (this.run) this.host.hot(false);
@@ -267,9 +279,10 @@ export class Play4 {
       await this.wait(0.2);
       this.host.end();
       if (!to) return;
-      /* 行き先へ、そのまま歩き出す（指を出せば止まる。足あとも残す） */
+      /* 行き先へ、そのまま歩き出す（指を出せば止まる。足あとは、終わるまで残る。`errand4.ts`） */
       this.host.route(to);
-      void this.stage.goTo({ x: to[0], y: to[1] });
+      const at = to.place.startsWith("plot:") ? ISLAND4.plotSites.find((x) => x.id === to.place.slice(5))?.stand : null;
+      if (at) void this.stage.goTo({ x: at[0], y: at[1] });
     })();
   }
 
@@ -298,10 +311,10 @@ export class Play4 {
     /* どの影にも輪を付けない（はじめから1つ選んであると、選ばずに「撮る」だけを押す遊びになる）。はじめての人にだけ、ひとこと */
     if (this.ui.can && this.p.dex === 0 && !this.ui.tell) this.set({ tell: PICK });
   }
-  /** 選ばずに決めるボタンを押した・矢印で選び始めたときの影（もう見えているうちの、いちばん手前） */
+  /** 選ばずに決めるボタンを押したときの影（もう見えているうちの、依頼の名所 → いちばん手前） */
   private nearSpot(): Spot | undefined {
     const seen = this.deck.spots.filter((s) => s.born > 0.5);
-    return [...(seen.length ? seen : this.deck.spots)].sort((a, b) => b.v.y - a.v.y)[0];
+    return [...(seen.length ? seen : this.deck.spots)].sort((a, b) => Number(!!b.v.asked) - Number(!!a.v.asked) || b.v.y - a.v.y)[0];
   }
   /** いまの機会と影に合わせる */
   private refresh(first = false): void {
@@ -321,7 +334,7 @@ export class Play4 {
     const veil = this.p.open && this.p.pool === 0 && veiled;
     if (this.ui.phase === "aim" && veil !== this.ui.veil) this.set({ veil });
     const hear = this.p.ready && this.p.pool === 0 && !veiled;
-    const tell = veil ? "まだ、霧の中です。布を外すと、ここから撮れます。" : !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : hear ? "名所の話を聞き終えると、ここから見えます。" : null;
+    const tell = veil ? veilWhy4(this.p.veils) : !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : hear ? veilWhy4(this.p.veils) : null;
     /* 灯りを使い切った: 何を待てばよいかを、次の灯りまでの長さといっしょに（前は霧が濃くなるだけで、理由が分からなかった） */
     const next = Math.min(...(this.p.chances.backs ?? []), this.p.chances.nextAt ?? Infinity);
     const wait = !tell && dark && list.length ? darkLine(next - now4()) : null;
@@ -436,14 +449,13 @@ export class Play4 {
     const all = [...this.deck.spots].sort((a, b) => a.x - b.x);
     const far = s.v.far === 1 ? "沖の" : s.v.far === -1 ? "手前の" : "";
     const size = s.v.size > 2 ? "大きな" : s.v.size < 2 ? "小さな" : "";
-    return `${far}${lightOf(s.v).name}の光の${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
+    return `${far}${lightOf(s.v).name}の光の${s.v.asked ? "デイリー依頼の名所の、" : ""}${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
   }
   /** 塔を降りて、布をかぶった名所へ歩き出す */
   private toVeil(id: string): void {
-    const at = ISLAND4.plotSites.find((x) => x.id === id)?.stand;
-    if (!at) return;
+    if (!ISLAND4.plotSites.some((x) => x.id === id)) return;
     emit({ id: "press" });
-    this.leave([at[0], at[1]]);
+    this.leave({ place: `plot:${id}` });
   }
   /** 右下のボタン（選んだ影へ投げる・シャッター） */
   main4(): void {
@@ -488,7 +500,10 @@ export class Play4 {
   private async cast(): Promise<void> {
     const s = this.aim === null ? undefined : this.deck.spot(this.aim);
     if (this.ui.phase !== "aim" || !this.ui.can || !s || !this.hand.ok()) return;
-    if (!this.p.canPay) return this.deny(whyOf("stamina", "photo.start"));
+    if (!this.p.canPay) {
+      emit({ id: "deny" });
+      return this.host.weary();
+    }
     if (this.p.playsLeft < 1) return this.deny(whyOf("quota", "photo.start"));
     const { deck, stage } = this;
     this.finger = null;
@@ -533,7 +548,7 @@ export class Play4 {
       const b = { ...deck.cam };
       await this.wait(0.4, (p) => deck.camMix(b, deck.wide(), p));
       this.toAim();
-      this.deny(whyOf(got && !got.ok ? got.why : "net", "photo.start"));
+      this.deny(whyOf(got && !got.ok ? got.why : "down", "photo.start"));
       return;
     }
     /* 前の1回が残っていれば、その影の続きになる */
@@ -617,7 +632,7 @@ export class Play4 {
       deck.swirlOut();
       deck.dropPrints();
       if (left) {
-        this.deny(whyOf(run.bad.ok ? "net" : run.bad.why, "photo.shoot"));
+        this.deny(whyOf(run.bad.ok ? "down" : run.bad.why, "photo.shoot"));
         return this.shoot(s, left);
       }
     }
@@ -680,7 +695,7 @@ export class Play4 {
     const got = a?.ok ? ((a.got?.photo as Shot4 | undefined) ?? null) : null;
     if (!got) {
       deck.swirlOut();
-      this.deny(whyOf(a && !a.ok ? a.why : "net", "photo.finish"));
+      this.deny(whyOf(a && !a.ok ? a.why : "down", "photo.finish"));
       return this.next(s, true);
     }
     this.host.took();

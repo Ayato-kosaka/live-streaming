@@ -8,6 +8,16 @@
     ],
     "redirects": [
       {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index",
+        "destination": "/",
+        "type": 301
+      },
+      {
         "source": "/bulgaria",
         "destination": "/travel/bulgaria/sofia",
         "type": 301

@@ -23,8 +23,9 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 process.removeAllListeners("warning");
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -32,7 +33,8 @@ const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
-const FILES = ["script.ts", "left.ts", "items.ts"];
+/* `say4.ts`（すること → 文の表）と、それが読む `terms4.ts`（用語の表）は1つ上の置き場に在る */
+const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts", "../terms4.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "shelf.ts");
 
@@ -57,14 +59,16 @@ const LEGS = ["fallback", "orphan"];
 async function compile(tag, files) {
   const dir = mkdtempSync(join(tmpdir(), `items-${tag}-`));
   const names = Object.keys(files);
-  for (const f of names) writeFileSync(join(dir, f), files[f].replace(/from "\.\/([\w.]+)"/g, 'from "./$1.js"'));
-  execFileSync(
+  for (const f of names) writeFileSync(join(dir, basename(f)), files[f].replace(/from "\.{1,2}\/([\w.]+)"/g, 'from "./$1.js"'));
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (tag !== "clean") emitFiles(names.map((f) => join(dir, basename(f))));
+  else execFileSync(
     TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, ...names.map((f) => join(dir, f))],
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, ...names.map((f) => join(dir, basename(f)))],
     { stdio: "inherit" },
   );
   const m = {};
-  for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, f.replace(/\.ts$/, ".js"))).href));
+  for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, basename(f, ".ts") + ".js")).href));
   return m;
 }
 

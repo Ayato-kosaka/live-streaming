@@ -108,9 +108,11 @@ from __future__ import annotations
 
 import argparse
 import collections
+import concurrent.futures
 import hashlib
 import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -863,6 +865,21 @@ def bake(weight: str, index: int | str, chars: set[str]) -> int:
     return dst.stat().st_size
 
 
+def side_by_side(jobs: list[tuple[str, int | str, set[str]]], dry: bool) -> list[int]:
+    """`bake()` を CPU の数だけ並べて回し、頼んだ順に大きさを返す。
+
+    1本ずつ順に回すと約450本で3〜5分かかり、表を変える PR の selftest が毎回それを先に払って、
+    遅い実行機では job の上限（30分）に当たって取り消された（2026-12-23）。1本は別のプロセスで、
+    書く先も字の控えも1本ごとに違うので、並べても焼けるものは1バイトも変わらない。
+    """
+    if dry:
+        return [guess(chars) for _, _, chars in jobs]
+    for w in WEIGHTS:
+        fetch(WEIGHTS[w])  # 元の書体を、並んで同時に落とさない
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
+        return list(pool.map(lambda job: bake(*job), jobs))
+
+
 def seen_by_weight(path: Path) -> dict[str, dict[str, set[str]]]:
     """`weights.json` を読む。{太さ: {面: 字}}。"""
     raw = json.loads(path.read_text(encoding="utf8"))
@@ -992,15 +1009,20 @@ def main() -> None:
     faces, report, total = [], [], 0
     # 面ごとの合計を出すための控え。{太さ: [(使う面, 字, 大きさ)]}
     baked: dict[str, list[tuple[set[str], set[str], int]]] = {}
+    # 切り分けは太さどうしで何も分け合わないので、太さごとに別のプロセスで解く
+    with concurrent.futures.ProcessPoolExecutor(max_workers=min(len(WEIGHTS), os.cpu_count() or 1)) as pool:
+        plans = dict(zip(WEIGHTS, pool.map(plan, [per[w] for w in WEIGHTS], [args.buckets] * len(WEIGHTS),
+                                           [cold[w] for w in WEIGHTS])))
     for w in WEIGHTS:
         print(f"● 太さ {w}（{len(set().union(*per[w].values()))} 字）")
-        buckets = plan(per[w], args.buckets, cold[w])
+        buckets = plans[w]
         baked[w] = []
-        for i, (mask, chars) in enumerate(buckets):
-            # 行の高さのための束だけ、**焼くときに**詰め物を足す（上の `STRUT_FILL`）。
-            # `unicode-range` は下で `chars` から作るので、詰め物は表に出ない
-            baking = chars | STRUT_FILL if STRUT and chars == STRUT else chars
-            size = guess(baking) if args.dry else bake(w, i, baking)
+        # 行の高さのための束だけ、**焼くときに**詰め物を足す（上の `STRUT_FILL`）。
+        # `unicode-range` は下で `chars` から作るので、詰め物は表に出ない
+        sizes = side_by_side(
+            [(w, i, chars | STRUT_FILL if STRUT and chars == STRUT else chars) for i, (_, chars) in enumerate(buckets)],
+            args.dry)
+        for i, ((mask, chars), size) in enumerate(zip(buckets, sizes)):
             baked[w].append((mask, chars, size))
             total += size
             print(f"  束{i}  {len(chars):5}字  {size // 1024:4}KB  <- {len(mask)}面"
@@ -1020,10 +1042,12 @@ def main() -> None:
     # 面ひとりぶんの1本。束のあとに並べる（家族が違うので、並びは引く順に効かない）
     solo_baked: dict[str, dict[str, int]] = {p: {} for p in SOLO}
     solo_faces: dict[str, list[str]] = {p: [] for p in SOLO}
+    solo_jobs = [(w, p, solo[w][p]) for p in SOLO for w in WEIGHTS]
+    solo_size = {(p, w): size for (w, p, _), size in zip(solo_jobs, side_by_side(solo_jobs, args.dry))}
     for p in SOLO:
         for w in WEIGHTS:
             chars = solo[w][p]
-            size = guess(chars) if args.dry else bake(w, p, chars)
+            size = solo_size[p, w]
             solo_baked[p][w] = size
             total += size
             print(f"  {p} {w}  {len(chars):5}字  {size // 1024:4}KB"

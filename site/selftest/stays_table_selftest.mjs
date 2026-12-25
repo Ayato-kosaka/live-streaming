@@ -29,6 +29,8 @@
  *  8. **旅と滞在の不変条件（M-10〜M-12）**が本物の表で通り（`tripProblems` が空）、壊した表では外れたと言う
  *     （本線の旅に隙間・枝の旅が親からはみ出す・滞在が重なる・滞在がどの旅にも入らない）。
  *     **重なった行を足した表は、読み込んだときに書き出しが止まる**（前のイラン国境の行の形）
+ *  9. **面は、章の国を `chapterCountries` で数える**（`chapterCountrySlugs` は歩いている最中の国を数えない。島の地図だけが
+ *     こちらで数え、同じ島が地図で3カ国・島のページで6カ国と出ていた）
  *
  * ## 対照（落ちることを見る）
  *
@@ -39,12 +41,13 @@
  *    `walkingCountries` を空にする）にすると、2 と 3 が落ちる
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import Module, { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arraySpan, codeOnly, fields, objectSpans } from "../../tools/sprites/tsread.mjs";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -128,7 +131,7 @@ const OUTS = [];
  * `site` の写しを作って、表だけ差し替えて組み立てる。**型の文句の行**と、組み立てた置き場を返す。
  * 写しは `content` `lib` `components` だけ（面は要らない）。`node_modules` は本物へ繋ぐ。
  */
-function build(label, staysSrc, { walkedBreak = false } = {}) {
+function build(label, staysSrc, { walkedBreak = false, typed = true } = {}) {
   const work = mkdtempSync(join(tmpdir(), `staystable-${label}-`));
   OUTS.push(work);
   for (const d of ["content", "lib", "components"]) cpSync(join(SITE, d), join(work, d), { recursive: true });
@@ -165,6 +168,11 @@ function build(label, staysSrc, { walkedBreak = false } = {}) {
     }),
   );
   let errs = [];
+  /* 型の文句を比べるのは本物の表と1行足した表だけ。止まるかだけを見る表は、書き出しだけをする（`tsout.mjs`） */
+  if (!typed) {
+    emitProject(join(work, "tsconfig.json"));
+    return { work, out, errs };
+  }
   try {
     execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
   } catch (e) {
@@ -228,8 +236,8 @@ print(json.dumps({
 
 const base = build("base", STAYS_SRC, { walkedBreak: BREAK === "walked" });
 const fake = build("fake", WITH_ROW, { walkedBreak: BREAK === "walked" });
-const nobg = build("nobg", WITHOUT_BG);
-const lap = build("lap", WITH_OVERLAP);
+const nobg = build("nobg", WITHOUT_BG, { typed: false });
+const lap = build("lap", WITH_OVERLAP, { typed: false });
 
 try {
   const B = load(base);
@@ -316,6 +324,22 @@ try {
     }
     check("8. 対照: 重なった行を足した表は、読み込んだときに止まる（書き出しが止まる）",
       !!L.error && /M-12/.test(L.error), L.error ?? "止まらなかった");
+  }
+
+  // ---- 9. 面の数えかた ----
+  {
+    /** 国の記録のある国だけでよい所（理由つき） */
+    const ONLY_DONE = { "components/isle/cover.ts": "絵を選ぶ地方を引く。記録の無い国には地方の欄が無い" };
+    const uses = (src) => /\bchapterCountrySlugs\b/.test(codeOnly(src));
+    const hit = ["app", "components"].flatMap((d) =>
+      readdirSync(join(SITE, d), { recursive: true })
+        .map((f) => join(d, String(f)).split(sep).join("/"))
+        .filter((f) => /\.tsx?$/.test(f) && uses(readFileSync(join(SITE, f), "utf8"))));
+    const bad = hit.filter((f) => !(f in ONLY_DONE));
+    check("9. 面は、章の国を chapterCountries で数える", bad.length === 0, bad.join(" "));
+    check("9. 例外の表に、もう使っていない行が無い", Object.keys(ONLY_DONE).every((f) => hit.includes(f)));
+    check("9. 対照: 直す前の地図の書き方は当たり、コメントの中の名前は当たらない",
+      uses("const n = <b>{chapterCountrySlugs(cur).length}</b>;") && !uses("/* chapterCountrySlugs は使わない */ const n = 1;"));
   }
 
   // ---- 対照 ----

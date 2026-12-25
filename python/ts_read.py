@@ -104,19 +104,20 @@ _PAIRS = {"[": "]", "{": "}", "(": ")"}
 SLUG_RE = re.compile(r'\bslug\s*:\s*"')
 
 
+# 引用符ごとの、閉じる引用符か逃がしの字（間の字は1字ずつ見ないで飛ばす）
+_CLOSE = {q: re.compile(rf"[\\{q}]") for q in "\"'`"}
+
+
 def skip_string(src: str, i: int) -> int:
     """`src[i]` の引用符から、閉じる引用符の位置まで。閉じていなければ末尾。"""
     q = src[i]
+    stop = _CLOSE.get(q) or re.compile(r"[\\" + re.escape(q) + "]")
     j = i + 1
-    n = len(src)
-    while j < n:
-        if src[j] == "\\":
-            j += 2
-            continue
-        if src[j] == q:
-            return j
-        j += 1
-    return n - 1
+    while m := stop.search(src, j):
+        if m.group() == q:
+            return m.start()
+        j = m.end() + 1  # 逃がした1字ごと飛ばす
+    return len(src) - 1
 
 
 def close_at(src: str, i: int) -> int:
@@ -135,6 +136,10 @@ def close_at(src: str, i: int) -> int:
     return j - 1 if not stack else n - 1
 
 
+# 注釈か文字列が始まりうる字。間の字は1字ずつ見ないで飛ばす（置き場ぜんぶを読む見張りが、ここだけで数十秒かけていた）
+_STOP = re.compile(r"[\"'`/]")
+
+
 def code_only(src: str) -> str:
     """コメントを空白に置き換えた字。**文字列の中は1字も触らない。**
 
@@ -144,7 +149,8 @@ def code_only(src: str) -> str:
     """
     out = list(src)
     i, n = 0, len(src)
-    while i < n:
+    while m := _STOP.search(src, i):
+        i = m.start()
         c = src[i]
         if c in "\"'`":
             i = skip_string(src, i) + 1
@@ -183,7 +189,8 @@ def spans(src: str) -> list[tuple[str, int, int]]:
     """
     out: list[tuple[str, int, int]] = []
     i, n, code_from = 0, len(src), 0
-    while i < n:
+    while m := _STOP.search(src, i):
+        i = m.start()
         c = src[i]
         if c in "\"'`":
             out.append(("code", code_from, i))

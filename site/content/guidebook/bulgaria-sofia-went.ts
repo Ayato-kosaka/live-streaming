@@ -9,8 +9,8 @@ import type { Went } from "./types";
 
 export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, { went: Went }> } = /* BEGIN GUIDE */
 {
- "updated": "2026-11-26",
- "hash": "7faaa7b2a34ad992",
+ "updated": "2026-12-24",
+ "hash": "3482b3fb7ee0bb25",
  "items": {
   "todo/yogurt": {
    "went": {
@@ -51,7 +51,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     },
     "say": "引くほどまずいです"
    }
@@ -82,11 +82,12 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
      "date": "2026-11-14"
     },
     "story": [
-     "開いた初日の夜は準備が間に合っておらず、ホットチョコの店は閉まっていました。昼に通ると、ソーセージの屋台とツリーの飾りがよく見えました。"
+     "開いた初日の夜は準備が間に合っておらず、ホットチョコの店は閉まっていました。11月17日の昼に通ると、ソーセージの屋台とツリーの飾りがよく見えました。",
+     "11月20日、ブルガリア最後の日は、国で1番大きいというマーケットへ。ノンアルと何回も言って買った3ユーロのホットワインは、匂いも味もアルコール入りでした。5ユーロのメリーゴーランドは大人気で、列は1時間半ほどと分かりました。"
     ],
     "more": {
-     "href": "/travel/bulgaria/sofia/xmas",
-     "title": "ソフィアのクリスマスマーケットに行ってきた【2026年11月】"
+     "href": "/travel/bulgaria/sofia/xmas-hotwine",
+     "title": "ソフィアで、ブルガリア最大のクリスマスマーケットに行ってきた【2026年11月】"
     },
     "pic": {
      "src": "/travel/bulgaria/sofia/xmas-market-960.webp",
@@ -99,6 +100,23 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     }
    }
   },
+  "todo/mehana": {
+   "went": {
+    "date": "2026-11-17",
+    "scene": {
+     "v": "aGOz5otlEs8",
+     "t": 5675,
+     "date": "2026-11-17"
+    },
+    "story": [
+     "行こうとしたブルガリア料理の店は昼休憩で、営業は11時から15時と17時から20時半。Googleマップでは開いている表示で、中休みが反映されていませんでした。"
+    ],
+    "more": {
+     "href": "/travel/bulgaria/sofia/nevsky",
+     "title": "ソフィアのアレクサンドル・ネフスキー大聖堂に行ってきた【2026年11月】"
+    }
+   }
+  },
   "see/zhenski-pazar": {
    "went": {
     "date": "2026-11-13",
@@ -108,7 +126,8 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
      "date": "2026-11-13"
     },
     "story": [
-     "紅茶やスパイスが瓶で量り売りされていて、お土産屋の並びは想像以上でした。北マケドニアやアルバニアの市場より清潔だと感じました。"
+     "紅茶やスパイスが瓶で量り売りされていて、お土産屋の並びは想像以上でした。北マケドニアやアルバニアの市場より清潔だと感じました。",
+     "奥のケバブ屋のチキンケバブは、ミディアムで3ユーロ、600円ぐらいでした。"
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/yogurt",
@@ -129,16 +148,16 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
    "went": {
     "date": "2026-11-13",
     "scene": {
-     "v": "2EKBYEnv850",
-     "t": 5050,
-     "date": "2026-11-16"
+     "v": "jnKVIXn4qQs",
+     "t": 3810,
+     "date": "2026-11-13"
     },
     "story": [
-     "地下道に入ると、急にローマ時代の遺跡が現れます。セルディカは、ソフィアの元の名前です。"
+     "温泉かと思った石の遺構は、古代ローマの街セルディカの遺跡でした。セルディカは、ソフィアの元の名前です。11月16日は、地下道に入ると、急にローマ時代の遺跡が現れました。"
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     },
     "pic": {
      "src": "/travel/bulgaria/sofia/serdica-960.webp",
@@ -164,7 +183,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     }
    }
   },
@@ -177,7 +196,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
      "date": "2026-11-17"
     },
     "story": [
-     "大きくてかっこいい大聖堂。中は画面いっぱいのシャンデリアで、正教会では珍しいステンドグラスもありました。"
+     "大きくてかっこいい大聖堂。中は画面いっぱいのシャンデリアで、正教会では珍しいステンドグラスもありました。2階は入口が閉じていて、上がれませんでした。"
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/nevsky",
@@ -195,11 +214,11 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
      "date": "2026-11-16"
     },
     "story": [
-     "聖ネデリャ教会の前から始まる歩行者の通り。路面の店が並び、何でもそろう商店街のようでした。"
+     "聖ネデリャ教会の前から始まる歩行者の通り。路面の店が並び、何でもそろう商店街のようでした。チキンケバブが900円で、結構高いと感じました。"
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/hotspring",
-     "title": "ソフィアの温泉の蛇口で温泉水を飲んできた【2026年11月】"
+     "title": "ソフィアの温泉水を蛇口で飲んできた【2026年11月】"
     }
    }
   },
@@ -273,7 +292,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
      "date": "2026-11-17"
     },
     "story": [
-     "女性市場の中の「ピストル36」で、3ユーロのムサカ。肉じゃがの分厚いオムレツのような味でした。"
+     "女性市場の中の「ピストル36」で、3ユーロのムサカ。肉じゃがの分厚いオムレツのような味でした。お惣菜は100g単位の値段で、4ユーロぐらいのお任せで頼みました。"
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/nevsky",
@@ -316,7 +335,7 @@ export const SOFIA_WENT: { updated: string; hash: string; items: Record<string, 
      "date": "2026-11-19"
     },
     "story": [
-     "揚げパン専門店で、目の前で揚げてもらった蜂蜜ナッツのメキツァ。蜂蜜がデロンデロンで、奥から給食の揚げパンの味がしました。"
+     "揚げパン専門店で、目の前で揚げてもらった蜂蜜ナッツのメキツァ。蜂蜜がデロンデロンで、奥から給食の揚げパンの味がしました。コーヒーと合わせて900円ほどです。"
     ],
     "more": {
      "href": "/travel/bulgaria/sofia/mekitsa",

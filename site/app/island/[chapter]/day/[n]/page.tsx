@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cutAfter } from "@/lib/cut";
 import { cardImage, share } from "@/lib/share";
 import { LASTMOD } from "@/lib/lastmod";
 import { lead, ymd } from "@/lib/seoText";
@@ -129,7 +130,7 @@ export async function generateMetadata({
     description: lead(
       `${day.date ? `${ymd(day.date)}、` : ""}北欧ヒッチハイクの${dayName(day)}（${way}）。`,
       day.lead ?? "",
-      ...(NORDIC_LOG[day.id]?.body ?? "").split(/(?<=。)/).filter((x) => x && !(day.lead ?? "").includes(x)),
+      ...cutAfter(NORDIC_LOG[day.id]?.body ?? "", /。/g).filter((x) => x && !(day.lead ?? "").includes(x)),
     ),
     path: dayHref(day),
   });

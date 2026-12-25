@@ -57,7 +57,7 @@ const dbg = (...a) => DEBUG && console.log("   ·", ...a);
 /* ---- 何を押せそうと数えるか ------------------------------------------------ */
 
 /** 景色（押す物ではない）の絵の頭。ここに無い置き物は「わからない」で赤にする（表に足して理由を書く） */
-const SCENERY = ["tree-", "lamp-", "bench", "cheshma", "courtyard-well", "pergola", "xmas-tree-plaza", "fountain-water", "string-lights", "antenna:", "bridge:", "flower", "rock-", "bush-", "snowman", "planter", "pot-"];
+const SCENERY = ["tree-", "lamp-", "bench", "cheshma", "courtyard-well", "pergola", "xmas-tree-plaza", "fountain-water", "string-lights", "antenna:", "bridge:", "flower", "rock-", "bush-", "snowman", "planter", "pot-", "chestnut-cart"];
 /** 遊びの場所の物（絵の鍵の頭 → 押す先の遊び場）。押す先はその遊び場で、決めるボタンがそこを指せばよい */
 const PLAY_PROPS = [
   ["market-stall", "market"],

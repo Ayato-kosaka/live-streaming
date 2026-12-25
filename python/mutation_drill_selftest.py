@@ -208,7 +208,9 @@ with tempfile.TemporaryDirectory() as tmp:
         seen: list[str] = []
         for _ in range(40):
             seen = MD.busy()
-            if any("_drill_busy_probe_selftest.py" in s for s in seen):
+            # 下の判定と同じ字で見る（前は `x` を足す前の名前で探していて一度も当たらず、
+            # 出ているのに毎回10秒を待ち切っていた。対照の子を入れて6回で1分）
+            if any("_drill_busy_probe_" in s for s in seen):
                 break
             time.sleep(0.25)
         hit = any("_drill_busy_probe_" in s for s in seen)

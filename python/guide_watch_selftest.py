@@ -61,6 +61,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -79,7 +80,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # 材料の欄を `text` だけに戻すと、`text` の欄を持たない手で組んだ街（ソフィアの facts.json）の額も一緒に落ちる
 EXPECT = {"sep": {"sep", "clean", "sum"}, "scope": {"scope", "clean"}, "material": {"material", "hand"}}
 LEGS = ["verify", "unbacked", "row", "nolink", "sec", "chat", "bare", "tone", "mech", "sep", "scope", "srctitle", "srcamount", "blind",
-        "many", "perline", "wentlink", "extscene", "nosrc", "sum", "material", "hand", "budget", "rate", "nil", "floor", "drawn"]
+        "many", "perline", "wentlink", "extscene", "nosrc", "headsrc", "sum", "material", "hand", "budget", "rate", "nil", "floor", "drawn"]
 FAILED: list[tuple[str, str]] = []   # (足, 確かめの名前)
 CHECKED = 0
 
@@ -377,6 +378,26 @@ e = run(page(extra='<div class="tg-ext" data-src=""><p>城塞は6世紀に建っ
 ok("nosrc", "外の事実に出どころのリンクも見た日も無い → 落ちる", any(x.startswith("[出どころ]") for x in e), True)
 e = run(page(extra='<div class="tg-ext" data-src=""><p>城塞は6世紀に建った。</p><p><a href="https://example.org/">出どころ</a></p></div>'))
 ok("nosrc", "外の事実に見た日が無い → 落ちる", any("見た日" in x for x in e), True)
+
+
+def head_sum(value: str = "60デナール", lead: str = "スープ1杯", to: str = "#guide-airport", src: bool = True) -> str:
+    """頭の要約の札（`components/guidebook/HeadSum.tsx`）と、押した先の窓。札は外の事実の箱（data-src）の外に在る"""
+    a = ('<a data-quote="src" href="https://bus.example/">空港のバス</a><i><time datetime="2026-12-12">12/12</time>に見た</i>' if src else "")
+    return (f'<nav class="gb-headsum" data-gb="sum"><ul class="gb-sum"><li><a href="{to}"><span class="gb-sum-l">行き方</span>'
+            f'<b>{value}</b><i>{lead}</i></a></li></ul></nav>'
+            f'<dialog id="guide-airport"><div class="gb-part"><p>バスで30分。</p></div>{a}</dialog>')
+
+
+e = run(page(extra=head_sum()))
+ok("clean", "頭の要約の札（額は facts に在る・押した先に出どころ）→ 0件", e, [])
+e = run(page(extra=head_sum(value="4,321円")))
+ok("unbacked", "頭の要約の札に、どこにも無い額 → 落ちる", any("4321円" in x for x in legs_of(e, "額")), True)
+e = run(page(extra=head_sum(lead="バスがおすすめ")))
+ok("tone", "頭の要約の札に説明口調 → 落ちる", any("説明口調「おすすめ」" in x and "バスが" in x for x in e), True)
+e = run(page(extra=head_sum(src=False)))
+ok("headsrc", "頭の要約の札の押した先に、出どころが無い → 落ちる", any("出どころのリンクが無い" in x for x in legs_of(e, "出どころ")), True)
+e = run(page(extra=head_sum(to="#guide-nowhere")))
+ok("headsrc", "頭の要約の札の押した先が、面に無い → 落ちる", any("面に無い" in x for x in legs_of(e, "出どころ")), True)
 # 値段の表の行と、測った値の始まり・終わりは、話の場面に数えない（落ちすぎない）
 e = run(page(extra=f'<div class="tg-went" data-went=""><p>着いた。{at(V1, 60)}</p>'
                    f'<details class="tg-meas"><summary>実測</summary><p>{at(V1, 60)}{at(V1, 1260)}</p></details></div>'))
@@ -578,9 +599,15 @@ if not BREAK:
 if not BREAK:
     print("[7] 対照（足を1本ずつ抜くと、その足の確かめだけが赤くなるか）")
     bad = []
-    for leg in LEGS:
-        r = subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True, text=True,
-                           env=dict(os.environ, BREAK=leg), timeout=300, check=False)
+
+    def pulled(leg: str) -> subprocess.CompletedProcess:
+        """足を1本抜いた回。1本ずつ別のプロセスで、互いに何も渡さない"""
+        return subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True, text=True,
+                              env=dict(os.environ, BREAK=leg), timeout=300, check=False)
+
+    with ThreadPoolExecutor(max(2, os.cpu_count() or 2)) as pool:   # 並べて回し、答えは表の順に見る
+        runs = list(pool.map(pulled, LEGS))
+    for leg, r in zip(LEGS, runs):
         line = next((ln for ln in r.stdout.splitlines() if ln.startswith("FAILED_LEGS=")), "FAILED_LEGS=[]")
         got = set(json.loads(line.split("=", 1)[1]))
         good = r.returncode != 0 and got == EXPECT.get(leg, {leg})

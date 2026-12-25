@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, Streams, Toc, Writer } from "@/components/travel/article/Article";
+import { Before, Body, Head, NextRead, Points, SceneButton, Sec, Sources, photosOf, Streams, Toc, Writer } from "@/components/travel/article/Article";
 import { jpDate } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
@@ -12,11 +12,11 @@ import { articleLead } from "@/lib/seoText";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「ティラナ空港からバスで市街へ出てきた【2026年9月】」。#1228。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
+ * 記事「ティラナ空港から市内へバスで出てきた【2026年9月】」。#1228。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じで、
  * 街のガイドの「空港から」の窓には要約と「続きを読む」だけを残す。
  *
  * - **読む人**: ティラナ空港に夜遅く着く個人旅行者が、前の日に「空港で夜を明かせるか」「市街へのバスはいくらか」を調べる
- * - **狙う語**: ティラナ空港 バス／ティラナ空港 市内／ティラナ空港 夜
+ * - **狙う語**: ティラナ 空港から市内／ティラナ空港 バス／ティラナ空港 市内／ティラナ空港 夜
  *
  * **字は1つもここに書かない。** 記事の字は `content/travel/albania/tirana-airport.ts`（`python/guide_article.py` が台本
  * `python/data/guide/albania/tirana/airport.json` と facts.json から焼く）。本文はあやとの一人称の旅の記録（`docs/guide-blog.md`）。
@@ -47,7 +47,7 @@ export default function TiranaAirportPage() {
     if (!s) throw new Error(`tirana/airport/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
     return s;
   });
-  const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
+  const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
   const n = A.sections.length + 2;
 
   return (
@@ -71,6 +71,7 @@ export default function TiranaAirportPage() {
           published={A.published}
           updated={A.updated}
         />
+        {A.before && <Before b={A.before} />}
 
         {/* 先に答え → 目次。答えだけ知りたい人は、答えの箱で帰れるように */}
         <Sec id={A.answer.id} n={1} icon={A.answer.icon} h={A.answer.h} answer={A.answer.text} className="ta-first">
@@ -105,7 +106,7 @@ export default function TiranaAirportPage() {
           ]}
         />
         <Writer />
-        <Sources ext={ext} />
+        <Sources ext={ext} photos={photosOf(A)} before={!!A.before} />
       </article>
     </PageShell>
   );

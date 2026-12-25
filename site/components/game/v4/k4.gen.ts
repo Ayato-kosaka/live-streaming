@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-84 の 77 件）
+ * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-85 の 78 件）
  *
  * `functions/tools/v4k.mjs --write` が、正本の値と、運営の定数のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
  * ずれたら `node functions/tools/v4k.mjs --check` と `functions/selftest/game_v4_pages_selftest.mjs` が落ちる。
@@ -36,7 +36,7 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-03": {"what":"趣味を開く島民レベルの段","value":{"travel":1,"cook":2,"choice":3,"remaining":4,"pet":5},"how":"試算で確定","bal":["BAL-34","BAL-35"]},
   "K-05": {"what":"デイリーの件数（出せる型の数がこれより少ない日は、型の数まで）","value":5,"how":"試算で確定","bal":["BAL-30","BAL-31"]},
   "K-06": {"what":"デイリー1件のコインと島民経験値","value":{"coins":25,"xp":40},"how":"試算で確定","bal":["BAL-31","BAL-35"]},
-  "K-07": {"what":"デイリーの型ごとの量の幅（求める拘束の長さ）","value":{"types":{"gather":[3,6],"trip":[1,1],"cook":[1,2],"dine":[1,2],"photo":[1,2],"edit":[1,2],"pet":[2,3]},"maxMin":10,"totalMaxMin":20},"how":"試作で確定","range":"型ごとに 1〜8 回。1件 10分以内・合計 20分以内","bal":["BAL-30"]},
+  "K-07": {"what":"デイリーの型ごとの量の幅（求める拘束の長さ。採集はその食材が同時に出る場所の数まで、ほかは1）","value":{"types":{"gather":[1,4],"trip":[1,1],"cook":[1,1],"dine":[1,1],"photo":[1,1],"edit":[1,1],"pet":[1,1]},"maxMin":10,"totalMaxMin":20},"how":"試作で確定","range":"型ごとに 1〜8 回。1件 10分以内・合計 20分以内","bal":["BAL-30","BAL-44"]},
   "K-08": {"what":"基本採集で同時に出ているポイントの割合","value":{"pickSpots":20,"shakeSpots":10,"activeShare":0.7},"how":"試作で確定","range":"0.7〜0.72（既定 0.7）。もとの 0.5〜0.8 のうち、0.65 以下で BAL-02、0.8 で BAL-07 が落ちた（1つずつ動かしたとき）。クッキングを並行にした 2026-12-12 の試算で、0.75 でも BAL-07 が落ちた（採集の値打ちが旅の 1.01倍）","bal":["BAL-01","BAL-02","BAL-07"]},
   "K-09": {"what":"基本採集のポイントごとのクールダウン","value":{"pickMin":9,"shakeMin":8},"how":"試算で確定","bal":["BAL-01","BAL-02","BAL-04","BAL-07"]},
   "K-10": {"what":"基本採集で出る食材の種類と量","value":{"perPick":1,"perShake":1,"pickKinds":5,"shakeKinds":5},"how":"試算で確定","bal":["BAL-07"]},
@@ -49,7 +49,7 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-17": {"what":"ペットの元気の量と戻る速さ","value":{"max":100,"secPerPoint":90,"play":20,"trick":25},"how":"試算で確定","bal":["BAL-18"]},
   "K-18": {"what":"ペットの世話ごとの間隔（ご飯を除く。ご飯は K-72 の満腹度で区切る）","value":{"pet":5,"bath":60,"play":10,"trick":15,"walk":30},"how":"試作で確定","range":"なでる 5〜10分・遊ぶ 10〜20分・芸 10〜20分・散歩 20〜60分・お風呂 30〜120分。全部を短い端（なでる 3分）にそろえると BAL-25 ④ が落ちた","bal":["BAL-18","BAL-02","BAL-25"]},
   "K-19": {"what":"アプリのバフの値段","value":{"spelieve":150,"audioGuide":200,"nanitabeyo":150},"how":"試算で確定","bal":["BAL-29"]},
-  "K-20": {"what":"アプリのバフの効く回数と効き目の大きさ","value":{"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":4},"how":"試作で確定","range":"スペリーブ 1.5〜2.5倍（旅1回）・オーディオガイド 4〜6回・なに食べよ 4〜6回。3回で BAL-29 が落ちた","bal":["BAL-29"]},
+  "K-20": {"what":"アプリのバフの効く回数と効き目の大きさ","value":{"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":4},"how":"試作で確定","range":"スペリーブ 1.5〜2.5倍（旅1回）・オーディオガイド 5〜6回・なに食べよ 4〜6回。オーディオガイドは4回で BAL-29 の下の線（0.6）を割る","bal":["BAL-29"]},
   "K-21": {"what":"旅の4段の時間","value":{"walk":10,"bus":60,"mini":180,"flix":480},"how":"試算で確定","bal":["BAL-08","BAL-02"]},
   "K-22": {"what":"旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む）","value":{"items":{"walk":2,"bus":5,"mini":10,"flix":18},"coins":{"walk":25,"bus":45,"mini":100,"flix":220},"citySizeStep":0,"levelBonus":[0,0,0,0,0,1,1,2,2,3]},"how":"試算で確定","bal":["BAL-07","BAL-08","BAL-09","BAL-12","BAL-17"]},
   "K-23": {"what":"都市ごとの山札の中身の割合","value":{"deck":{"pick":3,"shake":2,"regionalA":3,"regionalB":2}},"how":"試算で確定","bal":["BAL-09","BAL-07"]},
@@ -106,7 +106,8 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-79": {"what":"名所写真家の撮影の、ふつうの腕前の押す時刻のずれ・1回の当たりの上限・枠の大きさと動き・続けて押せない間・時刻の言い分の余裕","value":{"skillSdMs":492,"hitMax":0.95,"frame":{"w":0.42,"h":0.46},"swing":0.8,"hitR":0.9,"jitter":0.03,"freezeMs":700,"netMs":5000,"minRate":0.5,"far":{"hit":0.15,"high":0.25,"speed":0.15}},"how":"試作で確定","by":"運営（試作で確かめた値。PR #1805 の実装に置いた値を、値を変えずに移した。2026-12-13）","range":"—（試作の台で確かめた値のまま。見直すのはふつうの腕前の押す時刻のずれ σ で、テスターの手ざわりで当たりが K-40 より多い・少ないときに、この1つで判定の幅がまとめて動く。PR #1805 の依頼事項4）","bal":[],"check":"実装の自己テスト（game_v4_photo の PH-5〜PH-8・TM-1・SIM-1・CAM）"},
   "K-80": {"what":"クッキングの、島を離れているあいだ次の合図の手前で止める間・合図を出してよい早さ・出した合図の締め切りに足す通信の幅","value":{"holdMs":3000,"earlyMs":1000,"netMs":5000},"how":"試作で確定","by":"運営（試作で確かめた値。PR #1806 の実装に置いた値を、値を変えずに移した。2026-12-13）","range":"—（試作の台で確かめた値のまま）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-3・RS-2〜RS-4・PROTO-1）"},
   "K-81": {"what":"中身の物語（レシピの物語）の待つ手順の長さ（ほったらかしパンは VS-20 の8時間・2時間で、ここに入れない）","value":{"min":{"recipe:choco-cheesecake.10":10,"recipe:cheese-olive-focaccia.6":180,"recipe:tavce-gravce.5":480,"recipe:biryani.8":480,"recipe:chicken-couscous.8":10,"recipe:okonomiyaki.7":480}},"how":"試算で確定","by":"運営（決定の記録 0092 の実装。2026-12-16）","bal":[],"check":"実装の自己テスト（game_v4_items の IT-6）"},
-  "K-82": {"what":"第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン","value":{"c8":{"level":6,"xp":100,"coins":200}},"how":"試算で確定","by":"運営（決定の記録 0107。2026-12-22）","bal":["BAL-42","BAL-31"]},
+  "K-82": {"what":"第8話から先のメインの話の、開く島民レベルと、終えたときの島民経験値・コイン","value":{"c8":{"level":6,"xp":100,"coins":200},"c9":{"level":7,"xp":100,"coins":200}},"how":"試算で確定","by":"運営（決定の記録 0107。2026-12-22）","bal":["BAL-42","BAL-31"]},
   "K-83": {"what":"はじめての旅の荷物が届くまでの時間（どの乗り物でも。2回目からは K-21）","value":{"min":3},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-22）","bal":[],"check":"実装の自己テスト（game_v4_travel の TR-1）"},
   "K-84": {"what":"料理を覚えているあいだ（導入クエストの「料理を10回」まで）の1品の、合図が出るまでの秒と、2品目からの火の時間と、合図の猶予（K-69）の倍と、何品ごとに材料を何品ぶん渡すか。焦げた品の材料は返す（覚え終えたら K-68・K-69）","value":{"signalSec":5,"againSec":15,"graceTimes":2,"treatEvery":3,"treatDishes":2},"how":"試算で確定","by":"運営（決定の記録 0115。2026-12-23）","bal":[],"check":"実装の自己テスト（game_v4_cook の CK-4）"},
+  "K-85": {"what":"同時に進める名所の数・効く遊びの倍率・遊び1回の点・名所の順ごとの段の量","value":{"parallel":4,"like":5,"unit":{"cook":5,"trip":5,"dine":5,"photo":5,"edit":5,"gather":1,"pet":1},"step":[150,180,260,300,360,420,480,540]},"how":"試算で確定","by":"運営（決定の記録 0126。2026-12-23）","bal":["BAL-43"]},
 };

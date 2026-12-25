@@ -254,6 +254,18 @@ ABOUT_BY_DATE = ABOUT_NO_NOW.replace(
     "];\n", '  {\n    date: "2026-09-29",\n    kind: "travel",\n'
             '    what: "アルバニアに着いた",\n  },\n];\n')
 
+# 仕込みの「国の面を持たない国」（`travel.ts` の `CITY_ONLY`）。`greece` は滞在の行が無い＝行く前。
+# 注の中の `albania`（もう入った国）は、表の行ではないので数えない
+CITY_ONLY_OK = """const CITY_ONLY: { country: string; card: ShareKey; before?: true }[] = [
+  /* { country: "albania" } は 2026-09-28 に移した */
+  { country: "greece", card: "map", before: true },
+];
+"""
+# **もう入った国が居残っている**（2026-12-24 の本番のクロアチアがこれ）
+CITY_ONLY_LEFT = CITY_ONLY_OK.replace(
+    '  { country: "greece"', '  { country: "albania", card: "map", before: true },\n  { country: "greece"')
+
+
 def make_content(tmp: Path, *, voices: str = "2026-10-01",
                  shorts: str = "2026-10-01",
                  recipes: str = "2026-10-01",
@@ -263,7 +275,8 @@ def make_content(tmp: Path, *, voices: str = "2026-10-01",
                  about: str | None = None,
                  updates: str = "2026-10-01",
                  itinerary: str = "", legends: str | None = None,
-                 stays: str | None = None) -> Path:
+                 stays: str | None = None,
+                 city_only: str | None = None) -> Path:
     """`BOOKS` の表どおりに `*.ts` を並べた置き場をこしらえる。
 
     **表に在る本を1本も欠かさない。** 欠けると `judge()` が「置き場にありません」
@@ -334,6 +347,8 @@ def make_content(tmp: Path, *, voices: str = "2026-10-01",
         "chapters.ts": CHAPTERS_OK if chapters is None else chapters,
         "countries.ts": COUNTRIES_OK if countries is None else countries,
         "stays.ts": STAYS_OK if stays is None else stays,
+        # 国の面を持たない国。**行く前の国だけ**が居る形（既定。鳴らない側）
+        "travel.ts": CITY_ONLY_OK if city_only is None else city_only,
         # 先ぶんの表。章 `nordic` が終わっているので、最終日まで在れば緑。
         # **`DAYS` の形で置く**（日の出の表の上流になるので、
         # `python/ts_read.py` の `read_trip` が日を読める形でないと鍵が0件になる）
@@ -359,6 +374,7 @@ def make_content(tmp: Path, *, voices: str = "2026-10-01",
                            )
                            + "};\n",
     }
+    (d / "travel.ts").write_text(special["travel.ts"], encoding="utf-8")
     for name in stale.BOOKS:
         if name in special:
             (d / name).write_text(special[name], encoding="utf-8")
@@ -1009,6 +1025,22 @@ def case14_new_triggers(tmp: Path):
     c = uw.count(make_content(tmp / "c14i", about=ABOUT_BY_DATE), TODAY)
     ck("(4) 日付そのもので置いた行でも鳴らない", c.waiting == 0, (c.urgent, c.later))
 
+    # --- (5) もう入った国なのに、国の面が無い（#1262）------------------------
+    c = uw.count(make_content(tmp / "c14s", city_only=CITY_ONLY_LEFT), TODAY)
+    ck("(5) 入った国が `CITY_ONLY` に居残る → **こちら**の側に1件（あやとの札には出さない）",
+       len(c.ours) == 1 and "albania" in c.ours[0] and c.waiting == 0, (c.ours, c.urgent, c.later))
+    c = uw.count(make_content(tmp / "c14t"), TODAY)
+    ck("(5) 行く前の国だけなら鳴らない（注の中の国も数えない）", not c.ours, c.ours)
+    c = uw.count(make_content(tmp / "c14u", city_only=CITY_ONLY_LEFT), date(2026, 9, 27))
+    ck("(5) 入る前の日なら鳴らない", not any("CITY_ONLY" in x for x in c.ours), c.ours)
+    real5 = uw.TRIGGERS
+    try:
+        uw.TRIGGERS = tuple(t for t in real5 if t.name != "入った国の面")
+        c = uw.count(make_content(tmp / "c14v", city_only=CITY_ONLY_LEFT), TODAY)
+    finally:
+        uw.TRIGGERS = real5
+    ck("(5) 引き金を外すと、居残りが見えなくなる", not c.ours, c.ours)
+
     # --- 読めなかったものを、空で通さない ----------------------------------
     for label, kw, want in (
         ("国の表を読み落とす", {"countries": COUNTRIES_MISSED}, "読み落とし"),
@@ -1017,6 +1049,7 @@ def case14_new_triggers(tmp: Path):
         ("滞在の表が無い", {"stays": "export const X = 1;\n"}, "STAYS"),
         ("どの国にも付かない滞在の行", {"stays": STAYS_ORPHAN}, "どの国にも付きません"),
         ("年表が読めない", {"about": "const OTHER = [];\n"}, "STORY"),
+        ("国の面を持たない国の表が読めない", {"city_only": "const OTHER = [];\n"}, "CITY_ONLY"),
     ):
         c = uw.count(make_content(tmp / f"c14m{len(label)}", **kw), TODAY)
         ck(f"{label} → 数えられない", not c.countable and any(want in x for x in c.blind),
@@ -1266,6 +1299,7 @@ def case12_real():
                 (CONTENT / "updates.ts").read_text(encoding="utf-8"))
              if (d := uw._as_date(raw))),
             default=None),
+        city_only=uw.read_city_only((CONTENT / "travel.ts").read_text(encoding="utf-8")) or [],
     )
     print(f"    引き金 {len(uw.TRIGGERS)}本の、いまの本番での立ちかた:")
     for t in uw.TRIGGERS:

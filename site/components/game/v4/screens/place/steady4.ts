@@ -12,18 +12,21 @@ import { useEffect, useRef } from "react";
 
 /** 段が替わってから、押しを読み始めるまで（ミリ秒）。続けて押しているあいだは延びる */
 export const TAP_MS = 400;
+/** 延びる上限（ミリ秒）。続けて押していても、段が替わってからこれだけたてば必ず読む（延ばし続けると、いつまでも次へ進めない） */
+export const TAP_CAP_MS = 1800;
 
 /**
  * 段が落ち着いているかを数えるもの（React の外で段を進める遊び `world/photo/play.ts` も使う）。
- * @return `turn` 段が替わった・`ok` 押したときに聞く（読んでよければ true。読まない押しは、待ちを延ばす）
+ * @return `turn` 段が替わった・`ok` 押したときに聞く（読んでよければ true。読まない押しは、待ちを `TAP_CAP_MS` まで延ばす）
  */
 export function steady4(): { turn: () => void; ok: () => boolean } {
   let from = 0;
+  let born = 0;
   return {
-    turn: () => void (from = performance.now()),
+    turn: () => void (from = born = performance.now()),
     ok: () => {
       const t = performance.now();
-      if (t - from >= TAP_MS) return true;
+      if (t - born >= TAP_CAP_MS || t - from >= TAP_MS) return true;
       from = t;
       return false;
     },
@@ -33,7 +36,7 @@ export function steady4(): { turn: () => void; ok: () => boolean } {
 /**
  * 段が落ち着いているか。
  * @param turn いまの段の鍵（替わると、そこから数え直す）
- * @return 押したときに聞く口（読んでよければ true。読まない押しは、待ちを延ばす）
+ * @return 押したときに聞く口（読んでよければ true。読まない押しは、待ちを `TAP_CAP_MS` まで延ばす）
  */
 export function useSteady4(turn: string): () => boolean {
   const hand = useRef<ReturnType<typeof steady4> | null>(null);

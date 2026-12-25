@@ -3,20 +3,31 @@
 /**
  * **旅に発つ場面（`Depart4.tsx`）を、いつ出して・いつ島に戻し・いつ消すか。**（決定の記録 0122。呼ぶのは `../Isle4.tsx`）
  *
- * `start()` で押した瞬間に出し、口の答えが来たら `answer(true)` を待つ。待ちは「場面を見終えた（か飛ばした）」と「画面が
- * 白くなった」の遅いほうで明けるので、呼ぶ側はそのあとに答えを映せば、板が閉じる・物語が進むのは白い光の下になる。
+ * `start()` で押した瞬間に出し、口の答えが来たら `answer(true)` を待つ。待ちは場面を見終えた（か飛ばした）ときに
+ * 明けるので、呼ぶ側はそのあとに答えを映せば、板が閉じる・物語が進むのは、まだ画面を覆っている場面の下になる。支度が済んだら、
+ * 場面を島へ直接溶かす。あいだに白い光を挟むと、遅い端末では真っ白な画面が1秒近く続いた（記録 #437）。
  * 断られた・届かなかったときは `answer(false)` ですぐ消す（行っていないのに、行ったことにしない）。
  * 答えより先に飛ばしたときは場面だけを消し、いつもの「送っています」に任せる。
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { AYATO_SRC } from "@/lib/ayatoArt";
+import { charImg } from "@/lib/charImg";
 import { liteLevel } from "../../guard";
+import { emit } from "../act/bus";
 import type { Rider } from "../arrive/hero";
 import Depart4, { type Leave } from "./Depart4";
-import { GO_MS, GUARD_MS, OUT_MS, STILL_MS, WHITE_MS } from "./scene";
+import { GO_MS, GUARD_MS, HOLD_MS, OUT_MS, STILL_MS } from "./scene";
 
 /** 出ている場面を、答えに合わせて終える口 */
-export type Trip4 = { answer: (ok: boolean) => Promise<void> };
+export type Trip4 = {
+  answer: (ok: boolean) => Promise<void>;
+  /** 答えを映し終えた。`closing` は、このあと乗り場の板が閉じるか（閉じたのを見てから、場面を薄くする） */
+  land: (closing: boolean) => void;
+};
+/** 乗り場の板（`ui/panel.tsx` の目印） */
+const BOARD = '[data-screen="place-busstop"]';
 /** 乗り場の画面が使う形 */
 export type StartTrip4 = (to: Leave) => Trip4;
 
@@ -27,8 +38,11 @@ type Run = {
   told: boolean;
   /** 消え始めた */
   out: boolean;
-  /** 白くなった（島に戻してよい） */
-  white: boolean;
+  /** 答えを映してよい（場面が画面を覆っているあいだに、下で島に戻す） */
+  open: boolean;
+  /** 答えを映し終えた（映すものが無い・待たないときも true）。`closing` は板が閉じるのを待つか */
+  landed: boolean;
+  closing: boolean;
   wait: (() => void)[];
   timers: number[];
 };
@@ -40,7 +54,7 @@ const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").ma
  * @return 描くものと、場面を始める口
  */
 export function useDepart(self: string | null): { node: ReactNode; start: StartTrip4 } {
-  const [show, setShow] = useState<{ to: Leave; out: boolean; still: boolean } | null>(null);
+  const [show, setShow] = useState<{ to: Leave; out: 0 | 1 | 2; still: boolean } | null>(null);
   const run = useRef<Run | null>(null);
   const born = useRef(0);
   const back = useRef<Element | null>(null);
@@ -50,6 +64,8 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
   useEffect(() => {
     let gone = false;
     setWho(null);
+    /* 絵そのものも先に読む（電波が切れてから発つと、道に主人公が居なかった） */
+    new Image().src = self ? charImg(self, 256) : AYATO_SRC;
     if (!self) return;
     import("@/content/characterBox").then(
       (m) => !gone && setWho({ id: self, box: m.charBox(self) }),
@@ -61,23 +77,32 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
   }, [self]);
 
   const free = (r: Run) => {
-    r.white = true;
+    r.open = true;
     r.wait.splice(0).forEach((f) => f());
   };
   const end = useCallback((r: Run) => {
     if (r.out) return;
     r.out = true;
-    setShow((s) => s && { ...s, out: true });
-    r.timers.push(
-      window.setTimeout(() => free(r), WHITE_MS),
-      window.setTimeout(() => {
-        if (run.current !== r) return;
-        run.current = null;
-        setShow(null);
-        const el = back.current;
-        if (el instanceof HTMLElement && el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
-      }, OUT_MS),
-    );
+    setShow((s) => s && { ...s, out: 1 });
+    const gone = () => {
+      if (run.current !== r) return;
+      run.current = null;
+      setShow(null);
+      const el = back.current;
+      if (el instanceof HTMLElement && el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
+    };
+    const from = performance.now();
+    /* 島の支度が済んだ（閉じる板が消えた）コマで、場面を薄くし始める */
+    const hold = () => {
+      if (run.current !== r) return;
+      const late = performance.now() - from > HOLD_MS;
+      if (!(r.landed && !(r.closing && document.querySelector(BOARD))) && !late) return void window.requestAnimationFrame(hold);
+      /* 板が消えたのと同じコマで薄れ始める（次のコマに回すと、遅い端末では1コマぶん止まって見える） */
+      flushSync(() => setShow((s) => s && { ...s, out: 2 }));
+      r.timers.push(window.setTimeout(gone, OUT_MS));
+    };
+    free(r);
+    window.requestAnimationFrame(hold);
   }, []);
 
   const start = useCallback<StartTrip4>(
@@ -87,12 +112,13 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
         old.timers.forEach((t) => window.clearTimeout(t));
         free(old);
       }
-      const r: Run = { seen: false, told: false, out: false, white: false, wait: [], timers: [] };
+      const r: Run = { seen: false, told: false, out: false, open: false, landed: false, closing: false, wait: [], timers: [] };
       run.current = r;
       born.current = performance.now();
       back.current = document.activeElement;
       const still = liteLevel() >= 1 || reduced();
-      setShow({ to, out: false, still });
+      setShow({ to, out: 0, still });
+      if (to.ride !== "walk") emit({ id: "busOut" });
       r.timers.push(
         window.setTimeout(
           () => {
@@ -105,8 +131,13 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
       return {
         answer: (ok) => {
           r.told = true;
+          if (!ok) r.landed = true;
           if (!ok || r.seen) end(r);
-          return r.white ? Promise.resolve() : new Promise<void>((done) => void r.wait.push(done));
+          return r.open ? Promise.resolve() : new Promise<void>((done) => void r.wait.push(done));
+        },
+        land: (closing) => {
+          r.closing = closing;
+          r.landed = true;
         },
       };
     },
@@ -118,6 +149,8 @@ export function useDepart(self: string | null): { node: ReactNode; start: StartT
     const r = run.current;
     if (!r || performance.now() - born.current < GUARD_MS) return;
     r.seen = true;
+    /* 答えより先に飛ばした: 映すものがまだ無いので、待たずに薄くする */
+    if (!r.told) r.landed = true;
     end(r);
   }, [end]);
 

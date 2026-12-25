@@ -12,6 +12,7 @@
 import type { ComponentType } from "react";
 import type { ExtraSpot } from "../../scene";
 import type { Body4, Res4, View4 } from "../api4";
+import type { Goal4 } from "../goal4";
 import type { Board4 } from "../slot4";
 import type { PlayId4 } from "./tier4";
 import type { Stage4 } from "./stage";
@@ -35,8 +36,10 @@ export type PlayProps4 = {
   away: boolean;
   /** 帳面を開く（図鑑・写真のクエストなど。3つの遊びの板の名前を渡すと、その場所への道が出る） */
   open: (board: Board4) => void;
-  /** 場所か点への道を出す（null で消す） */
-  route: (to: string | readonly [number, number] | null) => void;
+  /** 行き方を頼む（場所か用事。着くまで・材料がそろうまで続く）。点は、その場の道だけ。null で消す */
+  route: (to: string | Goal4 | readonly [number, number] | null) => void;
+  /** スタミナが足りないとき: 持ち物を、いちばん上の料理を選んだ形で開く */
+  eat: () => void;
 };
 
 export type WorldPlay4 = {
@@ -46,7 +49,7 @@ export type WorldPlay4 = {
   /** 遊び場の点。いままでの点と同じ id なら、こちらが勝つ */
   spots: (v: View4) => ExtraSpot[];
   /** 右下の決めるボタン（null なら出さない） */
-  act: (spot: string, v: View4) => { label: string; run: () => void } | null;
+  act: (spot: string, v: View4) => { label: string; run: () => void; /** 押すと使うスタミナ */ cost?: number } | null;
   /** 近景のあいだ、いつも置く層 */
   Layer: ComponentType<PlayProps4>;
 };

@@ -1025,8 +1025,10 @@ node functions/selftest/api_trust_selftest.mjs
 Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
 （2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
 
-**公開のしかた**（決定の記録 0035）: `/tip` は直に開けば使える。**島の面・フッター・「Doneru で応援する」・サイトの地図からリンクせず、
-検索にも出さない**（`robots: noindex, nofollow`）。道をつなぐのは、Google の審査（#147）が通ってログインで警告が出なくなってから。
+**公開のしかた**（決定の記録 0035）: **つないだ（2026-12-24）。** Google の審査（#147）が通ったので、島の中から `/tip` へ入口を置き、
+検索にも出す（sitemap・`/all`・`llms.txt`）。入口は、表紙の「見にいく」（Doneru の行のすぐ下）・全部の面の足もと・
+「Doneru で応援する」と並ぶ所（`/friends` と北欧の旅の「応援する」）。カードの「もらいかた」（`/cards`）は、投げ銭のしかたの1つとして名前を言う。
+**Doneru の入口は消さず、並べて置く。** 入口が外れたら `site/selftest/tipdoor_selftest.mjs` が落ちる。
 PayPay は使わない（決定の記録 0077）。
 
 **配信エフェクト**（決定の記録 0036・0038）: エフェクトは**島の応援（通知の `id` の頭が `island-`）にだけ**出し、スパチャと Doneru には出さない。
@@ -1508,8 +1510,8 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
-| `GET` | `/game/v4/me` | ログイン済み。**切り替えまではあやとと `GAME_TESTERS` だけ**（下の表） | くらし（`{ok, me}`）。はじめての人には書類を作り、その日の初回にデイリーを作る（同じ日の2度目は作らず書かない。VM-11）。`me.now` は答えた時刻（ミリ秒。画面は端末の時計とのずれをこれで直す。VU-92） |
-| `POST` | `/game/v4/act` | 同じ | 1操作（`{op, type, …}`。部品は `functions/src/game/v4/parts.ts`）→ `{ok, got?, me}`。同じ `op` の2度目は前の答えを返し、何も足さない（G-92）。段2 の操作は `choose`（選ぶ段）と、試しの書類だけで受ける `trial.event`・`trial.xp`・`trial.reset` |
+| `GET` | `/game/v4/me` | ログイン済み。**切り替えまではあやとと `GAME_TESTERS` だけ**（下の表） | くらし（`{ok, me}`）。はじめての人には書類を作り、その日の初回にデイリーを作る（同じ日の2度目は作らず書かない。VM-11）。`me.now` は答えた時刻（ミリ秒。画面は端末の時計とのずれをこれで直す。VU-92）。`?ops=<操作の番号>,…`（8つまで）を付けると、もう済んでいるものの結果 `landed`（番号 → `got`）も返す。何も実行しない（返事が消えた操作の確かめ。V-X08-2） |
+| `POST` | `/game/v4/act` | 同じ | 1操作（`{op, type, named: 1, …}`。部品は `functions/src/game/v4/parts.ts`。`named` は、依頼の対象を見せる画面からの印で、無ければデイリーを種類だけで数える。V-F01-6）→ `{ok, got?, me}`。同じ `op` の2度目は前の答えを返し、何も足さない（G-92）。段2 の操作は `choose`（選ぶ段）と、試しの書類だけで受ける `trial.event`・`trial.xp`・`trial.reset` |
 
 どの書類を読み書きするかは、切り替えの目印 `gameConfig/switch` と、叩いた人で決まる（`functions/src/game/v4/serve.ts` の `routeOf`。移行の仕様 VM-8・VM-38）。
 
@@ -1558,6 +1560,22 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - **本番（`ayato-arigato.com`）を人が開いているときだけ送る。** 手元の配り・撮影の台と、機械が動かすブラウザ（`navigator.webdriver`）からは送らない（`send.ts` の `env.live`。2026-12-22、見張りの分で人の分が見えなくなっていた。決定の記録 0113）
 - ログインしている人の `gl-lost` は、読み直しより先に ID トークンが取れないと uid なしで届くことがある
 - 読むのは `python/admin/clientlog_read.py`（`run_admin_script.yml`）。公開のログに出すのは日付・種類・道・版ごとの件数だけ。字・履歴・uid は `_seal.py` で暗号化して受け取る
+
+## 17. 島に着いた・YouTube へ出た（`/flow`。2026-12-24・#1262・決定の記録 0125）
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `POST` | `/flow` | 誰でも | 人数を1つ数える。受け取るのは `event`（`land`＝外から着いた・`out`＝YouTube へのリンクを押した）・`from`（来かたの種類。`functions/src/flow.ts` の `FLOW_SOURCES` のどれか）・`page`（**着いた面**の道）・`day`（**着いた日**。日本時間の `YYYY-MM-DD`）・`cid` だけ。**同じ端末・同じ出来事・同じ来かた・同じ日（日本時間）は1回だけ**（2回目は `{counted: false}`） |
+
+- 断り: 表に無い字は `400 bad event`・`400 bad from`、端末IDが画面の作る形（UUID）でなければ `400 bad cid`、着いた日がきょうでもきのうでもなければ `400 bad day`、索引に無い道・問い合わせの字の付いた道は `400 bad page`、口ぜんぶで1分300件（実例ごと。**取引まで行くものだけを数える**ので、重ね送りとでたらめの道は枠を食わない）を超えたら `429`（1分に1回、警告を記録に残す）、索引が1度も読めていなければ `503 pages unread`。**どの断りも1バイトも書かない**
+- **ほかの欄は読まない。** 参照元の URL・検索語・ホストの字・uid を載せて送っても、どこにも入らない
+- 在る面かは、配られている `sitemap.xml` で見る（1実例が1時間に1回読む。知らない道が来たときと読めなかったときは5分に1回まで読み直す）。索引に出さない面（`/tip`・`/me` など）に着いた人は数えない
+- 書くのは `islandFlow/{日}` の人数と、`islandRate/flow-<出来事>-<来かた>_<日>_<ハッシュ>` の印だけ（`docs/island-db.md`）。**印に着いた面の道も端末IDの字も入れない。きのうより前の印は、毎晩の島の集計が消す**
+- `out` が先に届いたら `land` も同じ取引で数える。日をまたいで出た人は、画面が言う着いた日（きのうまで）に入れる。**口は前の日の印から当てない**（毎日来る人のきょうの分が、きのうに付く）
+- 試しの端末（14章の `TEST_DEVICE`）は、印も数も書かず `{counted: false}`
+- **読む口は無い。** 毎晩の島の集計（`python/island_daily_stats.py`）がきのうの1行をログに出し、週の表（`python/seo_weekly.py` の9節）が Firestore を直に読む
+- 画面は `site/lib/flow.ts`（`components/flow/Flow.tsx` がサイトで1回組む）。参照元はここで種類に落として捨てる（古いドメインと1往復した人は、`site/lib/handoff.ts` が出る前に控えた参照元の頭を1回だけ使う）。読み直しと「戻る」は、着いたことにしない。**本番を人が開いているときだけ送る**（機械が動かすブラウザ・クローラ・あやとの端末からは送らない）。返事を待たない・`keepalive`
+- 見張りは `functions/selftest/flow_selftest.mjs`（口）と `site/selftest/flow_selftest.mjs`（画面）
 
 ---
 

@@ -235,7 +235,7 @@ MJS_ROOTS = (
     # 街のガイドの絵の一括（guide_art_selftest.py）。偽の EC2 で回す。道具が `.claude/` の下なので名指しで足す
     REPO / ".claude" / "skills" / "chatgpt-image",
     # 島のくらし Ver.4 の道具（`tools/game` の下を丸ごと拾う。下の置き場を1つずつ名指しすると、親を足したときに2回走る）:
-    #   v4sim/v4sim_selftest.mjs — 数値の試算。依存なしの node で、制約と対照（BREAK=）を数秒で回す
+    #   v4sim/v4sim_selftest.mjs — 数値の試算。依存なしの node で、制約と対照（BREAK=）を回す。1回の試算が数秒で、対照と範囲の端で数十回まわる
     #   quiz/quiz_stock_selftest.py — 美食家のクイズの在庫。本物の在庫と焼いた TS を、足6本と対照（BREAK=）で数秒
     #   legacy_residue_selftest.mjs — 旧版の残り（VU-62）と Bench の import（VU-12）が基準より増えない歯止め。対照つきで数十秒
     REPO / "tools" / "game",
@@ -288,6 +288,8 @@ SLOW_FIRST: tuple[str, ...] = (
     "tools/shorts/script/brief_selftest.py",
     # 島のくらしの試算を全部の筋書き × 種20で回す（手元 80 秒）
     "site/selftest/game_rules_selftest.mjs",
+    # 島のくらし Ver.4 の試算を、対照と範囲の端の数だけ回す（手元の CPU で2分弱）
+    "tools/game/v4sim/v4sim_selftest.mjs",
     "tools/shorts/render/selectexpr_selftest.py",
     "tools/shorts/render/install_selftest.py",
     "python/mutation_drill_selftest.py",
@@ -904,9 +906,15 @@ def main() -> int:
     env = dict(os.environ)
     # 置き場は回の終わりに捨てる。次の回は、また空から作る
     with tempfile.TemporaryDirectory(prefix="selftest-pyc-",
-                                     ignore_cleanup_errors=True) as pyc:
+                                     ignore_cleanup_errors=True) as pyc, \
+            tempfile.TemporaryDirectory(prefix="selftest-node-",
+                                        ignore_cleanup_errors=True) as node_cc:
         if FRESH_PYC:
             env["PYTHONPYCACHEPREFIX"] = pyc
+        # **node が読み込んだ部品（typescript・firebase-admin・stripe）の翻訳を、この回のあいだ使い回す。**
+        # 200本を超える node の自己テストと、その対照の子が、起きるたびに同じ部品を翻訳し直していた
+        # （子1本の CPU の3割。2026-12-23）。鍵は中身の字なので、対照が壊した写しは必ず翻訳し直される
+        env.setdefault("NODE_COMPILE_CACHE", node_cc)
         t_all = time.monotonic()
         results = run_all(found, cwd, env, jobs)
         wall = time.monotonic() - t_all

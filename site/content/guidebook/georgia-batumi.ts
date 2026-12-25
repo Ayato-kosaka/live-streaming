@@ -33,11 +33,11 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "title": "バトゥミ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
- "description": "ジョージアの黒海の港町バトゥミの観光ガイド。見どころマップと、やりたいこと8つ（海ぞいの大通り、動くアリとニノの像、ケーブルカー、植物園、タマル女王の橋）、アジャルリ・ハチャプリとヒンカリ。",
+ "description": "ジョージアの黒海の港町バトゥミの観光ガイド。トビリシから鉄道で約4時間、ケーブルカーは往復39ラリ、植物園は25ラリ。見どころマップと、何日いるか、アジャルリ・ハチャプリの店まで。",
  "rate": {
   "unit": "ラリ",
-  "yen": 62.32,
-  "date": "2026-12-10"
+  "yen": 62.59,
+  "date": "2026-12-24"
  },
  "about": {
   "cards": [
@@ -158,6 +158,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "boulevard",
      "alphabetic",
      "alinino",
+     "fountain",
      "lighthouse"
     ],
     "plan": [
@@ -318,9 +319,9 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    "id": "fountain",
    "title": "音楽に合わせて踊る噴水を見たい！",
    "lead": "夜に、噴水が音楽にのって動く",
-   "what": "夜の音楽噴水のショーを見る。夜、噴水が音楽に合わせて動く、見ごたえのある見せもの。",
-   "how": "",
-   "time": "",
+   "what": "海ぞいの古い大通りの入口で、夜の音楽噴水のショーを見る。夜、噴水が音楽に合わせて動く、見ごたえのある見せもの。",
+   "how": "大通りの中央の入口、ニノシュヴィリ通りの側にある。新しい大通りのアルダガニ湖の噴水とは別のもの。ジョージア国家観光局の案内は、ヨーロッパ広場にも踊る噴水があると書いている。",
+   "time": "アジャラ観光局の案内は20〜23時。ジョージア国家観光局の案内は21時〜翌2時で、1時間ごとに約30分踊る。",
    "money": "",
    "tip": "海ぞいの大通りの夜は、にぎわう。スリには気をつける。",
    "route": "",
@@ -330,18 +331,28 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    ],
    "src": [
     {
-     "name": "Trip.com「5月のジョージア：バトゥミ＆トビリシ」",
-     "url": "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
-     "seen": "2026-12-11"
+     "name": "アジャラ観光局（Visit Ajara）「Dancing Fountains (Old Boulevard)」",
+     "url": "https://visitajara.com/en/sights/170",
+     "seen": "2026-12-24"
     },
     {
      "name": "Wikivoyage「Batumi」",
      "url": "https://en.wikivoyage.org/wiki/Batumi",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "アジャラ観光局（Visit Ajara）「Dancing Fountains (New Boulevard)」",
+     "url": "https://visitajara.com/en/sights/171",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Dancing fountains」",
+     "url": "https://georgia.travel/family-attractions/dancing-fountains-a-landmark-of-batumi",
+     "seen": "2026-12-24"
     }
    ],
    "went": {
-    "date": "2025-09-28",
+    "date": "2025-11-11",
     "scene": {
      "v": "B-HpGmWTtgA",
      "t": 2790,
@@ -352,7 +363,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     ],
     "more": {
      "href": "/travel/georgia/batumi/night",
-     "title": "ヨーロッパ広場の噴水と、観覧車の夜【2025年11月】"
+     "title": "ヨーロッパ広場と、噴水ショーと観覧車の夜【2025年11月】"
     }
    }
   },
@@ -361,9 +372,9 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    "title": "ロープウェイで街と海を見下ろしたい！",
    "lead": "標高約250mの丘へ、まっすぐ上る",
    "what": "アルゴ・ケーブルカーで近くの丘に上り、街と海岸線を見渡す。丘の上から、街と海岸線を一望できる。夜の眺めがいいとされる。",
-   "how": "標高約250mの丘まで、まっすぐ上る。",
-   "time": "",
-   "money": "",
+   "how": "標高約250mの丘まで、まっすぐ上る。片道は約15分。",
+   "time": "公式の案内は11〜20時。アジャラ観光局の案内は10〜22時。",
+   "money": "往復で大人39ラリ（約2,440円）、子ども9ラリ（約560円）。",
    "tip": "",
    "route": "丘の上にレストランがある。",
    "see": [
@@ -379,6 +390,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "name": "Wikivoyage「Batumi」",
      "url": "https://en.wikivoyage.org/wiki/Batumi",
      "seen": "2026-12-11"
+    },
+    {
+     "name": "アルゴ・ケーブルカー公式「FAQ」",
+     "url": "https://argo-batumi.ge/en/faq",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "アジャラ観光局（Visit Ajara）「Cable car Argo」",
+     "url": "https://visitajara.com/en/entertainments/128",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+     "seen": "2026-12-11"
     }
    ]
   },
@@ -387,9 +413,9 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    "title": "植物園で黒海を見ながら歩きたい！",
    "lead": "旧ソ連でも最大級、緑の岬の植物園",
    "what": "市の北にある緑の岬のバトゥミ植物園を歩く。広さ108ヘクタールで、旧ソ連でも最大級。丘と谷が海ぞいに続き、遊歩道から海が見渡せる。",
-   "how": "バトゥミの北9kmにある。",
-   "time": "",
-   "money": "",
+   "how": "バトゥミの北9kmにある。市バスの10番か10a番で約30分。",
+   "time": "見て回るのに2〜3時間。アジャラ観光局の案内は9〜20時、2026年2月の旅行ガイドでは17時30分まで。",
+   "money": "入場料は、外国人は25ラリ（約1,560円）。",
    "tip": "季節ごとの展示がある。",
    "route": "",
    "see": [
@@ -404,6 +430,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Trip.com「5月のジョージア：バトゥミ＆トビリシ」",
      "url": "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wander-Lush「Batumi Botanical Garden」（2026年2月7日更新）",
+     "url": "https://wander-lush.org/batumi-botanical-garden/",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "アジャラ観光局（Visit Ajara）「Batumi Botanical Garden」",
+     "url": "https://visitajara.com/en/sights/3",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
      "seen": "2026-12-11"
     }
    ]
@@ -442,7 +483,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    "what": "アジャラ地方の名物、舟の形のアジャルリ・ハチャプリを食べる。海に面したアジャラらしく、舟と海と太陽を表すとされる。バトゥミの地元の名物が、アジャルリ・ハチャプリ（ヴァイキングの船に似た形）と、ロビアニ（豆のパン）。",
    "how": "2026年12月11日に見た Wolt の品書きに、ドヴェリ・アンバリ・アラヴェルディ・スプラ・ティフリスの店が載せている。",
    "time": "",
-   "money": "ドヴェリ・アンバリの品書きでは18ラリ（約1,120円）。",
+   "money": "ドヴェリ・アンバリの品書きでは18ラリ（約1,130円）。",
    "tip": "真ん中の卵黄とバターをチーズと混ぜて、縁のパンをちぎってつけて食べる。",
    "route": "",
    "see": [],
@@ -478,7 +519,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
      "seen": "2026-12-11"
     }
@@ -494,9 +535,9 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    "title": "ゴニオ要塞まで足をのばしたい！",
    "lead": "ローマ時代の城壁が、黒海のそばに残る",
    "what": "バトゥミの南のゴニオ要塞へ行く。ローマ時代の要塞で、最初の記録は1世紀の博物学者プリニウスの『博物誌』にある。海辺にあって、景色のよい廃墟とされる。",
-   "how": "バトゥミの南15kmにある。サルピ行きのバスに乗り、運転手にゴニオで降りると伝える。",
-   "time": "",
-   "money": "",
+   "how": "バトゥミから約12km。ミニバスの16番・20番・33番・88番が通る。サルピ行きのバスなら、運転手にゴニオで降りると伝える。",
+   "time": "10〜17時。",
+   "money": "入場料は、外国人は15ラリ（約940円）。",
    "tip": "",
    "route": "さらに南4kmがトルコとの国境。",
    "see": [
@@ -511,6 +552,16 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     {
      "name": "Wikivoyage「Batumi」",
      "url": "https://en.wikivoyage.org/wiki/Batumi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "アジャラ観光局（Visit Ajara）「Gonio Apsaros Fortress」",
+     "url": "https://visitajara.com/en/sights/189",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
      "seen": "2026-12-11"
     }
    ]
@@ -569,19 +620,20 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2025-09-23",
+     "date": "2025-11-11",
      "scene": {
       "v": "B-HpGmWTtgA",
-      "t": 2520,
+      "t": 2550,
       "date": "2025-11-11"
      },
      "story": [
-      "建物はチェコ・ドイツ・フランスを混ぜたようで、夜に見に行くと、ジョージアで一番好きな場所だと思いました。"
+      "夜、ライトアップを見に出かけました。ジョージアで一番好きな場所です。9月に見た建物は、チェコ・ドイツ・フランスを混ぜたようでした。"
      ],
      "more": {
       "href": "/travel/georgia/batumi/night",
-      "title": "ヨーロッパ広場の噴水と、観覧車の夜【2025年11月】"
-     }
+      "title": "ヨーロッパ広場と、噴水ショーと観覧車の夜【2025年11月】"
+     },
+     "say": "やっぱヨーロッパって名前つくだけでかっこいいな。"
     },
     "geo": {
      "lat": 41.650992,
@@ -662,6 +714,10 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "body": "海岸ぞいに続く長さ約7kmの遊歩道。自転車道があり、ビーチと、浜にも内陸側にもレストランとバーが並ぶ。",
     "facts": [
      {
+      "label": "浜",
+      "text": "砂浜ではなく、石と小石の浜"
+     },
+     {
       "label": "注意",
       "text": "安全な地域とされるが、スリに気をつける"
      }
@@ -680,6 +736,16 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "name": "Wikivoyage「Batumi」",
       "url": "https://en.wikivoyage.org/wiki/Batumi",
       "seen": "2026-12-11"
+     },
+     {
+      "name": "Loudavým krokem「バトゥミ旅行ガイド」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/batumi-georgia-travel-guide/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wander-Lush「Things to Do in Batumi」（2026年2月7日更新）",
+      "url": "https://wander-lush.org/things-to-do-in-batumi-georgia/",
+      "seen": "2026-12-24"
      },
      {
       "name": "OpenStreetMap「ბათუმის ბულვარი」",
@@ -736,12 +802,31 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "高さ130mの塔。DNAの二重らせんの形に、ジョージア文字33字（1字4m、アルミ製）を2本の帯で並べた。真ん中に頂上へ上るエレベーターがあり、てっぺんに銀の大きな球がある。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "入場",
+      "text": "5〜20ラリ（約310〜1,250円）"
+     },
+     {
+      "label": "時間",
+      "text": "10〜24時"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Alphabetic+Tower+Batumi",
     "src": [
      {
       "name": "Wikipedia「Alphabetic Tower」",
       "url": "https://en.wikipedia.org/wiki/Alphabetic_Tower",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Alphabetic Tower」",
+      "url": "https://visitajara.com/en/sights/197",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
       "seen": "2026-12-11"
      },
      {
@@ -834,27 +919,42 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Dancing_Fountain,_Batumi.jpg"
      }
     },
-    "body": "夜、音楽に合わせて噴水が動く。",
-    "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dancing+Fountains+Batumi",
+    "body": "海ぞいの古い大通りの、中央の入口にある。夜、音楽に合わせて噴水が動く。新しい大通りのアルダガニ湖にも、別の踊る噴水がある。ジョージア国家観光局の案内は、ヨーロッパ広場にも踊る噴水があると書いている。",
+    "facts": [
+     {
+      "label": "時間",
+      "text": "アジャラ観光局の案内は20〜23時。ジョージア国家観光局の案内は21時〜翌2時で、1時間ごとに約30分"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dancing+Fountains+Old+Boulevard+Batumi",
     "todo": [
      "fountain"
     ],
     "src": [
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Dancing Fountains (Old Boulevard)」",
+      "url": "https://visitajara.com/en/sights/170",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Dancing Fountains (New Boulevard)」",
+      "url": "https://visitajara.com/en/sights/171",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Dancing fountains」",
+      "url": "https://georgia.travel/family-attractions/dancing-fountains-a-landmark-of-batumi",
+      "seen": "2026-12-24"
+     },
      {
       "name": "Wikivoyage「Batumi」",
       "url": "https://en.wikivoyage.org/wiki/Batumi",
       "seen": "2026-12-11"
      },
      {
-      "name": "Trip.com「5月のジョージア：バトゥミ＆トビリシ」",
-      "url": "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
-      "seen": "2026-12-11"
-     },
-     {
       "name": "OpenStreetMap「მოცეკვავე შადრევანი」",
-      "url": "https://www.openstreetmap.org/way/93574740",
-      "seen": "2026-12-11"
+      "url": "https://www.openstreetmap.org/way/82490627",
+      "seen": "2026-12-24"
      },
      {
       "name": "Wikimedia Commons（ファイルのページ）",
@@ -863,7 +963,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      }
     ],
     "went": {
-     "date": "2025-09-28",
+     "date": "2025-11-11",
      "scene": {
       "v": "B-HpGmWTtgA",
       "t": 2790,
@@ -874,13 +974,14 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      ],
      "more": {
       "href": "/travel/georgia/batumi/night",
-      "title": "ヨーロッパ広場の噴水と、観覧車の夜【2025年11月】"
+      "title": "ヨーロッパ広場と、噴水ショーと観覧車の夜【2025年11月】"
      }
     },
     "geo": {
-     "lat": 41.641342,
-     "lon": 41.613206
-    }
+     "lat": 41.654082,
+     "lon": 41.63528
+    },
+    "area": "boulevard"
    },
    {
     "id": "cablecar",
@@ -905,7 +1006,16 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "標高約250mの近くの丘へ、まっすぐ上るロープウェイ。丘の上にレストランがあり、夜の眺めがいいとされる。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "運賃",
+      "text": "往復で大人39ラリ（約2,440円）、子ども9ラリ（約560円）"
+     },
+     {
+      "label": "時間",
+      "text": "公式の案内は11〜20時、アジャラ観光局の案内は10〜22時。片道は約15分"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Argo+Cable+Car",
     "todo": [
      "cablecar"
@@ -914,6 +1024,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Batumi」",
       "url": "https://en.wikivoyage.org/wiki/Batumi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "アルゴ・ケーブルカー公式「FAQ」",
+      "url": "https://argo-batumi.ge/en/faq",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Cable car Argo」",
+      "url": "https://visitajara.com/en/entertainments/128",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
       "seen": "2026-12-11"
      },
      {
@@ -1272,6 +1397,17 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      }
     ],
+    "went": {
+     "date": "2025-09-27",
+     "scene": {
+      "v": "Q7WR1notveY",
+      "t": 2250,
+      "date": "2025-09-27"
+     },
+     "story": [
+      "バトゥミに来て3日目ぐらいに、湖のある公園に入って、中の動物園を一周しました。入るのは無料でした。"
+     ]
+    },
     "geo": {
      "lat": 41.647743,
      "lon": 41.629189
@@ -1353,7 +1489,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Lighthouse_in_Batumi,_Georgia.jpg"
      }
     },
-    "body": "1863年に最初の灯台が建ち、1882年にフランスの設計者が、八角形の石造りで上に小さな円い塔をのせた形に建て直した。光は14海里（約26km）とどき、いまも航路の目印として働く。",
+    "body": "1863年に最初の灯台が建ち、1882年にフランスの設計者が、八角形の石造りで上に小さな円い塔をのせた形に建て直した。光は14海里（約26km）とどき、航路の目印として働く。",
     "facts": [],
     "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Lighthouse",
     "src": [
@@ -1449,7 +1585,20 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "市の北9kmの黒海ぞい「緑の岬（ムツヴァネ・コンツヒ）」にある、広さ108ヘクタールの植物園。旧ソ連でも最大級で、亜熱帯の植物の研究と保存の中心。遊歩道から海が見渡せる。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "入場",
+      "text": "外国人は25ラリ（約1,560円）"
+     },
+     {
+      "label": "時間",
+      "text": "アジャラ観光局の案内は9〜20時。2026年2月の旅行ガイドでは17時30分まで"
+     },
+     {
+      "label": "行き方",
+      "text": "市バスの10番か10a番で約30分"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden",
     "todo": [
      "botanical"
@@ -1466,6 +1615,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      },
      {
+      "name": "アジャラ観光局（Visit Ajara）「Batumi Botanical Garden」",
+      "url": "https://visitajara.com/en/sights/3",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wander-Lush「Batumi Botanical Garden」（2026年2月7日更新）",
+      "url": "https://wander-lush.org/batumi-botanical-garden/",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "OpenStreetMap「ბათუმის ბოტანიკური ბაღი」",
       "url": "https://www.openstreetmap.org/relation/3338326",
       "seen": "2026-12-11"
@@ -1480,7 +1644,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.701387,
      "lon": 41.719877
     },
-    "line": "中心から8.9km"
+    "line": "中心から直線で約8.9km"
    },
    {
     "id": "gonio",
@@ -1504,8 +1668,21 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Gonio_Fortress_2.jpg"
      }
     },
-    "body": "バトゥミの南15km、チョロヒ川の河口にあるローマ時代の要塞。トルコ国境から北へ4km。使徒マティアの墓がこの中にあると信じられている（確かめられてはいない）。",
-    "facts": [],
+    "body": "バトゥミの南へ約12km、チョロヒ川の河口にあるローマ時代の要塞。トルコ国境から北へ4km。使徒マティアの墓がこの中にあると信じられている（確かめられてはいない）。",
+    "facts": [
+     {
+      "label": "入場",
+      "text": "外国人は15ラリ（約940円）"
+     },
+     {
+      "label": "時間",
+      "text": "10〜17時"
+     },
+     {
+      "label": "行き方",
+      "text": "ミニバスの16番・20番・33番・88番"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Gonio+Fortress",
     "todo": [
      "gonio"
@@ -1514,6 +1691,16 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikipedia「Gonio (fortress)」",
       "url": "https://en.wikipedia.org/wiki/Gonio_(fortress)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Gonio Apsaros Fortress」",
+      "url": "https://visitajara.com/en/sights/189",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
       "seen": "2026-12-11"
      },
      {
@@ -1531,7 +1718,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.573264,
      "lon": 41.573816
     },
-    "line": "中心から10km"
+    "line": "中心から直線で約10km"
    },
    {
     "id": "makhuntseti",
@@ -1587,7 +1774,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.574938,
      "lon": 41.858308
     },
-    "line": "中心から20km"
+    "line": "中心から直線で約20km"
    },
    {
     "id": "mtirala",
@@ -1635,7 +1822,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.659939,
      "lon": 41.852101
     },
-    "line": "中心から18km"
+    "line": "中心から直線で約18km"
    },
    {
     "id": "petra",
@@ -1660,7 +1847,20 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      }
     },
     "body": "コブレティの南8kmの海ぞいにある、古代末期の城塞都市の遺跡。ローマが築いた城塞ペトラとされる。断崖に建ち、夕日が人気。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "入場",
+      "text": "外国人は15ラリ（約940円）"
+     },
+     {
+      "label": "時間",
+      "text": "10〜17時"
+     },
+     {
+      "label": "行き方",
+      "text": "バトゥミとコブレティを結ぶミニバス。バトゥミから17km"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Petra+Fortress+Tsikhisdziri",
     "src": [
      {
@@ -1671,6 +1871,16 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Trip.com「5月のジョージア：バトゥミ＆トビリシ」",
       "url": "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Petra Castle」",
+      "url": "https://visitajara.com/en/sights/45",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
       "seen": "2026-12-11"
      },
      {
@@ -1688,7 +1898,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.768285,
      "lon": 41.753672
     },
-    "line": "中心から16km"
+    "line": "中心から直線で約16km"
    },
    {
     "id": "kobuleti",
@@ -1712,7 +1922,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "page": "https://commons.wikimedia.org/wiki/File:Kobuleti_viewed_from_Tsikhisdziri.jpg"
      }
     },
-    "body": "バトゥミの北28kmにある、黒海ぞいの保養地。内戦のあと2004年まで療養所が荒れていたが、いまは観光の町になった。",
+    "body": "バトゥミの北にある、黒海ぞいの保養地。内戦のあと2004年まで療養所が荒れていたが、そのあと観光の町になった。",
     "facts": [],
     "maps": "https://www.google.com/maps/search/?api=1&query=Kobuleti",
     "src": [
@@ -1736,7 +1946,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "lat": 41.81136,
      "lon": 41.77932
     },
-    "line": "中心から21km"
+    "line": "中心から直線で約21km"
    }
   ],
   "far": [
@@ -1786,7 +1996,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
   "map": {
    "mid": "1-lQTVaAUXkJ_k2ZjhVung7yfXdyVpwE",
    "title": "バトゥミ｜見たいもの",
-   "ll": "41.6463,41.6363",
+   "ll": "41.6463,41.6415",
    "z": 13,
    "pins": 23
   }
@@ -3269,36 +3479,36 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
  "basics": {
   "summary": [
    {
-    "id": "season",
-    "icon": "sun",
-    "label": "旬の季節",
-    "value": "7〜8月",
-    "lead": "平年の最高気温が31.1℃・30.9℃",
-    "to": "#guide-season"
+    "id": "access",
+    "icon": "train",
+    "label": "行き方",
+    "value": "鉄道で約4時間",
+    "lead": "トビリシから。2等35ラリ",
+    "to": "#guide-airport"
+   },
+   {
+    "id": "days",
+    "icon": "suitcase",
+    "label": "何日いる？",
+    "value": "2〜4日",
+    "lead": "街2日、日帰りこみ4日",
+    "to": "#guide-days"
+   },
+   {
+    "id": "budget",
+    "icon": "wallet",
+    "label": "お金",
+    "value": "往復 39ラリ",
+    "lead": "ケーブルカー。約2,440円",
+    "to": "#budget"
    },
    {
     "id": "safety",
     "icon": "key",
     "label": "治安",
     "value": "おおむね安全",
-    "lead": "ピアッツァの南はスリに注意",
+    "lead": "スリと野犬に気をつける",
     "to": "#guide-safety"
-   },
-   {
-    "id": "budget",
-    "icon": "wallet",
-    "label": "食事の目安",
-    "value": "ハチャプリ18ラリ",
-    "lead": "ドヴェリ・アンバリの Wolt の品書き",
-    "to": "#budget"
-   },
-   {
-    "id": "transit",
-    "icon": "bus",
-    "label": "移動",
-    "value": "歩ける街",
-    "lead": "市バスはカードで乗る",
-    "to": "#guide-transit"
    }
   ],
   "guides": [
@@ -3306,29 +3516,176 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "id": "airport",
     "icon": "train",
     "title": "バトゥミへの行きかた",
-    "lead": "トビリシから鉄道かバスで6〜7時間",
+    "lead": "トビリシから鉄道で約4時間",
     "parts": [
      {
-      "h": "",
-      "text": "バトゥミ国際空港（BUS）は、街の南にある。イスタンブール・バクー・テルアビブ・トビリシなどから飛ぶ。"
+      "h": "鉄道",
+      "text": "トビリシから約4時間。2026年8月に、5時間30分から短くなった。1日2便以上ある。"
      },
      {
       "h": "",
-      "text": "トビリシからは、バスとマルシュルートカが走り、6〜7時間かかる。景色がいいとされる。"
+      "text": "運賃の目安は、2等35ラリ（約2,190円）・1等75ラリ（約4,690円）・ビジネス125ラリ（約7,820円）。2026年8月の旅行ガイドの額。"
      },
      {
       "h": "",
-      "text": "鉄道は、トビリシとのあいだを毎日、急行が何本か走る。週末は海をめざす地元の人で混み、座席は早めに予約する。"
+      "text": "切符は20日前から、窓口・ネット・アプリで買える。夏の週末は海をめざす地元の人で混むので、早めに予約する。"
      },
      {
       "h": "",
-      "text": "バトゥミ中央駅は、街の中心から北へ約2km。市バスの停留所が駅の向かいにある。"
+      "text": "バトゥミ中央駅は、街の中心から約3km。市バスの3番・8番・10番・10a番が中心へ行く。"
+     },
+     {
+      "h": "バス",
+      "text": "トビリシから6〜7時間で、40〜50ラリ（約2,500〜3,130円）が目安。ミニバン（マルシュルートカ）は5〜7時間で、35ラリ（約2,190円）を現金で払う。"
+     },
+     {
+      "h": "空港から",
+      "text": "バトゥミ国際空港（BUS）は、中心から約7km。イスタンブール・バクー・テルアビブ・トビリシなどから飛ぶ。"
+     },
+     {
+      "h": "",
+      "text": "ターミナルの前から出る市バスの10番などで、市内まで20〜30分。空港を出る最後のバスは21時55分（2026年10月の旅行ガイド）。"
+     },
+     {
+      "h": "",
+      "text": "配車アプリの Bolt なら、中心まで約12ラリ（約750円）、中央駅まで約15ラリ（約940円）が目安。"
+     },
+     {
+      "h": "入国に要るもの",
+      "text": "2026年1月1日から、旅行者は入国のときに健康・傷害の保険の証書が要る。日本の人は、1年までの滞在なら査証が要らない。"
+     }
+    ],
+    "src": [
+     {
+      "name": "Georgia Today「Tbilisi–Batumi Train Time Cut to Four Hours」（2026年8月6日）",
+      "url": "https://georgiatoday.ge/georgian-railway-ceo-abashidze-tbilisi-batumi-train-time-cut-to-four-hours/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wander-Lush「Tbilisi to Batumi」（2026年8月2日更新）",
+      "url": "https://wander-lush.org/tbilisi-to-batumi-train-bus/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア鉄道「Passenger Traffic」",
+      "url": "https://www.railway.ge/en/passenger-traffic/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikivoyage「Batumi」",
+      "url": "https://en.wikivoyage.org/wiki/Batumi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Travel to Ajara」",
+      "url": "https://visitajara.com/en/travel-ajara",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "バトゥミ国際空港「Bus」",
+      "url": "https://batumiairport.com/en-EN/to-from-the-airport/page/bus",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wander-Lush「Batumi Airport to City Centre」（2026年10月13日更新）",
+      "url": "https://wander-lush.org/batumi-airport-to-city-centre/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スロベニア大使館）「Travel insurance」",
+      "url": "https://slovenia.mfa.gov.ge/en/samogzauro_dazgveva",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+      "url": "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ],
+    "went": {
+     "date": "2025-09-19",
+     "scene": {
+      "v": "XyPrrtjDKnE",
+      "t": 680,
+      "date": "2025-09-19"
+     },
+     "story": [
+      "2025年9月19日は、バスでバトゥミに来ました。前に乗ったときは、15分前に着いたら満席で、持ち込みの椅子に座ることに。この日は1時間15分前に行って、肘掛けの付いた席を取りました。"
+     ]
+    }
+   },
+   {
+    "id": "days",
+    "icon": "suitcase",
+    "title": "何日いる？",
+    "lead": "街と海辺で2日、日帰りまで入れて4日",
+    "parts": [
+     {
+      "h": "1日目",
+      "text": "旧市街のヨーロッパ広場から、海ぞいの大通りへ。夜は、アリとニノの像と踊る噴水。"
+     },
+     {
+      "h": "2日目",
+      "text": "北の植物園を2〜3時間歩いて、戻ったらケーブルカーで街と海を見下ろす。"
+     },
+     {
+      "h": "3日目",
+      "text": "南のゴニオ要塞か、山のほうのタマル女王の橋と滝へ、半日の遠出。"
+     },
+     {
+      "h": "4日目",
+      "text": "もう1日あれば、北の海ぞいのペトラ要塞とコブレティへ日帰り。"
      }
     ],
     "src": [
      {
       "name": "Wikivoyage「Batumi」",
       "url": "https://en.wikivoyage.org/wiki/Batumi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Ali and Nino (sculpture)」",
+      "url": "https://en.wikipedia.org/wiki/Ali_and_Nino_(sculpture)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Dancing Fountains (Old Boulevard)」",
+      "url": "https://visitajara.com/en/sights/170",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Batumi Botanical Garden」",
+      "url": "https://visitajara.com/en/sights/3",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アルゴ・ケーブルカー公式「FAQ」",
+      "url": "https://argo-batumi.ge/en/faq",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Gonio Apsaros Fortress」",
+      "url": "https://visitajara.com/en/sights/189",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Petra Castle」",
+      "url": "https://visitajara.com/en/sights/45",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wikipedia「Kobuleti」",
+      "url": "https://en.wikipedia.org/wiki/Kobuleti",
       "seen": "2026-12-11"
      }
     ]
@@ -3345,7 +3702,15 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      },
      {
       "h": "",
-      "text": "新しい市バスは、バトゥミ・カードか、ビザ・マスターカードで乗る。バス路線は batbus.app や Yandex Maps で調べられる。"
+      "text": "泊まるなら、旧市街とそのまわりの中心部が、初めての人に向くとされる。"
+     },
+     {
+      "h": "",
+      "text": "市バスは現金では乗れず、カードをかざす。1回0.70ラリで、海外のクレジットカードは約1ラリ（2026年10月の案内）。空港とアジャラ観光局の頁には、0.30ラリと載っている。"
+     },
+     {
+      "h": "",
+      "text": "バス路線は batbus.app や Yandex Maps で調べられる。"
      },
      {
       "h": "",
@@ -3353,7 +3718,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      },
      {
       "h": "",
-      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。降りるときに数倍の料金を言われるトラブルがある。"
+      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。降りるときに数倍の料金を言われるトラブルがある。配車アプリの Bolt も使える。"
      }
     ],
     "src": [
@@ -3363,11 +3728,52 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      },
      {
+      "name": "Loudavým krokem「バトゥミ旅行ガイド」（2026年11月18日更新）",
+      "url": "https://loudavymkrokem.cz/ja/batumi-georgia-travel-guide/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wander-Lush「Things to Do in Batumi」（2026年2月7日更新）",
+      "url": "https://wander-lush.org/things-to-do-in-batumi-georgia/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Wander-Lush「Batumi Airport to City Centre」（2026年10月13日更新）",
+      "url": "https://wander-lush.org/batumi-airport-to-city-centre/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "Madloba「Batumi public transport fares」（2026年10月2日確認）",
+      "url": "https://madloba.info/en/faq/city-transport-and-parking/batumi-public-transport-fares/",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "バトゥミ国際空港「Bus」",
+      "url": "https://batumiairport.com/en-EN/to-from-the-airport/page/bus",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "アジャラ観光局（Visit Ajara）「Travel to Ajara」",
+      "url": "https://visitajara.com/en/travel-ajara",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-10-28",
+     "scene": {
+      "v": "xxQ4XafROrQ",
+      "t": 1200,
+      "date": "2025-10-28"
+     },
+     "story": [
+      "2025年10月28日は、市バスで空港のほうへ。乗り方が分からないと話したら、ホステルの同居人が一緒に来てくれました。調べたときは30分だったのに、1時間かかりました。掲示がジョージア語だけで、英語が無いのが難しかったです。"
+     ]
+    }
    },
    {
     "id": "pay",
@@ -3377,7 +3783,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "parts": [
      {
       "h": "",
-      "text": "通貨はラリ（GEL）。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。"
+      "text": "通貨はラリ（GEL）。1ラリは約62.6円（2026年12月24日のジョージア国立銀行のレート）。"
      },
      {
       "h": "",
@@ -3394,7 +3800,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     ],
     "src": [
      {
-      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+      "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
       "seen": "2026-12-11"
      },
@@ -3444,15 +3850,15 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "lead": "スリと、野犬と、荒い運転に気をつける",
     "parts": [
      {
-      "h": "",
+      "h": "街のようす",
       "text": "バトゥミはおおむね安全で、運転はトビリシより慎重とされる。"
      },
      {
-      "h": "",
-      "text": "物乞いは、トビリシより積極的に近づくとされる。ピアッツァの南の一帯は、子どものスリがいる。"
+      "h": "スリ",
+      "text": "物乞いは、トビリシより積極的に近づくとされる。旧市街の広場「ピアッツァ」の南の一帯は、子どものスリがいる。"
      },
      {
-      "h": "",
+      "h": "野犬と車",
       "text": "野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。"
      },
      {
@@ -3471,11 +3877,28 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-11"
      },
      {
+      "name": "アジャラ観光局（Visit Ajara）「Piazza」",
+      "url": "https://visitajara.com/en/sights/142",
+      "seen": "2026-12-24"
+     },
+     {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
       "seen": "2026-12-11"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-10-12",
+     "scene": {
+      "v": "JhnGIj_w3Is",
+      "t": 330,
+      "date": "2025-10-12"
+     },
+     "story": [
+      "2025年10月、野良猫に引っかかれて急いで病院へ行き、狂犬病のワクチンを5回打ちました。治療に1ヶ月ほどかかりました。",
+      "夜も賑わっていて、散歩しやすい街です。ただ、夜中に散歩していると、タバコを1本くれと声をかけられることが多いです。2月5日は、小さい子どもに、お腹が空いたとお金をせがまれました。"
+     ]
+    }
    },
    {
     "id": "phrases",
@@ -3596,7 +4019,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     },
     {
      "h": "祝日",
-     "text": "夏の週末は、海をめざす地元の人が多く、列車の座席は早めの予約がすすめられている。"
+     "text": "1月1・2日（新年）、1月7日（クリスマス）、1月19日（洗礼祭）、3月3日（母の日）、3月8日（女性の日）、4月9日（国民統合の日）、復活祭の4日間（春。日は年で変わる）、5月9日（戦勝記念日）、5月12日（聖アンデレの日）、5月17日（家族の日）、5月26日（独立記念日）、8月28日（聖母の日）、10月14日（ムツヘタの日）、11月23日（聖ゲオルギの日）。"
     },
     {
      "h": "時差",
@@ -3610,9 +4033,14 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
      "seen": "2026-12-11"
     },
     {
-     "name": "Wikivoyage「Batumi」",
-     "url": "https://en.wikivoyage.org/wiki/Batumi",
-     "seen": "2026-12-11"
+     "name": "アジャラ観光局（Visit Ajara）「Useful information」",
+     "url": "https://visitajara.com/en/useful-information",
+     "seen": "2026-12-24"
+    },
+    {
+     "name": "PB Services「Georgia's 2027 Working Calendar」",
+     "url": "https://pbservices.ge/blog/georgias-2027-working-calendar/",
+     "seen": "2026-12-24"
     }
    ]
   },
@@ -3622,9 +4050,172 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
    "days": [],
    "extras": [
     {
+     "label": "トビリシからの鉄道（2等。2026年8月の目安）",
+     "local": "35ラリ",
+     "yen": "2,190円",
+     "src": [
+      {
+       "name": "Wander-Lush「Tbilisi to Batumi」（2026年8月2日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-batumi-train-bus/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "トビリシからのバス（2026年8月の目安）",
+     "local": "40〜50ラリ",
+     "yen": "2,500〜3,130円",
+     "src": [
+      {
+       "name": "Wander-Lush「Tbilisi to Batumi」（2026年8月2日更新）",
+       "url": "https://wander-lush.org/tbilisi-to-batumi-train-bus/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "空港から中心まで（配車アプリの Bolt。2026年10月の目安）",
+     "local": "12ラリ",
+     "yen": "750円",
+     "src": [
+      {
+       "name": "Wander-Lush「Batumi Airport to City Centre」（2026年10月13日更新）",
+       "url": "https://wander-lush.org/batumi-airport-to-city-centre/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "市バス1回（海外のクレジットカード。2026年10月の目安）",
+     "local": "1ラリ",
+     "yen": "60円",
+     "src": [
+      {
+       "name": "Wander-Lush「Batumi Airport to City Centre」（2026年10月13日更新）",
+       "url": "https://wander-lush.org/batumi-airport-to-city-centre/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "Madloba「Batumi public transport fares」（2026年10月2日確認）",
+       "url": "https://madloba.info/en/faq/city-transport-and-parking/batumi-public-transport-fares/",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "アルゴ・ケーブルカー（往復）",
+     "local": "39ラリ",
+     "yen": "2,440円",
+     "src": [
+      {
+       "name": "アルゴ・ケーブルカー公式「FAQ」",
+       "url": "https://argo-batumi.ge/en/faq",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "アジャラ観光局（Visit Ajara）「Cable car Argo」",
+       "url": "https://visitajara.com/en/entertainments/128",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "バトゥミ植物園",
+     "local": "25ラリ",
+     "yen": "1,560円",
+     "src": [
+      {
+       "name": "アジャラ観光局（Visit Ajara）「Batumi Botanical Garden」",
+       "url": "https://visitajara.com/en/sights/3",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "ゴニオ要塞",
+     "local": "15ラリ",
+     "yen": "940円",
+     "src": [
+      {
+       "name": "アジャラ観光局（Visit Ajara）「Gonio Apsaros Fortress」",
+       "url": "https://visitajara.com/en/sights/189",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "ペトラ要塞",
+     "local": "15ラリ",
+     "yen": "940円",
+     "src": [
+      {
+       "name": "アジャラ観光局（Visit Ajara）「Petra Castle」",
+       "url": "https://visitajara.com/en/sights/45",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "アルファベットタワー",
+     "local": "5〜20ラリ",
+     "yen": "310〜1,250円",
+     "src": [
+      {
+       "name": "アジャラ観光局（Visit Ajara）「Alphabetic Tower」",
+       "url": "https://visitajara.com/en/sights/197",
+       "seen": "2026-12-24"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
      "label": "アジャルリ・ハチャプリ（ドヴェリ・アンバリ。Wolt の品書き）",
      "local": "18ラリ",
-     "yen": "1,120円",
+     "yen": "1,130円",
      "src": [
       {
        "name": "Wolt「Dzveli Ambari」（バトゥミ）",
@@ -3632,7 +4223,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
        "seen": "2026-12-11"
       },
       {
-       "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
        "url": "https://nbg.gov.ge/en/monetary-policy/currency",
        "seen": "2026-12-11"
       }
@@ -3649,23 +4240,56 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
        "seen": "2026-12-11"
       },
       {
-       "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+       "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
        "url": "https://nbg.gov.ge/en/monetary-policy/currency",
        "seen": "2026-12-11"
       }
      ]
     }
    ],
-   "rate": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
+   "rate": "1ラリは約62.6円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.5976ラリ・1ユーロ＝2.7608ラリ（2026年12月24日のジョージア国立銀行のレート）で直した。",
    "rateSrc": [
     {
-     "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+     "name": "ジョージア国立銀行の為替レート（2026年12月24日）",
      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
      "seen": "2026-12-11"
     }
-   ]
+   ],
+   "note": {
+    "date": "2025-09-19",
+    "scene": {
+     "v": "XyPrrtjDKnE",
+     "t": 2230,
+     "date": "2025-09-19"
+    },
+    "story": [
+     "2025年の9月に着いたときのホステルは1泊1,000円で、11月は月2万5,000円。海から歩いて5分ほどの街の真ん中なので、めちゃ安いです。食費は1日1,500円ほどでした。パン屋の豆のパンは100円ほど。チーズパンは、300円の店も150円の店もありました。散歩のたびに使う公衆トイレは、1ラリ（50円ぐらい）。ケーブルカーとクルージングは結構高くて、11月29日は出かけるのをやめました。"
+    ]
+   }
   },
   "pack": [
+   {
+    "icon": "firstaid",
+    "label": "海外旅行の保険の証書",
+    "why": "2026年1月1日から、旅行者は健康・傷害の保険に入ることが義務になった。補償は30,000ラリ以上で、滞在の全期間をカバーすること。証書は英語かジョージア語、紙か電子で見せる。医療機器は十分でなく、英語が通じる病院はほとんどない。",
+    "src": [
+     {
+      "name": "ジョージア外務省（在スロベニア大使館）「Travel insurance」",
+      "url": "https://slovenia.mfa.gov.ge/en/samogzauro_dazgveva",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "ジョージア外務省（在スイス大使館）「入国する旅行者の保険の義務」（2026年1月15日）",
+      "url": "https://switzerland.mfa.gov.ge/en/news/370174-saqartveloshi-mogzaurobis-msurvelta-sakuradghebod",
+      "seen": "2026-12-24"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
    {
     "icon": "passport",
     "label": "パスポート",
@@ -3706,18 +4330,6 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "icon": "bottle",
     "label": "水のボトル",
     "why": "水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。",
-    "src": [
-     {
-      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
-      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
-      "seen": "2026-12-11"
-     }
-    ]
-   },
-   {
-    "icon": "firstaid",
-    "label": "海外旅行の保険",
-    "why": "医療機器は十分でなく、英語が通じる病院はほとんどない。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
@@ -3831,7 +4443,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-12",
- "hash": "7700142f8471774c"
+ "updated": "2026-12-24",
+ "hash": "6dc417c5e4a7f0ac"
 }
 /* END GUIDE */;

@@ -7,21 +7,24 @@
  * - 数えるのは Ver.4 の口の答えだけ（コインは `coins`、ジュエルは `boost.jewels.n`）。板が口を直に呼んで受け取った答えも、
  *   島の状態に映したところで数える（増えた元を見分けない）
  * - **はじめて読めたときは出さない**（増えたのではなく、知っただけ）
- * - 600ms のあいだの増減は足して1つにする。板が開いている・話しているあいだは貯めて、閉じたあとに出す
+ * - 600ms のあいだの増減は足して1つにする。板が開いている・話しているあいだは貯めて、閉じたあとに出す（`ui/layer4.ts` の `purse`）
  * - 並びはジュエル、コイン（G-152）。読み上げは「コイン 12 ふえた」
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UI_ART } from "../art";
+import { emit } from "./act/bus";
 import type { View4 } from "./api4";
 import { PURSE4_GATHER_MS, PURSE4_SHOW_MS, purseDiff4, purseOf4, type Purse4 } from "./money4";
+import { useStage4 } from "./ui/layer4";
+import { Line4 } from "./ui/line4";
 
 /**
  * 出している +N（無ければ null）。`k` は出し直すたびに替え、浮く動きを最初からにする。
  * @param view 口の答え（読めていなければ null）
- * @param hold 板が開いている・話している（貯めておく）
  */
-export function usePurse4(view: View4 | null, hold: boolean) {
+export function usePurse4(view: View4 | null) {
+  const hold = !useStage4().may.purse;
   const [purse, setPurse] = useState<(Purse4 & { k: number }) | null>(null);
   const last = useRef<Purse4 | null>(null);
   const sum = useRef<Purse4>({ coins: 0, jewels: 0 });
@@ -36,6 +39,7 @@ export function usePurse4(view: View4 | null, hold: boolean) {
     if (!coins && !jewels) return;
     sum.current = { coins: 0, jewels: 0 };
     setPurse({ coins, jewels, k: Date.now() });
+    if (coins) emit({ id: "coin", n: coins });
     window.clearTimeout(hide.current);
     hide.current = window.setTimeout(() => setPurse(null), PURSE4_SHOW_MS);
   }, []);
@@ -79,14 +83,16 @@ export function PurseDiff4({ kind, n }: { kind: "coin" | "jewel"; n: number }) {
 /** +N の置き場。いつも置いておき（読み上げの場所を先に作る）、増減したときだけ中身を入れる */
 export function PurseBand4({ purse }: { purse: (Purse4 & { k: number }) | null }) {
   return (
-    <div className="gm-toast" role="status" aria-live="polite">
-      {purse && (
-        <span className="gm-toast-in" key={purse.k}>
-          {/* 並びはジュエル、コイン（G-152） */}
-          {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}
-          {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}
-        </span>
-      )}
-    </div>
+    <Line4 from="purse">
+      <div className="gm-toast p4-toast" role="status" aria-live="polite">
+        {purse && (
+          <span className="gm-toast-in" key={purse.k}>
+            {/* 並びはジュエル、コイン（G-152） */}
+            {purse.jewels !== 0 && <PurseDiff4 kind="jewel" n={purse.jewels} />}
+            {purse.coins !== 0 && <PurseDiff4 kind="coin" n={purse.coins} />}
+          </span>
+        )}
+      </div>
+    </Line4>
   );
 }

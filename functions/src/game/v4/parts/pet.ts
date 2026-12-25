@@ -17,7 +17,7 @@
  * - **画面が送るのは「どの子に、何をするか」だけ**。満腹度・親密度・元気・時刻・経験値は送らせない
  *   （送っても読まない）。時刻は口の時計（`c.now`）、ほかは書類から読む
  * - 売る・手放す・病院の操作は置かない（V-C09-3・V-C08-6）。ペットから出るコインは無い
- * - 行動の名前は導入クエスト（K-77 の `adoptPet`・`petCare`）とデイリー（`EV_TO_KIND` の `petCare`）に
+ * - 行動の名前は導入クエスト（K-77 の `adoptPet`・`petCare`）に
  *   そろえる。ペットを遊んだ数え（`level.ts` の `PLAY_EV`）も `petCare`
  *
  * 画面に返す欄 `pet`（`pet.ts` の `petView`）は、迎えられる動物・飼える数・次のコイン・1匹ごとの
@@ -33,6 +33,7 @@ import {
   feed4,
   isTimedCare,
   petView,
+  petsNextAt4,
 } from "../pet";
 import {parseDishKey} from "../quality";
 import {type CareKind} from "../cooldown";
@@ -45,7 +46,8 @@ const adoptOp = defineOp<{pet: string}>({
   run(s, b) {
     const r = adopt4(s, b.pet);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {adopted: r}, events: ["adoptPet"]};
+    return {ok: true, got: {adopted: r},
+      did: [{ev: "adoptPet", on: `p:${b.pet}`}]};
   },
 });
 
@@ -58,7 +60,8 @@ const careOp = defineOp<{pet: string; kind: CareKind}>({
   run(s, b, c) {
     const r = care4(s, b.pet, b.kind, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {cared: r}, events: ["petCare"]};
+    return {ok: true, got: {cared: r},
+      did: [{ev: "petCare", on: `p:${b.pet}`, care: b.kind}]};
   },
 });
 
@@ -73,7 +76,8 @@ const feedOp = defineOp<{pet: string; key: string}>({
   run(s, b, c) {
     const r = feed4(s, b.pet, b.key, c.world.island, c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {fed: r}, events: ["petCare"]};
+    return {ok: true, got: {fed: r},
+      did: [{ev: "petCare", on: `p:${b.pet}`, care: "feed"}]};
   },
 });
 
@@ -82,4 +86,6 @@ export const petPart: Part4 = {
   name: "pet",
   ops: [adoptOp, careOp, feedOp],
   view: (s, c) => petView(s, c.now),
+  /* 元気と世話が戻る・おなかが減る */
+  next: (s, c) => petsNextAt4(s, c.now),
 };

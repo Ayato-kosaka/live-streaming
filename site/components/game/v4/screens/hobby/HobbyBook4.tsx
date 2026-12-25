@@ -12,14 +12,18 @@
  * - 手に入れ方は「レシピ屋で買える」「レベルが上がると並ぶ」「お話でもらう」など（口の `how`。`bookview.ts`）。「買える」は、
  *   いまレシピ屋に並んでいるものだけ
  * - 料理の部は、開いたレシピ（持っているレシピ。まだ作っていなくても絵と名前）が、まだのものより前（#384 ⑭。口の `own`）
+ * - 受け取って、まだ食べていない料理も同じ形で、通りの名前を添える。詳しい板に、次に使う所の1行（VU-94。
+ *   `story/whereNext.ts`。行き方のボタンは置かない。VU-20）
  * - 詳しい板から戻ると、押す前に見ていた所に戻る（`useKeepScroll4`）
  * - 押すと大きいイラスト・名前・いちばん良い星・数・元の配信の日付とサムネイル・配信への1押し
  * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
  */
 
+import { cutAfter } from "@/lib/cut";
 import { useEffect, useState } from "react";
 import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
+import { nameOfKey4 } from "../../name4";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
 import { now4 } from "../../clock4";
@@ -31,14 +35,16 @@ import { Stars4 } from "../../ui/state";
 import { iconSrc4 } from "../table4";
 import { BOOK_LABEL4, PART_OF4, type BookItem4, type HobbyView4, type Where4 } from "./hobby4";
 import { placeArt4 } from "../table4";
-import { boughtOf } from "../../story/bought";
-import { storyLabel } from "../../story/items";
-import { CHAPTERS } from "../../story/script";
+import { nextOf4 } from "../../story/whereNext";
+import { openOf4 } from "../../places4";
+import type { PlaceId4 } from "../../district";
 import { Lights4 } from "../../world/photo/Lights4";
-import { Bought4 } from "../place/facility4";
-import { cityArt4, foodName4 } from "../place/look4";
+import { BOUGHT_OF4, BoughtList4, boughtRows4 } from "../place/bought4";
+import { cityArt4 } from "../place/look4";
+import { backTo4 } from "../../terms4";
+import { GuideTo4 } from "../../ui/guide4";
 
-/** 口が足す3つ: 持っているがまだ作っていないレシピ `own`（料理の部）・まだのものの手に入れ方 `how`（どの部も）・要る旅歩きのレベル `travel` */
+/** 口が足す3つ: 持っているがまだ使っていないレシピ・料理 `own`（料理・外食の部）・まだのものの手に入れ方 `how`（どの部も）・要る旅歩きのレベル `travel` */
 type Item4 = BookItem4 & { own?: true; how?: How4; travel?: number };
 
 /**
@@ -57,6 +63,11 @@ export const HOW_LINE4 = {
   trip: "旅で見つける",
   rare: "旅でまれに見つかる",
   adopt: "ペットの家で迎える",
+  goal: "行き先をレシピ屋で買う",
+  far: "レベルが上がると行ける",
+  veil: "布を外すと撮れる",
+  build: "島に建つと撮れる",
+  grow: "レベルが上がると撮れる",
 } as const;
 export type How4 = keyof typeof HOW_LINE4;
 /** 手に入れ方と、要る旅歩きのレベル */
@@ -69,17 +80,19 @@ type Way4 = { how: How4; travel?: number };
  */
 export const howLine4 = (w: Way4): string => (w.how === "wait" && w.travel ? `旅歩きのレベル${w.travel}で並ぶ` : HOW_LINE4[w.how]);
 
-/** 手に入れ方の1行。2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */
-function How({ w }: { w: Way4 }) {
-  return howLine4(w)
-    .split(/(?<=[のと])(?!ち)|(?<=[でが])(?!る)/)
+/** 名前の下の1行（手に入れ方・通りの名前）。2行になるときは「レシピ屋で／買える」と句の切れ目で折る（語の途中で折らない） */
+function Under({ t }: { t: string }) {
+  return cutAfter(t, /[のと](?!ち)|[でが](?!る)/g)
     .map((p) => (
       <span key={p} className="hb5-how-part">
         {p}
       </span>
     ));
 }
+const How = ({ w }: { w: Way4 }) => <Under t={howLine4(w)} />;
 
+const SHOT_LINE = "M10 14h44v38H10zM16 20h32v22H16zM18 42l9-11 7 8 5-5 9 8M40 26a2.500 2.500 0 1 0 .1 0";
+const TRIP_LINE = "M10 30h44l-5 22H15zM18 30a14 14 0 0 1 28 0M22 36v10M32 36v10M42 36v10";
 const DISH_LINE = "M10 44h44M14 44a18 18 0 0 1 36 0M32 26v-5M28 20h8M8 50h48";
 /**
  * 手に入れ方ごとの線の絵（料理＝ふたをした皿・名所＝写真の枠・食材＝かご・珍品＝包み・ペット＝足あと）。中身の正体は見せない
@@ -92,8 +105,13 @@ const UNKNOWN: Record<How4, string> = {
   later: DISH_LINE,
   wait: DISH_LINE,
   eat: "M32 18a16 16 0 1 0 0 32a16 16 0 0 0 0-32M32 26a8 8 0 1 0 0 16a8 8 0 0 0 0-16M8 16v10a4 4 0 0 0 8 0V16M12 30v20M54 16c-5 3-5 14 0 16v18",
-  shot: "M10 14h44v38H10zM16 20h32v22H16zM18 42l9-11 7 8 5-5 9 8M40 26a2.500 2.500 0 1 0 .1 0",
-  trip: "M10 30h44l-5 22H15zM18 30a14 14 0 0 1 28 0M22 36v10M32 36v10M42 36v10",
+  shot: SHOT_LINE,
+  veil: SHOT_LINE,
+  build: SHOT_LINE,
+  grow: SHOT_LINE,
+  trip: TRIP_LINE,
+  goal: TRIP_LINE,
+  far: TRIP_LINE,
   rare: "M12 28h40v24H12zM9 20h46v8H9zM32 20v32M32 20c-6-10-16-6-12 0M32 20c6-10 16-6 12 0",
   adopt: "M32 34c-7 0-13 7-12 12 1 6 8 4 12 4s11 2 12-4c1-5-5-12-12-12M17 26a4 5 0 1 0 .1 0M27 16a4 5 0 1 0 .1 0M37 16a4 5 0 1 0 .1 0M47 26a4 5 0 1 0 .1 0",
 };
@@ -123,7 +141,7 @@ function dishStream(slug: string): { date: string; v: string; t?: number } | nul
 /** 項目の名前（口が返す名前。料理は料理の記録から引く） */
 function nameOf(it: BookItem4): string {
   if (!it.key) return "？？？";
-  if (it.key.startsWith("d:")) return recipeBySlug(idOf(it.key))?.name ?? it.name ?? "新しい料理";
+  if (it.key.startsWith("d:")) return nameOfKey4(it.key, it.name ?? "新しい料理");
   return it.name ?? "新しいもの";
 }
 
@@ -172,8 +190,8 @@ function known4(h: Hobby4, v: HobbyView4, has: ReadonlySet<string>): Known4[] {
   const out: Known4[] = [];
   for (const g of (v.hobbies.find((x) => x.id === h)?.ladder ?? []).flatMap((s) => s.gains)) {
     if (g.kind === "recipe") {
-      const r = recipeBySlug(g.id);
-      if (r) out.push({ key: `d:${g.id}`, name: r.name, art: dishPic4(g.id), want: { how: (g.where && WANT4[g.where]) || "shop", travel: g.travel } });
+      const name = nameOfKey4(`d:${g.id}`, "");
+      if (name) out.push({ key: `d:${g.id}`, name, art: dishPic4(g.id), want: { how: (g.where && WANT4[g.where]) || "shop", travel: g.travel } });
     } else if (g.kind === "dish" && g.id && g.name) out.push({ key: `o:${g.id}`, name: g.name, art: mediaPic4(g.photo), photo: true, want: { how: WANT4[g.where] ?? "shop" } });
   }
   return out.filter((x) => !!x.art && !has.has(x.key));
@@ -250,7 +268,7 @@ function Dark({ art, name, way, photo }: { art: string; name: string; way: Way4 
   return (
     <li className={photo ? "hb5-cell is-locked is-photo" : "hb5-cell is-locked"}>
       <span className="u4-cell is-dark" role="img" aria-label={`${name}（まだ載っていない）`}>
-        <img src={art} alt="" loading="lazy" draggable={false} />
+        <img src={art} alt="" draggable={false} />
       </span>
       <span className="hb5-cell-name">{brName4(name)}</span>
       {way ? (
@@ -263,32 +281,36 @@ function Dark({ art, name, way, photo }: { art: string; name: string; way: Way4 
 }
 
 /** 格子の1マス（載ったもの・持っているレシピ。押すと詳しい板） */
-function Cell({ h, it, onPick, bare = false }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void; bare?: boolean }) {
+function Cell({ h, it, onPick, bare = false, at }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void; bare?: boolean; at?: string | null }) {
   const name = nameOf(it);
   return (
     <li className={it.art ? "hb5-cell is-photo" : it.own ? "hb5-cell is-own" : "hb5-cell"} data-own={it.own ? "" : undefined}>
       <ItemCell4 art={picOf(h, it)} name={name} n={it.n ?? 0} star={it.best ?? 0} onClick={() => onPick(it)} />
       {/* 見出しに名前がある並び（ペット）では、絵の下で繰り返さない */}
       {bare ? null : <span className="hb5-cell-name">{brName4(name)}</span>}
+      {at ? <span className="hb5-cell-name is-how"><Under t={at} /></span> : null}
     </li>
   );
 }
 
 /** 押したあとの詳しい板 */
-function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookItem4 | null; back: () => void }) {
+function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyView4; group: BookItem4 | null; back: () => void }) {
   const key = it.key ?? "";
   const stream = key.startsWith("d:") ? dishStream(idOf(key)) : (it.src ?? group?.src ?? null);
   const recipe = key.startsWith("d:") ? recipeBySlug(idOf(key)) : null;
   const pet = key.startsWith("p:") ? findPet(idOf(key)) : null;
   const count = countLine(it);
   const photo = !!it.art;
+  /* まだ始めていない施設へは送らない */
+  const to = nextOf4(key, v);
+  const next = to && openOf4(v, to.go as PlaceId4).open === false ? null : to;
   return (
     <div className="hb5-detail" data-item={key}>
       <button type="button" className="bg5-back" onClick={back}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        図鑑にもどる
+        {backTo4("図鑑")}
       </button>
       <InnerBack4 onClose={back} />
       <div className={photo ? "bg5-big is-photo" : "bg5-big"}>
@@ -310,6 +332,7 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
           <Lights4 had={it.lights} off="#a98a5e" />
         </p>
       ) : null}
+      {next ? <p className="hb5-where">{next.line}</p> : null}
       {it.items && key.startsWith("p:") ? (
         <ul className="hb5-tricks is-big" aria-label="覚えた芸">
           {it.items
@@ -332,28 +355,6 @@ function Detail({ h, it, group, back }: { h: Hobby4; it: BookItem4; group: BookI
   );
 }
 
-/** 趣味ごとの、レシピ屋で買って受け取る前の中身の種類（`story/bought.ts`） */
-const BOUGHT_KIND4: Partial<Record<Hobby4, "recipe" | "trip" | "dish">> = { cook: "recipe", travel: "trip", gourmet: "dish" };
-
-/**
- * **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、「物語を見る」で左上の札をその物語にする。VU-66）。
- * 影絵のマスは鍵を持たないので、買ったレシピが図鑑で見えなかった（オーナー 2026-12-20「図鑑にクリームシチューが見えない」）。
- * 名前は台本の章の題、絵はレシピなら料理の絵・行き先なら都市の絵
- */
-export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, now: number) {
-  const kind = BOUGHT_KIND4[h];
-  if (!kind) return [];
-  const names = {
-    name: (f: string) => foodName4(f, v.travel?.names?.foods),
-    city: (id: string) => v.travel?.cities.find((c) => c.id === id)?.name ?? null,
-  };
-  return boughtOf(v.story, kind, now, names).map((b) => ({
-    ...b,
-    name: CHAPTERS[b.story]?.title ?? storyLabel(b.story),
-    art: kind === "trip" ? cityArt4(b.id) : dishPic4(b.id),
-  }));
-}
-
 /**
  * 都市・子の見出しと、まだのものの名前。鍵の無い組は、ほかの画面で名前を見せているもの（乗り場の都市・ペットの家で会える子）を
  * 並びの順に当てる。数が合わなければ（版の違う間）当てない。
@@ -362,30 +363,31 @@ export function bookBought4(h: Hobby4, v: Pick<HobbyView4, "story" | "travel">, 
  * @param groups 図鑑の組
  * @return 組ごとの名前と絵（分からなければ null）
  */
-function groupFaces4(h: Hobby4, v: HobbyView4, groups: readonly BookItem4[]): ({ name: string; art: string | null } | null)[] {
+function groupFaces4(h: Hobby4, v: HobbyView4, groups: readonly BookItem4[]): ({ id: string; name: string; art: string | null } | null)[] {
   const has = new Set(groups.map((g) => g.key));
   const pets = v.pet?.shop ?? [];
   const cities = v.travel?.cities ?? [];
   const left =
     h === "pet"
-      ? pets.filter((p) => !p.adopted && !has.has(`p:${p.id}`)).map((p) => ({ name: p.name, art: gameSize(p.art)?.src ?? null }))
-      : (cities.length === groups.length ? cities : []).filter((c) => !has.has(`t:${c.id}`)).map((c) => ({ name: c.name, art: cityArt4(c.id) }));
+      ? pets.filter((p) => !has.has(`p:${p.id}`)).map((p) => ({ id: p.id, name: p.name, art: gameSize(p.art)?.src ?? null }))
+      : (cities.length === groups.length ? cities : []).filter((c) => !has.has(`t:${c.id}`)).map((c) => ({ id: c.id, name: c.name, art: cityArt4(c.id) }));
   return groups.map((g) => {
     if (!g.key) return left.shift() ?? null;
     const id = idOf(g.key);
-    return { name: g.name ?? "", art: g.key.startsWith("t:") ? cityArt4(id) : null };
+    return { id, name: g.name ?? "", art: g.key.startsWith("t:") ? cityArt4(id) : null };
   });
 }
 
 export default function HobbyBook4({
   h,
   v,
-  onStory,
+  onIsland,
   onInner,
 }: {
   h: Hobby4;
   v: HobbyView4;
-  onStory?: (story: string) => void;
+  /** 図鑑を閉じて島に戻る（「物語を見る」「会いに行く」のあと） */
+  onIsland: () => void;
   /** 詳しい板を開いた・閉じた（左上の「＜」が、島でなく一覧へ戻るように） */
   onInner?: (inner: { back: () => void } | null) => void;
 }) {
@@ -398,11 +400,11 @@ export default function HobbyBook4({
     onInner({ back: () => setPick(null) });
     return () => onInner(null);
   }, [open, onInner]);
-  if (!part) return <p className="u5-empty">図鑑を読み込めませんでした。少し待ってから開き直してください。</p>;
+  if (!part) return <GuideTo4 g={{ why: "empty", line: "図鑑を読み込めませんでした。少し待ってから開き直してください。", go: { home: true } }} view={null} onRoute={onIsland} onHome={onIsland} />;
   if (pick) {
     return (
       <div ref={ref}>
-        <Detail h={h} it={pick.it} group={pick.group} back={() => setPick(null)} />
+        <Detail h={h} it={pick.it} v={v} group={pick.group} back={() => setPick(null)} />
       </div>
     );
   }
@@ -410,14 +412,16 @@ export default function HobbyBook4({
     keep();
     setPick({ it, group });
   };
-  const bought = bookBought4(h, v, now4());
+  /* **買って受け取る前の中身**（図鑑の上に「準備中」の行で出し、押すと左上の札をその物語にする。VU-66）。影絵のマスは鍵を
+     持たないので、買ったレシピが図鑑で見えなかった（オーナー 2026-12-20「図鑑にクリームシチューが見えない」） */
+  const bought = boughtRows4(v, BOUGHT_OF4[h], now4(), onIsland);
   const head = (
     <>
       <p className="hb5-count">
         <span>{BOOK_LABEL4[h]}</span>
         <b>{part.got}</b> / {part.of}
       </p>
-      <Bought4 rows={bought} label="準備中" onStory={onStory} />
+      <BoughtList4 rows={bought} label="準備中" />
     </>
   );
 
@@ -449,7 +453,7 @@ export default function HobbyBook4({
                       ) : (
                         <li className="hb5-cell">
                           <span className={face?.art ? "u4-cell is-dark" : "u4-cell is-unknown"} aria-hidden="true">
-                            {face?.art ? <img src={face.art} alt="" loading="lazy" draggable={false} /> : <Unknown how="adopt" />}
+                            {face?.art ? <img src={face.art} alt="" draggable={false} /> : <Unknown how="adopt" />}
                           </span>
                         </li>
                       )}
@@ -461,7 +465,7 @@ export default function HobbyBook4({
                         ))}
                       </ul>
                     ) : (
-                      <p className="hb5-tricks-n">{g.key ? "まだ芸を覚えていない" : HOW_LINE4.adopt}</p>
+                      <p className="hb5-tricks-n">{g.key ? "まだ芸を覚えていない" : HOW_LINE4[bought.some((b) => b.id === face?.id) ? "bought" : "adopt"]}</p>
                     )}
                   </div>
                 ) : (
@@ -485,7 +489,7 @@ export default function HobbyBook4({
   }
 
   const got = part.items.filter((x) => x.key && x.at !== null);
-  /* 持っているレシピで、まだ作っていない料理（「作った料理」の中に、作ったものと同じ姿で並んでいた。レビュー 2026-12-23） */
+  /* 持っているレシピで、まだ作っていない料理と、受け取って、まだ食べていない料理（「作った料理」の中に、作ったものと同じ姿で並んでいた。レビュー 2026-12-23） */
   const mine = part.items.filter((x) => x.key && x.at === null);
   const dark = splitDark4(part.items.filter((x) => !x.key), known4(h, v, new Set([...got, ...mine].map((x) => x.key!))), h);
   const hows = new Set(dark.known.map(howLine4));
@@ -502,11 +506,11 @@ export default function HobbyBook4({
       {mine.length ? (
         <>
           <h3 className="hb5-h is-dark">
-            まだ作っていない<small>宿の台所で作れる</small>
+            {h === "gourmet" ? "まだ食べていない" : <>まだ作っていない{openOf4(v, "kitchen").open === false ? null : <small>宿の台所で作れる</small>}</>}
           </h3>
           <ul className="u4-grid hb5-grid">
             {mine.map((x) => (
-              <Cell key={x.key} h={h} it={x} onPick={(it) => show(it, null)} />
+              <Cell key={x.key} h={h} it={x} at={h === "gourmet" ? nextOf4(x.key!, v)?.at : null} onPick={(it) => show(it, null)} />
             ))}
           </ul>
         </>

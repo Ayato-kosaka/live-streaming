@@ -6,6 +6,7 @@
  *   「何もすることが無い時間」（BAL-01・BAL-02・BAL-04）。売店で食材を買って作るのは、遊べることに数えない（厳しめに測る）
  * - 閉じているあいだは時刻だけ進む。旅・編集・クールダウン・スタミナ・ペットの元気は、時刻から読むたびに計算する（V-D06-3）
  * - 乱数は種で決まる（同じ種なら同じ結果）。山札・抽選の種はサーバーが持つ形（V-C02-6）を、種つきの乱数で写す
+ * - 中身（都市・料理・お店の料理・名所）はゲームの表そのもの（`list.gen.mjs`）。デイリーは対象の名指し（決定の記録 0126）
  * - 基本採集は本物の形で回す: 食材は入れ替えがきかない（`content.mjs` のレシピの `foods`）。場所ごとの食材と、台所と採集の
  *   場所のあいだを歩く秒は島の道から焼いた表（`walk.gen.mjs`。`walk.mjs` で焼く）から読み、採ったポイントは同じ食材の
  *   場所のあいだで移る（実装 `functions/src/game/v4/gather.ts`）。導入クエストの料理の課題のあいだは案内に従う（`guidedCook`）
@@ -13,7 +14,7 @@
  * 値は全部 `k.mjs` から読む。ここに数を書かない（書いてあるのは、歩く秒・操作の秒などの試算の仮定だけで、頭の `ASSUME` に置く）。
  */
 
-import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS, STORY_WAIT_SEC, PICK_FOODS, SHAKE_FOODS } from "./content.mjs";
+import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS, STORY_WAIT_SEC, PICK_FOODS, SHAKE_FOODS, REG_FOODS, isReg } from "./content.mjs";
 import { v } from "./k.mjs";
 import { WALK } from "./walk.gen.mjs";
 
@@ -34,12 +35,25 @@ export const ASSUME = {
   admin: 5,              // 受け取る・入れる・食べる・売る
   dispatch: 10,          // 旅を出す
   petCare: 10,
+  heed: 0.5,             // 名指しの依頼1件を、その日のうちに自分から追う割合（残りは、ふだんの遊びで進んだ分だけ）
   keepDishes: 4,         // 食べる・ご飯のために残す皿
   keep: { pick: 12, shake: 8, reg: 6 },
   coinReserve: 100,
 };
 
 const DAY = 86400;
+/** 料理の id → 料理と、材料を「旅で持ち帰る素材」「島で採れる食材」に分けたもの（1回の試算で何十万回も引く） */
+const PARTS = new Map(RECIPES.map((r) => {
+  const all = Object.entries(r.foods);
+  return [r.id, { r, all, reg: all.filter(([f]) => isReg(f)), near: all.filter(([f]) => !isReg(f)) }];
+}));
+const recipeOf = (id) => PARTS.get(id).r;
+/** その料理の、旅で持ち帰る素材 */
+const regFoods = (r) => PARTS.get(r.id).reg.map(([f]) => f);
+/** 旅の素材が手持ちで足りるか（島で採れる食材は、足りなくても採れる） */
+const regOk = (st, r) => PARTS.get(r.id).reg.every(([f, q]) => (st.inv.food[f] ?? 0) >= q);
+/** 数える遊び1回を、時刻と対象つきで控える（共同クエストの試算 `coop.mjs` が読む） */
+const logEv = (st, k, id) => { st.log.push({ t: st.t, k, id }); };
 
 /* ------------------------------------------------------------ 基本採集の場所・食材・歩く秒（島の道から焼いた表） */
 
@@ -306,7 +320,8 @@ function deckFor(k, city, R) {
   const cards = [];
   for (let i = 0; i < d.pick; i++) cards.push(c.pick[i % c.pick.length]);
   for (let i = 0; i < d.shake; i++) cards.push(c.shake[i % c.shake.length]);
-  for (let i = 0; i < d.regionalA + d.regionalB; i++) cards.push("reg");
+  for (let i = 0; i < d.regionalA; i++) cards.push(c.regional[0]);
+  for (let i = 0; i < d.regionalB; i++) cards.push(c.regional[1]);
   for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
   return cards;
 }
@@ -314,8 +329,8 @@ function deckFor(k, city, R) {
 /** 名所の抽選（K-39）。建っていて、名所写真家のレベルで開いたものだけ */
 export function landmarkPool(k, built, photoLv) {
   const L = v(k, "K-39");
-  return LANDMARKS.slice(0, built)
-    .filter((m) => photoLv >= 1 + Math.floor(m.order / L.unlockLvStep))
+  return (Array.isArray(built) ? LANDMARKS.filter((m) => built.includes(m.id)) : LANDMARKS.slice(0, built))
+    .filter((m) => photoLv >= Math.min(v(k, "K-51").cap, 1 + Math.floor(m.order / L.unlockLvStep)))
     .map((m) => ({ m, w: L.weights[m.rarity] * (1 + L.newerWeightBonus * m.order) }));
 }
 
@@ -334,6 +349,18 @@ function pick(pool, R) {
   return pool[pool.length - 1];
 }
 
+/** 建っている名所（共同クエストに合わせて育つ島なら id の並び、施設を止めた島なら軒数） */
+const marksOf = (st) => (st.persona.islandAt ? st.built : st.persona.island.landmarks);
+const marksN = (st) => (st.persona.islandAt ? st.built.length : st.persona.island.landmarks);
+/** 島の施設と名所を、共同クエストの試算が開いた時刻から写す（`persona.islandAt`。無ければ、型の島のまま動かない） */
+function syncIsland(st) {
+  if (!st.persona.islandAt) return;
+  const w = st.persona.islandAt(st.t);
+  st.built = w.built; st.stoveTier = w.stoveTier;
+  while (st.trips.length < w.tripSlots) st.trips.push(null);
+  while (st.edit.slots.length < w.editSlots) st.edit.slots.push(null);
+}
+
 /* ------------------------------------------------------------ 遊ぶ人の状態 */
 
 const HOBBIES = ["travel", "cook", "gourmet", "photo", "pet"];
@@ -349,38 +376,142 @@ export function staminaCap(k, ilv) {
 
 /* ------------------------------------------------------------ デイリー（K-05〜K-07） */
 
-const DAILY_KINDS = ["pick", "shake", "trip", "cook", "dine", "photo", "edit", "pet"];
+/** 依頼の種類 → K-07 の型（採集は「拾う」と「揺する・掘る」を別の種類として出す） */
 const DAILY_TYPE = { pick: "gather", shake: "gather", trip: "trip", cook: "cook", dine: "dine", photo: "photo", edit: "edit", pet: "pet" };
+const DAILY_KINDS = ["pick", "shake", "trip", "cook", "dine", "photo", "edit", "pet"];
 
-/** その日に出せる依頼の型（V-G02-3: 開いている趣味から出す。名所が0の島では撮影を出さない） */
-export function dailyKinds(open, landmarks, hasPet) {
-  return DAILY_KINDS.filter((x) => (x === "pick" || x === "shake" || x === "trip" ? open.travel
-    : x === "cook" ? open.cook : x === "dine" ? open.gourmet : x === "photo" ? open.photo && landmarks > 0
-      : x === "edit" ? open.gourmet || (open.photo && landmarks > 0) : open.pet && hasPet));
+/** 食材ごとの、同時に出ているポイントの数（採集の依頼の量の上限。実装 `gather.ts` の `outOf`） */
+export function outOf(k, food) {
+  const g = v(k, "K-08");
+  return Math.max(...["pick", "shake"].flatMap((kind) =>
+    poolsOf(kind, Math.min(SPOTS[kind].length, Math.round((kind === "pick" ? g.pickSpots : g.shakeSpots) * g.activeShare)))
+      .filter((p) => p.food === food).map((p) => p.n)), 0);
 }
 
-/** その日の依頼を出す: 出せる型から、K-05 件まで（型の数がそれより少ない日は型の数まで。同じ型を重ねない） */
+/** 種類ごとの、いま出してよい対象（持っているレシピ・手持ちか島で集まる材料・撮れる名所・いま席に出ている料理…） */
+export function candidates(st) {
+  const k = st.k, o = {};
+  if (st.open.travel) {
+    o.pick = [...PICK_FOODS]; o.shake = [...SHAKE_FOODS];
+    const fly = [...new Set(st.trips.filter(Boolean).map((x) => CITIES[x.city].id))];
+    o.trip = st.trips.includes(null) ? openCities(st).map((i) => CITIES[i].id) : fly;   // 枠がふさがっていれば、もう向かっている先だけ
+  }
+  if (st.open.cook) o.cook = [...st.recipes].filter((id) => regOk(st, recipeOf(id)));
+  if (st.open.gourmet) o.dine = [...new Set(seatDishes(st).filter((d, i) => d && st.seats[i] <= st.t).map((d) => d.id))];
+  if (st.open.photo) o.photo = landmarkPool(k, marksOf(st), lvOf(st, "photo")).map((x) => x.m.id);
+  if (st.open.gourmet || st.open.photo) o.edit = [...new Set([...st.inv.media, ...st.edit.queue, ...st.edit.slots.filter(Boolean).map((x) => x.item), ...(st.edit.done ?? [])].map((m) => m.id))];
+  if (st.open.pet && st.pets.length) {
+    const iv = v(k, "K-17"), F = v(k, "K-72"); o.pet = [];
+    st.pets.forEach((p, i) => {
+      const energy = Math.min(iv.max, p.energy + (st.t - p.eT) / iv.secPerPoint);
+      for (const c of PET_CARES) {
+        if (c === "feed") { if (!st.inv.dish.length || fullness(k, p, st.t) > F.max - F.perDish) continue; }
+        else if (p.care[c] > st.t) continue;
+        if ((c === "play" && energy < iv.play) || (c === "trick" && energy < iv.trick)) continue;
+        o.pet.push(`${i}:${c}`);
+      }
+    });
+  }
+  return o;
+}
+
+/** 出した対象を後ろへ回す日数（実装 `daily.ts` の `REST_DAYS`） */
+const PAST_DAYS = 3;
+
+/**
+ * その日の依頼を出す（V-G02-4〜6。実装 `daily.ts` の `makeDaily` と同じ決め方）: 種類を混ぜ、きのうと同じ対象しか無い種類を
+ * 後ろへ回し、K-05 件まで。対象は、直近に出していないものから引く
+ */
 function newDaily(st, day) {
-  const k = st.k, R = st.R, D = v(k, "K-07").types;
-  const kinds = dailyKinds(st.open, st.persona.island.landmarks, st.pets.length > 0);
+  const k = st.k, R = st.R, C = candidates(st);
+  const kinds = DAILY_KINDS.filter((x) => C[x]?.length);
   for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
-  const n = Math.min(v(k, "K-05"), kinds.length);
-  st.daily = {
-    day,
-    tasks: kinds.slice(0, n).map((kind) => {
-      const [lo, hi] = D[DAILY_TYPE[kind]];
-      return { kind, need: lo + Math.floor(R() * (hi - lo + 1)), got: 0, done: false };
-    }),
-  };
+  st.past ??= {};
+  const stale = (x) => C[x].every((y) => (st.past[`${x}:${y}`] ?? -99) === day - 1) ? 1 : 0;
+  kinds.sort((x, y) => stale(x) - stale(y));
+  const tasks = kinds.slice(0, Math.min(v(k, "K-05"), kinds.length)).map((kind) => {
+    const all = C[kind], last = (x) => st.past[`${kind}:${x}`] ?? -99;
+    let row = all.filter((x) => day - last(x) > PAST_DAYS);
+    if (!row.length) { const m = Math.min(...all.map(last)); row = all.filter((x) => last(x) === m); }
+    const target = row[Math.floor(R() * row.length)];
+    const [lo, hi] = v(k, "K-07").types[DAILY_TYPE[kind]];
+    const top = DAILY_TYPE[kind] === "gather" ? Math.min(hi, outOf(k, target)) : hi;
+    const need = lo + Math.floor(R() * (Math.max(lo, top) - lo + 1));
+    return { kind, target, need, skip: R() >= (st.persona.heed ?? ASSUME.heed), got: 0, done: false, rep: last(target) === day - 1, pool: all.length };
+  });
+  for (const x of tasks) st.past[`${x.kind}:${x.target}`] = day;
+  st.daily = { day, at: st.t, tasks };
   st.dailyLog.push(st.daily);
+  if (st.persona.probe) st.daily.probe = probe(st);
 }
 
-/** 行動1つをその日の依頼に数え、終えた依頼の報酬（K-06）を渡す */
-function daily(st, kind) {
+/** スタミナを need まで戻す（食べる → 休む） */
+function restTo(st, need) {
+  const k = st.k, s = stamina(st);
+  if (s >= need) return 0;
+  const e = eat(st); if (e) return e;
+  const rate = 1 / v(k, "K-75").secPerPoint + 1 / v(k, "K-13").secPerPoint;
+  const sec = ASSUME.walkRest + (need - s) / rate;
+  setStamina(st, need - sec / v(k, "K-13").secPerPoint);
+  st.actSec.rest += sec;
+  return sec;
+}
+
+/** 名指しの依頼を、上から順に1歩進める（待つしかないときは0） */
+function aimDaily(st) {
+  const k = st.k, c = v(k, "K-12");
+  for (const t of st.daily?.tasks ?? []) {
+    if (t.done || (t.skip && st.persona.heed !== 1)) continue;
+    if (t.kind === "dine") {
+      const s = doDine(st, t.target) || (seatDishes(st).some((d, i) => d && d.id === t.target && st.seats[i] <= st.t) ? restTo(st, c.dine) : 0);
+      if (s) return s;
+    } else if (t.kind === "photo") {
+      const s = doPhoto(st, t.target) || (freeIdx(st.opps, st.t) >= 0 ? restTo(st, c.photo) : 0); if (s) return s;
+    } else if (t.kind === "cook") {
+      const r = recipeOf(t.target);
+      if (canMake(st, r)) return doCook(st, r);
+      if (!regOk(st, r)) continue;
+      const lack = new Set(Object.entries(r.foods).filter(([f, q]) => q > (st.inv.food[f] ?? 0)).map(([f]) => f));
+      const s = take(st, ["pick", "shake"], lack) || (outPts(st, "shake", lack).length ? restTo(st, c.shake) : 0); if (s) return s;
+    } else if (t.kind === "pick" || t.kind === "shake") {
+      const F = new Set([t.target]);
+      const s = take(st, [t.kind], F) || (t.kind === "shake" && outPts(st, "shake", F).length ? restTo(st, c.shake) : 0); if (s) return s;
+    } else if (t.kind === "pet") {
+      const s = petCare(st, t.target); if (s) return s;
+    }
+  }
+  return 0;
+}
+
+/**
+ * **その日の依頼を、いまの状態から依頼だけを追って全部やってみる**（写しの上で。本人の遊びは動かさない。BAL-44）。
+ * 待ちが明けるまでの時間も進める（旅の荷物・編集）。`persona.poor` なら、スタミナもコインも 0 から始める
+ * @return {{wall: number, act: number, tasks: {kind: string, target: string, done: boolean, act: number}[]}} かかった分・手を動かした分・依頼
+ */
+function probe(st0, maxMin = 240) {
+  const { k, persona, R, dailyLog, log, events, ...rest } = st0;
+  const st = Object.assign(structuredClone(rest), { k, persona: { ...persona, heed: 1, probe: false }, ...(persona.poor ? { sta: 0, staT: st0.t, coins: 0 } : {}), R: rng(7 + st0.t % 9973), dailyLog: [], log: [], events: [] });
+  const t0 = st.t; let act = 0, at = 0;
+  while (st.daily.tasks.some((x) => !x.done) && st.t < t0 + maxMin * 60 && gameDay(k, st.t) === st.daily.day) {
+    let s = receiveTrips(st) || receiveEdits(st);
+    const tk = st.daily.tasks.find((x) => x.kind === "trip" && !x.done);
+    if (!s && tk) { const ci = CITIES.findIndex((c) => c.id === tk.target); if (st.trips.includes(null) && !st.trips.some((x) => x && x.city === ci)) s = dispatch(st, "walk", ci); }
+    if (!s && st.daily.tasks.some((x) => x.kind === "edit" && !x.done) && st.inv.media.length && enqueue(st)) s = ASSUME.admin;
+    if (!s) s = aimDaily(st);
+    if (!s) st.t += ASSUME.tick; else { const d = Math.max(ASSUME.tick, Math.ceil(s)); act += d; st.t += d; }
+    advanceEdits(st, st.t);
+    /* 1件ごとの分: 前の1件を終えてから、これを終えるまでに手を動かした秒 */
+    for (const x of st.daily.tasks) if (x.done && x.act === undefined) { x.act = act - at; at = act; }
+  }
+  return { wall: (st.t - t0) / 60, act: act / 60, tasks: st.daily.tasks.map((x) => ({ kind: x.kind, target: x.target, done: x.done, act: (x.act ?? 0) / 60 })) };
+}
+
+/** 種類と対象の両方が合う行動1つを、その日の依頼に数え、終えた依頼の報酬（K-06）を渡す */
+function daily(st, kind, target) {
   const d = st.daily;
   if (!d || gameDay(st.k, st.t) !== d.day) return;
   for (const tk of d.tasks) {
-    if (tk.kind !== kind || tk.done) continue;
+    if (tk.kind !== kind || tk.done || tk.target !== target) continue;
     if (++tk.got < tk.need) return;
     tk.done = true;
     const r = v(st.k, "K-06");
@@ -405,7 +536,7 @@ function initState(k, persona, R) {
     open: { travel: false, cook: false, gourmet: false, photo: false, pet: false },
     sta: v(k, "K-11"), staT: 0,
     daily: null, dailyLog: [], dailyXp: 0, cookFails: 0, petXpLost: 0, petXp: 0,
-    inv: { food: {}, reg: [0, 0, 0, 0, 0, 0], dish: [], media: [] },
+    inv: { food: {}, dish: [], media: [] },
     // 今いる場所（walk.gen.mjs の行）。開いたとき・採集でない行動のあとは台所（宿の中庭。島の行き来のまん中とみる）
     pos: KITCHEN,
     recipes: new Set(),
@@ -414,6 +545,8 @@ function initState(k, persona, R) {
     pts: { pick: makePoints(R, "pick", Math.min(nPick, SPOTS.pick.length)), shake: makePoints(R, "shake", Math.min(nShake, SPOTS.shake.length)) },
     seats: new Array(f.streets * f.seatsPerStreet).fill(0),
     opps: new Array(v(k, "K-16").count).fill(0),
+    // 数えた遊び（時刻・種類・対象）と、育つ島で建っている名所
+    log: [], built: [],
     trips: new Array(isl.tripSlots).fill(null),
     edit: { queue: [], slots: new Array(isl.editSlots).fill(null), lastDone: 0, maxQueue: 0 },
     pets: [],
@@ -459,13 +592,13 @@ function initState(k, persona, R) {
     st.story = { c3: 0, c3done: 0, buy: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
     giveChapterDish(st);
     st.coins = 3000;
-    dealFoods(st, PICK_FOODS, 10); dealFoods(st, SHAKE_FOODS, 6); st.inv.reg = [4, 4, 4, 4, 4, 4];
+    dealFoods(st, PICK_FOODS, 10); dealFoods(st, SHAKE_FOODS, 6); for (const c of CITIES) for (const f of c.regional) addFood(st, f, 3);
     st.pets.push(newPet(k, 0));
   } else {
     const s = v(k, "K-66");
     // はじめの配りもの: 食材の数を、そのレシピの食材の並び（小麦・小麦・はちみつ…）に順に配る（実装 `cook.ts` の giveStarter）
     st.recipes.add(s.recipe);
-    const r0 = RECIPES.find((r) => r.id === s.recipe);
+    const r0 = recipeOf(s.recipe);
     const row = (set) => Object.entries(r0.foods).filter(([f]) => set.includes(f)).flatMap(([f, q]) => new Array(q).fill(f));
     dealFoods(st, row(PICK_FOODS), s.pick); dealFoods(st, row(SHAKE_FOODS), s.shake);
     st.coins = s.coins; add(st, "in", "starter", s.coins);
@@ -690,20 +823,23 @@ function editBusy(st) { return st.edit.queue.length + st.edit.slots.filter(Boole
 
 /* ------------------------------------------------------------ 行動 */
 
+
 /** r を n 皿作れるだけの手持ちがあるか（食材は入れ替えがきかない） */
 function canMake(st, r, n = 1) {
-  for (const [f, q] of Object.entries(r.foods)) if ((st.inv.food[f] ?? 0) < q * n) return false;
-  return r.reg === 0 || st.inv.reg[r.city] >= r.reg * n;
+  for (const [f, q] of PARTS.get(r.id).all) if ((st.inv.food[f] ?? 0) < q * n) return false;
+  return true;
 }
 
 function canCook(st, notStarter) {
   if (!st.open.cook) return null;
+  const skip = notStarter ? v(st.k, "K-66").recipe : null;
   let best = null;
   for (const id of st.recipes) {
-    const r = RECIPES.find((x) => x.id === id);
-    if (notStarter && r.id === v(st.k, "K-66").recipe) continue;
-    const have = canMake(st, r);
-    if (have && (!best || r.tier > best.tier || (r.tier === best.tier && !st.dex.recipe.has(r.id)))) best = r;
+    const r = recipeOf(id);
+    if (r.id === skip) continue;
+    // 手持ちを数えるのは、いまの1品より良いときだけ（答えは同じ。数えるほうが重い）
+    if (best && !(r.tier > best.tier || (r.tier === best.tier && !st.dex.recipe.has(r.id)))) continue;
+    if (canMake(st, r)) best = r;
   }
   return best;
 }
@@ -714,12 +850,11 @@ function canCook(st, notStarter) {
  */
 function doCook(st, first) {
   const k = st.k, R = st.R;
-  const n = stovesOf(k, st.persona.island.stoveTier);
+  const n = stovesOf(k, st.stoveTier ?? st.persona.island.stoveTier);
   const dishes = [];
   let r = first;
   while (r && dishes.length < n) {
     for (const [f, q] of Object.entries(r.foods)) st.inv.food[f] -= q;
-    if (r.reg) st.inv.reg[r.city] -= r.reg;
     dishes.push(r);
     r = canCook(st);
   }
@@ -736,9 +871,9 @@ function doCook(st, first) {
     if (!st.dex.recipe.has(d.id)) gainXp(st, "cook", v(k, "K-55"));
     st.dex.recipe.set(d.id, Math.max(st.dex.recipe.get(d.id) ?? 0, star));
     gainXp(st, "cook", v(k, "K-32").base + v(k, "K-32").perStar * (star - 1));
-    st.counts.cook++;
+    st.counts.cook++; logEv(st, "cook", d.id);
     st.plays.cook++;
-    daily(st, "cook");
+    daily(st, "cook", d.id);
     if (d.id !== v(k, "K-66").recipe) intro(st, "cook2");
     intro(st, "cook");
   });
@@ -796,8 +931,8 @@ function take(st, kinds, foods) {
   p.spot = free[Math.floor(st.R() * free.length)];
   const n = v(k, "K-10")[kind === "pick" ? "perPick" : "perShake"];
   addFood(st, p.food, n);
-  st.counts.gather++;
-  daily(st, kind);
+  st.counts.gather++; logEv(st, "gather", p.food);
+  daily(st, kind, p.food);
   st.gatherValue += v(k, "K-57").buyback.basic * n;
   const sec = bw + ASSUME.actPick;
   st.actSec.gather += sec;
@@ -818,20 +953,22 @@ const doShake = (st) => take(st, ["shake"]);
 function shortFoods(st, onlyGather, batch) {
   const k = st.k;
   const staOk = stamina(st) >= v(k, "K-12").shake;
-  const out = new Set([...outPts(st, "pick"), ...(staOk ? outPts(st, "shake") : [])].map((p) => p.food));
+  const out = new Set();
+  for (const kind of staOk ? ["pick", "shake"] : ["pick"]) for (const p of st.pts[kind]) if (p.ready <= st.t) out.add(p.food);
   let best = null, bn = Infinity;
   for (const id of [...st.recipes].reverse()) {
-    const r = RECIPES.find((x) => x.id === id);
-    if (onlyGather ? r.reg > 0 : r.reg > 0 && st.inv.reg[r.city] < r.reg) continue;
+    const r = recipeOf(id);
+    if (onlyGather ? r.reg > 0 : !regOk(st, r)) continue;
     let n = 0;
-    for (const [f, q] of Object.entries(r.foods)) {
+    for (const [f, q] of PARTS.get(id).near) {
       const lack = Math.max(0, q * batch - (st.inv.food[f] ?? 0));
       n += lack + (lack && !out.has(f) ? 1000 : 0);
+      if (n >= bn) break;   // もう、いまのいちばんより多い（足りない数は減らない）
     }
     if (n < bn) { bn = n; best = r; }
   }
   if (!best) return new Set();
-  return new Set(Object.entries(best.foods).filter(([f, q]) => q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
+  return new Set(PARTS.get(best.id).near.filter(([f, q]) => q * batch > (st.inv.food[f] ?? 0)).map(([f]) => f));
 }
 
 /**
@@ -845,9 +982,9 @@ function shortFoods(st, onlyGather, batch) {
  * この課題のあいだは旅を回さない
  */
 function guidedCook(st) {
-  const k = st.k, batch = stovesOf(k, st.persona.island.stoveTier);
+  const k = st.k, batch = stovesOf(k, st.stoveTier ?? st.persona.island.stoveTier);
   for (const id of st.recipes) {
-    const r = RECIPES.find((x) => x.id === id);
+    const r = recipeOf(id);
     if (r.reg === 0 && canMake(st, r, batch)) return doCook(st, canCook(st));
   }
   const short = shortFoods(st, true, batch);
@@ -862,31 +999,46 @@ function guidedCook(st) {
   return 0;
 }
 
-function doDine(st) {
+/** 席に出ている料理（空いた席だけ。使うまで替わらない。同じ通りで重ねない。gourmet.ts の seatsNow4 と同じ形） */
+function seatDishes(st) {
+  const k = st.k, per = v(k, "K-15").seatsPerStreet, lv = lvOf(st, "gourmet");
+  st.seatDish ??= st.seats.map(() => null);
+  for (let i = 0; i < st.seats.length; i++) {
+    if (st.seats[i] > st.t || st.seatDish[i]) continue;
+    const street = Math.floor(i / per);
+    const pool = dishPool(k, street, lv).filter((p) => st.owned.dishes.has(p.d.id));
+    if (!pool.length) continue;
+    const taken = new Set(st.seatDish.slice(street * per, street * per + per).filter(Boolean).map((d) => d.id));
+    let x = pick(pool, st.R).d;
+    if (taken.has(x.id)) { const rest = pool.filter((p) => !taken.has(p.d.id)); if (rest.length) x = pick(rest, st.R).d; }
+    st.seatDish[i] = x;
+  }
+  return st.seatDish;
+}
+function doDine(st, want) {
   const k = st.k, R = st.R;
   if (!st.open.gourmet) return 0;
   const cost = v(k, "K-12").dine;
   if (stamina(st) < cost) return 0;
-  const i = freeIdx(st.seats, st.t);
-  if (i < 0) return 0;
-  const street = Math.floor(i / v(k, "K-15").seatsPerStreet);
+  const sd = seatDishes(st);
+  const open = st.seats.map((x, j) => j).filter((j) => st.seats[j] <= st.t && sd[j] && (!want || sd[j].id === want));
+  if (!open.length) return 0;
+  const i = open[Math.floor(R() * open.length)];
   const lv = lvOf(st, "gourmet");
   /* 出会えるのは、レシピ屋で買って物語を終えた料理だけ（V-C04-7・決定の記録 0092） */
-  const pool = dishPool(k, street, lv).filter((p) => st.owned.dishes.has(p.d.id));
-  if (!pool.length) return 0;
+  const d = sd[i]; sd[i] = null;
   if (st.buff.nani > 0) st.buff.nani--; else st.seats[i] = st.t + v(k, "K-15").recoverMin * 60;
   setStamina(st, stamina(st) - cost);
   st.starts.dine++;
-  const { d } = pick(pool, R);
   const star = quizStar(k, lv, st.persona.quiz ?? 0.7, R);
-  st.inv.media.push({ kind: "video", star, rarity: d.rarity });
+  st.inv.media.push({ kind: "video", id: d.id, star, rarity: d.rarity });
   st.rarity[d.rarity]++;
   if (!st.dex.dine.has(d.id)) gainXp(st, "gourmet", v(k, "K-55"));
   st.dex.dine.set(d.id, Math.max(st.dex.dine.get(d.id) ?? 0, star));
   gainXp(st, "gourmet", v(k, "K-38").base + v(k, "K-38").perStar * (star - 1));
-  st.counts.dine++;
+  st.counts.dine++; logEv(st, "dine", d.id);
   st.plays.gourmet++;
-  daily(st, "dine");
+  daily(st, "dine", d.id);
   const sec = dineSec(k);
   st.actSec.gourmet += sec;
   intro(st, st.persona.choice === "gourmet" ? "media1" : "media2");
@@ -894,16 +1046,22 @@ function doDine(st) {
 }
 
 /**
- * 霧の中の影から1つ選ぶ（V-C06-2。影はいつも K-16 の数だけ漂い、撮った1つだけが入れ替わる）。
+ * 霧の中の影から1つ選ぶ（V-C06-2。依頼の名所 `wish` があれば、影の1つが必ずそれで、それを撮る。V-G02-9。影はいつも K-16 の数だけ漂い、撮った1つだけが入れ替わる）。
  * 人は、いちばん光る影から選ぶ（珍しい影はいつも光り、やや珍しい影は半分だけ弱く光る。`photo.ts` の `shadeView`）
  */
-export function pickShade(st, pool, size, R) {
+export function pickShade(st, pool, size, R, wish = null) {
   const list = (st.shades ??= []);
   for (let i = 0; i < size; i++) {
     const at = list[i] && pool.find((x) => x.m.id === list[i].m.id);
     if (at) continue;
     const { m } = pick(pool, R);
     list[i] = { m, kira: m.rarity === "rare" ? 2 : m.rarity === "uncommon" && R() < 0.5 ? 1 : 0 };
+  }
+  const asked = pool.find((x) => x.m.id === wish)?.m;
+  if (asked) {
+    const at = list.findIndex((x) => x.m.id === asked.id);
+    list[at < 0 ? 0 : at] = null;
+    return { m: asked };
   }
   let b = 0;
   if (st.persona?.shade !== "same") for (let i = 1; i < size; i++) if (list[i].kira > list[b].kira) b = i;
@@ -912,7 +1070,7 @@ export function pickShade(st, pool, size, R) {
   return { m };
 }
 
-function doPhoto(st) {
+function doPhoto(st, want) {
   const k = st.k, R = st.R;
   if (!st.open.photo) return 0;
   const cost = v(k, "K-12").photo;
@@ -920,29 +1078,31 @@ function doPhoto(st) {
   const i = freeIdx(st.opps, st.t);
   if (i < 0) return 0;
   const lv = lvOf(st, "photo");
-  const pool = landmarkPool(k, st.persona.island.landmarks, lv);
+  const pool = landmarkPool(k, marksOf(st), lv);
   if (!pool.length) return 0;
   if (st.buff.audio > 0) st.buff.audio--; else st.opps[i] = st.t + v(k, "K-16").recoverMin * 60;
   setStamina(st, stamina(st) - cost);
   st.starts.photo++;
-  const { m } = pickShade(st, pool, v(k, "K-16").count, R);
+  /* 依頼の名所があれば、それを選ぶ（依頼を運にしない） */
+  const wish = want ?? (st.daily?.tasks ?? []).find((x) => x.kind === "photo" && !x.done && x.target)?.target;
+  const { m } = pickShade(st, pool, v(k, "K-16").count, R, wish);
   const star = photoStar(k, lv, st.persona.skill ?? 0.6, R);
   const sec = photoSec();
   st.actSec.photo += sec;
   if (!star) return sec;
-  st.inv.media.push({ kind: "photo", star, rarity: m.rarity });
+  st.inv.media.push({ kind: "photo", id: m.id, star, rarity: m.rarity });
   st.rarity[m.rarity]++;
   if (!st.dex.landmark.has(m.id)) gainXp(st, "photo", v(k, "K-55"));
   st.dex.landmark.set(m.id, Math.max(st.dex.landmark.get(m.id) ?? 0, star));
   gainXp(st, "photo", v(k, "K-41").base + v(k, "K-41").perStar * (star - 1));
-  st.counts.photo++;
+  st.counts.photo++; logEv(st, "photo", m.id);
   st.plays.photo++;
-  daily(st, "photo");
+  daily(st, "photo", m.id);
   intro(st, st.persona.choice === "photo" ? "media1" : "media2");
   return sec;
 }
 
-function petCare(st) {
+function petCare(st, want) {
   const k = st.k;
   if (!st.open.pet || !st.pets.length) return 0;
   const iv = v(k, "K-18"), en = v(k, "K-17"), g = v(k, "K-49"), F = v(k, "K-72");
@@ -950,6 +1110,7 @@ function petCare(st) {
     const energy = Math.min(en.max, p.energy + (st.t - p.eT) / en.secPerPoint);
     const full = fullness(k, p, st.t);
     for (const c of PET_CARES) {
+      if (want && want !== `${st.pets.indexOf(p)}:${c}`) continue;
       // ご飯は間隔ではなく満腹で区切る（満腹に1皿ぶんの空きがあるときだけ。K-72・ハートピアの形）
       if (c === "feed") { if (!st.inv.dish.length || full > F.max - F.perDish) continue; }
       else if (p.care[c] > st.t) continue;
@@ -962,7 +1123,7 @@ function petCare(st) {
       const mult = (c === "feed" ? p.full : full) < F.moodLine ? F.growthMult : 1;
       st.petXp += g.xp[c]; st.petXpLost += g.xp[c] * (1 - mult);
       gainXp(st, "pet", g.xp[c] * mult);
-      daily(st, "pet");
+      daily(st, "pet", `${st.pets.indexOf(p)}:${c}`);
       // 芸は1匹6つまで。覚えきった子は練習を数えない（実装の practice と同じ）
       if ((c === "trick" || c === "play") && p.tricks < PET_TRICKS.length) {
         p.trickPractice++;
@@ -1009,11 +1170,13 @@ function chooseCity(st) {
   return order.find((c) => CITIES[c].rares.some((r) => !st.rares.has(r))) ?? order[0];
 }
 
-function dispatch(st, len) {
+function dispatch(st, len, wantCity) {
   const k = st.k, R = st.R;
   const i = st.trips.indexOf(null);
   if (i < 0) return 0;
-  const city = chooseCity(st);
+  const ask = (st.daily?.tasks ?? []).find((x) => x.kind === "trip" && !x.done && !x.skip && x.target);
+  const ai = ask ? CITIES.findIndex((c) => c.id === ask.target) : -1;
+  const city = wantCity ?? (ai >= 0 && !st.trips.some((tr) => tr && tr.city === ai) ? ai : chooseCity(st));
   // 量は乗り物の段で決まり（都市によらない。V-C02-1）、旅歩きのレベルの上乗せ（V-C02-7）は出発のときのレベルで足す
   const n = Math.round(v(k, "K-22").items[len] * (1 + v(k, "K-22").citySizeStep * city)) + levelBonus(k, lvOf(st, "travel"));
   const coins = Math.round(v(k, "K-22").coins[len] * (1 + v(k, "K-22").citySizeStep * city));
@@ -1036,7 +1199,6 @@ function dispatch(st, len) {
   st.tripCities.add(city); st.lastCity = city;
   const again = st.plays.travel > 0;
   st.plays.travel++;
-  daily(st, "trip");
   intro(st, "dispatch");
   if (st.tripCities.size >= 2 && firstCity) intro(st, "trip2city");
   // 「もう一度旅に出る」は名前のとおり2本目から数える（実装 `functions/src/game/v4/travel.ts` の `dispatchTrip` と同じ。
@@ -1053,9 +1215,8 @@ function receiveTrips(st) {
     if (!tr || tr.end > st.t) continue;
     st.trips[i] = null; n++;
     for (const c of tr.items) {
-      if (c === "reg") st.inv.reg[tr.city]++;
-      else addFood(st, c, 1);
-      st.travelValue += c === "reg" ? v(k, "K-57").buyback.regional : v(k, "K-57").buyback.basic;
+      addFood(st, c, 1);
+      st.travelValue += isReg(c) ? v(k, "K-57").buyback.regional : v(k, "K-57").buyback.basic;
     }
     st.coins += tr.coins; add(st, "in", "trip", tr.coins); st.hobbyCoins.travel += tr.coins; st.travelValue += tr.coins;
     if (tr.rare) {
@@ -1064,7 +1225,7 @@ function receiveTrips(st) {
     }
     if (!st.dex.city.has(tr.city)) { st.dex.city.add(tr.city); gainXp(st, "travel", v(k, "K-55")); }
     gainXp(st, "travel", v(k, "K-26")[tr.len]);
-    st.counts.trip++;
+    st.counts.trip++; logEv(st, "trip", CITIES[tr.city].id); daily(st, "trip", CITIES[tr.city].id);
     intro(st, "receiveTrip");
   }
   return n ? ASSUME.admin : 0;
@@ -1077,8 +1238,8 @@ function receiveEdits(st) {
     const c = editReward(k, it.kind, it.star, it.rarity);
     st.coins += c; add(st, "in", "edit", c);
     st.hobbyCoins[it.kind === "video" ? "gourmet" : "photo"] += c;
-    st.counts.edit++;
-    daily(st, "edit");
+    st.counts.edit++; logEv(st, "edit", it.id);
+    daily(st, "edit", it.id);
   }
   E.done = [];
   intro(st, "receiveEdit");
@@ -1113,7 +1274,7 @@ function sellSurplus(st, force) {
   for (const kind of ["pick", "shake"]) {
     while (nOf(st, kind) > keep[kind] && sellTo(st, bb.basic, "shopIngredient", "gatherSale")) { st.inv.food[mostOf(st, kind)]--; sold++; }
   }
-  for (let c = 0; c < 6; c++) while (st.inv.reg[c] > keep.reg && sellTo(st, bb.regional, "shopIngredient", "travel")) { st.inv.reg[c]--; sold++; }
+  for (const c of REG_FOODS) while ((st.inv.food[c] ?? 0) > keep.reg && sellTo(st, bb.regional, "shopIngredient", "travel")) { st.inv.food[c]--; sold++; }
   return sold;
 }
 
@@ -1141,7 +1302,7 @@ function buyRecipe(st, any) {
   const k = st.k, lv = lvOf(st, "cook");
   if (!st.open.cook) return 0;
   const reach = new Set(openCities(st));
-  const cand = RECIPES.filter((r) => !st.recipes.has(r.id) && !r.story && r.tier <= lv && (any || r.reg === 0 || reach.has(r.city)))
+  const cand = RECIPES.filter((r) => !st.recipes.has(r.id) && !r.story && r.tier <= lv && (any || r.reg === 0 || regFoods(r).every((f) => CITIES.some((c, i) => reach.has(i) && c.regional.includes(f)))))
     .sort((a, b) => a.tier - b.tier || a.reg - b.reg);
   for (const r of cand) {
     const price = v(k, "K-33").byTier[r.tier - 1];
@@ -1264,6 +1425,7 @@ function choose(st, t1, nextGap) {
     if (n) { intro(st, "enqueue"); return ASSUME.admin; }
   }
   if (pol === "logout") return 0;
+  if (st.persona.daily) { s = aimDaily(st); if (s) return s; }
   // 4. ペットの世話・食べる・趣味
   if (pol !== "gatherMax") { s = petCare(st); if (s) return s; }
   const minCost = Math.min(v(k, "K-12").dine, v(k, "K-12").photo);
@@ -1304,7 +1466,7 @@ function choose(st, t1, nextGap) {
 function doRest(st) {
   const k = st.k;
   if (!(st.open.gourmet || st.open.photo)) return 0;
-  const seat = st.open.gourmet && freeIdx(st.seats, st.t) >= 0, opp = st.open.photo && st.persona.island.landmarks > 0 && freeIdx(st.opps, st.t) >= 0;
+  const seat = st.open.gourmet && freeIdx(st.seats, st.t) >= 0, opp = st.open.photo && marksN(st) > 0 && freeIdx(st.opps, st.t) >= 0;
   if (!seat && !opp) return 0;
   const need = seat && opp ? Math.min(v(k, "K-12").dine, v(k, "K-12").photo) : seat ? v(k, "K-12").dine : v(k, "K-12").photo;
   const s = stamina(st);
@@ -1322,7 +1484,7 @@ function idleWhy(st) {
   const sta = stamina(st) < Math.min(v(k, "K-12").dine, v(k, "K-12").photo) ? "sta0" : "sta+";
   const seat = freeIdx(st.seats, st.t) >= 0 ? "seat" : "noseat";
   const opp = freeIdx(st.opps, st.t) >= 0 ? "opp" : "noopp";
-  const ing = `p${Math.min(nOf(st, "pick"), 9)}s${Math.min(nOf(st, "shake"), 9)}r${st.inv.reg.reduce((a, b) => a + b, 0) > 0 ? 1 : 0}`;
+  const ing = `p${Math.min(nOf(st, "pick"), 9)}s${Math.min(nOf(st, "shake"), 9)}`;
   return `${sta} ${seat} ${opp} dish${Math.min(st.inv.dish.length, 5)} ${ing} ${introNow(st) ?? "-"}`;
 }
 
@@ -1372,6 +1534,7 @@ export function simulate(k, persona0, seed) {
     st.t = S.t0;
     st.pos = KITCHEN;
     advanceEdits(st, st.t);
+    syncIsland(st);
     const rollDaily = () => { if (persona.daily && (!st.daily || st.daily.day !== gameDay(k, st.t))) newDaily(st, gameDay(k, st.t)); };
     rollDaily();
     if (!st.xpByDay[S.day]) st.xpByDay[S.day] = { ...st.xp };

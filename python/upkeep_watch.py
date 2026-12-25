@@ -233,6 +233,7 @@ CHAPTERS_TS = "site/content/chapters.ts"
 COUNTRIES_TS = "site/content/countries.ts"
 # 滞在の表。**いつどの国に居たかを手で書くのはここだけ**（#1275）
 STAYS_TS = "site/content/stays.ts"
+TRAVEL_TS = "site/content/travel.ts"
 ABOUT_TSX = "site/app/about/page.tsx"
 UPDATES_TS = "site/content/updates.ts"
 # 伝説は企画の表の印（`docs/spec/model.md` M-3）。字で読める表は企画の表だけ
@@ -329,6 +330,7 @@ class World:
     legends: list[dict]               # 企画の表（`projects.ts`）の伝説の印が付いた行（`slug` / `date` / `trip`）
     shown_at: date | None             # 視聴者さんから見える変更が入った、いちばん新しい日
     updates_at: date | None           # `updates.ts` のいちばん新しい日
+    city_only: list[str] = field(default_factory=list)  # 国の面を持たない国（`travel.ts` の `CITY_ONLY`）
 
     def chapter_now(self) -> dict | None:
         """いまの章。**始まっていて、まだ終わっていない本線。**
@@ -536,6 +538,32 @@ def ended_with_open_stay(w: World) -> list[Gap]:
     return out
 
 
+def read_city_only(src: str) -> list[str] | None:
+    """国の面を持たない国（`travel.ts` の `CITY_ONLY`）。**表が見つからなければ `None`**（0件と混ぜない）。"""
+    if ts_read.array_span(ts_read.code_only(src), "CITY_ONLY")[0] < 0:
+        return None
+    got = ts_read.read_array(src, "CITY_ONLY", keys=("country",), id_key="country")
+    # 1件でも読み落としたら「読めなかった」。黙って減らすと、入った国の面の漏れをまた見逃す
+    return None if got.missed else [r["country"] for r in got.rows]
+
+
+def entered_without_page(w: World) -> list[Gap]:
+    """**もう入った国なのに、国の面（`/travel/<国>`）が無い。**
+
+    行く前の国は、街のガイドだけを先に出す（`CITY_ONLY`）。入った日に国の面を建てて名簿を移すのが
+    決まりだが、手の記憶に頼っていたので、クロアチアは出たあとの 2026-12-24 まで 404 だった（#1262）。
+    そのあいだ「歩いた国」から2つの街のガイドへ辿れない。ブルガリアも6日そうだった。
+
+    建てるのはこちらなので、あやとの札には出さない（`SYSTEM`）。
+    """
+    came = {s["country"] for s in w.stays if (d := _as_date(s["from"])) and d <= w.today}
+    return [Gap(f"`{TRAVEL_TS}` の `CITY_ONLY` の `{c}`",
+                f"国の面（`site/app/travel/{c}/page.tsx`）を建てて、`GUIDE_ONLY` へ移す。"
+                f"入った国なのに `/travel/{c}` が 404",
+                urgent=True, owner=SYSTEM)
+            for c in w.city_only if c in came]
+
+
 def running_without_stay(w: World) -> list[Gap]:
     """**いまの章に、滞在の出どころが1つも無い。**
 
@@ -731,6 +759,7 @@ TRIGGERS: tuple[Trigger, ...] = (
     # 島の便り（`island/state.current`）の2本——「ひとこと」と「過ぎた行が落ちていない」——は外した
     # （#1278）。島だより（`/now`）ごと畳んで、画面が `current` を1つも読まなくなった。
     # 守る相手の無い引き金は残さない
+    Trigger("入った国の面", True, entered_without_page),
     Trigger("年表のいま", False, about_without_chapter),
     Trigger("終わった旅の伝説", False, ended_without_legend),
     Trigger("島の直したところ", False, updates_behind),
@@ -976,11 +1005,21 @@ def count(content_dir: Path, today: date, books: dict | None = None,
             # 間違えた日に、この見張りが先に嘘をつくことになる
             updates_at = max(days)
 
+    # 国の面を持たない国の名簿（引き金「入った国の面」）
+    city_only: list[str] = []
+    tv = content_dir / "travel.ts"
+    if not tv.is_file():
+        blind.append(f"{TRAVEL_TS} がありません")
+    elif (got_t := read_city_only(tv.read_text(encoding="utf-8"))) is None:
+        blind.append(f"{TRAVEL_TS} から `CITY_ONLY` を読めません")
+    else:
+        city_only = got_t
+
     w = World(today=today, rows=rows, stays=stay_rows,
               itineraries=itineraries, about=about, legends=legends,
               shown_at=(last_shown_change(root or REPO_ROOT)
                         if shown_at is None else shown_at),
-              updates_at=updates_at)
+              updates_at=updates_at, city_only=city_only)
 
     gaps: list[Gap] = []
     for t in TRIGGERS:

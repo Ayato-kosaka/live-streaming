@@ -4,9 +4,11 @@ import { AuthProvider } from "@/lib/auth";
 import Here from "@/components/live/Here";
 import ClientLog from "@/components/clientlog/ClientLog";
 import { SITE } from "@/content/site";
+import { CARDS } from "@/lib/share";
 import { HANDOFF_SCRIPT } from "@/lib/handoff";
 import { BOOT_SCRIPT } from "@/lib/fresh";
 import Fresh from "@/components/fresh/Fresh";
+import Flow from "@/components/flow/Flow";
 
 /* 島の書体は `app/css/fonts.css`（自動生成。`tools/fonts/subset.py`）が持っている。
  * 丸ゴシックは、あつ森の字の「角が無い・字面が大きい・線が均一」に近い。
@@ -70,9 +72,9 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     locale: "ja_JP",
     url: "/",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "空から見たあやと島" }],
+    images: [{ url: CARDS.home.file, width: 1200, height: 630, alt: CARDS.home.alt }],
   },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
+  twitter: { card: "summary_large_image", images: [CARDS.home.file] },
   // Google Search Console でのドメイン所有権確認。YouTubeログインのOAuth審査に、
   // ホームページURLの所有証明として要る（`docs/`には置かない。すぐ終わる1回きりの確認）。
   verification: { google: "6p-lWEfzAS0TNvI5F0bf-huSu1JuO_6eLE7UraOscYI" },
@@ -125,6 +127,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* 画面で起きた出来事を運営の記録へ送る（決定の記録 0086）。何も描かない。
               ページより前に置く（歩く画面の段上げの知らせ先を、ページが動く前につなぐ） */}
           <ClientLog />
+          {/* 検索・AI から着いた人が YouTube へ出たかを、数だけ数える（決定の記録 0125）。何も描かない */}
+          <Flow />
           {/* 開きっぱなしの画面を、失うものが無いところで新しい版へ替える（決定の記録 0113）。何も描かない */}
           <Fresh />
           {children}

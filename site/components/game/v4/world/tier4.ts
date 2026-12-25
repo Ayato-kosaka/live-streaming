@@ -14,6 +14,8 @@
  * 画面を知らない関数と、React の外に1つだけ持つ「いまの場面・気配」を置く
  */
 
+import type { Stage4 as Layer4 } from "../ui/layer4";
+
 export type PlayId4 = "gourmet" | "cook" | "photo";
 
 /** 前から順の並び */
@@ -43,6 +45,18 @@ export type Front4 = {
   /** 右下の決めるボタンを出すか */
   action: boolean;
 };
+
+/**
+ * 画面の層（`ui/layer4.ts` の種類）→ 遊びから見た並びのどこか。null は、遊びを止めないもの。
+ * 前に何が出ているかを知るのは `layer4.ts` の列1つだけで、遊びの側では数え直さない。種類を足すと、ここに行を書くまで型検査が通らない
+ */
+const SEEN4: Readonly<Record<Layer4, Tier4 | null>> = {
+  full: "board", world: "board", sheet: "board", opening: "board", got: "board", menu: "menu",
+  talk: "talk", chat: "talk", flying: "talk", step: "memory", memory: "memory", moment: "memory",
+  gain: "notice", arrive: "depart", depart: "depart", unveil: "unveil", play: null, pick: null, show: null, far: null,
+};
+/** 開いている層から、遊びより前に在るものを引く */
+export const seen4 = (kinds: readonly Layer4[]): Partial<Record<Tier4, boolean>> => Object.fromEntries(kinds.flatMap((k) => (SEEN4[k] ? [[SEEN4[k], true]] : [])));
 
 /** 遊びを止めるもの（場面より前） */
 const OVER: readonly Tier4[] = TIER4.slice(0, TIER4.indexOf("scene"));

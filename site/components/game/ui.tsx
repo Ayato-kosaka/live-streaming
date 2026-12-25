@@ -7,6 +7,7 @@
  * 押せるものだけが厚み（下の影）を持つ。押せない数字・名前には厚みを付けない。
  */
 
+import { Modal4 } from "./v4/ui/modal4";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/ui/IconCore";
 import type { ActBody, MarketBody } from "./api";
@@ -95,6 +96,7 @@ export function Sheet({
     <>
       <div className="g-scrim" onClick={onClose} aria-hidden />
       <section className={wide ? "g-sheet is-wide" : "g-sheet"} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+        <Modal4 kind="sheet" />
         <header className="g-sheet-head">
           <h2>{title}</h2>
           <button className="g-close" onClick={onClose} aria-label="とじる">

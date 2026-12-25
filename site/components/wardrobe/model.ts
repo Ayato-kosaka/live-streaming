@@ -16,6 +16,7 @@ import { WEAR_DEFAULT, WEAR_RANGE, findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { carryOf, dish4Src, petSrc, rareSrc, type Carry } from "@/lib/held";
 import type { View4 } from "@/components/game/v4/api4";
+import { whyLines4 } from "@/components/game/v4/why4";
 
 /** 手に持つ絵（`bookview.ts` の `Hold4`） */
 export type Hold = { kind: "dish"; recipe: string } | { kind: "media"; photo: string } | { kind: "rare"; art: string };
@@ -158,11 +159,5 @@ export function carryAt(one: HoldOne | null, w: WearNow): Carry | null {
 /** 2つの着せ替えが同じか（送るかどうか） */
 export const sameWear = (a: WearNow, b: WearNow) => a.item === b.item && a.pet === b.pet && a.x === b.x && a.y === b.y && a.s === b.s;
 
-/** 断られたときの一言（着せ替えの理由。`BookBench` と同じ字） */
-export const WEAR_WHY: Record<string, string> = {
-  "not-dex": "図鑑に載せたものだけ、付けられます。",
-  "no-art": "その品は、まだ手に持てません。",
-  "no-pet": "いっしょに暮らしている子だけ、連れて歩けます。",
-  "bad-request": "その操作は受け付けられませんでした。",
-  down: "島に届きませんでした。電波の良いところで、もう一度えらんでください。",
-};
+/** 断られたときの一言（着せ替えの操作の断り。字は島の断りの表 `why4.ts` の1枚） */
+export const WEAR_WHY: Readonly<Record<string, string>> = whyLines4("wear.set");

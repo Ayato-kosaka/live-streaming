@@ -52,6 +52,30 @@ const isPlain = (v) =>
   v[INC] === undefined && v[DEL] === undefined;
 
 /**
+ * 写しを作る（`structuredClone` と同じ答え）。
+ *
+ * 書類と口の答えはほとんどが JSON の値で、`structuredClone` は1回ごとに C++ の側へ渡して戻すぶん、
+ * 答えを1つ写すのに 1〜3ms かかる。7,000回叩く見張り（`game_v4_caps`）は、CPU の3割がここだった。
+ * だから素の入れ物と配列だけを自分で写し、ほかの種類（日付・Map・関数）は `structuredClone` に渡す
+ * （写せないものは、今までどおりそこで投げる）。
+ * @param {unknown} v 値
+ * @return {unknown} 写し
+ */
+export function copy(v) {
+  if (v === null || (typeof v !== "object" && typeof v !== "function" && typeof v !== "symbol")) return v;
+  if (Array.isArray(v)) {
+    const out = new Array(v.length);
+    for (let i = 0; i < v.length; i++) out[i] = copy(v[i]);
+    return out;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== Object.prototype && proto !== null) return structuredClone(v);
+  const out = {};
+  for (const k of Object.keys(v)) out[k] = copy(v[k]);
+  return out;
+}
+
+/**
  * 書く中身を、いまの中身に当てる（深い merge・`increment`・`delete`）。
  * @param {unknown} cur いまの値
  * @param {unknown} v 書く値
@@ -62,7 +86,7 @@ function apply(cur, v, merge) {
   if (v && typeof v === "object" && v[INC] !== undefined) {
     return (typeof cur === "number" ? cur : 0) + v[INC];
   }
-  if (!isPlain(v)) return structuredClone(v);
+  if (!isPlain(v)) return copy(v);
   const base = merge && isPlain(cur) ? {...cur} : {};
   for (const [k, x] of Object.entries(v)) {
     if (x && typeof x === "object" && x[DEL] !== undefined) {
@@ -125,13 +149,13 @@ export function makeDb() {
   /* 読んだ時点の中身を写して持つ（あとで書類を直に書き換えても、読んだものは変わらない） */
   const snapOf = (path) => {
     const d = docs.get(path);
-    const v = d ? structuredClone(d.v) : undefined;
+    const v = d ? copy(d.v) : undefined;
     return {
       id: path.split("/").pop(),
       exists: !!d,
       ref: docRef(path),
-      data: () => (v ? structuredClone(v) : undefined),
-      get: (k) => (v ? structuredClone(v[k]) : undefined),
+      data: () => (v ? copy(v) : undefined),
+      get: (k) => (v ? copy(v[k]) : undefined),
     };
   };
 
@@ -299,14 +323,44 @@ const fakeFunctions = {
 
 const nodeRequire = createRequire(import.meta.url);
 
+/** 読んだ `lib/` の字（道 → 字）と、組んだ関数（道と細工 → 関数）。`lib/` は見張りの頭で1度だけ書き出すので、途中で変わらない */
+const TEXT_OF = new Map();
+const CODE_OF = new Map();
+
 /**
- * `lib/` の1枚を、偽物を差して読み込む。
- * @param {string} name `lib/` からの名前（`game/http` など。`.js` なし）
+ * `lib/` の1枚を、細工を当てて関数にする。確かめ1本ごとに読み込み直す（中の控えを持ち越さない）のは
+ * 変えず、**読む・組む**だけを使い回す。前は確かめ × 対照の回数だけ、同じ字を読んで組み直していた。
+ * @param {string} file 道
+ * @param {string} rel `lib/` からの名前
+ * @param {string[][]} list 細工
+ * @return {Function} 1枚
+ */
+function codeOf(file, rel, list) {
+  const key = list.length ? `${file}\n${JSON.stringify(list)}` : file;
+  const hit = CODE_OF.get(key);
+  if (hit) return hit;
+  let src = TEXT_OF.get(file);
+  if (src === undefined) TEXT_OF.set(file, src = readFileSync(file, "utf8"));
+  for (const [from, to] of list) {
+    if (!src.includes(from)) {
+      throw new Error(`細工が当たらない（${rel}）: ${from}`);
+    }
+    src = src.split(from).join(to);
+  }
+  const fn = new Function("require", "exports", "module", "__filename", "__dirname", src);
+  CODE_OF.set(key, fn);
+  return fn;
+}
+
+/**
+ * `lib/` の何枚かを、偽物を差して、**同じ1つの読み込み**で読む（部品どうしが同じ表・同じ控えを見る。
+ * 本番の1つの箱と同じ）。
+ * @param {string[]} names `lib/` からの名前（`game/http` など。`.js` なし）
  * @param {object} o `{holder, patches, stubs}`。patches は `{名前: [[外す字, 入れる字]]}`、
  *   stubs は `{名前: exports}`（`liveChat` など、`lib/` からの名前で）
- * @return {object} exports
+ * @return {object[]} 名前の順の exports
  */
-export function load(name, {holder, patches = {}, stubs = {}} = {}) {
+export function loadAll(names, {holder, patches = {}, stubs = {}} = {}) {
   const admin = fakeAdmin(holder);
   const loaded = new Map();
   const hits = new Map();
@@ -315,14 +369,9 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
     if (stubs[rel]) return stubs[rel];
     if (loaded.has(rel)) return loaded.get(rel);
     const file = join(LIB, `${rel}.js`);
-    let src = readFileSync(file, "utf8");
-    for (const [from, to] of patches[rel] ?? []) {
-      if (!src.includes(from)) {
-        throw new Error(`細工が当たらない（${rel}）: ${from}`);
-      }
-      src = src.split(from).join(to);
-      hits.set(rel, (hits.get(rel) ?? 0) + 1);
-    }
+    const list = patches[rel] ?? [];
+    const code = codeOf(file, rel, list);
+    if (list.length) hits.set(rel, list.length);
     const mod = {exports: {}};
     loaded.set(rel, mod.exports);
     const req = (id) => {
@@ -332,19 +381,27 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
       if (stubs[id]) return stubs[id];
       return nodeRequire(id);
     };
-    new Function("require", "exports", "module", "__filename", "__dirname", src)(
-      req, mod.exports, mod, file, dirname(file),
-    );
+    code(req, mod.exports, mod, file, dirname(file));
     loaded.set(rel, mod.exports);
     return mod.exports;
   };
-  const out = one(join(LIB, name));
+  const out = names.map((name) => one(join(LIB, name)));
   for (const [rel, list] of Object.entries(patches)) {
     if ((hits.get(rel) ?? 0) !== list.length) {
       throw new Error(`細工が ${rel} に読み込まれていない（読み込みの道の外）`);
     }
   }
   return out;
+}
+
+/**
+ * `lib/` の1枚を、偽物を差して読み込む（{@link loadAll} の1枚だけの形）。
+ * @param {string} name `lib/` からの名前
+ * @param {object} o `loadAll` と同じ
+ * @return {object} exports
+ */
+export function load(name, o) {
+  return loadAll([name], o)[0];
 }
 
 /* ================================================================ 中身を持つ書類 */
@@ -373,6 +430,69 @@ export function ownAll(s, at = 1) {
 }
 
 /* ================================================================ 乱数 */
+
+/** 行動の名前 → 見本の対象（`did.ts` の `Did4` の `on`） */
+const DID_ON = {
+  pick: "m:flour", shake: "m:olive", cook: "d:raisin-walnut-bread", cook2: "d:assassins-pasta",
+  eat: "d:raisin-walnut-bread", buyRecipe: "d:assassins-pasta", dispatch: "t:skopje", dispatch2: "t:skopje",
+  trip2city: "t:tirana", receiveTrip: "t:skopje", dine: "o:bakery", photo: "l:white-stairs",
+  enqueue: "o:bakery", receiveEdit: "o:bakery", sellMedia: "o:bakery", sellShop: "m:flour",
+  adoptPet: "p:kuro", petCare: "p:kuro",
+};
+
+/**
+ * 行動の名前から、部品が返すのと同じ形（`did.ts` の `Did4`）を作る。
+ * @param {string} ev 行動
+ * @param {string} on 対象（無ければ見本）
+ * @return {object} 行動
+ */
+export function didOf(ev, on = DID_ON[ev]) {
+  if (on === undefined) blind(`行動 ${ev} の見本の対象が無い（game_harness.mjs の DID_ON）`);
+  return {ev, on, ...(ev === "petCare" ? {care: "pet"} : {})};
+}
+
+/** 数えの種類（表1-6） */
+export const KINDS = ["cook", "trip", "dine", "shot", "gather", "edit"];
+/** どの種類も0の数え */
+export const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
+/**
+ * 数え札を足し合わせたもの（まとめに渡す形）。`plays` に無い分は、対象の無い数えとして種類だけの鍵に入れる。
+ * @param {object} counts 数え
+ * @param {number} active 人数
+ * @param {object} plays 種類と対象の鍵 → 回数
+ * @return {object} 形
+ */
+export const sumOf = (counts, active = 1, plays = {}) => {
+  const all = {...zero(), ...counts};
+  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+};
+
+/** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
+const DAILY_EV = {gather: "pick", trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
+
+/** 島で揺する・掘る食材（ほかは拾う。`gather.ts` の表を写さず、ここで別に書く） */
+const SHAKE_FOODS = ["m:olive", "m:potato", "m:carrot", "m:onion", "m:garlic"];
+/**
+ * 名指しのデイリー1件の書類の形（`shape.ts` の `DailyTask4`）。**見本の依頼は、必ずこれで作る**（`on` と `target` の
+ * 分けかたが1か所で変えられる）。
+ * @param {string} type 依頼の型
+ * @param {string} on 対象の鍵（ペットは `p:<子>:<世話>`）
+ * @param {object} over 上書き（番号・量など）
+ * @return {object} 1件
+ */
+export const task4 = (type, on, over = {}) => ({id: "t0", type,
+  target: type === "gather" ? SHAKE_FOODS.includes(on) ? "shake" : "pick" : null, on, need: 1, n: 0, done: null, op: null, ...over});
+
+/**
+ * デイリーの1件を1つ進める行動。
+ * @param {object} t 依頼（`daily.tasks` の1件）
+ * @return {object} 行動
+ */
+export function didFor(t) {
+  const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.on) ?? blind(`依頼の対象が読めない: ${t.on}`);
+  return {...didOf(DAILY_EV[t.type], on), ...(care ? {care} : {})};
+}
 
 /**
  * 口の乱数（`crypto` の `randomInt`・`randomBytes`）を、決まった並びにした偽物。
@@ -471,10 +591,12 @@ export function caller(http, clock) {
         return res;
       },
       json: (b) => {
-        out.body = structuredClone(b);
+        out.body = copy(b);
       },
     };
-    out.handled = await http.handleGame({method, path, auth, body}, res, deps);
+    /* 口（`islandApi.ts`）と同じに、道と `?ops=` を分けて渡す */
+    const u = new URL(path, "http://x");
+    out.handled = await http.handleGame({method, path: u.pathname, auth, body, ops: u.searchParams.get("ops") ?? undefined}, res, deps);
     return out;
   };
   return {call, quota, deps};

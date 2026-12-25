@@ -90,6 +90,13 @@ SRC = {
     "maxieuro": ("Maxi「Krem Eurocrem činija 500g」（スーパーのネットの品書き）", "https://www.maxi.rs/Slatki-i-slani-konditori/Chokoladni-proizvodi/Kremovi-i-proizvodi-sa-kremom/Krem-Eurocrem-cinija-500g/p/7175886"),
 }
 
+# ユーゴスラビア博物館へ行くバス。Wikivoyage の「41番のトロリーバス」は運休で、同じ停留所をバス41Aが走る
+LINE_41A = [{"name": "busevi.rs「Line 41A」（市の会社とは別の、時刻の案内）", "url": "https://busevi.rs/en/linija-41a", "seen": "2026-12-24"},
+            {"name": "busevi.rs「Line 40」", "url": "https://busevi.rs/en/linija-40", "seen": "2026-12-24"}]
+# 夜に上の町の門を閉める公式のお知らせ（2026年6月3日から）。見た日がほかの出どころと違うので、SEEN を通さずに書く
+FORT_NIGHT = [{"name": "ベオグラード要塞 公式サイト「見学者へのお知らせ」（2026年6月1日、セルビア語）",
+               "url": "https://www.beogradskatvrdjava.co.rs/obavestenje-za-posetioce-beogradske-tvrdjave/", "seen": "2026-12-24"}]
+
 
 STORES = {
     "walter": store("walter", "ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）", "Walter", "knez", "walter",
@@ -126,7 +133,7 @@ see = [
     {"key": "kalemegdan", "town": "belgrade", "name": "ベオグラード要塞（カレメグダン公園）", "local": loc("Beogradska tvrđava / Kalemegdan", "Beogradska tvrdjava / Kalemegdan", "fort"),
      "rank": 1, "what": t("サヴァ川とドナウ川の合流を見下ろす崖の上の要塞と公園。紀元前3世紀にケルト人の部族が築いた砦に始まり、のちにローマの軍団が陣を置いた。街でいちばん人が訪れる名所。", "fort"),
      "went": False, **at("kalemegdan"),
-     "info": [{"label": "入る", "text": "24時間、ただで入れる。中に軍事博物館・教会・動物園がある", "src": s("wv")}],
+     "info": [{"label": "入る", "text": "ただで入れる。中に軍事博物館・教会・動物園がある。上の町の門は、0時30分〜4時30分に閉まる", "src": s("wv") + FORT_NIGHT}],
      "maps": maps("Kalemegdan"), "links": {"todo": ["kalemegdan"]},
      "photo": photo("kalemegdan", "川の合流を見下ろす高台に、石の城壁が続くベオグラード要塞")},
     {"key": "knez", "town": "belgrade", "name": "クネズ・ミハイロ通り", "local": loc("Knez Mihailova", "Knez Mihailova", "knez"),
@@ -166,7 +173,7 @@ see = [
      "rank": 2, "what": t("ユーゴスラビアの歴史と、大統領チトーの一生を伝える博物館。敷地の「花の家」に、チトーと妻ヨヴァンカが眠る。年に12万人が訪れる、セルビアでいちばん人の来る博物館。", "yugo", "flowers"),
      "went": False, **at("yugoslavia"),
      "info": [{"label": "入場", "text": "火〜日曜10〜18時。大人600ディナール", "src": s("wv")},
-              {"label": "行きかた", "text": "トロリーバス40番か41番", "src": s("wv")}],
+              {"label": "行きかた", "text": "トロリーバス40番かバス41Aで、停留所「Muzej Jugoslavije」", "src": LINE_41A}],
      "maps": maps("Muzej Jugoslavije"),
      "photo": photo("yugoslavia", "緑の丘に立つ、ユーゴスラビア博物館の建物")},
     {"key": "stmark", "town": "belgrade", "name": "聖マルコ教会", "local": loc("Crkva Svetog Marka", "Crkva Svetog Marka", "mark"),
@@ -255,7 +262,8 @@ todos = [
         "why": [t("紀元前3世紀にケルト人の部族スコルディスキが築いた「シンギドゥヌム」が街の始まり。のちにローマの軍団が、合流点の丘に陣を置いた。", "fort"),
                 t("要塞をめぐる戦いは100回を超え、壊されるたびに直されてきた。", "newt"),
                 t("1979年に国の特に重要な文化財になった、街でいちばん人が訪れる名所。", "fort")],
-        "how": [t("要塞と公園には24時間、ただで入れる。中に軍事博物館・教会・動物園がある。", "wv"),
+        "how": [t("要塞と公園にはただで入れる。中に軍事博物館・教会・動物園がある。", "wv"),
+                {"text": "公園は一晩中開いているが、要塞の上の町の門は、0時30分〜4時30分に閉まる（2026年6月から）。", "src": FORT_NIGHT},
                 t("崖の上からは、合流点と、その先の大戦争島（ヴェリコ・ラトノ島）が見える。", "fort")],
         "time": [t("夕暮れどきの眺めがとくに美しい。", "arukirs")],
         "money": [t("要塞の中の軍事博物館は大人350ディナール。", "wv")],

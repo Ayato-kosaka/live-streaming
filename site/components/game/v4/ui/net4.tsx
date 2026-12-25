@@ -35,6 +35,9 @@ export async function reach4(href: string): Promise<boolean> {
   }
 }
 
+/** 電波が切れているか（押した瞬間に見る） */
+export const offline4 = (): boolean => typeof navigator !== "undefined" && navigator.onLine === false;
+
 /** 電波が切れているか（端末がそう言っているとき） */
 export const useOffline4 = (): boolean =>
   useSyncExternalStore(
@@ -97,7 +100,7 @@ export function useWarmPics4(srcs: () => readonly (string | null | undefined)[],
     let stop: (() => void) | null = null;
     const timer = window.setTimeout(() => {
       stop = warmArt([...new Set(srcs().filter((s): s is string => !!s))]);
-    }, 3000);
+    }, 1200);
     return () => {
       window.clearTimeout(timer);
       stop?.();

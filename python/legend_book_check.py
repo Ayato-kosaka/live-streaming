@@ -63,7 +63,7 @@ WORD_BAN = ["いまは", "いまも", "いまの", "今年", "最新", "最旬",
             "正解", "できます", "になっています", "おすすめです", "“", "”"]
 
 KEYS = {
-    "top": ["slug", "updated", "meta", "rules", "empty", "notes", "words", "regions", "compare", "dishes", "route", "sights", "tips", "faq"],
+    "top": ["slug", "published", "updated", "meta", "rules", "empty", "notes", "words", "regions", "compare", "dishes", "route", "sights", "tips", "faq"],
     "meta": ["title", "description", "h1", "sub", "start", "from"],
     "words": ["id", "name", "lead", "body", "src"],
     "regions": ["id", "name", "staple", "oil", "dishes", "body", "src"],

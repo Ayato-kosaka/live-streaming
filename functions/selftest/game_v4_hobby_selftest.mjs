@@ -49,7 +49,7 @@
 
 import {existsSync, readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
-import {LIB, build, load, runAll} from "./game_harness.mjs";
+import {LIB, build, load, runAll, sumOf} from "./game_harness.mjs";
 import {must, readArray, readMap} from "../../tools/sprites/tsread.mjs";
 
 build();
@@ -82,11 +82,11 @@ const ENGINE = "game/v4/engine";
 /** 美食家の在庫は大きいので一式で1つだけ読み、ほかの読み込みに差す */
 const STOCK = "game/v4/quiz.gen";
 
-/** 画面の側の絵の表（レシピ屋の画面が、絵の引けない品を格子に入れない。`RecipeShop4.tsx`・`pics.ts`・`look4.ts`） */
+/** 画面の側の絵の表（レシピ屋の画面が、絵の引けない品を格子に入れない。`RecipeShop4.tsx`・`pics.ts`・`name4.ts`） */
 const SITE = "@site";
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..", "..");
 /**
- * 画面の側の絵の表を読む（細工 `[元の字, 置き換える字]` を `look4.ts`・`content/game.ts` の字に当てる）。
+ * 画面の側の絵の表を読む（細工 `[元の字, 置き換える字]` を `name4.ts`・`content/game.ts` の字に当てる）。
  * @param {string[][]} patches 細工
  * @return {object} 絵の表
  */
@@ -94,7 +94,7 @@ function siteOf(patches) {
   const read = (f) => patches.reduce((t, [a, b]) => t.replace(a, b), readFileSync(join(ROOT, f), "utf8"));
   const art = new Set(Object.keys(JSON.parse(readFileSync(join(ROOT, "site/public/game/art.json"), "utf8"))));
   /* TS は字の読み手の1本（`tools/sprites/tsread.mjs`）で読む（自前の正規表現で読まない。#694） */
-  const city = Object.fromEntries(readMap(read("site/components/game/v4/screens/place/look4.ts"), "CITY_ART4")
+  const city = Object.fromEntries(readMap(read("site/components/game/v4/name4.ts"), "CITY_ART4")
     .map(([k, v]) => [String(k).replace(/^"|"$/g, ""), String(v).replace(/^"|"$/g, "")]));
   const dishes = new Set(must(readArray(read("site/content/game.ts"), "GAME_RECIPES", {keys: ["slug"]}), "content/game.ts の GAME_RECIPES")
     .map((r) => r.slug));
@@ -431,11 +431,10 @@ const checks = [
   {
     name: "CQ-row",
     run(env) {
-      const sum = (c) => ({counts: {cook: 0, trip: 0, dine: 0, shot: 0, gather: 0, edit: 0, ...c}, cooks: {}, active: 1});
       /* コンロの最初の段に届かない料理の数（K-60 の1人あたりの量より少し少なく。2026-12-20 に基準を置き直した。決定の記録 0102） */
       const cooked = Math.max(1, Math.ceil(env.K["K-60"].projects.find((p) => p.kind === "stove").base) - 6);
-      let b = env.co.step4(env.co.bookOf4(null), sum({gather: 1}), T0, ISL);
-      b = env.co.step4(b, sum({cook: cooked, trip: 3, edit: 5, dine: 4, gather: 1}), T0 + 86_400_000, ISL);
+      let b = env.co.step4(env.co.bookOf4(null), sumOf({gather: 1}), T0, ISL);
+      b = env.co.step4(b, sumOf({cook: cooked, trip: 3, edit: 5, dine: 4, gather: 1}), T0 + 86_400_000, ISL);
       const v = env.co.coopView4(b, {landmarks: 0, tripSlots: 1, stoves: 3, lanes: 2}, ISL);
       const link = {tripSlot: "travel", stove: "cook", editSlot: "gourmet", landmark: "photo"};
       for (const r of v.rows) {
@@ -466,7 +465,7 @@ const checks = [
       const city = env.content.CITIES4[0];
       const s = {dex: {[`d:${dish}`]: T0, [`d:${old}`]: T0 - 1, [`r:${city.rares[0]}`]: T0, [`t:${city.id}`]: T0},
         cooked: {[dish]: 7, [other]: 2}, rares: {[city.rares[0]]: 2}, best: {}, fails: {}, pets: [], wear: {}};
-      const b = env.bk.bookView4(s);
+      const b = env.bk.bookView4(s, {island: ISL, landmarks: 0});
       const items = [];
       const each = (xs) => xs.forEach((x) => {
         items.push(x);
@@ -529,7 +528,7 @@ const breaks = {
   },
   mark: {
     why: "直す前: 建っていない名所も、レベルが届けば撮れると言う",
-    patches: {[HV]: [["!built.has(m.plot.id) ? \"build\" :", ""]]},
+    patches: {"game/v4/where4": [["if (!at.built.has(id))\n        return \"build\";", ""]]},
     red: ["HB-where"],
   },
   cityart: {

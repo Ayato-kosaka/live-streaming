@@ -10,12 +10,12 @@ import type { GuideArticle } from "@/components/travel/article/types";
 export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
 {
  "slug": "military-museum",
- "title": "ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】宇宙から帰ってきたカプセルも",
+ "title": "ブカレストの軍事博物館に行ってきた【2026年12月】料金と休館日、宇宙から帰ったカプセルも",
  "h1": [
-  "ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】",
-  "宇宙から帰ってきたカプセルも"
+  "ブカレストの軍事博物館に行ってきた【2026年12月】",
+  "料金と休館日、宇宙から帰ったカプセルも"
  ],
- "description": "2026年12月、ルーマニアの建国記念日にブカレストの軍事博物館へ行った配信者あやとの記録。外の戦車とヘリコプター、ルーマニアの人が宇宙から帰ってきたカプセル、触れる近さのエンジン、戦闘機に乗れるコーナーの大行列まで。",
+ "description": "ブカレストの軍事博物館は、大人22レイ（約710円）。開くのは水曜から日曜で、11〜4月は9:00〜17:00。休館日と駅からの行き方、2026年12月の建国記念日に見た戦車やヘリコプター、宇宙から帰ってきたカプセルの記録。",
  "lead": "ルーマニアの建国記念日に、ルーマニア人の友達とブカレストの軍事博物館へ行った日の記録です。外には本物の戦車とヘリコプター、館内には宇宙から帰ってきたカプセル。戦闘機に乗れるコーナーは、びっくりするほどの行列でした。",
  "cover": {
   "src": "/travel/romania/bucharest/military-building-960.webp",
@@ -249,8 +249,81 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    }
   }
  ],
+ "before": {
+  "title": "行く前に知りたい軍事博物館",
+  "rows": [
+   {
+    "head": "料金",
+    "text": "大人は22レイ（約710円）、年金生活者は11レイ、生徒と学生は5.5レイ。航空の館は別のチケットで、大人11レイ。どれもネットで買うときの額（2026年12月24日に確認）。大人10レイと書く案内もあるが、目安の額で、2024年5月の大人20レイより低く、古い額とみられる。"
+   },
+   {
+    "head": "無料",
+    "text": "未就学の子ども、障害のある人、従軍した退役軍人は無料。建国記念日の2026年12月1日の催しも、無料だった。"
+   },
+   {
+    "head": "時間",
+    "text": "5〜10月は10:00〜18:00、11〜4月は9:00〜17:00。入館は、どちらも閉まる1時間前まで。"
+   },
+   {
+    "head": "休館日",
+    "text": "毎週の休みは月曜と火曜。あやとが行った2026年12月1日は火曜だったが、建国記念日の催しで、10:00〜16:00に開いていた。2026年12月19日から2027年1月7日までも休館。"
+   },
+   {
+    "head": "工事",
+    "text": "建国記念日の2026年12月1日は航空の館も公開され、中庭の戦車やヘリコプターも、宇宙のカプセルも見られた。ただし、中庭に屋根を架ける工事で、中庭と航空・武器・馬車の館は閉まり、軍事史の館は開いているという案内も出ている（2026年12月24日に確認）。カプセルは航空の展示なので、行く前に博物館に聞いておくと確実。"
+   },
+   {
+    "head": "行き方",
+    "text": "地下鉄 M1・M3 のエロイロル（Eroilor）駅から歩いて約10分。住所は Strada Mircea Vulcănescu 125-127。"
+   }
+  ],
+  "ext": [
+   {
+    "text": "入館券は大人22レイ・年金生活者11レイ・生徒と学生5.5レイ。航空の館の券は大人11レイ。未就学児・障害のある人・従軍した退役軍人などは無料",
+    "src": "https://booktes.com/bilet/muzeul-militar-national-regele-ferdinand-i",
+    "name": "BookTes（博物館のチケットの販売サイト）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "5月1日〜10月31日は水〜日曜の10:00〜18:00（最後の入館17:00）、11月1日〜4月30日は水〜日曜の9:00〜17:00（最後の入館16:00）。月曜と火曜は休み。2026年12月19日〜2027年1月7日は休館",
+    "src": "https://booktes.com/bilet/muzeul-militar-national-regele-ferdinand-i",
+    "name": "BookTes（博物館のチケットの販売サイト）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "中庭に屋根を架ける工事のあいだ、中庭の展示と、航空・武器・馬車の館は閉まる。軍事史の館は開いている",
+    "src": "https://booktes.com/bilet/muzeul-militar-national-regele-ferdinand-i",
+    "name": "BookTes（博物館のチケットの販売サイト）",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "大人10レイ（目安の額）。2026年は工事で、中庭の展示と航空・武器・馬車の館が一時閉鎖。宇宙から帰ったカプセルは航空の展示。地下鉄 M1・M3 のエロイロル駅から歩いて約10分。住所は Strada Mircea Vulcănescu 125-127",
+    "src": "https://www.bucharest.ro/locations/museums-galleries-the-national-military-museum-king-ferdinand-i-1409",
+    "name": "bucharest.ro「The National Military Museum King Ferdinand I」",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "2026年12月1日（火曜）は建国記念日の催しで、10:00〜16:00に公開。催しは無料で、航空の館の見学と、ヘリコプターに乗る体験もある（11月24日の記事）",
+    "src": "https://b365.ro/ateliere-gratuite-la-muzeul-militar-din-bucuresti-pe-1-decembrie-bucurestenii-pot-sa-descopere-tehnica-militara-sa-viziteze-pavilionul-de-aviatie-si-sa-urce-la-bordul-unui-elicopter-629878/",
+    "name": "B365「Ateliere gratuite la Muzeul Militar din București pe 1 Decembrie」",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "大人20レイ・年金生活者10レイ・生徒と学生5レイ（2024年5月7日の記事）",
+    "src": "https://playtech.ro/2024/top-10-muzee-din-bucuresti-pe-care-trebuie-sa-le-vizitezi-pret-bilete-si-program-de-vizitare/",
+    "name": "Playtech のブカレストの博物館の記事",
+    "seen": "2026-12-24"
+   },
+   {
+    "text": "1ユーロ＝5.3489レイ・172.73円（2026年12月23日の参照レート）。22レイは約710円",
+    "src": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+    "name": "欧州中央銀行",
+    "seen": "2026-12-24"
+   }
+  ]
+ },
  "published": "2026-12-09",
- "updated": "2026-12-09",
- "hash": "a1b43a3a63c8450e"
+ "updated": "2026-12-24",
+ "hash": "b4b1edb9bc4d0e50"
 }
 /* END GUIDE */;

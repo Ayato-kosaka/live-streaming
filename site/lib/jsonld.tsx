@@ -1,5 +1,6 @@
 import { guidebookOf } from "@/content/guidebook";
 import { LINKS, PROFILE, SITE } from "@/content/site";
+import { cardImage } from "@/lib/share";
 
 /**
  * **機械に渡す名札**（構造化データ。`<script type="application/ld+json">`）を、1か所から出す。
@@ -79,6 +80,7 @@ export function websiteLd(): Ld {
     alternateName: SITE.tagline,
     url: abs("/"),
     inLanguage: "ja",
+    publisher: { "@id": ID.org },
   };
 }
 
@@ -103,6 +105,28 @@ function personLd(): Ld {
     description: PROFILE.lead,
     url: abs("/about"),
     ...(own.length ? { sameAs: own } : {}),
+  };
+}
+
+/**
+ * 島の持ち主としての名札。表紙（`/`）にだけ、`websiteLd()` と並べて置く。
+ *
+ * 記事の `author` が指している島（`ID.org`）の中身が、どこにも書かれていなかった（2026-12-23）。
+ * 「あやと島」で検索した人に、サイト・看板・本人・YouTube が同じ1つのものだと機械が言えるようにする。
+ * 絵は表紙に見えている看板と、貼られたときの1枚
+ */
+export function orgLd(): Ld {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ID.org,
+    name: SITE.name,
+    alternateName: SITE.tagline,
+    description: SITE.description,
+    url: abs("/"),
+    logo: abs("/logos/ayato-island-mark.webp"),
+    image: abs(cardImage("home")),
+    founder: personLd(),
   };
 }
 

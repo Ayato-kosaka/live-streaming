@@ -46,6 +46,9 @@ python3 $M verify python/data/bulgaria/mymaps python/data/guide/north-macedonia/
 - **要素を返す式を `returnByValue` で読まない。** `{}` になって Python では偽に読め、待ちが全部「待ちきれない」で落ちた
 - **埋め込みは非公開でも 200 を返す。** 公開かどうかは中に題が在るか・KML が 200 か（`verify` が見る）
 - **好みの印で色を分けたスタイル（「スタイル: 印」）は、取り込み直すと消える。** 印の列はもう無い（`docs/island-misses.md` #326）
+- **「目印を配置する列の選択」を待ちきれず、撮った絵が「アップロード」の画面のままなら、docs.google.com のログイン切れ。**
+  送信が「Anonymous uploads are not allowed.」で断られている（画面には出ない）。道具が始めに `docs.google.com` を1回開いて
+  引き継ぐ。落ちた回の空のレイヤは、次に通った回が前のレイヤといっしょに消す（2026-12-24）
 - **ログインが切れていたら止まる。** accounts.google.com に飛ばされた時点で `LOGIN_NEEDED` を出して抜ける
   （押さない・パスワードは打たない・本人確認の画面は開かない）。そこから先は `ec2-chrome` の 3
 

@@ -23,7 +23,7 @@ export function Door4({ stage, view, away }: PlayProps4) {
   const el = useRef<HTMLButtonElement>(null);
   const was = useRef("");
   const { scene } = useSyncExternalStore(onWorld4, worldNow4, worldNow4);
-  const off = away || !!scene || !towerOf(view);
+  const off = away || !!scene || !towerOf(view)?.open;
   const b = usePress4(() => void stage.goTo({ x: DECK4[0], y: DECK4[1] }).then((ok) => ok && climb4()));
   useTick4(stage, () => {
     const e = el.current;

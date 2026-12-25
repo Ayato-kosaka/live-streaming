@@ -28,6 +28,7 @@ import {mkdtempSync, readFileSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
+import { emitFiles } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -42,7 +43,9 @@ async function build(name, mutate = (s) => s) {
   const src = mutate(FARM_SRC).replace(/from "@\/content\/game"/, 'from "./game.js"');
   writeFileSync(join(dir, "farm.ts"), src);
   writeFileSync(join(dir, "game.ts"), GAME_SRC);
-  execFileSync(
+  /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
+  if (name !== "real") emitFiles(["farm.ts", "game.ts"].map((f) => join(dir, f)));
+  else execFileSync(
     TSC,
     ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "farm.ts"), join(dir, "game.ts")],
     {stdio: "inherit"},

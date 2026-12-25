@@ -195,7 +195,7 @@ export default function Meal({
     if (!judged || step !== "eat") return;
     const m = react(good ? "yum" : "hmm");
     if (good) mark4(stage, "good", 62);
-    emit({ id: good ? "right" : "stir", near: 1 });
+    emit({ id: good ? "right" : "wrong" });
     let gone = false;
     const bite = () => {
       if (gone) return;
@@ -405,7 +405,7 @@ export default function Meal({
         </section>
       ) : null}
       {(q || (step === "last" && oops)) && !away ? (
-        <button type="button" className="play-act is-main ge-go" disabled={!!q && (ask.waiting || (!mark && !ask.picked.length))} {...go}>
+        <button type="button" className="play-act is-main ge-go" data-quick4="" disabled={!!q && (ask.waiting || (!mark && !ask.picked.length))} {...go}>
           <span>{!q ? "もう一度" : mark ? (ask.more ? "つぎへ" : "平らげる") : "これ！"}</span>
         </button>
       ) : null}
@@ -418,7 +418,7 @@ export default function Meal({
             <i />
             <i />
           </span>
-          <button type="button" className="ge-shutter" aria-label="写真を撮る" {...shut}>
+          <button type="button" className="ge-shutter" aria-label="写真を撮る" data-quick4="" {...shut}>
             <Mark4 k="camera" size={34} />
           </button>
         </>

@@ -15,7 +15,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "グラスゴーを歩いてきた【2025年1月】",
   "雪の日と、夜中の街の記録"
  ],
- "description": "2025年1月、イギリスのグラスゴーを歩いた配信者あやとの記録。雨と雪の日の街歩き、壁画を探した日、夜中2時に川まで歩いた日の三つ。",
+ "description": "2025年1月、イギリスのグラスゴーを歩いた配信者あやとの記録。雨と雪が降った日の街歩き、晴れた日に壁画を見て回ったこと、夜中2時に川まで歩いて人がいなかったこと。",
  "lead": "グラスゴーでは、雨と雪の日と、晴れて壁画を見た日と、夜中に川まで歩いた日がありました。三つの街歩きの記録です。",
  "cover": {
   "src": "/travel/uk/glasgow/clyde-960.webp",
@@ -145,7 +145,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "2447492f9f9e993a"
+ "updated": "2026-12-24",
+ "hash": "65f31c16e89b1725"
 }
 /* END GUIDE */;

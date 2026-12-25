@@ -18,7 +18,7 @@
  *  2. catch  受け止め（`Guard.tsx`）は、投げた板を「開けなかった」の1枚（板の名前つき）に替え、投げていない板はそのまま描く
  *  3. reset  口の答えが替わったら（読み直し）、開けなかった板をもう一度描きにいく。答えが同じなら替えない
  *
- * 受け止めの TS は**その場で tsc に通して**動かす（`tags_selftest.mjs` と同じ手）。写しを置かない。
+ * 受け止めの TS は**その場で JS に直して**動かす（`tags_selftest.mjs` と同じ手）。写しを置かない。
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -26,16 +26,15 @@
  * 赤くすることも見る。
  */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { emitProject } from "./tsout.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
-const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const V4 = join(SITE, "components", "game", "v4");
 const BENCH_SRC = readFileSync(join(V4, "LevelBench.tsx"), "utf8");
 const GUARD_SRC = readFileSync(join(V4, "Guard.tsx"), "utf8");
@@ -79,12 +78,14 @@ function wrapLeg(src) {
 
 /* ---------------------------------------------------------------- 2・3. catch・reset */
 
-/** 受け止めの TS を tsc に通して読む */
+/** 受け止めの TS を JS に直して読む（`tsout.mjs`） */
 function compileGuard(src) {
   const work = mkdtempSync(join(tmpdir(), "gv4guard-"));
   const out = join(work, "out");
   mkdirSync(join(work, "src"));
   writeFileSync(join(work, "src", "Guard.tsx"), src);
+  mkdirSync(join(work, "src", "ui"));
+  for (const f of ["Shut4.tsx", "terms4.ts", "ui/strata4.ts", "ui/modal4.tsx", "ui/inert4.ts", "ui/layer4.ts"]) writeFileSync(join(work, "src", f), readFileSync(join(V4, f)));
   symlinkSync(join(SITE, "node_modules"), join(work, "node_modules"));
   writeFileSync(
     join(work, "tsconfig.json"),
@@ -105,11 +106,8 @@ function compileGuard(src) {
       files: [join(work, "src", "Guard.tsx")],
     }),
   );
-  try {
-    execFileSync(TSC, ["-p", join(work, "tsconfig.json")], { stdio: "pipe" });
-  } catch {
-    /* 型の文句はここでは数えない（`next build` が見る）。組み立てられたものだけ読む */
-  }
+  /* 型の文句はここでは数えない（`next build` が見る）。組み立てられたものだけ読む */
+  emitProject(join(work, "tsconfig.json"));
   const req = createRequire(join(work, "x.js"));
   try {
     return { Guard: req(join(out, "Guard.js")).default, React: req("react"), done: () => rmSync(work, { recursive: true, force: true }) };

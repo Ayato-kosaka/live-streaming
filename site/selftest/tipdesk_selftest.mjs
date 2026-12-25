@@ -270,16 +270,16 @@ console.log("# 1. 結んでいる最中は「無い」と言わない");
 }
 
 console.log("\n# 2. 理由ごとに、文とボタンが分かれる");
-/** [理由, 札, Google に頼むもの（retry は送り直し）, 但し書き（Google の画面が開く）を出すか] */
+/** [理由, 札, Google に頼むもの（retry は送り直し）] */
 const WANT = [
-  ["scope", "YouTube のチェックを入れよう", "consent", true],
-  ["no-channel", "チャンネルのあるアカウントを選ぼう", "select_account", true],
-  ["quota", "いま確かめられなかった", "retry", false],
-  ["down", "いま確かめられなかった", "retry", false],
-  ["bad-token", "入りなおそう", "", true],
+  ["scope", "YouTube のチェックを入れよう", "consent"],
+  ["no-channel", "チャンネルのあるアカウントを選ぼう", "select_account"],
+  ["quota", "いま確かめられなかった", "retry"],
+  ["down", "いま確かめられなかった", "retry"],
+  ["bad-token", "入りなおそう", ""],
 ];
-const WARN = "このアプリは確認されていません";
-for (const [why, head, prompt, warn] of WANT) {
+const WARN = "確認されていません";
+for (const [why, head, prompt] of WANT) {
   const d = draw({ link: { ok: false, why } });
   dump(`channel-${why}`, d.html);
   const f = FIX[why];
@@ -290,7 +290,7 @@ for (const [why, head, prompt, warn] of WANT) {
   } else {
     check(`${why}: ボタンが Google に頼むのは ${prompt || "（何も頼まない）"}`, d.prompt === prompt, String(d.prompt));
   }
-  check(`${why}: Google の画面が開くときだけ但し書きを出す`, d.text.includes(WARN) === warn, `出ている: ${d.text.includes(WARN)}`);
+  check(`${why}: もう出ない Google の警告の話をしない（決定の記録 0128）`, !d.text.includes(WARN), d.text.slice(0, 120));
   check(`${why}: 「見つからなかった」が出ない`, !d.text.includes(OLD));
 }
 {
@@ -301,8 +301,7 @@ for (const [why, head, prompt, warn] of WANT) {
   const s = draw({ link: { ok: false, why: "scope" } });
   check("scope: ボタンの先で何をすればいいかを1行添える", s.text.includes("チェックを入れて"), s.text.slice(-120));
   const q = draw({ link: { ok: false, why: "quota" }, linkFresh: () => false });
-  check("quota: 合言葉が切れていたら、但し書きを出す（入りなおすことになるので）",
-    q.text.includes(WARN) && q.prompt === "retry", `但し書き ${q.text.includes(WARN)} / ${q.prompt}`);
+  check("quota: 合言葉が切れていても、ボタンは同じ（押したその場で入りなおす）", q.prompt === "retry", String(q.prompt));
 }
 
 console.log("\n# 3. 理由が分からない（このタブで結ぶところを見ていない）");

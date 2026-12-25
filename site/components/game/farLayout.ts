@@ -565,7 +565,44 @@ export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phon
     var block: Rect[] = [];
     if (d.mute) {
       /* 札の無い軒は、家の絵の箱だけ（家の絵が押せる面） */
-      css += '.gi-frame [data-door="' + d.id + '"]{--hx:' + n(hb[0]) + ";--hy:" + n(hb[1]) + ";--hw:" + n(hb[2] - hb[0]) + ";--hh:" + n(hb[3] - hb[1]) + "}";
+      css += '.gi-frame [data-door="' + d.id + '"]{--hx:' + n(hb[0]) + ";--hy:" + n(hb[1]) + ";--hw:" + n(hb[2] - hb[0]) + ";--hh:" + n(hb[3] - hb[1]);
+      /* 隣の札に下（上）を隠された軒は、見えている縦が tapH に足りない分だけ、反対側の空いている所へ押せる面を伸ばす（`--mt` `--mb`）。
+         ほかの札・家と枠の外へは出ない。名札の無い「住んでる人」が、390 で縦44・360 で37 しか押せなかった（reachwatch。2026-12-23） */
+      var mid = (hb[0] + hb[2]) / 2;
+      var bx0 = Math.min(hb[0], mid - P.tapH / 2);
+      var bx1 = Math.max(hb[2], mid + P.tapH / 2);
+      /* 押せる面は、家の箱が低ければ中心から tapH まで広がっている（CSS の ::before）。札の押せる面は、家の箱の手前で止まる */
+      var midY = (hb[1] + hb[3]) / 2;
+      var top0 = Math.min(hb[1], midY - P.tapH / 2);
+      var bot0 = Math.max(hb[3], midY + P.tapH / 2);
+      var y0 = top0;
+      var y1 = bot0;
+      for (var u = 0; u < doors.length; u++) {
+        var pr = doors[u].rect;
+        if (doors[u].mute || pr[0] >= bx1 || pr[2] <= bx0) continue;
+        var pe = Math.max(0, (P.tapH - (pr[3] - pr[1])) / 2);
+        var pt = pr[1] >= hb[3] ? Math.max(pr[1] - pe, hb[3]) : pr[1];
+        var pb = pr[3] <= hb[1] ? Math.min(pr[3] + pe, hb[1]) : pr[3];
+        if (pt >= bot0 || pb <= top0) continue;
+        if (pt > hb[1]) y1 = Math.min(y1, pt);
+        else y0 = Math.max(y0, pb);
+      }
+      var lack = P.tapH - (y1 - y0);
+      if (lack > 0) {
+        var upTo = 0;
+        var downTo = H;
+        var near: Rect[] = [];
+        for (var u2 = 0; u2 < doors.length; u2++) if (!doors[u2].mute) near.push(doors[u2].rect);
+        for (var bi in boxes) if (bi !== d.id) near.push(boxes[bi]);
+        for (var u3 = 0; u3 < near.length; u3++) {
+          if (near[u3][0] >= bx1 || near[u3][2] <= bx0) continue;
+          if (near[u3][3] <= hb[1]) upTo = Math.max(upTo, near[u3][3]);
+          if (near[u3][1] >= hb[3]) downTo = Math.min(downTo, near[u3][1]);
+        }
+        if (y0 === top0) css += ";--mt:" + n(Math.max(0, Math.min(hb[1] - y1 + P.tapH, hb[1] - upTo)));
+        else if (y1 === bot0) css += ";--mb:" + n(Math.max(0, Math.min(y0 + P.tapH - hb[3], downTo - hb[3])));
+      }
+      css += "}";
       continue;
     }
     for (var b = 0; b < doors.length; b++) if (b !== a && !doors[b].mute) block.push(doors[b].rect);

@@ -13,8 +13,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PLOTS, recipeLevel } from "@/content/game";
-import { recipeBySlug } from "@/content/recipes";
 import { dishSrc } from "@/lib/held";
+import { nameOfKey4 } from "./name4";
 import Cook from "./Cook";
 import Photo from "./Photo";
 import Quiz from "./Quiz";
@@ -64,7 +64,7 @@ const COOK_PICK: readonly { slug: string; fail?: CookRecipe["fail"] }[] = [
 
 const RECIPES: readonly CookRecipe[] = COOK_PICK.map((p) => ({
   id: p.slug,
-  name: recipeBySlug(p.slug)?.name ?? p.slug,
+  name: nameOfKey4(`d:${p.slug}`, p.slug),
   level: Math.min(6, Math.max(1, recipeLevel(p.slug))),
   art: dishSrc(p.slug) ?? `/game/dish-128/${p.slug}.webp`,
   fail: p.fail,
@@ -87,7 +87,7 @@ const SUBJECTS: readonly Subject[] = PHOTO_PICK.flatMap((p) => {
   const plot = PLOTS.find((x) => x.id === p.id);
   if (!plot) return [];
   const art = `/game/lo/plot/${p.id}-built.webp`;
-  return [{ id: p.id, name: plot.name, shape: art, photo: p.card ?? art, card: !!p.card, place: p.place, date: plot.seen.date, v: plot.seen.videoId }];
+  return [{ id: p.id, name: nameOfKey4(`l:${p.id}`), shape: art, photo: p.card ?? art, card: !!p.card, place: p.place, date: plot.seen.date, v: plot.seen.videoId }];
 });
 
 /* ---- 操作盤の値（ブラウザに残す） ---- */

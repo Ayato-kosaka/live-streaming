@@ -219,7 +219,7 @@ function check(m, text) {
     ok("lock", hb.includes("  if (!row) {") && !/!row\.open\)\s*(?:return null|\{)|if \(shut\)/.test(hb), "まだ開いていない趣味の画面を閉じる（島クエストの札が見られない）");
     ok("lock", hb.includes("const lv = row.open || (row.xp ?? 0) > 0 ? row.level : 0;") && hb.includes("const start = row.open ? null : lockLine4(view, id);") && hb.includes("<span>{start}</span>"),
       "まだ始めていない趣味の画面に、Lv0 と始め方の1行が無い");
-    ok("lock", hb.includes('{tab === "quest" ? <Quest h={id} v={v} veiled=') && hb.includes("「布を外す」を押すと見られます"), "島クエストの札を、開いているかで隠す");
+    ok("lock", hb.includes('{tab === "quest" ? <Quest h={id} v={v} veiled=') && hb.includes("<small>布を外しに行く</small>"), "島クエストの札を、開いているかで隠す");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("lock", !isle.includes("locked") && !isle.includes("setLevelAt(viewRef.current?.levels"), "島の画面に、まだ開いていない趣味を島民レベルの画面へ送る口が残る");
   }
