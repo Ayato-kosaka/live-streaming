@@ -81,12 +81,15 @@ class Gh:
         if not (BREAK == "label" and name == WAIT_AYATO):
             self.rows[n]["labels"].append({"name": name})
 
+    def drop_label(self, n, name):
+        self.rows[n]["labels"] = [x for x in self.rows[n]["labels"] if x["name"] != name]
+
     def labeled(self, label):
         return [i for i in self.rows.values() if any(x["name"] == label for x in i["labels"])]
 
     def waiting(self, label):
         return [i for i in self.rows.values()
-                if i["state"] == "open" and wait_of(i["labels"]) == label]
+                if (i["state"] == "open" or "pull_request" in i) and wait_of(i["labels"]) == label]
 
 
 def world(**kw):
@@ -133,20 +136,26 @@ def case_lossless():
     g.add(5, "色を決める")
     g.add(6, "閉じた用件", state="closed")
     g.add(7, "手で札だけ付けた", [WAIT_AYATO])
-    g.add(8, "配りが赤い")
+    g.add(8, "配りが赤い", state="closed")
+    g.add(9, "閉じた PR", [WAIT_US], state="closed", pr=True)
     ON.run_call(g, 5, ON.JUDGE, "なし", "", "A か B か", TODAY)
     ON.run_call(g, 6, ON.ACT, "なし", "", "数字を1つ", TODAY)
     ON.run_call(g, 8, ON.FAULT, "なし", "", "直します", TODAY)
+    ON.run_call(g, 9, ON.JUDGE, "なし", "", "戻すか残すか", TODAY)
     ok(rang(g) == 0, "受けただけでは1回も鳴らない")
     ok(g.rows[6]["state"] == "open", "閉じたチケットへのお願いは、開いて残す")
-    ok(wait_of(g.rows[8]["labels"]) == WAIT_US, "異常は運営の札になる")
+    ok(wait_of(g.rows[8]["labels"]) == WAIT_US and g.rows[8]["state"] == "open",
+       "異常は運営の札になり、閉じていたら開く（セッションの頭に並ぶ）")
+    ok([x["name"] for x in g.rows[9]["labels"]] == [WAIT_AYATO],
+       "お願いしたら、運営の番の札は外れる")
     g.at = MORNING
     got = ON.run_digest(g, MORNING, True)
     text = g.said[1][-1]["body"] if g.said[1] else ""
     ok(got["sent"] and rang(g) == 1, "朝に1通だけ鳴る")
-    ok(all(f"#{n} " in text for n in (5, 6, 7)) and "#8" not in text,
-       "3件とも載り、異常は載らない")
+    ok(all(f"#{n} " in text for n in (5, 6, 7, 9)) and "#8" not in text,
+       "閉じた PR も入れて4件とも載り、異常は載らない")
     ok("A か B か" in text and "数字を1つ" in text, "用件の字も載る")
+    ok("\n\n---\n" in text, "署名の線の上が空いている（詰めると最後の1行が大見出しになる）")
     ON.run_digest(g, MORNING + timedelta(hours=2), True)
     ok(rang(g) == 1, "同じ日に何回起きても1通")
 

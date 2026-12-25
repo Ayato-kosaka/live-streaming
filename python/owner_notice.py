@@ -29,6 +29,7 @@
 
 **控えを別に持たない。** 開いているチケットの札 `待ち-あやと` が、そのまま「載せるもの」の
 一覧になる。`call` は札を付け、`digest` は札で引く。手で札だけ付けたチケットも載る。
+閉じたチケットは開き、開けない閉じた PR は札だけで載せる。
 受けかたの字が読めないとき（知らない種類・過ぎた期限）も、断らずに1日1通へ回す。
 `workflow_dispatch` は押した人に失敗が返らないので、断ると黙って消える。
 
@@ -48,6 +49,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
@@ -248,7 +250,8 @@ def digest_body(items, today: date) -> str:
             out += [f"**{head}（{len(rows)}件）**", ""] + [line(i) for i in rows] + [""]
     if rest:
         out += ["前からお待ちしているもの: " + " ".join(f"#{n}" for n in rest), ""]
-    out += ["返事は、ここでも、それぞれのチケットでも構いません。", SIGN.strip()]
+    # 空行を挟む。詰めると、GitHub は上の1行を大見出しとして描く
+    out += ["返事は、ここでも、それぞれのチケットでも構いません。", "", SIGN.strip()]
     return "\n".join(out) + "\n"
 
 
@@ -260,18 +263,19 @@ def run_call(gh, number: int, kind: str, now: str, due: str, text: str,
     issue = gh.issue(number)
     names = [x.get("name") for x in issue.get("labels") or []]
     v, body = notice(kind, now, due, text, today)
+    if kind != REPORT and issue.get("state") == "closed" and not issue.get("pull_request"):
+        # **閉じたチケットは、まとめにもセッションの頭にも載らない。** 用が残っているなら開く
+        gh.patch(number, {"state": "open"})
     if v == QUIET:
         # 異常は運営の札へ。あやと待ちの札が在れば、そちらの用件は残す
         if kind == FAULT and not wait_of(names):
             gh.add_label(number, WAIT_US)
     else:
-        if issue.get("state") == "closed":
-            if issue.get("pull_request"):
-                raise ValueError("閉じた PR では呼べません。開いているチケットで呼んでください")
-            # **閉じたチケットは、まとめに載らない。** お願いが残っているなら開いておく
-            gh.patch(number, {"state": "open"})
         if WAIT_AYATO not in names:
             gh.add_label(number, WAIT_AYATO)
+        if WAIT_US in names:
+            # 残すと、あやとの答えを待つあいだも「運営の番」としてセッションの頭に並ぶ
+            gh.drop_label(number, WAIT_US)
     gh.comment(number, body)
     return v
 
@@ -314,8 +318,19 @@ def _gh():
         def add_label(self, n, name):
             self._call("POST", f"/repos/{self.repo}/issues/{n}/labels", {"labels": [name]})
 
+        def drop_label(self, n, name):
+            try:
+                self._call("DELETE", f"/repos/{self.repo}/issues/{n}/labels/"
+                                     f"{urllib.parse.quote(name)}")
+            except urllib.error.HTTPError as e:
+                if e.code != 404:  # もう外れている
+                    raise
+
         def waiting(self, label):
-            return [i for i in self.open_issues() if wait_of(i.get("labels")) == label]
+            # 閉じた PR は開き直せないので、札が在るあいだは待っているものに数える
+            merged = [i for i in self.labeled(label)
+                      if i.get("pull_request") and i.get("state") == "closed"]
+            return [i for i in self.open_issues() + merged if wait_of(i.get("labels")) == label]
 
         def since(self, at):
             out = []
