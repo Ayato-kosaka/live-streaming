@@ -267,7 +267,9 @@ export type Life4 = {
   fails: Record<string, number>;
   seen: DexKey4[];
   cooked: Record<string, number>;
+  /** `r` は傾き（度）、`f` は左右の反転。前からの書類には無い（無ければ 0・返さない） */
   wear: {item: DexKey4 | null; x: number; y: number; s: number;
+    r?: number; f?: boolean;
     pet: string | null};
   pets: string[];
   petState: Record<string, PetState4>;

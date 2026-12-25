@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { heldRect, petBox, wearUnion, type PetAt } from "@/lib/held";
+import { heldRect, petBox, wearUnion, type PetAt, type Turn } from "@/lib/held";
 
 export type Box = { x: number; y: number; w: number; h: number };
 /** 絵の大きさ（px）と、中身の外接矩形（割合） */
@@ -121,7 +121,7 @@ export function fitContent(fit: Fit, aw: number, ah: number): { img: Rect; conte
 }
 
 /** 絵の矩形（px）から、品の正方形と子の矩形を出す */
-function partsAt(fit: Fit, img: Rect, carry: { x: number; y: number; s: number } | null, pet: PetAt | null) {
+function partsAt(fit: Fit, img: Rect, carry: ({ x: number; y: number; s: number } & Turn) | null, pet: PetAt | null) {
   const ar = fit.natW / fit.natH;
   const body0 = [fit.box.x, fit.box.y, fit.box.w, fit.box.h] as const;
   const r = carry ? heldRect({ dish: "", ...carry }, img.width, img.height) : null;
@@ -140,7 +140,7 @@ function partsAt(fit: Fit, img: Rect, carry: { x: number; y: number; s: number }
  * @param aw 箱の幅
  * @param ah 箱の高さ
  */
-export function fitWear(fit: Fit, carry: { x: number; y: number; s: number } | null, pet: PetAt | null, aw: number, ah: number) {
+export function fitWear(fit: Fit, carry: ({ x: number; y: number; s: number } & Turn) | null, pet: PetAt | null, aw: number, ah: number) {
   const ar = fit.natW / fit.natH;
   const body0 = [fit.box.x, fit.box.y, fit.box.w, fit.box.h] as const;
   const [x, y, w, h] = wearUnion(body0, ar, carry, pet);
@@ -157,7 +157,7 @@ export function fitWear(fit: Fit, carry: { x: number; y: number; s: number } | n
  * @param aw 箱の幅
  * @param ah 箱の高さ
  */
-export function fitBody(fit: Fit, carry: { x: number; y: number; s: number } | null, pet: PetAt | null, aw: number, ah: number) {
+export function fitBody(fit: Fit, carry: ({ x: number; y: number; s: number } & Turn) | null, pet: PetAt | null, aw: number, ah: number) {
   const at = fitContent(fit, aw, ah);
   const drop = ah - (at.content.top + at.content.height);
   const img = { ...at.img, top: at.img.top + drop };

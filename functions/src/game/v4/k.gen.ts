@@ -123,7 +123,7 @@ export const K = {
   /** 待ち時間の試算の合格線 */
   "K-64": {"idleMax":0.05,"idleMaxShort":0.05,"stretchMaxSec":60,"mediaWaitMaxSec":300,"editDoneMaxHours":6},
   /** 時間短縮1回で進める量と、広告の1日の回数の上限 */
-  "K-65": {"adMin":30,"jewelMin":15,"adPerDay":3},
+  "K-65": {"adMin":30,"jewelMin":30,"adPerDay":3},
   /** はじめの配りもの（最初のレシピ・その材料・コイン） */
   "K-66": {"recipe":"raisin-walnut-bread","pick":9,"shake":0,"coins":300},
   /** 切り替えで、開いた畑の区画を振り替える施設と段 */

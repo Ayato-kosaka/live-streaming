@@ -101,20 +101,24 @@ function apply(cur, v, merge) {
 const tick = () => new Promise((r) => setImmediate(r));
 
 /**
- * `update` の `{"a.b": x}` を `{a: {b: x}}` にする（`merge` で重ねる）。
+ * `update` の `{"a.b": x}` を当てる。**名指した欄だけを差し替える**（本物と同じ。欄の値が入れ物なら、
+ * 重ねずに丸ごと替わる。前は重ねていて、消えるはずの欄が残って見えた）。
+ * @param {unknown} cur いまの中身
  * @param {object} v 書くもの
- * @return {object} 入れ子にしたもの
+ * @return {object} 当てたあとの中身
  */
-function dotted(v) {
-  const out = {};
+function applyUpdate(cur, v) {
+  const out = isPlain(cur) ? {...cur} : {};
   for (const [k, x] of Object.entries(v)) {
     const keys = k.split(".");
     let at = out;
     for (const key of keys.slice(0, -1)) {
-      if (!isPlain(at[key])) at[key] = {};
+      at[key] = isPlain(at[key]) ? {...at[key]} : {};
       at = at[key];
     }
-    at[keys[keys.length - 1]] = x;
+    const last = keys[keys.length - 1];
+    if (x && typeof x === "object" && x[DEL] !== undefined) delete at[last];
+    else at[last] = apply(at[last], x, false);
   }
   return out;
 }
@@ -142,8 +146,7 @@ export function makeDb() {
     }
     const had = docs.get(path)?.v;
     /* `update` の `a.b` は入れ物の中の1欄だけ（本物と同じ） */
-    const val = op === "update" ? dotted(v) : v;
-    docs.set(path, {v: apply(had, val, op === "update" || !!opt?.merge), ver: seq});
+    docs.set(path, {v: op === "update" ? applyUpdate(had, v) : apply(had, v, !!opt?.merge), ver: seq});
   };
 
   /* 読んだ時点の中身を写して持つ（あとで書類を直に書き換えても、読んだものは変わらない） */

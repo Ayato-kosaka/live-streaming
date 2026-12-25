@@ -96,7 +96,7 @@ def is_live(t, now):
 # 貯金箱の字に濃さを測る目印（`data-ink-role`）を持つ貯金箱の種類（themes.ts のテーマの欄の名前）。
 # この種類の貯金箱を持つテーマだけ、banksize の shard で alert-bankink.mjs を回す（ハロウィンの rigBank は目印を持たない）。
 # 目印を付けた貯金箱の種類を足したら、ここにも足す
-BANK_INK_KINDS = ("castleBank", "xmasBank")
+BANK_INK_KINDS = ("castleBank", "xmasBank", "runBank")
 
 
 def read_themes():
@@ -800,6 +800,9 @@ SEASON_BANK = (
     ("", "steps=0,25,50,75,100,120&stepSec=5&gapSec=0.6", 120, 33),
     ("-pipo", "pipoAct=yawn,nap:6000,walk:right,flag,sit:2000&pipoSeed=3", 60, 26),
 )
+# オーナーに見せる録画は、その月の本物の目標で撮る（試し表示の既定「おためし表示 / 目標 50,000円」では、何の貯金箱かが
+# 伝わらない。運営 2026-12-22）。テーマが決まった月だけ書く。書いていないテーマは既定のまま
+BANK_GOAL = {"jan2027": "goal=80000&label=インドを旅したい！"}
 
 
 def season_banks(s, base, log, out, scene):
@@ -807,6 +810,8 @@ def season_banks(s, base, log, out, scene):
     for t in s["themes"]:
         for suf, query, fill, sec in SEASON_BANK:
             name = f"bank-{t['theme']}{suf}"
+            if t["theme"] in BANK_GOAL:
+                query = f"{query}&{BANK_GOAL[t['theme']]}"
             mp4 = out / f"{name}.mp4"
             cmd = node(
                 "alert-record.mjs", "--base", base, "--mode", "bank", "--portrait", "--ui", "--also-small", "--sheet", "6",

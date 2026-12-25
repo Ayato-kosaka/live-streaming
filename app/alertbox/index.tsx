@@ -247,6 +247,12 @@ export default function AlertBox() {
     /** 試し表示で、貯金箱を 0 から `fill` まで何秒かけて溜めるか（溜まる様子を録るため） */
     rise?: string;
     /**
+     * 試し表示の貯金箱の目標額（円）と、旅の名前。無ければ 50,000円・「おためし表示」。
+     * オーナーに見せる録画を、その月の本物の目標（1月は「インドを旅したい！ / 目標 80,000円」）で撮るため（運営 2026-12-22）
+     */
+    goal?: string;
+    label?: string;
+    /**
      * 試し表示（`preview=bank`）で、貯金箱の溜まり具合（%）をこの順に `stepSec` 秒おきに進める（`0,25,50,75,100,120`）。
      * 進めるたびに貯金箱を `gapSec` 秒だけ消して出し直す＝**アラートが明けて貯金箱が出直す**のと同じ道を通る
      * （12月の貯金箱が、アラート明けに金貨を入れてから前の額→今の額へ上げるのを、アラートを待たずに続けて録るため）
@@ -484,13 +490,14 @@ export default function AlertBox() {
        もう一度出しての聞き取り、ログ）。貯金箱は `fill`（%）で、
        投げ銭は `amount`（円）で、配信に出さずに見た目だけを撮れる。 */
     if (preview) {
-      const target = 50000;
+      const target = Math.max(1, Math.round(numParam(params.goal, 50000)));
+      const goalLabel = typeof params.label === "string" && params.label ? params.label.slice(0, 40) : "おためし表示";
       // 100 を超えた「あふれ」も撮れるように、150% まで受ける
       const fill = Math.max(0, Math.min(150, numParam(params.fill, 60)));
       const goalAt = (ratio: number) => ({
         currentAmount: Math.round((target * fill * ratio) / 100),
         targetAmount: target,
-        label: "おためし表示",
+        label: goalLabel,
       });
       /* `rise` 秒かけて額を上げていく。本番の溜まり方（2.2秒で今の額まで）は
          一瞬で終わって録画では見えないので、試し表示のときだけ額のほうを動かす */
@@ -500,7 +507,7 @@ export default function AlertBox() {
         .map((v) => Number(v))
         .filter((v) => Number.isFinite(v) && v >= 0 && v <= 150);
       if (steps.length > 1 && preview === "bank") {
-        const atPct = (pct: number) => ({ currentAmount: Math.round((target * pct) / 100), targetAmount: target, label: "おためし表示" });
+        const atPct = (pct: number) => ({ currentAmount: Math.round((target * pct) / 100), targetAmount: target, label: goalLabel });
         const every = Math.max(2, numParam(params.stepSec, 8)) * 1000;
         const gap = Math.max(0.2, numParam(params.gapSec, 0.9)) * 1000;
         setGoal(atPct(steps[0]));

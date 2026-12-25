@@ -126,7 +126,7 @@ function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: bool
 
 /**
  * 全画面の知らせの置き場: **見出しの行の上**（「＜」の右から、コインの札の手前まで。並んで入らないときだけコインの札の上も使う）。題だけに重なり、中身・札・決めるボタンには
- * 重ならない。前は決めるボタンのすぐ上で、できあがりの一言・ペットの「元気」の値・クイズの5つ目の選択肢を隠した（2026-12-23・記録 #439）
+ * 重ならない。前は決めるボタンのすぐ上で、できあがりの一言・ペットの「元気」の値・クイズの5つ目の選択肢を隠した（2026-12-23・記録 #440）
  */
 function HeadNotices({ box, children }: { box: Element | null; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);

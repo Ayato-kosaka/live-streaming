@@ -709,7 +709,7 @@ OBS とオーナー画面に返す1人（`functions/src/islandCharacter.ts` の 
 | 欄 | 形 | 何 |
 | --- | --- | --- |
 | `held` | 持つ料理か null | いまの版の持つ料理（`wearing.dish`。R55）。前の版のアラートが読むので、Ver.4 が写したあとも返し続ける |
-| `wear4` | `{item: {hold, x, y, s} \| null, pet: string \| null}` か null | 島のくらし Ver.4 の手に持つ品（料理・珍品・写真）と連れて歩く子（`wearing.item`・`wearing.pet`）。**Ver.4 がまだ写していない人は null**。写したあとは、品も子も無い人でも `{item: null, pet: null}` |
+| `wear4` | `{item: {hold, x, y, s, r?, f?} \| null, pet: string \| null}` か null | 島のくらし Ver.4 の手に持つ品（料理・珍品・写真）と連れて歩く子（`wearing.item`・`wearing.pet`）。`r` は傾き（度）、`f` は左右の反転で、傾けず返さない品には無い。**Ver.4 がまだ写していない人は null**。写したあとは、品も子も無い人でも `{item: null, pet: null}` |
 
 `wear4` は**写した人（`by`）と品の鍵（`key`）を返さない。** 形の崩れた品は持っていないことにする（写真は同じ置き場の道だけ）。形をそろえるのは `wear4Of` の1つで、`GET /me/wardrobe` の `wearing.wear4` も同じ関数から返す（自己テスト `wardrobe` の 9p）。どちらが正かは `docs/island-db.md` 3.3。
 
@@ -1499,6 +1499,8 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - 期限は投げ銭と同じ（付いた日から `SKIP.jewelDays` 日）。負い目があれば先に埋める
 - 切り替えの目印が `v4` でも付けられる。`stop`・`check` のあいだは 503 で、何も書かない
 - あやと自身に付けて前後を確かめるのは `python/admin/game_jewels_owner.py`（`run_admin_script.yml`）
+- 自動の付与（`GAME_JEWEL_TIPS`）を止めているあいだの島の投げ銭に、オーナーの指示があったときに付けるのは `python/admin/game_jewels_tips.py`。
+  `{"days": N}` で見るだけ、`"apply": true` を足すと付ける。同じ投げ銭には1回だけ。出どころは「運営」なので、返金で自動では取り消されない（手で直す）
 - まだ遊び始めていない人にも付けられる（はじめて `/game/v4/me` を開いたときに見える）
 - 形が違えば 400、あやとでなければ 403。どちらも何も書かない
 

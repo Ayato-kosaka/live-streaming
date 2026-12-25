@@ -222,6 +222,17 @@ export type XmasBankDef = {
 };
 
 /**
+ * だるまの貯金箱（2027年1月〜の旅。#1936。オーナー 2026-12-23）。描くのは `season/bank/RunBank.tsx`、寸法は `run.ts`、
+ * ピポの動きは `runner.ts`（ポーズの絵の切り替え）、部品の約束は `<dir>/run.json`（`tools/alert-theme/bank_jan2027.py` が書く）。
+ * だるまのおなかの丸い窓に上がる小判の高さが いまの額 / 目標額
+ */
+export type RunBankDef = {
+  kind: "run";
+  /** 部品と `run.json` の置き場（公開側のパス） */
+  dir: string;
+};
+
+/**
  * 投げ銭の演出を動画で流す段の組（11月から。#1095）。**`tiers`（ふだんの段）とは別に持つ。**
  * 配信に出すのは `live` が true で `variant` が決まっているときだけ。それまでは `?fx=full` / `?fx=light` の旗が
  * 付いたページ（試し表示・録画・`/alert/perf`）でだけ、`tiers` の代わりにこちらの段で出す（`season/show/fxVideo.ts`）
@@ -278,6 +289,10 @@ export type SeasonTheme = {
    * 12月の貯金箱（スノードーム）。部品が読めなければ、下の `bank`（コマ送り）に落ちる。それも読めなければ豚
    */
   xmasBank?: XmasBankDef;
+  /**
+   * 走るピポの貯金箱（2027年1月〜）。部品が読めなければ豚（コマ送りの絵を持たない）
+   */
+  runBank?: RunBankDef;
   /** 投げ銭の演出を動画で流す段の組。無ければ `tiers` だけ */
   fxVideo?: FxVideoDef;
   /**
@@ -872,11 +887,11 @@ export const THEMES: SeasonTheme[] = [
   },
   {
     id: "christmas",
-    /* 12月。クリスマス（#1034）。期間のあいだは日付で配信に出て、1/1 0:00 に豚と季節の外のアラートへ戻る。
+    /* 12月。クリスマス（#1034）。期間のあいだは日付で配信に出て、1/1 0:00 に1月のだるまとお正月の7段へ替わる。
        貯金箱はスノードーム（あやとが案4 を選んだ 2026-11-23）。0% は町の灯りが全部消えていて、貯まるほど下から灯る。
        投げ銭の演出7段は動画（`public/alert/themes/christmas/fx/`。11月の城と同じ形）。`tiers` の1段は旗 `?fx=off` のときだけ */
     from: "2026-12-01T00:00",
-    // 12/31 23:59 まで。1/1 0:00 からは豚に戻る
+    // 12/31 23:59 まで。1/1 0:00 からは1月（jan2027）
     until: "2027-01-01T00:00",
     dir: "/alert/themes/christmas",
     xmasBank: { kind: "xmas", dir: "/alert/themes/christmas/bank" },
@@ -902,6 +917,38 @@ export const THEMES: SeasonTheme[] = [
        あやとが上の帯に退いたあとの顔の下の端から引いてある。顔の線（`heroBands` の段7）は登場の頭から引く
        （退く 3.95 秒までは大きな王子の顔が 0.188 まで下りている。札を早く出す対照が、そこで落ちるように） */
     fxVideo: { dir: "/alert/themes/christmas/fx", live: true, variant: "full", tiers: CASTLE_FX_TIERS },
+    finale: null,
+  },
+  {
+    id: "jan2027",
+    /* 2027年1月。インド旅の貯金箱（目標 80,000円。オーナー 2026-12-21）。貯金箱は**だるま**（`runBank`。オーナー 2026-12-23
+       「だるまの貯金箱とピポで行きましょう」）: 若草色の大きな円の地面が回り、だるまのおなかの丸い窓に下から小判が溜まる。
+       まわりを、頭に鏡もちをのせた梅柄のちゃんちゃんこのピポが駆け回る。1月の絵は**お正月**（#1936）。インドは貯金箱の目標（旅の名前）に置く。
+       投げ銭の演出7段は動画（`public/alert/themes/jan2027/fx/`。12月と同じ形）。お年玉・羽根つき・凧揚げ・獅子舞・餅つき・宝船・
+       初日の出。オーナー 2026-12-22「10月のに比べてかわいさがなくなった」を受けて、大きなキャラと少ない物に作り直し、
+       1,000円以上にも全部ピポが出る。`tiers` の1段は旗 `?fx=off` のときだけ。期間の外は豚 */
+    from: "2027-01-01T00:00",
+    // 1/31 23:59 まで。2/1 0:00 からは豚に戻る
+    until: "2027-02-01T00:00",
+    dir: "/alert/themes/jan2027",
+    runBank: { kind: "run", dir: "/alert/themes/jan2027" },
+    bank: {
+      /* コマ送りの絵は持たない（部品が読めなければ豚に落ちる）。`useSeason` がコマを読みに行って無いと知るだけ */
+      frames: 1,
+      sequence: [[0, 60000]],
+      fallbackSize: { width: 640, height: 452 },
+    },
+    text: {
+      /* 若草色の地面の上で読める明るい字に、濃い茄子色の縁（だるまの線と同じ色）。いまの額は金色 */
+      top: { color: "#FFFFFF", shadow: "#2A0A1C" },
+      center: { color: "#FFDC55", shadow: "#2A0A1C" },
+      bottom: { color: "#FFFFFF", shadow: "#2A0A1C" },
+    },
+    fx: [],
+    slots: [],
+    tiers: [{ min: 0, accent: "#1565C0", slots: 0, files: [], bats: 0, waves: 0 }],
+    /* 段の切れ目・色・字・キャラ絵の上の空きは11月・12月と同じ */
+    fxVideo: { dir: "/alert/themes/jan2027/fx", live: true, variant: "full", tiers: CASTLE_FX_TIERS },
     finale: null,
   },
 ];

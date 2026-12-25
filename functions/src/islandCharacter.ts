@@ -651,7 +651,8 @@ export type Hold4Out =
 
 /** Ver.4 の着せ替えの写し（V-A06-1・V-C09-4）。品と位置、連れて歩く子 */
 export type Wear4Out = {
-  item: {hold: Hold4Out; x: number; y: number; s: number} | null;
+  item: {hold: Hold4Out; x: number; y: number; s: number;
+    r?: number; f?: boolean} | null;
   pet: string | null;
 };
 
@@ -689,7 +690,11 @@ function item4Of(raw: unknown): Wear4Out["item"] {
   }
   if (!hold) return null;
   const at = posOf(v);
-  return at ? {hold, ...at} : null;
+  if (!at) return null;
+  /* 向き（#1979）。無い・おかしい値は、傾けず返さない */
+  const r = typeof v.r === "number" && v.r !== 0 && v.r >= -180 &&
+    v.r <= 180 ? {r: v.r} : {};
+  return {hold, ...at, ...r, ...(v.f === true ? {f: true} : {})};
 }
 
 /**
