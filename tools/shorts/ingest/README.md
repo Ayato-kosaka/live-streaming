@@ -422,6 +422,9 @@ cron が直近30日で 21:54〜01:48 UTC に来ていた）。
 
 ### これまでに踏んだこと
 
+- **master を取り込んだ push で、済んだ依頼がまた回る**（2026-12-25）— compare には master から来た依頼も並ぶ。
+  99本と数えて断り、PR の頭が赤くなった。付箋は暗号文をその PR の枝に積んだ。いまは master に同じ中身で在る依頼を
+  外す（`plan.py` の `new_requests`。依頼を読む道具は全部ここを通す）。見張りは `settled_selftest.py`
 - **枝を作った push / ふつうの push で依頼が0件になる** — Actions に届く push の `commits[]` から
   added / modified が読めなかった。いまは push の前後を compare で引いている
 - **whisper が10秒で落ちる** — faster-whisper 1.2.1 がファイルの道を渡されると PyAV で読み直し、

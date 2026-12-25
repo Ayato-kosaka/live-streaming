@@ -81,7 +81,7 @@ sys.path.insert(0, str(HERE.parent / "ingest"))
 import branch as br  # noqa: E402
 import decrypt  # noqa: E402
 import seal  # noqa: E402
-from req import Bad, compare_files, norm_pem  # noqa: E402
+from req import Bad, compare_files, new_requests, norm_pem  # noqa: E402
 
 BRANCH = br.work_branch()
 REQ_DIR = "shorts/render/"
@@ -560,12 +560,12 @@ def the_request() -> dict:
         before = (ev.get("repository") or {}).get("default_branch") or "master"
     touched = [f for f in compare_files(before, head, removed=True)
                if f.startswith(REQ_DIR) and f.endswith(".json") and f.count("/") == 2]
-    files = [f for f in touched if (ROOT / f).is_file()]
+    files = new_requests(touched, ROOT)
     if not files:
         if touched:
             # 依頼を下ろしただけ（master に入れる前の片づけ・残った頼みの掃除）。paths の絞りは
             # 消したファイルでも起きるので、ここで落とすと PR の頭に赤い prepare が残る（#1135）
-            raise Idle(f"依頼を下ろしただけの push（{len(touched)}件）。書き出すものは無い")
+            raise Idle(f"依頼を下ろしただけか、既定の枝から来た済みの依頼だけの push（{len(touched)}件）。書き出すものは無い")
         raise Bad("この push に依頼が無い")
     if len(files) > 1:
         print(f"依頼が {len(files)}件。1回に1件だけ回す（{files[0]}）")

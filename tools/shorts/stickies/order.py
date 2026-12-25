@@ -29,7 +29,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "ingest"))
-from plan import Bad, compare_files, norm_pem, out_branch  # noqa: E402
+from plan import Bad, compare_files, new_requests, norm_pem, out_branch  # noqa: E402
 
 ROOT = HERE.parents[2]
 REQ_DIR = "shorts/stickies/"
@@ -77,7 +77,7 @@ def changed_requests() -> list[str]:
     for f in compare_files(before, head):
         if f.startswith(REQ_DIR) and f.endswith(".json") and f.count("/") == 2 and f not in seen:
             seen.append(f)
-    return [f for f in seen if (ROOT / f).is_file()]
+    return new_requests(seen, ROOT)
 
 
 def requests_now() -> list[dict]:

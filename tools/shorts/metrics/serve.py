@@ -43,7 +43,7 @@ sys.path.insert(0, str(HERE.parent / "ingest"))
 import branch as br  # noqa: E402
 import seal  # noqa: E402
 import shorts_metrics as m  # noqa: E402
-from req import Bad, compare_files, norm_pem, out_branch  # noqa: E402
+from req import Bad, compare_files, new_requests, norm_pem, out_branch  # noqa: E402
 
 ROOT = HERE.parents[2]
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -86,7 +86,7 @@ def requests_now() -> list[dict]:
     if not before.strip("0"):
         before = (ev.get("repository") or {}).get("default_branch") or "master"
     # 消した依頼（作業箱が下ろしたもの）も push に載るが、ファイルが無いので拾わない
-    files = [f for f in request_files(compare_files(before, head)) if (ROOT / f).is_file()]
+    files = new_requests(request_files(compare_files(before, head)), ROOT)
     print(f"この push で来た依頼: {len(files)}件")
     return [read_request(json.loads((ROOT / f).read_text(encoding="utf-8")), f) for f in files]
 
