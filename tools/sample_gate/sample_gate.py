@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""**作り方を変えたら、見本1つによいと言われるまで、2つ目を作らせない。**（`docs/spec/management.md` MG-10・決定の記録 0138）
+"""**作り方を変えたら、見本1つによいと言われるまで、2つ目を作らせない。**（`docs/spec/management.md` MG-10・決定の記録 0140）
 
     python3 tools/sample_gate/sample_gate.py status                      # いまの作り方と、返事を待っている見本
     python3 tools/sample_gate/sample_gate.py check shorts <回>            # この回を作ってよいか（0=よい / 1=止める）
@@ -31,6 +31,8 @@
 
 - ショート: `change` で名乗る。名乗り忘れは、作り方の紙（`PAPERS`）のどれかが、よいと言われたときから**半分より多く**入れ替わったら止めて聞く
   （2026-12 の実測: 作り直しの日は作文者の紙が 88%、ほかの日は指摘を足しても最大 45%）
+- 前の作り方を名指した回（`--method`）も、紙から1枚を作る段（`brief.py`）では紙を比べる。紙がもう新しい作り方に書き換わっていたら、
+  名前だけ前で中身は新しい2つ目になるので止め、前の紙を戻した置き場の作り方を出す。出来た指示書を書き出す段（`remote.py`）では比べない
 - 投げ銭アラート: 季節（テーマの id）が作り方の名前。台帳に無い季節は、名乗らなくても止まる
 
 どこで呼ばれるか: `tools/shorts/script/brief.py`（writer・edit）・`tools/shorts/render/remote.py up`・
@@ -41,6 +43,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import zlib
 from collections import Counter
@@ -107,10 +110,10 @@ def snapshot(line: str, root: Path = ROOT) -> dict:
     return out
 
 
-def drift(m: dict, root: Path = ROOT) -> list:
+def drift(m: dict, root: Path = ROOT, now: dict | None = None) -> list:
     """[(紙, 入れ替わった割合)]。前の行がどれだけ消えたか・いまの行のどれだけが新しいかの、大きいほう。"""
     out = []
-    now = snapshot(m["line"], root)
+    now = snapshot(m["line"], root) if now is None else now
     for rel, old in (m.get("papers") or {}).items():
         a, b = Counter(old.split()), Counter(now.get(rel, "").split())
         if not a:
@@ -121,10 +124,24 @@ def drift(m: dict, root: Path = ROOT) -> list:
     return out
 
 
+def commit_of(m: dict, root: Path = ROOT) -> str | None:
+    """紙がまだその作り方だった、いちばん新しいコミット（短い名前）。"""
+    rels = list(m.get("papers") or {})
+
+    def git(*a) -> str:
+        return subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True, timeout=60, check=False).stdout
+    for sha in git("log", "--format=%h", "-30", "--", *rels).split():
+        now = {r: " ".join(prints(git("show", f"{sha}:{r}"))) for r in rels}
+        if all(x <= DRIFT for _, x in drift(m, now=now)):
+            return sha
+    return None
+
+
 # ---------- 関所 ----------
 
-def split(line: str, items: list, method: str | None = None, ledger: Path | None = None, root: Path = ROOT) -> tuple:
-    """（作ってよいもの, 止める訳の行）。訳が空なら全部よい。"""
+def split(line: str, items: list, method: str | None = None, ledger: Path | None = None, root: Path = ROOT,
+          papers: bool = False) -> tuple:
+    """（作ってよいもの, 止める訳の行）。訳が空なら全部よい。papers は、いまの紙からこれから作る段（brief.py）で真にする。"""
     items = list(dict.fromkeys(items))
     name, unit = LINES[line], UNIT[line]
     try:
@@ -137,12 +154,19 @@ def split(line: str, items: list, method: str | None = None, ledger: Path | None
         return [], [f"{name}の作り方「{method}」は、まだ見本を見せていない（よいと言われた作り方: {was}）。"
                     f"まず見本1つを決める: {ME} change {line} --id {method} --what \"<何が新しいか>\" --sample <見本にする{unit}>"]
     if m["approval"]:
-        if find(d, line, None) is not m:      # 前の作り方を名指した。いまの紙とは比べない
+        before = find(d, line, None) is not m      # 前の作り方を名指した
+        if before and not papers:
             return items, []
         big = [(r, x) for r, x in drift(m, root) if x > DRIFT]
         if not big:
             return items, []
         what = "・".join(f"{Path(r).name} {x:.0%}" for r, x in big)
+        if before:
+            sha = commit_of(m, root) or "<前の紙が在るコミット>"
+            return [], [f"いまの紙は、もう「{m['id']}」のものではない（{what}）。このまま作ると、名前だけ前で中身は新しい2つ目になる。"
+                        "前の紙に戻した置き場を作って、そこで同じコマンドを打つ:\n"
+                        "   git worktree add --detach <スクラッチパッド>/before HEAD && "
+                        f"git -C <スクラッチパッド>/before checkout {sha} -- {' '.join(m['papers'])}"]
         return [], [f"{name}の作り方の紙が、よいと言われたときから半分より多く入れ替わっている（{what}）。どちらかを1回打つ:\n"
                     f"   作り方を変えた → {ME} change {line} --id <名前> --what \"<何を変えたか>\" --sample <見本にする{unit}>\n"
                     f"   字の整理だけ → {ME} same {line} --why \"<訳>\""]
@@ -160,9 +184,10 @@ def split(line: str, items: list, method: str | None = None, ledger: Path | None
     return ok, [msg]
 
 
-def stops(line: str, items: list, method: str | None = None, ledger: Path | None = None, root: Path = ROOT) -> list:
+def stops(line: str, items: list, method: str | None = None, ledger: Path | None = None, root: Path = ROOT,
+          papers: bool = False) -> list:
     """道具から呼ぶ形。止める訳の行（空なら通してよい）。"""
-    return split(line, items, method, ledger, root)[1]
+    return split(line, items, method, ledger, root, papers)[1]
 
 
 # ---------- 承認 ----------

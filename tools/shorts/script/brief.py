@@ -1974,16 +1974,16 @@ def episode_of(ep: str) -> str:
 
 
 def sample_stops(a) -> list:
-    """作り方を変えたあと、見本の返事の前に2つ目の回へ入るなら、止める訳（決定の記録 0138）。変わっていなければ空。"""
+    """作り方を変えたあと、見本の返事の前に2つ目の回へ入るなら、止める訳（決定の記録 0140）。変わっていなければ空。"""
     sys.path.insert(0, str(ROOT / "tools" / "sample_gate"))
     import sample_gate  # noqa: E402
     if a.who == "edit":
-        return sample_gate.stops("shorts", [episode_of(a.episode)], a.method)
+        return sample_gate.stops("shorts", [episode_of(a.episode)], a.method, papers=True)
     if not a.video:
         return []
     # 回をまたぐ原稿は、全部で1本。見本の回を含んでいれば見本、含まなければ最初の回で見る
-    m = sample_gate.stops("shorts", a.video[:1], a.method)
-    return [] if any(not sample_gate.stops("shorts", [v], a.method) for v in a.video) else m
+    m = sample_gate.stops("shorts", a.video[:1], a.method, papers=True)
+    return [] if any(not sample_gate.stops("shorts", [v], a.method, papers=True) for v in a.video) else m
 
 
 def main() -> int:

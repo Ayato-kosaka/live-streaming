@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""**決裁で承認された案件ごとに、トークンの見込みと実績を控え、見込みの1.5倍で止める。**（`docs/spec/management.md` MG-6・決定の記録 0138）
+"""**決裁で承認された案件ごとに、トークンの見込みと実績を控え、見込みの1.5倍で止める。**（`docs/spec/management.md` MG-6・決定の記録 0140）
 
     python3 python/board_tokens.py check F2 F3       # 配る前に。0=配ってよい / 3=1.5倍を越えた（配らず、報告する） / 2=番号が台帳に無い
     python3 python/board_tokens.py collect           # この作業箱の会話の記録から実績を拾い、台帳に書く（区切りごと・issue を閉じる前）
@@ -42,6 +42,7 @@ STOP, WARN = 1.5, 1.0
 P3_ONE, P3_MONTH = 20, 100   # MG-13（万トークン）
 CASE = re.compile(r"^(?:R\d+-\d{2}|P3-\d{2}|[A-Z]\d{1,2})$")
 WORD = re.compile(r"(?<![A-Za-z0-9-])(?:R\d+-\d{2}|P3-\d{2}|[A-Z][A-Z0-9]{1,11})(?![A-Za-z0-9-])")
+WHERE = re.compile(r"https://github\.com/\S+|チャット \d{4}-\d{2}-\d{2}")   # 決めてもらった場所。中身の字は書かせない
 HEAD = re.compile(r"(?:\bID|案件)\s*[:：]\s*([^\n。（）()]{1,80})")
 
 
@@ -52,6 +53,8 @@ def load(path: Path | None = None) -> dict:
             raise ValueError(f"台帳の {i} の形が違う")
         if set(c) - {"budget", "at", "done", "used", "raised"}:
             raise ValueError(f"台帳の {i} に、置いてよい欄（番号・見込み・実績・状態）の外の字が在る: {sorted(set(c))}")
+        if any(not WHERE.fullmatch(r["where"]) for r in c.get("raised", [])):
+            raise ValueError(f"台帳の {i} の raised に、場所（URL か「チャット 日付」）の外の字が在る")
     return d
 
 
@@ -290,6 +293,9 @@ def main(argv=None) -> int:
             return 2
         if a.cmd == "done":
             c["done"] = today()
+        elif a.to <= 0 or not WHERE.fullmatch(a.where):
+            print("!! --to は 0 より大きい数、--where は承認のコメントの URL か「チャット 2026-12-26」の形だけ（公開の台帳なので、中身の字は書かない）")
+            return 2
         else:
             c.setdefault("raised", []).append({"from": c["budget"], "at": today(), "where": a.where})
             c["budget"] = a.to

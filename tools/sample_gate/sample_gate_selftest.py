@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""見本の関所（`sample_gate.py`・決定の記録 0138）の見張り。使い捨ての台帳と紙で当てる。外には何も書かない。
+"""見本の関所（`sample_gate.py`・決定の記録 0140）の見張り。使い捨ての台帳と紙で当てる。外には何も書かない。
 
 守ること:
 - 作り方が変わっていない日は素通り（毎日のショートを止めない）
@@ -84,6 +84,13 @@ def main() -> int:
         say("2つ目は止まる", ask(["b"]))
         say("見本と2つ目を1回にまとめても止まる", ask(["a", "b"]))
         say("前の作り方を名指した回は作れる", not ask(["b"], "base"))
+        named = lambda: g.stops("shorts", ["b"], "base", led, td, papers=True)  # noqa: E731
+        why = named()
+        say("紙がもう新しい作り方なら、前の名前でも1枚は作らせず、前の紙の戻し方を出す", why and "worktree add" in why[0] and "名前だけ前" in why[0])
+        now = paper.read_text(encoding="utf-8")
+        paper.write_text("\n".join(rows), encoding="utf-8")
+        say("前の紙を戻した置き場なら、前の作り方の1枚を作れる", not named())
+        paper.write_text(now, encoding="utf-8")
         say("名前の無い作り方を名指しても通らない", ask(["b"], "nazo"))
         rc, _ = run(*L, "change", "shorts", "--id", "new", "--what", "x", "--sample", "a")
         say("同じ名前で2回は名乗れない", rc == 2)

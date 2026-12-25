@@ -204,7 +204,7 @@ def cmd_plan(o):
         is_branch = gh_api(f"repos/{repo}/branches/{ref}") is not None
         target = ref if (is_branch and ref != "master") else ""
     if tiers:
-        # 新しい季節は、見本の1段によいと言われるまで、ほかの段を焼かない（決定の記録 0138。台帳 tools/sample_gate/methods.json）
+        # 新しい季節は、見本の1段によいと言われるまで、ほかの段を焼かない（決定の記録 0140。台帳 tools/sample_gate/methods.json）
         sys.path.insert(0, os.path.join(ROOT, "tools/sample_gate"))
         import sample_gate
         ok, held = sample_gate.split("alert", [f"t{t}" for t in sorted(tiers)], theme)

@@ -355,7 +355,7 @@ def cmd_up(a) -> int:
     if stops:
         print("!! " + "\n!! ".join(stops))
         return 2
-    # 作り方を変えたら、見本1つによいと言われるまで2つ目を書き出さない（決定の記録 0138）。変わっていなければ素通り
+    # 作り方を変えたら、見本1つによいと言われるまで2つ目を書き出さない（決定の記録 0140）。変わっていなければ素通り
     sys.path.insert(0, str(ROOT / "tools" / "sample_gate"))
     import sample_gate  # noqa: E402
     stops = sample_gate.stops("shorts", [cap_key(Path(e)).split("/")[0] for e in a.edits], a.method)
