@@ -1,27 +1,34 @@
 """付箋の見回りの道具2本（`sticky_triage.py`・`sticky_reply.py`。決定の記録 0104）を、偽の付箋で確かめる。
 
     python3 python/admin/sticky_triage_selftest.py
-    BREAK=nowait|noid|plain python3 python/admin/sticky_triage_selftest.py   # 守りを1つ外した写し → 1
+    BREAK=nowait|noid|plain|noboss|nomark python3 python/admin/sticky_triage_selftest.py   # 守りを1つ外した写し → 1
 
 **Firestore にも口にも1バイトも触らない。** 読む口・書く口・あやとの札を偽物に差し替えて、
 道具の `main()` をそのまま通す。付箋の字・名前・uid は全部偽物。鍵はその場で作る使い捨て。
 
 ## 確かめるもの
 
-1. waiting  まだの付箋だけを拾う（返事あり・既読・運営者・あやと自身・しまった・伏せた・宛先違いは拾わない）
+1. waiting  まだの付箋だけを拾う（返事あり・既読・しまった・伏せた・宛先違いは拾わない）
 2. noplain  公開に出るもの（標準出力・注記）に、本文・名乗り・uid が1つも出ない。件数は出る
 3. sealed   封を手元の鍵でほどくと、本文・絵の有無・ID が入っていて、9行以内に収まっている
 4. many     まだの付箋が多くても封は9行に収まり、続き（`more`・`nextSkip`）が言える
 5. reply    封をした返信が、案内鳥の名義（`as: "guide"`）で口に渡り、公開に本文が出ない
 6. bind     ある付箋あての封を、別の付箋の ID で流しても書かない
 7. nooverwrite  返信のある付箋には、上書きを名指さないかぎり書かない
+9. boss     あやとがゲーム・ショートの宛先に貼ったもの（`uid`・`byOwner` のどちらも）を先頭で拾い、`owner` の印が付く。
+            返事ずみ・既読は拾わない。ほかの宛先の立て札は拾わず、数えなかった枚数を言う
+10. late    1日を越えた1枚に `late` が付き、枚数が公開の1行に出る
+11. others  頼んだ宛先のほかに残っている枚数を言い、内訳は封の中だけに在る
+12. count   机と突き合わせる数え（`notes_unanswered.py`）が、オーナーの分を別の行で数える
 8. key      封をする鍵が替わっていたら（公開側の指紋が合わない）書かない
 
 ## 対照（`BREAK=`。`docs/island-standards.md` §15）
 
-  nowait … 返事のある付箋も拾う写し → [1] だけが落ちる
+  nowait … 返事のある付箋も拾う写し → [1][9][12] が落ちる
   noid   … 封の中の ID を見ない写し → [6] だけが落ちる
   plain  … 本文をログに出す写し → [2] だけが落ちる
+  noboss … あやとの付箋を外す写し（前の形）→ [9]〜[12] が落ちる
+  nomark … あやとの印を付けない写し → [9] だけが落ちる
 
 親は対照を子で回して、**落ちた確かめの名前が狙ったものちょうど**であることまで見る。
 """
@@ -46,7 +53,9 @@ os.environ["GITHUB_ACTIONS"] = "true"  # 注記（::notice::）も公開の出�
 
 BREAK = os.environ.get("BREAK", "")
 CUTS = {
-    "nowait": ("sticky_triage.py", 'and not str(v.get("reply") or "").strip()', ""),
+    "nowait": ("_sticky_wait.py", 'and not str(v.get("reply") or "").strip()', ""),
+    "noboss": ("_sticky_wait.py", "^(game|shorts(-[a-z0-9]+)*)$", "^$"),
+    "nomark": ("sticky_triage.py", 'row["owner"] = True', "pass"),
     "noid": ("sticky_reply.py", 'if body.get("id") != note_id:', "if False:"),
     "plain": ("sticky_triage.py", 'log.info("宛先 %s のまだの付箋 %d 件。',
               'log.info("%s", [r["text"] for r in rows]); log.info("宛先 %s のまだの付箋 %d 件。'),
@@ -72,7 +81,9 @@ def load(name: str):
     return mod
 
 
+sys.modules["_sticky_wait"] = load("_sticky_wait")
 st = load("sticky_triage")
+nu = load("notes_unanswered")
 sr = load("sticky_reply")
 from _seal import join, keypair, pack, seal, unpack, unseal  # noqa: E402
 
@@ -143,8 +154,6 @@ def notes() -> dict:
         "nWait2": dict(base, createdAt=1_766_000_100_000),
         "nReplied": dict(base, reply="ありがとう"),
         "nSeen": dict(base, seen=True),
-        "nOwner": dict(base, byOwner=True),
-        "nSelf": dict(base, uid="uidFakeBoss"),
         "nArch": dict(base, archived=True),
         "nHidden": dict(base, hidden=True),
         "nOther": dict(base, theme="island"),
@@ -206,6 +215,45 @@ if code == 0 and lines:
     g = json.loads(gzip.decompress(unseal(unpack(join(notices(public))), pem)))
     ok4 = g["total"] == 40 and g["more"] is True and g["nextSkip"] == len(g["rows"]) > 0 and len(lines) <= 9
 ck("4 many: 多くても封は9行に収まり、続きが言える", ok4, f"code={code} {len(lines)}行")
+
+NOW = 1_766_000_000_000
+BOSS = {
+    "bSelf": dict(notes()["nWait2"], uid="uidFakeBoss", createdAt=NOW - 5 * 86_400_000),
+    "bSign": dict(notes()["nWait2"], byOwner=True, createdAt=NOW - 3_600_000),
+    "bDone": dict(notes()["nWait2"], uid="uidFakeBoss", reply="直しました"),
+    "bSeen": dict(notes()["nWait2"], uid="uidFakeBoss", seen=True),
+    "bShort": dict(notes()["nWait2"], uid="uidFakeBoss", theme="shorts-idea"),
+    "bCity": dict(notes()["nWait2"], byOwner=True, theme="serbia"),
+    "bTrip": dict(notes()["nWait2"], uid="uidFakeBoss", theme="serbia"),
+}
+db = DB()
+db.cols["islandNotes"] = {**{k: dict(v, createdAt=NOW - 60_000) for k, v in notes().items()}, **BOSS}
+st.time = types.SimpleNamespace(time=lambda: NOW / 1000)
+nu.time = st.time
+
+
+def read(theme):
+    pub_out, rc = run_tool(st, {"pubkey": pub, "theme": theme}, db)
+    return pub_out, rc, json.loads(gzip.decompress(unseal(unpack(join(notices(pub_out))), pem)))
+
+
+public, code, game = read("game")
+_, _, shorts = read("shorts-idea")
+_, _, city = read("serbia")
+ids = [(r["id"], r.get("owner")) for r in game["rows"]]
+ck("9 boss: オーナーの付箋を先頭で拾い、印が付く。ほかの宛先の立て札は拾わず枚数を言う",
+   ids == [("bSign", True), ("bSelf", True), ("nWait1", None), ("nWait2", None)]
+   and [(r["id"], r.get("owner")) for r in shorts["rows"]] == [("bShort", True)] and not city["rows"]
+   and "数えなかったオーナーの付箋 2 件" in public and "うちオーナー 2 件" in public, f"{ids} {public[:300]}")
+ck("10 late: 1日を越えた1枚に印が付き、枚数を言う",
+   [r["id"] for r in game["rows"] if r.get("late")] == ["bSelf"] and "1日を越えた 1 件" in public, public[:300])
+ck("11 others: ほかの宛先の残りを枚数で言い、内訳は封の中だけ",
+   game["others"] == {"island": 1, "shorts-idea": 1} and "ほかの宛先のまだ 2 件" in public and "shorts-idea" not in public,
+   f"{game['others']}")
+public, code = run_tool(nu, {}, db)
+ck("12 count: 数えがオーナーの分を別の行で数え、本文を出さない",
+   code == 0 and "オーナーから・運営が返す 3" in public and "まだ返していない 3 " in public and "立て札(byOwner) 1" in public
+   and "あやと自身 3 " in public and SECRET_TEXT not in public, public[:400])
 
 # ---------------------------------------------------------------- 5〜8 返す道
 print("## 返す道（sticky_reply）")
@@ -274,7 +322,8 @@ ck("8 key: 鍵が替わっていたら書かない", code != 0 and not CALLS, f"
 # ---------------------------------------------------------------- 対照
 if not BREAK:
     print("## 対照")
-    want = {"nowait": ["1 waiting"], "noid": ["6 bind"], "plain": ["2 noplain"]}
+    want = {"nowait": ["1 waiting", "9 boss", "12 count"], "noid": ["6 bind"], "plain": ["2 noplain"],
+            "noboss": ["9 boss", "10 late", "11 others", "12 count"], "nomark": ["9 boss"]}
     for name, legs in want.items():
         r = subprocess.run([sys.executable, __file__], env={**os.environ, "BREAK": name},
                            capture_output=True, text=True)

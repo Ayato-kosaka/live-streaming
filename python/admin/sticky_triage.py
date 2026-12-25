@@ -4,20 +4,19 @@
     args:   {"theme": "game", "skip": 0, "pubkey": "<SPKI DER の base64>"}
 
 手元からは `python3 python/sticky_run.py read`（`pubkey` はそちらが足す。手で書かない）。
-毎日の回しかたは `.claude/skills/sticky-triage/SKILL.md`、決めた理由は決定の記録 0104。
+毎日の回しかたは `.claude/skills/sticky-triage/SKILL.md`、決めた理由は決定の記録 0104 と 0137。
 
 ## 「まだ何もしていない」の物差し
 
-口の `waitingStickies`（`functions/src/islandApi.ts`。机の札の数）の**写し**。外すもの:
-返事のあるもの・既読にしたもの（`seen`）・運営者が立てたもの（`byOwner`）・あやと自身が貼ったもの・
-しまったもの・伏せたもの・宛先の無いもの。**口の側の条件を足し引きしたら、ここも直す**
-（`notes_unanswered.py` と同じ写しの決まり）。宛先で絞るのはここだけ（既定は `game`＝あやと島ゲーム）。
+`_sticky_wait.py` の1か所。**あやと（オーナー）がゲームとショートの宛先に貼ったものも入る**（決定の記録 0137）。
+封の中ではあやとの付箋が先頭に来て `owner: true` が付く。返す相手がまだ居る宛先を見落とさないよう、
+頼んだ宛先のほかに残っている枚数も言う（内訳は封の中の `others`）。
 
 ## 公開のログに出るもの・出ないもの
 
 | 出るもの | 出ないもの |
 | --- | --- |
-| 宛先・件数・封の行数 | 本文・名乗り・uid・cid・絵の場所・リンク（全部封の中） |
+| 宛先・件数（あやとの分・1日を越えた分・ほかの宛先の合計・数えなかった立て札）・封の行数 | 本文・名乗り・uid・cid・絵の場所・リンク（全部封の中） |
 
 封は手元の使い捨ての鍵でしかほどけない（`_seal`。`stickies_sealed` と同じ包み方）。注記は1つの step で
 10件までしか読めないので、**封が10行に収まるぶんだけ**詰めて、残りは `more` と `nextSkip` で次の回に回す。
@@ -34,15 +33,19 @@
 | `picUrl` | 絵の開くほうの場所（付いていれば） |
 | `link` | 貼られたリンク（あれば） |
 | `private` | 非公開の付箋か |
+| `owner` | `true` なら、あやとが貼ったもの。**最初に見る** |
+| `late` | `true` なら、貼られてから1日を越えた |
 | `createdAt` | 貼った時刻（ISO・UTC） |
 """
 
 import gzip
 import json
+import time
 from datetime import datetime, timezone
 
 from _fs import args, db, log, notice, readonly
 from _seal import CHUNK, chunks, pack, seal
+from _sticky_wait import DAY_MS, by_owner, is_waiting, untouched
 
 #: 1枚の本文の上限。これより長いものは切って `cut: true` を付ける（全文は机で読む）
 MAX_TEXT = 1500
@@ -56,20 +59,7 @@ SCAN_CAP = 3000
 PLAIN_BUDGET = (CHUNK * 9 - 520) * 3 // 4 - 200
 
 
-def is_waiting(v: dict, owners: set) -> bool:
-    """口の `waitingStickies` と同じ物差し（宛先の絞りは別）。"""
-    return (
-        bool(v.get("theme"))
-        and v.get("hidden") is not True
-        and v.get("archived") is not True
-        and v.get("seen") is not True
-        and v.get("byOwner") is not True
-        and v.get("uid") not in owners
-        and not str(v.get("reply") or "").strip()
-    )
-
-
-def row_of(doc_id: str, v: dict) -> dict:
+def row_of(doc_id: str, v: dict, owners: set, now: float) -> dict:
     """封に入れる1行。"""
     text = str(v.get("text") or "")
     pic = v.get("pic") if isinstance(v.get("pic"), dict) else None
@@ -87,6 +77,10 @@ def row_of(doc_id: str, v: dict) -> dict:
         "private": v.get("private") is True,
         "createdAt": when,
     }
+    if by_owner(v, owners):
+        row["owner"] = True
+    if isinstance(born, (int, float)) and now - born > DAY_MS:
+        row["late"] = True
     if len(text) > MAX_TEXT:
         row["cut"] = True
     if pic and isinstance(pic.get("url"), str):
@@ -97,7 +91,7 @@ def row_of(doc_id: str, v: dict) -> dict:
 
 
 def pick(rows: list, skip: int, budget: int = PLAIN_BUDGET) -> tuple:
-    """封に収まるぶんだけ、新しい順に `skip` 枚目から詰める。(詰めた行, 残りがあるか)。
+    """封に収まるぶんだけ、渡された順に `skip` 枚目から詰める。(詰めた行, 残りがあるか)。
 
     1枚でも収まらないときは、その1枚の本文を縮めて入れる（**空の封を返して止まらない**）。
     """
@@ -135,22 +129,36 @@ def main() -> None:
     if len(docs) > SCAN_CAP:
         log.error("蓋(%d枚)に当たりました。数が小さく出るので止めます", SCAN_CAP)
         raise SystemExit(2)
-    rows = []
+    now = time.time() * 1000
+    rows, others, signs = [], {}, 0
     for d in docs:
         v = d.to_dict() or {}
-        if v.get("theme") == theme and is_waiting(v, owners):
-            rows.append((float(v.get("createdAt") or 0), row_of(d.id, v)))
-    rows.sort(key=lambda x: -x[0])
-    rows = [r for _, r in rows]
+        if not is_waiting(v, owners):
+            # 立て札として数えなかったあやとの付箋。黙って外さず、枚数を言う
+            signs += untouched(v)
+            continue
+        if v["theme"] == theme:
+            rows.append((by_owner(v, owners), float(v.get("createdAt") or 0), row_of(d.id, v, owners, now)))
+        else:
+            others[str(v["theme"])] = others.get(str(v["theme"]), 0) + 1
+    # あやとの付箋が先、それぞれ新しい順
+    rows.sort(key=lambda x: (not x[0], -x[1]))
+    rows = [r for _, _, r in rows]
     got, more = pick(rows, skip)
+    mine = sum(1 for r in rows if r.get("owner"))
+    late = sum(1 for r in rows if r.get("late"))
 
     # **件数だけログに出す。** 名前も本文も出さない
     log.info("宛先 %s のまだの付箋 %d 件。%d 枚目から %d 件を封に入れます", theme, len(rows), skip, len(got))
-    notice(f"宛先 {theme} のまだの付箋 {len(rows)} 件（{skip} 枚目から {len(got)} 件を封に入れた）")
+    notice(
+        f"宛先 {theme} のまだの付箋 {len(rows)} 件（うちオーナー {mine} 件・1日を越えた {late} 件。"
+        f"{skip} 枚目から {len(got)} 件を封に入れた）／ほかの宛先のまだ {sum(others.values())} 件／"
+        f"立て札として数えなかったオーナーの付箋 {signs} 件"
+    )
 
     plain = gzip.compress(json.dumps({
         "theme": theme, "total": len(rows), "skip": skip, "rows": got,
-        "more": more, "nextSkip": skip + len(got),
+        "more": more, "nextSkip": skip + len(got), "others": others,
     }, ensure_ascii=False).encode())
     # **平文はここまで。** 以降、ログにも注記にも暗号文しか出ない
     lines = chunks(pack(seal(plain, pubkey)))

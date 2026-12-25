@@ -5,7 +5,7 @@
     python3 python/sticky_run.py archive <付箋のID>
     python3 python/sticky_run.py key          # 封をする公開鍵が替わったときだけ
 
-毎日の回しかた: `.claude/skills/sticky-triage/SKILL.md`。決めた理由: 決定の記録 0104。
+毎日の回しかた: `.claude/skills/sticky-triage/SKILL.md`。決めた理由: 決定の記録 0104・0137。
 どれも「管理スクリプトを実行」（`run_admin_script.yml`）を1回押して、注記を読んで帰る。`--ref` を
 付けなければ master のスクリプトで回る。
 
@@ -13,7 +13,7 @@
 
 | 道 | 入力（公開） | 注記（公開） |
 | --- | --- | --- |
-| read | 宛先・何枚目から・使い捨ての公開鍵 | 件数と、封（手元の秘密鍵でしかほどけない） |
+| read | 宛先・何枚目から・使い捨ての公開鍵 | 件数（オーナーの分・1日を越えた分・ほかの宛先の合計も）と、封（手元の秘密鍵でしかほどけない） |
 | reply | 付箋のID・封（サービスアカウントの鍵でしかほどけない） | ID・字数・名義・sha256 の頭8字・成否 |
 | archive | 付箋のID | ID・成否 |
 
@@ -82,6 +82,14 @@ def cmd_read(a) -> int:
             f.write(body)
         print(f"書いた {a.out}（{got.get('total')} 件中 {len(got.get('rows') or [])} 件。"
               f"続き {'あり' if got.get('more') else 'なし'}）", file=sys.stderr)
+        rows = got.get("rows") or []
+        # 先に見るもの。オーナーの付箋と、1日を越えたもの（決定の記録 0137）
+        for name, key in (("オーナーの付箋", "owner"), ("1日を越えた付箋", "late")):
+            ids = [r["id"] for r in rows if r.get(key)]
+            if ids:
+                print(f"先に見る {name} {len(ids)} 件: {' '.join(ids)}", file=sys.stderr)
+        for t, n in sorted((got.get("others") or {}).items(), key=lambda x: -x[1]):
+            print(f"ほかの宛先にも、まだが在る: --theme {t}（{n} 件）", file=sys.stderr)
     else:
         print(body)
     return 0
