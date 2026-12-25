@@ -58,7 +58,17 @@ description: Google フォトの旅の写真をまとめて取り込み、機械
 
    「直しが要る」が0になるまで `build` を流し直す（足した行は変わらない）。`shorts/footage/library/` と `index.json` をコミットする。
    週の issue には、足した本数と、個人的として外した本数を1行で書く（中身・理由は書かない）
-8. **登録されたら**: 7章の最初の2つ（写真の数が増えたか・`status`）。Takeout の zip を消す段は無い。アルバムはあやとのものなので触らない
+8. **登録されたら**: 7章の最初の2つ（写真の数が増えたか・`status`）。Takeout の zip を消す段は無い。アルバムはあやとのものなので触らない。
+   続けて、**増えたカードの写真にタグを付けて台帳に足す**（あやと 2026-12-25。決まりは `docs/card-import.md` 7章「カードの写真の台帳」）:
+
+   ```bash
+   P=tools/shorts/footage/photos.py; W=<スクラッチパッド>/photos-$B
+   python3 $P todo && python3 $P sheets --out $W                       # まだタグの無い写真だけの一覧画と補助
+   #   → tools/shorts/footage/photo_prompt.md を埋めて担当に渡す（結果は $W/tags/ に）。場所と料理の名前は、付けていない担当がもう1回画と突き合わせる
+   python3 $P build --work $W --tags $W/tags && python3 $P check       # 1枚でも抜け・誤りがあれば1行も足さない
+   ```
+
+   `site/content/cardPhotos/` をコミットする
 
 つまずいたら:
 
