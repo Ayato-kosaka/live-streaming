@@ -196,15 +196,9 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
     band.current?.fx.strength(power);
   };
 
-  /* ------------------------------------------------------------ 毎コマ */
-  useTick4(stage, (dt) => {
-    const { view: v, away: stop, meal: eating } = live.current;
-    const g = eateryOf(v);
-    const me = stage.me();
-    const opens = openOf4(v);
-    const mine = new Set((g?.dishes ?? []).map((d) => d.id));
-
-    /* 1. 近くの店を建てる・離れた店を片づける・開いた閉まったを替える */
+  /* 毎コマの中の、長い3つ（1つの関数に全部を書くと、分岐を1つ足すたびに読めなくなる） */
+  /** 近くの店を建てる・離れた店を片づける・開いた閉まったを替える */
+  const build = (me: P4, opens: Open4[], mine: ReadonlySet<string>, eating: Open4 | null, dt: number) => {
     const map = built.current;
     const put = (at: string, foot: readonly [number, number], stand: readonly [number, number], o: Open4 | null, dish: string) => {
       const b = map.get(at);
@@ -257,6 +251,108 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
         }
       }
     for (const o of opens) if (o.at.startsWith("cart:")) put(o.at, o.foot, o.stand, o, o.dish.id);
+  };
+  /**
+   * 閉まった店の前で立ち止まると、のぞきこむ。
+   * @param clear 開いている店の扉の前ではない
+   * @param was もう決まっているひとこと
+   * @return 出すひとこと
+   */
+  const peekIn = (v: PlayProps4["view"], me: P4 & { walking: boolean }, opens: Open4[], mine: ReadonlySet<string>, clear: boolean, was: Say | null, dt: number): Say | null => {
+    const g = eateryOf(v);
+    let want = was;
+    still.current.t = me.walking ? 0 : still.current.t + dt;
+    let shut: (typeof SHOPS4)[number] | null = null;
+    let sd: number = AIR4.peekNear;
+    for (const s of SHOPS4) {
+      const d = dist(me, s.stand);
+      if (d < sd && !opens.some((o) => o.at === s.at)) {
+        sd = d;
+        shut = s;
+      }
+    }
+    /* 前の版のサーバーが答えているあいだ（席が、島のどこに開くかを返さない。配り替えの数分だけ）は、どの店も開けない。
+       黙って閉まっていると、依頼の道で来た人が行き止まりになる */
+    const soon = !!g?.open && !g.play && g.streets.some((s) => s.seats.some((x) => x.free && x.dish && x.at === undefined));
+    if (!shut) still.current.done = "";
+    else if (soon)
+      want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `soon:${shut.id}`, text: "準備中です。少し待ってください" };
+    else if (g?.open !== undefined) {
+      const dish = shut.dishes.find((x) => mine.has(x)) ?? shut.dishes[0];
+      if (still.current.t > AIR4.peek && still.current.done !== shut.id && clear) {
+        still.current.done = shut.id;
+        const l = look4(shut.at, false);
+        built.current.get(shut.at)?.shut?.peek();
+        stage.body("peek", { to: { x: shut.foot[0] + l.win.x, y: shut.foot[1] + l.win.y } });
+        emit({ id: "peek" });
+      }
+      if (still.current.done === shut.id && !want && (v.shelf?.gourmet ?? []).some((x) => x.id === dish))
+        want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `shelf:${shut.id}`, text: "この店の話が、レシピ屋にあります" };
+    }
+    return want;
+  };
+  /** 上に重ねる字（店先の看板）と、匂いの帯を押す所を、いまの画の位置へ動かす */
+  const float = (me: P4, dt: number) => {
+    const e = sayEl.current;
+    if (e && say) {
+      const p = stage.toScreen(say.at);
+      const s = stage.safe();
+      const w = e.offsetWidth / 2;
+      const hh = e.offsetHeight;
+      let y = Math.max(s.y0 + hh + 4, p.y - 6);
+      let x = Math.max(s.x0 + w, Math.min(stage.size().w - 8 - w, p.x));
+      /* 主人公の顔には重ねない（横にしたスマホは、軒先が顔の高さに来る。屋台は裏に回れて、屋根より上に顔が出る）。
+         頭の上に空きが在ればその上へ、無ければ顔の横の空いているほうへずらす */
+      const k = stage.scale();
+      const head = stage.toScreen({ x: me.x, y: me.y - 70 });
+      if (y > head.y && y - hh < head.y + 46 * k && Math.abs(x - head.x) < w + 24 * k) {
+        const sw = stage.size().w;
+        const right = head.x + w + 26 * k;
+        const left = head.x - w - 26 * k;
+        if (head.y - 6 - hh >= s.y0) y = head.y - 6;
+        else if (right + w <= sw - 8) x = right;
+        else if (left - w >= 8) x = left;
+        else y = Math.max(y, head.y + 78 * k + hh);
+      }
+      /* 案内鳥が話しているあいだは、看板を出さない（字どうしを重ねない） */
+      tip.current -= dt;
+      if (tip.current <= 0) {
+        tip.current = 0.25;
+        const box = e.offsetParent?.getBoundingClientRect().top ?? 0;
+        tipLow.current = (document.querySelector(".st4-tip")?.getBoundingClientRect().bottom ?? -1) - box;
+        const side = e.offsetParent?.getBoundingClientRect().left ?? 0;
+        const btns = [...document.querySelectorAll(BTNS)].map((q) => q.getBoundingClientRect());
+        btnAt.current = btns.length ? { x: Math.min(...btns.map((q) => q.left)) - side, y: Math.min(...btns.map((q) => q.top)) - box } : null;
+      }
+      /* 右下のボタン（自動で歩く・入る）には重ねない（横にしたスマホで、効いているアプリの印のぶん看板が伸びて、字に掛かった） */
+      const q = btnAt.current;
+      if (q && x + w > q.x - 4 && y > q.y - 6) {
+        if (q.y - 6 - hh >= s.y0 - BAND_GAP) y = q.y - 6;
+        else x = Math.max(8 + w, q.x - 6 - w);
+      }
+      e.style.opacity = tipLow.current > y - hh ? "0" : "";
+      e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+    const b = smellEl.current;
+    if (b && ahead.current) {
+      const a = ahead.current;
+      const p = stage.toScreen({ x: me.x + (a.x - me.x) * 0.5, y: me.y + (a.y - me.y) * 0.5 - 30 });
+      const s = stage.safe();
+      b.style.transform = `translate(${Math.max(s.x0 + 34, Math.min(s.x1 - 34, p.x)).toFixed(1)}px, ${Math.max(s.y0 + 34, Math.min(s.y1 - 34, p.y)).toFixed(1)}px) translate(-50%, -50%)`;
+    }
+  };
+
+  /* ------------------------------------------------------------ 毎コマ */
+  useTick4(stage, (dt) => {
+    const { view: v, away: stop, meal: eating } = live.current;
+    const g = eateryOf(v);
+    const me = stage.me();
+    const opens = openOf4(v);
+    const mine = new Set((g?.dishes ?? []).map((d) => d.id));
+
+    /* 1. 近くの店を建てる・離れた店を片づける・開いた閉まったを替える */
+    const map = built.current;
+    build(me, opens, mine, eating, dt);
 
     const hush = !mayScent4();
     if (eating || busy.current || stop || hush) {
@@ -372,86 +468,13 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
     if (best && bd < AIR4.door && found.has(best.key) && calmed(best.key, dt)) want = sayOf(best, g?.cost);
 
     /* 5. 閉まった店の前で立ち止まると、のぞきこむ */
-    still.current.t = me.walking ? 0 : still.current.t + dt;
-    let shut: (typeof SHOPS4)[number] | null = null;
-    let sd: number = AIR4.peekNear;
-    for (const s of SHOPS4) {
-      const d = dist(me, s.stand);
-      if (d < sd && !opens.some((o) => o.at === s.at)) {
-        sd = d;
-        shut = s;
-      }
-    }
-    /* 前の版のサーバーが答えているあいだ（席が、島のどこに開くかを返さない。配り替えの数分だけ）は、どの店も開けない。
-       黙って閉まっていると、依頼の道で来た人が行き止まりになる */
-    const soon = !!g?.open && !g.play && g.streets.some((s) => s.seats.some((x) => x.free && x.dish && x.at === undefined));
-    if (!shut) still.current.done = "";
-    else if (soon)
-      want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `soon:${shut.id}`, text: "準備中です。少し待ってください" };
-    else if (g?.open !== undefined) {
-      const dish = shut.dishes.find((x) => mine.has(x)) ?? shut.dishes[0];
-      if (still.current.t > AIR4.peek && still.current.done !== shut.id && (!best || bd > AIR4.door)) {
-        still.current.done = shut.id;
-        const l = look4(shut.at, false);
-        map.get(shut.at)?.shut?.peek();
-        stage.body("peek", { to: { x: shut.foot[0] + l.win.x, y: shut.foot[1] + l.win.y } });
-        emit({ id: "peek" });
-      }
-      if (still.current.done === shut.id && !want && (v.shelf?.gourmet ?? []).some((x) => x.id === dish))
-        want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `shelf:${shut.id}`, text: "この店の話が、レシピ屋にあります" };
-    }
+    want = peekIn(v, me, opens, mine, !best || bd > AIR4.door, want, dt);
     if (want?.key !== tired.current?.key) tired.current = null;
     /* 離れた所から店の絵を押した: 歩いているあいだ、その店のひとことと使うスタミナを先に出しておく */
     if ((want?.key ?? null) !== (say?.key ?? null) && !tired.current && (!going.current || want?.key === going.current)) setSay(want);
 
     /* 6. 上に重ねる字と、帯を押す所 */
-    const e = sayEl.current;
-    if (e && say) {
-      const p = stage.toScreen(say.at);
-      const s = stage.safe();
-      const w = e.offsetWidth / 2;
-      const hh = e.offsetHeight;
-      let y = Math.max(s.y0 + hh + 4, p.y - 6);
-      let x = Math.max(s.x0 + w, Math.min(stage.size().w - 8 - w, p.x));
-      /* 主人公の顔には重ねない（横にしたスマホは、軒先が顔の高さに来る。屋台は裏に回れて、屋根より上に顔が出る）。
-         頭の上に空きが在ればその上へ、無ければ顔の横の空いているほうへずらす */
-      const k = stage.scale();
-      const head = stage.toScreen({ x: me.x, y: me.y - 70 });
-      if (y > head.y && y - hh < head.y + 46 * k && Math.abs(x - head.x) < w + 24 * k) {
-        const sw = stage.size().w;
-        const right = head.x + w + 26 * k;
-        const left = head.x - w - 26 * k;
-        if (head.y - 6 - hh >= s.y0) y = head.y - 6;
-        else if (right + w <= sw - 8) x = right;
-        else if (left - w >= 8) x = left;
-        else y = Math.max(y, head.y + 78 * k + hh);
-      }
-      /* 案内鳥が話しているあいだは、看板を出さない（字どうしを重ねない） */
-      tip.current -= dt;
-      if (tip.current <= 0) {
-        tip.current = 0.25;
-        const box = e.offsetParent?.getBoundingClientRect().top ?? 0;
-        tipLow.current = (document.querySelector(".st4-tip")?.getBoundingClientRect().bottom ?? -1) - box;
-        const side = e.offsetParent?.getBoundingClientRect().left ?? 0;
-        const btns = [...document.querySelectorAll(BTNS)].map((q) => q.getBoundingClientRect());
-        btnAt.current = btns.length ? { x: Math.min(...btns.map((q) => q.left)) - side, y: Math.min(...btns.map((q) => q.top)) - box } : null;
-      }
-      /* 右下のボタン（自動で歩く・入る）には重ねない（横にしたスマホで、効いているアプリの印のぶん看板が伸びて、字に掛かった） */
-      const q = btnAt.current;
-      if (q && x + w > q.x - 4 && y > q.y - 6) {
-        if (q.y - 6 - hh >= s.y0 - BAND_GAP) y = q.y - 6;
-        else x = Math.max(8 + w, q.x - 6 - w);
-      }
-      e.style.opacity = tipLow.current > y - hh ? "0" : "";
-      e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
-    }
-    const b = smellEl.current;
-    if (b && ahead.current) {
-      const a = ahead.current;
-      const p = stage.toScreen({ x: me.x + (a.x - me.x) * 0.5, y: me.y + (a.y - me.y) * 0.5 - 30 });
-      const s = stage.safe();
-      b.style.transform = `translate(${Math.max(s.x0 + 34, Math.min(s.x1 - 34, p.x)).toFixed(1)}px, ${Math.max(s.y0 + 34, Math.min(s.y1 - 34, p.y)).toFixed(1)}px) translate(-50%, -50%)`;
-    }
+    float(me, dt);
   });
   /** 店の絵を押して、向かっている店 */
   const going = useRef<string | null>(null);

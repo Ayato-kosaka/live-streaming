@@ -6935,7 +6935,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     };
   }
   /* 島の中の遊びの差し込み口（Ver.4 の島だけ。誰も使わないあいだは何もしない） */
-  if (opts.v4 && !poster) {
+  const openCore = () => {
+    if (!opts.v4 || poster) return;
     core = makeCore4({
       under,
       things,
@@ -6964,7 +6965,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       canvas,
       walkSpeed: WALK_SPEED,
     });
-  }
+  };
+  openCore();
   /* 作り直したときは、近景のまま始める（全景から降り直さない） */
   if (opts.start?.near) setMode("near", { instant: true });
   run();

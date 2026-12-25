@@ -331,6 +331,7 @@ export function useStoves4(
         await resume(no);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `hold` は控え（ref）と描き直しだけを触る。`resume` と同じ
     [call, resume],
   );
 
@@ -490,7 +491,6 @@ export function useStoves4(
     const from = p.steps.length ? (l.from ??= t) : 0;
     const to = nx ? nx.at : p.durMs;
     return { pie: to > from ? Math.max(0, Math.min(1, (t - from) / (to - from))) : 1, left: -1, held: l.held || l.lost, cooked };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const count = Math.max(c.stoves, ...Object.keys(plays.current).map(Number));

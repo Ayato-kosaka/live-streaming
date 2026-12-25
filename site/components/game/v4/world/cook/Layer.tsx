@@ -388,11 +388,12 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   const gone = useRef(false);
   useEffect(() => {
     gone.current = false;
+    const going = shows.current;
     return () => {
       gone.current = true;
       setScene4("cook", false);
       glow.current?.off();
-      for (const end of [...shows.current]) end();
+      for (const end of [...going]) end();
     };
   }, []);
   const run = useCallback(async () => {

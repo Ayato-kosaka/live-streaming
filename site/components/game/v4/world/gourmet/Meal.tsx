@@ -43,6 +43,13 @@ const SHOW_MS = { first: 6200, again: 2600 } as const;
 const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 const nap = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 
+/** いま見せている答え合わせ（`i` 問目）。全部合っていたか・点が付いたか。答え合わせの段でなければ mark は null */
+function markOf(play: NonNullable<ReturnType<typeof eateryOf>>["play"] | null, i: number | undefined) {
+  const mark = play?.steps.find((s) => s.i === i) ?? null;
+  const all = !!mark && mark.right.length === mark.picked.length && mark.right.every((n) => mark.picked.includes(n));
+  return { mark, all, judged: mark ? `${play?.id}:${mark.i}` : "", good: all || (mark?.pts ?? 0) > 0 };
+}
+
 export default function Meal({
   stage,
   view,
@@ -185,10 +192,7 @@ export default function Meal({
       room.current?.steam(left);
     },
   });
-  const mark = ask.phase === "review" && play ? (play.steps.find((s) => s.i === ask.q?.i) ?? null) : null;
-  const all = !!mark && mark.right.length === mark.picked.length && mark.right.every((i) => mark.picked.includes(i));
-  const judged = mark ? `${play?.id}:${mark.i}` : "";
-  const good = all || (mark?.pts ?? 0) > 0;
+  const { mark, all, judged, good } = markOf(play, ask.phase === "review" ? ask.q?.i : undefined);
   /* 1問答えるたびに、体が返す。合っていれば笑ってから、ひと口食べる。ちがえば首をかしげたまま「つぎへ」を待ち、食べるのは
      そのあと（すぐ食べ始めると、合っていたときと同じ顔に戻り、まちがえたと分からなかった） */
   useEffect(() => {
