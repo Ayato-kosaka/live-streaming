@@ -1576,7 +1576,7 @@ export async function makeServer(G, state) {
   if (state.seed) await state.seed(db, clock());
   /* 台本（`play_figs.mjs`）は、ここを import すると互いの読み込みを待って止まるので、数だけ渡す */
   if (state.works !== undefined) await seedWorks(db, clock(), state.works);
-  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0138） */
+  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0140） */
   const isle = `gameIsland/${G.chapter.CHAPTER4}`;
   await db.doc(isle).set({ ...((await db.doc(isle).get()).data() ?? {}), eats: G.harness.EATS });
   /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
@@ -3259,7 +3259,7 @@ async function touchReal(t, what = "play") {
 }
 
 /**
- * **野鳥観察の1周**（決定の記録 0138 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
+ * **野鳥観察の1周**（決定の記録 0140 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
  * 開く → 看板に色が付く → 次に会ったら「入る」が出て、席に着く。店の前の手は画面で押し、口は本物。レシピを買って物語を読む所だけは、
  * 画面を通さずに同じ口へ頼む（画面での買い方は `text-dish` が見る）。見つけるまで歩くところは `findEatery` が見る
  * @param {object} t 巡回の1場面
@@ -5904,7 +5904,7 @@ async function textPlay(t, route) {
       await sleep(t.clock ? 400 : 1000);
       continue;
     }
-    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0138） */
+    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0140） */
     if (/店で、1皿食べる/.test(bandText) && !dailyFits("dine", s.act) && !s.story && tryOnce(`eatery|${rk}`, 2)) {
       const e = t.G.district.EATS4.find((x) => bandText.includes(x.name));
       const found = await findEatery(t, e?.street ?? null);
