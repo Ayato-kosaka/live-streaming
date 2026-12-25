@@ -97,7 +97,7 @@ const CONTROLS = [
   ["wait-slots", "wait", NOW, "if (!v.travel?.slots || trips.length < v.travel.slots) return null;", "if (v) return null;"],
   ["wait-call", "wait", NOW, ": r.play.next ? null : seen", ": seen"],
   ["wait-free", "wait", NOW, 'if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;', ""],
-  ["wait-tell", "wait", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
+  ["wait-tell", "wait", "Isle4.tsx", "const text = dueLine4(news, back);", "const text = null;"],
   /* 第3話の「コンロで料理を作る」から、作る料理の名指しを外す */
   ["dish-script", "dish", SCRIPT, 'act: { at: "コンロで、", do: "cook" }, dish: "assassins-pasta" }', 'act: { at: "コンロで、", do: "cook" } }'],
   /* 教わった順で並べない（表の順の作れる最初の1品＝パンになる） */
@@ -796,7 +796,7 @@ function check(m, text) {
     const room = (o) => ({ edit: { media: [], busy: [{ endsAt: T + 5 * MIN }], done: { n: 0 }, ...o } });
     ok("wait", led(edit, room({})) === "c5g:k77:lack:wait" && led(edit, room({ done: { n: 1 } })) === "c5g:k77:receiveEdit" && led(edit, room({}), T + 5 * MIN) === "c5g:k77:receiveEdit", "編集を待つあいだ・できたあとの案内が違う");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(view0, now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
+    ok("wait", isle.includes("const text = dueLine4(news, back);") && isle.includes("dueCount4(view0, now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
   }
   return bad;
 }

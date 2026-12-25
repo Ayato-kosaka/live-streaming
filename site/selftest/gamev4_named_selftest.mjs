@@ -181,6 +181,24 @@ for (const [label, id] of PEOPLE) {
   LIVES.push({ label, me: a.me });
 }
 const copy = (x) => JSON.parse(JSON.stringify(x));
+/**
+ * 食べかけの席を残した人のくらしを、本物の口で作る（店に入り、1問だけ答えて席を立つ）。`席を立つ` はその場の答え、
+ * `開き直す` は読み直した答え。どちらも、席の並びにその店は出ない（空いた席だけを探して、閉まった店へ連れて行った。2026-12-25）
+ */
+const LEFT = await (async () => {
+  const s = await TOUR.makeServer(G, stateOf("q-all"));
+  const { gourmet } = (await s.answer("GET", "/game/v4/me", null))[1].me;
+  /* その通りの代表の扉でない店を選ぶ（代表の扉へ引く間違いと、答えが同じにならない） */
+  const { EATS4, SHOPS4, CARTS4 } = world()(join(V4, "district.ts"));
+  const front = (x, y) => EATS4.find((e) => e.street === x.id)?.doors[0].id === [...SHOPS4, ...CARTS4].find((p) => p.at === y.at)?.spot;
+  const [street, seat] = gourmet.streets.flatMap((x) => x.seats.filter((y) => y.free && y.dish && !front(x, y)).map((y) => [x.id, y]))[0] ?? stop("空いた席のある人が居ない");
+  const [, sat] = await s.answer("POST", "/game/v4/act", { type: "gourmet.enter", op: "leftseat-op-0001", street, seat: seat.seat, dish: seat.dish.id });
+  if (!sat.me?.gourmet?.play) stop(`席に着けない（${sat.why}）`);
+  const [, up] = await s.answer("POST", "/game/v4/act", { type: "gourmet.answer", op: "leftseat-op-0002", i: 0, picked: [0] });
+  const [, again] = await s.answer("GET", "/game/v4/me", null);
+  if (!up.ok || up.me.gourmet.play?.steps.length !== 1 || !again.me.gourmet.play) stop(`食べかけの席を作れない（${up.why}）`);
+  return { at: seat.at, dish: seat.dish.id, views: [["席を立って遠くへ行く", up.me], ["開き直す", again.me]] };
+})();
 /** 前の口の答え（この変更の前に返していなかった欄を落とす） */
 function oldMouth(me) {
   const v = copy(me);
@@ -469,6 +487,19 @@ async function legs(edit = {}) {
       if (typeof g === "string") return g;
       if (g.goal.place !== shop.spot) return `${shop.at} に出ている料理の行き方が、${g.goal.place} を指す`;
     }
+    /* 食べかけの席: 席を立って遠くへ行っても、開き直しても、依頼の道・料理通りへの道・帯の用事が、待っているその店を指す */
+    const { openStreet4 } = load(join(V4, "places4.ts"));
+    const { errandNow4 } = load(join(V4, "errand4.ts"));
+    const seatDoor = [...SHOPS4, ...CARTS4].find((x) => x.at === LEFT.at).spot;
+    for (const [how, me] of LEFT.views) {
+      const v = only1(me, { type: "dine", on: `o:${LEFT.dish}` });
+      const g = go(v);
+      if (typeof g === "string") return g;
+      if (g.goal.place !== seatDoor) return `${how}と、食べかけの料理の依頼の道が ${g.goal.place} を指す（席は ${seatDoor}）`;
+      if (openStreet4(me) !== seatDoor) return `${how}と、料理通りへの道が、食べかけの席でない ${openStreet4(me)} を指す`;
+      const job = errandNow4({ goal: g.goal, ask: v.daily.tasks[0].id }, v);
+      if (job?.goal.place !== seatDoor || !job.mid) return `${how}と、依頼の案内が席を指し続けない`;
+    }
     for (const { me } of LIVES) {
       for (const t of me.daily.tasks) if (typeof go(only1(me, t)) === "string") return go(only1(me, t));
       for (const [kind, keys] of Object.entries(me.asks?.can ?? {})) {
@@ -642,6 +673,8 @@ const CONTROLS = [
   ["media", ["pick"], { [F("quest4.ts")]: [['return head === "v" ?', 'return head === "never" ?']] }],
   /* 店の扉の鍵が引けない（前の「:」で切っていた形と同じ結果） */
   ["door", ["route"], { [F("goal4.ts")]: [["  if (eatOf4(place)) return { spot: place };\n", ""]] }],
+  /* 食べかけの席を見ずに、空いた席だけを探す（直す前） */
+  ["leftseat", ["route"], { [F("goal4.ts")]: [["  if (kept?.dish === dish) return kept.spot;\n", ""]] }],
   /* 開いている店でなく、その料理の通りの代表の扉へ引く */
   ["anydoor", ["route"], { [F("goal4.ts")]: [["  return at ?? EATS4", "  return (void at, null) ?? EATS4"]] }],
   /* 引けない行き先で、黙って前の道を残す */

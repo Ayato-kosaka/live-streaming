@@ -129,7 +129,7 @@ const CONTROLS = [
   ["home-time", "home", DUE, "x.ready || x.endsAt <= now", "x.ready"],
   ["home-act", "home", "Isle4.tsx", 'if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };', ""],
   ["home-twice", "home", "Isle4.tsx", "(askClaim4(id, due), run())", "run()"],
-  ["home-tell", "home", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
+  ["home-tell", "home", "Isle4.tsx", "const text = dueLine4(news, back);", "const text = null;"],
 ];
 
 const LEGS = ["band", "choices", "entered", "own", "table", "book", "wired", "press", "landmark", "home"];
@@ -436,7 +436,7 @@ function check(m, text) {
     ok("home", m.dueCount4({ travel: { trips } }, NOW).trip === 2, `届いた旅の荷物を ${m.dueCount4({ travel: { trips } }, NOW).trip} と数える（届く時刻を過ぎた旅と ready の旅の2つのはず）`);
     ok("home", /受け取/.test(m.DUE4.trip.act) && /乗り場/.test(m.DUE4.trip.act) && /荷物が届/.test(m.DUE4.trip.line) && /乗り場で受け取れます/.test(m.DUE4.trip.line), "届いた荷物の字が、どこで何をするかを言わない");
     ok("home", i.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "届いた荷物があっても、乗り場の前のボタンが「旅に出る」のまま");
-    ok("home", i.includes("const text = dueLine4(news, !greeted.current);"), "荷物が届いても、島で知らせない");
+    ok("home", i.includes("const text = dueLine4(news, back);"), "荷物が届いても、島で知らせない");
   }
   return bad;
 }

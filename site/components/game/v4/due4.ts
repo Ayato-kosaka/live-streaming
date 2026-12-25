@@ -47,6 +47,8 @@ type Row = {
   line: string;
   /** 施設の前の決めるボタンの字 */
   act: string;
+  /** 決めるボタンの隣の小さいボタン（絵と短い字）の字 */
+  word: string;
   /** 行き方の一覧で、その施設に付ける短い札 */
   mark: string;
   /** 進める物語が無いときの「今日できること」の字（先に頼まないものは null） */
@@ -71,6 +73,7 @@ export const DUE4 = {
     times: (v) => (v.travel?.trips ?? []).filter((x) => !x.ready).map((x) => x.endsAt),
     line: `旅の荷物が届きました。${at("busstop")}で受け取れます`,
     act: `${at("busstop")}で、荷物を受け取る`,
+    word: "受け取る",
     mark: "届いた",
     todo: "届いた荷物を受け取りに行く",
   },
@@ -80,6 +83,7 @@ export const DUE4 = {
     times: (v, now) => potsAt(v.cook?.row, seenOf(v, now)),
     line: `料理ができました。${at("kitchen")}で受け取れます`,
     act: `${at("kitchen")}で、料理を受け取る`,
+    word: "受け取る",
     mark: "できた",
     todo: "できた料理を受け取りに行く",
   },
@@ -89,6 +93,7 @@ export const DUE4 = {
     times: () => [],
     line: `料理がこげてしまいました。${at("kitchen")}で鍋を片づけられます`,
     act: `${at("kitchen")}で、鍋を片づける`,
+    word: "片づける",
     mark: "こげた",
     todo: "こげた鍋を片づけに行く",
   },
@@ -98,6 +103,7 @@ export const DUE4 = {
     times: (v) => (v.edit?.busy ?? []).map((b) => b.endsAt),
     line: `ショートが仕上がりました。${at("edit")}で受け取れます`,
     act: `${at("edit")}で、${TERMS4.shortTake}`,
+    word: "受け取る",
     mark: "できた",
     todo: "できたショートを受け取りに行く",
   },
@@ -107,6 +113,7 @@ export const DUE4 = {
     times: () => [],
     line: `${at("market")}に出した物が売れました。${at("market")}で受け取れます`,
     act: `${at("market")}で、売り上げを受け取る`,
+    word: "受け取る",
     mark: "売れた",
     todo: "売り上げを受け取りに行く",
   },
@@ -116,6 +123,7 @@ export const DUE4 = {
     times: (v) => (v.market?.mine ?? []).filter((x) => (x.left ?? 0) > 0 && x.status === "open").map((x) => x.expiresAt),
     line: `${at("market")}に、売れ残った物があります。${at("market")}で受け取れます`,
     act: `${at("market")}で、売れ残りを受け取る`,
+    word: "受け取る",
     mark: "売れ残り",
     todo: "売れ残りを受け取りに行く",
   },
@@ -127,6 +135,7 @@ export const DUE4 = {
     times: (v) => (v.pet?.open ? (v.pet.pets ?? []).map((p) => p.full?.lowAt) : []),
     line: `ペットがおなかをすかせています。${at("petshop")}でご飯をあげられます`,
     act: `${at("petshop")}で、ご飯をあげる`,
+    word: "ご飯をあげる",
     mark: "おなかすいた",
     todo: null,
   },
@@ -174,13 +183,21 @@ const READ_MS = 2_000;
  */
 export const dueAgain4 = (shown: readonly Due4[], ms: number): readonly Due4[] => (ms < READ_MS ? shown : []);
 
+/**
+ * 知らせに「おかえり」を付けるか。島に来たときに待っていたものを言うときだけ（居続けているあいだにこげた料理に
+ * 「おかえり！」と言っていた）
+ * @param ids 言うもの
+ * @param home 島に来たときに待っていた数（まだ読めていなければ null）
+ */
+export const dueHome4 = (ids: readonly Due4[], home: DueCount4 | null): boolean => ids.some((id) => (home?.[id] ?? 0) > 0);
+
 /** 受け取り終えたものがあるか（出ている知らせを、すぐ消す） */
 export const dueTaken4 = (was: DueCount4 | null, now: DueCount4): boolean => !!was && DUE_IDS4.some((id) => was[id] > 0 && now[id] === 0);
 
 /**
  * 知らせの1枚。2つより多ければ、行く所だけを並べる（同じ所は1回だけ）
  * @param ids 言うもの
- * @param back 島に降りた直後の1枚か（「おかえり」を付ける）
+ * @param back 島に来たときに待っていたものの1枚か（「おかえり」を付ける。`dueHome4`）
  */
 export function dueLine4(ids: readonly Due4[], back: boolean): string | null {
   const on = DUE_IDS4.filter((id) => ids.includes(id));
@@ -222,6 +239,12 @@ export const takeClaim4 = (id: Claim4): boolean => {
 export const dueMark4 = (place: PlaceId4, n: DueCount4): string | null => {
   const id = DUE_IDS4.find((x) => ROWS[x].place === place && n[x] > 0);
   return id ? ROWS[id].mark : null;
+};
+
+/** 決めるボタンの隣の小さいボタンの字（待っているものが無ければ null）。焦げた鍋の前で「受け取る」と言わない */
+export const dueWord4 = (spot: string, n: DueCount4): string | null => {
+  const id = dueAt4(spot, n);
+  return id && ROWS[id].word;
 };
 
 /** 施設の前の決めるボタンの字（待っているものが無ければ null） */

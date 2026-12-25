@@ -15,7 +15,8 @@
  */
 
 import type { View4 } from "./api4";
-import { CARTS4, EATS4, ISLAND4, PLACES4, RESTS4, SHOPS4, districtAt, eatOf4, placeOf } from "./district";
+import { CARTS4, EATS4, ISLAND4, PLACES4, RESTS4, districtAt, eatOf4, placeOf } from "./district";
+import { doorAt4, keptSeat4 } from "./places4";
 import { sourceKey4 } from "./quest4";
 import { PLACE_SPOT4 } from "./signs4";
 import { editRoomOf, eateryOf } from "./screens/place/fields4";
@@ -108,16 +109,18 @@ export function lackGoal4(view: View4, short: readonly [string, number][]): Lack
 export const lackLine4 = (name: string, n: number): string => `${name}が あと${n}こ`;
 
 /**
- * **その料理を食べに行く所。** いま開いている店か屋台の扉の前。どこにも出ていなければ、その料理の店のある通り（着いてからは、匂いで
+ * **その料理を食べに行く所。** 食べかけなら、待っているその席。無ければ、いま開いている店か屋台の扉の前。どこにも出ていなければ、その料理の店のある通り（着いてからは、匂いで
  * 見つける。どの店が開いているかの一覧は作らない。VU-103）。名指しの依頼だけが、店まで案内する
  * @param view くらし
  * @param dish 料理
  * @return 行き方の行き先
  */
 function dishDoor4(view: View4, dish: string): string {
+  const kept = keptSeat4(view);
+  if (kept?.dish === dish) return kept.spot;
   const g = eateryOf(view);
   const seat = g?.open ? g.streets.flatMap((s) => s.seats).find((x) => x.free && x.at && x.dish?.id === dish) : undefined;
-  const at = seat && [...SHOPS4, ...CARTS4].find((x) => x.at === seat.at)?.spot;
+  const at = doorAt4(seat?.at);
   const street = g?.dishes?.find((d) => d.id === dish)?.street;
   return at ?? EATS4.find((e) => e.street === street)?.doors[0].id ?? "diner";
 }

@@ -124,7 +124,7 @@ import { SAY4, shortName4 } from "./say4";
 import { addQuest4 } from "./quest4";
 import { TERMS4 } from "./terms4";
 import { ISLE_STATE4, LINKING4, NO_RETRY4, PLACE_BOARD4, PLACE_SPOT4, PLOT_DO4, SPOT_ACT4, TRIP_WAIT_ACT4, guestEat4, farLine4, isleState4 } from "./signs4";
-import { askClaim4, NO_DUE4, dueAct4, dueAgain4, dueCount4, dueLine4, dueNews4, dueTaken4, dueTimes4, sameDue4, type Due4, type DueCount4 } from "./due4";
+import { askClaim4, NO_DUE4, dueAct4, dueAgain4, dueCount4, dueHome4, dueLine4, dueNews4, dueTaken4, dueTimes4, dueWord4, sameDue4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
 import Bag4 from "./screens/Bag4";
@@ -135,7 +135,7 @@ import EditRoom4 from "./screens/place/EditRoom4";
 import { LANDED4, MISSED4, NEW_DAY4, questOf4, replyOf4 } from "./screens/reply4";
 import { why4, whyLoad4, type Op4 } from "./why4";
 import { useNext4 } from "./next4";
-import { openOf4, openStreet4 } from "./places4";
+import { keptSeat4, openOf4, openStreet4 } from "./places4";
 import { useNotices4 } from "./ui/notice";
 import { useLayer4, useStage4 } from "./ui/layer4";
 import { Lines4 } from "./ui/line4";
@@ -1433,12 +1433,17 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
    * 施設の前の決めるボタンを受け取りに替える
    */
   const dueSeen = useRef<DueCount4 | null>(null);
-  /** この来島で、もう1枚出したか（最初の1枚に「おかえり」を付ける） */
+  /** この来島で、「おかえり」をもう言ったか */
   const greeted = useRef(false);
+  /** 島に来たときに待っていたもの（「おかえり」は、これを言うときだけ。`dueHome4`） */
+  const home = useRef<DueCount4 | null>(null);
+  /** 島に来たときの、食べかけの席（1回だけ知らせる。はじめて読めるまで undefined） */
+  const seatWas = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     const count = () => {
       const now = now4();
       const next = dueCount4(view0, now);
+      if (view0 && !home.current) home.current = next;
       setDue((d) => (sameDue4(d, next) ? d : next));
       setMinute(Math.floor(now / 60_000));
     };
@@ -1469,8 +1474,9 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const clear = down && ready && bare;
   useEffect(() => {
     if (!clear || !news.length || toast) return;
-    const text = dueLine4(news, !greeted.current);
-    greeted.current = true;
+    const back = !greeted.current && dueHome4(news, home.current);
+    const text = dueLine4(news, back);
+    if (back) greeted.current = true;
     setNews([]);
     saying.current = { ids: news, at: performance.now() };
     if (text) setToast({ text, img: "", due: true, ...(news.length === 1 && news[0] === "dish" ? { go: { place: "kitchen" } } : {}) });
@@ -1478,7 +1484,20 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 建った名所（布をかぶったまま）を、1回だけ知らせる。押すと、その名所への行き方（`built4.ts`） */
   const veiled = useMemo(() => veiledOf4(view0), [view0]);
   useEffect(() => {
+    /*
+     * 食べかけの席があるまま島を閉じた人に、来たときに1回だけ、席へ戻る道を出す（席は待っているのに、島のどこにも手がかりが
+     * 無かった）。居続けているあいだに自分で席を立った人には言わない
+     */
+    const kept = keptSeat4(view0);
+    if (view0 && seatWas.current === undefined) seatWas.current = kept?.spot ?? null;
     if (!clear || !view0 || toast || news.length) return;
+    const seat = seatWas.current && kept?.spot === seatWas.current ? kept : null;
+    seatWas.current = null;
+    if (seat) {
+      const hi = greeted.current ? "" : "おかえり！";
+      greeted.current = true;
+      return setToast({ text: `${hi}${shortName4(nameOfKey4(`o:${seat.dish}`))}が食べかけです。席で待っています`, img: artOfKey4(`o:${seat.dish}`, "") || "", go: { place: seat.spot } });
+    }
     const was = readBuilt4();
     const say = builtNews4(was, veiled, !!view0.story?.done.includes("c7"));
     if (!was || say) writeBuilt4(veiled);
@@ -2041,7 +2060,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const door = claimed?.here && !mine && shownAction.label === claimed.label ? [...geo.spots, ...spots].filter((s) => SPOT_ACT4[s.id] && reach(s) < 1).sort((a, b) => reach(a) - reach(b))[0]?.id : undefined;
     const place = door && Object.keys(SPOT4).find((k) => SPOT4[k] === door);
     const go = door ? spotAction(door) : null;
-    if (door && place && go && !go.lock) return { key: door, img: placeArt4(place) ?? undefined, word: dueAct4(door, due) ? "受け取る" : PLACES4[place as keyof typeof PLACES4].name, label: go.label, run: go.run };
+    if (door && place && go && !go.lock) return { key: door, img: placeArt4(place) ?? undefined, word: dueWord4(door, due) ?? PLACES4[place as keyof typeof PLACES4].name, label: go.label, run: go.run };
     return null;
   })();
   const sidePress = usePress4(() => side?.run(), undefined);
