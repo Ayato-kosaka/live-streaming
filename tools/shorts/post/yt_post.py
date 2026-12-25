@@ -178,7 +178,18 @@ def draft(t, mp4, post, replaces=None):
 
 def resume(t, vid, post):
     """途中で閉じた下書きを開き直して、続きから進める。
-    動画の詳細のページに「この動画はドラフト状態です / ドラフトを編集」が出るので、それを押す"""
+    動画の詳細のページに「この動画はドラフト状態です / ドラフトを編集」が出るので、それを押す。
+    上げ直しの見張り（dup）を通らない道なので、**この案の下書きか**と**同じ題の別の1本が無いか**をここで見る"""
+    title = post["youtube"]["title"]
+    now_title = (get_videos(t, [vid], mask=READ)[0].get("title") or "").strip()
+    # 止まった場所で題は2通り: 題を入れる前ならファイル名（p1）、入れたあとならこの案の題
+    if now_title != title.strip() and not re.fullmatch(r"p\d+(\.mp4)?", now_title):
+        result({"ok": False, "error": "resume_other_video", "video_id": None, "asked": vid, "title_now": now_title})
+        return
+    others = [h for h in dup(t, title)[0] if h["id"] != vid]
+    if others:
+        result({"ok": False, "error": "duplicate", "hits": others, "asked": vid})
+        return
     t.go(f"{BASE}/video/{vid}/edit", wait=8)
     guard_login(t)
     btn = """[...document.querySelectorAll('ytcp-button, button')].find(b => b.offsetParent && /^(ドラフトを編集|下書きを編集|Edit draft)$/.test((b.innerText || '').trim()))"""
@@ -187,16 +198,37 @@ def resume(t, vid, post):
         return
     t.click(btn)
     time.sleep(5)
-    wizard(t, post)
+    wizard(t, post, vid)
 
 
-def wizard(t, post):
+REAUTH = """[...document.querySelectorAll('tp-yt-paper-dialog, ytcp-dialog')].some(e => e.offsetWidth > 0 && /^\\s*(本人確認|Verify it.s you)/.test(e.innerText || ''))"""
+
+
+def reauth(t):
+    """Google の「本人確認」の窓が出ていたら、`次へ` を押さずに理由を出して止める。
+    気づかずに進むと、題だけ入って説明欄と AI の問いが入らず、動画も保存されない（README「YouTube の本人確認」）"""
+    if not t.js(REAUTH):
+        return False
+    shot(t, "yt_reauth")
+    result({"ok": False, "error": "reauth", "video_id": None,
+            "next": "あやとに遠隔デスクトップで本人確認をしてもらう（窓は開いたまま）。済むと下書きが残るので、上げ直さずに --resume で続ける"})
+    return True
+
+
+def wizard(t, post, want=None):
     """開いているアップロードの画面（ytcp-uploads-dialog）を、詳細 → 公開設定まで進めて非公開で保存する"""
     title, desc = post["youtube"]["title"], post["youtube"]["description"]
     _wait(t, f"!!{TITLE} && {TITLE}.offsetParent !== null", 120)
     time.sleep(3)
+    if reauth(t):
+        return
     link, vid = video_link(t)
     log("video link", link, "id", vid)
+    if want and vid and vid != want:
+        result({"ok": False, "error": "resume_opened_other", "video_id": None, "asked": want, "opened": vid})
+        return
+    if not vid and reauth(t):   # 動画リンクを待つあいだに出ることがある
+        return
     log("progress at start:", t.js(f"(() => {{ const p = {DLG}.querySelector('ytcp-video-upload-progress'); return p ? p.innerText.trim().replace(/\\s+/g, ' ') : ''; }})()"))
 
     got_t = set_text(t, TITLE, title)
@@ -245,9 +277,16 @@ def wizard(t, post):
         if (!d) return 'no dialog'; const b = [...d.querySelectorAll('ytcp-button, button')].find(b => /閉じる|Close/.test(b.innerText) || b.id === 'close-button');
         if (b) { b.click(); return 'closed'; } return 'dialog without close'; })()""")
     log("after save", closed)
-    time.sleep(2)
-    v = get_videos(t, [vid], mask=READ)[0] if vid else {}
-    result({"ok": True, "video_id": vid, "link": link, "schedule_option": sched, "progress": prog,
+    if reauth(t):   # 保存を押したときに出ることもある。保存できていないのに done と控えない
+        return
+    for _ in range(6):   # 保存の直後は古い値が返ることがある
+        time.sleep(3)
+        v = get_videos(t, [vid], mask=READ)[0]
+        ok = (v.get("title") == title and v.get("description") == desc
+              and v.get("privacy") == "VIDEO_PRIVACY_PRIVATE" and v.get("draftStatus") == "DRAFT_STATUS_NONE")
+        if ok:
+            break
+    result({"ok": ok, "video_id": vid, "link": link, "schedule_option": sched, "progress": prog,
             "privacy": v.get("privacy"), "title_match": v.get("title") == title,
             "desc_match": v.get("description") == desc, "draft": v.get("draftStatus")})
 

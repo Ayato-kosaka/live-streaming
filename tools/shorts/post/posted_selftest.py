@@ -66,17 +66,17 @@ BREAK = os.environ.get("BREAK", "")
 # 外す守り: 名前 → (ファイル, 本物の字, 書き換えた字, 落ちるはずの足, 何を外すか)
 CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
     "done": ("posted.py", "        return done_msg(r)\n", "        return None\n",
-             {"done_stops"}, "done の記録で止めない"),
+             {"done_stops", "resume"}, "done の記録で止めない"),
     "pending": ("posted.py", "        return pending_msg(r)\n", "        return None\n",
                 {"pending_stops"}, "pending の記録で止めない"),
     "again": ("posted.py", "    if again:\n        return None\n", "    if False:\n        return None\n",
-              {"again_passes"}, "--again を見ない"),
+              {"again_passes", "resume"}, "--again を見ない"),
     "place": ("posted.py", 'r["sha256"] == sha and r["place"] == place', 'r["sha256"] == sha',
               {"other_place_passes"}, "場所を見ずに引く"),
     "sha": ("posted.py", 'r["sha256"] == sha and r["place"] == place', 'r["place"] == place',
             {"other_sha_passes"}, "sha256 を見ずに引く"),
     "wire": ("post.py", "    stop = posted.refusal(rows, sha, place, a.again)\n", "    stop = None\n",
-             {"done_stops", "pending_stops"}, "post.py が台帳を引かない"),
+             {"done_stops", "pending_stops", "resume"}, "post.py が台帳を引かない"),
     "late": ("post.py",
              "    stop = posted.refusal(rows, sha, place, a.again)\n"
              "    if stop:\n        print(stop)\n        return 1\n"
@@ -85,11 +85,11 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
              "    if not remote_sha_ok(a, sha):\n        return 1\n"
              "    stop = posted.refusal(rows, sha, place, a.again)\n"
              "    if stop:\n        print(stop)\n        return 1\n",
-             {"done_stops", "pending_stops"}, "台帳を引くのを EC2 に触ったあとにする"),
+             {"done_stops", "pending_stops", "resume"}, "台帳を引くのを EC2 に触ったあとにする"),
     "begin": ("posted.py", "    rows.append(rec)\n    save(rows, path)\n    return rec\n", "    return rec\n",
               {"pending_first"}, "始める前に pending を書かない"),
     "finish": ("post.py", '    done = bool(r.get("ok") and vid)\n', "    done = False\n",
-               {"done_after"}, "成功しても done に書き換えない"),
+               {"done_after", "resume"}, "成功しても done に書き換えない"),
     "busy": ("post.py", "        posted.forget(rec)\n", "        pass\n",
              {"busy_rollback"}, "何も始まらなかった回の pending を消さない"),
     "dry": ("post.py", "    if a.dry:\n        # 投稿の手前までの確かめ", "    if False:\n        # 投稿の手前までの確かめ",
@@ -105,6 +105,12 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
     "dropped_only_pending": ("posted.py", '    if r is None or r["state"] != "pending":\n        raise Refused(f"閉じられるのは', '    if r is None:\n        raise Refused(f"閉じられるのは',
                              {"dropped"}, "done の記録まで閉じる"),
     "wire_dropped": ("post.py", "            r = posted.drop(sha, a.place, a.dropped)\n", "            r = {}\n", {"dropped"}, "mark --dropped が台帳を書かない"),
+    "resume_pass": ("post.py", '        if last and last["state"] == "pending":\n', "        if False:\n",
+                    {"resume"}, "--resume でも pending で止める"),
+    "resume_id": ("post.py", '            if last["id"] not in (None, a.resume):\n', "            if False:\n",
+                  {"resume"}, "控えた ID と違う下書きを続ける"),
+    "resume_say": ("post.py", '    if r.get("error") == "reauth":\n', "    if False:\n",
+                   {"resume"}, "本人確認で止まっても --again を案内する"),
     "idform": ("posted.py",
                "    if not (isinstance(vid, str) and ID_RE[place].fullmatch(vid)):\n        raise Refused",
                "    if False:\n        raise Refused",
@@ -137,6 +143,7 @@ TT_OK = 'RESULT {"ok": true, "posted": true, "urls": ["https://www.tiktok.com/@x
 DRY_OK = 'RESULT {"ok": true, "dry": true}'
 # 2026-10-17 の C の TikTok の形: 返事の行が来ないまま切れる
 CUT_OFF = "websocket._exceptions.WebSocketTimeoutException: timed out"
+REAUTH = 'RESULT {"ok": false, "error": "reauth", "video_id": null}'
 BUSY = 'WAIT: desktop input within 7 min (1000ms, xi2)\nRESULT {"ok": false, "error": "desktop_busy"}'
 
 
@@ -399,6 +406,31 @@ def leg_dropped(b: Bench):
             ("訳の無い dropped の台帳は読めないとして止まる", broken)]
 
 
+def leg_resume(b: Bench):
+    """本人確認で止まった回は、上げ直さずに残った下書きの続きから（2026-12-25）"""
+    yt = YT + ["--sha", SHA_X]
+    b.ledger([])
+    f0 = Fake(SHA_X, REAUTH)
+    rc0, text = b.call(f0, yt)
+    st0 = (b.last(SHA_X, "youtube") or {}).get("state")
+    f1 = Fake(SHA_X, YT_OK)
+    rc1, _ = b.call(f1, yt + ["--resume", YT_ID])
+    r1 = b.last(SHA_X, "youtube") or {}
+    asked = [c for c in f1.calls if f"yt_post.py resume {YT_ID} " in c]
+    b.ledger([rec(SHA_X, "youtube", "pending", "otherVideo1")])
+    f2 = Fake(SHA_X, YT_OK)
+    rc2, _ = b.call(f2, yt + ["--resume", YT_ID])
+    b.ledger([rec(SHA_X, "youtube", "done", YT_ID)])
+    f3 = Fake(SHA_X, YT_OK)
+    rc3, _ = b.call(f3, yt + ["--resume", YT_ID])
+    return [(f"本人確認で止まれば pending のまま（終了コード {rc0}・{st0}）", rc0 != 0 and st0 == "pending"),
+            ("次の一手は --resume で、上げ直さないと言う", "--resume <動画ID>" in text and "--again で上げ直さない" in text),
+            (f"--resume は pending を通り、上げ直さず続きを頼む（{len(asked)}回・上げ直し {len(f1.posts())}回）",
+             rc1 == 0 and len(asked) == 1 and f1.posts() == [] and r1.get("state") == "done"),
+            (f"控えた ID と違う --resume は EC2 に触らず止まる（終了コード {rc2}）", rc2 != 0 and f2.calls == []),
+            (f"出し終えた動画は --resume でも止まる（終了コード {rc3}）", rc3 != 0 and f3.calls == [])]
+
+
 def leg_real_ledger(b: Bench):
     path = HERE / "posted.json"
     try:
@@ -427,6 +459,7 @@ LEGS = {
     "broken_stops": leg_broken_stops,
     "mark": leg_mark,
     "dropped": leg_dropped,
+    "resume": leg_resume,
     "real_ledger": leg_real_ledger,
 }
 
