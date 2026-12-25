@@ -203,12 +203,16 @@ export type Local4 = {
    * 一度も採っていないポイントは書かず、本人と島から決まる始めの場所に出る（`gather.ts`）
    */
   spots?: Record<string, number>;
-  /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
-  seats: Record<string, number[]>;
   /**
-   * 飲食店街 → 席の番号の順に、その席に出ている料理の id（決まっていない席・使った席は空の字）。その席を使うまで
-   * 変えない（`gourmet.ts` の `holdSeats4`。足した欄。無い書類は、いま見えている料理が次の取引で入る）
+   * 美食家で、もう食べた出現（`timetable.ts` の番号）→ いつまで覚えておくか。その店じまいまでで、過ぎた分は次に
+   * 食べたときに捨てる（V-C04-12。足した欄。無ければ、まだ食べていない）
    */
+  ate?: Record<string, number>;
+  /**
+   * 【前の版の欄】美食家の席を使った時刻と、席に出ていた料理。いまの版は読まず、前からの書類の中身をそのまま残す
+   * （前の版の口へ戻したときに読めるように。決定の記録 0136）。新しい書類には空の入れ物だけを置く
+   */
+  seats: Record<string, number[]>;
   seatDish?: Record<string, string[]>;
   shots: Record<string, number>;
   /**
@@ -249,6 +253,11 @@ export type DailyTask4 = {
    * 読むのは `daily.ts` の `askOf4` だけ）
    */
   on?: string;
+  /**
+   * 食事の依頼が名指しする通り（`STREETS4` の id か、どの通りでもよい `any`。V-G02-6・
+   * V-G02-9）。`on` に書かないのは、前の画面と前の版の口が `on` を料理の鍵として読むため（無ければ、種類だけの依頼として進む）
+   */
+  street?: string;
   need: number;
   n: number;
   done: number | null;
@@ -329,7 +338,9 @@ export type Life4 = {
      * 取引の頭で特典に換え、過ぎた日の分は消す（段8で足した欄）
      */
     tips?: Record<string, number>};
-  buffs: Record<string, {at: number; left: number; trip: string | null}>;
+  /** 効いているバフ。`early` は、なに食べよで早く来た1軒（`gourmet.ts` の `callEat4`） */
+  buffs: Record<string, {at: number; left: number; trip: string | null;
+    early?: {id: string; street: string; openAt: number; closeAt: number}}>;
   /** ミニゲームの途中。クッキングはコンロの番号ごと（`play.cook.<コンロの番号>`。表1-7・V-C03-8） */
   play: {cook?: Record<string, Play4>; gourmet?: Play4; photo?: Play4};
   local: Record<string, Local4>;
@@ -348,6 +359,11 @@ export type Life4 = {
     /** 出した対象と、出した日（新しい順。同じ対象を続けて出さない。V-G02-6。`daily.ts`） */
     recent?: {on: string; day: string}[];
   };
+  /**
+   * 美食家で、のぞいて見かけた料理 → はじめて見かけた時刻（V-C04-13・V-E03-1。足した欄。無ければ空）。図鑑の
+   * 「載った数」には入れない
+   */
+  met?: Record<string, number>;
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
   quizRecent?: Record<string, string[]>;
   /** 名所写真家で、名所ごとに、もう撮った光（朝・雪・夕やけ・夜・昼。`photo.ts` の `LIGHTS4`。V-C06-2。無ければ空） */

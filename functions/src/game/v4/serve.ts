@@ -31,6 +31,7 @@
  * firebase の部品を読まない（置き場はつないだものを受け取る。見張りは偽の置き場を渡す）。
  */
 
+import {randomBytes} from "crypto";
 import {planCard4} from "./alert4";
 import {landmark4} from "./catalog";
 import {CHAPTER4, awayOf4, pastIslands4} from "./chapter";
@@ -74,6 +75,7 @@ import {
 } from "./shape";
 import {type Db, type DocRef, type DocSnap, type Tx} from "./store";
 import {editLanesOf, lanesOf} from "./studio";
+import {eatSeedOk4} from "./timetable";
 import {tripSlotsOf} from "./travel";
 
 /** 切り替えの目印の道 */
@@ -248,7 +250,11 @@ function writable4(v: unknown): boolean {
 }
 
 /** 温かいインスタンスに持つ、島のまとめ（置き場ごと・道ごと） */
-const rollCache = new WeakMap<object, Map<string, {at: number; book: Book4}>>();
+const rollCache =
+  new WeakMap<object, Map<string, {at: number; book: Rolled4}>>();
+
+/** 島のまとめと、店の時刻表の種（種はここから `World4.eats` にだけ渡す。返事とログに出さない） */
+export type Rolled4 = Book4 & {eats?: string};
 
 /**
  * **数え札をまとめて、共同クエストを進める**（1分に1回まで。いまの G-93）。島の書類と数え札を
@@ -268,12 +274,12 @@ export async function islandNow4(
   island: string,
   now: number,
   live: Record<string, number>,
-): Promise<Book4> {
+): Promise<Rolled4> {
   const path = islandPath4(route, island);
   const kept = rollCache.get(db)?.get(path);
   if (kept && Math.abs(now - kept.at) < ROLL_MS4) return kept.book;
   const ref = db.doc(path);
-  const book = await db.runTransaction(async (tx: Tx): Promise<Book4> => {
+  const book = await db.runTransaction(async (tx: Tx): Promise<Rolled4> => {
     const cur = await tx.get(ref);
     const shards = await (tx as unknown as TxQuery4)
       .get(db.collection(`${path}/${NAMES.shards}`) as unknown as Query4);
@@ -284,15 +290,29 @@ export async function islandNow4(
     }
     const docs = shards.docs.map((d) => d.data() ?? {});
     const was = Number(isObj(raw) ? raw.rolledAt : 0) || 0;
-    if (was && Math.abs(now - was) < ROLL_MS4) return prev;
-    if (route === "live" && (!writable4(raw) || !docs.every(writable4))) {
-      return prev;
+    /* 店の時刻表の種（島に1つ。V-C04-3）。無ければここで1度だけ決めて書き、同じ時刻表を全員が見る。一度書いたら動かさない */
+    const had = isObj(raw) && eatSeedOk4(raw.eats) ? raw.eats : undefined;
+    const may = route === "trial" || writable4(raw);
+    const eats = had ?? (may ? randomBytes(16).toString("hex") : undefined);
+    const keep = (): void => {
+      if (eats && !had) tx.set(ref, {...(raw ?? {}), island, eats, v: 4});
+    };
+    if (was && Math.abs(now - was) < ROLL_MS4) {
+      keep();
+      return {...prev, eats};
+    }
+    if (route === "live" && (!may || !docs.every(writable4))) {
+      keep();
+      return {...prev, eats};
     }
     const next = step4(prev, sumShards4(docs, now), now, island);
-    if (!bookChanged4(bookOf4(raw), next)) return next;
-    tx.set(ref, {...(raw ?? {}), island, ...bookData4(next), rolledAt: now,
-      v: 4});
-    return next;
+    if (!bookChanged4(bookOf4(raw), next)) {
+      keep();
+      return {...next, eats};
+    }
+    tx.set(ref, {...(raw ?? {}), island, ...bookData4(next), eats,
+      rolledAt: now, v: 4});
+    return {...next, eats};
   });
   const m = rollCache.get(db) ?? new Map();
   m.set(path, {at: now, book});
@@ -314,7 +334,7 @@ export async function trialWorld4(db: Db, job: Job4): Promise<World4> {
     live);
   const open = job.route === "trial" ? {...openOf4(live).open, ...book.open} :
     book.open;
-  return worldOf4(job.world.island, open, book);
+  return {...worldOf4(job.world.island, open, book), eats: book.eats};
 }
 
 /**

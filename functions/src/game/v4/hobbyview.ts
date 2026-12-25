@@ -32,8 +32,8 @@ import {islandPlots4} from "./chapter";
 import {RECIPES4, graceMs} from "./cook";
 import {
   editMs4,
+  staySec4,
   streetsOf4,
-  weightOf,
 } from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
@@ -237,7 +237,8 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
   }
   out.push(...starGain(lv));
   if (grew(lv, (n) => -editMs4(n))) out.push({kind: "skill", id: "edit"});
-  if (lv > K["K-37"].unlockLv.rare && grew(lv, (n) => weightOf("rare", n))) {
+  /* 珍しい店が、その人を長く待つようになる（K-37。出会いやすさは変わらない。V-C04-4） */
+  if (grew(lv, (n) => staySec4("rare", n))) {
     out.push({kind: "skill", id: "rareMeet"});
   }
   return out;

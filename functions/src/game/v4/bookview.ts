@@ -35,6 +35,7 @@ import {
 import {type World4} from "./level";
 import {landmarkOf, landmarkView, landmarks4, shotLights4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
+import {streetOf} from "./streets";
 import {type Life4} from "./shape";
 import {
   dishTable4, dishWhere4, foodCity4, recipeWhere4, tripWhere4, type Where4,
@@ -180,6 +181,10 @@ export type BookItem4 = {
    * ように見えた（#384 ⑭・VU-94）
    */
   own?: true;
+  /** 出る通りの名前（外食。まだ会っていない料理にも付ける。V-E03-1） */
+  street?: string;
+  /** 見かけた料理（外食。のぞいたが、まだ食べていない）。画面は影絵と名前と、会った日を出す。載った数には入れない */
+  met?: {id: string; name: string; at: number};
   /**
    * まだのものの手に入れ方（影絵だけ。`BookHow4`）。どの品かは明かさない（鍵・名前は返さない）
    */
@@ -255,7 +260,9 @@ function veil(items: BookItem4[]): BookItem4[] {
     }
     return {key: null, at: null, ...failed,
       ...(x.how ? {how: x.how} : {}),
-      ...(x.travel ? {travel: x.travel} : {}), ...kids};
+      ...(x.travel ? {travel: x.travel} : {}),
+      ...(x.street ? {street: x.street} : {}),
+      ...(x.met ? {met: x.met} : {}), ...kids};
   });
 }
 
@@ -302,7 +309,9 @@ function cookItems(s: Life4): BookItem4[] {
 }
 
 /**
- * 外食の部（美食家の在庫の店と料理）。手に入れ方は、レシピ屋の棚と同じ在りか（`dishWhere4`）から決める。
+ * 外食の部（美食家の在庫の店と料理。V-E03-1）。4つの段で埋まる: まだ（出会える通りの名前だけ。`street`）→ 見かけた
+ * （`met`。のぞいた日・料理の名前・通り）→ レシピがある（`own`）→ 食べた。数に入れるのは食べたものだけ。いま開いて
+ * いるか・次はいつかは、どの段でも返さない（V-C04-15）。手に入れ方は、レシピ屋の棚と同じ在りか（`dishWhere4`）から決める。
  * 受け取って、まだ食べていない料理は `own`（影絵にせず、どの店で食べられるかを画面が出す。VU-94）。
  * @param {Life4} s 書類
  * @return {BookItem4[]} 項目
@@ -318,8 +327,13 @@ function dineItems(s: Life4): BookItem4[] {
       return {name: d.name, src: {date: d.date, v: d.v},
         ...(art ? {art} : {})};
     }});
-    if (it.at === null && where === "done") return {...it, own: true as const};
-    return withHow(it, HOW_OF4[where]);
+    const street = streetOf(d)?.name;
+    const at = street ? {street} : {};
+    if (it.at !== null) return {...it, ...at};
+    if (where === "done") return {...it, ...at, own: true as const};
+    const met = s.met?.[d.id];
+    return withHow({...it, ...at, ...(typeof met === "number" ?
+      {met: {id: d.id, name: d.name, at: met}} : {})}, HOW_OF4[where]);
   });
 }
 

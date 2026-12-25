@@ -1,18 +1,18 @@
 /**
- * **島のくらし Ver.4 の美食家（飲食店街の空席・店と料理の出会い・食事のクイズ）が、仕様（`docs/island-game-v4.md`
+ * **島のくらし Ver.4 の美食家（店の出現の時刻表・入れる店・のぞく・食事のクイズ）が、仕様（`docs/island-game-v4.md`
  * 12章 V-C04・V-C05、16章の美食家の行、18章 V-E01-4、V-X08）どおりか。**（段6。#1767）
  *
  *     node functions/selftest/game_v4_gourmet_selftest.mjs
- *     BREAK=gm-noseat node functions/selftest/game_v4_gourmet_selftest.mjs   # 対照を1本だけ
+ *     BREAK=gm-swap node functions/selftest/game_v4_gourmet_selftest.mjs   # 対照を1本だけ
  *
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（偽物が壊れている）。
  *
  * 本物の `lib/game/v4/*.js` を、偽の Firestore（`game_harness.mjs`）で回す。本番にも資格情報にも触らない。
  * 期待する値は、この見張りが K と仕様の条から別に組む（受け口の関数の答えを写さない）。
- * **星・経験値・出会いの重み・空席の式は、数値の試算（`tools/game/v4sim/`）と突き合わせる**（SIM-1〜SIM-3）。
+ * **星・経験値・スタミナ・時刻表の式は、数値の試算（`tools/game/v4sim/`）と突き合わせる**（SIM-1〜SIM-4）。
  * **出題の決まりは、試作の台（`site/components/game/v4/quiz.ts`）と突き合わせる**（QZ-5。同じ種で同じ並び）。
  *
- * 足（確かめ）は条ごと。名前の頭は 店と空席 GM・食事のクイズ QZ・試算との突き合わせ SIM。
+ * 足（確かめ）は条ごと。名前の頭は 店の出現と入店 GM・食事のクイズ QZ・試算との突き合わせ SIM。
  *
  * ## 対照
  *
@@ -26,6 +26,7 @@ import {createRequire} from "node:module";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  EATS,
   LIB,
   REPO,
   UID,
@@ -35,6 +36,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  nextEat,
   runAll,
   ownAll,
   task4,
@@ -88,6 +90,10 @@ function envOf(patches) {
     day: one("game/v4/day"),
     st: one("game/v4/stamina"),
     go: one("game/v4/gourmet"),
+    tt: one("game/v4/timetable"),
+    sh: one("game/v4/shelf"),
+    bv: one("game/v4/bookview"),
+    lv: one("game/v4/level"),
     mig: one("game/v4/migrate"),
     en: one("game/v4/engine"),
     parts: one("game/v4/parts"),
@@ -127,15 +133,28 @@ const SITE_STOCK = loadSite("quizStock.ts");
 
 /* ================================================================ 見本 */
 
-/** 2026-12-20 12:00 日本時間 */
-const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const H = 3_600_000;
 const MIN = 60_000;
 const DAY = 24 * H;
 const ISL = "balkans";
 const ME = "uidSELFTESTGOURMETGOURMETGO";
 const OTHER = "uidSELFTESTOTHEROTHEROTHERO";
-const W1 = {island: ISL, landmarks: 1};
+const W1 = {island: ISL, landmarks: 1, eats: EATS};
+/**
+ * 見本の時刻: 2026-12-20 12:00 日本時間のあとで、その時刻・30分あと・1時間あとのどれにも、別々の通りの店が
+ * 2分より長く開いている最初の分（店は時刻表で現れるので、食事を回す見本の時刻は時刻表から選ぶ）
+ */
+const T0 = (() => {
+  const {tt, go} = envOf({});
+  const at = (t) => go.STREETS4.flatMap((st) => tt.eats4(EATS, ISL, st, t, t + 1))
+    .filter((e) => e.openAt + MIN < t && e.closeAt - t > 2 * MIN);
+  for (let t = Date.UTC(2026, 11, 20, 3, 0, 0), i = 0; i < 600; i++, t += MIN) {
+    const [a, b, c] = [at(t), at(t + 30 * MIN), at(t + H)];
+    if (a.length === 1 && b.some((x) => x.street !== a[0].street) && c.length) return t;
+  }
+  return blind("見本の時刻が見つからない");
+})();
+const ISLAND_DOC = `gameTrial/island/gameIsland/${ISL}`;
 const TR = (uid) => `gameTrial/${ISL}_${uid}`;
 
 let opN = 0;
@@ -186,31 +205,37 @@ function quiet(env, c = ctx(), open = true) {
   const s = me(env, s0, c);
   if (!open) return s;
   s.hobbies = {...s.hobbies, gourmet: {at: c.now, by: "level"}};
-  /* 開いたあとの読み出し（空いた席の料理が書類に決まる。V-C04-3） */
   return me(env, s, c);
 }
 /**
  * 画面に返す形の美食家の欄。画面ぜんぶ（`view4`）は1回の確かめで何百回も作ると重い（31周で300秒の上限に届いた。
  * 2026-12-23）ので、その欄を作る `gourmetView` を直に読む。`view4` の欄と同じことは GM-1 が確かめる
  */
-const view = (env, s, c = ctx()) => env.go.gourmetView(s, c.world.island, c.uid, c.now);
-/** 空いている席の1つ目（飲食店街の順 → 席の番号の順） */
-function firstFree(g, skip = null) {
-  for (const st of g.streets) {
-    for (const x of st.seats) {
-      if (x.free && !(skip && skip.street === st.id && skip.seat === x.seat)) {
-        return {street: st.id, seat: x.seat, dish: x.dish};
-      }
-    }
-  }
-  return null;
+function view(env, s, c = ctx()) {
+  const g = env.go.gourmetView(s, c.world.island, c.world.eats, c.now);
+  SEEN_AT.set(g, c.now);
+  return g;
 }
-const enterBody = (w, extra = {}) => ({type: "gourmet.enter", street: w.street, seat: w.seat, ...extra});
+/** 画面の欄 → 読んだ時刻（口から読んだ欄は `T0`） */
+const SEEN_AT = new WeakMap();
+/** その人が、いま入れる店 */
+const freeIn = (g, now = SEEN_AT.get(g) ?? T0) => g.shops.filter((x) =>
+  x.own && !x.ate && x.openAt <= now && (x.closeAt === null || now < x.closeAt));
+/** いま入れる店の1つ目（`skip` の通りは除く） */
+const firstFree = (g, skip = null) => freeIn(g).find((x) => x.street !== skip) ?? null;
+const enterBody = (w, extra = {}) => ({type: "gourmet.enter", street: w.street, eat: w.id, ...extra});
 const planIn = (s) => s.play.gourmet.plan;
 const rightOf = (q) => q.opts.flatMap((o, j) => (o.ok ? [j] : []));
 const wrongOf = (q) => q.opts.flatMap((o, j) => (o.ok ? [] : [j]));
-/** 席が戻るまでの時間（K-15 から、この見張りが組む） */
-const seatMs = (K) => K["K-15"].recoverMin * MIN;
+/** 店じまいのあと、口が入店を受ける時間（K-15 から、この見張りが組む） */
+const holdMs = (K) => (K["K-15"].holdSec + K["K-15"].graceSec) * 1000;
+/** 書類の写しに、レシピを持つ料理を決め直す */
+const withOwn = (env, s, ids) => {
+  const n = structuredClone(s);
+  for (const d of env.qg.QUIZ_DISHES4) delete n.story.done[`dish:${d.id}`];
+  for (const id of ids) n.story.done[`dish:${id}`] = 1;
+  return n;
+};
 /** その習熟度になる最少の経験値（K-51 から） */
 const xpFor = (K, lv) => K["K-51"].cum[Math.max(0, Math.min(lv, K["K-51"].cap) - 1)];
 /** 星の上限（K-52・K-53 から、この見張りが組む） */
@@ -247,12 +272,12 @@ function answerAll(env, s, c, how = "right") {
  * @param {object} s 書類
  * @param {object} c 文脈
  * @param {string | Function} how 答え方
- * @param {object} where 席（無ければ空いている1つ目）
+ * @param {object} where 店（無ければ、いま入れる1つ目）
  * @return {object} `{e, f, s, dined, where}`
  */
 function meal(env, s, c, how = "right", where = null) {
   const w = where ?? firstFree(view(env, s, c));
-  need(w, "空いている席が無い");
+  need(w, "いま入れる店が無い");
   const e = act(env, s, enterBody(w), c);
   need(e.ok && !e.got.entered.resumed, `入れない・続きになった（${e.why}）`);
   const s1 = answerAll(env, e.s, c, how);
@@ -275,6 +300,8 @@ function seedDb(env, uids) {
     const s = quiet(env, ctx({uid}));
     f.docs.set(TR(uid), {v: structuredClone(s), ver: 0});
   }
+  /* 店の時刻表の種は、島の書類に在る */
+  f.docs.set(ISLAND_DOC, {v: {island: ISL, eats: EATS, v: 4}, ver: 0});
   return f;
 }
 
@@ -304,7 +331,7 @@ async function httpMeal(call, tok, doc) {
   const m = await call("GET", "/game/v4/me", tok);
   bodies.push(m.body);
   const w = firstFree(m.body.me.gourmet);
-  need(w, "口から見て空いている席が無い");
+  need(w, "口から見て入れる店が無い");
   const e = await call("POST", "/game/v4/act", tok, {...enterBody(w), op: newOp()});
   need(e.status === 200 && e.body.ok, `口から入れない（${e.status}・${e.body?.why}）`);
   bodies.push(e.body);
@@ -326,201 +353,199 @@ async function httpMeal(call, tok, doc) {
 const checks = [];
 const add = (name, run) => checks.push({name, run});
 
-/* ---------------- 店と空席（12.1） ---------------- */
+/* ---------------- 店の出現（12.1） ---------------- */
 
-add("GM-1 店と料理は在庫の料理と同じ並びで、飲食店街は K-15 の数。どの料理も1つの通りと希少度を持ち、どの通りにも普通の店がある（V-C04-1・V-C04-3）", (env) => {
+const spans = (env, fn) => {
+  for (const st of env.go.STREETS4) fn(st);
+};
+const DAYS = 14;
+/** その通りの時刻表（`DAYS` 日ぶん） */
+const table = (env, st, from = T0, days = DAYS, seed = EATS) => env.tt.eats4(seed, ISL, st, from, from + days * DAY);
+
+add("GM-1 店と料理は在庫の料理と同じ並びで、どの料理も1つの通り・希少度・店・匂いの種類を持ち、どの通りにも普通の店と、時刻表の枠・ひと回りの枚数がある（V-C04-1・V-C04-3・K-15・K-37）", (env) => {
   const K = env.K;
   const {go, qg} = env;
   const doc = quiet(env, ctx());
   need(same(env.en.view4(doc, ctx(), env.reg).gourmet, view(env, doc)), "画面ぜんぶ（view4）の美食家の欄が、その欄だけの読み出しと違う");
   const ids = qg.QUIZ_DISHES4.map((d) => d.id);
   need(ids.length > 0 && new Set(ids).size === ids.length, "料理が無い・重なる");
-  need(same([...ids].sort(), Object.keys(go.RARITY4).sort()), "希少度の表と在庫の料理が違う");
-  need(go.STREETS4.length === K["K-15"].streets, `飲食店街が K-15 の ${K["K-15"].streets} でない`);
+  for (const [name, t] of [["希少度", go.RARITY4], ["店", go.SHOP_OF4], ["匂い", go.SCENT4]]) {
+    need(same([...ids].sort(), Object.keys(t).sort()), `${name}の表と在庫の料理が違う`);
+  }
+  const lanes = go.STREETS4.map((x) => x.id);
+  for (const t of [K["K-15"].slotMin, K["K-15"].lateRate, K["K-15"].phaseMin, K["K-37"].cards]) {
+    need(same(Object.keys(t).sort(), [...lanes].sort()), "飲食店街と、K-15・K-37 の通りが違う");
+  }
+  need(env.tt.lanesReady4(), "枠かひと回りの枚数の無い通りがある");
   const cities = go.STREETS4.flatMap((s) => s.cities);
   need(new Set(cities).size === cities.length, "1つの街が2つの通りに入る");
   for (const d of qg.QUIZ_DISHES4) {
-    const st = go.streetOf(d);
-    need(st, `${d.id}（${d.city}）がどの通りにも入らない`);
+    need(go.streetOf(d), `${d.id}（${d.city}）がどの通りにも入らない`);
     need(go.RARITIES4.includes(go.RARITY4[d.id]), `${d.id} の希少度が K-37 の鍵でない`);
   }
   for (const st of go.STREETS4) {
     const mine = qg.QUIZ_DISHES4.filter((d) => st.cities.includes(d.city));
-    need(mine.length > 0, `${st.name} に店が無い（空の通り）`);
     need(mine.some((d) => go.RARITY4[d.id] === "common"), `${st.name} に普通の店が無い（始めた人が入れない）`);
-  }
-  return true;
-});
-
-add("GM-2 空席は本人だけのもので、通りごとに K-15 の数。1席ずつ K-15 の分のあとに戻り、ほかの人が入っても減らない（V-C04-2）", async (env) => {
-  const K = env.K;
-  const ms = seatMs(K);
-  const c = ctx();
-  const s0 = quiet(env, c);
-  const g = view(env, s0, c);
-  need(g.streets.length === K["K-15"].streets, "画面の通りの数が K-15 と違う");
-  for (const st of g.streets) {
-    need(st.seats.length === K["K-15"].seatsPerStreet && st.seats.every((x) => x.free && x.dish),
-      `${st.name}: 席が K-15 の数でない・始めから空いていない`);
-  }
-  const A = {street: g.streets[0].id, seat: 0};
-  const B = {street: g.streets[1].id, seat: 1};
-  const a = meal(env, s0, c, "right", A);
-  const cB = ctx({now: T0 + 3 * MIN});
-  const b = meal(env, a.s, cB, "right", B);
-  const seatOf = (gv, w) => gv.streets.find((x) => x.id === w.street).seats[w.seat];
-  const at = (t) => view(env, b.s, ctx({now: t}));
-  const v1 = at(T0 + ms - 1);
-  need(!seatOf(v1, A).free && seatOf(v1, A).backAt === T0 + ms && !seatOf(v1, B).free,
-    "使った席が K-15 の分より前に戻った・戻る時刻が違う");
-  const others = v1.streets.flatMap((x) => x.seats.map((y) => ({...y, street: x.id})))
-    .filter((y) => !(y.street === A.street && y.seat === A.seat) && !(y.street === B.street && y.seat === B.seat));
-  need(others.every((y) => y.free), "使っていない席まで塞がった（席が1つずつでない）");
-  const v2 = at(T0 + ms);
-  need(seatOf(v2, A).free && !seatOf(v2, B).free && seatOf(v2, B).backAt === T0 + 3 * MIN + ms,
-    "席が1つずつ戻らない");
-  need(seatOf(at(T0 + 3 * MIN + ms), B).free, "2つ目の席が戻らない");
-  /* 口を通して: テスターが全部の席を使っても、あやとの席は1つも減らない。書くのは人ごとの試しの書類だけ */
-  const f = seedDb(env, [UID.t, UID.owner]);
-  const {call} = v4Caller(env, f);
-  const first = await call("GET", "/game/v4/me", "Bearer owner");
-  const n = K["K-15"].streets * K["K-15"].seatsPerStreet;
-  for (let i = 0; i < n; i++) await httpMeal(call, "Bearer t", () => f.docs.get(TR(UID.t)).v);
-  const tm = await call("GET", "/game/v4/me", "Bearer t");
-  need(tm.body.me.gourmet.streets.every((x) => x.seats.every((y) => !y.free)), "テスターの席が全部塞がらない");
-  const after = await call("GET", "/game/v4/me", "Bearer owner");
-  need(same(after.body.me.gourmet.streets, first.body.me.gourmet.streets),
-    "ほかの人が入ると、自分の空席が減った・変わった");
-  need(f.stats.writes.every((p) => p.startsWith("gameTrial/")), "美食家が人ごとの試しの書類の外に書いた");
-  return true;
-});
-
-add("GM-3 席に出る店と料理は、席が戻った時刻・本人・席で決まり、開き直しても変わらない。準備中の席は戻る時刻だけを見せ、何が出るかを見せない（V-C04-3）", (env) => {
-  const K = env.K;
-  const {go} = env;
-  const c = ctx();
-  const s = quiet(env, c);
-  const g1 = view(env, s, c);
-  need(same(view(env, s, c), g1) && same(view(env, me(env, s, c), c).streets, g1.streets),
-    "開き直すと、席に出る店と料理が変わった");
-  /* 戻るたびに引き直し、人ごとに違う */
-  const st = go.STREETS4[go.STREETS4.length - 1];
-  const lv = 10;
-  const seq = (uid) => Array.from({length: 80}, (_, i) =>
-    go.seatDish(ISL, uid, st, 0, T0 + i * seatMs(K), lv)?.id);
-  const mine = seq(ME);
-  need(same(seq(ME), mine), "同じ席・同じ戻った時刻で、引く料理が変わった");
-  need(new Set(mine).size > 1, "席が戻っても、出る料理が引き直されない");
-  need(!same(seq(OTHER), mine), "人が違っても、出る料理の並びが同じ");
-  /* 準備中の席: 戻る時刻だけ。押した料理と違う料理が出ていれば入らない */
-  const w = firstFree(g1);
-  const e = act(env, s, enterBody(w, {dish: w.dish.id}), c);
-  need(e.ok && planIn(e.s).dish === w.dish.id, `画面に出た料理で入れない（${e.why}）`);
-  const busy = view(env, e.s, ctx({now: T0 + MIN})).streets.find((x) => x.id === w.street).seats[w.seat];
-  need(same(Object.keys(busy).sort(), ["at", "backAt", "dish", "free", "seat"]) && busy.dish === null && busy.at === null &&
-    busy.free === false && busy.backAt === T0 + seatMs(K), `準備中の席が、何が出るかを見せた: ${JSON.stringify(busy)}`);
-  const other = qgOther(env, w.dish.id);
-  const bad = act(env, s, enterBody(w, {dish: other}), c);
-  need(!bad.ok && bad.why === "gone" && !bad.write && !bad.s.play?.gourmet,
-    `画面と違う料理で入った・断ったのに書いた（${bad.why}）`);
-  return true;
-});
-/** ほかの料理の id */
-const qgOther = (env, id) => env.qg.QUIZ_DISHES4.find((d) => d.id !== id).id;
-
-add("GM-4 出会える店と料理は習熟度で増え、珍しい店ほど高いレベルで開き、レベルで出会いやすくなる（K-37）。出る店は時刻で変わらない（V-C04-4・V-C04-10）", (env) => {
-  const K = env.K;
-  const G = K["K-37"];
-  const {go, qg} = env;
-  const want = (rarity, lv) => (lv < G.unlockLv[rarity] ? 0 :
-    G.weights[rarity] * (rarity === "rare" ? 1 + G.rarePerLevel * (lv - G.unlockLv.rare) : 1));
-  for (const st of go.STREETS4) {
-    let prevN = 0;
-    let prevRare = 0;
-    for (let lv = 1; lv <= K["K-51"].cap; lv++) {
-      const pool = go.poolOf(st, lv);
-      const ids = qg.QUIZ_DISHES4.filter((d) => st.cities.includes(d.city) && want(go.RARITY4[d.id], lv) > 0)
-        .map((d) => d.id);
-      need(same(pool.map((p) => p.d.id), ids), `${st.name} Lv${lv}: 出会える料理が K-37 と違う`);
-      for (const p of pool) {
-        need(Math.abs(p.w - want(go.RARITY4[p.d.id], lv)) < 1e-9, `${p.d.id} Lv${lv}: 重みが K-37 と違う`);
-      }
-      need(pool.length >= prevN, `${st.name}: レベルが上がって出会える料理が減った`);
-      prevN = pool.length;
-      const rare = pool.filter((p) => go.RARITY4[p.d.id] === "rare");
-      const share = rare.reduce((a, p) => a + p.w, 0) / pool.reduce((a, p) => a + p.w, 0);
-      if (rare.length && lv > G.unlockLv.rare) need(share > prevRare, `${st.name} Lv${lv}: 珍しい店に出会いやすくならない`);
-      prevRare = share;
+    for (const r of go.RARITIES4) {
+      const n = mine.filter((d) => go.RARITY4[d.id] === r).length;
+      need(K["K-37"].cards[st.id][r] >= n && (n > 0 || !K["K-37"].cards[st.id][r]), `${st.name} の ${r}: ひと回りの枚数が、料理の数に足りない`);
     }
   }
-  /* 実際に引く数の割合（いちばん高いレベル・珍しい店のある通り） */
-  const st = go.STREETS4.find((x) => qg.QUIZ_DISHES4.some((d) => x.cities.includes(d.city) && go.RARITY4[d.id] === "rare"));
-  const lv = K["K-51"].cap;
-  const pool = go.poolOf(st, lv);
-  const tot = pool.reduce((a, p) => a + p.w, 0);
-  const N = 6000;
-  const hit = {};
-  for (let i = 0; i < N; i++) {
-    const d = go.seatDish(ISL, ME, st, i % 2, T0 + i * 7919, lv);
-    hit[d.id] = (hit[d.id] ?? 0) + 1;
-  }
-  for (const p of pool) {
-    const got = (hit[p.d.id] ?? 0) / N;
-    need(Math.abs(got - p.w / tot) < 0.03, `${p.d.id}: 引いた割合 ${got.toFixed(3)} が重み ${(p.w / tot).toFixed(3)} と違う`);
-  }
-  /* 時刻: 使っていない席も、使って戻った席も、昼でも夜でも同じ店 */
-  const s = quiet(env);
-  const used = meal(env, s, ctx(), "none").s;
-  for (const doc of [s, used]) {
-    const day = Array.from({length: 24}, (_, h) => view(env, doc, ctx({now: T0 + DAY + h * H})).streets);
-    need(day.every((x) => same(x, day[0])), "時刻で出る店が変わった");
-  }
   return true;
 });
 
-add("GM-5 入店は無料で、スタミナを K-12 の dine だけ使い、その席を使う。空席が無いと入れず、断ったら何も変えない（V-C04-5・V-C04-2）", (env) => {
+add("GM-2 何が・いつ・どこに現れるかは、遊ぶ人と関係しない。レシピを1つも持たない人・全部の人・依頼のある人・食べたことのある人の画面に、同じ時刻に同じ料理の店が出る（持っていない料理を、持っている料理に差し替えない。V-C04-3・決定の記録 0136）", (env) => {
+  const base = quiet(env);
+  const none = withOwn(env, base, []);
+  const one = withOwn(env, base, ["sufllaqe"]);
+  one.uid = OTHER;
+  const asked = withOwn(env, base, ["kebapi"]);
+  asked.daily = {day: env.day.day4(T0), at: T0, tasks: [task4("dine", "s:s2")]};
+  asked.dex = {...asked.dex, "o:kebapi": T0 - DAY};
+  asked.met = {kebapi: T0 - DAY};
+  const who = [base, none, one, asked];
+  /* 時刻表に出ている料理（この見張りは、時刻表の答えを直に読む） */
+  let foreign = 0;
+  for (let i = 0; i < 24 * 12; i++) {
+    const now = T0 + i * 5 * MIN;
+    const want = env.go.STREETS4.flatMap((st) => env.tt.eats4(EATS, ISL, st, now, now + 1)).map((e) => `${e.id} ${e.dish} ${e.at} ${e.openAt} ${e.closeAt}`);
+    for (const s of who) {
+      const open = env.go.STREETS4.flatMap((st) => env.go.openNow4(s, ISL, EATS, st, now));
+      need(same(open.map((e) => `${e.id} ${e.dish} ${e.at} ${e.openAt} ${e.closeAt}`), want), `${new Date(now).toISOString()}: その人だけ、開いている店が時刻表と違う（${open.map((e) => e.dish)} / ${want}）`);
+      foreign += open.filter((e) => !env.go.owns4(s, e.dish)).length;
+    }
+    /* 画面の欄でも、番号・所・時刻が同じ */
+    const rows = who.map((s) => view(env, s, ctx({now})).shops.map((x) => [x.id, x.at, x.rarity, x.scent, x.openAt, x.closeAt]));
+    need(rows.every((r) => same(r, rows[0])), "持っている料理で、画面に出る店が変わった");
+  }
+  need(foreign > 100, `見本の前提: レシピの無い店が ${foreign} 回しか出ない`);
+  return true;
+});
+
+add("GM-3 時刻表は、島の種・通り・時刻だけで決まり、どの時刻から計算しても同じ。種が違えば違う並びで、種が読めなければ空（決まった並びに倒れない）。1つの番号は1度だけ現れる（V-C04-3）", (env) => {
+  const {tt} = env;
+  need(tt.eats4.length === 5, `時刻表の引数が ${tt.eats4.length} 個（種・島・通り・いつから・いつまで の5つだけのはず。遊ぶ人を渡せる）`);
+  spans(env, (st) => {
+    const all = table(env, st);
+    need(new Set(all.map((e) => e.id)).size === all.length && all.length > 100, `${st.id}: 番号が重なる・少ない（${all.length}）`);
+    need(all.every((e, i) => !i || e.openAt >= all[i - 1].openAt), `${st.id}: 開く順でない`);
+    for (let i = 0; i < 40; i++) {
+      const from = T0 + i * 7 * H + i * 13_000;
+      const part = tt.eats4(EATS, ISL, st, from, from + 3 * H);
+      need(same(part, all.filter((e) => e.closeAt > from && e.openAt < from + 3 * H)), `${st.id}: 途中から計算すると、違う店が出る`);
+    }
+    for (const e of all.slice(0, 30)) need(same(tt.eatOf4(EATS, ISL, e.id), e), `${e.id}: 番号から引いた店が違う`);
+    const other = table(env, st, T0, 2, "0".repeat(32));
+    need(!same(other.map((e) => [e.dish, e.openAt]), table(env, st, T0, 2).map((e) => [e.dish, e.openAt])), `${st.id}: 種が違っても同じ時刻表`);
+    for (const bad of [undefined, "", "abc", null]) need(tt.eats4(bad, ISL, st, T0, T0 + DAY).length === 0, "種が読めないのに、時刻表が出た");
+  });
+  need(tt.eatOf4(EATS, ISL, "s9:1") === null && tt.eatOf4(EATS, ISL, "first") === null && tt.eatOf4(undefined, ISL, "s1:1") === null, "知らない番号の店が出た");
+  return true;
+});
+
+add("GM-4 店はしばらくで消え、どの通りにも1軒も開いていない間がある（通りごとに 30〜80%）。使っても使わなくても、次が早く来ない。同時に2軒まで・同じ所は間を空ける・24の時間帯で軒数が偏らない・ひと回りに顔ぶれの全部が1度は出る（V-C04-2・V-C04-10・K-15・K-37）", (env) => {
+  const K = env.K["K-15"];
+  const s = quiet(env);
+  spans(env, (st) => {
+    const all = table(env, st);
+    for (const e of all) {
+      const min = (e.closeAt - e.openAt) / MIN;
+      need(min >= K.openMin[0] - 1e-3 && min <= K.openMin[1] + 1e-3, `${e.id}: 開いている長さが ${min.toFixed(1)}分`);
+    }
+    /* 静かな間は、その人に見える店（食べた店・はじめの1軒を足したあと）で数える */
+    let shut = 0;
+    let n = 0;
+    for (let t = T0; t < T0 + 6 * DAY; t += 30_000) {
+      const open = env.go.openNow4(s, ISL, EATS, st, t);
+      need(open.length <= K.maxOpen, `${st.id}: 同時に ${open.length} 軒開いた`);
+      if (!open.length) shut += 1;
+      n += 1;
+    }
+    need(shut / n >= 0.3 && shut / n <= 0.8, `${st.id}: 1軒も開いていない間が ${(100 * shut / n).toFixed(0)}%（常に開いている・いつも静か）`);
+    for (const e of all) {
+      const next = all.find((x) => x.at === e.at && x.openAt > e.openAt);
+      if (next) need(next.openAt - e.closeAt >= K.gapSec * 1000 - 2, `${st.id}: 同じ所 ${e.at} に、続けて開いた`);
+    }
+    const byHour = Array(24).fill(0);
+    for (const e of table(env, st, T0, 120)) byHour[Math.floor(e.openAt / H) % 24] += 1;
+    const mean = byHour.reduce((a, b) => a + b, 0) / 24;
+    need(byHour.every((x) => Math.abs(x / mean - 1) < 0.15), `${st.id}: 時間帯で軒数が偏る（${byHour.map((x) => (x / mean).toFixed(2))}）`);
+    const size = Object.values(env.K["K-37"].cards[st.id]).reduce((a, b) => a + b, 0);
+    const cast = env.go.castOf4(st).map((d) => d.id);
+    const round = {};
+    for (const e of all) (round[Math.floor(Number(e.id.split(":")[1]) / size)] ??= []).push(e.dish);
+    for (const r of Object.values(round).filter((x) => x.length === size)) {
+      need(cast.every((id) => r.includes(id)), `${st.id}: ひと回りに出ない料理がある（${cast.filter((id) => !r.includes(id))}）`);
+    }
+    need(all.every((e, i) => i < 2 || !(e.dish === all[i - 1].dish && e.dish === all[i - 2].dish)), `${st.id}: 同じ料理が3回続いた`);
+    if (st.id !== "s1") need(all.every((e, i) => !i || e.dish !== all[i - 1].dish), `${st.id}: 同じ料理が続いた`);
+    for (const e of all) {
+      const cart = env.go.CARTS4.find((c) => `cart:${c.id}` === e.at);
+      need(e.at === `shop:${env.go.SHOP_OF4[e.dish]}` || (cart && cart.street === st.id && !!cart.back === (env.go.RARITY4[e.dish] === "rare")), `${e.dish} が ${e.at} に開いた`);
+    }
+  });
+  return true;
+});
+
+add("GM-5 入店は無料で、スタミナを K-12 の dine だけ使い、その出現で食べたことになる。同じ1軒には2度入れず、次の1軒は時刻表のまま（V-C04-5・V-C04-12）", (env) => {
   const K = env.K;
   const c = ctx();
   const s0 = quiet(env, c);
   const w = firstFree(view(env, s0, c));
   const e = act(env, s0, enterBody(w), c);
-  need(e.ok && !e.got.entered.resumed, `空いている席に入れない（${e.why}）`);
+  need(e.ok && !e.got.entered.resumed, `開いている店に入れない（${e.why}）`);
   need(e.s.coins === s0.coins && same(e.s.bag, s0.bag), "入店でコイン・食材を使った");
   need(env.st.staminaNow(e.s, c.now) === K["K-11"] - K["K-12"].dine, "入店で使うスタミナが K-12 と違う");
-  need(e.s.local[ISL].seats[w.street][w.seat] === c.now, "入った席を使ったことにしない");
+  need(planIn(e.s).dish === w.dish.id && view(env, e.s, c).play.at === w.at && view(env, e.s, c).play.eat === w.id, "入った店と違う料理・所になった");
   need(view(env, e.s, c).cost === K["K-12"].dine, "画面に出す入店のスタミナが K-12 と違う");
-  /* 全部の席を使い切ると、どこにも入れない */
-  let s = s0;
-  const n = K["K-15"].streets * K["K-15"].seatsPerStreet;
-  for (let i = 0; i < n; i++) {
-    s.stamina = {v: K["K-11"], at: c.now};
-    s = meal(env, s, c, "none").s;
+  const done = act(env, answerAll(env, e.s, c), {type: "gourmet.finish"}, c).s;
+  const g = view(env, done, c);
+  need(g.shops.find((x) => x.id === w.id)?.ate === true && !freeIn(g).some((x) => x.id === w.id), "食べ終えた店が、まだ開いている");
+  const again = act(env, done, enterBody(w), c);
+  need(!again.ok && again.why === "gone" && !again.write, `同じ1軒に2度入れた（${again.why}）`);
+  /* 食べても、ほかの店の時刻は1つも変わらない */
+  const key = (x) => [x.id, x.at, x.openAt, x.closeAt];
+  for (let i = 0; i < 40; i++) {
+    const at = ctx({now: T0 + i * 3 * MIN});
+    need(same(view(env, done, at).shops.map(key), view(env, s0, at).shops.map(key)), "食べたら、店の現れかたが変わった");
   }
-  const full = view(env, s, c);
-  need(full.streets.every((x) => x.seats.every((y) => !y.free && y.dish === null)), "使い切ったのに空いている席がある");
-  need(firstFree(full) === null, "使い切ったのに空いている席を返した");
-  s.stamina = {v: K["K-11"], at: c.now};
-  for (const st of full.streets) {
-    for (const y of st.seats) {
-      const r = act(env, s, enterBody({street: st.id, seat: y.seat}), c);
-      need(!r.ok && r.why === "seat" && !r.write && !r.s.play?.gourmet &&
-        env.st.staminaNow(r.s, c.now) === K["K-11"] && same(r.s.playDay, s.playDay),
-      `空いていない席に入った・断ったのに使った（${st.id}-${y.seat}: ${r.why}）`);
-    }
-  }
-  /* スタミナが足りなければ入らない。美食家を開いていなければ入らない */
-  const poor = quiet(env, c);
-  poor.stamina = {v: K["K-12"].dine - 1, at: c.now};
-  const p = act(env, poor, enterBody(w), c);
-  need(!p.ok && p.why === "stamina" && !p.write && !p.s.local?.[ISL]?.seats?.[w.street]?.[w.seat],
-    `足りないのに入った・席を使った（${p.why}）`);
-  const shut = quiet(env, c, false);
-  const l = act(env, shut, enterBody(w), c);
-  need(!l.ok && l.why === "locked" && !l.write, `美食家を開いていない人が入った（${l.why}）`);
   return true;
 });
 
-add("GM-6 途中で離れて戻っても、出題と判定済みの問いを引き直さず、二度払わず、席を重ねて使わない。どの席を押しても同じ1回の続き（V-C04-6・V-X08-4）", (env) => {
+add("GM-6 入れないとき（レシピが無い・まだ開いていない・店じまいした・歩いている通りと違う通りの店・食べ終えた店）は断り、スタミナも書類も動かさない。戸を押さえているあいだ（K-15）は入れる（V-C04-11・V-C04-12・V-C04-15）", (env) => {
+  const K = env.K;
+  const c = ctx();
+  const s = quiet(env, c);
+  const w = firstFree(view(env, s, c));
+  const refuse = (doc, body, cc, why, when) => {
+    const r = act(env, doc, body, cc);
+    need(!r.ok && r.why === why && !r.write && !r.s.play?.gourmet &&
+      env.st.staminaNow(r.s, cc.now) === env.st.staminaNow(doc, cc.now), `${when}: ${r.ok ? "入れた" : `断る理由が ${r.why}`}（${why} のはず）`);
+  };
+  /* レシピの無い料理の店 */
+  const poor = withOwn(env, s, env.qg.QUIZ_DISHES4.map((d) => d.id).filter((id) => id !== w.dish.id));
+  refuse(poor, enterBody(w), c, "no-recipe", "レシピの無い店");
+  /* ほかの通りに居るのに、その通りの店の番号を送る */
+  for (const st of env.go.STREETS4) {
+    if (st.id !== w.street) refuse(s, {...enterBody(w), street: st.id}, c, "gone", `${st.id} を歩いている人が ${w.street} の店`);
+  }
+  /* 開く前・店じまいのあと */
+  const slack = K["K-15"].graceSec * 1000;
+  refuse(s, enterBody(w), ctx({now: w.openAt - slack - 1}), "gone", "開く前");
+  const own = act(env, s, enterBody(w), ctx({now: w.closeAt + holdMs(K) - 1}));
+  need(own.ok, `戸を押さえているのに入れない（${own.why}）`);
+  refuse(s, enterBody(w), ctx({now: w.closeAt + holdMs(K)}), "gone", "店じまいのあと");
+  refuse(s, enterBody({...w, id: `${w.street}:1`}), c, "gone", "とっくに店じまいした番号");
+  refuse(s, enterBody({...w, id: env.go.FIRST_EAT4}), c, "gone", "はじめの1軒の人でない");
+  /* スタミナが足りない・美食家を開いていない */
+  const tired = structuredClone(s);
+  tired.stamina = {v: K["K-12"].dine - 1, at: c.now};
+  refuse(tired, enterBody(w), c, "stamina", "スタミナが足りない");
+  refuse(quiet(env, c, false), enterBody(w), c, "locked", "美食家を開いていない");
+  return true;
+});
+
+add("GM-12 途中で離れて戻っても、出題と判定済みの問いを引き直さず、二度払わない。店じまいしても・日が替わっても・別の店を押しても、同じ1回の続きで、最後まで終えられる（V-C04-6・V-X08-4）", (env) => {
   const K = env.K;
   const c0 = ctx({seed: 11});
   const s0 = quiet(env, c0);
@@ -532,30 +557,35 @@ add("GM-6 途中で離れて戻っても、出題と判定済みの問いを引�
   const b = act(env, a.s, {type: "gourmet.answer", i: 0, picked: rightOf(q0)}, c0);
   need(b.ok && !b.got.answered.already, `1問目に答えられない（${b.why}）`);
   const pts0 = b.got.answered.pts;
-  /* 30分離れて開き直し、別の通りの席を押す（口の種は取引ごとに変わる） */
+  /* 30分離れて（入った店はもう閉まっている）開き直し、別の通りの店を押す（口の種は取引ごとに変わる） */
   const t1 = T0 + 30 * MIN;
   const c1 = ctx({now: t1, seed: 99});
   const opened = me(env, b.s, c1);
   const v1 = view(env, opened, c1);
-  need(v1.play && v1.play.id === a.got.entered.id && v1.play.next.i === 1 && v1.play.steps.length === 1,
-    "開き直すと、続きの問いから出ない");
-  const other = firstFree({streets: v1.streets.filter((x) => x.id !== w.street)});
-  const r = act(env, opened, enterBody(other), c1);
-  need(r.ok && r.got.entered.resumed && r.got.entered.id === a.got.entered.id, `続きにならない（${r.why}）`);
-  need(same(planIn(r.s), plan0), "続きで、問いと選択肢の並びを引き直した");
-  need(same(r.s.play.gourmet.steps, b.s.play.gourmet.steps), "続きで、判定の済んだ問いが変わった");
-  need(env.st.staminaNow(r.s, t1) === env.st.staminaNow(opened, t1), "続きでスタミナを二度払った");
-  need(same(r.s.local[ISL].seats, b.s.local[ISL].seats), "続きで、別の席を使った");
-  /* 判定の済んだ問いの2度目は、前の判定を返すだけ。飛ばして先の問いには答えられない */
-  const again = act(env, r.s, {type: "gourmet.answer", i: 0, picked: wrongOf(q0)}, c1);
+  need(v1.play && v1.play.id === a.got.entered.id && v1.play.next.i === 1 && v1.play.steps.length === 1 && v1.play.at === w.at,
+    "開き直すと、続きの問い・同じ店から出ない");
+  const other = firstFree(v1, w.street);
+  for (const body of [enterBody(other), enterBody(w)]) {
+    const r = act(env, opened, body, c1);
+    need(r.ok && r.got.entered.resumed && r.got.entered.id === a.got.entered.id, `続きにならない（${r.why}）`);
+    need(same(planIn(r.s), plan0), "続きで、問いと選択肢の並びを引き直した");
+    need(same(r.s.play.gourmet.steps, b.s.play.gourmet.steps), "続きで、判定の済んだ問いが変わった");
+    need(env.st.staminaNow(r.s, t1) === env.st.staminaNow(opened, t1), "続きでスタミナを二度払った");
+    need(same(r.s.local[ISL].ate, b.s.local[ISL].ate), "続きで、別の店を食べたことにした");
+  }
+  const again = act(env, opened, {type: "gourmet.answer", i: 0, picked: wrongOf(q0)}, c1);
   need(again.ok && again.got.answered.already && again.got.answered.pts === pts0 &&
     same(again.s.play.gourmet.steps, b.s.play.gourmet.steps), "判定の済んだ問いを判定し直した");
-  const skip = act(env, r.s, {type: "gourmet.answer", i: 2, picked: []}, c1);
+  const skip = act(env, opened, {type: "gourmet.answer", i: 2, picked: []}, c1);
   need(!skip.ok && skip.why === "bad-request", `問いを飛ばして答えられた（${skip.why}）`);
-  /* 終えるまで同じ趣味の次の1回を始めない: 最後まで答えて終えると、次は新しい1回 */
-  const done = act(env, answerAll(env, r.s, c1, "right"), {type: "gourmet.finish"}, c1);
+  /* 3日あとに、続きを終える */
+  const c3 = ctx({now: T0 + 3 * DAY});
+  const late = act(env, answerAll(env, me(env, b.s, c3), c3), {type: "gourmet.finish"}, c3);
+  need(late.ok && late.got.dined.dish === w.dish.id, `日が替わると、続きを終えられない（${late.why}）`);
+  /* 終えたあとは、新しい1回 */
+  const done = act(env, answerAll(env, opened, c1, "right"), {type: "gourmet.finish"}, c1);
   need(done.ok, `続きを終えられない（${done.why}）`);
-  const next = act(env, done.s, enterBody(firstFree(view(env, done.s, c1))), c1);
+  const next = act(env, done.s, enterBody(other), c1);
   need(next.ok && !next.got.entered.resumed &&
     env.st.staminaNow(next.s, t1) === env.st.staminaNow(done.s, t1) - K["K-12"].dine,
   "終えたあとの新しい1回で払わない・続きになった");
@@ -592,8 +622,8 @@ add("GM-8 店と料理には、店の名前・街・食べた日・配信・写�
   const c = ctx();
   const s = quiet(env, c);
   const g = view(env, s, c);
-  const shown = g.streets.flatMap((x) => x.seats.map((y) => y.dish)).filter(Boolean);
-  need(shown.length, "席に料理が出ていない");
+  const shown = g.shops.map((x) => x.dish).filter(Boolean);
+  need(shown.length, "店に料理が出ていない");
   for (const d of shown) {
     const src = env.qg.QUIZ_DISHES4.find((x) => x.id === d.id);
     for (const k of ["name", "shop", "city", "date", "v", "photo", "card"]) {
@@ -615,18 +645,19 @@ add("GM-9 美食家の経験値は食事を終えたときだけ K-38（星で�
   const c = ctx();
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    task4("dine", `o:${planIn(act(env, s0, enterBody(firstFree(view(env, s0, c))), c).s).dish}`)]};
+    task4("dine", `s:${env.go.STREETS4.find((x) => x.id !== firstFree(view(env, s0, c)).street).id}`),
+    task4("dine", `s:${firstFree(view(env, s0, c)).street}`, {id: "t1"})]};
   const e = act(env, s0, enterBody(firstFree(view(env, s0, c))), c);
-  need(e.ok && same(e.s.xp, s0.xp) && e.s.daily.tasks[0].n === 0, "入っただけで経験値・デイリーが動いた");
+  need(e.ok && same(e.s.xp, s0.xp) && e.s.daily.tasks.every((t) => t.n === 0), "入っただけで経験値・デイリーが動いた");
   const s1 = answerAll(env, e.s, c, "right");
-  need(same(s1.xp, s0.xp) && s1.daily.tasks[0].n === 0, "答えただけで経験値・デイリーが動いた");
+  need(same(s1.xp, s0.xp) && s1.daily.tasks.every((t) => t.n === 0), "答えただけで経験値・デイリーが動いた");
   const f = act(env, s1, {type: "gourmet.finish"}, c);
   const x = K["K-38"];
   const star = f.got.dined.star;
   const want = x.base + x.perStar * (star - 1) + K["K-55"];
   need(f.ok && f.s.xp.gourmet - (s0.xp.gourmet ?? 0) === want && f.got.dined.xp === want,
     `初めての料理の経験値が K-38＋K-55 の ${want} でない（${f.s.xp.gourmet}）`);
-  need(f.s.daily.tasks[0].done !== null, "食事を終えてもデイリーの「店で食べる」に数えない");
+  need(same(f.s.daily.tasks.map((t) => t.done !== null), [false, true]), "食事を終えても、その通りの依頼に数えない・ほかの通りの依頼に数えた");
   const others = Object.keys(f.s.xp).filter((h) => h !== "gourmet" && f.s.xp[h] !== s0.xp[h]);
   need(!others.length, `ほかの趣味の経験値が動いた: ${others}`);
   /* 2度目の料理は K-55 を足さない */
@@ -670,202 +701,288 @@ add("GM-11 1日の枠は始めた1回で数える: 答える・終えるは game
   need(used("game4-play") === calls, `答える・終えるを game4-play で数えない（${used("game4-play")} / ${calls}）`);
   const ops = env.parts.PARTS.find((p) => p.name === "gourmet").ops;
   const mark = Object.fromEntries(ops.map((o) => [o.type, !!o.inPlay]));
-  need(same(mark, {"gourmet.enter": false, "gourmet.answer": true, "gourmet.finish": true}),
+  need(same(mark, {"gourmet.enter": false, "gourmet.answer": true, "gourmet.finish": true,
+    "gourmet.peek": false, "gourmet.call": false}),
     `段の呼び出しの印が違う: ${JSON.stringify(mark)}`);
   need(calls <= env.h4.PLAY_CALLS && env.h4.V4_QUOTA["game4-play"] === env.K["K-63"] * env.h4.PLAY_CALLS,
     `1回の段の呼び出し ${calls} が上限 ${env.h4.PLAY_CALLS} に収まらない`);
   return true;
 });
 
-add("GM-12 同じ通りの空いた席に、同じ料理を並べない（2席に同じ店が2枚並ぶと、選べるのが1つに見える）。重ならない席の料理は席ごとの種のまま（seatDish と同じ）で、引き直した席の料理でも入れる（V-C04-3・K-15）", (env) => {
-  const {go} = env;
-  let clash = 0;
-  let kept = 0;
-  let entered = false;
-  for (let i = 0; i < 120; i++) {
-    const uid = `uidSELFTESTSEAT${String(i).padStart(12, "0")}`;
-    const c = ctx({uid});
-    const s = quiet(env, c);
-    const lv = go.gourmetLevel(s);
-    for (const st of view(env, s, c).streets) {
-      const street = go.STREETS4.find((x) => x.id === st.id);
-      const pool = go.poolOf(street, lv);
-      const shown = st.seats.filter((x) => x.free && x.dish).map((x) => x.dish.id);
-      if (pool.length >= 2) need(new Set(shown).size === shown.length, `${st.id}: 空いた席に同じ料理が並んだ（${shown.join("・")}）`);
-      /* 席ごとの種で引いた料理（引き直す前） */
-      const raw = st.seats.map((x) => go.seatDish(ISL, uid, street, x.seat, 0, lv)?.id ?? null);
-      if (raw[0] && raw[0] === raw[1]) {
-        clash += 1;
-        need(st.seats[0].dish?.id === raw[0], `${st.id}: 先に引く席（番号の小さい席）の料理まで変わった`);
-        if (!entered && st.seats[1].dish) {
-          const w = {street: st.id, seat: 1, dish: st.seats[1].dish};
-          const e = act(env, s, enterBody(w, {dish: w.dish.id}), c);
-          need(e.ok && planIn(e.s).dish === w.dish.id, `引き直した席の料理で入れない（${e.why}）`);
-          entered = true;
-        }
-      } else {
-        kept += 1;
-        need(same(st.seats.map((x) => x.dish?.id ?? null), raw), `${st.id}: 重ならない席の料理が、席ごとの種と違う`);
-      }
-    }
+add("GM-13 レシピの無い店はのぞける。スタミナもコインも経験値も品も動かず、店も閉まらず、料理を「見かけた」と1度だけ控える。看板の面・図鑑・レシピ屋の並びが変わり、図鑑の載った数は変わらない（V-C04-13・V-E03-1）", (env) => {
+  const c = ctx();
+  const w = firstFree(view(env, quiet(env, c), c));
+  const s = withOwn(env, quiet(env, c), []);
+  s.xp = {...s.xp, gourmet: xpFor(env.K, 10)};
+  const id = w.dish.id;
+  const row = view(env, s, c).shops.find((x) => x.id === w.id);
+  need(row.face === "new" && row.dish === null && !row.own, "まだ会っていない店の料理を、先に見せた");
+  const sign = (doc) => view(env, doc, c).streets.flatMap((x) => x.signs).filter((x) => x.at === `shop:${env.go.SHOP_OF4[id]}`);
+  need(sign(s).every((x) => x.face === "new" && x.dish === null), "まだ会っていない看板に、料理が出ている");
+  const peek = (doc, over = {}, cc = c) => act(env, doc, {type: "gourmet.peek", street: w.street, eat: w.id, ...over}, cc);
+  const r = peek(s);
+  need(r.ok && r.got.peeked.first && r.got.peeked.dish.id === id && /^\d{4}-/.test(r.got.peeked.dish.date), `のぞけない（${r.why}）`);
+  const moved = Object.keys(r.s).filter((k) => !same(r.s[k], s[k]) && !["ops", "rev", "updatedAt"].includes(k));
+  need(same(moved, ["met"]) && same(r.s.met, {[id]: c.now}), `のぞいて動いたのは ${moved}（見かけた記録だけのはず）`);
+  const after = view(env, r.s, c);
+  need(after.shops.find((x) => x.id === w.id).face === "met" && !after.shops.find((x) => x.id === w.id).ate, "のぞいた店の面が変わらない・店が閉まった");
+  need(sign(r.s).some((x) => x.face === "met" && x.dish?.id === id), "のぞいた料理の看板に、影絵が出ない");
+  const two = peek(r.s, {}, ctx({now: c.now + 1000}));
+  need(two.ok && !two.got.peeked.first && two.s.met[id] === c.now, "2度目にのぞくと、見かけた日が変わった");
+  /* のぞけるのも、その通りを歩いている人が、開いている店だけ */
+  for (const [over, cc] of [[{street: env.go.STREETS4.find((x) => x.id !== w.street).id}, c], [{}, ctx({now: w.closeAt + holdMs(env.K)})]]) {
+    const no = peek(s, over, cc);
+    need(!no.ok && no.why === "gone" && !no.write, `ほかの通り・閉まった店をのぞけた（${no.why}）`);
   }
-  /* 重なりが起きない並びでは、この確かめは何も見ていない */
-  need(clash > 0 && kept > 0 && entered, `席ごとの種で重なる人が見つからない（重なり ${clash}・重ならない ${kept}）`);
+  /* 図鑑: まだ → 見かけた。載った数は変わらない。「まだ」も通りの名前は持つ */
+  const dine = (doc) => env.bv.bookView4(doc, c.world).parts.find((p) => p.id === "dine");
+  need(dine(s).items.every((x) => x.street && !x.met && !x.name && x.key === null), "まだ会っていない料理の行に、通りの名前が無い・料理が見える");
+  const met = dine(r.s).items.filter((x) => x.met);
+  need(met.length === 1 && met[0].met.id === id && met[0].met.at === c.now && dine(r.s).got === dine(s).got, "見かけた料理が図鑑に出ない・載った数に入った");
+  /* レシピ屋: 見かけた料理が前に並び、値段と並ぶ品は変わらない */
+  const shelf = (doc) => env.sh.dishShelf4(doc);
+  const a = shelf(s);
+  const b = shelf(r.s);
+  need(a.length > 2 && b[0].id === id && b[0].met && !b[1].met, "見かけた料理が、レシピ屋の前のほうに並ばない");
+  need(same(a.map((x) => [x.id, x.price]).sort(), b.map((x) => [x.id, x.price]).sort()), "見かけただけで、棚の品か値段が変わった");
+  const low = structuredClone(r.s);
+  low.xp = {...low.xp, gourmet: 0};
+  const rare = env.qg.QUIZ_DISHES4.find((d) => env.go.RARITY4[d.id] === "rare").id;
+  low.met = {[rare]: c.now};
+  need(!shelf(low).some((x) => x.id === rare), "まだ並ばない料理が、見かけただけで買える");
   return true;
 });
 
-add("GM-13 受け取って、まだ食べていない料理は、その街の通りの空いた席にかならず出て、入れる。画面に返す `dishes` は、持っている料理ごとに通り・食べたか・いま出ている席か空く時刻を持つ（珍しい料理〈ムサカ〉を買って物語を終えても、抽選で出ないままだった。利用者の付箋 2026-12-22）", (env) => {
-  const {go} = env;
-  const rare = Object.keys(go.RARITY4).filter((id) => go.RARITY4[id] === "rare");
-  let entered = 0;
-  for (const id of rare) {
-    for (let i = 0; i < 30; i++) {
-      const c = ctx({uid: `uidSELFTESTFRESH${String(i).padStart(12, "0")}`});
-      const s = quiet(env, c);
-      s.xp = {...s.xp, gourmet: xpFor(env.K, 10)};
-      /* ほかの料理は食べたことがあり、この1つだけがまだ */
-      s.dex = {...s.dex};
-      for (const x of go.ownedDishes4(s)) if (x !== id) s.dex[`o:${x}`] = {at: T0, n: 1};
-      delete s.dex[`o:${id}`];
-      if (!go.ownedDishes4(s).has(id) || go.poolOf(go.streetOf(go.dishOf(id)), go.gourmetLevel(s)).every((p) => p.d.id !== id)) continue;
-      const v = view(env, s, c);
-      const row = v.dishes.find((d) => d.id === id);
-      const st = v.streets.find((x) => x.id === row?.street);
-      need(row && !row.eaten && row.streetName === st?.name, `${id}: 持っている料理の一覧に無い（${JSON.stringify(row)}）`);
-      need(row.seat !== null && st.seats[row.seat].dish?.id === id, `${id}: 受け取ったのに、どの席にも出ない`);
-      if (i === 0) {
-        const e = act(env, s, enterBody({street: st.id, seat: row.seat, dish: st.seats[row.seat].dish}, {dish: id}), c);
-        need(e.ok && planIn(e.s).dish === id, `${id}: 一覧の席に入れない（${e.why}）`);
-        const w = view(env, e.s, c).dishes.find((d) => d.id === id);
-        need(w.seat === null || w.seat !== row.seat, `${id}: 使った席に、まだ出ていると言う`);
-        entered++;
-      }
-    }
-  }
-  need(entered > 0, "見本の前提: 珍しい料理に入れる人がいない");
+add("GM-14 レシピを開いても店は増えず・早まらず、看板に色がつき、次に出会ったときから入れる（V-C04-12・V-C04-13）", (env) => {
+  const c = ctx();
+  const s = withOwn(env, quiet(env, c), []);
+  const id = "kebapi";
+  const own = withOwn(env, s, [id]);
+  const times = (doc) => env.go.STREETS4.flatMap((st) => env.go.shopsOf4(doc, ISL, EATS, st, T0, T0 + DAY)).map((e) => [e.id, e.dish, e.at, e.openAt]);
+  need(same(times(s), times(own)), "レシピを開いたら、店の現れかたが変わった");
+  const face = (doc) => view(env, doc, c).streets.flatMap((x) => x.signs).find((x) => x.dish?.id === id)?.face;
+  need(face(s) === undefined && face(own) === "own", "レシピを開いても、看板に色がつかない");
+  const n = nextEat(env.go, own, W1, T0);
+  need(n.dish === id && n.street === "s2", "見本の前提: 次に入れる店が違う");
+  const cc = ctx({now: n.now});
+  const no = act(env, s, n.body, cc);
+  const yes = act(env, own, n.body, cc);
+  need(!no.ok && no.why === "no-recipe" && yes.ok, `レシピの有無で、入れる・入れないが決まらない（${no.why}・${yes.why}）`);
   return true;
 });
 
-add("GM-14 席に1度出た店は、その席を使うまで変わらない。隣の席に入る前・入ったあと・食べ終えたあと・隣の席が戻ったあと・レベルが上がったあとで、同じ店のまま（V-C04-3。前は、片方の席に入るともう片方の店が別の料理に入れ替わった）", (env) => {
-  const {go, K} = env;
-  const ms = seatMs(K);
-  let pairs = 0;
-  let clash = 0;
-  for (let i = 0; i < 60; i++) {
-    const uid = `uidSELFTESTHOLD${String(i).padStart(13, "0")}`;
-    const c = ctx({uid});
-    const s = quiet(env, c);
-    s.xp = {...s.xp, gourmet: xpFor(K, 1 + (i % 4))};
-    /* 持っている料理は、街ごとに少ない順（序盤ほど起きやすい）。ほかは食べたことがある */
-    const owned = [...go.ownedDishes4(s)];
-    if (i % 2) for (const id of owned.slice(8)) delete s.story.done[`dish:${id}`];
-    for (const id of owned) s.dex[`o:${id}`] = T0 - DAY;
-    for (const st of view(env, s, c).streets) {
-      for (const first of [0, 1]) {
-        const other = 1 - first;
-        const seat = (doc, now, k) => view(env, doc, ctx({uid, now})).streets.find((x) => x.id === st.id).seats[k];
-        const a = seat(s, T0, first).dish;
-        const b = seat(s, T0, other).dish;
-        if (!a || !b) continue;
-        pairs += 1;
-        const street = go.STREETS4.find((x) => x.id === st.id);
-        const raw = [0, 1].map((k) => go.seatDish(ISL, uid, street, k, 0, go.gourmetLevel(s), go.ownedDishes4(s))?.id);
-        if (raw[0] === raw[1] && a.id !== b.id) clash += 1;
-        const keep = (doc, now, when) => {
-          const x = seat(doc, now, other);
-          need(x.free && x.dish?.id === b.id, `${st.id}-${other}: ${when}、${b.id} が ${x.dish?.id ?? "準備中"} に替わった（隣で食べたのは ${a.id}）`);
-        };
-        const w = {street: st.id, seat: first, dish: a};
-        const e = act(env, s, enterBody(w, {dish: a.id}), c);
-        need(e.ok, `画面に出た料理で入れない（${e.why}）`);
-        keep(e.s, T0 + 1, "隣の席に入ったあと");
-        const d = meal(env, s, c, "right", w);
-        keep(d.s, T0 + MIN, "隣で食べ終えたあと");
-        keep(me(env, d.s, ctx({uid, now: T0 + 2 * MIN})), T0 + 2 * MIN, "開き直したあと");
-        /* 隣の席が戻ったあと（戻った時刻の順が入れ替わる）も、戻った席が同じ店を並べない */
-        const back = T0 + ms + MIN;
-        keep(d.s, back, "隣の席が戻ったあと");
-        const again = seat(d.s, back, first);
-        const pool = go.poolOf(street, go.gourmetLevel(d.s), undefined, undefined, go.ownedDishes4(d.s));
-        need(again.free && again.dish && (pool.length < 2 || again.dish.id !== b.id), `${st.id}-${first}: 戻った席が、隣と同じ店（${b.id}）を出した`);
-        /* その店の席にも入れる（画面と、入る口が同じ店を読む） */
-        const b2 = act(env, {...d.s, stamina: {v: K["K-11"], at: back}}, enterBody({street: st.id, seat: other}, {dish: b.id}), ctx({uid, now: back}));
-        need(b2.ok && planIn(b2.s).dish === b.id, `残しておいた席に入れない（${b2.why}）`);
-        /* レベルが上がっても（出会える料理が増えても）、出ている店は替わらない */
-        const up = me(env, s, c);
-        up.xp = {...up.xp, gourmet: xpFor(K, 10)};
-        /* 1品しか出せず2席に並んでいた通りだけは、増えた料理に替わる（同じ店を2枚並べない。GM-12） */
-        if (a.id !== b.id) keep(up, T0 + MIN, "レベルが上がったあと");
-      }
+add("GM-15 はじめの1軒: 美食家の章の食事の手順がいまの手順で、まだ1度も店で食べていない人にだけ、スフラキの店が開き、食べ終えるまで閉まらない。ほかの店は差し替えず、レシピの有無では開かず、食べ終えたら灯りが落ちて全員と同じ時刻表になる（V-C04-14・VS-14-2）", (env) => {
+  const c = ctx();
+  const intro = (doc, media) => {
+    const n = structuredClone(doc);
+    const done = {};
+    for (const st of env.lv.introSteps()) {
+      if (st.ev === media) break;
+      done[st.ev] = 1;
+    }
+    n.intro = {done, seen: {}};
+    return n;
+  };
+  const base = withOwn(env, quiet(env, c), ["sufllaqe"]);
+  const me1 = intro(base, "media1");
+  me1.hobbies = {...me1.hobbies, gourmet: {at: 1, by: "choice"}};
+  const me2 = intro(base, "media2");
+  me2.hobbies = {...me2.hobbies, photo: {at: 1, by: "choice"}};
+  const firsts = (doc, cc = c) => view(env, doc, cc).shops.filter((x) => x.first);
+  for (const doc of [me1, me2]) {
+    for (let i = 0; i < 48; i++) {
+      const f = firsts(doc, ctx({now: T0 + i * 31 * MIN}));
+      need(f.length === 1 && f[0].at === "shop:sufllaqe" && f[0].closeAt === null && f[0].own, "はじめの1軒が開いていない・閉まる");
     }
   }
-  need(pairs > 0 && clash > 0, `見本の前提: 2席とも店の出る通り ${pairs}・席の種が重なる通り ${clash}`);
+  /* ほかの店は、時刻表のまま（同じ所の店だけが、その1軒に重なる） */
+  const rest = (doc) => view(env, doc, c).shops.filter((x) => !x.first && x.at !== "shop:sufllaqe").map((x) => [x.id, x.at, x.openAt]);
+  need(same(rest(me1), rest(base)), "はじめの1軒のために、ほかの店が替わった");
+  /* 手順がちがう・もう食べた・レシピだけある人には開かない */
+  const ate = structuredClone(me1);
+  ate.dex = {...ate.dex, "o:qofte": 1};
+  for (const [why, doc] of [["レシピだけの人", base], ["もう食べた人", ate], ["もう1つの趣味の番の人", (() => { const n = intro(base, "media2"); n.hobbies.gourmet = {at: 1, by: "choice"}; return n; })()]]) {
+    need(!firsts(doc).length, `${why}に、はじめの1軒が開いた`);
+  }
+  /* 静かなときに入り、店じまいの無いまま食べ終えると、灯りが落ちる。同じ所の時刻表の店も、その人には閉まっている */
+  const st = env.go.STREETS4[0];
+  const same1 = env.tt.eats4(EATS, ISL, st, T0, T0 + DAY).find((e) => e.at === "shop:sufllaqe" && e.openAt > T0);
+  const cc = ctx({now: same1.openAt + MIN});
+  const w = firsts(me1, cc)[0];
+  need(!view(env, me1, cc).shops.some((x) => x.id === same1.id), "同じ戸口に、2軒が重なって見える");
+  const m = meal(env, me1, cc, "right", w);
+  need(m.dined.dish === "sufllaqe" && !firsts(m.s, cc).length, "食べ終えても、はじめの1軒が開いている");
+  need(!freeIn(view(env, m.s, cc)).some((x) => x.at === "shop:sufllaqe"), "食べ終えた目の前で、同じ店がまた開いている");
+  const next = nextEat(env.go, m.s, W1, cc.now + 10 * MIN);
+  need(next.eat !== env.go.FIRST_EAT4, "2食目も、はじめの1軒が開いた");
+  /* 種が読めなくても、はじめの1軒は開く（章が止まらない） */
+  need(env.go.shopsOf4(me1, ISL, undefined, st, T0, T0 + H).length === 1, "時刻表が読めないと、はじめの1軒も開かない");
   return true;
 });
 
-add("GM-15 空いた席は、島のどこか（その料理の店か、その通りの屋台の置き場）に1つずつ開く。はじめての人の1軒目とはじめての料理は、かならずその料理の店。同じ所に2席は開かず、店が3・屋台が1の割合で、珍しい料理の屋台だけが奥に出る（V-C04-11・V-D05-10）", (env) => {
-  const {go, qg} = env;
-  need(qg.QUIZ_DISHES4.every((d) => go.SHOP_OF4[d.id]), "店を持たない料理がある");
-  /* はじめての人: 持っている料理は1つだけ。その店が開き、もう1席は手前の屋台 */
-  const c = ctx({uid: "uidSELFTESTFIRST0000000000000"});
-  const n = quiet(env, c);
-  for (const id of go.ownedDishes4(n)) if (id !== "sufllaqe") delete n.story.done[`dish:${id}`];
-  const own = [...go.ownedDishes4(n)];
-  const st = go.STREETS4.find((x) => x.cities.includes(qg.QUIZ_DISHES4.find((d) => d.id === own[0]).city));
-  const first = view(env, n, c).streets.find((x) => x.id === st.id).seats;
-  need(own.length === 1 && first.some((x) => x.at === `shop:${go.SHOP_OF4[own[0]]}`), `はじめての人の1軒目が、その料理の店に開かない（${first.map((x) => x.at).join("・")}）`);
-  need(first.every((x) => x.at === `shop:${go.SHOP_OF4[own[0]]}` || go.CARTS4.some((k) => `cart:${k.id}` === x.at && !k.back)), "はじめての人の2軒目が、奥の屋台に出た");
-  /* 何度も戻る席: 重ならない・割合・奥 */
-  const n4 = {shop: 0, cart: 0};
-  const street = go.STREETS4[2];
-  const pool = qg.QUIZ_DISHES4.filter((d) => street.cities.includes(d.city)).map((d) => d.id);
-  for (let i = 0; i < 1200; i++) {
-    const dishes = [pool[i % pool.length], pool[(i + 1 + (i % (pool.length - 1))) % pool.length]];
-    const a = {island: ISL, uid: `u${i % 7}`, street: street.id, day: `d${i % 5}`, dishes, backs: [T0 + i * MIN, T0 + i * 7 * MIN], eaten: () => true, first: false, busy: new Set()};
-    const at = go.placeSeats4(a);
-    need(same(at, go.placeSeats4(a)), "同じ席なのに、開く所が変わった");
-    need(at[0] !== at[1], `2席が同じ所に開いた（${at[0]}）`);
-    at.forEach((x, k) => {
-      const cart = go.CARTS4.find((q) => `cart:${q.id}` === x);
-      need(x === `shop:${go.SHOP_OF4[dishes[k]]}` || (cart && cart.street === street.id), `${dishes[k]} が ${x} に開いた`);
-      if (cart) need(!!cart.back === (go.RARITY4[dishes[k]] === "rare"), `${dishes[k]}（${go.RARITY4[dishes[k]]}）が ${x} に出た`);
-      n4[cart ? "cart" : "shop"] += 1;
-    });
-    /* はじめて食べる料理は、その料理の店 */
-    const f = go.placeSeats4({...a, eaten: (id) => id !== dishes[1]});
-    need(f[1] === `shop:${go.SHOP_OF4[dishes[1]]}`, `はじめて食べる ${dishes[1]} が ${f[1]} に開いた`);
+add("GM-16 なに食べよ: 1軒も開いていない通りで、時刻表の次の1軒に、その人にだけすぐ火が入る。どの店が来るかは変えず、一度に1軒で、早く来た店に入ったときだけ回数が減る。食べれば元の時刻のその1軒は閉まった店、食べなければ元の時刻にも開く（V-D04-4・V-D04-6）", (env) => {
+  const {go, tt, K} = env;
+  const st = go.STREETS4[1];
+  const lit = K["K-15"].litSec * 1000;
+  const quietAt = (() => {
+    for (let t = T0; ; t += MIN) {
+      const l = tt.eats4(EATS, ISL, st, t, t + 90 * MIN);
+      if (l[0].openAt - t > 12 * MIN) return {t, e: l[0], next: l[1]};
+    }
+  })();
+  const c = ctx({now: quietAt.t});
+  const s = quiet(env, c);
+  s.dex = {...s.dex, "o:kebapi": 1};
+  const call = (doc, cc = c, street = st.id) => act(env, doc, {type: "gourmet.call", street}, cc);
+  const none = call(s);
+  need(!none.ok && none.why === "no-item" && !none.write, `効いていないのに呼べた（${none.why}）`);
+  s.buffs = {nanitabeyo: {at: c.now, left: 2, trip: null}};
+  const r = call(s);
+  need(r.ok && r.s.buffs.nanitabeyo.left === 2 && r.got.called.at === quietAt.e.at, `静かな通りで呼べない・呼んだだけで減った（${r.why}）`);
+  const row = view(env, r.s, c).shops.filter((x) => x.early);
+  need(row.length === 1 && row[0].id === quietAt.e.id && row[0].litAt === c.now && row[0].openAt === c.now + lit, "次の1軒でない店が来た・すぐ火が入らない");
+  need(!view(env, s, c).shops.some((x) => x.id === quietAt.e.id && x.openAt < quietAt.e.openAt), "呼んでいない人にも早く開いた");
+  const second = call(r.s);
+  need(!second.ok && second.why === "active", `一度に2軒呼べた（${second.why}）`);
+  /* レシピの無い店が来ることもある（持っている料理を選んで出さない）。入れないので減らない */
+  const bare = withOwn(env, s, []);
+  const b = call(bare);
+  need(b.ok && view(env, b.s, c).shops.find((x) => x.early).id === quietAt.e.id && !view(env, b.s, c).shops.find((x) => x.early).own, "レシピで、来る店が変わった");
+  const c2 = ctx({now: c.now + lit + 1000});
+  const no = act(env, b.s, {type: "gourmet.enter", street: st.id, eat: quietAt.e.id}, c2);
+  need(!no.ok && no.why === "no-recipe" && no.s.buffs.nanitabeyo.left === 2, "入れない店で、回数が減った");
+  /* 入ると減る。元の時刻のその1軒は、その人には閉まった店 */
+  const m = meal(env, r.s, c2, "right", {street: st.id, id: quietAt.e.id});
+  need(m.dined.dish === quietAt.e.dish && m.s.buffs.nanitabeyo.left === 1 && !m.s.buffs.nanitabeyo.early, "早く来た店に入っても減らない・控えが残る");
+  const late = ctx({now: quietAt.e.openAt + 1000});
+  need(!freeIn(view(env, m.s, late)).some((x) => x.id === quietAt.e.id), "早く食べた1軒が、元の時刻にもう一度開いた");
+  need(freeIn(view(env, r.s, late)).some((x) => x.id === quietAt.e.id), "食べなかった1軒が、元の時刻に開かない");
+  /* 次に呼ぶと、その次の1軒 */
+  const c3 = ctx({now: c2.now + 2 * MIN});
+  const r3 = call(m.s, c3);
+  need(r3.ok && r3.s.buffs.nanitabeyo.early.id === quietAt.next.id, `続けて呼ぶと、次の1軒が来ない（${r3.why}）`);
+  /* 開いている通りでは効かない */
+  const open = ctx({now: quietAt.e.openAt + 1000});
+  const busy = call(s, open);
+  need(!busy.ok && busy.why === "not-now", `開いている通りで呼べた（${busy.why}）`);
+  return true;
+});
+
+add("GM-17 珍しい店は、珍しい料理が並ぶ習熟度より上の人を、1つ上がるごとに K-37 の秒だけ長く待つ。ほかの店と、開く時刻は変わらない（V-C04-4）", (env) => {
+  const G = env.K["K-37"];
+  const top = env.K["K-51"].cap;
+  const at = (lv) => {
+    const s = quiet(env);
+    s.xp = {...s.xp, gourmet: xpFor(env.K, lv)};
+    return env.go.STREETS4.flatMap((st) => env.go.shopsOf4(s, ISL, EATS, st, T0, T0 + 2 * DAY));
+  };
+  const base = at(1);
+  let grew = 0;
+  for (let lv = 2; lv <= top; lv++) {
+    const want = Math.min(G.stayMaxSec, Math.max(0, lv - G.unlockLv.rare) * G.stayPerLevelSec) * 1000;
+    for (const e of at(lv)) {
+      const b = base.find((x) => x.id === e.id);
+      if (!b) continue;
+      const rare = env.go.RARITY4[e.dish] === "rare";
+      need(e.openAt === b.openAt && e.closeAt - b.closeAt === (rare ? want : 0), `Lv${lv} ${e.dish}: 待つ長さが K-37 と違う`);
+      if (rare && want) grew += 1;
+    }
   }
-  const rate = n4.shop / (n4.shop + n4.cart);
-  need(rate > 0.7 && rate < 0.8, `店に開く割合が ${rate.toFixed(2)}（4回に3回のはず）`);
-  /* 入った所は1回のあいだ変わらず、画面が見せていた所からも入れる。違う通りの所・知らない字は、口が決めた所に直す */
+  need(grew > 20, "見本の前提: 珍しい店が出ない");
+  return true;
+});
+
+add("GM-18 前の画面が送る形（席の番号・料理）も受ける。返す席には、いまその人が入れる店だけを当て、残りは準備中（時刻は言わない）。料理の店が閉まっていれば、閉まったとだけ返してスタミナを使わない（V-F01-6・決定の記録 0136）", (env) => {
+  const c = ctx();
   const s = quiet(env, c);
   const w = firstFree(view(env, s, c));
-  const seat = view(env, s, c).streets.find((x) => x.id === w.street).seats[w.seat];
-  const cart = go.CARTS4.find((k) => k.street === w.street);
-  const far = go.CARTS4.find((k) => k.street !== w.street);
-  for (const [at, want] of [[undefined, seat.at], [`cart:${cart.id}`, `cart:${cart.id}`], [`cart:${far.id}`, seat.at], ["shop:nowhere", seat.at]]) {
-    const e = act(env, s, enterBody(w, {dish: w.dish.id, ...(at ? {at} : {})}), c);
-    need(e.ok && view(env, e.s, c).play.at === want, `${at ?? "（無し）"} から入ると、入った所が ${e.ok ? view(env, e.s, c).play.at : e.why}（${want} のはず）`);
+  const seats = (doc, cc) => view(env, doc, cc).streets.map((x) => ({id: x.id, on: x.seats.filter((y) => y.free), all: x.seats}));
+  for (let i = 0; i < 60; i++) {
+    const cc = ctx({now: T0 + i * 7 * MIN});
+    const g = view(env, s, cc);
+    for (const st of seats(s, cc)) {
+      const mine = freeIn(g).filter((x) => x.street === st.id);
+      need(st.all.length === 2 && same(st.on.map((y) => [y.dish.id, y.at]), mine.map((x) => [x.dish.id, x.at])), "前の形の席が、いま入れる店と違う");
+      need(st.all.every((y) => y.backAt === null), "準備中の席に、時刻を出した");
+    }
   }
-  /* 前の版で始めた1回は所を持たない。その料理の店の席にもどれる */
-  const old = act(env, s, enterBody(w, {dish: w.dish.id}), c).s;
-  delete old.play.gourmet.plan.at;
-  need(view(env, old, c).play.at === `shop:${go.SHOP_OF4[w.dish.id]}`, "前の版で始めた1回の店が分からない");
+  const bare = withOwn(env, s, []);
+  need(seats(bare, c).every((x) => !x.on.length), "レシピの無い店が、前の画面で入れる席に見える");
+  const old = {type: "gourmet.enter", street: w.street, seat: 0};
+  const a = act(env, s, {...old, dish: w.dish.id, at: w.at}, c);
+  const b = act(env, s, {...old, seat: 1, dish: w.dish.id}, c);
+  const d = act(env, s, old, c);
+  need([a, b, d].every((r) => r.ok && planIn(r.s).dish === w.dish.id && planIn(r.s).at === w.at), `前の形で入れない（${a.why}・${b.why}・${d.why}）`);
+  const other = env.go.castOf4(env.go.STREETS4.find((x) => x.id === w.street)).find((x) => x.id !== w.dish.id).id;
+  const cost = (r) => env.st.staminaNow(r.s, c.now) === env.st.staminaNow(s, c.now);
+  for (const r of [act(env, s, {...old, dish: other}, c), act(env, bare, {...old, dish: w.dish.id}, c), act(env, s, {...old, seat: 1}, c)]) {
+    need(!r.ok && r.why === "gone" && !r.write && cost(r), `閉まっている店に、前の形で入れた・使った（${r.why}）`);
+  }
+  /* 前の版の書類: 食べかけの1回（所・出現の番号なし）・席の欄・料理の名指しの依頼が残り、続きから終えられる */
+  const was = act(env, s, {...old, dish: w.dish.id}, c).s;
+  const p = was.play.gourmet;
+  p.plan = {dish: p.plan.dish, street: p.plan.street, seat: 1, lv: p.plan.lv, qs: p.plan.qs};
+  p.paid = {street: w.street, seat: 1, stamina: 1};
+  was.local[ISL] = {points: {}, seats: {[w.street]: [T0 - MIN, 0]}, seatDish: {[w.street]: ["", w.dish.id]}, shots: {}};
+  was.daily = {day: env.day.day4(T0), at: T0, tasks: [task4("dine", `o:${w.dish.id}`)]};
+  const c1 = ctx({now: T0 + 40 * MIN});
+  const read = me(env, was, c1);
+  need(view(env, read, c1).play?.at === `shop:${env.go.SHOP_OF4[w.dish.id]}` && same(read.local[ISL].seats, was.local[ISL].seats), "前の版の書類を読むと、食べかけ・席の欄が消えた");
+  const f = act(env, answerAll(env, read, c1), {type: "gourmet.finish"}, c1);
+  need(f.ok && f.s.daily.tasks[0].done !== null, `前の版で始めた1回を終えられない・依頼が進まない（${f.why}）`);
   return true;
 });
 
-add("GM-16 頼まれている料理（want）は、まだ食べていない料理の次に、空いた席へ先に出る（V-C04-3・デイリーの食べ歩き）", (env) => {
-  const {go} = env;
-  const s = quiet(env, ctx());
-  const street = go.STREETS4[1];
-  const own = go.ownedDishes4(s);
-  const pool = go.poolOf(street, 10, undefined, undefined, own).map((x) => x.d.id);
-  need(pool.length > 3, "見本の前提: 通りの料理が少ない");
-  for (const id of pool)
-    for (let i = 0; i < 6; i++) {
-      const out = go.streetDishes(ISL, `w${i}`, street, [0, 0], 10, T0 + i * MIN, own, new Set(), [], new Set([id]));
-      need(out.some((d) => d?.id === id), `頼まれている ${id} が、席に出ない（${out.map((d) => d?.id).join("・")}）`);
-    }
+add("GM-19 画面に返すのは、匂わせてよい先（K-15 の近いうち）までの店だけで、時刻表の種はどこにも出ない。口を通して1周できる: 気配 → のぞく → レシピを開く → 看板に色 → 次に会って入る（V-C04-3・V-C04-13・V-C04-15）", async (env) => {
+  const K = env.K["K-15"];
+  const s = quiet(env);
+  for (let i = 0; i < 80; i++) {
+    const now = T0 + i * 11 * MIN;
+    for (const x of view(env, s, ctx({now})).shops) need(x.litAt - now <= K.soonMin * MIN + 1, `${x.id}: ${((x.litAt - now) / MIN).toFixed(1)}分も先の店を返した`);
+  }
+  const f = seedDb(env, [UID.t]);
+  const doc = () => f.docs.get(TR(UID.t)).v;
+  const {call, clock} = v4Caller(env, f);
+  const start = withOwn(env, doc(), []);
+  f.docs.set(TR(UID.t), {v: start, ver: 0});
+  const get = async () => (await call("GET", "/game/v4/me", "Bearer t")).body;
+  const post = async (body) => (await call("POST", "/game/v4/act", "Bearer t", {...body, op: newOp()})).body;
+  const texts = [];
+  let g = await get();
+  const w = g.me.gourmet.shops.find((x) => x.openAt <= clock.t && clock.t < x.closeAt);
+  need(w && w.face === "new", "口から、開いている店が見えない");
+  const no = await post({type: "gourmet.enter", street: w.street, eat: w.id});
+  need(!no.ok && no.why === "no-recipe", `レシピの無い店に、口から入れた（${no.why}）`);
+  const p = await post({type: "gourmet.peek", street: w.street, eat: w.id});
+  need(p.ok && p.got.peeked.first, `口からのぞけない（${p.why}）`);
+  texts.push(JSON.stringify([g, no, p]));
+  const id = p.got.peeked.dish.id;
+  f.docs.set(TR(UID.t), {v: withOwn(env, doc(), [id]), ver: 0});
+  g = await get();
+  need(g.me.gourmet.streets.flatMap((x) => x.signs).some((x) => x.dish?.id === id && x.face === "own"), "レシピを開いても、看板に色がつかない");
+  const n = nextEat(env.go, doc(), W1, clock.t + 20 * MIN);
+  clock.t = n.now + 1000;
+  const e = await post(n.body);
+  need(e.ok && e.got.entered && n.dish === id, `次に会った店に入れない（${e.why}）`);
+  texts.push(JSON.stringify([g, e]));
+  need(!texts.join("").includes(EATS) && !/"eats"/.test(texts.join("")), "時刻表の種が、口の返事に出た");
+  need(f.docs.get(ISLAND_DOC).v.eats === EATS, "島の書類の種が変わった");
+  need(f.stats.writes.every((x) => x.startsWith("gameTrial/")), "美食家が、試しの入れ物の外に書いた");
+  return true;
+});
+
+add("GM-20 時刻表の種が島の書類に無ければ、口が1度だけ作って書き、次からは同じ種を読む（ほかの人が開いても変わらない）", async (env) => {
+  const f = seedDb(env, [UID.t, UID.owner]);
+  f.docs.set(ISLAND_DOC, {v: {island: ISL, v: 4, rolledAt: T0}, ver: 0});
+  const {call} = v4Caller(env, f);
+  await call("GET", "/game/v4/me", "Bearer t");
+  const seed = f.docs.get(ISLAND_DOC).v.eats;
+  need(env.tt.eatSeedOk4(seed), `種が書かれない（形が違う）`);
+  const {call: again, clock} = v4Caller(env, f);
+  clock.t = T0 + H;
+  const r = await again("GET", "/game/v4/me", "Bearer owner");
+  need(f.docs.get(ISLAND_DOC).v.eats === seed, "種が書き換わった");
+  need(r.status === 200 && !JSON.stringify(r.body).includes(seed), "口の返事に種が出た");
   return true;
 });
 
@@ -1100,12 +1217,15 @@ add("QZ-7 問題の在庫が K-36 の下限に届かない料理は、店に出�
   const {go, qg} = env;
   const min = K["K-36"].minStock;
   for (const d of qg.QUIZ_DISHES4) need(go.servable(d.id), `${d.id}: 在庫が下限に届いているのに出さない`);
-  /* 在庫を下限の1つ下まで減らした料理は、どの席にも出ない（下限ちょうどなら出る） */
+  /* 在庫を下限の1つ下まで減らした料理は、店にも看板にも出ない（下限ちょうどなら出る）。空いた1枚を、ほかの料理で埋めない */
   const st = go.STREETS4[0];
-  const lv = K["K-51"].cap;
-  const target = go.poolOf(st, lv)[0].d.id;
+  const target = go.castOf4(st)[0].id;
   const all = qg.QUIZ_STOCK4;
   const saved = all.slice();
+  const s = quiet(env);
+  const list = () => env.go.shopsOf4(s, ISL, EATS, st, T0, T0 + 3 * DAY);
+  const signs = () => view(env, s).streets[0].signs.map((x) => x.dish?.id);
+  const before = list();
   try {
     const mine = all.filter((q) => q.dish === target);
     const keep = (n) => {
@@ -1113,16 +1233,10 @@ add("QZ-7 問題の在庫が K-36 の下限に届かない料理は、店に出�
       all.push(...saved.filter((q) => q.dish !== target), ...mine.slice(0, n));
     };
     keep(min);
-    need(go.poolOf(st, lv).some((p) => p.d.id === target), "下限ちょうどの料理を出さない");
+    need(same(list(), before) && before.some((e) => e.dish === target) && signs().includes(target), "下限ちょうどの料理を出さない");
     keep(min - 1);
-    need(!go.servable(target) && !go.poolOf(st, lv).some((p) => p.d.id === target), "下限に届かない料理を出会いに入れた");
-    for (let i = 0; i < 400; i++) {
-      need(go.seatDish(ISL, ME, st, i % 2, T0 + i * 7919, lv)?.id !== target, "下限に届かない料理が席に出た");
-    }
-    const s = quiet(env);
-    s.xp = {...s.xp, gourmet: xpFor(K, lv)};
-    const g = view(env, s);
-    need(g.streets.every((x) => x.seats.every((y) => y.dish?.id !== target)), "下限に届かない料理が画面の席に出た");
+    need(!go.servable(target) && !signs().includes(target), "下限に届かない料理の看板が出ている");
+    need(same(list(), before.filter((e) => e.dish !== target)), "下限に届かない料理が店に出た・ほかの料理で埋めた");
   } finally {
     all.length = 0;
     all.push(...saved);
@@ -1212,6 +1326,7 @@ add("QZ-9 答えはサーバーが判定し、正しい項目は画面に先に�
 
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href);
 const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
+const EATSIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/eats.mjs")).href);
 const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
 const SIM_KS = ["K-12", "K-15", "K-34", "K-35", "K-36", "K-37", "K-38", "K-44", "K-51", "K-52", "K-53", "K-55"];
 
@@ -1259,84 +1374,68 @@ add("SIM-1 星・経験値・編集の処理時間の式は試算と同じ: 試�
   return true;
 });
 
-add("SIM-2 出会いの式は試算と同じ: 試算の dishPool と、通り・習熟度ごとに出会える料理と重みが一致し、重みで引く決まりも同じ", (env) => {
+add("SIM-2 店の出現の式は試算と同じ: 試算の layRound と、同じ乱数の並びで、どの通り・どのひと回りも、同じ料理が同じ所に同じ秒に出る。通りの顔ぶれ・屋台・店も試算の表と同じ（K-15・K-37）", (env) => {
+  const {go, tt} = env;
   const k = KSRC.cloneK();
-  const K = env.K;
-  const {go} = env;
-  for (let s = 0; s < CONTENT.STREETS.length; s++) {
-    for (let lv = 1; lv <= K["K-51"].cap; lv++) {
-      const sim = SIM.dishPool(k, s, lv);
-      const impl = CONTENT.STREETS[s].dishes.map((d) => ({d, w: go.weightOf(d.rarity, lv)})).filter((p) => p.w > 0);
-      need(same(impl.map((p) => p.d.id), sim.map((p) => p.d.id)), `通り${s + 1} Lv${lv}: 出会える料理が試算と違う`);
-      impl.forEach((p, i) => need(Math.abs(p.w - sim[i].w) < 1e-9, `${p.d.id} Lv${lv}: 重みが試算と違う`));
-      /* 重みで引く: 0 以上 1 未満の x に重みの合計を掛け、頭から引いていく（試算の pick） */
-      const ws = sim.map((p) => p.w);
-      const tot = ws.reduce((a, b) => a + b, 0);
-      for (let j = 0; j < 500; j++) {
-        const xx = j / 500;
-        let y = xx * tot;
-        let want = ws.length - 1;
-        for (let i = 0; i < ws.length; i++) {
-          if (y < ws[i]) {
-            want = i;
-            break;
-          }
-          y -= ws[i];
-        }
-        need(go.pickIndex(ws, xx) === want, `通り${s + 1} Lv${lv} x=${xx}: 引く料理が試算と違う`);
-      }
+  need(same(CONTENT.STREETS.map((x) => x.id), go.STREETS4.map((x) => x.id)), "試算の通りが違う");
+  let n = 0;
+  for (const st of go.STREETS4) {
+    const sim = CONTENT.STREETS.find((x) => x.id === st.id);
+    const lane = {id: st.id, dishes: go.castOf4(st).map((d) => ({id: d.id, rarity: go.RARITY4[d.id], shop: go.SHOP_OF4[d.id]})),
+      carts: go.CARTS4.filter((c) => c.street === st.id)};
+    need(same(sim.dishes.map((d) => [d.id, d.rarity, d.shop]), lane.dishes.map((d) => [d.id, d.rarity, d.shop])), `${st.id}: 顔ぶれが試算と違う`);
+    need(same(sim.carts.map((c) => [c.id, !!c.back]), lane.carts.map((c) => [c.id, !!c.back])), `${st.id}: 屋台が試算と違う`);
+    for (let b = -3; b < 60; b++) {
+      const mine = tt.layRound4(SIM.rng(b * 31 + 5), b, lane);
+      const their = EATSIM.layRound(SIM.rng(b * 31 + 5), b, sim, k["K-15"].value, k["K-37"].value);
+      need(same(mine, their), `${st.id} ${b}: ひと回りの店が試算と違う`);
+      n += mine.length;
     }
   }
+  need(n > 1500, "見本の前提が崩れた");
   return true;
 });
 
-add("SIM-3 空席とスタミナの式は試算と同じ: 試算の席（K-15 の数を、使ってから recoverMin のあとに戻す）と stamina() で、乱数の並び400手の入れる・入れないと残りが一致する", (env) => {
+add("SIM-3 入店とスタミナの式は試算と同じ: 試算の stamina() と、時刻表の店（1つの出現に1度だけ）で、乱数の並び400手の入れる・入れないと残りが一致する", (env) => {
   const k = KSRC.cloneK();
-  const K = env.K;
-  const f15 = k["K-15"].value;
   const cost = k["K-12"].value.dine;
-  /* 試算の状態（`sim.mjs` の initState の seats と doDine の使い方） */
-  const sim = {k, sta: k["K-11"].value, staT: 0, t: 0, seats: new Array(f15.streets * f15.seatsPerStreet).fill(0)};
+  const sim = {k, sta: k["K-11"].value, staT: 0, t: 0};
+  const eaten = new Set();
   let s = quiet(env);
   const R = SIM.rng(31);
   let entered = 0;
-  let refused = 0;
+  let tired = 0;
+  let shut = 0;
   for (let i = 0; i < 400; i++) {
     sim.t += Math.floor(R() * 300);
     const now = T0 + sim.t * 1000;
     const c = ctx({now});
     const g = view(env, s, c);
-    const free = sim.seats.findIndex((x) => x <= sim.t);
-    const canSim = SIM.stamina(sim) >= cost && free >= 0;
+    /* 開いていて、まだその出現で食べていない店（時刻表の答えを直に読む） */
+    const open = env.go.STREETS4.flatMap((st) => env.tt.eats4(EATS, ISL, st, now, now + 1))
+      .filter((e) => !eaten.has(e.id));
+    const rich = SIM.stamina(sim) >= cost;
+    need(g.canPay === rich, `${i} 手目: 払えるかが試算と違う`);
     const w = firstFree(g);
-    const idx = w ? g.streets.findIndex((x) => x.id === w.street) * f15.seatsPerStreet + w.seat : -1;
-    need(idx === free, `${i} 手目: 空いている1つ目の席が試算と違う（実装 ${idx} / 試算 ${free}）`);
-    need(g.canPay === SIM.stamina(sim) >= cost, `${i} 手目: 払えるかが試算と違う`);
+    need(same(freeIn(g).filter((x) => x.rarity !== "rare").map((x) => x.id), open.filter((e) => env.go.RARITY4[e.dish] !== "rare").map((e) => e.id)), `${i} 手目: 入れる店が時刻表と違う`);
+    if (!w) shut += 1;
     if (w) {
       const r = act(env, s, enterBody(w), c);
-      need(r.ok === canSim, `${i} 手目: 入れるかが試算と違う（実装 ${r.ok}・${r.why} / 試算 ${canSim}）`);
+      need(r.ok === rich, `${i} 手目: 入れるかが試算と違う（実装 ${r.ok}・${r.why} / 試算 ${rich}）`);
       if (r.ok) {
+        eaten.add(w.id);
         s = act(env, answerAll(env, r.s, c, "none"), {type: "gourmet.finish"}, c).s;
         entered += 1;
+        sim.sta = SIM.stamina(sim) - cost;
+        sim.staT = sim.t;
       } else {
-        refused += 1;
+        tired += 1;
       }
-    }
-    if (canSim) {
-      sim.seats[free] = sim.t + f15.recoverMin * 60;
-      sim.sta = SIM.stamina(sim) - cost;
-      sim.staT = sim.t;
     }
     need(env.st.staminaNow(s, now) === Math.floor(SIM.stamina(sim) + 1e-9),
       `${i} 手目: 残りのスタミナが試算と違う（実装 ${env.st.staminaNow(s, now)} / 試算 ${SIM.stamina(sim)}）`);
-    /* 席ごとの戻る時刻（秒。空いていれば 0）が試算と同じ */
-    const after = view(env, s, c);
-    const backs = after.streets.flatMap((x) => x.seats.map((y) => (y.free ? 0 : (y.backAt - T0) / 1000)));
-    const simBacks = sim.seats.map((x) => (x > sim.t ? x : 0));
-    need(same(backs, simBacks), `${i} 手目: 席の戻る時刻が試算と違う（実装 [${backs}] / 試算 [${simBacks}]）`);
   }
-  need(entered > 20 && refused > 5, `見本の前提が崩れた（入れた ${entered}・断った ${refused}）`);
-  need(K["K-12"].dine === cost, "見本の前提が崩れた");
+  need(entered > 20 && tired > 5 && shut > 50, `見本の前提が崩れた（入れた ${entered}・断った ${tired}・静か ${shut}）`);
   return true;
 });
 
@@ -1344,58 +1443,72 @@ add("SIM-3 空席とスタミナの式は試算と同じ: 試算の席（K-15 �
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
-  "gm-street": {why: "ブカレストの料理を、どの飲食店街にも入れない（3つ目の通りから普通の店が消え、始めた人の席が空かない）",
-    patches: B("game/v4/gourmet", "cities: [\"ソフィア\", \"ブカレスト\"]", "cities: [\"ソフィア\"]"),
-    red: ["GM-1", "GM-2", "SIM-3"]},
-  "gm-seatms": {why: "席が戻るまでの時間を K-15 の倍にする",
-    patches: B("game/v4/gourmet", "return (0, cooldown_1.recoverMs)(\"seat\");", "return (0, cooldown_1.recoverMs)(\"seat\") * 2;"),
-    red: ["GM-2", "GM-3", "GM-14", "SIM-3"]},
-  "gm-reroll": {why: "席に出る料理を、決まった種でなく呼ぶたびに変わる数で引く",
-    /* Math.random だと、まれに GM-2 が偶然そろって赤にならない（2026-12-13 に1回）。
-     * 呼ぶたびに進む決まった列なら、毎回同じ赤になる */
-    patches: B("game/v4/gourmet", "const r = (0, seed_1.rng)((0, seed_1.seedOf)(",
-      "const r = (0, seed_1.rng)((globalThis.__gmRe = (Math.imul(globalThis.__gmRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) + 0 * (0, seed_1.seedOf)("),
-    red: ["GM-3", "GM-12", "GM-14"]},
-  "gm-samedish": {why: "同じ通りの席の料理を、先の席に出た料理と重なっても引き直さない",
-    patches: B("game/v4/gourmet", "if (!taken.has(first.id))\n        return first;", "return first;"),
-    red: ["GM-12", "GM-14"]},
-  "gm-fresh": {why: "直す前: 受け取ったばかりの料理を先に出さない（珍しい料理が抽選で出ない）",
-    patches: B("game/v4/gourmet", "const lines = [fresh, want].map((ids) => pool.filter((x) => ids === null || ids === void 0 ? void 0 : ids.has(x.d.id)));", "const lines = [want].map((ids) => pool.filter((x) => ids === null || ids === void 0 ? void 0 : ids.has(x.d.id)));"),
+  "gm-street": {why: "ブカレストの料理を、どの飲食店街にも入れない（3つ目の通りから普通の店が消える）",
+    patches: B("game/v4/streets", "cities: [\"ソフィア\", \"ブカレスト\"]", "cities: [\"ソフィア\"]"),
+    red: ["GM-1", "GM-13", "GM-4", "SIM-2"]},
+  "gm-swap": {why: "レシピを持っていない料理の店を、持っている料理の店に差し替える（オーナーの指摘。野鳥 A を撮れない人の前に、E が代わりに来る）",
+    patches: B("game/v4/gourmet", "const list = (0, timetable_1.eats4)(seed, island, st, from - back, to).map((e) => (Object.assign(Object.assign({}, e), {",
+      "const list = (0, timetable_1.eats4)(seed, island, st, from - back, to).map((e) => (Object.assign(Object.assign(Object.assign({}, e), (() => { const mine = (0, streets_1.castOf4)(st).filter((d) => (0, exports.owns4)(s, d.id)); return (0, exports.owns4)(s, e.dish) || !mine.length ? {} : { dish: mine[0].id }; })()), {"),
+    red: ["GM-14", "GM-2", "GM-6"]},
+  "gm-hide": {why: "レシピを持っていない料理の店を、その人には出さない",
+    patches: B("game/v4/gourmet", ".filter((e) => Number(e.closeAt) > from &&", ".filter((e) => (0, exports.owns4)(s, e.dish) && Number(e.closeAt) > from &&"),
+    red: ["GM-13", "GM-14", "GM-16", "GM-19", "GM-2", "GM-6"]},
+  "gm-seed": {why: "種が読めないとき、決まった並びの時刻表を出す",
+    patches: B("game/v4/timetable", "if (!(0, exports.eatSeedOk4)(seed))\n        return [];", "if (!(0, exports.eatSeedOk4)(seed))\n        seed = \"0\";"),
+    red: ["GM-15", "GM-3"]},
+  "gm-always": {why: "通りにいつも1軒、閉まらない店を置く（常に開いている席が戻る）",
+    patches: B("game/v4/gourmet", "if (first && first.street === st.id)", "list.push({ id: `always:${st.id}`, street: st.id, dish: (0, streets_1.castOf4)(st)[0].id, at: `cart:${st.id}`, openAt: 0, closeAt: null, ate: false });\n    if (first && first.street === st.id)"),
+    red: ["GM-12", "GM-13", "GM-15", "GM-16", "GM-17", "GM-18", "GM-2", "GM-4", "GM-5", "GM-6", "QZ-7", "SIM-3"]},
+  "gm-round": {why: "ひと回りの札を、料理ごとに配らず、希少度の1品目だけで埋める",
+    patches: B("game/v4/timetable", "Array.from({ length: each + ((((i + b) % n) + n) % n < more ? 1 : 0) }, () => d)", "Array.from({ length: each + ((((i + b) % n) + n) % n < more ? 1 : 0) }, () => ds[0])"),
+    red: ["GM-10", "GM-11", "GM-12", "GM-13", "GM-18", "GM-19", "GM-4", "GM-5", "GM-6", "GM-7", "GM-8", "GM-9", "QZ-12", "QZ-2", "QZ-3", "QZ-4", "QZ-5", "QZ-8", "QZ-9", "SIM-2"]},
+  "gm-again": {why: "食べた出現を控えない（同じ1軒に、店じまいまで何度でも入れる）",
+    patches: B("game/v4/gourmet", "if (src)\n            eatUp(s, island, [src], now);", ""),
+    red: ["GM-12", "GM-16", "GM-5", "SIM-3"]},
+  "gm-anystreet": {why: "画面が言う通りと違う通りの店にも入れる（ほかの通りに居るのに、画面の切り替えで入れる）",
+    patches: B("game/v4/gourmet", "const open = openNow4(s, island, seed, street, now, true);", "const open = (0, streets_1.streetsOf4)(island).flatMap((x) => openNow4(s, island, seed, x, now, true));"),
+    red: ["GM-13", "GM-6"]},
+  "gm-norecipe": {why: "レシピを持っていない料理の店にも入れる",
+    patches: B("game/v4/gourmet", "if (!(0, exports.owns4)(s, e.dish))\n            return { why: \"no-recipe\" };", ""),
+    red: ["GM-14", "GM-16", "GM-19", "GM-6"]},
+  "gm-shut": {why: "店じまいした店にも、ずっと入れる",
+    patches: B("game/v4/gourmet", "const holdMs4 = () => ", "const holdMs4 = () => 60 * "),
+    red: ["GM-13", "GM-16", "GM-18", "GM-6"]},
+  "gm-peekpay": {why: "のぞいただけで、店が閉まる",
+    patches: B("game/v4/gourmet", "const first = !(0, exports.met4)(s, d.id);", "const first = !(0, exports.met4)(s, d.id); eatUp(s, island, [e], now);"),
     red: ["GM-13"]},
-  "gm-want": {why: "頼まれている料理を、席に先に出さない",
-    patches: B("game/v4/gourmet", "const lines = [fresh, want].map((ids)", "const lines = [fresh].map((ids)"),
+  "gm-sign": {why: "看板の面を、レシピを持っているかで変えない",
+    patches: B("game/v4/gourmet", "const face = faceOf(s, d.id);", "const face = (0, exports.met4)(s, d.id) ? \"met\" : \"new\";"),
+    red: ["GM-14", "GM-19", "QZ-7"]},
+  "gm-first": {why: "はじめの1軒を、章の手順でなくレシピの有無で開く",
+    patches: B("game/v4/gourmet", "if (!step || (0, level_1.mediaOf4)(s, step.ev) !== \"gourmet\")\n        return null;", ""),
+    red: ["GM-12", "GM-13", "GM-15", "GM-2", "GM-4", "GM-5", "GM-6", "SIM-3"]},
+  "gm-callpick": {why: "なに食べよで、その人が入れる店を選んで早める（どの店が来るかが、レシピで変わる）",
+    patches: B("game/v4/gourmet", "const next = coming[0];", "const next = coming.find((e) => (0, exports.owns4)(s, e.dish) && e.dish !== \"bakery\") || coming.find((e) => (0, exports.owns4)(s, e.dish));"),
     red: ["GM-16"]},
-  "gm-place": {why: "はじめて食べる料理も、店でなく屋台に出ることがある",
-    patches: B("game/v4/gourmet", "const atShop = free && (!a.eaten(o.dish) || ", "const atShop = free && ("),
-    red: ["GM-15"]},
-  "gm-anyat": {why: "画面の送った「入った所」を、確かめずに受ける",
-    patches: B("game/v4/gourmet", "req.at && placeFits4(req.at, street, d.id)", "req.at"),
-    red: ["GM-15"]},
-  "gm-hold": {why: "直す前: 席に出た料理を覚えず、空いた席だけを相手に毎回引き直す（片方に入ると、もう片方の店が替わる）",
-    patches: B("game/v4/gourmet", "const raw = (_a = l === null || l === void 0 ? void 0 : l.seatDish) === null || _a === void 0 ? void 0 : _a[street];",
-      "const raw = undefined;"),
-    red: ["GM-14"]},
-  "gm-unlock": {why: "習熟度で開く希少度（K-37 の unlockLv）を見ない",
-    patches: B("game/v4/gourmet", "if (lv < g.unlockLv[rarity])\n        return 0;", ""),
-    red: ["GM-4", "GM-7", "SIM-2"]},
+  "gm-stay": {why: "珍しい店が、習熟度の高い人を長く待たない",
+    patches: B("game/v4/gourmet", "if (rarity !== \"rare\")\n        return 0;", "return 0;"),
+    red: ["GM-17"]},
+  "gm-old": {why: "前の画面の形（料理・席の番号）で入る頼みを受けない",
+    patches: B("game/v4/gourmet", "const mine = open.filter((e) => (0, exports.owns4)(s, e.dish));", "const mine = [];"),
+    red: ["GM-18"]},
+  "gm-ahead": {why: "匂わせる範囲より先の店まで返す（いつ・どこに出るかを、先に全部読める）",
+    patches: B("game/v4/gourmet", "const ahead = (0, exports.aheadMs4)() + k_gen_1.K[\"K-15\"].litSec * SEC;\n    const streets", "const ahead = 3 * 3600 * SEC;\n    const streets"),
+    red: ["GM-19"]},
+  "gm-reseed": {why: "時刻表の種を、読むたびに作り直す",
+    patches: B("game/v4/serve", "(0, timetable_1.eatSeedOk4)(raw.eats) ? raw.eats : undefined", "false ? raw.eats : undefined"),
+    red: ["GM-19", "GM-20"]},
   "gm-fee": {why: "入店でコインを取る",
-    patches: B("game/v4/gourmet", "const l = (0, bag_1.localOf)(s, island);", "s.coins -= 10; const l = (0, bag_1.localOf)(s, island);"),
+    patches: B("game/v4/gourmet", "const easy = (0, exports.firstMeal4)(s);", "s.coins -= 10; const easy = (0, exports.firstMeal4)(s);"),
     red: ["GM-5"]},
-  "gm-noseat": {why: "空いていない席にも入れる",
-    /* 入る側の席の確かめと、席の料理を引く側の「空いた席だけ引く」の両方を外す（どちらか一方でも入れない） */
-    patches: {"game/v4/gourmet": [
-      ["if ((0, cooldown_1.slotWait)(times[req.seat], seatMs(), now) > 0)\n            return { why: \"seat\" };", ""],
-      [".filter((o) => (0, cooldown_1.slotWait)(o.t, ms, now) <= 0)", ""],
-    ]},
-    red: ["GM-5", "GM-10"]},
   "gm-redraw": {why: "続きから戻ると、1回を作り直す（出題を引き直す）",
     patches: B("game/v4/gourmet", "return (0, stamina_1.beginPaid)(s, \"gourmet\", \"dine\", now, () => {",
       "(0, play_1.endPlay)(s, \"gourmet\"); return (0, stamina_1.beginPaid)(s, \"gourmet\", \"dine\", now, () => {"),
-    red: ["GM-6"]},
+    red: ["GM-12"]},
   "gm-paytwice": {why: "続きから戻るたびにスタミナを払う",
     patches: B("game/v4/stamina", "return (0, play_1.beginPlay)(s, slot, now, () => {",
       "if (s.play && s.play[slot]) payStamina(s, act, now); return (0, play_1.beginPlay)(s, slot, now, () => {"),
-    red: ["GM-6"]},
+    red: ["GM-12"]},
   "gm-best": {why: "図鑑の最高品質を、いまの星で上書きする",
     /* 図鑑と最高品質の入口は book.ts の1本（段10。#1771） */
     patches: B("game/v4/book", "if (star > was)", "if (star !== was)"),
@@ -1414,8 +1527,8 @@ const breaks = {
     patches: B("game/v4/parts/gourmet", "inPlay: true,", ""),
     red: ["GM-11"]},
   "gm-twice": {why: "終えたあとも1回を外さない（報酬を二度取れる）",
-    patches: B("game/v4/gourmet", "(0, play_1.endPlay)(s, \"gourmet\");\n    const item", "const item"),
-    red: ["GM-2", "GM-5", "GM-6", "GM-7", "GM-9", "GM-10", "GM-14", "QZ-5", "QZ-12", "SIM-3"]},
+    patches: B("game/v4/gourmet", "(0, play_1.endPlay)(s, \"gourmet\");", ""),
+    red: ["GM-5", "GM-7", "GM-9", "GM-10", "GM-12", "QZ-5", "QZ-12", "SIM-3"]},
   "qz-copy": {why: "サーバーの在庫の料理の名前を、島の画面と違えて写す",
     patches: B("game/v4/quiz.gen", "\"name\": \"ほうれん草のパイ（ビュレク）\",", "\"name\": \"ほうれん草のパイ\","),
     red: ["QZ-0"]},
@@ -1448,10 +1561,10 @@ const breaks = {
     patches: B("game/v4/gourmet", "const streamFirst = (qs) => [...qs.filter(exports.fromStream4), ...qs.filter((q) => !(0, exports.fromStream4)(q))];", "const streamFirst = (qs) => qs;"),
     red: ["QZ-5"]},
   "qz-audit": {why: "根拠の無い問いも出す",
-    patches: B("game/v4/gourmet", "return q.src.length > 0 && q.src.every((x) => !!x.file && !!x.sec) &&", "return true &&"),
+    patches: B("game/v4/streets", "return q.src.length > 0 && q.src.every((x) => !!x.file && !!x.sec) &&", "return true &&"),
     red: ["QZ-6"]},
   "qz-minstock": {why: "在庫が K-36 の下限に届かない料理も店に出す",
-    patches: B("game/v4/gourmet", "return stockOf4(dish, stock).length >= k_gen_1.K[\"K-36\"].minStock;",
+    patches: B("game/v4/streets", "return stockOf4(dish, stock).length >= k_gen_1.K[\"K-36\"].minStock;",
       "return stockOf4(dish, stock).length >= 1;"),
     red: ["QZ-7", "QZ-8"]},
   "qz-gone": {why: "判定のときに在庫を引き直す（外した問いのある1回を終えられない）",
@@ -1461,8 +1574,8 @@ const breaks = {
   "qz-leak": {why: "いまの問いの選択肢を、正しい項目の印つきで返す",
     patches: B("game/v4/gourmet", "opts: q.opts.map((o) => o.t),", "opts: q.opts,"),
     red: ["QZ-9"]},
-  "sim-rare": {why: "珍しい店の重みを、レベルで上げない",
-    patches: B("game/v4/gourmet", "(rarity === \"rare\" ? 1 + g.rarePerLevel * (lv - g.unlockLv.rare) : 1)", "1"),
+  "sim-lay": {why: "店の間の空けかたを、試算と違える",
+    patches: B("game/v4/timetable", "if (x.at === at)", "if (false)"),
     red: ["GM-4", "SIM-2"]},
   "sim-cost": {why: "入店で使うスタミナを K-12 と違えて画面に出し、払えるかも違えて読む",
     patches: B("game/v4/gourmet", "canPay: (0, stamina_1.canPay)(s, \"dine\", now),", "canPay: true,"),

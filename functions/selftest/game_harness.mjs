@@ -437,6 +437,32 @@ export function ownAll(s, at = 1) {
   return s;
 }
 
+/* ================================================================ 店の時刻表 */
+
+/** 見本の、店の時刻表の種（`World4.eats`。本番の種は島の書類に在り、ここには書かない） */
+export const EATS = "5e1f7e575e1f7e575e1f7e575e1f7e57";
+
+/**
+ * **その人が次に入れる店と、その時刻**（店は時刻表で現れるので、食事を回す見本は、時刻をここまで進める）。
+ * 開いたばかりか、`now` のときに開いていて1分より長く残っている店を返す。
+ * @param {object} go `lib/game/v4/gourmet` の exports
+ * @param {object} s 書類（レシピを持っている料理の店だけを探す）
+ * @param {object} world 島の様子（`eats` を持つこと）
+ * @param {number} now いま
+ * @param {Function} want 選ぶ条件（店 → 使うか）
+ * @return {object} `{street, eat, dish, at, now, body}`（`body` は入る操作の本文）
+ */
+export function nextEat(go, s, world, now, want = () => true) {
+  const all = go.streetsOf4(world.island)
+    .flatMap((st) => go.shopsOf4(s, world.island, world.eats, st, now, now + 26 * 3_600_000))
+    .filter((e) => !e.ate && go.owns4(s, e.dish) && want(e) && (e.closeAt === null || e.closeAt - now > 60_000))
+    .sort((a, b) => a.openAt - b.openAt);
+  const e = all[0];
+  if (!e) blind("入れる店が時刻表に無い（見本の島の様子に `eats: EATS` が無い・レシピを持っていない）");
+  return {street: e.street, eat: e.id, dish: e.dish, at: e.at, now: Math.max(now, e.openAt),
+    body: {type: "gourmet.enter", street: e.street, eat: e.id}};
+}
+
 /* ================================================================ 乱数 */
 
 /** 行動の名前 → 見本の対象（`did.ts` の `Did4` の `on`） */
@@ -485,12 +511,16 @@ const SHAKE_FOODS = ["m:olive", "m:potato", "m:carrot", "m:onion", "m:garlic"];
  * 名指しのデイリー1件の書類の形（`shape.ts` の `DailyTask4`）。**見本の依頼は、必ずこれで作る**（`on` と `target` の
  * 分けかたが1か所で変えられる）。
  * @param {string} type 依頼の型
- * @param {string} on 対象の鍵（ペットは `p:<子>:<世話>`）
+ * @param {string} on 対象の鍵（ペットは `p:<子>:<世話>`。食事は通り `s:<飲食店街>` で、書類には `street` と書く）
  * @param {object} over 上書き（番号・量など）
  * @return {object} 1件
  */
 export const task4 = (type, on, over = {}) => ({id: "t0", type,
-  target: type === "gather" ? SHAKE_FOODS.includes(on) ? "shake" : "pick" : null, on, need: 1, n: 0, done: null, op: null, ...over});
+  target: type === "gather" ? SHAKE_FOODS.includes(on) ? "shake" : "pick" : null,
+  ...(on?.startsWith("s:") ? {street: on.slice(2)} : {on}), need: 1, n: 0, done: null, op: null, ...over});
+
+/** 通り → その通りの料理1つ（食事の依頼を進める見本） */
+const STREET_DISH = {s1: "o:sufllaqe", s2: "o:bakery", s3: "o:sarmale", any: "o:bakery"};
 
 /**
  * デイリーの1件を1つ進める行動。
@@ -498,6 +528,7 @@ export const task4 = (type, on, over = {}) => ({id: "t0", type,
  * @return {object} 行動
  */
 export function didFor(t) {
+  if (t.street) return didOf("dine", STREET_DISH[t.street]);
   const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.on) ?? blind(`依頼の対象が読めない: ${t.on}`);
   return {...didOf(DAILY_EV[t.type], on), ...(care ? {care} : {})};
 }

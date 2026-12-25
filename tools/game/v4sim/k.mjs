@@ -57,11 +57,13 @@ const K = {
   },
   "K-07": {
     what: "デイリーの型ごとの量の幅（求める拘束の長さ。採集はその食材が同時に出る場所の数まで、ほかは1）",
-    // 型 → [少ない, 多い]。1件にかかる遊びの時間の上限は maxMin 分
+    // 型 → [少ない, 多い]。1件にかかる遊びの時間の上限は maxMin 分。dineMeets は、食事の依頼を出すときに、その日の残りに
+    // 入れる店があと何回現れることを求めるか（V-G02-5。偶然の出会いなので、1回だけでは会えずに終わる）
     value: {
       types: { gather: [1, 4], trip: [1, 1], cook: [1, 1], dine: [1, 1], photo: [1, 1], edit: [1, 1], pet: [1, 1] },
       maxMin: 10,
       totalMaxMin: 20,
+      dineMeets: 3,
     },
     how: P,
     range: "型ごとに 1〜8 回。1件 10分以内・合計 20分以内",
@@ -123,13 +125,19 @@ const K = {
     bal: ["BAL-28", "BAL-27"],
   },
   "K-15": {
-    what: "美食家の、飲食店街ごとの空席の数と戻る時間",
-    value: { streets: 3, seatsPerStreet: 2, recoverMin: 10 },
+    what: "美食家の店の、通りごとの出現の時刻表（枠・ずれ・開く長さ・火入れ・残り香・戸を押さえる長さ・同時の数）",
+    // slotMin 1つの枠の分（1枠に1軒）・lateRate 枠の頭からのずれ（枠の何倍まで）・phaseMin 通りごとの始まりのずれ・openMin 開いている分
+    // soonMin 「近いうち」と匂わせる範囲（分。口が返す時刻表も、火入れよりこの分だけ先まで）
+    // litSec 火入れ・scentSec 残り香・holdSec 戸を押さえる秒（口は graceSec を足して受ける）・maxOpen 同時に開く数・gapSec 同じ所に続けて出すときの間・shopRate 店で出る割合（残りは屋台）
+    value: {
+      slotMin: { s1: 7, s2: 11, s3: 11 }, lateRate: { s1: 0.6, s2: 1.5, s3: 1.5 }, phaseMin: { s1: 0, s2: 3, s3: 6 },
+      openMin: [3, 5], soonMin: 5, litSec: 90, scentSec: 45, holdSec: 60, graceSec: 15, maxOpen: 2, gapSec: 135, shopRate: 0.75,
+    },
     how: P,
-    range: "1街 2席・戻る 9〜11分（街の数は章の地区で決まる。試算は3街）。もとの 2〜3席・8〜15分のうち、3席か8分で BAL-16、12分以上で BAL-03 が落ちた",
-    edges: [{ recoverMin: 9 }, { recoverMin: 11 }],
-    basis: "調査 H2（確認済み: 鳥は場所ごとに決まって出る。飛び去った鳥が戻る時間は確認できなかった）。席を使い切ったあとの待ちが5分以内（オーナーの目安「5分くらいなら待てる」を撮影と同じ物差しで当てた。BAL-03）",
-    bal: ["BAL-03", "BAL-16"],
+    range: "枠 ティラナの通り 6〜8分・ほかの2つ 10〜12分",
+    edges: [{ slotMin: { s1: 6, s2: 10, s3: 10 } }, { slotMin: { s1: 8, s2: 12, s3: 12 } }],
+    basis: "調査 H2（確認済み: 鳥は場所ごとに決まって出る。飛び去った鳥が次に出るまでの時間と、同時に出る数は確認できなかった）・オーナー 2026-12-25（「偶発的に出現してきて」「現れたらすぐ消える。また入れ替わりがある」）。席と、使った席が戻る時間をやめた（決定の記録 0136）。どの通りにも静かな間がある（BAL-46）・どの時間帯も軒数が同じ（BAL-49）・レシピ1つの人が5分くらいで入れる店に会う（BAL-03）",
+    bal: ["BAL-03", "BAL-16", "BAL-46", "BAL-47", "BAL-49"],
   },
   "K-16": {
     what: "撮影の機会の数と、1つが戻る時間",
@@ -269,10 +277,15 @@ const K = {
   },
   "K-37": {
     what: "店と料理の出会いやすさ（出現率）と、レベルでの広がり",
-    value: { weights: { common: 6, uncommon: 3, rare: 1 }, unlockLv: { common: 1, uncommon: 2, rare: 4 }, rarePerLevel: 0.25 },
+    // cards 通りごとの、ひと回りの枚数（希少度ごと。同じ希少度の料理で等しく分け、余りはひと回りごとに順に渡す）・unlockLv レシピ屋に並ぶ習熟度
+    // stayPerLevelSec 珍しい店が、その人を長く待つ秒（unlockLv.rare から1つ上がるごと）・stayMaxSec その上限
+    value: {
+      cards: { s1: { common: 6, uncommon: 3, rare: 1 }, s2: { common: 4, uncommon: 3, rare: 1 }, s3: { common: 4, uncommon: 3, rare: 1 } },
+      unlockLv: { common: 1, uncommon: 2, rare: 4 }, stayPerLevelSec: 30, stayMaxSec: 180,
+    },
     how: T,
-    basis: "調査 H2（確認済み: 出る場所が決まり、希少さは条件と必要レベルで付く）。天候と時刻に依存させない（V-C04-10）",
-    bal: ["BAL-24", "BAL-26"],
+    basis: "調査 H2（確認済み: 出る場所が決まり、希少さは条件と必要レベルで付く）。天候と時刻に依存させない（V-C04-10）。何が出るかを、遊ぶ人のレベルと持ち物で変えない（V-C04-3。決定の記録 0136）。どの料理も、ひと回りに1度は出る（BAL-24）",
+    bal: ["BAL-24", "BAL-26", "BAL-48"],
   },
   "K-38": {
     what: "美食家の経験値",
