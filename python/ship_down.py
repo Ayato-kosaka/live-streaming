@@ -83,29 +83,10 @@ event で見ると毎晩の配りが全部「手押し」に見えて、**一生
 **何を直すか**は step の名前から言う（書き出し／数え／ルール／索引／
 出したあとの見張り）。出たかどうかとは別の軸なので、両方書く。
 
-## メンションは「もう出ている」ときだけ
+## オーナーは呼ばない
 
-別の担当（`claude/ticket-keep`）が「**あやとにしかできないこと待ちのものだけ
-メンションする**」という線引きを作っている。配りの赤は本来こちらで直せるので、
-その線引きなら呼ばない側。
-
-**ただし 2026-09-19 でこの案件は終わる。** そのあとは、押し直せる手が
-あやとしか居ない。それでも全部呼ぶと、通知が積まれて読まれなくなる
-（狼少年にしたら、いちばん要る日に効かない）。だから分ける:
-
-- **出る前に止まった赤**は呼ばない。島はひとつ前のまま無事に出ていて、
-  **次の配りが通れば、この issue はひとりでに閉じる。** 1晩待てる
-- **もう出ているのに赤い**ときだけ呼ぶ。視聴者さんが見ている面が壊れている
-  かもしれず、**下ろす／配り直すの判断が要る。** 1晩待てない
-
-待ちの札（`待ち-あやと` / `待ち-システム`）も同じ分け方で、**走るたびに
-入れ替える。** 同じ1本が行き来するので、置いたままだと毎週の棚卸し
-（`python/ticket_stock.py`）が**逆の数**を出す。
-
-**本文を書き換えても、通知は1通も飛ばない**（飛ぶのは開いたときとコメントだけ）。
-出ていない赤で開いた issue が「もう出ている」へ変わったときは、
-**コメントを1本置いて鳴らす。** 鳴らす／鳴らさないの決めは
-`python/ticket_labels.py` の `should_ping` 1か所。
+下ろす・配り直すを決めるのは運営で、もう出てしまった赤でも同じ（決定の記録 0127・0142）。
+札はいつも `待ち-システム` で、セッションの頭に並ぶ。
 
 ## 分からない回は、開きも閉じもしない
 
@@ -154,7 +135,7 @@ from run_watch import PLAN, RED, decide, find_issue, quiet_days  # noqa: E402,F4
 # **待ちの相手の札と、鳴らしかた。** 表は `python/ticket_labels.py` 1か所。
 # ここで札の名前を書き写すと、向こうを直した日に毎週の棚卸しと食い違う
 from ticket_labels import (  # noqa: E402
-    WAIT_AYATO, WAIT_STYLE, WAIT_US, ping_text, should_ping,
+    WAIT_STYLE, WAIT_US,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -234,11 +215,6 @@ LABEL = "ship-down"
 # 出ているか出ていないかは本文が持つ（タイトルに入れると毎回書き換わって、
 # 書き換えた人と綱引きになる）
 TITLE = "島を本番に配るところが、赤くなっています"
-
-# 呼ぶ相手。**「もう出ている」赤のときだけ**本文に入れる（docstring）。
-# `ticket_labels.HANDLE` と同じ字。**あちらは「飛ぶ形か」を見る側**で、
-# こちらは書く側（字を変えると、あちらの `mention_live` が拾えなくなる）
-OWNER = "@Ayato-kosaka"
 
 
 def unattended(r: dict) -> bool:
@@ -382,7 +358,7 @@ def assess(run, steps, by_hand: bool = False) -> dict:
 
 
 def body(a: dict) -> str:
-    """issue の本文。**あやとがこれから何をすればいいかだけ。**
+    """issue の本文。**運営がこれから何をすればいいかだけ。**
 
     **1行目で「もう出ているのか、出る前に止まったのか」を言い分ける。**
     そこが分からないと、本番を見に行くべきかどうかも決められない。
@@ -436,14 +412,6 @@ def body(a: dict) -> str:
     tail = ["", "直したら `Firebase Hosting Deploy` を手で押し直します。",
             "次の配りが通れば、この issue はひとりでに閉じます。"]
 
-    # **呼ぶのは「もう出ている」ときだけ**（docstring「メンションは…」）。
-    # 出る前に止まった赤は1晩待てるので、通知を積まない。
-    # **知らせる係が落ちただけの回も呼ばない**——島は出ていて、視聴者さんに
-    # 見えているものは何も壊れていない。下ろす／配り直すの判断は要らない
-    if out is True and a.get("what") != "wake":
-        tail += ["", f"{OWNER} 本番に出てしまっているので、"
-                     "下ろすか配り直すかの判断が要ります。"]
-
     return "\n".join([MARK, "", first, "", where, "", how] + tail) + "\n"
 
 
@@ -462,10 +430,8 @@ class Gh(run_watch.Gh):
     LABEL_COLOR = "006b75"
     LABEL_DESC = "本番への配りが赤いまま"
 
-    # **待ちの相手は、走るたびに入れ替わる。** 同じ1本の issue が
-    # 「出ていない（こちらで直せる）」と「もう出ている（あやとの判断が要る）」の
-    # あいだを行き来するので、`run()` が毎回ここを置き換える。
-    # 既定が `待ち-システム` なのは、**分からないときに人を呼ばない**ため
+    # **出てしまった赤でも、あやとを待たない。** 下ろす・配り直すを決めるのは運営
+    # （決定の記録 0127・0142）
     WAIT = WAIT_US
     STYLE = WAIT_STYLE
 
@@ -569,30 +535,13 @@ def run(gh, a: dict, apply: bool = False) -> dict:
     want = body(a)
     what = decide(issue, want, a["down"])
 
-    # **待ちの相手は、出ているかどうかで変わる。**
-    # 出る前に止まった赤はこちらで直せる（島はひとつ前のまま無事）。
-    # もう出ている赤だけ、下ろす／配り直すの判断があやとに要る
-    needs_ayato = a["down"] is True and a.get("out") is True
-    gh.WAIT = WAIT_AYATO if needs_ayato else WAIT_US
-
     if not apply:
         logger.info("--apply を付けていないので GitHub には書きません")
         logger.info("付けると: %s（札は %s）", PLAN[what], gh.WAIT)
         return {"action": "dry", "planned": what,
                 "number": issue["number"] if issue else None}
 
-    was = (issue.get("body") or "") if issue else ""
-    r = run_watch.apply_plan(gh, what, issue, TITLE, want, LABEL, log=logger)
-
-    # **本文を書き換えても、通知は1通も飛ばない。** 飛ぶのは開いたときと
-    # コメントだけ。出ていない赤で開いた issue が次の回に「もう出ている」へ
-    # 変わったとき、本文にメンションを足しただけでは**あやとには何も届かない。**
-    # 鳴らす／鳴らさないの決めは `ticket_labels.should_ping` 1か所
-    if should_ping(r["action"], was, needs_ayato):
-        gh.comment(r["number"], ping_text("配ったものが本番で赤くなっています"))
-        logger.info("issue #%s に、あやと待ちになったことを1本置きました",
-                    r["number"])
-    return r
+    return run_watch.apply_plan(gh, what, issue, TITLE, want, LABEL, log=logger)
 
 
 def say(a: dict) -> None:
