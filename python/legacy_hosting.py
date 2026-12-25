@@ -99,6 +99,8 @@ KEEP_FIXED = [
     "/me",
     "/robots.txt",
     "/sitemap.xml",
+    # 旧い表紙の URL を載せた sitemap。跳ばすと、Google が旧い表紙を読み直すきっかけが無くなる（#1262）
+    "/sitemap-old.xml",
 ]
 
 
