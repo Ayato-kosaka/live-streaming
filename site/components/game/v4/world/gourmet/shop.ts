@@ -8,7 +8,7 @@
 
 import { CanvasSource, Container, Graphics, GraphicsPath, Sprite, Texture } from "pixi.js";
 import { gameSize } from "../../../art";
-import { dishArt4, INK4 } from "../../dishArt4";
+import { dishArt4, INK4, shadeOf4, SLIT4 } from "../../dishArt4";
 import { burst4, lamp4, smoke4, twinkle4, type Fx4 } from "../fx";
 import type { P4, Stage4 } from "../stage";
 import type { XY } from "../../../islands/types";
@@ -28,11 +28,17 @@ const to01 = (v: number, to: number, d: number) => (v < to ? Math.min(to, v + d)
 function dish4(id: string | null, w: number, shade?: number): Graphics {
   const g = new Graphics();
   for (const x of dishArt4(id)) {
-    if (shade !== undefined && x.thin) continue;
     const p = new GraphicsPath(x.d);
-    if (x.f) g.path(p).fill(shade ?? x.f);
-    if (x.s) g.path(p).stroke({ color: shade ?? x.s, width: x.w, cap: "round", join: "round" });
-    else if (x.o) g.path(p).stroke({ color: shade ?? INK4, width: 1, join: "round" });
+    if (shade !== undefined) {
+      const { fill, edge, slit } = shadeOf4(x);
+      if (fill) g.path(p).fill(shade);
+      if (edge) g.path(p).stroke({ color: shade, width: edge, cap: "round", join: "round" });
+      if (slit) g.path(p).stroke({ color: SLIT4, width: slit, cap: "round", join: "round" });
+      continue;
+    }
+    if (x.f) g.path(p).fill(x.f);
+    if (x.s) g.path(p).stroke({ color: x.s, width: x.w, cap: "round", join: "round" });
+    else if (x.o) g.path(p).stroke({ color: INK4, width: 1, join: "round" });
   }
   g.scale.set(w / 24);
   return g;

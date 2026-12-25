@@ -895,7 +895,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** ログインしていない人（くらしの書類が無く、島の中の遊びが動かない）。店・台所・塔の前では、いままでの決めるボタンを出し、押すとログインの1行を出す */
   const guest4 = !signedIn && !view;
   /* 店の扉の上に、いま食べられる料理の写真の吹き出しは出さない（どの店が開いているかは、匂い・灯り・行列で、歩いて見つける。
-     決定の記録 0134・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
+     決定の記録 0135・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
   /* 通りの店は、くらしの読み直しを待たずに、時刻で開いて閉まる。替わるたびに、点と決めるボタンを引き直す */
   const shops = useShops4();
   const spots = useMemo<ExtraSpot[]>(() => {

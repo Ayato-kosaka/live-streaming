@@ -339,7 +339,7 @@ function SeenDetail({ it, back, road }: { it: Item4; back: () => void; road: Roa
       {it.how === "shop" ? (
         <GoBtn4 go={{ to: "recipe" }} {...road} />
       ) : it.how && HOW_LINE4[it.how] ? (
-        <p className="hb5-seen-how">{howLine4({ how: it.how, travel: it.travel })}</p>
+        <p className="hb5-seen-how">{it.how === "later" && met.level ? `美食家のレベル${met.level}で、レシピ屋に並ぶ` : howLine4({ how: it.how, travel: it.travel })}</p>
       ) : null}
     </div>
   );

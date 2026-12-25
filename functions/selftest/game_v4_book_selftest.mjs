@@ -796,6 +796,13 @@ add("BK-9 外食は、まだ → 見かけた → レシピがある → 食べ�
   need(a.items.every((i) => i.at !== null || (typeof i.street === "string" && i.key === null)), "まだの料理に、出会える通りが無い");
   const b = at({...none, met: {[DISH.id]: T0 - 1000}});
   need(b.one && b.one.key === null && b.one.met.name === DISH.name && b.one.met.at === T0 - 1000 && b.one.street, `見かけた料理が残らない（${JSON.stringify(b.one ?? null)}）`);
+  /* 見かけたのに棚に並んでいない料理は、並ぶ習熟度を返す。棚に並んでいる料理には付けない（V-C04-13） */
+  for (const lv of [1, 2, 3, 4]) {
+    const x = {...none, xp: {gourmet: env.K["K-51"].cum[lv - 1]}, met: Object.fromEntries(env.qg.QUIZ_DISHES4.map((d) => [d.id, T0]))};
+    const need4 = new Map(env.sf.dishTable4().map((r) => [r.d.id, r.level]));
+    const off = view(env, x).book.parts.find((p) => p.id === "dine").items.filter((i) => i.met).filter((i) => i.met.level !== (need4.get(i.met.id) > lv ? need4.get(i.met.id) : undefined));
+    need(!off.length, `Lv${lv}: 見かけた料理の、並ぶレベルが違う（${JSON.stringify(off[0] ?? null)}）`);
+  }
   const own = {...none, met: {[DISH.id]: T0 - 1000}, story: {...none.story, done: {...(none.story?.done ?? {}), [`dish:${DISH.id}`]: T0}}};
   const c = at(own);
   need(c.one?.own && c.one.name === DISH.name && c.one.at === null, `レシピを持つ料理の段が違う（${JSON.stringify(c.one ?? null)}）`);
@@ -1060,6 +1067,9 @@ const breaks = {
     red: ["BK-8"]},
   "bk-met": {why: "のぞいて見かけた料理を、図鑑に残さない",
     patches: B("game/v4/bookview", "typeof met === \"number\" ?", "false ?"),
+    red: ["BK-9"]},
+  "bk-lv": {why: "見かけた料理が、いつレシピ屋に並ぶかを返さない（直す前）",
+    patches: B("game/v4/bookview", "row.level > lv", "false"),
     red: ["BK-9"]},
   "bk-dine": {why: "棚に並んでいない外食の料理も「レシピ屋で買える」と言う（直す前）",
     patches: B("game/v4/bookview", "HOW_OF4[where]);", "where === \"chapter\" ? \"story\" : \"shop\");"),

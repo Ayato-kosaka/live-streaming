@@ -12,12 +12,13 @@
  * | words | 店先のひとことが、問いの在庫の `intro`・`memory` の字のまま（言っていない言葉を作らない） |
  * | stands | どの店・屋台も、立つ所が足元の手前に在り、置き場の点が 1つずつ違う。歩いて着ける道が引ける |
  * | car | 屋台の足元（左右の車輪まで）と、その前に立つ所が、車道と石段の上に無い（道をふさがない） |
- * | arts | 在庫の料理の全部に、看板・窓・図鑑の影に使う絵が在り、どれも形が違う（どの影か見分けられる） |
+ * | arts | 在庫の料理の全部に、看板・窓・図鑑の影に使う絵が在り、どれも形が違う（どの影か見分けられる）。影絵には、中の境目の明るい筋が残る。サルマーレとパパナシは、段々の山（汚い物の絵文字の形）にならない |
  * | time | 戸を押さえる長さ・残り香の長さが、数の表（K-15）と同じ |
  * | phase | 店は「閉まる → 火を入れる → 開く（灯り3 → 2 → 1）→ 残り香 → 閉まる」の順に、切れ目なく替わる。食べ終えた店は出ない |
  * | hold | 扉の前に人が居るあいだは、店じまいの時刻を過ぎても、押さえる長さだけ開いている。離れたら閉まる |
  * | first | はじめの1軒は、近づくまで火を入れず、開いたら食べ終えるまで閉まらない |
  * | quiet | 開いている店の並びを、歩いて見つける前に画面へ出さない（決めるボタンの的は開いた店だけ・行き先の点は12軒とも同じ形）。レシピのある店は「入る」、無い店は「のぞく」 |
+ * | near | 住人のひとことが、いま居る所で本当のこと: 別の通りの店の匂いが届く所で「しずかだね」と言わない・画面の外の遠い店は方角で言い、その場で待たせない・見えない店の灯りの話をしない。通りの境目では、店のすぐ前まで来るまで通りに入ったことにしない |
  * | hint | 匂わせの字（扉の前の匂い・住人のひとこと）が、料理の名前も、時間の数も言わない。住人のひとことは28字まで |
  * | reach | 開いた店と屋台は、裏・左右・正面のどこから着いても「入る」が出る。それより先に、住人やほかの点を選ばない |
  * | row | 小さな店は、通りごとに軒を寄せて並ぶ（1軒だけ離れない）。公園の通りは、小道の両わきに2軒ずつ |
@@ -112,6 +113,45 @@ const view = (rows) => {
   return { gourmet: { open: true, canPay: true, sec: 20, play: null, streets: [{ id: "s1", name: "x", signs: [], seats: [] }], shops } };
 };
 
+/** 影の外の形の、高さごとの左の端と右の端（上から下へ）。絵の字（`M…A…Q…L…H…V…Z`）から数える */
+function edges(art) {
+  const span = new Map();
+  const put = (x, y) => {
+    const k = Math.round(y);
+    const [a, b] = span.get(k) ?? [Infinity, -Infinity];
+    span.set(k, [Math.min(a, x), Math.max(b, x)]);
+  };
+  for (const { d, f, thin } of art) {
+    if (!f || thin) continue;
+    let x = 0;
+    let y = 0;
+    const line = (tx, ty, at = (t) => [x + (tx - x) * t, y + (ty - y) * t]) => {
+      for (let i = 0; i <= 200; i++) put(...at(i / 200));
+      [x, y] = [tx, ty];
+    };
+    for (const [, c, args] of d.matchAll(/([MLHVQAZ])([^MLHVQAZ]*)/g)) {
+      const n = (args.match(/-?[\d.]+/g) ?? []).map(Number);
+      if (c === "M") [x, y] = n;
+      else if (c === "L") for (let i = 0; i < n.length; i += 2) line(n[i], n[i + 1]);
+      else if (c === "H") line(n[0], y);
+      else if (c === "V") line(x, n[0]);
+      else if (c === "Q")
+        for (let i = 0; i < n.length; i += 4) {
+          const [px, py, cx, cy, ex, ey] = [x, y, ...n.slice(i, i + 4)];
+          line(ex, ey, (t) => [(1 - t) ** 2 * px + 2 * t * (1 - t) * cx + t * t * ex, (1 - t) ** 2 * py + 2 * t * (1 - t) * cy + t * t * ey]);
+        }
+      else if (c === "A") {
+        /* 使うのは、横に半分ずつ描く楕円だけ */
+        const [rx, ry, , , up, ex, ey] = n;
+        const [mx, my] = [(x + ex) / 2, (y + ey) / 2];
+        const s = ex > x ? 1 : -1;
+        line(ex, ey, (t) => [mx - s * rx * Math.cos(t * Math.PI), my - s * (up ? 1 : -1) * ry * Math.sin(t * Math.PI)]);
+      }
+    }
+  }
+  return [...span].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+}
+
 const LEGS = {
   ids(L) {
     const { SHOPS4, CARTS4, EATS4 } = L(join(V4, "district.ts"));
@@ -174,6 +214,16 @@ const LEGS = {
     need(!lost.length, `絵の無い料理: ${lost.join("・")}`);
     const shades = Object.keys(stock).map((id) => dishUrl4(id, "#000"));
     need(new Set([...shades, dishUrl4(null, "#000")]).size === shades.length + 1, "同じ影の料理が在る");
+    const { SLIT4 } = L(join(V4, "dishArt4.ts"));
+    const flat = Object.keys(stock).filter((id) => id !== "mekitsa" && !decodeURIComponent(dishUrl4(id, "#000")).includes(SLIT4));
+    need(!flat.length, `中の境目の無い、塗りつぶしの影: ${flat.join("・")}`);
+    /* サルマーレ（ロールの盛り合わせ）とパパナシ（輪と玉）は、頂上へ段々に細くなる山にしない。茶色1色にすると、汚い物の絵文字の形に見えた */
+    for (const id of ["sarmale", "papanasi"]) {
+      const row = edges(DISH_ART4[id]);
+      /* 頂上の丸み（上から3つ）を除いて、左右がそろって外へ張り出す高さ＝段。輪と玉のように片側だけ出る形は、山に見えない */
+      const step = row.findIndex(([l, r], i) => i > 2 && row[i - 1][0] - l >= 2 && r - row[i - 1][1] >= 2);
+      need(step < 0, `${id} の影が、段々の山になっている（上から ${step} の高さで、左右がそろって張り出す）`);
+    }
   },
   time(L) {
     const { TIME4 } = L(join(V4, "world/gourmet/table.ts"));
@@ -228,10 +278,44 @@ const LEGS = {
     need(g.act("eat:ring", v)?.label === "入る" && g.act("eat:byrek", v)?.label === "のぞく", "レシピのある店・無い店の、決めるボタンの字が違う");
     need(g.act("eat:gjelltore", v) === null && g.act("eat:doner", v) === null, "開いていない店に、ボタンが出る");
   },
+  near(L) {
+    const { gossip4, streetAt4 } = L(join(V4, "world/gourmet/hear.ts"));
+    const { HUSH4, LATE4, SMELL4, AIR4 } = L(join(V4, "world/gourmet/table.ts"));
+    const { SHOPS4, CARTS4 } = L(join(V4, "district.ts"));
+    const sites = [...SHOPS4, ...CARTS4];
+    const [a] = sites.filter((s) => s.street === "s1");
+    const me = { x: a.stand[0], y: a.stand[1] };
+    const shop = (o) => ({ street: "s1", phase: "open", lamps: 3, stand: [me.x + 200, me.y], foot: [me.x + 200, me.y - 30], ...o });
+    const say = (o) => gossip4({ me, id: "s1", seen: [], next: [], first: false, ...o })?.text ?? null;
+    need(say({}) === HUSH4, "静かな通りで、何も言わない");
+    for (const phase of ["open", "lit"]) need(say({ seen: [shop({ street: "s3", phase })] }) === null, "隣の通りの店の匂いが届く所で、しずかと言う");
+    need(say({ seen: [shop({ street: "s3", stand: [me.x + 1500, me.y] })] }) === HUSH4, "遠い通りの店のせいで、黙る");
+    const next = (x, y) => [{ street: "s1", openAt: 1, scent: "meat", stand: [me.x + x, me.y + y] }];
+    need(say({ next: next(200, 0) }) === SMELL4.meat.soon, "近くで開く店のことを言わない");
+    for (const [x, y, w] of [[-1300, 80, "西"], [1300, 80, "東"], [40, -1300, "北"], [40, 1300, "南"]]) {
+      const t = say({ next: next(x, y) });
+      need(t?.startsWith(`${w}のほう`) && !t.includes("もうすぐ"), `遠い店（${x}, ${y}）を「${t}」と言う`);
+    }
+    need(say({ seen: [shop({ lamps: 1 })] }) === LATE4 && say({ seen: [shop({ lamps: 1, stand: [me.x + 1500, me.y] })] }) === null, "見えない店の灯りの話をする");
+    need(say({ first: true }) === null, "はじめの1軒の前で、しずかと言う");
+    /* 境目: 2つの通りの店が、同じくらい近い所の全部で、通りに入ったことにしない。1軒1軒の前では、その通りに居る */
+    for (const s of sites) need(streetAt4({ x: s.stand[0], y: s.stand[1] }, null) === s.street, `${s.id} の前に居るのに、その通りに居ない`);
+    let edge = 0;
+    for (let x = 1400; x < 4200; x += 40)
+      for (let y = 1400; y < 3200; y += 40) {
+        const by = {};
+        for (const s of sites) by[s.street] = Math.min(by[s.street] ?? Infinity, Math.hypot(x - s.stand[0], y - s.stand[1]));
+        const [p, q] = Object.values(by).sort((m, n) => m - n);
+        if (p >= AIR4.street || p < 200 || q - p > 120) continue;
+        edge += 1;
+        need(streetAt4({ x, y }, null) === null, `境目（${x}, ${y}）で、どちらかの通りに入ったことにする`);
+      }
+    need(edge > 0, "通りの境目が1か所も無い（見ていない）");
+  },
   hint(L) {
     const { SMELL4, HUSH4, LATE4 } = L(join(V4, "world/gourmet/table.ts"));
     const names = Object.values(stock).flatMap((d) => [d.name, d.id]);
-    const all = [...Object.values(SMELL4).flatMap((x) => [x.door, x.soon]), HUSH4, LATE4];
+    const all = [...Object.values(SMELL4).flatMap((x) => [x.door, x.soon, `西のほうから、${x.far}`]), HUSH4, LATE4];
     const bad = all.filter((w) => names.some((n) => w.includes(n)) || /[0-9０-９]|分|秒/.test(w) || w.length > 28);
     need(!bad.length, `言いすぎの匂わせ: ${bad.join("・")}`);
   },
@@ -278,6 +362,12 @@ const BREAKS = {
   far: ["stands", T("district.ts"), "stand: [c.at[0], c.at[1] + EAT_STAND]", "stand: [c.at[0], c.at[1] - EAT_STAND]"],
   road: ["car", T("island4.ts"), "at: [3420, 2320]", "at: [3420, 2420]"],
   same: ["arts", T("dishArt4.ts"), "DISH_ART4[id ?? \"?\"]", "DISH_ART4[id && id === \"doner\" ? \"byrek\" : id ?? \"?\"]"],
+  poop: ["arts", T("dishArt4.ts"), "  sarmale: [\n    { d: oval(0, 1.6, 12, 8.6), f: \"#fffaf0\", o: 1 },", "  sarmale: [PLATE, { d: bar(-10, 0.4, 10, 6, 3), f: \"#8fae52\", o: 1 }, { d: bar(0, 0.4, 10, 6, 3), f: \"#8fae52\", o: 1 }, { d: bar(-5, -5, 10, 6, 3), f: \"#a3c063\", o: 1 }, { d: \"M-1 -7.4Q3 -8 5 -5.4Q1 -4 -2 -5Z\", f: \"#ffffff\", o: 1 }],\n  spare: ["],
+  swirl: ["arts", T("dishArt4.ts"), "    { d: oval(-2.6, 0.6, 9.2, 8.6), f: \"#e39a4a\", o: 1 },", "    { d: oval(0, 2.4, 11, 7.8), f: \"#e39a4a\", o: 1 }, { d: oval(0, -4.6, 4), f: \"#efae5f\", o: 1 }, { d: \"M-3.2 -6Q0 -9.6 3.2 -6Z\", f: \"#fffdf6\" },"],
+  blot: ["arts", T("dishArt4.ts"), "slit: x.c ?? 0", "slit: 0"],
+  hush: ["near", T("world/gourmet/hear.ts"), "o.first || live.some((x) => far(me, x.stand) < AIR4.sound)", "o.first"],
+  await: ["near", T("world/gourmet/hear.ts"), "far(me, soon.stand) < AIR4.sound", "true"],
+  border: ["near", T("world/gourmet/hear.ts"), "(b?.[1] ?? Infinity) - a[1] > AIR4.edge", "true"],
   short: ["time", T("world/gourmet/table.ts"), "scent: 45", "scent: 20"],
   dark: ["phase", T("world/gourmet/store.ts"), "Math.ceil((3 *", "Math.ceil((2 *"],
   slam: ["hold", T("world/gourmet/store.ts"), "held && now <", "false && now <"],

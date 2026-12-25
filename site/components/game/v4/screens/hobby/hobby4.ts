@@ -13,6 +13,7 @@ import type { AskKind4, Asks4, CoopRow4, Count4, Hobby4, Plot4, View4 } from "..
 import { askText4, canName4, nameOfKey4 } from "../../name4";
 import { GATHER_FOODS4, SHAKE_TREES4 } from "../../district";
 import type { Do4 } from "../../say4";
+import { INK4, dishUrl4 } from "../../dishArt4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { HOBBY_NAME4, PLACE_ART4, iconSrc4 } from "../table4";
 import { cityArt4 } from "../place/look4";
@@ -159,7 +160,7 @@ export type BookItem4 = {
   /** 出る通りの名前（外食。まだ会っていない料理にも付く。V-E03-1） */
   street?: string;
   /** 見かけた料理（外食。のぞいたが、まだ食べていない） */
-  met?: { id: string; name: string; at: number };
+  met?: { id: string; name: string; at: number; /** レシピ屋に並ぶ習熟度（まだ届いていないときだけ） */ level?: number };
   /** もう撮った光（名所。`photo.ts` の `LIGHTS4`） */
   lights?: string[];
   src?: { date: string; v: string; t?: number };
@@ -370,6 +371,8 @@ export function gainLook4(h: Hobby4, g: HobbyShow4): GainLook4 {
       if (!(g.n > 0)) break;
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
     case "dish":
+      /* 街で見かけた料理（まだ並ばない）: 図鑑と同じ影絵と名前 */
+      if (g.where === "later" && g.id && g.name) return { art: dishUrl4(g.id, INK4), label: g.name, what: "レシピ屋に並ぶ、見かけた料理" };
       return g.name
         ? { art: mediaPic4(g.photo) ?? icon, photo: !!g.photo, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
         : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };

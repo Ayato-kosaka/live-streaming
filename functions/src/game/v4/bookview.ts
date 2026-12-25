@@ -183,8 +183,12 @@ export type BookItem4 = {
   own?: true;
   /** 出る通りの名前（外食。まだ会っていない料理にも付ける。V-E03-1） */
   street?: string;
-  /** 見かけた料理（外食。のぞいたが、まだ食べていない）。画面は影絵と名前と、会った日を出す。載った数には入れない */
-  met?: {id: string; name: string; at: number};
+  /**
+   * 見かけた料理（外食。のぞいたが、まだ食べていない）。画面は影絵と名前と、会った日を出す。載った数には入れない。
+   * `level` は、レシピ屋に並ぶ習熟度（まだ届いていないときだけ。「レベルが上がると」だけでは、次に何をすればよいか
+   * 分からない。V-C04-13）
+   */
+  met?: {id: string; name: string; at: number; level?: number};
   /**
    * まだのものの手に入れ方（影絵だけ。`BookHow4`）。どの品かは明かさない（鍵・名前は返さない）
    */
@@ -333,7 +337,9 @@ function dineItems(s: Life4): BookItem4[] {
     if (where === "done") return {...it, ...at, own: true as const};
     const met = s.met?.[d.id];
     return withHow({...it, ...at, ...(typeof met === "number" ?
-      {met: {id: d.id, name: d.name, at: met}} : {})}, HOW_OF4[where]);
+      {met: {id: d.id, name: d.name, at: met,
+        ...(row && row.level > lv && where === "later" ?
+          {level: row.level} : {})}} : {})}, HOW_OF4[where]);
   });
 }
 

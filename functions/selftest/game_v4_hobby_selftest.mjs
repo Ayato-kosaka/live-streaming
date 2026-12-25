@@ -421,6 +421,10 @@ const checks = [
       const text = JSON.stringify(later);
       const leak = env.stock.QUIZ_DISHES4.filter((d) => g1[env.gourmet.RARITY4[d.id]] > 1 && (text.includes(d.name) || text.includes(d.photo)));
       if (leak.length) return `まだのレベルの料理の正体が答えにある: ${leak.length} 件`;
+      /* 街でのぞいて見かけた料理だけは、名前を返す（写真は、食べるまで返さない）。ほかの料理は伏せたまま（V-C04-13） */
+      const seen = env.stock.QUIZ_DISHES4.find((d) => g1[env.gourmet.RARITY4[d.id]] > 1);
+      const lm = env.hv.hobbyLadder4({...s, met: {[seen.id]: T0}}, "gourmet", W).flatMap((x) => x.gains).filter((x) => x.kind === "dish" && x.where === "later");
+      if (lm.filter((x) => x.name !== null).map((x) => `${x.id}:${x.name}:${x.photo}`).join() !== `${seen.id}:${seen.name}:null`) return "見かけた料理だけが、名前を返していない";
       const p = env.hv.hobbyLadder4(s, "photo", W).flatMap((x) => x.gains).filter((x) => x.kind === "landmark");
       if (p.filter((x) => x.name !== null).map((x) => x.name).join() !== shot.plot.name) return "撮った名所だけが名前を返していない";
       const ptext = JSON.stringify(p);
@@ -503,7 +507,7 @@ const breaks = {
   },
   veil: {
     why: "まだのレベルの料理の名前を返す",
-    patches: {[HV]: [["name: known ? row.d.name : null,", "name: row.d.name,"]]},
+    patches: {[HV]: [["name: known || met ? row.d.name : null,", "name: row.d.name,"]]},
     red: ["HB-veil"],
   },
   shelf: {

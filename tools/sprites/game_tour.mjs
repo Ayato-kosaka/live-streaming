@@ -982,6 +982,7 @@ export const SCENES = [
   { id: "eat-round", label: "まだ会っていない店をのぞく → レシピを開く → 看板に色が付く → 次に会ったら入れる", named: true, states: ["gourmet"], do: [["eatRound"], ["wait", 4000], ["shot"]] },
   { id: "eat-first", label: "第5話のはじめの1軒: 通りへ歩いていくと目の前で開き、入れる", named: true, states: ["first-eat"], do: [["eatFirst"], ["wait", 4000], ["shot"]] },
   { id: "presses", label: "見えているボタンが、店・コンロの押せる広さに覆われていないか", named: true, states: ["cook"], do: [["presses"], ["near", "tower"], ["wait", 800], ["shot"]] },
+  { id: "presses-peek", label: "レシピの無い店の絵を押すと、窓からのぞく", named: true, states: ["gourmet"], do: [["pressPeek"], ["shot"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -1433,7 +1434,7 @@ export const SIDE = [
   { id: "pc-videos", label: "PC の動画（歩く・メニュー）", env: { DEVICES: "pc", SCENES: "none", VIDEOS: "walk,menu-flow,menu-walk", FLIP: "0" } },
   /* 画面の広さを替えて何度も開き直し、店とコンロを本当に押すので、1場面で2分を超える */
   /* 店に会うたびに画面を開き直すので、1場面で30秒を超える */
-  { id: "eat-round", label: "美食家の1周（のぞく → レシピを開く → 入る）と、はじめの1軒", env: { SCENES: "eat-round,eat-first", STATES: "gourmet,first-eat", VIDEOS: "none", FLIP: "0" } },
+  { id: "eat-round", label: "美食家の1周（のぞく → レシピを開く → 入る）と、はじめの1軒", env: { SCENES: "eat-round,eat-first,presses-peek", STATES: "gourmet,first-eat", VIDEOS: "none", FLIP: "0" } },
   { id: "presses", label: "ボタンが覆われていないか・店とコンロを本当に押す", env: { SCENES: "presses", STATES: "cook", VIDEOS: "none", FLIP: "0" } },
 ];
 /** 名指しの無い巡回で、通しのプレイの仕事に回した動画か */
@@ -1575,7 +1576,7 @@ export async function makeServer(G, state) {
   if (state.seed) await state.seed(db, clock());
   /* 台本（`play_figs.mjs`）は、ここを import すると互いの読み込みを待って止まるので、数だけ渡す */
   if (state.works !== undefined) await seedWorks(db, clock(), state.works);
-  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0136） */
+  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0138） */
   const isle = `gameIsland/${G.chapter.CHAPTER4}`;
   await db.doc(isle).set({ ...((await db.doc(isle).get()).data() ?? {}), eats: G.harness.EATS });
   /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
@@ -2118,6 +2119,9 @@ async function op(t, [name0, ...args]) {
         await page.waitForSelector(".ge-meal", { timeout: 20_000 });
         return;
       }
+      case "pressPeek":
+        t.notes.touched = await touchReal(t, "peek");
+        return;
       case "presses": {
         /* 立つ所 × 画面の広さ。見えているボタンが、店・匂い・コンロの見えない広さや、ほかの部品に覆われていないか */
         const size = page.viewportSize();
@@ -3127,9 +3131,11 @@ const STOVE_ORDER = [/^火にかける$/, /^.+を(拾う|揺する|掘る)$/, /^
  * 島の絵（匂いの帯・店・コンロ・塔の扉）のまん中を、指と同じに押して、起きることまで見る。着せ替えを1度開いて、その css も読んだ島で見る
  * （層の名前が着せ替えの css と重なって、どれを押しても何も起きなかった。2026-12-24）
  * @param {object} t 巡回の1場面
+ * @param {"play" | "peek"} what 遊べる絵の全部か、レシピの無い店の絵だけか（全部のレシピを持つ人には、のぞく店が1軒も無い。1つの場面に
+ *   まとめると、最後の「無い」が、それまでに見つけた赤ごと隠す）
  * @return {Promise<string[]>} 見たこと（広さ × 絵）
  */
-async function touchReal(t) {
+async function touchReal(t, what = "play") {
   const { page } = t;
   const size = page.viewportSize();
   const said = [];
@@ -3153,12 +3159,16 @@ async function touchReal(t) {
     return false;
   };
   const has = (sel) => async () => !!(await page.$(sel));
-  await page.evaluate((H) => window[H].open("wear"), HOOK);
-  if (!(await until(() => page.evaluate(() => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /\.wd-/.test(r.cssText)); } catch { return false; } })), 15_000))) throw new Missing("着せ替えの css が読まれない");
-  await page.keyboard.press("Escape");
-  await sleep(900);
-  /* 対照 `BREAK=floor`: 押す所の層を、着せ替えの影と同じ帯に縮める（起きたことの形） */
-  if (BREAK === "floor") await page.addStyleTag({ content: ".gi-frame > .w4-floor { inset: auto 22% 6px 22%; height: 16px; }" });
+  /* 画面を開き直すたびに要る（読み込んだ css は、開き直すと消える） */
+  const dress = async () => {
+    await page.evaluate((H) => window[H].open("wear"), HOOK);
+    if (!(await until(() => page.evaluate(() => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /\.wd-/.test(r.cssText)); } catch { return false; } })), 15_000))) throw new Missing("着せ替えの css が読まれない");
+    await page.keyboard.press("Escape");
+    await sleep(900);
+    /* 対照 `BREAK=floor`: 押す所の層を、着せ替えの影と同じ帯に縮める（起きたことの形） */
+    if (BREAK === "floor") await page.addStyleTag({ content: ".gi-frame > .w4-floor { inset: auto 22% 6px 22%; height: 16px; }" });
+  };
+  await dress();
   /**
    * 絵を1つ押す
    * @param {string} name 呼び名
@@ -3178,11 +3188,14 @@ async function touchReal(t) {
   const own = async () => {
     const x = await ownShop(t.server, t.G);
     if (!x) throw new Missing("入れる店が、時刻表に無い");
-    if (x.moved) await boot(t, { cover: false });
+    if (x.moved) {
+      await boot(t, { cover: false });
+      await dress();
+    }
     return x.spot;
   };
   try {
-    for (const [w, h] of TOUCH_SIZES) {
+    for (const [w, h] of what === "play" ? TOUCH_SIZES : []) {
       const at = `${w}×${h}`;
       await page.setViewportSize({ width: w, height: h });
       await sleep(400);
@@ -3229,12 +3242,15 @@ async function touchReal(t) {
       await until(async () => !(await page.$(".ph4-top[data-phase]")), 10_000);
     }
     /* レシピの無い店の絵: 押すと、窓からのぞく */
-    const x = await eatAt(t.server, t.G, { face: "new" });
-    if (!x) throw new Missing("まだ会っていない店が、時刻表に無い");
-    await boot(t, { cover: false });
-    await near(x.spot);
-    await sleep(1200);
-    await one("のぞく", ".ge-shop", has(".ge-peek"), 12_000);
+    if (what === "peek") {
+      const x = await eatAt(t.server, t.G, { face: "new" });
+      if (!x) throw new Error("まだ会っていない店が、時刻表に無い（この場面の人には、必ず在る）");
+      await boot(t, { cover: false });
+      await dress();
+      await near(x.spot);
+      await sleep(1200);
+      await one("のぞく", ".ge-shop", has(".ge-peek"), 12_000);
+    }
   } finally {
     if (size) await page.setViewportSize(size);
   }
@@ -3243,7 +3259,7 @@ async function touchReal(t) {
 }
 
 /**
- * **野鳥観察の1周**（決定の記録 0136 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
+ * **野鳥観察の1周**（決定の記録 0138 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
  * 開く → 看板に色が付く → 次に会ったら「入る」が出て、席に着く。店の前の手は画面で押し、口は本物。レシピを買って物語を読む所だけは、
  * 画面を通さずに同じ口へ頼む（画面での買い方は `text-dish` が見る）。見つけるまで歩くところは `findEatery` が見る
  * @param {object} t 巡回の1場面
@@ -5888,7 +5904,7 @@ async function textPlay(t, route) {
       await sleep(t.clock ? 400 : 1000);
       continue;
     }
-    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0136） */
+    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0138） */
     if (/店で、1皿食べる/.test(bandText) && !dailyFits("dine", s.act) && !s.story && tryOnce(`eatery|${rk}`, 2)) {
       const e = t.G.district.EATS4.find((x) => bandText.includes(x.name));
       const found = await findEatery(t, e?.street ?? null);

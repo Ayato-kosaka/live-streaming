@@ -90,6 +90,14 @@ export default function Meal({
   const memo = useRef("");
   if (play?.dish.memory) memo.current = play.dish.memory;
   const photo = picOf(shop.dish);
+  /** 撮った写真が届かなかったら、2秒あとに読み直す（電波が戻っても、白い枠のままだった） */
+  const [lost, setLost] = useState(0);
+  const wait = useRef(0);
+  const again = () => {
+    window.clearTimeout(wait.current);
+    wait.current = window.setTimeout(() => setLost((n) => n + 1), 2000);
+  };
+  useEffect(() => () => window.clearTimeout(wait.current), []);
   const seatAt = { x: shop.stand[0] + SEAT4.me, y: shop.stand[1] };
 
   /** 横にしたスマホ・低い窓（`gourmet.css` の `max-height: 460px` と同じ境）は、左に部屋、右に問いと名前 */
@@ -448,7 +456,7 @@ export default function Meal({
         <>
           {step === "print" ? <span className="ge-flash" aria-hidden="true" /> : null}
           <div ref={print} className="ge-print" data-step={step}>
-            <img src={photo} alt="" draggable={false} />
+            <img key={lost} src={photo} alt="" draggable={false} onError={again} />
           </div>
         </>
       ) : null}

@@ -367,7 +367,7 @@
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: calc(15% + env(safe-area-inset-bottom));
+  bottom: calc(9% + env(safe-area-inset-bottom));
   box-sizing: border-box;
   display: grid;
   justify-items: center;
@@ -418,8 +418,8 @@
 }
 .wd4 .ge-recipe:active { transform: translateY(3px); box-shadow: 0 1px 0 #b27512; }
 @media (max-height: 460px) {
-  .ge-seen, .ge-invite { bottom: 14px; }
-  .ge-invite { grid-auto-flow: column; align-items: center; }
+  /* 横にしたスマホは、右半分のまん中（左半分に、のぞく主人公と窓を収める。`Peek.tsx` の `frame`） */
+  .ge-seen, .ge-invite { left: 51%; right: 12px; top: 0; bottom: 0; height: fit-content; margin: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ge-seen, .ge-invite { animation-name: w4-fade; }

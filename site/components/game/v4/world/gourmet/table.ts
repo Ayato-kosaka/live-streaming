@@ -27,6 +27,8 @@ export const AIR4 = {
   /** 通りに居るとみなす、店・屋台の置き場までの近さ（出るときは `away`） */
   street: 430,
   away: 640,
+  /** 通りの境目: 隣の通りの店よりこれだけ近いか、店からこの近さまで来たら、その通りに入ったとみなす */
+  edge: 170,
   /** 店を出たあと、次の気配が流れてくるまで・流れている長さ（秒） */
   nextIn: 1,
   nextFor: 3,
@@ -38,13 +40,13 @@ export const AIR4 = {
  */
 export const TIME4 = { hold: 60, scent: 45, first: 4.2 } as const;
 
-/** 匂いの種類（口の `scent`。V-C04-15）ごとの、帯の色と言葉。料理の名前は言わない */
+/** 匂いの種類（口の `scent`。V-C04-15）ごとの、帯の色と言葉。料理の名前は言わない（`far` は、画面の外の遠い店のとき。前に「西のほうから、」が付く） */
 export type Smell4 = "meat" | "dough" | "stew" | "sweet";
-export const SMELL4: Readonly<Record<Smell4, { color: number; door: string; soon: string }>> = {
-  meat: { color: 0xff9d55, door: "お肉の焼ける匂いがする", soon: "炭をおこす音がするね。もうすぐかな" },
-  dough: { color: 0xffc66a, door: "生地の焼ける香りがする", soon: "生地をたたく音がするね。もうすぐかな" },
-  stew: { color: 0xffa858, door: "ことこと煮込む匂いがする", soon: "お鍋のふたが鳴ってるね。もうすぐかな" },
-  sweet: { color: 0xf7a3c4, door: "甘い匂いがする", soon: "甘い匂いがしてきたね。もうすぐかな" },
+export const SMELL4: Readonly<Record<Smell4, { color: number; door: string; soon: string; far: string }>> = {
+  meat: { color: 0xff9d55, door: "お肉の焼ける匂いがする", soon: "炭をおこす音がするね。もうすぐかな", far: "炭をおこす音がするね" },
+  dough: { color: 0xffc66a, door: "生地の焼ける香りがする", soon: "生地をたたく音がするね。もうすぐかな", far: "生地をたたく音がするね" },
+  stew: { color: 0xffa858, door: "ことこと煮込む匂いがする", soon: "お鍋のふたが鳴ってるね。もうすぐかな", far: "お鍋の鳴る音がするね" },
+  sweet: { color: 0xf7a3c4, door: "甘い匂いがする", soon: "甘い匂いがしてきたね。もうすぐかな", far: "甘い匂いがするね" },
 };
 /** 住人のひとこと: 近いうちに開く店の無い通り・灯りの落ちてきた店のある通り */
 export const HUSH4 = "いまは、しずかだね";

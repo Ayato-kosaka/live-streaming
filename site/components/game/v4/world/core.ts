@@ -578,7 +578,14 @@ export function makeCore4(h: CoreHost4) {
         if (mine.delete(obj) && !obj.destroyed) obj.destroy({ children: true });
       };
     };
-    const tex = (url: string, hh = 60) => h.load(url, (px) => hh / px).then((t) => (gone ? null : t));
+    /* `.then` を1つ挟んで返すと、読めなかった絵があとから届いたときの続き（`late.ts` の `hook`）が、使う側まで届かない（席の皿が、
+       通信が戻っても空のままだった）。同じ約束を返し、片づけたあとだけ「無い」と答える */
+    const tex = (url: string, hh = 60): Promise<Texture | null> => {
+      const p = h.load(url, (px) => hh / px);
+      const then = p.then.bind(p) as typeof p.then;
+      p.then = ((ok: ((t: Texture | null) => unknown) | null, ng: ((e: unknown) => unknown) | null) => then(ok && ((t) => ok(gone ? null : t)), ng)) as typeof p.then;
+      return p;
+    };
     const scope: StageScope4 = {
       layer,
       put,

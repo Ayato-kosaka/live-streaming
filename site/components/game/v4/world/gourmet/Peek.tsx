@@ -69,6 +69,22 @@ export default function Peek({
   const skip = useRef<() => void>(() => {});
   const l = look4(shop.at, false);
   const win = { x: shop.foot[0] + l.win.x, y: shop.foot[1] + l.win.y };
+  /** いつもの近景の倍率（寄る前に測る） */
+  const near = useRef(0);
+  /**
+   * 札の無い所に、主人公の足元から窓の上までと、見せる物の左右の端を収める（札が主人公の体に重なり、屋台の横から近づくと
+   * 体が画面の端で切れていた）。横にしたスマホは札が右半分に出るので、左半分に収める
+   */
+  const frame = (x0: number, x1: number, top: number, ms: number) => {
+    const { w, h } = stage.size();
+    const me = stage.me();
+    const [a, b] = [Math.min(x0, me.x - 34), Math.max(x1, me.x + 34)];
+    const bottom = me.y + 8;
+    const box = h <= 460 ? { x: 0.03, y: 0.05, w: 0.47, h: 0.88 } : { x: 0.05, y: 0.08, w: 0.9, h: 0.6 };
+    near.current ||= stage.scale();
+    const zoom = Math.max(0.7, Math.min(1.75, (w * box.w) / (b - a) / near.current, (h * box.h) / (bottom - top) / near.current));
+    return stage.shot({ at: { x: (a + b) / 2, y: (top + bottom) / 2 }, zoom, fx: box.x + box.w / 2, fy: box.y + box.h / 2, ms });
+  };
 
   const end = (why: string | null = null, gone = false) => {
     if (over.current) return;
@@ -82,15 +98,8 @@ export default function Peek({
   /* 始まり: 窓へ寄り、口へ聞く。答えと 0.6 秒の遅いほうで、次の段 */
   useEffect(() => {
     let off = false;
-    const { w, h } = stage.size();
-    const low = h <= 460;
-    const near = stage.scale();
-    /* のぞく人の体の外から、窓の向こうのふちまでを、画面の幅に収める（大きい建物は、扉と窓が離れている） */
-    const mx = stage.me().x;
-    const to = win.x < mx ? -1 : 1;
-    const [a, b] = [mx - to * 24, win.x + to * (l.win.w / 2 + 8)];
-    const fit = w / near / Math.abs(b - a);
-    cam.current = stage.shot({ at: { x: (a + b) / 2, y: win.y + 6 }, zoom: Math.max(1, Math.min(1.75, fit, Math.max(1.2, (h * (low ? 0.5 : 0.3)) / 96 / near))), fy: low ? 0.52 : 0.44, ms: MS.lean });
+    /* 大きい建物は、扉と窓が離れている。のぞく人と窓を、いっしょに収める */
+    cam.current = frame(win.x - l.win.w / 2 - 8, win.x + l.win.w / 2 + 8, win.y - l.win.h / 2 - 20, MS.lean);
     body.current = stage.body("peek", { to: win, ms: Infinity });
     emit({ id: "peek" });
     void (async () => {
@@ -129,7 +138,8 @@ export default function Peek({
       emit({ id: "first" });
       body.current?.stop();
       if (stall) body.current = stage.body("look", { to: stall.board, ms: MS.learn });
-      cam.current = stage.shot({ at: { x: ((stall?.board.x ?? win.x) + stage.me().x) / 2, y: win.y + 2 }, zoom: 1.2, fy: 0.42, ms: 360 });
+      const b = stall?.board ?? win;
+      cam.current = frame(b.x - 26, b.x + 26, b.y - 30, 360);
     }
     if (step === "word") {
       body.current?.stop();
