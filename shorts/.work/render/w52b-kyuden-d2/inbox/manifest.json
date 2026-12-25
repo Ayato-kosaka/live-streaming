@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__w52b-kyuden-d2",
+ "mode": "render",
+ "dest": "render/w52b-kyuden-d2/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/w52b-kyuden-d2.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 3018,
+  "tar_gz": 1542,
+  "encrypted": 1552
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1552,
+   "sha256": "202f3c161516757ad9113de2d15910fe48d5cae33fbb412eca598d36f6e297aa"
+  }
+ ],
+ "hmac_sha256": "4e25fa38325230a95f3529c27a70a49be4a60667f38da39f11d552a83195450f",
+ "pubkey_sha256": "da4dffcf0e0dbf20f9f1e255b0c1930a553370e4539ec2a6b84e026fb9869929",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-25T02:54:01+00:00",
+ "nonce": "2df06a1baf20834a40e59e09"
+}
