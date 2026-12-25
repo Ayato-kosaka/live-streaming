@@ -16,8 +16,8 @@ import "./signinhow.css";
 
 const STEPS: readonly { say: string[]; pic: "press" | "who" | "check" | "in" }[] = [
   { say: ["「YouTubeでログイン」", "を押す"], pic: "press" },
-  { say: ["いつもコメントしている", "アカウントを選ぶ"], pic: "who" },
-  { say: ["「YouTube」に", "チェックを入れて進む"], pic: "check" },
+  { say: ["Google の画面で、", "いつもコメントしている", "アカウントを選ぶ"], pic: "who" },
+  { say: ["つぎの画面で、", "「YouTube」に", "チェックを入れて進む"], pic: "check" },
   { say: ["島に戻ったら、", "できあがり"], pic: "in" },
 ];
 
@@ -50,9 +50,10 @@ function Pic({ k }: { k: (typeof STEPS)[number]["pic"] }) {
   if (k === "check")
     return (
       <>
-        <svg viewBox="0 0 64 64" width="104" height="104">
-          <circle cx="32" cy="32" r="28" fill="#8aee85" stroke="#3f5200" strokeWidth="4" />
-          <path d="M19 33l9 9 18-20" fill="none" stroke="#3f5200" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        {/* 空の四角に、チェックが入る（入れるまでが、この1枚でする操作） */}
+        <svg className="sh-check" viewBox="0 0 64 64" width="104" height="104">
+          <rect x="6" y="6" width="52" height="52" rx="12" fill="#fffdf6" stroke="#3f5200" strokeWidth="5" />
+          <path d="M18 33l10 10 19-22" fill="none" stroke="#3f8f3a" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
         </svg>
         <b className="sh-yt">YouTube</b>
       </>

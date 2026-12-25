@@ -54,7 +54,7 @@ os.environ["GITHUB_ACTIONS"] = "true"  # 注記（::notice::）も公開の出�
 BREAK = os.environ.get("BREAK", "")
 CUTS = {
     "nowait": ("_sticky_wait.py", 'and not str(v.get("reply") or "").strip()', ""),
-    "noboss": ("_sticky_wait.py", "^(game|shorts(-[a-z0-9]+)*)$", "^$"),
+    "noboss": ("_sticky_wait.py", "^(game|island|shorts(-[a-z0-9]+)*)$", "^$"),
     "nomark": ("sticky_triage.py", 'row["owner"] = True', "pass"),
     "noid": ("sticky_reply.py", 'if body.get("id") != note_id:', "if False:"),
     "plain": ("sticky_triage.py", 'log.info("宛先 %s のまだの付箋 %d 件。',
@@ -223,6 +223,7 @@ BOSS = {
     "bDone": dict(notes()["nWait2"], uid="uidFakeBoss", reply="直しました"),
     "bSeen": dict(notes()["nWait2"], uid="uidFakeBoss", seen=True),
     "bShort": dict(notes()["nWait2"], uid="uidFakeBoss", theme="shorts-idea"),
+    "bIsle": dict(notes()["nWait2"], uid="uidFakeBoss", theme="island"),
     "bCity": dict(notes()["nWait2"], byOwner=True, theme="serbia"),
     "bTrip": dict(notes()["nWait2"], uid="uidFakeBoss", theme="serbia"),
 }
@@ -239,20 +240,22 @@ def read(theme):
 
 public, code, game = read("game")
 _, _, shorts = read("shorts-idea")
+_, _, isle = read("island")
 _, _, city = read("serbia")
 ids = [(r["id"], r.get("owner")) for r in game["rows"]]
 ck("9 boss: オーナーの付箋を先頭で拾い、印が付く。ほかの宛先の立て札は拾わず枚数を言う",
    ids == [("bSign", True), ("bSelf", True), ("nWait1", None), ("nWait2", None)]
-   and [(r["id"], r.get("owner")) for r in shorts["rows"]] == [("bShort", True)] and not city["rows"]
+   and [(r["id"], r.get("owner")) for r in shorts["rows"]] == [("bShort", True)]
+   and ("bIsle", True) in [(r["id"], r.get("owner")) for r in isle["rows"]] and not city["rows"]
    and "数えなかったオーナーの付箋 2 件" in public and "うちオーナー 2 件" in public, f"{ids} {public[:300]}")
 ck("10 late: 1日を越えた1枚に印が付き、枚数を言う",
    [r["id"] for r in game["rows"] if r.get("late")] == ["bSelf"] and "1日を越えた 1 件" in public, public[:300])
 ck("11 others: ほかの宛先の残りを枚数で言い、内訳は封の中だけ",
-   game["others"] == {"island": 1, "shorts-idea": 1} and "ほかの宛先のまだ 2 件" in public and "shorts-idea" not in public,
+   game["others"] == {"island": 2, "shorts-idea": 1} and "ほかの宛先のまだ 3 件" in public and "shorts-idea" not in public,
    f"{game['others']}")
 public, code = run_tool(nu, {}, db)
 ck("12 count: 数えがオーナーの分を別の行で数え、本文を出さない",
-   code == 0 and "オーナーから・運営が返す 3" in public and "まだ返していない 3 " in public and "立て札(byOwner) 1" in public
+   code == 0 and "オーナーから・運営が返す 4" in public and "まだ返していない 3 " in public and "立て札(byOwner) 1" in public
    and "あやと自身 3 " in public and SECRET_TEXT not in public, public[:400])
 
 # ---------------------------------------------------------------- 5〜8 返す道

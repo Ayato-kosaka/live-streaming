@@ -116,6 +116,10 @@
 /* いま貼ると何本仕上がるか・先に入れる道 */
 .fs4-now { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 16px; background: #f4fdf0; box-shadow: inset 0 0 0 2px var(--u4-done); font-size: 16px; font-weight: 800; line-height: 1.45; }
 .fs4-now.is-empty { background: #fff7d6; box-shadow: inset 0 0 0 2px #ffcf4d; }
+.fs4-now.is-road { display: grid; gap: 4px; }
+.fs4-now.is-road p { margin: 0; }
+.fs4-pad .fs4-now.is-road .u4-guide { margin: 0; padding: 0; gap: 8px; font-size: 16px; }
+.fs4-pad .fs4-now.is-road .u4-btn { width: 100%; }
 .fs4-now b { color: var(--u4-done-ink); font-size: 21px; font-weight: 900; }
 .fs4-now small { display: block; font-size: 14px; font-weight: 800; }
 .fs4-pad .fs4-now > .u4-btn { flex: none; width: auto; min-height: 48px; padding: 0 16px; font-size: 15px; }

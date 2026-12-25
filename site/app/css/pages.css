@@ -1476,6 +1476,8 @@ a.chip:active, button.chip:active, .chip.link:active {
   text-underline-offset: 4px;
   cursor: pointer;
 }
+/* `/me` の札は、ログインのボタンが左端に在る。横に広い画面でも、そのすぐ下に置く */
+.signin > .signin-how { margin: 0; }
 .signin-how:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 0; border-radius: 10px; }
 .signin-note {
   margin: 0 0 var(--sp-3);

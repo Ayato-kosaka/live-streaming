@@ -15,6 +15,7 @@
  * | --- | --- |
  * | `phrase` | 見本の全部（掲示板と同じ部品）で、句（`lib/shortNote.ts` の `|`）が1行に収まり、紙の幅からはみ出さない |
  * | `corner` | 広い画面で、足元の帯の角が、板の丸い角からはみ出さない |
+ * | `send` | 足りるだけ書けたら、板をどこまで送っても「貼る」が足元に見えている |
  * | `peek` | 板をどこまで送っても、足元のボタンの左右と下は板の地の色の帯で、うしろの見本を触れない（＝見えない） |
  */
 import { execFileSync } from "node:child_process";
@@ -34,7 +35,7 @@ if (!CHROME) stop("ブラウザが無い");
 
 /** 1つの枠の中で測る */
 function measure(doc) {
-  const out = { phrase: [], corner: [], peek: [], n: 0 };
+  const out = { phrase: [], corner: [], send: [], peek: [], n: 0 };
   const win = doc.defaultView;
   const size = `${win.innerWidth}×${win.innerHeight}`;
   for (const i of doc.querySelectorAll(".sn-sheet dd i")) {
@@ -46,7 +47,8 @@ function measure(doc) {
     if (i.getBoundingClientRect().right > i.closest("dd").getBoundingClientRect().right + 1) out.phrase.push(`${size}: 句「${i.textContent}」が紙からはみ出す`);
   }
   const body = doc.querySelector(".u4-body");
-  const btn = doc.querySelector("[data-fusen-start]");
+  const sends = !doc.querySelector("[data-fusen-start]");
+  const btn = doc.querySelector(sends ? "[data-fusen-send] .u4-btn" : "[data-fusen-start]");
   const max = body.scrollHeight - body.clientHeight;
   if (!btn || max < 60) return out.peek.push(`${size}: 送れる板に、足元のボタンが無い`), out;
   if (win.innerWidth >= 640) {
@@ -57,7 +59,13 @@ function measure(doc) {
     body.scrollTop = (max * k) / 8;
     const b = btn.getBoundingClientRect();
     const r = body.getBoundingClientRect();
+    if (sends && (b.bottom > r.bottom + 1 || b.top < r.top)) {
+      out.send.push(`${size}: 書けたのに、送るボタンが板の外に在る（${k}/8 まで送った所）`);
+      continue;
+    }
     if (b.bottom > r.bottom + 1) out.peek.push(`${size}: 足元のボタンが板の外に出る`);
+    /* 帯に入っていない送るボタンは、のぞくかではなく、見えているか（上の `send`）だけを見る */
+    if (sends && !btn.closest(".fs4-dock")) continue;
     for (const x of [r.left + 4, b.left + 24, (b.left + b.right) / 2, b.right - 24, r.right - 4]) {
       const low = win.innerWidth >= 640 && (x < r.left + 22 || x > r.right - 22) ? 22 : 1;
       for (let y = b.top + b.height / 2; y < r.bottom - low; y += 3) {
@@ -80,17 +88,23 @@ async function run(swap, first) {
   const { ShortSamples } = S.load("components/ui/ShortNote.tsx");
   const { shortFormOf } = S.load("lib/shortNote.ts");
   const samples = ["shorts-idea", "shorts-improvement-idea"].map(shortFormOf).flatMap((f) => f.samples.map((s) => S.html(S.h(ShortSamples, { form: { ...f, samples: [s] } }))));
-  const pad = S.html(S.h(FusenPad4, { dests: [{ id: "shorts-idea", name: "案" }], tab: "write", work: 2, more: 0, perk: true, onClose() {}, onPosted() {}, onFailed() {} }));
+  const padOf = () => S.html(S.h(FusenPad4, { dests: [{ id: "shorts-idea", name: "案" }], tab: "write", work: 2, more: 0, perk: true, onClose() {}, onPosted() {}, onFailed() {} }));
+  const D = S.load(`${PLACE}/fusenDraft4.ts`);
+  const [a, b] = [shortFormOf("shorts-idea").samples[0], S.load("lib/shortNote.ts").NO_VALS];
+  D.setDraft4({ vals: a });
+  const full = padOf();
+  D.setDraft4({ vals: b });
+  const pad = padOf();
   /* ほかの見本は、板のうしろ（同じ幅の列）に並べる */
-  const html = `<div style="padding:0 16px">${samples.join("")}</div>${pad}`;
+  const htmls = [pad, full].map((p) => `<div style="padding:0 16px">${samples.join("")}</div>${p}`);
   const css = CSS.map((f) => swap.get(f) ?? read(f)).join("\n");
-  const doc = `<!doctype html><meta charset=utf-8><style>${faces4(html)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}${css}*{animation:none!important}</style>${html}`;
+  const docs = htmls.map((html) => `<!doctype html><meta charset=utf-8><style>${faces4(html)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}${css}*{animation:none!important}</style>${html}`);
   const work = mkdtempSync(join(tmpdir(), "fusen-"));
   const page = join(work, "fit.html");
   writeFileSync(
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;display:flex;gap:8px;align-items:flex-start}iframe{border:0;flex:none}pre{display:none}</style>` +
-      SIZES.map(([w, h]) => `<iframe width=${w} height=${h} srcdoc="${doc.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`).join("") +
+      docs.flatMap((doc) => SIZES.map(([w, h]) => `<iframe width=${w} height=${h} srcdoc="${doc.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`)).join("") +
       `<pre id=out></pre><script>${READY4};const m=${measure};onload=async()=>{const d=[...document.querySelectorAll("iframe")].map(f=>f.contentDocument);await ready4(d);out.textContent=JSON.stringify(d.map(m))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=1600,900", "--virtual-time-budget=4000"];
@@ -108,7 +122,7 @@ async function run(swap, first) {
     const got = /<pre id="out">([^<]+)<\/pre>/.exec(dom);
     if (!got) stop("ブラウザが測った数を返さない");
     const all = JSON.parse(got[1].replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll("&amp;", "&"));
-    return { phrase: all.flatMap((x) => x.phrase), corner: all.flatMap((x) => x.corner), peek: [...new Set(all.flatMap((x) => x.peek))], n: all.reduce((a, x) => a + x.n, 0) };
+    return { phrase: all.flatMap((x) => x.phrase), corner: all.flatMap((x) => x.corner), send: all.flatMap((x) => x.send), peek: [...new Set(all.flatMap((x) => x.peek))], n: all.reduce((a, x) => a + x.n, 0) };
   } catch (e) {
     return stop(`ブラウザで描けない: ${String(e?.message ?? e).split("\n")[0]}`);
   } finally {
@@ -119,7 +133,7 @@ async function run(swap, first) {
 let first = true;
 await report({
   title: "ショートの付箋の板で、見本は語の途中で折れず、足元のボタンの下から何ものぞかない",
-  legs: ["phrase", "corner", "peek"],
+  legs: ["phrase", "corner", "send", "peek"],
   run: (swap) => {
     const f = first;
     first = false;
@@ -130,6 +144,8 @@ await report({
     /* 句に分けずに出す（前の作り。1文が1つの塊になり、中で折れる） */
     ["unsplit", "phrase", "lib/shortNote.ts", 'x.split("|"))', '[x.split("|").join("")])'],
     ["square", "corner", `${PLACE}/editroom4.css`, "{ .fs4-dock { border-radius: 0 0 22px 22px; } }", "{ .fs4-dock { border-radius: 0; } }"],
+    /* 書けても、送るボタンをリンクの欄の下に置いたまま（前の作り） */
+    ["under", "send", `${PLACE}/Fusen4.tsx`, 'className={ready ? "fs4-dock" : undefined}', "className={undefined}"],
     /* 帯を敷かず、ボタンだけを足元に貼り付ける（前の作り） */
     ["peek", "peek", `${PLACE}/editroom4.css`, "bottom: -20px; z-index: var(--in4-1); margin: 0 -16px -20px; padding: 18px 16px 20px;", "bottom: 0; z-index: var(--in4-1);"],
     /* 帯が板の下の余白まで届かない */

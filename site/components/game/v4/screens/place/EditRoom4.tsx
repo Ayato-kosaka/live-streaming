@@ -108,7 +108,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   const room = Math.max(0, e.cap - e.used);
   const media = e.media.filter((m) => photoOf(m));
   /** いま持っている素材で、あと何本入れられるか（仕上がりがあるあいだは、先に受け取る） */
-  const canPut = e.done.n ? 0 : Math.min(room, media.reduce((a, m) => a + m.n, 0));
+  const doneWait = e.done.n > 0;
+  const canPut = doneWait ? 0 : Math.min(room, media.reduce((a, m) => a + m.n, 0));
   const chosen = Object.entries(sel).filter(([k, n]) => n > 0 && media.some((m) => m.key === k));
   const total = chosen.reduce((a, [, n]) => a + n, 0);
   const cur = media.find((m) => m.key === last && sel[m.key]) ?? media.find((m) => sel[m.key]) ?? null;
@@ -165,7 +166,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   const posted = async (perk: boolean, why?: NoPerk4) => {
     setPad(null);
     keep({ hint: true });
-    const say = thanks4(why, e.tip.held);
+    /* 入っていた素材が空だったと返ったら、書いているあいだに編集が終わっている（できあがりが待っている） */
+    const say = thanks4(why, e.tip.held, doneWait || editWork > 0);
     if (!perk) notice({ text: say, tone: "done", ms: say === thanks4("used", false) ? 2500 : 4500 });
     if (!perk && !why) return;
     const r = await api.me();
@@ -186,6 +188,11 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
     if (k) setSel({ [k]: 1 });
     if (told) notice({ text: `コイン +${t.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp", tone: "done", ms: 2000 });
     else setGot({ coins: t.coins, items });
+  };
+  /* 書く板から受け取る（板を閉じてから。書きかけは残る） */
+  const takeFromPad = () => {
+    setPad(null);
+    void take();
   };
   takeNow.current = () => {
     if (e.done.n && !busy) void take();
@@ -257,8 +264,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
             work={editWork}
             onWrite={() => setPad("write")}
             onSee={() => setPad("see")}
-            fill={e.done.n ? { word: "できあがりを受け取る", run: () => void take() } : canPut ? { word: "素材を選ぶ", run: goPut } : undefined}
+            fill={doneWait ? { word: "できあがりを受け取る", run: () => void take() } : canPut ? { word: "素材を選ぶ", run: goPut } : undefined}
             road={bandFinds ? find : undefined}
+            done={doneWait}
           />
         </div>
       ) : null}
@@ -358,7 +366,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
           work={editWork}
           more={canPut}
           perk={e.tip.today < e.tip.perDay && !e.tip.held}
-          onPut={canPut ? goPut : undefined}
+          fill={doneWait && !editWork ? { word: "できあがりを受け取る", run: takeFromPad } : canPut ? { word: "先に入れる", run: goPut } : undefined}
+          road={bandFinds ? find : undefined}
           onClose={() => setPad(null)}
           onPosted={(perk, why) => void posted(perk, why)}
           onFailed={(say) => notice({ text: say, ms: 4500 })}

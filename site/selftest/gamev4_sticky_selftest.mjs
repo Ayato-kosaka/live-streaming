@@ -16,11 +16,13 @@
  * | `draft` | 送っているあいだは、板を閉じて開き直しても2枚目を送れない。貼れたら書きかけを空に、貼れなければ残す。閉じたあとの断りは、呼んだ側へ渡す |
  * | `worth` | 貼る前に「もう少し」と言う線（`lib/shortNote.ts` の `worthOf`）が、口の線（`tip4.ts` の `tipWorth4`）と同じ答え |
  * | `form` | 欄の題が送る文に混ざらず、見本はどれも全部の欄が埋まり、特典の付く線を越える。足りないときに次の欄を1つ挙げる |
+ * | `real` | 見本の「」の言葉が、その配信の文字起こしに在る。直してほしいところの見本は、実際に出したショート（`content/shorts.ts`）を、ショートの長さの中の秒で指す |
+ * | `bare` | 素材が1本も入っていないことを、書く前にいつも言う（持っていない人には道、仕上がりが待っている人には受け取るボタン）。題とボタンが同じことを言う |
  * | `name` | 「名無しさん さん」と重ねない。付箋を書いた人の名を出す面は、「さん」を直に足さず `lib/callName.ts` を通す |
  * | `wall` | みんなの案は公開の付箋の読み口から読み、自分の付箋の印が読めなくても並ぶ。送った字のほかは何も足さない |
  * | `direct` | 島の付箋の口を直に呼ぶのは `sticky4.ts` だけ（`lib/api.ts` を読むのは、ほかに `api4.ts` だけ） |
  */
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SITE, ast, read, report, stage4, stop, textOf, ts, walk } from "./parts4.mjs";
 
@@ -32,6 +34,8 @@ const CALL = "lib/callName.ts";
 const NOTE = "lib/shortNote.ts";
 const API = "../functions/src/islandApi.ts";
 const TIP = "../functions/src/game/v4/tip4.ts";
+/** 見本に使ったショート → 元の配信（`shorts/videos/<配信>/` と `tools/shorts/post/posted.json`） */
+const SHORT_FROM = { rVGC150Y3hA: "yk-by7R7iPA" };
 
 /** 口の断りの字（`POST /stickies` の中の `json({error: …})`。絵の形は `picBytes` が返す） */
 function refusals(src) {
@@ -65,7 +69,7 @@ function files(dir) {
 }
 
 async function run(swap) {
-  const bad = { anon: [], say: [], button: [], why: [], draft: [], worth: [], form: [], name: [], wall: [], direct: [], n: 0 };
+  const bad = { anon: [], say: [], button: [], why: [], draft: [], worth: [], form: [], real: [], bare: [], name: [], wall: [], direct: [], n: 0 };
   const ok = (l, c, why) => (bad.n++, c || bad[l].push(why));
   const S = stage4({ swap, stub: { "@/lib/auth": { useAuth: () => ({ user: null, token: async () => null }) }, "@/lib/dests": { useDests: () => ({ added: null, read: "wait" }) }, "@/lib/liveStats": { useLimits: () => ({ note: 2000, link: 2048 }) }, "../functions/src/game/v4/serve.ts": {}, "../functions/src/game/v4/studio.ts": {} } });
   const { sendSticky4, stickySay4, readWall4, SAID4 } = S.load(STICKY);
@@ -164,6 +168,21 @@ async function run(swap) {
     ok("why", /もう1枚/.test(thanks4(w, false)) === (w === "empty" || w === "thin"), `「${w}」のとき「${thanks4(w, false)}」と言う`);
   }
 
+  /* bare: 素材を1本も入れていない人が、入口とみんなの案のどちらから来ても、貼る前に分かる */
+  const pad0 = (more) => S.html(S.h(FusenPad4, { dests: [{ id: "shorts-idea", name: "案" }], tab: "write", work: 0, more: 0, perk: true, onClose() {}, onPosted() {}, onFailed() {}, ...more }));
+  const get = { word: "できあがりを受け取る", run() {} };
+  for (const [who, html, want] of [
+    ["素材を1つも持っていない人", pad0({ road: S.h("a", { "data-road": "" }, "道") }), "data-road"],
+    ["仕上がりを受け取っていない人", pad0({ fill: get }), get.word],
+    ["道もボタンも渡らない人", pad0({}), "素材を入れてから"],
+  ]) {
+    ok("bare", html.includes('data-fusen-now="0"') && /素材を入れてから貼ると、ぜんぶ仕上がるよ/.test(textOf(html)), `${who}に、素材が入っていないことを貼る前に言わない`);
+    ok("bare", html.includes(want), `${who}の板に「${want}」が無い`);
+  }
+  const wait = textOf(band({}, 0, { fill: get, done: true }));
+  ok("bare", /できあがりを受け取って、つぎの素材を入れてね/.test(wait) && !/先に、素材を/.test(wait), `ボタンは「${get.word}」なのに、題が「${wait.slice(0, 24)}」`);
+  ok("bare", /できあがりを受け取ってね/.test(thanks4("empty", false, true)) && !/できあがり/.test(thanks4("empty", false)), "編集が終わっていた人に、できあがりが待っていることを言わない");
+
   /* draft: 送っているあいだに閉じて、開き直す */
   const D = S.load(DRAFT);
   const form0 = { a: "みだし", b: "見せ場", c: "" };
@@ -256,6 +275,27 @@ async function run(swap) {
     ok("form", N.nextField(f, f.samples[0]) === null, `${id}: 足りているのに、まだ足せと言う`);
   }
 
+  /* real: 見本の言葉と動画 */
+  const root = join(SITE, "..");
+  const scripts = (id) =>
+    readdirSync(join(root, "streams"), { recursive: true })
+      .filter((f) => String(f).endsWith(`_${id}.transcript.txt`))
+      .map((f) => readFileSync(join(root, "streams", String(f)), "utf8").replace(/\[[\d:]+\]|‹[\d:]+›|\s/g, ""));
+  const { SHORTS } = S.load("content/shorts.ts");
+  const out = new Set(Object.values(SHORTS).flat().map((x) => x.id));
+  for (const [id, f] of forms.slice(1)) {
+    const fix = /improve/.test(id);
+    for (const [i, s] of f.samples.entries()) {
+      ok("real", out.has(s.video) === fix, `${id} の見本${i + 1}の動画が、${fix ? "出したショートでない" : "配信でない"}`);
+      if (fix) ok("real", s.at > 0 && s.at < 60 && N.clockOf(s.at) === `${s.at}秒ごろ`, `${id} の見本${i + 1}が、ショートの中の秒を指していない（${N.clockOf(s.at)}）`);
+      /* 本人の言葉は「配信の「…」」か、案の欄の「…」。題とショートの字は文字起こしに無い */
+      const said = fix ? [...s.c.matchAll(/配信の「([^」]+)」/g)] : [...s.b.matchAll(/「([^」]+)」/g)];
+      const from = scripts(fix ? SHORT_FROM[s.video] : s.video);
+      ok("real", from.length === 1 && said.length > 0, `${id} の見本${i + 1}の、文字起こしか本人の言葉が無い`);
+      for (const [, q] of said) ok("real", from.some((t) => t.includes(q)), `${id} の見本${i + 1}の「${q}」が、文字起こしに無い`);
+    }
+  }
+
   /* direct */
   const may = new Set([STICKY, `${V4}/api4.ts`]);
   for (const f of files(V4)) {
@@ -270,7 +310,7 @@ async function run(swap) {
 
 await report({
   title: "付箋は、ログインしたままの人の1枚として届き、断りを言い分け、いつでも書ける",
-  legs: ["anon", "say", "button", "why", "draft", "worth", "form", "name", "wall", "direct"],
+  legs: ["anon", "say", "button", "why", "draft", "worth", "form", "real", "bare", "name", "wall", "direct"],
   run,
   least: 100,
   controls: [
@@ -303,6 +343,12 @@ await report({
     /* 見本の欄が1つ空いた・空の欄の題まで送る */
     ["hollow", "form", NOTE, 'c: "海外の景色が|好きな人。|空の色だけで、|指が止まる。",', 'c: "",'],
     ["leads", "form", NOTE, "    .filter((x) => x.t)\n", ""],
+    /* 文字起こしに無い言葉・配信の時刻を、ショートの見本に使う（前の見本） */
+    ["unsaid", "real", NOTE, "なってて|美味しい」の声", "なっとって|うまい」の声"],
+    ["hour", "real", NOTE, "at: 25,", "at: 3594,"],
+    /* 素材を持っていない人に何も言わない（前の作り）・題とボタンがずれる（前の作り） */
+    ["quiet", "bare", FUSEN, ") : perk ? (", ") : perk && (work || fill) ? ("],
+    ["split", "bare", FUSEN, 'face === "empty" && done ? DONE4', 'face === "used" && done ? DONE4'],
     /* 自分の印が読めないと、みんなの案まで読めない */
     ["wallmine", "wall", STICKY, "    .catch(() => new Set<string>());", ";"],
     /* 画面から島の付箋の口を直に呼ぶ */

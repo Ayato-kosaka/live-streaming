@@ -33,7 +33,7 @@ import { useLimits } from "@/lib/liveStats";
 import { callName } from "@/lib/callName";
 import { linkLabel, okLink } from "@/lib/noteUrl";
 import { replyName } from "@/lib/replyName";
-import { composeShort, nextField, shortFormOf } from "@/lib/shortNote";
+import { composeShort, nextField, shortFormOf, worthOf } from "@/lib/shortNote";
 import NotePic from "@/components/live/NotePic";
 import Longer from "@/components/ui/Longer";
 import { ShortFields, ShortSamples } from "@/components/ui/ShortNote";
@@ -113,6 +113,9 @@ export type FusenFace4 = "open" | "empty" | "held" | "used";
 const fusenFace4 = (tip: Pick<Fusen4View, "held" | "today" | "perDay">, work: number): FusenFace4 =>
   tip.held ? "held" : tip.today >= tip.perDay ? "used" : work ? "open" : "empty";
 
+/** 空の顔のうち、仕上がりが受け取りを待っているとき（ボタンは「できあがりを受け取る」。同じことを題でも言う） */
+const DONE4 = { title: ["できあがりを受け取って、", "つぎの素材を入れてね"], note: ["そのあと付箋を貼ると、", "ぜんぶすぐ仕上がるよ。"] } as const;
+
 /** 顔ごとの字と、書くボタンの字（空のときは、書くボタンの所に素材を入れる道が入る） */
 const FACES4: Record<FusenFace4, { title: (work: number) => readonly string[]; note: readonly string[]; act: string }> = {
   open: { title: (work) => ["ショートの案を付箋に貼ると、", `いまの${work}本が`, "ぜんぶ仕上がる！"], note: [], act: "付箋を貼る" },
@@ -137,10 +140,12 @@ const Cut = ({ parts }: { parts: readonly string[] }) =>
  * @param onSee みんなの案を見る
  * @param fill 編集所が空のときに押すもの（素材を選ぶ・受け取る）
  * @param road 素材を1つも持っていないときの、手に入る所への道
+ * @param done 仕上がりが受け取りを待っている（つぎの素材は、受け取ってから入れる）
  */
-export function FusenBand4({ tip, work, onWrite, onSee, fill, road }: { tip: Fusen4View; work: number; onWrite: () => void; onSee: () => void; fill?: { word: string; run: () => void }; road?: ReactNode }) {
+export function FusenBand4({ tip, work, onWrite, onSee, fill, road, done }: { tip: Fusen4View; work: number; onWrite: () => void; onSee: () => void; fill?: { word: string; run: () => void }; road?: ReactNode; done?: boolean }) {
   const face = fusenFace4(tip, work);
   const f = FACES4[face];
+  const say = face === "empty" && done ? DONE4 : { title: f.title(work), note: f.note };
   const main = face === "empty" ? fill : { word: f.act, run: onWrite };
   const strong = face === "open" || face === "empty";
   return (
@@ -149,11 +154,11 @@ export function FusenBand4({ tip, work, onWrite, onSee, fill, road }: { tip: Fus
       <p className="fs4-t">
         {strong ? <small className="fs4-once">1日1回</small> : null}
         <b>
-          <Cut parts={f.title(work)} />
+          <Cut parts={say.title} />
         </b>
-        {f.note.length ? (
+        {say.note.length ? (
           <span>
-            <Cut parts={f.note} />
+            <Cut parts={say.note} />
           </span>
         ) : null}
       </p>
@@ -176,11 +181,14 @@ export function FusenBand4({ tip, work, onWrite, onSee, fill, road }: { tip: Fus
  * 貼れたが、特典は付かなかったときの1行（付くようにする道を言う。訳を返さない前の版の口なら、お礼だけ）。
  * @param why 付かなかった訳
  * @param held 前に取り置いた1回がある（つぎに入れた素材はもう1枚貼らなくても仕上がるので、お礼だけを言う）
+ * @param done 仕上がりが受け取りを待っている（書いているあいだに編集が終わっていたときも）
  * @return 1行
  */
-export const thanks4 = (why: NoPerk4 | undefined, held: boolean): string =>
+export const thanks4 = (why: NoPerk4 | undefined, held: boolean, done = false): string =>
   !held && why === "empty"
-    ? "付箋を貼ったよ。素材を入れてからもう1枚貼ると、ぜんぶ仕上がるよ。"
+    ? done
+      ? "付箋を貼ったよ。できあがりを受け取ってね。つぎの素材を入れてもう1枚貼ると、ぜんぶ仕上がるよ。"
+      : "付箋を貼ったよ。素材を入れてからもう1枚貼ると、ぜんぶ仕上がるよ。"
     : !held && why === "thin"
       ? "付箋を貼ったよ。見せたいところも書いてもう1枚貼ると、ぜんぶ仕上がるよ。"
       : "付箋を貼ったよ。ありがとう！";
@@ -195,7 +203,8 @@ export type FusenTab4 = "write" | "see";
  * @param work 編集中と順番待ちの数
  * @param more あと何本入れられるか（いま持っている素材で）
  * @param perk 今日の特典がまだ残っているか（書く前の言い方だけに使う。付いたかはサーバーの答え）
- * @param onPut 先に素材を入れに行く（入れられる素材が無ければ渡さない）
+ * @param fill 先に押すもの（素材を入れに行く・できあがりを受け取る。どちらも無ければ渡さない）
+ * @param road 素材を1つも持っていないときの、手に入る所への道
  * @param onClose とじる
  * @param onPosted 貼れた（特典が付いたか・付かない訳）
  * @param onFailed 板を閉じたあとに、貼れなかったと分かった（板の中の1行が見えないので、外で言う）
@@ -206,7 +215,8 @@ export function FusenPad4({
   work,
   more,
   perk,
-  onPut,
+  fill,
+  road,
   onClose,
   onPosted,
   onFailed,
@@ -216,7 +226,8 @@ export function FusenPad4({
   work: number;
   more: number;
   perk: boolean;
-  onPut?: () => void;
+  fill?: { word: string; run: () => void };
+  road?: ReactNode;
   onClose: () => void;
   onPosted: (perk: boolean, why?: NoPerk4) => void;
   onFailed: (say: string) => void;
@@ -264,7 +275,7 @@ export function FusenPad4({
         <p className="fs4-name">{dest.name}</p>
       )}
       {tab === "write" ? (
-        <FusenWrite4 key={dest.id} dest={dest} work={work} more={more} perk={perk} onPut={onPut} onPosted={onPosted} onFailed={onFailed} />
+        <FusenWrite4 key={dest.id} dest={dest} work={work} more={more} perk={perk} fill={fill} road={road} onPosted={onPosted} onFailed={onFailed} />
       ) : (
         <FusenWall4 key={dest.id} dest={dest} onWrite={() => setTab("write")} />
       )}
@@ -273,7 +284,7 @@ export function FusenPad4({
 }
 
 /** 「書く」の札（いま仕上がる本数 → 見本 → 欄 → 貼る） */
-function FusenWrite4({ dest, work, more, perk, onPut, onPosted, onFailed }: { dest: FusenDest4; work: number; more: number; perk: boolean; onPut?: () => void; onPosted: (perk: boolean, why?: NoPerk4) => void; onFailed: (say: string) => void }) {
+function FusenWrite4({ dest, work, more, perk, fill, road, onPosted, onFailed }: { dest: FusenDest4; work: number; more: number; perk: boolean; fill?: { word: string; run: () => void }; road?: ReactNode; onPosted: (perk: boolean, why?: NoPerk4) => void; onFailed: (say: string) => void }) {
   const { user, token } = useAuth();
   const limits = useLimits();
   const form = shortFormOf(dest.id)!;
@@ -294,6 +305,8 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted, onFailed }: { de
   const wins = perk && work > 0;
   const text = composeShort(form, vals);
   const need = wins ? nextField(form, vals) : null;
+  /** 足りるだけ書けた（送るボタンを、見本やリンクの欄の下でなく、足元に出す） */
+  const ready = worthOf(text);
   const post = async (asIs = false) => {
     const u = link.trim();
     if (text.length < 2) return setErr("もう少しだけ書いてほしいな");
@@ -318,7 +331,15 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted, onFailed }: { de
         void post();
       }}
     >
-      {perk && (work || onPut) ? (
+      {/* 素材が1本も入っていないことは、書きはじめる前にいつも言う（入れる素材も持っていない人には、手に入る所への道） */}
+      {perk && !work && road ? (
+        <div className="fs4-now is-empty is-road" data-fusen-now={work}>
+          <p>
+            <Cut parts={["素材を入れてから貼ると、", "ぜんぶ仕上がるよ"]} />
+          </p>
+          {road}
+        </div>
+      ) : perk ? (
         <p className={work ? "fs4-now" : "fs4-now is-empty"} data-fusen-now={work}>
           <span>
             {work ? (
@@ -331,11 +352,11 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted, onFailed }: { de
             ) : (
               <Cut parts={["素材を入れてから貼ると、", "ぜんぶ仕上がるよ"]} />
             )}
-            {work && onPut ? <small>あと{more}本入れられる</small> : null}
+            {work && more ? <small>あと{more}本入れられる</small> : null}
           </span>
-          {onPut ? (
-            <button type="button" className="u4-btn is-sub" onClick={onPut}>
-              先に入れる
+          {fill ? (
+            <button type="button" className="u4-btn is-sub" onClick={fill.run}>
+              {fill.word}
             </button>
           ) : null}
         </p>
@@ -365,9 +386,11 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted, onFailed }: { de
         </p>
       ) : null}
       {begun || text ? (
-        <button type="submit" className="u4-btn" disabled={sending}>
-          {sending ? "送っています…" : wins ? `貼って、${work}本を仕上げる` : "貼る"}
-        </button>
+        <div className={ready ? "fs4-dock" : undefined} data-fusen-send={ready ? "dock" : ""}>
+          <button type="submit" className="u4-btn" disabled={sending}>
+            {sending ? "送っています…" : wins ? `貼って、${work}本を仕上げる` : "貼る"}
+          </button>
+        </div>
       ) : (
         <div className="fs4-dock">
           <button type="button" className="u4-btn" data-fusen-start="" onClick={() => toField(form.fields[0].key)}>
