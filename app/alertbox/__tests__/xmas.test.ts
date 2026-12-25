@@ -55,11 +55,11 @@ describe("1. 期間と、配信に出すか", () => {
     expect(themeAt(jst("2026-12-15T12:00:00"))?.id).toBe("christmas");
     expect(themeFromParam("christmas")?.id).toBe("christmas");
   });
-  it("12/1 0:00 から 12/31 23:59 まで。前は11月の城、あとは豚", () => {
+  it("12/1 0:00 から 12/31 23:59 まで。前は11月の城、あとは1月のだるま", () => {
     expect(themeAt(jst("2026-11-30T23:59:00"))?.id).toBe("castle");
     expect(themeAt(jst("2026-12-01T00:00:00"))?.id).toBe("christmas");
     expect(themeAt(jst("2026-12-31T23:59:00"))?.id).toBe("christmas");
-    expect(themeAt(jst("2027-01-01T00:00:00"))).toBeNull();
+    expect(themeAt(jst("2027-01-01T00:00:00"))?.id).toBe("jan2027");
   });
   it("演出7段は動画（字・切れ目は11月と同じ）。段7 も12月のもの（manifest に段1〜7 と主役の帯がある）", () => {
     const castle = THEMES.find((t) => t.id === "castle")!;

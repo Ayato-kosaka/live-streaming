@@ -105,8 +105,8 @@ describe("1. 11月は日付で配信に出る（全段 full）", () => {
   });
 });
 
-describe("2. 12/1 0:00 にクリスマスへ、1/1 0:00 に豚へ。ハロウィン・季節の外・旗 off は今のまま", () => {
-  it("期間の境目: 11/1 0:00 から城の7段、11/30 23:59 まで。12/1 0:00 からはクリスマスの7段、1/1 0:00 からは豚（テーマなし＝季節の外のいつものアラート）", () => {
+describe("2. 12/1 0:00 にクリスマスへ、1/1 0:00 にお正月へ。ハロウィン・季節の外・旗 off は今のまま", () => {
+  it("期間の境目: 11/1 0:00 から城の7段、11/30 23:59 まで。12/1 0:00 からはクリスマスの7段、1/1 0:00 からはお正月の7段、2/1 0:00 からは豚（テーマなし＝季節の外のいつものアラート）", () => {
     const at = (s: string) => themeAt(new Date(`${s}+09:00`));
     expect(at("2026-10-31T23:59:59.999")?.id).toBe("halloween");
     expect(fxVariantOf(at("2026-10-31T23:59:59.999"), null)).toBeNull();
@@ -118,7 +118,11 @@ describe("2. 12/1 0:00 にクリスマスへ、1/1 0:00 に豚へ。ハロウィ
       expect(at(s)?.id).toBe("christmas");
       expect(fxVariantOf(at(s), null)).toBe("full");
     }
-    for (const s of ["2027-01-01T00:00:00", "2027-01-15T21:00:00"]) {
+    for (const s of ["2027-01-01T00:00:00", "2027-01-15T21:00:00", "2027-01-31T23:59:59.999"]) {
+      expect(at(s)?.id).toBe("jan2027");
+      expect(fxVariantOf(at(s), null)).toBe("full");
+    }
+    for (const s of ["2027-02-01T00:00:00", "2027-02-15T21:00:00"]) {
       expect(at(s)).toBeNull();
       expect(fxVariantOf(at(s), null)).toBeNull();
       expect(withFxVideo(at(s), "full")).toBeNull();

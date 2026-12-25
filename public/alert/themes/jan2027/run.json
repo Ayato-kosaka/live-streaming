@@ -1,0 +1,42 @@
+{
+ "daruma": {
+  "size": [416, 465],
+  "body": "daruma/daruma.webp",
+  "glass": "daruma/glass.webp",
+  "grey": "daruma/grey.webp",
+  "fill": [0.1331, 0.9778],
+  "coins": "daruma/coins.webp",
+  "coinsSize": [300, 380],
+  "window": [0.4946, 0.7645, 0.1686],
+  "eye": {"file": "daruma/eye.webp", "size": [89, 89], "at": [[0.3337, 0.3872], [0.6857, 0.3872]]},
+  "closed": {"file": "daruma/eye-closed.webp", "size": [86, 48], "at": [[0.3285, 0.3808], [0.6901, 0.3808]]}
+ },
+ "props": [
+  {"file": "road/pine-a.png", "size": [203, 162], "h": 0.25},
+  {"file": "road/flags-a.png", "size": [131, 116], "h": 0.16},
+  {"file": "road/nobori-red.png", "size": [112, 206], "h": 0.29},
+  {"file": "road/kadomatsu.png", "size": [97, 130], "h": 0.21},
+  {"file": "road/pine-b.png", "size": [162, 166], "h": 0.26},
+  {"file": "road/flags-b.png", "size": [120, 106], "h": 0.15},
+  {"file": "road/nobori-white.png", "size": [114, 206], "h": 0.29}
+ ],
+ "heart": {"files": ["heart.png", "heart-pink.png"], "size": [128, 116]},
+ "colors": {"ground": "#62A84A", "blade": "#4A8A36", "line": "#2A0A1C", "rim": "#FFF4D6"},
+ "pipo": {
+  "poses": {
+   "stretch": {"file": "pipo/stretch.webp", "size": [334, 277], "face": [229.1, 136.5, 178.0], "foot": [229.1, 272.4]},
+   "land": {"file": "pipo/land.webp", "size": [350, 293], "face": [243.2, 145.4, 178.0], "foot": [243.2, 289.0]},
+   "gather": {"file": "pipo/gather.webp", "size": [307, 277], "face": [202.7, 132.9, 178.0], "foot": [202.7, 272.4]},
+   "kick": {"file": "pipo/kick.webp", "size": [338, 310], "face": [234.5, 131.8, 178.0], "foot": [234.5, 305.6]},
+   "wave": {"file": "pipo/wave.webp", "size": [228, 344], "face": [115.4, 150.4, 178.0], "foot": [113.4, 340.7], "hold": [194.3, 207.1]},
+   "cheer": {"file": "pipo/cheer.webp", "size": [281, 316], "face": [156.2, 130.0, 178.0], "foot": [157.5, 311.8], "hold": [261.2, 132.5]},
+   "catch": {"file": "pipo/catch.webp", "size": [280, 316], "face": [141.1, 126.5, 178.0], "foot": [139.9, 311.5], "hold": [263.2, 122.7]},
+   "jump": {"file": "pipo/jump.webp", "size": [286, 284], "face": [182.4, 130.7, 178.0], "foot": [182.4, 279.6]},
+   "wash": {"file": "pipo/wash.webp", "size": [250, 315], "face": [145.7, 153.3, 178.0], "foot": [140.0, 311.0]},
+   "sleep": {"file": "pipo/sleep.webp", "size": [284, 238], "face": [161.1, 138.2, 178.0], "foot": [161.1, 234.1]},
+   "balance": {"file": "pipo/balance.webp", "size": [264, 308], "face": [142.0, 121.2, 178.0], "foot": [131.3, 303.6]},
+   "peek": {"file": "pipo/peek.webp", "size": [243, 253], "face": [140.3, 138.1, 178.0], "foot": [140.3, 248.7]},
+   "tilt": {"file": "pipo/tilt.webp", "size": [228, 304], "face": [130.7, 128.9, 178.0], "foot": [144.2, 300.1]}
+  }
+ }
+}
