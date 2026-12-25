@@ -27,3 +27,12 @@ export const FEATURE4: Readonly<Record<Feature4, { name: string; art: string | n
   buffs: { name: "アプリの棚", art: gameSize("store-shelf")?.src ?? null },
   "pet-wear": { name: "ペットを連れて歩く", art: iconSrc4("wear") },
 };
+
+/**
+ * 口が返した機能のうち、この画面が名前と絵を持っているものだけ。**知らない鍵は字に出さず、行を出さない**
+ * （サイトと口は別々に配るので、口だけ新しいあいだがある。前は鍵の英字をそのまま出していた。付箋 2026-12-18）
+ * @param list 口の `features`
+ * @return 名前と絵
+ */
+export const featuresOf4 = (list: readonly Feature4[] | undefined): { id: Feature4; name: string; art: string | null }[] =>
+  (list ?? []).flatMap((id) => (Object.hasOwn(FEATURE4, id) ? [{ id, ...FEATURE4[id] }] : []));

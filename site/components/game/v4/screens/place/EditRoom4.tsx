@@ -15,6 +15,7 @@
  *   乗り場の受け取りと同じ板で、仕上がった素材の写真と「コイン +N」を返す（全画面では HUD の財布が消えているため）
  * - 主役のボタンは1つ（VU-7）: 仕上がりがあれば「受け取る」、無ければ「編集に入れる」
  * - **ショートの案の付箋**（`Fusen4.tsx`。V-A06-6）: 施設のイラストのすぐ下にいつも入口を置き、その場で書いて貼る。
+ *   編集所が空のあいだは、入口が「先に、素材を入れてね」になる（持っていれば選ぶ所へ、無ければ手に入る所へ）。
  *   編集がぜんぶ終わったら祝いの板を1回出し、そのまま受け取れる。素材をはじめて入れた直後に、一度だけ声をかける
  * - 画面に「同時処理」「予約の列」などの内部の言い方と、列の上限・報酬の式を出さない（VU-8）
  */
@@ -36,7 +37,8 @@ import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
 import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
-import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4 } from "./Fusen4";
+import type { NoPerk4 } from "../../sticky4";
+import { FusenBand4, FusenDone4, FusenPad4, thanks4, useFusenDests4, useFusenSeen4, type FusenTab4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
 import { editRoomOf, type Line4 } from "./fields4";
 import { clockAt } from "../../story/left";
@@ -80,11 +82,12 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   const [back, setBack] = useState<string | null>(null);
   /** 受け取った（乗り場の受け取りと同じ板） */
   const [got, setGot] = useState<{ coins: number; items: (Line4 & { n: number })[] } | null>(null);
-  /** 付箋を書く板 */
-  const [pad, setPad] = useState(false);
+  /** 付箋の板（開いた札） */
+  const [pad, setPad] = useState<FusenTab4 | null>(null);
   /** 入口を揺らす（はじめの声かけ） */
   const [nudge, setNudge] = useState(false);
   const bandRef = useRef<HTMLDivElement>(null);
+  const mediaRef = useRef<HTMLHeadingElement>(null);
   const dests = useFusenDests4();
   const { seen, keep } = useFusenSeen4();
   const apiRef = useRef(api);
@@ -104,6 +107,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   const swept = e.tip.swept && seen && e.tip.swept.at !== seen.at && !pad && !got ? e.tip.swept : null;
   const room = Math.max(0, e.cap - e.used);
   const media = e.media.filter((m) => photoOf(m));
+  /** いま持っている素材で、あと何本入れられるか（仕上がりがあるあいだは、先に受け取る） */
+  const doneWait = e.done.n > 0;
+  const canPut = doneWait ? 0 : Math.min(room, media.reduce((a, m) => a + m.n, 0));
   const chosen = Object.entries(sel).filter(([k, n]) => n > 0 && media.some((m) => m.key === k));
   const total = chosen.reduce((a, [, n]) => a + n, 0);
   const cur = media.find((m) => m.key === last && sel[m.key]) ?? media.find((m) => sel[m.key]) ?? null;
@@ -137,6 +143,13 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
     setLast(media[0]?.key ?? null);
   };
   const full = media.length > 0 && total >= Math.min(room, media.reduce((a, m) => a + m.n, 0));
+  /* 付箋の入口から: 入れられるだけ選んだ形にして、素材の所まで連れていく（決めるのは下の「編集に入れる」） */
+  const goPut = () => {
+    setPad(null);
+    pickAll();
+    /* 選んだ分だけ下の帯の背が伸びる。伸びたあとの長さで送らないと、低い画面で素材が帯の裏に残る */
+    requestAnimationFrame(() => requestAnimationFrame(() => mediaRef.current?.scrollIntoView({ block: "start", behavior: "smooth" })));
+  };
   const add = async () => {
     if (!total) return;
     const r = await act({ type: "edit.add", items: Object.fromEntries(chosen) });
@@ -150,11 +163,15 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
     }
   };
   /* 付箋を貼れた: 編集所を読み直す（終わった素材はそこで仕上がりに移り、下の祝いが出る） */
-  const posted = async (perk: boolean) => {
-    setPad(false);
+  const posted = async (perk: boolean, why?: NoPerk4) => {
+    setPad(null);
     keep({ hint: true });
-    if (!perk) return notice({ text: "付箋を貼ったよ。ありがとう！", tone: "done", ms: 2500 });
+    /* 入っていた素材が空だったと返ったら、書いているあいだに編集が終わっている（できあがりが待っている） */
+    const say = thanks4(why, e.tip.held, doneWait || editWork > 0);
+    if (!perk) notice({ text: say, tone: "done", ms: say === thanks4("used", false) ? 2500 : 4500 });
+    if (!perk && !why) return;
     const r = await api.me();
+    if (!perk) return;
     if (!r.ok) notice({ text: "付箋を貼ったよ。編集所を開き直すと、編集がぜんぶ終わっているよ。", tone: "done", ms: 4000 });
     else if (!editWork) notice({ text: "付箋を貼ったよ。ありがとう！", tone: "done", ms: 2500 });
   };
@@ -171,6 +188,11 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
     if (k) setSel({ [k]: 1 });
     if (told) notice({ text: `コイン +${t.coins.toLocaleString("ja-JP")}`, art: "/game/ui/coin.webp", tone: "done", ms: 2000 });
     else setGot({ coins: t.coins, items });
+  };
+  /* 書く板から受け取る（板を閉じてから。書きかけは残る） */
+  const takeFromPad = () => {
+    setPad(null);
+    void take();
   };
   takeNow.current = () => {
     if (e.done.n && !busy) void take();
@@ -191,6 +213,9 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
   const doneItems = e.done.items.filter((x) => photoOf(x));
 
   const road = { view, onRoute, onHome: onBack };
+  /* 素材を1つも持っていないとき: 手に入る所への道。付箋の入口が「先に、素材を入れてね」のあいだは、そこに置く（同じ道を2つ出さない） */
+  const find = <GuideTo4 g={{ why: "empty", line: tryLine4(view, "dine", "料理通りで、", "料理通りか、展望の塔をのぞいてみよう"), go: [{ to: "diner" }, { to: "tower" }] }} {...road} />;
+  const bandFinds = dests.length > 0 && !media.length && !e.done.n && !editWork && !e.tip.held && e.tip.today < e.tip.perDay;
   /* 一番の操作（1つ）: 仕上がりがあれば受け取る、無ければ選んだ素材を編集に入れる */
   const main = e.done.n ? (
     <button type="button" className="u4-btn" disabled={busy} onClick={() => void take()}>
@@ -234,7 +259,15 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
     <PlaceScreen4 place="edit" title={title} help="studio" onBack={onBack} main={main}>
       {dests.length ? (
         <div ref={bandRef} className={nudge ? "fs4-band-at is-nudge" : "fs4-band-at"} onAnimationEnd={() => setNudge(false)}>
-          <FusenBand4 tip={e.tip} work={editWork} onWrite={() => setPad(true)} />
+          <FusenBand4
+            tip={e.tip}
+            work={editWork}
+            onWrite={() => setPad("write")}
+            onSee={() => setPad("see")}
+            fill={doneWait ? { word: "できあがりを受け取る", run: () => void take() } : canPut ? { word: "素材を選ぶ", run: goPut } : undefined}
+            road={bandFinds ? find : undefined}
+            done={doneWait}
+          />
         </div>
       ) : null}
       {e.done.n ? (
@@ -294,14 +327,16 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
         </>
       ) : null}
 
-      <h3 className="pl4-h">
-        素材
-        {media.length && room > 0 ? (
-          <button type="button" className="er4-all" aria-pressed={full} onClick={() => (full ? setSel({}) : pickAll())}>
-            {full ? "選びなおす" : "ぜんぶ選ぶ"}
-          </button>
-        ) : null}
-      </h3>
+      {bandFinds ? null : (
+        <h3 className="pl4-h er4-mediah" ref={mediaRef}>
+          素材
+          {media.length && room > 0 ? (
+            <button type="button" className="er4-all" aria-pressed={full} onClick={() => (full ? setSel({}) : pickAll())}>
+              {full ? "選びなおす" : "ぜんぶ選ぶ"}
+            </button>
+          ) : null}
+        </h3>
+      )}
       {media.length ? (
         <ul className="u4-grid er4-media">
           {media.map((m) => (
@@ -320,11 +355,24 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
             </li>
           ))}
         </ul>
-      ) : (
-        <GuideTo4 g={{ why: "empty", line: tryLine4(view, "dine", "料理通りで、", "料理通りか、展望の塔をのぞいてみよう"), go: [{ to: "diner" }, { to: "tower" }] }} {...road} />
+      ) : bandFinds ? null : (
+        find
       )}
 
-      {pad ? <FusenPad4 dests={dests} work={editWork} perk={e.tip.today < e.tip.perDay && !e.tip.held} onClose={() => setPad(false)} onPosted={(perk) => void posted(perk)} /> : null}
+      {pad ? (
+        <FusenPad4
+          dests={dests}
+          tab={pad}
+          work={editWork}
+          more={canPut}
+          perk={e.tip.today < e.tip.perDay && !e.tip.held}
+          fill={doneWait && !editWork ? { word: "できあがりを受け取る", run: takeFromPad } : canPut ? { word: "先に入れる", run: goPut } : undefined}
+          road={bandFinds ? find : undefined}
+          onClose={() => setPad(null)}
+          onPosted={(perk, why) => void posted(perk, why)}
+          onFailed={(say) => notice({ text: say, ms: 4500 })}
+        />
+      ) : null}
       {swept ? (
         <FusenDone4
           n={swept.n}

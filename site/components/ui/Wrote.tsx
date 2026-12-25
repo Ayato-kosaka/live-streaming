@@ -45,7 +45,7 @@ import { cutLinks } from "@/lib/noteUrl";
  *
  * 通すのは `http://` と `https://` だけ。`javascript:` や `data:` は
  * **頭で切って判じない**（空白やタブで姿を変えられる）。`new URL()` に
- * 解かせて `protocol` だけを見る——`Notes.tsx` の `okLink` と同じ考え。
+ * 解かせて `protocol` だけを見る——`noteUrl.ts` の `okLink` と同じ考え。
  * 基準（第2引数）は渡さない。渡すと `/foo` が本物の URL に化ける。
  *
  * 札に付けるのは `noopener noreferrer`（開いた先からこちらを触らせない）と

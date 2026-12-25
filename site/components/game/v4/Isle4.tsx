@@ -54,7 +54,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { useHeld, useResidentShow } from "@/lib/liveStats";
+import { useResidentShow, useWorn } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import Say from "@/components/ui/Say";
 import { HERO, UI } from "@/content/voice";
@@ -343,8 +343,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 物語の層が決めるボタンを隠しているか（物語の板を開いているあいだ。`StoryHost4.hideAction`） */
   const [actionHidden, setActionHidden] = useState(false);
   const show = useResidentShow();
-  /** 住人（キャラクター）の持たせている料理（いまの版の層と同じ。決定の記録 0057） */
-  const heldDishes = useHeld();
+  /** 住人（キャラクター）の着せ替え（手に持つ品と、連れて歩く子。V-A03-1・決定の記録 0139） */
+  const worn = useWorn();
   /** 行き方の行き先と、「自動で歩く」でその道を歩いている途中か（G-128。描き手が知らせる） */
   const [route, setRouteNow] = useState<{ id: string; auto: boolean; byMenu: boolean } | null>(null);
   /** 島民レベルの画面を開くレベル（メニューの影絵から来たとき。無ければ現在） */
@@ -803,13 +803,13 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   useEffect(() => {
     scene.current?.setLook(figureOf(look));
   }, [look, tick]);
-  /* 本人と結び付いた住人は、本人が島にいるあいだ出さない（いまの G-102・決定の記録 0073）。住人の持たせた料理も描く */
+  /* 本人と結び付いた住人は、本人が島にいるあいだ出さない（いまの G-102・決定の記録 0073）。住人の着せ替えも描く */
   useEffect(() => {
     scene.current?.setSelf(charId);
   }, [charId, tick]);
   useEffect(() => {
-    scene.current?.setHeld(heldDishes);
-  }, [heldDishes, tick]);
+    scene.current?.setHeld(worn.held, worn.pets);
+  }, [worn, tick]);
 
   /* 描き手の見た目（名所の建ち具合・持った料理）。**V3 のかまどの輪は描かない**（`stoves: null`。Ver.4 のコンロは宿の
      台所の中にある。輪の4台目がシェフおじの真ん前に布をかぶって描かれ、絵の 99% を隠して物語が進まなかった。VU-43） */
@@ -1856,6 +1856,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     routing: errand ? routing4({ id: "errand" }, true) : routing4(route, !!route?.byMenu),
     errand: jobBand,
     drop: endErrand,
+    signIn: () => setSheet({ kind: "signin" }),
     say,
     claim: setClaimed,
     hideAction: setActionHidden,
@@ -2145,6 +2146,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
         dot={dots.any}
         menuOpen={props.menuOpen}
         aim={markTile4 ? "menu" : null}
+        here={signedOut}
         onButton={() => props.setMenuOpen(!props.menuOpen)}
         onStamina={() => {
           props.setMenuOpen(false);

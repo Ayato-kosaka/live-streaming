@@ -3,6 +3,7 @@
 import FarMark from "@/components/nordic/FarMark";
 import Longer from "@/components/ui/Longer";
 import Wrote from "@/components/ui/Wrote";
+import { callName } from "@/lib/callName";
 
 /**
  * 「この街で見たいもの」の一覧。
@@ -122,7 +123,7 @@ export default function WantList({ items, city }: { items: WantItem[]; city?: st
             )}
             {s.want && (
               <em className="ndsp-by">
-                これは {s.by ? `${s.by} さん` : "島の誰か"} が教えてくれたもの
+                これは {s.by ? callName(s.by) : "島の誰か"} が教えてくれたもの
               </em>
             )}
             {/* **書いてくれたまま出す。** 箇条書きを1本の棒にすると、行の終わりと

@@ -5,8 +5,8 @@
  *
  * | 部品 | いつ使うか | 使い方 |
  * | --- | --- | --- |
- * | `WorldPanel4` | **世界を残す板**（メニュー・持ち物・着せ替え・行き方）。島を暗くして上に板。縦持ちは下から上がる板、広い画面は中央の板。数が増える板は `tall`（同じ背）。見出しの右の「？」は `help` | `<WorldPanel4 title="持ち物" onClose={close} help={<Help4 id="bag" />} tall>…</WorldPanel4>` |
- * | `FullScreen4` | **全画面**（島民レベル・デイリー依頼・趣味・施設）。島を隠す。左上に戻る | `<FullScreen4 title="島民レベル" onBack={close} help={<Help4 id="level" />}>…</FullScreen4>` |
+ * | `WorldPanel4` | **世界を残す板**（メニュー・持ち物・行き方）。島を暗くして上に板。縦持ちは下から上がる板、広い画面は中央の板。数が増える板は `tall`（同じ背）。見出しの右の「？」は `help` | `<WorldPanel4 title="持ち物" onClose={close} help={<Help4 id="bag" />} tall>…</WorldPanel4>` |
+ * | `FullScreen4` | **全画面**（島民レベル・デイリー依頼・着せ替え・趣味・施設）。島を隠す。左上に戻る | `<FullScreen4 title="島民レベル" onBack={close} help={<Help4 id="level" />}>…</FullScreen4>` |
  * | `Tabs4` | 板の中の札。ラベルはいつも付ける | `<Tabs4 tabs={[{id, label}]} value={tab} onChange={setTab} />` |
  *
  * - どちらも `document.body` へ出す（島の枠の外。重ね順は `strata4.ts` の `board`）
