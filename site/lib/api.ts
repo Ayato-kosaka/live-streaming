@@ -437,12 +437,24 @@ export const postSticky = (
   },
   token?: string | null,
 ) =>
-  /* `perk` は、ショートのテーマに貼って、島のくらしの特典（編集がぜんぶ終わる）が付いたときだけ */
-  req<{ note: Sticky; perk?: true }>("/stickies", {
+  req<PostedSticky>("/stickies", {
     method: "POST",
     headers: auth(token),
     body: JSON.stringify({ ...p, cid: clientId() }),
   });
+
+/**
+ * 貼った答え。ショートのテーマに、島のくらしを遊んでいる人が貼ったときだけ、特典（編集がぜんぶ終わる）の
+ * ことが付く（決定の記録 0135）: 付いたら `perk` と仕上がった本数、付かなければ訳。どちらも無いのは、
+ * 特典に関わらない1枚か、訳を返さない前の版の口
+ */
+export type PostedSticky = {
+  note: Sticky;
+  perk?: true;
+  perkN?: number;
+  /** 編集所が空・ひとことだけ・きょうの分は済んだ */
+  perkWhy?: "empty" | "thin" | "used";
+};
 
 /** ハートを押す。**もう一度押すと外れる。** 返るのは押したあとの数と、いまの状態。 */
 export const heartSticky = (id: string, token?: string | null) =>

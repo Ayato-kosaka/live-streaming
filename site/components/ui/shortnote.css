@@ -1,0 +1,43 @@
+/* ショートの付箋の見本と書く欄（`ShortNote.tsx`。ゲームの書く板と掲示板で同じ）。
+   見本は白い紙に貼った1枚、書く欄は付箋の黄色い紙。どちらも題は同じ字・同じ並び。 */
+
+.sn-sample { margin: 0; color: var(--ink); }
+.sn-sample figcaption { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.sn-sample figcaption > b { padding: 3px 14px; border-radius: 999px; background: var(--accent-2, #005f80); color: #fff; font-size: 14px; font-weight: 900; }
+.sn-sample figcaption > button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--accent-2, #005f80); font: inherit; font-size: 15px; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sn-sample figcaption small { font-size: 13px; font-weight: 800; }
+.sn-sheet { padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 2px rgba(168, 97, 21, 0.2); animation: sn-turn 0.24s ease-out; }
+.sn-sheet dl { display: grid; gap: 10px; margin: 0; }
+.sn-sheet dt { color: #955410; font-size: 13px; font-weight: 900; line-height: 1.5; }
+.sn-sheet dd { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.6; word-break: auto-phrase; }
+.sn-sheet dd > strong { display: block; font-size: 17px; font-weight: 900; line-height: 1.45; }
+.sn-sheet dd > span { display: block; }
+.sn-sheet .sn-clip { display: flex; align-items: center; gap: 10px; margin-top: 3px; font-weight: 800; }
+.sn-clip > img { width: 96px; height: 54px; border-radius: 8px; background: rgba(168, 97, 21, 0.14); object-fit: cover; color: transparent; }
+
+.sn-fields { position: relative; display: grid; padding: 6px 14px 14px; background: #ffe98a; color: var(--ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
+.sn-fields > label { display: grid; gap: 4px; padding: 12px 0; }
+.sn-fields > label ~ label { border-top: 2px dashed rgba(149, 84, 16, 0.32); }
+.sn-fields > label > span { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; line-height: 1.4; }
+.sn-fields > label > span::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #fffdf2; box-shadow: inset 0 0 0 2px rgba(149, 84, 16, 0.45); }
+.sn-fields > label.is-on > span::before { background: #3f8f3a; box-shadow: none; }
+/* 足すとよいこと（足すとよい欄のすぐ下。断りの赤にしない） */
+.sn-tip { margin: -4px 0 12px; padding: 8px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #3f8f3a; font-size: 15px; font-weight: 800; line-height: 1.5; }
+.sn-fields small { font-size: 13px; font-weight: 800; }
+.sn-fields :is(textarea, input) { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 12px; background: #fffdf2; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; line-height: 1.6; box-shadow: inset 0 0 0 1.5px rgba(149, 84, 16, 0.25); resize: none; }
+/* 書いた分だけ伸びる（知らないブラウザでは2行のまま、中で送れる） */
+.sn-fields textarea { min-height: 72px; max-height: 240px; field-sizing: content; }
+.sn-fields input { min-height: 48px; }
+.sn-fields :is(textarea, input)::placeholder { color: #7a6644; font-weight: 700; opacity: 1; }
+.sn-fields :is(textarea, input):focus { outline: 3px solid #955410; outline-offset: 0; }
+.sn-fields > em { padding-right: 26px; font-size: 14px; font-style: normal; font-weight: 800; text-align: right; }
+
+@keyframes sn-turn { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sn-sheet { animation: none; } }
+
+/* 横に広い所では、見本を左・書く欄を右に並べる（箱の幅は `.sn-two` が決める） */
+.sn-two { display: grid; gap: 12px; container-type: inline-size; }
+.sn-pair { display: grid; gap: 16px; }
+@container (min-width: 640px) {
+  .sn-two > .sn-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 16px; }
+}

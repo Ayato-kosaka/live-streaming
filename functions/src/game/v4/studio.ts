@@ -20,11 +20,13 @@
  * - **進める分（`edit.boost`）**: 時間短縮（K-65）は「編集を何分進めるか」だけを持つ（いまの G-50）。
  *   処理中の枠のうち早く終わるものから、残りの時間を縮める。縮めきった品はその時刻にできあがり、続く品が
  *   同じ枠に入って残りを受ける。処理中の枠が無ければ、次に枠へ入るまで残す。進めても報酬は変えない（V-B08-9）
- * - **付せんの特典（ぜんぶ仕上げる）**（V-A06-4・決定の記録 0111）: 付せんの口が書いた印（`edit.tips.<日>`。
- *   `tip4.ts`）を、取引の頭で特典に換える。1日 K-73 の `perDay` 回まで。特典1回で、**そのとき編集中と
- *   順番待ちの素材の全部**ができあがる。何も入っていなければ使わずに1回分だけ取っておき（`edit.sweep`。貼った日）、
- *   次に入れた素材の全部に使う（空のときに貼った人が損をしない。日をまたいでも消えない。2回分は貯まらない）。
- *   特典を付けた日と回数は `edit.tip`、特典で仕上がって受け取っていない本数は `edit.swept`。過ぎた日の印は消す
+ * - **付せんの特典（ぜんぶ仕上げる）**（V-A06-4・決定の記録 0111・0135）: 付せんの口が、貼れたその取引で
+ *   `postEdit4` を使う（`tip4.ts`）。**そのとき編集中と順番待ちの素材の全部**ができあがる。
+ *   1日 K-73 の `perDay` 回まで。**何も入っていなければ特典は付かず、その日の1回も減らない**
+ *   （取り置かない。0135）。特典を付けた日と回数は `edit.tip`、特典で仕上がって受け取っていない本数は
+ *   `edit.swept`。0135 の前の版が書いた印（`edit.tips.<日>`）と、取り置いた1回（`edit.sweep`。
+ *   貼った日）は、いまも取引の頭で読む: 持っている人の1回は消さず、次に入れた素材の全部に使う
+ *   （日をまたいでも消えない）。過ぎた日の印は消す
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
@@ -268,8 +270,8 @@ function refill(
 }
 
 /**
- * 付せんの印を特典（ぜんぶ仕上げる1回）に換える（V-A06-4・K-73）。使うのは `useSweep`。取っておけるのは
- * 1回分だけ。過ぎた日の印は消す。
+ * 0135 の前の版が書いた付せんの印を、特典（ぜんぶ仕上げる1回）に換える（V-A06-4・K-73）。使うのは `useSweep`。
+ * 取っておけるのは1回分だけ。過ぎた日の印は消す。いまの版は印を書かない（`postEdit4`）。
  * @param {Edit4} e 編集所（書き換える）
  * @param {number} now いま
  */
@@ -373,6 +375,38 @@ export function settleEdit(s: Life4, lanes: number, now: number): boolean {
   if (JSON.stringify(e) === before) return false;
   s.edit = e;
   return true;
+}
+
+/** 付せんの特典が付かない訳（編集所が空／きょうの分は済んだ） */
+export type TipMiss4 = "empty" | "used";
+
+/**
+ * **付せんを貼れたその場で、特典を使う**（V-A06-4・決定の記録 0135。付せんの口 `tip4.ts` だけが呼ぶ）。
+ * 書類の写しを取引の頭と同じ `settleEdit` でいまに進めてから、編集中と順番待ちの全部を仕上げる。
+ * **何も入っていなければ何も変えず `empty`**（その日の1回は残る）。きょうの分が済んでいれば `used`。
+ * @param {Life4} s 書類（書き換えない）
+ * @param {number} lanes 枠の数
+ * @param {number} now 貼った時刻
+ * @return {{edit: Edit4, n: number} | {miss: TipMiss4}} 書く `edit` と本数か、付かない訳
+ *   （操作の断りの `why` とは別の欄。貼ることは断っていない）
+ */
+export function postEdit4(
+  s: Life4,
+  lanes: number,
+  now: number,
+): {edit: Edit4; n: number} | {miss: TipMiss4} {
+  const t = structuredClone(s);
+  settleEdit(t, lanes, now);
+  const e = editOf(t);
+  const day = day4(now);
+  const had = e.tip && e.tip.day === day ? e.tip.n : 0;
+  if (had >= K["K-73"].perDay) return {miss: "used"};
+  const n = used(e);
+  if (!n) return {miss: "empty"};
+  e.tip = {day, n: had + 1};
+  e.sweep = day;
+  useSweep(e, now);
+  return {edit: e, n};
 }
 
 /**

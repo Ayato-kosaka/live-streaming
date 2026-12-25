@@ -1,46 +1,53 @@
 "use client";
 
 /**
- * **ショートの案の付箋（編集がぜんぶ終わる）。**（V-A06-4・V-A06-6。オーナーの依頼 2026-12-22・決定の記録 0111）
+ * **ショートの案の付箋（編集がぜんぶ終わる）。**（V-A06-4・V-A06-6・V-A06-7。決定の記録 0111・0135）
  *
  * ショート編集所の画面（`EditRoom4.tsx`）の中だけで使う4つ:
  *
  * | 部品 | いつ・どこに出るか |
  * | --- | --- |
- * | `FusenBand4` | いつも、施設のイラストのすぐ下。今日まだ貼っていない（誘いとボタン）・取っておいた1回がある・今日は使った、の3つの顔 |
- * | `FusenPad4` | 誘いのボタンを押したとき。ゲームの中で付箋を書いて貼る板（島の付箋 `/stickies` と同じ口） |
+ * | `FusenBand4` | いつも、施設のイラストのすぐ下。今日まだ貼っていない（誘いとボタン）・編集所が空（先に素材を入れる道）・前に取り置いた1回がある・今日は使った、の4つの顔 |
+ * | `FusenPad4` | ボタンを押したとき。「書く」（見本と欄。島の付箋 `/stickies` と同じ口）と「みんなの案」（同じ宛先の付箋を新しい順）の2枚の札 |
  * | `FusenDone4` | 特典で編集がぜんぶ終わったあと、はじめて画面に戻ったときに1回。付箋が貼られ、素材が順に仕上がる |
  * | `useFusenSeen4` | 祝いを見たか・はじめの声かけを出したかの、端末の控え |
  *
- * - **ゲームを離れない。** `/board` へ出ると、3D の島を2回読み直すことになる（重い端末ほど戻れない）。書く欄を
- *   ここに置き、送るのと断りの字は `sticky4.ts`（島の付箋と同じ口 `POST /stickies`）、宛先の一覧は `lib/dests.ts`。
+ * - **ゲームを離れない。** `/board` へ出ると、3D の島を2回読み直すことになる（重い端末ほど戻れない）。書く欄も
+ *   みんなの付箋もここに置き、送る・読む・断りの字は `sticky4.ts`（島の付箋と同じ口）、宛先の一覧は `lib/dests.ts`。
  *   貼った付箋は、島の付箋の板にもふつうに並ぶ
+ * - **見本と欄は `lib/shortNote.ts`・`components/ui/ShortNote.tsx`**（掲示板と同じもの）。テーマの表の例文
+ *   （`placeholder`）は使わない。1行の例文が、1行の付箋を呼んでいた（0135）
+ * - **編集所が空のときは、貼る前に素材を入れる道を出す。** 空のまま貼っても特典は付かず、その日の1回も減らない
+ *   （サーバーの `postEdit4`）。少ししか入っていないときは、いま何本仕上がるか・あと何本入れられるかを板の頭に出す
  * - 特典が付いたかは**サーバーの答えだけ**で決める（貼った答えの `perk`・編集所の欄の `tip`）。画面で数えない
  * - 宛先は `shorts` で始まる、閉じていないテーマ（サーバーの `tip4.ts` の `isShortTheme4` と同じ頭の字）。
  *   テーマの表が読めないあいだは `shorts-idea`。読めて1つも無ければ、誘いを出さない（貼れない所へ誘わない）
  * - 2枚目からも貼れる（特典は付かない。V-A06-4）。そのことは「今日のぶん」と言う
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { Sticky } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useDests } from "@/lib/dests";
 import { useLimits } from "@/lib/liveStats";
+import { linkLabel, okLink } from "@/lib/noteUrl";
+import { replyName } from "@/lib/replyName";
+import { composeShort, nextField, NO_VALS, shortFormOf, type ShortVals } from "@/lib/shortNote";
+import NotePic from "@/components/live/NotePic";
+import Longer from "@/components/ui/Longer";
+import { ShortFields, ShortSamples } from "@/components/ui/ShortNote";
+import WroteFold from "@/components/ui/WroteFold";
 import { holdBack } from "../../../backStack";
 import { GotCard4 } from "../../ui/gotcard4";
-import { sendSticky4 } from "../../sticky4";
-import { WorldPanel4 } from "../../ui/panel";
+import { heart4, hearted4, readWall4, sendSticky4, type NoPerk4 } from "../../sticky4";
+import { Tabs4, WorldPanel4 } from "../../ui/panel";
 import type { Fusen4View } from "./fields4";
 import { GotList4, type Got4 } from "../../ui/item4";
 
 /** 貼れるショートのテーマ */
-export type FusenDest4 = { id: string; name: string; lead: string; placeholder: string };
+export type FusenDest4 = { id: string; name: string };
 
-const FALLBACK: FusenDest4 = {
-  id: "shorts-idea",
-  name: "こんなショート動画作って！",
-  lead: "",
-  placeholder: "例）海外の街灯のない山道下ってみた！",
-};
+const FALLBACK: FusenDest4 = { id: "shorts-idea", name: "こんなショート動画作って！" };
 
 /**
  * 貼れるショートのテーマの並び（読めないあいだは、いつものテーマ1つ）。
@@ -49,7 +56,7 @@ const FALLBACK: FusenDest4 = {
 export function useFusenDests4(): FusenDest4[] {
   const { added, read } = useDests();
   if (read !== "ok" || !added) return [FALLBACK];
-  return added.filter((d) => /^shorts(-|$)/.test(d.id) && !d.closed);
+  return added.filter((d) => shortFormOf(d.id) && !d.closed);
 }
 
 const SEEN = "ayato-v4-fusen";
@@ -98,19 +105,18 @@ export function FusenMark4({ size = 52, done = false }: { size?: number; done?: 
   );
 }
 
-/** 入口の3つの顔（今日の1回がまだ・取っておいてある・今日は使った） */
-export type FusenFace4 = "open" | "held" | "used";
+/** 入口の4つの顔（今日の1回がまだ・編集所が空・前に取り置いた1回がある・今日は使った） */
+export type FusenFace4 = "open" | "empty" | "held" | "used";
 /** いまの顔 */
-const fusenFace4 = (tip: Pick<Fusen4View, "held" | "today" | "perDay">): FusenFace4 => (tip.held ? "held" : tip.today >= tip.perDay ? "used" : "open");
+const fusenFace4 = (tip: Pick<Fusen4View, "held" | "today" | "perDay">, work: number): FusenFace4 =>
+  tip.held ? "held" : tip.today >= tip.perDay ? "used" : work ? "open" : "empty";
 
-/**
- * 顔ごとの字とボタン。**どの顔にも、書くボタンの字（`act`）を必ず書く**（1回を取ってある人にだけ、もう1枚書くボタンが
- * 無かった。2026-12-23 の総点検）
- */
+/** 顔ごとの字と、書くボタンの字（空のときは、書くボタンの所に素材を入れる道が入る） */
 const FACES4: Record<FusenFace4, { title: (work: number) => readonly string[]; note: readonly string[]; act: string }> = {
-  open: { title: (work) => ["ショートの案を付箋に貼ると、", work ? "いまの編集がぜんぶ終わる！" : "編集がぜんぶ終わる！"], note: [], act: "付箋を貼る" },
-  held: { title: () => ["付箋の準備はばっちり！"], note: ["つぎに入れた素材は、", "ぜんぶすぐ仕上がるよ。", "まとめて入れてね。"], act: "もう1枚" },
-  used: { title: () => ["今日の付箋は貼ったよ"], note: ["ぜんぶ終わらせるのは、", "また明日。"], act: "もう1枚" },
+  open: { title: (work) => ["ショートの案を付箋に貼ると、", `いまの${work}本が`, "ぜんぶ仕上がる！"], note: [], act: "付箋を貼る" },
+  empty: { title: () => ["先に、素材を入れてね"], note: ["そのあと付箋を貼ると、", "入れた素材が", "ぜんぶすぐ仕上がるよ。"], act: "" },
+  held: { title: () => ["付箋の準備はばっちり！"], note: ["つぎに入れた素材は、", "ぜんぶすぐ仕上がるよ。", "まとめて入れてね。"], act: "もう1枚書く" },
+  used: { title: () => ["今日の付箋は貼ったよ"], note: ["ぜんぶ仕上げるのは、", "また明日。"], act: "もう1枚書く" },
 };
 
 /** 句の切れ目でだけ折る字 */
@@ -124,17 +130,22 @@ const Cut = ({ parts }: { parts: readonly string[] }) =>
 /**
  * いつも見える入口。
  * @param tip 特典の欄（口の `edit.tip`）
- * @param work 編集中と順番待ちの数（0 なら、次に入れる素材の話にする）
+ * @param work 編集中と順番待ちの数（0 なら、先に素材を入れる）
  * @param onWrite 付箋を書く
+ * @param onSee みんなの案を見る
+ * @param fill 編集所が空のときに押すもの（素材を選ぶ・受け取る）
+ * @param road 素材を1つも持っていないときの、手に入る所への道
  */
-export function FusenBand4({ tip, work, onWrite }: { tip: Fusen4View; work: number; onWrite: () => void }) {
-  const face = fusenFace4(tip);
+export function FusenBand4({ tip, work, onWrite, onSee, fill, road }: { tip: Fusen4View; work: number; onWrite: () => void; onSee: () => void; fill?: { word: string; run: () => void }; road?: ReactNode }) {
+  const face = fusenFace4(tip, work);
   const f = FACES4[face];
-  const first = face === "open";
+  const main = face === "empty" ? fill : { word: f.act, run: onWrite };
+  const strong = face === "open" || face === "empty";
   return (
-    <section className={first ? "fs4-band" : `fs4-band is-${face}`} data-fusen={face} aria-label="ショートの案の付箋">
-      <FusenMark4 done={!first} size={face === "used" ? 48 : 52} />
+    <section className={face === "open" ? "fs4-band" : `fs4-band is-${face}`} data-fusen={face} aria-label="ショートの案の付箋">
+      <FusenMark4 done={face === "held" || face === "used"} size={face === "used" ? 48 : 52} />
       <p className="fs4-t">
+        {strong ? <small className="fs4-once">1日1回</small> : null}
         <b>
           <Cut parts={f.title(work)} />
         </b>
@@ -144,47 +155,59 @@ export function FusenBand4({ tip, work, onWrite }: { tip: Fusen4View; work: numb
           </span>
         ) : null}
       </p>
-      {first ? (
-        <div className="fs4-row">
-          <span className="fs4-once">1日1回</span>
-          <button type="button" className="u4-btn fs4-go" onClick={onWrite}>
-            {f.act}
-          </button>
-        </div>
-      ) : (
-        <button type="button" className="fs4-more" aria-label={`${f.act}書く`} onClick={onWrite}>
-          {f.act}
+      {face === "empty" && road ? <div className="fs4-road">{road}</div> : null}
+      <div className="fs4-row">
+        <button type="button" className="fs4-more" data-fusen-see="" onClick={onSee}>
+          みんなの案
         </button>
-      )}
+        {main ? (
+          <button type="button" className={strong ? "u4-btn fs4-go" : "u4-btn is-sub fs4-go"} data-fusen-go="" onClick={main.run}>
+            {main.word}
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }
 
-/** 貼ってよいリンクか（島の付箋の `okLink` と同じ。守りはサーバーの `safeLink`） */
-const okLink = (s: string): boolean => {
-  try {
-    return /^https?:$/.test(new URL(s).protocol);
-  } catch {
-    return false;
-  }
-};
+/** 書きかけ（素材を入れに戻っても、板を閉じても消さない。貼れたら空にする） */
+const DRAFT = { to: "", vals: NO_VALS, link: "" };
+
+/** 板の2枚の札 */
+export type FusenTab4 = "write" | "see";
 
 /**
- * 付箋を書いて貼る板。
+ * 付箋の板（書く・みんなの案）。
  * @param dests 貼れるテーマ（1つなら選ぶ札を出さない）
+ * @param tab 開いたときの札
  * @param work 編集中と順番待ちの数
+ * @param more あと何本入れられるか（いま持っている素材で）
  * @param perk 今日の特典がまだ残っているか（書く前の言い方だけに使う。付いたかはサーバーの答え）
+ * @param onPut 先に素材を入れに行く（入れられる素材が無ければ渡さない）
  * @param onClose とじる
- * @param onPosted 貼れた（特典が付いたか）
+ * @param onPosted 貼れた（特典が付いたか・付かない訳）
  */
-export function FusenPad4({ dests, work, perk, onClose, onPosted }: { dests: FusenDest4[]; work: number; perk: boolean; onClose: () => void; onPosted: (perk: boolean) => void }) {
-  const { user, token } = useAuth();
-  const limits = useLimits();
-  const [to, setTo] = useState(dests[0]?.id ?? "");
-  const [text, setText] = useState("");
-  const [link, setLink] = useState("");
-  const [sending, setSending] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+export function FusenPad4({
+  dests,
+  tab: tab0,
+  work,
+  more,
+  perk,
+  onPut,
+  onClose,
+  onPosted,
+}: {
+  dests: FusenDest4[];
+  tab: FusenTab4;
+  work: number;
+  more: number;
+  perk: boolean;
+  onPut?: () => void;
+  onClose: () => void;
+  onPosted: (perk: boolean, why?: NoPerk4) => void;
+}) {
+  const [tab, setTab] = useState(tab0);
+  const [to, setTo] = useState(DRAFT.to);
   const dest = dests.find((d) => d.id === to) ?? dests[0];
   const close = useRef(onClose);
   close.current = onClose;
@@ -203,58 +226,265 @@ export function FusenPad4({ dests, work, perk, onClose, onPosted }: { dests: Fus
   }, []);
 
   if (!dest) return null;
-  const post = async () => {
-    const t = text.trim();
+  return (
+    <WorldPanel4 title="ショートの付箋" id="fusen" onClose={onClose} tall>
+      <Tabs4
+        tabs={[
+          { id: "write", label: "書く" },
+          { id: "see", label: "みんなの案" },
+        ]}
+        value={tab}
+        onChange={setTab}
+        label="ショートの付箋"
+      />
+      {dests.length > 1 ? (
+        <div className="fs4-dests" role="group" aria-label="どこへ">
+          {dests.map((d) => (
+            <button key={d.id} type="button" className="fs4-dest" aria-pressed={d.id === dest.id} onClick={() => (setTo(d.id), (DRAFT.to = d.id))}>
+              {d.name}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="fs4-name">{dest.name}</p>
+      )}
+      {tab === "write" ? (
+        <FusenWrite4 key={dest.id} dest={dest} work={work} more={more} perk={perk} onPut={onPut} onPosted={onPosted} />
+      ) : (
+        <FusenWall4 key={dest.id} dest={dest} onWrite={() => setTab("write")} />
+      )}
+    </WorldPanel4>
+  );
+}
+
+/** 「書く」の札（いま仕上がる本数 → 見本 → 欄 → 貼る） */
+function FusenWrite4({ dest, work, more, perk, onPut, onPosted }: { dest: FusenDest4; work: number; more: number; perk: boolean; onPut?: () => void; onPosted: (perk: boolean, why?: NoPerk4) => void }) {
+  const { user, token } = useAuth();
+  const limits = useLimits();
+  const form = shortFormOf(dest.id)!;
+  const [vals, setVals] = useState<ShortVals>(DRAFT.vals);
+  const [link, setLink] = useState(DRAFT.link);
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  /** 足りないまま「貼る」を押した（足すことを1行で言い、このまま貼る道も出す） */
+  const [short, setShort] = useState(false);
+  /** 書きはじめた（まだのあいだは、足元に「書きはじめる」を出して、見本の下の欄まで連れていく） */
+  const [begun, setBegun] = useState(false);
+  const box = useRef<HTMLFormElement>(null);
+  DRAFT.vals = vals;
+  DRAFT.link = link;
+
+  /** その欄へ連れていく（題と、足すとよいことの1行まで見える所に） */
+  const toField = (key: string) => {
+    const f = box.current?.querySelector<HTMLTextAreaElement>(`[data-field="${key}"]`);
+    f?.focus({ preventScroll: true });
+    f?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+  const wins = perk && work > 0;
+  const text = composeShort(form, vals);
+  const need = wins ? nextField(form, vals) : null;
+  const post = async (asIs = false) => {
     const u = link.trim();
-    if (t.length < 2) return setErr("もう少しだけ書いてほしいな");
+    if (text.length < 2) return setErr("もう少しだけ書いてほしいな");
     if (u && !okLink(u)) return setErr("リンクは http から始まるものだけ貼れるよ");
+    if (need && !asIs) {
+      setShort(true);
+      return toField(need.key);
+    }
     setSending(true);
     setErr(null);
-    const r = await sendSticky4(token, { theme: dest.id, text: t, link: u || undefined });
-    if (r.ok) return onPosted(r.perk);
+    const r = await sendSticky4(token, { theme: dest.id, text, link: u || undefined });
+    if (r.ok) {
+      setVals(NO_VALS);
+      setLink("");
+      DRAFT.vals = NO_VALS;
+      DRAFT.link = "";
+      return onPosted(r.perk, r.why);
+    }
     setErr(r.say);
     setSending(false);
   };
 
   return (
-    <WorldPanel4 title="ショートの案を貼る" id="fusen" onClose={onClose}>
-      <form
-        className="fs4-pad"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!sending) void post();
-        }}
-      >
-        {dests.length > 1 ? (
-          <div className="fs4-dests" role="group" aria-label="どこへ">
-            {dests.map((d) => (
-              <button key={d.id} type="button" className="fs4-dest" aria-pressed={d.id === dest.id} onClick={() => setTo(d.id)}>
-                {d.name}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className="fs4-name">{dest.name}</p>
-        )}
-        <label className="fs4-paper">
-          <span className="g-sr">書くこと</span>
-          <textarea value={text} onChange={(e) => (setText(e.target.value), setErr(null))} rows={4} maxLength={limits.note} placeholder={dest.placeholder} />
-          {user ? <span className="fs4-by">{user.name}</span> : null}
-        </label>
-        <label className="fs4-link">
-          <span>アーカイブのリンク（なくてもいい）</span>
-          <input type="url" inputMode="url" value={link} onChange={(e) => (setLink(e.target.value), setErr(null))} maxLength={limits.link} placeholder="https://" />
-        </label>
-        {err ? (
-          <p className="fs4-err" role="alert">
-            {err}
-          </p>
-        ) : null}
+    <form
+      ref={box}
+      className="fs4-pad sn-two"
+      onFocus={(e) => e.target.matches("textarea,input") && setBegun(true)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!sending) void post();
+      }}
+    >
+      {perk && (work || onPut) ? (
+        <p className={work ? "fs4-now" : "fs4-now is-empty"} data-fusen-now={work}>
+          <span>
+            {work ? (
+              <>
+                <i className="fs4-ph">いま貼ると、</i>
+                <i className="fs4-ph">
+                  <b>{work}本</b>仕上がる
+                </i>
+              </>
+            ) : (
+              <Cut parts={["素材を入れてから貼ると、", "ぜんぶ仕上がるよ"]} />
+            )}
+            {work && onPut ? <small>あと{more}本入れられる</small> : null}
+          </span>
+          {onPut ? (
+            <button type="button" className="u4-btn is-sub" onClick={onPut}>
+              先に入れる
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+      <div className="sn-pair">
+        <ShortSamples form={form} />
+        <ShortFields
+          form={form}
+          vals={vals}
+          link={link}
+          max={limits.note}
+          maxLink={limits.link}
+          by={user?.name}
+          tip={
+            need && (short || text)
+              ? { key: need.key, body: <Cut parts={vals[need.key].trim() ? ["もう少しくわしく書くと、", `${work}本がぜんぶ仕上がるよ`] : ["ここも書くと、", `${work}本がぜんぶ仕上がるよ`]} /> }
+              : null
+          }
+          onVal={(k, t) => (setVals({ ...vals, [k]: t }), setErr(null))}
+          onLink={(t) => (setLink(t), setErr(null))}
+        />
+      </div>
+      {err ? (
+        <p className="fs4-err" role="alert">
+          {err}
+        </p>
+      ) : null}
+      {begun || text ? (
         <button type="submit" className="u4-btn" disabled={sending}>
-          {perk && work ? "貼って、編集をぜんぶ終わらせる" : "貼る"}
+          {wins ? `貼って、${work}本を仕上げる` : "貼る"}
         </button>
-      </form>
-    </WorldPanel4>
+      ) : (
+        <button type="button" className="u4-btn fs4-start" onClick={() => toField(form.fields[0].key)}>
+          書きはじめる
+        </button>
+      )}
+      {short && need ? (
+        <button type="button" className="fs4-more" disabled={sending} onClick={() => void post(true)}>
+          このまま貼る
+        </button>
+      ) : null}
+    </form>
+  );
+}
+
+/** 「みんなの案」の札（同じ宛先の付箋を新しい順。ハートと畳みは掲示板と同じ） */
+function FusenWall4({ dest, onWrite }: { dest: FusenDest4; onWrite: () => void }) {
+  const { user, token } = useAuth();
+  const [wall, setWall] = useState<{ notes: Sticky[]; mine: Set<string> } | null>(null);
+  const [read, setRead] = useState<"wait" | "ok" | "bad">("wait");
+  const [again, setAgain] = useState(0);
+  const [on, setOn] = useState<Set<string>>(new Set());
+  const get = useRef(token);
+  get.current = token;
+  useEffect(() => {
+    let gone = false;
+    setRead("wait");
+    setOn(hearted4());
+    void readWall4(() => get.current(), dest.id).then((r) => {
+      if (gone) return;
+      setWall(r);
+      setRead(r ? "ok" : "bad");
+    });
+    return () => {
+      gone = true;
+    };
+  }, [dest.id, again]);
+
+  /* 押した瞬間に数を動かす（掲示板と同じ）。答えが来たら、口の数に合わせる */
+  const count = (id: string, to: (n: number) => number) => setWall((w) => w && { ...w, notes: w.notes.map((n) => (n.id === id ? { ...n, hearts: Math.max(0, to(n.hearts)) } : n)) });
+  const mark = (id: string, yes: boolean) =>
+    setOn((s) => {
+      const next = new Set(s);
+      if (yes) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const heart = async (id: string) => {
+    const yes = !on.has(id);
+    mark(id, yes);
+    count(id, (n) => n + (yes ? 1 : -1));
+    const r = await heart4(token, id, yes);
+    if (!r) return;
+    mark(id, r.on);
+    count(id, () => r.hearts);
+  };
+
+  if (read === "wait")
+    return (
+      <ul className="fs4-wall is-wait" aria-label="読みこんでいます">
+        <li />
+        <li />
+        <li />
+      </ul>
+    );
+  if (read === "bad" || !wall)
+    return (
+      <div className="fs4-blank">
+        <p>いま、みんなの案を読めなかったよ</p>
+        <button type="button" className="u4-btn is-sub" onClick={() => setAgain(again + 1)}>
+          もう一度読む
+        </button>
+      </div>
+    );
+  if (!wall.notes.length)
+    return (
+      <div className="fs4-blank">
+        <p>まだ1枚も貼られていないよ</p>
+        <button type="button" className="u4-btn" onClick={onWrite}>
+          いちばんに書く
+        </button>
+      </div>
+    );
+  return (
+    <>
+      <Longer items={wall.notes} first={8} step={16} unit="枚" className="fs4-wall">
+        {(n) => {
+          const mine = wall.mine.has(n.id);
+          return (
+            <li key={n.id} className={mine ? "is-mine" : undefined} data-note="">
+              <p className="fs4-who">
+                {mine ? <b>自分の付箋</b> : <span>{n.byOwner ? "あやと" : n.by ? `${n.by} さん` : "名前なし"}</span>}
+              </p>
+              <WroteFold t={n.text} lines={7} />
+              {n.pic ? <NotePic pic={n.pic} /> : null}
+              {n.reply ? (
+                <div className="fs4-reply">
+                  <i>{replyName(n)}</i>
+                  <WroteFold t={n.reply} lines={6} />
+                </div>
+              ) : null}
+              <p className="fs4-foot">
+                {n.link && okLink(n.link) ? (
+                  <a href={n.link} target="_blank" rel="noopener noreferrer" title={n.link}>
+                    {linkLabel(n.link)}
+                  </a>
+                ) : null}
+                <button type="button" className={on.has(n.id) ? "nt-heart is-on" : "nt-heart"} aria-pressed={on.has(n.id)} aria-label={on.has(n.id) ? "ハートを外す" : "ハートを押す"} onClick={() => void heart(n.id)}>
+                  <svg viewBox="0 0 24 22" aria-hidden="true">
+                    <path d="M12 20.6C6.2 16.6 2 13 2 8.6 2 5.5 4.4 3 7.5 3c1.8 0 3.5.9 4.5 2.3C13 3.9 14.7 3 16.5 3 19.6 3 22 5.5 22 8.6c0 4.4-4.2 8-10 12z" fill="currentColor" />
+                  </svg>
+                  <b>{n.hearts}</b>
+                </button>
+              </p>
+            </li>
+          );
+        }}
+      </Longer>
+      <button type="button" className="u4-btn fs4-mywrite" onClick={onWrite}>
+        {user ? "自分も書く" : "書く"}
+      </button>
+    </>
   );
 }
 
@@ -274,7 +504,10 @@ export function FusenDone4({ n, items, coins, busy, onTake, onClose }: { n: numb
       <h3>編集がぜんぶ終わった！</h3>
       <GotList4 items={items} max={8} label={`${n}本`} done />
       <p className="fs4-done-n">
-        付箋をありがとう。<b>{n}本</b>が仕上がったよ
+        <i className="fs4-ph">付箋をありがとう。</i>
+        <i className="fs4-ph">
+          <b>{n}本</b>が仕上がったよ
+        </i>
       </p>
       <button type="button" className="u4-btn" disabled={busy} onClick={onTake} autoFocus>
         <img src="/game/ui/coin.webp" alt="" width={24} height={24} draggable={false} />

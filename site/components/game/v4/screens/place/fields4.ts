@@ -159,7 +159,7 @@ export type Fusen4View = {
   /** 今日、特典の付いた付箋の数（1日 `perDay` 回まで） */
   today: number;
   perDay: number;
-  /** 編集所が空のときに貼って、取っておいてある1回があるか */
+  /** 前の版が取り置いた1回があるか（決定の記録 0135 から、空のときに貼っても取り置かない） */
   held: boolean;
   /** 特典で仕上がって、まだ受け取っていない分 */
   swept: { at: number; n: number } | null;

@@ -82,6 +82,7 @@ const shop = await server("shop.ts");
 const stamina = await server("stamina.ts");
 const story = await server("story.ts");
 const travel = await server("travel.ts");
+const tip4 = await server("tip4.ts");
 const buff = await server("buff.ts");
 const rules = await server("../rules.gen.ts");
 const {recipeBySlug} = await site("content/recipes.ts");
@@ -317,6 +318,7 @@ if (!existsSync(ENV)) nothing(`${ENV} が無い`);
 const on = (name) => readFileSync(ENV, "utf8").split("\n").some((l) => l.trim() === `${name}=1`);
 const jewel = {yen, days: rules.SKIP.jewelDays, live: on("GAME_JEWEL_TIPS")};
 const ad = {waitSec: rules.SKIP.adMinMs / 1000, live: on("GAME_ADS_MOCK")};
+const tip = {letters: tip4.TIP_LETTERS4, parts: tip4.TIP_PARTS4};
 
 /* ------------------------------------------------------------ 書く */
 
@@ -327,7 +329,7 @@ const BOOK = {
   market: {kinds: market.MARKET_KINDS4.map((k) => k.what), lots: market.MARKET_LOTS4, buyMax: market.MARKET_BUY_MAX4, unclaimed: market.MARKET_UNCLAIMED4,
     feeMin: market.marketFee4(1)},
   pets, cares, tricks, trickNeed, staminaMax, rest, calm, features, chapters, waits,
-  starter: starter ? {id: starter.id, name: dishName(starter.id)} : null, jewel, ad,
+  starter: starter ? {id: starter.id, name: dishName(starter.id)} : null, jewel, ad, tip,
 };
 
 /* 空の一覧・数でない数のまま写さない（読み方が外れると、中身の無い表が静かに出る） */
@@ -412,6 +414,8 @@ export type Book4 = {
   /** \`live\` は、本番の設定で動いているか */
   jewel: { yen: number; days: number; live: boolean };
   ad: { waitSec: number; live: boolean };
+  /** 付箋の特典が付く長さと、書いてあることの数（決定の記録 0135） */
+  tip: { letters: number; parts: number };
 };
 
 export const BOOK4: Book4 = {

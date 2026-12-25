@@ -1488,39 +1488,44 @@ async function listStickies(q: {
 }
 
 /**
- * **ショートの提案の付せんの特典の印**（島のくらし Ver.4。V-A06-4・K-73。#1769）。
+ * **ショートの提案の付せんの特典**（島のくらし Ver.4。V-A06-4・V-A06-7・K-73。#1769）。
  *
  * 公開の付箋が貼れたあとに1回呼ぶ。ショートのテーマに貼ったログインした人の、Ver.4 の
- * 書類に「その日に貼った」の印だけを書く（`game/v4/tip4.ts`。字・名前・リンク・
- * 絵・宛先は写さない）。**付箋の振る舞い（貼れる・見える）は変えない**:
+ * 書類の編集をぜんぶ仕上げる（`game/v4/tip4.ts`。渡すのは「足りるだけ書いてあるか」の
+ * 真偽まで。字・名前・リンク・絵・宛先は写さない）。**付箋の振る舞い（貼れる・見える）は変えない**:
  * 読み込みも書き込みも、しくじったら記録に1行出して黙る（付箋は貼れたまま）。
- * 返すのは「この1枚に特典が付いたか」だけ（答えの `perk`。貼った面が「編集がぜんぶ
- * 終わる」と言ってよいかに使う）。
+ * 返すのは答えに足す欄だけ: 付いたら `perk` と仕上がった本数 `perkN`、付かなければ訳 `perkWhy`
+ * （編集所が空 `empty`・ひとことだけ `thin`・きょうの分は済んだ `used`。決定の記録 0135）。
  *
  * `game/` の下は、ここで要るときだけ読む（ほかの口の起動を重くしない。`/game/` の口と同じ）。
  * @param {string} theme 宛先の id
  * @param {string} uid 貼った人
  * @param {number} now 貼った時刻
- * @return {Promise<boolean>} 特典が付いたか
+ * @param {string} text 付箋の字（足りるだけ書いてあるかを見るだけ）
+ * @return {Promise<object>} 答えに足す欄（特典に関わらない1枚は空）
  */
 async function noteShortTip(
   theme: string,
   uid: string,
   now: number,
-): Promise<boolean> {
+  text: string,
+): Promise<{perk?: true; perkN?: number; perkWhy?: string}> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const tip: typeof import("./game/v4/tip4") = require("./game/v4/tip4");
-    if (!tip.isShortTheme4(theme)) return false;
-    return await tip.markTip4(
+    if (!tip.isShortTheme4(theme)) return {};
+    const got = await tip.markTip4(
       db as unknown as import("./game/v4/tip4").TipDb,
       uid,
       theme,
       now,
+      tip.tipWorth4(text),
     );
+    if (!got) return {};
+    return "miss" in got ? {perkWhy: got.miss} : {perk: true, perkN: got.n};
   } catch (e) {
     logger.warn("short tip mark failed", String(e));
-    return false;
+    return {};
   }
 }
 
@@ -4506,14 +4511,14 @@ export const islandApi = onRequest(
             {private: true, contact: contactTo, env: env || null} :
             {}),
         });
-        /* ショートの提案の付箋の特典の印（島のくらし Ver.4。V-A06-4）。
+        /* ショートの提案の付箋の特典（島のくらし Ver.4。V-A06-4）。
            **貼れたあとに書く。** しくじっても付箋は貼れたまま（`noteShortTip`）。
            非公開の付箋とログインしていない人には書かない（書類を引く人が居ない） */
         const perk =
-          !priv && who ? await noteShortTip(theme, who.uid, now) : false;
+          !priv && who ? await noteShortTip(theme, who.uid, now, text) : {};
         res.json({
-          /* ショートの提案の特典が付いたときだけ（ゲームの編集がぜんぶ終わる） */
-          ...(perk ? {perk: true} : {}),
+          /* ショートの提案の特典: 付いたら `perk` と本数、付かなければ訳 */
+          ...perk,
           note: {
             id: ref.id,
             theme,
