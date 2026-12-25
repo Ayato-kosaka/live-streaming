@@ -108,10 +108,13 @@ EXPO = ("app/", "components/", "hooks/", "constants/", "lib/", "assets/", "web/"
 #   `.github/workflows/` を触った PR は**マージの時点で GitHub に断られる**
 # - ルール: 配る前に手で dry-run する面（`/island-ship` の手で回す手順）。
 #   Hosting を押すと本番のルールがそのまま差し替わる
+# - 取り込みの置き場: 枝で取り込みが終わると、映像の暗号文（数百MB）が枝に積まれる。
+#   緑になりしだいマージすると master に入る（2026-12-25、#2002 で708MBが入りかけた）
 HAND: tuple[tuple[str, str], ...] = (
     (".github/workflows/", "ワークフローを触っている（GITHUB_TOKEN ではマージできない）"),
     ("firestore.rules", "Firestore のルールを触っている（配る前に手で dry-run する面）"),
     ("storage.rules", "Storage のルールを触っている（配る前に手で dry-run する面）"),
+    ("shorts/.work/", "ショートの取り込みの置き場が残っている（手元に写してから、枝から消す。master に入れない）"),
 )
 
 # **手で PR の枝に押す（`gh workflow run X --ref <枝>`）ワークフロー。** → {ファイル: なぜ}

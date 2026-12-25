@@ -144,6 +144,7 @@ run の要約に「札を付けたら → go / wait / fail」と、**何をマ�
 | 面 | なぜ使えないか |
 | --- | --- |
 | `.github/workflows/` を触る PR | GITHUB_TOKEN は `workflows` の権限を持てない。**マージの時点で GitHub に断られる**（ship.yml は「手で出す面」と1行返す） |
+| `shorts/.work/` が残っている PR | 枝での取り込みが、映像の暗号文（数百MB）を枝に積む。master に入れない。手元に写し（`decrypt.py --branch`）、枝から消し、**squash** でマージする（merge だと履歴に数百MBが残る） |
 | `firestore.rules` `storage.rules` | 配る前に手で dry-run する面。Hosting を押すと本番のルールが差し替わる |
 | PR の checks が無い面・PR を経ないもの | 起こすものが無い |
 | コメントがいつまでも来ない | ship.yml が起きていない（名前の繋ぎが切れた・Actions が止まっている） |
