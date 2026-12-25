@@ -10,9 +10,6 @@
   "f_fccee8f671": {
    "footage": "fccee8f671"
   },
-  "f_f82f077e03": {
-   "footage": "f82f077e03"
-  },
   "f_f9d49eee85": {
    "footage": "f9d49eee85"
   },
@@ -22,21 +19,21 @@
   "f_f75e9e059d": {
    "footage": "f75e9e059d"
   },
-  "f_fb4c6a5be3": {
-   "footage": "fb4c6a5be3"
+  "f_f82f077e03": {
+   "footage": "f82f077e03"
   },
   "c02": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/M3tIxHRnOFI/clips/02_1-00-15_1-02-40.mp4",
    "watermark": "prism_live",
    "t0": 3615.0
   },
+  "f_f92b74c8a1": {
+   "footage": "f92b74c8a1"
+  },
   "c2_01": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/clips_a/M3tIxHRnOFI/clips/01_1-01-20_1-05-30.mp4",
    "watermark": "prism_live",
    "t0": 3680.0
-  },
-  "f_f92b74c8a1": {
-   "footage": "f92b74c8a1"
   },
   "c2_02": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/clips_a/M3tIxHRnOFI/clips/02_1-12-40_1-14-10.mp4",
@@ -62,7 +59,7 @@
   {
    "src": "f_f38807bf30",
    "in": 6,
-   "out": 55,
+   "out": 67,
    "row": 0,
    "note": "写っている物: 宮殿の中庭の正面。石の柱と門（あやとが撮った動画）",
    "shows": "宮殿の中庭の正面。石の柱と門（あやとが撮った動画）",
@@ -71,19 +68,10 @@
   {
    "src": "f_fccee8f671",
    "in": 6,
-   "out": 49,
+   "out": 80,
    "row": 0,
    "note": "写っている物: 宮殿の石壁に囲まれたカフェのテラス席（あやとが撮った動画）",
    "shows": "宮殿の石壁に囲まれたカフェのテラス席（あやとが撮った動画）",
-   "kind": "footage"
-  },
-  {
-   "src": "f_f82f077e03",
-   "in": 30,
-   "out": 73,
-   "row": 0,
-   "note": "写っている物: 石壁の細い路地。旧市街の街並み（あやとが撮った動画）",
-   "shows": "石壁の細い路地。旧市街の街並み（あやとが撮った動画）",
    "kind": "footage"
   },
   {
@@ -114,12 +102,12 @@
    "kind": "footage"
   },
   {
-   "src": "f_fb4c6a5be3",
-   "in": 9,
-   "out": 56,
+   "src": "f_f82f077e03",
+   "in": 57,
+   "out": 104,
    "row": 2,
-   "note": "写っている物: 石積みの家と緑の扉（あやとが撮った動画）",
-   "shows": "石積みの家と緑の扉（あやとが撮った動画）",
+   "note": "写っている物: 石造りの家が並ぶ旧市街の路地を人が歩く（あやとが撮った動画）",
+   "shows": "石造りの家が並ぶ旧市街の路地を人が歩く（あやとが撮った動画）",
    "kind": "footage"
   },
   {
@@ -128,39 +116,16 @@
    "out": 304,
    "row": 3,
    "note": "写っている物: 高い石壁に空いた宮殿の門",
-   "shows": "高い石壁に空いた宮殿の門",
-   "scene": {
-    "key": "c:05175ef8b05dde8a",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "行の言う門と宮殿の石壁が写っている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "高い石壁に空いた宮殿の門"
   },
   {
-   "src": "c02",
-   "in": 1494,
-   "out": 1557,
+   "src": "f_f92b74c8a1",
+   "in": 102,
+   "out": 165,
    "row": 3,
-   "note": "写っている物: 門をくぐって、宮殿の中の広場に出る所",
-   "shows": "門をくぐって、宮殿の中の広場に出る所",
-   "scene": {
-    "key": "c:6ec6041ef3b6bbf4",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "門を抜けて広場に出る画で行の通り",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "note": "写っている物: 門の中の広場。石造りの家がぐるりと並ぶ（あやとが撮った動画）",
+   "shows": "門の中の広場。石造りの家がぐるりと並ぶ（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
    "src": "c2_01",
@@ -168,19 +133,7 @@
    "out": 2846,
    "row": 4,
    "note": "写っている物: 宮殿の広場に面した本屋の店先",
-   "shows": "宮殿の広場に面した本屋の店先",
-   "scene": {
-    "key": "c:fb41f91a7abdc7ea",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "行の「お店」に当たる本屋の店先が写る",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "宮殿の広場に面した本屋の店先"
   },
   {
    "src": "f_fccee8f671",
@@ -206,19 +159,7 @@
    "out": 3364,
    "row": 5,
    "note": "写っている物: 金色と赤の玉座みたいな椅子に近づく",
-   "shows": "金色と赤の玉座みたいな椅子に近づく",
-   "scene": {
-    "key": "c:a974b3632140672d",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "空の玉座風の椅子に近づいている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "金色と赤の玉座みたいな椅子に近づく"
   },
   {
    "src": "c02",
@@ -226,19 +167,7 @@
    "out": 3426,
    "row": 6,
    "note": "写っている物: 金色と赤の玉座みたいな椅子の目の前",
-   "shows": "金色と赤の玉座みたいな椅子の目の前",
-   "scene": {
-    "key": "c:1e811a5d1363dffc",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "これから座る椅子が目の前に大きく写る",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "金色と赤の玉座みたいな椅子の目の前"
   },
   {
    "src": "c02",
@@ -247,19 +176,7 @@
    "row": 7,
    "note": "写っている物: 玉座みたいな椅子に座って笑う本人の顔",
    "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
-   "shows": "玉座みたいな椅子に座って笑う本人の顔",
-   "scene": {
-    "key": "c:1b032b0fa41067c6",
-    "related": true,
-    "shows_true": true,
-    "selfie": true,
-    "face_event": true,
-    "painted": false,
-    "why": "背に金と赤の椅子が写り、座って笑う場面",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "玉座みたいな椅子に座って笑う本人の顔"
   },
   {
    "src": "c2_02",
@@ -267,19 +184,7 @@
    "out": 2652,
    "row": 8,
    "note": "写っている物: 石の門の向こうに並ぶ、古代ローマの列柱",
-   "shows": "石の門の向こうに並ぶ、古代ローマの列柱",
-   "scene": {
-    "key": "c:ecd3a6e828660859",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "石のアーチの奥に遺跡の柱とアーチが見える",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "石の門の向こうに並ぶ、古代ローマの列柱"
   },
   {
    "src": "f_f75e9e059d",
@@ -305,19 +210,7 @@
    "out": 1652,
    "row": 9,
    "note": "写っている物: 宮殿の門と、高い塔",
-   "shows": "宮殿の門と、高い塔",
-   "scene": {
-    "key": "c:fa997cada9dc68ac",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "皇帝が建てた宮殿の門と塔が写っている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "宮殿の門と、高い塔"
   },
   {
    "src": "c05",
@@ -326,19 +219,7 @@
    "row": 10,
    "note": "写っている物: 宮殿の列柱を見上げながらの本人の声「どんだけ金あんねん」",
    "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
-   "shows": "宮殿の列柱を見上げながらの本人の声「どんだけ金あんねん」",
-   "scene": {
-    "key": "c:6930de5e906496ce",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "金のかかった宮殿の列柱を見上げる画",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "shows": "宮殿の列柱を見上げながらの本人の声「どんだけ金あんねん」"
   },
   {
    "src": "f_f198bb8669",
@@ -386,13 +267,12 @@
    "kind": "footage"
   },
   {
-   "src": "f_f92b74c8a1",
-   "in": 108,
-   "out": 171,
+   "src": "c02",
+   "in": 1506,
+   "out": 1569,
    "row": 13,
-   "note": "写っている物: 宮殿の中の広場。石造りの家が並ぶ（あやとが撮った動画）",
-   "shows": "宮殿の中の広場。石造りの家が並ぶ（あやとが撮った動画）",
-   "kind": "footage"
+   "note": "写っている物: 宮殿の中の広場",
+   "shows": "宮殿の中の広場"
   }
  ],
  "title": {
@@ -506,9 +386,8 @@
     "frames": 135,
     "voice_frames": 127,
     "cuts": [
-     "f38807bf30 0.20+1.63s",
-     "fccee8f671 0.20+1.43s",
-     "f82f077e03 1.00+1.43s"
+     "f38807bf30 0.20+2.03s",
+     "fccee8f671 0.20+2.47s"
     ],
     "line": "脱サラ海外旅ライバーがローマ皇帝の宮殿行ったら、街になってた！",
     "telop": null
@@ -532,7 +411,7 @@
     "voice_frames": 85,
     "cuts": [
      "f75e9e059d 0.20+1.53s",
-     "fb4c6a5be3 0.30+1.57s"
+     "f82f077e03 1.90+1.57s"
     ],
     "line": "宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
     "telop": null
@@ -544,7 +423,7 @@
     "voice_frames": 119,
     "cuts": [
      "M3tIxHRnOFI 1:00:23.0+2.13s",
-     "M3tIxHRnOFI 1:01:04.8+2.10s"
+     "f92b74c8a1 3.40+2.10s"
     ],
     "line": "門をくぐったら、この一角まるごと、昔の宮殿！",
     "telop": null
@@ -663,7 +542,7 @@
     "voice_frames": 102,
     "cuts": [
      "f665ba6dca 0.30+2.07s",
-     "f92b74c8a1 3.60+2.10s"
+     "M3tIxHRnOFI 1:01:05.2+2.10s"
     ],
     "line": "みんなは、1700年前の宮殿の中、住んでみたい？",
     "telop": null
