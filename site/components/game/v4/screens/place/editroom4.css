@@ -146,6 +146,8 @@
    ボタンのまわりから、下を通る写真や字をのぞかせない。上の端は、地の色へなじませる */
 .fs4-dock { position: sticky; bottom: -20px; z-index: var(--in4-1); margin: 0 -16px -20px; padding: 18px 16px 20px; background: linear-gradient(transparent, var(--u4-ground) 14px); }
 .fs4-dock > .u4-btn { width: 100%; }
+/* 断りの1行は、送るボタンのすぐ上（足元の帯の中）に重ねて出す */
+.fs4-send { display: grid; gap: 10px; }
 /* 広い画面の板は下の角も丸い（`.u4-panel`）。帯の角を合わせる */
 @media (min-width: 640px) { .fs4-dock { border-radius: 0 0 22px 22px; } }
 /* 横向きの端末は背が低く、足元のボタンが読むものを隠すので、並びの終わりに置く */

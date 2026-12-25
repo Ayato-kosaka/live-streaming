@@ -9,13 +9,15 @@
  * 終了コード 0=通った / 1=落ちた / 2=見張れない（ブラウザか部品が無い）。
  *
  * 起きたこと（2026-12-25 の審査）: 見本が「すき／焼き」「は／ちみつ」と折れた。足元に貼り付く「書きはじめる」の下の約20pxに、
- * 見本の写真の端や、次の付箋の字が見えた。
+ * 見本の写真の端や、次の付箋の字が見えた。次の審査で、断りの1行だけがリンクの欄の下に残り、足元のボタンを何度押しても、断られた
+ * 訳が画面の外に出ているだけだった（390×844・360×640・1280×800）。
  *
  * | 足 | 見ていること |
  * | --- | --- |
  * | `phrase` | 見本の全部（掲示板と同じ部品）で、句（`lib/shortNote.ts` の `|`）が1行に収まり、紙の幅からはみ出さない |
  * | `corner` | 広い画面で、足元の帯の角が、板の丸い角からはみ出さない |
  * | `send` | 足りるだけ書けたら、板をどこまで送っても「貼る」が足元に見えている |
+ * | `err` | 足りるだけ書けて貼るのを断られたら、板をどこまで送っても、断りの1行がぜんぶ、送るボタンのすぐ上に見えている |
  * | `peek` | 板をどこまで送っても、足元のボタンの左右と下は板の地の色の帯で、うしろの見本を触れない（＝見えない） |
  */
 import { execFileSync } from "node:child_process";
@@ -35,7 +37,7 @@ if (!CHROME) stop("ブラウザが無い");
 
 /** 1つの枠の中で測る */
 function measure(doc) {
-  const out = { phrase: [], corner: [], send: [], peek: [], n: 0 };
+  const out = { phrase: [], corner: [], send: [], err: [], peek: [], n: 0 };
   const win = doc.defaultView;
   const size = `${win.innerWidth}×${win.innerHeight}`;
   for (const i of doc.querySelectorAll(".sn-sheet dd i")) {
@@ -62,6 +64,14 @@ function measure(doc) {
     if (sends && (b.bottom > r.bottom + 1 || b.top < r.top)) {
       out.send.push(`${size}: 書けたのに、送るボタンが板の外に在る（${k}/8 まで送った所）`);
       continue;
+    }
+    const says = doc.querySelector(".fs4-err");
+    if (says) {
+      const e = says.getBoundingClientRect();
+      const seen = (y) => says.contains(doc.elementFromPoint((e.left + e.right) / 2, y));
+      out.n++;
+      if (e.top < r.top || e.bottom > Math.min(r.bottom, win.innerHeight) || !seen(e.top + 3) || !seen(e.bottom - 3)) out.err.push(`${size}: 断りの1行が見えない（${k}/8 まで送った所。上端 ${Math.round(e.top)}px・板の下端 ${Math.round(r.bottom)}px）`);
+      else if (e.bottom > b.top || b.top - e.bottom > 16) out.err.push(`${size}: 断りの1行が、送るボタンのすぐ上に無い（すきま ${Math.round(b.top - e.bottom)}px）`);
     }
     if (b.bottom > r.bottom + 1) out.peek.push(`${size}: 足元のボタンが板の外に出る`);
     /* 帯に入っていない送るボタンは、のぞくかではなく、見えているか（上の `send`）だけを見る */
@@ -93,10 +103,13 @@ async function run(swap, first) {
   const [a, b] = [shortFormOf("shorts-idea").samples[0], S.load("lib/shortNote.ts").NO_VALS];
   D.setDraft4({ vals: a });
   const full = padOf();
-  D.setDraft4({ vals: b });
+  /* 断りの字は、電話番号の形の字を入れたときの1行（`lib/ask.ts`。いちばん長い） */
+  D.setDraft4({ err: "メールアドレスや電話番号は、みんなが読む付箋には貼れないよ。" });
+  const refused = padOf();
+  D.setDraft4({ vals: b, err: null });
   const pad = padOf();
   /* ほかの見本は、板のうしろ（同じ幅の列）に並べる */
-  const htmls = [pad, full].map((p) => `<div style="padding:0 16px">${samples.join("")}</div>${p}`);
+  const htmls = [pad, full, refused].map((p) => `<div style="padding:0 16px">${samples.join("")}</div>${p}`);
   const css = CSS.map((f) => swap.get(f) ?? read(f)).join("\n");
   const docs = htmls.map((html) => `<!doctype html><meta charset=utf-8><style>${faces4(html)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}${css}*{animation:none!important}</style>${html}`);
   const work = mkdtempSync(join(tmpdir(), "fusen-"));
@@ -122,7 +135,7 @@ async function run(swap, first) {
     const got = /<pre id="out">([^<]+)<\/pre>/.exec(dom);
     if (!got) stop("ブラウザが測った数を返さない");
     const all = JSON.parse(got[1].replaceAll("&gt;", ">").replaceAll("&lt;", "<").replaceAll("&amp;", "&"));
-    return { phrase: all.flatMap((x) => x.phrase), corner: all.flatMap((x) => x.corner), send: all.flatMap((x) => x.send), peek: [...new Set(all.flatMap((x) => x.peek))], n: all.reduce((a, x) => a + x.n, 0) };
+    return { phrase: all.flatMap((x) => x.phrase), corner: all.flatMap((x) => x.corner), send: all.flatMap((x) => x.send), err: all.flatMap((x) => x.err), peek: [...new Set(all.flatMap((x) => x.peek))], n: all.reduce((a, x) => a + x.n, 0) };
   } catch (e) {
     return stop(`ブラウザで描けない: ${String(e?.message ?? e).split("\n")[0]}`);
   } finally {
@@ -132,8 +145,8 @@ async function run(swap, first) {
 
 let first = true;
 await report({
-  title: "ショートの付箋の板で、見本は語の途中で折れず、足元のボタンの下から何ものぞかない",
-  legs: ["phrase", "corner", "send", "peek"],
+  title: "ショートの付箋の板で、見本は語の途中で折れず、断りはボタンのすぐ上に出て、足元のボタンの下から何ものぞかない",
+  legs: ["phrase", "corner", "send", "err", "peek"],
   run: (swap) => {
     const f = first;
     first = false;
@@ -145,7 +158,9 @@ await report({
     ["unsplit", "phrase", "lib/shortNote.ts", 'x.split("|"))', '[x.split("|").join("")])'],
     ["square", "corner", `${PLACE}/editroom4.css`, "{ .fs4-dock { border-radius: 0 0 22px 22px; } }", "{ .fs4-dock { border-radius: 0; } }"],
     /* 書けても、送るボタンをリンクの欄の下に置いたまま（前の作り） */
-    ["under", "send", `${PLACE}/Fusen4.tsx`, 'className={ready ? "fs4-dock" : undefined}', "className={undefined}"],
+    ["under", "send", `${PLACE}/Fusen4.tsx`, 'className={ready ? "fs4-send fs4-dock" : "fs4-send"}', 'className="fs4-send"'],
+    /* 断りの1行を、足元の帯の外（リンクの欄の下）に置いたまま（前の作り） */
+    ["far", "err", `${PLACE}/Fusen4.tsx`, '{begun || text ? (\n        <div className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>\n          {says}', '{says}\n      {begun || text ? (\n        <div className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>'],
     /* 帯を敷かず、ボタンだけを足元に貼り付ける（前の作り） */
     ["peek", "peek", `${PLACE}/editroom4.css`, "bottom: -20px; z-index: var(--in4-1); margin: 0 -16px -20px; padding: 18px 16px 20px;", "bottom: 0; z-index: var(--in4-1);"],
     /* 帯が板の下の余白まで届かない */
