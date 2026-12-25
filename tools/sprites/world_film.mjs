@@ -1,5 +1,5 @@
 /**
- * **島の中の遊びを、秒ごとに撮って1枚に並べる。**（VU-94〜VU-98 の合格の画。人が見て合否を決めるための道具で、判定はしない）
+ * **島の中の遊びを、秒ごとに撮って1枚に並べる。**（VU-102〜VU-106 の合格の画。人が見て合否を決めるための道具で、判定はしない）
  *
  *     tools/build.sh 3180 && python3 -m http.server 4180 --bind 127.0.0.1 --directory site/.next-3180 &
  *     ORIGIN=http://127.0.0.1:4180 PLAY=demo SHOW=stoves node tools/sprites/world_film.mjs

@@ -1,5 +1,5 @@
 /**
- * **美食家（島の中の店）の表と、店の見つかりかた。**（VU-95・V-C04-11・V-D05-10）
+ * **美食家（島の中の店）の表と、店の見つかりかた。**（VU-103・V-C04-11・V-D05-10）
  *
  *     node site/selftest/gamev4_eats_selftest.mjs
  *     BREAK=id node site/selftest/gamev4_eats_selftest.mjs   # 対照を1本だけ → 1

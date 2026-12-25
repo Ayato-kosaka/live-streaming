@@ -198,7 +198,7 @@ add("W-4 持っていない料理は図鑑で影絵のまま、受け取って�
 
 const breaks = {
   "w-seat": {why: "空いた席の料理を、まだ食べていないものからでなく重みだけで引く",
-    patches: B("game/v4/gourmet", "const news = pool.filter((x) => fresh === null || fresh === void 0 ? void 0 : fresh.has(x.d.id));", "const news = [];"), red: ["W-2", "W-3"]},
+    patches: B("game/v4/gourmet", "const lines = [fresh, want].map(", "const lines = [null, want].map("), red: ["W-2", "W-3"]},
   "w-book": {why: "受け取って食べていない料理を、図鑑で影絵にする（直す前）",
     patches: B("game/v4/bookview", "it.at === null && where === \"done\"", "false"), red: ["W-1"]},
   "w-own": {why: "持っていない料理まで、図鑑で名前を出す",

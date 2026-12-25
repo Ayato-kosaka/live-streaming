@@ -1,5 +1,5 @@
 /**
- * **料理の選び口に並べるもの。**（VU-96 の段2）画面を知らない関数だけ（`Layer.tsx` が描く）
+ * **料理の選び口に並べるもの。**（VU-104 の段2）画面を知らない関数だけ（`Layer.tsx` が描く）
  *
  * - 作れる料理が先。はじめに選んでおくのは、物語の手順が名指す料理 → デイリー依頼の料理 → 最後に作った料理 → 作れる料理の1つ目
  * - 材料の足りない料理は色を落とす。足りない分は、絵と数で出す（`need`）。先に行く所（`lack`）は、カード・物語の案内と同じ答え
@@ -10,7 +10,6 @@
 import type { View4 } from "../../api4";
 import { lackGoal4, type Lack4 } from "../../goal4";
 import { askedFirst4 } from "../../quest4";
-import { boughtOf } from "../../story/bought";
 import { distFrom, firstDish, gatherLead, newestFirst, reachable, stepDish, VERB_JA } from "../../story/now";
 import type { Cook4 } from "./useStoves4";
 
@@ -34,9 +33,9 @@ export type Dish4 = {
  * @param c クッキングの欄
  * @param last 最後に火にかけた料理
  * @param has 絵のある料理か（絵の引けない料理は並べない。VU-10）
- * @param now いま（ms）
+ * @param bought 買って、受け取っていないレシピ（`screens/place/bought4.tsx` の `boughtRows4`）
  */
-export function dishes4(v: View4, c: Cook4, last: string | null, has: (id: string) => boolean, now: number): { items: Dish4[]; first: string } {
+export function dishes4(v: View4, c: Cook4, last: string | null, has: (id: string) => boolean, bought: readonly { id: string; soon: string }[] = []): { items: Dish4[]; first: string } {
   const own = newestFirst(c.recipes.filter((r) => has(r.id)));
   const bag = (f: string) => v.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0;
   const reach = reachable(v.gather);
@@ -56,7 +55,7 @@ export function dishes4(v: View4, c: Cook4, last: string | null, has: (id: strin
     items.find((x) => x.can) ||
     items.find((x) => x.id === firstDish(v.story ?? null, own, { gatherable: (f) => Object.hasOwn(v.gather?.have ?? {}, f), have: bag, batch: c.stoves, out: (f) => reach.some((p) => p.food === f) })) ||
     items[0];
-  for (const b of boughtOf(v.story, "recipe", now)) if (has(b.id) && !items.some((x) => x.id === b.id)) items.push({ id: b.id, can: false, need: [], lead: null, lack: null, soon: b.soon });
+  for (const b of bought) if (has(b.id) && !items.some((x) => x.id === b.id)) items.push({ id: b.id, can: false, need: [], lead: null, lack: null, soon: b.soon });
   return { items, first: pick?.id ?? items[0]?.id ?? "" };
 }
 

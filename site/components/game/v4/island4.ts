@@ -384,7 +384,7 @@ const PARK: AreaDef = { id: "park", x: 1990, y: 2640, rx: 290, ry: 100, surface:
  * 公園のあずまや（新市街の休む場所）の x。前は公園のまん中（1990）で、飲食店の並びを西の1軒と東の3軒に割っていた。西のはしへ
  * 寄せて、並びを1本の通りにする（V-D05-10）
  */
-const GAZEBO_X = 1796;
+const GAZEBO_X = 1816;
 const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
 /** 大通りのカフェ（公園の向かいの西の角）と、ペットの家（公園の北東の角の向かい。川沿いの路地の東の角） */
 /*
@@ -1417,7 +1417,7 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   placed.push(prop("rest-ring", "rest-bench", restRing.x - REST_RING_BENCH, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + REST_RING_BENCH, restRing.y + 6, true));
   placed.push(prop("rest-newtown", "rest-bench", GAZEBO_X - 52, PARK.y + 86), prop("rest-newtown", "rest-bench", GAZEBO_X + 52, PARK.y + 86, true));
   /* 公園の木（赤い実の木。小道と面のふちを避ける） */
-  for (const [dx, dy] of [[-268, -46], [-116, -66], [395, -40], [120, 130], [-70, 130]] as XY[]) {
+  for (const [dx, dy] of [[-268, -46], [-96, -66], [395, -40], [120, 130], [-70, 130]] as XY[]) {
     const x = PARK.x + dx;
     const y = PARK.y + dy;
     if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-berry-snow", x, y, dx > 0));

@@ -1,5 +1,5 @@
 /**
- * **中庭のコンロが、離れても・電波が切れても・遠くに居ても、焦がさずに待つか。**（V-C03-11・V-X08-4・VU-96）
+ * **中庭のコンロが、離れても・電波が切れても・遠くに居ても、焦がさずに待つか。**（V-C03-11・V-X08-4・VU-104）
  *
  *     node site/selftest/gamev4_stoves_selftest.mjs
  *     BREAK=nofreeze node site/selftest/gamev4_stoves_selftest.mjs   # 対照を1本だけ（終了コード 1）

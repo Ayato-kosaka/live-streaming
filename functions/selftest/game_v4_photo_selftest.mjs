@@ -772,7 +772,7 @@ add("SH-3 撮り終えると、撮れても外しても、その枠だけに次�
   return true;
 });
 
-add("SH-4 無い番号の影では始めず、機会もスタミナも影も減らさない。番号の無い呼び出し（前の画面）は、いちばん先の影を撮る（V-C06-2・決定の記録 0125）", (env) => {
+add("SH-4 無い番号の影では始めず、機会もスタミナも影も減らさない。番号の無い呼び出し（前の画面）は、いちばん先の影を撮る（V-C06-2・決定の記録 0133）", (env) => {
   const c = ctx({seed: 340});
   const s0 = quiet(env, c);
   const no = act(env, s0, {type: "photo.start", shade: env.K["K-16"].count}, c);
@@ -1314,7 +1314,7 @@ const breaks = {
     patches: B("game/v4/photo", "n: x.n, size: Math", "n: x.n, rarity: rare, size: Math"),
     red: ["SH-1"]},
   "sh-other": {why: "選んだ影でなく、いちばん先の影を撮る",
-    patches: B("game/v4/photo", "const mine = shades[shade];", "const mine = shades[shade] && shades[0];"),
+    patches: B("game/v4/photo", "const mine = shades[at];", "const mine = shades[at] && shades[0];"),
     red: ["SH-2"]},
   "sh-time": {why: "読むたびに、影を全部引き直す",
     patches: M(B("game/v4/photo", "if (cur && can.has(String(cur.lm)))", "if (false)"),
@@ -1324,7 +1324,7 @@ const breaks = {
     patches: B("game/v4/photo", "    nextShade(s, world,", "    if (false) nextShade(s, world,"),
     red: ["SH-3", "SH-6"]},
   "sh-none": {why: "無い番号の影でも、いちばん先の影で始める",
-    patches: B("game/v4/photo", "const mine = shades[shade];", "const mine = shades[shade] || shades[0];"),
+    patches: B("game/v4/photo", "const mine = shades[at];", "const mine = shades[at] || shades[0];"),
     red: ["SH-4"]},
   "sh-form": {why: "1つしか無い型も、そのままの形で見せる",
     patches: B("game/v4/photo", "alike > 1 || pool", "alike > 0 || pool"),
@@ -1344,7 +1344,7 @@ const breaks = {
       "if (system === \"shot\")\n        return k_gen_1.K[\"K-16\"].recoverMin * MIN * 2;"),
     red: ["SH-1", "CH-1", "CH-3", "CH-4"]},
   "ch-free": {why: "撮り始めても機会を使わない",
-    patches: B("game/v4/photo", "chance = (_b = (0, cooldown_1.takeFromMap)(shots, size, ms, now)) !== null && _b !== void 0 ? _b : \"\";",
+    patches: B("game/v4/photo", "chance = (_a = (0, cooldown_1.takeFromMap)(shots, size, ms, now)) !== null && _a !== void 0 ? _a : \"\";",
       "chance = \"\";"),
     red: ["CH-1", "CH-2", "CH-4", "CH-5"]},
   "ch-none": {why: "空いた機会が無くても撮り始められる",
@@ -1355,7 +1355,7 @@ const breaks = {
     red: ["CH-5"]},
   "ev-miss": {why: "3回とも外れた撮影でも、行動 photo を出す",
     patches: B("game/v4/parts/photo", "r.star > 0 && r.landmark ?\n                [{ ev: \"photo\", on: `l:${r.landmark.id}` }] : []", "[{ ev: \"photo\", on: \"l:white-stairs\" }]"),
-    red: ["EV-1"]},
+    red: ["EV-1", "PH-4"]},
   "tm-freeze": {why: "撮ったあとの間（700ms）を見ない",
     patches: B("game/v4/photo", "if (prev !== null && !(t >= prev + k_gen_1.K[\"K-79\"].freezeMs)) {", "if (false) {"),
     red: ["TM-1"]},

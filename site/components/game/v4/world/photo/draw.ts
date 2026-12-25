@@ -1,5 +1,5 @@
 /**
- * **塔からの眺めの絵。**（VU-97）島と同じ画（`stage` の `over`）に、画面の px で描く。奥から順に:
+ * **塔からの眺めの絵。**（VU-105）島と同じ画（`stage` の `over`）に、画面の px で描く。奥から順に:
  * 海と空 → 遠い霧 → 影 → 近い霧 → 自分の島の岸 → 手すりとランタン → 主人公（描き手の `aloft` が手前に出す）。
  *
  * 何をいつ動かすかは `play.ts` が決める。ここは、置いて、毎フレームすこし動かすだけ。絵が届いていないあいだは、
@@ -8,7 +8,7 @@
 
 import { CanvasSource, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { Stage4 } from "../stage";
-import { LINE, ASPECT, GLOWS4, arcAt, at, bandOf, camAt, faceOf, finderOf, lightName, lightOf, placeOf, type Light4, type Pt, type Shade4 } from "./geo";
+import { LINE, ASPECT, GLOWS4, arcAt, at, barsOf, camAt, faceOf, finderOf, lightName, lightOf, placeOf, type Light4, type Pt, type Shade4 } from "./geo";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
 
 const FX = "/game/fx/";
@@ -431,7 +431,7 @@ export class Deck {
     });
 
     /* 自分の島の岸: 手すりのすぐ向こうに、家の屋根と木が見える */
-    const b = bandOf(W, H);
+    const b = barsOf(W, H);
     const near = fog(this.shore, "fog-near", H * 0.605, H * 0.13, -9, 0.92);
     near.label = "near";
     const snow = new Graphics();
@@ -527,7 +527,7 @@ export class Deck {
   private lampRow(): void {
     if (this.empty) return;
     const { W, H } = this;
-    const b = bandOf(W, H);
+    const b = barsOf(W, H);
     const n = Math.max(1, this.lampTo.length || 5);
     const h = H * 0.078;
     /* まん中は主人公の後ろ頭が通るので空ける */

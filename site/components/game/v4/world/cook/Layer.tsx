@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * **コンロの前で起きること。**（VU-96 の表13-3）
+ * **コンロの前で起きること。**（VU-104 の表13-3）
  *
  * 押した瞬間に、体・物・音が動く（口の答えは待たない）。することは順の列（`jobs`）に入れ、主人公が台を順に回る。本人が
  * 歩き出したら列は捨てる（押せた合図は、押した時点で済んでいる）。
@@ -32,6 +32,7 @@ import { dishes4, soonest4, TREATS4, type Dish4 } from "./pick";
 import { CHAR, crumble4, flyArt4, holdUp4, makeRange4, PAN, unveil4, type Range4 } from "./range";
 import { BUBBLE_UP, COURT_FAR, EDGE_FAR, GIVER, shelfAt, standAt, stoveAt } from "./spots";
 import { cookOf4, heat4, useStoves4, type Cook4, type Cooked4, type StoveFace4 } from "./useStoves4";
+import { boughtRows4 } from "../../screens/place/bought4";
 import { PickMark4 } from "../../ui/Target4";
 import { why4 } from "../../why4";
 import "./cook.css";
@@ -481,7 +482,8 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   useEffect(() => {
     if (away) setPick(null);
   }, [away]);
-  const list = useMemo(() => (pick === null ? null : dishes4(view, c, readLast(), (id) => !!dishPic4(id), now4())), [pick, view, c]);
+  const bought = useMemo(() => (pick === null ? [] : boughtRows4(view, "recipe", now4(), () => setPick(null))), [pick, view]);
+  const list = useMemo(() => (pick === null ? null : dishes4(view, c, readLast(), (id) => !!dishPic4(id), bought)), [pick, view, c, bought]);
   const [sel, setSel] = useState<string | null>(null);
   const none = !!list && !list.items.length;
   useEffect(() => {
@@ -550,7 +552,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
             onSelect={setSel}
             act={(id) => {
               const d = list.items.find((x) => x.id === id);
-              return !d ? null : d.can ? "火にかける" : !d.lack ? null : d.lack.goal.place !== "gather" ? `${placeOf(d.lack.goal.place)?.name ?? "乗り場"}へ行く` : d.lead && !d.lead.any ? `${foodName4(d.lead.food, names)}を${d.lead.verb}` : "食材を採りに行く";
+              return !d ? null : d.can ? "火にかける" : d.soon ? (bought.find((b) => b.id === id)?.go.word ?? null) : !d.lack ? null : d.lack.goal.place !== "gather" ? `${placeOf(d.lack.goal.place)?.name ?? "乗り場"}へ行く` : d.lead && !d.lead.any ? `${foodName4(d.lead.food, names)}を${d.lead.verb}` : "食材を採りに行く";
             }}
             to={(id) => {
               const d = list.items.find((x) => x.id === id);
@@ -558,7 +560,9 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
             }}
             onPick={(id) => {
               const d = list.items.find((x) => x.id === id);
-              if (d) start(pick, d);
+              /* 買って、まだ受け取っていない料理: その物語を追う形にして閉じる（左上の札が次にすることを出す） */
+              if (d?.soon) bought.find((b) => b.id === id)?.go.run();
+              else if (d) start(pick, d);
             }}
             onClose={() => setPick(null)}
           />

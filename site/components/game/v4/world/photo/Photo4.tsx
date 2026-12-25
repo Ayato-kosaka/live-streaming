@@ -1,17 +1,15 @@
 "use client";
 
 /**
- * **塔からの眺めの、画面の部品。**（VU-97）島の画の上に重ねるのは、左下の「降りる」・右下の「撮る」・1行・名前と星だけ。
+ * **塔からの眺めの、画面の部品。**（VU-105）島の画の上に重ねるのは、左下の「降りる」・右下の「撮る」・1行・名前と星だけ。
  * 段の進みは `play.ts`、絵は `draw.ts`
  */
 
 import { useEffect, useRef, useState } from "react";
 import { towerOf } from "../../screens/place/fields4";
 import { Cost4 } from "../../screens/place/facility4";
-import { pickOf4, sourceKey4 } from "../../quest4";
 import { InnerBack4 } from "../../ui/inner4";
 import { usePress4 } from "../../ui/press4";
-import { PickMark4 } from "../../ui/Target4";
 import type { PlayProps4 } from "../plays";
 import { Name4, Tell4 } from "../Tell4";
 import { setScene4 } from "../tier4";
@@ -27,8 +25,6 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
   const box = useRef<HTMLDivElement>(null);
   /** 登ってから撮り終えた回数（通しのプレイの道具が、降りる頃合いを読む） */
   const took = useRef(0);
-  /** デイリー依頼の名所の影に付ける印（影は動くので、毎フレーム点を書く） */
-  const mark = useRef<HTMLSpanElement>(null);
   /** スタミナが足りない（数と、足す道を出している） */
   const [weary, setWeary] = useState(false);
   const live = useRef({ view, call, route });
@@ -54,12 +50,7 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
         end: stop,
         hot: (on) => box.current?.toggleAttribute("data-hot", on),
         took: () => void took.current++,
-        mark: (at) => {
-          const e = mark.current;
-          if (!e) return;
-          e.style.visibility = at ? "visible" : "hidden";
-          if (at) e.style.transform = `translate3d(${at.x.toFixed(0)}px, ${at.y.toFixed(0)}px, 0)`;
-        },
+        wish: () => !!live.current.view.daily?.tasks.some((t) => t.type === "photo" && !t.done && t.on),
         weary: () => setWeary(true),
       });
     });
@@ -79,8 +70,6 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
   const down = usePress4(() => play.current?.leave());
   if (ui.phase === "off" || away) return null;
   const aim = ui.phase === "aim";
-  /** 依頼の名所（影は、何の名所かを言わない。依頼の名所が見えている影にだけ、口が印を付ける） */
-  const wish = view.daily?.tasks.find((t) => t.type === "photo" && !t.done && t.on)?.on;
   /** 押すと光を投げる（スタミナを使う） */
   const throws = aim && ui.can && ui.picked && !ui.veil;
   return (
@@ -102,11 +91,6 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
           {aim && ui.veil ? "布を外しに行く" : aim && !ui.picked ? "影を選ぶ" : "撮る"}
           {throws ? <Cost4 n={p?.cost} /> : null}
         </button>
-      ) : null}
-      {aim && wish ? (
-        <span ref={mark} className="ph4-ask" style={{ visibility: "hidden" }}>
-          <PickMark4 inline p={pickOf4(view, "photo", sourceKey4(wish))} />
-        </span>
       ) : null}
       {weary ? (
         <Weary4

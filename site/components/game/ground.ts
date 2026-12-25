@@ -2489,7 +2489,7 @@ function slabs(ctx: CanvasRenderingContext2D, box: Box) {
 
 /**
  * 砂利の粒。丸い小石を寝かせて散らし、8つに1つは大きめで、下に影・上に照りを持つ（四角い点を等しく散らすと、近景で画面の
- * ざらつきに見えた。飲食店街の店の前がこの道になった。VU-95）
+ * ざらつきに見えた。飲食店街の店の前がこの道になった。VU-103）
  */
 function gravelDots(ctx: CanvasRenderingContext2D, r: () => number, inside: (x: number, y: number) => boolean, box: Box, n: number) {
   for (let i = 0; i < n; i++) {

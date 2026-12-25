@@ -1,6 +1,6 @@
 {
  "meta": {
-  "title": "島の中の遊びの絵（通りの小さな店・屋台・火の番の物・霧の中の影。決定の記録 0125）",
+  "title": "島の中の遊びの絵（通りの小さな店・屋台・火の番の物・霧の中の影。決定の記録 0133）",
   "date": "2026-12-23",
   "note": "美食家（開いている店を偶然見つける）・料理（島のコンロ）・名所写真家（霧の中の影を選ぶ）を島の中で見せる絵。1つの品で複数の物を描かせた1枚（sheet-*）と重ね絵は、tools/game/world_art.py が切り分けて焼く"
  },
@@ -190,7 +190,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/byrek.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny Tirana byrek bakery. Signature: the front left half of the shop is a big round brick DOME OVEN that bulges out, with a round oven mouth facing the viewer and a glowing fire inside, and a short fat round chimney above it. The right half is the big open doorway (no other window; the oven takes the place of the window in the guide). A round picture sign shaped like a golden SPIRAL PIE is fixed on the front of the roof above the door. On the ledge of the oven stand round trays of golden spiral filo pies cut in wedges. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: warm cream plaster walls, terracotta-orange brick dome, a RED AND WHITE striped awning, terracotta tile roof on the right part.",
    "checks": [
     "A1",
@@ -225,7 +225,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/byrek-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a plain wooden plank door, and the round oven mouth is closed with a round iron lid, the oven is cold; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the trays and the pies are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -260,7 +260,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/gjelltore.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny Tirana everyday soup-kitchen eatery. Signature: a steep simple GABLE roof whose triangle faces the viewer, and a big square shop window through which one GIANT copper soup pot with a ladle and rising steam is seen. A picture sign shaped like a big BOWL WITH A SPOON sits in the middle of the gable triangle. The open doorway is on the right. In front stands a small wooden stool with a stack of white bowls. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: DEEP GREEN painted timber front, door and awning (#2F6B4F), cream plaster gable, dark brown roof tiles.",
    "checks": [
     "A1",
@@ -295,7 +295,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/gjelltore-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a deep green wooden door, and the big window is dark with the giant pot no longer visible; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the stool, the bowls and the soup pot are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -330,7 +330,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/doner.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny old-bazaar doner kebab shop of Skopje. Signature: a boxy front with a FLAT roof with a low parapet, and a TALL shop window in which one very big upright cone-shaped roasting spit of layered brown meat stands in front of a glowing orange grill. A picture sign shaped like an upright MEAT SPIT CONE on a skewer stands on the flat roof in the middle, only a little higher than one quarter of the shop height. The open doorway is on the left. In front stands a small round table with two wrapped flatbread rolls on a plate. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: strong ORANGE awning (#EE8A2E), dark walnut timber front, warm red-brown parapet.",
    "checks": [
     "A1",
@@ -365,7 +365,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/doner-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a plain dark wooden door, and the tall window is dark with only an empty bare window behind it; the spit and the grill are gone; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the round table, the rolls and the spit in the window (the sign on the roof stays) are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -400,7 +400,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/chorba.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny back-alley soup tavern in the old bazaar of Skopje. Signature: a LOW WIDE house of big rounded GREY STONES with a heavy sagging slate roof with deep eaves almost down to the top of the door, very small and snug. One square window on the right. A picture sign shaped like a round clay SOUP BOWL WITH STEAM CURLS is fixed on the front of the roof above the window. The open doorway is on the left. In front of the window a little wooden bench holds a steaming clay bowl of orange lentil soup and a slice of bread. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: light grey stone walls (#B9B4AA), BRIGHT BLUE door, blue window frame and a small plain blue awning (#3F7FC4), dark blue-grey slate roof.",
    "checks": [
     "A1",
@@ -435,7 +435,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/chorba-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a bright blue wooden door; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the bench, the bowl and the bread are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -470,7 +470,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/banitsa.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny bakery of Sofia. Signature: a NARROW TALL little house, the slimmest of the street, with a pointed gable roof whose tip is the highest point of the street; the ground floor has the door and one serving window with shelves of golden coiled banitsa pastries and loaves. A picture sign shaped like a golden COILED BUN (a snail-shaped roll) is fixed on the front of the gable. The open doorway is on the right. In front stands a wicker basket full of long loaves. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: sunny YELLOW plaster walls (#F2C64B), white window frames, cream and yellow striped awning, terracotta-red roof.",
    "checks": [
     "A1",
@@ -505,7 +505,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/banitsa-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a plain honey-brown wooden door, and the serving window is dark with empty shelves not visible; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the basket, the loaves and the pastries are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -540,7 +540,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/mekitsa.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny fried-dough shop of Sofia. Signature: a wide low kiosk-like shop with a ROUNDED BARREL ROOF (one smooth half-round curve from left to right), and on top of the roof in the middle a big picture sign shaped like a round puffy golden FRIED DOUGH RING dusted with white sugar. Through a wide serving hatch a big round frying pan with puffy golden dough pieces and a little steam is seen. The open doorway is on the left. In front stands a small white table with a plate piled with puffy golden fried dough and a jar of red jam. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: candy PINK awning and trim (#F08BA8), white painted wood walls, soft pink roof.",
    "checks": [
     "A1",
@@ -575,7 +575,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/mekitsa-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a plain white wooden door, and the wide serving hatch is closed with dark glass; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the table, the plate, the jam and the frying pan are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -610,7 +610,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/papanasi.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny Bucharest dessert pavilion for papanasi. Signature: a ROUND pavilion (a short fat cylinder seen from the front) with a smooth ROUND UMBRELLA-LIKE ROOF, like a mushroom cap with a small ball on top, and a round awning skirt that goes around the whole front. On the front of the roof sits a picture sign shaped like a round DOUGHNUT WITH A SMALL BALL ON TOP, WHITE CREAM AND DARK BERRIES. A curved glass counter shows plates of the same dessert. The open doorway is on the right. In front stands one small round cafe table with one papanasi dessert on a plate. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: PURPLE roof and awning (#8A5BB5) with cream scallops, cream-white walls, gold trim.",
    "checks": [
     "A1",
@@ -645,7 +645,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/papanasi-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a plain violet wooden door, and the curved glass counter is dark and empty; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the cafe table, the plate and the desserts are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -680,7 +680,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/musaka.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A tiny market eatery of Sofia's vegetable market. Signature: a wide shop with a simple slanting LEAN-TO ROOF that is clearly HIGHER ON THE LEFT AND LOWER ON THE RIGHT (one single slope), with a fat square chimney at the high left side. A picture sign shaped like a square BAKING DISH with a golden baked top and one slice cut out is fixed above the window. The open doorway is on the left. In front of the window stand slanted wooden crates full of tomatoes, aubergines, peppers and potatoes. PROPORTIONS (very important): the LAST attached image is a flat grey PROPORTION GUIDE for this shop, not a style reference. Dark tall block = the door, middle grey block = the shop window or serving opening, light band = the awning, big grey shape = the roof. Follow its proportions exactly: the DOOR IS BIG, a full HALF of the total height of the shop including roof and sign (a chibi person almost as tall as the door walks through it), the window is large too, and the whole roof with the sign is low, only a bit more than one third of the height. The whole shop, with its sign and chimney, fits in a box about as wide as it is tall. Few big chunky parts, because it is seen small. The outline of the roof may differ from the guide as described. Do not draw the grey guide itself. STATE: OPEN FOR BUSINESS. The awning is fully lowered and reaches far out in front of the shop front, the door stands wide open and warm amber light pours out of the doorway and the big shop window, and goods are set out in front. COLOURS: TEAL painted walls (#2FA39A), brick-red roof tiles, white and teal striped awning.",
    "checks": [
     "A1",
@@ -715,7 +715,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/musaka-shut.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME SHOP as the picture you drew just before in this conversation, now CLOSED FOR THE MOMENT. Keep the picture identical: the same building at the same size and the same place in the image, the same camera, the same roof, chimney, walls, snow caps, fir garland, red ribbon and the same picture sign in the same place. Change only these things: (1) the awning is rolled up tight into one thin roll right under the eave, so it no longer sticks out; (2) the doorway is closed with a plain teal wooden door; (3) every glass pane is dark, cool blue-grey (#46566F), with no glow at all, and the wall lamp and the garland bulbs are switched off (dull cream bulbs); this line replaces the rule about amber windows; (4) the crates and all the vegetables are put away and gone; no steam, no smoke, no fire, no light on the ground. It must look cosy, clean and looked after, like a little shop that is resting and will open again soon: no boards nailed across, no cracks, no dirt, no rubbish.",
    "checks": [
     "A1",
@@ -750,7 +750,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/cart.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: A small wooden street-food cart on TWO big spoked wooden wheels with two long pull handles pointing to the left, clearly smaller and lighter than a market stall: a small tilted plain cream-and-brown awning on two thin posts, one big ROUND GLOWING PAPER LANTERN hanging at the front right (warm amber), and in the middle one big steaming round iron pot with a lid half open and soft white steam, a small stack of bowls. It must not look like a chestnut roaster: no chestnuts, no paper cones, no red-and-white stripes. SIZE: 1.4 characters tall, a little less wide than tall.",
    "checks": [
     "A1",
@@ -785,7 +785,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/cart-rare.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: a winter Balkan town in the Christmas-market season, bright snowy daytime. SUBJECT: THE VERY SAME CART as the picture you drew just before in this conversation, same size, same place, same camera, but the special evening version: the round paper lantern now glows TEAL-GREEN (#3FD6C0), the awning is deep midnight blue with a shining GOLD fringe along its edge, and a small gold star hangs under the awning. Nothing else changes. No text.",
    "checks": [
     "A1",
@@ -820,7 +820,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/char.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: a single dish seen from the front, about 35 degrees from above. SCENE: only this one object, centred, on a fully transparent background, no table, no ground, no shadow, no snow. SUBJECT: A round white porcelain plate holding one completely BURNT dish: a crumbly little heap of black charcoal lumps with glowing red-orange cracks and two or three tiny crumbs fallen on the plate rim. Comical and cute, not disgusting. No smoke. Few big shapes so that it reads at 24 pixels.",
    "checks": [
     "A1",
@@ -857,7 +857,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/sheet-hold.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: product view, each object seen straight from the side. SCENE: a neat sheet on a fully transparent background, no ground, no shadow, no snow, no hands, no text, wide empty gaps between the objects so that nothing touches. SUBJECT: exactly FIVE separate objects in one row, all about the same length, each pointing with its handle to the LEFT and its working end to the RIGHT: 1) a black iron frying pan with a wooden handle seen slightly from above; 2) a slotted metal spatula turner with a wooden handle; 3) one red quilted oven mitt with a white cuff at the left; 4) a small friendly retro camera, dark grey body with a silver top, lens pointing to the right; 5) a short straw hand broom with a wooden handle.",
    "checks": [
     "A1",
@@ -892,7 +892,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/sheet-ic.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: flat icon view. SCENE: a sheet of exactly FOUR bold simple icons in a 2 by 2 grid on a fully transparent background, wide empty gaps, no ground, no shadow, no circles or tiles behind them, no text. This time a nearly flat, single-colour look IS wanted (this replaces the 3D material rules): each icon is one solid deep brown shape (#5A3418) with only one or two simple cream (#FFF3DC) cut lines inside, very thick rounded parts, so it still reads at 24 pixels. SUBJECT: top left: a round cooking POT with two side handles and a lid with a knob, front view; top right: a slotted SPATULA TURNER standing diagonally, handle at the lower left; bottom left: an OVEN MITT standing upright with the thumb at the right; bottom right: a BROOM standing diagonally, bristles at the lower right.",
    "checks": [
     "A1",
@@ -927,7 +927,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/sheet-shade.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: flat side elevation silhouettes. SCENE: a sheet of exactly SEVEN separate solid dark blue-grey (#51627F) SILHOUETTES on a fully transparent background, arranged in two rows (four above, three below), wide empty gaps, no ground, no shadow, no snow, no windows, no inner details at all, only the filled outline shape, softly rounded. This replaces the 3D material rules. They are generic made-up shapes, never a real famous landmark, no crosses, no crescents, no flags. SUBJECT: 1) a slim tall TOWER with a wider top and a small pointed cap, a bit like a lighthouse; 2) a long low stone BRIDGE with three arches; 3) a wide hall with one big low DOME and two small side domes, no spire; 4) a CASTLE on a small rock: battlement walls with three round towers of different height; 5) a broad STEPPED block like wide outdoor stairs climbing from left to right to a small pavilion; 6) an old SAILING SHIP with three masts and full sails; 7) an irregular group of ROOFTOPS AND A TREE, a vague lumpy shape hard to name.",
    "checks": [
     "A1",
@@ -962,7 +962,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/sheet-lamp.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: front view, slightly from above. SCENE: exactly TWO separate objects side by side on a fully transparent background with a wide empty gap, no ground, no shadow, no snow, no text. SUBJECT: the same small hand lantern drawn twice at the same size: a chubby little brass lantern with a round glass, a small cap and a ring handle on top, easy to carry in one hand. LEFT: LIT, the round glass glows bright warm amber-gold with a soft bright flame. RIGHT: OUT, the round glass is dark cool blue-grey, brass a little duller, no flame, no glow.",
    "checks": [
     "A1",
@@ -997,7 +997,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/deck-rail.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: seen straight from the front from inside a lookout tower, eye level slightly above the railing. SCENE: a very wide, low strip (landscape image) on a fully transparent background; the railing runs all the way from the left edge to the right edge of the image, perfectly level, and is cut off at both sides; nothing above it and nothing below it; no floor, no ground shadow. SUBJECT: the wooden balcony railing of a snowy stone lookout tower: one thick flat wooden handrail board on top that is EMPTY and clean, wide enough to set small lanterns on (only a thin line of snow along its front edge, no snow lumps on top), chunky short timber balusters under it, and a fir garland with small warm bulbs and two red ribbons draped along the front below the board. Honey-brown wood like the lookout deck in the reference.",
    "checks": [
     "A1",
@@ -1032,7 +1032,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/view-sea.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: a wide calm panorama from the top of a high tower, horizon at 45% from the top. SCENE: a full background painting in LANDSCAPE format that fills the whole image edge to edge, opaque, no transparency, no frame, no objects in front. SUBJECT: bright winter daytime: a clear light-blue sky with a few soft rounded clouds near the horizon, a far chain of soft rounded SNOWY MOUNTAINS in pale blue across the whole width, and below it a wide calm sea in soft turquoise-blue with gentle light bands, slightly paler and hazier near the horizon. No buildings, no boats, no trees, no birds, no people, no sun disc. Low contrast and airy, because misty shapes will be shown on top of it. Same hand-made soft 3D-miniature look as the references.",
    "checks": [
     "A1",
@@ -1067,7 +1067,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/sheet-fog.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: a wide panorama. SCENE: LANDSCAPE format, fully opaque, the whole background is one perfectly flat solid dark blue (#1E3A5F) with no gradient, no stars, no texture. SUBJECT: only pure WHITE soft fog on that flat dark background, two separate horizontal bands that both run from the left edge to the right edge of the image, with an empty strip of plain dark blue between them. UPPER BAND: thin, faint, far-away mist with a low softly wavy top. LOWER BAND: a thicker, closer sea of fog with big round puffy cloud-like billows along its top, brighter on the upper left of every billow, softly fading out to nothing at its lower edge. Dreamy, quiet, hand-made look, like cotton. White and dark blue only. Nothing else in the picture.",
    "checks": [
     "A1",
@@ -1102,7 +1102,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/fx/sheet-seat.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "VIEW: front three-quarter view slightly from above. SCENE: exactly TWO separate objects side by side on a fully transparent background with a wide empty gap, no ground, no shadow, no snow, no people, no food, no text. SUBJECT: LEFT: a small round one-person eatery table with a red-and-white checkered cloth, EMPTY on top so that a plate can be put on it, one sturdy turned wooden leg. RIGHT: a chunky wooden eatery chair with a red cushion, seen from the SIDE, facing right (its back rest is at the left), the seat a little lower than the table top.",
    "checks": [
     "A1",
@@ -1137,7 +1137,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/over-shop-old-1.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: the same winter Christmas-market town. SUBJECT: EDIT THE ATTACHED PICTURE. It shows only the street-level front of a building that already stands in the game. Give back the same picture, with the same crop, the same size and every wall, door frame, pillar, snow cap, ribbon, pot and lamp in exactly the same place, but with the eatery CLOSED FOR THE MOMENT: the two open red shutters at the left and right of the cooking opening stay EXACTLY where they are, folded outwards with their wreaths, at the same place and the same size; between them the whole opening is closed with one neat blind of dark walnut-brown wooden slats from the lintel down to the counter (no fire, no pans, no skewers, no steam visible, the woven cloth over the counter is taken away); the glass in the door is dark blue-grey; the wall lamp, the garland bulbs and the wreath bulbs are off; the outer outline of the whole picture does not change at all. The rule about amber windows does not apply. Clean and cosy, resting, not abandoned; no nailed boards. The background outside the building stays plain white. No text.",
    "checks": [
     "A1",
@@ -1172,7 +1172,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/over-shop-old-2.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: the same winter Christmas-market town. SUBJECT: EDIT THE ATTACHED PICTURE. It shows only the street-level front of a building that already stands in the game. Give back the same picture, with the same crop, the same size and every wall, door frame, pillar, snow cap, ribbon, pot and lamp in exactly the same place, but with the eatery CLOSED FOR THE MOMENT: the red awning is rolled up tight into one thin red roll in its place under the garland; the wide opening above the counter is closed with neat blue wooden shutters that fill the whole opening (no bread, no pots visible); the glass in the door is dark blue-grey; the garland bulbs are off. The rule about amber windows does not apply. Clean and cosy, resting, not abandoned; no nailed boards. The background outside the building stays plain white. No text.",
    "checks": [
     "A1",
@@ -1207,7 +1207,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/over-tirana-block.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: the same winter Christmas-market town. SUBJECT: EDIT THE ATTACHED PICTURE. It shows only the street-level front of a building that already stands in the game. Give back the same picture, with the same crop, the same size and every wall, door frame, pillar, snow cap, ribbon, pot and lamp in exactly the same place, but with the eatery CLOSED FOR THE MOMENT: the red and white awning is rolled up tight into one thin roll in its place; the big window is dark cool blue-grey (#46566F) with plain cream curtains drawn closed inside, no lamps and no tables visible; the glass of the door is dark blue-grey; the two wall lamps are off. The rule about amber windows does not apply. Clean and cosy, resting, not abandoned; no nailed boards. The background outside the building stays plain white. No text.",
    "checks": [
     "A1",
@@ -1242,7 +1242,7 @@
    "refs": [],
    "variants": null,
    "file": "/game/eat/over-cafe-block.webp",
-   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0125・VU-95〜97）",
+   "usedBy": "島のくらし Ver.4 の島の中の遊び（決定の記録 0133・VU-103〜105）",
    "subject": "SETTING: the same winter Christmas-market town. SUBJECT: EDIT THE ATTACHED PICTURE. It shows only the street-level front of a building that already stands in the game. Give back the same picture, with the same crop, the same size and every wall, door frame, pillar, snow cap, ribbon, pot and lamp in exactly the same place, but with the eatery CLOSED FOR THE MOMENT: the turquoise and white awning is rolled up into one thin roll along its top edge, showing the plain turquoise wall behind it, BUT at the far left end and at the far right end the striped cloth hangs down from the roll as a short gathered bunch tied with a small red ribbon bow, and these two bunches cover exactly the places where the two outer corners of the open awning are in the attached picture, so that the outer outline of the whole picture does not change at all; both big arched windows and the glass of the double door are dark cool blue-grey (#46566F) with plain cream curtains drawn closed; the lamps and the patio heaters are off; the little tables and chairs stay as they are. The rule about amber windows does not apply. Clean and cosy, resting, not abandoned; no nailed boards. The background outside the building stays plain white. No text.",
    "checks": [
     "A1",

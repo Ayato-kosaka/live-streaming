@@ -1,5 +1,5 @@
 /**
- * **島の中の遊びの差し込み口が、いままでの遊びを壊さず、重なりの決まりを全部の組で守るか。**（VU-94・決定の記録 0125）
+ * **島の中の遊びの差し込み口が、いままでの遊びを壊さず、重なりの決まりを全部の組で守るか。**（VU-102・決定の記録 0133）
  *
  *     node site/selftest/gamev4_world_selftest.mjs
  *     BREAK=notice node site/selftest/gamev4_world_selftest.mjs     # 対照を1本だけ（終了コード 1）
@@ -275,7 +275,7 @@ const LEGS = {
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??
       has("const hudHidden = !!talk || held || !!world.scene ||", "場面のあいだに、手に入れた知らせが出る") ??
       has("away={front.away}", "会話や板が前に来ても、遊びが止まらない") ??
-      (/badge/.test(isle) ? "店の扉の上に、料理の写真の吹き出しがまだ在る（VU-95）" : null)
+      (/badge/.test(isle) ? "店の扉の上に、料理の写真の吹き出しがまだ在る（VU-103）" : null)
     );
   },
   lean(src) {
@@ -315,7 +315,7 @@ const LEGS = {
   route(src) {
     const s = src.route.replace(/\/\*[\s\S]*?\*\//g, "");
     const hit = ["空き", "準備中", "空いて"].find((w) => s.includes(w));
-    return hit ? `行き方の一覧が「${hit}」と言う（歩いて見つける。決定の記録 0125）` : null;
+    return hit ? `行き方の一覧が「${hit}」と言う（歩いて見つける。決定の記録 0133）` : null;
   },
 };
 

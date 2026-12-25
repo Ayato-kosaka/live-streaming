@@ -1,5 +1,5 @@
 /**
- * **名所写真家の、段の進みかた。**（VU-97 の表の1〜9・外れ・ランタンが消えているとき・途中からの続き）
+ * **名所写真家の、段の進みかた。**（VU-105 の表の1〜9・外れ・ランタンが消えているとき・途中からの続き）
  *
  * 画面の部品（`Photo4.tsx`）からは、押した・板が前に来た、だけを受け取り、出すもの（字の部品）だけを返す。絵は `draw.ts`、
  * 置き場と合図の数は `geo.ts`。
@@ -48,6 +48,7 @@ export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, t
 
 /** はじめて影の前に立った人への、ひとこと（選んだら消す） */
 const PICK = "気になる影に、触れてください。";
+const WISH = "依頼の名所も、この中にいます。";
 /** ランタンがぜんぶ消えているときの1行。うしろに、次の灯りまでの長さが続く */
 const DARK = "灯りがともると、また撮れます。";
 const darkLine = (ms: number): string => `${DARK}${ms > 60_000 ? `次の灯りまで、あと${Math.ceil(ms / 60_000)}分です。` : "もうすぐともります。"}`;
@@ -77,8 +78,8 @@ export type Host = {
   hot: (on: boolean) => void;
   /** 撮り終えた回数が増えた */
   took: () => void;
-  /** デイリー依頼の名所の影の、印を置く点（画面の px。出さないとき null。毎フレーム） */
-  mark: (at: Pt | null) => void;
+  /** 撮影の依頼が、まだ終わっていないか */
+  wish: () => boolean;
   /** スタミナが足りない（数と、足す道を出す） */
   weary: () => void;
 };
@@ -183,9 +184,6 @@ export class Play4 {
     this.deck.ring.show += ((this.ui.phase === "aim" && this.ui.can && this.aim !== null ? 1 : 0) - this.deck.ring.show) * (1 - Math.exp(-dt * 12));
     if (this.ui.phase === "aim") this.follow(dt);
     this.deck.step(dt, this.aim);
-    const ask = this.ui.phase === "aim" && this.ui.can ? this.deck.spots.find((s) => s.v.asked && s.born > 0.5) : undefined;
-    const m = ask ? this.deck.mid(ask) : null;
-    this.host.mark(m ? { x: m.x, y: m.y - ask!.h * 0.5 - 14 } : null);
   }
 
   /* ------------------------------------------------------------ ランタン */
@@ -310,11 +308,13 @@ export class Play4 {
     this.refresh();
     /* どの影にも輪を付けない（はじめから1つ選んであると、選ばずに「撮る」だけを押す遊びになる）。はじめての人にだけ、ひとこと */
     if (this.ui.can && this.p.dex === 0 && !this.ui.tell) this.set({ tell: PICK });
+    /* 依頼の名所は、必ずこの中に居る（V-G02-9）。どの影かは言わない（形を見て選ぶのが遊び） */
+    else if (this.ui.can && this.host.wish() && !this.ui.tell) this.set({ tell: WISH });
   }
-  /** 選ばずに決めるボタンを押したときの影（もう見えているうちの、依頼の名所 → いちばん手前） */
+  /** 選ばずに決めるボタンを押したときの影（もう見えているうちの、いちばん手前） */
   private nearSpot(): Spot | undefined {
     const seen = this.deck.spots.filter((s) => s.born > 0.5);
-    return [...(seen.length ? seen : this.deck.spots)].sort((a, b) => Number(!!b.v.asked) - Number(!!a.v.asked) || b.v.y - a.v.y)[0];
+    return [...(seen.length ? seen : this.deck.spots)].sort((a, b) => b.v.y - a.v.y)[0];
   }
   /** いまの機会と影に合わせる */
   private refresh(first = false): void {
@@ -449,7 +449,7 @@ export class Play4 {
     const all = [...this.deck.spots].sort((a, b) => a.x - b.x);
     const far = s.v.far === 1 ? "沖の" : s.v.far === -1 ? "手前の" : "";
     const size = s.v.size > 2 ? "大きな" : s.v.size < 2 ? "小さな" : "";
-    return `${far}${lightOf(s.v).name}の光の${s.v.asked ? "デイリー依頼の名所の、" : ""}${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
+    return `${far}${lightOf(s.v).name}の光の${size}${s.v.kira ? "きらめく" : ""}影。左から${all.indexOf(s) + 1}つ目、${all.length}つのうち。あと${this.free}回撮れます`;
   }
   /** 塔を降りて、布をかぶった名所へ歩き出す */
   private toVeil(id: string): void {

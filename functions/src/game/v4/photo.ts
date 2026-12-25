@@ -18,7 +18,7 @@
  *    同じ取引で付け、何の名所かを明かす（V-C06-4・V-C06-10・V-C06-12）。
  *    3回とも外れなら、何も付けず、正体も明かさない。撮った影は去り、同じ枠に次の影が湧く
  *
- * ## 霧の中の影（V-C06-2。決定の記録 0125）
+ * ## 霧の中の影（V-C06-2。決定の記録 0133）
  *
  * 影は、いつも K-16 の `count` 個だけ漂う（残りの機会の数とは別）。枠の番号ごとに「何の名所か」と
  * 「その枠で何回目の影か」を `local.{島}.shade` に置く。引き直すのは、撮り終えたときと、置いてある名所が
@@ -328,8 +328,6 @@ export type ShadeView4 = {
    * この光では、もう撮った（撮れる名所が1つだけの島でだけ付ける。2つ以上あるときに付けると、どの名所かの手がかりになる）
    */
   had?: true;
-  /** デイリーの撮影の依頼の名所（依頼がもう名前を言っているので、これだけは正体が分かってよい。V-G02-9） */
-  asked?: true;
 };
 
 type Pool4 = readonly {m: Landmark4; w: number}[];
@@ -1040,8 +1038,7 @@ export function photoView(
     pool: pool.length,
     veils: veilsOf4(s, world),
     shades: s.hobbies?.photo ? shadesOf4(s, world, uid, pool, wish)
-      .map((x, i): ShadeView4 => ({...shadeView(x, i, pool, uid, s),
-        ...(`l:${x.lm}` === wish ? {asked: true as const} : {})}))
+      .map((x, i): ShadeView4 => shadeView(x, i, pool, uid, s))
       .filter((x) => x.i !== busy) : [],
     chances: {free: st.free, size: sizeOf("shot"), nextAt: st.nextAt,
       backs: Array.from({length: sizeOf("shot")},

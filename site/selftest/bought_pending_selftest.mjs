@@ -213,7 +213,7 @@ function check(m, text) {
   {
     const story = { chapter: "c4", done: [], items: ["recipe:ajillo", "recipe:shopska-salad"], open: [{ chapter: "recipe:shopska-salad", step: "talk:fred.recipe:shopska-salad.1", until: null, left: 3 }, { chapter: "recipe:ajillo", step: "wait:ferment", until: null }] };
     const c = { stoves: 1, row: [], shelf: [], recipes: [{ id: "ajillo", can: 1, got: 0, uses: {} }] };
-    const { items } = m.dishes4({ story, bag: { items: [] }, gather: null }, c, null, () => true, NOW);
+    const { items } = m.dishes4({ story, bag: { items: [] }, gather: null }, c, null, () => true, m.boughtOf(story, "recipe", NOW));
     ok("kitchen", items.map((x) => x.id).join() === "ajillo,shopska-salad", `選び口の並びが ${items.map((x) => x.id).join("・")}（持っているレシピは1つだけ、買ったレシピは後ろに1つのはず）`);
     const b = items.find((x) => x.id === "shopska-salad");
     ok("kitchen", !b || (b.can === false && !!b.soon), `買って受け取る前のレシピが ${JSON.stringify(b)}`);

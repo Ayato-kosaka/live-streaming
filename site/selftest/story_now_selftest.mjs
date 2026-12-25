@@ -31,7 +31,7 @@
  *            （口の `pool`）が0なら、帯・印・「いまやること」は展望台でなく、布をかぶった名所の立つ点（帯「名所の布を外しに行く」）
  *            を指し、布を外して物語の途中なら、その物語の次の手順を指す。**対照: 布を外して物語を終えた後（`pool` 1）は展望台**。
  *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。塔の眺めは、撮れる名所が0なら「撮る」を
- *            出さず、布をかぶった名所に触れると降りて足あとを出す（V-F01-1・VU-97）
+ *            出さず、布をかぶった名所に触れると降りて足あとを出す（V-F01-1・VU-105）
  *
  *  8. trip   第5話「2つ目の街へ旅に出る」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
  *            行ける。V-C02-2・決定の記録 0092・表4-4 の注）なら、帯・印・「いまやること」・求める施設は乗り場でなくレシピ屋を指し、
@@ -347,16 +347,16 @@ function check(m, text) {
       const view = (story, bag = {}) => ({ story, bag: { items: Object.entries(bag).map(([f, n]) => ({ key: `m:${f}`, n })) }, gather: { have: {}, points: [{ kind: "pick", spot: 0, food: "tomato", verb: "pick" }] } });
       const kit = (rows) => ({ stoves: 1, shelf: [], row: [], recipes: rows.map((x) => ({ ...x, uses: uses[x.id] })) });
       const any = () => true;
-      const a = m.dishes4(view(c3cook), kit(fresh), "raisin-walnut-bread", any, 0);
+      const a = m.dishes4(view(c3cook), kit(fresh), "raisin-walnut-bread", any);
       ok("dish", a.first === "assassins-pasta", `第3話の選び口が、はじめに選ぶのが ${a.first}（暗殺者のパスタのはず）`);
-      const b = m.dishes4(view(free), kit(three), "raisin-walnut-bread", any, 0);
+      const b = m.dishes4(view(free), kit(three), "raisin-walnut-bread", any);
       ok("dish", b.first === "raisin-walnut-bread", `最後に作った料理を選んで開かない（${b.first}）`);
       ok("dish", b.items.map((x) => x.id).join() === "assassins-pasta,raisin-walnut-bread,chicken-cream-stew" && !b.items[2].can, `作れる料理が先・新しい順に並んでいない（${b.items.map((x) => x.id).join("・")}）`);
-      const d = m.dishes4(view(free), kit(three), "chicken-cream-stew", any, 0);
+      const d = m.dishes4(view(free), kit(three), "chicken-cream-stew", any);
       ok("dish", d.first === "assassins-pasta", `最後に作った料理の材料が無いのに、それを選んで開く（${d.first}）`);
-      const e = m.dishes4(view(free, { tomato: 1 }), kit([{ id: "assassins-pasta", can: 0, got: 1 }]), null, any, 0).items[0];
+      const e = m.dishes4(view(free, { tomato: 1 }), kit([{ id: "assassins-pasta", can: 0, got: 1 }]), null, any).items[0];
       ok("dish", JSON.stringify(e.need) === JSON.stringify([{ food: "tomato", n: 2, have: 1 }]) && e.lead?.food === "tomato" && e.lead.verb === "拾う" && e.lead.spot === 0, `足りない材料か、採りに行く所が違う（${JSON.stringify(e)}）`);
-      ok("dish", !m.dishes4(view(free), kit(three), null, (id) => id !== "assassins-pasta", 0).items.some((x) => x.id === "assassins-pasta"), "絵の引けない料理を並べる");
+      ok("dish", !m.dishes4(view(free), kit(three), null, (id) => id !== "assassins-pasta").items.some((x) => x.id === "assassins-pasta"), "絵の引けない料理を並べる");
     }
     /* 手順の料理の材料が足りない: 足りない分を返し、帯・印・台所は足りない食材の採集の場所を指す（物語の手順で売店の品を買わせない） */
     const pasta = [{ id: "raisin-walnut-bread", can: 3, got: 0, uses: { flour: 2, honey: 1 } }, { id: "assassins-pasta", can: 0, got: 1, uses: { flour: 1, tomato: 2, spice: 1, olive: 1 } }];

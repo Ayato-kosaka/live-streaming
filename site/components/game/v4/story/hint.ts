@@ -199,7 +199,7 @@ export function hintOf(
       const a = aimOf(st, { district: null, points: [] }, opt.done ?? []);
       if (st.step === "k77:pick" || st.step === "k77:shake" || (a && typeof a.route !== "string")) return "印のところでできます";
       const p = a && typeof a.route === "string" ? (PLACES4 as Record<string, { name: string } | undefined>)[a.route] : undefined;
-      /* 料理通りは、匂いと灯りで開いている店を見つけて入る（VU-95。どの店かは言わない） */
+      /* 料理通りは、匂いと灯りで開いている店を見つけて入る（VU-103。どの店かは言わない） */
       if (p && a?.route === "diner") return `${p.name}で、灯りのついたお店に入る`;
       if (p) return `${p.name}でできます`;
       return /^k77:media\d$/.test(st.step) ? `${PLACES4.diner.name}か${PLACES4.tower.name}でできます` : null;

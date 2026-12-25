@@ -892,7 +892,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
   const points = view?.gather?.points;
   /* 店の扉の上に、いま食べられる料理の写真の吹き出しは出さない（どの店が開いているかは、匂い・灯り・行列で、歩いて見つける。
-     決定の記録 0133・VU-95）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
+     決定の記録 0133・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
   const spots = useMemo<ExtraSpot[]>(() => {
     const out: ExtraSpot[] = [
       { id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true },

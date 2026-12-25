@@ -1,5 +1,5 @@
 /**
- * **塔からの眺めの、置き場と合図の数。**（VU-97。描き手も画面も知らない関数だけ。`site/selftest/gamev4_photo_selftest.mjs`）
+ * **塔からの眺めの、置き場と合図の数。**（VU-105。描き手も画面も知らない関数だけ。`site/selftest/gamev4_photo_selftest.mjs`）
  *
  * 長さは島の枠の中の px。影の場所（0〜1）と、撮るときの枠の通り道は口が決める。ここは、それを画面のどこに描くかだけを持つ
  */
@@ -9,8 +9,8 @@ import { camAt, fitDist, type PhotoCam, type PhotoLook } from "../../photoCam";
 export type Pt = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
-/** 影1つ（口の `ShadeView4`。何の名所かは入っていない。`asked` はデイリー依頼の名所の影） */
-export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true; asked?: true };
+/** 影1つ（口の `ShadeView4`。何の名所かは入っていない） */
+export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true };
 
 /** 影がまとう光（口の `photo.ts` の `LIGHTS4` と同じ並び） */
 export type Light4 = "morning" | "snow" | "sunset" | "night" | "day";
@@ -28,7 +28,7 @@ const SNAP = 14;
 export const LINE = { sea: 0.3, far: 0.345, near: 0.65, shore: 0.735, rail: 0.755, floor: 0.865, feet: 0.965 } as const;
 
 /** 影を並べる幅（横に長い画面では、まん中に寄せる） */
-export const bandOf = (W: number, H: number): { x: number; w: number } => {
+export const barsOf = (W: number, H: number): { x: number; w: number } => {
   const w = Math.min(W, H * 1.45);
   return { x: (W - w) / 2, w };
 };
@@ -50,7 +50,7 @@ export const lightName = (s: Pick<Shade4, "far" | "light">): Light4 => (s.light 
 export const lightOf = (s: Pick<Shade4, "far" | "light">): Glow4 => GLOWS4[lightName(s)];
 /** 影を選んだときの1行（依頼の名所か・光・狙いやすさ） */
 export const sayOf = (s: Shade4): string =>
-  `${s.asked ? "デイリー依頼の名所です。" : ""}${lightOf(s).name}の影です。${s.far === 1 ? "むずかしいけれど、星がつきやすい。" : s.far === -1 ? "近くて、ねらいやすい。" : "ほどよい近さです。"}`;
+  `${lightOf(s).name}の影です。${s.far === 1 ? "むずかしいけれど、星がつきやすい。" : s.far === -1 ? "近くて、ねらいやすい。" : "ほどよい近さです。"}`;
 
 /** 型の決まらない影（`any`）の、描き分け。並んだ5つの枠で、同じ形が隣り合わない */
 export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1", "any2", "any3", "any4"][(((s.i * 3 + s.n) % 5) + 5) % 5] : s.form);
@@ -60,7 +60,7 @@ export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1",
  * @return 足元のまん中と、絵の幅・背
  */
 export function placeOf(s: Shade4, W: number, H: number): { x: number; foot: number; w: number; h: number } {
-  const b = bandOf(W, H);
+  const b = barsOf(W, H);
   /* 横に長い画面は幅が余るので、影も少し大きく */
   const k = (W > H * 1.2 ? 1.12 : 1) * [0.8, 1, 1.22][clamp(Math.round(s.size), 1, 3) - 1];
   const a = ASPECT[faceOf(s)] ?? ASPECT.any;

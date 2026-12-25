@@ -163,7 +163,7 @@ const CONTROLS = [
   ["isle-folk", "isle", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.spot", "c.here ?? c.shop ?? asked ?? soon ?? c.spot"],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
-  /* 開いている店の前で、近くの住人の「話す」・採集が「入る」より先に出る（匂いをたどって着いたのに、店に入れない。VU-95） */
+  /* 開いている店の前で、近くの住人の「話す」・採集が「入る」より先に出る（匂いをたどって着いたのに、店に入れない。VU-103） */
   /* その場で済む手順（受け取る）が、住人の「話す」に負ける（帯は「ここを押すと、受け取れます」、金のボタンは「話す」だった） */
   ["isle-soon", "isle", "v4/story/aim.ts", "const soon = c.spot === null ? c.soon : null;", "const soon = null;"],
   /* その場で済む手順が、遊び場のボタンをふさぐ */
