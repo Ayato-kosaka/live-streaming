@@ -3,7 +3,7 @@
  *
  * 展望の塔にだけ「あと◯回」があり、料理通りと乗り場では、使ったアプリが効いているのか分からなかった。どのアプリがどの施設に
  * 効くかは口の `shop.buffs[].places`（`functions/src/game/v4/shop.ts` の `BUFF_PLACES4`）だけから読み、施設の全画面
- * （`PlaceScreen4`）の頭に自分で出る。施設は何も書かない。
+ * （`PlaceScreen4`）の頭に自分で出る。施設は何も書かない。島の中の遊び（店の前・塔の上）は枠を持たないので、`world/` の側が1つ置く。
  */
 import { createContext, useContext } from "react";
 import { appBySlug } from "@/content/apps";
@@ -27,9 +27,6 @@ export type Buff4 = {
 /** いま開いている板のくらし（施設の全画面の頭が、効いているアプリを読む）。島の画面が渡す */
 export const BoardView4 = createContext<View4 | null>(null);
 
-/** 自分の印を持つ画面（島の中の遊びへの作り替えで消えたら、ここも空にする） */
-const OWN_MARK: ReadonlySet<string> = new Set(["tower"]);
-
 /** 残りの字（旅のアプリは、出かけた旅が終わるまで効く） */
 const buffLeft4 = (b: Buff4): string => (b.active?.trip ? "この旅に効いています" : `あと${b.active?.left ?? 0}回`);
 
@@ -39,7 +36,7 @@ const buffLeft4 = (b: Buff4): string => (b.active?.trip ? "この旅に効いて
 export function Buffs4({ place, view }: { place: string; view?: View4 | null }) {
   const held = useContext(BoardView4);
   const all = ((view ?? held) as (View4 & { shop?: { buffs?: Buff4[] } }) | null)?.shop?.buffs ?? [];
-  const on = OWN_MARK.has(place) ? [] : all.filter((b) => b.active && (place === "all" || b.places?.includes(place as PlaceId4)));
+  const on = all.filter((b) => b.active && (place === "all" || b.places?.includes(place as PlaceId4)));
   if (!on.length) return null;
   return (
     <ul className="pl4-buffs" aria-label="効いているアプリ">

@@ -28,7 +28,7 @@ const NOW = "now.ts";
 const TODAY = "today.ts";
 const LEAD4 = "lead4.ts";
 const TEXT = Object.fromEntries(
-  ["story/Layer4.tsx", "story/lead.ts", "Isle4.tsx", "screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"].map((p) => [p, readFileSync(join(V4, p), "utf8")]),
+  ["story/Layer4.tsx", "story/lead.ts", "Isle4.tsx", "world/Weary4.tsx", "world/gourmet/Layer.tsx", "world/photo/Photo4.tsx"].map((p) => [p, readFileSync(join(V4, p), "utf8")]),
 );
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -38,7 +38,9 @@ const CONTROLS = [
   ["done", "today", TODAY, "v?.daily?.tasks.some((t) => !t.done)", "v?.daily?.tasks.length"],
   ["level", "over", TODAY, "!s.chooseAt && ", ""],
   ["band", "wire", LEAD4, "sub: over ? todo.text : DAILY_DONE_HINT", "sub: null"],
-  ["foot", "wire", "screens/place/Eatery4.tsx", "<Tired4 ", "<i "],
+  ["foot", "wire", "world/Weary4.tsx", "<Tired4\n", "<i\n"],
+  ["shopfoot", "wire", "world/gourmet/Layer.tsx", "<Weary4 ", "<i "],
+  ["towerfoot", "wire", "world/photo/Photo4.tsx", "<Weary4\n", "<i\n"],
 ];
 const LEGS = ["away", "rest", "today", "over", "wire"];
 const swap = (src, c) => {
@@ -137,7 +139,7 @@ async function run(ctl) {
   const stop = lead4(wait4, bags);
   ok("wire", stop.sub === m.DAILY_DONE_HINT && stop.at.place === m.todayNext({ hobbies: hob, ...bags }, NOW_AT).go.route && lead4(wait4, { daily: day(true, false) }).at.board === "daily", `今日の依頼を終えた人の帯が、今日の答えを使わない（「${stop.sub}」・${JSON.stringify(stop.at)}）`);
   ok("wire", text["Isle4.tsx"].includes("const { at } = ledRef.current.todo;") && text["Isle4.tsx"].includes("const go = goOf4(at);") && text["story/Layer4.tsx"].includes("const go = goOf4(led.at);"), "「いまやること」・帯が、今日の答えを使わない");
-  for (const p of ["screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"]) ok("wire", text[p].includes("<Tired4 "), `${p}: スタミナが足りないとき、休む・食べるの道を出さない`);
+  for (const [p, w] of [["world/Weary4.tsx", "<Tired4\n"], ["world/gourmet/Layer.tsx", "<Weary4 "], ["world/photo/Photo4.tsx", "<Weary4\n"]]) ok("wire", text[p].includes(w), `${p}: スタミナが足りないとき、休む・食べるの道を出さない`);
   return bad;
 }
 

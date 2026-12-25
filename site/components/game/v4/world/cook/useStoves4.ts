@@ -1,32 +1,37 @@
 "use client";
 
 /**
- * **宿の台所のコンロを回す口。**（V-C03-1・V-C03-3・V-C03-8・V-C03-11・V-X08-1・V-X08-4）
+ * **島のコンロを回す時計と口。**（V-C03-1・V-C03-3・V-C03-8・V-C03-11・V-X08-1・V-X08-4・VU-104）
  *
- * 決まりは確かめ台（`CookBench.tsx`）と同じで、それを遊ぶ人の画面のために部品から切り離したもの:
  * コンロ1台に1品（`cook.start {stove, recipe}`）→ 合図ごとに `cook.show`・`cook.step` → できあがりを受け取る
- * （`cook.end`）。コンロは並行に回り、1台の合図を押しているあいだも、ほかのコンロは進む。
+ * （`cook.end`）。コンロは並行に回り、1台の合図を押しているあいだも、ほかのコンロは進む。時計は**島を歩いているあいだ、
+ * ずっと動く**（前は台所の板を開いているあいだだけ動いた。決定の記録 0135）。
  *
  * - **判定と星はサーバーが決める。** ここはコンロごとに調理の時計を回し、サーバーが返した次の合図の時刻に合図を出し
  *   （`cook.show`）、押した調理の時計の時刻を送るだけ（`cook.step`）。時計はサーバーが返した値から始め、ほかのコンロの
  *   返事では合わせ直さない（合わせ直すと、待っているコンロの合図が遅れる）
- * - 画面を離れた瞬間に、全部のコンロの時計を止める。戻ったら作りかけのコンロを「続きから」でサーバーに開き直してもらい、
- *   **その答えが来るまで、時計も合図も動かさない**（止めずに戻すと、離れていた秒数が丸ごと進み、出ていない合図まで
- *   出て、逃したことになって鍋が焦げる。V-C03-11）
+ * - **間に合わない合図を出さない**（V-C03-11）。合図の `EVE_MS` 手前に来たとき、その台へ猶予のあいだに歩いて着けなければ
+ *   （`may`）、そこで止まって待つ。着ける所まで戻ったら、続きの `EVE_MS` を進めてから合図を出す
+ * - 島を離れた瞬間（会話・帳面・ページが裏）に、全部のコンロの時計を止める。戻ったら作りかけのコンロを「続きから」でサーバーに
+ *   開き直してもらい、**その答えが来るまで、時計も合図も動かさない**（止めずに戻すと、離れていた秒数が丸ごと進み、出ていない
+ *   合図まで出て、逃したことになって鍋が焦げる。V-C03-11）
+ * - **押した瞬間に、押せたと見せる。** 答えは待たない。断られたら戻す
  * - **押した1回は捨てない**（V-X08-4）。届かなかった・島の手入れ中・ログインが切れていた（`LATER`）「押した」は、押した時刻のまま控え、つながりしだい送り直す。
- *   サーバーは、遅れて届いても、押した時刻が合図の出ているあいだなら押せたと判定する。そのあいだ鍋は止まって待つ。台所を
- *   閉じても・ページを開き直しても残し（`LATE`）、次に開いたときに、続きから開き直すより先に送る
+ *   サーバーは、遅れて届いても、押した時刻が合図の出ているあいだなら押せたと判定する。そのあいだ鍋は止まって待つ。
+ *   ページを開き直しても残し（`LATE`）、次に開いたときに、続きから開き直すより先に送る
  * - 口は1本ずつ順に叩く（合図を出したと届く前に、押したが届かないように）
- * - 絵は毎フレーム React の外で書く（`paint`。`docs/island-design.md` 3章）
- * - 合図が出たら、短い音を1回鳴らす（`chime4.ts`。火にかけたとき＝人が押したときに鳴らす口を開く。#384 ⑪）
+ * - 毎フレーム変わる物（時計の埋まり・猶予の残り）は、React を通さず `peek` で読ませる
  */
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import type { Body4, Res4, View4 } from "../../api4";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Body4, Res4, View4, Why4 } from "../../api4";
+import type { Op4 } from "../../why4";
 import { emit } from "../../act/bus";
 import { chime4, soon4, unlockChime4 } from "./chime4";
 
 export type Grade4 = "hit" | "miss";
+/** 口の判定。`wait` は、合図がもう引っ込んでいて数えなかった（同じ合図が、手前からもう一度出る。逃した扱いにしない） */
+type Judge4 = Grade4 | "wait";
 
 /** 口が返すコンロ1台の1品（`functions/src/game/v4/parts/cook.ts` の `CookPlay4`。種・控え・先の合図の時刻は来ない） */
 export type CookPlay4 = {
@@ -45,14 +50,14 @@ export type CookPlay4 = {
   clock: number;
   failed: boolean;
   done: boolean;
-  /** 覚えているあいだの1品か（導入クエストの「料理を10回」まで。合図が押すまで消えず、離れてもこげない。K-84） */
+  /** 前の決まりで火にかけた1品か（合図が押すまで消えず、離れてもこげない。新しい品には付かない。決定の記録 0135） */
   calm?: boolean;
 };
 
 /** 口が返すクッキングの欄（`parts/cook.ts` の `CookView4`。台所が読むところだけ） */
 export type Cook4 = {
   stoves: number;
-  /** `got` は教わった順（0 が最初。台所の板の並びと最初の選びに使う） */
+  /** `got` は教わった順（0 が最初。選び口の並びと最初の選びに使う） */
   recipes: { id: string; level: number; uses: Record<string, number>; can: number; got?: number }[];
   /** レシピ屋に並ぶレシピ（`uses` は1品の材料・`away` はそのうち、行き先をまだ持っていない街でしか採れないもの → 街の名前。古い口は返さない） */
   shelf: { id: string; level: number; price: number; uses?: Record<string, number>; away?: Record<string, string> }[];
@@ -60,24 +65,35 @@ export type Cook4 = {
 };
 
 /** 受け取った結果（`parts/cook.ts` の `Cooked4`） */
-export type Cooked4 = { stove: number; dish: string; failed: boolean; star: number | null; xp: number; first: boolean; treat?: { n: number; items: Record<string, number> } };
+export type Cooked4 = { stove: number; dish: string; failed: boolean; star: number | null; xp: number; first: boolean; treat?: { n: number; items: Record<string, number> }; /** 焦げた品の材料を渡し直したぶん（覚えているあいだだけ。V-C03-14） */ back?: Record<string, number> };
 
 export const cookOf4 = (v: View4) => (v as View4 & { cook?: Cook4 }).cook;
 
-/** コンロ1台の、いま描く形 */
+/** コンロ1台の、いまの段 */
 export type StoveFace4 =
-  | { no: number; kind: "locked" }
-  | { no: number; kind: "empty"; last: { dish: string; star: number | null } | null }
-  /**
-   * `calls` は、まだ押す合図が残っているか（残っているあいだに離れると、鍋は合図の手前で待つ。K-80）。`wait` は、つながりが
-   * 切れて送り直しを待っている
-   */
-  | { no: number; kind: "cook"; dish: string; live: boolean; calls: boolean; wait: boolean; pop: { g: Grade4; n: number } | null }
+  | { no: number; kind: "empty" }
+  /** `live` は合図が出ている。`calls` は、まだ押す合図が残っているか。`wait` は、つながりが切れて送り直しを待っている */
+  | { no: number; kind: "cook"; dish: string; live: boolean; calls: boolean; wait: boolean }
   | { no: number; kind: "ready"; dish: string }
   | { no: number; kind: "burnt"; dish: string };
 
-/** コンロの番号の上限（K-70 の最後の段。布をかけたコンロを1台だけ並べる） */
-export const STOVES_MAX4 = 6;
+/** 毎フレーム読む、コンロ1台の様子 */
+export type StovePeek4 = {
+  /** 次に起きること（合図・できあがり）までの埋まり（0〜1） */
+  pie: number;
+  /** 合図の猶予の残り（1〜0。出ていなければ -1） */
+  left: number;
+  /** とろ火で待っている（着けない遠さに居る） */
+  held: boolean;
+  /** 1品のうち、どこまで火が通ったか（0〜1。鍋の中の色と形に使う） */
+  cooked: number;
+};
+
+/** 焦げの段（緑 1・黄 2・赤 3。猶予を3つに等しく割る。出ていなければ 0） */
+export const heat4 = (left: number): 0 | 1 | 2 | 3 => (left < 0 ? 0 : left > 2 / 3 ? 1 : left > 1 / 3 ? 2 : 3);
+
+/** 合図の手前で待つ所（ms）。着けない遠さに居るあいだ、ここで止まる。戻って近づいたら、この長さをおいて合図が出る */
+export const EVE_MS = 600;
 
 /** コンロ1台の、画面の側の時計 */
 type Local = {
@@ -91,6 +107,10 @@ type Local = {
   late: { i: number; t: number | null } | "resume" | null;
   /** いま、つながりが切れて待っている（画面の字に使う） */
   lost: boolean;
+  /** とろ火で待っている（`may` が false） */
+  held: boolean;
+  /** 最後の合図を押したあと、時計の扇を埋め始めた時刻 */
+  from?: number;
 };
 
 /**
@@ -128,51 +148,31 @@ const keepLate = (no: number, late: Late | null): void => {
 };
 
 /**
- * 毎フレームの絵（調理の進み p は 0〜1、合図の残り g は 0〜1。合図が出ていなければ負）。
- * @param root コンロの並び
- * @param no コンロの番号
- * @param p 調理の進み
- * @param g 合図が出ているあいだの残り
- */
-export function paintStove4(root: HTMLElement | null, no: number, p: number, g: number): void {
-  const el = root?.querySelector<HTMLElement>(`[data-stove="${no}"]`);
-  if (!el) return;
-  const bar = el.querySelector<HTMLElement>(".kc4-bar i");
-  if (bar) bar.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(4)})`;
-  const ring = el.querySelector<SVGCircleElement>(".kc4-ring");
-  if (ring) ring.style.strokeDashoffset = String(g < 0 ? 100 : (1 - Math.max(0, Math.min(1, g))) * 100);
-}
-
-/**
  * コンロを回す。
  * @param c 口のクッキングの欄（開いたときの形。あとは自分の時計で進める）
  * @param act 口を直に呼ぶ（答えは島の画面に映る）
- * @param refuse 断られたとき（理由を1行にして知らせる）
- * @param onCooked できあがり・こげたを受け取ったとき
- * @return 描く形と、押す・始める・受け取る口
+ * @param refuse 断られたとき（理由と、送った操作。1行にして知らせる）
+ * @param onStep 合図が押せた・逃した・取り消した（押した瞬間に `hit` を呼び、断られたら `undo`）
+ * @param o `away` 島を離れている（時計を止める）・`may` その台へ `sec` 秒のうちに歩いて着けるか
+ * @return いまの段と、毎フレーム読む口・押す・始める・受け取る口
  */
 export function useStoves4(
   c: Cook4,
   act: (body: Body4) => Promise<Res4>,
-  refuse: (why: string) => void,
-  onCooked: (got: Cooked4) => void,
+  refuse: (why: Why4, op: Op4) => void,
+  onStep: (no: number, g: Grade4 | "undo") => void,
+  o: { away: boolean; may: (no: number, sec: number) => boolean },
 ): {
   faces: StoveFace4[];
-  rootRef: RefObject<HTMLUListElement | null>;
-  busy: boolean;
+  peek: (no: number) => StovePeek4;
   start: (no: number, recipe: string) => Promise<boolean>;
-  tap: (no: number) => void;
-  collect: (no: number) => Promise<void>;
+  tap: (no: number) => boolean;
+  collect: (no: number) => Promise<Cooked4 | null>;
 } {
-  const [busy, setBusy] = useState(false);
-  const [served, setServed] = useState<Record<number, { dish: string; star: number | null }>>({});
-  const [pops, setPops] = useState<Record<number, { g: Grade4; n: number }>>({});
   const [, setTick] = useState(0);
   const redraw = () => setTick((x) => x + 1);
   const plays = useRef<Record<number, CookPlay4>>({});
   const local = useRef<Record<number, Local>>({});
-  const rootRef = useRef<HTMLUListElement>(null);
-  const popN = useRef(0);
   /** 合図の前ぶれの音の予約（コンロの番号 → 取り消す関数） */
   const soon = useRef<Record<number, () => void>>({});
   const hush = (no: number) => {
@@ -182,8 +182,10 @@ export function useStoves4(
   const away = useRef(false);
   const refuseRef = useRef(refuse);
   refuseRef.current = refuse;
-  const cookedRef = useRef(onCooked);
-  cookedRef.current = onCooked;
+  const stepRef = useRef(onStep);
+  stepRef.current = onStep;
+  const mayRef = useRef(o.may);
+  mayRef.current = o.may;
 
   /* 押した1回を送っている最中のコンロ（同じ1回を重ねて送らない） */
   const sending = useRef<Set<number>>(new Set());
@@ -231,14 +233,14 @@ export function useStoves4(
       delete local.current[no];
     } else {
       plays.current[no] = p;
-      local.current[no] = { base: p.clock, t0: performance.now(), shown: -1, pending: false, ready: !p.next && p.done, late: null, lost: false };
+      local.current[no] = { base: p.clock, t0: performance.now(), shown: -1, pending: false, ready: !p.next && p.done, late: null, lost: false, held: false };
       if (away.current) freeze(no);
       else if (p.next && !p.failed) soon.current[no] = soon4(no, p.next.at - p.clock);
     }
     redraw();
   };
 
-  /* 続きから（`cook.start {stove}`。出ていた合図は引っ込み、手前から出し直しになる） */
+  /* 続きから（`cook.start {stove}`。出ていた合図は、手前まで戻ってもう一度出る） */
   const resume = useCallback(
     async (no: number) => {
       freeze(no);
@@ -247,7 +249,7 @@ export function useStoves4(
       if (!r.ok) {
         if (r.why === "no-play") return adopt(no, null);
         /* 届かなかった・断られた。止めたまま、間を置いて開き直す（同じ断りを何度も知らせない） */
-        if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why);
+        if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why, "cook.start");
         return hold(no, "resume");
       }
       const p = (r.got as { cook?: { play: CookPlay4 } } | undefined)?.cook?.play;
@@ -275,21 +277,25 @@ export function useStoves4(
       sending.current.delete(no);
       if (!r.ok) {
         if (LATER.has(r.why)) {
-          if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why);
+          if (r.why !== "down" && !local.current[no]?.lost) refuseRef.current(r.why, "cook.step");
           return hold(no, { i, t });
         }
         keepLate(no, null);
-        refuseRef.current(r.why);
+        if (t !== null) stepRef.current(no, "undo");
+        refuseRef.current(r.why, "cook.step");
         await resume(no);
         return;
       }
       keepLate(no, null);
-      const got = (r.got as { cook?: { step: { judge: Grade4 }; already: boolean; play: CookPlay4 } } | undefined)?.cook;
+      const got = (r.got as { cook?: { step: { judge: Judge4 }; already: boolean; play: CookPlay4 } } | undefined)?.cook;
       if (!got) return void (await resume(no));
       adopt(no, got.play);
-      if (!got.already) {
-        const n = ++popN.current;
-        setPops((x) => ({ ...x, [no]: { g: got.step.judge, n } }));
+      /* 押せたは、押した瞬間に知らせてある（`tap`）。ここで知らせるのは、逃したと、押したのに逃した扱いだけ */
+      if (got.step.judge === "wait" && t !== null) stepRef.current(no, "undo");
+      if (got.step.judge === "miss") {
+        if (t !== null) stepRef.current(no, "undo");
+        /* 焦げたのを見届けていた（猶予が過ぎて、こちらから送った）なら、口が先に数え終えていても知らせる */
+        if (!got.already || t === null) stepRef.current(no, "miss");
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -317,7 +323,7 @@ export function useStoves4(
         /* 出したと届いていない合図は、サーバーでは出ていない。開き直せば、同じ合図が手前から出る。押したあとなら、押した控えが先 */
         const l = local.current[no];
         if (LATER.has(r.why)) {
-          if (r.why !== "down" && l && !l.lost) refuseRef.current(r.why);
+          if (r.why !== "down" && l && !l.lost) refuseRef.current(r.why, "cook.show");
           if (l && !(l.late && l.late !== "resume")) hold(no, "resume");
           return;
         }
@@ -325,6 +331,7 @@ export function useStoves4(
         await resume(no);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `hold` は控え（ref）と描き直しだけを触る。`resume` と同じ
     [call, resume],
   );
 
@@ -344,10 +351,17 @@ export function useStoves4(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* 毎フレーム。見えなくなったら止め、戻ったら開き直す */
+  /** いま離れているか（会話・帳面・場面）。ページが裏に回ったのと同じに扱う */
+  const turn = useRef<() => void>(() => {});
+  const outRef = useRef(o.away);
+  outRef.current = o.away;
+  useEffect(() => turn.current(), [o.away]);
+
+  /* 毎フレーム。離れたら止め、戻ったら開き直す */
   useEffect(() => {
     let id = 0;
-    let live = document.visibilityState !== "hidden";
+    let hid = document.visibilityState === "hidden";
+    let live = !hid && !outRef.current;
     away.current = !live;
     const frame = () => {
       for (const key of Object.keys(plays.current)) {
@@ -358,22 +372,34 @@ export function useStoves4(
         const t = clockOf(no);
         const nx = p.next;
         if (!p.failed && nx && !l.pending) {
-          if (l.shown !== nx.i && t >= nx.at) {
-            l.shown = nx.i;
-            redraw();
-            chime4(no);
-            void show(no, nx.i);
-          } else if (l.shown === nx.i && t > nx.at + p.grace) {
-            void step(no, nx.i, null);
+          if (l.shown !== nx.i && t >= nx.at - EVE_MS && !mayRef.current(no, p.grace / 1000)) {
+            /* いま合図を出しても、着くまでに焦げる。手前で止めて、とろ火で待つ（V-C03-11） */
+            l.base = Math.min(t, nx.at - EVE_MS);
+            l.t0 = performance.now();
+            if (!l.held) {
+              hush(no);
+              l.held = true;
+              redraw();
+            }
+          } else {
+            if (l.held) {
+              l.held = false;
+              redraw();
+            }
+            if (l.shown !== nx.i && t >= nx.at) {
+              l.shown = nx.i;
+              redraw();
+              chime4(no);
+              void show(no, nx.i);
+            } else if (l.shown === nx.i && !p.calm && t > nx.at + p.grace) {
+              void step(no, nx.i, null);
+            }
           }
         }
         if (!p.failed && !nx && !l.ready && t >= p.durMs) {
           l.ready = true;
           redraw();
         }
-        /* 覚えているあいだの合図は消えないので、残りの輪を減らさない（急かさない） */
-        const g = nx && l.shown === nx.i && !l.pending ? (p.calm ? 1 : 1 - (t - nx.at) / p.grace) : -1;
-        paintStove4(rootRef.current, no, t / p.durMs, g);
       }
       id = requestAnimationFrame(frame);
     };
@@ -385,109 +411,97 @@ export function useStoves4(
       for (const key of Object.keys(plays.current)) freeze(Number(key));
     };
     const back = () => {
-      if (live || document.visibilityState === "hidden") return;
+      if (live || hid || outRef.current) return;
       live = true;
       away.current = false;
       again(true);
       id = requestAnimationFrame(frame);
     };
-    const vis = () => (document.visibilityState === "hidden" ? leave() : back());
+    const vis = () => ((hid = document.visibilityState === "hidden") ? leave() : back());
+    const gone = () => {
+      hid = true;
+      leave();
+    };
+    turn.current = () => (outRef.current ? leave() : back());
     document.addEventListener("visibilitychange", vis);
-    window.addEventListener("pagehide", leave);
-    window.addEventListener("pageshow", back);
+    window.addEventListener("pagehide", gone);
+    window.addEventListener("pageshow", vis);
     const online = () => live && again(false);
     window.addEventListener("online", online);
     const tick = window.setInterval(online, LATE_MS);
     if (live) id = requestAnimationFrame(frame);
     return () => {
       leave();
+      turn.current = () => {};
       window.clearInterval(tick);
       window.removeEventListener("online", online);
       document.removeEventListener("visibilitychange", vis);
-      window.removeEventListener("pagehide", leave);
-      window.removeEventListener("pageshow", back);
+      window.removeEventListener("pagehide", gone);
+      window.removeEventListener("pageshow", vis);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, step, again]);
 
-  /* 押した・逃したの一言は少しで消す */
-  useEffect(() => {
-    if (!Object.keys(pops).length) return;
-    const id = window.setTimeout(() => setPops({}), 700);
-    return () => window.clearTimeout(id);
-  }, [pops]);
-
   const start = async (no: number, recipe: string): Promise<boolean> => {
     unlockChime4();
-    setBusy(true);
-    try {
-      const r = await call({ type: "cook.start", stove: no, recipe });
-      if (!r.ok) {
-        refuseRef.current(r.why);
-        return false;
-      }
-      const p = (r.got as { cook?: { play: CookPlay4 } } | undefined)?.cook?.play;
-      if (!p) return false;
-      setServed((x) => {
-        const out = { ...x };
-        delete out[no];
-        return out;
-      });
-      adopt(no, p);
-      emit({ id: "cookStart", slot: no });
-      return true;
-    } finally {
-      setBusy(false);
+    const r = await call({ type: "cook.start", stove: no, recipe });
+    if (!r.ok) {
+      refuseRef.current(r.why, "cook.start");
+      return false;
     }
+    const p = (r.got as { cook?: { play: CookPlay4 } } | undefined)?.cook?.play;
+    if (!p) return false;
+    adopt(no, p);
+    return true;
   };
 
-  const tap = (no: number) => {
+  /** 合図を押す。出ていて押せたら true（答えは待たない） */
+  const tap = (no: number): boolean => {
     const p = plays.current[no];
     const l = local.current[no];
-    if (!p?.next || !l || l.pending || l.shown !== p.next.i) return;
+    if (!p?.next || !l || l.pending || l.shown !== p.next.i) return false;
     unlockChime4();
     emit({ id: "cookHit", slot: no });
+    stepRef.current(no, "hit");
     void step(no, p.next.i, Math.max(p.next.at, Math.round(clockOf(no))));
+    return true;
   };
 
-  /* できあがり・こげたを受け取る（`cook.end`。星はここでサーバーが引く） */
-  const collect = async (no: number) => {
-    setBusy(true);
-    try {
-      const r = await call({ type: "cook.end", stove: no });
-      if (!r.ok) {
-        refuseRef.current(r.why);
-        await resume(no);
-        return;
-      }
-      const got = (r.got as { cooked?: Cooked4 } | undefined)?.cooked ?? null;
-      adopt(no, null);
-      if (!got) return;
-      if (!got.failed) emit({ id: "cookDone", slot: no });
-      setServed((x) => ({ ...x, [no]: { dish: got.dish, star: got.failed ? null : got.star } }));
-      cookedRef.current(got);
-    } finally {
-      setBusy(false);
+  /** できあがり・こげたを受け取る（`cook.end`。星はここでサーバーが引く） */
+  const collect = async (no: number): Promise<Cooked4 | null> => {
+    const r = await call({ type: "cook.end", stove: no });
+    if (!r.ok) {
+      refuseRef.current(r.why, "cook.end");
+      await resume(no);
+      return null;
     }
+    adopt(no, null);
+    return (r.got as { cooked?: Cooked4 } | undefined)?.cooked ?? null;
   };
 
-  const busyNos = Object.keys(plays.current).map(Number);
-  const count = Math.max(c.stoves, ...busyNos);
+  const peek = useCallback((no: number): StovePeek4 => {
+    const p = plays.current[no];
+    const l = local.current[no];
+    if (!p || !l) return { pie: 0, left: -1, held: false, cooked: 0 };
+    const t = clockOf(no);
+    const nx = p.next;
+    const cooked = p.durMs > 0 ? Math.max(0, Math.min(1, t / p.durMs)) : 1;
+    if (nx && l.shown === nx.i && !l.pending) return { pie: 1, left: p.calm ? 1 : Math.max(0, 1 - (t - nx.at) / p.grace), held: false, cooked };
+    /* 時計の扇は、次に起きることまでを1回で埋める（合図まで → できあがりまで） */
+    const from = p.steps.length ? (l.from ??= t) : 0;
+    const to = nx ? nx.at : p.durMs;
+    return { pie: to > from ? Math.max(0, Math.min(1, (t - from) / (to - from))) : 1, left: -1, held: l.held || l.lost, cooked };
+  }, []);
+
+  const count = Math.max(c.stoves, ...Object.keys(plays.current).map(Number));
   const faces: StoveFace4[] = [];
   for (let no = 1; no <= count; no++) {
     const p = plays.current[no];
     const l = local.current[no];
-    if (!p) {
-      faces.push({ no, kind: "empty", last: served[no] ?? null });
-      continue;
-    }
-    if (p.failed) faces.push({ no, kind: "burnt", dish: p.recipe });
+    if (!p) faces.push({ no, kind: "empty" });
+    else if (p.failed) faces.push({ no, kind: "burnt", dish: p.recipe });
     else if (!p.next && (p.done || l?.ready)) faces.push({ no, kind: "ready", dish: p.recipe });
-    else {
-      const live = !!p.next && !!l && !l.pending && l.shown === p.next.i;
-      faces.push({ no, kind: "cook", dish: p.recipe, live, calls: !!p.next, wait: !!l?.lost, pop: pops[no] ?? null });
-    }
+    else faces.push({ no, kind: "cook", dish: p.recipe, live: !!p.next && !!l && !l.pending && l.shown === p.next.i, calls: !!p.next, wait: !!l?.lost });
   }
-  if (count < STOVES_MAX4) faces.push({ no: count + 1, kind: "locked" });
-  return { faces, rootRef, busy, start, tap, collect };
+  return { faces, peek, start, tap, collect };
 }

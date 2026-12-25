@@ -24,7 +24,7 @@ const STOCK = "game/v4/quiz.gen";
 /** 字で見るファイル（対照の細工は `text:<名前>` で当てる） */
 const TEXTS = {
   reply4: join(REPO, "site/components/game/v4/why4.ts"),
-  tower4: join(REPO, "site/components/game/v4/screens/place/Tower4.tsx"),
+  tower4: join(REPO, "site/components/game/v4/world/photo/play.ts"),
   bench: join(REPO, "site/components/game/v4/LevelBench.tsx"),
   tool: join(REPO, "python/admin/game_v4_caps_check.py"),
   api: join(LIB, "islandApi.js"),
@@ -195,7 +195,7 @@ add("CAP-5 歯止めの断りの字は、1日の終わりを言わない（「�
     need(line && !/今日|明日|たくさん|上限/.test(line), `${k} の quota の字: ${line}`);
   }
   need(why4.quota && !/\blimit:/.test(env.texts.reply4), "売店の1日の数の字（「今日の分はおしまい」）が残っている（1日の上限は無い）");
-  need(!/また明日|今日はたくさん/.test(env.texts.tower4) && /p\.playsLeft < 1\s*\?\s*whyPlace4\("quota"\)/.test(env.texts.tower4),
+  need(!/また明日|今日はたくさん/.test(env.texts.tower4) && /p\.playsLeft < 1\) return this\.deny\(whyOf\("quota"/.test(env.texts.tower4),
     "展望の塔が、1日の終わりを言う字を持っている");
   return true;
 });
@@ -218,7 +218,7 @@ const breaks = {
     patches: B("text:reply4", "quota: \"うまくいきませんでした。少し待ってから、もう一度押してください。\"", "quota: \"今日はたくさん遊んだね。続きはまた明日。\""),
     red: ["CAP-5"]},
   "caps-tower": {why: "直す前の展望の塔の字",
-    patches: B("text:tower4", "whyPlace4(\"quota\")", "\"今日はたくさん撮ったね。続きはまた明日。\""), red: ["CAP-5"]},
+    patches: B("text:tower4", "whyOf(\"quota\", \"photo.start\")", "\"今日はたくさん撮ったね。続きはまた明日。\""), red: ["CAP-5"]},
 };
 
 const legName = (leg) => checks.find((c) => c.name.startsWith(`${leg} `))?.name ?? blind(`対照の狙いの足が無い: ${leg}`);

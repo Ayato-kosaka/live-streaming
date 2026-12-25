@@ -1,0 +1,323 @@
+/*
+ * **美食家の、上に重ねる字と押すもの。**（VU-103。板・全画面・暗幕は置かない。形は `../world4.css` にそろえる）
+ */
+
+/* ---------------------------------------------------------------- 店先のひとこと（つり看板） */
+
+.ge-say {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--z4p-world);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: max-content;
+  max-width: min(270px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 7px 15px 8px;
+  border: 2.5px solid #6d3f1a;
+  border-radius: 13px;
+  background: linear-gradient(#945828, #8a4f22);
+  box-shadow: inset 0 1.5px 0 rgba(255, 220, 160, 0.55), 0 3px 5px rgba(57, 40, 20, 0.35);
+  color: #fffaf0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  /* 使うスタミナの札も数に入れて、行の長さをそろえる（最後の「店」だけが次の行に落ちた） */
+  text-wrap: balance;
+}
+.ge-say > b { font-size: 16px; font-weight: 900; color: #ffe9ad; }
+.ge-say > * { animation: w4-in 0.22s ease-out both; }
+
+/* 匂いの帯を押す所（見えない。帯そのものが目印）。店の絵より前・ボタンより後ろ（`Floor4`） */
+.ge-smell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--in4-1);
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: auto;
+}
+.ge-smell:focus-visible { outline: 3px solid #ff8a3d; }
+
+/* 店の絵を押す所（見えない。店そのものが目印） */
+.ge-shop { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; }
+.ge-shop:focus-visible { outline: 3px solid #ff8a3d; border-radius: 16px; }
+
+/* ---------------------------------------------------------------- 食べながら答える（吹き出しと、皿のまわりの木札） */
+
+.ge-meal { position: absolute; inset: 0; z-index: var(--z4p-play); }
+.ge-stand {
+  position: absolute;
+  left: calc(10px + env(safe-area-inset-left));
+  top: calc(10px + env(safe-area-inset-top));
+  z-index: var(--in4-2);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(50, 33, 16, 0.72);
+  color: #fffaf0;
+  pointer-events: auto;
+}
+/* 店の人の吹き出し。足は、後ろの店の扉へ */
+.ge-talk {
+  position: absolute;
+  left: 66px;
+  right: 14px;
+  top: calc(12px + env(safe-area-inset-top));
+  z-index: var(--in4-1);
+  box-sizing: border-box;
+  display: grid;
+  gap: 2px;
+  max-width: 400px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding: 11px 18px 12px;
+  align-content: center;
+  border: 3px solid #6d3f1a;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 rgba(74, 47, 27, 0.4);
+  color: #4a2f1b;
+  text-align: center;
+  pointer-events: none;
+  animation: ge-talk 0.28s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.ge-talk::after {
+  content: "";
+  position: absolute;
+  left: var(--ge-tail, calc(50% + 14px));
+  bottom: -13px;
+  width: 20px;
+  height: 20px;
+  border: solid #6d3f1a;
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 5px;
+  background: linear-gradient(135deg, transparent 50%, #fffaf0 50%);
+  transform: rotate(45deg) skew(8deg, 8deg);
+}
+.ge-talk > p { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.4; text-wrap: balance; }
+.ge-talk:has(.ge-hint-b) { padding-right: 54px; }
+.ge-talk > b { font-size: 15px; font-weight: 900; color: #a4561c; }
+.ge-talk > b[data-good] { font-size: 20px; color: #d9780f; animation: w4-pop 0.26s cubic-bezier(0.2, 1.7, 0.4, 1) 0.28s both; }
+.ge-talk > b[data-bad] { font-size: 19px; color: #a33a22; animation: w4-pop 0.26s cubic-bezier(0.2, 1.7, 0.4, 1) 0.28s both; }
+.ge-talk > small { font-size: 14px; font-weight: 800; line-height: 1.4; color: #8a5a2b; }
+.ge-talk[data-review] > p { font-size: 17px; }
+@keyframes ge-talk { from { opacity: 0; transform: translateY(8px) scale(0.86); } }
+.ge-bar { display: block; height: 5px; margin: 4px 8px 0; overflow: hidden; border-radius: 99px; background: #ecdcc0; }
+.ge-bar > span { display: block; height: 100%; border-radius: 99px; background: #ffb03a; transform-origin: 0 50%; }
+.wd4 .ge-hint-b { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: #d9780f; pointer-events: auto; }
+/* 木札。皿の下に散らす（後ろに板を敷かない）。字の長さで幅が決まり、画面の幅を超えたら折る */
+.ge-ask {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  max-width: 470px;
+  margin: 0 auto;
+}
+.ge-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 8px; margin: 0; padding: 0; list-style: none; }
+.ge-opts > li { min-width: 0; max-width: 100%; animation: ge-tag 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.ge-opts > li:nth-child(2) { animation-delay: 0.05s; }
+.ge-opts > li:nth-child(3) { animation-delay: 0.1s; }
+.ge-opts > li:nth-child(4) { animation-delay: 0.15s; }
+.ge-opts > li:nth-child(5) { animation-delay: 0.2s; }
+@keyframes ge-tag { from { opacity: 0; transform: translateY(-46px) scale(0.5); } }
+.wd4 .ge-opt {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 96px;
+  min-height: 48px;
+  padding: 9px 18px 10px;
+  border: 2.5px solid #6d3f1a;
+  border-radius: 12px;
+  background: repeating-linear-gradient(2deg, rgba(120, 66, 20, 0) 0 9px, rgba(120, 66, 20, 0.1) 9px 10.5px), linear-gradient(#f3cf94, #dfae6a);
+  box-shadow: inset 0 2px 0 rgba(255, 246, 220, 0.7), 0 4px 0 #6d3f1a;
+  color: #43270f;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+  pointer-events: auto;
+  transform: rotate(-0.8deg);
+  transition: transform 0.12s ease-out, background-color 0.1s linear;
+}
+.ge-opts > li:nth-child(even) > .ge-opt { transform: rotate(0.9deg); }
+.wd4 .ge-opt:active { transform: translateY(3px); box-shadow: 0 1px 0 #6d3f1a; }
+.wd4 .ge-opts > li > .ge-opt[data-state="on"] { background: linear-gradient(#ffe28a, #ffc42e); box-shadow: 0 0 0 3px #fff, 0 5px 0 3px #b27512; transform: translateY(-3px); }
+/* 答え合わせ: 正解は緑とチェック、自分が選んだ札は白い枠を残し、ちがっていれば赤いバツ（選択中の金色とは別の色にする。同じ金色の
+   ままだと、選んでいない正解の札が「選んだ札」に見えた） */
+.wd4 .ge-opt:is([data-state="hit"], [data-state="missed"]) { border-color: #1f6f38; background: linear-gradient(#d3f2bf, #a5dc8d); color: #1c4423; animation: ge-hit 0.34s cubic-bezier(0.2, 1.7, 0.4, 1) 0.3s both; }
+.wd4 .ge-opt[data-state="hit"] { box-shadow: 0 0 0 3px #fff, 0 0 16px 5px rgba(150, 230, 120, 0.9); }
+.wd4 .ge-opt[data-state="missed"] { box-shadow: 0 0 12px 3px rgba(150, 230, 120, 0.75); }
+.wd4 .ge-opt[data-state="wrong"] { border-color: #a33a22; background: linear-gradient(#ffe6da, #f6c3ac); box-shadow: 0 0 0 3px #fff, 0 4px 0 3px #a33a22; color: #6b2413; }
+.wd4 .ge-opt[data-state="off"] { background: #f5ecda; box-shadow: none; color: var(--u4-dim); }
+@keyframes ge-hit { from { transform: scale(0.94); } }
+.ge-opt:is([data-state="hit"], [data-state="missed"], [data-state="wrong"])::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2f9d4c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.500 12.500l3.700 3.700 7.300-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain;
+  animation: w4-pop 0.24s cubic-bezier(0.2, 1.8, 0.4, 1) 0.34s both;
+}
+.ge-opt[data-state="wrong"]::after { background: #c9402a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.500 7.500l9 9M16.500 7.500l-9 9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain; }
+/* 決めるボタンは、島を歩くときと同じ所（右下の金のボタン） */
+.wd4 .ge-go { pointer-events: auto; z-index: var(--in4-2); }
+/* 画を寄せているあいだ、枠は決めるボタンをぜんぶ隠す（`gameisle.css` の `data-show`）。席の決めるボタンは、その間に使う */
+.gi-frame:has(.gi-world[data-show]) .wd4 .ge-go { opacity: 1; visibility: visible; }
+.wd4 .ge-go:disabled { background: #f5ecda; color: var(--u4-dim); box-shadow: none; }
+/* 届かなかった知らせ。問いのあいだは吹き出しの中、吹き出しの無い段（最後のひと口）は同じ所に下地つき */
+.ge-talk > small.ge-oops { color: #a33a22; font-weight: 900; }
+.ge-oops:not([data-in]) {
+  position: absolute;
+  left: 66px;
+  right: 14px;
+  top: calc(14px + env(safe-area-inset-top));
+  box-sizing: border-box;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: rgba(50, 33, 16, 0.86);
+  color: #fffaf0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- 撮る */
+
+.ge-finder { position: absolute; left: 50%; top: 27%; padding: 0; border: 0; background: none; pointer-events: auto; transform: translate(-50%, -50%); animation: ge-focus 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.ge-finder > i { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; filter: drop-shadow(0 1px 2px rgba(40, 24, 10, 0.6)); }
+.ge-finder > i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0; }
+.ge-finder > i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+.ge-finder > i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+.ge-finder > i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px; }
+@keyframes ge-focus { from { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } }
+.ge-shutter {
+  position: absolute;
+  left: 50%;
+  bottom: calc(52px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  margin-left: -44px;
+  padding: 0;
+  border: 6px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 36%, #ffdf82, #ffbe26);
+  box-shadow: 0 0 0 4px rgba(74, 47, 27, 0.65), 0 6px 12px rgba(40, 24, 10, 0.4);
+  color: #4a2f1b;
+  pointer-events: auto;
+  animation: w4-pop 0.28s cubic-bezier(0.2, 1.6, 0.4, 1) both, ge-beat 0.9s ease-in-out 0.3s infinite;
+}
+.ge-shutter:is(:active, [data-down]) { background: #ffb000; transform: scale(0.92); }
+@keyframes ge-beat { 50% { transform: scale(1.06); } }
+.ge-flash { position: absolute; inset: 0; background: #fff; animation: ge-flash 0.5s ease-out both; }
+@keyframes ge-flash { from { opacity: 0.95; } to { opacity: 0; } }
+.ge-print { position: absolute; left: 0; top: 0; z-index: var(--in4-2); }
+.ge-print > img {
+  display: block;
+  width: min(46vw, 190px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border: 9px solid #fffdf8;
+  border-bottom-width: 26px;
+  border-radius: 5px;
+  background: #fffdf8;
+  box-shadow: 0 4px 12px rgba(40, 24, 10, 0.45), 0 0 0 1px rgba(74, 47, 27, 0.25);
+  object-fit: cover;
+  transform: rotate(-3deg);
+  transition: width 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: ge-print 0.75s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.ge-print[data-step="show"] > img { width: min(34vw, 150px); animation: none; }
+@keyframes ge-print { 0% { transform: scale(1.5) rotate(0); filter: brightness(2.6) saturate(0.2); } 45% { transform: scale(0.96) rotate(-4deg); filter: brightness(1.7); } 100% { transform: rotate(-3deg); filter: none; } }
+.ge-next { position: absolute; inset: 0; border: 0; background: none; pointer-events: auto; }
+.ge-meal .w4-name { top: calc(26px + env(safe-area-inset-top)); pointer-events: none; }
+.ge-meal .w4-name-1 > b { white-space: pre-line; }
+/* 名前の後ろだけ、店の壁を落ち着かせる（窓と飾りの上で、字が読めない） */
+.ge-meal[data-step="show"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  background: linear-gradient(rgba(46, 28, 12, 0.72), rgba(46, 28, 12, 0.5) 45%, rgba(46, 28, 12, 0));
+  animation: w4-fade 0.3s ease-out both;
+}
+.ge-memo {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: rgba(50, 33, 16, 0.78);
+  color: #fffaf0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+  pointer-events: none;
+  animation: w4-in 0.3s ease-out 1.4s both;
+}
+
+@media (max-height: 700px) {
+  /* 低い画面は、皿と主人公の見える高さを残す（吹き出しと木札を詰める） */
+  .ge-talk { top: calc(8px + env(safe-area-inset-top)); left: 62px; right: 8px; min-height: 54px; padding: 7px 14px 8px; }
+  .ge-talk:has(.ge-hint-b) { padding-right: 48px; }
+  .ge-talk > p { font-size: 16px; line-height: 1.35; }
+  .ge-opts { gap: 7px 6px; }
+  .wd4 .ge-opt { min-width: 80px; padding: 6px 12px 7px; line-height: 1.25; }
+  .ge-ask { left: 8px; right: 8px; bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+/* 横にしたスマホ・低い窓は、店の右（左の 39% が部屋。`Meal.tsx` の `low`）に吹き出しと木札を置く */
+@media (max-height: 460px) {
+  .ge-talk { left: 39%; right: 12px; top: 6px; min-height: 48px; padding: 5px 16px 6px; max-width: none; }
+  .ge-talk > p { font-size: 16px; line-height: 1.3; }
+  .ge-talk > small { font-size: 13px; line-height: 1.3; }
+  .ge-talk::after { left: -12px; bottom: 16px; border-width: 0 0 3px 3px; border-radius: 0 0 0 5px; background: linear-gradient(45deg, #fffaf0 50%, transparent 50%); }
+  .ge-ask { left: 39%; right: 12px; bottom: 8px; max-width: none; }
+  .ge-opts { gap: 7px 6px; }
+  /* 低い窓は、横に2枚ずつ（長い札が1枚で1段を使うと、下へあふれる） */
+  .ge-opts > li { flex: none; max-width: calc(50% - 3px); }
+  .ge-opt > .u4-ph { white-space: normal; }
+  .wd4 .ge-opt { padding: 5px 12px 6px; line-height: 1.25; }
+  /* 決めるボタンは、横にしても右下（持ち替えると左へ動いて、押し間違えた）。木札の最後の段は、その左で終える */
+  .wd4 .ge-meal .ge-go { right: calc(12px + env(safe-area-inset-right)); left: auto; bottom: 8px; min-width: 132px; max-width: 170px; min-height: 48px; padding: 0 12px; }
+  .ge-opts::after { content: ""; order: 9; flex: none; width: 144px; height: 48px; margin-left: auto; }
+  .ge-shutter { bottom: 14px; width: 76px; height: 76px; margin-left: -38px; }
+  .ge-oops:not([data-in]) { left: 39%; right: 12px; top: 6px; max-width: none; }
+  /* 名前と思い出も右へ（写真は、左の主人公の手の上） */
+  .ge-meal .w4-name { left: 39%; right: 12px; top: 16%; }
+  .ge-memo { left: 39%; right: 12px; bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ge-talk, .ge-talk > b, .ge-opts > li, .wd4 .ge-opt, .ge-opt::after, .ge-say > *, .ge-memo, .ge-finder, .ge-print > img { animation-name: w4-fade; }
+  .ge-shutter { animation: w4-fade 0.2s both; }
+  .ge-print > img { transition: none; }
+}

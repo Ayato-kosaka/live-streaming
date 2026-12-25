@@ -13,8 +13,8 @@
  *              札は、いつ使えるか（「お話のあとで作れる」・最後の1つだけ「つぎで作れる」。「準備中」だけでは、買ったのに作れない理由が
  *              伝わらず、「あと8つで作れる」は材料の数に読めた）。材料をそろえるところは、材料の並びを絵で出す
  *  3. shop     レシピ屋の板が、いちばん上の「買ったもの」に、準備中の行を出す。買う前の帯に、買うとお話が始まることと材料を出す
- *  4. kitchen  台所の板が、作る料理の下に準備中のレシピを出す（もう持っているレシピは入れない）。準備中があるあいだ
- *              「レシピ屋で、レシピを買ってみよう」を出さない
+ *  4. kitchen  コンロの前の選び口（`world/cook/pick.ts`）が、作る料理の後ろに準備中のレシピを、作れない形で「お話のあとで作れる」と
+ *              出す（もう持っているレシピは入れない）
  *  5. station  乗り場の板が、行き先の下に準備中の行き先を出し、その都市の影絵を押すと「レシピ屋で行き先を買うと行けます」で
  *              なく次にすることを返す
  *
@@ -37,13 +37,15 @@ const PLACE = join(GAME, "v4", "screens", "place");
 /** 字だけを見るもの（鍵 → 道） */
 const TEXT = {
   "RecipeShop4.tsx": join(PLACE, "RecipeShop4.tsx"),
-  "Kitchen4.tsx": join(PLACE, "Kitchen4.tsx"),
   "Station4.tsx": join(PLACE, "Station4.tsx"),
   "facility4.tsx": join(PLACE, "facility4.tsx"),
+  "Layer.tsx": join(GAME, "v4", "world", "cook", "Layer.tsx"),
+  "Choose4.tsx": join(GAME, "v4", "world", "cook", "Choose4.tsx"),
 };
 const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
 const BOUGHT = "v4/story/bought.ts";
-const TS_SRC = { [BOUGHT]: readFileSync(join(GAME, BOUGHT), "utf8") };
+const PICK = "v4/world/cook/pick.ts";
+const TS_SRC = { [BOUGHT]: readFileSync(join(GAME, BOUGHT), "utf8"), [PICK]: readFileSync(join(GAME, PICK), "utf8") };
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -69,10 +71,12 @@ const CONTROLS = [
   /* レシピ屋が準備中の行を出さない */
   ["shop-unwired", "shop", "RecipeShop4.tsx", "<BoughtList4 key={s.kind} rows={boughtRows(s.kind)}", "<BoughtList4 key={s.kind} rows={[]}"],
   ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtRows4(view, "trip", now, onBack)', "trip: []"],
-  /* 台所が準備中のレシピを出さない・持っているレシピも準備中に出す・準備中なのに「買ってみよう」を出す */
-  ["kitchen-unwired", "kitchen", "Kitchen4.tsx", '<Bought4 rows={bought} label="作る料理（準備中）" />', ""],
-  ["kitchen-owned", "kitchen", "Kitchen4.tsx", "    .filter((b) => !c.recipes.some((r) => r.id === b.id))\n", ""],
-  ["kitchen-empty", "kitchen", "Kitchen4.tsx", ") : bought.length ? null : (", ") : ("],
+  /* コンロの前の選び口が準備中のレシピを出さない・持っているレシピも準備中に出す・いつ作れるかを言わない */
+  ["kitchen-unwired", "kitchen", PICK, 'for (const b of bought) if', 'for (const b of [] as typeof bought) if'],
+  ["kitchen-norows", "kitchen", "Layer.tsx", 'boughtRows4(view, "recipe", now4(), () => setPick(null))', "[]"],
+  ["kitchen-dead", "kitchen", "Choose4.tsx", "if (d?.soon) bought.find((b) => b.id === id)?.go.run();", "if (d?.soon) return;"],
+  ["kitchen-owned", "kitchen", PICK, " && !items.some((x) => x.id === b.id)", ""],
+  ["kitchen-soon", "kitchen", PICK, "soon: b.soon });", "soon: null });"],
   /* 乗り場が準備中の行き先を出さない・影絵を押すと「レシピ屋で行き先を買うと行けます」のまま */
   ["station-unwired", "station", "Station4.tsx", '<BoughtList4 rows={bought} label="行き先（準備中）" />', ""],
   ["station-notice", "station", "Station4.tsx", "const b = boughtOfCity(c.id);", "const b = undefined as ReturnType<typeof boughtOfCity>;"],
@@ -132,7 +136,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js("v4/story/script.ts")), ...(await js(BOUGHT)) };
+  const m = { ...(await js("v4/story/script.ts")), ...(await js(BOUGHT)), ...(await js(PICK)) };
   built.set(key, m);
   return m;
 }
@@ -211,10 +215,18 @@ function check(m, text) {
 
   /* 4. kitchen */
   {
-    const k = stripComments(text["Kitchen4.tsx"]);
-    ok("kitchen", k.includes('<Bought4 rows={bought} label="作る料理（準備中）" />'), "台所に、準備中のレシピの行が無い");
-    ok("kitchen", k.includes('boughtOf(view.story, "recipe", now4())\n    .filter((b) => !c.recipes.some((r) => r.id === b.id))'), "台所の準備中に、もう持っているレシピが入る");
-    ok("kitchen", k.includes(") : bought.length ? null : ("), "準備中のレシピがあるのに「レシピ屋で、レシピを買ってみよう」を出す");
+    const story = { chapter: "c4", done: [], items: ["recipe:ajillo", "recipe:shopska-salad"], open: [{ chapter: "recipe:shopska-salad", step: "talk:fred.recipe:shopska-salad.1", until: null, left: 3 }, { chapter: "recipe:ajillo", step: "wait:ferment", until: null }] };
+    const c = { stoves: 1, row: [], shelf: [], recipes: [{ id: "ajillo", can: 1, got: 0, uses: {} }] };
+    const { items } = m.dishes4({ story, bag: { items: [] }, gather: null }, c, null, () => true, m.boughtOf(story, "recipe", NOW));
+    ok("kitchen", items.map((x) => x.id).join() === "ajillo,shopska-salad", `選び口の並びが ${items.map((x) => x.id).join("・")}（持っているレシピは1つだけ、買ったレシピは後ろに1つのはず）`);
+    const b = items.find((x) => x.id === "shopska-salad");
+    ok("kitchen", !b || (b.can === false && !!b.soon), `買って受け取る前のレシピが ${JSON.stringify(b)}`);
+  }
+
+  {
+    const l = stripComments(text["Layer.tsx"] + text["Choose4.tsx"]);
+    ok("kitchen", l.includes('boughtRows4(view, "recipe", now4(), () => setPick(null))') && l.includes("(id) => !!dishPic4(id), bought, ") && l.includes("<Choose4 key={pick} view={view} list={list} bought={bought} "), "コンロの前の選び口が、買って受け取っていないレシピを読んでいない");
+    ok("kitchen", l.includes("if (d.soon) return bought.find((b) => b.id === id)?.go.word ?? null;") && l.includes("if (d?.soon) bought.find((b) => b.id === id)?.go.run();"), "買って受け取っていないレシピを選んでも、次にすること（物語を見る）を押せない");
   }
 
   /* 5. station */

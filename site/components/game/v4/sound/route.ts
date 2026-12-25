@@ -10,7 +10,7 @@ import type { CueId } from "./cues";
 export type Play = { id: CueId; gain?: number; rate?: number; pan?: number; delay?: number };
 
 /** 1つの合図に1つの音で済むもの。null は鳴らさない（理由は右） */
-const PLAIN: Readonly<Record<Exclude<ActId, "press" | "step" | "talkLine" | "coin" | "open" | "close" | "busOut">, CueId | null>> = {
+const PLAIN: Readonly<Record<Exclude<ActId, "press" | "step" | "talkLine" | "coin" | "open" | "close" | "busOut" | "door" | "warn" | "climb" | "star">, CueId | null>> = {
   shake1: "shake",
   shake2: "shake",
   dig1: "dig",
@@ -33,6 +33,23 @@ const PLAIN: Readonly<Record<Exclude<ActId, "press" | "step" | "talkLine" | "coi
   eat: null, // 食べる音は、あとの担当の絵ができてから決める
   levelUp: null, // 祝いの節。オーナーが聴き比べて決めるまで流さない（`mix.ts` の PLAY_MUSIC）
   cookMiss: null, // 逃したことを音で責めない
+  scent: "scent",
+  shopBell: "bell",
+  sit: "sit",
+  plate: "plate",
+  bite: "bite",
+  right: "right",
+  wrong: "wrong",
+  lampOn: "lamp",
+  crumble: "crumble",
+  peek: "peek",
+  sizzle: "sizzle",
+  burnt: "burnt",
+  clear: "clear",
+  shade: "shade",
+  aimOn: "aim",
+  cast: "cast",
+  snap: "snap",
 };
 
 /** 地面 → 足音 */
@@ -75,18 +92,24 @@ const isPlain = (id: ActId): id is keyof typeof PLAIN => Object.hasOwn(PLAIN, id
 /** コンロの左右から鳴る合図 */
 const AT_STOVE: ReadonlySet<ActId> = new Set<ActId>(["cookStart", "cookHit", "cookDone"]);
 
+/** 近さ（0 遠い・1 目の前）→ 鳴らす大きさ。付いていなければ、そのまま */
+const nearOf = (e: ActEvent): Pick<Play, "gain" | "pan"> => ({ ...(e.near === undefined ? {} : { gain: 0.3 + 0.7 * Math.max(0, Math.min(1, e.near)) }), ...(e.pan === undefined ? {} : { pan: e.pan }) });
+/** 焦げの段（1〜3）と星（1〜3個目）の高さ（半音。ニ調のドリアの音に乗る） */
+const WARN_UP = [0, 3, 5];
+const STAR_UP = [0, 3, 7];
+
 let left = false;
 
 /**
  * 合図1つで鳴らす音
  * @param e 合図
- * @return 鳴らす音（0〜6つ。硬貨だけが2つ以上になる）
+ * @return 鳴らす音（0〜6つ。硬貨・発車・石段だけが2つ以上になる）
  */
 export function routeOf(e: ActEvent): Play[] {
   if (isPlain(e.id)) {
     const id = PLAIN[e.id];
     if (!id) return [];
-    return [AT_STOVE.has(e.id) ? { id, pan: stovePan(e.slot ?? 3.5) } : { id }];
+    return [AT_STOVE.has(e.id) ? { id, ...nearOf(e), pan: stovePan(e.slot ?? 3.5) } : { id, ...nearOf(e) }];
   }
   switch (e.id) {
     /* 採集のボタンは、押す音を鳴らさない。葉や土の音は、体が対象に届く 0.1〜0.3 秒あとに来るので、重なった音を1つにする決まり
@@ -117,6 +140,16 @@ export function routeOf(e: ActEvent): Play[] {
       return e.door ? [{ id: DOOR[e.door] }] : [];
     case "close":
       return e.door ? [{ id: DOOR[e.door], rate: 0.94, gain: 0.8 }] : [];
+    /* 歩いたまま入る店の扉（`near`・`pan` つき） */
+    case "door":
+      return [{ id: DOOR[e.door ?? "wood"], ...nearOf(e) }];
+    case "warn":
+      return [{ id: "warn", ...nearOf(e), rate: semi(WARN_UP[(e.step ?? 1) - 1]) }];
+    case "star":
+      return [{ id: "star", rate: semi(STAR_UP[Math.min(3, Math.max(1, e.n ?? 1)) - 1]) }];
+    /* 塔の石段を、遠ざかりながら4段 */
+    case "climb":
+      return [0, 1, 2, 3].map((i) => ({ id: "step.cobble" as const, delay: i * 0.17, rate: 0.96 + i * 0.03, gain: 1 - i * 0.18 }));
     case "busOut":
       return [{ id: "bus.door" }, { id: "bus.go", delay: 0.5 }];
   }

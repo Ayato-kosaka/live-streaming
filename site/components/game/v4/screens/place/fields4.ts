@@ -13,6 +13,7 @@
 
 import type { View4 } from "../../api4";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
+import type { Shade4 } from "../../world/photo/geo";
 
 /* ================================================================ 美食家（飲食店） */
 
@@ -44,25 +45,28 @@ export type OwnDish4 = {
 };
 
 /** 1問（口は字だけを返す） */
-export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: string[] };
+/** 問い1つ。`pick` は当てはまる項目の数（1つを選ぶか、ぜんぶ選ぶか。前の口は返さない） */
+export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: string[]; pick?: number };
 
 export type Eatery4View = {
   open: boolean;
   canPay: boolean;
   /** 1回に使うスタミナ */
   cost?: number;
-  /** 1問の時計（秒。K-34） */
+  /** 1問の時計（秒。K-34。はじめての1軒は 0 で、数えない。V-C05-12） */
   sec: number;
   streets: {
     id: string;
     name: string;
-    seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null }[];
+    seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null; /** 島のどこに開いているか（`shop:<店>`・`cart:<置き場>`。V-C04-11） */ at: string | null }[];
   }[];
   /** 持っている料理（前の口は返さない） */
   dishes?: OwnDish4[];
   play: {
     id: string;
     dish: Dish4 & { intro: string; memory: string };
+    /** 入った所（席の `at` と同じ形） */
+    at: string;
     total: number;
     steps: { i: number; pts: number; picked: number[]; right: number[] }[];
     next: Ask4 | null;
@@ -91,14 +95,21 @@ export type Tower4View = {
   pool?: number;
   /** まだ撮れない、建った名所の布の様子（`photo.ts` の `veilsOf4`。布を外すと物語。決定の記録 0092・V-F01-1） */
   veils?: { id: string; state: "veil" | "story" }[];
-  chances: { free: number; size: number; nextAt: number | null };
+  /** 霧の中に漂う影（撮っている影は入っていない。何の名所かは言わない。`photo.ts` の `ShadeView4`） */
+  shades?: Shade4[];
+  /** `backs` は使った機会が戻る時刻（早い順）、`everyMs` は1つが戻るまでの長さ */
+  chances: { free: number; size: number; nextAt: number | null; backs?: number[]; everyMs?: number };
   /** オーディオガイドの残り（機会が途切れない回数） */
   guide: number;
   playsLeft: number;
+  /** 図鑑に載った名所の数（0 なら、まだ1枚も撮れていない人） */
+  dex?: number;
   look: PhotoLook;
   play: {
     id: string;
     size: number;
+    /** 選んだ影（影を選べる前に始めた1回には無い） */
+    shade?: Shade4 | null;
     total: number;
     cam: PhotoCam;
     shots: { i: number; t: number; star: number | null }[];
@@ -109,7 +120,10 @@ export type Tower4View = {
 export type Shot4 = {
   star: number;
   first: boolean;
-  landmark: { id: string; name: string; date: string; memory: string; photo: string; card: boolean } | null;
+  landmark: { id: string; name: string; date: string; memory: string; photo: string; card: boolean; rarity?: "common" | "uncommon" | "rare" } | null;
+  /** 撮れた光と、その名所でこれまでに撮った光（`photo.ts` の `LIGHTS4`） */
+  light?: string;
+  lights?: string[];
 };
 
 export const towerOf = (v: View4) => (v as View4 & { photo?: Tower4View }).photo;
@@ -181,13 +195,3 @@ export type EditRoom4View = {
 export const editRoomOf = (v: View4) => (v as View4 & { edit?: EditRoom4View }).edit;
 
 /* ================================================================ 時刻の言い方 */
-
-/**
- * 時刻を「14:05」に（日本時間）。
- * @param at 時刻（ミリ秒）
- * @return 字
- */
-export function clock4(at: number): string {
-  const d = new Date(at + 9 * 3600_000);
-  return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}

@@ -20,8 +20,12 @@ import type { AreaDef, IslandDef, XY } from "../islands/types";
 import { makeGeo } from "../layout";
 import {
   COURTYARD,
+  EAT_CARTS,
   EAT_DOORS,
   EAT_FRONTS,
+  EAT_SHOPS_SMALL,
+  EAT_STAND,
+  FACILITY_HOMES,
   GATHER_ROWS4,
   INN,
   LANDING_AT,
@@ -121,7 +125,7 @@ export type Eats4 = {
   shops: XY[];
   /** 通りの名前（口の `STREETS4` の `name` と同じ字。飲食店の画面の見出し・行き方・決めるボタンが同じ字を使う） */
   name: string;
-  /** 店の扉の前（遊び場の鍵と点。決めるボタンが出る所・行き方の行き先。店が2軒の通りは2つ） */
+  /** 店の扉の前（遊び場の鍵と点。決めるボタンが出る所。はじめが通りの代表で、行き方の行き先） */
   doors: { id: string; at: XY }[];
 };
 
@@ -134,6 +138,9 @@ const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
   return { id, x: Math.round(x), y: Math.round(y + 6), rx: 120, ry: 40, surface: "cobble-rough" };
 };
 
+/** 小さな店の並ぶ所 → 飲食店街（`island4.ts` の `EAT_SHOPS_SMALL`） */
+const SMALL_STREET: Readonly<Record<string, string>> = { "eats-ring": "s1", "eats-old": "s2", "eats-park": "s3" };
+
 export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
   const shops = EAT_FRONTS[d.id].map((p) => [p[0], p[1]] as XY);
   return {
@@ -142,9 +149,60 @@ export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
     area: eatArea(`eats-${d.id}`, shops),
     shops,
     name: STREET_NAME4[d.street],
-    doors: EAT_DOORS[d.id].map((at, i) => ({ id: i ? `eat:${d.id}:${i + 1}` : `eat:${d.id}`, at: [at[0], at[1]] as XY })),
+    doors: [
+      ...EAT_DOORS[d.id].map((at, i) => ({ id: i ? `eat:${d.id}:${i + 1}` : `eat:${d.id}`, at: [at[0], at[1]] as XY })),
+      ...EAT_SHOPS_SMALL.filter((r) => SMALL_STREET[r.street] === d.street).map((r) => ({ id: `eat:${r.id}`, at: [r.x + r.door, r.y + EAT_STAND] as XY })),
+    ],
   };
 });
+
+/**
+ * **飲食店12軒**（V-D05-10 の表21-1）。どの料理も自分の店を1つ持つ。口の表（`functions/src/game/v4/gourmet.ts` の `SHOP_OF4`）と
+ * 同じ id で、自己テスト（`site/selftest/gamev4_eats_selftest.mjs`）が突き合わせる
+ */
+export type Shop4 = {
+  id: string;
+  /** 口が返す `at` の字 */
+  at: string;
+  /** 遊び場の点（`EATS4` の `doors` の id） */
+  spot: string;
+  street: string;
+  dishes: readonly string[];
+  /** 建物の足元（`FACILITY_HOMES`）と、扉の前の立つ所 */
+  home: string;
+  foot: XY;
+  stand: XY;
+};
+const shop4 = (id: string, home: string, spot: string, dishes: readonly string[]): Shop4 => {
+  const h = FACILITY_HOMES.find((x) => x.id === home)!;
+  const e = EATS4.find((x) => x.doors.some((d) => d.id === spot))!;
+  return { id, at: `shop:${id}`, spot, street: e.street, dishes, home, foot: [h.x, h.y], stand: e.doors.find((d) => d.id === spot)!.at };
+};
+export const SHOPS4: readonly Shop4[] = [
+  shop4("sufllaqe", "tirana-block", "eat:ring", ["sufllaqe"]),
+  shop4("byrek", "eat-byrek", "eat:byrek", ["byrek"]),
+  shop4("gjelltore", "eat-gjelltore", "eat:gjelltore", ["qofte"]),
+  shop4("kosmos", "shop-skopje-1", "eat:oldtown", ["kebapi", "tavche"]),
+  shop4("panpan", "shop-skopje-2", "eat:oldtown:2", ["bakery"]),
+  shop4("doner", "eat-doner", "eat:doner", ["doner"]),
+  shop4("chorba", "eat-chorba", "eat:chorba", ["leca-chorba"]),
+  shop4("cafe", "cafe-block", "eat:newtown", ["sarmale"]),
+  shop4("banitsa", "eat-banitsa", "eat:banitsa", ["banitsa"]),
+  shop4("mekitsa", "eat-mekitsa", "eat:mekitsa", ["mekitsa"]),
+  shop4("papanasi", "eat-papanasi", "eat:papanasi", ["papanasi"]),
+  shop4("musaka", "eat-musaka", "eat:musaka", ["musaka"]),
+];
+/** 屋台の置き場（出ているあいだだけ、点も絵も在る） */
+export type Cart4 = { id: string; at: string; spot: string; street: string; back: boolean; foot: XY; stand: XY };
+export const CARTS4: readonly Cart4[] = EAT_CARTS.map((c) => ({
+  id: c.id,
+  at: `cart:${c.id}`,
+  spot: `eat:cart:${c.id}`,
+  street: c.street,
+  back: !!c.back,
+  foot: [c.at[0], c.at[1]],
+  stand: [c.at[0], c.at[1] + EAT_STAND],
+}));
 
 /**
  * 遊び場の鍵から飲食店街を引く（店が2軒の通りは、どちらの扉でも同じ通り）
@@ -290,14 +348,18 @@ const GATHER_NEAR: XY = GATHER4.pick.reduce((a, p) => (Math.hypot(p[0] - LANDING
 /**
  * **施設の主の立ち位置**（表2-1。フレッドはレシピ屋・ネクストレベルニキは宿）。主は施設の前の、遊ぶ人が立つ所（`at`）を
  * ふさがない所に立てる（主の当たりは半径 10。#1810 2026-12-13）。フレッドはレシピ屋の戸口の左の脇、
- * ネクストレベルニキは宿の戸口（中庭の口。宿に着いた所）のすぐ右前、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れない）
+ * ネクストレベルニキは中庭の口（宿に着いた所）の右手の歩道、シェフおじは中庭のまん中（前の列の2台のあいだの奥。コンロの絵に隠れず、奥の2台の立つ点のちょうどあいだ）
  * - ネクストレベルニキ: 前は口の右 70 に立ち、宿に着いても話せる近さ（`ARRIVE` 64）の外で、決めるボタンは「宿の台所で料理する」が
- *   先に出ていた（受入の巡回 2026-12-15）。宿に着いた所から話せる近さの内に立てる（着けば「ネクストレベルニキと話す」が出る）
+ *   先に出ていた（受入の巡回 2026-12-15）。宿に着いた所から話せる近さの内に立てる（着けば「ネクストレベルニキと話す」が出る）。
+ *   次は口の右 40・奥 18 に立ち、2台目のコンロで料理する主人公の真ん前に、始めから終わりまで重なっていた（審査 2026-12-24）。
+ *   どの台の立つ点・鍋にも重ならない所に立てる（`site/selftest/story_reach_selftest.mjs` の足 cook が6台で数える）
  */
 const FRED_AT: XY = [I.recipe.stand[0] - 78, I.recipe.stand[1] - 4];
-const NEXTLEVEL_AT: XY = [INN.stand[0] + 40, INN.stand[1] - 18];
+const NEXTLEVEL_AT: XY = [INN.stand[0] + 60, INN.stand[1] + 11];
 const KITCHEN_AT: XY = [COURTYARD.x, COURTYARD.y + 35];
-const CHEF_AT: XY = [COURTYARD.x, COURTYARD.y - 20];
+const CHEF_AT: XY = [COURTYARD.x + 10, COURTYARD.y - 20];
+/** 宿の人（シェフおじ）の立つ所。料理の遊びが、材料を渡す手元に使う（`world/cook/spots.ts`） */
+export const CHEF_AT4: XY = CHEF_AT;
 /**
  * 乗り場の主（案内鳥とタカシおじさん）。
  * - 案内鳥は、島に降り立つ所（`LANDING_AT`。広場の南の口の西の歩道）の南 61。歩道の帯（車道の外。`layout.ts` の `onCarriage`）で、

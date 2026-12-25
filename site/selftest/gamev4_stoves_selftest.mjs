@@ -1,5 +1,5 @@
 /**
- * **宿の台所のコンロが、画面を離れても・電波が切れても、焦がさずに待つか。**（V-C03-11・V-X08-4）
+ * **中庭のコンロが、離れても・電波が切れても・遠くに居ても、焦がさずに待つか。**（V-C03-11・V-X08-4・VU-104）
  *
  *     node site/selftest/gamev4_stoves_selftest.mjs
  *     BREAK=nofreeze node site/selftest/gamev4_stoves_selftest.mjs   # 対照を1本だけ（終了コード 1）
@@ -24,6 +24,10 @@
  *  7. early  合図を出したのが早すぎたと返っても、断りを出さずに開き直す（人は何も押していない）
  *  8. later  島の手入れ中・混んでいる・ログインが切れた、で断られても、押した1回を捨てない（2026-12-23 の点検: 届かなかった
  *            ときだけ控えていて、503・401・429 では時間どおりに押した鍋がこげた）。言うのは最初の1回だけ
+ *  9. talk   ページは見えたまま、会話・帳面が前に来たとき（`away`）も、60秒のあいだ時計が止まり、戻ったら続きから
+ * 10. far    合図までに歩いて着けない所に居るあいだ（`may` が false）、60秒たっても合図を出さず・焦がさず、着ける所に戻ってから
+ *            0.6秒おいて合図が出る
+ * 11. quick  押した瞬間（口の答えの前）に「押せた」を知らせ、断られたら取り消す
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -44,7 +48,7 @@ try {
 } catch {
   stop("typescript が無い（cd site && npm ci）");
 }
-const SRC = readFileSync(join(SITE, "components", "game", "v4", "screens", "place", "useStoves4.ts"), "utf8");
+const SRC = readFileSync(join(SITE, "components", "game", "v4", "world", "cook", "useStoves4.ts"), "utf8");
 
 const AT = 20_000;
 const GRACE = 3_000;
@@ -103,7 +107,7 @@ function world(src) {
 
   /* 口の写し（サーバーの1品） */
   const play = { steps: [], shownAt: null, called: false, anchor: { clock: 0, at: now } };
-  const net = { up: true, delay: 0, dropShow: false, early: 0, chimes: 0, why: "down" };
+  const net = { up: true, delay: 0, dropShow: false, early: 0, chimes: 0, why: "down", miss: false };
   const log = [];
   const clock = (hold) => {
     if (play.shownAt !== null) return AT + (now - play.shownAt);
@@ -133,7 +137,7 @@ function world(src) {
       return { ok: true, got: {} };
     }
     if (b.type === "cook.step") {
-      const judge = b.t !== null && b.t >= AT && b.t <= AT + GRACE ? "hit" : "miss";
+      const judge = !net.miss && b.t !== null && b.t >= AT && b.t <= AT + GRACE ? "hit" : "miss";
       /* 引っ込めた合図は、いちど出ていて、出ているあいだに押した1回だけを通す。押さずに過ぎたは、見ている画面の分だけ */
       if (b.t !== null && play.shownAt === null && !(play.called && judge === "hit")) return { ok: false, why: "bad-request" };
       if (b.t === null && (play.shownAt === null || now - play.shownAt < GRACE - 1_000)) return { ok: true, got: { cook: { step: { i: 0, judge: "wait" }, already: true, play: pub() } } };
@@ -168,13 +172,15 @@ function world(src) {
   let out;
   let c = { stoves: 1, recipes: [], shelf: [], row: [{ stove: 1, play: pub() }] };
   const refuse = (w) => said.push(w);
-  const cooked = () => {};
+  const marks = [];
+  const step = (no, g) => marks.push({ g, now, sent: log.length });
+  const o = { away: false, may: () => true };
   const render = () => {
     for (let g = 0; dirty && g < 50; g++) {
       dirty = false;
       cur = 0;
       effects = [];
-      out = mod.exports.useStoves4(c, act, refuse, cooked);
+      out = mod.exports.useStoves4(c, act, refuse, step, { ...o });
       effects.forEach((f) => f());
     }
   };
@@ -183,7 +189,15 @@ function world(src) {
     render();
   };
   return {
-    net, log, said, play,
+    net, log, said, play, marks,
+    /** 会話・帳面が前に来た・閉じた */
+    async away(on) {
+      o.away = on;
+      dirty = true;
+      await settle();
+    },
+    /** 着ける所に居るか */
+    may: (f) => ((o.may = f), (dirty = true), settle()),
     face: () => out.faces[0],
     /** もう1台の端末で台所を開く（同じ口に、続きから） */
     other: () => serve({ type: "cook.start", stove: 1 }),
@@ -383,6 +397,57 @@ const LEGS = {
     await w.run(DUR);
     need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
   },
+  async talk(src) {
+    const w = world(src);
+    await w.boot();
+    await w.run(5_000);
+    await w.away(true);
+    const n = w.log.length;
+    await w.run(60_000);
+    need(!w.face().live && w.log.length === n, `会話のあいだに ${w.log.slice(n).map((x) => x.type).join("・") || "合図"} が出た`);
+    await w.away(false);
+    need(w.log[n]?.type === "cook.start", `戻って最初に送ったのが ${w.log[n]?.type}`);
+    await pressLive(w);
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async far(src) {
+    const w = world(src);
+    const asked = [];
+    await w.boot();
+    await w.may((no, sec) => (asked.push(sec), false));
+    await w.run(AT + 60_000);
+    need(!w.face().live && !w.log.some((x) => x.type !== "cook.start"), `着けない所に居るのに、${w.log.map((x) => x.type).join("・")} を送った`);
+    need(w.face().kind === "cook", `着けない所に居るあいだに ${w.face().kind}`);
+    need(asked.every((x) => x === GRACE / 1000), `猶予でない秒で聞いた（${asked[0]}）`);
+    await w.may(() => true);
+    let ms = 0;
+    for (; ms < 3_000 && !w.face().live; ms += 50) await w.run(50);
+    need(w.face().live && ms >= 550 && ms <= 750, `戻ってから合図までが ${ms}ms`);
+    await w.tap();
+    await w.run(DUR);
+    need(w.face().kind === "ready", `できあがらない（${w.face().kind}）`);
+  },
+  async quick(src) {
+    const w = world(src);
+    await w.boot();
+    for (let t = 0; t < 30_000 && !w.face().live; t += 100) await w.run(100);
+    w.net.delay = 2_000;
+    const n = w.log.length;
+    await w.tap();
+    need(w.marks.length === 1 && w.marks[0].g === "hit" && w.log.length === n, `押した瞬間に知らせない（${JSON.stringify(w.marks)}）`);
+    need(!w.face().live, "押したあとも、合図が出たまま");
+    await w.run(3_000);
+    need(w.marks.length === 1, `押せたのに、もう1つ知らせた（${w.marks.map((x) => x.g).join("・")}）`);
+    /* サーバーが逃した扱いにしたら、押せたを取り消して、焦げたを知らせる */
+    const v = world(src);
+    await v.boot();
+    for (let t = 0; t < 30_000 && !v.face().live; t += 100) await v.run(100);
+    v.play.steps = [];
+    v.net.miss = true;
+    await v.tap();
+    need(v.marks.map((x) => x.g).join() === "hit,undo,miss", `断られたあとの知らせが ${v.marks.map((x) => x.g).join("・")}`);
+  },
 };
 
 const swap = (a, b) => {
@@ -405,6 +470,12 @@ const BREAKS = {
     swap("        /* 早すぎた・もう引っ込んでいた。", "        refuseRef.current(r.why);\n        /* 早すぎた・もう引っ込んでいた。")],
   noreshow: ["出していないと返った「押した」を、そのまま断りにする", ["noshow"], () =>
     swap('r.why === "bad-request" && t !== null', "false")],
+  notalk: ["会話・帳面のあいだも、時計を動かす", ["talk"], () => swap("outRef.current = o.away;", "")],
+  nogate: ["着けない所に居ても、合図を出す", ["far"], () => swap("!mayRef.current(no, p.grace / 1000)", "false")],
+  noeve: ["戻った瞬間に合図を出す（構える間が無い）", ["far"], () => swap("export const EVE_MS = 600;", "export const EVE_MS = 0;")],
+  slowhit: ["口の答えが来てから、押せたを知らせる", ["quick"], () =>
+    swap('    stepRef.current(no, "hit");\n', "").replace("      const got = ", '      if (t !== null) stepRef.current(no, "hit");\n      const got = ')],
+  noundo: ["断られても、押せたのままにする", ["quick"], () => swap('if (t !== null) stepRef.current(no, "undo");\n        /*', "/*")],
 };
 
 async function run(src) {

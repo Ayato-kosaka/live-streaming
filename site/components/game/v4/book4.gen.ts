@@ -147,12 +147,12 @@ export const BOOK4: Book4 = {
     [0.03,0.35,0.25,0.205,0.165],
   ],
   tiers: [
-    {"level":1,"signals":1,"sec":60},
-    {"level":2,"signals":1,"sec":60},
-    {"level":3,"signals":1,"sec":60},
-    {"level":4,"signals":1,"sec":60},
-    {"level":5,"signals":1,"sec":60},
-    {"level":6,"signals":1,"sec":60},
+    {"level":1,"signals":1,"sec":30},
+    {"level":2,"signals":1,"sec":30},
+    {"level":3,"signals":1,"sec":35},
+    {"level":4,"signals":1,"sec":35},
+    {"level":5,"signals":1,"sec":40},
+    {"level":6,"signals":1,"sec":45},
   ],
   grace: [3,3.6,3.713,3.825,3.938,4.05,4.163,4.275,4.387,4.5],
   meals: [
@@ -272,7 +272,7 @@ export const BOOK4: Book4 = {
   trickNeed: [12,11,10,9,8,7,6,6,6,6],
   staminaMax: [100,105,110,115,120,125,130,135,140,145,150,150,150,150,150,150,150,150,150,150],
   rest: {"point":9.375,"full":937.5},
-  calm: true,
+  calm: false,
   features: [
     {"stage":"travel","id":"gather"},
     {"stage":"cook","id":"book"},

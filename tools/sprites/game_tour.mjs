@@ -65,6 +65,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
+import { coveredIn, PRESS_PLACES, PRESS_SIZES, TOUCH_SIZES } from "./game_covered.mjs";
 import { runDoubleTaps, runMashes } from "./game_dbltap.mjs";
 import { flipTable, runFlips } from "./game_flip.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
@@ -435,6 +436,108 @@ export const STATES = [
     },
   },
   /*
+   * **中庭のコンロで料理する人**（VU-104。`world_film.mjs` の `PLAY=cook`）。`life` の書類に材料を足し、コンロを開けておく。
+   * `cook` コンロ4台・腕前は中ほど／`cook1` コンロ1台で、まだ覚えているあいだの人（焦げた材料を宿の人が渡し直す）／`cook6` 6台／
+   * `cook-short` 材料が1品分も無い人／`cook-mix` 4台が、できた・煮えて6秒でできる・焦げた・3.5秒で合図、の人／`cook6-mix` 6台が
+   * ばらばらの段の人
+   */
+  ...[
+    ["cook", "コンロ4台で料理する人", { tiers: 2, made: 60 }],
+    ["cook1", "コンロ1台で、料理を覚えているあいだの人", { tiers: 0, made: 1 }],
+    ["cook6", "コンロ6台で料理する人", { tiers: 3, made: 60 }],
+    ["cook-short", "材料の足りない人", { tiers: 0, made: 60, foods: 0 }],
+    ["cook-mix", "4台が別々の段の人", { tiers: 2, made: 60, row: ["done", "after:6", "burnt", "cue:3.5"] }],
+    ["cook6-mix", "6台が別々の段の人", { tiers: 3, made: 60, row: ["cue:1", "cue:3.5", "burnt", "done", "after:20", null] }],
+  ].map(([id, label, o]) => ({
+    id,
+    label,
+    from: "existing",
+    named: true,
+    async patch(doc, now) {
+      const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/cook.ts")).href);
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const life = await FIG_STATES.find((s) => s.id === "life").patch(doc, now);
+      const own = o.made > 9 ? life.recipes : life.recipes.slice(0, 3);
+      const foods = Object.fromEntries(own.flatMap((id2) => Object.keys(C.recipe4(id2).uses).map((f) => [`m:${f}`, o.foods ?? 40])));
+      const intro = o.made > 9 ? { ...life.intro, done: { ...life.intro?.done, "n:cook:10": now - 86_400_000 } } : { ...life.intro, n: { ...life.intro?.n, cook: o.made }, seen: { ...life.intro?.seen, cook: o.made } };
+      const pots = { play: { ...life.play, cook: {} } };
+      (o.row ?? []).forEach((x, i) => {
+        if (!x) return;
+        const [what, sec = 0] = x.split(":");
+        const rec = C.recipe4(own[i % own.length]);
+        const plan = C.makePlan(rec, 4, null);
+        const cue = plan.at[0];
+        const ago = what === "done" ? plan.durMs + 5_000 : what === "after" ? plan.durMs - sec * 1000 : what === "burnt" ? cue + 9_000 : cue - sec * 1000;
+        const steps = what === "cue" ? [] : [{ i: 0, input: { t: what === "burnt" ? null : cue }, judge: what === "burnt" ? "miss" : "hit", at: now - ago + cue + (what === "burnt" ? plan.grace : 0) }];
+        pots.play.cook[String(i + 1)] = { id: `tour-pot-${i}`, startedAt: now - ago, seed: 7 + i, plan, steps, shownAt: null, paid: { items: {} } };
+      });
+      /* 覚えているあいだの人は、まだ何も作り終えていない（1品目に「はじめて」が付く） */
+      const dex = o.made > 9 ? life.dex : Object.fromEntries(Object.entries(life.dex ?? {}).filter(([k]) => !own.some((x) => k === `d:${x}`)));
+      return { ...life, dex, play: pots.play, recipes: own, bag: Object.fromEntries(Object.entries({ ...life.bag, ...foods }).filter(([, n]) => n > 0)), cooked: Object.fromEntries(own.slice(0, 2).map((x) => [x, Math.max(1, Math.floor(o.made / 2))])), intro,
+        /* 案内鳥が「おなかがすいたみたい」と話しかけて、台の前をふさがない */
+        petState: Object.fromEntries(Object.entries(life.petState ?? {}).map(([k, v]) => [k, { ...v, full: 100, fullAt: now }])) };
+    },
+    async seed(db, now) {
+      const C = await import(pathToFileURL(fromRoot("functions/src/game/v4/chapter.ts")).href);
+      await db.doc(`gameIsland/${C.CHAPTER4}`).set({ open: Object.fromEntries(Array.from({ length: o.tiers }, (_, i) => [`stove-${i + 2}`, now - 86_400_000])) });
+    },
+  })),
+  /*
+   * **塔からの眺めで撮る人**（VU-105。`world_film.mjs` の `PLAY=photo`）。`rich` の書類に、布を外して物語を終えた名所と
+   * 残りの撮影の機会を置く。`photo` 名所8つ・機会5つ／`photo-two` 名所2つ／`photo-one` 機会1つ／`photo-dark` 機会0（1つが
+   * もうすぐ戻る）／`photo-mid` 1枚撮った所で閉じた人／`photo-old` 影を選べる前の画面で始めた1回の途中／
+   * `photo-rare` いちばん手前に珍しい名所の影／`photo-none` 建った名所が1つも無い
+   */
+  ...[
+    ["photo", "塔からの眺めで撮る人", {}],
+    ["photo-two", "建った名所が2つだけの島で撮る人", { lms: 2, lv: 1 }],
+    ["photo-one", "撮影の機会が残り1つの人", { used: 4 }],
+    ["photo-dark", "撮影の機会を使い切った人", { used: 5 }],
+    ["photo-mid", "1枚撮った所で閉じた人", { play: "mid" }],
+    ["photo-rare", "手前に、珍しい名所の影が来ている人", { rare: true }],
+    ["photo-none", "名所がまだ1つも建っていない島で登った人", { lms: 0, lv: 1 }],
+    ["photo-old", "影を選べる前の画面で始めた1回の途中の人", { play: "old" }],
+  ].map(([id, label, o]) => ({
+    id,
+    label,
+    from: "existing",
+    named: true,
+    async patch(doc, now) {
+      const load = (f) => import(pathToFileURL(fromRoot(f)).href);
+      const [{ STATES: FIG_STATES }, P, C] = await Promise.all([import("./play_figs.mjs"), load("functions/src/game/v4/photo.ts"), load("functions/src/game/v4/chapter.ts")]);
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const isl = C.CHAPTER4;
+      const lms = P.landmarks4().slice(0, o.lms ?? 8);
+      const marks = Object.fromEntries(lms.map((m) => [`landmark:${m.plot.id}`, now - 3_600_000]));
+      const SHOT_MS = 360_000;
+      const local = rich.local?.[isl] ?? { points: {}, seats: {}, shots: {} };
+      /* 使った機会。いちばん先に戻る1つは、撮り始めて 40 秒ほどで灯る */
+      const shots = Object.fromEntries(Array.from({ length: o.used ?? 0 }, (_, i) => [String(i), now - SHOT_MS + 40_000 + i * 70_000]));
+      const d = {
+        ...rich,
+        xp: { ...rich.xp, photo: (o.lv ?? 4) > 1 ? 2_000 : 0 },
+        stamina: { v: 100, at: now },
+        story: { ...rich.story, done: { ...rich.story?.done, ...marks } },
+        local: { ...rich.local, [isl]: { ...local, shots } },
+      };
+      if (o.rare) d.local[isl].shade = { 4: { lm: lms.find((m) => m.rarity === "rare").plot.id, n: 1 } };
+      if (o.play) {
+        const w = { island: isl, landmarks: lms.length, built: lms.map((m) => m.plot.id) };
+        const r = P.startPhoto(d, w, now - 60_000, 7, "tour-photo", "tour", 1);
+        if (!("play" in r)) throw new Error(`撮っている途中の書類を作れない（${r.why}）`);
+        const q = d.play.photo;
+        q.steps = [{ i: 0, input: { t: 1500 }, judge: o.play === "mid" ? "2" : "miss" }];
+        if (o.play === "old") delete q.plan.shade;
+      }
+      return d;
+    },
+    async seed(db, now) {
+      const load = (f) => import(pathToFileURL(fromRoot(f)).href);
+      const [P, C] = await Promise.all([load("functions/src/game/v4/photo.ts"), load("functions/src/game/v4/chapter.ts")]);
+      await db.doc(`gameIsland/${C.CHAPTER4}`).set({ open: Object.fromEntries(P.landmarks4().slice(0, o.lms ?? 8).map((m) => [m.plot.id, now - 86_400_000])) });
+    },
+  })),
+  /*
    * **島クエストが同時に4軒進んでいる島**（K-85。本番は、島に最初の数えが入った日からいつもこの形）の、いろいろな人。デイリー・
    * 島クエスト・「いまやること」・帯・知らせを、オーナーの言う5つの状態で見る（決定の記録 0126）。`gamev4_named_selftest.mjs` も
    * 同じ状態を読む
@@ -769,6 +872,8 @@ export const SEL = {
   help: ":is(.u4-panel:not(.m4), .u4-full, .g-sheet) .hp4-q",
   /** 決めるボタン（話す・入る・拾うなど）と「自動で歩く」 */
   act: ".play-act",
+  /** 決めるボタンの中の、使うスタミナの数（`Cost4`）。何をするボタンかを読むときは外す */
+  cost: ".pl4-cost",
   auto: ".play-auto",
   /** 物語の帯（上の1行）と、島の知らせの帯 */
   band: ".st4-band p",
@@ -781,8 +886,8 @@ export const SEL = {
   storyChoice: ".st4-isle .st4-choices button:not(:disabled)",
   /** 住人との会話の板 */
   folkTalk: ".gt",
-  /** 宿の台所のコンロ（`screens/place/StoveRow4.tsx`。`aria-label` が「火にかける」「いま押す」「受け取る」「作っています」） */
-  stove: ".kc4-stove",
+  /** 中庭のコンロの泡（`world/cook/Layer.tsx`。字は `STOVE_ORDER` と「煮えています」）と、選び口の決めるボタン（「火にかける」か、足りない材料を「…を拾う」） */
+  stove: ".w4-bub[aria-label], .w4-pick .w4-go:not(:disabled)",
   /** 画面が「待っている」と示す札（物語の待ちの残り時間 `story/Steps.tsx`・施設の残り時間 `screens/place/Time4.tsx`） */
   /* 乗り場の旅の残りも同じ字の形（`.st4-left`）なので、物語の待ちは物語の板の中だけを見る。前は旅の残りを「物語の待ち」と読み、
      止まりの理由が取り違えられていた（長い回 run 51188322880。記録 #407 の追記） */
@@ -833,6 +938,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `zoomOut` | 「見わたす」で引いた近景へ |
  * | `near <遊び場>` | 近景をその遊び場（島の定義の点の id。例 `seedShed`＝ショート編集所の戸口）の前へ降ろし直す（確かめの口の `near`） |
 | `peek <所> [倍率]` | 主人公とカメラをその所へ置く（`district:<id>`・`npc:<who>`・`place:<id>`・`island:center`。倍率はいまの近景に掛ける数） |
+ * | `presses` | 6つの画面の広さで、塔・屋台の裏・台所・広場に立ち、見えているボタンが何かに覆われていないか（`game_covered.mjs`）。続けて3つの広さで、匂い・店・コンロ・塔の扉の絵のまん中を本当に押し、歩く・席に着く・選び口が開く・登るまで見る |
  * | `pickOne` | いちばん近い点に立って1回拾う（品と、進んだ名所の知らせ） |
  * | `sites` | 口が建設中と返す名所の区画を1つずつ撮る |
  * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の「物語にもどる」と「自動で歩く」で相手へ戻って話せるか |
@@ -864,6 +970,8 @@ export const SCENES = [
    */
   { id: "cover", label: "トップページの表紙（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover"]] },
   { id: "cover-chapter", label: "章の島の面（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover", "/island/balkans.html"]] },
+  /* 店の絵を押す見えない広さが、塔の前で決めるボタンを覆い、「展望の塔にのぼる」で飲食店に入っていた（2026-12-24 の審査） */
+  { id: "presses", label: "見えているボタンが、店・コンロの押せる広さに覆われていないか", named: true, states: ["cook"], do: [["presses"], ["near", "tower"], ["wait", 800], ["shot"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -933,8 +1041,8 @@ export const SCENES = [
   { id: "petshop-stand", label: "ペットの家の立つ所（公園の脇。戸口の前の東の角）", states: ["new"], do: [["near", "petshop"], ["wait", 1200], ["shot"]] },
   /* 浴場（旧市街の休む場所の建物。VU-57・決定の記録 0096）を押したときの行き先は市場の通りの南の中庭。浴場の戸口の前と、中庭の休む場所の近景を並べ、中庭から浴場が見えるかを見る */
   /* 名所写真家の撮る手順で、島に名所が建っているのに本人がまだ布を外していない（撮れる名所が0）。帯と印が展望台でなく布をかぶった
-     名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。展望台の画面は「のぞく」を押せず、布の所へ行く1行を出すか */
-  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["board", "photo"], ["wait", 1200], ["shot"]] },
+     名所を指すか（展望台の前に立って、帯と向きの矢印を撮る）。塔に登ると「撮る」が出ず、岸に布をかぶった名所が見えるか */
+  { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["near", "tower"], ["wait", 1200], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4-top[data-phase="aim"]'], ["wait", 1200], ["shot"]] },
   /* 印へ「自動で歩く」で着いたら「布を外す」が出て、押すと物語が始まる（第5話〈名所写真家〉。記録 #405）。島の開きの口が読めない人でも同じ */
   { id: "veil-walk", label: "布をかぶった名所へ歩いて、布を外す", states: ["veil", "veil-down"], do: [["peek", "place:tower"], ["wait", 1500], ["veilWalk"], ["wait", 900], ["shot"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
@@ -986,7 +1094,7 @@ export const SCENES = [
   { id: "dish-take", label: "料理を受け取る手順 → 受け取った直後の知らせ", accept: "#428", named: true, states: ["dish-take"], do: [["wait", 1500], ["endTalk"], ["click", ".st4-band"], ["waitFor", ".st4-follow"], ["click", '[data-follow^="dish:"]'], ["wait", 1000], ["shot", "01-step"], ["click", ".st4-go"], ["wait", 900], ["shot", "02-got"], ["wait", 1200], ["shot", "03-after"]] },
   { id: "dish-route", label: "行き方：飲食店街の3つ", accept: "#428", named: true, states: ["dish-new"], do: [["board", "route"], ["wait", 1200], ["sheetShots"]] },
   { id: "bought-recipe", label: "レシピ屋：買って受け取る前の品（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "recipe"], ["wait", 1200], ["sheetShots"]] },
-  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "cook"], ["wait", 1200], ["sheetShots"]] },
+  { id: "bought-kitchen", label: "宿の台所：買って受け取る前のレシピ（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["near", "kitchen"], ["wait", 1500], ["press", "料理する"], ["wait", 900], ["shot"]] },
   { id: "bought-station", label: "乗り場：買って受け取る前の行き先（準備中）", accept: "#1926", named: true, states: ["bought"], do: [["board", "travel"], ["wait", 1200], ["sheetShots"]] },
   /*
    * 追う物語の切り替えと、売店に入る手順（記録 #398。VU-66。名指ししたときだけ回す）。左上の帯を押して一覧から選び、島の画面の
@@ -1313,6 +1421,8 @@ const ONLY_SCENES = scenesFor(process.env.SCENES, EXT.SCENES ?? SCENES);
 export const SIDE = [
   { id: "flip", label: "切り替わりの全コマと、入口を続けて押す", env: { SCENES: "none", VIDEOS: "none", FLIP: "1" } },
   { id: "pc-videos", label: "PC の動画（歩く・メニュー）", env: { DEVICES: "pc", SCENES: "none", VIDEOS: "walk,menu-flow,menu-walk", FLIP: "0" } },
+  /* 画面の広さを替えて何度も開き直し、店とコンロを本当に押すので、1場面で2分を超える */
+  { id: "presses", label: "ボタンが覆われていないか・店とコンロを本当に押す", env: { SCENES: "presses", STATES: "cook", VIDEOS: "none", FLIP: "0" } },
 ];
 /** 名指しの無い巡回で、通しのプレイの仕事に回した動画か */
 export const sideVideo = (dev, v) => SIDE.some((x) => x.env.DEVICES === dev.id && x.env.VIDEOS.split(",").includes(v.id));
@@ -1333,6 +1443,7 @@ const DEBUG = process.env.DEBUG === "1";
 /**
  * 自己テストの対照（`game_playthrough_selftest.mjs`）。`BREAK=tired`: スタミナで断られた店・塔で休みに行く手を外す。
  * `BREAK=leadtalk`: 帯が指す物語の続きの会話（帯と同じ「（名前）と話す」）を押さない。
+ * `BREAK=floor`: 場面 `presses` で、島の絵を押す所の層を細い帯に縮める（手で回す。押しても何も起きないと言えば通り）。
  * `BREAK=reach`: 島民レベルが足りず進めない導入クエストの手順（`intro.step.reachable` が false）も、いまの手順に数える
  */
 const BREAK = process.env.BREAK || "";
@@ -1439,7 +1550,8 @@ export async function makeServer(G, state) {
    */
   const saved = SAVE_FROM ? JSON.parse(readFileSync(fromRoot(SAVE_FROM), "utf8")) : null;
   let skew = saved ? Math.max(0, saved.now - Date.now()) : 0;
-  const clock = () => Date.now() + skew;
+  let follow = null;
+  const clock = () => (follow ? follow() : Date.now()) + skew;
   await db.doc(G.sv.SWITCH_PATH).set({ mode: "v4", cutoverAt: 0, marketStopAt: null });
   if (state.id === "existing" || state.from === "existing") {
     const now = clock();
@@ -1477,6 +1589,10 @@ export async function makeServer(G, state) {
     last: () => last,
     /** 置き場の「いま」（進めた分を足した時刻） */
     now: clock,
+    /** 置き場の時計を、止めて進める画面の時計に合わせる（`world_film.mjs`。実の時計のままだと、撮るあいだに口だけ先へ進む） */
+    follow(fn) {
+      follow = fn;
+    },
     /** 置き場の時計を進める（ミリ秒）。進めた合計を返す */
     advance(ms) {
       skew += Math.max(0, ms);
@@ -1640,7 +1756,8 @@ async function look(page) {
           ready: q(S.play)?.dataset.ready === "1",
           band: txt(S.band),
           say: txt(S.say),
-          act: txt(S.act),
+          /* 使うスタミナの数は外して読む（「入る12」では、店の前に着いても入るボタンと分からず、通り過ぎていた） */
+          act: txt(S.act) && [...q(S.act).childNodes].filter((n) => !n.matches?.(S.cost)).map((n) => n.textContent).join("").replace(/\s+/g, " ").trim(),
           actOff: !!q(S.act)?.disabled,
           auto: vis(q(S.auto)),
           story: story
@@ -1660,12 +1777,12 @@ async function look(page) {
           wait: (() => {
             const all = (s) => [...document.querySelectorAll(s)].filter(vis);
             if (all(S.waitStory).length) return "物語の待ち（残り時間）";
-            if (all(S.stove).some((b) => /を作っています$/.test(b.getAttribute("aria-label") ?? ""))) return "コンロで調理中";
+            if (all(S.stove).some((b) => b.getAttribute("aria-label") === "煮えています")) return "コンロで調理中";
             if (all(S.waitTime).length) return "残り時間の札";
             return null;
           })(),
           /* 押せるコンロ（`aria-label`） */
-          stoves: [...document.querySelectorAll(S.stove)].filter((b) => vis(b) && !b.disabled && b.tagName === "BUTTON").map((b) => b.getAttribute("aria-label") ?? ""),
+          stoves: [...document.querySelectorAll(S.stove)].filter((b) => vis(b) && b.tagName === "BUTTON").map((b) => b.getAttribute("aria-label") ?? b.textContent.trim()),
         };
       },
       [{ ...SEL, tile: undefined }, HOOK],
@@ -1717,6 +1834,13 @@ async function reset(t) {
   for (let i = 0; i < 8; i++) {
     const s = await look(page);
     if (!s.hook || s.url !== "/index.html" && s.url !== "/") return boot(t);
+    /* 塔の上・店の席に居たまま終わった場面のあと（登ったままだと、次の場面が塔の眺めと島の混ざった形から始まる） */
+    if (await page.$('.ph4-top[data-phase="aim"], .ph4-top[data-phase="shoot"], .ge-meal')) {
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector(".ph4-top[data-phase], .ge-meal"), null, { timeout: 10_000 }).catch(() => {});
+      await sleep(600);
+      continue;
+    }
     if (s.view !== "near") {
       if (await page.$(SEL.walk)) await page.click(SEL.walk).catch(() => {});
       await page.waitForFunction((S) => document.querySelector(S)?.dataset.view === "near", SEL.frame, { timeout: 30_000 }).catch(() => {});
@@ -1961,6 +2085,38 @@ async function op(t, [name0, ...args]) {
         const scale = (t.baseS || (await look(page)).where?.s || 2) * (Number(args[1]) || 1);
         await page.evaluate(([H, x, y, k]) => window[H].peek(x, y, k), [HOOK, p[0], p[1], scale]);
         t.notes.at = `${args[0]} (${p[0]}, ${p[1]})`;
+        return;
+      }
+      case "presses": {
+        /* 立つ所 × 画面の広さ。見えているボタンが、店・匂い・コンロの見えない広さや、ほかの部品に覆われていないか */
+        const size = page.viewportSize();
+        const bad = [];
+        const shops = new Set();
+        try {
+          for (const [w, h] of PRESS_SIZES) {
+            await page.setViewportSize({ width: w, height: h });
+            await sleep(500);
+            for (const [name, [x, y], spot] of PRESS_PLACES) {
+              await page.evaluate(([H, at, px, py]) => {
+                const g = window[H];
+                g.near(at ?? "square");
+                if (!at) g.peek(px, py, g.where().s);
+              }, [HOOK, spot ?? null, x, y]);
+              await sleep(900);
+              const r = await page.evaluate(coveredIn);
+              if (r.seen.length < 4) bad.push(`${w}×${h} ${name}: 見えているボタンが ${r.seen.length} つしか無い`);
+              for (const b of r.bad) bad.push(`${w}×${h} ${name}: ${b}`);
+              for (const e of await page.$$eval(".w4-floor > button", (a) => a.map((b) => b.className))) shops.add(e);
+            }
+          }
+        } finally {
+          if (size) await page.setViewportSize(size);
+        }
+        t.notes.presses = { bad, floor: [...shops] };
+        /* 見えない広さが1つも無い島では、覆うものが無いので、見たことにならない */
+        if (!shops.has("ge-shop") || !shops.has("ck-touch")) throw new Missing(`店か台の押せる広さが、1度も画に入らない（${[...shops].join("・") || "無し"}）`);
+        t.notes.presses.touch = await touchReal(t);
+        if (bad.length) throw new Error(`覆われているボタンが ${bad.length} つ: ${bad.slice(0, 4).join(" / ")}`);
         return;
       }
       case "pickOne": {
@@ -2704,11 +2860,11 @@ async function watchShots(t, now, s) {
     w.got.band = { sec: sec(), band: s.band, auto: s.auto };
   }
   const st = s.stoves ?? [];
-  const cooking = st.find((l) => /を作っています$/.test(l));
-  const live = st.some((l) => /いま押す$/.test(l));
+  const cooking = st.find((l) => l === "煮えています");
+  const live = st.some((l) => l === "火を見る");
   if (cooking && !w.cook.start) {
     w.cook.start = Date.now();
-    w.cook.dish = cooking.replace(/を作っています$/, "");
+    w.cook.dish = (t.server.last()?.cook?.row ?? []).find((x) => x.play)?.play.recipe ?? null;
   }
   if (cooking && !w.got.cooking && Date.now() - w.cook.start > 1200) {
     await shot(t, "cooking");
@@ -2883,6 +3039,18 @@ export function freshLine(seen, step, say) {
 }
 
 /**
+ * 帯が無いのは、知らせの1行（「料理ができました」など、数秒で消えるもの）が同じ場所に出ているからか。字だけのプレイは、そのあいだを
+ * 「押すものを選べない」に数えない（知らせが引っ込めば帯が戻る）。
+ *
+ * 知らせの長さは画面の時計で決まるが、仮の時計（`page.clock`）で本物の島を動かすと、画面の時計は実の時計の 0.35〜0.5 倍でしか
+ * 進まない（2026-12-25 に測った。実 460 秒で画面 157 秒）。9秒の知らせが実の時計で 20〜26 秒居座り、30回（約26秒）の上限に届いて、
+ * 遊ぶ人なら何も困らない所で赤になった。知らせが引っ込まない不具合は、進まないままの時計（`stallOf`）が止まりにする。
+ * @param {{band?: object | null, say?: string | null}} s 画面から読んだ字
+ * @return {boolean}
+ */
+export const bandCovered = (s) => !s.band && !!s.say;
+
+/**
  * **止まったか**（純粋な式）。画面が「待っている」と示していた時間は止まりの時計に入れない（`idleMs` は待ちを除いた秒）。
  * ただし1つの手順で待ちが `waitMaxSec` を超えたら止まりに数える。
  * @param {{ idleMs: number, waitMs: number, stallSec: number, waitMaxSec: number }} c 時計
@@ -2920,7 +3088,138 @@ export function judgePlay(row) {
 }
 
 /** コンロの押す順（合図に応える → できた品を受け取る → こげた鍋を片づける → 空いたコンロで火にかける） */
-const STOVE_ORDER = [/いま押す$/, /を受け取る$/, /片づける$/, /火にかける$/];
+const STOVE_ORDER = [/^火にかける$/, /^.+を(拾う|揺する|掘る)$/, /^火を見る$/, /^料理を受け取る$/, /片づける$/, /^料理する$/];
+/**
+ * 島の絵（匂いの帯・店・コンロ・塔の扉）のまん中を、指と同じに押して、起きることまで見る。着せ替えを1度開いて、その css も読んだ島で見る
+ * （層の名前が着せ替えの css と重なって、どれを押しても何も起きなかった。2026-12-24）
+ * @param {object} t 巡回の1場面
+ * @return {Promise<string[]>} 見たこと（広さ × 絵）
+ */
+async function touchReal(t) {
+  const { page } = t;
+  const size = page.viewportSize();
+  const said = [];
+  const bad = [];
+  const near = (id) => page.evaluate(([H, at]) => window[H].near(at), [HOOK, id]);
+  const where = () => page.evaluate((H) => window[H].where(), HOOK);
+  /* 画面に出ているいちばん手前のものが、その絵を押す所そのものである点（まん中。上の道具の裏なら、すぐ下へずらす） */
+  const mid = (sel) =>
+    page.evaluate((q) => {
+      for (const b of document.querySelectorAll(q)) {
+        const r = b.getBoundingClientRect();
+        for (const k of [0.5, 0.65, 0.8]) {
+          const [x, y] = [r.left + r.width / 2, r.top + r.height * k];
+          if (r.width > 30 && r.height > 30 && document.elementFromPoint(x, y) === b) return [x, y];
+        }
+      }
+      return null;
+    }, sel);
+  const until = async (f, ms) => {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(150)) if (await f()) return true;
+    return false;
+  };
+  const has = (sel) => async () => !!(await page.$(sel));
+  await page.evaluate((H) => window[H].open("wear"), HOOK);
+  if (!(await until(() => page.evaluate(() => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => /\.wd-/.test(r.cssText)); } catch { return false; } })), 15_000))) throw new Missing("着せ替えの css が読まれない");
+  await page.keyboard.press("Escape");
+  await sleep(900);
+  /* 対照 `BREAK=floor`: 押す所の層を、着せ替えの影と同じ帯に縮める（起きたことの形） */
+  if (BREAK === "floor") await page.addStyleTag({ content: ".gi-frame > .w4-floor { inset: auto 22% 6px 22%; height: 16px; }" });
+  /**
+   * 絵を1つ押す
+   * @param {string} name 呼び名
+   * @param {string} sel 押す所
+   * @param {() => Promise<boolean>} done 起きること
+   * @param {number} ms 待つ長さ
+   */
+  const one = async (name, sel, done, ms) => {
+    let p = null;
+    await until(async () => !!(p = await mid(sel)), 6000);
+    if (!p) return void bad.push(`${name}: 押せる所が画に無い`);
+    await page.mouse.click(p[0], p[1]);
+    if (await until(done, ms)) said.push(name);
+    else bad.push(`${name}: (${p.map(Math.round).join(",")}) を押しても何も起きない`);
+  };
+  /* 開いている店（店の絵が押せる所） */
+  const open = [];
+  for (const s of await page.evaluate((H) => window[H].spots().filter((x) => x.id.startsWith("eat:")), HOOK)) {
+    await near(s.id);
+    if (await until(has(".ge-shop"), 700)) open.push(s.id);
+  }
+  try {
+    for (const [w, h] of TOUCH_SIZES) {
+      const at = `${w}×${h}`;
+      await page.setViewportSize({ width: w, height: h });
+      await sleep(400);
+      if (!open.length) throw new Missing(`${at} で、開いている店が無い`);
+      /* 匂い: 店の前から歩いて離れ、帯が流れてきたら止まって押すと、歩き出す（`peek` は画を止めるので、歩けない） */
+      let smell = false;
+      for (const [id, key] of open.flatMap((x) => [[x, "ArrowLeft"], [x, "ArrowRight"]])) {
+        await near(id);
+        await page.keyboard.down(key);
+        smell = await until(async () => !!(await mid(".ge-smell")), 3500);
+        await page.keyboard.up(key);
+        await sleep(500);
+        if (!(smell = smell && !!(await mid(".ge-smell")))) continue;
+        /* 匂いを流す店は2軒ずつ替わる（`store.ts` の `scentful4`）。次の広さでは、いま流れていた店から見る */
+        open.sort((a, b) => Number(b === id) - Number(a === id));
+        break;
+      }
+      if (!smell) bad.push(`${at} 匂い: 帯を押す所が出ない`);
+      else {
+        const from = await where();
+        await one(`${at} 匂い`, ".ge-smell", async () => { const n = await where(); return Math.hypot(n.x - from.x, n.y - from.y) > 40; }, 6000);
+      }
+      /* 匂いのほうへ歩き終えるのを待つ（歩いている途中で店の前へ降ろすと、匂いの店のほうへ歩いて離れる） */
+      let was = await where();
+      await until(async () => { await sleep(350); const n = await where(); const still = Math.hypot(n.x - was.x, n.y - was.y) < 1; was = n; return still; }, 20_000);
+      /* 店の絵: 押すと席に着く */
+      await near(open[0]);
+      await sleep(900);
+      await one(`${at} 店`, ".ge-shop", has(".ge-meal"), 12_000);
+      if (await page.$(".ge-meal")) {
+        await until(has(".ge-stand"), 6000);
+        await page.click(".ge-stand").catch(() => {});
+        await until(async () => !(await page.$(".ge-meal")), 10_000);
+      }
+      /* コンロの絵: 押すと選び口が開く */
+      await near("kitchen");
+      await sleep(900);
+      await one(`${at} コンロ`, ".ck-touch", has(".w4-pick"), 8000);
+      await page.keyboard.press("Escape");
+      await until(async () => !(await page.$(".w4-pick")), 5000);
+      /* 塔の扉の絵: 押すと登る */
+      await near("tower");
+      await sleep(900);
+      await one(`${at} 塔の扉`, ".ph4-door", has(".ph4-top[data-phase]"), 15_000);
+      await until(has(".ph4-down"), 10_000);
+      await page.click(".ph4-down").catch(() => {});
+      await until(async () => !(await page.$(".ph4-top[data-phase]")), 10_000);
+    }
+  } finally {
+    if (size) await page.setViewportSize(size);
+  }
+  if (bad.length) throw new Error(`島の絵を押しても、起きるはずのことが起きない: ${bad.join(" / ")}`);
+  return said;
+}
+
+/**
+ * **コンロの前の1手**（島の上の泡・選び口）。火を見る・受け取る・片づけるは、出ていればいつでも押す。空いた台の「料理する」は、
+ * 料理を求められているとき（`ask`）だけ押し、選び口が開いたら、はじめに選んである料理のまま「火にかける」を押す
+ * @param {object} t 撮る回の持ち物
+ * @param {string[] | undefined} stoves いま見えている字（`look` の `stoves`）
+ * @param {boolean} ask 料理を求められているか
+ * @return {Promise<string | null>} 押した字（押すものが無ければ null）
+ */
+async function cookMove(t, stoves, ask) {
+  const lab = STOVE_ORDER.map((re, i) => (i === STOVE_ORDER.length - 1 && !ask ? null : stoves?.find((l) => re.test(l)))).find(Boolean);
+  if (!lab) return null;
+  /* 合図のあいだは、右下の「火を見る」がいつでも押せる（台が画面の外でも） */
+  const at = lab === "火を見る" ? ".ck-see" : STOVE_ORDER.slice(0, 2).some((re) => re.test(lab)) ? ".w4-pick .w4-go" : `.w4-bub[aria-label="${lab}"]:visible >> nth=0`;
+  await t.page.click(at, { timeout: 3000, force: true }).catch(() => {});
+  await sleep(lab === "火を見る" ? 150 : 700);
+  return lab;
+}
 
 /**
  * **美食家の問いで選ぶ項目**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。画面に出ている字だけで選ぶ:
@@ -2941,29 +3240,33 @@ export function quizPicks(opts, hint) {
 /**
  * **施設の画面の中で、通しのプレイが次に押すもの**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。
  * 板の金のボタンを2回まで押す決まりの外で、遊ぶ人と同じ手で進める画面だけを受け持つ（ほかは null を返し、いままでの押しかた）。
- * - **料理通りの店の問い**（`screens/place/Eatery4.tsx`。正しいものを全部選んで「こたえる」が3問）: ヒントを開いて読み
- *   （料理通りの店のヒントは点を引かない）、`quizPicks` で選んだ組に合わせて項目を押し、そろったら「こたえる」。答え合わせと
- *   「ぜんぶの問題に答えたよ」は下のボタン（「つぎの問題」「けっかを見る」）。食べ終えたカードが出たら板を閉じる
+ * - **料理通りの店の問い**（島の中の席 `world/gourmet/Meal.tsx`。正しいものを全部選んで「これ！」が3問）: ヒントを開いて読み
+ *   （料理通りの店のヒントは点を引かない）、`quizPicks` で選んだ組に合わせて項目を押し、そろったら「これ！」。答え合わせは
+ *   「つぎへ」「写真を撮る」、そのあと丸いボタンで料理を撮る（`snap`）。料理の名前と星が出たら、画面を押して店を出る（`leave`）
  *   （物語の「選んだ趣味を1回やる」と、デイリーの「店で食べる」は食べ終えた時点で進む。全部まちがえても星1の素材で終える。V-C05-4）。
  *   **口の答え（正しい項目）は覗かない**: 正しい項目は答えて判定したあとにだけ口が返す（V-C05-11）。読むのは画面の字だけ
- * - **塔の撮影**（`screens/place/Tower4.tsx`。手ぶれする枠をシャッターで撮るのが3回）: シャッターが押せるときに押す。
- *   撮った直後の押せないあいだは待つ（金のボタンが無いので、いままでの押しかたでは板を閉じていた）。撮れた写真のカードが出たら
- *   板を閉じる（「選ばなかった趣味を1回やる」は撮り終えた時点で進む）
- * - **スタミナが足りないと断られている店・塔**（席を選ぶ段・のぞく前に「スタミナが（数）足りません」の1行が出て、入る・撮るのボタンが無い。
+ * - **塔からの眺め**（`world/photo/`。影を選んで投げ、枠が重なるときに3回撮る）: 「撮る」が出ていれば押す（はじめから近い影に
+ *   輪が付いている）。出ていないあいだ（登る・ゆらぎ・霧が割れる）は待つ。1回撮り終えて影の前に戻ったら降りる（「選ばなかった
+ *   趣味を1回やる」は撮り終えた時点で進む）
+ * - **スタミナが足りないと断られている店・塔**（店の扉の前・塔の上で、入る・撮るを押すと「スタミナが（数）足りません」の1行が下に出る。
  *   V-D03-5）: 板を閉じ、そばの休む場所で休んでから戻る（`restNearby`。V-D03-4・V-D05-5「入店と撮影の場所から歩いてすぐ」）。
  *   押せないボタンの前で板を開け閉めし続け、長い回の第5話「選んだ趣味を1回やる」で止まった（2026-12-16、4881秒。スタミナ 8・入店 12）
  * @param {object | null} p 画面の様子（`lookPlace`）
- * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" | "rest" } | { kind: "toggle", i: number } | null} 押すもの
+ * @return {{ kind: "hint" | "answer" | "next" | "close" | "shoot" | "wait" | "rest" | "snap" | "leave" } | { kind: "toggle", i: number } | null} 押すもの
  */
 export function placeMove(p) {
   if (!p) return null;
   if ((p.place === "diner" || p.place === "tower") && p.tired && BREAK !== "tired") return { kind: "rest" };
-  if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : p.shutter === "off" ? { kind: "wait" } : null;
+  if (p.place === "tower") return p.done ? { kind: "close" } : p.shutter === "on" ? { kind: "shoot" } : { kind: "wait" };
   if (p.place !== "diner" || !p.phase) return null;
-  if (p.phase === "done") return { kind: "close" };
+  if (p.phase === "wait") return { kind: "wait" };
+  if (p.phase === "shoot") return { kind: "snap" };
+  if (p.phase === "done") return { kind: "leave" };
   if (p.phase !== "ask") return { kind: "next" };
   if (!p.hint && p.hintButton) return { kind: "hint" };
-  const want = quizPicks(p.opts.map((o) => o.text), p.hint);
+  /* 「どれか1つ」の問いは、選ぶと前の選択と入れ替わる。2つ選ぼうとすると、いつまでも「これ！」に届かない（2026-12-24、字だけの
+     プレイの `dish` が 243 秒で止まった） */
+  const want = quizPicks(p.opts.map((o) => o.text), p.hint).slice(0, p.one ? 1 : undefined);
   const i = p.opts.findIndex((o, k) => o.on !== want.includes(k));
   return i >= 0 ? { kind: "toggle", i } : { kind: "answer" };
 }
@@ -2993,10 +3296,12 @@ async function lookPlay(page) {
 
 /**
  * 施設の画面の様子（`placeMove` が読む）。**画面の字と押せるかだけを読む**（口の答え・確かめの口は読まない）:
- * - 料理通りの店（`.pl4[data-place="diner"]`）: 段（問い `ask`・答え合わせ `review`・全部答えた `finish`・食べ終えた `done`）、
+ * - 料理通りの店（島の中の席 `.ge-meal`）: 段（問い `ask`・答え合わせ `review`・撮る `shoot`・食べ終えた `done`・ほか `wait`）、
  *   問いの字、ヒントの字（開いていれば）、ヒントのボタンが在るか、項目の字と選んでいるか
- * - 塔（`.pl4[data-place="tower"]`）: シャッターが押せるか（`on`・`off`。無ければ null）と、撮れた写真のカードが出ているか
- * - どちらも `tired`: 下の1行（`.pl4-foot-line`。`facility4.tsx` の `Tired4`）が「スタミナが（数）足りません」で始まるか（入る・撮るがスタミナで断られている。V-D03-5）
+ * - 塔からの眺め（`.ph4-top`）: 段（`data-phase`）・「撮る」が出ているか（`on`・`off`）・1回撮り終えて影の前に戻ったか、灯りが無いか
+ *   （`done`。どちらも、もう降りるところ）
+ * - どちらも `tired`: 下に出る1行（`.w4-weary .pl4-foot-line`。`facility4.tsx` の `Tired4` を `world/Weary4.tsx` が出す）が
+ *   「スタミナが（数）足りません」で始まるか（入る・撮るがスタミナで断られている。V-D03-5）
  * @param {import("playwright-core").Page} page 画面
  * @return {Promise<object | null>} 様子
  */
@@ -3004,32 +3309,38 @@ async function lookPlace(page) {
   return page
     .evaluate(() => {
       const vis = (el) => !!el && el.getClientRects().length > 0;
-      const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
-      const tired = [...document.querySelectorAll(".u4-full .pl4-foot-line")].some((el) => vis(el) && /^スタミナが\d*足りません/.test(el.textContent.trim()));
-      if (place === "tower") {
-        const b = document.querySelector(".u4-full .tw4-shutter");
-        return { place, tired, done: !!document.querySelector(".u4-full .tw4-done"), shutter: vis(b) ? (b.disabled ? "off" : "on") : null };
+      const tired = [...document.querySelectorAll(".w4-weary .pl4-foot-line")].some((el) => vis(el) && /^スタミナが\d*足りません/.test(el.textContent.trim()));
+      const deck = document.querySelector(".ph4-top[data-phase]");
+      if (deck) {
+        const phase = deck.getAttribute("data-phase");
+        const go = vis(deck.querySelector(".ph4-go:not([data-go=veil])"));
+        const took = Number(deck.getAttribute("data-took")) || 0;
+        return {
+          place: "tower",
+          phase,
+          tired,
+          done: phase === "aim" && (took > 0 || !go),
+          shutter: go ? "on" : "off",
+        };
       }
-      if (place !== "diner") return place ? { place } : null;
-      const sec = document.querySelector(".u4-full .ea4-q");
-      const foot = [...document.querySelectorAll(".u4-full .pl4-foot button.u4-btn")].filter(vis).map((b) => b.textContent.trim());
-      const phase = document.querySelector(".u4-full .ea4-done")
-        ? "done"
-        : sec
-          ? sec.classList.contains("is-review") ? "review" : "ask"
-          : foot.includes("けっかを見る") ? "finish" : null;
-      const h = sec?.querySelector(".ea4-hint");
+      const place = document.querySelector(".u4-full .pl4[data-place]")?.getAttribute("data-place") ?? null;
+      if (place) return { place };
+      /* 料理通りの店は、島の中の席（`world/gourmet/Meal.tsx`）。施設の画面は無い */
+      const meal = document.querySelector(".ge-meal");
+      if (!meal) return tired ? { place: "diner", phase: null, tired, opts: [] } : null;
+      const sec = meal.querySelector(".ge-ask");
+      const talk = meal.querySelector(".ge-talk");
+      const h = talk?.querySelector("small[data-hint]");
+      const step = meal.getAttribute("data-step");
       return {
-        place,
-        phase,
-        tired,
-        q: sec?.querySelector(".ea4-qt")?.textContent.trim() ?? null,
+        place: "diner",
+        phase: step === "eat" && sec ? (sec.hasAttribute("data-review") ? "review" : "ask") : step === "shoot" ? "shoot" : step === "show" ? "done" : "wait",
+        tired: false,
+        q: (sec && talk?.querySelector("p"))?.textContent.trim() ?? null,
         hint: vis(h) ? h.textContent.replace(/\s+/g, " ").trim() : null,
-        hintButton: vis(sec?.querySelector(".ea4-hint-b")),
-        opts: [...(sec?.querySelectorAll(".ea4-opts .ea4-opt") ?? [])].map((o) => ({
-          text: (o.querySelector("span:not(.ea4-box)")?.textContent ?? o.textContent).trim(),
-          on: o.getAttribute("aria-pressed") === "true",
-        })),
+        hintButton: vis(talk?.querySelector(".ge-hint-b")),
+        one: !!sec?.querySelector(".ge-opts[data-one]"),
+        opts: [...(sec?.querySelectorAll(".ge-opts .ge-opt") ?? [])].map((o) => ({ text: o.textContent.trim(), on: o.getAttribute("aria-pressed") === "true" })),
       };
     })
     .catch(() => null);
@@ -3042,26 +3353,55 @@ async function lookPlace(page) {
  * @return {Promise<void>}
  */
 async function pressPlace(page, m) {
-  const foot = ".u4-full .pl4-foot button.u4-btn:not(:disabled)";
-  if (m.kind === "hint") await page.click(".u4-full .ea4-q .ea4-hint-b", { timeout: 3000 }).catch(() => {});
-  else if (m.kind === "toggle") await (await page.$$(".u4-full .ea4-opts button.ea4-opt"))[m.i]?.click({ timeout: 3000 }).catch(() => {});
-  else if (m.kind === "answer" || m.kind === "next") await page.click(foot, { timeout: 3000 }).catch(() => {});
+  if (m.kind === "hint") await page.click(".ge-hint-b", { timeout: 3000 }).catch(() => {});
+  else if (m.kind === "toggle") await (await page.$$(".ge-opts button.ge-opt"))[m.i]?.click({ timeout: 3000 }).catch(() => {});
+  else if (m.kind === "answer" || m.kind === "next") await page.click(".ge-go:not(:disabled)", { timeout: 3000 }).catch(() => {});
+  else if (m.kind === "snap") await page.click(".ge-shutter", { timeout: 3000, force: true }).catch(() => {});
+  else if (m.kind === "leave") await page.click(".ge-next", { timeout: 3000 }).catch(() => {});
   else if (m.kind === "shoot") {
-    /* 遊ぶ人と同じく、手ぶれする枠が名所の影に重なるのを待って押す（画面の枠と影の位置だけを見る。4秒で重ならなければそのまま押す） */
+    /* 遊ぶ人と同じく、枠が影に重なって「撮る」が光るのを待って押す（狙う段ならすぐ押す。4秒で重ならなければそのまま押す） */
     await page
       .waitForFunction(
         () => {
-          const f = document.querySelector(".u4-full .tw4-frame:not(.is-ghost)")?.getBoundingClientRect();
-          const g = document.querySelector(".u4-full .tw4-shape")?.getBoundingClientRect();
-          if (!f || !g) return true;
-          return Math.hypot(f.x + f.width / 2 - (g.x + g.width / 2), f.y + f.height / 2 - (g.y + g.height / 2)) <= f.width * 0.15;
+          const d = document.querySelector(".ph4-top");
+          return !d || d.getAttribute("data-phase") !== "shoot" || d.hasAttribute("data-hot");
         },
         null,
         { timeout: 4000, polling: 40 },
       )
       .catch(() => {});
-    await page.click(".u4-full .tw4-shutter:not(:disabled)", { timeout: 3000, force: true }).catch(() => {});
+    await page.click(".ph4-go", { timeout: 3000, force: true }).catch(() => {});
   }
+}
+
+/** 塔から降りる（スタミナの1行が出ていれば、それを閉じてから） */
+async function leaveTower(page) {
+  for (let k = 0; k < 4 && (await page.$(".ph4-top[data-phase]")); k++) {
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForFunction(() => !document.querySelector(".ph4-top[data-phase]"), null, { timeout: 2500 }).catch(() => {});
+  }
+}
+
+/**
+ * 料理通りの店の席・塔の上（島の中。板は開かない）にいるあいだの1手。いなければ null。2つの回し方（手順の表・字だけ）が同じ手を使う
+ * @param {object} t 撮る回の持ち物
+ * @return {Promise<{ p: object, kind: string } | null>} 画面の様子と、押したもの
+ */
+async function seatStep(t) {
+  let p = await lookPlace(t.page);
+  /* 塔に着いたばかりは、影がまだ選べない（撮り終えて降りる形と同じに見える）。少し待って読み直す */
+  if (p?.place === "tower" && placeMove(p)?.kind === "close") {
+    await sleep(1500);
+    p = await lookPlace(t.page);
+  }
+  if (p?.place !== "diner" && p?.place !== "tower") return null;
+  const m = placeMove(p);
+  if (!m) return null;
+  if (m.kind === "rest") await restNearby(t, p.place);
+  else if (m.kind === "close") await leaveTower(t.page);
+  else await pressPlace(t.page, m);
+  await sleep(m.kind === "toggle" || m.kind === "wait" ? 300 : (t.pace ?? 900));
+  return { p, kind: m.kind };
 }
 
 /** 島の上のスタミナ（HUD の `aria-label`「スタミナ 8 / 110。…」。画面の字だけ） */
@@ -3089,6 +3429,7 @@ async function restNearby(t, back) {
   const need = K["K-12"].value[back === "tower" ? "photo" : "dine"];
   const perSec = K["K-75"].value.secPerPoint;
   await op(t, ["close"]).catch(() => {});
+  await leaveTower(page);
   await sleep(600);
   const s0 = await hudStamina(page);
   const at = restAt(G, (await look(page)).where);
@@ -3129,6 +3470,12 @@ async function advance(t, ms) {
   return ms;
 }
 
+/**
+ * 待ちの1回で進める時計（ミリ秒）。煮えているあいだは、火の合図（数秒）を飛び越えない長さにする。20秒ずつ進めると、
+ * 合図の始まりと終わりを1回でまたぎ、「火を見る」を1度も押せずに毎回焦がした（字だけの通しのプレイ 2026-12-23）
+ */
+export const waitStep = (wait) => (/調理中/.test(wait ?? "") ? 1500 : 20_000);
+
 /** 日本時間の時差。ゲームの日は日本時間の0時で替わる（`functions/src/game/v4/day.ts` の `day4`・K-76） */
 const JST_MS = 9 * 3_600_000;
 
@@ -3146,10 +3493,10 @@ const DAILY_AT = { cook: "kitchen", trip: "busstop", dine: "diner", photo: "towe
  * @param {{ type: string, on?: string, target?: string | null }} task 依頼
  * @param {{ pick: readonly (readonly number[])[], shake: readonly (readonly number[])[] }} spots 採集の場所
  * @param {{ x: number, y: number } | null | undefined} where いる所
- * @param {readonly { street: string, doors: readonly { id: string }[] }[]} [eats] 通りごとの店の扉（`district.ts` の `EATS4`）
+ * @param {readonly { at: string, spot: string }[]} [shops] 飲食店と屋台（`district.ts` の `SHOPS4`・`CARTS4`）
  * @return {{ type: string, at: string | [number, number] } | null} 歩く先（いまはできなければ null）
  */
-export function dailyAim(me, task, spots, where, eats = []) {
+export function dailyAim(me, task, spots, where, shops = []) {
   const points = me?.gather?.points ?? [];
   const canShake = me?.gather?.canShake !== false;
   const near = (ok) => {
@@ -3180,22 +3527,23 @@ export function dailyAim(me, task, spots, where, eats = []) {
     const e = me?.edit;
     if (e && !(e.media?.length || e.busy?.length || e.queue?.length || e.done?.n)) return { type: "dine", at: DAILY_AT.dine };
   }
-  /* 食べる依頼は、その料理が出ている通りの店（画面の「行き方」と同じ。`goal4.ts` の `askGoal4`） */
+  /* 食べる依頼は、その料理が出ている店の扉の前（画面の「行き方」と同じ。`goal4.ts` の `askGoal4`） */
   if (task.type === "dine" && on) {
-    const street = me?.gourmet?.streets?.find((x) => x.seats.some((q) => q.free && q.dish?.id === on))?.id;
-    const door = eats.find((e) => e.street === street)?.doors[0]?.id;
+    const seat = me?.gourmet?.streets?.flatMap((x) => x.seats).find((q) => q.free && q.at && q.dish?.id === on);
+    const door = seat && shops.find((e) => e.at === seat.at)?.spot;
     if (door) return { type: "dine", at: door };
   }
   return DAILY_AT[task.type] ? { type: task.type, at: DAILY_AT[task.type] } : null;
 }
 
-/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4`・`eatAct4` と、`due4.ts` の `DUE4` の `act`。
-    飲食店は「店に入る」と、通りの街の名前の付く「ティラナの店に入る」のどちらも。「売店に入る」は通さない） */
+/** デイリーで歩いた先の決めるボタン（施設の字は `site/components/game/v4/signs4.ts` の `SPOT_ACT4` と、`due4.ts` の `DUE4` の `act`。
+    飲食店は「入る」と「席にもどる」（店の名前は、店先の看板が出す）。「◯◯に入る」のほかの施設は通さない。台所は、立っている
+    コンロのすることを短く言う（`world/cook/index.tsx`）） */
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
-  cook: /^宿の台所(で料理する|で、料理を受け取る|で、鍋を片づける)$/,
+  cook: /^(宿の台所のコンロで料理する|(宿の台所で、)?(料理を受け取る|鍋を片づける)|片づける)$/,
   trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
-  dine: /^(?:.+の)?店に入る$/,
+  dine: /^(入る|席にもどる)$/,
   photo: /^展望の塔にのぼる$/,
   edit: /^ショート編集所(に入る|で、ショートを受け取る)$/,
   pet: /^ペットの家(に入る|で、ご飯をあげる)$/,
@@ -3233,7 +3581,7 @@ export function dailyWalk({ type, act, auto, where, at }) {
 }
 
 /** デイリーの施設 → 描き手の遊び場の鍵（場所の ID と違うものだけ。`Isle4.tsx` の `PLACE_SPOT`） */
-const DAILY_SPOT = { edit: "seedShed", diner: "eat:ring" };
+const DAILY_SPOT = { edit: "seedShed" };
 
 /** デイリーの行き先の点。施設は描き手の遊び場の点（道はそこへ引かれる）、無ければ場所の表の点 */
 async function dailyPoint(t, at) {
@@ -3241,6 +3589,40 @@ async function dailyPoint(t, at) {
   const p = await t.page.evaluate(([H, id]) => window[H].spots().find((x) => x.id === id) ?? null, [HOOK, DAILY_SPOT[at] ?? at]).catch(() => null);
   const xy = t.G.district.placeOf(at)?.at;
   return p ?? (xy ? { x: xy[0], y: xy[1] } : null);
+}
+
+/**
+ * **開いている店を、歩いて見つける**（VU-103。どの店が開いているかは、画面のどこにも書いていない）。遊ぶ人と同じ手: 匂いの帯が
+ * 見えたらそちらを押し、見えなければ通りの次の店先まで歩く。決めるボタンが店の名前になったら着いた。口の答えは読まない
+ * @param {object} t 撮る回の持ち物
+ * @return {Promise<boolean>} 見つけたか
+ */
+async function findEatery(t) {
+  const { page, G } = t;
+  let left = [...G.district.SHOPS4];
+  const go = async (to) => {
+    await page.evaluate(([H, x]) => window[H].route(x), [HOOK, to]).catch(() => {});
+    await sleep(900);
+    if ((await look(page)).auto) {
+      await page.click(SEL.auto, { timeout: 3000 }).catch(() => {});
+      await settle(page, 40_000);
+    }
+    await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+  };
+  for (let k = 0; k < 24; k++) {
+    const s = await look(page);
+    if (dailyFits("dine", s.act)) return true;
+    if (await page.click(".ge-smell", { timeout: 400, force: true }).then(() => true, () => false)) {
+      await settle(page, 12_000);
+      continue;
+    }
+    const far = (a) => Math.hypot(a.stand[0] - (s.where?.x ?? 0), a.stand[1] - (s.where?.y ?? 0));
+    const near = left.toSorted((a, b) => far(a) - far(b))[0];
+    if (!near) return false;
+    left = left.filter((x) => x !== near);
+    await go([near.stand[0], near.stand[1]]);
+  }
+  return false;
 }
 
 /**
@@ -3409,13 +3791,14 @@ async function dailyMove(t, sec) {
       if (rec && !rec.skipped.includes(task.type)) rec.skipped.push(task.type);
       continue;
     }
-    const to = dailyAim(me, task, G.district.GATHER4, (await look(page)).where, G.district.EATS4);
+    const to = dailyAim(me, task, G.district.GATHER4, (await look(page)).where, [...G.district.SHOPS4, ...G.district.CARTS4]);
     if (!to) continue;
     t.dailyTries.set(key, { sig, idle, all: was.all + 1 });
     /* 板の中の押しかた（`tutorial` の板の手）が、いまどの依頼で開いたかを読む */
     t.dailyNow = { id: task.id, day, type: to.type, on: task.on ?? null, care: task.care ?? null, visit: (t.dailyNow?.visit ?? 0) + 1 };
     const why = await dailyGo(t, to);
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
+    if (to.type === "dine" && !why && !(await look(page)).act) await findEatery(t);
     let a = await look(page);
     /* 着いた所に住人がいると「話す」が先に出る。通り過ぎるまで少し待つ（8秒まで） */
     for (let k = 0; k < 10 && !why && !dailyFits(to.type, a.act); k++) {
@@ -3480,22 +3863,16 @@ async function dailyBoard(t, s) {
     await op(t, ["close"]).catch(() => {});
     return "依頼と違う施設なので閉じる";
   }
-  const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
-  if (lab) {
-    await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
-    await sleep(/いま押す$/.test(lab) ? 150 : 700);
-    return `コンロ「${lab}」`;
-  }
   const pm = placeMove(ps);
   if (pm) {
     if (pm.kind === "rest") await restNearby(t, ps.place);
     else if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
     else await pressPlace(page, pm);
     await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : pm.kind === "shoot" ? 1100 : 900);
-    return `店・塔の画面: ${pm.kind}`;
+    return `塔の画面: ${pm.kind}`;
   }
   if (s.wait) {
-    await advance(t, s.wait === "残り時間の札" ? 60_000 : /調理中/.test(s.wait) ? 1500 : 20_000);
+    await advance(t, s.wait === "残り時間の札" ? 60_000 : waitStep(s.wait));
     await sleep(250);
     return "";
   }
@@ -3632,7 +4009,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
   let placeSig = "";
   let anchor = null;
   /* 待ちのあいだに進める1回の幅（コンロは合図（3秒）を飛ばさない幅。ほかは旅・採集の戻りの秒に比べて十分小さい幅） */
-  const tickClock = async (s) => advance(t, /調理中/.test(s.wait ?? "") ? 1500 : 20_000);
+  const tickClock = async (s) => advance(t, waitStep(s.wait));
   while (Date.now() - r0 < T.maxSec * 1000) {
     const me = server.last();
     noteHobbies(me);
@@ -3786,16 +4163,16 @@ async function tutorial(t, goal = "end", floor = undefined) {
         continue;
       }
     }
-    if (s.sheet) {
-      /* 台所のコンロ: 合図に応える・受け取る・片づける・火にかける。調理中は板を閉じずに見ている（離れると合図の手前で止まる） */
-      const lab = STOVE_ORDER.map((re) => s.stoves?.find((l) => re.test(l))).find(Boolean);
-      if (s.stoves?.length) dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), lab ? `→ ${lab}` : "", s.wait ?? "");
+    /* 中庭のコンロ（板は無い）: 出ている合図・できた皿は、いつでも先に。料理の手順かデイリーのときだけ、空いた台に火を入れる */
+    if (!s.sheet && !s.story && !s.folk && s.stoves?.length) {
+      /* 帯が足りない食材を指しているあいだは、台に戻らない（泡が見えるたびに引き返して、拾いに行けない） */
+      const lab = await cookMove(t, s.stoves, !GATHER_BAND.test(s.band ?? "") && (/^k77:(cook|cook2|n:cook:\d+)$/.test(String(now)) || t.dailyNow?.type === "cook"));
       if (lab) {
-        /* 合図の出ているコンロは揺れ続ける（`kc4-shake`）ので、Playwright の「止まるまで待つ」を外して押す（待つと3秒の合図を逃す） */
-        await page.click(`${SEL.stove}[aria-label="${lab.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
-        await sleep(/いま押す$/.test(lab) ? 150 : 700);
+        dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), `→ ${lab}`);
         continue;
       }
+    }
+    if (s.sheet) {
       /*
        * 料理通りの店の問い・塔の撮影: 画面の字だけで、遊ぶ人と同じ手で進める（`placeMove`）。金のボタンを2回まで押して閉じる
        * 決まりでは、問いの画面でヒントと「こたえる」を押したところで板を閉じ、第5話の「選んだ趣味を1回やる」で止まった
@@ -3872,6 +4249,29 @@ async function tutorial(t, goal = "end", floor = undefined) {
       else await op(t, ["close"]);
       await sleep(t.pace ?? 1200);
       continue;
+    }
+    /* 料理通りの店の席・塔の上（島の中。板は開かない）: 段か問いが替わったら進んでいる（止まりの時計を戻す） */
+    const seat = await seatStep(t);
+    if (seat) {
+      const pk = JSON.stringify([seat.p.phase, seat.p.q, seat.p.shutter]);
+      if (pk !== placeSig) {
+        placeSig = pk;
+        idleFrom = tick;
+      }
+      dbg(`${sec()}秒 ${seat.p.place === "tower" ? "塔の上" : "料理通りの席"} ${seat.p.phase ?? "断り"} → ${seat.kind}`);
+      continue;
+    }
+    /* 料理通りに着いたが、店のボタンが出ていない: 匂いと灯りをたどって、開いている店を探す（1手順に2回まで） */
+    if (/灯りのついた/.test(String(s.band ?? "")) && !s.auto && !dailyFits("dine", s.act)) {
+      const fk = `${now}|${sig}|eatery`;
+      if ((tileTries.get(fk) ?? 0) < 2) {
+        tileTries.set(fk, (tileTries.get(fk) ?? 0) + 1);
+        if (await findEatery(t)) await tap(page, SEL.act);
+        idleFrom = Date.now();
+        anchor = null;
+        await sleep(t.pace ?? 900);
+        continue;
+      }
     }
     /* 旅の荷物・料理・編集を待つあいだ（帯は「待つあいだ、島で拾う」）: 拾って過ごす代わりに、時計を進めて待つ */
     if (/^待つあいだ/.test(String(s.band ?? "")) && !s.story && !s.sheet) {
@@ -4444,6 +4844,8 @@ export function sameWord(label, band) {
 export function textHits(label, text) {
   const h = String(text ?? "");
   if (!h) return false;
+  /* 飲食店のボタンは「入る」だけ（店の名前は店先の看板が出す）。補足が「お店に入る」と言っているときだけ、その店のこと */
+  if (DAILY_ACT.dine.test(String(label ?? "").trim())) return /お店に入る/.test(h);
   if (textRuns(label).some((r) => [...r].some((_, k, cs) => k + 1 < cs.length && h.includes(cs[k] + cs[k + 1])))) return true;
   /* 末尾の動詞（漢字1字＋送りがな。「拾う」「揺する」）が帯に出れば当たる。どの手順にも出る動詞（話す・入る・行く・見る…）は数えない */
   const verb = /\p{Script=Han}\p{Script=Hiragana}{1,2}$/u.exec(String(label ?? "").trim())?.[0];
@@ -4621,17 +5023,16 @@ async function textLook(page) {
             .filter(vis)
             .filter((b) => !b.matches(".u4-x, .g-close, .hp4-q, .fs4-go"))
             .map((b) => ({ text: tx(b) || b.getAttribute("aria-label") || "", off: b.disabled, gold: b.matches(".is-gold, .u4-btn"), sub: b.matches(".is-sub") })),
-          stoves: inSheet(S.stove).filter((b) => b.tagName === "BUTTON" && !b.disabled).map((b) => b.getAttribute("aria-label") ?? ""),
           picks: inSheet(".lv5-choose .lv5-pick").map((b) => ({ text: tx(b), on: b.getAttribute("aria-checked") === "true" })),
           places: inSheet(".rt5-place b").map((b) => tx(b)),
-          got: vis(q(S.got)) || inSheet(".pl4-got, .tw4-done, .ea4-done").length > 0,
+          got: vis(q(S.got)) || inSheet(".pl4-got").length > 0,
         };
       }
       const menu = q(S.menuPanel);
       return {
         band,
         say: vis(q(".play-band.is-say p")) ? tx(q(".play-band.is-say p")) : null,
-        act: vis(actEl) ? tx(actEl) : null,
+        act: vis(actEl) ? [...actEl.childNodes].filter((n) => !n.matches?.(S.cost)).map((n) => tx(n)).join("") : null,
         actOff: !!actEl?.disabled,
         auto: vis(q(S.auto)),
         gain: !!q(".u4-gain button.u4-btn"),
@@ -4640,7 +5041,7 @@ async function textLook(page) {
         sheet,
         menu: menu ? [...menu.querySelectorAll("[data-tile]")].filter(vis).map((b) => ({ id: b.getAttribute("data-tile"), text: tx(b) })) : null,
       };
-    }, { act: SEL.act, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, got: SEL.got, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
+    }, { act: SEL.act, cost: SEL.cost, auto: SEL.auto, story: SEL.story, sheet: SEL.sheet, got: SEL.got, stove: SEL.stove, menuPanel: SEL.menuPanel, folkTalk: SEL.folkTalk })
     .then((r) => {
       /* 対照 `BREAK=hint`: 補足を読むところ（帯・帯を押して開いた全文・追う物語の一覧）のどれからも、入口の名前を外す */
       if (TEXT_BREAK === "hint") {
@@ -5084,12 +5485,32 @@ async function textPlay(t, route) {
     const text = rb ? `${notNear(rb.text)} ${hint0 ?? ""}` : "";
     bandText = notNear(rb?.text);
     doHere = hint0 ?? "";
+    /* 中庭のコンロ（板は無い）: 火を見る・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
+    if (!s.sheet && !s.story && !s.folk && w.stoves?.length) {
+      const lab = await cookMove(t, w.stoves, /コンロ|料理|作る|焼|煮|ふるまう/.test(text));
+      if (lab) {
+        did(`コンロ「${lab}」`);
+        continue;
+      }
+    }
     /* ---- 3. 施設の板 */
     /* 島民レベルを待つあいだに、デイリー依頼のために開いた板（例外） */
     if (s.sheet && (t.long || R.daily) && t.dailyNow && levelWaits(bandText)) {
       const what = await dailyBoard(t, w);
       idleFrom = Date.now();
       if (what) did(`デイリーの板「${w.sheet}」: ${what}`);
+      continue;
+    }
+    /* 料理通りの店の席・塔の上（島の中。板は開かない） */
+    const seat = s.sheet ? null : await seatStep(t);
+    if (seat) {
+      if (want?.kind === "dish" && seat.p.phase) want.entered = true;
+      if (want?.kind === "dish" && seat.kind === "leave" && !want.ate) {
+        want.ate = true;
+        did(`料理通りで「${want.name}」を食べ終える`);
+      }
+      if (seat.kind === "rest") tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
+      did(seat.kind === "rest" ? "スタミナが足りないので休む場所で休む（例外）" : `${seat.p.place === "tower" ? "塔の上" : "料理通りの席"}: ${seat.kind}`);
       continue;
     }
     if (s.sheet) {
@@ -5106,11 +5527,6 @@ async function textPlay(t, route) {
       }
       const ps = await lookPlace(page);
       const pm = placeMove(ps);
-      /* 受け取った料理の席に入って、食べ終えたカードが出た（`text-dish` の合格。カードは下の `close` で閉じる） */
-      if (want?.kind === "dish" && want.entered && ps?.place === "diner" && ps.phase === "done" && !want.ate) {
-        want.ate = true;
-        did(`料理通りで「${want.name}」を食べ終える`);
-      }
       if (pm) {
         if (pm.kind === "rest") {
           tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
@@ -5121,60 +5537,12 @@ async function textPlay(t, route) {
         if (pm.kind === "close") await op(t, ["close"]).catch(() => {});
         else await pressPlace(page, pm);
         await sleep(pm.kind === "toggle" || pm.kind === "wait" ? 300 : 900);
-        did(`店・塔の画面: ${pm.kind}`);
+        did(`塔の画面: ${pm.kind}`);
         continue;
-      }
-      /* 料理通り: 受け取った料理の席を、席の料理の名前で選んで入る（`text-dish`）。食べ終えたカードが出たら合格 */
-      if (ps?.place === "diner" && want?.kind === "dish" && want.story && (server.last()?.story?.done ?? []).includes(want.story)) {
-        if (!want.entered && !ps.phase) {
-          /* 料理の名前には、狭いマスで語の途中で折れないための見えない切れ目（`brName4` の U+200B）と改行が入っている。
-             外して比べる（そのまま比べて、空いている席を「まだ空かない」と読み、待ち続けて止まった。2026-12-23） */
-          const seat = await page
-            .evaluate((nm) => {
-              const flat = (v) => (v ?? "").replace(/[\s\u200b]+/g, "");
-              const b = [...document.querySelectorAll(".u4-full button.ea4-seat")].find((x) => flat(x.querySelector(".ea4-name b")?.textContent).includes(flat(nm)));
-              if (!b) return null;
-              if (b.getAttribute("aria-pressed") !== "true") b.click();
-              return b.querySelector(".ea4-name b")?.textContent.replace(/[\u200b\n]/g, "").trim() ?? "";
-            }, want.name)
-            .catch(() => null);
-          if (seat !== null && tryOnce(`dinerseat|${g}`, 3)) {
-            await sleep(600);
-            const go = await page.$(".u4-full .pl4-foot button.u4-btn:not(:disabled)");
-            if (go) {
-              await go.click();
-              await sleep(1500);
-              want.entered = true;
-              did(`料理通りで「${seat}」の席に入る`);
-              continue;
-            }
-          }
-          if (seat === null && tryOnce(`dinerwait|${g}|${Math.floor(sec() / 60)}`, 1)) {
-            /* 席が準備中（受け取った料理の席がまだ空かない）。画面の「◯時に空きます」まで時計を進める */
-            await advance(t, 60_000);
-            await sleep(t.clock ? 400 : 1000);
-            did("料理通りの席が空くのを待つ");
-            continue;
-          }
-        }
       }
       /* 行き方の一覧が開いている（ここで開いたものではない）: 閉じる */
       if (sh.places.length) {
         await reset(t).catch(() => {});
-        continue;
-      }
-      /* コンロ: 合図・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
-      const cookAsk = /コンロ|料理|作る|焼|煮|ふるまう/.test(text);
-      const stove = STOVE_ORDER.map((re, i) => (i === 3 && !cookAsk ? null : sh.stoves.find((l) => re.test(l)))).find(Boolean);
-      if (stove) {
-        await page.click(`${SEL.stove}[aria-label="${stove.replace(/"/g, '\\"')}"]`, { timeout: 3000, force: true }).catch(() => {});
-        await sleep(/いま押す$/.test(stove) ? 150 : 700);
-        did(`コンロ「${stove}」`);
-        continue;
-      }
-      if (w.wait && /調理中/.test(w.wait)) {
-        await advance(t, 1500);
-        await sleep(300);
         continue;
       }
       /* 売店: 補足の「（…売店で買う…）」の品を、足りない数だけ買う */
@@ -5267,7 +5635,7 @@ async function textPlay(t, route) {
           }
         }
         if (w.wait) {
-          await advance(t, 20_000);
+          await advance(t, waitStep(w.wait));
           await sleep(t.clock ? 400 : 1000);
           continue;
         }
@@ -5375,7 +5743,7 @@ async function textPlay(t, route) {
         continue;
       }
       if (w.wait) {
-        await advance(t, 20_000);
+        await advance(t, waitStep(w.wait));
         await sleep(t.clock ? 400 : 1000);
         continue;
       }
@@ -5432,17 +5800,16 @@ async function textPlay(t, route) {
     }
     /* 料理を受け取ったあと: 帯の最後の字（「料理を料理通りのお店に出す」）の料理を食べに、料理通りへ。着いたら店に入る */
     if (want?.kind === "dish" && want.story && (me?.story?.done ?? []).includes(want.story) && !want.ate) {
-      if (s.act && !s.actOff && /店に入る|料理通り/.test(s.act) && tryOnce(`dineract|${g}|${Math.floor(sec() / 20)}`, 1)) {
+      if (dailyFits("dine", s.act) && !s.actOff && tryOnce(`dineract|${g}|${Math.floor(sec() / 20)}`, 1)) {
         await page.click(SEL.act).catch(() => {});
         await sleep(1500);
         did(`料理通りの「${s.act}」`);
         continue;
       }
       if (tryOnce(`diner|${want.entered}|${g}|${Math.floor(sec() / 60)}`, 1) && (await goTo("料理通り"))) {
-        const s1 = await look(page);
-        if (s1.act && /店に入る|料理通り/.test(s1.act)) await page.click(SEL.act).catch(() => {});
+        if (await findEatery(t)) await page.click(SEL.act).catch(() => {});
         await sleep(1500);
-        did("料理通りへ行く（受け取った料理を食べる）");
+        did("料理通りへ行き、開いている店を探して入る（受け取った料理を食べる）");
         continue;
       }
     }
@@ -5452,7 +5819,7 @@ async function textPlay(t, route) {
         did(`帯の無いときの決めるボタン「${s.act}」`);
         continue;
       }
-      blind += 1;
+      if (!bandCovered(s)) blind += 1;
       await sleep(700);
       continue;
     }
@@ -5594,7 +5961,7 @@ async function textPlay(t, route) {
       }
     }
     if (w.wait) {
-      await advance(t, 20_000);
+      await advance(t, waitStep(w.wait));
       await sleep(t.clock ? 400 : 1000);
       continue;
     }

@@ -40,12 +40,8 @@ const SCENES = [
   ...["mastery", "quest"].flatMap((tab) => HOBBIES.map((id) => [`${tab}（${id}）`, `${V4}/screens/hobby/Hobby4.tsx`, { id, tab }])),
   ["お世話", `${V4}/screens/hobby/Hobby4.tsx`, { id: "pet", tab: "care" }],
 ];
-/** 古い案内が残っていてよい所（島の中の遊びへの作り替えと一緒に消える。`facility4` は作り替え中の画面が使う `Soon4`） */
-const OLD = new Map([
-  ["screens/place/Eatery4.tsx", 3],
-  ["screens/place/Kitchen4.tsx", 1],
-  ["screens/place/facility4.tsx", 1],
-]);
+/** 古い案内が残っていてよい所（無い。残っていた3枚は、島の中の遊びへの作り替えと一緒に消えた） */
+const OLD = new Map();
 /** 押せても「次にすること」ではないもの（戻る・閉じる・遊び方・札・付箋） */
 const CHROME = /class="(?:hp4-q|u4-x|u4-back)[" ]|role="tab"|aria-label="[^"]*(?:戻る|とじる|閉じる)"|class="[^"]*\bfs4-/;
 

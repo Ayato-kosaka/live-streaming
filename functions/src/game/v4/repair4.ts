@@ -169,7 +169,10 @@ export const EACH4 = {
     nums(l.points as Box) + nums(l.shots as Box) +
     only(l.seats as Box, Array.isArray) +
     (isObj(l.spots) ? nums(l.spots) : 0) +
-    (isObj(l.seatDish) ? only(l.seatDish, Array.isArray) : 0)),
+    (isObj(l.seatDish) ? only(l.seatDish, Array.isArray) : 0) +
+    /* 読めない影は、次に塔を開いたときに引き直す */
+    (isObj(l.shade) ? only(l.shade, (v) => isObj(v) && str(v.lm) &&
+      num(v.n)) : 0)),
   /* 1件でも読めなければ、今日のデイリーを組み直す（`ensureDaily`） */
   daily: (b: unknown, s: Life4) => {
     if (!isObj(b) || !Array.isArray(b.tasks) || !b.tasks.every(isObj)) {
@@ -193,6 +196,12 @@ export const EACH4 = {
   quizRecent: (b: unknown, s: Life4) => {
     if (isObj(b)) return only(b, Array.isArray);
     delete s.quizRecent;
+    return 1;
+  },
+  /* 名所ごとの、撮った光（読めない名所の分だけを捨てる） */
+  lights: (b: unknown, s: Life4) => {
+    if (isObj(b)) return only(b, Array.isArray);
+    delete s.lights;
     return 1;
   },
   playDay: (b: unknown, s: Life4) => {

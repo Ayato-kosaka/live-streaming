@@ -16,7 +16,7 @@
  *  4. order  着いた施設のボタンが、物語の相手の「話す」より先
  *  5. wait   旅の荷物・編集中のショートの依頼は、受け取れる時刻と、届いたかを返す。枠をふさぐ旅も言う
  *  6. built  新しく建った名所だけを1回言う。覚えの無い端末では、導入を終えるまで言わず「完成しました」とも言わない
- *  7. isle   島の画面が、用事のあいだ物語の道を引かず、着いた施設と「話す」の両方を出し、完成の知らせから行き方を引く
+ *  7. isle   食べかけの席があるまま島を閉じた人に、来たとき席へ戻る道を出す。島の画面が、用事のあいだ物語の道を引かず、着いた施設と「話す」の両方を出し、完成の知らせから行き方を引く
  */
 
 import { readFileSync } from "node:fs";
@@ -35,7 +35,8 @@ const CONTROLS = [
   ["stay-one", "stay", "errand", 'stay: go.goal.place === "gather",', "stay: false,"],
   ["stay-done", "stay", "errand", "if (!view || !t || t.done) return null;", "if (!view || !t) return null;"],
   ["stay-then", "stay", "errand", "return then ? {", "return false ? {"],
-  ["stay-mid", "stay", "errand", 'mid: t.type === "cook" &&', "mid: false &&"],
+  ["stay-mid", "stay", "errand", '? !!cookOf4(view)?.row', "? false && !!cookOf4(view)?.row"],
+  ["stay-seat", "stay", "errand", 't.type === "dine" && !!t.on', "false && !!t.on"],
   ["stay-veil", "stay", "errand", 'if (view && e.goal.place.startsWith("plot:")', "if (false"],
   ["hold-any", "hold", "errand", "if (!p) return false;", "if (!p) return true;"],
   ["text-band", "text", "errand", "text: look.what,", 'text: "行き方",'],
@@ -52,6 +53,7 @@ const CONTROLS = [
   ["isle-route", "isle", "isle", "route: (to, walk) => (errandRef.current ? undefined : routeTo(to, false, walk)),", "route: (to) => routeTo(to, false),"],
   ["isle-side", "isle", "isle", "if (mine && claimed?.here && claimed.who)", "if (false && claimed.who)"],
   ["isle-band", "isle", "isle", "errand: jobBand,", "errand: job,"],
+  ["isle-seat", "isle", "isle", "go: { place: seat.spot } });", "});"],
   ["isle-built", "isle", "isle", "go: { place: `plot:${say.ids[0]}` }", ""],
 ];
 const LEGS = ["stay", "hold", "text", "order", "wait", "built", "isle"];
@@ -103,6 +105,8 @@ function check(m, isle) {
   const bag = (n) => ({ bag: { items: [{ key: "m:tomato", n }] }, gather: { points: [] } });
   const fire = (play) => m.errandNow4({ goal: { place: "kitchen" }, ask: "c" }, { daily: { tasks: [{ id: "c", type: "cook", on: "d:ajillo", n: 0, need: 1, done: false }] }, cook: { row: [{ stove: 1, play }], recipes: [] } });
   ok("stay", fire({ recipe: "ajillo", done: false, failed: false })?.mid === true && !fire({ recipe: "biryani", done: false, failed: false })?.mid && !fire(null)?.mid, "頼まれた料理を火にかけたまま島に出ると、案内が消える");
+  const dine = (dish) => m.errandNow4({ goal: { place: "diner" }, ask: "e" }, { daily: { tasks: [{ id: "e", type: "dine", on: "o:byrek", n: 0, need: 1, done: false }] }, gourmet: { open: true, streets: [], play: dish && { id: "p", at: m.SHOPS4[0].at, dish: { id: dish } } } });
+  ok("stay", dine("byrek")?.mid === true && dine("byrek").goal.place === m.SHOPS4[0].spot && !dine("qofte")?.mid && !dine(null)?.mid, "頼まれた料理の席を立つと、案内が消える");
   const cook = { goal: { place: "gather", foods: ["tomato"], want: { tomato: 2 }, then: "kitchen" } };
   ok("stay", m.errandNow4(cook, bag(1))?.goal.place === "gather", "材料がそろう前に、採集の案内をやめる");
   ok("stay", m.errandNow4(cook, bag(2))?.goal.place === "kitchen", "材料がそろっても、台所へ案内しない");
@@ -169,11 +173,14 @@ function check(m, isle) {
   ok("isle", has("&& !job?.stay && !job?.mid) endErrand();") && has("errand: jobHere && aimed?.spot ? spotAction(aimed.spot) : null,"), "着いた施設のボタンを先に出さない");
   ok("isle", has("if (mine && claimed?.here && claimed.who) return") && has("if (door && place && go && !go.lock) return"), "施設と「話す」の片ほうが、出ないままになる");
   ok("isle", has("if (!clear || !view0 || toast || news.length) return;") && has("go: { place: `plot:${say.ids[0]}` }") && has("goRoute(toast.go);") && has("toast.go ? SAY_GO_MS :") && +/SAY_GO_MS = (\d+)/.exec(s)?.[1] >= 8000, "名所の完成を、行き方つきで知らせない");
+  const seat = /const kept = keptSeat4\(view0\);[\s\S]*?if \(!clear \|\| !view0/.exec(s)?.[0] ?? "";
+  ok("isle", seat.includes("seatWas.current === undefined) seatWas.current = kept?.spot ?? null;") && has("go: { place: seat.spot } });"), "食べかけの席があるまま島を閉じた人に、席へ戻る道を出さない");
   return bad;
 }
 
 const url = (f) => pathToFileURL(join(V4, FILES[f])).href;
 const PLOTS = (await import(pathToFileURL(join(SITE, "content", "game.ts")).href)).PLOTS;
+const { SHOPS4 } = await import(pathToFileURL(join(V4, "district.ts")).href);
 async function run(c) {
   let isle = ISLE;
   if (c) {
@@ -184,7 +191,7 @@ async function run(c) {
     }
     if (c[2] === "isle") isle = ISLE.replace(c[3], () => c[4]);
   }
-  const m = { PLOTS };
+  const m = { PLOTS, SHOPS4 };
   for (const f of ["errand", "goal", "aim", "built"]) Object.assign(m, await import(url(f) + (c?.[2] === f ? `?ctl=${c[0]}` : "")));
   return check(m, isle);
 }

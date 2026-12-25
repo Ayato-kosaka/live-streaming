@@ -270,7 +270,7 @@ export default function ProtoBench() {
   const g = bench.game;
   const lv = bench.lv[g];
   /* クッキングは、コンロの形（2026-12-12）になってからの記録だけを束ねる（前の形の記録は K の欄が違う） */
-  const rows = useMemo(() => summarize(log.filter((e) => e.game === g && (g !== "cook" || "perSignalSec" in e.k))), [log, g]);
+  const rows = useMemo(() => summarize(log.filter((e) => e.game === g && (g !== "cook" || "secByLevel" in e.k))), [log, g]);
   const nowKey = kKey(bench[g]);
   const recipe = RECIPES.find((r) => r.id === bench.recipe) ?? RECIPES[0];
   const signals = signalsFor(bench.cook, recipe.level);
@@ -346,7 +346,7 @@ export default function ProtoBench() {
                   </select>
                 </label>
                 <p className="gv4-calc">
-                  1品 {dishMs(bench.cook, signals) / 1000} 秒・合図 {signals}つ・押せる猶予 {(graceMs(bench.cook, lv) / 1000).toFixed(2)} 秒（Lv{lv}）
+                  1品 {dishMs(bench.cook, recipe.level) / 1000} 秒・合図 {signals}つ・押せる猶予 {(graceMs(bench.cook, lv) / 1000).toFixed(2)} 秒（Lv{lv}）
                 </p>
               </>
             )}

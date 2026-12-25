@@ -40,7 +40,8 @@
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
  * - `nopad`  足元の余白と升の縁の余白を 0 に戻す（いままでの升。縁の余白は足元も「歩けない」と見るので、片方だけ外しても
- *            足元に掛かる升は出ない）→ inside と walk が落ちる（採集の場所どうしの道が、カフェの角で止まる）
+ *            足元に掛かる升は出ない）→ inside と walk が落ちる（遊び場への道が、建物の角で止まる。採集の場所どうしの道だけでは、
+ *            建物を動かすと詰まる道が無くなることがあるので、すべての道を歩かせる）
  * - `wide`   余白を升の6倍にする（路地や石段が升の上でふさがる）→ reach が落ちる
  * - `notext` `grid.ts` の足元の余白を 0 にする → text が落ちる
  * - `noedge` 升の縁の余白を 0 に戻す（升の中心だけで見る）→ bridge が落ちる（市場の石の橋の南東の角）
@@ -602,7 +603,7 @@ const noText = GRID_TEXT.replace("const FOOT_PAD = CELL / 2;", "const FOOT_PAD =
 const noEdgeText = GRID_TEXT.replace(/ok\[a \+ u\] & [^;]*;/, "ok[m + u + 1];");
 const noSeeText = SCENE_TEXT.replace(/const SEE_FINE = \d+;/, "").replace("if (d < 6 || (me.path.length && d < 14 && sees(me.x, me.y, me.path[0].x, me.path[0].y))) me.target", "if (d < (me.path.length ? 14 : 6)) me.target");
 const CONTROLS = [
-  ["nopad", ["inside", "walk"], { text: SCENE_TEXT, pad: 0, edge: 0, walk: "pairs", bridge: false, isles: COURSE }],
+  ["nopad", ["inside", "walk"], { text: SCENE_TEXT, pad: 0, edge: 0, bridge: false, isles: COURSE }],
   ["wide", ["reach"], { text: SCENE_TEXT, pad: CELL * 6, walk: false, bridge: false }],
   ["notext", ["text"], { text: SCENE_TEXT, grid: noText, walk: false, bridge: false }],
   ["noedge", ["bridge"], { text: SCENE_TEXT, edge: 0, walk: false }],

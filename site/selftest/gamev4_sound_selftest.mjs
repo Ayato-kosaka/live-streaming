@@ -226,7 +226,7 @@ const LEGS = {
     ok(tap.sound() !== null, "鳴らす側が読めていない");
     /* 台所の合図の殻: 火にかけたときに同じ口を開き、コンロごとの高さで鳴る。島の外では、押す音の聞き手を置かない */
     const k = screen({ edit });
-    const { chime4, unlockChime4, soon4 } = k.load("../screens/place/chime4");
+    const { chime4, unlockChime4, soon4 } = k.load("../world/cook/chime4");
     chime4(1);
     unlockChime4();
     await wait(5);
@@ -275,7 +275,7 @@ const LEGS = {
     done(s);
     /* 台所だけで開いた口（島に入ったと知らされていない）も同じ */
     const k = screen({ edit });
-    const { chime4, unlockChime4 } = k.load("../screens/place/chime4");
+    const { chime4, unlockChime4 } = k.load("../world/cook/chime4");
     unlockChime4();
     await wait(5);
     k.hide(true);
@@ -500,7 +500,7 @@ const LEGS = {
     const s = await walkIn({ edit });
     const was = s.eng.peek().bytes;
     s.eng.cue("get");
-    ok(Math.abs((s.eng.peek().bytes - was) / (CUES.get.spec.ms * 44.1 * 4) - 1) < 0.01, `持っている量の数え方が違う（${s.eng.peek().bytes}）`);
+    ok(Math.abs((s.eng.peek().bytes - was) / (CUES.get.spec.ms * (rateOf(CUES.get) / 1000) * 4) - 1) < 0.01, `持っている量の数え方が違う（${s.eng.peek().bytes}）`);
     done(s);
   },
 
@@ -714,7 +714,7 @@ const LEGS = {
     };
     walk(join(SITE, "components/game"));
     ok(hits.length === 0, `音の口をほかでも作っている: ${hits.map((h) => h.slice(SITE.length + 1)).join("・")}`);
-    ok(existsSync(join(SITE, "components/game/v4/screens/place/chime4.ts")), "台所の合図の殻が無い");
+    ok(existsSync(join(SITE, "components/game/v4/world/cook/chime4.ts")), "台所の合図の殻が無い");
   },
 
   async film(ok, edit) {

@@ -9,7 +9,7 @@
  * - `none`: 単独では描けない・字も押す所も無いもの。理由を書く（ブラウザの側が見る）
  * - `look`: ブラウザでの開き方（`v4look.mjs`）。`pick` は選ぶ品が並ぶ画面（札の名前か true）。`state` は状態の名前、`do` は `game_tour.mjs` の手順と同じ言葉
  * - `tabbed`: いちばん上の札は、札ごとに行が在る（押して替えない）
- * - `redo`: 作り替えの途中の画面（理由）。漏れの控えを作り替えのたびに直させないため、当たりは数えない。投げないことだけは見る
+ * - `see`: ブラウザで、開いたとみる目印（板でない、島の中の遊びの層）
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -21,13 +21,19 @@ const G = "site/components/game/";
 const V = `${G}v4/`;
 /** この検査では追わない合図（本物では、場面が閉じる・絵が替わる） */
 const no = () => {};
-const REDO = "島の中の遊びへ作り替えている（枝 wt/world）。入ったら、この印を外す";
 const HOBBY = ["travel", "cook", "gourmet", "photo", "pet"];
 
 const place = (id, file, name, more = {}) => ({
   id, is: [`board:${id}`, "stage:full"], file: `${V}screens/place/${file}.tsx`, name, facility: true,
   el: (C, S, _k, R) => h(R.board.BoardView4.Provider, { value: S.me }, h(C.default, { ...S.place(), ...more.props?.(S) })), look: { state: "life", do: [["board", id]], ...(more.pick ? { pick: more.pick } : {}) }, ...more,
 });
+/** 島の中の遊び1つ。まだ始めていない人には、決めるボタンが錠と始め方の1行を出す（`Isle4.tsx` の `spotAction`） */
+const play = (id, stages, file, name, look, el) => ({
+  id, is: [`board:${id}`, ...stages], file: `${V}world/${file}.tsx`, name, facility: true, ...(look ? { look } : {}),
+  el: (C, S, _k, R) => (S.me.hobbies.find((x) => x.id === id)?.open ? el(C, S, R) : h("button", { type: "button", onClick: () => S.notice({ text: R.world.lockLine4(S.me, id) }) }, R.world.lockLine4(S.me, id))),
+});
+/** 店の前・塔の上に重ねる2つ（効いているアプリの印と、スタミナが足りないときの選び口） */
+const over = (C, S, R, at) => [h(R.board.Buffs4, { key: "b", place: at, view: S.me }), h(C.Weary4, { key: "w", view: S.me, cost: 999, eat: () => S.open("bag"), route: S.route, onClose: S.open })];
 const steps = (R, kind) => Object.entries(R.script.STEPS).filter(([, s]) => s.kind === kind).map(([k]) => k);
 const step = (id, name, el) => ({ id: `step-${id}`, is: ["stage:step"], file: `${V}story/Steps.tsx`, person: false, all: (R) => steps(R, id), el: (C, S, k, R) => h(C[name], { s: R.script.STEPS[k], busy: false, onDone: no, ...el }) });
 
@@ -44,9 +50,15 @@ export const SCREENS = [
   place("recipe", "RecipeShop4", "レシピ屋"),
   place("travel", "Station4", "乗り場", { pick: true, props: () => ({ depart: () => ({ answer: async () => {}, land: no }) }) }),
   place("pet", "PetHouse4", "ペットの家", { pick: true }),
-  place("cook", "Kitchen4", "宿の台所", { redo: REDO }),
-  place("gourmet", "Eatery4", "料理通り", { redo: REDO, props: () => ({ street: null }) }),
-  place("photo", "Tower4", "展望の塔", { redo: REDO }),
+  /* 島の中の遊び（決定の記録 0135）。板は無く、板の名前で開くとその場所への道が出る。ここは、島の上に重ねる部品を描く */
+  play("cook", ["stage:pick"], "cook/Choose4", "コンロの前の選び口", { state: "life", do: [["near", "kitchen"], ["press", "料理"]], see: ".w4-pick" }, (C, S, R) => {
+    const list = R.world.dishes4(S.me, S.me.cook, null, (id) => !!R.world.dishPic4(id), S.bought(R));
+    return list.items.length ? h(C.Choose4, { view: S.me, list, bought: S.bought(R), sel: null, onSelect: no, onClose: S.open, onDish: (d) => (d.can ? S.send({ type: "cook.start", stove: 1, recipe: d.id }) : S.route(d.lack?.goal)) }) : h("p", null, "レシピ屋で、レシピを買ってみよう");
+  }),
+  play("gourmet", [], "Weary4", "料理通り（店先の1行の印と、スタミナが足りないとき）", null, (C, S, R) => over(C, S, R, "diner")),
+  play("photo", [], "Weary4", "塔の上（効いているアプリの印と、スタミナが足りないとき）", { state: "life", do: [["near", "tower"], ["press", "のぼる"]], see: ".ph4-top" }, (C, S, R) => over(C, S, R, "tower")),
+  { id: "scene", is: ["stage:play"], name: "席・塔の場面", none: "島の描き手（キャンバス）が主役の場面。字とボタンは `gamev4_presses_selftest.mjs`・`gamev4_photo_selftest.mjs`・`gamev4_eats_selftest.mjs` が見る" },
+  { id: "showing", is: ["stage:show"], name: "皿を掲げる・画が戻るまで", none: "島の描き手（キャンバス）だけの短い見せ場" },
   place("edit", "EditRoom4", "ショート編集所", { look: { state: "life", do: [["near", "seedShed"], ["press", "ショート編集所"]], pick: true } }),
   ...HOBBY.flatMap((id) => ["mastery", "book", id === "pet" ? "care" : "quest"].map((tab) => ({
     id: `hobby-${id}-${tab}`, is: [`board:hobby:${id}`, `board:hobby:${id}:${tab}`, "stage:full"], file: `${V}screens/hobby/Hobby4.tsx`, name: `${id} の ${tab}`, tabbed: true,
@@ -112,6 +124,8 @@ export async function load(R, ids = null) {
   R.plots = (await R.imp("functions/src/game/v4/photo.ts")).landmarks4().map((m) => m.plot.id);
   const [C, X, Q, GM, A, B] = await Promise.all(["functions/src/game/v4/cook.ts", "functions/src/game/v4/content4.ts", "functions/src/game/v4/quiz.gen.ts", "site/content/game.ts", "site/content/apps.ts", "site/content/recipes.ts"].map(R.imp));
   const T4 = { recipe: C.RECIPES4, trip: X.CITIES4, dish: Q.QUIZ_DISHES4, pet: GM.PETS };
+  const [pick, pics, menu, bought] = await Promise.all([`${V}world/cook/pick.ts`, `${V}pics.ts`, `${V}Menu4.tsx`, `${V}screens/place/bought4.tsx`].map(R.imp));
+  R.world = { dishes4: pick.dishes4, dishPic4: pics.dishPic4, lockLine4: menu.lockLine4, boughtRows4: bought.boughtRows4 };
   R.names = { item: (kind, id) => (kind === "recipe" ? B.recipeBySlug(id) : T4[kind].find((x) => x.id === id)).name, app: (id) => A.appBySlug(id).name };
   /* 施設の頭の「効いているアプリ」は、開いている板のくらしから読む（本物は `Isle4.tsx` が渡す） */
   R.board = await R.imp(`${V}screens/place/buffs4.tsx`);
@@ -142,6 +156,7 @@ export function stage(R, s, who, item = null) {
       if (r.me) S.me = r.me;
       return r;
     },
+    bought: (R1) => R1.world.boughtRows4(S.me, "recipe", R1.now, S.open),
     place: () => ({ view: S.me, busy: false, send: S.send, api: S.api, notice: S.notice, onBack: S.open, onRoute: S.route, onEat: S.open }),
   };
   S.api = { act: S.send, me: async () => ({ ok: true, me: S.me }) };

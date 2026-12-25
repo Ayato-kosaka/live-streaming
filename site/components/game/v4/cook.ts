@@ -73,9 +73,11 @@ export function signalsFor(k: CookK, level: number): number {
   return Math.max(1, Math.round(by[i]));
 }
 
-/** 1品の長さ（K-68: 土台 + 合図1つあたり × 合図の数） */
-export function dishMs(k: CookK, n: number): number {
-  return Math.round((k.baseSec + k.perSignalSec * n) * 1000);
+/** 1品の長さ（K-68 secByLevel。レシピが開く習熟度ごと。やさしい料理ほど早くできる） */
+export function dishMs(k: CookK, level: number): number {
+  const by = k.secByLevel;
+  const i = Math.min(by.length - 1, Math.max(0, Math.round(level) - 1));
+  return Math.round(by[i] * 1000);
 }
 
 /** 合図が出ているあいだ（K-69: Lv1 で graceSec、Lv2 で widenLv2、Lv10 で widenLv10 だけ広がる。ms に丸める） */
@@ -114,7 +116,7 @@ export function cookStar(k: CookK, lv: number, x: number): number {
 /** コンロ `slot` に1品を入れる。合図の並び・猶予・星を引く種は、ここで決めて1品が持つ（開き直しても引き直さない） */
 export function newCook(seed: number, recipe: CookRecipe, lv: number, k: CookK, wall: number, slot: string): CookRun {
   const n = signalsFor(k, recipe.level);
-  const durMs = dishMs(k, n);
+  const durMs = dishMs(k, recipe.level);
   return {
     v: 1,
     game: "cook",

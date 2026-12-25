@@ -258,8 +258,11 @@ const signalsWant = (K, tier) => {
   const by = K["K-68"].signalsByLevel;
   return by[Math.min(by.length, tier) - 1];
 };
-/** 1品の長さ（ms。K-68 の土台 + 合図1つあたり × 合図の数） */
-const durWant = (K, n) => (K["K-68"].baseSec + K["K-68"].perSignalSec * n) * 1000;
+/** 1品の長さ（ms。K-68。レシピが開く習熟度ごと） */
+const durWant = (K, tier) => {
+  const by = K["K-68"].secByLevel;
+  return by[Math.min(by.length, tier) - 1] * 1000;
+};
 /** 合図の出る時刻（ms。1品の長さを合図の数 + 1 に等しく割った区切り） */
 const atWant = (n, dur) => Array.from({length: n}, (_, j) => Math.round((dur * (j + 1)) / (n + 1)));
 /**
@@ -645,7 +648,7 @@ add("JD-6 合図の数はレシピが開く習熟度で決まり（K-68 の sign
   for (const r of all) {
     const tier = Math.min(tiers, Math.max(1, levelOf(env, r.id)));
     const n = signalsWant(K, tier);
-    const dur = durWant(K, n);
+    const dur = durWant(K, r.tier);
     const at = atWant(n, dur);
     const s0 = cook(env, {recipes: [r.id], bag: stock(env, r.id, 1)});
     const vr = view(env, s0).recipes.find((x) => x.id === r.id);
@@ -674,57 +677,108 @@ add("JD-6 合図の数はレシピが開く習熟度で決まり（K-68 の sign
   return true;
 });
 
-add("CK-4 料理を覚えているあいだ（導入クエストの「料理を10回」まで）は、合図が K-84 の秒ですぐ1つ出て、押すまで消えず、離れても・押さずに過ぎてもこげない。押した時刻を先に言っても早くはできあがらない。1品目の長さは変わらず、2品目からは火の時間が短く、10回を終えたらふつうの合図に戻る（K-84・V-C03-14・決定の記録 0115・0123）", (env) => {
+/**
+ * 前の決まり（決定の記録 0123）で火にかけた1品にする: 合図が押すまで消えない（`calm`）。入れ替えの日に、火に載っている品
+ * @param {object} s 遊ぶ人の状態
+ * @return {object} 写し
+ */
+const oldCalm = (s) => {
+  const out = structuredClone(s);
+  const plan = pl(out).plan;
+  delete plan.learn;
+  plan.calm = true;
+  plan.grace = plan.durMs;
+  return out;
+};
+
+add("CK-4 料理を覚えているあいだ（導入クエストの「料理を10回」まで）は、合図が K-84 の秒ですぐ1つ出て、押せる猶予が K-69 の graceTimes 倍になる。押さずに過ぎれば焦げ、焦げた品の材料はその場で返る（経験値も回数も付かない）。1品目の長さは変わらず、2品目からは火の時間が短く、10回を終えたら猶予も返す決まりも無くなる（K-84・V-C03-14・決定の記録 0135）", (env) => {
   const K = env.K;
-  const at = K["K-84"].signalSec * 1000;
+  const k84 = K["K-84"];
+  const at = k84.signalSec * 1000;
   need(at < 10_000, "はじめての合図まで、10秒を超えて待たせる");
+  const uses = env.cook.recipe4(BREAD).uses;
+  const held = (s) => Object.fromEntries(Object.keys(uses).map((f) => [f, s.bag[`m:${f}`] ?? 0]));
   const s0 = cook(env, {first: true, bag: stock(env, BREAD, 2)});
   const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
   const p0 = a.got.cook.play;
-  need(p0.calm === true && p0.n === 1 && p0.next.at === at && p0.durMs === durWant(K, 1), `はじめての1品の合図が違う（${JSON.stringify(p0)}）`);
-  /* 出たまま10分。次の呼び出しの頭でも逃した扱いにせず、離れて戻っても残る */
+  const grace = graceWant(K, 1) * k84.graceTimes;
+  need(p0.calm === false && p0.n === 1 && p0.next.at === at && p0.grace === grace && p0.durMs === durWant(K, 1), `はじめての1品の合図が違う（${JSON.stringify(p0)}）`);
+  need(at + grace < k84.againSec * 1000, "合図の猶予が、2品目からの火の時間からはみ出す");
+  /* ふつうの猶予を過ぎても、覚えているあいだは押せる */
   const sh = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at}));
-  const late = ctx({now: T0 + at + 600_000});
-  const kept = pl(me(env, sh.s, late));
-  need(kept.steps.length === 0 && kept.shownAt !== null, "押さずに10分過ぎた合図を、逃した扱いにした・引っ込めた");
-  const back = act(env, sh.s, {type: "cook.start", stove: 1}, late);
-  need(back.ok && back.got.cook.resumed && !back.got.cook.play.failed && back.got.cook.play.next?.i === 0, "離れて戻ったら、合図が無い・こげた");
-  const no = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: null}, ctx({now: T0 + at + 100}));
-  need(no.ok && !no.got.cook.play.failed, "押さずに過ぎたと届いたら、こげた");
-  /* 先の時刻を言っても、実際に過ぎた時間より先へは進まない */
-  const fast = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: p0.durMs}, ctx({now: T0 + at + 100}));
-  need(fast.ok && !fast.got.cook.play.done && fast.got.cook.play.clock <= at + 100 + K["K-80"].earlyMs, `先の時刻を言うと早くできあがる（${fast.got?.cook.play.clock}）`);
-  /* ゆっくり押しても、できあがりは火にかけてから1品の長さ */
-  const slow = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: at + 20_000}, ctx({now: T0 + at + 20_000}));
+  const tLate = at + graceWant(K, 1) + 1_000;
+  const slow = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: tLate}, ctx({now: T0 + tLate}));
+  need(slow.ok && slow.got.cook.step.judge === "hit", "延ばした猶予の中なのに押せない");
   const end = act(env, slow.s, {type: "cook.end", stove: 1}, ctx({now: T0 + p0.durMs}));
-  need(end.ok && !end.got.cooked.failed && end.s.intro.seen.cook === 1, `1品の長さで受け取れない（${end.why}）`);
+  need(end.ok && !end.got.cooked.failed && end.got.cooked.back === undefined && end.s.intro.seen.cook === 1, `1品の長さで受け取れない（${end.why}）`);
+  /* 押さずに過ぎたら焦げる。片づけると、使った材料がそのまま返る */
+  const burnt = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: null}, ctx({now: T0 + at + grace + 10}));
+  need(burnt.ok && burnt.got.cook.play.failed, "押さずに過ぎても焦げない");
+  const swept = act(env, burnt.s, {type: "cook.end", stove: 1}, ctx({now: T0 + at + grace + 500}));
+  need(swept.ok && swept.got.cooked.failed && same(swept.got.cooked.back, uses) && same(held(swept.s), held(s0)),
+    `焦げた品の材料が返らない（${JSON.stringify(swept.got?.cooked)}）`);
+  need((swept.s.intro.seen.cook ?? 0) === 0 && swept.got.cooked.xp === 0, "焦げた品で、回数・経験値が進んだ");
+  /* 送り直しても二重に返さない */
+  const again = act(env, swept.s, {type: "cook.end", stove: 1}, ctx({now: T0 + at + grace + 900}));
+  need(!again.ok || same(held(again.s), held(swept.s)), "片づけを送り直すと、材料がもう1度返る");
+  /* 出したまま離れて戻っても、焦げていない。合図がもう一度出る */
+  const late = ctx({now: T0 + at + 600_000});
+  const left = act(env, sh.s, {type: "cook.start", stove: 1}, late);
+  need(left.ok && !left.got.cook.play.failed && left.got.cook.play.next?.i === 0, "合図を出したまま離れただけで、焦げた");
   const two = act(env, end.s, {type: "cook.start", stove: 1, recipe: BREAD}, ctx({now: T0 + H}));
   const need10 = Number(K["K-77"].find((x) => x.ev.startsWith("n:cook:")).ev.split(":")[2]);
   const p2 = two.got.cook.play;
-  need(p2.calm === true && p2.n === 1 && p2.next.at === at && p2.durMs === K["K-84"].againSec * 1000 && p2.durMs < p0.durMs,
+  need(p2.grace === grace && p2.n === 1 && p2.next.at === at && p2.durMs === k84.againSec * 1000 && p2.durMs < p0.durMs,
     `2品目が、覚えているあいだの合図でない・火の時間が短くならない（${JSON.stringify(p2)}）`);
-  /* 回数を1つ残すまで合図は消えず、終えたらふつうの合図 */
+  /* 回数を1つ残すまで延びていて、終えたらふつうの合図 */
   const at9 = structuredClone(end.s);
   at9.intro.seen.cook = need10 - 1;
   const last = act(env, at9, {type: "cook.start", stove: 1, recipe: BREAD}, ctx({now: T0 + H}));
-  need(last.got.cook.play.calm === true, `${need10}回目の品で、もうふつうの合図になる`);
+  need(last.got.cook.play.grace === grace, `${need10}回目の品で、もうふつうの合図になる`);
   /* 何品か作るごとに、いま作った料理の材料を渡す（K-84 の treatEvery・treatDishes）。ほかの回は渡さない */
-  const T84 = K["K-84"];
-  const uses = env.cook.recipe4(BREAD).uses;
-  for (const n of [T84.treatEvery - 1, T84.treatEvery, T84.treatEvery + 1]) {
+  for (const n of [k84.treatEvery - 1, k84.treatEvery, k84.treatEvery + 1]) {
     const w = structuredClone(sh.s);
     w.intro.seen.cook = n - 1;
     const hit = act(env, w, {type: "cook.step", stove: 1, i: 0, t: at}, ctx({now: T0 + at}));
     const r = act(env, hit.s, {type: "cook.end", stove: 1}, ctx({now: T0 + p0.durMs}));
     const got = Object.fromEntries(Object.keys(uses).map((f) => [f, (r.s.bag[`m:${f}`] ?? 0) - (w.bag[`m:${f}`] ?? 0)]));
-    const want = Object.fromEntries(Object.entries(uses).map(([f, x]) => [f, n === T84.treatEvery ? x * T84.treatDishes : 0]));
-    need(r.ok && same(got, want) && !!r.got.cooked.treat === (n === T84.treatEvery), `${n}品目に渡した材料が違う（${JSON.stringify(got)}）`);
+    const want = Object.fromEntries(Object.entries(uses).map(([f, x]) => [f, n === k84.treatEvery ? x * k84.treatDishes : 0]));
+    need(r.ok && same(got, want) && !!r.got.cooked.treat === (n === k84.treatEvery), `${n}品目に渡した材料が違う（${JSON.stringify(got)}）`);
   }
   const done = structuredClone(end.s);
   done.intro.seen.cook = need10;
   const after = act(env, done, {type: "cook.start", stove: 1, recipe: BREAD}, ctx({now: T0 + H}));
-  need(after.got.cook.play.calm === false && after.got.cook.play.next.at === atWant(1, durWant(K, 1))[0] && after.got.cook.play.grace === graceWant(K, 1),
-    "覚え終えたのに、消えない合図のまま");
+  const pa = after.got.cook.play;
+  need(pa.next.at === atWant(1, durWant(K, 1))[0] && pa.grace === graceWant(K, 1), "覚え終えたのに、延びた合図のまま");
+  const c1 = act(env, after.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + H + pa.next.at}));
+  const c2 = act(env, c1.s, {type: "cook.step", stove: 1, i: 0, t: null}, ctx({now: T0 + H + pa.next.at + pa.grace + 10}));
+  const c3 = act(env, c2.s, {type: "cook.end", stove: 1}, ctx({now: T0 + H + pa.next.at + pa.grace + 500}));
+  need(c3.ok && c3.got.cooked.failed && c3.got.cooked.back === undefined && same(held(c3.s), held(after.s)), "覚え終えたのに、焦げた品の材料が返る");
+  return true;
+});
+
+add("CK-5 前の決まりで火にかけた1品（合図が押すまで消えない `calm`。決定の記録 0123）は、入れ替えのあとも、始めたときの決まりのまま終えられる。過ぎても・離れても焦げず、新しい1品には付かない（決定の記録 0135）", (env) => {
+  const K = env.K;
+  const at = K["K-84"].signalSec * 1000;
+  const s0 = cook(env, {first: true, bag: stock(env, BREAD, 2)});
+  const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BREAD});
+  need(!pl(a.s).plan.calm, "新しい1品に、前の決まりが付いている");
+  const old = oldCalm(a.s);
+  const dur = pl(old).plan.durMs;
+  /* 出たまま10分。次の呼び出しの頭でも逃した扱いにせず、離れて戻っても残る */
+  const sh = act(env, old, {type: "cook.show", stove: 1, i: 0}, ctx({now: T0 + at}));
+  const late = ctx({now: T0 + at + 600_000});
+  const kept = pl(me(env, sh.s, late));
+  need(kept.steps.length === 0 && kept.shownAt !== null, "押さずに10分過ぎた合図を、逃した扱いにした・引っ込めた");
+  const back = act(env, sh.s, {type: "cook.start", stove: 1}, late);
+  need(back.ok && back.got.cook.resumed && back.got.cook.play.calm === true && !back.got.cook.play.failed && back.got.cook.play.next?.i === 0, "離れて戻ったら、合図が無い・こげた");
+  const no = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: null}, ctx({now: T0 + at + 100}));
+  need(no.ok && !no.got.cook.play.failed, "押さずに過ぎたと届いたら、こげた");
+  const fast = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: dur}, ctx({now: T0 + at + 100}));
+  need(fast.ok && !fast.got.cook.play.done && fast.got.cook.play.clock <= at + 100 + K["K-80"].earlyMs, `先の時刻を言うと早くできあがる（${fast.got?.cook.play.clock}）`);
+  const slow = act(env, sh.s, {type: "cook.step", stove: 1, i: 0, t: at + 20_000}, ctx({now: T0 + at + 20_000}));
+  const end = act(env, slow.s, {type: "cook.end", stove: 1}, ctx({now: T0 + dur}));
+  need(end.ok && !end.got.cooked.failed && end.s.intro.seen.cook === 1, `1品の長さで受け取れない（${end.why}）`);
   return true;
 });
 
@@ -1321,9 +1375,9 @@ add("SIM-1 コンロの台数・合図の数・1品の長さ・合図の時刻�
   }
   for (const r of [...env.cook.RECIPES4, ...CONTENT.RECIPES]) {
     const n = env.cook.signalsOf(r.tier);
-    need(SIM.signalsOf(k, r) === n && SIM.dishSec(k, r) * 1000 === env.cook.dishMs(n),
+    need(SIM.signalsOf(k, r) === n && SIM.dishSec(k, r) * 1000 === env.cook.dishMs(r.tier),
       `${r.id}: 合図の数・1品の長さが試算と違う（試算 ${SIM.signalsOf(k, r)}・${SIM.dishSec(k, r)}秒）`);
-    need(same(SIM.signalTimes(k, r).map((x) => Math.round(x * 1000)), env.cook.signalTimes(n, env.cook.dishMs(n))),
+    need(same(SIM.signalTimes(k, r).map((x) => Math.round(x * 1000)), env.cook.signalTimes(n, env.cook.dishMs(r.tier))),
       `${r.id}: 合図の時刻が試算と違う`);
   }
   for (let lv = 1; lv <= 12; lv++) {
@@ -1412,15 +1466,15 @@ add("PROTO-1 合図の数・1品の長さ・合図の時刻・猶予・星の式
   const K = env.K;
   const P = PROTO;
   const ck = P.COOK_K;
-  need(ck.baseSec === K["K-68"].baseSec && ck.perSignalSec === K["K-68"].perSignalSec &&
+  need(same(ck.secByLevel, K["K-68"].secByLevel) &&
     same(ck.signalsByLevel, K["K-68"].signalsByLevel) && ck.graceSec === K["K-69"].baseSec &&
     ck.widenLv2 === K["K-69"].widenLv2 && ck.widenLv10 === K["K-69"].widenLv10 && ck.stoves === K["K-70"].byTier[0] &&
     same(ck.starDist, K["K-71"].starDist) && ck.highPerLevel === K["K-71"].highPerLevel &&
     P.COOK_HOLD_MS === env.K["K-80"].holdMs, "試作の値が K と違う");
   for (let level = 1; level <= K["K-68"].signalsByLevel.length; level++) {
     const n = P.signalsFor(ck, level);
-    const dur = P.dishMs(ck, n);
-    need(n === env.cook.signalsOf(level) && dur === env.cook.dishMs(n) && same(P.signalTimes(n, dur), env.cook.signalTimes(n, dur)),
+    const dur = P.dishMs(ck, level);
+    need(n === env.cook.signalsOf(level) && dur === env.cook.dishMs(level) && same(P.signalTimes(n, dur), env.cook.signalTimes(n, dur)),
       `レシピ Lv${level}: 合図の数・長さ・時刻が試作と違う`);
   }
   for (let lv = 1; lv <= 12; lv++) {
@@ -1461,7 +1515,7 @@ const B = (name, from, to) => ({[name]: [[from, to]]});
 const breaks = {
   "ck-pay": {why: "コンロに入れても材料を使わない",
     patches: B("game/v4/parts/cook", "(0, bag_1.takeItem4)(s, isl, `m:${f}`, n);", ""),
-    red: ["CK-1", "CK-2", "JD-3", "RS-1"]},
+    red: ["CK-1", "CK-2", "JD-3", "RS-1", "CK-4"]},
   "ck-stove": {why: "開いていないコンロでも始める",
     patches: B("game/v4/parts/cook", "if (!open && (b.stove > (0, cook_1.stovesOpen)(c.world) ||", "if (!open && (false ||"),
     red: ["CK-2"]},
@@ -1479,14 +1533,14 @@ const breaks = {
     red: ["JD-1", "H-1"]},
   "jd-grace": {why: "押せたかを、押した時刻の精度（合図から 150ms 以内）で決める",
     patches: B("game/v4/cook", "t <= plan.at[i] + plan.grace ?", "t <= plan.at[i] + 150 ?"),
-    red: ["JD-1", "JD-2", "JD-4", "RS-5"]},
+    red: ["CK-4", "JD-1", "JD-2", "JD-4", "RS-5"]},
   "jd-widen": {why: "習熟度で猶予を広げない",
     patches: B("game/v4/cook", "return Math.round(w.baseSec * (1 + widen) * 1000);", "return Math.round(w.baseSec * 1000);"),
     red: ["JD-2", "JD-4", "SIM-1", "PROTO-1"]},
   "jd-twomiss": {why: "逃した合図が1つでは失敗にしない（2つで失敗）",
     patches: B("game/v4/cook", "return p.steps.some((x) => x.judge === \"miss\");",
       "return p.steps.filter((x) => x.judge === \"miss\").length >= 2;"),
-    red: ["CK-3", "JD-3", "EV-1"]},
+    red: ["CK-3", "CK-4", "JD-3", "EV-1"]},
   "jd-skill": {why: "押すのが遅いと、星を引き直す（押す上手さで星が変わる）",
     patches: B("game/v4/parts/cook", "(0, cook_1.starOfSeed)(plan.lv, p.seed);",
       "(0, cook_1.starOfSeed)(plan.lv, p.seed + (p.steps.some((st) => st.input && st.input.t > plan.at[st.i]) ? 1 : 0));"),
@@ -1505,29 +1559,35 @@ const breaks = {
     red: ["JD-6", "H-1"]},
   "jd-even": {why: "合図の時刻を、1品の長さを等しく割った区切りにしない",
     patches: B("game/v4/cook", "Math.round((durMs * (j + 1)) / (n + 1))", "Math.round((durMs * (j + 1)) / (n + 2))"),
-    red: ["CK-4", "JD-6", "SIM-1", "PROTO-1"]},
-  "jd-dur": {why: "1品の長さを合図の数で延ばさない",
-    patches: B("game/v4/cook", "return Math.round((k.baseSec + k.perSignalSec * n) * 1000);", "return Math.round(k.baseSec * 1000);"),
-    red: ["CK-4", "JD-6", "SIM-1", "PROTO-1"]},
+    red: ["CK-4", "JD-6", "SIM-1", "PROTO-1", "CK-3"]},
+  "jd-dur": {why: "どの料理も、いちばんやさしい料理と同じ長さにする",
+    patches: B("game/v4/cook", "return Math.round(by[i] * 1000);", "return Math.round(by[0] * 1000);"),
+    red: ["JD-6", "SIM-1", "PROTO-1"]},
   "ck-first": {why: "はじめての1品も、ふつうの合図（30秒待って3秒）にする",
     patches: B("game/v4/parts/cook", "(0, cook_1.makePlan)(rec, (0, cook_1.cookLevel)(s), (0, level_1.learnCook4)(s))", "(0, cook_1.makePlan)(rec, (0, cook_1.cookLevel)(s))"),
-    red: ["CK-4"]},
-  "ck-first-only": {why: "2品目から、3秒で消える合図に戻す",
+    red: ["CK-4", "CK-5"]},
+  "ck-first-only": {why: "2品目から、ふつうの合図に戻す",
     patches: B("game/v4/level", "return n < need ? n : null;", "return n < 1 ? n : null;"),
     red: ["CK-4"]},
-  "ck-calm-pass": {why: "はじめての1品も、押さずに過ぎたと言われたら合図を待たせる・逃したにする",
+  "ck-back": {why: "覚えているあいだに焦げた品の材料を返さない",
+    patches: B("game/v4/parts/cook", "if (plan.learn) {", "if (false) {"),
+    red: ["CK-4"]},
+  "ck-calm-pass": {why: "前の決まりの1品も、押さずに過ぎたと言われたら合図を待たせる・逃したにする",
     patches: B("game/v4/cook", "if (plan.calm)\n        return t === null || Number.isFinite(t) ? \"hit\" : null;", ""),
+    red: ["CK-5"]},
+  "ck-back-all": {why: "覚え終えたあとも、焦げた品の材料を返す",
+    patches: B("game/v4/parts/cook", "if (plan.learn) {", "if (true) {"),
+    red: ["CK-4", "JD-3"]},
+  "ck-grace": {why: "覚えているあいだの猶予を延ばさない",
+    patches: B("game/v4/cook", "graceMs(lv) * k.graceTimes", "graceMs(lv)"),
     red: ["CK-4"]},
-  "ck-calm-late": {why: "はじめての1品の合図にも、締め切りを置く",
-    patches: B("game/v4/cook", "|| x.calm)", ")"),
-    red: ["CK-4"]},
-  "ck-calm-fast": {why: "はじめての1品で、言った時刻のまま進める",
+  "ck-calm-fast": {why: "前の決まりの1品で、言った時刻のまま進める",
     patches: B("game/v4/cook", "Math.min(plan.durMs, past, t)", "Math.min(plan.durMs, t)"),
-    red: ["CK-4"]},
+    red: ["CK-5"]},
   "rs-replan": {why: "続きから戻らず、新しい1品を始め直す",
     patches: B("game/v4/play", "if (cur)\n        return { play: cur, resumed: true };",
       "if (cur && false)\n        return { play: cur, resumed: true };"),
-    red: ["CK-2", "CK-3", "CK-4", "RS-1", "RS-2", "RS-5"]},
+    red: ["CK-2", "CK-3", "CK-4", "RS-1", "RS-2", "RS-5", "CK-5"]},
   "rs-rejudge": {why: "判定の済んだ合図を、送り直しで判定し直す",
     patches: B("game/v4/play", "if (i < p.steps.length)\n        return { step: p.steps[i], already: true };",
       "if (i < p.steps.length)\n        p.steps = p.steps.slice(0, i);"),
@@ -1552,7 +1612,7 @@ const breaks = {
   "rs-burn": {why: "直す前: 締め切りを過ぎた合図を、離れていただけでも逃したにする",
     patches: B("game/v4/play", "return due !== null && now > due && pullShown(p);",
       "if (due === null || now <= due) return false; p.steps = [...p.steps, { i: p.steps.length, input: null, judge: \"miss\", at: due }]; return pullShown(p);"),
-    red: ["CK-3", "RS-3", "RS-5"]},
+    red: ["CK-3", "CK-4", "RS-3", "RS-5"]},
   "rs-late": {why: "電波が切れて遅れて届いた「押した」を、逃したままにする",
     patches: B("game/v4/parts/cook", "return p.called === i &&", "return false &&"),
     red: ["RS-5"]},

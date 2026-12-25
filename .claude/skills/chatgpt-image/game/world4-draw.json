@@ -1,0 +1,261 @@
+{
+ "island": "world4-draw",
+ "ja": "島の中の遊びの絵（通りの小さな店・屋台・火の番の物・霧の中の影）",
+ "note": "目録は world4.json。店は1軒1つの会話で、開いた姿 → 閉まった姿。描けたものの控えは world4-draw.drawn.json（道具が書く）。島に置く形へ焼くのは tools/game/world_art.py（開いた姿と閉まった姿の足元を合わせる・1枚ものを切り分ける・霧を作る）",
+ "assets": "world4.json",
+ "ec2_dir": "/home/ubuntu/chatgpt/game-world4",
+ "public": "site/public/game",
+ "art": "site/public/game/art.json",
+ "steps": {
+  "1": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    }
+   ],
+   "groups": [
+    [
+     "eat-byrek",
+     "eat-byrek-shut"
+    ],
+    [
+     "eat-doner",
+     "eat-doner-shut"
+    ]
+   ]
+  },
+  "2": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    }
+   ],
+   "groups": [
+    [
+     "eat-gjelltore",
+     "eat-gjelltore-shut"
+    ],
+    [
+     "eat-chorba",
+     "eat-chorba-shut"
+    ],
+    [
+     "eat-banitsa",
+     "eat-banitsa-shut"
+    ],
+    [
+     "eat-mekitsa",
+     "eat-mekitsa-shut"
+    ],
+    [
+     "eat-papanasi",
+     "eat-papanasi-shut"
+    ],
+    [
+     "eat-musaka",
+     "eat-musaka-shut"
+    ]
+   ]
+  },
+  "3": {
+   "refs": [
+    {
+     "art": "eatery-bazaar"
+    }
+   ],
+   "groups": [
+    [
+     "eat-cart",
+     "eat-cart-rare"
+    ]
+   ]
+  },
+  "4": {
+   "refs": [
+    {
+     "art": "eatery-bazaar"
+    }
+   ]
+  },
+  "5": {
+   "refs": [
+    {
+     "art": "lookout-deck"
+    }
+   ]
+  },
+  "7": {
+   "refs": [
+    {
+     "art": "eatery-oldtown"
+    }
+   ]
+  }
+ },
+ "items": {
+  "eat-shut-shop-old-2": {
+   "refs": [
+    {
+     "file": "front-shop-old-2.png"
+    }
+   ]
+  },
+  "eat-shut-tirana-block": {
+   "refs": [
+    {
+     "file": "front-tirana-block.png"
+    }
+   ]
+  },
+  "eat-shut-shop-old-1": {
+   "v": 2,
+   "why": "元の開いた雨戸が壁の外に残り、雨戸が4枚に見えた",
+   "refs": [
+    {
+     "file": "front-shop-old-1.png"
+    }
+   ]
+  },
+  "eat-shut-cafe-block": {
+   "v": 2,
+   "why": "日よけの両端が壁の外に出ているので、消した所を重ね絵で隠せなかった",
+   "refs": [
+    {
+     "file": "front-cafe-block.png"
+    }
+   ]
+  },
+  "eat-byrek": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-r.png"
+    }
+   ],
+   "v": 2,
+   "why": "戸が主人公の半分の背で、人が入れない店に見えた。背の半分の戸にそろえる図を添える"
+  },
+  "eat-gjelltore": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-r.png"
+    }
+   ]
+  },
+  "eat-doner": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-l.png"
+    }
+   ],
+   "v": 2,
+   "why": "戸が主人公の半分の背で、人が入れない店に見えた。背の半分の戸にそろえる図を添える"
+  },
+  "eat-chorba": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-l.png"
+    }
+   ]
+  },
+  "eat-banitsa": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-r.png"
+    }
+   ]
+  },
+  "eat-mekitsa": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-l.png"
+    }
+   ]
+  },
+  "eat-papanasi": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-r.png"
+    }
+   ]
+  },
+  "eat-musaka": {
+   "refs": [
+    {
+     "art": "shop-old-2"
+    },
+    {
+     "art": "shop-old-1"
+    },
+    {
+     "file": "guide-l.png"
+    }
+   ]
+  },
+  "eat-byrek-shut": {
+   "v": 2
+  },
+  "eat-doner-shut": {
+   "v": 2
+  },
+  "fx-char": {
+   "refs": []
+  },
+  "sheet-ic": {
+   "refs": []
+  },
+  "sheet-shade": {
+   "refs": []
+  },
+  "sheet-fog": {
+   "refs": []
+  }
+ }
+}

@@ -20,8 +20,8 @@ export type { Op4 };
 
 /** 操作によって意味が変わる理由（どの操作にも使える字が書けない） */
 type Said4 =
-  | "already" | "full" | "gone" | "no-item" | "no-pet" | "no-play" | "not-dex"
-  | "not-done" | "not-now" | "not-yet" | "owned";
+  | "already" | "full" | "gone" | "no-item" | "no-pet" | "no-play" | "no-target"
+  | "not-dex" | "not-done" | "not-now" | "not-yet" | "owned";
 
 /** その操作が返しうる理由のうち、操作ごとの字が要るもの */
 type SaidOf<O extends Op4> = Extract<(typeof OPS4)[O][number], Said4>;
@@ -48,7 +48,6 @@ const SAME4 = {
   "not-owned": "まだ持っていません。",
   "no-trip": "その荷物は、もう受け取っています。",
   /* 時間短縮 */
-  "no-target": "もう終わっています。開き直してね。",
   ticket: "広告を最後まで見られませんでした。もう一度どうぞ。",
   "ad-limit": "いまは、これ以上早められません。少し待ってね。",
   "ad-off": "いまは広告を出せません。",
@@ -62,7 +61,7 @@ const SAME4 = {
   /* 飲食店・展望の塔・名所 */
   seat: "その席は、いま準備中です。",
   "no-landmark": "まだ、遠くに何も見えません。",
-  "no-chance": "天候が悪くて、いまはよく見えません。",
+  "no-chance": "灯りがともると、また撮れます。",
   "not-built": "島に名所が建つと、できるようになります。",
   /* ペットの家・着せ替え */
   energy: "元気が足りません。少し休ませてあげてね。",
@@ -85,10 +84,12 @@ const SAME4 = {
 
 /** もう終わっている1回に、続きを送った（コンロ・飲食店・撮影） */
 const POT = { "no-play": "そのコンロは空いています。" };
-const TABLE = { "no-play": "このお店の問題は、もう終わっています。席を選び直してね。" };
-const LENS = { "no-play": "この回は、もう撮り終わっています。もう一度のぞいてみてね。" };
+const TABLE = { "no-play": "このお店の問題は、もう終わっています。店の前から、もう一度入ってね。" };
+const LENS = { "no-play": "この影は、もう撮り終わっています。ほかの影を選んでみてください。" };
 /** 買うと中身の物語が始まる品（レシピ・行き先・料理） */
 const SHELF = { owned: "それは、もう持っています。", "not-yet": "その品は、まだ棚に並んでいません。開き直してね。" };
+/** 縮めるものが、もう終わっている */
+const OVER = { "no-target": "もう終わっています。開き直してね。" };
 const NO_PET = { "no-pet": "その子はいません。" };
 
 /** 操作ごとの字 */
@@ -97,7 +98,8 @@ const BY_OP4 = {
   choose: { "not-now": "つぎの趣味は、もう選んであります。" },
   "trip.go": { full: "いまは待てる荷物がいっぱいです。受け取ってから、次の旅に出てね。" },
   "trip.take": { "not-yet": "その荷物は、まだ届いていません。" },
-  "boost.ad": { "not-done": "広告が終わってから、もう一度押してください。" },
+  "boost.jewel": OVER,
+  "boost.ad": { ...OVER, "not-done": "広告が終わってから、もう一度押してください。" },
   "cook.start": POT,
   "cook.show": POT,
   "cook.step": POT,
@@ -109,9 +111,10 @@ const BY_OP4 = {
   "dish.eat": { full: "おなかがいっぱい。島で揺するか掘ると、おなかがすくよ。", "no-item": "その料理は、もう持っていません。" },
   "shop.sell": { "no-item": "その品は、もう持っていません。" },
   "buff.use": { "no-item": "そのアプリは、もう持っていません。" },
-  "gourmet.enter": { gone: "その席のお店が替わりました。もう一度選んでね。" },
+  "gourmet.enter": { gone: "そのお店は、いま閉まりました。ほかの灯りを探してみてね。" },
   "gourmet.answer": TABLE,
   "gourmet.finish": { ...TABLE, "not-done": "まだ、答えていない問題があります。" },
+  "photo.start": { "no-target": "その影は、霧の奥へ消えてしまいました。" },
   "photo.shoot": LENS,
   "photo.finish": { ...LENS, "not-done": "まだ、撮り終わっていません。" },
   "market.list": { "no-item": "その品は、もう持っていません。" },

@@ -10,7 +10,7 @@ import { askText4, nameOfKey4 } from "../name4";
 import { shortName4 } from "../say4";
 import { tidyPlots4 } from "../screens/hobby/tidy4";
 import { petHouseOf, towerOf } from "../screens/place/fields4";
-import { cookOf4 } from "../screens/place/useStoves4";
+import { cookOf4 } from "../world/cook/useStoves4";
 import { dailyLook4 } from "../screens/table4";
 import { actOf, aimOf, bandOf, bandStep, type Aim, type AimHere, type Here, type StepNow, type StoryNow } from "./aim";
 import { hintOf } from "./hint";

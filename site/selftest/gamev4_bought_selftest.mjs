@@ -37,8 +37,8 @@ const AT = {
 };
 /** 絵も名前も自分で引けるはずの種類（名所の名前は、物語の題がそのまま名所の名前） */
 const TITLE_OK = new Set(["landmark"]);
-/** 古い形を直に使ってよい画面（島の中の遊びへの作り替えと一緒に消える） */
-const OLD = ["screens/place/Eatery4.tsx", "screens/place/Kitchen4.tsx"];
+/** 古い形を直に使ってよい画面（無い。残っていた2枚は、島の中の遊びへの作り替えと一緒に消えた） */
+const OLD = [];
 
 const FILES = readdirSync(join(SITE, V4), { recursive: true })
   .map((f) => String(f).replaceAll("\\", "/"))

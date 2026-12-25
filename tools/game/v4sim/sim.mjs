@@ -205,8 +205,8 @@ export function eatRestore(k, r, star) {
 /** そのレシピの合図の数（K-68。レシピが開く習熟度のレベルで増える） */
 export const signalsOf = (k, r) => v(k, "K-68").signalsByLevel[r.tier - 1];
 
-/** 1品が上がるまでの秒（K-68） */
-export const dishSec = (k, r) => v(k, "K-68").baseSec + v(k, "K-68").perSignalSec * signalsOf(k, r);
+/** 1品が上がるまでの秒（K-68。レシピが開く習熟度のレベルごと） */
+export const dishSec = (k, r) => v(k, "K-68").secByLevel[r.tier - 1];
 
 /** 合図の出る時刻（秒。1品を始めてから）: 1品の長さを合図の数 + 1 に等しく割った区切り。実装（functions/src/game/v4/cook.ts の signalTimes）も同じ */
 export const signalTimes = (k, r) => {
@@ -1045,6 +1045,31 @@ function doDine(st, want) {
   return sec;
 }
 
+/**
+ * 霧の中の影から1つ選ぶ（V-C06-2。依頼の名所 `wish` があれば、影の1つが必ずそれで、それを撮る。V-G02-9。影はいつも K-16 の数だけ漂い、撮った1つだけが入れ替わる）。
+ * 人は、いちばん光る影から選ぶ（珍しい影はいつも光り、やや珍しい影は半分だけ弱く光る。`photo.ts` の `shadeView`）
+ */
+export function pickShade(st, pool, size, R, wish = null) {
+  const list = (st.shades ??= []);
+  for (let i = 0; i < size; i++) {
+    const at = list[i] && pool.find((x) => x.m.id === list[i].m.id);
+    if (at) continue;
+    const { m } = pick(pool, R);
+    list[i] = { m, kira: m.rarity === "rare" ? 2 : m.rarity === "uncommon" && R() < 0.5 ? 1 : 0 };
+  }
+  const asked = pool.find((x) => x.m.id === wish)?.m;
+  if (asked) {
+    const at = list.findIndex((x) => x.m.id === asked.id);
+    list[at < 0 ? 0 : at] = null;
+    return { m: asked };
+  }
+  let b = 0;
+  if (st.persona?.shade !== "same") for (let i = 1; i < size; i++) if (list[i].kira > list[b].kira) b = i;
+  const { m } = list[b];
+  list[b] = null;
+  return { m };
+}
+
 function doPhoto(st, want) {
   const k = st.k, R = st.R;
   if (!st.open.photo) return 0;
@@ -1058,9 +1083,9 @@ function doPhoto(st, want) {
   if (st.buff.audio > 0) st.buff.audio--; else st.opps[i] = st.t + v(k, "K-16").recoverMin * 60;
   setStamina(st, stamina(st) - cost);
   st.starts.photo++;
-  /* 依頼の名所があれば、それを引く（依頼を運にしない） */
+  /* 依頼の名所があれば、それを選ぶ（依頼を運にしない） */
   const wish = want ?? (st.daily?.tasks ?? []).find((x) => x.kind === "photo" && !x.done && x.target)?.target;
-  const m = pool.find((x) => x.m.id === wish)?.m ?? pick(pool, R).m;
+  const { m } = pickShade(st, pool, v(k, "K-16").count, R, wish);
   const star = photoStar(k, lv, st.persona.skill ?? 0.6, R);
   const sec = photoSec();
   st.actSec.photo += sec;

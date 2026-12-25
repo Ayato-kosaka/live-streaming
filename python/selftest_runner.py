@@ -268,7 +268,10 @@ LANES: dict[str, tuple[tuple[str, ...], str]] = {
         "突き合わせを動かす台を書いて node に読ませる。並べると、相手が書き直している途中の台を読む"),
     # この列だけは書き合いではなく CPU の取り合い。列の中の順は SLOW_FIRST の順
     "対照を CPU の数だけ並べる": (
-        (".claude/skills/ec2-chrome/ec2_queue_selftest.py",
+        (# 子を並べて起こす島のくらしの見張り（`game_harness.mjs`）。`functions/lib` の列が開いたあとは、こちらの列に入る
+         "functions/selftest/game_v4_asks_selftest.mjs",
+         "functions/selftest/game_v4_asks_rest_selftest.mjs",
+         ".claude/skills/ec2-chrome/ec2_queue_selftest.py",
          "tools/shorts/script/brief_selftest.py",
          "tools/shorts/script/lint_selftest.py",
          ".claude/skills/ec2-chrome/cdp_heal_selftest.py",
@@ -278,6 +281,18 @@ LANES: dict[str, tuple[tuple[str, ...], str]] = {
         "どれも守りを1つずつ外す子を、自分で4本（多くは CPU の数）並べて起こす。2本重なると子が CPU の数の倍を越えて"
         "取り合い、実時間で待つ足（ec2_queue の心拍・kill -9 のあと）が伸びて、回し役の1本の上限（300秒）に"
         "届いた（PR #1283。4本並べの CI で ec2_queue 300.1秒・brief と重なって。手元の同じ条件で 290.8秒）"),
+}
+
+# **途中から並べてよくなる列。** 列の名前 → 先に1本ずつ回すもの（この順）。全部が終わったら、残りは互いに並べてよい。
+#
+# `functions/lib` に本当に書くのは、`npm run build` を回す predeploy と、そのあと最初に `tsc -b` を回す1本だけ。
+# 済めば lib は src より新しく、残りの `tsc -b` は何も書かない（書き込みはどれも `mkdtemp` の一時の部屋）。
+# 列のまま1本ずつ回すと、島のくらしの見張りが増えるたびに列がそのまま壁時計になる。2026-12-25 の PR #2003 では
+# 列の 62本・1,537秒が全体の壁時計とぴったり同じで、CPU が3つ空いたまま仕事の上限（30分）に当たって取り消された。
+# **先に回すものが回の中に全部そろっていなければ、開かない**（名指しで数本だけ回すとき。lib を作り直す1本が居ない）
+OPENS: dict[str, tuple[str, ...]] = {
+    "functions/lib": ("functions/selftest/predeploy_selftest.mjs",
+                      "functions/selftest/game_v4_tip_selftest.mjs"),
 }
 
 # **先に起こすもの。順番だけの手がかりで、結果は変わらない。**
@@ -304,9 +319,11 @@ SLOW_FIRST: tuple[str, ...] = (
 )
 
 
-def lane_of(rel: str) -> str | None:
-    """その見張りが入る列。列に入らなければ None（何とでも並べてよい）。"""
+def lane_of(rel: str, opened: set[str] | frozenset[str] = frozenset()) -> str | None:
+    """その見張りが入る列。列に入らなければ None（何とでも並べてよい）。`opened` は、もう開いた列（`OPENS`）。"""
     for lane, (members, _) in LANES.items():
+        if lane in opened:
+            continue
         for m in members:
             if rel == m or (m.endswith("/") and rel.startswith(m)):
                 return lane
@@ -587,9 +604,27 @@ def drill() -> bool:
                 "mine.unlink()\n"
                 "print('ok')\n")
 
+            # 同じことを mjs で（`OPENS` の「先に回すもの」は mjs）
+            meetjs = (
+                "import { readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';\n"
+                "import { basename, dirname, join } from 'node:path';\n"
+                "import { fileURLToPath } from 'node:url';\n"
+                "const me = fileURLToPath(import.meta.url);\n"
+                "const box = dirname(dirname(dirname(me)));\n"
+                "const mine = 'alive-' + basename(me);\n"
+                "writeFileSync(join(box, mine), '');\n"
+                "const end = Date.now() + 1000 * Number(readFileSync(join(box, 'hold'), 'utf8'));\n"
+                "while (Date.now() < end) {\n"
+                "  if (readdirSync(box).some((p) => p.startsWith('alive-') && p !== mine)) {\n"
+                "    console.log('先に回すものが重なった'); process.exit(1);\n"
+                "  }\n"
+                "  await new Promise((r) => setTimeout(r, 20));\n"
+                "}\n"
+                "rmSync(join(box, mine));\n")
+
             def put(root: Path, rel: str) -> None:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
-                (root / rel).write_text(meet, encoding="utf-8")
+                (root / rel).write_text(meetjs if rel.endswith(".mjs") else meet, encoding="utf-8")
 
             # 同じ列の2本は重ならない → 0。列が効いていなければ a と b が重なって 1 になる
             lanes = two / "lanes"
@@ -597,6 +632,19 @@ def drill() -> bool:
             put(lanes, "functions/selftest/b_selftest.py")
             (lanes / "hold").write_text("0.6", encoding="utf-8")
             sub(lanes, 0, None, ("--jobs", "4"))
+            # 開く列（`OPENS`）: 先に回すものは、列の仲間と重ならない。残りが1本なら → 0
+            opens = OPENS["functions/lib"]
+            shut = two / "shut"
+            for rel in (*opens, "functions/selftest/a_selftest.py"):
+                put(shut, rel)
+            (shut / "hold").write_text("0.4", encoding="utf-8")
+            sub(shut, 0, None, ("--jobs", "4"))
+            # 開いたあとの2本は、本当に重なる → 1。開いていなければ 0 のままになる
+            wide = two / "wide"
+            for rel in (*opens, "functions/selftest/a_selftest.py", "functions/selftest/b_selftest.py"):
+                put(wide, rel)
+            (wide / "hold").write_text("2", encoding="utf-8")
+            sub(wide, 1, "重なった", ("--jobs", "4"))
             # 列の外の2本は、本当に重なる → 1。**並べたつもりで1本ずつ回っていると、
             # 上の 0 は何も確かめていない**ので、重なれば落ちることをここで見る。
             # 待ちは長めに取る（重なった時点で抜けるので、ふだんは一瞬で終わる）
@@ -713,9 +761,15 @@ def run_all(found: list[Path], cwd: Path, env: dict,
     """
     rels = [label(p, cwd) for p in found]
     slow = {n: i for i, n in enumerate(SLOW_FIRST)}
+    # 列 → まだ終わっていない「先に回すもの」。空になったら、その列は開く
+    waits = {lane: set(first) for lane, first in OPENS.items() if set(first) <= set(rels)}
+    opened: set[str] = set()
 
     def rank(i: int) -> tuple:
         rel = rels[i]
+        for first in OPENS.values():
+            if rel in first:
+                return (0, first.index(rel) - len(first), i)
         if lane_of(rel) is not None:
             # 列の中も長いものから（CPU の列は、時間で待つ ec2_queue を先頭に）
             return (0, slow.get(rel, len(slow)), i)
@@ -740,12 +794,12 @@ def run_all(found: list[Path], cwd: Path, env: dict,
                     if not pending:
                         return
                     pick = next((i for i in pending
-                                 if lane_of(rels[i]) not in busy), None)
+                                 if lane_of(rels[i], opened) not in busy), None)
                     if pick is not None:
                         break
                     cond.wait()
                 pending.remove(pick)
-                lane = lane_of(rels[pick])
+                lane = lane_of(rels[pick], opened)
                 if lane is not None:
                     busy.add(lane)
             try:
@@ -755,6 +809,10 @@ def run_all(found: list[Path], cwd: Path, env: dict,
             with cond:
                 if lane is not None:
                     busy.discard(lane)
+                if rels[pick] in waits.get(lane or "", ()):
+                    waits[lane].discard(rels[pick])
+                    if not waits[lane]:
+                        opened.add(lane)
                 done[pick] = (rc, dt, tail)
                 report(pick, rc, dt, tail)
                 cond.notify_all()
@@ -855,6 +913,9 @@ def main() -> int:
                 for m in members:
                     if not ((cwd / m).is_dir() if m.endswith("/") else (cwd / m).is_file()):
                         rot.append(f"{m}（列 {lane}）")
+            # 先に回すものの名前が変わると、列が黙って開かなくなり、壁時計だけが伸びる
+            for lane, first in OPENS.items():
+                rot += [f"{m}（列 {lane} の、先に回すもの）" for m in first if not (cwd / m).is_file()]
             for r in MJS_ROOTS:
                 if not r.is_dir():
                     rot.append(f"{label(r, cwd)}/（mjs の置き場が無い）")
@@ -910,13 +971,17 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="selftest-pyc-",
                                      ignore_cleanup_errors=True) as pyc, \
             tempfile.TemporaryDirectory(prefix="selftest-node-",
-                                        ignore_cleanup_errors=True) as node_cc:
+                                        ignore_cleanup_errors=True) as node_cc, \
+            tempfile.TemporaryDirectory(prefix="selftest-ts-",
+                                        ignore_cleanup_errors=True) as ts_cc:
         if FRESH_PYC:
             env["PYTHONPYCACHEPREFIX"] = pyc
         # **node が読み込んだ部品（typescript・firebase-admin・stripe）の翻訳を、この回のあいだ使い回す。**
         # 200本を超える node の自己テストと、その対照の子が、起きるたびに同じ部品を翻訳し直していた
         # （子1本の CPU の3割。2026-12-23）。鍵は中身の字なので、対照が壊した写しは必ず翻訳し直される
         env.setdefault("NODE_COMPILE_CACHE", node_cc)
+        # **画面の部品を TS から JS に直した字も、この回のあいだ使い回す**（`site/selftest/tscache.mjs`。鍵は中身の字）
+        env.setdefault("SELFTEST_TS_CACHE", ts_cc)
         t_all = time.monotonic()
         results = run_all(found, cwd, env, jobs)
         wall = time.monotonic() - t_all

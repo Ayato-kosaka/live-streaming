@@ -60,9 +60,9 @@ MIN_SIDE = 2048
 PROPS = {
     "/game/facility/gazebo.webp": 11.0,
     "/game/facility/city-wall.webp": 10.3,
+    "/game/prop/xmas-tree-plaza.webp": 5.9,
     "/game/prop/gather-olive-ripe.webp": 9.1,
     "/game/prop/gather-olive-idle.webp": 9.1,
-    "/game/prop/chestnut-cart.webp": 18.1,
     "/game/stove/stove-1-open.webp": 10.0,
     "/game/stove/stove-1-closed.webp": 10.1,
     "/game/facility/errand-post.webp": 9.5,
@@ -90,6 +90,17 @@ PROPS = {
         )
     },
 }
+#: 通りの小さな店（V-D05-10）の閉まった姿 → 島での細かさ（目録の `k` = 0.1818 の逆数）。長い辺は `MIN_SIDE` に届かないが、8軒が島の
+#: 端から端まで散っていて、写しが無いと1軒も見えない所でも8枚とも開いたままになり、記憶の予算を超えた。`lo` だけを焼く:
+#: 近くの店は元の絵に差し替わる（`md` は元の絵とほとんど同じ細かさなので焼かない）。`xs` から始めると、細かい絵へ差し替えない軽い段で
+#: 看板と窓がぼける
+FRONTS = {
+    f"/game/eat/{n}-shut.webp": 5.5
+    for n in ("byrek", "gjelltore", "doner", "chorba", "banitsa", "mekitsa", "papanasi", "musaka")
+}
+#: 焼き栗の屋台（降り立つ所の脇）。前は細かさを 18.1 と書いていて（実際は 1単位 8px。`art.ts` の 0.125 の逆数）、写しが粗すぎて
+#: スマホでは使われず、元の絵のまま開いていた。軽い段は `lo`、ふつうのスマホは近くで `md`
+CARTS = {"/game/prop/chestnut-cart.webp": 8.0}
 #: webp の質（色・透明度）。写しは引きで 1単位 1px 前後に縮めて映すので、元の絵（q70〜85）より下げても見分けが付かない。
 #: 観覧車の細い輻（や）のように透明の所が多い絵は透明度の層が重さの半分を占めるので、透明度も同じ帯に下げる
 QUALITY = 70
@@ -114,7 +125,7 @@ def wants_lo(e: dict) -> bool:
 
 def tiers_of(src: str) -> tuple[str, ...]:
     """その絵に焼く段。写さない絵は空"""
-    return ("md",) if src in PROPS else tuple(TIERS)
+    return ("md",) if src in PROPS else ("lo",) if src in FRONTS else ("lo", "md") if src in CARTS else tuple(TIERS)
 
 
 def tier_src(tier: str, src: str) -> str:
@@ -141,7 +152,7 @@ def main() -> int:
     art = json.loads(a.art.read_text(encoding="utf-8"))
     by_src: dict[str, list[str]] = {}
     for k, e in art.items():
-        want = wants_lo(e) or e.get("src") in PROPS
+        want = wants_lo(e) or e.get("src") in PROPS or e.get("src") in FRONTS or e.get("src") in CARTS
         if want:
             by_src.setdefault(e["src"], []).append(k)
         for tier in TIERS:
@@ -168,7 +179,7 @@ def main() -> int:
             if tier not in tiers_of(src):
                 row += ["—", 0]
                 continue
-            f = TIERS[tier][0] / PROPS.get(src, ppu)
+            f = TIERS[tier][0] / (PROPS.get(src) or FRONTS.get(src) or CARTS.get(src) or ppu)
             w, h = max(1, round(e0["w"] * f)), max(1, round(e0["h"] * f))
             want = {"src": tier_src(tier, src), "w": w, "h": h, "of": of}
             out = PUB / want["src"].lstrip("/")

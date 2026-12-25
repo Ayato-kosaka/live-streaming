@@ -118,18 +118,22 @@ await report({
     const S = stage4({ swap, stub: { "@/lib/auth": { useAuth: () => ({ user: null, token: async () => null }) } } });
     const { BoardView4 } = S.load(`${P}/buffs4.tsx`);
     const { appBySlug } = S.load("content/apps.ts");
-    const AT = { busstop: "Station4", tower: "Tower4", diner: "Eatery4" };
+    const AT = { busstop: "Station4" };
+    /* 店と塔は、島の中の遊び（枠の頭が無い）。印の部品を自分で置いているかと、その印の字を見る */
+    const PLAY = { tower: `${V4}/world/photo/Photo4.tsx`, diner: `${V4}/world/gourmet/Layer.tsx` };
+    const { Buffs4 } = S.load(`${P}/buffs4.tsx`);
     const no = () => {};
     for (const b of views.buffs.shop.buffs) {
       if (!b.active || !b.places?.length) stop(`${b.app} が効いていない（状態 buffs）`);
       for (const place of [...b.places, "store"]) {
-        const file = place === "store" ? "Store4" : (AT[place] ?? stop(`${place} の画面をこの検査が知らない`));
-        const el = S.h(S.load(`${P}/${file}.tsx`).default, { view: views.buffs, street: null, busy: false, send: no, api: {}, notice: no, onBack: no, onRoute: no, onEat: no, depart: no });
+        const play = PLAY[place];
+        if (play && !(swap.get(play) ?? read(play)).includes(`<Buffs4 place="${place}" view={view} />`)) bad.buff.push(`${place}: 島の中の遊びが、効いているアプリの印を置いていない`);
+        const file = place === "store" ? "Store4" : (AT[place] ?? (play ? null : stop(`${place} の画面をこの検査が知らない`)));
+        const el = play ? S.h(Buffs4, { place, view: views.buffs }) : S.h(S.load(`${P}/${file}.tsx`).default, { view: views.buffs, street: null, busy: false, send: no, api: {}, notice: no, onBack: no, onRoute: no, onEat: no, depart: no });
         const text = textOf(S.html(S.h(BoardView4.Provider, { value: views.buffs }, el)));
         n++;
-        /* 塔は自分の札（「オーディオガイド あと◯回」）を持つ。名前の後ろだけが合えばよい */
         const name = appBySlug(b.app).name;
-        if (![name, name.replace(/^なにこれ/, "")].some((x) => new RegExp(`${x}\\s*あと${b.active.left}回`).test(text))) bad.buff.push(`${place}: ${name} が効いているのに、名前と「あと${b.active.left}回」が無い`);
+        if (!new RegExp(`${name}\\s*あと${b.active.left}回`).test(text)) bad.buff.push(`${place}: ${name} が効いているのに、名前と「あと${b.active.left}回」が無い`);
       }
     }
     return { ...bad, n };
@@ -139,5 +143,7 @@ await report({
     ["petbuy", "short", `${P}/PetHouse4.tsx`, 'cur="coin" label="迎える" busy={busy} onBuy={() => setAsking(true)}', 'cur="coin" label="迎える" busy={busy} shut onBuy={() => setAsking(true)}'],
     ["byhand", "use", `${P}/PetHouse4.tsx`, '<Buy4 price={price} have={view.coins} cur="coin" label="迎える" busy={busy} focus onBuy=', '<button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick='],
     ["toweronly", "buff", `${P}/facility4.tsx`, "<Buffs4 place={place} />", '{place === "tower" ? <Buffs4 place={place} /> : null}'],
+    ["notower", "buff", `${V4}/world/photo/Photo4.tsx`, '<Buffs4 place="tower" view={view} />', "null"],
+    ["noshop", "buff", `${V4}/world/gourmet/Layer.tsx`, '<Buffs4 place="diner" view={view} />', "null"],
   ],
 });

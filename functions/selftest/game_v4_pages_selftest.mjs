@@ -317,6 +317,9 @@ const checks = [
           placed.add(m[1] ?? m[2]);
           if (!/Bench\.tsx$/.test(file)) player.add(m[1] ?? m[2]);
         }
+        /* 趣味の画面は1枚で5つの趣味を出し、「？」もその趣味の鍵で引く */
+        if (file.endsWith("Hobby4.tsx") && src.includes("help={<Help4 id={id} />}"))
+          for (const id of X03_2_BOARDS.filter((x) => (e.place[x] ?? "").includes("趣味の画面の見出し"))) placed.add(id), player.add(id);
         if (/\bHELP\b[^;]*from "(?:\.\.\/)+words"/.test(src)) return `${file} が いまの版の HELP を読む`;
       }
       const miss = X03_2_BOARDS.filter((id) => !placed.has(id));
@@ -853,11 +856,11 @@ const checks = [
       const shot = {...ENGINE.fresh4("u1", SEAT_AT), hobbies: {photo: 1}, story: {done: Object.fromEntries(pool.map((x) => [ITEMS.storyId4("landmark", x), 1]))}};
       if (pool.length < 2) return "撮れる名所が1軒しか無く、頼まれた名所が選ばれるかを見られない";
       for (let seed = 1; seed <= 20; seed++) {
-        const got = PHOTO.startPhoto(structuredClone(shot), world, SEAT_AT, seed, "op", `l:${wish}`);
+        const got = PHOTO.startPhoto(structuredClone(shot), world, SEAT_AT, seed, "op", "u1", null, `l:${wish}`);
         if (got.why) return `口で撮影を始められない（${got.why}）`;
         if (got.play.plan.lm !== wish) return "口では、頼まれた名所にならないことがある";
       }
-      return /必ずその名所/.test(said("photo-more", "デイリーで名前が出た名所")) ? true : "頼まれた名所が必ず出ることが、面に無い";
+      return /必ずその名所/.test(said("shade", "デイリーで名前が出た名所は")) ? true : "頼まれた名所が必ず出ることが、面に無い";
     },
   },
   {
@@ -943,8 +946,9 @@ const checks = [
       /* 写真: 3枚ともぶれたら、何も付かず、使ったものも戻らない */
       const shot = ENGINE.fresh4("u1", SEAT_AT);
       shot.play = {photo: {id: "p", plan: {lm: PHOTO.landmarks4()[0].plot.id, size: 1, lv: 1, cap: 1, w: {bands: []}}, steps: Array.from({length: PHOTO.SHOTS4}, (_, i) => ({i, judge: "0"}))}};
+      BAG.localOf(shot, WORLD.island);
       const kept = JSON.stringify([shot.stamina, shot.local, shot.bag]);
-      const blur = PHOTO.finishPhoto(shot, WORLD.island, SEAT_AT);
+      const blur = PHOTO.finishPhoto(shot, WORLD, SEAT_AT, 1);
       if (blur.star !== 0 || blur.item || blur.xp || JSON.stringify([shot.stamina, shot.local, shot.bag]) !== kept) return "口では、ぜんぶぶれても何かが付くか、戻る";
       if (!note("shot-best").includes(`${PHOTO.SHOTS4}枚ともぶれると、写真も経験値も付かず、使ったスタミナ${K["K-12"].photo}`) || !/戻りません/.test(note("shot-best"))) return "ぜんぶぶれたときの決まりが、面に無い";
       /* 名所: レベルごとに開く数と、上限のレベルで開く残り */
@@ -983,6 +987,20 @@ const checks = [
         !/付かない/.test(said("cook-miss", "クッキングの経験値"))) return "合図を逃したときの決まりが、面に無い";
       const calm = play(0).end === null && !play(0).failed;
       if (calm !== /押すまで消えない/.test(said("cook-learn", "合図は"))) return `覚えている途中の合図: 口は${calm ? "押すまで消えない" : "消える"}のに、面の文が違う`;
+      /* 焦げた品の材料: 覚えている途中だけ、その場で戻る。口（cook.end）を通し、面の2つの表が同じことを言うかを見る */
+      const burnt = (made) => {
+        const s = ENGINE.fresh4("u1", SEAT_AT);
+        for (const [x, n] of Object.entries(r.uses)) BAG.addItem4(s, WORLD.island, `m:${x}`, n, SEAT_AT);
+        const plan = COOK.makePlan(r, 1, made);
+        s.play = {cook: {"1": {id: "p", seed: 1, startAt: SEAT_AT, clock: 0, paid: Object.fromEntries(Object.entries(r.uses).map(([x, n]) => [`m:${x}`, n])), plan, steps: [{i: 0, judge: "miss", at: plan.at[0]}], shownAt: null}}};
+        const got = COOK_PART.cookPart.ops.find((o) => o.type === "cook.end").run(s, {stove: 1}, CTX({now: SEAT_AT + 9e6}));
+        return got.ok && got.got.cooked.failed ? !!got.got.cooked.back : `焦げた品を片づけられない（${got.why ?? "焦げていない"}）`;
+      };
+      const [learnt, after] = [burnt(0), burnt(null)];
+      if (typeof learnt === "string" || typeof after === "string") return [learnt, after].find((x) => typeof x === "string");
+      if (after) return "口では、覚え終えたあとも焦げた品の材料が戻る";
+      if (learnt !== /材料は戻る/.test(said("cook-learn", "合図を逃して失敗しても")) || learnt !== /途中は、戻る/.test(said("cook-miss", "コンロに入れた材料")))
+        return `覚えている途中に焦げた品の材料: 口は${learnt ? "戻す" : "戻さない"}のに、面の文が違う`;
       /* 片方の席が決まっていれば、その料理は引き直さない */
       const st = GOURMET.STREETS4[0];
       const top = K["K-51"].cap;
@@ -1364,7 +1382,7 @@ async function envOf(patches) {
   switch (patches.tag) {
     case "h-board": env.boards = env.boards.filter((id) => id !== "market"); delete env.help.market; break;
     case "h-place": delete env.place.studio; break;
-    case "t-two": env.help.cook = env.help.cook.replace("お手伝い。", "手伝います。"); break;
+    case "t-two": env.help.cook = env.help.cook.replace("見に行きましょう。", "見に行こう。"); break;
     case "t-dup": {
       const p = part("hobby", "cook");
       chapter("memory").parts = [{...p, id: "cook2", art: undefined, fig: {...p.fig, id: "cook2"}}];
@@ -1374,7 +1392,7 @@ async function envOf(patches) {
     }
     case "h-old": env.help.pet = env.help.pet.replace("いっしょに島を歩きます。", "いっしょに島を歩き、病気のときは病院へ。"); break;
     case "h-old-farm": env.help.shop = env.help.shop.replace("売店では食材を買えて", "売店では畑の食材を買えて"); break;
-    case "h-count": env.help.cook = env.help.cook.replace("ときどき", "1品につき2回"); break;
+    case "h-count": env.help.cook = env.help.cook.replace("コンロの上に", "1品につき2回、コンロの上に"); break;
     case "h-long": env.help.level += "島のみんなで見せ合える。"; break;
     case "h-inner": env.help.shop = env.help.shop.replace("アプリの棚には", "アプリのバフには"); break;
     case "w-board":
@@ -1541,9 +1559,9 @@ async function envOf(patches) {
       break;
     }
     case "r-nomiss":
-      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [['["コンロに入れた材料", "戻らない"]', '["コンロに入れた材料", "戻る"]']]);
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [['["コンロに入れた材料", b.calm ? "戻らない" : "戻らない（料理を覚えている途中は、戻る）"]', '["コンロに入れた材料", "戻る"]']]);
       break;
-    case "r-calm": env.book.calm = false; break;
+    case "r-calm": env.book.calm = !env.book.calm; break;
     case "r-days": env.book.activeDays += 1; break;
     case "r-hard":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ n: belly.moodLine,", "{ n: 45,"]]);
@@ -1645,7 +1663,7 @@ const breaks = {
   "r-care-swap": {why: "世話の「仲よし度」と「ペットの経験値」の列を入れ替えた", red: [C["r-same"]]},
   "r-rest": {why: "休む場所の速さを、何もしないときの戻りを足さずに出した", red: [C["r-same"]]},
   "r-nomiss": {why: "合図を逃しても材料が戻ると書いた", red: [C["r-said"]]},
-  "r-calm": {why: "覚えている途中の合図が消えないことを、面から落とした", red: [C["r-said"]]},
+  "r-calm": {why: "覚えている途中の合図が消えるか・焦げた材料が戻るかを、口と逆に書いた", red: [C["r-said"]]},
   "r-days": {why: "人数を数える日数を1日多くした", red: [C["r-said"]]},
   "r-hard": {why: "ペットの機嫌の線を、数で直書きした", red: [C["r-moves"]]},
   "r-hard-book": {why: "世話で使う元気を、数で直書きした", red: [C["r-moves"], C["r-same"]]},

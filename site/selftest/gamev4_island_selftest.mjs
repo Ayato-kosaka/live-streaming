@@ -30,7 +30,8 @@
  * 赤くすることも見る。
  */
 
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -256,7 +257,9 @@ function guardLeg(src) {
   /* 開く鍵の全部に板がある（鍵を足して板を置き忘れると、開いたシートが空になる） */
   const keys = /export type Board4 =([^;]+);/.exec(src["slot4.ts"])?.[1].match(/"(\w+)"/g)?.map((k) => k.slice(1, -1)) ?? [];
   if (keys.length < 10) return `板を開く鍵が読めない（${keys.length}）`;
-  const missing = keys.filter((k) => !new RegExp(`case "${k}":`).test(body));
+  /* 島の中で遊ぶもの（`world/<鍵>/index.tsx` が `ready: true`）は、板を持たない。鍵は、その場所への道になる */
+  const inWorld = (k) => existsSync(join(V4, "world", k, "index.tsx")) && /^\s*ready: true,$/m.test(readFileSync(join(V4, "world", k, "index.tsx"), "utf8"));
+  const missing = keys.filter((k) => !new RegExp(`case "${k}":`).test(body) && !inWorld(k));
   return missing.length ? `板の無い鍵: ${missing.join(", ")}` : true;
 }
 

@@ -255,7 +255,7 @@ if (limit(null, 6, "after")) await after(wantedC ? 8 : 300, 12);
 /* ---------------------------------------------------------------- 控えと比べる */
 const BOOK = `${ROOT}/site/selftest/_render4/known.json`;
 const known = JSON.parse(readFileSync(BOOK, "utf8"));
-const kept = (k) => { const [leg, id] = k.split(" | "); const s = SCREENS.find((x) => x.id === id); return s?.redo && leg !== "throw" ? "redo" : known[k] && !(wantedC && !wantedC[2] && leg === wantedC[1]) ? "known" : null; };
+const kept = (k) => (known[k] && !(wantedC && !wantedC[2] && k.split(" | ")[0] === wantedC[1]) ? "known" : null);
 const fresh = [...hits].filter(([k]) => !kept(k));
 const gone = wantedC ? [] : Object.keys(known).filter((k) => !hits.has(k));
 if (arg.has("--why")) for (const [k, h] of [...hits].sort()) console.log(`${kept(k) ?? "新"} ${k}   （${h.at}${h.more.size ? ` / ${[...h.more].slice(0, 4).join("・")}` : ""}）`);
@@ -293,7 +293,7 @@ if (!only) {
   if (arg.has("--why")) console.log([...ops].sort().join(" "));
   const n = Object.keys(known).length;
   console.log(`  画面 ${drawn.length}・人 ${people.length}・描いて押した ${count} 枚・壊れた形の書類 ${bent}・続けて送った操作 ${ops.size} 種類`);
-  console.log(`  控え ${n} 件・作り替え中の画面の当たり ${[...hits.keys()].filter((k) => kept(k) === "redo").length} 件（数えない）・秒: 歩く ${tWalk}・書類 ${tBent}・操作 ${tMain}・対照まで ${sec()}`);
+  console.log(`  控え ${n} 件・秒: 歩く ${tWalk}・書類 ${tBent}・操作 ${tMain}・対照まで ${sec()}`);
 }
 console.log(bad ? "✗ 画面 × 状態に漏れが在る" : "○ 画面 × 状態に、控えのほかの漏れは無い");
 process.exit(bad ? 1 : 0);

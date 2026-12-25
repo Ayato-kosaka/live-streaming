@@ -13,6 +13,10 @@
  * 3回目が決定になって、入っただけのつもりで料理をあげ、街へ発った（2026-12-23 の点検）。押し終えて間をあけた1回は、ちゃんと送られることも見る。
  * 右上の「メニュー」と板の外の暗い幕の2度押しも見る（開いた板が閉じない・閉じた板が開き直さない）
  *
+ * 料理・美食家・名所写真家は板を開かず、島の中で始まる（決定の記録 0135）。開いたとみる目印は、コンロの前の選び口・塔の上・店の席（`SEEN`）。
+ * 飲食店の「入る」は、その1回が決定（スタミナを使う）なので、入ることだけは1回まで数えず、席に着いた先まで押されないことを見る。
+ * 開いている店は日と席で替わるので、店先を順に回って見つける
+ *
  * 守りの裏返しも見る。はじめの守りは、読まなかった押しのたびに時計を数え直していて、会話を 0.3〜0.5 秒おきに押すと、いつまでも
  * 進まなかった（出す前の点検で見つかった）。続けて押す所を本物の画面で押し続け、進むことを見る
  */
@@ -26,7 +30,9 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : DOORS;
 /** 2度目を押す時: 1度目から 90 ミリ秒後と、押した点に新しいボタンが見えてから 60 ミリ秒後（いちばん誤って押しやすい） */
 const GAPS = ["90", "new"];
 /** 物・スタミナを使う決定が、入ってすぐの同じ所に出る入口と、そこを続けて押す形（間・回数） */
-const SPENDS = ["kitchen", "petshop", "busstop", "tower", "eat:ring"];
+const SPENDS = ["kitchen", "petshop", "busstop", "tower", "eat"];
+/** 開いたとみる目印（板・コンロの前の選び口・塔の上・店の席） */
+const SEEN = ".u4-full, .u4-panel:not(.m4), .w4-pick, .ph4-top, .ge-meal";
 const RUNS = [
   [300, 3],
   [400, 3],
@@ -46,6 +52,19 @@ export async function runDoubleTaps(browser, tools) {
   const rows = [];
   for (const id of process.env.VIEW ? process.env.VIEW.split(",") : Object.keys(VIEWS)) rows.push(...(await tapView(browser, tools, id)));
   return rows;
+}
+
+/**
+ * 開いている店の前に立つ（席の途中の店も）。
+ * @param {import("playwright-core").Page} page 画面
+ * @return {Promise<string | null>} 立った店先の遊び場の id
+ */
+async function toShop(page) {
+  for (const id of await page.evaluate(() => window.__game4.spots().map((x) => x.id).filter((x) => x.startsWith("eat:")))) {
+    await page.evaluate((x) => window.__game4.near(x), id);
+    if (await page.waitForFunction(() => /^(入る|席にもどる)/.test(document.querySelector(".play-act")?.textContent ?? ""), null, { timeout: 900 }).then(() => true, () => false)) return id;
+  }
+  return null;
 }
 
 /** 1つの画面の大きさで回す */
@@ -93,8 +112,16 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
           if (say) return say.click(), false;
           const back = document.querySelector(".u4-full .u4-back, .u4-full > .u4-head button, .u4-panel .u4-x");
           if (back) return back.click(), false;
-          return !document.querySelector(".st4-isle, .u4-full, .u4-panel");
+          /* 選び口と塔の上は、Escape で閉じる・降りる */
+          if (document.querySelector(".w4-pick, .ph4-top")) return "esc";
+          return !document.querySelector(".st4-isle, .u4-full, .u4-panel, .ge-meal");
         });
+        if (free === "esc") {
+          n = 0;
+          await page.keyboard.press("Escape");
+          await sleep(400);
+          continue;
+        }
         n = free ? n + 1 : 0;
         await sleep(200);
       }
@@ -123,20 +150,31 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
           return r && r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null;
         }, sel, { timeout: 8000 })
         .then((h) => h.jsonValue(), () => null);
-    const board = () => page.evaluate(() => document.querySelector(".u4-full, .u4-panel:not(.m4)")?.getAttribute("aria-label") ?? null);
+    const board = () =>
+      page
+        .waitForFunction((q) => {
+          const e = document.querySelector(q);
+          return e && (e.getAttribute("aria-label") || { "ph4-top": "塔の上", "ge-meal": "店の席" }[e.classList[0]] || e.className);
+        }, SEEN, { timeout: 6000 })
+        .then((h) => h.jsonValue(), () => null);
     /** 入口の前に立って押す。`how` は押し方 */
     const enter = async (door, gap, how) => {
       const row = { door, gap, sent: [], why: null };
       await calm();
-      await page.evaluate((id) => window.__game4.near(id), door);
+      if (door === "eat") {
+        if (!(await toShop(page))) return note({ ...row, why: "開いている店が見つからない" }), null;
+      } else await page.evaluate((id) => window.__game4.near(id), door);
       const at = await middle(".play-act");
       if (!at) return note({ ...row, why: "入口の決めるボタンが出ない" }), null;
       await sleep(500);
       sent.length = 0;
       await how(at);
       await sleep(1200);
-      row.sent = [...sent];
       const opened = await board();
+      /* 席に着くまでの演出のあと、最初の決めるボタンが出るところまで待ってから数える */
+      if (door === "eat") await middle(".ge-shutter");
+      row.sent = [...sent];
+      if (door === "eat" && row.sent.includes("gourmet.enter")) row.sent.splice(row.sent.indexOf("gourmet.enter"), 1);
       if (row.sent.length) row.why = `続けて押した指で ${row.sent.join("・")} が送られた`;
       else if (!opened) row.why = "施設が開かない（守りが1度目まで止めている）";
       note(row, `「${opened}」が開き、何も送られない`);
@@ -159,10 +197,29 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
         });
     for (const door of SPENDS.filter((d) => !process.env.ONLY || ONLY.includes(d))) {
       let last = null;
-      for (const [gap, n] of RUNS) last = await enter(door, `${n}回・${gap}ミリ秒`, (at) => taps(at, gap, n));
+      for (const [gap, n] of RUNS) {
+        /* 席は途中のまま残る。開き直して、同じ店の前からもう一度入る */
+        if (door === "eat") await boot();
+        last = await enter(door, `${n}回・${gap}ミリ秒`, (at) => taps(at, gap, n));
+      }
       /* 裏返し: 押し終えて間をあけた1回は、いつもどおり読む */
       if (!last || last.why) continue;
-      const go = await middle("[data-spend4]");
+      /* 席の最初の決定は、写真を1枚撮ること（口へは送らず、画が替わる） */
+      if (door === "eat") {
+        const shut = await middle(".ge-shutter");
+        if (shut) await tap(shut);
+        const next = !!shut && (await page.waitForFunction(() => !document.querySelector(".ge-shutter"), null, { timeout: 5000 }).then(() => true, () => false));
+        note({ door, gap: "間をあけて1回", sent: [], why: next ? null : "写真が撮れない（守りが止めたままにしている）" }, "写真が撮れる");
+        await boot();
+        continue;
+      }
+      /* 塔の上は、影を1つ選んでから「撮る」が出る */
+      if (door === "tower") {
+        const pick = await middle(".ph4-go");
+        if (pick) await tap(pick);
+        await sleep(1500);
+      }
+      const go = await middle(door === "kitchen" ? ".w4-pick [data-spend4]" : door === "tower" ? ".ph4-go[data-spend4]" : "[data-spend4]");
       if (!go) {
         note({ door, gap: "間をあけて1回", sent: [], why: "押せる決定が無い（見本の状態が、この入口の守りを試せていない）" });
         continue;
@@ -176,6 +233,11 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
     }
     if (!process.env.ONLY || ONLY.includes("menu")) {
       await boot();
+      /* 来たときの1行（食べかけの席の知らせ）が消えて、物語の帯が戻るのを待つ。知らせの字は押しても何も起きないので、守りを試せない */
+      await calm();
+      if (server.last()?.gourmet?.play) await page.waitForFunction(() => !!document.querySelector(".play-band.is-go"), null, { timeout: 40000 }).catch(() => null);
+      if (!(await page.waitForFunction(() => !!document.querySelector(".play-band") && !document.querySelector(".play-band.is-say"), null, { timeout: 30000 }).then(() => true, () => false)))
+        note({ door: "暗い幕の左上", gap: "-", sent: [], why: "物語の帯が戻らない（守りを試せていない）" });
       /* 守りを通った押しだけが、ここまで届く */
       await page.evaluate(() => {
         window.__taps = [];
@@ -224,8 +286,8 @@ const MASHES = [
   { id: "count", label: "売店の数の増減", board: "store", first: ".pl4-main .u4-cell", at: ["[aria-label='1つ増やす']", "[aria-label='1つ減らす']"], mark: ".pl4-count", moves: 5, share: 0.6 },
   { id: "album", label: "アルバムの前後送り", board: "album", first: ".st4-al-item", at: [".st4-al-nav button:last-child", ".st4-al-nav button:first-child"], mark: ".st4-mo-title", moves: 3, share: 0.6 },
   { id: "edit", label: "編集所の「ぜんぶ選ぶ」「選びなおす」", board: "@seedShed", at: [".er4-all"], mark: ".er4-all", moves: 8, share: 0.25 },
-  { id: "quiz", label: "クイズの「つぎの問題」", board: "gourmet" },
-  { id: "shutter", label: "撮影のシャッター", board: "photo" },
+  { id: "quiz", label: "クイズの「つぎの問題」", board: "" },
+  { id: "shutter", label: "撮影のシャッター", board: "" },
 ];
 const PLAIN = (s) => (s ?? "").replace(/[\u200b\s]/g, "");
 
@@ -311,26 +373,44 @@ export async function runMashes(browser, { G, makeServer, states, origin }) {
             await page.evaluate(() => document.querySelector(".u4-full .u4-x, .u4-panel:not(.m4) .u4-x")?.click());
             await sleep(400);
           }
-          await page.evaluate((id) => (id[0] === "@" ? window.__game4.arrive(id.slice(1)) : window.__game4.open(id)), m.board);
+          if (m.board) await page.evaluate((id) => (id[0] === "@" ? window.__game4.arrive(id.slice(1)) : window.__game4.open(id)), m.board);
           await sleep(900);
           if (m.first && !(await tap(m.first))) throw new Error("開く物が無い");
           if (m.first) await sleep(700);
           if (m.id === "quiz" || m.id === "shutter") {
-            /* 1問目に答える／のぞくまで、決めるボタンを押して進める */
-            const until = m.id === "quiz" ? ".ea4-q.is-review" : ".tw4-shutter";
-            for (let i = 0; i < 12 && !(await page.$(until)); i++) {
-              if (m.id === "quiz" && !(await page.$(".ea4-opt[aria-pressed='true']"))) await tap("button.ea4-opt");
-              await sleep(500);
-              await tap(".pl4-foot .u4-btn");
+            /* 席に着いて1問目に答える／塔に登って影に光を投げるまで、1つずつ押して進める */
+            const until = m.id === "quiz" ? ".ge-ask[data-review]" : ".ph4-top[data-phase=shoot]";
+            /* 前の遊びの途中（席）から始めない */
+            await page.goto(`${origin}/index.html?v4mock=1&walk=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+            await page.waitForFunction(() => !!window.__game4 && document.querySelector(".gi-frame")?.dataset.view === "near" && document.querySelector(".gi-play")?.dataset.ready === "1", null, { timeout: 120_000 });
+            if (m.id === "quiz") await toShop(page);
+            else await page.evaluate(() => window.__game4.near("tower"));
+            await sleep(900);
+            /* 混んだ箱では、決めるボタンが前の行き先から替わる前に押すことがある。入るところは2度押しの確かめが別に見る */
+            const inside = m.id === "quiz" ? ".ge-meal" : ".ph4-top";
+            for (let i = 0; i < 3 && !(await page.$(inside)); i++) {
+              await tap(".play-act");
+              await page.waitForSelector(inside, { timeout: 8000 }).catch(() => {});
+            }
+            await page.waitForSelector(m.id === "quiz" ? ".ge-meal" : ".ph4-go", { timeout: 15_000 });
+            for (let i = 0; i < 24 && !(await page.$(until)); i++) {
+              await sleep(900);
+              if (m.id === "shutter") await tap(".ph4-go");
+              else if (await page.$(".ge-shutter")) await tap(".ge-shutter");
+              else {
+                if (!(await page.$(".ge-opt[aria-pressed='true']"))) await tap(".ge-opt:not([disabled])");
+                await sleep(500);
+                await tap(".ge-go:not([disabled])");
+              }
               await sleep(700);
             }
             if (!(await page.$(until))) throw new Error("続けて押す所まで進めない");
-            const was = await read(".ea4-qt");
+            const was = await read(m.id === "quiz" ? ".ge-talk" : ".ph4-read");
             const t0 = Date.now();
             let n = 0;
             const gone = () => page.evaluate((q) => !document.querySelector(q), until);
             for (; n < 60 && !(await gone()); n++) {
-              await tap(m.id === "quiz" ? ".pl4-foot .u4-btn" : until);
+              await tap(m.id === "quiz" ? ".ge-go" : ".ph4-go");
               await sleep(gap);
             }
             const sec = (Date.now() - t0) / 1000;

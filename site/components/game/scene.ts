@@ -106,6 +106,10 @@ import type { BridgeDef, HouseDef, IslandDef, PlotSite, PosterDef, Rect } from "
 import { TIERS, makeGovernor, type Tier } from "./tier";
 import { firstArts } from "./firstArt";
 import { makeGrid } from "./grid";
+import { makeCore4, type Core4 } from "./v4/world/core";
+import { shopReach4 } from "./v4/world/gourmet/reach";
+import { POSES4, POSE_CELL4, POSE_SRC4 } from "./v4/world/pose4";
+import type { StageScope4 } from "./v4/world/stage";
 
 export { ACROSS, FOOT, SPAN_H };
 
@@ -351,7 +355,19 @@ export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left:
  * 島の定義の遊び場に足す点（`Scene.setSpots`）。`art` は足元に置く絵（採集の場所に出ている食材）、`badge` は扉の上の
  * 吹き出しの絵（コンロの吹き出しと同じ形。空いている飲食店の、いま食べられる料理の写真）
  */
-export type ExtraSpot = { id: string; x: number; y: number; focus: boolean; art?: string | null; badge?: string | null };
+export type ExtraSpot = {
+  id: string;
+  x: number;
+  y: number;
+  focus: boolean;
+  art?: string | null;
+  badge?: string | null;
+  /**
+   * 開いている店・屋台。立つ点だけでなく、**足元の広さ（`w`×`d`、まん中が `at`）のまわりのどこに着いても**届き、届いているあいだは
+   * 採集・住人の「話す」より先に決めるボタンになる（屋台の裏・横から来た人が「拾う」だけになり、入れなかった）
+   */
+  shop?: { at: readonly [number, number]; w: number; d: number };
+};
 
 export type SceneOpts = {
   def: IslandDef;
@@ -452,12 +468,19 @@ export type Scene = {
    * `focus` の点は決めるボタンの的になり、どの点も行き方（`setRoute`）の行き先になる。`art` の点は、その絵を足元に置く
    */
   setSpots: (list: ExtraSpot[]) => void;
+  /** 決めるボタンの的から外す、島の定義の遊び場（Ver.4 の島の中の遊びが、自分の点を出しているとき。行き先としては残る） */
+  setHush: (ids: readonly string[]) => void;
   /**
    * 採集の置き物と主人公を動かす（Ver.4 の島だけ。押したことを、口の答えを待たずに見せる）。`wait` は置き物が揺れ続け、主人公が
    * かがんで手を伸ばす。`done` は置き物が1回跳ね、実が主人公の手元へ飛び、主人公が小さく跳ぶ。`stop` はそのまま止まる（断られた）。
    * 動きを減らす設定では動かさない
    */
   gatherFx?: (spot: string, phase: "wait" | "done" | "stop", verb?: "pick" | "shake" | "dig") => void;
+  /**
+   * 島の中の遊び（美食家・料理・名所写真家）の差し込み口を1つ渡す（Ver.4 の島だけ。`v4/world/stage.ts`）。使い終わったら `dispose()`。
+   * いまの版の島では null
+   */
+  stage?: () => StageScope4 | null;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
   where: () => { x: number; y: number; mode: Mode; ready: boolean; s: number; look: string | null; cam: { x: number; y: number }; looking: boolean };
   /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る）。次の `setMode` で解ける */
@@ -659,6 +682,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const dropSpot = new Set(opts.v4?.drop ?? []);
   /** 足した点（`setSpots`。Ver.4 の島だけ） */
   let extra: ExtraSpot[] = [];
+  /** いまだけ的から外す遊び場（`setHush`） */
+  let hushed: ReadonlySet<string> = new Set();
+  /** 島の中の遊びの差し込み口（Ver.4 の島だけ。作り終わりに入る） */
+  let core: Core4 | null = null;
   const cp = def.centerpiece;
   /** 遊び場の立つ所。着せ替えの家は、島の定義の欄（包み A）が遊び場の表に入るまで、家の立つ所から作る */
   /**
@@ -830,8 +857,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (wait) return wait;
     /* 最初の1枚を作るとき（`poster`）は差し替えが無いので、いつも小さい写し */
     const lo = poster ? loOf(url) : baseOf(url, pxMax);
-    const md = lo || poster || typeof k !== "number" ? null : mdOf(url);
-    const from = lo ?? (md && (k as number) * pxMax <= md.f * MD_SLACK ? md : null);
+    const md = lo || poster ? null : mdOf(url);
+    /* 高さから縮尺を出す絵（採集の粉ひき・香草）も、元の高さは目録に在るので、読む前に足りるか分かる */
+    const from = lo ?? (md && (typeof k === "number" ? k : k(md.full)) * pxMax <= md.f * MD_SLACK ? md : null);
     const p = (from ? loadImage(from.src) : Promise.resolve(null)).then(async (small) => {
       const img = small ?? (await loadImage(url));
       if (!img) {
@@ -3480,6 +3508,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   function stepWalkers(dt: number) {
     const show = mode === "near" || !!tr;
+    /* 遊び（コンロ・選び口・店の中）の最中は、通りすがりの人が主人公と台のあいだに入ったら、透かして通す */
+    const playing = !!core?.playing();
     for (const v of walkers.values()) {
       if (v.fig.texture === Texture.EMPTY) continue;
       v.box.visible = show;
@@ -3508,7 +3538,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.aside += (goal - v.aside) * Math.min(1, dt * 6);
       if (Math.abs(v.aside) < 0.1 && !goal) v.aside = 0;
       v.box.x = v.x + v.aside;
-      v.box.alpha = over ? 0.6 : 1;
+      const pass = playing && Math.abs(v.x - me.x) < 120 && Math.abs(v.y - me.y) < 110;
+      const seen = pass ? 0.28 : over ? 0.6 : 1;
+      v.box.alpha += (seen - v.box.alpha) * Math.min(1, dt * 8);
       v.box.zIndex = over ? Math.min(v.y, me.y - 1) : v.y;
       if (moving || v.walking) {
         v.t += dt;
@@ -3886,6 +3918,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2434);
   shadow.visible = !poster;
 
+  /** あやとの「遊びの姿」（鍋を振る・掲げる・がっかり・食べる。`v4/world/pose4.ts`）。Ver.4 の島で、あやとの姿のときだけ読む */
+  let poses: Texture[] | null = null;
+  let askedPoses = false;
+  async function needPoses() {
+    if (!opts.v4 || poster || askedPoses) return;
+    askedPoses = true;
+    const t = await need(POSE_SRC4, () => AVATAR_H / POSE_CELL4.tall);
+    if (gone || !t) return void (askedPoses = false);
+    /* 端末に合わせて縮めて届くことがあるので、寸法は比で切る */
+    const k = t.width / (POSE_CELL4.w * POSE_CELL4.cols);
+    const { w, h, cols, foot } = POSE_CELL4;
+    poses = POSES4.map((_, i) => new Texture({ source: t.source, frame: new Rectangle(t.frame.x + (i % cols) * w * k, t.frame.y + Math.floor(i / cols) * h * k, w * k, (h - foot) * k) }));
+  }
+
   /** あやとの姿にする（頼まれたときと、描いた姿が届くまでの代わり） */
   function asAyato() {
     lookSrc = "ayato";
@@ -3906,7 +3952,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   function setLook(f: Figure) {
     asked = f;
-    if (f.kind === "ayato") return asAyato();
+    if (f.kind === "ayato") return void (asAyato(), void needPoses());
     lookSrc = f.src;
     void need(f.src, (px) => f.h / px).then((t) => {
       if (gone || asked !== f) return;
@@ -4124,6 +4170,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const over = Math.abs(mx - me.x) < 34 && top > head && top < me.y;
     routeMark.position.set(mx, (over ? head : top) + Math.sin(t * 4) * 5);
     routeMark.scale.set(MARK_K / lastS);
+    if (core) routeMark.alpha = core.dimmed();
     routeMark.visible = true;
     return true;
   }
@@ -4181,7 +4228,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     routeDots.visible = true;
-    routeDots.alpha = 0.9 + 0.1 * Math.sin(t * 3);
+    routeDots.alpha = (0.9 + 0.1 * Math.sin(t * 3)) * (core?.dimmed() ?? 1);
     /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さず、相手の頭の上に印を出す（VS-3・VU-43）。
        印の高さは、遊び場なら案内の矢印と同じ高さ、点（NPC の立ち位置・採集ポイント）なら人の背の上 */
     if (markAt(t, v, route)) {
@@ -4216,6 +4263,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     routeArrow.rotation = Math.atan2(dy, dx);
     /* 透けさせると、木や屋台の上で向きが読めなくなる。目を引くのは大きさの脈で */
     routeArrow.scale.set(((1 + 0.07 * Math.sin(t * 4)) * MARK_K) / lastS);
+    if (core) routeArrow.alpha = core.dimmed();
     routeArrow.visible = true;
   }
   await cut(2581);
@@ -4672,6 +4720,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       zt = null;
     }
     if (show && mode === "near") return lerpView(nearView(), showView(show.pl.site), ease(show.k));
+    if (core && mode === "near") return core.view(nearView(), now);
     return mode === "far" ? farView() : nearView();
   }
   /** 布を外す見せ場の途中（`unveil`）。`k` はカメラの寄り（0 はいつもの近景・1 は名所の全体）、`d` は布が落ち始めてからの秒 */
@@ -4700,6 +4749,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const from = lastView;
     nearK = k;
     looking = z === "small";
+    core?.cut();
     /* 見わたしに入ったら、歩いている途中・押した先・案内の歩きを捨てる（あやとはその場に立つ） */
     stopInput();
     if (!looking) {
@@ -4859,6 +4909,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function setMode(m: Mode, opt?: { at?: string; instant?: boolean }) {
     if (poster || m === mode) return;
     endShow();
+    core?.cut();
     const now = performance.now();
     const from = lastView;
     mode = m;
@@ -4924,7 +4975,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let approaching: FolkV | null = null;
 
   /** 歩く入力（ジョイスティック・キー）を受けるか: 近景で、板・切り替え・会話の外 */
-  const canWalk = () => mode === "near" && !tr && !paused && !talkF && !show;
+  const canWalk = () => mode === "near" && !tr && !paused && !talkF && !show && !core?.still();
 
   function stickOff() {
     stick.active = false;
@@ -5009,6 +5060,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 島の面: 押した（指が動かずに離れた）だけを受ける。払えばページが動く */
   function down(e: PointerEvent) {
     if (e.button > 0) return;
+    /* 島の中の遊びが指を受けているあいだ（名所を狙う輪など）は、そちらへ */
+    if (core?.press("down", e, surface.getBoundingClientRect())) {
+      surface.setPointerCapture?.(e.pointerId);
+      return;
+    }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), x0: e.clientX, y0: e.clientY });
     /* 見わたしのドラッグは、島の面の外（決めるボタン・枠の外）で離しても終わりが分かるように、指とマウスを取る */
     if (looking && mode === "near") surface.setPointerCapture?.(e.pointerId);
@@ -5016,6 +5072,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (mode === "near" && document.activeElement !== keyEl) keyEl.focus({ preventScroll: true });
   }
   function move(e: PointerEvent) {
+    if (core?.press("move", e, surface.getBoundingClientRect())) return;
     const p = pointers.get(e.pointerId);
     if (!p) return;
     /* 押していないマウスが来た（枠の外で離した）。ドラッグは終わっている */
@@ -5032,6 +5089,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     p.y = e.clientY;
   }
   function up(e: PointerEvent) {
+    if (core?.press(e.type === "pointerup" ? "up" : "cancel", e, surface.getBoundingClientRect())) return;
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
     if (!p || e.type !== "pointerup") return;
@@ -5148,6 +5206,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       e.preventDefault();
       /* 押しっぱなしの繰り返しは数えない（1回押したら1回）。押すものがあるかは受け手が決める: 前はここで、向いている遊び場か
          住人が居るときだけ渡していて、物語の相手と話す・思い出を見るなど、受け手だけが知る決めるボタンがキーで押せなかった */
+      if (core?.still()) return;
       if (!e.repeat && !paused && !tr && !talkF && !looking && !show) ev.onAction();
     }
   }
@@ -5543,6 +5602,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     body.scale.set(1 + pose.dip * 0.05, 1 - pose.dip * 0.13);
     body.y -= pose.hop;
     if (pose.dip) body.rotation = me.dir === "side" ? (me.left ? -0.13 : 0.13) * pose.dip : 0;
+    /* 島の中の遊びの体の動き（`v4/world/motion.ts`）。使っていなければ何も足さない */
+    const act = core?.body(dt, moving) ?? null;
+    body.x = act ? act.x * act.side : 0;
+    if (act) {
+      body.y += act.y;
+      body.rotation += act.rot * act.side;
+      body.scale.set(body.scale.x * act.sx, body.scale.y * act.sy);
+      if (act.art && poses) {
+        const t = poses[POSES4.indexOf(act.art)];
+        const k = ((AVATAR_H / POSE_CELL4.tall) * POSE_CELL4.w) / t.width;
+        fig.texture = t;
+        /* 姿の絵はどれも左向き */
+        fig.scale.set(act.side > 0 ? -k : k, k);
+      }
+    }
     stepPet(dt, moving);
   }
 
@@ -5550,6 +5624,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const r = rng(Math.floor(t * 10));
     for (const f of folk) {
       if (!f.box.visible) continue;
+      /* 材料選びと遊びの場面で寄っているあいだ、手前に立つ主は透かす（2台目のコンロで、材料の札が宿の人の顔に重なった） */
+      if (f.keeper) {
+        const thin = !f.talk && !!core?.shooting() && f.y > me.y - 6 && f.y - me.y < 130 && Math.abs(f.x - me.x) < 150;
+        f.box.alpha += ((thin ? 0.22 : 1) - f.box.alpha) * Math.min(1, dt * 8);
+      }
       if (f.talk) {
         /* 話し始めに横へよける一歩（`talk` が行き先に置く）。着いてから手を振る */
         const sx = f.tx - f.x;
@@ -5732,13 +5811,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 的の住人が、話しかけられるのを待って残る残り（秒） */
   let folkStay = 0;
   /** いちばん近い遊び場と、近さ ÷ その届く距離（1 未満なら届いている） */
-  function nearestSpot(): { spot: string | null; ratio: number; led: boolean } {
+  function nearestSpot(): { spot: string | null; ratio: number; led: boolean; shop?: boolean } {
+    const shop = extra.reduce<{ id: string; q: number } | null>((b, e) => {
+      if (!e.shop || !e.focus || hushed.has(e.id)) return b;
+      const q = shopReach4(e.shop, [e.x, e.y], me);
+      return q < 1 && (!b || q < b.q) ? { id: e.id, q } : b;
+    }, null);
+    if (shop) return { spot: shop.id, ratio: shop.q, led: false, shop: true };
     const all: SpotNear[] = [];
     const add = (id: string, x: number, y: number, q: number) => {
       if (q < 1) all.push({ id, q, led: !!goal && (id === goal.id || Math.hypot(x - goal.x, y - goal.y) < 6) });
     };
     for (const s of spots) {
-      if (dropSpot.has(s.id)) continue;
+      if (dropSpot.has(s.id) || hushed.has(s.id)) continue;
       /* 描いていない予定地は数えない（雪原の前で決めるボタンが出ていた。第3周・デザインの高）。工事まえは建設前の置き物を描くので数える（G-154） */
       if (s.id.startsWith("plot:") && plots.get(s.id.slice(5))?.stage == null) continue;
       /* 畑は柵の外形から測る（柵の西の端の区画は門の前から 217 離れている。決定の記録 0066 段3） */
@@ -5791,6 +5876,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function stepFocus() {
     if (mode !== "near" || tr) return;
     if (talkF) return;
+    if (core?.locked()) return setFocus(null, null);
     const near = nearestSpot();
     let fBest: FolkV | null = null;
     let fRatio = 1;
@@ -5803,7 +5889,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     /* 乗り場・台所の戸口に立つ人（`keepers.ts` の `yields`）は、遊び場と一緒に渡す（受け手がボタンを2つ出す。どちらもふさがない） */
-    if (fBest?.keeper && near.spot && keeperOf(fBest.icon)?.yields) setFocus(near.spot, fBest);
+    if (near.shop) setFocus(near.spot, null);
+    else if (fBest?.keeper && near.spot && keeperOf(fBest.icon)?.yields) setFocus(near.spot, fBest);
     else if (fBest && fRatio < near.ratio && !(near.led && !fBest.keeper)) setFocus(null, fBest);
     else setFocus(near.spot, null);
     /* 畑の柵の中では、足元にいちばん近い区画に決めるボタンが効く（G-150。押して区画を選ぶ口は無くした。G-149） */
@@ -5917,6 +6004,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     endShow();
     if (!pl || poster || mode !== "near" || tr || reduced?.matches) return done();
     stopInput();
+    core?.cut();
     /* 見せ場のあいだは、帯・元気・メニュー・決めるボタンを引っ込める（`gameisle.css`）。名所を隠して、次の手順が先に読めた */
     host.dataset.show = id;
     show = { id, pl, k: 0, t: 0, d: 0, peek: null, front: coversOf(pl), done };
@@ -6427,9 +6515,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   xrim.alpha = RIM_A;
   function stepXray(dt: number) {
     const k = Math.min(1, dt * 10);
-    const want = mode === "near" && !tr && avatar.visible && hiddenBehind() ? 1 : 0;
+    /* 写しは体だけなので、手に物を持つ・腰かけているあいだは重ねない（手元の皿が、写しの体に覆われて見えなかった。立つ所は、体の見える
+       所に決めてある） */
+    const want = mode === "near" && !tr && avatar.visible && !core?.laden() && hiddenBehind() ? 1 : 0;
     xray.alpha += (want - xray.alpha) * k;
-    if (want === 0 && xray.alpha < 0.02) xray.alpha = 0;
+    if (want === 0 && (xray.alpha < 0.02 || core?.laden())) xray.alpha = 0;
     xray.visible = xray.alpha > 0;
     if (!xray.visible) return;
     xray.position.copyFrom(avatar.position);
@@ -6609,7 +6699,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     world.scale.set(s);
     /* 近景で止まっているときだけ画素にそろえる（絵がにじまない）。全景と切り替えの途中はそろえない
        （引きの解の中心と ±0.5 単位で合わせるため。0.4px/単位では 1px が 2.5 単位になる） */
-    const snap = !poster && mode === "near" && !tr && !show && peekS === null;
+    const snap = !poster && mode === "near" && !tr && !show && !core?.shooting() && peekS === null;
     const px = -v.x0 * s;
     const py = -v.y0 * s;
     world.position.set(snap ? Math.round(px * res) / res : px, snap ? Math.round(py * res) / res : py);
@@ -6662,6 +6752,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     guideMark.alpha = sa;
     if (g) guideMark.position.set(g.x, (markY.get(g.id) ?? g.y - 150) + Math.sin(t * 4) * 6);
     drawRoute(t, lastView);
+    /* 島の中の遊び（窓と倍率が決まったあと、描く前。上に重ねる部品も、同じコマの位置で動く） */
+    core?.frame(dt, now);
 
     /* 押した印 */
     if (rippleT < 1) {
@@ -6842,6 +6934,39 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       },
     };
   }
+  /* 島の中の遊びの差し込み口（Ver.4 の島だけ。誰も使わないあいだは何もしない） */
+  const openCore = () => {
+    if (!opts.v4 || poster) return;
+    core = makeCore4({
+      under,
+      things,
+      over,
+      avatar,
+      body,
+      held,
+      posed: () => isAyato && !!poses,
+      me,
+      rect: () => ({ ...lastView, s: lastS }),
+      size: () => ({ w: vw(), h: vh() }),
+      world: WORLD,
+      near: sN,
+      free: () => mode === "near" && !tr && !looking && !show && peekS === null,
+      busy: () => paused || !!talkF,
+      lite: () => tier >= 2,
+      calm: () => !!reduced?.matches,
+      insets: routeInsets,
+      plan,
+      goTo,
+      halt: stopInput,
+      face,
+      figure: () => (figure ? { w: figure.w, h: figure.h } : { w: AVATAR_H * AYATO_ASPECT, h: AVATAR_H }),
+      load: need,
+      el: host,
+      canvas,
+      walkSpeed: WALK_SPEED,
+    });
+  };
+  openCore();
   /* 作り直したときは、近景のまま始める（全景から降り直さない） */
   if (opts.start?.near) setMode("near", { instant: true });
   run();
@@ -6887,7 +7012,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),
     setSpots,
+    setHush: (ids) => void (hushed = new Set(ids)),
     gatherFx,
+    stage: () => core?.open() ?? null,
     peek(x, y, s) {
       me.x = x;
       me.y = y;
@@ -6903,6 +7030,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       alive = false;
       gone = true;
       stop();
+      core?.destroy();
+      core = null;
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", vis);
