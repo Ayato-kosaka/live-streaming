@@ -3039,6 +3039,18 @@ export function freshLine(seen, step, say) {
 }
 
 /**
+ * 帯が無いのは、知らせの1行（「料理ができました」など、数秒で消えるもの）が同じ場所に出ているからか。字だけのプレイは、そのあいだを
+ * 「押すものを選べない」に数えない（知らせが引っ込めば帯が戻る）。
+ *
+ * 知らせの長さは画面の時計で決まるが、仮の時計（`page.clock`）で本物の島を動かすと、画面の時計は実の時計の 0.35〜0.5 倍でしか
+ * 進まない（2026-12-25 に測った。実 460 秒で画面 157 秒）。9秒の知らせが実の時計で 20〜26 秒居座り、30回（約26秒）の上限に届いて、
+ * 遊ぶ人なら何も困らない所で赤になった。知らせが引っ込まない不具合は、進まないままの時計（`stallOf`）が止まりにする。
+ * @param {{band?: object | null, say?: string | null}} s 画面から読んだ字
+ * @return {boolean}
+ */
+export const bandCovered = (s) => !s.band && !!s.say;
+
+/**
  * **止まったか**（純粋な式）。画面が「待っている」と示していた時間は止まりの時計に入れない（`idleMs` は待ちを除いた秒）。
  * ただし1つの手順で待ちが `waitMaxSec` を超えたら止まりに数える。
  * @param {{ idleMs: number, waitMs: number, stallSec: number, waitMaxSec: number }} c 時計
@@ -5965,7 +5977,7 @@ async function textPlay(t, route) {
       await sleep(700);
       continue;
     }
-    blind += 1;
+    if (!bandCovered(s)) blind += 1;
     await sleep(700);
   }
   if (R.shots && tp.reached) {
