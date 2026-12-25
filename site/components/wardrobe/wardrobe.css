@@ -1,8 +1,8 @@
 /*
- * **着せ替えの板**（`WearPanel.tsx`。島のくらし・`/me`・`/tip` の3つの入口で同じ1枚）。
+ * **着せ替えの画面**（`WearPanel.tsx`。島のくらし・`/me`・`/tip` の3つの入口で同じ1枚。全画面。決定の記録 0137）。
  *
  * - 色は Ver.4 の役割（`--u4-*`）だけを読む（`ui/ui4.css`）。字は 16px 以上、押せるものは 48px 以上（VU-1）
- * - 見本と札は板の頭に留める（下の並びを送っても、選んだものが見本に映るのが見える）
+ * - 見本と札は画面の頭に留める（下の並びを送っても、選んだものが見本に映るのが見える）
  */
 
 .wd { display: grid; gap: 12px; }
@@ -13,41 +13,49 @@
   display: grid;
   gap: 10px;
   margin: -4px -16px 0;
-  padding: 4px 16px 0;
+  padding: 4px 16px 8px;
   background: var(--u4-ground);
 }
 .wd-top > .u4-tabs { margin: 0; }
+/* 品のマスは大きく、縦のスマホで3つずつ（4つだと指で押し分けにくく、名前が2字ずつ折れた） */
+.wd .u4-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+@media (min-width: 520px) { .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /*
- * 横向きのスマホ: 左に見本、右に札と一覧。1列のままだと、頭に留めた見本と札が板の背をぜんぶ使い、品の並びが1つも見えず
- * 選べなかった（レビュー 2026-12-23・記録 #425）
+ * 横に広い画面（横向きのスマホと PC）: 左に見本、右に札と一覧。1列のままだと、頭に留めた見本と札が画面の背をぜんぶ使い、
+ * 品の並びが1つも見えず選べなかった（レビュー 2026-12-23・記録 #425）。条件は `WearPanel.tsx` の LOW・WIDE と同じ
  */
-@media (max-height: 480px) and (min-width: 560px) {
-  .wd { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-auto-rows: max-content; column-gap: 16px; align-items: start; }
+@media ((max-height: 480px) and (min-width: 560px)) or ((min-width: 960px) and (min-height: 481px)) {
+  .wd { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-auto-rows: max-content; column-gap: 24px; align-items: start; }
   .wd-top { display: contents; }
   .wd-top > .wd-stage { position: sticky; top: 0; grid-column: 1; grid-row: 1 / span 20; align-self: start; }
   .wd-top > :not(.wd-stage),
   .wd > :not(.wd-top) { grid-column: 2; min-width: 0; }
   .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: var(--in4-1); padding: 4px 0; background: var(--u4-ground); }
-  .wd-top > .u4-tabs { gap: 4px; }
-  .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; letter-spacing: -0.02em; }
-  .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .wd .wd-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* 理由の字と読み直しのボタンは、姿の札より上（下だと板の外に隠れ、読み直せることに気づけない） */
+  .u4-full.is-wide .wd .u4-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* 理由の字と読み直しのボタンは、姿の札より上（下だと画面の外に隠れ、読み直せることに気づけない） */
   .wd > .wd-looks { order: 1; }
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  .u4-full[data-screen="wear"] > .u4-head,
+  .u4-full[data-screen="wear"] > .u4-body { max-width: 920px; }
+  .wd { column-gap: 16px; }
+  .wd-top > .u4-tabs { gap: 4px; }
+  .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 15px; letter-spacing: -0.02em; }
+  .u4-full.is-wide .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wd .wd-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wd-stage { gap: 8px; }
 }
 
 /* ---------------------------------------------------------------- 見本の段 */
 .wd-stage { display: flex; align-items: flex-end; gap: 10px; }
+.wd-bigbox { position: relative; flex: 1 1 auto; min-width: 0; }
 .wd-big {
   position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(180deg, var(--u4-ground-2) 0%, var(--u4-ground) 100%);
-  box-shadow: inset 0 0 0 2px rgba(91, 63, 21, 0.12);
+  /* 島の空と地面（大きい画面の札の外と同じ色。一面のクリーム色では、どこからが見本か分からなかった） */
+  background: linear-gradient(180deg, #cfe8f3 0%, #eaf5f6 76%, #f7f4e4 76%, #e9e2c8 100%);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -60,7 +68,7 @@
   position: absolute;
   left: 22%;
   right: 22%;
-  bottom: 6px;
+  bottom: 8px;
   height: 16px;
   border-radius: 50%;
   background: rgba(91, 63, 21, 0.14);
@@ -130,28 +138,75 @@
 }
 .wd-mini-box.is-note > span > span { display: block; white-space: nowrap; }
 
-/* 大きさのつまみ（手に持つものの札で、持っているときだけ） */
+/* 見本の左上の「直す」（手に持つものの札で、持っているときだけ。品は体の右か手元に来るので、左上は空いている） */
+.wd-fixgo {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--u4-main);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.2;
+  box-shadow: var(--u4-thick);
+  cursor: pointer;
+}
+.wd-fixgo:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(91, 63, 21, 0.28); }
+.wd-fixgo:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
+/* 直す段（選ぶ欄の代わりに出す。大きさ・傾き・左右） */
+.wd-fix { display: grid; gap: 8px; }
+.wd-fix > .wd-line { margin: 0; }
+.wd-fix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wd-fix-row > .u4-btn { min-width: 0; padding-left: 6px; padding-right: 6px; }
+.wd-fix-ok { width: 100%; margin-top: 4px; }
 .wd-size {
-  display: flex;
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 48px;
   font-size: 16px;
   font-weight: 800;
 }
-.wd-tilt { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
-.wd-size > .wd-flip { flex: none; }
-.wd-size.is-turn { margin-top: -10px; }
 .wd .u4-btn.wd-flip[aria-pressed="true"] { background: var(--u4-main); color: #fff; }
-.wd-size span { flex: none; }
-.wd-size input { flex: 1 1 auto; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
+.wd-size input { width: 100%; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
 
 /* 物語の手順で開いた板の、一番の操作 */
 .wd-go { width: 100%; }
 
+/* 種類の絞り込み（札より弱い見た目。白い地に線） */
+.wd-kinds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px 0 0; padding: 2px; }
+.wd-kind {
+  flex: 1 0 auto;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--u4-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px rgba(91, 63, 21, 0.18);
+  cursor: pointer;
+}
+.wd-kind[aria-pressed="true"] { color: var(--u4-head); box-shadow: inset 0 0 0 3px var(--u4-head); }
+.wd-kind:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
+
 /* ---------------------------------------------------------------- 一行・知らせ */
 /* 手に持つ品の名前（マスの下。施設の棚と同じ） */
-.wd-name { display: block; margin: 3px -2px 0; color: var(--u4-ink); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.wd-name { display: block; margin: 4px -2px 0; color: var(--u4-ink); font-size: 14px; font-weight: 800; line-height: 1.3; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
 .wd-line { margin: 4px 0; font-size: 16px; line-height: 1.6; }
 .wd-line.is-why > span { display: block; }
 .wd-line.is-why > .wd-retry { margin-left: 0; }
@@ -232,39 +287,42 @@ span.wd-look { cursor: default; }
 .wd-none { color: var(--u4-ink); font: inherit; font-size: 16px; font-weight: 900; }
 
 /* ---------------------------------------------------------------- いっしょに歩く子 */
-/* 1匹を1行に（名前・なかよし度・おなかを、字を欠かさずに並べる） */
+/* 1匹を1枚の札に（大きな絵の下に、名前・なかよし度・おなか）。縦のスマホで2枚ずつ */
 .wd-pets {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+@media (min-width: 520px) { .wd-pets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .wd-petone {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 14px 8px 8px;
+  height: 100%;
+  min-height: 168px;
+  padding: 10px 12px 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--u4-ground-2);
   color: var(--u4-ink);
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
-.wd-petone.is-none { padding: 8px 14px; }
 .wd-petone[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
 .wd-petone:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
-.wd-petone > img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.wd-petone > img { width: 84px; height: 84px; object-fit: contain; }
 .wd-petone b { font-size: 16px; font-weight: 900; }
-.wd-petone-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-width: 0; flex: 1 1 auto; }
+.wd-petone-t { display: grid; gap: 2px; width: 100%; min-width: 0; }
 .wd-petone-t > b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wd-bond { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .wd-bond > span { color: var(--u4-alert); }
-.wd-full { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.wd-full { display: flex; align-items: center; gap: 8px; }
 .wd-full-k { flex: none; font-size: 16px; font-weight: 700; }
 .wd-full-bar {
   position: relative;
@@ -282,8 +340,8 @@ span.wd-look { cursor: default; }
 /* ---------------------------------------------------------------- ログインしていない人 */
 .wd-out { display: grid; gap: 16px; justify-items: stretch; }
 .wd-out .signin-note { margin: 0; }
-/* 横向きのスマホ: 縦に積むと、ログインのボタンが開いた直後の画面の外に出る。見本を左、字とボタンを右に置く */
-@media (min-width: 560px) and (max-height: 480px) {
+/* 横に広い画面: 縦に積むと、ログインのボタンが開いた直後の画面の外に出る。見本を左、字とボタンを右に置く */
+@media ((max-height: 480px) and (min-width: 560px)) or ((min-width: 960px) and (min-height: 481px)) {
   .wd-out { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 10px 16px; }
   .wd-out > .wd-stage { grid-row: 1 / span 4; }
   .wd-out > :not(.wd-stage) { grid-column: 2; }

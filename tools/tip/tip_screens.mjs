@@ -1404,9 +1404,9 @@ async function wear(browser, base, v) {
       `札 ${row.size}px・${row.wrapped ? "字の下へ折り返す" : "字と同じ行"}・行の背 ${row.rowH}px${row.hit ? "・字に重なる" : ""}${row.art ? "" : "・絵が読めない"}`,
     );
 
-    /* ② 押すと、島のくらし・/me と同じ着せ替えの板（`components/wardrobe/WearPanel.tsx`。世界を残す板）が開く */
+    /* ② 押すと、島のくらし・/me と同じ着せ替えの板（`components/wardrobe/WearPanel.tsx`。全画面）が開く */
     await page.locator("button.tip-wear-go").click();
-    const PANEL = '.u4-panel[data-panel="wear"]';
+    const PANEL = '.u4-full[data-screen="wear"]';
     const opened = await page
       .waitForFunction(([sel, n]) => document.querySelectorAll(`${sel} .wd-looks .wd-look`).length === n, [PANEL, WEAR_SHELF], { timeout: 10000 })
       .then(() => true)
@@ -1435,7 +1435,7 @@ async function wear(browser, base, v) {
     /* 面の字（応援所の紙）は板の下に残っている。板の字は上の shelf で見た */
     await seeState(page, t, "wear-open", { now: "金額", done: 1, has: ["として届ける"] });
 
-    /* ③ 板の「とじる」で閉じると、額のボタン・数の欄・演出の札が押せる（板は世界を残す板で、開いているあいだは
+    /* ③ 左上の「戻る」で閉じると、額のボタン・数の欄・演出の札が押せる（板は全画面で、開いているあいだは
        応援所の紙の上に重なる。閉じたあとに何もかぶっていない。真ん中を突いて自分が返るかを見る） */
     const closedOk = await page.locator(`${PANEL} button.u4-x`).click({ timeout: 5000 }).then(() => true).catch(() => false);
     await page.waitForFunction((sel) => !document.querySelector(sel), PANEL, { timeout: 5000 }).catch(() => {});

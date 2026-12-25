@@ -958,9 +958,9 @@ export const SCENES = [
     named: true,
     states: ["hold-dine", "hold-rare"],
     do: [
-      ["tile", "wear"], ["wait", 800], ["tab", "手に持つもの"], ["wait", 400],
+      ["tile", "wear"], ["wait", 800], ["tab", "手に持つもの"], ["wait", 400], ["click", ".wd-fixgo"], ["wait", 400],
       ["slide", ".wd-tilt input", -45], ["click", ".wd-flip"], ["waitFor", '.wd-flip[aria-pressed="true"]'], ["wait", 1500], ["shot"],
-      ["close"], ["peek", "place:store", 1.4], ["wait", 2500], ["shot", "walk"],
+      ["click", ".wd-fix-ok"], ["wait", 300], ["close"], ["peek", "place:store", 1.4], ["wait", 2500], ["shot", "walk"],
     ],
   },
   { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", accept: "#1909", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },

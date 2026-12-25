@@ -3,13 +3,15 @@
 /**
  * **着せ替え。島のくらし・`/me`・`/tip` の3つの入口が開く、ただ1つの部品。**（VU-34〜VU-37。`docs/island-game-v4-screens.md` 8章）
  *
- * 世界を残す板（`WorldPanel4`）。上に大きな見本（いまの姿＋手に持つ品＋足元の子）と、「配信での姿」（投げ銭のアラートと
- * 同じ式で収めた小さな見本。絵の無いあいだは、同じ枠に理由）。下に札3つ。誰の姿かは `self.ts`。
+ * 全画面（`FullScreen4`。決定の記録 0137。前は島を残す板で、見本と札とつまみが板の背をほとんど使い、選ぶ欄が1段しか
+ * 見えなかった）。上に大きな見本（いまの姿＋手に持つ品＋足元の子）と、「配信での姿」（投げ銭のアラートと同じ式で収めた
+ * 小さな見本。絵の無いあいだは、同じ枠に理由）。下に札3つと、選ぶ欄。見本は、選ぶ欄を送っても見えたまま（横向きと PC は、
+ * 左に見本・右に選ぶ欄）。誰の姿かは `self.ts`。
  *
  * | 札 | 中身 | 押すと |
  * | --- | --- | --- |
  * | 姿 | キャラクターの絵の棚（あやとが描いた絵だけ）。1枚の人にも「いまの姿」として見せる。キャラクターの無い人は、あやとの姿 | 着替える（`POST /me/wardrobe`。棚を足す・消すのはあやとだけ） |
- * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品（`model.ts` の `holdsOf`） | 持つ。見本の上で指で動かし、つまみで大きさ（`WEAR_RANGE`）と傾き（`WEAR_TILT`）、ボタンで左右を返す（#1979） |
+ * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品（`model.ts` の `holdsOf`）。2種類から、種類で絞れる（`kindsOf`） | 持つ。見本の上で指で動かし、見本の「直す」で大きさ（`WEAR_RANGE`）・傾き（`WEAR_TILT`）・左右（#1979） |
  * | いっしょに歩く子 | 迎えた子（なかよし度・おなか） | 連れて歩く |
  *
  * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
@@ -19,12 +21,12 @@
  * - 送る値はサーバーが確かめ直す（図鑑・迎えた子・幅。`functions/src/game/v4/parts/book.ts`）。ここは幅の中へ入れて送るだけ
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { SignInGo4 } from "@/components/game/v4/ui/SignInGo4";
 import { WEAR_RANGE, WEAR_TILT } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
-import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
+import { FullScreen4, Tabs4 } from "@/components/game/v4/ui/panel";
 import { ItemCell4, brName4 } from "@/components/game/v4/ui/ItemCell4";
 import { Help4 } from "@/components/game/v4/Help4";
 import { outfitName, outfitPic, type MyShelf, type ShelfHook } from "@/components/me/Wardrobe";
@@ -32,7 +34,7 @@ import { charImg } from "@/lib/charImg";
 import { Dressed } from "./Dressed";
 import { wearSelfOf, type SelfMe, type WearSelf } from "./self";
 import type { Rect } from "./fit";
-import { WEAR_WHY, carryAt, clampTilt, clampWear, holdsOf, petsOf, sameWear, wearNowOf, type WearNow } from "./model";
+import { HOLD_KINDS, WEAR_WHY, carryAt, clampTilt, clampWear, holdsOf, kindOf, kindsOf, petsOf, sameWear, wearNowOf, type HoldKind, type WearNow } from "./model";
 import "@/components/game/v4/ui/ui4.css";
 import "./wardrobe.css";
 
@@ -74,6 +76,8 @@ export type WearPanelProps = {
   me?: SelfMe;
   /** 自分のキャラクターを読み直す（棚の分は、この板が読み直す） */
   onSelfRetry?: () => void;
+  /** 左上の戻るボタンの読み上げ（島のくらしは「島に戻る」。`/me`・`/tip` は開いた面へ戻る） */
+  backLabel?: string;
 };
 
 type Tab = "look" | "hold" | "pet";
@@ -83,15 +87,24 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "pet", label: "いっしょに歩く子" },
 ];
 
-/** 見本の箱（px）。左の大きな見本と、右の配信での姿 */
-const STAGE_H = 232;
-/** 縦の短い画面（スマホの縦）の見本の高さ。大きさ・傾きの段を足しても、品の一覧が前と同じだけ見えるように詰める（#1979） */
-const SHORT = 740;
-const STAGE_SHORT = 194;
-/** 横向きのスマホ（見本を左、札と一覧を右の2列にする。`wardrobe.css` と同じ条件） */
+/** 見本を左・札と一覧を右の2列にする画面（横向きのスマホと PC。`wardrobe.css` と同じ条件） */
 const LOW = "(max-height: 480px) and (min-width: 560px)";
+const WIDE = "(min-width: 960px) and (min-height: 481px)";
+/**
+ * 見本の背（px）。縦のスマホは画面の3割（短い画面は少し詰めて、下に選ぶ欄を残す）。2列の画面は、題の行の下の残り。
+ * @param tight ログインしていない人の、背の低い縦のスマホ（下のログインのボタンを、開いた直後の画面に入れる）
+ */
+function stageH(tight?: boolean): number {
+  const h = window.innerHeight;
+  if (window.matchMedia(LOW).matches) return Math.max(132, Math.min(300, h - 92));
+  if (window.matchMedia(WIDE).matches) return Math.max(260, Math.min(440, h - 160));
+  if (tight && h < 620) return 172;
+  return Math.max(172, Math.min(264, Math.round(h * 0.3) - (h < 700 ? 20 : 0)));
+}
 const MINI_W = 112;
 const MINI_H = 170;
+/** 配信での姿の題の段（この分を引いた背が、見本の背に収まる） */
+const MINI_CAP = 26;
 /** 配信での姿の名札の段（16px の字で2行まで。短い名前は1行で真ん中に置く。`wardrobe.css` の `.wd-mini-box` と同じ数） */
 const MINI_PLATE = 48;
 /** 送るまで待つ（つまみを動かしている途中で何度も送らない） */
@@ -102,11 +115,13 @@ const TILT_STEP = 5;
 const KEY_STEP = 0.03;
 
 export default function WearPanel(props: WearPanelProps) {
-  const { who, onClose } = props;
+  const { who, onClose, backLabel } = props;
+  /** 品の大きさ・傾き・左右を直しているか。直しているあいだの「戻る」は、選ぶ欄へ */
+  const [fix, setFix] = useState(false);
   return (
-    <WorldPanel4 title="着せ替え" onClose={onClose} help={<Help4 id="wear" />} id="wear" tall={who !== "out"}>
-      {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} />}
-    </WorldPanel4>
+    <FullScreen4 title="着せ替え" onBack={fix ? () => setFix(false) : onClose} backLabel={fix ? "選ぶ画面に戻る" : backLabel} help={<Help4 id="wear" />} id="wear" wide>
+      {who === "out" ? <SignedOut /> : who === "wait" ? <p className="wd-line">読み込んでいます…</p> : <Room {...props} fix={fix} setFix={setFix} />}
+    </FullScreen4>
   );
 }
 
@@ -124,7 +139,24 @@ function SignedOut() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, onRetry, self, selfWait, me, onSelfRetry }: WearPanelProps) {
+function Room({
+  view,
+  game,
+  act,
+  shelf,
+  item,
+  suggest,
+  petFirst,
+  name,
+  onClose,
+  onRetry,
+  self,
+  selfWait,
+  me,
+  onSelfRetry,
+  fix,
+  setFix,
+}: WearPanelProps & { fix: boolean; setFix: (on: boolean) => void }) {
   /* 読み直しているあいだは「読んでいる」。押したときの読みと同じなら、まだ答えが来ていない */
   const [asked, setAsked] = useState<MyShelf | null>(null);
   const raw = shelfOf(shelf);
@@ -152,6 +184,8 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
   const server = wearNowOf(live ? view : null);
   const [draft, setDraft] = useState<WearNow>(server);
   const [tab, setTab] = useState<Tab>(item || suggest ? "hold" : petFirst ? "pet" : "look");
+  /** 手に持つものの絞り込み（null は全部） */
+  const [kind, setKind] = useState<HoldKind | null>(null);
   const [say, setSay] = useState("");
   /** 物語の手順で開いた板か（済むと `suggest`・`petFirst` は消えるので、開いたときの値で覚える） */
   const [quest] = useState(() => (item ? null : suggest ? "hold" : petFirst ? "pet" : null));
@@ -247,6 +281,19 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
   const petOne = pets.find((p) => p.id === draft.pet) ?? null;
   const petSrc = petOne?.src ?? null;
   const movable = live && tab === "hold" && !!carry && !trying;
+  /** 直す段を出しているか（品を外したら、選ぶ欄に戻る） */
+  const fixing = fix && movable;
+  useEffect(() => {
+    if (fix && !movable) setFix(false);
+  }, [fix, movable, setFix]);
+  /* 札・種類・直す段を替えたら、中身を頭から見せる（下へ送ったまま替えると、横向きで「できた」しか見えなかった） */
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const b = root.current?.closest(".u4-body");
+    if (b) b.scrollTop = 0;
+  }, [tab, kind, fixing]);
+  const kinds = useMemo(() => kindsOf(holds), [holds]);
+  const listed = kind && kinds.includes(kind) ? holds.filter((h) => kindOf(h.key) === kind) : holds;
   const onMove = (x: number, y: number) => {
     dragging.current = true;
     setDraft((d) => ({ ...d, x: clampWear("x", x), y: clampWear("y", y) }));
@@ -261,10 +308,33 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
   const mini: Mini = { body: miniBody, name: name ?? null, note: MINI_NOTE[target.kind === "wait" || target.kind === "down" ? target.kind : "none"] };
 
   return (
-    <div className="wd">
+    <div className="wd" ref={root}>
       <div className="wd-top">
-        <Stage body={body} carry={carry} pet={petSrc} mini={mini} movable={movable} onMove={onMove} onMoveEnd={onMoveEnd} onNudge={nudge} />
-        {movable ? (
+        <Stage body={body} carry={carry} pet={petSrc} mini={mini} movable={movable} onMove={onMove} onMoveEnd={onMoveEnd} onNudge={nudge} onFix={fixing ? undefined : () => setFix(true)} />
+        {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}
+        {fixing ? null : trying && tab === "hold" ? (
+          <button type="button" className="u4-btn wd-go" onClick={() => change({ ...latest.current, item: trying }, true)}>
+            これを手に持つ
+          </button>
+        ) : quest && chose && (quest === "pet" ? draft.pet : draft.item) ? (
+          <button type="button" className="u4-btn wd-go" onClick={onClose}>
+            この姿で島を歩く
+          </button>
+        ) : null}
+        {live && !fixing ? <Tabs4 tabs={TABS} value={tab} onChange={setTab} label="着せ替えの札" /> : null}
+        {live && !fixing && tab === "hold" && kinds.length > 1 ? (
+          <div className="wd-kinds" role="group" aria-label="種類で絞り込む">
+            {[null, ...kinds].map((k) => (
+              <button key={k ?? "all"} type="button" className="wd-kind" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                {k ? HOLD_KINDS[k] : "すべて"}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      {fixing ? (
+        <div className="wd-fix">
+          <p className="wd-line">見本の品は、指でなぞると動きます。</p>
           <label className="wd-size">
             <span>大きさ</span>
             <input
@@ -276,45 +346,38 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
               onChange={(e) => change({ ...latest.current, s: clampWear("s", Number(e.target.value)) })}
             />
           </label>
-        ) : null}
-        {movable ? (
-          <div className="wd-size is-turn">
-            <label className="wd-tilt">
-              <span>傾き</span>
-              <input
-                type="range"
-                min={WEAR_TILT[0]}
-                max={WEAR_TILT[1]}
-                step={TILT_STEP}
-                value={draft.r}
-                aria-valuetext={`${draft.r}度`}
-                onChange={(e) => change({ ...latest.current, r: clampTilt(Number(e.target.value)) })}
-              />
-            </label>
+          <label className="wd-size wd-tilt">
+            <span>傾き</span>
+            <input
+              type="range"
+              min={WEAR_TILT[0]}
+              max={WEAR_TILT[1]}
+              step={TILT_STEP}
+              value={draft.r}
+              aria-valuetext={`${draft.r}度`}
+              onChange={(e) => change({ ...latest.current, r: clampTilt(Number(e.target.value)) })}
+            />
+          </label>
+          <div className="wd-fix-row">
             <button type="button" className="u4-btn is-sub wd-flip" aria-pressed={draft.f} onClick={() => change({ ...latest.current, f: !latest.current.f })}>
               左右を反転
             </button>
+            <button type="button" className="u4-btn is-sub" disabled={draft.r === 0} onClick={() => change({ ...latest.current, r: 0 })}>
+              まっすぐにする
+            </button>
           </div>
-        ) : null}
-        {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}
-        {trying && tab === "hold" ? (
-          <button type="button" className="u4-btn wd-go" onClick={() => change({ ...latest.current, item: trying }, true)}>
-            これを手に持つ
+          <button type="button" className="u4-btn wd-fix-ok" onClick={() => setFix(false)}>
+            できた
           </button>
-        ) : quest && chose && (quest === "pet" ? draft.pet : draft.item) ? (
-          <button type="button" className="u4-btn wd-go" onClick={onClose}>
-            この姿で島を歩く
-          </button>
-        ) : null}
-        {live ? <Tabs4 tabs={TABS} value={tab} onChange={setTab} label="着せ替えの札" /> : null}
-      </div>
+        </div>
+      ) : null}
       {say ? (
         <p className="wd-say" role="status">
           {say}
         </p>
       ) : null}
       {tab === "look" || !live ? <Looks shelf={shelf} s={s} target={target} onAgain={readAgain} /> : null}
-      {live && tab === "hold" ? (
+      {live && !fixing && tab === "hold" ? (
         holds.length ? (
           <ul className="u4-grid wd-grid">
             <li>
@@ -322,10 +385,11 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
                 なし
               </button>
             </li>
-            {holds.map((h) => (
+            {listed.map((h) => (
               <li key={h.key}>
                 <ItemCell4 art={h.pic} name={h.name} selected={shown === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
-                <span className="wd-name">{brName4(h.name)}</span>
+                {/* 言い換えの括弧は省く（「ほうれん草のパイ（ビュレク）」が3行に折れ、次の段が画面の外へ出た。読み上げは全部） */}
+                <span className="wd-name">{brName4(h.name.split("（")[0])}</span>
               </li>
             ))}
           </ul>
@@ -344,7 +408,7 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
             {pets.map((p) => (
               <li key={p.id}>
                 <button type="button" className="wd-petone" aria-pressed={draft.pet === p.id} onClick={() => change({ ...latest.current, pet: p.id }, true)}>
-                  <img src={p.src} alt="" width={64} height={64} loading="lazy" draggable={false} />
+                  <img src={p.src} alt="" width={96} height={96} loading="lazy" draggable={false} />
                   <span className="wd-petone-t">
                     <b>{p.name}</b>
                     <span className="wd-bond">
@@ -526,6 +590,7 @@ function Stage({
   onMove,
   onMoveEnd,
   onNudge,
+  onFix,
   tight,
 }: {
   /** 体の絵。まだ決まらないあいだは null */
@@ -537,13 +602,14 @@ function Stage({
   onMove?: (x: number, y: number) => void;
   onMoveEnd?: () => void;
   onNudge?: (dx: number, dy: number) => void;
+  /** 「直す」（大きさ・傾き・左右）を開く。直しているあいだは渡さない */
+  onFix?: () => void;
   /** 背の低い縦のスマホで、見本を縮める（下のログインのボタンを、開いた直後の画面に入れる） */
   tight?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<Rect | null>(null);
-  /* 見本の背。横向きのスマホでは板の背に収める（`wardrobe.css` の同じ条件） */
-  const [H, setH] = useState(STAGE_H);
+  const [H, setH] = useState(() => (typeof window === "undefined" ? 232 : stageH(tight)));
   const drag = useRef<number | null>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
@@ -551,7 +617,7 @@ function Stage({
     if (!el) return;
     const read = () => {
       setW(Math.round(el.clientWidth));
-      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : tight && window.innerHeight < 620 ? STAGE_H - 60 : window.innerHeight <= SHORT ? STAGE_SHORT : STAGE_H);
+      setH(stageH(tight));
     };
     read();
     window.addEventListener("resize", read);
@@ -594,40 +660,52 @@ function Stage({
     e.preventDefault();
     onNudge(v[0], v[1]);
   };
+  const miniH = Math.min(MINI_H, H - MINI_CAP);
   /* 体を収める範囲: 横は箱の 6 割（品と子の置き場を左右に残す）、縦は床から上の 8 割強（頭の上に品を置ける） */
   const area: Rect = { left: w * 0.2, top: H * 0.13, width: w * 0.6, height: H * 0.8 };
   return (
     <div className={mini ? "wd-stage has-mini" : "wd-stage"}>
-      <div
-        ref={box}
-        className={movable ? "wd-big is-movable" : "wd-big"}
-        style={{ height: H }}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onKeyDown={key}
-        tabIndex={movable ? 0 : undefined}
-        role={movable ? "group" : undefined}
-        aria-label={movable ? "手に持つものの位置。指でなぞるか、矢印のキーで動かします" : undefined}
-        aria-hidden={movable ? undefined : true}
-      >
-        <span className="wd-floor" aria-hidden="true" />
-        {!body ? <p className="wd-line wd-wait">読み込んでいます…</p> : null}
-        {body && w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
+      <div className="wd-bigbox">
+        <div
+          ref={box}
+          className={movable ? "wd-big is-movable" : "wd-big"}
+          style={{ height: H }}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onKeyDown={key}
+          tabIndex={movable ? 0 : undefined}
+          role={movable ? "group" : undefined}
+          aria-label={movable ? "手に持つものの位置。指でなぞるか、矢印のキーで動かします" : undefined}
+          aria-hidden={movable ? undefined : true}
+        >
+          <span className="wd-floor" aria-hidden="true" />
+          {!body ? <p className="wd-line wd-wait">読み込んでいます…</p> : null}
+          {body && w > 0 ? <Dressed body={body} carry={carry} pet={pet} width={w} height={H} area={area} mode="stage" frame={frame} cue={movable} /> : null}
+        </div>
+        {movable && onFix ? (
+          <button type="button" className="wd-fixgo" aria-label="大きさ・傾き・左右を直す" onClick={onFix}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M5 12a7 7 0 0 1 12.2-4.7M19 12a7 7 0 0 1-12.2 4.7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M18.6 3.6v4.8h-4.8M5.4 20.4v-4.8h4.8" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span aria-hidden="true">直す</span>
+          </button>
+        ) : null}
       </div>
       {mini ? (
         <figure className="wd-mini">
           <figcaption>配信での姿</figcaption>
           {mini.body ? (
-            <div className="wd-mini-box" style={{ width: MINI_W, height: MINI_H }} aria-hidden="true">
+            <div className="wd-mini-box" style={{ width: MINI_W, height: miniH }} aria-hidden="true">
               <span className="wd-mini-plate">{mini.name ?? ""}</span>
               <div className="wd-mini-char">
-                <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={MINI_H - 18 - MINI_PLATE} mode="alert" />
+                <Dressed body={mini.body} carry={carry} pet={pet} width={MINI_W - 12} height={miniH - 18 - MINI_PLATE} mode="alert" />
               </div>
             </div>
           ) : (
-            <p className="wd-mini-box is-note" style={{ width: MINI_W, height: MINI_H }}>
+            <p className="wd-mini-box is-note" style={{ width: MINI_W, height: miniH }}>
               <span>
                 {mini.note.map((t) => (
                   <span key={t}>{t}</span>

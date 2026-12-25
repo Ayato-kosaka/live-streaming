@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { readySignIn, useAuth, type LinkWhy, type Prompt } from "@/lib/auth";
 import Icon from "@/components/ui/IconCore";
 import Phrase from "@/components/ui/Phrase";
 
+const SignInHow = lazy(() => import("./SignInHow"));
+
 /**
  * 島へのログイン。
  *
  * 押すと Google の画面が開く。はじめての人は、そこで YouTube の行にチェックを入れないと
- * チャンネルが結べない（結べなかったときの1枚は `ChannelFix`）ので、押す前に、選ぶものを先に書いておく。
+ * チャンネルが結べない（結べなかったときの1枚は `ChannelFix`）。押す前に言うのは選ぶアカウントの1行だけにし、
+ * チェックの話は手順の絵（`SignInHowGo`）に置く（決定の記録 0137。前は全部を1文で言っていて、読む前に離れられた）。
  * 「確認されていないアプリ」の警告は、Google の審査が通って出なくなった（2026-12-24。#147）。
  *
  * **ログアウトと「島での見え方」は、ここから出ていった（#163）。**
@@ -26,8 +29,28 @@ import Phrase from "@/components/ui/Phrase";
 export function SignInNote() {
   return (
     <p className="signin-note">
-      <Phrase parts={["開いた画面で、", "配信に", "コメントしている", "アカウントを", "選んでね。", "はじめてなら、", "「YouTube」の行に", "チェックを入れてね。"]} />
+      <Phrase parts={["いつもコメントしている", "アカウントを選んでね。"]} />
     </p>
+  );
+}
+
+/**
+ * 「うまくいかない人はこちら」。押すと、ログインの手順を絵で1枚ずつ見せる（`SignInHow.tsx`。押すまで読まない）。
+ * **ログインのボタンのすぐ下に、どこでも同じものを出す。**
+ */
+export function SignInHowGo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="signin-how" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        うまくいかない人はこちら
+      </button>
+      {open ? (
+        <Suspense fallback={null}>
+          <SignInHow onClose={() => setOpen(false)} />
+        </Suspense>
+      ) : null}
+    </>
   );
 }
 
@@ -229,6 +252,7 @@ export default function SignIn({ compact = false }: { compact?: boolean }) {
         {busy ? "つないでいます…" : "YouTubeでログイン"}
       </button>
       {error && <p className="err">{error}</p>}
+      <SignInHowGo />
       {!compact && (
         <p className="signin-skip">ログインしなくても、企画は出せます。</p>
       )}

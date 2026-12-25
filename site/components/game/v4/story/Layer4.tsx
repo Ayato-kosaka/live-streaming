@@ -142,6 +142,9 @@ const LAYER_OF: Record<Panel["kind"], Stage4 | null> = {
 /** 借りる決めるボタン（`here` はその場でしかできない手順: 物語の相手と話す・行き先で押す。住人の「話す」より先。`Isle4.tsx`） */
 type Act = { key: string; label: string; run: () => void; here?: boolean; who?: Who };
 
+/** ログインの案内を閉じた印（`sessionStorage`） */
+const LOGIN_OFF = "v4-login-off";
+
 /** 着せ替えの欄（口の `book.wear`） */
 type WithWear = { book?: { wear?: WearNow } };
 
@@ -218,7 +221,7 @@ export default function Layer4(host: StoryHostFace4) {
    * 下の段は、この値より下へ下がる（`isle4.css`・`screens4.css`）
    */
   const [bandTwo, setBandTwo] = useState(false);
-  const [bandEl, setBandEl] = useState<HTMLButtonElement | null>(null);
+  const [bandEl, setBandEl] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const el = bandEl;
     const frame = el?.closest<HTMLElement>(".gi-frame") ?? null;
@@ -851,6 +854,15 @@ export default function Layer4(host: StoryHostFace4) {
   /* 帯も、歩きながらもう片方の指で押せる（VU-90）。押したときにすることは、下で帯の中身を決めてから入れる */
   const bandRun = useRef<() => void>(() => {});
   const bandPress = usePress4(() => bandRun.current());
+  /** ログインの案内を閉じたか（この訪問のあいだ覚える） */
+  const [loginOff, setLoginOff] = useState(() => {
+    try {
+      return sessionStorage.getItem(LOGIN_OFF) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const loginPress = usePress4(() => hostRef.current.signIn?.());
 
   /**
    * 物語を1つ選んで追う（一覧の行・名所の「お話の続きを見る」）。次が、どこでもできる手順なら、そのまま始める（補足「ここを押すと、…」）。
@@ -873,10 +885,43 @@ export default function Layer4(host: StoryHostFace4) {
   /* 初めて起きたときの1行（VS-26）は、前の view と比べて起きたことを拾うので、物語の欄が無いときも描き続ける */
   const tips = <Tips4 {...host} quiet={chip !== null} onShown={setTipOn} />;
   const bird = flying ? <img className="st4-fly" src="/tip/bird-fly.webp" alt="" width={120} height={120} aria-hidden="true" /> : null;
+  /* ログインしていない人には、あいさつのあと、帯の場所にログインの案内（VU-42。押すとログインの1枚。閉じたらこの訪問では出さない） */
+  const login = signedOut && !loginOff && started.current === "greet" && near && may.band && !shown && !reading && !flying;
+  const loginBand = login ? (
+    <div ref={setBandEl} className="play-band st4-band is-login" data-login="1">
+      <button type="button" className="st4-login-go" {...loginPress}>
+        <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
+        <span className="st4-band-col">
+          <p>
+            <Ph4 t={ISLE_WORDS.login} />
+          </p>
+          <span className="st4-login-b">ログインする ›</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="st4-login-x"
+        aria-label="ログインの案内を閉じる"
+        onClick={() => {
+          setLoginOff(true);
+          try {
+            sessionStorage.setItem(LOGIN_OFF, "1");
+          } catch {
+            /* 覚えられない端末では、この画面のあいだだけ閉じる */
+          }
+        }}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" />
+        </svg>
+      </button>
+    </div>
+  ) : null;
   if (!story && !shown) return (
     <>
       {tips}
       {bird}
+      {loginBand}
     </>
   );
   /* 帯（VU-43。背 44px 以上・字 16px 以上。押すと目的地を引き直す） */

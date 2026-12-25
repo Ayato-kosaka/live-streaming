@@ -393,7 +393,7 @@ const checks = [
       if (/white-space: nowrap;/.test(plate) || !/-webkit-line-clamp: 2;/.test(plate)) return "配信での姿の名札が1行で「…」に切れる（16px では1行に5字半しか入らない）";
       if (!/text-wrap: balance;/.test(plate)) return "配信での姿の名札の2行の長さがそろわない（「ためしのひ／と」のように1字だけ落ちる）";
       const panel = e.v4src["wardrobe/WearPanel.tsx"] ?? "";
-      if (!panel.includes("height={MINI_H - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
+      if (!panel.includes("height={miniH - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
       return true;
     },
   },
@@ -1402,7 +1402,7 @@ async function envOf(patches) {
     case "g-plate": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("-webkit-line-clamp: 2;", "white-space: nowrap;"); break;
     case "g-orphan": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("text-wrap: balance;", ""); break;
     case "g-feet":
-      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={MINI_H - 18 - MINI_PLATE}", "height={MINI_H - 40}");
+      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={miniH - 18 - MINI_PLATE}", "height={miniH - 40}");
       break;
     case "w-width":
       env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');

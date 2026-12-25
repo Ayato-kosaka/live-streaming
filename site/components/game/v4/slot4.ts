@@ -30,7 +30,7 @@ export type Board4 =
   | "daily"
   /** 持ち物（世界を残す板。VU-31） */
   | "bag"
-  /** 着せ替え（世界を残す板。VU-34。中身は `WearScreen4`） */
+  /** 着せ替え（全画面。VU-34。中身は `WearScreen4`） */
   | "wear"
   /** 行き方（世界を残す板。VU-38） */
   | "route"
@@ -173,6 +173,8 @@ export type StoryHost4 = {
   walking?: boolean;
   /** 用事をやめる */
   drop?: () => void;
+  /** ログインの1枚を開く（ログインしていない人の帯。決定の記録 0137） */
+  signIn?: () => void;
   /** 島の上の帯に1行出す（3秒ほどで消える） */
   say: (text: string) => void;
   /**

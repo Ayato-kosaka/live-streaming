@@ -21,7 +21,7 @@
  * | coins | 390×664・360×640・844×390 | 旅の荷物の品が多くて送る札でも、コインとごほうびが、送らずにボタンの上で読める（2026-12-24。ボタンの後ろで半分切れていた） |
  * | pair | 390×664・844×390 | ボタンが2つ並ぶ札で、下のボタンのまわりの地の色が、上のボタンの下の縁に掛からない（2026-12-24） |
  * | plots | 390×664 | 名所の板を開いたとき、同時に進む4軒の名前と進みの帯が全部見える（前は2軒で画面が埋まった。#440） |
- * | login | 740×360・360×560 | ログインの1枚と着せ替えを開いたとき、「YouTubeでログイン」が巻かずに見える（2026-12-24。横向きで画面の外に出ていた） |
+ * | login | 740×360・360×560 | ログインの1枚と着せ替えを開いたとき、「YouTubeでログイン」と、その下の「うまくいかない人はこちら」が巻かずに見える（2026-12-24。横向きで画面の外に出ていた） |
  * | daily | 390×844 | デイリー依頼の5件が、材料の足りない依頼が交じっても全部見える（VU-28） |
  */
 
@@ -98,7 +98,7 @@ function scenes(load) {
   out.push(["star", 360, 640, `<div class="u4-panel" style="position:static;padding:12px"><ul class="u4-grid">${Array.from({ length: 8 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 99, star: 5, onClick: nop }))}</li>`).join("")}</ul></div>`]);
   /* 着せ替え: 見本の段と品の並びの骨組み（`WearPanel.tsx` の class のまま） */
   const cells = Array.from({ length: 9 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 3, star: 3, onClick: nop }))}</li>`).join("");
-  out.push(["wear", 740, 360, `<div class="u4-panel" style="position:static;width:560px;height:290px;margin:36px auto 0;padding:16px;overflow:hidden"><div style="height:52px"></div><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:220px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div>`]);
+  out.push(["wear", 740, 360, `<section class="u4-full is-wide" data-screen="wear"><header class="u4-head"><h2 class="u4-title">着せ替え</h2></header><div class="u4-body"><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:268px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div></section>`]);
   const quiz = `<div class="u4-full pl4" style="position:static;overflow:auto"><div style="height:64px"></div><div class="pl4-main"><div class="ea4-play"><figure class="ea4-hero"><img src="${PIC}" alt=""><figcaption><b>スフラキ</b><small>ティラナの店</small></figcaption></figure><section class="ea4-q"><div class="ea4-q-top"><button class="ea4-hint-b">ヒント</button></div><p class="ea4-qt">この料理に使われているチーズは、どれでしょう</p><p class="ea4-qs">1つ選んでね</p><ul class="ea4-opts">${["カチカヴァル", "モッツァレラ", "フェタ", "ゴーダ", "リコッタ"].map((x) => `<li><button class="ea4-opt"><i class="ea4-box"></i>${x}</button></li>`).join("")}</ul></section></div></div></div>`;
   out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
   /* 旅の荷物の札（`Station4.tsx` と `TripPhoto4.tsx` の class のまま）。珍品があるときは、写真が珍品の右の下に来る */
@@ -133,11 +133,11 @@ function scenes(load) {
   const { Sheet } = load(join(SITE, "components/game/ui.tsx"));
   const go = html(h(SignInGo4));
   for (const [w, t] of [[740, 360], [360, 560]]) {
-    const stage = t < 480 ? Math.max(132, Math.min(232, Math.round(t * 0.86) - 92)) : 172;
+    const stage = t < 480 ? Math.max(132, Math.min(300, t - 92)) : 172;
     const ask = html(h(Sheet, { title: "ログインすると遊べます", onClose: nop }, h("div", { className: "g-signin", id: "ask" })));
     const inside = `<img class="g-bird" src="${PIC}" alt="" width="110" height="110"><p class="g-lead">ログインすると、暗殺者のパスタを作ったり、ティラナへ旅に出たりできます。</p>${go}`;
     out.push(["login", w, t, `<div class="play-sheets">${ask.replace('id="ask"></div>', `>${inside}</div>`)}</div>`]);
-    out.push(["login", w, t, `<section class="u4-panel"><header class="u4-head"><h2 class="u4-title">着せ替え</h2></header><div class="u4-body"><div class="wd-out"><div class="wd-stage"><div class="wd-big" style="height:${stage}px"></div></div><p class="wd-line">ログインすると、着せ替えができます。</p>${go}</div></div></section>`]);
+    out.push(["login", w, t, `<section class="u4-full is-wide" data-screen="wear"><header class="u4-head"><h2 class="u4-title">着せ替え</h2></header><div class="u4-body"><div class="wd-out"><div class="wd-stage"><div class="wd-big" style="height:${stage}px"></div></div><p class="wd-line">ログインすると、着せ替えができます。</p>${go}</div></div></section>`]);
   }
   out.push(["plots", 390, 664, html(h(Hobby, { view, id: "photo", tab: "quest", busy: false, send: none, api: { me: none, act: none }, close: nop, open: nop }))]);
   out.push(["daily", 390, 844, html(h(Daily4, { view, onBack: nop, opened: none, onRoute: nop }))]);
@@ -168,7 +168,7 @@ function measure(doc, leg, W, H) {
     return bad;
   }
   if (leg === "wear") {
-    const c = [...doc.querySelectorAll(".wd-grid .u4-cell")].filter((e) => rect(e).bottom <= rect(doc.querySelector(".u4-panel")).bottom && rect(e).right <= W);
+    const c = [...doc.querySelectorAll(".wd-grid .u4-cell")].filter((e) => rect(e).bottom <= H && rect(e).right <= W);
     const tabs = doc.querySelector(".u4-tabs");
     const last = [...tabs.children].at(-1);
     return [
@@ -178,9 +178,11 @@ function measure(doc, leg, W, H) {
     ].filter(Boolean);
   }
   if (leg === "login") {
-    const b = doc.querySelector(".m4-in-go"), r = rect(b);
-    const hit = doc.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
-    return [r.bottom <= H && hit === b ? "" : `ログインのボタンの下（${Math.round(r.bottom)}px）が、開いた直後に見えない`].filter(Boolean);
+    return [[".m4-in-go", "ログインのボタン"], [".signin-how", "「うまくいかない人はこちら」"]].map(([sel, name]) => {
+      const b = doc.querySelector(sel), r = rect(b);
+      const hit = doc.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+      return r.bottom <= H && hit === b ? "" : `${name}の下（${Math.round(r.bottom)}px）が、開いた直後に見えない`;
+    }).filter(Boolean);
   }
   if (leg === "post") {
     const top = rect(doc.querySelector(".st4-got > .u4-btn")).top - 17;

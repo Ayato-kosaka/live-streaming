@@ -101,7 +101,7 @@ const panelOf = (src, self) =>
     "@/lib/ayatoArt": { AYATO_SRC: AYATO },
     "@/lib/auth": { useAuth: () => ({}), readySignIn: async () => {} },
     "@/content/game": { WEAR_RANGE: { s: [0.1, 0.5] } },
-    "@/components/game/v4/ui/panel": { WorldPanel4: pass, Tabs4: nothing },
+    "@/components/game/v4/ui/panel": { FullScreen4: pass, Tabs4: nothing },
     "@/components/game/v4/ui/ItemCell4": { ItemCell4: nothing },
     "@/components/game/v4/Help4": { Help4: nothing },
     "@/components/game/v4/ui/SignInGo4": { SignInGo4: nothing },
@@ -111,7 +111,7 @@ const panelOf = (src, self) =>
     "./Dressed": { Dressed: ({ body, mode }) => el("img", { "data-mode": mode, src: body }) },
     "./self": self,
     "./model": {
-      WEAR_WHY: {}, carryAt: nothing, clampWear: (_k, v) => v, holdsOf: () => [], petsOf: () => [], sameWear: () => true,
+      WEAR_WHY: {}, carryAt: nothing, clampWear: (_k, v) => v, holdsOf: () => [], kindsOf: () => [], kindOf: () => "d", HOLD_KINDS: {}, petsOf: () => [], sameWear: () => true,
       wearNowOf: () => ({ item: null, pet: null, x: 0, y: 0, s: 0 }),
     },
   }).default;

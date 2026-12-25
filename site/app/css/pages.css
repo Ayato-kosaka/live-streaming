@@ -1461,6 +1461,22 @@ a.chip:active, button.chip:active, .chip.link:active {
 .signin > b { display: block; font-size: var(--fs-body); }
 .signin ul { margin: var(--sp-2) 0 var(--sp-2); padding-left: 1.15em; }
 .signin li { font-size: var(--fs-note); font-weight: 700; line-height: 1.8; color: var(--ink-2); }
+.signin-how {
+  display: block;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.signin-how:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 0; border-radius: 10px; }
 .signin-note {
   margin: 0 0 var(--sp-3);
   font-size: var(--fs-min);
