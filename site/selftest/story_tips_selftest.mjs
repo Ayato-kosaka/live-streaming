@@ -77,7 +77,7 @@ const CONTROLS = [
   ["wear-board", "wear", "tips.ts", "if (board !== WEAR_BOARD || !v", "if (board === null || !v"],
   ["wear-told", "wear", "tips.ts", "if (!Array.isArray(told) || told.includes(WEAR_OPEN)) return [];", "if (!Array.isArray(told)) return [];"],
   ["wear-unwired", "wear", "Tips4.tsx", "wearOpenTip(board, view)", "wearOpenTip(null, view)"],
-  ["full-wear", "full", "WearPanel.tsx", 'title="着せ替え" onClose={onClose}', 'title="着せ替え" but={{ tip: true }} onClose={onClose}'],
+  ["full-wear", "full", "WearPanel.tsx", 'title="着せ替え" onBack=', 'title="着せ替え" but={{ tip: true }} onBack='],
   ["read-early", "read", "Tips4.tsx", "Math.max(0, READ_MS - had)", "0"],
   ["read-again", "read", "Tips4.tsx", "was[shown] = had + performance.now() - from;", ""],
   ["bag-tip", "full", "Bag4.tsx", 'id="bag" tall>', 'id="bag" tall but={{ tip: true }}>'],

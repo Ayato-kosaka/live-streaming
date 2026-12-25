@@ -42,7 +42,7 @@ const KEEP = {
   "words/chat.data.ts:CHATS4": TEST, "words/facts.data.ts:FACTS4": TEST, "words/tones.data.ts:TONES4": TEST, "words/said4.ts:forgetSaid4": "言った言葉の控えを消す。検査が、毎回まっさらから始めるために使う",
 };
 /** 自分のファイルの中だけで使うのに `export` が付いている物の数（下げるだけ。まとめて外すと、ほかの作業とぶつかる） */
-const WIDE = 76;
+const WIDE = 75;
 
 const files = [];
 const go = (d) => {
