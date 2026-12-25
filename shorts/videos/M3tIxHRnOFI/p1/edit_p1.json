@@ -1,0 +1,727 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "style_p1.json",
+ "sources": {
+  "f_fd1d01dd22": {
+   "footage": "fd1d01dd22"
+  },
+  "f_f38807bf30": {
+   "footage": "f38807bf30"
+  },
+  "f_fccee8f671": {
+   "footage": "fccee8f671"
+  },
+  "f_f4014ebffe": {
+   "footage": "f4014ebffe"
+  },
+  "f_f92b74c8a1": {
+   "footage": "f92b74c8a1"
+  },
+  "f_f75e9e059d": {
+   "footage": "f75e9e059d"
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/M3tIxHRnOFI/clips/02_1-00-15_1-02-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3615.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/clips_a/M3tIxHRnOFI/clips/01_1-01-20_1-05-30.mp4",
+   "watermark": "prism_live",
+   "t0": 3680.0
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/clips_a/M3tIxHRnOFI/clips/02_1-12-40_1-14-10.mp4",
+   "watermark": "prism_live",
+   "t0": 4360.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/M3tIxHRnOFI/clips/05_1-15-25_1-16-50.mp4",
+   "watermark": "prism_live",
+   "t0": 4525.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/M3tIxHRnOFI/clips/06_1-20-40_1-23-20.mp4",
+   "watermark": "prism_live",
+   "t0": 4840.0
+  },
+  "f_f198bb8669": {
+   "footage": "f198bb8669"
+  },
+  "f_f665ba6dca": {
+   "footage": "f665ba6dca"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_fd1d01dd22",
+   "in": 60,
+   "out": 109,
+   "row": 0,
+   "note": "写っている物: 宮殿の丸天井の穴と夜の青い空、クリスマスツリー（あやとが撮った動画）",
+   "shows": "宮殿の丸天井の穴と夜の青い空、クリスマスツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f38807bf30",
+   "in": 6,
+   "out": 49,
+   "row": 0,
+   "note": "写っている物: 宮殿の中庭の正面。石の柱と門（あやとが撮った動画）",
+   "shows": "宮殿の中庭の正面。石の柱と門（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fccee8f671",
+   "in": 6,
+   "out": 49,
+   "row": 0,
+   "note": "写っている物: 宮殿の石壁に囲まれたカフェのテラス席（あやとが撮った動画）",
+   "shows": "宮殿の石壁に囲まれたカフェのテラス席（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f4014ebffe",
+   "in": 6,
+   "out": 54,
+   "row": 1,
+   "note": "写っている物: 青空のスプリットの広場と大きなクリスマスツリー（あやとが撮った動画）",
+   "shows": "青空のスプリットの広場と大きなクリスマスツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f92b74c8a1",
+   "in": 6,
+   "out": 54,
+   "row": 1,
+   "note": "写っている物: スプリットの旧市街の石造りの広場（あやとが撮った動画）",
+   "shows": "スプリットの旧市街の石造りの広場（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f75e9e059d",
+   "in": 6,
+   "out": 52,
+   "row": 2,
+   "note": "写っている物: 宮殿の石の列柱と高い塔（あやとが撮った動画）",
+   "shows": "宮殿の石の列柱と高い塔（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f92b74c8a1",
+   "in": 108,
+   "out": 155,
+   "row": 2,
+   "note": "写っている物: 石造りの家が並ぶスプリットの旧市街（あやとが撮った動画）",
+   "shows": "石造りの家が並ぶスプリットの旧市街（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 150,
+   "out": 214,
+   "row": 3,
+   "note": "写っている物: 高い石壁に空いた宮殿の門",
+   "shows": "高い石壁に空いた宮殿の門",
+   "scene": {
+    "key": "c:cb37980f45aa52a3",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "行の「門」である石壁のアーチ門が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 1494,
+   "out": 1557,
+   "row": 3,
+   "note": "写っている物: 門をくぐって、宮殿の中の広場に出る所",
+   "shows": "門をくぐって、宮殿の中の広場に出る所",
+   "scene": {
+    "key": "c:6ec6041ef3b6bbf4",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "門を抜けて広場に出る画で行の通り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 2808,
+   "out": 2846,
+   "row": 4,
+   "note": "写っている物: 宮殿の広場に面した本屋の店先",
+   "shows": "宮殿の広場に面した本屋の店先",
+   "scene": {
+    "key": "c:fb41f91a7abdc7ea",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "行の「お店」に当たる本屋の店先が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "f_fccee8f671",
+   "in": 36,
+   "out": 82,
+   "row": 4,
+   "note": "写っている物: 宮殿の中のカフェのテラス席（あやとが撮った動画）",
+   "shows": "宮殿の中のカフェのテラス席（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 3210,
+   "out": 3252,
+   "row": 5,
+   "note": "写っている物: 石壁の前に置かれた、金色と赤の玉座みたいな椅子（遠くから）",
+   "shows": "石壁の前に置かれた、金色と赤の玉座みたいな椅子（遠くから）",
+   "scene": {
+    "key": "c:5bed0a6c7039f153",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "石壁の前に空の玉座風の椅子が見える",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 3312,
+   "out": 3364,
+   "row": 5,
+   "note": "写っている物: 金色と赤の玉座みたいな椅子に近づく",
+   "shows": "金色と赤の玉座みたいな椅子に近づく",
+   "scene": {
+    "key": "c:a974b3632140672d",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "空の玉座風の椅子に近づいている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 3390,
+   "out": 3426,
+   "row": 6,
+   "note": "写っている物: 金色と赤の玉座みたいな椅子の目の前",
+   "shows": "金色と赤の玉座みたいな椅子の目の前",
+   "scene": {
+    "key": "c:1e811a5d1363dffc",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "これから座る椅子が目の前に大きく写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 3618,
+   "out": 3680,
+   "row": 7,
+   "note": "写っている物: 玉座みたいな椅子に座って笑う本人の顔",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "玉座みたいな椅子に座って笑う本人の顔",
+   "scene": {
+    "key": "c:1b032b0fa41067c6",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "背に金と赤の椅子が写り、座って笑う場面",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 2598,
+   "out": 2652,
+   "row": 8,
+   "note": "写っている物: 石の門の向こうに並ぶ、古代ローマの列柱",
+   "shows": "石の門の向こうに並ぶ、古代ローマの列柱",
+   "scene": {
+    "key": "c:ecd3a6e828660859",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "石のアーチの奥に遺跡の柱とアーチが見える",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "f_f75e9e059d",
+   "in": 87,
+   "out": 141,
+   "row": 8,
+   "note": "写っている物: 宮殿の石の列柱と高い塔を横から（あやとが撮った動画）",
+   "shows": "宮殿の石の列柱と高い塔を横から（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f38807bf30",
+   "in": 18,
+   "out": 80,
+   "row": 9,
+   "note": "写っている物: 石の柱と門に囲まれた宮殿の中庭（あやとが撮った動画）",
+   "shows": "石の柱と門に囲まれた宮殿の中庭（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 630,
+   "out": 692,
+   "row": 9,
+   "note": "写っている物: 宮殿の列柱と塔を見上げる",
+   "shows": "宮殿の列柱と塔を見上げる",
+   "scene": {
+    "key": "c:303447465cf0132d",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "皇帝が建てた宮殿の列柱と塔が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c05",
+   "in": 918,
+   "out": 971,
+   "row": 10,
+   "note": "写っている物: 宮殿の列柱を見上げながらの本人の声「どんだけ金あんねん」",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "宮殿の列柱を見上げながらの本人の声「どんだけ金あんねん」",
+   "scene": {
+    "key": "c:6930de5e906496ce",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "金のかかった宮殿の列柱を見上げる画",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 435,
+   "out": 482,
+   "row": 11,
+   "note": "写っている物: 宮殿の奥の丸い部屋に入る所。真ん中に大きなツリー",
+   "shows": "宮殿の奥の丸い部屋に入る所。真ん中に大きなツリー",
+   "scene": {
+    "key": "c:cc4a8ef47f76d43b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "最後の部屋に入る場面。天井の穴は未だ写らず",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "f_f198bb8669",
+   "in": 72,
+   "out": 137,
+   "row": 11,
+   "note": "写っている物: 丸い天井に空いた大きな穴から見える空（あやとが撮った動画）",
+   "shows": "丸い天井に空いた大きな穴から見える空（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c06",
+   "in": 645,
+   "out": 703,
+   "row": 12,
+   "note": "写っている物: 石とれんがの丸い天井に空いた、大きな丸い穴",
+   "shows": "石とれんがの丸い天井に空いた、大きな丸い穴",
+   "scene": {
+    "key": "c:28c8811a3356a358",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "屋根が落ちた跡の丸い穴が大きく写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  },
+  {
+   "src": "f_fd1d01dd22",
+   "in": 12,
+   "out": 69,
+   "row": 12,
+   "note": "写っている物: 明かりに照らされた丸天井とツリー。上に穴が見えてくる（あやとが撮った動画）",
+   "shows": "明かりに照らされた丸天井とツリー。上に穴が見えてくる（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f665ba6dca",
+   "in": 9,
+   "out": 71,
+   "row": 13,
+   "note": "写っている物: 宮殿のそばの広場と大きなクリスマスツリー（あやとが撮った動画）",
+   "shows": "宮殿のそばの広場と大きなクリスマスツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 2520,
+   "out": 2583,
+   "row": 13,
+   "note": "写っている物: 宮殿の中の広場。石造りの家が並ぶ",
+   "shows": "宮殿の中の広場。石造りの家が並ぶ",
+   "scene": {
+    "key": "c:774ed42288507dbe",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "住む話に合う、広場の石造りの家並み",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-25"
+   }
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷ローマ皇帝の宮殿行ったら、\n街になってた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーがローマ皇帝の宮殿行ったら、街になってた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーがローマ皇帝の宮殿いったら、街になってた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "クロアチアのスプリットで、本物の宮殿を見に行く！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/02.wav",
+    "tts_text": "[happy]クロアチアのスプリットで、本物の宮殿を見に行く！",
+    "at": 135
+   },
+   {
+    "text": "宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/03.wav",
+    "tts_text": "[calm]宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
+    "at": 231
+   },
+   {
+    "text": "門をくぐったら、この一角まるごと、昔の宮殿！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/04.wav",
+    "tts_text": "[surprised]門をくぐったら、このいっかくまるごと、昔の宮殿！",
+    "at": 324
+   },
+   {
+    "text": "お店もカフェもあって、今も人が暮らしてる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/05.wav",
+    "tts_text": "[happy]お店もカフェもあって、今も人が暮らしてる！",
+    "at": 451
+   },
+   {
+    "text": "進んでいくと、空っぽの玉座みたいな椅子を発見。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/06.wav",
+    "tts_text": "[curious]進んでいくと、空っぽの玉座みたいな椅子を発見。",
+    "at": 535
+   },
+   {
+    "text": "座ってみたら…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/07.wav",
+    "tts_text": "[curious]座ってみたら…",
+    "at": 629
+   },
+   {
+    "text": "「気分いいな！」",
+    "orig_voice": true,
+    "file": "shorts/videos/M3tIxHRnOFI/p1/edit_p1.narr/orig_p1_07.wav",
+    "at": 665
+   },
+   {
+    "text": "もっと奥には、古代ローマの遺跡が、そのまま残ってる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/09.wav",
+    "tts_text": "[surprised]もっと奥には、古代ローマの遺跡が、そのまま残ってる！",
+    "at": 727
+   },
+   {
+    "text": "1700年前のローマ皇帝が、引退して住むために建てたらしい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/10.wav",
+    "tts_text": "[curious]せんななひゃくねん前のローマ皇帝が、引退して住むために建てたらしい！",
+    "at": 835
+   },
+   {
+    "text": "「どんだけ金あんねん！」",
+    "orig_voice": true,
+    "file": "shorts/videos/M3tIxHRnOFI/p1/edit_p1.narr/orig_p1_10.wav",
+    "at": 959
+   },
+   {
+    "text": "最後に入った所は、天井にでっかい穴！なんで！？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/12.wav",
+    "tts_text": "[surprised]最後に入った所は、天井にでっかい穴！なんで！？",
+    "at": 1012
+   },
+   {
+    "text": "昔はモザイクの丸い屋根があって、崩れ落ちた跡なんやって！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/13.wav",
+    "tts_text": "[moved]昔はモザイクの丸い屋根があって、崩れ落ちた跡なんやって！",
+    "at": 1124
+   },
+   {
+    "text": "みんなは、1700年前の宮殿の中、住んでみたい？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-kyuden/p1/14.wav",
+    "tts_text": "[curious]みんなは、せんななひゃくねん前の宮殿の中、住んでみたい？",
+    "at": 1239
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/M3tIxHRnOFI/p1/spec.json",
+  "fps": 30,
+  "frames": 1364,
+  "seconds": 45.467,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 135,
+    "voice_frames": 127,
+    "cuts": [
+     "fd1d01dd22 2.00+1.63s",
+     "f38807bf30 0.20+1.43s",
+     "fccee8f671 0.20+1.43s"
+    ],
+    "line": "脱サラ海外旅ライバーがローマ皇帝の宮殿行ったら、街になってた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 135,
+    "frames": 96,
+    "voice_frames": 88,
+    "cuts": [
+     "f4014ebffe 0.20+1.60s",
+     "f92b74c8a1 0.20+1.60s"
+    ],
+    "line": "クロアチアのスプリットで、本物の宮殿を見に行く！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 231,
+    "frames": 93,
+    "voice_frames": 85,
+    "cuts": [
+     "f75e9e059d 0.20+1.53s",
+     "f92b74c8a1 3.60+1.57s"
+    ],
+    "line": "宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 324,
+    "frames": 127,
+    "voice_frames": 119,
+    "cuts": [
+     "M3tIxHRnOFI 1:00:20.0+2.13s",
+     "M3tIxHRnOFI 1:01:04.8+2.10s"
+    ],
+    "line": "門をくぐったら、この一角まるごと、昔の宮殿！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 451,
+    "frames": 84,
+    "voice_frames": 76,
+    "cuts": [
+     "M3tIxHRnOFI 1:02:53.6+1.27s",
+     "fccee8f671 1.20+1.53s"
+    ],
+    "line": "お店もカフェもあって、今も人が暮らしてる！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 535,
+    "frames": 94,
+    "voice_frames": 86,
+    "cuts": [
+     "M3tIxHRnOFI 1:02:02.0+1.40s",
+     "M3tIxHRnOFI 1:02:05.4+1.73s"
+    ],
+    "line": "進んでいくと、空っぽの玉座みたいな椅子を発見。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 629,
+    "frames": 36,
+    "voice_frames": 28,
+    "cuts": [
+     "M3tIxHRnOFI 1:02:08.0+1.20s"
+    ],
+    "line": "座ってみたら…",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 665,
+    "frames": 62,
+    "voice_frames": 54,
+    "cuts": [
+     "M3tIxHRnOFI 1:02:15.6+2.07s"
+    ],
+    "line": "「気分いいな！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 8,
+    "from": 727,
+    "frames": 108,
+    "voice_frames": 100,
+    "cuts": [
+     "M3tIxHRnOFI 1:14:06.6+1.80s",
+     "f75e9e059d 2.90+1.80s"
+    ],
+    "line": "もっと奥には、古代ローマの遺跡が、そのまま残ってる！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 835,
+    "frames": 124,
+    "voice_frames": 116,
+    "cuts": [
+     "f38807bf30 0.60+2.07s",
+     "M3tIxHRnOFI 1:15:46.0+2.07s"
+    ],
+    "line": "1700年前のローマ皇帝が、引退して住むために建てたらしい！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 959,
+    "frames": 53,
+    "voice_frames": 45,
+    "cuts": [
+     "M3tIxHRnOFI 1:15:55.6+1.77s"
+    ],
+    "line": "「どんだけ金あんねん！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 11,
+    "from": 1012,
+    "frames": 112,
+    "voice_frames": 104,
+    "cuts": [
+     "M3tIxHRnOFI 1:20:54.5+1.57s",
+     "f198bb8669 2.40+2.17s"
+    ],
+    "line": "最後に入った所は、天井にでっかい穴！なんで！？",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1124,
+    "frames": 115,
+    "voice_frames": 107,
+    "cuts": [
+     "M3tIxHRnOFI 1:21:01.5+1.93s",
+     "fd1d01dd22 0.40+1.90s"
+    ],
+    "line": "昔はモザイクの丸い屋根があって、崩れ落ちた跡なんやって！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1239,
+    "frames": 125,
+    "voice_frames": 102,
+    "cuts": [
+     "f665ba6dca 0.30+2.07s",
+     "M3tIxHRnOFI 1:01:39.0+2.10s"
+    ],
+    "line": "みんなは、1700年前の宮殿の中、住んでみたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 257,
+   "raw_voice_s": 52.97,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 37.93,
+   "cps_voiced": 6.78,
+   "video_s": 45.47,
+   "cps_video": 5.65
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

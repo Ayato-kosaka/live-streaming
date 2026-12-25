@@ -1,0 +1,145 @@
+{
+ "c:cb37980f45aa52a3": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の「門」である石壁のアーチ門が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:6ec6041ef3b6bbf4": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "門を抜けて広場に出る画で行の通り",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:fb41f91a7abdc7ea": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の「お店」に当たる本屋の店先が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:5bed0a6c7039f153": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "石壁の前に空の玉座風の椅子が見える",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:a974b3632140672d": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "空の玉座風の椅子に近づいている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:1e811a5d1363dffc": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "これから座る椅子が目の前に大きく写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:1b032b0fa41067c6": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "背に金と赤の椅子が写り、座って笑う場面",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:ecd3a6e828660859": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "石のアーチの奥に遺跡の柱とアーチが見える",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:303447465cf0132d": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "皇帝が建てた宮殿の列柱と塔が写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:6930de5e906496ce": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "金のかかった宮殿の列柱を見上げる画",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:cc4a8ef47f76d43b": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "最後の部屋に入る場面。天井の穴は未だ写らず",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:28c8811a3356a358": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "屋根が落ちた跡の丸い穴が大きく写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:774ed42288507dbe": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "住む話に合う、広場の石造りの家並み",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ }
+}
