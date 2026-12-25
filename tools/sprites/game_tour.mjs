@@ -3126,6 +3126,9 @@ async function touchReal(t) {
         const from = await where();
         await one(`${at} 匂い`, ".ge-smell", async () => { const n = await where(); return Math.hypot(n.x - from.x, n.y - from.y) > 40; }, 6000);
       }
+      /* 匂いのほうへ歩き終えるのを待つ（歩いている途中で店の前へ降ろすと、匂いの店のほうへ歩いて離れる） */
+      let was = await where();
+      await until(async () => { await sleep(350); const n = await where(); const still = Math.hypot(n.x - was.x, n.y - was.y) < 1; was = n; return still; }, 20_000);
       /* 店の絵: 押すと席に着く */
       await near(open[0]);
       await sleep(900);
