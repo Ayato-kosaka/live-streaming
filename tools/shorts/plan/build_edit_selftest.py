@@ -83,6 +83,9 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
     # 写っている物と素材の種類（帳面 F-104・F-014）
     "shows": ('                cut["shows"] = str(shows)\n', "                pass\n",
               {"shows_kind"}, "写っている物（shows）を指示書に運ばない"),
+    "no_mark": ('                mark = {} if clip.get("no_mark") else {"watermark": "prism_live"}\n',
+                '                mark = {"watermark": "prism_live"}\n', {"shows_kind"},
+                "描いた画の窓にも配信の印を隠す切り取りを掛ける（泥棒の顔が切れた。2026-12-25）"),
     "kind_ledger": ('            kind = cs.get("kind") or row_kind or ("footage" if fr is not None else clip_kind(clip))\n',
                     '            kind = cs.get("kind") or row_kind or ("footage" if fr is not None else None)\n',
                     {"shows_kind", "line_kind"}, "素材の種類を窓の台帳（カード・地図・島の画面）から読まない"),
@@ -619,7 +622,7 @@ def leg_shows_kind(b: Bench):
     main_ = d / "main_index.json"
     main_.write_text(json.dumps({"video": MAIN_V, "clips": [{"n": 1, "start": 0, "end": 600, "file": "m01.mp4"}]}))
     card = d / "card_index.json"
-    card.write_text(json.dumps({"video": "islCardS01x", "art": True, "clips": [
+    card.write_text(json.dumps({"video": "islCardS01x", "art": True, "watermark": False, "clips": [
         {"n": 1, "start": 0, "end": 10, "file": "card1.mp4", "art": "card"}]}))
     hmap = d / "map_index.json"
     hmap.write_text(json.dumps({"clips": [{"n": 1, "range": "hook-map", "start": MAP_T, "end": MAP_T + 3,
@@ -666,6 +669,9 @@ def leg_shows_kind(b: Bench):
     out = [(f"組む（終了コード {rc}）{'' if rc == 0 else text[-300:]}", rc == 0 and bool(e)),
            (f"shows を運ぶ（{shows} / 欲しいのは {want_s}）", shows == want_s),
            (f"kind を運ぶ（{kinds} / 欲しいのは {want_k}）", kinds == want_k),
+           ("配信の印の無い窓（index.json の watermark: false）には印を付けない・ほかの窓には付ける",
+            {k: v.get("watermark") for k, v in ((e or {}).get("sources") or {}).items()}
+            == {"c01": "prism_live", "c2_01": None, "c3_01": "prism_live"}),
            ("spec の follows・tour が指示書の頭に",
             (e or {}).get("tour") is True and (e or {}).get("follows") == ["shorts/videos/X/p1/edit_A.json"]),
            ("shows の無いカットを1行で知らせる", "shows）の無いカット 1 本（3行目の1本目）" in text)]
