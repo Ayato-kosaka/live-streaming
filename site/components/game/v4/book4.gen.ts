@@ -255,7 +255,7 @@ export const BOOK4: Book4 = {
     {"id":"nanikore","name":"なにこれオーディオガイド","hobby":"photo","on":"shot","price":200,"uses":5},
     {"id":"nanitabeyo","name":"なに食べよ","hobby":"gourmet","on":"seat","price":150,"uses":4},
   ],
-  market: {"kinds":["食材","料理","動画素材","写真素材"],"lots":[1,3,5,10],"buyMax":10,"unclaimed":20,"feeMin":1},
+  market: {"kinds":["食材","料理","動画素材","写真素材","珍品"],"lots":[1,3,5,10],"buyMax":10,"unclaimed":20,"feeMin":1},
   pets: [
     {"id":"pipo-castle","name":"城主のピポ","art":"pet-pipo-castle","from":"11月のブラン城"},
     {"id":"kuro","name":"まじょのクロ","art":"pet-kuro","from":"10月のハロウィン"},

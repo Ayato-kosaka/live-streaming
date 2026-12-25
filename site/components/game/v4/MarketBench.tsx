@@ -63,6 +63,7 @@ function nameOf(key: string, names: Record<string, string>, foods?: Record<strin
   if (head === "d") return { name: nameOfKey4(key, names[key] ?? id), star };
   if (head === "v") return { name: `${names[key] ?? id}の動画素材`, star };
   if (head === "f") return { name: `${names[key] ?? id}の写真素材`, star };
+  if (head === "r") return { name: nameOfKey4(key, names[key] ?? id), star: null };
   return { name: names[key] ?? key, star };
 }
 

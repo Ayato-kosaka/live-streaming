@@ -52,7 +52,8 @@ const EMPTY: Record<Tab, { line: (view: View4) => string; to: PlaceId4 }> = {
 };
 /**
  * 品の種類ごとの、使い所（持ち物の板ではできないこと）。種類を足すと、ここに書くまで型検査が通らない。
- * 料理はこの板で食べられ、珍品は飾って眺める物（持てるものは「手に持つ」）なので、行く所は無い
+ * 料理はこの板で食べられ、珍品は飾って眺める物（持てるものは「手に持つ」）なので、行く所は無い。珍品も売店と市場で売れるが、
+ * 1つだけの品を売りに行くよう、こちらからは勧めない（V-E04-2）
  */
 const USE: Record<BagTab4, { line: string; to: PlaceId4 } | null> = {
   food: { line: `${PLACES4.kitchen.name}で料理に使えるよ`, to: "kitchen" },

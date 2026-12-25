@@ -15,7 +15,7 @@ import { MATERIALS, PETS, PLOTS, RARE_ITEMS } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize, picSrc } from "../art";
 import type { Ask4, View4 } from "./api4";
-import { CITY_FOOD_NAME4, CITY_NAME4, EAT_NAME4 } from "./names4.gen";
+import { CITY_FOOD_NAME4, CITY_NAME4, EAT_NAME4, RARE_NAME4 } from "./names4.gen";
 import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "./pics";
 import { COUNT4, SAY4, TRY4, shortName4, type Do4 } from "./say4";
 
@@ -46,7 +46,7 @@ const ROWS: Readonly<Record<Head4, Row>> = {
   p: { name: (id) => PETS.find((p) => p.id === id)?.name, art: (id) => gameSize(PETS.find((p) => p.id === id)?.art ?? "")?.src ?? null },
   v: eat,
   f: plot,
-  r: { name: (id) => RARE_ITEMS.find((r) => r.id === id)?.name, art: (id) => gameSize(RARE_ITEMS.find((r) => r.id === id)?.art ?? "")?.src ?? rarePic4(id) },
+  r: { name: (id) => RARE_ITEMS.find((r) => r.id === id)?.name ?? RARE_NAME4[id], art: (id) => gameSize(RARE_ITEMS.find((r) => r.id === id)?.art ?? "")?.src ?? rarePic4(id) },
   b: { name: (id) => APPS.find((a) => a.slug === id)?.name, art: (id) => APPS.find((a) => a.slug === id)?.logo ?? null },
 };
 

@@ -97,6 +97,7 @@ function sayMarket4(m: NonNullable<Got4["market"]>): Said4 {
     case "claim":
       return m.n > 0 ? one("売れ残りを持ち物に戻した") : {};
     case "buy":
+      if (m.book) return one("図鑑にのったよ。着せ替えで手に持てるよ");
       return m.want && m.n < m.want ? one(`${m.want}こ頼んで、${m.n}こ買えました`) : {};
   }
 }
