@@ -1965,6 +1965,27 @@ def build_edit_brief(episode: Path, pattern: str | None, about: str, name: str |
     return text
 
 
+def episode_of(ep: str) -> str:
+    """回の置き場（shorts/videos/<回> か、その版）から、回の名前。"""
+    parts = Path(ep).resolve().parts
+    if "videos" in parts[:-1]:
+        return parts[len(parts) - parts[::-1].index("videos")]
+    return parts[-2] if re.fullmatch(r"p\d+", parts[-1]) and len(parts) > 1 else parts[-1]
+
+
+def sample_stops(a) -> list:
+    """作り方を変えたあと、見本の返事の前に2つ目の回へ入るなら、止める訳（決定の記録 0138）。変わっていなければ空。"""
+    sys.path.insert(0, str(ROOT / "tools" / "sample_gate"))
+    import sample_gate  # noqa: E402
+    if a.who == "edit":
+        return sample_gate.stops("shorts", [episode_of(a.episode)], a.method)
+    if not a.video:
+        return []
+    # 回をまたぐ原稿は、全部で1本。見本の回を含んでいれば見本、含まなければ最初の回で見る
+    m = sample_gate.stops("shorts", a.video[:1], a.method)
+    return [] if any(not sample_gate.stops("shorts", [v], a.method) for v in a.video) else m
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="作文者・批評役・本編集の担当に渡す1枚を作る")
     sub = ap.add_subparsers(dest="who", required=True)
@@ -2018,10 +2039,17 @@ def main() -> int:
                        "回を書くと、その回のチャットで読み上げを伏せる")
     for p in (vw, fc):
         p.add_argument("-o", "--out", help="書き出す先（無ければ標準出力）")
+    for p in (w, ed):
+        p.add_argument("--method", help="前の作り方で作る回のとき、その名前（tools/sample_gate/sample_gate.py status）")
     for p in (w, c, ed):
         p.add_argument("--about", default="", help="何の動画か・狙い（1〜3行）")
         p.add_argument("-o", "--out", help="書き出す先（無ければ標準出力）")
     a = ap.parse_args()
+    if a.who in ("writer", "edit"):
+        held = sample_stops(a)
+        if held:
+            print("作れない: " + "\n".join(held), file=sys.stderr)
+            return 2
     try:
         use_transcripts(getattr(a, "transcript", None) or [], getattr(a, "video", None) or [])
         if a.who == "viewer":

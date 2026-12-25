@@ -38,6 +38,18 @@ description: 配信アーカイブの URL から、初見の人が止まって�
 
 **落ちた段だけをやり直す。** 段の出力が揃っていれば、前の段は回し直さない。
 
+**作り方（題・原稿の組み立て・画の選び方・編集の形）を変えたら、見本1本によいと言われるまで2本目に入らない**（MG-10・帳面 F-125・決定の記録 0138）。
+道具が止める（`brief.py` の writer・edit、`remote.py up`）。ふだんは何も打たなくてよい。
+
+```bash
+python3 tools/sample_gate/sample_gate.py status        # いまの作り方と、返事を待っている見本
+python3 tools/sample_gate/sample_gate.py change shorts --id <英数字の名前> --what "<何を変えたか>" --sample <見本の videoId>
+python3 tools/sample_gate/sample_gate.py approve shorts --said "<あやとの言葉の原文の一部>"   # 完成した見本への返事。issue なら --where <URL>
+```
+
+- 毎日の1本は、返事を待つあいだも前の作り方で作る（`--method <前の名前>` を付ける。止まったときの字に出る）
+- 台帳 `tools/sample_gate/methods.json` は、その作業と一緒にコミットする
+
 ## 2. 取り込み
 
 ### 視聴者さんの頼み（島の付箋）

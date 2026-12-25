@@ -355,6 +355,13 @@ def cmd_up(a) -> int:
     if stops:
         print("!! " + "\n!! ".join(stops))
         return 2
+    # 作り方を変えたら、見本1つによいと言われるまで2つ目を書き出さない（決定の記録 0138）。変わっていなければ素通り
+    sys.path.insert(0, str(ROOT / "tools" / "sample_gate"))
+    import sample_gate  # noqa: E402
+    stops = sample_gate.stops("shorts", [cap_key(Path(e)).split("/")[0] for e in a.edits], a.method)
+    if stops:
+        print("!! " + "\n!! ".join(stops))
+        return 2
     T: dict[str, float] = {}
     t0 = time.time()
     objects: dict[str, Path] = {}
@@ -1223,6 +1230,7 @@ def main() -> int:
                    help="素材を上げたら手を離す（結果は fetch で受け取る。待つあいだ担当の手が空く）")
     p.add_argument("--all", action="store_true", help="mp4・work 一式も落とす（既定は要約と目で見る絵だけ）")
     p.add_argument("--over-cap", default="", help="1本の書き出しの上限（下書き3回・本番2回。帳面 F-085）を越えて回す理由。まとめ役が決めたときだけ")
+    p.add_argument("--method", help="前の作り方で作った回のとき、その名前（tools/sample_gate/sample_gate.py status）")
     p.add_argument("edits", nargs="+")
     f = sub.add_parser("fetch", help="up --detach で頼んだ結果を待って受け取る")
     f.add_argument("--name", required=True)
