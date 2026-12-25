@@ -46,11 +46,12 @@ BREAK = os.environ.get("BREAK", "")
 
 # 名前: (本物の字, 外した字, 落ちるはずの足, 何を外したか)
 CUTS: dict[str, tuple[str, str, set[str], str]] = {
-    "have": ('d["items"] = [r for r in d["items"] if r["id"] not in drop]', 'd["items"] = []', {"keep"},
+    "have": ('        d["items"] = keep\n', '        d["items"] = []\n', {"keep"},
              "台帳に在る行を捨てて、タグから作り直す"),
     "private": ('        if i["id"] in drop:\n            continue\n', "", {"private", "flow", "albums", "keep"}, "個人的な動画の行も作る"),
     "twin": ('if i["n"] in tags and hide.get(i["taken"], i["sec"]) is not None:', 'if i["n"] in tags and tags[i["n"]].get("private"):',
-             {"private", "flow", "albums"}, "個人的な動画と同じ動画の2本目を見ない"),
+             {"private", "flow", "albums", "keep"}, "個人的な動画と同じ動画の2本目を見ない"),
+    "twinhad": ('and hide.get(r["taken"], r["sec"]) is None]', "]", {"twinhad"}, "先に別の ID で載った、個人的な動画と同じ動画を残す"),
     "recount": ('d.setdefault("private", {}).pop(batch, None)\n        if count[m]:\n            d["private"][batch] = count[m]',
                 'd.setdefault("private", {})\n        if count[m]:\n            d["private"][batch] = d["private"].get(batch, 0) + count[m]',
                 {"private"}, "流し直すたびに件数を足す"),
@@ -58,7 +59,7 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
     "keys": ('[f"約束に無い欄 {k}" for k in r if k not in KEYS]', "[]", {"schema"}, "約束に無い欄を見ない"),
     "word": ('    if not any(t in v["words"] for t in r["tags"]):', "    if False:", {"schema"}, "統制語の無い行を通す"),
     "handle": ('re.sub(r"[@＠][^\\s「」、。,（）()→・]+", "視聴者さん", ', '(lambda x: x)(', {"context"}, "議事録のハンドルを残す"),
-    "length": ("and abs(s1 - s2) <= SAME_SEC", "", {"same", "flow", "albums", "twins"}, "同じ秒なら長さを見ずに同じ動画とみる"),
+    "length": ("and abs(s1 - s2) <= SAME_SEC", "", {"same", "flow", "albums", "twins", "twinhad"}, "同じ秒なら長さを見ずに同じ動画とみる"),
     "bigger": ('sorted(items, key=lambda i: -i["w"] * i["h"])', "items", {"twins"}, "同じ動画の2本目を、縦横を見ずに外す"),
     "nearest": ("return min(hit)[2] if hit else None", "return hit[0][2] if hit else None", {"twins"}, "長さの近いほうでなく、先のほうを取る"),
     "maxsec": ('if e.get("kind") == "video" and 0 < (e.get("duration") or 0) <= MAX_SEC:', 'if e.get("kind") == "video":', {"weekly"},
@@ -292,6 +293,17 @@ def leg_twins(m, d):
             ("引くときは長さの近いほう", s.get(t, 5.0) == "近い" and s.get(t, 5.5) is None)]
 
 
+def leg_twinhad(m, d):
+    t = "2024-09-13T11:00:00+01:00"
+    b = Box(m, d, items=[item(31, t, 7.0)], tags=[tag(31)])
+    b.build()
+    first = set(b.rows())
+    b.items.write_text(json.dumps([item(32, t, 7.0), item(33, t, 3.0)]), encoding="utf-8")
+    b.put([{"n": 32, "private": True, "private_why": "寝ている"}, tag(33)])
+    b.build()
+    return [("先に別の ID で載った、個人的な動画と同じ動画の行を外す（長さの違う動画は残る）", first == {31} and set(b.rows()) == {33})]
+
+
 def leg_weekly(m, d):
     sys.path.insert(0, str(ROOT / "python"))
     from card_import import take
@@ -353,7 +365,7 @@ def leg_real(m, d):
 
 
 LEGS = {"flow": leg_flow, "keep": leg_keep, "private": leg_private, "leak": leg_leak, "schema": leg_schema,
-        "context": leg_context, "same": leg_same, "twins": leg_twins, "weekly": leg_weekly, "albums": leg_albums, "outside": leg_outside,
+        "context": leg_context, "same": leg_same, "twins": leg_twins, "twinhad": leg_twinhad, "weekly": leg_weekly, "albums": leg_albums, "outside": leg_outside,
         "real": leg_real}
 
 

@@ -659,6 +659,10 @@ def main(argv=None):
         if not outside_repo(a.work):
             print(f"断った: {a.work} はリポジトリ（公開）の中。上げる URL を開くのはリポジトリの外", file=sys.stderr)
             return 2
+        if not a.branch:   # 既定は、いま開いている作業枝
+            sys.path.insert(0, os.path.join(ROOT, "tools", "shorts", "preview"))
+            import branch as br
+            a.branch = br.work_branch()
         if not a.branch.startswith("claude/"):
             print("断った: 作業枝は claude/ で始まる名前にする", file=sys.stderr)
             return 2

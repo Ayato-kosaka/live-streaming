@@ -505,8 +505,10 @@ def build(items: list[dict], tags: dict[int, dict], months: dict[str, dict], *, 
             rep["private"].append({"n": i["n"], "why": str(tags[i["n"]].get("private_why") or "同じ動画の別の1本が個人的")})
             drop.add(i["id"])
     for d in months.values():
-        rep["dropped"] = rep.get("dropped", 0) + sum(r["id"] in drop for r in d["items"])
-        d["items"] = [r for r in d["items"] if r["id"] not in drop]
+        # 先に別の ID で載った同じ動画（毎週の回と Google フォトの一覧は ID の作りが違う）も外す
+        keep = [r for r in d["items"] if r["id"] not in drop and hide.get(r["taken"], r["sec"]) is None]
+        rep["dropped"] = rep.get("dropped", 0) + len(d["items"]) - len(keep)
+        d["items"] = keep
     have, seen = {}, Seen()
     for r in rows_of(months):
         have[r["id"]] = r

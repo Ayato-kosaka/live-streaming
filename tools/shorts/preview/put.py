@@ -69,7 +69,7 @@ import decrypt  # noqa: E402
 import seal  # noqa: E402
 
 REPO = "Ayato-kosaka/live-streaming"
-BRANCH = "claude/serene-darwin-sf09tt"
+BRANCH = br.work_branch()   # いま開いている作業枝。空なら --branch で渡す（下の検査が止める）
 JST = dt.timezone(dt.timedelta(hours=9))
 CHUNK = 1 << 20
 # mp4 は gzip でほとんど縮まない。包むのに時間をかけても運ぶ量は変わらない
