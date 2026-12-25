@@ -1,5 +1,5 @@
 /**
- * **島の中の遊びの差し込み口が、いままでの遊びを壊さず、重なりの決まりを全部の組で守るか。**（VU-102・決定の記録 0134）
+ * **島の中の遊びの差し込み口が、いままでの遊びを壊さず、重なりの決まりを全部の組で守るか。**（VU-102・決定の記録 0135）
  *
  *     node site/selftest/gamev4_world_selftest.mjs
  *     BREAK=notice node site/selftest/gamev4_world_selftest.mjs     # 対照を1本だけ（終了コード 1）
@@ -355,7 +355,7 @@ const LEGS = {
   route(src) {
     const s = src.route.replace(/\/\*[\s\S]*?\*\//g, "");
     const hit = ["空き", "準備中", "空いて"].find((w) => s.includes(w));
-    return hit ? `行き方の一覧が「${hit}」と言う（歩いて見つける。決定の記録 0134）` : null;
+    return hit ? `行き方の一覧が「${hit}」と言う（歩いて見つける。決定の記録 0135）` : null;
   },
 };
 
