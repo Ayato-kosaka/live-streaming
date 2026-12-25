@@ -16,7 +16,7 @@
  * | `reward:recipe:` | レシピを受け取る | 物語で開くレシピを1つ開く（第3話は遠くの材料も1皿ぶん添える） |
  *
  * - K-77 の手順（`k77:`）・趣味の手順（`play:`）・`choose` は送らない。ほかの部品の行動と選ぶ段の書類から読む
- * - **行動（`events`）を出さない。** 島民経験値・コイン・袋・スタミナを動かさない（VS-12・VS-19）。袋に足すのは、
+ * - **行動（`did`）を出さない。** 島民経験値・コイン・袋・スタミナを動かさない（VS-12・VS-19）。袋に足すのは、
  *   レシピに添える食材だけ（決定の記録 0115）。第8話から先の話を
  *   終えた報酬（K-82。VS-27）だけは、終えた記録を書いた章を `sealed` で受け口に渡し、
  *   `engine.ts` の `credit` が付ける。
@@ -30,9 +30,11 @@
  * いる章（パンを含む）と、それぞれのいまの手順・待ちの締め切りの時刻・終えた章・出した1行の名前（`tips`）。
  */
 
+import {soonest4} from "../cooldown";
 import {defineOp, type Part4} from "../engine";
 import {
-  TIP_NAMES, isStepId, markTip, settleFoods4, storyView, takeStep,
+  TIP_NAMES, isStepId, markTip, openChapters, settleFoods4, storyView,
+  takeStep, waitUntil,
 } from "../story";
 
 const stepOp = defineOp<{step: string; pick?: string}>({
@@ -69,4 +71,7 @@ export const storyPart: Part4 = {
   ops: [stepOp, tipOp],
   settle: (s, now, world) => settleFoods4(s, world.island, now),
   view: (s) => storyView(s),
+  /* 「少し待つ」手順が終わる時刻 */
+  next: (s, c) => soonest4(openChapters(s).map((ch) => waitUntil(s, ch)),
+    c.now),
 };

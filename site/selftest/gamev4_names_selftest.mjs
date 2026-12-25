@@ -5,7 +5,7 @@
  *     BREAK=nosplit node site/selftest/gamev4_names_selftest.mjs   # 対照を1本だけ（終了コード 1）
  *
  * 起きたこと（2026-12-22 の点検）: 360 の幅で「チキンクリームシ…」「ドーナ／ツ」「アクアパッ／ツァ」と折れ・切れ、買う品の名前が
- * 最後まで読めなかった。いまは語のつなぎ目に切れ目を入れ（`ui/ItemCell4.tsx` の `brName4`）、箱はそこでだけ折る。
+ * 最後まで読めなかった。いまは語のつなぎ目に切れ目を入れ（`ui/wrap4.ts` の `brName4`）、箱はそこでだけ折る。
  * 品を足した人が、折れる所を足し忘れると赤くなる。
  *
  * 足:
@@ -39,7 +39,7 @@ try {
 }
 
 const SRC = {
-  cell: readFileSync(join(V4, "ui/ItemCell4.tsx"), "utf8"),
+  cell: readFileSync(join(V4, "ui/wrap4.ts"), "utf8"),
   pics: readFileSync(join(V4, "pics.ts"), "utf8"),
   place: readFileSync(join(V4, "screens/place/facility4.css"), "utf8"),
   eatery: readFileSync(join(V4, "screens/place/eatery4.css"), "utf8"),
@@ -72,12 +72,12 @@ const NAMES = [
   ...dishes,
 ].map((x) => x.name);
 
-/** `ItemCell4.tsx` から、名前の切れ目の3つの字だけを取り出して動かす */
+/** `wrap4.ts` から、名前の切れ目の3つの字だけを取り出して動かす */
 async function split(src) {
   const f = ts.createSourceFile("x.tsx", src, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
   const want = ["WORDS4", "wrapName4", "brName4"];
   const got = f.statements.filter((s) => ts.isVariableStatement(s) && want.includes(s.declarationList.declarations[0].name.text)).map((s) => s.getText(f));
-  if (got.length !== want.length) stop(`ItemCell4.tsx の ${want.join("・")} がそろって読めない`);
+  if (got.length !== want.length) stop(`wrap4.ts の ${want.join("・")} がそろって読めない`);
   const js = ts.transpileModule(got.join("\n"), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
 }

@@ -127,9 +127,11 @@ function itemOf(s: Life4, key: string, n: number, at: number): BagItem4 | null {
   const head = key.slice(0, 2);
   if (head === "m:") {
     const id = key.slice(2);
-    if (!id || id.includes(":")) return null;
+    const name = foodName4(id);
+    /* 名前の引けない食材（品の表から消えた番号）は、書類に残して出さない */
+    if (!id || name === id) return null;
     const from = foodFrom(id);
-    return {key, tab: "food", id, star: 0, n, at, name: foodName4(id),
+    return {key, tab: "food", id, star: 0, n, at, name,
       ...(from ? {from} : {})};
   }
   if (head === "d:") {
@@ -175,6 +177,7 @@ export function bagView4(s: Life4): BagView4 {
     const n = Math.floor(Number(raw) || 0);
     if (n <= 0) continue;
     const info = rareInfo4(id);
+    if (info.name === id) continue;
     items.push({key: `r:${id}`, tab: "rare", id, star: 0, n,
       at: timeOf(dex[`r:${id}`]), name: info.name, rareArt: info.art,
       from: rareFrom(id), ...holdOf(s, `r:${id}`)});

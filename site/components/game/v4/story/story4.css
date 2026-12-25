@@ -290,7 +290,7 @@
   margin: 0;
 }
 .st4-left.is-ready {
-  color: var(--grass-lo);
+  color: var(--u4-done-ink);
 }
 .st4-wait .lv4-btn {
   margin: 10px 0 0;
@@ -299,23 +299,14 @@
 /*
  * 初めて起きたときの1行（VS-26。`Tips4.tsx`）。字の出る場所（画面の上のまん中。島の帯 `.play-band` のすぐ下・同じ幅）に、
  * 案内鳥の一言（`Say`）で出す。押すと消える（読み飛ばせる）ので、指を取るのは吹き出しの1枚だけ。
- * 板が開いているときは、板と同じくページの上に出して、板の上に重ねる（`is-over`。板は body の直下・z-index 2147483000）
+ * 置き場は `ui/line4.tsx` の1か所
  */
 .st4-tip {
-  position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  left: 80px;
-  right: 80px;
-  z-index: 1;
+  width: 100%;
+  max-width: 480px;
   pointer-events: auto;
   cursor: pointer;
   animation: st4-tip-in 0.22s ease-out;
-}
-.st4-tip.is-over {
-  position: fixed;
-  z-index: 2147483001;
-  color: var(--ink);
-  font-family: var(--font-body);
 }
 .st4-tip .st4-say {
   gap: 8px;
@@ -332,22 +323,6 @@
 }
 @keyframes st4-tip-in {
   from { opacity: 0; transform: translateY(-6px); }
-}
-/* 広い画面は、島の帯（`game.css` の 640px 以上の `.play-band`）と同じ上のまん中・同じ幅で、帯のすぐ下（帯の下の端は `Layer4.tsx`
-   が渡す）。左右 80px のままだと画面いっぱいに伸びて、左上の「島をながめる」にかかっていた */
-@media (min-width: 640px) {
-  .st4-tip {
-    /* 18 は、吹き出しの上に出る名札（14）が帯の下のふちに掛からない分 */
-    top: max(calc(14px + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 18px));
-    left: 50%;
-    right: auto;
-    width: min(480px, calc(100% - 208px));
-    transform: translateX(-50%);
-    animation-name: st4-tip-in-wide;
-  }
-}
-@keyframes st4-tip-in-wide {
-  from { opacity: 0; transform: translate(-50%, -6px); }
 }
 @media (max-width: 639px) {
   .st4-tip .st4-bubble {
@@ -413,7 +388,7 @@
 /* 会話・思い出の場面・物語の操作の板（島の会話の板 `.gt` と同じ下の置き場・同じクリームの地と木の縁） */
 .lv4.st4-isle {
   position: absolute;
-  z-index: 3;
+  z-index: var(--z4p-story);
   left: calc(12px + env(safe-area-inset-left));
   right: calc(12px + env(safe-area-inset-right));
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -451,11 +426,6 @@
     animation: none;
   }
 }
-
-/*
- * 初めて起きたときの1行（`.st4-tip`）は、帯の下の段に出す（置き場は、スマホは `isle4.css`、広い画面は上の 640px 以上）。前は帯と同じ所に出して、
- * 帯と島の知らせを引っ込めていたので、1行が出ているあいだ、次にすることが読めず、帯も押せなかった
- */
 
 /* ------------------------------------------------------------------ 会話の板（VU-40）
 
@@ -599,7 +569,7 @@
 }
 
 /* 会話のあいだは HUD・帯・印を消す（VU-40・VU-14）。島の上の層の兄弟と、島の枠のメニュー・ジョイスティック・島の連なり */
-.gi-play:has(> .st4-isle.is-talk) > :not(.st4-isle):not(.st4-tip),
+.gi-play:has(> .st4-isle.is-talk) > :not(.st4-isle),
 body:has(.st4-isle.is-talk) .gm,
 body:has(.st4-isle.is-talk) .gi-stick,
 body:has(.st4-isle.is-talk) .gi-look,
@@ -611,7 +581,7 @@ body:has(.st4-isle.is-talk) .gi-atlas {
 /* 案内鳥が飛んで来る（最初の会話・あいさつの前。VU-42）。右上から画面の下の板の上へ */
 .st4-fly {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z4p-hud);
   left: 50%;
   bottom: 120px;
   width: 120px;
@@ -704,11 +674,19 @@ body:has(.st4-isle.is-talk) .gi-atlas {
 .st4-follow .lv4-btn {
   display: grid;
   gap: 2px;
+  /* 行の頭をそろえ、字が丸い角に掛からないだけ離す */
+  justify-content: start;
   justify-items: start;
   width: 100%;
   min-height: 52px;
-  padding: 8px 14px;
+  padding: 8px 18px;
+  /* 3〜4行の札なので、角は1行のボタンの半円でなく札の丸み（半円だと、いちばん下の行の字に角が掛かる） */
+  border-radius: 22px;
   text-align: left;
+}
+/* 横向きのスマホ: 2列に並べ、「とじる」まで板の中に収める（板の背は画面から 96px 引いた高さ） */
+@media (max-height: 480px) and (min-width: 560px) {
+  .st4-follow { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-height: calc(100vh - 236px); }
 }
 .st4-follow .lv4-btn .st4-follow-h {
   font-size: 12px;

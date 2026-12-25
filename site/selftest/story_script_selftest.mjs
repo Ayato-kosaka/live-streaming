@@ -42,7 +42,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { emitFiles } from "./tsout.mjs";
@@ -54,7 +54,8 @@ const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
 const BENCH = join(SITE, "components", "game", "v4", "StoryBench.tsx");
 /* `items.ts` は中身の物語（決定の記録 0092）の手順の引き方。台本に無い中身の物語の手順は、ここが送るだけの手順に置き換える */
-const FILES = ["script.ts", "left.ts", "items.ts"];
+/* `say4.ts`（すること → 文の表）と、それが読む `terms4.ts`（用語の表）は1つ上の置き場に在る */
+const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts", "../terms4.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(STORY_DIR, f), "utf8")]));
 /** 画面の部品（字の見張りだけが読む。tsc には通さない） */
 const VIEW_SRC = [
@@ -108,7 +109,7 @@ const CONTROLS = [
   /* 原文の表の原文の行を、場面の時刻の前後30秒の外（6分あと）にする */
   ["tr-far", "transcript", "quotes.tsv", "1:51:00\t食べさせてあげたいのに", "1:57:00\t食べさせてあげたいのに"],
   /* 第4話の料理の回数を、手順の id の数（K-77 の回数ではない）で字に書く（2026-12-16 まで在った「40回」） */
-  ["count", "counts", "script.ts", '"宿のみんなに、料理をふるまう"', '"宿のみんなに、料理を40回ふるまう"'],
+  ["count", "counts", "script.ts", '{ at: "宿のみんなに、", do: "cook" }', '{ at: "宿のみんなに、40回、", do: "cook" }'],
 ];
 
 const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-left", "items", "transcript", "counts"];
@@ -122,16 +123,16 @@ const LEGS = ["steps", "memory", "no-chat", "no-answer", "npc", "words", "wait-l
 async function compile(tag, files) {
   const dir = mkdtempSync(join(tmpdir(), `story-${tag}-`));
   const names = Object.keys(files);
-  for (const f of names) writeFileSync(join(dir, f), files[f].replace(/from "\.\/([\w.]+)"/g, 'from "./$1.js"'));
+  for (const f of names) writeFileSync(join(dir, basename(f)), files[f].replace(/from "\.{1,2}\/([\w.]+)"/g, 'from "./$1.js"'));
   /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
-  if (tag !== "clean") emitFiles(names.map((f) => join(dir, f)));
+  if (tag !== "clean") emitFiles(names.map((f) => join(dir, basename(f))));
   else execFileSync(
     TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, ...names.map((f) => join(dir, f))],
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, ...names.map((f) => join(dir, basename(f)))],
     { stdio: "inherit" },
   );
   const m = {};
-  for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, f.replace(/\.ts$/, ".js"))).href));
+  for (const f of names) Object.assign(m, await import(pathToFileURL(join(dir, basename(f, ".ts") + ".js")).href));
   return m;
 }
 
@@ -395,12 +396,12 @@ function check({ m, texts, aux }) {
       const head = kindOf(id);
       const want = head === "k77" || head === "play" || head === "choose" ? "guide" : head;
       ok("steps", s.kind === want, `${id} の種類が ${s.kind}（${want} のはず）`);
-      if ((s.kind === "guide" || s.kind === "go") && s.by) {
+      if (s.kind === "go" && s.by) {
         for (const ch of Object.keys(s.by)) {
           ok("steps", STORY.some((c) => c.id === ch && c.steps.includes(id)), `${id} の章ごとの一言に、その手順の無い章 ${ch}`);
         }
         // 歩く手順で共通の一言（lead）が無いなら、その手順を持つ章はどれも章ごとの一言を持つ（無いと黙って何も言わない）
-        if (s.kind === "go" && !s.lead) {
+        if (!s.lead) {
           for (const c of STORY.filter((c) => c.steps.includes(id))) {
             ok("steps", Object.hasOwn(s.by, c.id), `${id} を歩く章 ${c.id} に、章ごとの一言が無い`);
           }
@@ -415,7 +416,7 @@ function check({ m, texts, aux }) {
         const s = m.STEPS[id];
         if (!s) return [];
         if (s.kind === "talk") return s.lines.map((l) => [id, m.NPCS[l.who].name, l.text]);
-        return [[id, s.kind === "memory" ? "思い出" : s.kind === "go" ? "歩く" : "趣味を1回", s.kind === "memory" ? s.memory.title : s.act]];
+        return [[id, s.kind === "memory" ? "思い出" : s.kind === "go" ? "歩く" : "趣味を1回", s.kind === "memory" ? s.memory.title : s.kind === "guide" ? m.guideAct(s, s.act.do === "go" ? "〈対象〉へ旅に出る" : "〈対象〉を撮る") : s.act]];
       });
       const spec = T313.map((r) => [r[0].replace(/`/g, ""), r[1], r[2]]);
       for (let i = 0; i < Math.max(rows.length, spec.length); i++) {
@@ -525,6 +526,8 @@ function check({ m, texts, aux }) {
     ok("wait-left", L(now + 8 * H, now) === "あと8時間", `8時間ちょうど → ${L(now + 8 * H, now)}`);
     ok("wait-left", L(now + 8 * H - 30_000, now) === "あと8時間", "7時間59分30秒は切り上げて あと8時間");
     ok("wait-left", L(now + 2 * H + 10 * 60_000, now) === "あと2時間10分", `2時間10分 → ${L(now + 2 * H + 10 * 60_000, now)}`);
+    ok("wait-left", L(now + 3 * 60_000 + 1500, now) === "あと3分", `3分の旅に出た直後（時計が1.5秒ずれている）→ ${L(now + 3 * 60_000 + 1500, now)}`);
+    ok("wait-left", L(now + 3 * 60_000 + 10_000, now) === "あと4分", "3分10秒は切り上げて あと4分");
     ok("wait-left", L(now + 1, now) === "あと1分", "1ミリ秒でも あと1分（あと0分を出さない）");
     ok("wait-left", L(now, now) === null, `締め切りちょうどは出さない（${L(now, now)}）`);
     ok("wait-left", L(now - 1, now) === null, "過ぎたら出さない");

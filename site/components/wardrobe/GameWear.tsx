@@ -16,7 +16,7 @@ import { wearPetFirst } from "@/components/game/v4/story/now";
 import WearPanel from "./WearPanel";
 import { useSelfRead } from "./useSelfChar";
 
-export default function GameWear({ view, item, api, close, self, selfWait }: WearScreenProps4) {
+export default function GameWear({ view, item, suggest, api, close, self, selfWait }: WearScreenProps4) {
   const { user, me } = useAuth();
   /* 撮影の台（`?v4mock=1`）は、ログインしていなくても島の画面が遊べる。板もそれに合わせる（`guest` はログインしていない人） */
   const mock = useMemo(() => (onLocal() ? new URLSearchParams(window.location.search).get("v4mock") : null), []);
@@ -32,6 +32,7 @@ export default function GameWear({ view, item, api, close, self, selfWait }: Wea
       act={api.act}
       shelf={shelfOn ? shelf : null}
       item={item}
+      suggest={suggest}
       petFirst={wearPetFirst(view?.story)}
       name={me?.nickname || user?.name || null}
       onClose={close}

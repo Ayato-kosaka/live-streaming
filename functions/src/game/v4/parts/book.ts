@@ -25,10 +25,11 @@
  */
 
 import {WEAR_RANGE, WEAR_TILT} from "../../rules.gen";
-import {bookView4, canWear4, holdArt4, petShown4, turn4} from "../bookview";
+import {bookView4, wearView4, canWear4, holdArt4, petShown4, turn4}
+  from "../bookview";
 import {bookKind4} from "../book";
 import {isPet} from "../catalog";
-import {defineOp, type Part4} from "../engine";
+import {NEVER4, defineOp, type Part4} from "../engine";
 
 /** 着せ替えの本文（位置と大きさは送ったときだけ変える） */
 type WearBody = {
@@ -86,7 +87,7 @@ const wearOp = defineOp<WearBody>({
     s.wear = {item: b.item, pet, x: b.x ?? w.x, y: b.y ?? w.y,
       s: b.s ?? w.s};
     Object.assign(s.wear, turn4({r: b.r ?? w.r, f: b.f ?? w.f}));
-    return {ok: true, got: {wear: bookView4(s).wear}};
+    return {ok: true, got: {wear: wearView4(s)}};
   },
 });
 
@@ -94,5 +95,7 @@ const wearOp = defineOp<WearBody>({
 export const bookPart: Part4 = {
   name: "book",
   ops: [wearOp],
-  view: (s) => bookView4(s),
+  view: (s, c) => bookView4(s, c.world),
+  /* 図鑑と着せ替えは、操作だけで替わる */
+  next: NEVER4,
 };

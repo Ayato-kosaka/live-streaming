@@ -13,7 +13,7 @@
 .gi-play {
   position: absolute;
   inset: 0;
-  z-index: 7;
+  z-index: var(--z4i-play);
   pointer-events: none;
   color: var(--ink);
   font-family: var(--font-body);
@@ -90,6 +90,8 @@
   font-weight: 900;
   animation: play-pop 0.18s ease-out;
 }
+/* まだ入れない所の札: 金のボタンにせず、小さい地の色の札にする（押すと、中の1枚だけが読める） */
+.play-act.is-lock { min-height: 48px; background: var(--paper); border-width: 2px; color: var(--ink-2); font-size: 14.5px; }
 .play-act.is-go { background: linear-gradient(var(--paper) 0 46%, var(--paper-2)); }
 /* 字は切らない（「黄色い湯の館の工事を見る」が 390px で「…」になっていた）。入らなければ2行に、文節で釣り合うように折る
    （「黄色い湯の館の／工事を見る」。文節で折れない端末でも、1字だけが2行目に落ちないよう balance） */
@@ -167,14 +169,14 @@
     animation-name: play-in-low;
   }
   /* タブレットは「今日の島」の板が右下にいる。決めるボタンはその上 */
-  .play-act { bottom: 86px; right: 16px; max-width: 320px; }
-  .play-auto { bottom: 86px; right: 16px; }
-  .play-auto.is-up { bottom: 162px; }
+  .play-act { bottom: calc(86px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); max-width: 320px; }
+  .play-auto { bottom: calc(86px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
+  .play-auto.is-up { bottom: calc(162px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1024px) {
-  .play-act { bottom: 18px; right: 20px; }
-  .play-auto { bottom: 18px; right: 20px; }
-  .play-auto.is-up { bottom: 94px; }
+  .play-act { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(20px + env(safe-area-inset-right)); }
+  .play-auto { bottom: calc(18px + env(safe-area-inset-bottom)); right: calc(20px + env(safe-area-inset-right)); }
+  .play-auto.is-up { bottom: calc(94px + env(safe-area-inset-bottom)); }
 }
 @keyframes play-in-low { from { opacity: 0; transform: translate(-50%, -6px); } }
 /* 施設の板が右に浮いているあいだは、帯を板の左の空きのまん中へ寄せる（板の下に潜って「で、ほったらかしパンを焼」と
@@ -205,14 +207,14 @@
 .gm-scrim {
   position: absolute;
   inset: 0;
-  z-index: 8;
+  z-index: var(--z4i-scrim);
   /* 島を後ろへ下げる（0.12 では表紙の看板と主役を取り合った。r4）。板の幕（`.g-scrim`）と同じ濃さ */
   background: rgba(44, 34, 14, 0.26);
   -webkit-tap-highlight-color: transparent;
 }
 .gm-panel {
   position: absolute;
-  z-index: 9;
+  z-index: var(--z4i-panel);
   top: calc(96px + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   width: min(calc(100% - 16px), 320px);
@@ -352,10 +354,8 @@
 @media (min-width: 640px) {
   .gm-toast { top: calc(78px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right)); }
 }
-/* Ver.4 の島は、上に物語の帯とスタミナの段があるので、その下のまん中（帯の裏に回って数字が読めなかった。記録 #425）。縦の位置は
-   `v4/isle4.css`（案内鳥の1行と帯の背に合わせて下がる。記録 #432） */
-.gi-frame[data-v4] .gm-toast { z-index: 5; right: 0; left: 0; display: flex; justify-content: center; }
-.gi-frame[data-v4] .gm-toast:empty { display: none; }
+/* Ver.4 の島は、画面の上の1行の置き場に積む（`v4/ui/line4.tsx`） */
+.gm-toast.p4-toast { position: static; }
 
 /* ---------------------------------------------------------------- 住人と話す板（近景だけ。interaction.md 4.4） */
 
@@ -370,7 +370,7 @@
 }
 .gt {
   position: absolute;
-  z-index: 2;
+  z-index: var(--z4p-talk);
   left: calc(12px + env(safe-area-inset-left));
   right: calc(12px + env(safe-area-inset-right));
   bottom: calc(16px + env(safe-area-inset-bottom));
@@ -520,7 +520,7 @@
 .play-sheets {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: var(--z4-board);
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
@@ -528,13 +528,13 @@
 .g-scrim {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: var(--in4-1);
   background: rgba(44, 34, 14, 0.28);
   touch-action: none;
 }
 .g-sheet {
   position: absolute;
-  z-index: 11;
+  z-index: var(--in4-2);
   left: 0;
   right: 0;
   bottom: 0;
@@ -594,6 +594,8 @@
   .g-sheet.is-wide { width: 600px; }
   .g-sheet.is-hold { height: min(calc(100dvh - 120px), 680px); }
 }
+/* 横向きのスマホは背が足りない。120px 空けると、ログインの1枚のボタンが紙の下に隠れる */
+@media (min-width: 720px) and (max-height: 480px) { .g-sheet { max-height: calc(100dvh - 32px); } }
 
 .g-h3 { margin: 16px 2px 8px; font-size: 13px; font-weight: 900; color: var(--ink-2); }
 .g-note { margin: 14px 0; font-size: 13.5px; color: var(--ink-2); text-align: center; line-height: 1.6; }
@@ -944,6 +946,12 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 @media (prefers-reduced-motion: reduce) { .g-haul-rare { animation: none; } }
 .g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 .g-signin .signin-note { margin: 0; }
+/* 横向きのスマホ: 鳥の絵を置くと、ログインのボタンが開いた直後の画面の外に出る */
+@media (max-height: 480px) {
+  .g-signin { gap: 6px; padding: 0; }
+  .g-signin > .g-bird { display: none; }
+  .g-signin > .g-lead { margin: 0; }
+}
 
 .g-wear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .g-wear-stage {
@@ -1030,13 +1038,13 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
  * ペット屋の確かめの板（`PetShopSheet.tsx`・`petAsk.ts`。レビュー r6 requests 高）。パネルの紙の上に重ね、
  * 紙の中を巻いても動かない（包む `.g-sheet` に合わせる）。絵・名前・値段・「手放せない」の1行と、はい／やめておく
  */
-.g-ask-scrim { position: absolute; inset: 0; z-index: 20; border-radius: 23px 23px 0 0; background: rgba(44, 34, 14, 0.32); }
+.g-ask-scrim { position: absolute; inset: 0; z-index: var(--in4-3); border-radius: 23px 23px 0 0; background: rgba(44, 34, 14, 0.32); }
 @media (min-width: 720px) {
   .g-ask-scrim { border-radius: 23px; }
 }
 .g-ask {
   position: absolute;
-  z-index: 21;
+  z-index: var(--in4-4);
   left: 50%;
   top: 50%;
   display: flex;
@@ -1236,7 +1244,7 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .gh-route-go:active { transform: translateY(2px); box-shadow: none; }
 
 /* レベルが上がった1枚（G-108） */
-.gh-up-layer { z-index: 2147483001; }
+.gh-up-layer { z-index: var(--z4-got); }
 .gh-up-scrim { position: fixed; border-radius: 0; }
 .gh-up { position: fixed; width: min(340px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; }
 .gh-up-tag { padding: 2px 12px; border-radius: 999px; background: #fff0b8; color: var(--frame-deep); font-size: 13px; font-weight: 900; }

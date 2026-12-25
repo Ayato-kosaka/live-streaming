@@ -15,7 +15,7 @@
   .u4-full.is-wide[data-screen="place-tower"] .pl4:has(.tw4-view.is-big) ~ .pl4-foot { align-self: center; top: 0; margin: 0; }
   /* 撮れた写真は下へ長いので、ボタンは送っても画面のまん中に留める（写真は、名前まで1画面に入る大きさ） */
   .u4-full.is-wide[data-screen="place-tower"] .pl4:has(.tw4-done) ~ .pl4-foot { top: calc(50svh - 88px); margin: calc(50svh - 88px) 0 0; }
-  .tw4-view:not(.is-big) { max-height: 56svh; margin: 0 auto; }
+  .tw4-view:not(.is-big) { max-height: calc(56svh / var(--u4-big, 1)); margin: 0 auto; }
 }
 
 /* ---------------------------------------------------------------- 塔からの景色 */
@@ -34,7 +34,7 @@
 /* のぞいているあいだは景色が主役（塔のイラストの代わりに大きく） */
 .tw4-view.is-big {
   aspect-ratio: 1;
-  max-height: 56svh;
+  max-height: calc(56svh / var(--u4-big, 1));
   margin: 0 auto;
   cursor: crosshair;
 }
@@ -49,7 +49,7 @@
 }
 .tw4-shape {
   position: absolute;
-  z-index: 1;
+  z-index: var(--in4-1);
   height: auto;
   fill: #3d5a78;
   opacity: 0.66;
@@ -64,7 +64,7 @@
 .tw4-fog {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--in4-2);
   background:
     radial-gradient(60% 40% at 30% 40%, rgba(255, 255, 255, 0.85), transparent 70%),
     radial-gradient(60% 40% at 72% 52%, rgba(255, 255, 255, 0.8), transparent 70%),
@@ -74,7 +74,7 @@
   position: absolute;
   left: 50%;
   bottom: 14px;
-  z-index: 3;
+  z-index: var(--in4-3);
   margin: 0;
   padding: 6px 16px;
   border-radius: 999px;
@@ -89,7 +89,7 @@
 .tw4-corner {
   position: absolute;
   inset: 14px;
-  z-index: 3;
+  z-index: var(--in4-3);
   border-radius: 12px;
   background:
     linear-gradient(#fff, #fff) 0 0 / 22px 3px no-repeat,
@@ -105,7 +105,7 @@
 }
 
 /* 手ぶれする枠 */
-.tw4-frame { position: absolute; z-index: 4; pointer-events: none; transform: translate(-50%, -50%); }
+.tw4-frame { position: absolute; z-index: var(--in4-4); pointer-events: none; transform: translate(-50%, -50%); }
 .tw4-frame::after {
   content: "";
   position: absolute;
@@ -123,19 +123,19 @@
 .tw4-frame i:nth-child(2) { top: 0; right: 0; border-width: 4px 4px 0 0; border-top-right-radius: 8px; }
 .tw4-frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 8px; }
 .tw4-frame i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 8px; }
-.tw4-frame.is-ghost { z-index: 3; animation: tw4-ghost 0.7s ease-out both; }
+.tw4-frame.is-ghost { z-index: var(--in4-3); animation: tw4-ghost 0.7s ease-out both; }
 /* 答えを待つあいだは、止めた枠を残す（答えが来てから薄れる）。前は0.7秒で消え、遅い回線では枠が1つも無い景色になった */
 .tw4-frame.is-ghost.is-held { animation: none; }
 .tw4-frame.is-ghost i { border-color: var(--gold, #ffcf4d); }
 .tw4-frame.is-ghost::after { display: none; }
 @keyframes tw4-ghost { from { opacity: 1; } to { opacity: 0; } }
-.tw4-flash { position: absolute; inset: 0; z-index: 5; background: #fff; pointer-events: none; animation: tw4-flash 0.26s ease-out both; }
+.tw4-flash { position: absolute; inset: 0; z-index: var(--in4-5); background: #fff; pointer-events: none; animation: tw4-flash 0.26s ease-out both; }
 @keyframes tw4-flash { from { opacity: 0.85; } to { opacity: 0; } }
 .tw4-pop {
   position: absolute;
   top: 14%;
   left: 50%;
-  z-index: 6;
+  z-index: var(--in4-6);
   display: inline-flex;
   align-items: center;
   gap: 6px;

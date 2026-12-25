@@ -18,6 +18,7 @@
 import { useState } from "react";
 import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
+import { nameOfKey4 } from "./name4";
 import { gameSize } from "../art";
 import { dishPic4, foodPic4, rarePic4 } from "./pics";
 import type { Api4, Body4, View4 } from "./api4";
@@ -79,7 +80,7 @@ function dishStream(slug: string): { date: string; v: string } | null {
 /** 項目の名前（口が返す名前。料理は料理の記録から引く） */
 function nameOf(it: Item): string {
   if (!it.key) return "？";
-  if (it.key.startsWith("d:")) return recipeBySlug(idOf(it.key))?.name ?? idOf(it.key);
+  if (it.key.startsWith("d:")) return nameOfKey4(it.key, idOf(it.key));
   return it.name ?? idOf(it.key);
 }
 

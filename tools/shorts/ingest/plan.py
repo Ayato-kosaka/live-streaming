@@ -42,6 +42,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -299,6 +300,53 @@ def compare_files(base: str, head: str, removed: bool = False) -> list[str]:
             if f.get("status") in ("added", "modified", "renamed", "copied") + (("removed",) if removed else ())]
 
 
+def in_default(files: list[str], root: Path) -> set[str]:
+    """files のうち、**既定の枝にもう同じ中身で在るもの**。
+
+    作業枝に master を取り込んで押すと、compare には master から来た依頼も並ぶ。どれも出した枝でもう
+    回し終えたものなのに、前は新しい依頼と数えて回し直していた（2026-12-25 の #1998。取り込みは99本で
+    断って赤くなり、付箋は2件ぶんの暗号文をその PR の枝に積んだ）。読めなかったときは何も外さない。
+    """
+    import urllib.request
+
+    ev = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    base = (ev.get("repository") or {}).get("default_branch") or "master"
+    if os.environ.get("GITHUB_REF_NAME", "") == base:
+        return set()
+    have: dict[str, str] = {}
+    for d in sorted({f.rsplit("/", 1)[0] for f in files if "/" in f}):
+        url = (f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/git/trees/"
+               + urllib.parse.quote(f"{base}:{d}", safe=""))
+        req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
+        tok = os.environ.get("GH_TOKEN")
+        if tok:
+            req.add_header("Authorization", f"Bearer {tok}")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                tree = json.load(r).get("tree") or []
+        except OSError as e:
+            # 置き場が既定の枝にまだ無いときは 404 で来る。外すものが無いだけ
+            print(f"{base} の {d} を読めなかった（{e}）。ここの依頼は外さない")
+            continue
+        have.update({f"{d}/{t['path']}": t["sha"] for t in tree if t.get("type") == "blob"})
+    return {f for f in files if f in have and have[f] == blob_sha(root / f)}
+
+
+def blob_sha(p: Path) -> str:
+    """手元のファイルの、git の blob の番号。"""
+    b = p.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+
+
+def new_requests(files: list[str], root: Path) -> list[str]:
+    """在る依頼のうち、既定の枝でもう済んでいるものを外す（依頼を読む道具はどれもここを通す）。"""
+    files = [f for f in files if (root / f).is_file()]
+    done = in_default(files, root) if files else set()
+    if done:
+        print(f"既定の枝から来た、もう済んだ依頼: {len(done)}件（回さない）")
+    return [f for f in files if f not in done]
+
+
 def changed_requests() -> list[str]:
     """この push で足された・書き換えられた依頼ファイル。"""
     # **push の `commits[]` から added / modified を読まない。** Actions に届く
@@ -317,7 +365,7 @@ def changed_requests() -> list[str]:
     for f in files:
         if f.startswith(REQ_DIR) and f.endswith(".json") and f not in seen:
             seen.append(f)
-    return [f for f in seen if (ROOT / f).is_file()]
+    return new_requests(seen, ROOT)
 
 
 def dispatch_request() -> dict:

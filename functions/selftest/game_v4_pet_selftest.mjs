@@ -33,6 +33,7 @@ import {
   build,
   load,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -192,10 +193,10 @@ function setFull(s, id, v, at = T0) {
   s.petState[id] = {...s.petState[id], full: v, fullAt: at};
   return s;
 }
-/** ペットのデイリーを1件置く */
-function petTask(env, s, need = 2, c = ctx()) {
+/** ペットのデイリーを1件置く（その子の、その世話） */
+function petTask(env, s, kind, c = ctx()) {
   s.daily = {day: env.day.day4(c.now), at: c.now,
-    tasks: [{id: "d-pet", type: "pet", target: null, need, n: 0, done: null, op: null}]};
+    tasks: [task4("pet", `p:${P1}:${kind}`, {id: "d-pet", need: 2})]};
   return s;
 }
 
@@ -238,7 +239,7 @@ add("PC-1 世話は6つ（なでる・ご飯・お風呂・遊ぶ・芸・散歩
   need(same(Object.keys(K["K-49"].intimacy).sort(), [...six].sort()) &&
     same(Object.keys(K["K-49"].xp).sort(), [...six].sort()), "K-49 の鍵が6つの世話でない");
   for (const kind of six) {
-    const s = petTask(env, petDoc(env, {pets: [P1], dishes: 3}));
+    const s = petTask(env, petDoc(env, {pets: [P1], dishes: 3}), kind);
     if (kind === "feed") setFull(s, P1, 0);
     const body = kind === "feed" ? feed(P1) : care(P1, kind);
     const r = act(env, s, body);
@@ -863,8 +864,8 @@ const breaks = {
       "const bond = Math.floor(g.intimacy[kind === \"walk\" ? \"pet\" : kind] * mult);"),
     red: ["PC-1"]},
   "pc-feedev": {why: "ご飯をデイリー・導入クエストの世話に数えない",
-    patches: B("game/v4/parts/pet", "return { ok: true, got: { fed: r }, events: [\"petCare\"] };",
-      "return { ok: true, got: { fed: r } };"),
+    patches: B("game/v4/parts/pet", "did: [{ ev: \"petCare\", on: `p:${b.pet}`, care: \"feed\" }] };",
+      "did: [] };"),
     red: ["PC-1"]},
   "pc-shared": {why: "世話の親密度を、ほかの子にも入れる",
     patches: B("game/v4/pet", "p.bond = (Number(p.bond) || 0) + bond;",

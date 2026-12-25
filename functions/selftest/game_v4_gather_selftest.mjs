@@ -35,6 +35,7 @@ import {
   load,
   makeDb,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -204,7 +205,8 @@ function samplePart(env) {
     run(s, _b, c) {
       const r = st.beginPaid(s, slot, use, c.now, () => {
         env.made.n += 1;
-        return {id: c.op, seed: c.seed >>> 0, plan: {answer: 1}, paid: {seat: 1}};
+        /* 品の表に在る料理と名所（無いものは、取引の頭が続けられない1回として終わらせる。`repair4.ts`） */
+        return {id: c.op, seed: c.seed >>> 0, plan: {answer: 1, dish: "byrek", lm: "white-stairs"}, paid: {seat: 1}};
       });
       if ("why" in r) return {ok: false, why: r.why};
       return {ok: true, got: {resumed: r.resumed,
@@ -252,6 +254,7 @@ function samplePart(env) {
   });
   return {
     name: "sample",
+    next: en.NEVER4,
     ops: [start("paid.dine", "gourmet", "dine"), start("paid.photo", "photo", "photo"),
       end("paid.dineEnd", "gourmet"), end("paid.photoEnd", "photo"),
       drain("bad.drain", null, 5), drain("bad.wrong", "dine", 5), buy, rest, eat],
@@ -454,10 +457,11 @@ add("GA-4 出るのは料理に使う基本の食材だけで、星を持たな�
 add("GA-5 採集は趣味の経験値を生まず、導入クエストとデイリーの「素材の採集」に数える（V-D01-6）", (env) => {
   const c = ctx();
   const s0 = quiet(env, c);
-  s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "gather", target: "pick", need: 2, n: 0, done: null, op: null},
-    {id: "t1", type: "gather", target: "shake", need: 1, n: 0, done: null, op: null}]};
   const g = view(env, s0, c);
+  const food = (kind) => `m:${g.points.find((p) => p.kind === kind).food}`;
+  s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
+    task4("gather", food("pick"), {need: 2}),
+    task4("gather", food("shake"), {id: "t1"})]};
   const a = act(env, s0, gather(g.points.find((p) => p.kind === "pick")), c);
   need(a.ok && a.s.daily.tasks[0].n === 1 && a.s.intro.done.pick !== undefined,
     "拾うがデイリー・導入クエストに数えられない");
@@ -1069,8 +1073,8 @@ const breaks = {
     patches: B("game/v4/gather", "return kind === \"shake\" ? k.perShake : k.perPick;", "return 2;"),
     red: ["GA-4"]},
   "ga-xp": {why: "採集で旅歩きの経験値を足す",
-    patches: B("game/v4/parts/gather", "return { ok: true, got: { gathered: r }, events: [r.kind] };",
-      "s.xp.travel += 5; return { ok: true, got: { gathered: r }, events: [r.kind] };"),
+    patches: B("game/v4/parts/gather", "return { ok: true, got: { gathered: r },\n",
+      "s.xp.travel += 5; return { ok: true, got: { gathered: r },\n"),
     red: ["GA-5"]},
   "ga-twice": {why: "戻る前の採集ポイントからも採れる",
     patches: B("game/v4/gather", "!== 0) {\n        return { why: \"not-now\" };", "!== 0 && false) {\n        return { why: \"not-now\" };"),
@@ -1143,7 +1147,7 @@ const breaks = {
       "if (Number.isInteger(v) && !used.has(v)) {"),
     red: ["GA-9"]},
   "sim-share": {why: "同時に出るポイントを、場所の全部にする（K-08 の割合を見ない）",
-    patches: B("game/v4/gather", "return (0, daily_1.spotsOf)(kind);", "return spotCount(kind);"),
+    patches: B("game/v4/gather", "return Math.max(1, Math.round(spotCount(kind) * k_gen_1.K[\"K-08\"].activeShare));", "return spotCount(kind);"),
     red: ["GA-3", "SIM-1", "GA-9", "GA-10"]},
 };
 

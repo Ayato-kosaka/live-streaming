@@ -18,6 +18,7 @@
  *            `wearSelfOf` の答えから引かれている。`/me`・`/tip` も島も、自分の読みと読み直しを板へ渡している
  *  3. table  利用者の状態の表を、本物の板（`WearPanel.tsx`）に描いて、「いまの姿」と「配信での姿」の絵・字・読み直しのボタンを見る
  *  4. steady 自分の読み → 棚の読み、の順に進めて、配信での姿の枠が消えないか・決まる前にあやとの絵が出ないか
+ *  5. door   `/me` の「着せ替え」の札の絵も同じ式で決まる（2026-12-23 の点検: 棚が引けないだけで、札だけあやとの姿だった）
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -40,6 +41,8 @@ const FILES = {
   game: join(SITE, "components", "wardrobe", "GameWear.tsx"),
   page: join(SITE, "components", "wardrobe", "PageWear.tsx"),
   isle: join(SITE, "components", "game", "v4", "Isle4.tsx"),
+  door: join(SITE, "components", "wardrobe", "WearDoor.tsx"),
+  my: join(SITE, "components", "me", "MyPage.tsx"),
 };
 for (const [k, p] of Object.entries(FILES)) if (!existsSync(p)) stop(`${k}（${p}）が無い`);
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(p, "utf8")]));
@@ -72,6 +75,8 @@ const CONTROLS = [
   /* 直す前: 自分のキャラクターは出たが、ほかの姿を読めなかったことを言わない */
   ["noother", ["table"], "panel", "{s.st === \"down\" ? <p", "{false ? <p"],
   ["noretry", ["wire"], "page", "onSelfRetry={read.again}", ""],
+  ["doorayato", ["door"], "door", "t.kind === \"wait\" || t.kind === \"down\" ? null : AYATO_SRC", "AYATO_SRC"],
+  ["doornopass", ["door"], "my", " self={self} />", " />"],
 ];
 
 function load(src, mods = {}) {
@@ -101,6 +106,7 @@ const panelOf = (src, self) =>
     "@/components/game/v4/Help4": { Help4: nothing },
     "@/components/game/v4/ui/SignInGo4": { SignInGo4: nothing },
     "@/components/me/Wardrobe": { outfitName: (o) => o.id, outfitPic: (o) => o.pic },
+    "@/components/live/SignIn": { SignInWarn: nothing },
     "@/lib/charImg": { charImg: (id) => `char:${id}` },
     "./Dressed": { Dressed: ({ body, mode }) => el("img", { "data-mode": mode, src: body }) },
     "./self": self,
@@ -239,6 +245,13 @@ function legs(src) {
         if (got.mini === "") return `${what}: ${i + 1}段目で、配信での姿の枠が消えた`;
       }
     }
+    return null;
+  })();
+  /* 5. door */
+  out.door = (() => {
+    if (!src.my.includes('<WearDoor shelf={shelf} at="me" self={self} />') || !src.my.includes("useShelfSelf(")) return "/me が、自分のキャラクターを札に渡していない";
+    if (!/wearSelfOf\(/.test(src.door) || !src.door.includes('t.kind === "wait" || t.kind === "down" ? null : AYATO_SRC')) return "札が、まだ分からない人をあやとの姿にする";
+    if (/\?\? AYATO_SRC/.test(src.door)) return "札が、引けなかった人をあやとの姿にする";
     return null;
   })();
   return out;

@@ -8,6 +8,13 @@ import type { HouseDef, IslandDef } from "./islands/types";
 import { newFacilities } from "./layout";
 import { GATHER_SIZE, PLOT_BED, PROP_SIZE4, gatherShape } from "./v4/town4";
 
+/**
+ * 名所の置かれていない予定地に立てる物（`ground.ts` の `lotProps`）の絵。読む並びに無い絵は、描き手が置かずに飛ばす
+ * （当たりだけが残り、見えない壁になる）。`ground.ts` は大きく、先読み（`warm.ts`）に連れて来ないよう名前だけを持つ。
+ * 増やし忘れは `site/selftest/gamev4_town_selftest.mjs` の lot が拾う
+ */
+const LOT_ARTS = ["lamp-gas-snow", "bench-snow", "tree-fir-snow", "tree-berry-snow", "parked-van-a", "parked-van-b", "parked-van-c"];
+
 /** はじめに読む絵（同じ絵は1回。目録に無い鍵は入れない） */
 export function firstArts(def: IslandDef): Art[] {
   const out = new Map<string, Art>();
@@ -17,6 +24,7 @@ export function firstArts(def: IslandDef): Art[] {
   for (const k of [
     ...def.ground.map((g) => g.art),
     ...def.decor.map((d) => d.art),
+    ...(def.townRules && def.plotSites.length ? LOT_ARTS : []),
     ...def.trees.kinds,
     ...def.trees.smallKinds,
     ...(def.centerpiece ? [def.centerpiece.art] : []),

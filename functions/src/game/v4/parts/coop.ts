@@ -14,14 +14,16 @@
  */
 
 import {alertCard4} from "../alert4";
-import {type Part4} from "../engine";
+import {NEVER4, type Part4} from "../engine";
 
 /** 共同クエストと島の発展の部品 */
 export const coopPart: Part4 = {
   name: "coop",
   ops: [],
   view: (s, c) => ({
-    ...(c.world.coop ?? {rows: [], counts: null}),
+    ...(c.world.coop ?? {rows: [], plots: [], counts: null}),
     card: alertCard4(s),
   }),
+  /* 島のみんなの数えは、ほかの人の遊びで増える（時刻では決まらない） */
+  next: NEVER4,
 };

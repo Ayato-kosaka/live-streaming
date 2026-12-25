@@ -33,7 +33,7 @@ const BREAKS = {
   /* 前から飼っている人に、もう1匹迎えさせる（上限で断られて第7話が止まる） */
   "adopt-again": ["functions/src/game/v4/level.ts", 'ev === "adoptPet" && ', "false && ", ["pet1", "pet4"]],
   /* 物が無くてできない手順を、そのまま指す */
-  "no-lead": [`${S}now.ts`, "const next = lackOf(st, v);", "const next = null as ReturnType<typeof lackOf>;", ["sold-dish", "sold-media", "broke"]],
+  "no-lead": [`${S}now.ts`, "const next = lackOf(st, v, now, seen);", "const next = null as ReturnType<typeof lackOf>;", ["sold-dish", "sold-media", "broke"]],
 };
 const BREAK = process.env.BREAK ?? "";
 if (BREAK && !Object.hasOwn(BREAKS, BREAK)) {
@@ -157,13 +157,13 @@ function gather(p, v, want = () => true) {
   return p.act({ type: "gather", point: pts[0].id });
 }
 
-/** 料理を1品作りきる（合図は合図の時刻に押す） */
-function cookOne(p, v) {
+/** 料理を1品作りきる（合図は合図の時刻に押す。`dish` は、依頼が名指しした料理） */
+function cookOne(p, v, dish) {
   const row = v.cook.row ?? [];
   const mine = row.find((r) => r.play);
   const no = mine ? mine.stove : 1;
   const opt = { gatherable: (f) => Object.hasOwn(v.gather.have ?? {}, f), have: (f) => v.gather.have?.[f] ?? 0 };
-  const recipe = mine ? undefined : NOW.firstDish(v.story, NOW.newestFirst(v.cook.recipes), opt);
+  const recipe = mine ? undefined : dish ?? NOW.firstDish(v.story, NOW.newestFirst(v.cook.recipes), opt);
   const got = p.act({ type: "cook.start", stove: no, ...(recipe ? { recipe } : {}) });
   if (!got) return null;
   let k = got.cook.play;
@@ -179,12 +179,12 @@ function cookOne(p, v) {
   return p.act({ type: "cook.end", stove: no });
 }
 
-/** 店で1食 */
-function dine(p, v) {
+/** 店で1食（`want` は、依頼が名指ししたお店の料理） */
+function dine(p, v, want) {
   const g = v.gourmet;
   if (!g?.play) {
     for (const s of g?.streets ?? []) {
-      const seat = s.seats.find((x) => x.free && x.dish);
+      const seat = s.seats.find((x) => x.free && x.dish && (!want || x.dish.id === want));
       if (!seat) continue;
       if (!p.act({ type: "gourmet.enter", street: s.id, seat: seat.seat })) {
         return p.why.endsWith("stamina") ? p.wait(30 * MIN) : null;
@@ -248,8 +248,14 @@ function sell(p, v, only) {
 
 const cheapest = (rows) => [...rows].sort((a, b) => a.price - b.price)[0];
 
-/** なでる（待っている子なら待つ） */
-function care(p, v) {
+/** なでる（待っている子なら待つ）。依頼が名指しした子と世話なら、それだけをする */
+function care(p, v, ask) {
+  if (ask?.on) {
+    const pet = ask.on.slice(2);
+    if (ask.care !== "feed") return p.act({ type: "pet.care", pet, kind: ask.care }) ?? p.wait(30 * MIN);
+    const d = v.bag.items.find((x) => x.tab === "dish");
+    return d ? p.act({ type: "pet.feed", pet, key: d.key }) ?? p.wait(30 * MIN) : cookOne(p, v);
+  }
   for (const x of v.pet?.pets ?? []) {
     const c = x.cares.find((k) => k.kind === "pet") ?? x.cares[0];
     if (p.act({ type: "pet.care", pet: x.id, kind: c.kind })) return {};
@@ -356,6 +362,11 @@ function obey(p, v) {
       return gather(p, v);
     case "k77:lack:dine":
       return dine(p, v);
+    case "k77:lack:trip":
+      return takeTrip(p, v);
+    case "k77:lack:rest":
+      /* 休む場所で休んで、スタミナを戻す */
+      return p.act({ type: "rest.start" }) && p.wait(30 * MIN);
     case "k77:buyRecipe":
       return p.act({ type: "recipe.buy", recipe: NOW.recipeStart(v.story, v.shelf.cook, v.coins) ?? "" });
     case "k77:media1":
@@ -383,46 +394,36 @@ function obey(p, v) {
   }
 }
 
-/** 今日のデイリーの依頼を1つ進める。残りが無ければ次の日へ */
+/** 今日のデイリーの依頼を1つ、名指しどおりに進める（対象は口の `on`）。残りが無ければ次の日へ */
 function daily(p, v) {
   const t = v.daily.tasks.find((x) => !x.done && !p.skip?.has(x.id));
   if (!t) return p.wait(DAY - ((p.now + 9 * 3600_000) % DAY) + MIN);
   const free = { ...v, story: null };
+  const id = t.on.slice(2);
   switch (t.type) {
     case "gather":
-      return gather(p, v, (x) => x.kind === t.target);
+      return gather(p, v, (x) => x.food === id);
     case "trip":
-      return sendTrip(p, v);
+      return v.travel.trips.length ? takeTrip(p, v) : sendTrip(p, v, id);
     case "cook": {
-      if (v.cook.recipes.some((r) => r.can > 0) || v.cook.row.some((r) => r.play)) return cookOne(p, free);
-      const uses = v.cook.recipes[0].uses;
-      p.give(Object.fromEntries(Object.entries(uses).map(([f, n]) => [`m:${f}`, n * 3])));
+      const r = v.cook.recipes.find((x) => x.id === id);
+      if (r.can > 0 || v.cook.row.some((x) => x.play)) return cookOne(p, free, id);
+      p.give(Object.fromEntries(Object.entries(r.uses).map(([f, n]) => [`m:${f}`, n * 3])));
       return {};
     }
     case "dine":
-      return dine(p, v);
-    case "photo": {
-      const veil = (v.photo.veils ?? [])[0];
-      if (v.photo.pool === 0 && veil?.state === "veil") return p.act({ type: "landmark.unveil", landmark: veil.id });
-      if (v.photo.pool === 0) return obeyStory(p, v, "landmark:");
+      return dine(p, v, id);
+    case "photo":
       return shoot(p, v);
-    }
     case "edit": {
-      const m = v.edit.media.find((x) => x.n > 0);
+      const m = v.edit.media.find((x) => x.n > 0 && x.key.split(":")[1] === id);
       if (v.edit.done.n) return p.act({ type: "edit.take" });
       if (v.edit.busy.length || v.edit.queue.length) return p.wait(30 * MIN);
-      if (m) return p.act({ type: "edit.add", items: { [m.key]: 1 } });
-      return v.hobbies.find((h) => h.id === "gourmet")?.open ? dine(p, v) : shoot(p, v);
+      return m ? p.act({ type: "edit.add", items: { [m.key]: 1 } }) : p.no(`edit.add:${t.on}`);
     }
     default:
-      return care(p, v);
+      return care(p, v, t);
   }
-}
-/** 始まっている中身の物語を1つ進める */
-function obeyStory(p, v, head) {
-  const x = v.story.open.find((y) => y.chapter.startsWith(head));
-  if (!x) return p.no(`${head}none`);
-  return obey(p, { ...v, story: { ...v.story, lack: null, follow: x.chapter } });
 }
 Player.prototype.give = function give(items) {
   this.doc.bag = { ...(this.doc.bag ?? {}) };

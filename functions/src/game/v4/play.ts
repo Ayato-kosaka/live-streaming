@@ -11,8 +11,8 @@
  *   使うのは、この新しい1回のときだけ
  * - **段を送る**: 判定の済んだ段は保つ（同じ段をもう一度送っても、前の判定を返すだけで書き換えない）。
  *   段は順に1つずつ
- * - **時間の限りのある段**（調理の合図）が出ていたあいだに離れたときは、次の取引の頭で
- *   「逃した」として足す（`settlePlay`）。時間の限りの無い段は、戻るまで時間を進めない
+ * - **時間の限りのある段**（調理の合図）が出ていたあいだに離れたときは、出したことを取り消して（`pullShown`・
+ *   取引の頭の `settlePlay`）、戻ってから出し直す。時間の限りの無い段は、戻るまで時間を進めない
  * - **終える**: 1回を外して返す。星・持ち物・経験値・デイリーの進みは、呼ぶ側が同じ取引で付ける
  * - 画面に返すのは番号・始めた時刻・判定の済んだ段と、いま出す段の中身だけ。種（`seed`）・
  *   使ったものの控え（`paid`）・正しい項目は返さない（`publicPlay`）
@@ -28,6 +28,7 @@
 import {bumpDay, todayCount} from "./day";
 import {K} from "./k.gen";
 import {type Life4, type Play4} from "./shape";
+import {type Why4} from "./why4";
 
 /** ミニゲームを持つ趣味（`play` の鍵） */
 export type PlayHobby = "cook" | "gourmet" | "photo";
@@ -130,12 +131,12 @@ export function playsLeft(s: Life4, now: number): number {
  * @param {Function} make 新しい1回の中身を作る（材料などを使う）。断るなら理由の字
  * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
-export function beginPlay(
+export function beginPlay<W extends Why4>(
   s: Life4,
   slot: PlaySlot,
   now: number,
-  make: () => Fresh | {why: string},
-): {play: Play4; resumed: boolean} | {why: string} {
+  make: () => Fresh | {why: W},
+): {play: Play4; resumed: boolean} | {why: W | "quota"} {
   const cur = playAt(s, slot);
   if (cur) return {play: cur, resumed: true};
   if (playsLeft(s, now) <= 0) return {why: "quota"};
@@ -156,17 +157,31 @@ export function beginPlay(
  */
 export function markShown(s: Life4, slot: PlaySlot, now: number): void {
   const p = playAt(s, slot);
-  if (p && p.shownAt === null) p.shownAt = now;
+  if (!p) return;
+  if (p.shownAt === null) p.shownAt = now;
+  p.called = p.steps.length;
 }
 
 /**
- * **取引の頭で呼ぶ。** 時間の限りのある段が出ていて、締め切りを過ぎていれば「逃した」として
- * 足す（VM-10）。締め切りを持たない段（`deadline` が null を返す）は進めない。
+ * **出ている段を引っ込める**（離れた・ほかの端末で開いた。V-X08-4）。判定の済んだ段はそのまま、いちど出したこと
+ * （`called`）も残す。遅れて届いた入力を、そのあとでも見分けるため。
+ * @param {Play4} p 1回（書き換える）
+ * @return {boolean} 引っ込めたか
+ */
+export function pullShown(p: Play4): boolean {
+  if (p.shownAt === null) return false;
+  p.shownAt = null;
+  return true;
+}
+
+/**
+ * **取引の頭で呼ぶ。** 時間の限りのある段が出ていて、締め切りを過ぎても画面が何も言ってこなければ、見ていない
+ * とみなして引っ込める（VM-10）。締め切りを持たない段（`deadline` が null を返す）は触らない。
  * @param {Life4} s 書類（書き換える）
  * @param {PlaySlot} slot 置き場
  * @param {number} now いま
  * @param {Function} deadline 出した時刻からの締め切り（無ければ null）
- * @return {boolean} 足したか
+ * @return {boolean} 引っ込めたか
  */
 export function settlePlay(
   s: Life4,
@@ -176,12 +191,8 @@ export function settlePlay(
 ): boolean {
   const p = playAt(s, slot);
   if (!p || p.shownAt === null) return false;
-  const i = p.steps.length;
-  const due = deadline(p.plan, i, p.shownAt);
-  if (due === null || now <= due) return false;
-  p.steps = [...p.steps, {i, input: null, judge: "miss", at: due}];
-  p.shownAt = null;
-  return true;
+  const due = deadline(p.plan, p.steps.length, p.shownAt);
+  return due !== null && now > due && pullShown(p);
 }
 
 /** 段を送った結果 */

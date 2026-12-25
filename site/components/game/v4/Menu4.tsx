@@ -16,10 +16,10 @@
  *   島クエストの板と図鑑はほかの人と同じ。趣味の操作は画面に置かない。オーナー 2026-12-21「名所写真館が押せない」。VU-17・
  *   決定の記録 0105）。島民レベルの画面へは飛ばない（2026-12-16 #384「突然開いて意味が分からない」）
  * - 物語の手順がメニューの項目を指すとき（食べる・デイリー依頼・身に付ける ほか）は、その項目に HUD と同じ目的地の印（VS-3-1。
- *   `story/now.ts` の `menuAim`）
+ *   `story/lead4.ts` の `tileOf4`）
  * - アイコンは `site/public/game/ui/menu4/<鍵>.webp`（地の色＋手にする物。`screens/table4.ts`）
  * - 赤い点は「新しく開いた趣味をまだ開いていない」だけ（VU-15。`fresh4.ts`）。色だけに頼らず、読み上げにも出す
- * - 閉じ方: 幕・とじる・Esc・戻る・焦点が外へ出た・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
+ * - 閉じ方: 幕・とじる・Esc・戻る・項目を押した。閉じたら焦点を HUD のメニューのボタンへ返す
  * - ログインしていない人には、頭のすぐ下にログインの入口を1つだけ出す（オーナー 2026-12-18「メニューを開くとログインが表示されて
  *   たら嬉しい」）。字・押したときの流れ・押す前の一言は島のほかのログインと同じもの（`lib/auth.tsx` の `signIn`・
  *   `components/live/SignIn.tsx` の `SignInNote`。同じ意味の字を2か所に書かない。standards 33.1）
@@ -35,15 +35,17 @@ import { figureOf, type Look } from "../look";
 import { Coin, Jewel } from "../ui";
 import { holdBack } from "../backStack";
 import type { Hobby4, View4 } from "./api4";
+import { SIGNIN_PARTS4 } from "./name4";
 import { HOBBY_NAME4, HOBBY_ORDER4, ICON_GROUND4, iconSrc4, type Icon4 } from "./screens/table4";
 import type { MenuAim } from "./story/now";
-import { useBoard4 } from "./ui/layer4";
 import { LockMark4 } from "./ui/state";
+import { Modal4 } from "./ui/modal4";
+import SoundRow4 from "./sound/SoundRow4";
 import "./ui/ui4.css";
 import "./screens/screens4.css";
 
 /** 項目の名前（押すと何を開くか） */
-export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto";
+export type Tile4 = "level" | "daily" | "bag" | "wear" | Hobby4 | "album" | "route" | "howto" | "me";
 
 /** 趣味の名前（`screens/table4.ts` と同じ表） */
 export const HOBBY4_NAME = HOBBY_NAME4;
@@ -70,7 +72,7 @@ export function lockLine4(view: View4 | null, id: Hobby4): string {
 }
 
 /** まだ開いていない趣味が開く島民レベル（表に無ければ undefined） */
-export const lockLevel4 = (view: View4 | null, id: Hobby4): number | undefined =>
+const lockLevel4 = (view: View4 | null, id: Hobby4): number | undefined =>
   view?.levels?.find((r) => r.hobbies.includes(id) && r.level > (view?.resident?.level ?? 0))?.level;
 
 /** アイコンの丸（地の色＋絵）。HUD のボタンも同じものを使う（VU-6） */
@@ -113,7 +115,7 @@ export default function Menu4({
   fresh?: Partial<Record<Tile4, boolean>>;
   /** 項目を押した（まだ開いていない趣味の影絵も、その趣味の画面を開く） */
   onTile: (id: Tile4) => void;
-  /** 物語の手順が指す項目（目的地の印。`story/now.ts` の `menuAim`） */
+  /** 物語の手順が指す項目（目的地の印。`story/lead4.ts` の `tileOf4`） */
   aim?: MenuAim | null;
   /** 板の下に足すもの（低い広い枠の一言） */
   extra?: ReactNode;
@@ -121,10 +123,8 @@ export default function Menu4({
   signedOut?: boolean;
 }) {
   const first = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
   const live = useRef({ open, setOpen, watch });
   live.current = { open, setOpen, watch };
-  useBoard4(open ? "world" : null);
   const close = useCallback((refocus: boolean) => {
     live.current.setOpen(false);
     if (refocus) live.current.watch?.focus({ preventScroll: true });
@@ -147,16 +147,9 @@ export default function Menu4({
       e.preventDefault();
       close(true);
     };
-    const root = panel.current;
-    const out = (e: Event) => {
-      const to = (e as FocusEvent).relatedTarget as Node | null;
-      if (to && root && !root.contains(to) && to !== w) live.current.setOpen(false);
-    };
     window.addEventListener("keydown", key);
-    root?.addEventListener("focusout", out);
     return () => {
       window.removeEventListener("keydown", key);
-      root?.removeEventListener("focusout", out);
       release();
     };
   }, [open, close]);
@@ -201,7 +194,8 @@ export default function Menu4({
   return createPortal(
     <>
       <div className="u4-scrim" onClick={() => close(false)} aria-hidden="true" />
-      <section id="gm-panel" ref={panel} className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
+      <section id="gm-panel" className="u4-panel m4" role="dialog" aria-modal="true" aria-label={UI.menu}>
+        <Modal4 kind="menu" />
         <header className="m4-head">
           <span className="m4-me">
             <img
@@ -263,7 +257,17 @@ export default function Menu4({
                 <span>遊び方</span>
               </button>
             </li>
+            {/* 自分の付箋・カード・立ち位置の絵（`/me`）。ログインしていない人には、頭の下のログインが先 */}
+            {signedOut ? null : (
+              <li>
+                <button type="button" className="m4-link" data-tile="me" onClick={() => onTile("me")}>
+                  <img className="m4-link-me" src={face} alt="" width={32} height={32} draggable={false} />
+                  <span>じぶんのこと</span>
+                </button>
+              </li>
+            )}
           </ul>
+          <SoundRow4 />
           {extra && <div className="gm-today">{extra}</div>}
         </div>
       </section>
@@ -272,12 +276,20 @@ export default function Menu4({
   );
 }
 
-/** ログインしていない人のメニューの頭の下: ログインの1押し（島のほかのログインと同じ字と流れ。`ui/SignInGo4.tsx`） */
-function MenuSignIn4() {
+/**
+ * ログインの1押しの札（島のほかのログインと同じ字と流れ。`ui/SignInGo4.tsx`）。メニューの頭の下と、途中でログインが切れた人の
+ * 1枚（`Isle4.tsx`）が使う
+ */
+export function MenuSignIn4({ lead = SIGNIN_PARTS4, onIn }: {
+  /** 1行（折ってよい所で分ける） */
+  lead?: readonly string[];
+  /** ログインが済んだ */
+  onIn?: () => void;
+} = {}) {
   return (
     <div className="m4-in g-signin" data-tile="signin">
-      <p className="m4-in-lead"><Phrase parts={["ログインすると、", "料理を作ったり、", "旅に出たりできます。"]} /></p>
-      <SignInGo4 />
+      <p className="m4-in-lead"><Phrase parts={[...lead]} /></p>
+      <SignInGo4 onIn={onIn} />
     </div>
   );
 }

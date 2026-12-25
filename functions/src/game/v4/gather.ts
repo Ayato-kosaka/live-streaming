@@ -6,7 +6,7 @@
  *
  * - **場所**: K-08 の `pickSpots`・`shakeSpots` の数。島の上の、採集ポイントが出うる所。
  *   場所ごとに出る食材が決まる
- * - **ポイント**: 場所の数 × `activeShare`（四捨五入。`daily.ts` の `spotsOf`）。同時に出ている
+ * - **ポイント**: 場所の数 × `activeShare`（四捨五入。`pointCount`）。同時に出ている
  *   採集ポイントで、1つずつ K-09 のクールダウンを持つ
  *
  * - ポイントは本人だけのもの（書類の `local.{島}.points`）。ほかの人が採っても減らない（V-D01-3）
@@ -31,12 +31,12 @@
 
 import {addItem4, itemCount4, localOf} from "./bag";
 import {recoverMs, slotWait, type PointKind} from "./cooldown";
-import {spotsOf} from "./daily";
 import {K} from "./k.gen";
 import {learnCook4} from "./level";
 import {payStamina, staminaCost, staminaNow} from "./stamina";
 import {rng, seedOf} from "./seed";
 import {type Life4, type Local4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /** 採集ポイントの種類（V-D01-2）。並びは画面に返す順 */
 export const POINT_KINDS: readonly PointKind[] = ["pick", "shake"];
@@ -87,12 +87,12 @@ export function spotCount(kind: PointKind): number {
 }
 
 /**
- * 同時に出ているポイントの数（K-08。デイリーが量の頭を抑える数と同じ式を使う）。
+ * 同時に出ているポイントの数（K-08 の割合。四捨五入）。
  * @param {PointKind} kind 種類
  * @return {number} 数
  */
 export function pointCount(kind: PointKind): number {
-  return spotsOf(kind);
+  return Math.max(1, Math.round(spotCount(kind) * K["K-08"].activeShare));
 }
 
 /**
@@ -198,7 +198,7 @@ const POOLS = new Map<PointKind, readonly SpotPool[]>();
  * 組は場所ごとの表（`SPOT_FOODS`）で同じ食材の場所。同時に出ているポイントの数（K-08 の割合。`pointCount`）を、
  * 組の場所の数に比べて配る（最大剰余。どの組にも1つ以上・場所の数より多くしない。余りが同じなら表で先の組）。
  * ポイントの番号は組の順（表で先に出る食材から）に続けて振る。だから食材ごとに同時に出ている割合は K-08 の
- * `activeShare` に近く、ポイントの合計は K-08 のまま（デイリーの量の頭 `spotsOf` と同じ）。
+ * `activeShare` に近く、ポイントの合計は K-08 のまま（`pointCount`）。
  * @param {PointKind} kind 種類
  * @return {SpotPool[]} 組（表で先に出る食材から）
  */
@@ -249,6 +249,16 @@ export function poolsOf(kind: PointKind): readonly SpotPool[] {
   });
   POOLS.set(kind, out);
   return out;
+}
+
+/**
+ * その食材が同時に出ているポイントの数（採集の依頼の量の上限。V-G02-5。島に無ければ 0）。
+ * @param {PointKind} kind 種類
+ * @param {string} food 食材
+ * @return {number} 数
+ */
+export function outOf4(kind: PointKind, food: string): number {
+  return poolsOf(kind).find((p) => p.food === food)?.points.length ?? 0;
 }
 
 /**
@@ -460,7 +470,7 @@ export function takePoint(
   island: string,
   uid: string,
   now: number,
-): Gathered | {why: string} {
+): Gathered | {why: WhyOf4<"gather">} {
   const p = parsePoint(id);
   if (!p) return {why: "bad-request"};
   const ms = recoverMs("point", p.kind);

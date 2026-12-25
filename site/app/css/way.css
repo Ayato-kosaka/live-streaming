@@ -101,10 +101,14 @@
   font-size: var(--fs-min);
   font-weight: 900;
   letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
+  /* 1行に入らない名前（やってほしいこと）は、語の切れ目で2段にする。前は1行に止めて切っていて、絵と字の端が板の外で消えた */
+  line-height: 1.25;
+  text-align: center;
+  word-break: auto-phrase;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
+.ifoot-door > span { min-width: 0; }
+.ifoot-door > span > i { display: inline-block; font-style: normal; }
 .ifoot-door img { width: 18px; height: 18px; flex: none; object-fit: contain; object-position: center bottom; }
 .ifoot-door:active { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep), inset 0 1.5px 0 rgba(255, 255, 255, 0.55); }
 /* いま歩いている旅。**建物ではないので、10軒の木の板とは別の面にする。**

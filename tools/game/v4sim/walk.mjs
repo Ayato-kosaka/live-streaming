@@ -13,30 +13,14 @@
  * 直したら、この道具で焼き直す（`v4sim_selftest.mjs` が、焼いた表と島が同じかを見る）。
  */
 
-import { register } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import "./simload.mjs";
 
-process.removeAllListeners("warning");
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..", "..", "..", "site");
 const OUT = join(HERE, "walk.gen.mjs");
-
-/* `@/…` と拡張子の無い import を site/ の .ts に向ける（`site/selftest/walk_grid_selftest.mjs` と同じ） */
-register(
-  "data:text/javascript," +
-    encodeURIComponent(`
-const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
-const json = (r, ctx) => (r.url.endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
-export async function resolve(spec, ctx, next) {
-  if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
-  try { return json(await next(spec, ctx), ctx); } catch (e) {
-    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return json(await next(spec + ext, ctx), ctx); } catch {} }
-    throw e;
-  }
-}`),
-);
 
 const GAME = join(SITE, "components", "game");
 const [L, D] = await Promise.all([

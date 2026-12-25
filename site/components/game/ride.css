@@ -52,8 +52,8 @@
   background: #2f7fc1;
   box-shadow: inset 0 0 0 3px #fffdf6;
 }
-.rd-car { position: absolute; left: 58%; bottom: 8px; transform: translateX(-50%); z-index: 2; }
-.rd-bird { position: absolute; left: 30%; bottom: 14px; width: 44px; height: 44px; object-fit: contain; z-index: 3; }
+.rd-car { position: absolute; left: 58%; bottom: 8px; transform: translateX(-50%); z-index: var(--in4-2); }
+.rd-bird { position: absolute; left: 30%; bottom: 14px; width: 44px; height: 44px; object-fit: contain; z-index: var(--in4-3); }
 .rd-say {
   position: absolute;
   left: 14%;
@@ -66,7 +66,7 @@
   font-weight: 900;
   color: var(--ink, #3a2e20);
   opacity: 0;
-  z-index: 4;
+  z-index: var(--in4-4);
 }
 
 /* 出発 */

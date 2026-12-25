@@ -95,6 +95,8 @@ export type GameReq = {
   path: string;
   auth?: string;
   body: Json;
+  /** 届いたかを聞く操作の番号（`?ops=a,b`。Ver.4 の `GET /game/v4/me` だけが読む） */
+  ops?: string;
 };
 
 export type GameRes = {

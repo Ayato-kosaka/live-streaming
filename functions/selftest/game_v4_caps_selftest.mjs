@@ -23,12 +23,21 @@ build();
 const STOCK = "game/v4/quiz.gen";
 /** 字で見るファイル（対照の細工は `text:<名前>` で当てる） */
 const TEXTS = {
-  reply4: join(REPO, "site/components/game/v4/screens/reply4.ts"),
+  reply4: join(REPO, "site/components/game/v4/why4.ts"),
   tower4: join(REPO, "site/components/game/v4/screens/place/Tower4.tsx"),
   bench: join(REPO, "site/components/game/v4/LevelBench.tsx"),
   tool: join(REPO, "python/admin/game_v4_caps_check.py"),
   api: join(LIB, "islandApi.js"),
 };
+
+/**
+ * 画面に返す形（`view4`）を組むのは `VIEW_EVERY` 回に1回だけにする細工（CAP-1 の 7,000回にだけ当てる）。
+ * 断るかどうかは画面を組む前に決まるので、毎回組んでも見るものは増えず、時間の6割がそこに消えていた。
+ * 間を空けて本物を組むのは、長く遊んだ書類でも画面が返ることを見続けるため（CAP-3・CAP-4 は毎回本物）
+ */
+const VIEW_EVERY = 100;
+const THIN = {"game/v4/serve": [["(0, engine_1.view4)(r.s, c, reg)",
+  `((globalThis.capsSeen = (globalThis.capsSeen ?? 0) + 1) % ${VIEW_EVERY} === 1 ? (0, engine_1.view4)(r.s, c, reg) : {})`]]};
 
 /**
  * 細工を当てた一式を読み込む。
@@ -58,6 +67,8 @@ function envOf(patches) {
     key: JSON.stringify(of("game/v4/http4", "game/v4/k.gen", "quota")),
     h4: load("game/v4/http4", {holder, patches: of("game/v4/http4", "game/v4/k.gen"),
       stubs: {[STOCK]: qg, crypto: fixedCrypto(7)}}),
+    thin: () => load("game/v4/http4", {holder, patches: {...of("game/v4/http4", "game/v4/k.gen"), ...THIN},
+      stubs: {[STOCK]: qg, crypto: fixedCrypto(7)}}),
     play: load("game/v4/play", {holder, patches: of("game/v4/play", "game/v4/k.gen")}),
     k: load("game/v4/k.gen", {holder, patches: of("game/v4/k.gen")}).K,
     quota: load("quota", {holder, patches: of("quota")}),
@@ -78,12 +89,13 @@ function need(ok, why) {
  * Ver.4 の口を、本物の数えかたで叩く道具。
  * @param {object} env 一式
  * @param {boolean} broken 数える取引が投げるか
+ * @param {object} h4 口（既定は、いつも画面まで組む本物）
  * @return {object} `{call, warned, set}`
  */
-function rig(env, broken = false) {
+function rig(env, broken = false, h4 = env.h4) {
   env.holder.db = makeDb().db;
   const gate = {open: false, testers: new Set([UID.t])};
-  const {call, deps} = caller({handleGame: (q, res, d) => env.h4.handleV4(q, res, d, gate)}, {t: T0});
+  const {call, deps} = caller({handleGame: (q, res, d) => h4.handleV4(q, res, d, gate)}, {t: T0});
   const counts = makeDb();
   const cdb = broken ? {runTransaction: async () => {
     throw new Error("ABORTED");
@@ -114,15 +126,18 @@ add("CAP-1 1日に操作を 5,000回・読み出しを 2,000回重ねても断�
  * @return {Promise<boolean>} 断られなければ true
  */
 async function playLongDay(env) {
-  const {call, n} = rig(env);
+  const {call, n} = rig(env, false, env.thin());
+  let views = 0;
   for (const [times, method, path, body, kind] of [
     [2000, "GET", "/game/v4/me", () => ({}), "game4-me"], [5000, "POST", "/game/v4/act", tip, "game4-act"]]) {
     for (let i = 0; i < times; i++) {
       const r = await call(method, path, "Bearer t", body());
+      if (r.body?.me?.coins !== undefined) views++;
       need(r.status === 200 && r.body.ok, `${path} の ${i + 1}回目で断られた（${r.status} ${r.body?.why}）`);
     }
     need(n(kind) === times, `見本の前提: ${kind} を数えていない（${n(kind)}）`);
   }
+  need(views >= 7000 / VIEW_EVERY, `見本の前提: 画面の形が返った回が少ない（${views}）`);
   return true;
 }
 
@@ -174,12 +189,12 @@ add("CAP-4 歯止めは、24時間1秒に1回押し続けても届かない数�
 });
 
 add("CAP-5 歯止めの断りの字は、1日の終わりを言わない（「今日」「明日」「たくさん」が無い）。展望の塔も同じ字を使う。売店の `limit` の字（「今日の分はおしまい」）は無い", (env) => {
-  const why4 = readConst(env.texts.reply4, "WHY4");
+  const why4 = readConst(env.texts.reply4, "SAME4");
   for (const [k, table] of [["reply4", why4], ["bench", readConst(env.texts.bench, "WHY")]]) {
     const line = table.quota;
     need(line && !/今日|明日|たくさん|上限/.test(line), `${k} の quota の字: ${line}`);
   }
-  need(why4.limit === undefined, "売店の1日の数の字（「今日の分はおしまい」）が残っている（1日の上限は無い）");
+  need(why4.quota && !/\blimit:/.test(env.texts.reply4), "売店の1日の数の字（「今日の分はおしまい」）が残っている（1日の上限は無い）");
   need(!/また明日|今日はたくさん/.test(env.texts.tower4) && /p\.playsLeft < 1\s*\?\s*whyPlace4\("quota"\)/.test(env.texts.tower4),
     "展望の塔が、1日の終わりを言う字を持っている");
   return true;

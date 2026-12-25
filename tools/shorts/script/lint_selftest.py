@@ -663,18 +663,21 @@ def leg_as_of(L):
 
 
 def leg_cli(L):
-    def rc(*args):
-        return subprocess.run([sys.executable, str(HERE / "lint.py"), *map(str, args)], capture_output=True,
-                              text=True, timeout=60, check=False).returncode
+    # 起こすのは本物の lint.py で、外した字の影響を受けない（CUTS の頭の注）。対照174個が同じ5つを起こし直して、
+    # この自己テストの時間の半分を使っていた（2026-12-23）ので、親が起こした答えを引き継ぐ
+    def rc(*args, key=None):
+        return legs.kept(("lint cli", key or tuple(map(str, args))), lambda: subprocess.run(
+            [sys.executable, str(HERE / "lint.py"), *map(str, args)], capture_output=True,
+            text=True, timeout=60, check=False).returncode)
     with tempfile.TemporaryDirectory() as td:
         empty = Path(td) / "script.txt"
         empty.write_text("\n# 空\n", encoding="utf-8")
-        r_empty = rc(empty)
+        r_empty = rc(empty, key="空の原稿")
     lines_key = tmp_script(["題", "みんなは？"], {"title_card": "題", "lines": [{"line": "題"}, {"line": "みんなは？"}]})
     return [("地下鉄 p1 は 1", rc(FIX / "rejected/nGgoJ753rBw_p1/script.txt") == 1),
             ("城塞 p1（承認の時点の決まり）は 0", rc(FIX / "approved/TDArug_te90_p1/script.txt", "--as-of", CASTLE_AT) == 0),
             ("空の原稿は 2", r_empty == 2),
-            ("spec が rows でなく lines で書いてあれば 2", rc(lines_key) == 2),
+            ("spec が rows でなく lines で書いてあれば 2", rc(lines_key, key="lines の spec") == 2),
             ("--as-of の形が違えば 2（2026-10-23:abc）", rc(FIX / "approved/TDArug_te90_p1/script.txt", "--as-of", "2026-10-23:abc") == 2)]
 
 
@@ -1689,4 +1692,4 @@ LEGS = {
 }
 
 if __name__ == "__main__":
-    sys.exit(legs.main(Path(__file__).resolve(), LEGS, CUTS, setup))
+    sys.exit(legs.main(Path(__file__).resolve(), LEGS, CUTS, setup, fork=True))

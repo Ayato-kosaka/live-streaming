@@ -17,6 +17,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { charImg } from "@/lib/charImg";
 import { UI } from "@/content/voice";
 import { gameSize } from "./art";
+import { emit } from "./v4/act/bus";
 import { PHRASE_MAX, tagColor, talkPhrases } from "./talk";
 
 export type TalkNow = {
@@ -37,6 +38,8 @@ export default function Talk({ t, onNext, onClose }: { t: TalkNow; onNext: () =>
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
+  /* 1言ごとに、話す人の声（視聴者さんの住人は鳴らさない。`v4/sound/route.ts`） */
+  useEffect(() => emit({ id: "talkLine", who: t.icon }), [t.icon, t.i]);
   const tag = t.name || NO_NAME;
   const style = { "--tag": `var(--gt-c${tagColor(t.icon)})` } as CSSProperties;
   const last = t.i >= t.lines.length - 1;
@@ -52,6 +55,7 @@ export default function Talk({ t, onNext, onClose }: { t: TalkNow; onNext: () =>
     <div
       className={face ? "gt has-face" : "gt"}
       role="dialog"
+      data-layer="chat"
       aria-modal="false"
       aria-labelledby="gt-name"
       aria-describedby="gt-line"

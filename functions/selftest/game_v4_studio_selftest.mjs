@@ -37,6 +37,7 @@ import {
   load,
   makeDb,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
@@ -494,7 +495,7 @@ add("EV-1 入れると導入クエストの「列に入れる」、受け取る�
   delete done.enqueue;
   delete done.receiveEdit;
   s.intro = {done, seen: {}};
-  s.daily = {day: env.day.day4(T0), at: T0, tasks: [{id: "d-edit", type: "edit", target: null, need: 3, n: 0, done: null, op: null}]};
+  s.daily = {day: env.day.day4(T0), at: T0, tasks: [task4("edit", `o:${vk.split(":")[1]}`, {need: 3})]};
   const a = act(env, s, add1({[vk]: 2}));
   s = ok(a, "入れる");
   need((s.intro.seen?.enqueue ?? 0) >= 1 || s.intro.done.enqueue, "導入クエストの「列に入れる」を数えない");
@@ -1042,7 +1043,7 @@ const breaks = {
       "    if (!(s.hobbies && s.hobbies.gourmet))\n        return { why: \"locked\" };\n    settleEdit(s, lanes, now);\n    const e = editOf(s);\n    const total"),
     red: ["FT-2"]},
   "ev-none": {why: "受け取っても、行動を数えない",
-    patches: B("game/v4/parts/studio", "events: Array.from({ length: r.n }, () => \"receiveEdit\") };", "events: [] };"),
+    patches: B("game/v4/parts/studio", "did: r.items.flatMap((x) => Array.from({ length: x.n }, () => ({ ev: \"receiveEdit\", on: (0, did_1.sourceOf4)(x.key) }))) };", "did: [] };"),
     red: ["EV-1"]},
   "lk-claim": {why: "受け取るとき、画面が送ったコインを信じる",
     patches: {"game/v4/parts/studio": [

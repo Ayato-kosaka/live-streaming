@@ -16,6 +16,7 @@ import { IslandFooter } from "@/components/ui/PageShell";
 import { LINKS, STATS_FALLBACK } from "@/content/site";
 import { TIP_LEAD, TIP_PLACE } from "@/content/tip";
 import { HERO, HOME } from "@/content/voice";
+import { PLAY_LEAD, PLAY_NAME } from "@/content/play";
 import { GUIDE_LABEL, GUIDE_TOWN_LABEL, guidesOf } from "@/components/isle/spec";
 import { cityRow } from "@/content/cities";
 import NextUp from "@/components/live/NextUp";
@@ -281,6 +282,15 @@ export default function Home() {
                 <LiveNumber statKey="people" fallback={s.people} />
                 人が来てくれました
               </i>
+            </span>
+            <Icon name="right" size={16} className="hjoin-go" />
+          </Link>
+          {/* 表紙の「島を歩く」を押す前に、何の遊びかを読みたい人の道。前は、遊び方の面へ行く道が島の中のメニューにしか無かった */}
+          <Link prefetch={false} className="hjoin" href={hrefOf("/play")}>
+            <img className="hjoin-art" src="/sprites/hut-home.webp" alt="" loading="lazy" />
+            <span className="hjoin-body">
+              <b>{PLAY_NAME}</b>
+              <i>{PLAY_LEAD}</i>
             </span>
             <Icon name="right" size={16} className="hjoin-go" />
           </Link>

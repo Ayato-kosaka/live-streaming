@@ -14,6 +14,8 @@
 import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
+import type { Goal4 } from "../goal4";
+import { tryLine4 } from "../name4";
 import { Help4 } from "../Help4";
 import { InnerBack4 } from "../ui/inner4";
 import { WorldPanel4, Tabs4, useKeepScroll4 } from "../ui/panel";
@@ -21,9 +23,12 @@ import { ItemCell4, brName4 } from "../ui/ItemCell4";
 import { notify4 } from "../ui/layer4";
 import { Stars4 } from "../ui/state";
 import { bagStart, eatFull } from "../story/now";
-import { PLACES4 } from "../district";
-import { why4 } from "./reply4";
-import { itemLook4 } from "./table4";
+import { PLACES4, type PlaceId4 } from "../district";
+import { why4 } from "../why4";
+import { dishInBag4, itemLook4 } from "./table4";
+import { TERMS4, backTo4 } from "../terms4";
+import { GoBtn4, GuideTo4 } from "../ui/guide4";
+import { openOf4 } from "../places4";
 import "../ui/ui4.css";
 import "./screens4.css";
 
@@ -36,17 +41,25 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: "rare", label: "珍品" },
   { id: "tool", label: "道具" },
 ];
-/** 空のときの1行（次にすること） */
-/** 空の札から行ける所（行き先の表の id。「道を出す」で道を引く） */
-const TO: Partial<Record<Tab, string>> = { all: "gather", food: "gather", dish: "kitchen", media: "diner", rare: "busstop", tool: "store" };
-const TO_WORD = "道を出す";
-const EMPTY: Record<Tab, string> = {
-  all: "島で食材を拾ってみよう",
-  food: "島で食材を拾ってみよう",
-  dish: "宿の台所で料理を作ってみよう",
-  media: "料理通りのお店で食べてみよう",
-  rare: "旅に出ると、めずらしい物が見つかるよ",
-  tool: "売店をのぞいてみよう",
+/** 空の札の案内（次にすること〈いまできる対象の名前で言う〉と、行ける所） */
+const EMPTY: Record<Tab, { line: (view: View4) => string; to: PlaceId4 }> = {
+  all: { line: (v) => tryLine4(v, "pick", "島で、", "島を歩いてみよう"), to: "gather" },
+  food: { line: (v) => tryLine4(v, "pick", "島で、", "島を歩いてみよう"), to: "gather" },
+  dish: { line: (v) => tryLine4(v, "cook", "宿の台所で、", "宿の台所をのぞいてみよう"), to: "kitchen" },
+  media: { line: (v) => tryLine4(v, "dine", "料理通りで、", "料理通りをのぞいてみよう"), to: "diner" },
+  rare: { line: (v) => tryLine4(v, "trip", "めずらしい物をさがしに、", "乗り場をのぞいてみよう"), to: "busstop" },
+  tool: { line: () => "売店をのぞいてみよう", to: "store" },
+};
+/**
+ * 品の種類ごとの、使い所（持ち物の板ではできないこと）。種類を足すと、ここに書くまで型検査が通らない。
+ * 料理はこの板で食べられ、珍品は飾って眺める物（持てるものは「手に持つ」）なので、行く所は無い
+ */
+const USE: Record<BagTab4, { line: string; to: PlaceId4 } | null> = {
+  food: { line: `${PLACES4.kitchen.name}で料理に使えるよ`, to: "kitchen" },
+  dish: null,
+  media: { line: `${PLACES4.edit.name}で${TERMS4.short}にできるよ`, to: "edit" },
+  rare: null,
+  tool: { line: `${PLACES4.store.name}の「アプリの棚」で使えるよ`, to: "store" },
 };
 
 /** 配信の日付（`2025-10-03` → 2025年10月3日の配信） */
@@ -73,9 +86,12 @@ export default function Bag4({
   /** 手に持つ（着せ替えの画面を開く。開けないあいだは null でボタンを出さない） */
   onHold: ((hold: string) => void) | null;
   /** 品の使い所への道を出す（板を閉じて、足あとを引く） */
-  onRoute?: (place: string) => void;
-  /** 最初に開く札（島のスタミナから開いたときは料理の札。物語の手順の札があればそちらが先） */
-  tab?: "dish" | null;
+  onRoute: (to: Goal4) => void;
+  /**
+   * 最初に開く札（島のスタミナから開いたときは料理の札。`eat` は、いちばん上の料理を選んだ形〈スタミナが足りない店・塔から。
+   * ボタンが料理の名前を言っている〉）。物語の手順の札があればそちらが先
+   */
+  tab?: "dish" | "eat" | null;
 }) {
   /* 絵の引けない品は格子に出さない（VU-10） */
   const items = useMemo(
@@ -92,23 +108,21 @@ export default function Bag4({
       items.filter((x) => x.it.tab === "dish").map((x) => x.it.key),
     ),
   );
-  const [tab, setTab] = useState<Tab>(start.tab === "all" && tab0 ? tab0 : start.tab);
-  const [pick, setPick] = useState<string | null>(start.pick);
+  const [tab, setTab] = useState<Tab>(start.tab === "all" && tab0 ? "dish" : start.tab);
+  const [pick, setPick] = useState<string | null>(start.pick ?? (tab0 === "eat" ? (dishInBag4(view)?.key ?? null) : null));
   const shown = tab === "all" ? items : items.filter((x) => x.it.tab === tab);
   const sel = pick ? items.find((x) => x.it.key === pick) ?? null : null;
   const st = view.stamina;
   const { ref, keep } = useKeepScroll4(!!sel);
-  /* 使い所の1行と、そこへの道（食材・素材は持ち物の板では使えない。どこで使う物かが分からないまま溜まっていた） */
-  const use = (() => {
-    if (sel?.it.tab === "food" && view.hobbies.some((h) => h.id === "cook" && h.open)) return { to: "kitchen", line: `${PLACES4.kitchen.name}で料理に使えるよ` };
-    if (sel?.it.tab === "media" && view.levels?.some((r) => r.level <= view.resident.level && r.features.includes("edit"))) return { to: "edit", line: `${PLACES4.edit.name}で動画にできるよ` };
-    return null;
-  })();
+  /* 使い所の1行と、そこへの道（食材・素材・道具は持ち物の板では使えない。どこで使う物かが分からないまま溜まっていた）。まだ
+     始めていない施設へは送らない */
+  const at = sel ? USE[sel.it.tab] : null;
+  const use = at && openOf4(view, at.to).open !== false ? at : null;
 
   /* 食べる。断られたら知らせで1行返す（前は何も起きず、押せていないのか分からなかった） */
   const eat = async (key: string) => {
     const r = await send({ type: "dish.eat", key });
-    if (!r.ok) notify4({ text: why4(r.why, "dish.eat") });
+    if (!r.ok) notify4({ text: why4("dish.eat", r.why) });
   };
 
   const head = (
@@ -126,7 +140,7 @@ export default function Bag4({
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            持ち物にもどる
+            {backTo4("持ち物")}
           </button>
           <InnerBack4 onClose={() => setPick(null)} />
           <div className="bg5-big">
@@ -152,11 +166,7 @@ export default function Bag4({
             {/* 満タンで食べられないわけを、いつも1行出す（前は物語の「自分の分も食べる」のあいだだけで、ほかのときは押せないボタンだけが出ていた）。食べる操作は断る（V-D03-6）。島で揺する・掘ると、おなかがすいて食べられる（`now.ts` の `eatFull`） */}
             {sel.it.tab === "dish" && (st.v >= st.max || eatFull(view.story ?? null, st)) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
             {use ? <p className="bg5-from">{use.line}</p> : null}
-            {use && onRoute ? (
-              <button type="button" className="u4-btn" data-route={use.to} onClick={() => onRoute(use.to)}>
-                行き方
-              </button>
-            ) : null}
+            {use ? <GoBtn4 go={use} view={view} onRoute={onRoute} onHome={onClose} /> : null}
             {sel.it.hold && onHold ? (
               <button type="button" className={sel.it.tab === "dish" || use ? "u4-btn is-sub" : "u4-btn"} onClick={() => onHold(sel.it.hold!)}>
                 手に持つ
@@ -179,15 +189,7 @@ export default function Bag4({
               ))}
             </ul>
           ) : (
-            <div className="u5-empty">
-              <img src="/tip/satchel.webp" alt="" width={96} height={96} draggable={false} />
-              <p>{EMPTY[tab]}</p>
-              {TO[tab] && onRoute ? (
-                <button type="button" className="u4-btn" data-route={TO[tab]} onClick={() => onRoute(TO[tab]!)}>
-                  {TO_WORD}
-                </button>
-              ) : null}
-            </div>
+            <GuideTo4 g={{ why: "empty", line: EMPTY[tab].line(view), go: { to: EMPTY[tab].to } }} art={<img src="/tip/satchel.webp" alt="" width={96} height={96} draggable={false} />} view={view} onRoute={onRoute} onHome={onClose} />
           )}
         </div>
       )}

@@ -12,6 +12,9 @@
 import { API_BASE } from "@/lib/api";
 import { newOp } from "../api";
 import { syncClock4 } from "./clock4";
+import { makeLost4, seeks4, type Settled4 } from "./lost4";
+import type { PlaceId4 } from "./district";
+import type { Why4 as ServerWhy4 } from "../../../../functions/src/game/v4/why4";
 
 /** 趣味（Ver.4 の5つ） */
 export type Hobby4 = "travel" | "cook" | "gourmet" | "photo" | "pet";
@@ -34,11 +37,15 @@ export type View4 = {
     total: number;
     step: { ev: string; label: string; xp: number; stage: number; reachable: boolean; n: number; need: number } | null;
   };
+  /** 名指しできるもの（`daily.ts` の `asks4`。前の口は返さない） */
+  asks?: Asks4;
   daily: {
     day: string;
     reward: { coins: number; xp: number };
-    tasks: { id: string; type: string; target: string | null; need: number; n: number; done: boolean }[];
+    tasks: Task4[];
   };
+  /** 島の発展（`coop.ts` の `coopView4`。画面は `screens/hobby/tidy4.ts` でそろえてから読む） */
+  coop?: Coop4;
   /** 基本採集（`gather.ts` の `gatherView`。段3） */
   gather: Gather4;
   /** 旅歩き（`travel.ts` の `travelView`。段4） */
@@ -55,7 +62,62 @@ export type View4 = {
   levels?: LevelRow4[];
   /** 持ち物（全種類を1つの欄で。新しく手に入れた順。`bagview.ts` の `bagView4`。VU-31） */
   bag?: { items: BagItem4[] };
+  /**
+   * 施設が使えるか（`functions/src/game/v4/places4.ts`）。画面は自分で判定せず、`places4.ts` の `openOf4` で読む。
+   * 前の口は返さない（「まだ分からない」として扱い、錠も「使える」も出さない）
+   */
+  places?: Record<PlaceId4, PlaceOpen4>;
+  /**
+   * くらしの中身が次に替わる時刻（口の時計。`engine.ts` の `Part4.next` のいちばん早いもの。待っているものが無ければ null）。
+   * この時刻に読み直す。前の口は返さない
+   */
+  nextAt?: number | null;
 };
+
+/** デイリー依頼の種類（`daily.ts` の `DailyType`。数値の表 K-07 の鍵） */
+export type DailyType4 = "gather" | "trip" | "cook" | "dine" | "photo" | "edit" | "pet";
+/** 名指しの種類（売る・食べるは、物語の手順だけにある。`daily.ts` の `StepAsk4`） */
+export type AskType4 = DailyType4 | "sell" | "eat";
+
+/** 名指しの依頼1つ（`daily.ts` の `Ask4`・`StepAsk4`。対象の鍵 `on` は `name4.ts` が名前と絵にする） */
+export type Ask4 = { type: AskType4; on: string; verb?: "pick" | "shake" | "dig"; care?: string };
+
+/** いま名指しできるもの: 種類ごとの対象の鍵と、物語の手順の行動ごとの対象 */
+export type Asks4 = { can: Partial<Record<AskKind4, string[]>>; ev: Record<string, Ask4> };
+export type AskKind4 = "pick" | "shake" | "trip" | "cook" | "dine" | "photo" | "edit" | "pet";
+
+/** デイリーの依頼1件（前の口は `on` を返さない。`target` は前の画面のための種類の別） */
+export type Task4 = Partial<Ask4> & { id: string; type: DailyType4; target: string | null; need: number; n: number; done: boolean };
+
+/** 建設中の名所1軒（`coop.ts` の `CoopPlot4`。`likes` は、いちばん進む遊びの対象の鍵。`shot` は撮るとよく進む名所） */
+export type Plot4 = { id: string; name: string; have: number; need: number; likes: string[]; shot: string | null };
+
+/** 数えの種類（`shape.ts` の `Count4`） */
+export type Count4 = "cook" | "trip" | "dine" | "shot" | "gather" | "edit";
+
+/** 島の発展の1行（`coop.ts` の `CoopRow4`） */
+export type CoopRow4 = {
+  kind: "landmark" | "tripSlot" | "stove" | "editSlot";
+  hobby?: Hobby4;
+  now: number;
+  next: number | null;
+  max?: number;
+  ratio: number;
+  have?: number;
+  need?: number;
+  by: Count4[];
+  /** 名所の行の、いちばん進んだ1軒（`plots` を返さない前の口だけのために読む） */
+  plot?: { id: string; name: string } | null;
+};
+
+/** 島の発展の欄（`plots` は建設中の名所。前の口は返さない） */
+export type Coop4 = { rows: CoopRow4[]; plots?: Plot4[] };
+
+/** 操作1回で、建設中の名所がどれだけ進んだか（`coop.ts` の `questGains4`。`got.quest`。並びは板と同じ） */
+export type Quest4 = { id: string; add: number; hot: boolean };
+
+/** 施設1つの答え。使えないときは、始めれば使える趣味と、それが開く島民レベル */
+export type PlaceOpen4 = { open: true } | { open: false; hobby: Hobby4; level: number };
 
 /** レシピ屋の棚（`shelf.ts` の `ShelfView4`）。買うと中身の物語が始まる */
 export type Shelf4 = {
@@ -240,17 +302,26 @@ export type Progress4 = {
   chapter?: { id: string; xp: number; coins: number };
 };
 
-/** 断られた理由 */
-export type Why4 = "signin" | "closed" | "maintenance" | "quota" | "bad-request" | "down" | string;
+/**
+ * 断られた理由。綴りは口の表（`functions/src/game/v4/why4.ts`）が正で、写さずに型だけ読む。`sending` は画面だけの理由
+ * （前の操作をまだ送っているので、送らなかった）
+ */
+export type Why4 = ServerWhy4 | "sending";
+
+/** 操作の結果 */
+export type Got4 = { progress?: Progress4 } & Record<string, unknown>;
 
 export type Res4 =
-  | { ok: true; me: View4; got?: { progress?: Progress4 } & Record<string, unknown> }
+  | { ok: true; me: View4; got?: Got4; landed?: Record<string, Got4>; /** 返事が消えていた操作の、分かったこと（`me` のときだけ。`lost4.ts`） */ settled?: Settled4<Body4>[] }
   | { ok: false; why: Why4; me?: View4 };
 
 /** 送る中身（`op` は付けて送る） */
 export type Body4 = { type: string } & Record<string, unknown>;
 
 type Token = () => Promise<string | null>;
+
+/** 返事の消えた操作の控え（面を移っても残す。人ごとに分ける） */
+const LOST = makeLost4();
 
 const WAIT_MS = 12000;
 const RETRY_MS = [700, 2000];
@@ -315,14 +386,32 @@ export type Api4 = {
 /**
  * 本物の口。
  * @param token 合言葉（押すたびに取り直す）。取れなかったときは投げる（届かなかったのと同じにやり直す。null は合言葉なしで聞く）
+ * @param who いまログインしている人（返事の消えた操作の控えを、人ごとに分ける。`lost4.ts`）
  * @return 口
  */
-export function realApi4(token: Token): Api4 {
+export function realApi4(token: Token, who: () => string = () => ""): Api4 {
   return {
-    me: () => withRetry(() => call("/me", { method: "GET" }, token)),
-    act: (body) => {
-      const op = newOp();
-      return withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op }) }, token));
+    me: async () => {
+      const id = who();
+      const ops = LOST.ask(id);
+      const r = await withRetry(() => call(ops.length ? `/me?ops=${ops.join(",")}` : "/me", { method: "GET" }, token));
+      if (!r.ok || !ops.length) return r;
+      return { ...r, settled: LOST.heard(id, ops, r.landed, Date.now()) as Settled4<Body4>[] };
+    },
+    act: async (body) => {
+      const id = who();
+      const op = LOST.op(id, body, newOp, Date.now());
+      /* `named`: 依頼を対象の名前で見せている画面の印。無い操作（前の画面）は、口がデイリーを種類だけで数える（`engine.ts` の `NAMED_MARK4`） */
+      const send = () => withRetry(() => call("/act", { method: "POST", body: JSON.stringify({ ...body, op, named: 1 }) }, token));
+      let r = await send();
+      /* 押した人は、まだこの画面で待っている。つながっていれば、済んだかを聞いて中身をいつもの画面へ返し、届いていなければ
+         同じ番号で1回だけ送り直す（`lost4.ts` の `seeks4`） */
+      if (!r.ok && r.why === "down" && seeks4(body.type)) {
+        const m = await call(`/me?ops=${op}`, { method: "GET" }, token).then((x) => x.body, () => null);
+        if (m?.ok) r = m.landed?.[op] ? { ok: true, me: m.me, got: m.landed[op] } : await send();
+      }
+      LOST.sent(id, body, op, !r.ok && r.why === "down", Date.now());
+      return r;
     },
   };
 }

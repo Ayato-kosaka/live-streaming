@@ -36,8 +36,10 @@ import {landmark4} from "./catalog";
 import {CHAPTER4, awayOf4, pastIslands4} from "./chapter";
 import {stoveTierOf, stovesOpen} from "./cook";
 import {
+  ROLL_MS4,
   addShard4,
   bookChanged4,
+  bookData4,
   bookOf4,
   coopView4,
   step4,
@@ -207,8 +209,6 @@ export async function readWorld(
 
 /** 数え札の数（いまの島と同じ10枚。同じ1枚に集まると書き込みが詰まる） */
 export const SHARDS4 = 10;
-/** 数え札のまとめの間（いまの G-93） */
-export const ROLL_MS4 = 60_000;
 
 /**
  * 行き先の島の書類の道。切り替えの前の試しは試しの入れ物の下（VM-38）。
@@ -290,9 +290,8 @@ export async function islandNow4(
     }
     const next = step4(prev, sumShards4(docs, now), now, island);
     if (!bookChanged4(bookOf4(raw), next)) return next;
-    tx.set(ref, {...(raw ?? {}), island, counts: next.counts,
-      cooks: next.cooks, open: next.open, base: next.base,
-      people: next.people, first: next.first, rolledAt: now, v: 4});
+    tx.set(ref, {...(raw ?? {}), island, ...bookData4(next), rolledAt: now,
+      v: 4});
     return next;
   });
   const m = rollCache.get(db) ?? new Map();
@@ -350,6 +349,8 @@ export type Served4 =
       why?: string;
       got?: Json;
       me: Json;
+      /** 聞かれた操作の番号のうち、もう済んでいるもの → 前の結果（`Job4.asked` を渡したときだけ） */
+      landed?: Record<string, Json>;
       /** 書いたか */
       wrote: boolean;
       /** 書類に残った、Ver.4 の一覧で読めない鍵の数（VM-5。口は誤りの記録に出す） */
@@ -369,6 +370,8 @@ export type Job4 = {
   route: "trial" | "live";
   /** 操作（`me` のときは null） */
   act: {act: Act4; def: AnyOp4} | null;
+  /** 前の画面からの操作か（`Ctx4.byKind`） */
+  byKind?: boolean;
   /**
    * 訪ねている前の章の島（`placeJob4` が書類の `away` から決める。いまの章の島なら null。
    * 無ければ null と同じ）。取引の中で書類の `away` と突き合わせる
@@ -380,6 +383,11 @@ export type Job4 = {
    * 渡すのは切り替えの PR から（移行の文書 表8-7）。Ver.4 の側はキャラクターの入れ物の名前を持たない
    */
   card?: string | null;
+  /**
+   * 届いたかを聞く操作の番号（`me` のときだけ。V-X08-2）。返事が電波で消えた操作を、画面が二重に送らずに
+   * 確かめるため。書類の `ops`（直近の控え）に在れば済んでいる
+   */
+  asked?: readonly string[];
 };
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
@@ -493,21 +501,23 @@ async function readSide(
 }
 
 /**
- * 書いた入れ物の控えを捨てる（自分の取引で書いた出品を、次の答えの売り台に出す）。
+ * 入れ物の控えを捨てる。書いたときは、自分の取引で書いた出品を次の答えの売り台に出すため。断ったときは、画面が
+ * 押した品がもう無い（ほかの人が先に買った）ので、断りといっしょに返す売り台からもその品を下げるため
+ * （控えのままだと「売り切れました」と言いながら、同じ品がまだ並ぶ）。
  * @param {Db} db 置き場
  * @param {"trial" | "live"} route 関所の答え
- * @param {Put4[]} puts 書いたもの
+ * @param {{col: SideCol4}[]} cols 書いたもの・断った操作の問い
  * @param {string} uid 本人（ジュエルの台帳の道）
  */
 function dropCache(
   db: Db,
   route: "trial" | "live",
-  puts: readonly Put4[],
+  cols: readonly {col: SideCol4}[],
   uid: string,
 ): void {
   const m = lookCache.get(db);
   if (!m) return;
-  for (const p of puts) {
+  for (const p of cols) {
     const path = JSON.stringify(sidePath(route, p.col, uid));
     for (const k of [...m.keys()]) if (k.startsWith(`[${path},`)) m.delete(k);
   }
@@ -583,10 +593,27 @@ export async function serve4(db: Db, j0: Job4, reg: Reg4): Promise<Served4> {
     ...(r.why ? {why: r.why} : {}),
     ...(r.got ? {got: r.got} : {}),
     me: view4(r.s, c, reg),
+    ...(job.asked ? {landed: landedOf4(r.s, job.asked)} : {}),
     wrote: r.wrote,
     unknown: unknownOfPlayer4(r.s as unknown as Json).length,
     ...(cardFailed !== null ? {cardFailed} : {}),
   };
+}
+
+/**
+ * 聞かれた操作のうち、もう済んでいるものと、その結果。
+ * @param {Life4} s 書類
+ * @param {string[]} asked 聞かれた番号
+ * @return {Record<string, Json>} 番号 → 結果（結果の無い操作は空）
+ */
+function landedOf4(s: Life4, asked: readonly string[]): Record<string, Json> {
+  const out: Record<string, Json> = {};
+  for (const o of s.ops ?? []) {
+    if (isObj(o) && typeof o.op === "string" && asked.includes(o.op)) {
+      out[o.op] = isObj(o.got) ? o.got as Json : {};
+    }
+  }
+  return out;
 }
 
 /* ============================================ 配信のアラートの札（段13） */
@@ -677,7 +704,7 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
     if (awayOf4(raw?.away) !== (job.visit ?? null)) return {route: "moved"};
     const c0: Ctx4 = {uid: job.uid, now: job.now, world: job.world,
       seed: job.seed, op: job.act?.act.op ?? "", place: route,
-      ads: adsOn4(route), card: !!job.card};
+      ads: adsOn4(route), card: !!job.card, byKind: job.byKind === true};
     const reads = job.act?.def.reads?.(job.act.act.body, c0) ?? [];
     const c: Ctx4 = reads.length ?
       {...c0, side: await readSide(db, tx, route, reads, job.now, job.uid)} :
@@ -706,8 +733,10 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
       puts: out.puts,
     };
   });
-  if (isRead1(out) && out.puts.length) {
-    dropCache(db, out.route, out.puts, job.uid);
+  if (isRead1(out)) {
+    const asked = out.ok ? [] :
+      job.act?.def.reads?.(job.act.act.body, out.c) ?? [];
+    dropCache(db, out.route, [...out.puts, ...asked], job.uid);
   }
   return out;
 }

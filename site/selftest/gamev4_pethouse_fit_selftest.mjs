@@ -31,6 +31,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PLACE = join(SITE, "components", "game", "v4", "screens", "place");
@@ -48,6 +49,7 @@ const SIZES = [
   [375, 667],
   [360, 640],
   [320, 568],
+  [844, 390],
 ];
 /** 押せる大きさの下限（`docs/island-design.md` 3-2） */
 const MIN = 48;
@@ -182,7 +184,7 @@ function run(swap, shot) {
   const frames = [];
   for (const [look, html] of Object.entries(pages))
     for (const [w, h] of SIZES) {
-      const doc = `<!doctype html><meta charset=utf-8><base href="${pathToFileURL(join(SITE, "public"))}/"><style>*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 sans-serif}${css}</style>${html.replaceAll('src="/', 'src="')}`;
+      const doc = `<!doctype html><meta charset=utf-8><base href="${pathToFileURL(join(SITE, "public"))}/"><style>${faces4(html)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}${css}</style>${html.replaceAll('src="/', 'src="')}`;
       frames.push({ look, w, h, doc });
     }
   const work = mkdtempSync(join(tmpdir(), "pethouse-"));
@@ -191,7 +193,7 @@ function run(swap, shot) {
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;background:#888;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}iframe{border:0;flex:none}pre{display:none}</style>` +
       frames.map((f) => `<iframe width=${f.w} height=${f.h} srcdoc="${f.doc.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`).join("") +
-      `<pre id=out></pre><script>const m=${measure};onload=()=>{out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,${MIN})))}</script>`,
+      `<pre id=out></pre><script>${READY4};const m=${measure};onload=async()=>{await ready4([...document.querySelectorAll("iframe")].map(f=>f.contentDocument));out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,${MIN})))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=1960,1760", "--virtual-time-budget=4000"];
   try {

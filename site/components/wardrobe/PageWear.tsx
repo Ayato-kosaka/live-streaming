@@ -23,8 +23,10 @@ import { useSelfChar, useSelfRead } from "./useSelfChar";
  * @param on 読みに行ってよいか
  */
 function useWearGame(on: boolean) {
-  const { token } = useAuth();
-  const api = useMemo(() => realApi4(token), [token]);
+  const { token, user } = useAuth();
+  const uid = useRef("");
+  uid.current = user?.uid ?? "";
+  const api = useMemo(() => realApi4(token, () => uid.current), [token]);
   const [view, setView] = useState<View4 | null>(null);
   const [game, setGame] = useState<WearGame>(on ? "wait" : "off");
   const alive = useRef(true);

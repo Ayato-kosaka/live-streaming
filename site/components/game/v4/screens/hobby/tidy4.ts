@@ -6,13 +6,15 @@
  * 描く部品の1つ1つで欄を疑うと、足した所が必ず漏れる。**入口の1か所で**、描けないものを落とし、欠けた欄を埋める。
  *
  * - 知らない種類の「増えるもの」は落とさない（`gainLook4` が「？？？」で描く。数が合わなくなるため）
+ * - 建設中の名所の並びが無い（前の口）ときは、名所の行の1軒を並びにする
  * - 知らない島クエストの行は落とす（絵も言葉も持っていない）
  * - 数は数でなければ 0、並びは並びでなければ空
  *
  * React も `@/` も読まない（見張り `site/selftest/hobby_tidy_selftest.mjs` がこの1枚を読む）。
  */
 
-import type { BookItem4, BookView4, CoopRow4, HobbyGain4, HobbyRow4, HobbyView4, PetOne4, PetView4 } from "./hobby4";
+import type { Asks4, Coop4, CoopRow4, Plot4 } from "../../api4";
+import type { BookItem4, BookView4, HobbyGain4, HobbyRow4, HobbyView4, PetOne4, PetView4 } from "./hobby4";
 
 type Any = Record<string, unknown>;
 const isObj = (x: unknown): x is Any => !!x && typeof x === "object" && !Array.isArray(x);
@@ -70,7 +72,39 @@ function book(b: unknown): BookView4 | undefined {
 
 function coopRow(r: Any): CoopRow4 {
   const plot = isObj(r.plot) && str(r.plot.id) && str(r.plot.name) ? (r.plot as unknown as NonNullable<CoopRow4["plot"]>) : null;
-  return { ...(r as unknown as CoopRow4), now: num(r.now), next: maybe(r.next) ?? null, max: maybe(r.max), have: maybe(r.have), need: maybe(r.need), by: strs(r.by), plot };
+  return { ...(r as unknown as CoopRow4), now: num(r.now), next: maybe(r.next) ?? null, max: maybe(r.max), have: maybe(r.have), need: maybe(r.need), by: strs(r.by) as CoopRow4["by"], plot };
+}
+
+function plotOf(p: Any): Plot4 | null {
+  const need = num(p.need);
+  return str(p.id) && str(p.name) && need > 0 ? { id: str(p.id)!, name: str(p.name)!, have: num(p.have), need, likes: strs(p.likes), shot: str(p.shot) ?? null } : null;
+}
+
+/**
+ * 建設中の名所の並び（知らない形・欠けた行は落とす）。趣味の画面のほか、島民レベルの画面と島の帯も、口の並びをこれに通して読む
+ * @param x 口の `coop.plots`
+ * @return 描ける行だけ
+ */
+export const tidyPlots4 = (x: unknown): Plot4[] => objs(x).map(plotOf).filter((p): p is Plot4 => !!p);
+
+/** 島の発展。`plots` を返さない前の口では、名所の行の1軒だけを板に出す（消す条件は `say4.ts` の `BARE4` と同じ） */
+function coop(c: unknown, known: readonly string[]): Coop4 | undefined {
+  if (!isObj(c)) return undefined;
+  const rows = objs(c.rows).filter((r) => known.includes(String(r.kind))).map(coopRow);
+  const one = rows.find((r) => r.kind === "landmark" && r.plot && r.need);
+  const plots = Array.isArray(c.plots)
+    ? tidyPlots4(c.plots)
+    : one
+      ? [{ id: one.plot!.id, name: one.plot!.name, have: one.have ?? 0, need: one.need!, likes: [], shot: null }]
+      : [];
+  return { rows, plots };
+}
+
+/** いま名指しできるもの（前の口は返さない） */
+function asks(a: unknown): Asks4 | undefined {
+  if (!isObj(a)) return undefined;
+  const can = isObj(a.can) ? Object.fromEntries(Object.entries(a.can).map(([k, v]) => [k, strs(v)])) : {};
+  return { can, ev: (isObj(a.ev) ? a.ev : {}) as Asks4["ev"] };
 }
 
 const gauge = (g: unknown) => (isObj(g) ? { ...g, v: num(g.v), max: num(g.max) } : { v: 0, max: 0 });
@@ -113,7 +147,8 @@ export function tidyHobby4(view: unknown, known: readonly string[]): HobbyView4 
       .map(tidyRow4)
       .filter((r): r is HobbyRow4 => !!r),
     book: book(v.book),
-    coop: isObj(v.coop) ? { rows: objs(v.coop.rows).filter((r) => known.includes(String(r.kind))).map(coopRow) } : undefined,
+    coop: coop(v.coop, known),
+    asks: asks(v.asks),
     pet: pet(v.pet),
   };
 }

@@ -113,6 +113,9 @@ BigQuery の `youtube_chat.videos`（配信のタイトルと日付）から決�
 `ISLAND_ART` に手で形を書いていない章は、`artOf()` が回った国の region から
 かたち・草木・色を引く（`site/components/chain/shapes.ts`）。
 
+**模型の季節は、降りた先の島とそろえる。** いま歩ける島が雪の島なら、模型も雪の地面と雪をのせた木にする（`shapes.ts` の
+`winter`・`site/app/css/chain.css` の `[data-ch="balkans"]`。運営 2026-12-23。模型だけ緑の夏の島で、降りると雪だった）。
+
 ### いまいる島は、日付で決まる
 
 `chapterNow(new Date())`（`content/chapters.ts`）。**`to` の空欄では決めない。**

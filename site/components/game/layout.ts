@@ -122,10 +122,12 @@ export const NEAR_SMALL_K = (HOUSE_W * GOLDEN) / (FIGURE_W * ACROSS);
  * ここを import せず、`farIn()` が `FarIn.k` に詰めて渡す（`FAR_BOOT` に入る関数は外の名前を読めないため）。
  */
 /**
- * 寄りで、広い枠の縦に見せる世界（ワールド単位。G-131）。主人公が画面の縦の約 0.30。家1軒（300）は縦に収まりきらない近さ。
- * 190 から 200 へ（`ACROSS` と同じく倍率 0.95 倍。決定の記録 0073）
+ * 寄りで、広い枠の縦に見せる世界（ワールド単位。G-131）。主人公が画面の縦の約 0.19、家1軒（300）が縦に収まる。
+ * 前は 200 で、主人公が縦の 0.30 を占め、家の戸口に立つと屋根も名前の札も画面の外、行き先はいつも見えなかった（2026-12-23）
  */
-export const SPAN_H_NEAR = 200;
+export const SPAN_H_NEAR = 320;
+/** 寄りで、広い枠の倍率の下限（px/単位）。横に寝かせたスマホ（縦 390 前後）で、人が小さくなりすぎない */
+export const NEAR_MIN_S = 1.6;
 /** 会話中の足元の割合。板が下3割を覆うので、2人を上の6割に置く（interaction.md 4.7） */
 export const FOOT_TALK = 0.5;
 /** 引きの倍率の下限（px/単位。G-131）。建物2倍で、0.20 でも家は約 60px */
@@ -238,7 +240,7 @@ export const CELL = 16;
 /** 寄りの倍率（px/単位）。スマホは横幅で、広い枠は縦も見る（interaction.md 1.5） */
 export function sNear(W: number, H: number): number {
   const byW = W / (FIGURE_W * ACROSS);
-  return W < PHONE_MAX ? byW : Math.min(byW, H / SPAN_H_NEAR);
+  return W < PHONE_MAX ? byW : Math.min(byW, Math.max(NEAR_MIN_S, H / SPAN_H_NEAR));
 }
 
 /** 畑の柵の当たりの厚み（単位。辺の線から内と外へ、この半分ずつ）。G-150 */
@@ -430,6 +432,32 @@ export function makeGeo(def: IslandDef) {
     }
     return best;
   }
+  /** 川のいちばん広い所の幅の半分 */
+  const riverHalf = riverPath.length ? Math.max(...riverPath.map((p) => p.w)) / 2 : 0;
+  /**
+   * 川の中心線から「その所の川幅の半分 + `pad`」より近いか（`riverDist` で測って比べるのと同じ答え）。
+   * 線分を囲む箱が「いちばん広い川幅の半分 + `pad`」より遠い線分は、測らずに飛ばす——最寄りがそこなら、
+   * どの線分からも川幅の半分より遠く、答えは必ず「外」になる
+   */
+  function withinRiver(x: number, y: number, pad: number): boolean {
+    const reach = riverHalf + pad;
+    let d = Infinity;
+    let half = 0;
+    for (let i = 0; i < riverPath.length - 1; i++) {
+      const a = riverPath[i];
+      const b = riverPath[i + 1];
+      if ((a.x < b.x ? a.x : b.x) - x > reach || x - (a.x > b.x ? a.x : b.x) > reach || (a.y < b.y ? a.y : b.y) - y > reach || y - (a.y > b.y ? a.y : b.y) > reach) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+      const e = Math.hypot(x - (a.x + dx * t), y - (a.y + dy * t));
+      if (e < d) {
+        d = e;
+        half = (a.w + (b.w - a.w) * t) / 2;
+      }
+    }
+    return d < half + pad;
+  }
   /** 遠い点は距離を測らずに「川の外」と答える（`riverBox` の外） */
   const nearRiver = (x: number, y: number) =>
     !!riverBox && x >= riverBox[0] && y >= riverBox[1] && x <= riverBox[2] && y <= riverBox[3];
@@ -438,16 +466,12 @@ export function makeGeo(def: IslandDef) {
   /** 水の中か（滝つぼも水。橋の下も水——歩けるかは `walkable` が橋と合わせて見る） */
   function inRiver(x: number, y: number): boolean {
     if (inPool(x, y)) return true;
-    if (!nearRiver(x, y)) return false;
-    const r = riverDist(x, y);
-    return r.d < r.w / 2;
+    return nearRiver(x, y) && withinRiver(x, y, 0);
   }
   /** 岸の雪の土手を含めて川か（木と飾りを避ける） */
   function inBank(x: number, y: number): boolean {
     if (inPool(x, y, bank)) return true;
-    if (!nearRiver(x, y)) return false;
-    const r = riverDist(x, y);
-    return r.d < r.w / 2 + bank;
+    return nearRiver(x, y) && withinRiver(x, y, bank);
   }
   /** @deprecated 東西の正弦の川の中心線（0053 の前）。折れ線の川には無いので、いつも島の外を返す。使う所が無くなったら消す */
   const riverY = (_x: number) => -1e9;
@@ -552,8 +576,14 @@ export function makeGeo(def: IslandDef) {
     /* 畑は柵の4辺だけが当たり。柵の中（畝の上も）は歩ける・門の幅は空ける（G-150。0066 段2 の「柵の中は歩けない」を改めた） */
     ...(def.farm ? farmFence(def.farm).map((r) => ({ id: "farm", r })) : []),
   ];
-  const inFoot = (x: number, y: number) =>
-    feet.some((f) => x > f.r[0] && x < f.r[2] && y > f.r[1] && y < f.r[3] && !(f.plot && open[f.plot]));
+  /* 歩けるかは1コマに何度も聞かれ、足元は100近くある。1つごとに関数を呼ばない */
+  const inFoot = (x: number, y: number) => {
+    for (const f of feet) {
+      const r = f.r;
+      if (x > r[0] && x < r[2] && y > r[1] && y < r[3] && !(f.plot && open[f.plot])) return true;
+    }
+    return false;
+  };
   const pond = def.pond;
   const inPond = (x: number, y: number) => !!pond && ((x - pond.x) / pond.rx) ** 2 + ((y - pond.y) / pond.ry) ** 2 < 1;
   const spring = def.hotSpring;

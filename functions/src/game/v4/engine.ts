@@ -12,7 +12,7 @@
  *    （VM-11）、各部品の `settle`（時間の限りのある段の締め切りなど。VM-10）を呼ぶ
  * 2. **二重**: 同じ操作の番号が控えにあれば、前の結果を返して何もしない（G-92）
  * 3. **部品の `run`**: 写しに各部品の `beforeOp`（受ける操作の名前を見て、その前に片付けるもの。
- *    休むのをやめるなど）を当ててから、写しを書き換えて、結果（`got`）と行動（`events`）を返す。断ったら
+ *    休むのをやめるなど）を当ててから、写しを書き換えて、結果（`got`）と行動（`did`）を返す。断ったら
  *    写しを捨てる（頭で変わった分だけを書く）。続けて**スタミナの見張り**（`stamina.ts` の
  *    `staminaGuard`。段3）: 部品が `stamina` に書いていない動き（書いていない操作が減らす・
  *    K-12 と違う量を減らす・`eat` でない操作が戻す）は断って写しを捨てる（V-D03-2・V-D03-3・V-D03-8）
@@ -38,12 +38,17 @@ import {WEAR_DEFAULT} from "../rules.gen";
 import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
-import {staminaMax} from "./cooldown";
-import {tallyOf4, type Tally4} from "./coop";
-import {dailyHit, ensureDaily} from "./daily";
+import {soonest4, staminaMax} from "./cooldown";
+import {repair4, settlePlays4} from "./repair4";
+import {questGains4, tallyOf4, type Tally4} from "./coop";
+import {askOf4, asks4, dailyHit, ensureDaily, swapDaily4}
+  from "./daily";
 import {day4} from "./day";
+import {deedOf4, deedsOf4, type Did4} from "./did";
+import type {Got4} from "./got4";
 import {hobbyLadder4, hobbyXp4} from "./hobbyview";
 import {K} from "./k.gen";
+import {placesView4} from "./places4";
 import {
   pinStamina,
   staminaGuard,
@@ -78,6 +83,7 @@ import {
   type Hobby4,
   type Life4,
 } from "./shape";
+import {type Op4, type Why4, type WhyOf4} from "./why4";
 
 /** 本文・結果の形 */
 export type Json = Record<string, unknown>;
@@ -111,7 +117,18 @@ export type Ctx4 = {
    * 書類の道や名前は返さない（物語の初めて起きたときの1行。VS-26・#1810）。無ければ持たない
    */
   card?: boolean;
+  /**
+   * 前の画面からの操作か（口が本文の印 `NAMED_MARK4` の有無から決める）。前の画面は依頼を「料理を作る」と
+   * しか見せないので、デイリーを種類だけで数える（V-F01-6）
+   */
+  byKind?: boolean;
 };
+
+/**
+ * いまの画面が操作に付ける印（本文の `named: 1`。`api4.ts`）。名指しの依頼を見せる画面だと
+ * 口に伝える。前の画面からの操作（印の無い操作）が7日続けて0件になったら、`byKind` と外す
+ */
+export const NAMED_MARK4 = "named";
 
 /* ============================================ 人ごとの書類のほかの書類（段12） */
 
@@ -142,10 +159,12 @@ export type Row4 = {id: string; data: Json};
 /** 書く1件（中身の全部を書く。同じ取引で読んだものに重ねて作る） */
 export type Put4 = {col: SideCol4; id: string; data: Json};
 
-/** 部品の `run` が返す結果 */
-export type Done4 =
+/** 部品の `run` が返す結果（断りの理由は、その操作が `OPS4` に書いたものだけ） */
+export type Done4<O extends Op4 = Op4> =
   | {
-      ok: true; got?: Json; events?: string[]; puts?: Put4[];
+      ok: true; got?: Got4; puts?: Put4[];
+      /** 起きたことと対象（`did.ts`）。導入クエスト・物語・デイリー・島の数えは、ここだけを読む */
+      did?: Did4[];
       /** 終えた記録を書いた章（物語の部品だけ。報酬は `credit` が付ける。VS-27） */
       sealed?: string[];
     }
@@ -153,12 +172,18 @@ export type Done4 =
    * 断っても書くもの（`puts`）は、人の書類を変えない片付けだけ（期限の過ぎた出品を売り台から
    * 下げる。G-44）。書いた回は、口が同じ操作を1度だけやり直す（`serve.ts`）
    */
-  | {ok: false; why: string; puts?: Put4[]};
+  | {ok: false; why: WhyOf4<O>; puts?: Put4[]};
 
-/** 操作の部品の1つ（`B` は形を見たあとの本文） */
-export type OpDef4<B> = {
-  /** 操作の名前（`type`） */
-  type: string;
+/**
+ * 操作の部品の1つ（`B` は形を見たあとの本文）。操作の名前ごとの形を並べたもので、`type` に書いた名前の
+ * `OPS4` に無い理由を `run` が返すと、ここの型検査で落ちる
+ */
+export type OpDef4<B> = {[O in Op4]: OpShape4<B, O>}[Op4];
+
+/** 操作の部品1つの形 */
+type OpShape4<B, O extends Op4> = {
+  /** 操作の名前（`type`。`why4.ts` の `OPS4` に、返しうる理由といっしょに書く） */
+  type: O;
   /** 本文の形だけを見る。違えば null（**何も書かず、1日の枠も使わない**。G-95） */
   parse(body: Json): B | null;
   /** 切り替えの前の試しの書類でだけ受ける */
@@ -181,12 +206,12 @@ export type OpDef4<B> = {
    */
   reads?(body: B, c: Ctx4): Read4[];
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
-  run(s: Life4, body: B, c: Ctx4): Done4;
+  run(s: Life4, body: B, c: Ctx4): Done4<O>;
 };
 
 /** 並びに入れる形（本文の型を消したもの） */
 export type AnyOp4 = {
-  type: string;
+  type: Op4;
   parse(body: Json): unknown;
   trialOnly?: boolean;
   hobby?: Hobby4;
@@ -204,6 +229,9 @@ export type AnyOp4 = {
 export function defineOp<B>(d: OpDef4<B>): AnyOp4 {
   return d as unknown as AnyOp4;
 }
+
+/** 時間がたっただけでは、画面に返す欄が変わらない部品（`Part4.next` に書く） */
+export const NEVER4 = "never";
 
 /** 段ごとの部品（操作の束と、取引の頭の片付けと、画面に足す欄） */
 export type Part4 = {
@@ -223,6 +251,16 @@ export type Part4 = {
   beforeOp?: (s: Life4, type: string, now: number) => void;
   /** 画面に返す形に足す欄（鍵は部品の名前） */
   view?: (s: Life4, c: Ctx4) => unknown;
+  /**
+   * この部品が画面に返す欄のうち、**次に中身が替わる時刻**（いま待っているものが無ければ null。時間では
+   * 替わらない部品は `NEVER4`）。画面はこの時刻にくらしを読み直す（`view4` の `nextAt`）。
+   *
+   * **省けない。** 前は画面が、スタミナ・採集・日の切れ目だけを自分で数えていて、ペットの元気・市場の期限・
+   * 編集の仕上がりは、開いたままだと古い値で止まった（2026-12-23 の総点検）。時間で替わる欄を足した人が、
+   * ここで気づけるように型で求める。
+   * 画面が手元の時計だけで描けるもの（鍋の合図・残り時間の字・短縮に要るジュエルの数）は数えない
+   */
+  next: ((s: Life4, c: Ctx4) => number | null) | typeof NEVER4;
   /**
    * 画面に返す形のために、取引のあとで読む書類（取引の外。段12。市場の売り台と自分の出品）。
    * 読んだものは `view` の `c.side` に入る
@@ -283,12 +321,52 @@ export function parseAct4(
 /* ======================================================= 書類を作る */
 
 /**
- * 深い写し（書類は JSON の値だけを持つ）。
+ * 深い写し（書類は JSON の値だけを持つ。答えは `JSON.parse(JSON.stringify(v))` と同じ: 値の無い欄は落ち、
+ * 配列の中の値の無い所と数でない数は null になる）。
+ *
+ * 操作1回で書類を2度写す。字にして読み直すと、操作1つの計算の半分がここだった（2026-12-23 に測った）ので、
+ * 素の入れ物と配列はそのまま写し、ほかの種類（時刻など）だけを字に通す。
  * @param {T} v 値
  * @return {T} 写し
  */
 function clone<T>(v: T): T {
-  return JSON.parse(JSON.stringify(v)) as T;
+  return copy(v) as T;
+}
+
+/**
+ * `clone` の中身。
+ * @param {unknown} v 値
+ * @return {unknown} 写し（JSON に無い値なら undefined）
+ */
+function copy(v: unknown): unknown {
+  if (v === null || typeof v === "string" || typeof v === "boolean") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v + 0 : null;
+  if (typeof v !== "object") return viaText(v);
+  if (Array.isArray(v)) {
+    const out: unknown[] = [];
+    for (let i = 0; i < v.length; i++) out.push(copy(v[i]) ?? null);
+    return out;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if ((proto !== Object.prototype && proto !== null) ||
+    typeof (v as Json).toJSON === "function" ||
+    Object.prototype.hasOwnProperty.call(v, "__proto__")) return viaText(v);
+  const out: Json = {};
+  for (const k of Object.keys(v)) {
+    const x = copy((v as Json)[k]);
+    if (x !== undefined) out[k] = x;
+  }
+  return out;
+}
+
+/**
+ * 字に通した写し（素の入れ物でないもの。JSON に無い値は undefined のまま返す）。
+ * @param {unknown} v 値
+ * @return {unknown} 写し
+ */
+function viaText(v: unknown): unknown {
+  const t = JSON.stringify(v);
+  return t === undefined ? undefined : JSON.parse(t);
 }
 
 /**
@@ -382,11 +460,11 @@ function sameKind(v: unknown, d: unknown): boolean {
  * コイン・島民経験値・持つ位置が欠けた人には、画面に返す形からその欄ごと消えると分かった）
  * 値の入っている欄は触らない。欠けた欄・種類の違う欄だけを素の値（空・0・決まった位置）にする。
  * はじめの配りもの（コイン K-66・最初のレシピ）は配らない（作り直しで2度配らない）。
- * 今日のデイリーが壊れていれば捨てる（取引の頭の `ensureDaily` が作り直す）。
+ * 入れ物の中の1件ずつは `repair4.ts` が検める。
  * @param {Life4} s 書類の写し（書き換える）
  * @param {string} uid 本人
  * @param {number} now いま
- * @return {number} そろえた欄の数
+ * @return {number} そろえた欄と、直した1件の数
  */
 export function fill4(s: Life4, uid: string, now: number): number {
   const t = s as unknown as Json;
@@ -406,12 +484,7 @@ export function fill4(s: Life4, uid: string, now: number): number {
       n++;
     }
   }
-  if (t.daily !== undefined &&
-    !(isObj(t.daily) && Array.isArray(t.daily.tasks))) {
-    delete t.daily;
-    n++;
-  }
-  return n;
+  return n + repair4(s, now);
 }
 
 /* ======================================================= 行動の数え */
@@ -467,14 +540,14 @@ function settleProgress(s: Life4, c: Ctx4, p: Progress4): void {
  * 島民経験値の入口は、メインストーリー（導入クエストと、第8話から先の話を終えた報酬 K-82）とデイリー（V-A04-2）。
  * 話を終えた報酬は、この操作で章の記録を書いた章（`sealed`）に付ける。記録は1度しか書かれないので、2度は付かない。
  * @param {Life4} s 書類（書き換える）
- * @param {string[]} events 行動
+ * @param {Did4[]} did 行動
  * @param {Ctx4} c 文脈
  * @param {string[]} sealed この操作で終えた記録を書いた章
  * @return {Progress4} 進んだもの
  */
 export function credit(
   s: Life4,
-  events: readonly string[],
+  did: readonly Did4[],
   c: Ctx4,
   sealed: readonly string[] = [],
 ): Progress4 {
@@ -491,10 +564,11 @@ export function credit(
     p.levels.push(...g.levels);
     p.coins += g.coins;
   }
-  for (const ev of events) {
-    noteEvent(s, ev);
-    noteStory(s, ev, c.now);
-    const t = dailyHit(s, ev, c.op, c.now);
+  for (const d of did) {
+    noteEvent(s, d.ev);
+    noteStory(s, d.ev, c.now);
+    const deed = deedOf4(d);
+    const t = deed ? dailyHit(s, deed, c.op, c.now, c.byKind) : null;
     if (!t) continue;
     p.daily.push(t.id);
     const r = K["K-06"];
@@ -522,7 +596,7 @@ export type Out4 =
       /** 書くか（変わったときだけ） */
       write: boolean;
       ok: boolean;
-      why?: string;
+      why?: Why4;
       got?: Json;
       /** 同じ番号の2度目だった */
       again?: boolean;
@@ -551,6 +625,7 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   } else {
     s = clone(raw) as unknown as Life4;
     fill4(s, c.uid, c.now);
+    settlePlays4(s, c.world.island, c.now);
   }
   const p = noProgress();
   const lv0 = residentLevel(s.residentXp);
@@ -562,13 +637,88 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
 }
 
 /**
+ * 依頼の表（K-07）に在る種類か（表から消えた種類は、書類に残して画面に返さない）。
+ * @param {object} t 依頼
+ * @return {boolean} 在れば true
+ */
+const knownTask4 = (t: {type: string}): boolean =>
+  Object.keys(K["K-07"].types).includes(t.type);
+
+/**
  * 変わったか（書くかどうか）。
  * @param {Life4} s 写し
  * @param {Json | null} raw 読んだ中身
  * @return {boolean} 変わったか
  */
 function changed(s: Life4, raw: Json | null): boolean {
-  return JSON.stringify(s) !== JSON.stringify(raw);
+  return !sameText(s, raw);
+}
+
+/**
+ * 2つの値を JSON の字にしたとき、同じ字になるか（`JSON.stringify(a) === JSON.stringify(b)` と同じ答え）。
+ *
+ * 字にして比べると、書類1つの操作で大きい字を2つ作る。操作1つの計算の1割がここだった（2026-12-23 に測った）ので、
+ * 素の入れ物と配列は歩いて比べ、違うところで止まる。鍵の並びが違えば「違う」（字にしたときと同じ）。
+ * ほかの種類（時刻など）だけを字に通す。
+ * @param {unknown} a 片方
+ * @param {unknown} b もう片方
+ * @return {boolean} 同じ字になるか
+ */
+function sameText(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a === typeof b &&
+    (typeof a === "string" || typeof a === "boolean")) return false;
+  if (typeof a === "number" && typeof b === "number") {
+    return !Number.isFinite(a) && !Number.isFinite(b);
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!sameText(inList(a[i]), inList(b[i]))) return false;
+    }
+    return true;
+  }
+  if (!plainBox(a) || !plainBox(b)) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  const ka = Object.keys(a).filter((k) => hasText(a[k]));
+  const kb = Object.keys(b).filter((k) => hasText(b[k]));
+  if (ka.length !== kb.length) return false;
+  for (let i = 0; i < ka.length; i++) {
+    const k = ka[i];
+    if (k !== kb[i] || !sameText(a[k], b[k])) return false;
+  }
+  return true;
+}
+
+/**
+ * JSON の字になる値か（値の無い欄と関数は、入れ物から落ちる）。
+ * @param {unknown} v 値
+ * @return {boolean} なるか
+ */
+function hasText(v: unknown): boolean {
+  return v !== undefined && typeof v !== "function" && typeof v !== "symbol";
+}
+
+/**
+ * 配列の中の値（字にならない値は null になる）。
+ * @param {unknown} v 値
+ * @return {unknown} 値か null
+ */
+function inList(v: unknown): unknown {
+  return hasText(v) ? v : null;
+}
+
+/**
+ * 素の入れ物か（字にする決まりを自分で持つ値・配列・クラスの値は含まない）。
+ * @param {unknown} v 値
+ * @return {boolean} 素の入れ物か
+ */
+function plainBox(v: unknown): v is Json {
+  if (v === null || typeof v !== "object" || Array.isArray(v)) return false;
+  const proto = Object.getPrototypeOf(v);
+  return (proto === Object.prototype || proto === null) &&
+    typeof (v as Json).toJSON !== "function";
 }
 
 /**
@@ -582,7 +732,8 @@ function stamp(s: Life4, now: number): void {
 }
 
 /**
- * **読み出し（`me`）の取引。** その日の最初なら作ったデイリーを書く。変わらなければ書かない。
+ * **読み出し（`me`）の取引。** その日の最初なら作ったデイリーを書く。達成できなくなった依頼は、ここでだけ
+ * 替える（V-G02-9）。変わらなければ書かない。
  * @param {Json | null} raw 書類の中身
  * @param {Ctx4} c 文脈
  * @param {Reg4} reg 並び
@@ -591,6 +742,7 @@ function stamp(s: Life4, now: number): void {
 export function me4(raw: Json | null, c: Ctx4, reg: Reg4): Out4 {
   const s = prepare(raw, c, reg);
   if (!s) return {kind: "maintenance"};
+  swapDaily4(s, c.world, c.uid, c.now);
   const write = changed(s, raw);
   if (write) stamp(s, c.now);
   return {kind: "done", s, write, ok: true, puts: []};
@@ -638,22 +790,45 @@ export function act4(
   const guard = def.trialOnly ? null :
     staminaGuard(def.stamina, s, work, c.now);
   if (guard) return headOnly(false, {why: guard});
-  const p = credit(work, r.events ?? [], c, r.sealed ?? []);
+  const p = credit(work, r.did ?? [], c, r.sealed ?? []);
   for (const h of Object.keys(work.hobbies ?? {}) as Hobby4[]) {
     if (!before.has(h) && !p.unlocked.includes(h)) p.unlocked.push(h);
   }
   const moved = p.intro.length || p.daily.length || p.xp || p.coins ||
     p.levels.length || p.unlocked.length;
-  const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {})};
+  const deeds = def.trialOnly ? [] : deedsOf4(r.did ?? []);
+  const quest = questGains4(c.world.coop?.plots, deeds);
+  /* 経験値は、どの部品から入っても、前と後の差で1度だけ言う（`got4.ts`） */
+  const xp: Partial<Record<Hobby4, number>> = {};
+  for (const h of HOBBIES4) {
+    const n = (Number(work.xp?.[h]) || 0) - (Number(s.xp?.[h]) || 0);
+    if (n > 0) xp[h] = n;
+  }
+  const got: Got4 = {...(r.got ?? {}),
+    ...(Object.keys(xp).length ? {xp} : {}),
+    ...(moved ? {progress: p} : {}),
+    ...(quest.length ? {quest} : {})};
   work.ops = [...(work.ops ?? []), {op: act.op, got}].slice(-OPS_KEEP);
   stamp(work, c.now);
   /* 共同クエストの数え（V-F01-2）。数えるのはここの1か所で、各段の操作は変えない */
-  const tally = def.trialOnly ? null : tallyOf4(r.events ?? [], r.got);
+  const tally = tallyOf4(deeds);
   return {kind: "done", s: work, write: true, ok: true, got,
     puts: r.puts ?? [], tally};
 }
 
 /* ======================================================= 画面に返す形 */
+
+/**
+ * 画面に返す形の中身が、次に替わる時刻（スタミナの次の1つと、部品ごとの `next` のいちばん早いもの）。
+ * @param {Life4} s 書類
+ * @param {Ctx4} c 文脈
+ * @param {Reg4} reg 並び
+ * @return {number | null} 時刻（待っているものが無ければ null）
+ */
+function nextAt4(s: Life4, c: Ctx4, reg: Reg4): number | null {
+  return soonest4([staminaView(s, c.now).nextAt, ...reg.parts.map((p) =>
+    p.next === NEVER4 ? null : p.next(s, c))], c.now);
+}
 
 /**
  * **画面に返す形。** 種・操作の控え・デイリーに控えた操作の番号は返さない。
@@ -684,6 +859,8 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
       nextCoins: levelCoins(lv + 1),
     },
     next: nextUnlock(s),
+    /* 施設が使えるか（画面は自分で判定しない。`places4.ts`） */
+    places: placesView4(s),
     /*
      * 島民レベルの画面の表（レベル1から現在の5つ先まで。VU-25・VU-27）。画面は式を組み直さない
      */
@@ -717,17 +894,24 @@ export function view4(s: Life4, c: Ctx4, reg: Reg4): Json {
         ...stepProgress(s, next),
       } : null,
     },
+    /*
+     * 名指しできるもの（画面の帯・「いまやること」・島クエストは、ここからだけ引く。`daily.ts` の `asks4`）
+     */
+    asks: asks4(s, c.world, c.now),
     daily: {
       day: today,
       reward: K["K-06"],
-      tasks: (daily?.tasks ?? []).map((t) => ({
-        id: t.id, type: t.type, target: t.target, need: t.need, n: t.n,
-        done: t.done !== null,
+      tasks: (daily?.tasks ?? []).filter(knownTask4).map((t) => ({
+        id: t.id, type: t.type, need: t.need, n: t.n, done: t.done !== null,
+        /* `target` は前の画面が読む種類の別。いまの画面は `on` を読む */
+        target: t.target,
+        ...askOf4(t),
       })),
     },
   };
   for (const part of reg.parts) {
     if (part.view) out[part.name] = part.view(s, c);
   }
+  out.nextAt = nextAt4(s, c, reg);
   return out;
 }

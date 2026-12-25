@@ -165,6 +165,14 @@ function resetCache() {
     grow: table(G.CROPS.map((c) => c.id), "farm", G.growMinutes),
     value: Object.fromEntries(slugs.map((s) => [s, G.dishValue(s)])),
     xp: Object.fromEntries(slugs.map((s) => [s, G.cookXp(s)])),
+    uses: Object.fromEntries(slugs.map((s) => {
+      const r = G.findRecipe(s);
+      return [s, [...Object.entries(r.uses).map(([id, n]) => [G.materialKey(id), n]), ...Object.entries(r.dishes ?? {}).map(([d, n]) => [G.dishKey(d), n])]];
+    })),
+    recipePrice: Object.fromEntries(slugs.map((s) => [s, G.recipePrice(s)])),
+    recipeLevel: Object.fromEntries(slugs.map((s) => [s, G.recipeLevel(s)])),
+    cropLevel: Object.fromEntries(G.CROPS.map((c) => [c.id, G.cropLevel(c.id)])),
+    seedPrice: Object.fromEntries(G.CROPS.map((c) => [c.id, G.seedPrice(c.id)])),
   };
 }
 const memo = (map, key, f) => {
@@ -430,8 +438,20 @@ function buyOne(w, p, key, now) {
   return false;
 }
 
-/** 残す数（作るのに要る材料・ご飯と材料の料理・植える作物）。残りを売る */
+/**
+ * 残す数（作るのに要る材料・ご飯と材料の料理・植える作物）。残りを売る。
+ * レシピ・種・かまどは増えるだけなので、数が同じなら前の答えのまま（開くたびに数え直さない）
+ */
 function keepOf(w, p) {
+  const at = `${p.recipes.size}:${p.seeds.size}:${openOf(w, "stove").length}`;
+  if (p.keepAt !== at) {
+    p.keepAt = at;
+    p.keep = countKeep(w, p);
+  }
+  return p.keep;
+}
+
+function countKeep(w, p) {
   const keep = {};
   if (p.T.only === "errand") return keep;
   if (p.T.only === "farm") {
@@ -461,22 +481,27 @@ function keepOf(w, p) {
 
 function sellSurplus(w, p, now) {
   const keep = keepOf(w, p);
-  const surplus = Object.entries(p.bag)
-    .map(([k, n]) => [k, n - (keep[k] ?? 0)])
-    .filter(([, n]) => n > 0)
-    .sort((a, b) => sellPrice(b[0]) - sellPrice(a[0]));
+  const surplus = [];
+  if (p.stallSold >= G.STALL.sellPerDay && w.market.filter((l) => l.seller === p.id).length >= G.MARKET.maxListings) return;
+  for (const k in p.bag) {
+    const n = p.bag[k] - (keep[k] ?? 0);
+    if (n > 0) surplus.push([k, n]);
+  }
+  surplus.sort((a, b) => sellPrice(b[0]) - sellPrice(a[0]));
   for (const [k, n0] of surplus) {
     let n = n0;
     const c = sellPrice(k);
-    while (n > 0 && p.stallSold < G.STALL.sellPerDay && p.stallCoins + c <= (G.STALL.sellCoins ?? Infinity)) {
-      p.stallCoins += c;
-      addTo(p.bag, k, -1);
-      addTo(w.ledger.used, k, 1);
-      p.coins += c;
-      p.st.stallSales += c;
-      w.ledger.coinsIn += c;
-      p.stallSold++;
-      n--;
+    /* 売れる個数を先に決めて、まとめて渡す（個数・1日の点数・1日のコインのいちばん狭いところまで。どれも整数） */
+    const sold = Math.min(n, G.STALL.sellPerDay - p.stallSold, c > 0 ? Math.floor(((G.STALL.sellCoins ?? Infinity) - p.stallCoins) / c) : Infinity);
+    if (sold > 0) {
+      p.stallCoins += c * sold;
+      addTo(p.bag, k, -sold);
+      addTo(w.ledger.used, k, sold);
+      p.coins += c * sold;
+      p.st.stallSales += c * sold;
+      w.ledger.coinsIn += c * sold;
+      p.stallSold += sold;
+      n -= sold;
     }
     /* 売店の上限のあとは市場に出す（めやすの段。1人の出品の上限まで） */
     if (n > 0) {
@@ -572,7 +597,7 @@ function buyThings(w, p, now) {
   if (!p.T.noPets) {
     const pet = [...G.PETS].filter((x) => !p.pets.includes(x.id)).sort((a, b) => a.price - b.price)[0];
     const nr = nextRecipe(p);
-    if (pet && G.petLevel(pet.id) <= levelOf(p, "pet") && p.coins >= pet.price + (nr ? G.recipePrice(nr) : 0)) {
+    if (pet && G.petLevel(pet.id) <= levelOf(p, "pet") && p.coins >= pet.price + (nr ? C.recipePrice[nr] : 0)) {
       spend(w, p, pet.price, "pet");
       p.pets.push(pet.id);
       p.petState[pet.id] = { full: G.PET.full, sick: false };
@@ -584,8 +609,8 @@ function buyThings(w, p, now) {
   }
   for (;;) {
     const nr = nextRecipe(p);
-    if (!nr || G.recipeLevel(nr) > levelOf(p, "cook") || p.coins < G.recipePrice(nr)) break;
-    spend(w, p, G.recipePrice(nr), "recipe");
+    if (!nr || C.recipeLevel[nr] > levelOf(p, "cook") || p.coins < C.recipePrice[nr]) break;
+    spend(w, p, C.recipePrice[nr], "recipe");
     p.recipes.add(nr);
   }
   buySeeds(w, p);
@@ -593,9 +618,9 @@ function buyThings(w, p, now) {
 
 function buySeeds(w, p) {
   for (const c of C.crops) {
-    if (p.seeds.has(c) || G.cropLevel(c) > levelOf(p, "farm")) continue;
-    if (p.coins < G.seedPrice(c)) break;
-    spend(w, p, G.seedPrice(c), "seed");
+    if (p.seeds.has(c) || C.cropLevel[c] > levelOf(p, "farm")) continue;
+    if (p.coins < C.seedPrice[c]) break;
+    spend(w, p, C.seedPrice[c], "seed");
     p.seeds.add(c);
   }
 }
@@ -650,9 +675,7 @@ function healPet(w, p) {
 /* ------------------------------------------------------------ 作る・植える・おつかい */
 
 function hasAll(p, slug) {
-  const r = G.findRecipe(slug);
-  for (const [id, n] of Object.entries(r.uses)) if ((p.bag[G.materialKey(id)] ?? 0) < n) return false;
-  for (const [d, n] of Object.entries(r.dishes ?? {})) if ((p.bag[G.dishKey(d)] ?? 0) < n) return false;
+  for (const [k, n] of C.uses[slug]) if ((p.bag[k] ?? 0) < n) return false;
   return true;
 }
 
@@ -676,6 +699,7 @@ function fillFor(w, p, slug, now) {
 function startCooks(w, p, now, look) {
   const lv = levelOf(p, "cook");
   const want = wanted(w, look, "dish", "slug");
+  let owned = null;   // 作りたい順。空いたかまどが在るときに1度だけ並べる（同じ回のうちは変わらない）
   for (const f of openOf(w, "stove")) {
     if (p.stoves[f.id]) continue;
     const score = (slug) => {
@@ -683,8 +707,10 @@ function startCooks(w, p, now, look) {
       const gap = nextCheckin(p, now + dur) - now;
       return (want.get(slug) ?? 0) * 1e3 + C.xp[slug] / gap + C.value[slug] * 1e-12;
     };
-    const sc = new Map([...p.recipes].map((s) => [s, score(s)]));
-    const owned = [...p.recipes].sort((a, b) => sc.get(b) - sc.get(a));
+    if (!owned) {
+      const sc = new Map([...p.recipes].map((s) => [s, score(s)]));
+      owned = [...p.recipes].sort((a, b) => sc.get(b) - sc.get(a));
+    }
     let pick = owned.find((s) => hasAll(p, s));
     if (!pick || (want.size && !want.has(pick))) {
       const q = owned.find((s) => want.has(s) && (hasAll(p, s) || fillFor(w, p, s, now)));

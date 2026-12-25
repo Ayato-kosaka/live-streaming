@@ -20,17 +20,21 @@
  * 画面に返す欄 `edit`（`studio.ts` の `editView`）。
  */
 
+import {soonest4} from "../cooldown";
+import {dayEnd4} from "../day";
 import {defineOp, type Part4} from "../engine";
 import {K} from "../k.gen";
 import {
   addEdit,
   backEdit,
+  busyLanes,
   editView,
   isMediaKey4,
   lanesOf,
   settleEdit,
   takeEdit,
 } from "../studio";
+import {sourceOf4} from "../did";
 import {isObj} from "../shape";
 
 /** 1回の `edit.add` で受ける鍵の種類の数の上限（本文の大きさの守り） */
@@ -60,7 +64,8 @@ const addOp = defineOp<{items: [string, number][]}>({
   run(s, b, c) {
     const r = addEdit(s, b.items, lanesOf(c.world), c.now);
     if ("why" in r) return {ok: false, why: r.why};
-    return {ok: true, got: {edit: {added: r.n}}, events: ["enqueue"]};
+    return {ok: true, got: {edit: {added: r.n}},
+      did: b.items.map(([key]) => ({ev: "enqueue", on: sourceOf4(key)}))};
   },
 });
 
@@ -87,7 +92,8 @@ const takeOp = defineOp<Record<string, never>>({
     const r = takeEdit(s);
     if ("why" in r) return {ok: false, why: r.why};
     return {ok: true, got: {edit: {taken: r}},
-      events: Array.from({length: r.n}, () => "receiveEdit")};
+      did: r.items.flatMap((x) => Array.from({length: x.n},
+        () => ({ev: "receiveEdit", on: sourceOf4(x.key)} as const)))};
   },
 });
 
@@ -97,4 +103,7 @@ export const studioPart: Part4 = {
   ops: [addOp, backOp, takeOp],
   settle: (s, now, world) => settleEdit(s, lanesOf(world), now),
   view: (s, c) => editView(s, c.world, c.now),
+  /* 次に仕上がる1本・日の切れ目（付箋の特典の、今日の数） */
+  next: (s, c) => soonest4([...busyLanes(s.edit).map(([, l]) => l.endsAt),
+    dayEnd4(c.now)], c.now),
 };

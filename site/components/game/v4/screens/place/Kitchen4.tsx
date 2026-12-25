@@ -12,7 +12,7 @@
  * - 習熟度・経験値・星の上限・コンロの台数・合図の数と秒を字で出さない（VU-8・VU-61）。結果は島の画面の知らせ
  *
  * - 初めて作る1品（導入クエストの「初めて料理を作る」がまだ）のあいだ、合図が出たら一番の操作の上に1行
- *   「光っている鍋を押す」を出す（物語の仕様 VS-26 の1回だけの1行。済めば口の `intro.step` が次へ移り、二度と出ない。
+ *   「光っているところを押す」を出す（物語の仕様 VS-26 の1回だけの1行。済めば口の `intro.step` が次へ移り、二度と出ない。
  *   #384 ⑪）。仕組みは説明しない
  *
  * - レシピ屋で買って、まだ受け取っていないレシピは、作る料理の格子の下に「準備中」の行で出し、次にすることを1行添える
@@ -23,19 +23,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gameSize } from "../../../art";
-import { recipeBySlug } from "@/content/recipes";
 import { now4 } from "../../clock4";
+import { takeClaim4 } from "../../due4";
 import { dishPic4, foodPic4 } from "../../pics";
-import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
+import { VERB_JA, distFrom, dishShort, firstDish, gatherLead, dishLack4, leadLine, newestFirst, reachable, stepDish } from "../../story/now";
 import { NPCS, type Who } from "../../story/script";
+import { lackGoal4 } from "../../goal4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { boughtOf } from "../../story/bought";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Bought4, CellName4, PlaceScreen4, Soon4, soonMain4, whyPlace4, type PlaceProps4 } from "./facility4";
-import { foodName4 } from "./look4";
+import { foodName4, dishName4 } from "./look4";
 import StoveRow4 from "./StoveRow4";
 import { cookOf4, useStoves4, type Cook4, type Cooked4 } from "./useStoves4";
 
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 /** 材料をくれるときの一言（3・6・9品目） */
 const TREATS4: readonly { who: Who; text: string }[] = [
   { who: "chef", text: "いい手つきだ。材料を足しておいたぞ" },
@@ -43,7 +44,7 @@ const TREATS4: readonly { who: Who; text: string }[] = [
   { who: "chef", text: "もうすぐ、みんなに行きわたるな。これも使え" },
 ];
 /** 初めての1品の合図のあいだだけ出す1行（VS-26） */
-export const FIRST_TAP4 = "光っている鍋を押す";
+export const FIRST_TAP4 = "光っているところを押す";
 
 export default function Kitchen4(props: PlaceProps4) {
   const c = cookOf4(props.view);
@@ -58,7 +59,7 @@ export default function Kitchen4(props: PlaceProps4) {
   return <Kitchen c={c} {...props} />;
 }
 
-function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
+function Kitchen({ c, view, api, notice, onBack, onRoute }: PlaceProps4 & { c: Cook4 }) {
   /*
    * 絵の引けない料理は格子に入れない（VU-10）。並びは教わった新しい順（持ち物の「新しく手に入れた順」と同じ。VU-31）。
    * 最初の選びは、いまの手順の料理（第3話は教わったばかりの暗殺者のパスタ）。手順に料理の指定が無ければ、作れる料理の
@@ -70,15 +71,15 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const gatherable = (food: string) => Object.hasOwn(view.gather?.have ?? {}, food);
   const have = (food: string) => view.bag?.items.find((x) => x.key === `m:${food}`)?.n ?? 0;
   const reach = reachable(view.gather);
-  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => reach.some((p) => p.food === f) };
+  const opt = { gatherable, have, batch: c.stoves, out: (f: string) => reach.some((p) => p.food === f), asked: askedFirst4(view, "cook", recipes, (r) => `d:${r.id}`)?.id };
   const [sel, setSel] = useState<string>(() => firstDish(view.story ?? null, recipes, opt));
   const cooked = (got: Cooked4) => {
-    if (got.failed) notice({ text: `${dishName(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
-    /* 覚えているあいだ、何品か作るごとに宿の人が材料をくれる（K-84） */
+    if (got.failed) notice({ text: `${dishName4(got.dish)}は、こげてしまった`, art: dishPic4(got.dish) });
+    /* 覚えているあいだ、何品か作るごとに宿の人が材料をくれる（K-84）。何がいくつ増えたかは、持ち物の前後を比べる1か所
+       （`reply4.ts`）が言う。ここでも言うと、同じ知らせが足し合わさって2倍の数になった（R2） */
     if (got.treat) {
       const say = TREATS4[Math.max(0, Math.round(got.treat.n / 3) - 1) % TREATS4.length];
       notice({ text: say.text, art: gameSize(NPCS[say.who].art)?.src, ms: 4500 });
-      for (const [f, n] of Object.entries(got.treat.items)) notice({ text: `${foodName4(f, view.travel?.names?.foods)} +${n}`, art: foodPic4(f), ms: 4500 });
     }
   };
   const st = useStoves4(c, api.act, (why) => notice({ text: whyPlace4(why, "cook.step") }), cooked);
@@ -87,16 +88,20 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   /* レシピ屋で買って、まだ受け取っていないレシピ（準備中の行。持っているレシピは入れない） */
   const bought = boughtOf(view.story, "recipe", now4())
     .filter((b) => !c.recipes.some((r) => r.id === b.id))
-    .map((b) => ({ ...b, art: dishPic4(b.id), name: dishName(b.id) }));
+    .map((b) => ({ ...b, art: dishPic4(b.id), name: dishName4(b.id) }));
   const names = view.travel?.names?.foods;
   const empty = st.faces.find((f) => f.kind === "empty");
   const done = st.faces.find((f) => f.kind === "ready") ?? st.faces.find((f) => f.kind === "burnt");
   const canStart = !!cur && cur.can > 0;
   /*
-   * いまの手順の料理の材料が足りない（第3話のパスタ・第4話の40回）: 一番の操作は「（食材）を拾いに行く」（板を閉じると、帯と印が
-   * その採集の場所を指す）。物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
+   * 選んだ料理の材料が足りない: 一番の操作は「（食材）を拾いに行く」（板を閉じて、その採集の場所へ道を引く）。押せない
+   * 「材料が足りません」で止めない。いまの手順の料理（第3話のパスタ・第4話の40回）は、並べて作る分までを足りないと数える。
+   * 物語の手順で売店の品を買わせない（`now.ts` の `dishShort`・`gatherLead`）
    */
-  const short = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
+  const told = dishShort(view.story ?? null, c.recipes, have, st.faces.flatMap((f) => (f.kind === "cook" || f.kind === "ready" ? [f.dish] : [])), opt);
+  const inPot = st.faces.some((f) => (f.kind === "cook" || f.kind === "ready") && f.dish === cur?.id);
+  const lack = cur && cur.can < 1 && !inPot ? lackGoal4(view, dishLack4(cur.uses, have)) : null;
+  const short = told && told.dish === cur?.id ? told : cur && lack?.goal.place === "gather" ? { dish: cur.id, short: dishLack4(cur.uses, have).filter(([f]) => gatherable(f)) } : null;
   /* 足りない食材のポイントがどれも出ていなければ、台所からいちばん近いポイント（島に戻ったときの帯と同じ1つ。待たせない） */
   const lead = gatherLead(short, reach, distFrom("kitchen"));
   /* 火にかけている品（この画面でもうすることが無いときの案内に使う） */
@@ -127,6 +132,15 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
     setSel(nextDish);
   }, [nextDish]);
 
+  /* 島の「料理を受け取る」で入ったら、同じボタンをもう一度押させず、そのまま受け取る */
+  const takeNow = useRef(() => {});
+  takeNow.current = () => {
+    if (done?.kind === "ready" && !st.busy) void st.collect(done.no);
+  };
+  useEffect(() => {
+    if (takeClaim4("dish")) takeNow.current();
+  }, []);
+
   /* 初めての1品の合図のあいだだけの1行（VS-26。`intro.step` は口が人ごとに覚える） */
   const firstCook = view.intro?.step?.ev === "cook";
   const firstTap = firstCook && st.faces.some((f) => f.kind === "cook" && f.live);
@@ -136,13 +150,20 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
   const main =
     done && (done.kind === "ready" || done.kind === "burnt") ? (
       <button type="button" className="u4-btn" disabled={st.busy} onClick={() => void st.collect(done.no)}>
-        {done.kind === "ready" ? `${dishName(done.dish)}を受け取る` : "こげた鍋を片づける"}
+        {done.kind === "ready" ? `${dishName4(done.dish)}を受け取る` : "こげた鍋を片づける"}
       </button>
-    ) : empty && short && lead && cur?.id === short.dish ? (
+    ) : empty && short && lead && (short === told || !pots.length) ? (
       <>
         <p className="pl4-foot-line">{leadLine(lead, (f) => foodName4(f, names))}</p>
-        <button type="button" className="u4-btn" onClick={onBack}>
+        <button type="button" className="u4-btn" data-route="gather" onClick={() => (lead.verb && onRoute ? onRoute(lackGoal4(view, short.short)?.goal ?? { place: "gather", foods: [lead.food] }) : onBack())}>
           {lead.verb ? `${foodName4(lead.food, names)}を${(VERB_JA[lead.verb] ?? "拾う").replace(/う$/, "い").replace(/る$/, "り")}に行く` : "島にもどる"}
+        </button>
+      </>
+    ) : empty && lack && !pots.length ? (
+      <>
+        <p className="pl4-foot-line">{foodName4(lack.food, names)}は、旅先で手に入るよ</p>
+        <button type="button" className="u4-btn" data-route={lack.goal.place} onClick={() => (onRoute ? onRoute(lack.goal) : onBack())}>
+          乗り場へ行く
         </button>
       </>
     ) : pots.length && (!empty || !canStart) ? (
@@ -155,10 +176,10 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         (tapLine ?? <p className="pl4-foot-line kc4-first">{FIRST_TAP4}</p>)
       ) : pots.some((f) => f.calls) ? (
         <>
-          <p className="pl4-foot-line">{firstCook ? "もうすぐ鍋が光るよ。光ったら押してね" : "鍋が光ったら、その鍋を押してね"}</p>
+          <p className="pl4-foot-line">{firstCook ? "もうすぐ光るよ。光ったら押してね" : "光ったら、そこを押してね"}</p>
           {firstCook ? null : (
             <>
-              <p className="pl4-foot-line is-soft">島に戻っても、鍋は光る前で待っているよ</p>
+              <p className="pl4-foot-line is-soft">島に戻っても、光る前で待っているよ</p>
               <button type="button" className="u4-btn is-sub" onClick={onBack}>
                 島に戻る
               </button>
@@ -178,7 +199,7 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         {tapLine}
         <button type="button" className="u4-btn" data-spend4="" disabled={st.busy || !canStart} onClick={() => fire(empty.no)}>
           {/* 名前が長い品は「〜を／火にかける」で折る（「かけ／る」と語の途中で折らない。ボタンは flex なので外の1つの span に包む） */}
-          {cur ? (canStart ? <span><span className="kc4-nowrap">{dishName(cur.id)}を</span><span className="kc4-nowrap">火にかける</span></span> : "材料が足りません") : "作る料理を選んでね"}
+          {cur ? (canStart ? <span><span className="kc4-nowrap">{dishName4(cur.id)}を</span><span className="kc4-nowrap">火にかける</span></span> : "材料が足りません") : "作る料理を選んでね"}
         </button>
       </>
     ) : (
@@ -192,14 +213,14 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
 
   return (
     <PlaceScreen4 place="kitchen" title="宿の台所" help="cook" onBack={onBack} main={main}>
-      <StoveRow4 faces={st.faces} rootRef={st.rootRef} busy={st.busy} canStart={canStart} onStart={fire} onTap={st.tap} onCollect={(no) => void st.collect(no)} />
+      <StoveRow4 faces={st.faces} rootRef={st.rootRef} hold={c.row.some((x) => x.play) || st.faces.some((f) => f.kind !== "empty" && f.kind !== "locked")} busy={st.busy} canStart={canStart} onStart={fire} onTap={st.tap} onCollect={(no) => void st.collect(no)} />
 
       <h3 className="pl4-h">
         <span>作る料理</span>
-        {cur ? <span className="pl4-note">{dishName(cur.id)}</span> : null}
+        {cur ? <span className="pl4-note">{dishName4(cur.id)}</span> : null}
       </h3>
       {cur ? (
-        <ul className="kc4-need" aria-label={`${dishName(cur.id)}の材料`}>
+        <ul className="kc4-need" aria-label={`${dishName4(cur.id)}の材料`}>
           {Object.entries(cur.uses).map(([f, n]) => {
             const art = foodPic4(f);
             /* いま火にかけているぶんで使った材料は、足りないと言わない（入れた直後に「あと2こ」と赤く出て、失敗に見えた） */
@@ -221,8 +242,8 @@ function Kitchen({ c, view, api, notice, onBack }: PlaceProps4 & { c: Cook4 }) {
         <ul className="u4-grid" style={{ marginTop: 10 }} aria-label="作る料理">
           {recipes.map((r) => (
             <li key={r.id} className="pl4-cell">
-              <ItemCell4 art={dishPic4(r.id)!} name={dishName(r.id)} dim={r.can < 1} selected={r.id === sel} onClick={() => setSel(r.id)} />
-              <CellName4 name={dishName(r.id)} />
+              <ItemCell4 art={dishPic4(r.id)!} name={dishName4(r.id)} dim={r.can < 1} selected={r.id === sel} pick={pickOf4(view, "cook", `d:${r.id}`)} onClick={() => setSel(r.id)} />
+              <CellName4 name={dishName4(r.id)} />
             </li>
           ))}
         </ul>

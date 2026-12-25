@@ -24,6 +24,8 @@
  *  9. 歩く画面の扉 → ページ → 端末の戻る で、扉の段に帰り、扉の id が読める（表紙に戻されない）。
  *     戻った先で近景の段を持ち直しても積み増さず、もう一度の戻るで全景、その次でページを離れる。
  *     扉を通らずに開いた近景や全景では、扉の id を返さない
+ * 12. 扉から出たあと、ページの「島にもどる」（同じ道を新しく開く）でも、扉の id が読める（`doorHome`。1回だけ）。道を打って
+ *     開いた・読み直した・ほかの面・古い控えでは返さない（表紙から）
  * 11. 紹介の面の「あやと島へ」（`/?walk=1`）を直に開いて `?walk=1` を外しても（`replaceUrl`）、Next.js の印（`__NA`）が
  *     履歴に残る。Next.js がまだ履歴の口を包んでいない1回目の描画でも、包んだあとでも。そのあと板を「×」で閉じても、
  *     端末の戻るで全景へ戻っても、ページを読み直さない（2026-12-14。印が落ちて、× で表紙へ戻されていた）。
@@ -315,6 +317,44 @@ reset();
   ok("10 控えは1回だけ使う", B.doorBack() === null, where());
   near.drop();
   await settle();
+}
+
+/* 12 */
+reset();
+{
+  const near = part("near");
+  const leave = async (page) => {
+    near.hold();
+    await settle();
+    B.markDoor("town:goods");
+    window.location.pathname = page;
+    window.history.pushState({...BASE, tree: "page"}, "");
+    near.drop();
+    await settle();
+  };
+  await leave("/goods");
+  window.location.pathname = "/";
+  window.history.pushState({...BASE, tree: "home"}, "");
+  ok("12 端末の戻るではないので、履歴の段からは読めない", B.doorBack() === null, where());
+  ok("12 「島にもどる」でも、扉の id が読める", B.doorHome() === "town:goods", where());
+  ok("12 1回だけ", B.doorHome() === null, where());
+  reset();
+  await leave("/goods");
+  ok("12 ほかの面では返さない", B.doorHome() === null, where());
+  reset();
+  /* ページを読み直して開いた（この1枚からは扉を通っていない）。サイトの中のリンクからなら返し、打って開いたのなら返さない */
+  for (const [name, referrer, type, want] of [["サイトの中のリンク", "http://x/goods", "navigate", "town:goods"], ["道を打った", "", "navigate", null], ["読み直した", "http://x/goods", "reload", null], ["よそのサイト", "http://y/", "navigate", null]]) {
+    window.sessionStorage.setItem("gameDoor", JSON.stringify({path: "/", depth: 1, spot: "town:goods", t: Date.now()}));
+    window.location.pathname = "/";
+    window.location.origin = "http://x";
+    window.document = {referrer};
+    window.performance = {getEntriesByType: () => [{type}]};
+    ok(`12 ${name} → ${want}`, B.doorHome() === want, where());
+  }
+  window.sessionStorage.setItem("gameDoor", JSON.stringify({path: "/", depth: 1, spot: "town:goods", t: Date.now() - 3 * 3600_000}));
+  window.document = {referrer: "http://x/goods"};
+  ok("12 2時間より前の控えは使わない", B.doorHome() === null, where());
+  reset();
 }
 
 /* 11 */

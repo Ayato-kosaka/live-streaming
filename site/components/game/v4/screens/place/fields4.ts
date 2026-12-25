@@ -49,6 +49,8 @@ export type Ask4 = { i: number; kind: "A" | "B"; q: string; hint: string; opts: 
 export type Eatery4View = {
   open: boolean;
   canPay: boolean;
+  /** 1回に使うスタミナ */
+  cost?: number;
   /** 1問の時計（秒。K-34） */
   sec: number;
   streets: {
@@ -72,11 +74,17 @@ export type Dined4 = { dish: string; star: number; first: boolean; item: string 
 
 export const eateryOf = (v: View4) => (v as View4 & { gourmet?: Eatery4View }).gourmet;
 
+/** その通りで、いま食べられる席の数（始めていない・読めていないときは 0） */
+export const seatsOpen4 = (e: Eatery4View | undefined, street: string): number =>
+  e?.open ? (e.streets.find((s) => s.id === street)?.seats.filter((x) => x.free && x.dish).length ?? 0) : 0;
+
 /* ================================================================ 名所写真家（塔） */
 
 export type Tower4View = {
   open: boolean;
   canPay: boolean;
+  /** 1回に使うスタミナ */
+  cost?: number;
   /** 島に建った名所があるか（無ければ、遠くに何も見えない） */
   ready: boolean;
   /** いま撮れる名所の数（本人が布を外して物語を終えた名所のうち、習熟度で開いたもの。`photo.ts` の `photoView`）。0 なら、のぞいても断られる */
@@ -182,17 +190,4 @@ export const editRoomOf = (v: View4) => (v as View4 & { edit?: EditRoom4View }).
 export function clock4(at: number): string {
   const d = new Date(at + 9 * 3600_000);
   return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
-
-/**
- * 残りの時間を「あと12分」「あと1時間20分」に（1分に満たなければ「もうすぐ」）。
- * @param ms 残り（ミリ秒）
- * @return 字
- */
-export function left4(ms: number): string {
-  const m = Math.ceil(Math.max(0, ms) / 60_000);
-  if (ms <= 0 || m < 1) return "もうすぐ";
-  if (m < 60) return `あと${m}分`;
-  const h = Math.floor(m / 60);
-  return m % 60 ? `あと${h}時間${m % 60}分` : `あと${h}時間`;
 }

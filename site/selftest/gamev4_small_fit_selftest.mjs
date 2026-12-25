@@ -1,5 +1,5 @@
 /**
- * **幅360と、横向き740×360のスマホで、題・星・着せ替えの品・クイズの選択肢・荷物の写真の題が読めて押せるか**を、本物の部品と css をブラウザに描いて px で見る。
+ * **小さいスマホ（幅360・横向き740×360・縦390×664）で、題・星・着せ替えの品・クイズの選択肢・荷物の写真の題・名所の進み・依頼が読めて押せるか**を、本物の部品と css をブラウザに描いて px で見る。
  *
  *     node site/selftest/gamev4_small_fit_selftest.mjs
  *     BREAK=title node site/selftest/gamev4_small_fit_selftest.mjs   # 対照を1本だけ（終了コード 1）
@@ -18,6 +18,11 @@
  * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
  * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
  * | post | 844×390・640×360・390×844 | 旅の荷物の札で、写真と題が「持ち物に入れた」のまわりの地の色に隠れない（2026-12-23。題の下半分が欠けていた） |
+ * | coins | 390×664・360×640・844×390 | 旅の荷物の品が多くて送る札でも、コインとごほうびが、送らずにボタンの上で読める（2026-12-24。ボタンの後ろで半分切れていた） |
+ * | pair | 390×664・844×390 | ボタンが2つ並ぶ札で、下のボタンのまわりの地の色が、上のボタンの下の縁に掛からない（2026-12-24） |
+ * | plots | 390×664 | 名所の板を開いたとき、同時に進む4軒の名前と進みの帯が全部見える（前は2軒で画面が埋まった。#440） |
+ * | login | 740×360・360×560 | ログインの1枚と着せ替えを開いたとき、「YouTubeでログイン」が巻かずに見える（2026-12-24。横向きで画面の外に出ていた） |
+ * | daily | 390×844 | デイリー依頼の5件が、材料の足りない依頼が交じっても全部見える（VU-28） |
  */
 
 import { execFileSync } from "node:child_process";
@@ -26,6 +31,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { loader } from "./tsload.mjs";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const V4 = join(SITE, "components", "game", "v4");
@@ -57,45 +64,22 @@ const CSS = {
   eatery: join(V4, "screens/place/eatery4.css"),
   wear: join(SITE, "components/wardrobe/wardrobe.css"),
 };
+/** ログインの足だけに足す css（ほかの足の枠に入れると、決まりの名前が当たって測る形が変わる） */
+const MORE = { game: join(SITE, "components/game/game.css"), pages: join(SITE, "app/css/pages.css") };
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, css, 元の字, 置き換える字] */
 const CONTROLS = [
-  ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { min-width: 0; white-space: nowrap; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
+  ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
   ["star", "star", "ui4", "  right: 3px;\n  top: 3px;\n  min-width: 24px;", "  right: 3px;\n  bottom: 3px;\n  min-width: 24px;"],
   ["wear", "wear", "wear", "@media (max-height: 480px) and (min-width: 560px) {", "@media (max-height: 1px) {"],
+  ["plots", "plots", "hobby", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px;", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 40px 10px;"],
+  ["daily", "daily", "screens", "  padding: 7px 12px;\n  border-radius: 18px;\n  background: #fff;", "  padding: 26px 12px;\n  border-radius: 18px;\n  background: #fff;"],
   ["quiz", "quiz", "eatery", "@media (max-height: 480px) and (min-width: 560px) {\n  .ea4-play", "@media (max-height: 1px) {\n  .ea4-play"],
+  ["loginwear", "login", "wear", "  .wd-out > :not(.wd-stage) { grid-column: 2; }", "  .wd-out > * { grid-column: 1 / -1; }"],
+  ["loginask", "login", "game", "  .g-signin > .g-bird { display: none; }\n", ""],
+  ["coins", "coins", "place", ".st4-coinrow { position: sticky; bottom: 66px;", ".st4-coinrow { position: static;"],
+  ["pair", "pair", "place", "0 5px 0 12px var(--u4-ground); }\n/* 上のボタンも", "0 0 0 17px var(--u4-ground); }\n/* 上のボタンも"],
   ["post", "post", "place", "  .st4-got > :not(.u4-btn) + .u4-btn { margin-top: 12px; }\n", "  .st4-got > .u4-btn.u4-btn { margin-top: 4px !important; }\n"],
 ];
-
-/** `@/` と相対の道を引いて、TS を CommonJS に落として読む。css は読まない。`swap` は差し替える字（ファイル → 字） */
-function loader(swap) {
-  const cache = new Map();
-  const find = (base) => ["", ".tsx", ".ts", "/index.tsx", "/index.ts"].map((x) => base + x).find((p) => existsSync(p) && /\.(tsx?|json)$/.test(p));
-  const load = (file) => {
-    if (cache.has(file)) return cache.get(file).exports;
-    const mod = { exports: {} };
-    cache.set(file, mod);
-    const src = swap.get(file) ?? readFileSync(file, "utf8");
-    if (file.endsWith(".json")) return (mod.exports = JSON.parse(src));
-    const out = ts.transpileModule(src, {
-      fileName: file,
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
-    const r = (id) => {
-      if (id.endsWith(".css")) return {};
-      /* 全画面の枠は `document.body` へ出す。ここでは、その場に描く */
-      if (id === "react-dom") return { createPortal: (n) => n };
-      if (!id.startsWith("@/") && !id.startsWith(".")) return req(id);
-      const f = find(id.startsWith("@/") ? join(SITE, id.slice(2)) : join(dirname(file), id));
-      if (!f) throw new Error(`${id} が見つからない（${file}）`);
-      return load(f);
-    };
-    new Function("require", "module", "exports", out)(r, mod, mod.exports);
-    return mod.exports;
-  };
-  return load;
-}
-
-
 
 const h = React.createElement;
 const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/%3E";
@@ -104,6 +88,7 @@ const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 function scenes(load) {
   const { FullScreen4 } = load(join(V4, "ui/panel.tsx"));
   const { ItemCell4 } = load(join(V4, "ui/ItemCell4.tsx"));
+  const { GotList4 } = load(join(V4, "ui/item4.tsx"));
   const html = (n) => server.renderToStaticMarkup(n);
   const nop = () => {};
   const icon = h("svg", { width: 44, height: 44 });
@@ -118,11 +103,44 @@ function scenes(load) {
   out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
   /* 旅の荷物の札（`Station4.tsx` と `TripPhoto4.tsx` の class のまま）。珍品があるときは、写真が珍品の右の下に来る */
   const post = `<figure class="st4-post"><div class="st4-mo-print"><img src="${PIC}" alt="" width="640" height="512"><span class="st4-mo-stamp"><small>2026</small><b>9.28</b></span></div><figcaption><small>荷物に入っていた写真</small><b>1泊1400円の宿</b></figcaption></figure>`;
-  const foods = `<ul class="u4-grid">${Array.from({ length: 2 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 2 }))}</li>`).join("")}</ul><span class="st4-coins">+45</span>`;
+  const list = (names) => html(h(GotList4, { items: names.map((name) => ({ key: name, art: PIC, name, n: 2, star: null })), max: 12, label: "荷物の中身" }));
+  const foods = list(["小麦", "じゃがいも"]);
+  const coins = '<div class="st4-coinrow"><span class="st4-coins">+45</span><span class="st4-coins is-bonus">ごほうび +25</span></div>';
   const rare = `<div class="st4-rare"><img src="${PIC}" alt="" width="132" height="132"><b>ギア</b><span>市場で売っていた車のギアに、みんなで盛り上がった</span><span>スコピエ・2026年11月7日の配信</span></div>`;
   /* 本物と同じく、広い施設の画面の中に置く（格子の決まりが、画面の種類で替わる） */
   const got = (x, body) => `<div class="u4-full is-wide" data-screen="place-busstop"><div class="st4-got"${x}><h3>ティラナの荷物が届いた</h3>${body}<button type="button" class="u4-btn">持ち物に入れた</button></div></div>`;
-  for (const [w, t] of [[844, 390], [640, 360], [390, 844]]) out.push(["post", w, t, got("", post + foods)], ["post", w, t, got(' data-rare="1"', rare + foods + post)]);
+  for (const [w, t] of [[844, 390], [640, 360], [390, 844]]) out.push(["post", w, t, got("", post + foods + coins)], ["post", w, t, got(' data-rare="1"', rare + foods + post + coins)]);
+  const many = list(["トマト", "オリーブ", "あまいもの", "スパイス", "じゃがいも", "玉ねぎ", "ミルクとチーズ", "にんじん", "小麦", "赤ワイン", "白インゲン豆", "鶏肉"]);
+  for (const [w, t] of [[390, 664], [360, 640], [844, 390]]) out.push(["coins", w, t, got("", post + many + coins)], ["coins", w, t, got(' data-rare="1"', rare + many + post + coins)]);
+  for (const [w, t] of [[390, 664], [844, 390]]) out.push(["pair", w, t, '<div class="st4-got pt5-ask"><h3>家族に迎える？</h3><button type="button" class="u4-btn">迎える</button><button type="button" class="u4-btn is-sub">やめておく</button></div>']);
+  /* 名所の板: 名前のいちばん長い4軒。効くものは名所の1行のまま */
+  const Hobby = load(join(V4, "screens/hobby/Hobby4.tsx")).default;
+  const Daily4 = load(join(V4, "screens/Daily4.tsx")).default;
+  const { PLOTS } = load(join(SITE, "content/game.ts"));
+  const long = [...PLOTS].sort((a, b) => b.name.length - a.name.length).slice(0, 4);
+  const plots = long.map((p) => ({ id: p.id, name: p.name, have: 120, need: 540, likes: [...p.likes.dish.map((x) => `d:${x}`), ...p.likes.city.map((x) => `t:${x}`)], shot: null }));
+  const none = async () => ({ ok: true });
+  const view = {
+    day: "2026-12-23", coins: 0, resident: { level: 9, into: 0, need: 1 }, stamina: { v: 1, max: 1 }, story: null,
+    hobbies: ["travel", "cook", "gourmet", "photo", "pet"].map((id) => ({ id, open: true, level: 10, ladder: [] })),
+    coop: { rows: [{ kind: "landmark", hobby: "photo", now: 9, max: 23, next: 10, have: 120, need: 540, by: ["shot"] }], plots },
+    gather: { points: [], have: { olive: 0 } }, bag: { items: [] }, travel: { cities: [], trips: [], slots: 1, names: { foods: {} } },
+    cook: { stoves: 1, recipes: [{ id: "assassins-pasta", level: 1, uses: { olive: 2 }, can: 0 }], shelf: [], row: [] },
+    daily: { day: "2026-12-23", reward: { coins: 25, xp: 40 }, tasks: [["gather", "m:olive", { verb: "shake" }], ["cook", "d:assassins-pasta"], ["trip", "t:tirana"], ["dine", "o:sufllaqe"], ["pet", "p:kuro", { care: "bath" }]].map(([type, on, more], i) => ({ id: `t${i}`, type, on, target: null, n: 0, need: 1, done: false, ...more })) },
+  };
+  /* ログインの1枚（`Isle4.tsx` の signin）と、ログインしていない人の着せ替え（`WearPanel.tsx` の SignedOut。見本の背は同じ式） */
+  const { SignInGo4 } = load(join(V4, "ui/SignInGo4.tsx"));
+  const { Sheet } = load(join(SITE, "components/game/ui.tsx"));
+  const go = html(h(SignInGo4));
+  for (const [w, t] of [[740, 360], [360, 560]]) {
+    const stage = t < 480 ? Math.max(132, Math.min(232, Math.round(t * 0.86) - 92)) : 172;
+    const ask = html(h(Sheet, { title: "ログインすると遊べます", onClose: nop }, h("div", { className: "g-signin", id: "ask" })));
+    const inside = `<img class="g-bird" src="${PIC}" alt="" width="110" height="110"><p class="g-lead">ログインすると、暗殺者のパスタを作ったり、ティラナへ旅に出たりできます。</p>${go}`;
+    out.push(["login", w, t, `<div class="play-sheets">${ask.replace('id="ask"></div>', `>${inside}</div>`)}</div>`]);
+    out.push(["login", w, t, `<section class="u4-panel"><header class="u4-head"><h2 class="u4-title">着せ替え</h2></header><div class="u4-body"><div class="wd-out"><div class="wd-stage"><div class="wd-big" style="height:${stage}px"></div></div><p class="wd-line">ログインすると、着せ替えができます。</p>${go}</div></div></section>`]);
+  }
+  out.push(["plots", 390, 664, html(h(Hobby, { view, id: "photo", tab: "quest", busy: false, send: none, api: { me: none, act: none }, close: nop, open: nop }))]);
+  out.push(["daily", 390, 844, html(h(Daily4, { view, onBack: nop, opened: none, onRoute: nop }))]);
   return out;
 }
 const HOBBIES = ["旅歩き", "クッキング", "美食家", "名所写真家", "ペット"];
@@ -159,6 +177,11 @@ function measure(doc, leg, W, H) {
       rect(last).right > rect(tabs).right + 1 || last.scrollWidth > last.clientWidth + 1 ? "札の字が切れる" : "",
     ].filter(Boolean);
   }
+  if (leg === "login") {
+    const b = doc.querySelector(".m4-in-go"), r = rect(b);
+    const hit = doc.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+    return [r.bottom <= H && hit === b ? "" : `ログインのボタンの下（${Math.round(r.bottom)}px）が、開いた直後に見えない`].filter(Boolean);
+  }
   if (leg === "post") {
     const top = rect(doc.querySelector(".st4-got > .u4-btn")).top - 17;
     const box = doc.querySelector(".st4-got");
@@ -170,6 +193,27 @@ function measure(doc, leg, W, H) {
       box.scrollHeight > box.clientHeight + 1 ? "札が1枚に収まらない" : "",
     ].filter(Boolean);
   }
+  if (leg === "coins") {
+    const top = rect(doc.querySelector(".st4-got > .u4-btn")).top - 17;
+    return [...doc.querySelectorAll(".st4-coins")].flatMap((e) => {
+      const r = rect(e);
+      const hit = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.bottom > top + 1 || !(hit === e || e.contains(hit)) ? [`「${e.textContent}」が、送らないと読めない（下 ${Math.round(r.bottom)}・ボタンの地 ${Math.round(top)}）`] : [];
+    });
+  }
+  if (leg === "pair") {
+    const [a, b] = doc.querySelectorAll(".st4-got > .u4-btn");
+    /* 影は「色 x y ぼかし 広がり」の並び。いちばん上まで届くものの上の端 */
+    const up = Math.max(...getComputedStyle(b).boxShadow.split(/,(?![^(]*\))/).filter((s) => !s.includes("inset")).map((s) => { const n = s.match(/-?[\d.]+px/g).map(parseFloat); return n[3] - n[1]; }));
+    return rect(b).top - up < rect(a).bottom + 3 ? [`下のボタンの地の色が、上のボタンの縁に ${Math.round(rect(a).bottom + 3 - rect(b).top + up)}px 掛かる`] : [];
+  }
+  if (leg === "plots" || leg === "daily") {
+    const rows = [...doc.querySelectorAll(leg === "plots" ? ".hb5-plots > li" : ".dl5-card")];
+    const seen = rows.filter((e) => rect(leg === "plots" ? e.querySelector(".u4-meter") : e).bottom <= H);
+    const want = leg === "plots" ? 4 : 5;
+    const wide = [...doc.querySelectorAll(".u4-full *")].some((e) => rect(e).right > W + 1);
+    return [seen.length < want ? `見える段が ${seen.length} / ${want}（最後の段の下は ${Math.round(Math.max(...rows.map((e) => rect(e).bottom)))}px）` : "", leg === "daily" && !doc.querySelector(".dl5-lack") ? "材料の足りない依頼が交じっていない" : "", wide ? "横にはみ出す" : ""].filter(Boolean);
+  }
   const o = [...doc.querySelectorAll(".ea4-opt")].filter((e) => rect(e).bottom <= H - (W < H ? 90 : 0));
   return o.length >= 3 ? [] : [`見える選択肢が ${o.length}`];
 }
@@ -180,13 +224,14 @@ function run(swap, shot) {
   const css = Object.entries(CSS).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
   const work = mkdtempSync(join(tmpdir(), "smallfit-"));
   const page = join(work, "fit.html");
-  const doc = (body) => `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${css}</style>${body}`;
+  const more = Object.entries(MORE).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
+  const doc = (body, leg) => `<!doctype html><meta charset=utf-8><style>${faces4(body)}*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 ${FONT4}}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${leg === "login" ? more : ""}${css}</style>${body}`;
   const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
   writeFileSync(
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff8e4}pre{display:none}</style>` +
-      list.map(([leg, w, hh, b]) => `<iframe data-leg=${leg} width=${w} height=${hh} srcdoc="${esc(doc(b))}"></iframe>`).join("") +
-      `<pre id=out></pre><script>const m=${measure};onload=()=>{out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,+f.width,+f.height)))}</script>`,
+      list.map(([leg, w, hh, b]) => `<iframe data-leg=${leg} width=${w} height=${hh} srcdoc="${esc(doc(b, leg))}"></iframe>`).join("") +
+      `<pre id=out></pre><script>${READY4};const m=${measure};onload=async()=>{await ready4([...document.querySelectorAll("iframe")].map(f=>f.contentDocument));out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,+f.width,+f.height)))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=1600,1700", "--virtual-time-budget=4000"];
   try {
@@ -203,7 +248,7 @@ function run(swap, shot) {
 }
 
 const swapOf = ([name, , file, from, to]) => {
-  const src = readFileSync(CSS[file], "utf8");
+  const src = readFileSync(CSS[file] ?? MORE[file], "utf8");
   if (src.split(from).length !== 2) stop(`対照 ${name} の外す字が1か所に無い`);
   return new Map([[file, src.replace(from, () => to)]]);
 };
@@ -218,7 +263,7 @@ if (only) {
   process.exit(reds(r).length ? 1 : 0);
 }
 let ng = 0;
-console.log("# 小さい画面で、題・星・着せ替えの品・クイズの選択肢が読めて押せる");
+console.log("# 小さい画面で、題・星・着せ替えの品・クイズの選択肢・名所の進み・依頼が読めて押せる");
 for (const x of run(new Map(), process.env.SHOT)) {
   if (x.bad.length) ng++;
   console.log(`  ${x.bad.length ? "NG  " : "ok  "} ${x.leg} ${x.at}${x.bad.length ? `: ${[...new Set(x.bad)].join(" / ")}` : ""}`);

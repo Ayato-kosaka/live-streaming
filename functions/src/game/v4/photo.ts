@@ -76,6 +76,7 @@ import {starCap} from "./quality";
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {rng} from "./seed";
 import {type Life4, type Play4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /** 1回の機会で撮る回数（V-C06-3） */
 export const SHOTS4 = 3;
@@ -116,10 +117,19 @@ export type Landmark4 = {plot: Plot; order: number; rarity: Rarity4};
  * 撮れる名所の一覧（建った姿の絵のある予定地を、建つ順に）。
  * @return {Landmark4[]} 名所
  */
-export function landmarks4(): Landmark4[] {
-  return plotOrder().map((plot, order) => ({plot, order,
-    rarity: LANDMARK_RARITY4[order % LANDMARK_RARITY4.length]}));
+export function landmarks4(): readonly Landmark4[] {
+  if (!LANDMARKS4) {
+    LANDMARKS4 = plotOrder().map((plot, order) => ({plot, order,
+      rarity: LANDMARK_RARITY4[order % LANDMARK_RARITY4.length]}));
+  }
+  return LANDMARKS4;
 }
+
+/**
+ * 名所の一覧の控え。予定地の表は動かないので1回だけ組む（`shelf.ts` の `dishTable4` と同じ）。前は名所を1つ引くたびに
+ * 予定地を並べ直していて、画面ぜんぶ（`view4`）の1回で 700回を越え、読み出しも操作もそのぶん待たせていた
+ */
+let LANDMARKS4: readonly Landmark4[] | null = null;
 
 /**
  * 名所を引く。撮れない名所なら null。
@@ -206,18 +216,6 @@ export function landmarkPool4(
     .filter((m) => lv >= unlockLv(m.order))
     .map((m) => ({m, w: L.weights[m.rarity] *
       (1 + L.newerWeightBonus * m.order)}));
-}
-
-/**
- * **名所を撮れるか**（名所写真家が開いていて、撮る対象の候補が1つでもある。`photoView` の `pool` と同じ式）。
- * デイリーの撮影を出してよいか（V-G02-5）がこれを読む。
- * @param {Life4} s 書類
- * @param {World4} world 島の様子
- * @return {boolean} 撮れれば true
- */
-export function canShoot4(s: Life4, world: World4): boolean {
-  return !!s.hobbies?.photo &&
-    landmarkPool4(world, photoLevel(s), unveiledOf4(s, world)).length > 0;
 }
 
 /** 影の大きさ（撮っているあいだに見せる手がかり。正体は見せない。V-C06-2） */
@@ -472,6 +470,19 @@ function shotsOf(s: Life4, island: string): Record<string, number> {
 }
 
 /**
+ * 次の撮影の機会が戻る時刻（全部使えるなら null）。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {number} now いま
+ * @return {number | null} 時刻
+ */
+export function shotsNextAt4(s: Life4, island: string, now: number):
+  number | null {
+  return mapState(shotsOf(s, island), sizeOf("shot"), recoverMs("shot"), now)
+    .nextAt;
+}
+
+/**
  * **撮影を始める**（V-C06-2・V-C07-2・V-D04-3）。終えていない1回があれば、その続き（何も使わない）。
  * 新しい1回は、名所 → 1日に始めた回数（K-63）→ スタミナ → 空いた機会 の順に見て、撮る対象を引き、機会を使い、
  * 最後にスタミナを1度払う（`beginPaid`）。断るときは何も変えない。
@@ -480,6 +491,7 @@ function shotsOf(s: Life4, island: string): Record<string, number> {
  * @param {number} now いま
  * @param {number} seed サーバーの種（対象と通り道を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
+ * @param {string | null} wish 望む名所（`l:<名所>`。撮れる名所なら、引かずにそれを撮る。V-G02-9）
  * @return {{play: Play4, resumed: boolean} | {why: string}} 1回か、断る理由
  */
 export function startPhoto(
@@ -488,9 +500,11 @@ export function startPhoto(
   now: number,
   seed: number,
   op: string,
-): {play: Play4; resumed: boolean} | {why: string} {
+  wish: string | null = null,
+): {play: Play4; resumed: boolean} | {why: WhyOf4<"photo.start">} {
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
-  return beginPaid(s, "photo", "photo", now, () => {
+  type Why = "no-chance" | "no-landmark";
+  return beginPaid<Why>(s, "photo", "photo", now, () => {
     const lv = photoLevel(s);
     const pool = landmarkPool4(world, lv, unveiledOf4(s, world));
     if (!pool.length) return {why: "no-landmark"};
@@ -500,7 +514,8 @@ export function startPhoto(
       return {why: "no-chance"};
     }
     const r = rng(seed >>> 0);
-    const m = pool[pickIndex(pool.map((x) => x.w), r())].m;
+    const drawn = pool[pickIndex(pool.map((x) => x.w), r())];
+    const {m} = pool.find((x) => `l:${x.m.plot.id}` === wish) ?? drawn;
     const cam = makeCam(r, lv);
     /* なにこれオーディオガイド（V-D04-3）が効いていれば、機会は減らない */
     let chance = "guide";
@@ -642,7 +657,7 @@ export function finishPhoto(
   s: Life4,
   island: string,
   now: number,
-): Shot4 | {why: string} {
+): Shot4 | {why: WhyOf4<"photo.finish">} {
   const p = s.play?.photo;
   if (!p) return {why: "no-play"};
   if (p.steps.length < SHOTS4) return {why: "not-done"};

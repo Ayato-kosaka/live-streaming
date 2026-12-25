@@ -9,7 +9,7 @@
 .wd-top {
   position: sticky;
   top: -4px;
-  z-index: 1;
+  z-index: var(--in4-1);
   display: grid;
   gap: 10px;
   margin: -4px -16px 0;
@@ -28,7 +28,7 @@
   .wd-top > .wd-stage { position: sticky; top: 0; grid-column: 1; grid-row: 1 / span 20; align-self: start; }
   .wd-top > :not(.wd-stage),
   .wd > :not(.wd-top) { grid-column: 2; min-width: 0; }
-  .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: 1; padding: 4px 0; background: var(--u4-ground); }
+  .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: var(--in4-1); padding: 4px 0; background: var(--u4-ground); }
   .wd-top > .u4-tabs { gap: 4px; }
   .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 13px; letter-spacing: -0.02em; }
   .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -146,7 +146,12 @@
 .wd-size span { flex: none; }
 .wd-size input { flex: 1 1 auto; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
 
+/* 物語の手順で開いた板の、一番の操作 */
+.wd-go { width: 100%; }
+
 /* ---------------------------------------------------------------- 一行・知らせ */
+/* 手に持つ品の名前（マスの下。施設の棚と同じ） */
+.wd-name { display: block; margin: 3px -2px 0; color: var(--u4-ink); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
 .wd-line { margin: 4px 0; font-size: 16px; line-height: 1.6; }
 .wd-line.is-why > span { display: block; }
 .wd-line.is-why > .wd-retry { margin-left: 0; }
@@ -191,16 +196,16 @@ span.wd-look { cursor: default; }
 .wd-look:disabled { cursor: default; }
 .wd-look:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 .wd-look.is-wait { height: 172px; }
-/* 絵の段と名前の段は高さを決めて置く（押せる箱の中で、名前の字が欠けない） */
+/* 絵の段は高さを決めて置く。名前の段は字に合わせて伸びる（端末の字を大きくすると「いまの姿」の下が切れた） */
 .wd-look-pic { position: relative; display: block; flex: none; height: 132px; }
 .wd-look-pic > img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .wd-look-name {
   flex: none;
-  height: 22px;
+  min-height: 22px;
   overflow: hidden;
   font-size: 16px;
   font-weight: 800;
-  line-height: 22px;
+  line-height: 1.375;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -277,6 +282,12 @@ span.wd-look { cursor: default; }
 /* ---------------------------------------------------------------- ログインしていない人 */
 .wd-out { display: grid; gap: 16px; justify-items: stretch; }
 .wd-out .signin-note { margin: 0; }
+/* 横向きのスマホ: 縦に積むと、ログインのボタンが開いた直後の画面の外に出る。見本を左、字とボタンを右に置く */
+@media (min-width: 560px) and (max-height: 480px) {
+  .wd-out { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 10px 16px; }
+  .wd-out > .wd-stage { grid-row: 1 / span 4; }
+  .wd-out > :not(.wd-stage) { grid-column: 2; }
+}
 
 /* ---------------------------------------------------------------- 入口（`/me` の札・`/tip` の小さな札） */
 .wd-door {
@@ -298,8 +309,7 @@ span.wd-look { cursor: default; }
   cursor: pointer;
 }
 .wd-door:active { transform: translateY(6px); box-shadow: none; }
-.wd-door > .wd-door-blank { flex: none; width: 56px; height: 56px; }
-.wd-door > img { flex: none; width: 56px; height: 56px; object-fit: contain; object-position: 50% 100%; }
+.wd-door > img, .wd-door-blank { flex: none; width: 56px; height: 56px; object-fit: contain; object-position: 50% 100%; }
 .wd-door-t { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .wd-door-t b { font-size: 18px; font-weight: 900; }
 .wd-door-t i { font-style: normal; font-size: 16px; font-weight: 700; color: var(--ink-2, #7a5a2a); }

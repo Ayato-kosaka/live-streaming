@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { must, readArray } from "../../tools/sprites/tsread.mjs";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PLACE = join(SITE, "components", "game", "v4", "screens", "place");
@@ -56,6 +57,7 @@ const CSS = join(PLACE, "facility4.css");
 const CONTROLS = [
   ["side", CSS, "  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n  min-height: 72px;", "  align-items: center;\n  gap: 10px;\n  min-height: 72px;"],
   ["narrow", CSS, ".pl4-pick[data-two] .pl4-pick-t { flex-basis: calc(100% - 78px); }", ".pl4-pick[data-two] .pl4-pick-t { flex: 0 0 60px; }"],
+  ["split", CSS, ".pl4-pick-sub > .pl4-price { flex: none; white-space: nowrap; }", ".pl4-pick-sub > .pl4-price { flex: 0 1 auto; }"],
 ];
 
 /** 画面に名前が出る品（料理・都市・食材・外食・珍品・名所・アプリ） */
@@ -116,10 +118,10 @@ function loader(swap) {
 const h = React.createElement;
 const btn = (...kids) => h("button", { className: "u4-btn" }, ...kids);
 const KINDS = {
-  "1つ売る": (m, name) => ({ name, sub: h("span", null, "持っている 1"), action: btn("売る ", h(m.Price4, { n: 48 })) }),
-  "高い品を1つ売る": (m, name) => ({ name, sub: h("span", null, "持っている 1"), action: btn("売る ", h(m.Price4, { n: 1280 })) }),
-  あげる: (m, name) => ({ name, sub: h("span", null, "持っている 1"), action: btn(h("svg", { width: 20, height: 20 }), "あげる") }),
-  数を選んで売る: (m, name) => ({ name, sub: h("span", null, "持っている 12"), count: h(m.Count4x, { n: 12, max: 12, all: true, onChange() {} }), action: btn("売る ", h(m.Price4, { n: 576 })) }),
+  "1つ売る": (m, name) => ({ name, star: 5, have: 1, price: 48, action: btn("売る ", h(m.Price4, { n: 48 })) }),
+  "高い品を1つ売る": (m, name) => ({ name, star: 5, have: 1, price: 1280, action: btn("売る ", h(m.Price4, { n: 1280 })) }),
+  あげる: (m, name) => ({ name, star: 5, have: 1, action: btn(h("svg", { width: 20, height: 20 }), "あげる") }),
+  数を選んで売る: (m, name) => ({ name, star: 5, have: 12, price: 48, count: h(m.Count4x, { n: 12, max: 12, all: true, onChange() {} }), action: btn("売る ", h(m.Price4, { n: 576 })) }),
 };
 
 /** 1つの枠の中で測る（切れた名前・はみ出した帯・高すぎる帯） */
@@ -130,7 +132,15 @@ function measure(doc, tall) {
     const b = x.querySelector(".pl4-pick-t > b");
     const r = x.getBoundingClientRect();
     const name = `${x.dataset.kind}「${x.getAttribute("aria-label")}」`;
-    if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) bad.push(`${name}の名前が切れる`);
+    /* 書体の上下の余りは行からはみ出す（読める）。隠れた行が在るときだけ、半行より多く余る */
+    const line = parseFloat(doc.defaultView.getComputedStyle(b).lineHeight);
+    if (b.scrollHeight > b.clientHeight + line / 2 || b.scrollWidth > b.clientWidth + 1) bad.push(`${name}の名前が切れる`);
+    for (const p of x.querySelectorAll(".pl4-pick-sub > .pl4-price"))
+      for (const s of p.childNodes) {
+        const g = doc.createRange();
+        g.selectNodeContents(s);
+        if (new Set([...g.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top))).size > 1) bad.push(`${name}の値段が2行に割れる`);
+      }
     const over = [...x.querySelectorAll("button")].some((q) => q.getBoundingClientRect().right > r.right);
     if (r.right > w || over) bad.push(`${name}がはみ出す`);
     if (r.height > tall) bad.push(`${name}の背が ${Math.round(r.height)}`);
@@ -146,14 +156,14 @@ function run(swap, shot) {
   const html = Object.entries(KINDS)
     .flatMap(([k, f]) => list.map((n) => `<div class="pl4-foot" style="position:static">${server.renderToStaticMarkup(h(m.PickBar4, { art: null, ...f(m, n) })).replace("<div ", `<div data-kind="${k}" `)}</div>`))
     .join("");
-  const doc = `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 sans-serif}${css}</style><div class="u4-full" style="position:static">${html}</div>`;
+  const doc = `<!doctype html><meta charset=utf-8><style>${faces4(html)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}${css}</style><div class="u4-full" style="position:static">${html}</div>`;
   const work = mkdtempSync(join(tmpdir(), "pickbar-"));
   const page = join(work, "fit.html");
   writeFileSync(
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;display:flex;gap:8px;align-items:flex-start}iframe{border:0;flex:none}pre{display:none}</style>` +
       WIDTHS.map((w) => `<iframe width=${w} height=2000 srcdoc="${doc.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"></iframe>`).join("") +
-      `<pre id=out></pre><script>const m=${measure};onload=()=>{out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,${TALL})))}</script>`,
+      `<pre id=out></pre><script>${READY4};const m=${measure};onload=async()=>{await ready4([...document.querySelectorAll("iframe")].map(f=>f.contentDocument));out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,${TALL})))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=1200,2016", "--virtual-time-budget=4000"];
   try {

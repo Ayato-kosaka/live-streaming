@@ -10,7 +10,7 @@
 .ea4-street { scroll-margin-top: 70px; }
 .ea4-street + .ea4-street { margin-top: 6px; }
 /* 通りの見出しの、空いている店の数 */
-.ea4-n { flex: none; padding: 1px 10px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
+.ea4-n { flex: none; white-space: nowrap; padding: 1px 10px; border-radius: 999px; background: var(--u4-ground-2); color: var(--u4-ink); font-size: 13px; font-weight: 900; }
 .ea4-n.is-open { background: var(--u4-done); color: var(--u4-done-ink); }
 /* 持っている料理の無い通り（待っても空かないので、席を描かない） */
 .ea4-none { display: grid; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--u4-ground-2); }
@@ -20,6 +20,7 @@
 /* あなたの料理（どの通りで食べられるか・いま空いているか。押すとその席を選ぶ） */
 .ea4-mine > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ea4-own {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -39,6 +40,8 @@
 .ea4-own[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--u4-head); }
 .ea4-own:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
 .ea4-own > img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+/* 効く名所・依頼の印は絵の角に重ねる（右上に置くと、2行の店の料理の名前に掛かる） */
+.ea4-own > .u4-pickmark { top: 2px; right: auto; left: 2px; }
 .ea4-own:not(.is-open) > img { filter: grayscale(0.7) opacity(0.7); }
 .ea4-own > span { display: grid; gap: 1px; min-width: 0; }
 /* ほかの料理（レシピ屋への道） */
@@ -59,6 +62,7 @@
   list-style: none;
 }
 .ea4-seat {
+  position: relative;
   display: grid;
   gap: 8px;
   width: 100%;
@@ -86,6 +90,7 @@
 .ea4-open,
 .ea4-rare,
 .ea4-sign {
+  white-space: nowrap;
   position: absolute;
   padding: 2px 10px;
   border-radius: 999px;
@@ -122,11 +127,15 @@
   margin: 0 0 12px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  max-height: 24svh;
+  /* 5つの選択肢が、下の「こたえる」に隠れない高さ（5つ目が在ると気づけず、それが正解だった。2026-12-23） */
+  max-height: min(24svh, 148px);
   width: 100%;
   border-radius: 22px;
   background: var(--u4-ground-2);
 }
+/* ヒントを開くと2〜3行のびる */
+.ea4-play:has(.ea4-q:not(.is-review) .ea4-hint) > .ea4-hero { max-height: 96px; }
+.ea4-play:has(.ea4-q:not(.is-review) .ea4-hint) > .ea4-hero figcaption { bottom: 12px; padding: 2px 12px; }
 .ea4-hero > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ea4-hero figcaption {
   position: absolute;

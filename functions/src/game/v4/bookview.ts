@@ -23,7 +23,7 @@
 import {PETS} from "../rules.gen";
 import {bookKind4, type BookPart4} from "./book";
 import {foodName4, rareInfo4} from "./catalog";
-import {RECIPES4, cookLevel, recipe4, recipePrice4} from "./cook";
+import {RECIPES4, recipe4, recipePrice4} from "./cook";
 import {
   CITIES4,
   CITY_FOODS4,
@@ -32,13 +32,14 @@ import {
   RARE_SRC4,
   type StreamSrc4,
 } from "./content4";
-import {gourmetLevel} from "./gourmet";
+import {type World4} from "./level";
 import {landmarkOf, landmarkView, landmarks4} from "./photo";
 import {QUIZ_DISHES4} from "./quiz.gen";
 import {type Life4} from "./shape";
 import {
-  dishTable4, dishWhere4, recipeWhere4, type Where4,
+  dishTable4, dishWhere4, foodCity4, recipeWhere4, tripWhere4, type Where4,
 } from "./shelf";
+import {heldLevel4, markWhere4, marks4, type MarkWhere4} from "./where4";
 
 /* ======================================================= 絵の参照（22章） */
 
@@ -127,12 +128,25 @@ export function canWear4(s: Life4, key: string): boolean {
  * - `later`: その趣味のレベルが上がるとレシピ屋に並ぶ
  * - `wait`: 材料の街に旅歩きのレベルが届くか、前の物語を終えるとレシピ屋に並ぶ
  *
- * 名所は `shot`（展望の塔で撮る）、旅の記録は `trip`（地域の素材）・
- * `rare`（珍品）、ペットは `adopt`（ペットの家で迎える）。どの部の影絵にも付ける（料理だけに付けていたので、
- * ほかの図鑑は「？？？」が並ぶだけだった）
+ * 名所は `shot`（展望の塔で撮る）・`veil`（布を外す）・`build`（島に建つのを待つ）・`grow`（レベルがまだ）、
+ * 旅の記録は `trip`（地域の素材）・`rare`（珍品）と、まだ行けない街の `goal`（行き先を買う）・
+ * `far`（レベルがまだ）、ペットは `adopt`（ペットの家で迎える）。どの部の影絵にも付ける
+ * （料理だけに付けていたので、ほかの図鑑は「？？？」が並ぶだけだった）
  */
 export type BookHow4 = "shop" | "story" | "bought" | "later" | "wait" |
-  "shot" | "trip" | "rare" | "adopt";
+  "shot" | "trip" | "rare" | "adopt" | "goal" | "far" |
+  "veil" | "build" | "grow";
+
+/** 名所の在りか → 図鑑の開き方（撮ったものは影絵にならないので `shot` は来ない） */
+const HOW_OF_MARK4: Readonly<Record<MarkWhere4, BookHow4>> = {
+  shot: "shot", ready: "shot", veil: "veil", build: "build", later: "grow",
+};
+
+/** 行き先の在りか → その街で見つかる品の開き方（行ける街なら、品ごとの `trip`・`rare`） */
+const HOW_OF_TRIP4: Readonly<Record<Where4, BookHow4 | null>> = {
+  done: null, shelf: "goal", story: "bought", chapter: "story", wait: "wait",
+  later: "far",
+};
 
 /** 在りか → 図鑑の開き方（持っているものは影絵にならないので `done` は来ない） */
 const HOW_OF4: Readonly<Record<Where4, BookHow4>> = {
@@ -264,7 +278,7 @@ function g141(items: BookItem4[]): BookItem4[] {
  */
 function cookItems(s: Life4): BookItem4[] {
   const own = new Set(Array.isArray(s.recipes) ? s.recipes : []);
-  const lv = s.hobbies?.cook ? cookLevel(s) : 0;
+  const lv = heldLevel4(s, "cook");
   const order = RECIPES4.map((r, i) => ({r, i}))
     .sort((a, b) => Number(own.has(b.r.id)) - Number(own.has(a.r.id)) ||
       recipePrice4(a.r) - recipePrice4(b.r) || a.i - b.i);
@@ -292,7 +306,7 @@ function cookItems(s: Life4): BookItem4[] {
  * @return {BookItem4[]} 項目
  */
 function dineItems(s: Life4): BookItem4[] {
-  const lv = gourmetLevel(s);
+  const lv = heldLevel4(s, "gourmet");
   const rows = new Map(dishTable4().map((row) => [row.d.id, row]));
   return QUIZ_DISHES4.map((d) => {
     const row = rows.get(d.id);
@@ -310,9 +324,11 @@ function dineItems(s: Life4): BookItem4[] {
 /**
  * 名所の部（撮れる名所）。並びは見た日の順。
  * @param {Life4} s 書類
+ * @param {World4} world 島の様子
  * @return {BookItem4[]} 項目
  */
-function sightItems(s: Life4): BookItem4[] {
+function sightItems(s: Life4, world: World4): BookItem4[] {
+  const marks = marks4(s, world);
   const order = landmarks4().map((m, i) => ({m, i}))
     .sort((a, b) => a.m.plot.seen.date.localeCompare(b.m.plot.seen.date) ||
       a.i - b.i);
@@ -323,7 +339,7 @@ function sightItems(s: Life4): BookItem4[] {
         src: {date: m.plot.seen.date, v: m.plot.seen.videoId,
           ...(m.plot.seen.t ? {t: Number(m.plot.seen.t)} : {})},
         ...(art ? {art} : {})};
-    }}), "shot"));
+    }}), HOW_OF_MARK4[markWhere4(s, m, marks)]));
 }
 
 /**
@@ -342,17 +358,21 @@ function rareSrc(id: string): StreamSrc4 | null {
  * @return {BookItem4[]} 都市の項目（中に素材と珍品）
  */
 function tripItems(s: Life4): BookItem4[] {
-  return CITIES4.map((c) => {
+  const lv = heldLevel4(s, "travel");
+  return CITIES4.map((c, i) => {
+    const how = HOW_OF_TRIP4[tripWhere4(s, i, lv)];
     const foods = c.regional.map((f) => {
       const own = CITY_FOODS4.find((x) => x.id === f)?.src ?? c.src;
       return withHow(itemOf(s, {key: `m:${f}`,
-        fill: () => ({name: foodName4(f), src: own})}), "trip");
+        fill: () => ({name: foodName4(f), src: own})}),
+      /* 同じ食材が、もう行けるほかの街で採れるなら「旅で見つける」 */
+      how && foodCity4(s, f)?.where ? how : "trip");
     });
     const rares = c.rares.map((r) => {
       const got = Math.floor(Number(s.rares?.[r]) || 0);
       return withHow(itemOf(s, {key: `r:${r}`,
         fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src,
-          ...(got > 0 ? {n: got} : {})})}), "rare");
+          ...(got > 0 ? {n: got} : {})})}), how ?? "rare");
     });
     const city = itemOf(s, {key: `t:${c.id}`,
       fill: () => ({name: c.name, src: c.src})});
@@ -449,15 +469,30 @@ export const BOOK_PARTS4: readonly BookPart4[] =
   ["cook", "dine", "sight", "trip", "pet"];
 
 /**
+ * 画面に返す着せ替え。
+ * @param {Life4} s 書類
+ * @return {WearView4} 形
+ */
+export function wearView4(s: Life4): WearView4 {
+  const w = s.wear ?? {item: null, x: 0, y: 0, s: 0, pet: null};
+  const item = typeof w.item === "string" && canWear4(s, w.item) ?
+    w.item : null;
+  const pet = petShown4(s, w.pet) ? w.pet as string : null;
+  return {item, pet, x: w.x, y: w.y,
+    s: w.s, ...turn4(w), hold: item ? holdArt4(item) : null};
+}
+
+/**
  * **画面に返す図鑑の欄。**
  * @param {Life4} s 書類
+ * @param {World4} world 島の様子（名所が建ったか）
  * @return {BookView4} 形
  */
-export function bookView4(s: Life4): BookView4 {
+export function bookView4(s: Life4, world: World4): BookView4 {
   const raw: Record<BookPart4, BookItem4[]> = {
     cook: cookItems(s),
     dine: dineItems(s),
-    sight: sightItems(s),
+    sight: sightItems(s, world),
     trip: tripItems(s),
     pet: petItems(s),
   };
@@ -465,10 +500,5 @@ export function bookView4(s: Life4): BookView4 {
     items: veil(g141(raw[id]))}));
   const total = parts.reduce((a, p) => ({got: a.got + p.got, of: a.of + p.of}),
     {got: 0, of: 0});
-  const w = s.wear ?? {item: null, x: 0, y: 0, s: 0, pet: null};
-  const item = typeof w.item === "string" && canWear4(s, w.item) ?
-    w.item : null;
-  const pet = petShown4(s, w.pet) ? w.pet as string : null;
-  return {parts, total, wear: {item, pet, x: w.x, y: w.y,
-    s: w.s, ...turn4(w), hold: item ? holdArt4(item) : null}};
+  return {parts, total, wear: wearView4(s)};
 }

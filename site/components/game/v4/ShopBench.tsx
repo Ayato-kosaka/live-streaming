@@ -18,7 +18,8 @@
  */
 
 import { appBySlug } from "@/content/apps";
-import { recipeBySlug } from "@/content/recipes";
+import { nameOfKey4 } from "./name4";
+import { dishName4 } from "./screens/place/look4";
 import type { Hobby4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
 import { sellBody4, sellRows4, soldOf4, type SellIn4, type SellRow4 } from "./sell4";
@@ -66,13 +67,12 @@ function state(b: Buff4): string | null {
   return `効いています（あと ${b.active.left} 回）`;
 }
 
-const appName = (slug: string) => appBySlug(slug)?.name ?? slug;
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
+const appName = (slug: string) => nameOfKey4(`b:${slug}`, slug);
 
 /** 売る行の名前（食材・料理・メディア素材） */
 function rowName(r: SellRow4, foods?: Record<string, string>): string {
   if (r.kind === "food") return foodName(r.food, foods);
-  if (r.kind === "dish") return dishName(r.dish);
+  if (r.kind === "dish") return dishName4(r.dish);
   return `${r.name}の${r.media === "photo" ? "写真素材" : "動画素材"}`;
 }
 
@@ -93,7 +93,7 @@ export function shopLine(got: Record<string, unknown> | undefined, foods?: Recor
   const what = sold ? soldOf4(sold.key) : null;
   if (!sold || !what) return null;
   const name =
-    what.kind === "food" ? foodName(what.id, foods) : what.kind === "dish" ? dishName(what.id) : what.kind === "photo" ? "写真素材" : "動画素材";
+    what.kind === "food" ? foodName(what.id, foods) : what.kind === "dish" ? dishName4(what.id) : what.kind === "photo" ? "写真素材" : "動画素材";
   return `${name}を売りました（コイン +${sold.coins}）`;
 }
 

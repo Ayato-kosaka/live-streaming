@@ -84,7 +84,7 @@ if (!howCaught) bad++;
 const WALK = "replaceUrl(u.pathname + u.search + u.hash);";
 function walkKeeps(s) {
   const at = s.indexOf('u.searchParams.get("walk")');
-  const end = at < 0 ? -1 : s.indexOf("}, [open]);", at);
+  const end = at < 0 ? -1 : s.indexOf("}, [open", at);
   if (end < 0) return false;
   const body = s.slice(at, end);
   return body.includes(WALK) && !body.includes("window.history.replaceState");

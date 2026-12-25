@@ -11,10 +11,10 @@
  *   立たせる（`beforeOp`）。読み出し（`me`）と、断った操作では立たせない（断った操作は何も変えない）。
  *   画面が自分から送る「1行を出した」の控え（`story.tip`）でも立たせない（本人は何も押していない）
  * - 上限のときは休み始めない（`full`。休んでも戻らない）。休む場所の置き場は8段目（V-D05-5）
- * - 行動（`events`）を出さない（導入クエストとデイリーに、休む手順・依頼は無い）
+ * - 行動（`did`）を出さない（導入クエストとデイリーに、休む手順・依頼は無い）
  */
 
-import {defineOp, type Part4} from "../engine";
+import {NEVER4, defineOp, type Part4} from "../engine";
 import {restAt, restStart, restStop} from "../stamina";
 
 /** 立たせない操作（休む部品の操作と、本人が押さずに画面が送る控え） */
@@ -51,4 +51,6 @@ export const restPart: Part4 = {
   beforeOp(s, type, now) {
     if (!REST_OPS.has(type)) restStop(s, now);
   },
+  /* 休んで戻る分は、受け口がスタミナの次の1つ（`staminaView`）で数える */
+  next: NEVER4,
 };

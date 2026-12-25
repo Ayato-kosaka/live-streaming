@@ -15,11 +15,10 @@
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { dateLabel, memoryHref, timeLabel } from "./script";
-import { useReading4 } from "../ui/layer4";
-import { useTipRoom4 } from "../ui/tipRoom4";
 import { useTapGuard } from "./tapGuard";
 import type { Shown4 } from "./useMoments";
 import { Ph4 } from "../ui/phrase4";
+import { Modal4 } from "../ui/modal4";
 import "./moment4.css";
 
 /** 閉じる動きの長さ（`moment4.css` の `st4-mo-out` と同じ） */
@@ -44,15 +43,14 @@ export function DateStamp({ date }: { date: string }) {
  */
 export function MomentChip({ shown }: { shown: Shown4 }) {
   const { m } = shown;
-  const room = useTipRoom4();
   return (
-    <div ref={room} className="st4-mo-chip" role="status" aria-live="polite" data-moment-chip={shown.key}>
+    <div className="st4-mo-chip" role="status" aria-live="polite" data-moment-chip={shown.key}>
       <span className="st4-mo-chip-print">
         <img src={m.photo} alt="" width={60} height={48} decoding="async" />
       </span>
       <span className="st4-mo-chip-body">
         <small>アルバムに1枚</small>
-        <b>{m.title}</b>
+        <b><Ph4 t={m.title} /></b>
       </span>
     </div>
   );
@@ -60,7 +58,6 @@ export function MomentChip({ shown }: { shown: Shown4 }) {
 
 export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone: () => void; box: Ref<HTMLDivElement> }) {
   const { m, n } = shown;
-  useReading4();
   const [out, setOut] = useState(false);
   const leaving = useRef(false);
   const tap = useRef(useTapGuard());
@@ -86,6 +83,7 @@ export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone:
   return createPortal(
     <div className="st4-mo-scrim" data-out={out ? "1" : undefined}>
       <div ref={box} className="lv4 st4-isle st4-mo" role="dialog" aria-modal="true" aria-label={m.title} tabIndex={-1} data-moment={shown.key}>
+        <Modal4 kind="moment" />
         <p className="st4-mo-lead">このとき、こんなことがありました</p>
         <div className="st4-mo-print">
           <img src={m.photo} alt="" width={640} height={512} decoding="async" />

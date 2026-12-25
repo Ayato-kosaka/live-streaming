@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import { blob } from "@/components/island/geometry";
 import { Sprite } from "@/components/island/Sprite";
-import { plants, type IslandArt } from "./shapes";
+import { plants, winterProps, type IslandArt } from "./shapes";
 import { CAM, dio, fit, side, type AtlasBuilding } from "./diorama";
 
 /**
@@ -73,7 +73,7 @@ export default function Diorama({
      決まりで、あれはもう無い。ここは主役の1枚なので、歩ける島のほうに合わせる
      （土だけの島を大きく出すと、島ではなく茶色い塊に見える。あやとの指摘）。 */
   const green = detail
-    ? plants({ ...art, squash: CAM }, r, { density: 1.9, cap: 26, gap: 0.15 }).map((p) => ({
+    ? plants({ ...art, squash: CAM, ...(art.winter ? { props: winterProps(art.props) } : {}) }, r, { density: 1.9, cap: 26, gap: 0.15 }).map((p) => ({
         /* **草木は連なりの絵より小さく描く。** `props` の大きさは島を数cmで
            描く連なり用に決めてあって、そのまま模型に持ってくると木が建物より
            高くなる（撮って分かった）。島に対する背の比は、歩ける島に寄せる */

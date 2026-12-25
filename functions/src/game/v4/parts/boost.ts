@@ -43,7 +43,7 @@ import {
   trialJewels4,
   type BoostAim,
 } from "../boost";
-import {day4} from "../day";
+import {day4, dayEnd4} from "../day";
 import {defineOp, type Part4} from "../engine";
 import {K} from "../k.gen";
 import {lotDoc, spend} from "../../ledger";
@@ -131,4 +131,9 @@ export const boostPart: Part4 = {
   ops: [jewelOp, ticketOp, adOp, trialJewelsOp],
   look: (c) => [jewelRead(c.now)],
   view: (s, c) => boostView(s, c),
+  /*
+   * 広告の残りの回数は、日の切れ目で戻る。短縮に要るジュエルの数は刻々と下がるが、押したときに口が数え直す
+   * ので、そのためには読み直さない
+   */
+  next: (_s, c) => dayEnd4(c.now),
 };

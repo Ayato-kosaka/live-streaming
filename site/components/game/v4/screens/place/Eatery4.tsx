@@ -26,14 +26,16 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { now4 } from "../../clock4";
 import { EATS4, placeOf } from "../../district";
-import type { Body4, Res4 } from "../../api4";
+import type { Body4, Res4, View4 } from "../../api4";
 import { mediaPic4 } from "../../pics";
 import { brName4 } from "../../ui/ItemCell4";
+import { PickMark4 } from "../../ui/Target4";
+import { askedFirst4, pickOf4 } from "../../quest4";
 import { Meter4, Stars4 } from "../../ui/state";
 import { eateryArt4, placeArt4 } from "../table4";
 import { boughtOf } from "../../story/bought";
 import { writeFollow } from "../../story/follow";
-import { Bought4, PlaceScreen4, whyPlace4, type PlaceProps4 } from "./facility4";
+import { Bought4, Cost4, PlaceScreen4, Tired4, whyPlace4, type PlaceProps4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import { useAsk4 } from "./useAsk4";
 import { useSteady4 } from "./steady4";
@@ -55,6 +57,34 @@ const STAR_WORD = ["", "食べてきた！", "おいしかった！", "いい食
 /** `2026-09-03` → 2026年9月3日 */
 const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 
+/**
+ * まだ買っていない料理が棚に在るとき、手持ちの隣に並べる。下の通りの見出しまで送らないと見えず、「レベルが上がっても店が
+ * 1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #429）。下の決めるボタンがもう「レシピ屋への道を出す」の
+ * ときは出さない（`hide`。同じことをする入口が、1つの画面に2つ並ぶ）
+ */
+function ShopTile4({ view, hide, go }: { view: View4; hide: boolean; go?: PlaceProps4["onRoute"] }) {
+  if (!go || hide || !view.shelf?.gourmet?.length) return null;
+  const art = placeArt4("recipe");
+  return (
+    <li>
+      <button type="button" className="ea4-own is-shop" onClick={() => go({ place: "recipe" })}>
+        {art ? <img src={art} alt="" width={56} height={56} loading="lazy" draggable={false} /> : null}
+        <span>
+          <b>ほかの料理</b>
+          <small>レシピ屋で買えるよ</small>
+          <em>道を出す</em>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+/** 答え合わせのひとこと（全部合っていた・時間切れ・一部だけ合っていた・外れ） */
+function markWord(step: { right: readonly number[]; picked: readonly number[]; pts: number }, late: boolean): string {
+  if (step.right.length === step.picked.length && step.right.every((i) => step.picked.includes(i))) return "ぜんぶ正解！";
+  return late ? "時間切れ" : step.pts > 0 ? "おしい！" : "ざんねん…";
+}
+
 /** 飲食店街（district の `street`）の店の絵。無ければ料理通りの絵 */
 function eateryArt(street: string | null): string | null {
   const d = street ? EATS4.find((e) => e.street === street)?.district : null;
@@ -63,7 +93,7 @@ function eateryArt(street: string | null): string | null {
 
 type Pick = { street: string; seat: number; dish: string };
 
-export default function Eatery4({ view, street, busy, send: post, api, notice, onBack, onRoute }: PlaceProps4 & { street: string | null }) {
+export default function Eatery4({ view, street, busy, send: post, api, notice, onBack, onRoute, onEat }: PlaceProps4 & { street: string | null }) {
   const g = eateryOf(view);
   const [pick, setPick] = useState<Pick | null>(null);
   const [done, setDone] = useState<{ r: Dined4; dish: Dish4 & { intro: string; memory: string } } | null>(null);
@@ -109,15 +139,17 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
     if (!street) return all;
     return [...all.filter((s) => s.id === street), ...all.filter((s) => s.id !== street)];
   }, [g, street]);
-  /* 選んでいる席（無い・もう空いていなければ、まだ食べていない料理の席、それも無ければ最初の空き。店の前から入ったときは、その通りの中で） */
+  /* 選んでいる席（無い・もう空いていなければ、いまの手順か依頼の料理の席、まだ食べていない料理の席、それも無ければ最初の空き）。店の前から
+     入ったときは、はじめに選ぶのはその通りの中だけ。「スコピエの店に入る」で入ったのに、ティラナの店が選ばれていて、押すとそこに
+     入っていた（2026-12-23） */
   const fresh = new Set((g?.dishes ?? []).filter((d) => !d.eaten).map((d) => d.id));
   const free = streets.flatMap((st) => st.seats.filter((x) => x.free && x.dish).map((x) => ({ street: st.id, seat: x.seat, dish: x.dish!.id })));
-  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? free.find((f) => (!street || f.street === street) && fresh.has(f.dish)) ?? free[0] ?? null;
+  const here = street ? free.filter((f) => f.street === street) : free;
+  const chosen = (pick && free.find((f) => f.street === pick.street && f.seat === pick.seat && f.dish === pick.dish)) ?? askedFirst4(view, "dine", here, (f) => `o:${f.dish}`) ?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null;
 
   const title = placeOf("diner")?.name ?? "料理通り";
   /** 準備中の席に出す店の絵（入った通りの店） */
   const art = eateryArt(street ?? streets[0]?.id ?? null);
-  const shopArt = placeArt4("recipe");
   const head = (body: ReactNode, main?: ReactNode) => (
     <PlaceScreen4 top={`${phase}:${q?.i}`} place="diner" title={title} help="gourmet" onBack={onBack} main={main}>
       {body}
@@ -142,16 +174,19 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   /* ---------------------------------------------------------------- 通り（席と料理の写真） */
   if (phase === "street") {
     const dishes = g.dishes ?? null;
-    const stamina = !g.canPay ? `スタミナが足りません${view.stamina.nextAt ? `（次の1つは ${clock4(view.stamina.nextAt)}）` : ""}` : null;
-    const soon = streets.flatMap((st) => st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []))).reduce((a, b) => Math.min(a, b), Infinity);
-    const none = soon === Infinity ? "いま食べられる料理が、まだありません。" : `どの店も準備中です。${clock4(soon)}に空きます。`;
+    /** 入った通りの名前と、そこで食べられる料理を持っていないか（はじめに見るのはこの通り） */
+    const at = street ? streets.find((s) => s.id === street) : null;
+    const bare = !!at && !!dishes && !dishes.some((d) => d.street === at.id);
+    const toShop = bare && !chosen && !!onRoute && (view.shelf?.gourmet ?? []).some((x) => x.street === at.name);
+    const soon = (at ? [at] : streets).flatMap((st) => st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []))).reduce((a, b) => Math.min(a, b), Infinity);
+    const none = bare ? `${at.name}の料理は、まだ持っていないよ` : soon === Infinity ? "いま食べられる料理が、まだありません。" : `${at ? `${at.name}` : "どの店"}${at ? "は" : "も"}準備中です。${clock4(soon)}に空きます。`;
     const sel = chosen ? streets.find((s) => s.id === chosen.street) : null;
     const selDish = sel?.seats.find((x) => x.seat === chosen?.seat)?.dish ?? null;
-    const line: ReactNode = stamina ?? (!chosen ? none : selDish && sel ? (
+    const line: ReactNode = !chosen ? none : selDish && sel ? (
       <>
         <span className="kc4-nowrap">{selDish.name}</span> <small className="kc4-nowrap ea4-at">{sel.name}</small>
       </>
-    ) : null);
+    ) : null;
     /* 買って、まだ受け取っていない料理（レシピ屋の「準備中」と同じ行。ここで食べられると思って来た人に、次にすることを返す） */
     const waiting = boughtOf(view.story, "dish", now4()).flatMap((b) => {
       const d = view.shelf?.gourmetBought?.find((x) => x.id === b.id);
@@ -194,23 +229,11 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                         {d.eaten ? null : <i>はじめて</i>}
                       </em>
                     </span>
+                    <PickMark4 p={pickOf4(view, "dine", `o:${d.id}`)} />
                   </button>
                 </li>
               ))}
-              {/* まだ買っていない料理が棚に在るとき、手持ちの隣に並べる。下の通りの見出しまで送らないと見えず、「レベルが上がっても店が
-                  1つしか無い」と読まれた（利用者の付箋 2026-12-24・記録 #429） */}
-              {onRoute && view.shelf?.gourmet?.length ? (
-                <li>
-                  <button type="button" className="ea4-own is-shop" onClick={() => onRoute("recipe")}>
-                    {shopArt ? <img src={shopArt} alt="" width={56} height={56} loading="lazy" draggable={false} /> : null}
-                    <span>
-                      <b>ほかの料理</b>
-                      <small>レシピ屋で買えるよ</small>
-                      <em>道を出す</em>
-                    </span>
-                  </button>
-                </li>
-              ) : null}
+              <ShopTile4 view={view} hide={toShop} go={onRoute} />
             </ul>
           </section>
         ) : null}
@@ -232,8 +255,8 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                       ? "この通りで食べられる料理は、まだ持っていないよ。レシピ屋で買えるよ"
                       : "この通りで食べられる料理は、まだ持っていないよ。美食家のレベルが上がると、レシピ屋に並ぶよ"}
                   </p>
-                  {sold && onRoute ? (
-                    <button type="button" className="u4-btn is-sub" onClick={() => onRoute("recipe")}>
+                  {sold && onRoute && !(toShop && at?.id === st.id) ? (
+                    <button type="button" className="u4-btn is-sub" onClick={() => onRoute({ place: "recipe" })}>
                       レシピ屋への道を出す
                     </button>
                   ) : null}
@@ -271,6 +294,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
                             <b>{brName4(d.name)}</b>
                             <small>{d.shop}</small>
                           </span>
+                          <PickMark4 p={pickOf4(view, "dine", `o:${d.id}`)} />
                         </button>
                       </li>
                     );
@@ -281,11 +305,18 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
           );
         })}
       </>,
-      <>
+      !g.canPay ? (
+        <Tired4 view={view} cost={g.cost ?? 0} onRoute={onRoute} onEat={onEat} />
+      ) : <>
         {line ? <p className="pl4-foot-line">{line}</p> : null}
         {chosen ? (
-          <button type="button" className="u4-btn" data-spend4="" disabled={busy || !g.canPay} onClick={() => void enter()}>
+          <button type="button" className="u4-btn" data-spend4="" disabled={busy} onClick={() => void enter()}>
             この店に入る
+            <Cost4 n={g.cost} />
+          </button>
+        ) : toShop ? (
+          <button type="button" className="u4-btn" onClick={() => onRoute?.({ place: "recipe" })}>
+            レシピ屋への道を出す
           </button>
         ) : null}
       </>,
@@ -326,7 +357,7 @@ export default function Eatery4({ view, street, busy, send: post, api, notice, o
   if (!play) return null;
   const step = phase === "review" ? (play.steps.find((s) => s.i === q?.i) ?? null) : null;
   const answered = play.steps.length;
-  const word = step ? (step.right.every((i) => step.picked.includes(i)) && step.picked.every((i) => step.right.includes(i)) ? "ぜんぶ正解！" : step.pts > 0 ? "おしい！" : "ざんねん…") : null;
+  const word = step ? markWord(step, ask.late) : null;
 
   return head(
     <div className="ea4-play">

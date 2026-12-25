@@ -113,10 +113,14 @@ const built = new Map();
 async function script(src) {
   if (built.has(src)) return built.get(src);
   const dir = mkdtempSync(join(tmpdir(), "sface-"));
-  writeFileSync(join(dir, "script.ts"), src);
+  writeFileSync(join(dir, "script.ts"), src.replace('from "../say4"', 'from "./say4.js"'));
+  /* 台本が読むのは、頼みの文の表（`say4.ts`）と、それが読む用語の表（`terms4.ts`） */
+  writeFileSync(join(dir, "say4.ts"), readFileSync(join(STORY, "..", "say4.ts"), "utf8").replace('from "./terms4"', 'from "./terms4.js"'));
+  writeFileSync(join(dir, "terms4.ts"), readFileSync(join(STORY, "..", "terms4.ts"), "utf8"));
+  const files = [join(dir, "terms4.ts"), join(dir, "say4.ts"), join(dir, "script.ts")];
   /* 型の文句で止まるのは素の回だけ。対照は同じ写しを1か所壊しただけなので、書き出しだけをする（`tsout.mjs`） */
-  if (built.size) emitFiles([join(dir, "script.ts")]);
-  else execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, join(dir, "script.ts")], { stdio: "inherit" });
+  if (built.size) emitFiles(files);
+  else execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--strict", "--outDir", dir, ...files], { stdio: "inherit" });
   const m = await import(pathToFileURL(join(dir, "script.js")).href);
   built.set(src, m);
   return m;

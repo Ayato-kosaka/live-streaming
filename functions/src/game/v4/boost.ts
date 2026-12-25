@@ -116,7 +116,7 @@ export function restOf(
   s: Life4,
   aim: BoostAim,
   now: number,
-): number | {why: string} {
+): number | {why: "no-target" | "no-trip"} {
   if (aim.target === "edit") {
     const rest = soonestEdit(s, now);
     return rest === null ? {why: "no-target"} : rest;

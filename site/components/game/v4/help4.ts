@@ -57,12 +57,6 @@ export const HELP4: Readonly<Record<Help4Id, string>> = Object.fromEntries([
   ...MORE_IDS.map((id) => [id, joinLines4(MORE_LINES[id])]),
 ]) as Record<Help4Id, string>;
 
-/** 遊び方の面で、その字が載っている章か節（`/play#<名前>`。「？」から遊び方へ見返すとき） */
-export const HELP4_CHAPTER: Readonly<Record<Help4Id, string>> = Object.fromEntries([
-  ...HELP4_BOARDS.map((id) => [id, TIPS.get(id)?.chapter ?? ""]),
-  ...MORE_IDS.map((id) => [id, HELP4_MORE[id].part]),
-]) as Record<Help4Id, string>;
-
 /** どの画面のどこに「？」を置くか（Ver.4 の画面。メニューの作り直しのあとの行き先） */
 export const HELP4_PLACE: Readonly<Record<Help4Id, string>> = {
   travel: "旅歩きの趣味の画面の見出し・乗り場の画面の見出し",

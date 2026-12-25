@@ -153,9 +153,6 @@ export type Rules4Layout = {
   twice: string[];
 };
 
-/** 写しに無くても、章に載せておいてよい番号（これから入る K。入った日に控えへ出る） */
-const COMING4: readonly string[] = ["K-85"];
-
 /**
  * 写しの K を章に組む。
  * @param k K の写し（既定は `k4.gen.ts`）
@@ -168,7 +165,7 @@ export function layout4(k: Readonly<Record<string, K4Row>> = K4, chapters: reado
   return {
     chapters: chapters.map((ch) => ({ ch, rows: ch.ks.filter((id) => k[id]).map((id): [string, K4Row] => [id, k[id]]) })),
     rest: Object.keys(k).filter((id) => !seen.has(id)).map((id): [string, K4Row] => [id, k[id]]),
-    ghosts: [...seen.keys()].filter((id) => !k[id] && !COMING4.includes(id)),
+    ghosts: [...seen.keys()].filter((id) => !k[id]),
     twice: [...seen].filter(([, n]) => n > 1).map(([id]) => id),
   };
 }

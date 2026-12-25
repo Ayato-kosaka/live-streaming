@@ -35,6 +35,9 @@ export async function reach4(href: string): Promise<boolean> {
   }
 }
 
+/** 電波が切れているか（押した瞬間に見る） */
+export const offline4 = (): boolean => typeof navigator !== "undefined" && navigator.onLine === false;
+
 /** 電波が切れているか（端末がそう言っているとき） */
 export const useOffline4 = (): boolean =>
   useSyncExternalStore(

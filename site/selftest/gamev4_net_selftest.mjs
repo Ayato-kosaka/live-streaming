@@ -6,7 +6,9 @@
  *
  * 足: order（答えの新旧）・rest（休む）・clock（島の時計）・back（戻るの段）・press（指とマウスの押し方）・again（送り直す断り）・
  *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
- *     mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
+ *     day（日の切れ目で読み直す。0時を越えて前の日の依頼が残らない）・lost（返事が消えた操作の押し直しで、2回買わない。
+ *     済んだかを読むときに確かめて、済んでいれば成功の返事を出す）・seek（返事だけが消えた受け取りは、待っているうちに
+ *     確かめて、受け取った中身を画面へ返す。届いていなかったときは同じ番号の1回で受け取る）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
  *
  * 部品は TS をその場で JS に直して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -25,6 +27,9 @@ const FILES = {
   "order4.ts": "v4/order4.ts",
   "rest4.ts": "v4/rest4.ts",
   "clock4.ts": "v4/clock4.ts",
+  "lost4.ts": "v4/lost4.ts",
+  "api4.ts": "v4/api4.ts",
+  "next4.ts": "v4/next4.ts",
   "press4.ts": "v4/ui/press4.ts",
   "again4.ts": "v4/story/again4.ts",
   "gate4.ts": "v4/gate4.ts",
@@ -36,7 +41,7 @@ const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFil
 for (const p of ["Tower4.tsx", "tower4.css"]) SRC[p] = readFileSync(join(GAME, "v4/screens/place", p), "utf8");
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
 for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
-const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower"];
+const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower", "day", "lost", "seek"];
 const ts = createRequire(join(SITE, "package.json"))("typescript");
 
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -55,6 +60,16 @@ const CONTROLS = [
   ["lookclick", "hud", "GameLive.tsx", '        className="gi-look"\n        {...lookPress}', '        className="gi-look"\n        onClick={() => setWant("far")}'],
   ["blink", "notice", "noticeMs.ts", "const PER_CHAR = 110;", "const PER_CHAR = 0;"],
   ["memwait", "mem", "v4/story/Layer4.tsx", 'if (shown?.kind === "memory") memRead(shown.st);', 'if (shown?.kind === "memory") void step(shown.st);'],
+  ["yesterday", "day", "next4.ts", "? v.nextAt : null", "? null : null"],
+  ["onceonly", "day", "next4.ts", "}, [view, due]);", "}, [due]);"],
+  ["twobuy", "lost", "lost4.ts", "? x.op : fresh();", "? fresh() : fresh();"],
+  ["hasty", "lost", "lost4.ts", "now - x.done < LANDED_HOLD_MS", "false"],
+  ["plustwo", "lost", "v4/Isle4.tsx", "settledRef.current(fresh ? prev : r.me, r.me, x)", "settledRef.current(prev, r.me, x)"],
+  ["noask", "lost", "api4.ts", "const ops = LOST.ask(id);", "const ops: string[] = [];"],
+  ["swallow", "seek", "api4.ts", 'r.why === "down" && seeks4(body.type)', 'r.why === "down" && !body'],
+  ["newnumber", "seek", "api4.ts", "got: m.landed[op] } : await send();", "got: m.landed[op] } : await withRetry(() => call(\"/act\", { method: \"POST\", body: JSON.stringify({ ...body, op: newOp() }) }, token));"],
+  ["allcook", "seek", "lost4.ts", "/^(?:cook\\.(?!end$)|", "/^(?:cook\\.|"],
+  ["crossed", "lost", "lost4.ts", "const keyOf = (who: string, body: Sent) => `${who} ", "const keyOf = (_who: string, body: Sent) => `u1 "],
   ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
 ];
 
@@ -73,10 +88,14 @@ function compile(src) {
   /* フックは部品の外で呼べないので、`useRef` だけの偽の React を渡す */
   mkdirSync(join(work, "out"), { recursive: true });
   writeFileSync(join(work, "out", "react-stub.js"), "exports.useRef=(v)=>({current:v});exports.useEffect=()=>{};exports.useState=(v)=>[v,()=>{}];");
-  for (const n of ["press4.js", "again4.js"]) {
+  for (const n of ["press4.js", "again4.js", "next4.js"]) {
     const p = join(work, "out", n);
     writeFileSync(p, readFileSync(p, "utf8").replace('require("react")', 'require("./react-stub.js")'));
   }
+  /* 口（`api4.ts`）は、送り先と番号だけを借りている。通信は足が偽物を渡す */
+  writeFileSync(join(work, "out", "api-stub.js"), 'let n=0;exports.API_BASE="http://x";exports.newOp=()=>"op-"+(++n);');
+  const apiJs = join(work, "out", "api4.js");
+  writeFileSync(apiJs, readFileSync(apiJs, "utf8").replace('require("@/lib/api")', 'require("./api-stub.js")').replace('require("../api")', 'require("./api-stub.js")'));
   const req = createRequire(join(work, "x.js"));
   return { m: (n) => req(join(work, "out", n)), done: () => rmSync(work, { recursive: true, force: true }) };
 }
@@ -246,7 +265,7 @@ async function run(src) {
     {
       const { noticeMs4 } = c.m("noticeMs.js");
       ok("notice", noticeMs4("トマト +1") === 1500, "品を手に入れた知らせが1.5秒でない");
-      ok("notice", noticeMs4("島に届きませんでした。電波の良い所で、もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
+      ok("notice", noticeMs4("さっきの分は、届いていませんでした。もう一度押してください。") >= 3000, "届かなかった知らせが、読み終わる前に消える");
     }
     {
       const l = src["v4/story/Layer4.tsx"];
@@ -254,6 +273,149 @@ async function run(src) {
     }
     {
       ok("tower", /\.tw4-frame\.is-ghost\.is-held \{ animation: none; \}/.test(src["tower4.css"]) && src["Tower4.tsx"].includes('snap.star === undefined ? "tw4-frame is-ghost is-held"'), "答えを待つあいだに止めた枠が薄れて、枠が1つも無くなる");
+    }
+    {
+      const { nextChange4, waitChange4 } = c.m("next4.js");
+      const kv = (await import("../../tools/game/v4sim/k.mjs")).cloneK()["K-76"].value.hourJst;
+      const end = Date.UTC(2026, 11, 14, 15 + kv, 0, 0);
+      const full = { day: "2026-12-14", stamina: { v: 5, max: 5, nextAt: null }, gather: { waiting: { pick: { n: 0, nextAt: null }, shake: { n: 0, nextAt: null } } } };
+      /* 日の切れ目・スタミナ・採集などのいちばん早い時刻は、口が `nextAt` で言う（`functions/selftest/game_v4_next_selftest.mjs`） */
+      ok("day", nextChange4({ ...full, nextAt: end }) === end, "口が言った次の時刻（日の切れ目）で読み直さない");
+      ok("day", nextChange4({ ...full, nextAt: end - 60_000 }) === end - 60_000, "先に戻るスタミナの時刻で読み直さない");
+      ok("day", nextChange4({}) === null && nextChange4(null) === null && waitChange4(null, end) === 1_800_000, "次の時刻の無い答えで投げるか、30分で読み直さない");
+      ok("day", waitChange4(end, end - 7_200_000) === 1_800_000 && waitChange4(end, end - 200) >= 700 && waitChange4(end, end + 60_000) >= 10_000, "待つ長さが、30分より長いか、替わったあとに続けて叩く");
+      const isle = src["v4/Isle4.tsx"];
+      ok("day", src["next4.ts"].includes("[view, due]") && isle.includes("useNext4(view, reload, sheet)"), "読み直しても次の時刻が同じだと、時計を掛け直さない（30分で1度読んで終わる）");
+      ok("day", isle.includes("dayWas.current !== view.day") && isle.includes("text: NEW_DAY4"), "日が替わったことを知らせない");
+    }
+    {
+      /* 偽のサーバー: 番号ごとに1回だけ買う。`lose` のあいだは、済んだあとの返事が消える */
+      const was = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+      const s = { coins: 100, ops: {}, seen: [], lose: true, reach: true, asks: true };
+      globalThis.setTimeout = (f, ms, ...a) => was.setTimeout(f, Math.min(ms, ms >= 12_000 ? ms : 1), ...a);
+      globalThis.fetch = async (url, init) => {
+        if (!s.reach) throw new TypeError("offline");
+        const u = new URL(url);
+        const out = { ok: true, me: { coins: s.coins } };
+        if (init.method === "POST") {
+          const b = JSON.parse(init.body);
+          s.seen.push(b.op);
+          if (!s.ops[b.op]) s.coins -= 10;
+          s.ops[b.op] = { bought: b.key };
+          if (s.lose) throw new TypeError("lost");
+          return { status: 200, json: async () => ({ ok: true, got: s.ops[b.op], me: { coins: s.coins } }) };
+        }
+        if (s.lose) throw new TypeError("lost");
+        const asked = (u.searchParams.get("ops") ?? "").split(",").filter(Boolean);
+        if (asked.length && s.asks) out.landed = Object.fromEntries(asked.filter((x) => s.ops[x]).map((x) => [x, s.ops[x]]));
+        return { status: 200, json: async () => out };
+      };
+      try {
+        const { realApi4 } = c.m("api4.js");
+        let who = "u1";
+        const api = realApi4(async () => "t", () => who);
+        const buy = { type: "shop.buy", key: "m:flour", n: 1 };
+        const a = await api.act(buy);
+        ok("lost", !a.ok && a.why === "down" && s.coins === 90, `返事の消えた買い物の前提が崩れた（${s.coins}）`);
+        s.lose = false;
+        const b = await api.act(buy);
+        ok("lost", b.ok && s.coins === 90, `「もう一度」で ${(100 - s.coins) / 10} 回買った`);
+        const b2 = await api.act(buy);
+        ok("lost", b2.ok && s.coins === 80, "返事が来たあとの、次の1つが買えない（同じ番号を使い続けた）");
+        /* 押し直さなくても、つながって読んだときに分かる */
+        s.lose = true;
+        await api.act(buy);
+        s.lose = false;
+        const m = await api.me();
+        ok("lost", m.settled?.length === 1 && m.settled[0].got?.bought === "m:flour" && m.settled[0].body.key === "m:flour", `済んでいた買い物を、読んだときに確かめない（${JSON.stringify(m.settled)}）`);
+        ok("lost", !(await api.me()).settled?.length, "同じことを2度知らせる");
+        /* 済んでいたと分かった直後（知らせを読む前）の押し直しは、2つめを買わない。読み終わったあとの1回は買う */
+        const had = s.coins;
+        const b3 = await api.act(buy);
+        ok("lost", b3.ok && s.coins === had, "知らせと同時に押した「もう一度」で、2つめを買った");
+        const clock = Date.now;
+        await (async () => { s.lose = true; await api.act(buy); s.lose = false; await api.me(); })();
+        Date.now = () => clock() + 5_000;
+        const had2 = s.coins;
+        await api.act(buy);
+        Date.now = clock;
+        ok("lost", s.coins === had2 - 10, "読み終わったあとの、次の1つが買えない");
+        /* 本当に届いていなかった: 1度だけ知らせ、番号は控えたまま */
+        s.reach = false;
+        await api.act(buy);
+        s.reach = true;
+        const m2 = await api.me();
+        ok("lost", m2.settled?.length === 1 && m2.settled[0].got === null && !(await api.me()).settled?.length, "届いていなかったことを、1度だけ知らせない");
+        /* 画面だけ先に配られた数分: 済んだかを答えない前の口（`landed` が無い）には、「買えていなかった」と言わない。口がそろえば、済んでいたと言う */
+        who = "u3";
+        s.asks = false;
+        s.lose = true;
+        await api.act(buy);
+        s.lose = false;
+        const paid = s.coins;
+        ok("lost", !(await api.me()).settled?.length, "前の口の答えで、済んだ買い物を「買えていなかった」と言う");
+        s.asks = true;
+        ok("lost", (await api.me()).settled?.[0]?.got?.bought === "m:flour" && s.coins === paid, "口がそろったあとに、済んでいた買い物を言わない");
+        who = "u1";
+        /* ほかの人の番号を送らない・コンロの操作は控えない */
+        s.lose = true;
+        await api.act(buy);
+        const mine = s.seen.at(-1);
+        who = "u2";
+        await api.act(buy);
+        ok("lost", s.seen.at(-1) !== mine, "別の人の番号で送った");
+        who = "u1";
+        s.lose = false;
+        await api.act(buy);
+        ok("lost", s.seen.at(-1) === mine, "本人の押し直しが、同じ番号でない");
+        s.lose = true;
+        await api.act({ type: "cook.start", stove: 0 });
+        s.lose = false;
+        ok("lost", !(await api.me()).settled?.length, "コンロの操作を控えた（古い答えで、鍋の時計がずれる）");
+        ok("lost", src["v4/Isle4.tsx"].includes("settledRef.current(fresh ? prev : r.me, r.me, x)"), "押し直しと読み出しの両方が、増えた数を言う（1つ買って「+2」）");
+      } finally {
+        Object.assign(globalThis, was);
+      }
+    }
+    {
+      /* 受け取り: 送った `lose` 回ぶんの返事だけが消える（`reach` が偽なら、そもそも届いていない）。くらしは読める */
+      const was = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout };
+      globalThis.setTimeout = (f, ms, ...a) => was.setTimeout(f, Math.min(ms, ms >= 12_000 ? ms : 1), ...a);
+      const srv = (o) => {
+        const s = { did: {}, seen: [], gets: 0, lose: 3, reach: true, me: true, ...o };
+        globalThis.fetch = async (url, init) => {
+          if (init.method !== "POST") {
+            s.gets++;
+            if (!s.me) throw new TypeError("offline");
+            const asked = (new URL(url).searchParams.get("ops") ?? "").split(",").filter(Boolean);
+            return { status: 200, json: async () => ({ ok: true, me: {}, landed: Object.fromEntries(asked.filter((x) => s.did[x]).map((x) => [x, s.did[x]])) }) };
+          }
+          const b = JSON.parse(init.body);
+          s.seen.push(b.op);
+          const lost = s.seen.length <= s.lose;
+          if (!lost || s.reach) s.did[b.op] ??= { n: Object.keys(s.did).length + 1 };
+          if (lost) throw new TypeError("lost");
+          return { status: 200, json: async () => ({ ok: true, got: s.did[b.op], me: {} }) };
+        };
+        return s;
+      };
+      try {
+        const { realApi4 } = c.m("api4.js");
+        const api = realApi4(async () => "t", () => "seek");
+        for (const type of ["trip.take", "cook.end", "gourmet.finish", "photo.finish", "market.claim"]) {
+          for (const reach of [true, false]) {
+            const s = srv({ reach });
+            const r = await api.act({ type, reach });
+            ok("seek", r.ok && r.got?.n === 1 && Object.keys(s.did).length === 1 && new Set(s.seen).size === 1, `${type}: ${reach ? "返事が消える" : "届いていない"}と、受け取った中身を見せない（受け取り ${Object.keys(s.did).length} 回・番号 ${new Set(s.seen).size} 個）`);
+          }
+        }
+        const off = srv({ me: false, lose: 99 });
+        ok("seek", !(await api.act({ type: "trip.take", off: 1 })).ok && off.seen.length === 3, `電波が戻っていないのに送り直す（${off.seen.length} 回）`);
+        const own = srv();
+        ok("seek", !(await api.act({ type: "cook.step" })).ok && own.gets === 0, "自分で送り直す鍋の合図を、ここでも待たせる");
+      } finally {
+        Object.assign(globalThis, was);
+      }
     }
   } finally {
     c.done();

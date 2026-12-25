@@ -134,6 +134,10 @@ const STAMINA = load("game/v4/stamina", {holder});
 const TRAVEL = load("game/v4/travel", {holder});
 const TREE = load("game/rules.gen", {holder});
 const CATALOG = load("game/v4/catalog", {holder});
+const COOP = load("game/v4/coop", {holder});
+const CHAPTER = load("game/v4/chapter", {holder});
+const DAILY = load("game/v4/daily", {holder});
+const ITEMS = load("game/v4/items", {holder});
 const MARKET = load("game/v4/market", {holder});
 const ENGINE = load("game/v4/engine", {holder});
 const LEDGER = load("game/ledger", {holder});
@@ -761,8 +765,16 @@ const checks = [
           if (people) see(`${slots.rows[i][0]}（${c.t}）`, [slots.rows[i][j].n], [CATALOG.goal4(p, people)]);
         }
       }
-      const steps = K["K-85"]?.step;
-      if (!steps) for (const [name, need] of rows("plots")) see(`${name.item.t}の量`, [need.n], [CATALOG.goal4(CATALOG.landmark4(name.item.pic.id), 1)]);
+      /* 名所の量: 前の名所がぜんぶ建った1人の島で、口が次に置く1軒の量（ほかに建設中が無いので、段の量だけになる） */
+      const plots = PHOTO.landmarks4().map((m) => m.plot);
+      for (const [name, need] of rows("plots")) {
+        const plot = plots.find((p) => p.id === name.item.pic.id);
+        const isle = CHAPTER.islandOfDate4(plot.seen.date);
+        const order = CHAPTER.islandPlots4(isle).map((p) => p.id);
+        const open = Object.fromEntries(order.slice(0, order.indexOf(plot.id)).map((id) => [id, 1]));
+        const put = COOP.step4({...COOP.bookOf4(null), open}, {counts: {...COOP.bookOf4(null).counts, gather: 1}, plays: {}, active: 1}, SEAT_AT, isle).works[plot.id];
+        see(`${name.item.t}の量（島クエストの画面に出る点）`, [need.n], [put.need]);
+      }
       /* 島民レベル: 面の量の1つ手前では上がらず、面の量でちょうど1つ上がって、面のコインをもらう */
       const level = rows("level");
       for (const [i, [lv, need, floor]] of level.entries()) {
@@ -780,6 +792,72 @@ const checks = [
       see("デイリー1件の経験値・コイン・件数", [daily("1件の島民経験値"), daily("1件のコイン"), daily("1日の件数")], [K["K-06"].xp, K["K-06"].coins, n]);
       see("デイリーをぜんぶ終えたとき", rows("daily").filter((r) => /ぜんぶ終えたとき/.test(r[0])).map((r) => [/経験値/.test(r[0]), r[1].n].join()), [[true, K["K-06"].xp * n].join(), [false, K["K-06"].coins * n].join()]);
       return bad.find(Boolean) ?? true;
+    },
+  },
+  {
+    key: "r-coop",
+    name: "X04-1 名所と依頼: 同時に進む軒数・よく進む遊び・人が減った島の軽くなり方・依頼が名前で出て同じものだけで進むことが、口（step4・gain4・ease4・makeDaily・hitTask4）と同じ",
+    run: (e) => {
+      const rows = rowsOf(e);
+      const said = (id, head) => rows(id).find((row) => row[0].startsWith(head))?.[1] ?? "";
+      const note = (id) => tablesOf(e).find((t) => t.id === id)?.note ?? "";
+      const none = COOP.bookOf4(null);
+      const isle = CHAPTER.islandOfDate4(PHOTO.landmarks4()[0].plot.seen.date);
+      const works = COOP.step4(none, {counts: {...none.counts, gather: 1}, plays: {}, active: 1}, SEAT_AT, isle).works;
+      const on = Object.keys(works).length;
+      if (!note("plots").includes(`同時に${on}軒まで進み`)) return `口は同時に ${on} 軒を進めるのに、面の文が違う: 「${note("plots")}」`;
+      /* 2軒目からの量は、進んでいるほかの名所の残り（いちばん多いもの）に、段の量を足したもの */
+      const need = Object.values(works).map((w) => w.need);
+      const step = rows("plots").map((r) => r[1].n);
+      if (need.some((x, i) => x !== (i ? need[i - 1] : 0) + step[i])) return `口が置いた量 ${need.join("・")} が、面の量を順に足したものでない`;
+      if (!/進んでいるほかの名所の残り（いちばん多いもの）を足した点/.test(note("plots"))) return "ほかの名所の残りを足すことが、面に無い";
+      /* 遊び1回の点: 口がどの名所にも足す点（効かない遊び）と同じ。画面と単位がちがうと、見比べても合わない */
+      const lone = PHOTO.landmarks4()[0].plot.id;
+      const dots = rows("points").map((r) => r[1].n);
+      const adds = Object.keys(e.book0.weights).map((t) => CATALOG.gain4(lone, {kind: t === "photo" ? "shot" : t}));
+      if (!dots.length || dots.join() !== adds.join()) return `遊び1回の点: 面 ${dots.join("・")} / 口 ${adds.join("・")}`;
+      /* 効くもの: 面に並ぶ数だけ、口でも多く入る遊びが在る（料理・お店の料理・街・食材・前の名所の写真） */
+      const kinds = {d: "cook", o: "dine", t: "trip", m: "gather", l: "shot"};
+      const keys = [...COOK.RECIPES4.map((x) => `d:${x.id}`), ...e.book0.meals.map((x) => `o:${x.id}`), ...C4.CITIES4.map((x) => `t:${x.id}`),
+        ...e.book0.foods.map((x) => `m:${x.id}`), ...e.book0.landmarks.map((x) => `l:${x.id}`)];
+      const nameOf = (key) => key[0] === "l" ? `${e.book0.landmarks.find((x) => x.id === key.slice(2)).name}の写真` :
+        [...e.book0.dishes, ...e.book0.meals, ...e.book0.cities, ...e.book0.foods].find((x) => x.id === key.slice(2))?.name;
+      for (const [name, , likes] of rows("plots")) {
+        const id = name.item.pic.id;
+        const base = (key) => K["K-85"].unit[key[0] === "l" ? "photo" : kinds[key[0]]];
+        const want = keys.filter((key) => CATALOG.gain4(id, {kind: kinds[key[0]], on: key}) === base(key) * K["K-85"].like).map(nameOf).sort();
+        const got = likes.items.map((x) => x.t).sort();
+        if (got.join() !== want.join()) return `${name.item.t}がよく進む遊び: 面 ${got.join("・")} / 口 ${want.join("・")}`;
+      }
+      /* 人が減ると軽くなり、増えても重くならない */
+      const w = {n: 0, need: 100};
+      if (!(COOP.ease4(w, 10, 5) < 100 && COOP.ease4(w, 5, 10) === 100)) return "口では、人が減っても軽くならないか、増えると重くなる";
+      if (!/減ると、残りの量が軽くなります。増えても重くなりません/.test(note("slots"))) return `人が減ったときの量が、面に無い: 「${note("slots")}」`;
+      /* 依頼は、どれも対象の名前を持ち、面の表の幅に収まり、ちがう対象では進まない */
+      const range = Object.fromEntries(Object.keys(K["K-07"].types).map((t, i) => [t, rows("daily-kinds")[i]]));
+      for (let u = 0; u < 60; u++) {
+        const s = {...ENGINE.fresh4(`u${u}`, SEAT_AT), hobbies: Object.fromEntries(["travel", "cook", "gourmet", "photo", "pet"].map((h) => [h, 1])),
+          recipes: COOK.RECIPES4.map((x) => x.id)};
+        for (const t of DAILY.makeDaily(s, WORLD, `u${u}`, SEAT_AT).tasks) {
+          if (!t.on) return `口が、対象の名前の無い依頼を出す（${t.type}）`;
+          const [, , lo, hi] = range[t.type];
+          if (t.need < lo.n || t.need > hi.n) return `依頼 ${t.type} の回数 ${t.need} が、面の ${lo.n}〜${hi.n} の外`;
+          if (DAILY.hitTask4(t, {kind: t.type === "photo" ? "shot" : t.type, on: "m:none", spot: t.target})) return `口では、ちがう対象でも依頼 ${t.type} が進む`;
+        }
+      }
+      if (rows("daily-kinds").some((r) => !r[1] || typeof r[1] !== "string") || !/同じものだけ/.test(said("daily-rules", "進むのは"))) return "依頼が名前で出て、同じものだけで進むことが、面に無い";
+      /* 頼まれた名所は、引かずにその名所になる */
+      const world = {...WORLD, landmarks: 4};
+      const pool = PHOTO.landmarkPool4(world, 1).map((x) => x.m.plot.id);
+      const wish = pool[pool.length - 1];
+      const shot = {...ENGINE.fresh4("u1", SEAT_AT), hobbies: {photo: 1}, story: {done: Object.fromEntries(pool.map((x) => [ITEMS.storyId4("landmark", x), 1]))}};
+      if (pool.length < 2) return "撮れる名所が1軒しか無く、頼まれた名所が選ばれるかを見られない";
+      for (let seed = 1; seed <= 20; seed++) {
+        const got = PHOTO.startPhoto(structuredClone(shot), world, SEAT_AT, seed, "op", `l:${wish}`);
+        if (got.why) return `口で撮影を始められない（${got.why}）`;
+        if (got.play.plan.lm !== wish) return "口では、頼まれた名所にならないことがある";
+      }
+      return /必ずその名所/.test(said("photo-more", "デイリーで名前が出た名所")) ? true : "頼まれた名所が必ず出ることが、面に無い";
     },
   },
   {
@@ -1401,7 +1479,23 @@ async function envOf(patches) {
       env.book.projects = env.book.projects.map((p) => ({...p, need: env.book.people.map((n) => CATALOG.goal4(plan(p), n + 1))}));
       break;
     }
-    case "r-plot-two": env.book.landmarks = env.book.landmarks.map((m) => ({...m, need: CATALOG.goal4(CATALOG.landmark4(m.id), 2)})); break;
+    case "r-plot-two": env.book.landmarks = env.book.landmarks.map((m) => ({...m, need: m.need * 2})); break;
+    case "r-plot-unit": {
+      const one = K["K-85"].unit.cook;
+      env.book.landmarks = env.book.landmarks.map((m) => ({...m, need: m.need / one}));
+      env.book.weights = Object.fromEntries(Object.entries(env.book.weights).map(([t, x]) => [t, x / one]));
+      break;
+    }
+    case "r-plot-like": env.book.landmarks[5].likes.pop(); break;
+    case "r-coop-fix":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["途中で人が減ると、残りの量が軽くなります。増えても重くなりません。", "途中で人が増えても減っても変わりません。"]]);
+      break;
+    case "r-coop-one":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["同時に${num(side.parallel)}軒まで進み、1軒が建つと次の1軒が始まります。", "前の名所が建つと、次が始まります。"]]);
+      break;
+    case "r-ask-any":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["頼まれた品や場所と、同じものだけ", "頼まれた種類の遊びなら、どれでも"]]);
+      break;
     case "r-need-shift":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ n: needAt4(at, k) }", "{ n: needAt4(at + 1, k) }"]]);
       break;
@@ -1529,7 +1623,12 @@ const breaks = {
   "r-edit-up": {why: "編集の時間を、1つ上のレベルで写した", red: [C["r-worth"]]},
   "r-price-up": {why: "レシピの値段を、1段上で写した", red: [C["r-worth"]]},
   "r-slot-more": {why: "設備の量を、1人多い人数で写した", red: [C["r-worth"]]},
-  "r-plot-two": {why: "名所の量を、2人ぶんで写した", red: [C["r-worth"]]},
+  "r-plot-unit": {why: "名所の点を、料理1回を1点とした別の単位で出した（ゲームの画面の5分の1）", red: [C["r-worth"], C["r-coop"]]},
+  "r-plot-two": {why: "名所の量を、2人ぶんで写した", red: [C["r-worth"], C["r-coop"]]},
+  "r-plot-like": {why: "名所1軒の「よく進む遊び」から、前の名所の写真を落とした", red: [C["r-coop"]]},
+  "r-coop-fix": {why: "人が減っても量が変わらないと書いた（軽くする前の字）", red: [C["r-coop"]]},
+  "r-coop-one": {why: "名所が1軒ずつ始まると書いた（4軒同時にする前の字）", red: [C["r-coop"]]},
+  "r-ask-any": {why: "依頼が、種類だけ合えば進むと書いた（名前で頼む前の字）", red: [C["r-coop"]]},
   "r-need-shift": {why: "島民レベルの「次のレベルまで」を、1段ずらした", red: [C["r-worth"]]},
   "r-daily-coins": {why: "デイリー1件の経験値に、コインの数を出した", red: [C["r-worth"]]},
   "r-jewel-part": {why: "投げ銭の表の見出しを、途中まで早められると読める「早められる時間」に戻した", red: [C["r-jewel"]]},

@@ -29,6 +29,7 @@ import {
   load,
   makeDb,
   runAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -372,6 +373,11 @@ add("MK-3 2人で、出品 → 購入 → 受け取り → 期限切れの戻り
   const cx = await p.post(SELLER, {type: "market.cancel", id: l1.got.market.id});
   need(cx.ok && cx.got.market.n === 1 && cx.got.market.coins === 0 && by(l1).status === "cancelled" && p.bag(SELLER, food) === 6,
     `取り下げで残りが戻らない（${JSON.stringify(cx.got ?? cx.why)}）`);
+  /* 取り下げ直しは「済んでいる」、売れた品の取り下げは「売り場から下がっている」（字が別。何も動かない） */
+  const cx2 = await p.post(SELLER, {type: "market.cancel", id: l1.got.market.id});
+  const cs = await p.post(SELLER, {type: "market.cancel", id: l2.got.market.id});
+  need(!cx2.ok && cx2.why === "already" && !cs.ok && cs.why === "gone" && p.bag(SELLER, food) === 6,
+    `取り下げ直し ${cx2.why}・売れた品 ${cs.why}`);
   /* ほかの人の出品は下げられない */
   const l4 = await list(p, SELLER, dish, 1, 0);
   const steal = await p.post(BUYER, {type: "market.cancel", id: l4.got.market.id});
@@ -431,6 +437,27 @@ add("MK-4 売り買いはコインを生まない: 2人のコインと出品に�
 });
 
 /* ---------------- 同時に買う（取引の中で数え直す） ---------------- */
+
+add("MK-13 ほかの人が先に買った品で断られた答えは、その品をもう売り台に並べない（ほかのサーバーが売った回でも）。頼んだ数に足りないと、頼んだ数と買えた数の両方を返す（総点検 R5・N8）", async (env) => {
+  const food = `m:${basicFood(env)}`;
+  const p = place(env, {
+    [SELLER]: life(env, SELLER, {coins: 0, bag: {[food]: 9}}),
+    [BUYER]: life(env, BUYER, {coins: 500}),
+  });
+  const on = (me) => me.market.board.some((x) => x.key === food);
+  const l = await list(p, SELLER, food, 1, 0);
+  need(on((await p.me(BUYER)).me), "出した品が売り台に出ない");
+  /* ほかのサーバーで売れた: 書類だけが変わり、このサーバーの売り台の控えは古いまま */
+  const d = p.f.docs.get(LP + l.got.market.id);
+  d.v = {...d.v, left: 0, sold: 1, status: "done"};
+  d.ver += 1;
+  const no = await p.post(BUYER, {type: "market.buy", key: food, qty: 1, maxStep: 0});
+  need(!no.ok && no.why === "sold-out" && !on(no.me), `売り切れと答えたのに、売り台にまだ並ぶ（${no.why}）`);
+  await list(p, SELLER, food, 3, 0);
+  const few = await p.post(BUYER, {type: "market.buy", key: food, qty: 5, maxStep: 0});
+  need(few.ok && few.got.market.n === 3 && few.got.market.want === 5, `頼んだ数と買えた数が分からない（${JSON.stringify(few.got ?? few.why)}）`);
+  return true;
+});
 
 add("MK-5 同じ出品を2人が同時に買っても、売れるのは残りの数まで。取り下げと買いがぶつかっても、品もコインも増えない（取引の中で数え直す。いまの G-94）", async (env) => {
   const food = `m:${basicFood(env)}`;
@@ -575,7 +602,7 @@ add("MK-8 名前を出さない・相手を選べない: 売り台と答えに�
   p.set(OTHER, (d) => (d.coins = c0));
   const once = await p.post(OTHER, {type: "market.claim"});
   const twice = await p.post(OTHER, {type: "market.claim"});
-  need(once.ok && !twice.ok && twice.why === "gone" && p.coins(OTHER) === c0 + once.got.market.coins,
+  need(once.ok && !twice.ok && twice.why === "already" && p.coins(OTHER) === c0 + once.got.market.coins,
     `受け取りを2度できた（${JSON.stringify(twice.got ?? twice.why)}）`);
   /* 答えに、ほかの人の名前・出品の id・出した時刻が入らない */
   const seen = JSON.stringify([await p.me(BUYER), b]);
@@ -625,8 +652,8 @@ add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト
   buyer.stamina = {v: 0, at: T0};
   /* その日のデイリーを置く（買うで進まないことを見る） */
   buyer.daily = {day: env.day.day4(T0), at: T0, tasks: [
-    {id: "d1", type: "cook", target: null, need: 1, n: 0, done: null},
-    {id: "d2", type: "sellShop", target: null, need: 1, n: 0, done: null},
+    task4("cook", dish.slice(0, dish.lastIndexOf(":")), {id: "d1"}),
+    task4("sellShop", dish, {id: "d2"}),
   ]};
   const seller = life(env, SELLER, {bag: {[dish]: 3, [media]: 2, [photo]: 2}});
   seller.stamina = {v: 0, at: T0};
@@ -726,6 +753,12 @@ add("MK-12 1つの出品は、何回に分けて売れても、受け取る額�
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
 const breaks = {
+  "mk-staleboard": {why: "直す前: 断ったときに、売り台の控えを捨てない",
+    patches: B("game/v4/serve", "const asked = out.ok ? [] :", "const asked = true ? [] :"), red: ["MK-13"]},
+  "mk-nowant": {why: "直す前: 買えた数だけを返す",
+    patches: B("game/v4/parts/market", "want: b.qty", "ok: 1"), red: ["MK-13"]},
+  "mk-cancelwhy": {why: "直す前: 取り下げ直しも、売れた品と同じ「もう無い」で断る",
+    patches: B("game/v4/parts/market", "why: \"already\" };\n        if (l.status !== \"open\")", "why: \"gone\" };\n        if (l.status !== \"open\")"), red: ["MK-3"]},
   "mk-buff": {why: "バフの品（b:）を出せる種類に足す",
     patches: B("game/v4/market", "{ head: \"f\", star: true, what: \"写真素材\" },",
       "{ head: \"f\", star: true, what: \"写真素材\" },\n    { head: \"b\", star: false, what: \"バフ\" },"),
@@ -753,7 +786,7 @@ const breaks = {
       "return l.status === \"open\" && l.left > 0;"),
     red: ["MK-3", "MK-6"]},
   "mk-mint": {why: "買う人のコインを減らさない（売り買いがコインを生む）",
-    patches: B("game/v4/parts/market", "s.coins = (Number(s.coins) || 0) - f.spent;\n", ""),
+    patches: B("game/v4/parts/market", "s.coins = s.coins - f.spent;\n", ""),
     red: ["MK-3", "MK-4", "MK-5"]},
   "mk-race": {why: "買いの候補を取引の外で読む（同時の買いで数え直さない）",
     patches: B("game/v4/serve", "side: await readSide(db, tx, route, reads, job.now, job.uid)", "side: await readSide(db, null, route, reads, job.now, job.uid)"),
@@ -764,7 +797,7 @@ const breaks = {
   "mk-trial": {why: "試しの出品を、いまの市場の入れ物（gameListings）に書く",
     patches: B("game/v4/serve", "return route === \"trial\" ? `${shape_1.NAMES.trial}/${shape_1.NAMES.trialMarket}/${name}` :",
       "return route === \"trial\" ? name :"),
-    red: ["MK-3", "MK-4", "MK-5", "MK-6", "MK-7", "MK-8", "MK-11"]},
+    red: ["MK-3", "MK-4", "MK-5", "MK-6", "MK-7", "MK-8", "MK-11", "MK-13"]},
   "mk-anon": {why: "売り台に出した人を出す",
     patches: B("game/v4/market", ".map(([step, v]) => ({ step, price: v.price, qty: v.qty })),",
       ".map(([step, v]) => ({ step, price: v.price, qty: v.qty, by: [...ls].find((l) => l.key === key && l.step === step)?.seller })),"),
@@ -784,8 +817,8 @@ const breaks = {
       "(0, bag_1.addItem4)(s, island, b.key, f.bought, c.now);\n        s.dex = Object.assign(Object.assign({}, s.dex), { [b.key.split(\":\").slice(0, 2).join(\":\")]: c.now });"),
     red: ["MK-10"]},
   "mk-events": {why: "買うと、作った・売店で売ったと数える（デイリーと導入クエストが進む）",
-    patches: B("game/v4/parts/market", "got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };",
-      "events: [\"cook\", \"sellShop\"], got: { market: { did: \"buy\", key: b.key, n: f.bought, coins: f.spent } } };"),
+    patches: B("game/v4/parts/market", "got: { market: { did: \"buy\", key: b.key,",
+      "did: [{ ev: \"cook\", on: \"d:raisin-walnut-bread\" }, { ev: \"sellShop\", on: b.key }], got: { market: { did: \"buy\", key: b.key,"),
     red: ["MK-10"]},
   "mk-cache": {why: "売り台を控えずに毎回読む",
     patches: B("game/v4/serve", "if (kept && r.cacheMs && Math.abs(now - kept.at) < r.cacheMs) {", "if (false) {"),

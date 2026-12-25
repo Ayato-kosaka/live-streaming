@@ -10,7 +10,7 @@ import { LEGENDS } from "@/content/legends";
 import { bookOf } from "@/content/legends/index";
 import { PROJECTS } from "@/content/projects";
 import { MONTHS } from "@/content/months";
-import { PLAY_LEAD } from "@/content/play";
+import { PLAY_LEAD, PLAY_NAME } from "@/content/play";
 import { DAY_PAGES, NORDIC_GUIDE_HREF, cityName, dayHref } from "@/content/nordic";
 import { RECIPES, kindLabel } from "@/content/recipes";
 import { STREAM_TYPES } from "@/content/streamTypes";
@@ -104,7 +104,7 @@ const SINGLE: Record<string, Line> = {
   },
   "/design": { note: "島で使う印と部品の棚", q: q("デザインの見本 design 部品 アイコン") },
   /* 遊び方の面。**棚に並ぶのは `content/game.ts` の `GAME_PUBLIC` が true になってから**（`lib/pages.ts` の `listed`）。
-     そのほかの棚（建物の外）に並ぶ。表紙・下のボタンからは繋がない */
+     自分の棚に並ぶ。表紙の「いま」の章の札と、ゲームのメニューからも行ける */
   "/play": {
     note: PLAY_LEAD,
     q: q("島のくらし play ゲーム game あそぶ 遊ぶ 遊び方 料理 図鑑 おつかい 小鳥 かまど 市場 建物 バルカン"),
@@ -349,6 +349,9 @@ const ON_SHELF = [
   }),
 ];
 
+/** 遊び方の面（棚を1つ持つ） */
+const PLAY = "/play";
+
 const entranceOf = (path: string): string => kindOf(routeOf(path)!).entrance;
 
 export const SHELVES: Shelf[] = [
@@ -358,14 +361,21 @@ export const SHELVES: Shelf[] = [
     note: d.blurb,
     items: grouped(ON_SHELF.filter((p) => entranceOf(p.path) === d.label)).map(destOf),
   })),
+  /* 遊び方は、部品の見本と同じ「そのほか」に混ぜない（遊ぶ人が探す面） */
+  {
+    id: "game",
+    title: PLAY_NAME,
+    note: "島のくらしの始めかたと、趣味の遊び方",
+    items: ON_SHELF.filter((p) => p.path === PLAY).map(destOf),
+  },
   {
     id: "misc",
     title: "そのほか",
     /* 入口を持たない面（表紙と、建物の外。種類の表の「表紙」「建物の外」） */
     note: "島そのものと、応援所と、部品の見本",
-    items: ON_SHELF.filter((p) => !PLACES.some((d) => d.label === entranceOf(p.path))).map(destOf),
+    items: ON_SHELF.filter((p) => p.path !== PLAY && !PLACES.some((d) => d.label === entranceOf(p.path))).map(destOf),
   },
-];
+].filter((s) => s.items.length > 0);
 
 /**
  * 行き先の数。`/all` が「島にある紙、◯枚」と名乗る数。

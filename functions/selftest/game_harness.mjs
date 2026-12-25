@@ -15,7 +15,7 @@
  * 本番にも資格情報にも1バイトも触らない。
  */
 
-import {execFileSync} from "node:child_process";
+import {execFile, execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {dirname, join, resolve} from "node:path";
@@ -26,6 +26,9 @@ export const FUNCTIONS = join(HERE, "..");
 export const LIB = join(FUNCTIONS, "lib");
 export const REPO = join(FUNCTIONS, "..");
 
+/** 並べて回す対照の子に付ける印（子は `tsc` を回さず、落ちた確かめの名前を1行の JSON で返す） */
+const CHILD = "SELFTEST_CHILD";
+
 /** 数えるものが無い・道具が壊れている。**数字を出さずに 2 で落ちる**（§15） */
 export function blind(why) {
   console.error(`見張れません: ${why}`);
@@ -34,6 +37,8 @@ export function blind(why) {
 
 /** `src/` を書き出す（見張りごとに1回） */
 export function build() {
+  /* 並べた対照の子は、親がいま書き出した lib/ を読む（子が書くと、隣の子が書きかけを読む） */
+  if (process.env[CHILD]) return;
   console.log("# tsc を回して、いまの src から読み込む");
   try {
     execFileSync(join(FUNCTIONS, "node_modules/.bin/tsc"), ["-b"],
@@ -52,6 +57,30 @@ const isPlain = (v) =>
   v[INC] === undefined && v[DEL] === undefined;
 
 /**
+ * 写しを作る（`structuredClone` と同じ答え）。
+ *
+ * 書類と口の答えはほとんどが JSON の値で、`structuredClone` は1回ごとに C++ の側へ渡して戻すぶん、
+ * 答えを1つ写すのに 1〜3ms かかる。7,000回叩く見張り（`game_v4_caps`）は、CPU の3割がここだった。
+ * だから素の入れ物と配列だけを自分で写し、ほかの種類（日付・Map・関数）は `structuredClone` に渡す
+ * （写せないものは、今までどおりそこで投げる）。
+ * @param {unknown} v 値
+ * @return {unknown} 写し
+ */
+export function copy(v) {
+  if (v === null || (typeof v !== "object" && typeof v !== "function" && typeof v !== "symbol")) return v;
+  if (Array.isArray(v)) {
+    const out = new Array(v.length);
+    for (let i = 0; i < v.length; i++) out[i] = copy(v[i]);
+    return out;
+  }
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== Object.prototype && proto !== null) return structuredClone(v);
+  const out = {};
+  for (const k of Object.keys(v)) out[k] = copy(v[k]);
+  return out;
+}
+
+/**
  * 書く中身を、いまの中身に当てる（深い merge・`increment`・`delete`）。
  * @param {unknown} cur いまの値
  * @param {unknown} v 書く値
@@ -62,7 +91,7 @@ function apply(cur, v, merge) {
   if (v && typeof v === "object" && v[INC] !== undefined) {
     return (typeof cur === "number" ? cur : 0) + v[INC];
   }
-  if (!isPlain(v)) return structuredClone(v);
+  if (!isPlain(v)) return copy(v);
   const base = merge && isPlain(cur) ? {...cur} : {};
   for (const [k, x] of Object.entries(v)) {
     if (x && typeof x === "object" && x[DEL] !== undefined) {
@@ -128,13 +157,13 @@ export function makeDb() {
   /* 読んだ時点の中身を写して持つ（あとで書類を直に書き換えても、読んだものは変わらない） */
   const snapOf = (path) => {
     const d = docs.get(path);
-    const v = d ? structuredClone(d.v) : undefined;
+    const v = d ? copy(d.v) : undefined;
     return {
       id: path.split("/").pop(),
       exists: !!d,
       ref: docRef(path),
-      data: () => (v ? structuredClone(v) : undefined),
-      get: (k) => (v ? structuredClone(v[k]) : undefined),
+      data: () => (v ? copy(v) : undefined),
+      get: (k) => (v ? copy(v[k]) : undefined),
     };
   };
 
@@ -302,14 +331,44 @@ const fakeFunctions = {
 
 const nodeRequire = createRequire(import.meta.url);
 
+/** 読んだ `lib/` の字（道 → 字）と、組んだ関数（道と細工 → 関数）。`lib/` は見張りの頭で1度だけ書き出すので、途中で変わらない */
+const TEXT_OF = new Map();
+const CODE_OF = new Map();
+
 /**
- * `lib/` の1枚を、偽物を差して読み込む。
- * @param {string} name `lib/` からの名前（`game/http` など。`.js` なし）
+ * `lib/` の1枚を、細工を当てて関数にする。確かめ1本ごとに読み込み直す（中の控えを持ち越さない）のは
+ * 変えず、**読む・組む**だけを使い回す。前は確かめ × 対照の回数だけ、同じ字を読んで組み直していた。
+ * @param {string} file 道
+ * @param {string} rel `lib/` からの名前
+ * @param {string[][]} list 細工
+ * @return {Function} 1枚
+ */
+function codeOf(file, rel, list) {
+  const key = list.length ? `${file}\n${JSON.stringify(list)}` : file;
+  const hit = CODE_OF.get(key);
+  if (hit) return hit;
+  let src = TEXT_OF.get(file);
+  if (src === undefined) TEXT_OF.set(file, src = readFileSync(file, "utf8"));
+  for (const [from, to] of list) {
+    if (!src.includes(from)) {
+      throw new Error(`細工が当たらない（${rel}）: ${from}`);
+    }
+    src = src.split(from).join(to);
+  }
+  const fn = new Function("require", "exports", "module", "__filename", "__dirname", src);
+  CODE_OF.set(key, fn);
+  return fn;
+}
+
+/**
+ * `lib/` の何枚かを、偽物を差して、**同じ1つの読み込み**で読む（部品どうしが同じ表・同じ控えを見る。
+ * 本番の1つの箱と同じ）。
+ * @param {string[]} names `lib/` からの名前（`game/http` など。`.js` なし）
  * @param {object} o `{holder, patches, stubs}`。patches は `{名前: [[外す字, 入れる字]]}`、
  *   stubs は `{名前: exports}`（`liveChat` など、`lib/` からの名前で）
- * @return {object} exports
+ * @return {object[]} 名前の順の exports
  */
-export function load(name, {holder, patches = {}, stubs = {}} = {}) {
+export function loadAll(names, {holder, patches = {}, stubs = {}} = {}) {
   const admin = fakeAdmin(holder);
   const loaded = new Map();
   const hits = new Map();
@@ -318,14 +377,9 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
     if (stubs[rel]) return stubs[rel];
     if (loaded.has(rel)) return loaded.get(rel);
     const file = join(LIB, `${rel}.js`);
-    let src = readFileSync(file, "utf8");
-    for (const [from, to] of patches[rel] ?? []) {
-      if (!src.includes(from)) {
-        throw new Error(`細工が当たらない（${rel}）: ${from}`);
-      }
-      src = src.split(from).join(to);
-      hits.set(rel, (hits.get(rel) ?? 0) + 1);
-    }
+    const list = patches[rel] ?? [];
+    const code = codeOf(file, rel, list);
+    if (list.length) hits.set(rel, list.length);
     const mod = {exports: {}};
     loaded.set(rel, mod.exports);
     const req = (id) => {
@@ -335,19 +389,27 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
       if (stubs[id]) return stubs[id];
       return nodeRequire(id);
     };
-    new Function("require", "exports", "module", "__filename", "__dirname", src)(
-      req, mod.exports, mod, file, dirname(file),
-    );
+    code(req, mod.exports, mod, file, dirname(file));
     loaded.set(rel, mod.exports);
     return mod.exports;
   };
-  const out = one(join(LIB, name));
+  const out = names.map((name) => one(join(LIB, name)));
   for (const [rel, list] of Object.entries(patches)) {
     if ((hits.get(rel) ?? 0) !== list.length) {
       throw new Error(`細工が ${rel} に読み込まれていない（読み込みの道の外）`);
     }
   }
   return out;
+}
+
+/**
+ * `lib/` の1枚を、偽物を差して読み込む（{@link loadAll} の1枚だけの形）。
+ * @param {string} name `lib/` からの名前
+ * @param {object} o `loadAll` と同じ
+ * @return {object} exports
+ */
+export function load(name, o) {
+  return loadAll([name], o)[0];
 }
 
 /* ================================================================ 中身を持つ書類 */
@@ -376,6 +438,69 @@ export function ownAll(s, at = 1) {
 }
 
 /* ================================================================ 乱数 */
+
+/** 行動の名前 → 見本の対象（`did.ts` の `Did4` の `on`） */
+const DID_ON = {
+  pick: "m:flour", shake: "m:olive", cook: "d:raisin-walnut-bread", cook2: "d:assassins-pasta",
+  eat: "d:raisin-walnut-bread", buyRecipe: "d:assassins-pasta", dispatch: "t:skopje", dispatch2: "t:skopje",
+  trip2city: "t:tirana", receiveTrip: "t:skopje", dine: "o:bakery", photo: "l:white-stairs",
+  enqueue: "o:bakery", receiveEdit: "o:bakery", sellMedia: "o:bakery", sellShop: "m:flour",
+  adoptPet: "p:kuro", petCare: "p:kuro",
+};
+
+/**
+ * 行動の名前から、部品が返すのと同じ形（`did.ts` の `Did4`）を作る。
+ * @param {string} ev 行動
+ * @param {string} on 対象（無ければ見本）
+ * @return {object} 行動
+ */
+export function didOf(ev, on = DID_ON[ev]) {
+  if (on === undefined) blind(`行動 ${ev} の見本の対象が無い（game_harness.mjs の DID_ON）`);
+  return {ev, on, ...(ev === "petCare" ? {care: "pet"} : {})};
+}
+
+/** 数えの種類（表1-6） */
+export const KINDS = ["cook", "trip", "dine", "shot", "gather", "edit"];
+/** どの種類も0の数え */
+export const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
+/**
+ * 数え札を足し合わせたもの（まとめに渡す形）。`plays` に無い分は、対象の無い数えとして種類だけの鍵に入れる。
+ * @param {object} counts 数え
+ * @param {number} active 人数
+ * @param {object} plays 種類と対象の鍵 → 回数
+ * @return {object} 形
+ */
+export const sumOf = (counts, active = 1, plays = {}) => {
+  const all = {...zero(), ...counts};
+  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+};
+
+/** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
+const DAILY_EV = {gather: "pick", trip: "receiveTrip", cook: "cook", dine: "dine", photo: "photo", edit: "receiveEdit", pet: "petCare"};
+
+/** 島で揺する・掘る食材（ほかは拾う。`gather.ts` の表を写さず、ここで別に書く） */
+const SHAKE_FOODS = ["m:olive", "m:potato", "m:carrot", "m:onion", "m:garlic"];
+/**
+ * 名指しのデイリー1件の書類の形（`shape.ts` の `DailyTask4`）。**見本の依頼は、必ずこれで作る**（`on` と `target` の
+ * 分けかたが1か所で変えられる）。
+ * @param {string} type 依頼の型
+ * @param {string} on 対象の鍵（ペットは `p:<子>:<世話>`）
+ * @param {object} over 上書き（番号・量など）
+ * @return {object} 1件
+ */
+export const task4 = (type, on, over = {}) => ({id: "t0", type,
+  target: type === "gather" ? SHAKE_FOODS.includes(on) ? "shake" : "pick" : null, on, need: 1, n: 0, done: null, op: null, ...over});
+
+/**
+ * デイリーの1件を1つ進める行動。
+ * @param {object} t 依頼（`daily.tasks` の1件）
+ * @return {object} 行動
+ */
+export function didFor(t) {
+  const [, on, care] = /^(\w:[^:]+)(?::(\w+))?$/.exec(t.on) ?? blind(`依頼の対象が読めない: ${t.on}`);
+  return {...didOf(DAILY_EV[t.type], on), ...(care ? {care} : {})};
+}
 
 /**
  * 口の乱数（`crypto` の `randomInt`・`randomBytes`）を、決まった並びにした偽物。
@@ -474,16 +599,29 @@ export function caller(http, clock) {
         return res;
       },
       json: (b) => {
-        out.body = structuredClone(b);
+        out.body = copy(b);
       },
     };
-    out.handled = await http.handleGame({method, path, auth, body}, res, deps);
+    /* 口（`islandApi.ts`）と同じに、道と `?ops=` を分けて渡す */
+    const u = new URL(path, "http://x");
+    out.handled = await http.handleGame({method, path: u.pathname, auth, body, ops: u.searchParams.get("ops") ?? undefined}, res, deps);
     return out;
   };
   return {call, quota, deps};
 }
 
 /* ================================================================ 回し方 */
+
+const oneBreak = (tag) => new Promise((done) => {
+  execFile(process.execPath, [process.argv[1]], {
+    env: {...process.env, BREAK: tag, [CHILD]: "1"}, maxBuffer: 1 << 26,
+  }, (_, out, err) => done(`${out}\n${err}`));
+});
+const readRed = (out) => {
+  const line = out.split("\n").find((x) => x.startsWith(`${CHILD} `));
+  if (!line) throw new Error(out.trim().split("\n").slice(-3).join(" / "));
+  return JSON.parse(line.slice(CHILD.length + 1));
+};
 
 /**
  * 確かめを全部回し、対照（守りを1本ずつ外した写し）で狙った確かめだけが
@@ -496,8 +634,12 @@ export function caller(http, clock) {
  * @param {Object<string, {patches: object, red: string[]}>} o.breaks 対照
  * @param {Function} o.envOf `(patches) => env`（読み込み直したもの）
  * @param {number} o.mustPass 先に通らなければならない確かめの数（§15）
+ * @param {number} [o.jobs] 対照を何本ずつ並べるか（既定は1）。確かめ1周に数秒かかり、対照の数だけ掛け算になる見張りだけに使う。
+ *   子は同じファイルを `BREAK=` で1本ずつ回す。`lib/` は親が書き出したものを読む（子は書かない）
+ * @param {[number, number]} [o.part] 対照を分けて回すときの [何本目, 何本で]。1本目だけが、素の確かめを回す。
+ *   2本目からは対照だけ（子が全部の足を回して狙いと突き合わせるので、偽物が壊れていれば赤くなる）
  */
-export async function runAll({title, checks, breaks, envOf, mustPass}) {
+export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1, part = [1, 1]}) {
   const runChecks = async (patches, loud) => {
     const failed = [];
     for (const c of checks) {
@@ -520,11 +662,15 @@ export async function runAll({title, checks, breaks, envOf, mustPass}) {
     console.log(`# ${title}（BREAK=${only}: ${breaks[only].why}）`);
     const failed = await runChecks(breaks[only].patches, true);
     console.log(`\n落ちた ${failed.length} 本: ${failed.join(" / ") || "なし"}`);
+    if (process.env[CHILD]) console.log(`${CHILD} ${JSON.stringify(failed)}`);
     process.exit(failed.length ? 1 : 0);
   }
 
-  console.log(`# ${title}`);
-  const failed = await runChecks({}, true);
+  const [nth, of] = part;
+  const mine = Object.entries(breaks).filter((_, i) => i % of === nth - 1);
+  if (!mine.length) blind(`対照の ${nth} / ${of} に、回すものが無い`);
+  console.log(`# ${title}${of > 1 ? `（対照の ${nth} / ${of}）` : ""}`);
+  const failed = nth === 1 ? await runChecks({}, true) : [];
   const passed = checks.length - failed.length;
   if (passed < mustPass) {
     blind(`通った確かめが ${passed} 本（${mustPass} 本は通るはず）。偽物が壊れている`);
@@ -532,10 +678,17 @@ export async function runAll({title, checks, breaks, envOf, mustPass}) {
   let bad = failed.length;
 
   console.log("\n# 対照: 守りを1本ずつ外すと、狙った確かめだけが赤くなる");
-  for (const [tag, b] of Object.entries(breaks)) {
+  const childs = new Map();
+  if (jobs > 1) {
+    const tags = mine.map(([tag]) => tag);
+    await Promise.all(Array.from({length: jobs}, async () => {
+      for (let tag = tags.shift(); tag; tag = tags.shift()) childs.set(tag, await oneBreak(tag));
+    }));
+  }
+  for (const [tag, b] of mine) {
     let red;
     try {
-      red = await runChecks(b.patches, false);
+      red = jobs > 1 ? readRed(childs.get(tag)) : await runChecks(b.patches, false);
     } catch (e) {
       console.log(`  NG   BREAK=${tag} — 読み込めない: ${String(e).slice(0, 200)}`);
       bad += 1;
@@ -548,6 +701,6 @@ export async function runAll({title, checks, breaks, envOf, mustPass}) {
     console.log(`  ${good ? "ok" : "NG"}   BREAK=${tag}（${b.why}）→ ` +
       (good ? `赤いのは狙った ${red.length} 本だけ` : `赤: [${got}] 狙い: [${want}]`));
   }
-  console.log(`\n確かめ ${checks.length} 本・対照 ${Object.keys(breaks).length} 本 / 落ちた ${bad}`);
+  console.log(`\n確かめ ${nth === 1 ? checks.length : 0} 本・対照 ${mine.length} 本 / 落ちた ${bad}`);
   process.exit(bad ? 1 : 0);
 }

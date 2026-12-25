@@ -5,7 +5,7 @@
 .st4-mo-scrim {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--u4-z) + 8);
+  z-index: var(--z4-moment);
   display: grid;
   place-items: center;
   padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
@@ -196,23 +196,16 @@
 }
 
 /*
- * 小さく見せる1枚（`Moment4.tsx` の `MomentChip`）。帯とスタミナの下・主人公の頭より上の段に出て、右上のメニュー（アルバムの入口）へ
- * 吸い込まれて消える。案内鳥の1行（`.st4-tip`。同時には出さない）と同じ段で、左右 80 は「島をながめる」と「見わたす」を空ける。
- * 指は取らない。長さは `useMoments.ts` の `CHIP_MS`
+ * 小さく見せる1枚（`Moment4.tsx` の `MomentChip`）。画面の上の1行の置き場（`ui/line4.tsx`）に出て、右上のメニュー（アルバムの入口）へ
+ * 吸い込まれて消える。指は取らない。長さは `useMoments.ts` の `CHIP_MS`
  */
 .st4-mo-chip {
-  position: absolute;
-  top: max(calc(var(--h4-tip-top) + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top)));
-  right: 80px;
-  left: 80px;
-  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
   width: fit-content;
   max-width: 260px;
-  margin-inline: auto;
   padding: 4px 12px 4px 5px;
   border: 2px solid var(--u4-head);
   border-radius: 13px;
@@ -223,7 +216,7 @@
   animation: st4-mo-chip 3.4s cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
 @media (min-width: 640px) {
-  .st4-mo-chip { top: max(calc(14px + env(safe-area-inset-top)), calc(var(--st4-band-low, 0px) + 10px)); max-width: 320px; }
+  .st4-mo-chip { max-width: 320px; }
 }
 .st4-mo-chip-print {
   flex: none;
@@ -314,7 +307,7 @@
 .st4-al-zero { margin: 24px 0; text-align: center; font-size: 16px; line-height: 1.7; }
 /* 1枚を大きく */
 .st4-al-one { display: grid; gap: 12px; max-width: 460px; margin: 0 auto; }
-/* 写真は、題と「配信で見る」まで1画面に入る高さに抑え、「一覧にもどる」は送らなくても下に見せる */
+/* 写真は、題と「配信で見る」まで1画面に入る高さに抑え、「一覧に戻る」は送らなくても下に見せる */
 .st4-al-one .st4-mo-print { width: min(100%, calc(29svh * 1.25)); animation: none; }
 .st4-al-one > .u4-btn { position: sticky; bottom: 0; }
 .st4-al-one .st4-mo-stamp { animation: none; }

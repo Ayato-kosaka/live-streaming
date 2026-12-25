@@ -39,12 +39,12 @@ const load = (p) => import(pathToFileURL(join(SITE, "components/game", p)).href)
 
 /** 絵の鍵 → 扉のまん中の横の割合と、読んだ絵の印（`sha256` の頭8字） */
 const DOOR = {
-  "discount-store": { x: 0.494, sig: "72eaaefc" },
+  "discount-store": { x: 0.494, sig: "49a0702e" },
   "pet-shop": { x: 0.637, sig: "3123d608" },
   "recipe-shop": { x: 0.727, sig: "2539d031" },
   "office-studio": { x: 0.274, sig: "20ed2272" },
   tower: { x: 0.447, sig: "d7a2d34b" },
-  "bus-terminal": { x: 0.162, sig: "9474c81d" },
+  "bus-terminal": { x: 0.162, sig: "3e1e67a3" },
   "cafe-block": { x: 0.48, sig: "312f0f3e" },
   "tirana-block": { x: 0.218, sig: "71d13f23" },
   "shop-old-1": { x: 0.209, sig: "725481ae" },

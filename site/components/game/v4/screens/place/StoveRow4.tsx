@@ -16,11 +16,15 @@
  * 進みの帯と合図の輪は毎フレーム動くので、React の外で `paintStove4` が書く。字は短い一言だけ（合図の数・秒を出さない）。
  * 作っているあいだの字は「調理中」（パンにも炒め物にも合う言葉。前の「にこみ中」はパンに合わなかった。
  * `docs/island-standards.md` 36.13・#384 ⑪）。合図が出たら、鍋が跳ねて揺れ、音が1回鳴る（`chime4.ts`）。
+ *
+ * 火にかけたコンロと光ったコンロは、画面の外に出ていれば見える所へ戻す。レシピが10種あると、下の並びから選んで火にかけた人の
+ * コンロは画面の外で、光ったのに気づけずこげた（VU-60・記録 #441）。
  */
 
-import type { RefObject } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { useEffect, useRef, type RefObject } from "react";
+import { dishName4 } from "./look4";
 import { dishPic4 } from "../../pics";
+import { bring4 } from "../../ui/sight4";
 import { Stars4 } from "../../ui/state";
 import type { StoveFace4 } from "./useStoves4";
 
@@ -31,7 +35,6 @@ export const STOVE_COOKING4 = "調理中";
 export const STOVE_WAIT4 = "つながり待ち";
 /** コンロの絵は8台ぶん（使えないコンロは布をかけた `-closed`） */
 const art = (no: number, closed: boolean) => `/game/stove/stove-${((no - 1) % 8) + 1}-${closed ? "closed" : "open"}.webp`;
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
 
 function Dish({ id }: { id: string }) {
   const src = dishPic4(id);
@@ -41,6 +44,7 @@ function Dish({ id }: { id: string }) {
 export default function StoveRow4({
   faces,
   rootRef,
+  hold,
   busy,
   canStart,
   onStart,
@@ -49,14 +53,24 @@ export default function StoveRow4({
 }: {
   faces: readonly StoveFace4[];
   rootRef: RefObject<HTMLUListElement | null>;
+  /** 調理中か、受け取りを待つ料理がある（開いたときに、下の並びの品へ送らない。`ui/sight4.ts`） */
+  hold: boolean;
   busy: boolean;
   canStart: boolean;
   onStart: (no: number) => void;
   onTap: (no: number) => void;
   onCollect: (no: number) => void;
 }) {
+  /* 前に描いたときの、コンロごとの様子（空き → 調理中、調理中 → 光った、の替わり目だけ送る） */
+  const was = useRef<Record<number, string>>({});
+  useEffect(() => {
+    const now = Object.fromEntries(faces.map((f) => [f.no, f.kind === "cook" && f.live ? "live" : f.kind]));
+    const call = faces.find((f) => now[f.no] === "live" && was.current[f.no] !== "live") ?? faces.find((f) => f.kind === "cook" && was.current[f.no] === "empty");
+    was.current = now;
+    if (call) bring4(rootRef.current?.querySelector<HTMLElement>(`[data-stove="${call.no}"]`) ?? null, "call");
+  });
   return (
-    <ul className="kc4-row" ref={rootRef} aria-label="コンロ" style={{ ["--kc4-n" as string]: faces.length <= 4 ? Math.max(3, faces.length) : Math.ceil(faces.length / 2) }}>
+    <ul className="kc4-row" ref={rootRef} data-hold4={hold ? "" : undefined} aria-label="コンロ" style={{ ["--kc4-n" as string]: faces.length <= 4 ? Math.max(3, faces.length) : Math.ceil(faces.length / 2) }}>
       {faces.map((f) => {
         if (f.kind === "locked") {
           return (
@@ -101,7 +115,7 @@ export default function StoveRow4({
               <button
                 type="button"
                 className={f.live ? "kc4-stove is-cook is-live" : f.wait ? "kc4-stove is-cook is-wait" : "kc4-stove is-cook"}
-                aria-label={f.live ? `${dishName(f.dish)}。いま押す` : f.wait ? `${dishName(f.dish)}。つながりを待っています` : `${dishName(f.dish)}を作っています`}
+                aria-label={f.live ? `${dishName4(f.dish)}。いま押す` : f.wait ? `${dishName4(f.dish)}。つながりを待っています` : `${dishName4(f.dish)}を作っています`}
                 aria-disabled={!f.live}
                 data-quick4=""
                 onPointerDown={press}
@@ -136,7 +150,7 @@ export default function StoveRow4({
               type="button"
               className={`kc4-stove is-${f.kind}`}
               disabled={busy}
-              aria-label={f.kind === "ready" ? `${dishName(f.dish)}を受け取る` : "こげた鍋を片づける"}
+              aria-label={f.kind === "ready" ? `${dishName4(f.dish)}を受け取る` : "こげた鍋を片づける"}
               onClick={() => onCollect(f.no)}
             >
               <span className="kc4-pot">

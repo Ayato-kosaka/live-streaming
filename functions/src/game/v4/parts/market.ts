@@ -26,6 +26,7 @@
  */
 
 import {addItem4, bagEntries4, takeItem4} from "../bag";
+import {soonest4} from "../cooldown";
 import {defineOp, type Ctx4, type Put4, type Read4, type Part4}
   from "../engine";
 import {
@@ -128,15 +129,18 @@ const cancelOp = defineOp<{id: string}>({
   run(s, b, c) {
     const [l] = ownListings4(c.side?.one);
     /* **自分のものだけ。** ほかの人のものは「無い」と同じに答える */
-    if (!l || l.id !== b.id || l.seller !== c.uid || l.status !== "open") {
+    if (!l || l.id !== b.id || l.seller !== c.uid) {
       return {ok: false, why: "gone"};
     }
+    /* もう取り下げてある（ほかの端末・返事の消えた1回）と、売れたか期限で売り台から下がったものは、言うことが違う */
+    if (l.status === "cancelled") return {ok: false, why: "already"};
+    if (l.status !== "open") return {ok: false, why: "gone"};
     if (l.left > 0) addItem4(s, c.world.island, l.key, l.left, c.now);
-    s.coins = (Number(s.coins) || 0) + l.proceeds;
-    const got = {did: "cancel", key: l.key, n: l.left, coins: l.proceeds};
+    s.coins = s.coins + l.proceeds;
     const next: Listing4 = {...l, status: "cancelled", left: 0, proceeds: 0,
       live: false};
-    return {ok: true, puts: [put(next, c.now)], got: {market: got}};
+    return {ok: true, puts: [put(next, c.now)],
+      got: {market: {did: "cancel", key: l.key, n: l.left, coins: l.proceeds}}};
   },
 });
 
@@ -177,7 +181,7 @@ const buyOp = defineOp<BuyBody>({
       .map((l) => put({...l, status: "done"}, c.now));
     const f = fill4(cands, b.qty, prices[b.maxStep], c.uid, c.now);
     if (f.bought === 0) return {ok: false, why: "sold-out", puts: swept};
-    if ((Number(s.coins) || 0) < f.spent) {
+    if (s.coins < f.spent) {
       return {ok: false, why: "coins", puts: swept};
     }
     const byId = new Map(cands.map((l) => [l.id, l]));
@@ -190,11 +194,12 @@ const buyOp = defineOp<BuyBody>({
         proceeds: l.proceeds + x.n * x.price - x.fee,
         status: left > 0 ? "open" : "done"}, c.now));
     }
-    s.coins = (Number(s.coins) || 0) - f.spent;
+    s.coins = s.coins - f.spent;
     addItem4(s, island, b.key, f.bought, c.now);
     const done = new Set(sold.map((p) => p.id));
     return {ok: true, puts: [...swept.filter((p) => !done.has(p.id)), ...sold],
-      got: {market: {did: "buy", key: b.key, n: f.bought, coins: f.spent}}};
+      got: {market: {did: "buy", key: b.key, n: f.bought, coins: f.spent,
+        want: b.qty}}};
   },
 });
 
@@ -220,8 +225,12 @@ const claimOp = defineOp<Record<string, never>>({
       puts.push(put({...l, proceeds: 0, left: l.left - back, status,
         live: status === "open"}, c.now));
     }
-    if (!puts.length) return {ok: false, why: "gone"};
-    s.coins = (Number(s.coins) || 0) + coins;
+    /*
+     * ほかの端末・返事の消えた1回で、もう受け取り終えている。棚の売り切れ（`gone`）と同じ理由で返さない。
+     * 開いたままの前の画面も知っている理由（`already`）で返す（新しい理由は「もう一度押して」と言わせてしまう）
+     */
+    if (!puts.length) return {ok: false, why: "already"};
+    s.coins = s.coins + coins;
     return {ok: true, puts, got: {market: {did: "claim", n, coins}}};
   },
 });
@@ -305,4 +314,10 @@ export const marketPart: Part4 = {
     ownRead("own", c.uid),
   ],
   view: (s, c) => marketView4(s, c),
+  /*
+   * 期限の切れる出品（自分の分と、売り台）。売れたかどうかは、ほかの人の操作で決まるので時刻では分からない
+   */
+  next: (_s, c) => soonest4([...ownListings4(c.side?.own),
+    ...listingsOf4(c.side?.board, c.world.island)]
+    .map((l) => (l.status === "open" ? l.expiresAt : null)), c.now),
 };

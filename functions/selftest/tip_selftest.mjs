@@ -749,6 +749,12 @@ if (typeof scheduled !== "function") blind("onSchedule から照合の本体を�
 if (BREAK && broke !== BREAKS[BREAK].length) {
   blind(`TIP_BREAK=${BREAK} の細工が ${broke}/${BREAKS[BREAK].length} しか当たらなかった`);
 }
+/* **対照の子は、チャットを待つ上限を1秒に縮める。** 本物の数（4秒）で待つのは親の足が見ている。
+   43本の子がどれも同じ4秒を寝て待ち、並べても1分近くが待ちだけだった（2026-12-23）。上限で返るか・
+   上限の無い形（chatcap）で赤くなるかは、縮めた数でも同じに見える */
+if (BREAK && loaded.get("tip")?.TIP_CHAT_WAIT_MS > 1000) {
+  loaded.get("tip").TIP_CHAT_WAIT_MS = 1000;
+}
 /** 配信のチャットを待つ上限。**口の数をそのまま読む**（ここに数を写さない） */
 const CHAT_WAIT = loaded.get("tip")?.TIP_CHAT_WAIT_MS;
 if (!Number.isInteger(CHAT_WAIT) || CHAT_WAIT <= 0) {
@@ -2705,11 +2711,13 @@ if (!BREAK && !process.env.TIP_NODRILL) {
   });
   const names = Object.keys(WANT);
   const results = new Map();
-  for (let i = 0; i < names.length; i += 4) {
-    const batch = names.slice(i, i + 4);
-    const rs = await Promise.all(batch.map(runChild));
-    batch.forEach((n, k) => results.set(n, rs[k]));
-  }
+  /* 4つの列で、空いた列が次を取る（4本ずつの組で待つと、組の遅い1本をほかの3つが待つ） */
+  const queue = [...names];
+  await Promise.all(Array.from({length: 4}, async () => {
+    for (let n = queue.shift(); n; n = queue.shift()) {
+      results.set(n, await runChild(n));
+    }
+  }));
   for (const [name, want] of Object.entries(WANT)) {
     const r = results.get(name);
     const got = (r.stdout ?? "").split("\n")

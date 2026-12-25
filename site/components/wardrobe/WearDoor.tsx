@@ -18,6 +18,8 @@ import { useAuth } from "@/lib/auth";
 import { pausedFor } from "@/components/game/pause";
 import { charImg } from "@/lib/charImg";
 import { outfitPic, type ShelfHook } from "@/components/me/Wardrobe";
+import { wearSelfOf, type SelfChar, type SelfMe } from "./self";
+import { useSelfRead } from "./useSelfChar";
 import "./wardrobe.css";
 
 const PageWear = lazy(() => import("./PageWear"));
@@ -41,26 +43,34 @@ function useGameOpen(): boolean {
   return open;
 }
 
-export default function WearDoor({ shelf, at }: { shelf: ShelfHook; at: "me" | "tip" }) {
+/**
+ * 札の絵。**棚が引けないだけで、あやとの姿を出さない**（VU-35）。島を歩く姿と同じ決まり（`self.ts`）で選び、まだ言えなければ空ける
+ */
+function doorPic(shelf: ShelfHook, self: SelfChar | undefined, me: SelfMe | undefined, w: 128 | 256): string | null {
+  const s = shelf.s;
+  const t = wearSelfOf(s.st === "ok" ? { st: "ok", who: s.who, pics: s.w.outfits.length } : s, self?.id, self?.wait, me);
+  if (t.kind === "char") return charImg(t.id, w) ?? null;
+  return t.kind === "shelf" ? wornPic(shelf, w) : t.kind === "wait" || t.kind === "down" ? null : AYATO_SRC;
+}
+
+export default function WearDoor({ shelf, at, self }: { shelf: ShelfHook; at: "me" | "tip"; self?: SelfChar }) {
   const [open, setOpen] = useState(false);
   const gameOpen = useGameOpen();
-  const { me, meRead, linking } = useAuth();
+  const read = useSelfRead();
   const look = hasLook(shelf);
   const show = at === "tip" ? look : look || gameOpen;
   if (!show) return null;
-  const pic = wornPic(shelf, at === "tip" ? 128 : 256) ?? AYATO_SRC;
-  /* 誰の姿か決まるまでは、絵の場所だけ空けておく（あやとの姿を先に見せない） */
-  const waiting = me?.channelId ? shelf.s.st === "wait" : meRead === "wait" || linking;
+  const pic = doorPic(shelf, self, read.me, at === "tip" ? 128 : 256);
   return (
     <>
       {at === "tip" ? (
         <button type="button" className="tip-wear-go" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <img src={pic} alt="" />
+          {pic ? <img src={pic} alt="" /> : null}
           <span>着せ替える</span>
         </button>
       ) : (
         <button type="button" className="wd-door" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          {waiting ? <span className="wd-door-blank" aria-hidden="true" /> : <img src={pic} alt="" />}
+          {pic ? <img src={pic} alt="" /> : <span className="wd-door-blank" aria-hidden="true" />}
           <span className="wd-door-t">
             <b>着せ替え</b>
             {/* 狭い幅で語の途中で折れないよう、ひとまとまりずつ折る */}

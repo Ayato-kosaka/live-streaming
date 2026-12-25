@@ -36,7 +36,7 @@
   border-radius: 50%;
   background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
   box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
-  color: var(--frame-deep);
+  color: var(--u4-head, #955410);
   font-size: 16px;
   font-weight: 900;
   line-height: 1;
@@ -53,7 +53,7 @@
   left: 0;
   width: min(400px, calc(100vw - 16px));
   max-width: 400px;
-  z-index: 20;
+  z-index: var(--in4-9);
   display: block;
   padding: 12px 14px;
   border: 2.5px solid var(--frame);

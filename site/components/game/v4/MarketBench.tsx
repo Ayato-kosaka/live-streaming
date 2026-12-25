@@ -17,7 +17,7 @@
  */
 
 import { useState } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { nameOfKey4 } from "./name4";
 import type { Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
 import { Stars } from "./ui";
@@ -60,7 +60,7 @@ function nameOf(key: string, names: Record<string, string>, foods?: Record<strin
   const [head, id = "", s] = key.split(":");
   const star = s ? Number(s) : null;
   if (head === "m") return { name: foodName(id, foods), star };
-  if (head === "d") return { name: recipeBySlug(id)?.name ?? names[key] ?? id, star };
+  if (head === "d") return { name: nameOfKey4(key, names[key] ?? id), star };
   if (head === "v") return { name: `${names[key] ?? id}の動画素材`, star };
   if (head === "f") return { name: `${names[key] ?? id}の写真素材`, star };
   return { name: names[key] ?? key, star };

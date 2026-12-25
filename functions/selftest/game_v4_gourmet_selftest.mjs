@@ -37,6 +37,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -614,7 +615,7 @@ add("GM-9 美食家の経験値は食事を終えたときだけ K-38（星で�
   const c = ctx();
   const s0 = quiet(env, c);
   s0.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "t0", type: "dine", target: null, need: 1, n: 0, done: null, op: null}]};
+    task4("dine", `o:${planIn(act(env, s0, enterBody(firstFree(view(env, s0, c))), c).s).dish}`)]};
   const e = act(env, s0, enterBody(firstFree(view(env, s0, c))), c);
   need(e.ok && same(e.s.xp, s0.xp) && e.s.daily.tasks[0].n === 0, "入っただけで経験値・デイリーが動いた");
   const s1 = answerAll(env, e.s, c, "right");
@@ -804,10 +805,18 @@ add("GM-14 席に1度出た店は、その席を使うまで変わらない。�
 
 /* ---------------- 食事のクイズ（12.2） ---------------- */
 
+/**
+ * 写しの道具の `--check`。読むのは木にあるファイルだけで、対照の細工（読み込んだ `lib/` の字）に関わらないので、
+ * 1度だけ起こす（対照ごとに起こすと、この自己テストの3割がここだった）
+ */
+let checked = null;
+const quizCheck = () => (checked ??= spawnSync(process.execPath,
+  [join(REPO, "functions/tools/v4quiz.mjs"), "--check"], {encoding: "utf8"}));
+
 add("QZ-0 サーバーの在庫は、島の画面の在庫（quizStock.ts）と1字も違わない。写しの道具の --check が通る（在庫を2か所に手で写さない）", (env) => {
   need(same(env.qg.QUIZ_DISHES4, SITE_STOCK.QUIZ_DISHES), "店と料理が、島の画面の在庫と違う");
   need(same(env.qg.QUIZ_STOCK4, SITE_STOCK.QUIZ_STOCK), "問題が、島の画面の在庫と違う");
-  const r = spawnSync(process.execPath, [join(REPO, "functions/tools/v4quiz.mjs"), "--check"], {encoding: "utf8"});
+  const r = quizCheck();
   need(r.status === 0, `写しの道具の --check が落ちた（${r.status}: ${(r.stderr || r.stdout).slice(0, 200)}）`);
   return true;
 });
@@ -1281,7 +1290,7 @@ const breaks = {
     red: ["GM-8"]},
   "gm-early": {why: "入っただけで、行動 dine を数える",
     patches: B("game/v4/parts/gourmet", "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } } };",
-      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, events: [\"dine\"] };"),
+      "return { ok: true, got: { entered: { resumed: r.resumed, id: r.play.id } }, did: [{ ev: \"dine\", on: `o:${r.play.plan.dish}` }] };"),
     red: ["GM-9"]},
   "gm-quota": {why: "答える・終えるを、始める呼び出しと同じ game4-act の枠で数える",
     patches: B("game/v4/parts/gourmet", "inPlay: true,", ""),

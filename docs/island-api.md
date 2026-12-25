@@ -1512,8 +1512,8 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
-| `GET` | `/game/v4/me` | ログイン済み。**切り替えまではあやとと `GAME_TESTERS` だけ**（下の表） | くらし（`{ok, me}`）。はじめての人には書類を作り、その日の初回にデイリーを作る（同じ日の2度目は作らず書かない。VM-11）。`me.now` は答えた時刻（ミリ秒。画面は端末の時計とのずれをこれで直す。VU-92） |
-| `POST` | `/game/v4/act` | 同じ | 1操作（`{op, type, …}`。部品は `functions/src/game/v4/parts.ts`）→ `{ok, got?, me}`。同じ `op` の2度目は前の答えを返し、何も足さない（G-92）。段2 の操作は `choose`（選ぶ段）と、試しの書類だけで受ける `trial.event`・`trial.xp`・`trial.reset` |
+| `GET` | `/game/v4/me` | ログイン済み。**切り替えまではあやとと `GAME_TESTERS` だけ**（下の表） | くらし（`{ok, me}`）。はじめての人には書類を作り、その日の初回にデイリーを作る（同じ日の2度目は作らず書かない。VM-11）。`me.now` は答えた時刻（ミリ秒。画面は端末の時計とのずれをこれで直す。VU-92）。`?ops=<操作の番号>,…`（8つまで）を付けると、もう済んでいるものの結果 `landed`（番号 → `got`）も返す。何も実行しない（返事が消えた操作の確かめ。V-X08-2） |
+| `POST` | `/game/v4/act` | 同じ | 1操作（`{op, type, named: 1, …}`。部品は `functions/src/game/v4/parts.ts`。`named` は、依頼の対象を見せる画面からの印で、無ければデイリーを種類だけで数える。V-F01-6）→ `{ok, got?, me}`。同じ `op` の2度目は前の答えを返し、何も足さない（G-92）。段2 の操作は `choose`（選ぶ段）と、試しの書類だけで受ける `trial.event`・`trial.xp`・`trial.reset` |
 
 どの書類を読み書きするかは、切り替えの目印 `gameConfig/switch` と、叩いた人で決まる（`functions/src/game/v4/serve.ts` の `routeOf`。移行の仕様 VM-8・VM-38）。
 

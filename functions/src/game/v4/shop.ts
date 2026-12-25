@@ -43,7 +43,9 @@ import {RARITY4, dishOf, type Rarity4} from "./gourmet";
 import {K} from "./k.gen";
 import {landmarkOf} from "./photo";
 import {isStar, starMult} from "./quality";
+import {type PlaceId4} from "./places4";
 import {isObj, type Hobby4, type Life4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 売店が売る品 */
 
@@ -117,7 +119,7 @@ export function buyShop(
   n: number,
   island: string,
   now: number,
-): Bought4 | {why: string} {
+): Bought4 | {why: WhyOf4<"shop.buy">} {
   const price = salePrice(key);
   if (price === null || !Number.isInteger(n) || n < 1) {
     return {why: "bad-request"};
@@ -155,7 +157,7 @@ export function useBuffItem(
   app: BuffApp4,
   island: string,
   now: number,
-): Active4 | {why: string} {
+): Active4 | {why: WhyOf4<"buff.use">} {
   const def = buffDef(app);
   if (!def) return {why: "bad-request"};
   if (!s.hobbies?.[def.hobby]) return {why: "locked"};
@@ -166,6 +168,19 @@ export function useBuffItem(
   takeItem4(s, island, key, 1);
   return r;
 }
+
+/* ======================================================= バフが効く施設 */
+
+/**
+ * **アプリのバフが、どの施設で効くか**（画面は、その施設の頭に「効いています」の印を出す）。
+ * 前は展望の塔だけが自分で印を書いていて、料理店と乗り場では、使ったアプリが効いているか分からなかった
+ * （2026-12-23 の総点検）。何に効くか（`BuffDef4.on`）と施設の対応は、ここだけに書く
+ */
+export const BUFF_PLACES4: Readonly<Record<BuffApp4, readonly PlaceId4[]>> = {
+  spelieve: ["busstop"],
+  nanikore: ["tower"],
+  nanitabeyo: ["diner"],
+};
 
 /* ======================================================= 売店が買い取るメディア素材 */
 
@@ -237,6 +252,8 @@ export type BuffView4 = {
   app: BuffApp4;
   hobby: Hobby4;
   on: BuffDef4["on"];
+  /** 効く施設（`BUFF_PLACES4`） */
+  places: readonly PlaceId4[];
   price: number;
   /** 使ったときの回数（K-20。スペリーブは旅1回） */
   uses: number;
@@ -294,7 +311,8 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
     bought: {n: boughtToday(s, now), cap: NO_CAP4},
     sold: {coins: soldToday(s, now), cap: NO_CAP4},
     buffs: BUFFS4.map((d) => ({
-      app: d.app, hobby: d.hobby, on: d.on, price: buffPrice(d.app),
+      app: d.app, hobby: d.hobby, on: d.on, places: BUFF_PLACES4[d.app],
+      price: buffPrice(d.app),
       uses: buffUses(d.app), open: !!s.hobbies?.[d.hobby],
       have: itemCount4(s, island, `${BUFF_PREFIX}${d.app}`),
       active: isObj(s.buffs) ? activeBuff(s, d.app) : null,

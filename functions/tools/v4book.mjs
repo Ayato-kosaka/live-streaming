@@ -214,17 +214,25 @@ const marks = photo.landmarks4();
 const top = LVS[LVS.length - 1];
 const pool = photo.landmarkPool4({landmarks: marks.length}, top);
 const poolSum = pool.reduce((a, x) => a + x.w, 0);
-/* 建てる量は、段の量の表（K-85）が在ればその段、無ければ共同クエストの表（K-60）。どちらも1人あたりの量 */
+/* 建てる量は、段の量の表（K-85）が在ればその段、無ければ共同クエストの表（K-60）。どちらも1人あたりの量。
+   段は、島クエストの画面に出る点にそろえる（`coop.ts` の `POINT` と同じく、料理1回の点を掛ける） */
 const steps = K["K-85"];
-const liked = (q) => q ? [...q.dish.map(dishName), ...q.eat.map((id) => meals.find((m) => m.id === id)?.name ?? id),
-  ...q.city.map(cityName), ...q.food.map(catalog.foodName4)] : [];
+/* 効くもの（料理・お店の料理・街・食材と、並びの前の名所の写真）は、点を数える側と同じ `likesOf4` から引く */
+const LIKED = {
+  d: dishName, o: (id) => meals.find((m) => m.id === id)?.name, t: cityName, m: catalog.foodName4,
+  l: (id) => `${marks.find((m) => m.plot.id === id)?.plot.name}の写真`,
+};
+const liked = (id) => {
+  const {keys, shot} = catalog.likesOf4(id);
+  return [...keys, ...(shot ? [shot] : [])].map((key) => LIKED[key[0]](key.slice(2)));
+};
 const landmarks = marks.map((m) => {
   const at = chapter.islandPlots4(chapter.islandOfDate4(m.plot.seen.date)).findIndex((p) => p.id === m.plot.id);
   return {
     id: m.plot.id, name: m.plot.name, country: country(m.plot.country), rarity: m.rarity, level: photo.unlockLv(m.order),
-    need: steps ? steps.step[Math.min(at, steps.step.length - 1)] : catalog.goal4(catalog.landmark4(m.plot.id), 1),
+    need: steps ? steps.unit.cook * steps.step[Math.min(at, steps.step.length - 1)] : catalog.goal4(catalog.landmark4(m.plot.id), 1),
     share: (pool.find((x) => x.m.plot.id === m.plot.id)?.w ?? 0) / poolSum,
-    likes: steps ? liked(m.plot.likes) : [],
+    likes: steps ? liked(m.plot.id) : [],
   };
 });
 const shots = LVS.map((lv) => {
@@ -240,8 +248,8 @@ const shots = LVS.map((lv) => {
 const PEOPLE = [1, 3, 5, 10];
 const projects = catalog.projects4().filter((p) => p.kind !== "landmark").sort((a, b) => a.kind.localeCompare(b.kind) || a.tier - b.tier)
   .map((p) => ({kind: p.kind, tier: p.tier, count: p.count, need: PEOPLE.map((n) => catalog.goal4(p, n))}));
-/* 遊び1回の点（作る・食べる1回を1とした比） */
-const weights = steps ? Object.fromEntries(Object.entries(steps.unit).map(([k, v]) => [k, v / steps.unit.cook])) : K["K-60"].weights;
+/* 遊び1回の点（島クエストの画面に出る点と同じ） */
+const weights = steps ? steps.unit : K["K-60"].weights;
 
 /* ------------------------------------------------------------ 編集所・売店・市場 */
 
@@ -336,8 +344,7 @@ const row = (v) => JSON.stringify(v, tidy);
 const body = Object.entries(BOOK).map(([k, v]) => Array.isArray(v) && typeof v[0] === "object" ?
   `  ${k}: [\n${v.map((x) => `    ${row(x)},`).join("\n")}\n  ],` : `  ${k}: ${row(v)},`).join("\n");
 
-const text = `/* eslint-disable */
-/**
+const text = `/**
  * **手で直さない。正本は functions/src/game/v4/ の表と関数**（「ゲームの仕様」のページ \`Rules4.tsx\` の一覧。V-X04-1）
  *
  * \`functions/tools/v4book.mjs --write\`（\`v4k.mjs --write\` の終わりにも走る）が、サーバーの関数を呼んで写したもの。

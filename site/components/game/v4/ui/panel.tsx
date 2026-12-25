@@ -9,14 +9,16 @@
  * | `FullScreen4` | **全画面**（島民レベル・デイリー依頼・趣味・施設）。島を隠す。左上に戻る | `<FullScreen4 title="島民レベル" onBack={close} help={<Help4 id="level" />}>…</FullScreen4>` |
  * | `Tabs4` | 板の中の札。ラベルはいつも付ける | `<Tabs4 tabs={[{id, label}]} value={tab} onChange={setTab} />` |
  *
- * - どちらも `document.body` へ出す（島の枠の外。重ね順は `ui4.css` の `--u4-z`）
+ * - どちらも `document.body` へ出す（島の枠の外。重ね順は `strata4.ts` の `board`）
  * - 戻る（端末の戻る・Esc）の受け持ちは、開いた側（`Isle4.tsx` のシートの `holdBack`・Esc）。ここは閉じる口を呼ぶだけ
- * - 開いたら焦点を板の頭へ移す（読み上げが板の名前から読む）
+ * - 開いたら焦点を板の頭へ移す（読み上げが板の名前から読む）。開いているあいだ、板の外は押せず読まれない（`modal4.tsx`）
  */
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useBoard4 } from "./layer4";
+import type { Rule4 } from "./layer4";
+import { Modal4 } from "./modal4";
+import { TERMS4 } from "../terms4";
 import "./ui4.css";
 
 const CloseMark = () => (
@@ -46,6 +48,7 @@ function useFocusHead() {
  * @param head 見出しの右に足すもの（通貨など）
  * @param help 見出しのすぐ右の「？」（`Help4`。1つだけ。§33.13）
  * @param id 撮影と確かめの目印（`data-panel`）
+ * @param but この板だけ、`layer4.ts` の規則と違うところ（思い出を重ねてよい板は `{ moment: true }`）
  */
 export function WorldPanel4({
   title,
@@ -55,6 +58,7 @@ export function WorldPanel4({
   help,
   id,
   tall = false,
+  but,
 }: {
   title: string;
   onClose: () => void;
@@ -64,13 +68,14 @@ export function WorldPanel4({
   id?: string;
   /** 数が増える板（0件でも数百件でも同じ背にする。VU-9） */
   tall?: boolean;
+  but?: Partial<Rule4>;
 }) {
   const ref = useFocusHead();
-  useBoard4("world");
   return createPortal(
     <>
       <div className="u4-scrim" onClick={onClose} aria-hidden="true" />
       <section className={tall ? "u4-panel is-tall" : "u4-panel"} role="dialog" aria-modal="true" aria-label={title} data-panel={id}>
+        <Modal4 kind="world" but={but} />
         <header className="u4-head">
           <h2 className={help ? "u4-title is-help" : "u4-title"} ref={ref} tabIndex={-1}>
             {title}
@@ -98,18 +103,20 @@ export function WorldPanel4({
  * @param id 撮影と確かめの目印（`data-screen`）
  * @param lead 見出しの字の前に置くもの（趣味の画面のアイコン。VU-20）
  * @param tail 見出しの字の後ろ・「？」の前に置くもの（趣味の画面の習熟度の札。VU-20）
+ * @param but この板だけ、`layer4.ts` の規則と違うところ
  * @param wide PC の横幅を使う板（趣味の画面。中身が PC で2列に並ぶ。スマホ縦は変わらない）
  */
 export function FullScreen4({
   title,
   onBack,
-  backLabel = "島へもどる",
+  backLabel = TERMS4.home,
   children,
   help,
   id,
   lead,
   tail,
   wide = false,
+  but,
 }: {
   title: string;
   onBack: () => void;
@@ -120,11 +127,12 @@ export function FullScreen4({
   lead?: ReactNode;
   tail?: ReactNode;
   wide?: boolean;
+  but?: Partial<Rule4>;
 }) {
   const ref = useFocusHead();
-  useBoard4("full");
   return createPortal(
     <section className={wide ? "u4-full is-wide" : "u4-full"} role="dialog" aria-modal="true" aria-label={title} data-screen={id}>
+      <Modal4 kind="full" but={but} />
       <header className="u4-head">
         <button type="button" className="u4-x" aria-label={backLabel} onClick={onBack}>
           <BackMark />

@@ -13,6 +13,8 @@
  *  6. 書くのはキャラクターを持つ人だけ（`mark` が null の人は書かない）
  *  7. 「居なくなった」は、前の書き込みから1秒の内ならルールの外まで待って送る。すぐ戻ってきたら送らない
  *  8. 歩いている印が途切れた人は消す（ひとりの間も `WALK.pollIdleMs` のうちに見える）
+ * 10. 人が多いとき、すぐ隣に来た人を必ず描く（遠くへ離れた「いま出している人」に枠を取られない。同じくらいの近さなら替えない）
+ *  9. 電波が切れて読めないあいだは、歩いていた人を立ち止まらせ（足踏みさせ続けない）、居なくなる長さを過ぎたら消す
  *
  * `walkers.ts` は**その場で tsc に通して**動かす（`held_selftest.mjs` と同じ手）。`@/` の道は小さな身代わりに差し替える。
  */
@@ -180,6 +182,38 @@ localStorage.setItem("island-game:walk:mock", JSON.stringify(box));
 ok("8 歩いている人が見える（ひとりの間でも5秒のうち）", await wait(() => D.shown.some((w) => w.icon === "iconZ"), 7000));
 ok("8 歩いている印が途切れたら消す", await wait(() => !D.shown.some((w) => w.icon === "iconZ"), W.WALK.walkStaleMs + 4000));
 D.stop();
+
+/* 9: 読みが失敗し続ける（電波が切れた）。時計を進めて、立ち止まる・消えるを見る */
+{
+  let skew = 0;
+  let off = false;
+  let shown = [];
+  const at0 = Date.now();
+  const link = {
+    self: async () => null,
+    put: async () => true,
+    gone() {},
+    read: async () => (off ? null : [{key: "p", icon: "iconP", x: 0, y: 0, dir: "front", left: false, walking: true, gone: false, wear: null, at: at0}, {key: "q", icon: "iconQ", x: 9, y: 0, dir: "front", left: false, walking: false, gone: false, wear: null, at: at0}]),
+  };
+  const stop = W.startWalk({link, pose: () => ({x: 0, y: 0, dir: "front", left: false, walking: false, mode: "near"}), mark: () => null, show: (l) => (shown = l), now: () => Date.now() + skew, host: {}});
+  await wait(() => shown.length === 2, 7000);
+  off = true;
+  skew = W.WALK.walkStaleMs + 1000;
+  ok("9 読めないあいだ、歩いていた人は立ち止まる（足踏みし続けない・まだ消えない）", await wait(() => shown.length === 2 && shown.every((w) => !w.walking), 12000), JSON.stringify(shown.map((w) => w.walking)));
+  skew = W.WALK.staleMs + 1000;
+  ok("9 読めないまま長くたったら消える", await wait(() => shown.length === 0, 12000), String(shown.length));
+  stop();
+}
+
+/* 10 */
+{
+  const at = {x: 0, y: 0};
+  const on = new Set(["a", "b"]);
+  const pick = (l, max) => W.nearWalkers(l, max, at, (k) => on.has(k)).map((w) => w.key).sort().join("");
+  ok("10 すぐ隣に来た人を描く（遠くの、いま出している人より先）", pick([{key: "a", x: 900, y: 0}, {key: "b", x: 100, y: 0}, {key: "c", x: 40, y: 0}], 2) === "bc");
+  ok("10 同じくらいの近さなら、いま出している人のまま", pick([{key: "a", x: 110, y: 0}, {key: "b", x: 50, y: 0}, {key: "c", x: 100, y: 0}], 2) === "ab");
+  ok("10 上限まで居なければ、そのまま", pick([{key: "z", x: 9, y: 0}], 2) === "z");
+}
 
 console.log(fails ? `\n${fails} 件 NG` : "\nぜんぶ OK");
 process.exit(fails ? 1 : 0);

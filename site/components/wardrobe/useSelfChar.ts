@@ -104,10 +104,24 @@ export function useSelfChar(uid: string | null, channelId: string | undefined, a
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 聞き直すのは、人か、結んだチャンネルが替わったとき
   }, [uid, channelId]);
+  const g = uid && got?.uid === uid ? got : null;
+  return useKnown(uid, channelId, g?.answer, g?.last ?? null);
+}
+
+/** 口の答え・名簿・端末の覚えから、1つに決める */
+function useKnown(uid: string | null, channelId: string | undefined, answer: Answer, last: string | null): SelfChar {
   const known = useMemo(() => (channelId ? (RESIDENTS.find((r) => r.channel === channelId)?.icon ?? null) : null), [channelId]);
-  return useMemo(() => {
-    if (!uid) return { id: null, wait: false };
-    const g = got?.uid === uid ? got : null;
-    return selfCharOf(g?.answer, known, g?.last ?? null);
-  }, [uid, got, known]);
+  return useMemo(() => (uid ? selfCharOf(answer, known, last) : { id: null, wait: false }), [uid, answer, known, last]);
+}
+
+/**
+ * 自分のキャラクター（棚をもう読んでいる面。`/me` の札）。口には聞かず、棚の読みを答えにする
+ * @param uid ログインしている人
+ * @param channelId 結んだチャンネル
+ * @param shelf 棚の読み（`none` は居ない。`wait`・`down` はまだ言えない）
+ */
+export function useShelfSelf(uid: string | null, channelId: string | undefined, shelf: { st: string; who?: string }): SelfChar {
+  const [last, setLast] = useState<string | null>(null);
+  useEffect(() => setLast(uid ? lastOf(uid) : null), [uid]);
+  return useKnown(uid, channelId, shelf.st === "ok" ? shelf.who : shelf.st === "none" ? null : undefined, last);
 }

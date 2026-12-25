@@ -28,7 +28,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 import { register, stripTypeScriptTypes } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { repoRoot } from "./repo.mjs";
+import { loadPlaywright, repoRoot } from "./repo.mjs";
 
 const ROOT = repoRoot();
 const SITE = join(ROOT, "site");
@@ -116,7 +116,7 @@ async function main() {
     console.log(was === print ? `地面の板は新しい（${print}）` : `地面の板が古い（焼いたとき ${was}・いま ${print}）。node tools/sprites/groundbake.mjs で焼き直す`);
     process.exit(was === print ? 0 : 1);
   }
-  const { chromium } = await import("playwright-core");
+  const { chromium } = loadPlaywright();
   const exe = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
   const b = await chromium.launch({ ...(existsSync(exe) ? { executablePath: exe } : {}), args: ["--no-sandbox"] });
   const page = await b.newPage();

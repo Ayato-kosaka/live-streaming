@@ -25,7 +25,7 @@ import { SignInGo4 } from "@/components/game/v4/ui/SignInGo4";
 import { WEAR_RANGE, WEAR_TILT } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
 import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
-import { ItemCell4 } from "@/components/game/v4/ui/ItemCell4";
+import { ItemCell4, brName4 } from "@/components/game/v4/ui/ItemCell4";
 import { Help4 } from "@/components/game/v4/Help4";
 import { outfitName, outfitPic, type MyShelf, type ShelfHook } from "@/components/me/Wardrobe";
 import { charImg } from "@/lib/charImg";
@@ -51,6 +51,11 @@ export type WearPanelProps = {
   shelf: ShelfHook | null;
   /** 持ち物の「手に持つ」で選んだ品（開いたときに持たせる） */
   item?: string | null;
+  /**
+   * 物語の手順（第3話「作った料理を手に持つ」）で、見本に映しておく品。**送らない。** 開いただけで着せると、選ばないうちに
+   * 手順が済み、板がひとりでに閉じた（2026-12-23）。本人が品か「これを手に持つ」を押したときに着る
+   */
+  suggest?: string | null;
   /** 「いっしょに歩く子」の札で開くか（島のくらしの第7話。`item` があれば、そちらが先） */
   petFirst?: boolean;
   /** 配信での姿の札に出す名前（無ければ出さない） */
@@ -109,7 +114,7 @@ export default function WearPanel(props: WearPanelProps) {
 function SignedOut() {
   return (
     <div className="wd-out">
-      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} />
+      <Stage body={AYATO_SRC} carry={null} pet={null} mini={null} movable={false} tight />
       <p className="wd-line">ログインすると、着せ替えができます。</p>
       <SignInGo4 />
     </div>
@@ -119,7 +124,7 @@ function SignedOut() {
 /** 棚の読み（読みに行かない人は「キャラクターが無い」と同じ） */
 const shelfOf = (shelf: ShelfHook | null): MyShelf => shelf?.s ?? { st: "none" };
 
-function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, selfWait, me, onSelfRetry }: WearPanelProps) {
+function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, onRetry, self, selfWait, me, onSelfRetry }: WearPanelProps) {
   /* 読み直しているあいだは「読んでいる」。押したときの読みと同じなら、まだ答えが来ていない */
   const [asked, setAsked] = useState<MyShelf | null>(null);
   const raw = shelfOf(shelf);
@@ -146,8 +151,12 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   const pets = useMemo(() => (live ? petsOf(view) : []), [live, view]);
   const server = wearNowOf(live ? view : null);
   const [draft, setDraft] = useState<WearNow>(server);
-  const [tab, setTab] = useState<Tab>(item ? "hold" : petFirst ? "pet" : "look");
+  const [tab, setTab] = useState<Tab>(item || suggest ? "hold" : petFirst ? "pet" : "look");
   const [say, setSay] = useState("");
+  /** 物語の手順で開いた板か（済むと `suggest`・`petFirst` は消えるので、開いたときの値で覚える） */
+  const [quest] = useState(() => (item ? null : suggest ? "hold" : petFirst ? "pet" : null));
+  /** この板で、本人が何か選んだか（選んだら、見本に映しておいた品は引っ込める） */
+  const [chose, setChose] = useState(false);
 
   /* ---------------------------------------------------------------- 送る（保存のボタンは無い） */
   const sent = useRef<WearNow>(server);
@@ -166,8 +175,9 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
     };
   }, []);
 
-  const push = useCallback(async (w: WearNow) => {
-    if (sameWear(w, sent.current)) return;
+  /* 物語の手順では、いまと同じ品・同じ子を選んだときも送る（送らないと、もう持っている人の手順が済まない） */
+  const push = useCallback(async (w: WearNow, force = false) => {
+    if (!force && sameWear(w, sent.current)) return;
     const before = sent.current;
     sent.current = w;
     inFlight.current++;
@@ -189,12 +199,13 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   const change = useCallback(
     (w: WearNow, soon = false) => {
       setDraft(w);
+      setChose(true);
       setSay("");
       window.clearTimeout(timer.current);
       if (dragging.current) return;
-      timer.current = window.setTimeout(() => void push(w), soon ? 0 : SEND_MS);
+      timer.current = window.setTimeout(() => void push(w, soon && !!quest), soon ? 0 : SEND_MS);
     },
-    [push],
+    [push, quest],
   );
 
   /* 閉じたら、まだ送っていない分を送る */
@@ -228,11 +239,14 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
   }, [item, live, holds, change]);
 
   /* ---------------------------------------------------------------- 見本 */
-  const holding = holds.find((h) => h.key === draft.item) ?? null;
+  /** 見本に映しているだけの品（まだ着ていない。持っている品を勝手に替えない） */
+  const trying = !chose && suggest && holds.some((h) => h.key === suggest) ? suggest : null;
+  const shown = trying ?? draft.item;
+  const holding = holds.find((h) => h.key === shown) ?? null;
   const carry = carryAt(holding, draft);
   const petOne = pets.find((p) => p.id === draft.pet) ?? null;
   const petSrc = petOne?.src ?? null;
-  const movable = live && tab === "hold" && !!carry;
+  const movable = live && tab === "hold" && !!carry && !trying;
   const onMove = (x: number, y: number) => {
     dragging.current = true;
     setDraft((d) => ({ ...d, x: clampWear("x", x), y: clampWear("y", y) }));
@@ -282,6 +296,16 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
             </button>
           </div>
         ) : null}
+        {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}
+        {trying && tab === "hold" ? (
+          <button type="button" className="u4-btn wd-go" onClick={() => change({ ...latest.current, item: trying }, true)}>
+            これを手に持つ
+          </button>
+        ) : quest && chose && (quest === "pet" ? draft.pet : draft.item) ? (
+          <button type="button" className="u4-btn wd-go" onClick={onClose}>
+            この姿で島を歩く
+          </button>
+        ) : null}
         {live ? <Tabs4 tabs={TABS} value={tab} onChange={setTab} label="着せ替えの札" /> : null}
       </div>
       {say ? (
@@ -294,18 +318,19 @@ function Room({ view, game, act, shelf, item, petFirst, name, onRetry, self, sel
         holds.length ? (
           <ul className="u4-grid wd-grid">
             <li>
-              <button type="button" className="u4-cell wd-none" aria-pressed={!draft.item} onClick={() => change({ ...latest.current, item: null }, true)}>
+              <button type="button" className="u4-cell wd-none" aria-pressed={!shown} onClick={() => change({ ...latest.current, item: null }, true)}>
                 なし
               </button>
             </li>
             {holds.map((h) => (
               <li key={h.key}>
-                <ItemCell4 art={h.pic} name={h.name} selected={draft.item === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+                <ItemCell4 art={h.pic} name={h.name} selected={shown === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
+                <span className="wd-name">{brName4(h.name)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="wd-line">料理を作ると、ここに並びます。</p>
+          <p className="wd-line">料理を作るか、お店で食べるか、名所を撮るか、旅で珍しい物を見つけると、ここに並びます。</p>
         )
       ) : null}
       {live && tab === "pet" ? (
@@ -501,6 +526,7 @@ function Stage({
   onMove,
   onMoveEnd,
   onNudge,
+  tight,
 }: {
   /** 体の絵。まだ決まらないあいだは null */
   body: string | null;
@@ -511,6 +537,8 @@ function Stage({
   onMove?: (x: number, y: number) => void;
   onMoveEnd?: () => void;
   onNudge?: (dx: number, dy: number) => void;
+  /** 背の低い縦のスマホで、見本を縮める（下のログインのボタンを、開いた直後の画面に入れる） */
+  tight?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<Rect | null>(null);
@@ -523,7 +551,7 @@ function Stage({
     if (!el) return;
     const read = () => {
       setW(Math.round(el.clientWidth));
-      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : window.innerHeight <= SHORT ? STAGE_SHORT : STAGE_H);
+      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : tight && window.innerHeight < 620 ? STAGE_H - 60 : window.innerHeight <= SHORT ? STAGE_SHORT : STAGE_H);
     };
     read();
     window.addEventListener("resize", read);
@@ -533,7 +561,7 @@ function Stage({
       window.removeEventListener("resize", read);
       ro?.disconnect();
     };
-  }, []);
+  }, [tight]);
   const at = (e: ReactPointerEvent<HTMLDivElement>) => {
     const f = frame.current;
     const r = box.current?.getBoundingClientRect();

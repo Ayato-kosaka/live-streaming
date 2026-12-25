@@ -111,7 +111,7 @@
   position: fixed;
   right: calc(12px + env(safe-area-inset-right, 0px));
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 20;
+  z-index: var(--in4-9);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -120,7 +120,7 @@
   border: 0;
   border-radius: 26px;
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
   box-shadow: 0 4px 0 #3b280c;
   font: 900 15px/1 var(--font-body);
   cursor: pointer;
@@ -188,7 +188,7 @@
 .r4-t tr > th:first-child {
   position: sticky;
   left: 0;
-  z-index: 1;
+  z-index: var(--in4-1);
   min-width: 84px;
   max-width: 190px;
   white-space: normal;

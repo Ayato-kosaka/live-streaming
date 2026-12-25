@@ -59,6 +59,7 @@ import {
 import {beginPaid, canPay, staminaCost} from "./stamina";
 import {rng, seedOf} from "./seed";
 import {type Life4, type Local4, type Play4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /* ======================================================= 店と料理の表 */
 
@@ -346,21 +347,6 @@ export function freshDishes4(s: Life4): Set<string> {
   const eating = s.play?.gourmet ? planOf(s.play.gourmet).dish : "";
   return new Set([...ownedDishes4(s)]
     .filter((id) => id !== eating && !s.dex?.[`o:${id}`]));
-}
-
-/**
- * **飲食店で食べられるか**（美食家が開いていて、いまの習熟度で席に出る料理を1つでも持っている。席が準備中でも、待てば
- * 空く）。デイリーの外食を出してよいか（V-G02-5）がこれを読む。
- * @param {Life4} s 書類
- * @param {string} island 章の島
- * @return {boolean} 食べられれば true
- */
-export function canDine4(s: Life4, island: string): boolean {
-  if (!s.hobbies?.gourmet) return false;
-  const lv = gourmetLevel(s);
-  const owned = ownedDishes4(s);
-  return streetsOf4(island).some((st) =>
-    poolOf(st, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned).length > 0);
 }
 
 /**
@@ -747,13 +733,13 @@ export function enterShop(
   seed: number,
   op: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
-): {play: Play4; resumed: boolean} | {why: string} {
+): {play: Play4; resumed: boolean} | {why: WhyOf4<"gourmet.enter">} {
   const street = streetsOf4(island).find((x) => x.id === req.street);
   if (!street || !Number.isInteger(req.seat) || req.seat < 0 ||
     req.seat >= seatCount()) {
     return {why: "bad-request"};
   }
-  return beginPaid(s, "gourmet", "dine", now, () => {
+  return beginPaid<"gone" | "seat">(s, "gourmet", "dine", now, () => {
     const times = seatTimes(s.local?.[island], street.id);
     if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
     const lv = gourmetLevel(s);
@@ -867,7 +853,7 @@ export function finishMeal(
   s: Life4,
   island: string,
   now: number,
-): Dined4 | {why: string} {
+): Dined4 | {why: WhyOf4<"gourmet.finish">} {
   const p = s.play?.gourmet;
   if (!p) return {why: "no-play"};
   const plan = planOf(p);

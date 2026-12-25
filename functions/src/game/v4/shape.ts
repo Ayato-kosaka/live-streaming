@@ -215,6 +215,8 @@ export type Play4 = {
   plan: Record<string, unknown>;
   steps: {i: number; input: unknown; judge: string; at: number}[];
   shownAt: number | null;
+  /** いちど出した段の番号（引っ込めたあとに遅れて届いた入力を見分ける。足した欄。無い書類は、まだ出していない） */
+  called?: number;
   /** 始めたときに使ったものの控え。返さない */
   paid: Record<string, unknown>;
 };
@@ -223,7 +225,17 @@ export type Play4 = {
 export type DailyTask4 = {
   id: string;
   type: string;
+  /**
+   * 種類の別（採集は `pick`・`shake`、ほかは null）。**対象はここに書かない**（`on` に書く）。前の版の口は
+   * この欄で進みを数えるので、前の版へ戻した日も、作った依頼がそのまま進む（V-F01-6）
+   */
   target: string | null;
+  /**
+   * 名指しした対象の鍵（`m:tomato`・`t:skopje`・`d:…`・`o:…`・`l:…`。ペットは
+   * `p:<子>:<世話>`）。2026-12-23 より前に作った依頼には無い（決定の記録 0126。
+   * 読むのは `daily.ts` の `askOf4` だけ）
+   */
+  on?: string;
   need: number;
   n: number;
   done: number | null;
@@ -314,7 +326,15 @@ export type Life4 = {
    * 章の島（`serve.ts` の `awayWorld4`。表8-10 で足した欄）
    */
   away?: string;
-  daily?: {day: string; at: number; tasks: DailyTask4[]};
+  daily?: {
+    day: string;
+    at: number;
+    tasks: DailyTask4[];
+    /** 最後に別の依頼へ替えた時刻（V-G02-9。`swapDaily4`） */
+    swapped?: number;
+    /** 出した対象と、出した日（新しい順。同じ対象を続けて出さない。V-G02-6。`daily.ts`） */
+    recent?: {on: string; day: string}[];
+  };
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
   quizRecent?: Record<string, string[]>;
   playDay?: {day: string; n: number};
@@ -330,12 +350,21 @@ export type Island4 = {
   rolledAt?: number;
   /** 数えの種類（V-F01-2）→ 回数 */
   counts: Record<Count4, number>;
-  /** 料理 → 皿数（記録） */
-  cooks: Record<string, number>;
+  /**
+   * 料理 → 皿数。移行が写した記録で、Ver.4 は読まず、書き足さない（料理ごとの数は数え札の `plays`。
+   * 決定の記録 0126）
+   */
+  cooks?: Record<string, number>;
   /** 施設・名所 → 開いた時刻。一度書いたら動かさない */
   open: Record<string, number>;
   base: Record<string, Record<string, number>>;
   people: Record<string, number>;
+  /** 計画 → 量を最後に決めた・軽くしたときの人数（`coop.ts` の `ease4`） */
+  crowd?: Record<string, number>;
+  /** 建設中の名所 → 点と、建つ量（`coop.ts` の `Work4`。0126 で足した欄） */
+  works?: Record<string, {n: number; need: number}>;
+  /** 名所にどこまで入れたか（遊びの種類と対象の鍵 → 回数。`coop.ts`） */
+  seen?: Record<string, number>;
   v: number;
   legacy?: Record<string, unknown>;
   pre?: Record<string, unknown> | null;

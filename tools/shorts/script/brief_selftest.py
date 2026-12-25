@@ -70,12 +70,14 @@
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import types
 import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -330,7 +332,42 @@ def setup(cut):
         legs.load(HERE.parent / "feedback/ledger.py", "ledger", (c[1], c[2]))
     if c and c[0] == "lint.py":
         legs.load(HERE / "lint.py", "lint", (c[1], c[2]))
-    return once_lint(legs.load(HERE / "brief.py", "brief", (c[1], c[2]) if c and c[0] == "brief.py" else None))
+    return keep_same(once_lint(legs.load(HERE / "brief.py", "brief", (c[1], c[2]) if c and c[0] == "brief.py" else None)),
+                     ledger_cut=bool(c) and c[0] == "ledger.py")
+
+
+def keep_same(B, ledger_cut):
+    """外した字に関わらない重い答えを控える（`legs.kept`。対照の子は親の控えを引き継ぐ）。どれも字は変えない。
+
+    対照が104個になって、子が同じ物を読み直すだけで回し役の1本の上限（300秒）の8割に戻った（2026-12-23。246秒）。
+
+    - 帳面: 同じ字なら1度だけ解く（1枚を組むたびに読んでいて、足ぜんぶで70回。足は解いたものを書き換えない）。
+      帳面を読む道具の字を外す対照では、控えを使わない
+    - 本物の作業枝の git: 同じ命令は1度だけ打つ（回しているあいだ履歴は動かない。こしらえた git は毎回打つ）
+    - 本物の字幕の置き場をつないだ字: 畳みかた（関数と字の決まり）が同じなら1度だけ組む
+    - 畳んだ字（`folded`）: 同じ字を何度も畳むので、この子の中だけで控える
+    """
+    if not ledger_cut:
+        parse = B.ledger_mod.parse
+        B.ledger_mod.parse = lambda text: legs.kept(("ledger", text), lambda: parse(text))
+
+    def run(args, **kw):
+        if args[:3] == ["git", "-C", str(ROOT)]:
+            return legs.kept(("git", *args[3:], *sorted(kw.items())), lambda: subprocess.run(args, **kw))
+        return subprocess.run(args, **kw)
+    B.subprocess = types.SimpleNamespace(run=run, SubprocessError=subprocess.SubprocessError)
+
+    corpus, code = B.corpus, B.corpus.__code__
+
+    def kept_corpus():
+        key = str(B.STREAMS)
+        if key == str(ROOT / "streams") and key not in B._CORPUS:
+            how = (code.co_code, repr(code.co_consts), repr(code.co_names), B.NOTE.pattern, B.NONWORD.pattern, tuple(B.KANA))
+            B._CORPUS[key] = legs.kept(("corpus", key, how), corpus)
+        return corpus()
+    B.corpus = kept_corpus
+    B.folded = functools.cache(B.folded)
+    return B
 
 
 def once_lint(B):
@@ -338,16 +375,14 @@ def once_lint(B):
 
     対照の子は足を全部回し直すので、1本の子が同じ原稿で lint を10回起こしていた（違う字は4つ）。2026-11-12 に対照を足して
     回し役の1本の上限（300秒）の8割に届いたので、ここで畳む。子のプロセスの lint は外した字を読まない（対照は読み込んだ
-    道具にだけ当たる）ので、畳んでも足の結果は変わらない。
+    道具にだけ当たる）ので、畳んでも足の結果は変わらない。対照の子どうしでも同じなので、親が起こした答えを引き継ぐ（2026-12-23）。
     """
-    real, memo = B.lint_block, {}
+    real = B.lint_block
 
     def lint_block(script, spec, as_of=None):
         sp = spec or B.lint_mod.spec_for(script)   # spec を渡さなければ、lint は原稿の隣の spec を読む
         k = (script.read_text(encoding="utf-8"), sp.read_text(encoding="utf-8") if sp.exists() else None, as_of)
-        if k not in memo:
-            memo[k] = real(script, spec, as_of)
-        return memo[k]
+        return legs.kept(("lint", *k), lambda: real(script, spec, as_of))
     B.lint_block = lint_block
     return B
 
@@ -1729,11 +1764,11 @@ def main() -> int:
     前は「✕ 対照が外れた: holdout」としか残らず、どの足が余計に落ちたのかを後から読めなかった（2026-10-26）。
     """
     if os.environ.get("BREAK"):
-        return legs.main(Path(__file__).resolve(), LEGS, CUTS, setup)
+        return legs.main(Path(__file__).resolve(), LEGS, CUTS, setup, fork=True)
     tee, real = _Tee(sys.stdout), sys.stdout
     sys.stdout = tee
     try:
-        rc = legs.main(Path(__file__).resolve(), LEGS, CUTS, setup)
+        rc = legs.main(Path(__file__).resolve(), LEGS, CUTS, setup, fork=True)
     finally:
         sys.stdout = real
     missed = [re.sub(r"^(BREAK=\w+)（.*?）→", r"\1 →", ln.strip()[2:]) for ln in "".join(tee.seen).splitlines()

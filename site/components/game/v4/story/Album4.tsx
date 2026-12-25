@@ -15,6 +15,7 @@ import { memoryThumb } from "./memoryArt";
 import { DateStamp } from "./Moment4";
 import { dateLabel, memoryHref, timeLabel } from "./script";
 import { Ph4 } from "../ui/phrase4";
+import { backTo4 } from "../terms4";
 import "./moment4.css";
 
 const artOf = (p: Page4) => p.photo ?? memoryThumb(p.video) ?? "/tip/bird-s.webp";
@@ -54,7 +55,7 @@ export default function Album4({ view }: { view: View4 }) {
             <button type="button" className="u4-btn is-sub" data-quick4="" disabled={at === 0} onClick={() => setAt(at - 1)}>前の1枚</button>
             <button type="button" className="u4-btn is-sub" data-quick4="" disabled={at === all.length - 1} onClick={() => setAt(at + 1)}>次の1枚</button>
           </div>
-          <button type="button" className="u4-btn" onClick={() => setAt(null)}>一覧にもどる</button>
+          <button type="button" className="u4-btn" onClick={() => setAt(null)}>{backTo4("一覧")}</button>
         </div>
       ) : chapters.length ? (
         chapters.map((c, ci) => (
@@ -68,7 +69,7 @@ export default function Album4({ view }: { view: View4 }) {
                 <li key={p.step}>
                   <button type="button" className="st4-al-item" onClick={() => setAt(all.indexOf(p))}>
                     <img src={artOf(p)} alt="" width={640} height={512} loading={ci === 0 && pi < 6 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
-                    <b>{p.title}</b>
+                    <b><Ph4 t={p.title} /></b>
                     <small>{dateLabel(p.date)}</small>
                   </button>
                 </li>

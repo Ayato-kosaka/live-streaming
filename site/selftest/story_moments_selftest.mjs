@@ -258,7 +258,7 @@ function check(w) {
 
   /* 8. wire */
   ok("wire", /const shown: Panel \| null = moment\s*\?/.test(w.layer), "物語の層が、思い出を物語の板より先に出していない");
-  ok("wire", /STOPS_WALK[^;]*"moment"\]/.test(w.layer), "思い出のあいだに歩ける");
+  ok("wire", w.card.includes('<Modal4 kind="moment" />'), "思い出のあいだに歩ける");
   ok("wire", w.card.includes("leaving.current || !tap.current()") && text("MemoryCard.tsx").includes("tap() && onDone()"), "出てすぐ・閉じる途中の押し間違いを受け止めていない");
   /* 続けて押す指（80・150・250 ミリ秒おき）は2秒のあいだ受けず、指を止めた人・ゆっくり押した人・2.5 秒を超えた人は受ける */
   for (const gap of [80, 150, 250]) {
@@ -271,9 +271,9 @@ function check(w) {
   ok("wire", w.tap({ born: 1000, last: 0 }, 1460) === true, "ふつうに1回押した人が閉じられない");
   ok("wire", /QUIET_MS = 30_000/.test(w.hook) && w.hook.includes("performance.now() - looked.current < QUIET_MS") && w.hook.includes('if (moved.some((x) => x.from.startsWith("memory:"))) looked.current = performance.now();'),
     "思い出を閉じて30秒のうちに、次の1枚をまた大きく開く（決定の記録 0115）");
-  ok("wire", /chip \? <MomentChip/.test(w.layer), "続けて出る1枚を、小さく見せていない");
+  ok("wire", /<Line4 from="chip">\s*<MomentChip/.test(w.layer), "続けて出る1枚を、小さく見せていない");
   ok("wire", w.card.includes("stopImmediatePropagation"), "Esc で、下の売店の板まで閉じる");
-  ok("wire", w.hook.includes('new Set<Board4>(["store", "recipe"])'), "売店・レシピ屋の板の上に出していない");
+  ok("wire", ["Store4.tsx", "RecipeShop4.tsx"].every((f) => readFileSync(join(STORY, "..", "screens", "place", f), "utf8").includes("but={{ moment: true }}")), "売店・レシピ屋の板の上に出していない");
   for (const [k, m] of Object.entries(w.moments)) {
     const s = [m.title, ...m.text, m.quote ?? "", m.place].join(" ");
     ok("wire", !/(サーバー|記録しました|送信|データ|仕様|手順|facts|議事録|文字起こし)/.test(s), `「${k}」の字が仕組みの話をしている`);

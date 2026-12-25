@@ -11,29 +11,18 @@
  */
 
 import { appBySlug } from "@/content/apps";
-import { recipeBySlug } from "@/content/recipes";
-import { MATERIALS } from "@/content/game";
-import { gameSize, picSrc } from "../../../art";
+import { gameSize } from "../../../art";
 import type { BagItem4, Ride4, View4 } from "../../api4";
-import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
+import { artOfKey4, nameOfKey4 } from "../../name4";
+import { mediaPic4 } from "../../pics";
 import { iconSrc4, itemLook4 } from "../table4";
-
-/** 都市 → 絵の目録の鍵 */
-export const CITY_ART4: Readonly<Record<string, string>> = {
-  tirana: "city-tirana",
-  skopje: "statue-bridge:built",
-  sofia: "mineral-baths:built",
-  bucharest: "light-bookstore:built",
-  timisoara: "city-timisoara",
-  belgrade: "cobble-street:built",
-};
 
 /**
  * 都市の絵。
  * @param id 都市
  * @return 絵の場所（無ければ null）
  */
-export const cityArt4 = (id: string | null): string | null => (id && CITY_ART4[id] ? picSrc(CITY_ART4[id]) : null);
+export const cityArt4 = (id: string | null): string | null => (id ? artOfKey4(`t:${id}`, null) : null);
 
 /** 乗り物 → 絵の目録の鍵（`/` で始まるものはそのまま） */
 export const RIDE_ART4: Readonly<Record<Ride4, string>> = {
@@ -55,7 +44,9 @@ export function rideArt4(id: string | null): string | null {
 }
 
 /** 食材の名前（決まりの表に無い都市の素材は、口の `travel.names.foods`） */
-export const foodName4 = (id: string, more?: Record<string, string>): string => MATERIALS.find((m) => m.id === id)?.name ?? more?.[id] ?? id;
+export const foodName4 = (id: string, more?: Record<string, string>): string => nameOfKey4(`m:${id}`, more?.[id] ?? id);
+/** 料理の名前（この画面の知らない料理は、鍵のまま） */
+export const dishName4 = (id: string): string => nameOfKey4(`d:${id}`, id);
 
 /** 品の名前と絵 */
 export type Look4 = { name: string; art: string | null; star: number };
@@ -76,8 +67,8 @@ export function lookOf4(key: string, view: View4, more?: { names?: Record<string
     const l = itemLook4(it);
     return { name: l.name, art: l.art, star: it.star };
   }
-  if (head === "m") return { name: foodName4(id, view.travel?.names?.foods), art: foodPic4(id), star: 0 };
-  if (head === "d") return { name: recipeBySlug(id)?.name ?? id, art: dishPic4(id), star };
+  if (head === "m") return { name: foodName4(id, view.travel?.names?.foods), art: artOfKey4(key, null), star: 0 };
+  if (head === "d") return { name: nameOfKey4(`d:${id}`, id), art: artOfKey4(`d:${id}`, null), star };
   if (head === "b") {
     const app = appBySlug(id);
     return { name: app?.name ?? id, art: app?.logo ?? null, star: 0 };

@@ -95,15 +95,18 @@ const LEGS = ["photo", "path", "file", "card", "repo"];
 /* ======================================================= 台本を読む */
 
 /**
- * 台本をその場で tsc に通して読む（`script.ts` は何も読み込まない作り）。
+ * 台本をその場で tsc に通して読む（`script.ts` が読むのは `say4.ts` と、その先の `terms4.ts` だけ）。
  * @return {Promise<object>} `script.ts` の export
  */
 async function compileScript() {
   const dir = mkdtempSync(join(tmpdir(), "story-photo-"));
-  writeFileSync(join(dir, "script.ts"), readFileSync(join(STORY_DIR, "script.ts"), "utf8"));
+  writeFileSync(join(dir, "script.ts"), readFileSync(join(STORY_DIR, "script.ts"), "utf8").replace('from "../say4"', 'from "./say4.js"'));
+  /* 台本が読むのは、頼みの文の表（`say4.ts`）と、それが読む用語の表（`terms4.ts`） */
+  writeFileSync(join(dir, "say4.ts"), readFileSync(join(STORY_DIR, "..", "say4.ts"), "utf8").replace('from "./terms4"', 'from "./terms4.js"'));
+  writeFileSync(join(dir, "terms4.ts"), readFileSync(join(STORY_DIR, "..", "terms4.ts"), "utf8"));
   execFileSync(
     TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "script.ts")],
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "say4.ts"), join(dir, "script.ts")],
     { stdio: "inherit" },
   );
   return import(pathToFileURL(join(dir, "script.js")).href);

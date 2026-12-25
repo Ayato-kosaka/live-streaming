@@ -19,7 +19,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { recipeBySlug } from "@/content/recipes";
+import { dishName4 } from "./screens/place/look4";
 import { dishPic4 } from "./pics";
 import type { Api4, Body4, Res4, View4 } from "./api4";
 import { foodName } from "./GatherBench";
@@ -112,8 +112,7 @@ const WHY: Record<string, string> = {
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
 };
 
-const dishName = (id: string) => recipeBySlug(id)?.name ?? id;
-const dishOf = (id: string) => ({ id, name: dishName(id), art: dishPic4(id) });
+const dishOf = (id: string) => ({ id, name: dishName4(id), art: dishPic4(id) });
 /**
  * 料理の絵（旅歩きの中身が足した皿も、目録の絵で出す）。絵の無い料理は、同じ大きさの空きにする。
  */
@@ -274,7 +273,6 @@ function CookCard({
         await resume(no);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [call, resume],
   );
 
@@ -337,7 +335,6 @@ function CookCard({
       window.removeEventListener("pagehide", away);
       window.removeEventListener("pageshow", back);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, step, resume]);
 
   /* 判定の字は少しで消す */
@@ -393,8 +390,8 @@ function CookCard({
       setServed((x) => ({ ...x, [no]: { dish: dishOf(got.dish), star: got.failed ? null : got.star, memo: got.failed ? memoOf(got.dish) : undefined } }));
       setNote(
         got.failed
-          ? { text: `${dishName(got.dish)}は失敗しました。材料は戻りません。`, bad: true }
-          : { text: `${dishName(got.dish)}ができました（星${got.star}・クッキングの経験値 +${got.xp}${got.first ? "・初めて" : ""}）`, bad: false },
+          ? { text: `${dishName4(got.dish)}は失敗しました。材料は戻りません。`, bad: true }
+          : { text: `${dishName4(got.dish)}ができました（星${got.star}・クッキングの経験値 +${got.xp}${got.first ? "・初めて" : ""}）`, bad: false },
       );
     } finally {
       setBusy(false);
@@ -465,7 +462,7 @@ function CookCard({
           <p className="ck4-next">
             {cur ? <DishPic id={cur.id} size={32} /> : null}
             <span>
-              <b>{cur ? dishName(cur.id) : "レシピがありません"}</b>
+              <b>{cur ? dishName4(cur.id) : "レシピがありません"}</b>
               {cur ? <span className="ck4-meta">合図 {cur.signals}・{cur.sec}秒</span> : null}
             </span>
           </p>
@@ -487,7 +484,7 @@ function CookCard({
                 >
                   <DishPic id={r.id} size={40} lazy />
                   <span className="ck4-rmain">
-                    <b>{dishName(r.id)}</b>
+                    <b>{dishName4(r.id)}</b>
                     <span className="ck4-uses">
                       {Object.entries(r.uses).map(([f, n]) => `${foodName(f, names)} ${n}`).join("・")}
                     </span>
@@ -503,9 +500,9 @@ function CookCard({
               {c.shelf.map((r) => (
                 <li key={r.id}>
                   <DishPic id={r.id} size={32} lazy />
-                  <span className="ck4-grow">{dishName(r.id)}</span>
+                  <span className="ck4-grow">{dishName4(r.id)}</span>
                   <button type="button" className="lv4-btn" disabled={busy || coins < r.price}
-                    onClick={() => void act({ type: "recipe.buy", recipe: r.id }, () => `${dishName(r.id)}のレシピを買いました（コイン −${r.price}）`)}>
+                    onClick={() => void act({ type: "recipe.buy", recipe: r.id }, () => `${dishName4(r.id)}のレシピを買いました（コイン −${r.price}）`)}>
                     {r.price} コインで買う
                   </button>
                 </li>
@@ -522,17 +519,17 @@ function CookCard({
                 <li key={d.key}>
                   <DishPic id={d.dish} size={32} lazy />
                   <span className="ck4-grow">
-                    <b>{dishName(d.dish)}</b> ×{d.n}
+                    <b>{dishName4(d.dish)}</b> ×{d.n}
                     <Stars n={d.star} size={12} />
                   </span>
                   <span className="ck4-btns">
                     <button type="button" className="lv4-btn" disabled={busy || full}
-                      onClick={() => void act({ type: "dish.eat", key: d.key }, () => `${dishName(d.dish)}を食べました（スタミナ +${Math.floor(d.gain)}）`)}>
+                      onClick={() => void act({ type: "dish.eat", key: d.key }, () => `${dishName4(d.dish)}を食べました（スタミナ +${Math.floor(d.gain)}）`)}>
                       食べる +{Math.floor(d.gain)}
                     </button>
                     <button type="button" className="lv4-btn"
                       disabled={busy}
-                      onClick={() => void act({ type: "shop.sell", key: d.key, n: 1 }, () => `${dishName(d.dish)}を売りました（コイン +${d.value}）`)}>
+                      onClick={() => void act({ type: "shop.sell", key: d.key, n: 1 }, () => `${dishName4(d.dish)}を売りました（コイン +${d.value}）`)}>
                       売る {d.value}
                     </button>
                   </span>
@@ -568,7 +565,7 @@ function CookCard({
                 {c.fails.map((f) => (
                   <li key={f.dish} className="ck4-fail">
                     <span className="ck4-grow">
-                      <b>{dishName(f.dish)}</b>（{day(f.at)}）
+                      <b>{dishName4(f.dish)}</b>（{day(f.at)}）
                       {FAIL_MEMORY[f.dish] ? (
                         <span className="ck4-memo">
                           {memoDay(FAIL_MEMORY[f.dish].date)}の配信でも、{FAIL_MEMORY[f.dish].line}

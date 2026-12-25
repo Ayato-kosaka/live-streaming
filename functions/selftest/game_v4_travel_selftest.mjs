@@ -24,6 +24,7 @@ import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  copy,
   LIB,
   REPO,
   UID,
@@ -35,6 +36,7 @@ import {
   makeDb,
   runAll,
   ownAll,
+  task4,
 } from "./game_harness.mjs";
 
 build();
@@ -242,7 +244,7 @@ add("TR-1 都市と乗り物を選んで出し、待って、受け取る。時�
   const first = K["K-83"].min;
   need(first > 0 && first < K["K-21"].walk, `はじめての旅の長さ ${first} 分が、徒歩より短くない`);
   for (const ride of ["walk", "bus"]) {
-    const s1 = structuredClone(s0);
+    const s1 = copy(s0);
     s1.intro = {done: {}, seen: {}};
     need(view(env, s1, c).rides.every((x) => x.min === first), "はじめての旅の前に、画面の時間が K-83 でない");
     const g = act(env, s1, go("tirana", ride), c);
@@ -280,7 +282,7 @@ add("TR-3 中身は出発で決まる: 離れて戻っても・受け取る時�
   for (const [city, ride] of [["skopje", "bus"], ["tirana", "flix"]]) {
     const a = act(env, s0, go(city, ride), ctx({seed: 11}));
     need(a.ok, `出せない（${a.why}）`);
-    const rec = structuredClone(a.s.trips["trip-1"]);
+    const rec = copy(a.s.trips["trip-1"]);
     need(total(rec.haul.items) === K["K-22"].items[ride] && rec.xp === K["K-26"][ride] && typeof rec.hit === "boolean",
       "出発で中身を決めて書類に残さない");
     const back = me(env, a.s, ctx({now: T0 + 30 * MIN, seed: 99}));
@@ -289,7 +291,7 @@ add("TR-3 中身は出発で決まる: 離れて戻っても・受け取る時�
     const outs = [[end, 1], [end + 3 * H, 2], [end + 2 * DAY, 3]].map(([now, seed]) =>
       act(env, back, take("trip-1"), ctx({now, seed})));
     /* 時間短縮（ジュエル・広告）で帰る時刻を縮めた形 */
-    const short = structuredClone(back);
+    const short = copy(back);
     short.trips["trip-1"].endsAt = T0 + 31 * MIN;
     outs.push(act(env, short, take("trip-1"), ctx({now: T0 + 31 * MIN, seed: 4})));
     for (const o of outs) {
@@ -376,7 +378,7 @@ add("TR-6 同じ長さなら、都市によらず食材の数・コイン・経�
   const plus = bonusOf(K, capLv(K));
   for (const c of env.tr.CITIES4) {
     for (const ride of RIDES) {
-      const r = act(env, structuredClone(s0), go(c.id, ride));
+      const r = act(env, copy(s0), go(c.id, ride));
       need(r.ok, `${c.id}・${ride}: 出せない（${r.why}）`);
       const t = r.s.trips["trip-1"];
       need(total(t.haul.items) === K["K-22"].items[ride] + plus && t.haul.coins === K["K-22"].coins[ride] &&
@@ -608,7 +610,7 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
   for (const ride of RIDES) {
     let hits = 0;
     for (let i = 0; i < N; i++) {
-      const s = structuredClone(s0);
+      const s = copy(s0);
       const r = tr.dispatchTrip(s, "tirana", ride, 1, (i * 7919 + 13) >>> 0, T0);
       need(!("why" in r), `出せない（${r.why}）`);
       if (s.trips["trip-1"].hit) hits++;
@@ -621,7 +623,7 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
   for (const c of tr.CITIES4) {
     const owned = {...s0, rares: Object.fromEntries(c.rares.map((r) => [r, 1]))};
     for (let i = 0; i < 200; i++) {
-      const w = structuredClone(owned);
+      const w = copy(owned);
       tr.dispatchTrip(w, c.id, "flix", 1, i, T0);
       need(!w.trips["trip-1"].hit, `${c.id}: 持てる珍品が無いのに当たった`);
     }
@@ -760,7 +762,7 @@ add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、�
 function introAt(env, c) {
   const s = ownAll(env.en.fresh4(c.uid, c.now), c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: [
-    {id: "d0", type: "trip", target: null, need: 1, n: 0, done: null, op: null}]};
+    task4("trip", "t:tirana", {id: "d0"})]};
   s.intro = {done: {pick: c.now, shake: c.now}, seen: {}};
   return me(env, s, c);
 }
@@ -856,7 +858,7 @@ add("MIG-1 移行が書く旅（前の冒険）を、この段がそのまま受
       hens: {"hen-1": {tier: "l", startedAt: T0 - 9 * H, endsAt: T0 - H},
         "hen-2": {tier: "m", startedAt: T0 - H, endsAt: T0 + H}},
       deck: {seed, drawn: 0, count: 0}, xp: {errand: 100, cook: 0, farm: 0, pet: 0}});
-    const out = env.mig.migratePlayer(structuredClone(raw), {now: T0});
+    const out = env.mig.migratePlayer(copy(raw), {now: T0});
     need(out.kind === "write", `移行が書かない（${out.kind}）`);
     if (Object.values(out.doc.trips).some((t) => t.rare)) found = out.doc;
   }
@@ -948,7 +950,7 @@ add("SIM-1 旅の式は試算と同じ: 試算と同じ遊び方（ログアウ�
   let s = quiet(e, ctx({world: W}));
   /* 持って始める行き先は、試算の型と同じ（はじめの1都市と、K-25 で始めのレベルまでの都市）。コインも試算の型と同じ */
   const C25 = k["K-25"].value.cities;
-  s = structuredClone(s);
+  s = copy(s);
   e.tr.CITIES4.forEach((x, i) => {
     if (i > 0 && C25[i] > persona.startLevel) delete s.story.done[`trip:${x.id}`];
   });
@@ -1176,7 +1178,7 @@ const breaks = {
     red: ["XP-1", "SIM-1"]},
   "xp-early": {why: "経験値を、受け取りでなく出したときに入れる",
     patches: {"game/v4/travel": [
-      ["const events = [\"dispatch\"];", "(0, mastery_1.gainHobbyXp)(s, \"travel\", trip.xp); const events = [\"dispatch\"];"],
+      ["const did = [{ ev: \"dispatch\", on }];", "(0, mastery_1.gainHobbyXp)(s, \"travel\", trip.xp); const did = [{ ev: \"dispatch\", on }];"],
       ["const xp = Math.max(0, Math.floor(Number(t.xp) || 0)) +", "const xp = (t.old ? Math.max(0, Math.floor(Number(t.xp) || 0)) : 0) +"]]},
     red: ["TR-7", "XP-1", "SIM-1"]},
   "xp-down": {why: "負の経験値を足すとレベルが下がる",
@@ -1194,10 +1196,10 @@ const breaks = {
       "{ const x = Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0; return [0, 60, 160, 320, 600, 1200, 2300, 4000, 6600, 10500].filter((c) => x >= c).length; }"),
     red: ["XP-3"]},
   "ev-take": {why: "受け取っても行動を数えない",
-    patches: B("game/v4/parts/travel", "events: [\"receiveTrip\"] };", "events: [] };"),
+    patches: B("game/v4/parts/travel", "did: [{ ev: \"receiveTrip\", on: r.city ? `t:${r.city}` : null }] };", "did: [] };"),
     red: ["EV-1", "EV-2"]},
   "ev-d2": {why: "1本目から「もう一度旅に出る」を数える",
-    patches: B("game/v4/travel", "if (before > 0)\n        events.push(\"dispatch2\");", "events.push(\"dispatch2\");"),
+    patches: B("game/v4/travel", "if (before > 0)\n        did.push({ ev: \"dispatch2\", on });", "did.push({ ev: \"dispatch2\", on });"),
     red: ["EV-1"]},
   "st-pay": {why: "旅に出るときにスタミナを使う",
     patches: {"game/v4/parts/travel": [

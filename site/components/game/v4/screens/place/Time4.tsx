@@ -13,7 +13,7 @@
 
 import { useEffect, useState } from "react";
 import { now4 } from "../../clock4";
-import { left4 } from "./fields4";
+import { leftAt } from "../../story/left";
 import "../../ui/ui4.css";
 import "./time4.css";
 
@@ -60,7 +60,7 @@ export function TimeLeft4({ from, to, now, label }: { from: number; to: number; 
       <span className="u4-meter-bar" aria-hidden="true">
         <i style={{ width: `${pct}%` }} />
       </span>
-      <b className="tm4-n">{left4(to - now)}</b>
+      <b className="tm4-n">{leftAt(to, now)}</b>
     </div>
   );
 }

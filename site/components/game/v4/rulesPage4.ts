@@ -71,7 +71,7 @@ export type Page4 = { quick: Quick4[]; jumps: Jump4[]; chapters: Chapter4[]; loo
 
 /* ============================================================ 言葉 */
 
-export const RARITY_NAME4: Readonly<Record<Rarity4, string>> = { common: "普通", uncommon: "やや珍しい", rare: "珍しい" };
+const RARITY_NAME4: Readonly<Record<Rarity4, string>> = { common: "普通", uncommon: "やや珍しい", rare: "珍しい" };
 const RARITIES: readonly Rarity4[] = ["common", "uncommon", "rare"];
 const HOBBY: Readonly<Record<string, string>> = { travel: "旅歩き", cook: "クッキング", gourmet: "美食家", photo: "名所写真家", pet: "ペット" };
 const VERB: Readonly<Record<string, string>> = { pick: "拾う", shake: "揺する", dig: "掘る" };
@@ -80,6 +80,11 @@ const CARE: Readonly<Record<string, string>> = { pet: "なでる", feed: "ご飯
 const PLAY: Readonly<Record<string, string>> = {
   gather: "採集する", trip: "旅の荷物を受け取る", cook: "料理を作る", dine: "お店で食べる", photo: "名所を撮る", shot: "名所を撮る",
   edit: "編集を受け取る", pet: "ペットの世話をする",
+};
+/** デイリーが、遊びごとに名前で頼むもの（`functions/src/game/v4/daily.ts` の `everyAsk`・`canDo4`） */
+const ASK: Readonly<Record<string, string>> = {
+  gather: "島で採れる食材", trip: "行ける行き先", cook: "覚えていて、材料をそろえられる料理", dine: "いま席に出ている料理",
+  photo: "いま撮れる名所", edit: "今日のうちに仕上がる写真か動画", pet: "いっしょに暮らす子と、その日できる世話",
 };
 const SLOT: Readonly<Record<string, string>> = { tripSlot: "旅の枠", stove: "コンロ", editSlot: "編集の枠" };
 /** 知らない鍵は、そのまま出さずに目に付く字にする（自己テストが落ちる） */
@@ -92,7 +97,7 @@ const num = (n: number) => NUM.format(n);
 /** 割合の字（端数があれば小数1けた。合計が合わないときだけ、`fine` でこまかく出す） */
 export const pct4 = (p: number, fine = false): string => `${(fine ? FINE : PCT).format(p * 100)}%`;
 /** 秒を「8時間」「3分43秒」の字に */
-export function time4(sec: number): string {
+function time4(sec: number): string {
   const s = Math.round(sec * 100) / 100;
   if (s < 60) return `${num(s)}秒`;
   const h = Math.floor(s / 3600);
@@ -165,12 +170,21 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ["新しくなる時刻（日本時間）", { n: v<Nums>("K-76").hourJst, u: "時" }],
       ["1件にかかる時間の上限", { sec: daily.maxMin * 60 }],
       ["1日分にかかる時間の上限", { sec: daily.totalMaxMin * 60 }],
-    ], { note: "できる遊びが少ないうちは、件数が減ります。時間の上限を超える依頼は、回数を減らすか、軽い依頼に替わります。" }),
+    ], { note: "できる遊びが少ないうちは、件数が減ります。かかる時間は、どの依頼もこの上限に収まるように決めてあります。" }),
     {
       id: "daily-kinds", title: "デイリーで頼まれること",
-      cols: [L("頼まれること"), R("少ない日", "回"), R("多い日", "回")],
-      rows: Object.entries(daily.types).map(([t, [lo, hi]]) => [say(PLAY, t), { n: lo }, { n: hi }]),
+      note: "どの依頼も、品や場所の名前で出ます（「チキンクリームシチューを作る」など）。採集の数は、その食材が同時に採れる数までです。拾う食材と、揺する・掘る食材は、別の依頼として出ます。",
+      cols: [L("頼まれること"), L("名前で出るもの"), R("少ない日", "回"), R("多い日", "回")],
+      rows: Object.entries(daily.types).map(([t, [lo, hi]]) => [say(PLAY, t), say(ASK, t), { n: lo }, { n: hi }]),
     },
+    facts("daily-rules", "名前で出る依頼の決まり", [
+      ["進むのは", "頼まれた品や場所と、同じものだけ"],
+      ["選ばれるのは", "いまの持ち物と島で、その日のうちに終えられるものだけ"],
+      ["きのうと同じもの", "ほかに選べるものがあれば、出ない"],
+      ["材料を売るなどで、終えられなくなったとき", "まだ進めていない依頼だけ、画面を開いたときに別の依頼に替わる"],
+      ["自分で引き直すこと", "できない"],
+      ["「道を出す」を押したあと", "依頼を終えるまで、次に行く所へ案内が続く"],
+    ]),
   ];
 
   /* ---------------------------------------- 2 趣味のレベルと星 */
@@ -215,7 +229,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const coop: Table4[] = [
     {
       id: "plots", title: "名所が建つまでの量", first: 8,
-      note: `上から順に建ちます。量は、遊び1回を1点として数えた、島の1人あたりの点です。人数の数え方は「設備が増えるまでの量」と同じです。${side ? `同時に${side.parallel}軒まで進みます。` : "前の名所が建つと、次が始まります。"}`,
+      note: `上から順に始まります。${side ? `同時に${num(side.parallel)}軒まで進み、1軒が建つと次の1軒が始まります。` : "前の名所が建つと、次が始まります。"}量は、島の1人あたりの点です。遊び1回で入る点は「名所に入る点」の表に在ります。${side ? "始まるときに、この量に人数を掛け、進んでいるほかの名所の残り（いちばん多いもの）を足した点で決まります。" : ""}人数の数え方は「設備が増えるまでの量」と同じです。`,
       list: true,
       cols: [L("名所と見た国"), R("1人あたりの量", "点"), ...(likes ? [L("よく進む遊び")] : [])],
       rows: b.landmarks.map((m) => [{ item: { t: m.name, pic: { k: "mark", id: m.id } }, sub: m.country }, { n: m.need },
@@ -229,7 +243,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     },
     {
       id: "slots", title: "設備が増えるまでの量",
-      note: `人数は、直近${num(b.activeDays)}日に島で遊んだ人の数です。その設備の計画が始まったときに決まり、途中で人が増えても減っても変わりません。`,
+      note: `人数は、直近${num(b.activeDays)}日に島で遊んだ人の数です。その設備の計画が始まったときに決まります。途中で人が減ると、残りの量が軽くなります。増えても重くなりません。`,
       cols: [L("増えるもの"), L("みんなですること"), ...b.people.map((p) => R(`${p}人のとき`, "回"))],
       rows: b.projects.map((p) => [slotName(p), say(PLAY, p.count), ...p.need.map((x): Cell4 => ({ n: x }))]),
     },
@@ -491,6 +505,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     facts("photo-more", "撮影のこまかい決まり", [
       ["ためておける機会", { n: shoot.count, u: "回" }],
       ["機会が1つ戻るまで", { sec: shoot.recoverMin * 60 }],
+      ["デイリーで名前が出た名所", "撮れる名所なら、終えるまで必ずその名所になる"],
       ["レベルが1つ上がるごとに撮れるようになる名所", `${num(v<Nums>("K-39").unlockLvStep)}軒ずつ（Lv${last(lvs)}で残りぜんぶ）`],
       ["新しい名所ほど出やすくなる割合", v<Nums>("K-39").newerWeightBonus ? { p: v<Nums>("K-39").newerWeightBonus } : "変わらない"],
       ["カメラの揺れの速さ（はじめ）", { n: cam.cameraSpeed, u: "倍" }],
@@ -740,7 +755,8 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       { t: "スタミナの上限", v: `${num(maxOf)}（最大${num(Math.max(...b.staminaMax))}）`, to: "stamina" },
       { t: "スタミナが1戻るまで", v: time4(perPoint), to: "stamina" },
       { t: "休む場所でスタミナが1戻るまで", v: time4(b.rest.point), to: "stamina" },
-      { t: "デイリー", v: `1日${num(count)}件まで`, to: "daily" },
+      { t: "デイリー", v: `1日${num(count)}件まで（品や場所の名前で出る）`, to: "daily" },
+      ...(side ? [{ t: "同時に進む名所", v: `${num(side.parallel)}軒`, to: "plots" }] : []),
       { t: "デイリー1件の報酬", v: `経験値${num(pay.xp)}・${num(pay.coins)}コイン`, to: "daily" },
       { t: "趣味のレベルごとの星の上限", v: caps.map(([at, s]) => `Lv${at}で星${s}`).join("・"), to: "mastery" },
       { t: "売値の倍率（星1から順に）", v: starMult.map((x) => `${num(x)}倍`).join("・"), to: "stars" },

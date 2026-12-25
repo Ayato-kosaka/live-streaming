@@ -38,6 +38,7 @@
 
 import {K} from "./k.gen";
 import {isObj, type Hobby4, type Life4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /** アプリの slug（`site/content/apps.ts`。名前と紹介は画面がそこから引く。V-D04-1） */
 export const BUFF_APPS4 = ["spelieve", "nanikore", "nanitabeyo"] as const;
@@ -148,7 +149,7 @@ export function startBuff(
   s: Life4,
   app: BuffApp4,
   now: number,
-): Active4 | {why: string} {
+): Active4 | {why: WhyOf4<"buff.use">} {
   if (activeBuff(s, app)) return {why: "active"};
   const b: Active4 = {at: now, left: buffUses(app), trip: null};
   s.buffs = {...(isObj(s.buffs) ? s.buffs : {}), [app]: b};

@@ -1,0 +1,43 @@
+/*
+ * 画面の上の1行の置き場（`line4.tsx`）。電波・案内鳥の1行・思い出の小さい写真・コインの +N・知らせを、上から順に積む。
+ * 上の見えない枠線は安全域（測る側が、px の数として読む）
+ */
+.l4 {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0 solid transparent;
+  border-top-width: env(safe-area-inset-top);
+  pointer-events: none;
+}
+.l4-in { display: flex; flex-direction: column; align-items: center; width: 100%; }
+/* 空の読み上げの場所は、背を取らない */
+.l4-in > :not(:empty) { margin-bottom: 6px; }
+/* 島の上: スマホは帯とスタミナの段の下（左右 80 は「島をながめる」と「見わたす」）。広い画面は帯のすぐ下 */
+.l4[data-at="isle"] {
+  position: absolute;
+  z-index: var(--z4p-line);
+  top: max(var(--h4-tip-top), calc(var(--st4-band-low, 0px) + 6px + var(--h4-tip-top) - var(--h4-look-top) - env(safe-area-inset-top)));
+  right: 80px;
+  left: 80px;
+}
+@media (min-width: 640px) {
+  .l4[data-at="isle"] { top: max(14px, calc(var(--st4-band-low, 0px) + 10px - env(safe-area-inset-top))); right: 104px; left: 104px; }
+}
+/* 縦持ちで案内鳥の1行の下に +N が並ぶと、まん中では主人公の頭に掛かる（記録 #432） */
+@media (max-width: 639.98px) {
+  .l4[data-at="isle"] .l4-in[data-line="tip"]:not(:empty) ~ .l4-in[data-line="purse"] { align-items: flex-start; }
+}
+/* 板・会話・思い出・祝いの上 */
+.l4[data-at="board"],
+.l4[data-at="top"] {
+  position: fixed;
+  z-index: var(--z4-line);
+  top: 0;
+  right: 12px;
+  left: 12px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  transform: translateY(var(--l4-top, 8px));
+}

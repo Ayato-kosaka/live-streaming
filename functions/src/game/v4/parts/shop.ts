@@ -18,6 +18,7 @@
  */
 
 import {BUFF_APPS4, type BuffApp4} from "../buff";
+import {dayEnd4} from "../day";
 import {defineOp, type Part4} from "../engine";
 import {buyShop, salePrice, shopView, useBuffItem} from "../shop";
 
@@ -55,4 +56,6 @@ export const shopPart: Part4 = {
   name: "shop",
   ops: [buyOp, useOp],
   view: (s, c) => shopView(s, c.world.island, c.now),
+  /* その日に売り買いした数は、日の切れ目で 0 に戻る */
+  next: (_s, c) => dayEnd4(c.now),
 };

@@ -173,6 +173,8 @@ const checks = [
           }
           const got = shape(r.view);
           const lost = [...want].filter(([k, kind]) => {
+            /* 手順ごとの名指し（`asks.ev`）は、名指しできるものが無ければ欄ごと無いのが正しい（持ち物が空なら、売る品も無い。画面は `story/named.ts` で欠けを読む） */
+            if (k.startsWith("asks.ev.")) return false;
             const g = got.get(k);
             if (g === undefined) return true;
             return g !== kind && g !== "null" && kind !== "null";

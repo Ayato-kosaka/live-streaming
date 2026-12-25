@@ -40,8 +40,8 @@
  * **調理の時計**（`cookClock`）は、始めた時刻・押した合図から、サーバーの時計で進める。合図はサーバーが
  * ひとりでには出さず、島にいる画面が `cook.show` で出す。島を離れているあいだ（ほかの画面・ログアウト）は
  * 合図が出ないので、時計は次の合図の手前（K-80 の `holdMs`）で止まって待ち、戻ってから合図が出る
- * （V-C03-11）。合図が残っていなければ1品の長さまで進んで、できあがる。出ていた合図は、締め切り
- * （出た時刻 + 猶予 + 通信の幅）を過ぎたら次の取引の頭で「逃した」にする（VM-10）。
+ * （V-C03-11）。合図が残っていなければ1品の長さまで進んで、できあがる。出ていた合図は、離れたら・ほかの端末で
+ * 開いたら・締め切り（出た時刻 + 猶予 + 通信の幅）まで画面が何も言ってこなければ引っ込め、手前から出し直す（VM-10）。
  *
  * ## 料理の値打ち（V-C03-13・V-E01-5・V-B07-3）
  *
@@ -472,8 +472,21 @@ export function doneOf(p: Play4, plan: CookPlan, now: number): boolean {
 }
 
 /**
+ * 押し終えた1品が、終えられるようになる時刻（合図が残っている・もう終えられるなら null）。
+ * @param {Play4} p 1品
+ * @param {CookPlan} plan 中身
+ * @param {number} now いま
+ * @return {number | null} 時刻
+ */
+export function doneAtOf(p: Play4, plan: CookPlan, now: number):
+  number | null {
+  if (p.steps.length < plan.n || doneOf(p, plan, now)) return null;
+  return now + plan.durMs - K["K-80"].earlyMs - cookClock(p, plan, now);
+}
+
+/**
  * 押した入力の判定（形が違えば null）。`t` は押した、調理の時計の時刻（ms）。`null` は押さずに
- * 過ぎた・出ているあいだに離れた（逃した）。合図の出ているあいだ（出た時刻から猶予まで）なら押せた。
+ * 過ぎた（逃した）。合図の出ているあいだ（出た時刻から猶予まで）なら押せた。
  * @param {CookPlan} plan 中身
  * @param {number} i 合図
  * @param {unknown} input 入力
@@ -494,7 +507,7 @@ export function judgeInput(
 
 /**
  * 出した合図の締め切り（サーバーの時計。出した時刻 + 猶予 + 通信の幅）。
- * 過ぎたら次の取引の頭で「逃した」にする（V-X08-4・VM-10）。
+ * 過ぎても画面が何も言ってこなければ、次の取引の頭で引っ込める（V-X08-4・VM-10）。
  * @param {object} plan 1品の中身
  * @param {number} _i 合図
  * @param {number} shownAt 出した時刻

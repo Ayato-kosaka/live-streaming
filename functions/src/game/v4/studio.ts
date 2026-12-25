@@ -32,12 +32,14 @@
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "./bag";
 import {mediaRef4, type MediaRef4} from "./bookview";
 import {day4} from "./day";
+import {sourceOf4} from "./did";
 import {editMs4, gourmetLevel} from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
 import {editReward4, mediaPrice, parseMediaKey} from "./shop";
 import {isStar} from "./quality";
 import {isObj, type ItemKey4, type Life4} from "./shape";
+import {type WhyOf4} from "./why4";
 
 /** 枠1つの処理中（品の鍵・始めた時刻・終わる時刻だけ） */
 export type Lane4 = {key: ItemKey4; startedAt: number; endsAt: number};
@@ -105,6 +107,77 @@ export function isMediaKey4(key: string): boolean {
 }
 
 /**
+ * **`end` までに仕上げて受け取れる素材と、その時刻**（デイリーの編集の依頼。V-G02-5）。編集所に入れてある
+ * 素材の全部と、いま手元から1本入れたときの素材。書類の写しを `end` の直前まで本物と同じ `settleEdit` で進めて
+ * 見る。1本足したときに仕上がる時刻はどの素材でも同じなので、写しは素材の数によらず2回まで（前は素材ごとに書類の
+ * 全部を写していて、素材を多く持つ人の返事が4倍遅かった）。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {number} now いま
+ * @param {number} end 時刻
+ * @return {Map<string, number>} 元の鍵（`o:<お店の料理>`・`l:<名所>`）→ 仕上がる時刻
+ */
+export function editReady4(
+  s: Life4,
+  world: World4,
+  now: number,
+  end: number,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!s.hobbies?.gourmet && !s.hobbies?.photo) return out;
+  const lanes = lanesOf(world);
+  const copy = () => JSON.parse(JSON.stringify(s)) as Life4;
+  const doneOf = (t: Life4) => {
+    settleEdit(t, lanes, end - 1);
+    return editOf(t).done;
+  };
+  const note = (from: string, at: number) =>
+    out.set(from, Math.min(at, out.get(from) ?? Infinity));
+  for (const x of doneOf(copy())) {
+    /* 品の表から消えた素材は、画面に出ないので名指ししない */
+    if (parseMediaKey(x.key)) note(sourceOf4(x.key), x.at);
+  }
+  const held = bagEntries4(s, s.island).map(([k]) => k)
+    .filter((k) => isMediaKey4(k) && parseMediaKey(k));
+  if (!held.length) return out;
+  const t = copy();
+  if ("why" in addEdit(t, [[held[0], 1]], lanes, now)) return out;
+  const n = (list: readonly {key: string}[]) =>
+    list.filter((x) => x.key === held[0]).length;
+  const before = n(editOf(s).done) + n(editOf(s).queue) +
+    n(busyLanes(editOf(s)).map(([, l]) => l));
+  /* 列は先に入れた順なので、足した1本は、同じ鍵の最後に仕上がる */
+  const mine = doneOf(t).filter((x) => x.key === held[0]);
+  if (mine.length <= before) return out;
+  const at = Math.max(...mine.map((x) => x.at));
+  for (const key of held) note(sourceOf4(key), at);
+  return out;
+}
+
+/**
+ * 手元と編集所に在る素材の、元の料理と名所（重ねない）。
+ * @param {Life4} s 書類
+ * @return {string[]} 元の鍵
+ */
+export function mediaFrom4(s: Life4): string[] {
+  const held = bagEntries4(s, s.island)
+    .map(([k]) => k).filter(isMediaKey4).map(sourceOf4);
+  return [...new Set([...held, ...editingFrom4(s)])];
+}
+
+/**
+ * 編集所に入れてある素材の、元の料理と名所（仕上がったもの・編集中・順番待ちの順。重ねない）。
+ * @param {Life4} s 書類
+ * @return {string[]} 元の鍵
+ */
+export function editingFrom4(s: Life4): string[] {
+  const e = editOf(s);
+  const keys = [...e.done.map((x) => x.key),
+    ...busyLanes(e).map(([, l]) => l.key), ...e.queue.map((x) => x.key)];
+  return [...new Set(keys.filter(isMediaKey4).map(sourceOf4))];
+}
+
+/**
  * 1本の報酬（V-B08-7）。在庫から外した料理・名所の品も、鍵の種類と星から普通の希少度で付ける
  * （入れた素材を失わせない）。
  * @param {string} key 素材の鍵
@@ -138,7 +211,7 @@ function editOf(s: Life4): Edit4 {
  * @param {Edit4} e 編集所
  * @return {Array<[string, Lane4]>} 枠の id と処理中
  */
-function busyLanes(e: Edit4): [string, Lane4][] {
+export function busyLanes(e: Edit4): [string, Lane4][] {
   return Object.entries(e.lanes)
     .filter(([, l]) => isObj(l) && typeof l.endsAt === "number")
     .sort((a, b) => a[1].endsAt - b[1].endsAt ||
@@ -308,7 +381,8 @@ export function settleEdit(s: Life4, lanes: number, now: number): boolean {
  * @return {number} 数
  */
 function used(e: Edit4): number {
-  return e.queue.length + busyLanes(e).length;
+  const k = shownEdit4(e);
+  return k.queue.length + busyLanes(k).length;
 }
 
 /**
@@ -325,7 +399,7 @@ export function addEdit(
   items: readonly [string, number][],
   lanes: number,
   now: number,
-): {n: number} | {why: string} {
+): {n: number} | {why: WhyOf4<"edit.add">} {
   const need: Record<string, number> = {};
   for (const [key, n] of items) {
     if (!isMediaKey4(key) || !parseMediaKey(key)) return {why: "bad-request"};
@@ -361,7 +435,7 @@ export function backEdit(
   key: string,
   n: number,
   now: number,
-): {n: number} | {why: string} {
+): {n: number} | {why: WhyOf4<"edit.back">} {
   const e = editOf(s);
   const at: number[] = [];
   for (let i = e.queue.length - 1; i >= 0 && at.length < n; i--) {
@@ -386,7 +460,7 @@ export type Taken4 = {
  * @param {Life4} s 書類（書き換える）
  * @return {Taken4 | {why: string}} 受け取った分か、断る理由
  */
-export function takeEdit(s: Life4): Taken4 | {why: string} {
+export function takeEdit(s: Life4): Taken4 | {why: WhyOf4<"edit.take">} {
   const e = editOf(s);
   if (!e.done.length) return {why: "no-done"};
   const by = new Map<string, {n: number; coins: number}>();
@@ -454,6 +528,18 @@ function lineOf(key: string): MediaLine4 {
   return v ? {key, kind: v.kind, name: v.name, star: v.star, media} :
     {key, kind: key.startsWith("v:") ? "video" : "photo",
       name: key.split(":")[1] ?? key, star, media};
+}
+
+/**
+ * 編集所のうち、画面に返す分（品の表から消えた素材は、書類に残して返さない。番号の字がそのまま出ていた）。
+ * @param {Edit4} e 編集所
+ * @return {Edit4} 返す分
+ */
+function shownEdit4(e: Edit4): Edit4 {
+  const known = (x: {key: string}) => parseMediaKey(x.key) !== null;
+  return {...e, queue: e.queue.filter(known), done: e.done.filter(known),
+    lanes: Object.fromEntries(Object.entries(e.lanes)
+      .filter(([, l]) => known(l)))};
 }
 
 /** 画面に返す編集所の欄 */
@@ -529,7 +615,7 @@ export function lastAtOf(
  * @return {EditView4} 形
  */
 export function editView(s: Life4, world: World4, now: number): EditView4 {
-  const e = editOf(s);
+  const e = shownEdit4(editOf(s));
   const lanes = lanesOf(world);
   const lv = gourmetLevel(s);
   const ms = editMs4(lv);
