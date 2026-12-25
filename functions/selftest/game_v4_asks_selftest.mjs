@@ -1084,4 +1084,6 @@ for (const c of checks) {
   if (!Object.values(breaks).some((b) => b.red.includes(c.name))) blind(`対照の無い足: ${c.name}`);
 }
 
-await runAll({title: "島のくらし Ver.4 の名指しのデイリー（決定の記録 0126）", checks, breaks, envOf, mustPass: checks.length});
+await runAll({title: "島のくらし Ver.4 の名指しのデイリー（決定の記録 0126）", checks, breaks, envOf, mustPass: checks.length,
+  /* 1周が7〜10秒で対照が22本。1本ずつだと、混んだ箱で回し役の上限（300秒）に当たった（2026-12-25） */
+  jobs: 3});
