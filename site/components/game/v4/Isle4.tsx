@@ -937,7 +937,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const talkingRef = useRef<TalkNow | null>(null);
   const [talk, setTalk] = useState<TalkNow | null>(null);
   /** いま前に出ているものと、それを合わせた「いましてよいこと」（`ui/layer4.ts`）。板は自分で載り、板でないものはここで載せる */
-  const { may, bare, board: frontBoard } = useStage4();
+  const { may, bare, board: frontBoard, card: frontCard } = useStage4();
   useLayer4(mode === "far" ? "far" : null);
   useLayer4(talk ? "chat" : null);
   useLayer4(unveiling ? "unveil" : null);
@@ -1980,7 +1980,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   return (
     <div className="gi-play p4" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {toast && ready && (
-        <div className={toast.go ? "play-band is-say is-go" : "play-band is-say"} role="status" aria-live="polite">
+        <div className={toast.go ? "play-band is-say is-go" : "play-band is-say"} data-under={frontBoard || frontCard ? "1" : undefined} role="status" aria-live="polite">
           {toast.img === "" ? null : <img src={toast.img ?? "/tip/bird-s.webp"} alt="" width={34} height={34} />}
           <p><Ph4 t={toast.text} /></p>
           {toast.go ? (

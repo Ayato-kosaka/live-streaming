@@ -139,6 +139,8 @@ html:not([data-gi-keys]) .st4-talk-text:focus-visible { outline: none; }
 /* くらしが届くのを待つ1行は、狭い画面でも「もう一度」を横に置く（下に回すと2段になり、「島をながめる」のボタンに掛かる） */
 .p4 .play-band:is(.is-wait, .is-go) { flex-wrap: nowrap; }
 .p4 .play-band:is(.is-wait, .is-go) .play-band-go { flex: none; }
+/* 板や札が前に出ているあいだは、後ろで暗くなった島の知らせを見せない（札の外の余白に出るコインの +N と、字が重なった） */
+.p4 .play-band.is-say[data-under] { visibility: hidden; }
 
 /* 休んでいるあいだの印（スタミナの札の下のふちに掛ける。札の中の数と帯の幅を減らさない） */
 .h4-st-rest {
