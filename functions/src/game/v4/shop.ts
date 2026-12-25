@@ -286,9 +286,8 @@ export type ShopView4 = {
   /** 売れるメディア素材（`name` は外食の料理か名所の名前） */
   media: {key: string; kind: Media4["kind"]; dish: string; name: string;
     star: number; n: number; value: number}[];
-  /** 売れる珍品（手元に在る分。並びは品の表の順。前のサーバーは返さない） */
-  rares: {key: string; id: string; name: string; art: string | null;
-    n: number; value: number}[];
+  /** 売れる珍品（手元に在る分。絵は画面が鍵から引く。並びは品の表の順。前のサーバーは返さない） */
+  rares: {key: string; name: string; n: number; value: number}[];
 };
 
 /**
@@ -311,7 +310,7 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
   media.sort((a, b) => b.kind.localeCompare(a.kind) ||
     a.dish.localeCompare(b.dish) || b.star - a.star);
   const rares: ShopView4["rares"] = CITIES4.flatMap((c) => c.rares)
-    .map((id) => ({key: `r:${id}`, id, ...rareInfo4(id),
+    .map((id) => ({key: `r:${id}`, name: rareInfo4(id).name,
       n: itemCount4(s, island, `r:${id}`), value: K["K-57"].buyback.rare}))
     .filter((r) => r.n > 0);
   return {

@@ -13,7 +13,7 @@
  *   順にめくる（V-C02-6）。量とコインは乗り物の段で決まり（K-22）、都市によらない（V-C02-1）。旅歩きの
  *   レベルの上乗せは決まった数で、山札の続きからめくる（V-C02-7。確率にしない）。珍品の当たりだけを確率
  *   （K-24）で引く。経験値は乗り物の段で決まる（K-26）。時間短縮で縮めても、どれも変わらない
- * - 使って待っているスペリーブ（`buff.ts`。段11）は、手元に無い珍品のある都市へ出す旅1回に付き、当たりの確率を
+ * - 使って待っているスペリーブ（`buff.ts`。段11）は、まだ見つかる珍品のある都市へ出す旅1回に付き、当たりの確率を
  *   K-20 倍にする（V-D04-2）。付いた旅は `buff` に `spelieve` を持ち、受け取ると効き目が終わる
  * - 山札の種は書類の `decks` にだけ持ち、画面に返さない（V-C02-6）
  *
@@ -21,8 +21,9 @@
  *
  * - 帰る時刻を過ぎたら、いつまでも受け取れる（V-C01-3）。帰る前は受け取れない。出した旅は取り消さない
  * - 当たりの旅は、受け取るときに**その都市の珍品**から1つ持ち帰る。図鑑に無い品が先で、全部載っていれば手元に
- *   無い品（売った・市場に出した品）。手元に在る品は重ねて出ず、その都市の珍品が全部手元に在れば、当たりは
- *   無くなる（V-E04-1・決定の記録 0141）。手元の数は `rares`、見つけた記録は図鑑の `r:`（V-E04-2）
+ *   無い品（売った・市場に出した品）。図鑑に載っていて手元に在る品は重ねて出ず、その都市の珍品が全部そうなら、
+ *   当たりは無くなる（V-E04-1・決定の記録 0141）。市場で買っただけの品は図鑑に無いので、旅で見つかる。
+ *   手元の数は `rares`、見つけた記録は図鑑の `r:`（V-E04-2）
  * - 旅歩きの経験値は受け取ったときに入る。その都市が旅の記録（図鑑の `t:`）に初めて載った旅には K-55 を
  *   足す（V-C01-7）。前の冒険から移した旅（`old`）は、移行で決めた `xp` をそのまま足す（VM-16）
  *
@@ -334,9 +335,9 @@ export function rareRoll4(city: string, seed: number, count: number): number {
 }
 
 /**
- * その都市で、つぎに見つかる珍品の並び（V-E04-1。決定の記録 0141）: 手元に無い品だけを、図鑑に無い品 → 図鑑に
- * 在る品（売った・市場に出した）の順で、どちらも都市の表の並びのまま。空なら、その都市では何も出ない。
- * 試算（`tools/game/v4sim/sim.mjs` の `rareNext`）と同じ順
+ * その都市で、つぎに見つかる珍品の並び（V-E04-1。決定の記録 0141）: 図鑑に無い品（市場で買って手元に在るだけの
+ * 品を含む）→ 図鑑に載っていて手元に無い品（売った・市場に出した）の順で、どちらも都市の表の並びのまま。空なら、
+ * その都市では何も出ない。試算（`tools/game/v4sim/sim.mjs` の `rareNext`。市場で買う人は居ない）と同じ順
  * @param {City4} c 都市
  * @param {Pick<Life4, "rares" | "dex">} s 書類
  * @return {string[]} 珍品
@@ -345,9 +346,10 @@ export function raresLeft(
   c: City4,
   s: Pick<Life4, "rares" | "dex">,
 ): string[] {
-  const out = c.rares.filter((r) => !((Number(s.rares?.[r]) || 0) > 0));
   const known = (r: string) => s.dex?.[`r:${r}`] !== undefined;
-  return [...out.filter((r) => !known(r)), ...out.filter(known)];
+  const have = (r: string) => (Number(s.rares?.[r]) || 0) > 0;
+  return [...c.rares.filter((r) => !known(r)),
+    ...c.rares.filter((r) => known(r) && !have(r))];
 }
 
 /* ======================================================= 出す */
@@ -404,7 +406,7 @@ export function dispatchTrip(
     items[key] = (items[key] ?? 0) + 1;
   }
   const left = raresLeft(city, s);
-  /* スペリーブ（V-D04-2）: 手元に無い珍品のある都市への旅にだけ付ける。付かなければ次の旅まで残る */
+  /* スペリーブ（V-D04-2）: まだ見つかる珍品のある都市への旅にだけ付ける。付かなければ次の旅まで残る */
   const boarded = left.length > 0 && boardTrip(s, slot);
   const roll = rareRoll4(city.id, deck.seed, deck.count);
   const hit = left.length > 0 &&
@@ -450,7 +452,7 @@ export type Received = {
 
 /**
  * 当たりの旅の珍品を手元に入れて、図鑑に載せる（V-E04-1）。前の冒険から移した旅（`old`）は、移行で決めた品が
- * もう手元に在れば付けない（VM-16）。
+ * もう図鑑に載っていて手元に在れば付けない（VM-16）。
  * @param {Life4} s 書類（書き換える）
  * @param {Trip4} t 旅
  * @param {City4 | undefined} city 都市
@@ -467,8 +469,9 @@ function takeRare(
 ): {rare: string | null; rareFirst: boolean} {
   let rare: string | null = null;
   if (t.old) {
-    rare = typeof t.rare === "string" &&
-      itemCount4(s, island, `r:${t.rare}`) <= 0 ? t.rare : null;
+    const r = typeof t.rare === "string" ? t.rare : null;
+    rare = r && (s.dex?.[`r:${r}`] === undefined ||
+      itemCount4(s, island, `r:${r}`) <= 0) ? r : null;
   } else if (t.hit && city) {
     rare = raresLeft(city, s)[0] ?? null;
   }

@@ -542,7 +542,7 @@ add("BF-7 クッキング・ペット・基本採集のバフは置かない。3
 
 /* ---------------- 売店（19章 V-B07） ---------------- */
 
-add("SH-1 売店は食材とアプリのバフを売り、食材・料理・動画素材を買い取る。買うとコインは出ていくだけで、生まれない（V-B07-1・V-B05-1・V-B04-2）", (env) => {
+add("SH-1 売店は食材とアプリのバフを売り、食材・料理・動画素材を買い取る（珍品は SH-5）。買うとコインは出ていくだけで、生まれない（V-B07-1・V-B05-1・V-B04-2）", (env) => {
   const K = env.K;
   const {ga, ck, go} = env;
   const basic = [...ga.GATHER_FOODS.pick, ...ga.GATHER_FOODS.shake].map((x) => x.food);
@@ -656,6 +656,68 @@ add("SH-4 売店は料理・珍品・メディア素材・地域の素材を売�
     need(sh.salePrice(key) === null && refusedByShape(env, buy(key)), `売店が ${key} を売る`);
   }
   need(view(env, quiet(env)).foods.every((f) => basic.has(f.food)), "売店に基本の食材でないものが並ぶ");
+  return true;
+});
+
+add("SH-5 売店は珍品をどれも同じ値（K-57 の `rare`）で買い取る。前から持っている人も売れ、売れるのは手元に在る数だけで、売っても図鑑と着せ替えは残る。値は料理のいちばん高い買い取り値より高い。画面には手元に在る珍品だけを、名前と値を付けて返す（V-B07-1・V-E04-2・V-C02-4）", (env) => {
+  const {K, cat, ck} = env;
+  const value = K["K-57"].buyback.rare;
+  need(cat.RARES4.length > 0 && Number.isInteger(value) && value > 0, "珍品の値が無い");
+  /* 料理のいちばん高い買い取り値を、本当に売って比べる */
+  let top = 0;
+  for (const r of ck.RECIPES4) {
+    const s = quiet(env);
+    s.bag[`d:${r.id}:${K["K-53"]}`] = 1;
+    top = Math.max(top, act(env, s, {type: "shop.sell", key: `d:${r.id}:${K["K-53"]}`, n: 1}).got.sold.coins);
+  }
+  need(value > top, `珍品 ${value} が料理の最高 ${top} より高くない`);
+  for (const id of cat.RARES4) {
+    const key = `r:${id}`;
+    const s = quiet(env, {coins: 10});
+    /* 前から持っている人の書類（数と図鑑だけ。`bagAt` に珍品の時刻は無い） */
+    s.rares = {[id]: 1};
+    s.dex = {...s.dex, [key]: T0 - DAY};
+    s.wear = {...s.wear, item: key};
+    const row = view(env, s).rares;
+    need(row.length === 1 && row[0].key === key && row[0].n === 1 && row[0].value === value && row[0].name,
+      `${id}: 売店の欄に、名前・値つきで並ばない（${JSON.stringify(row)}）`);
+    const many = act(env, s, {type: "shop.sell", key, n: 2});
+    need(!many.ok && many.why === "no-item", `${id}: 手元より多く売れた（${many.why}）`);
+    const r = act(env, s, {type: "shop.sell", key, n: 1});
+    need(r.ok && r.got.sold.coins === value && r.s.coins === 10 + value, `${id}: ${value} で売れない（${r.why}・${r.got?.sold?.coins}）`);
+    need(r.s.dex[key] === T0 - DAY && r.s.wear.item === key, `${id}: 売ったら図鑑か着せ替えから消えた`);
+    const again = act(env, r.s, {type: "shop.sell", key, n: 1});
+    need(!again.ok && again.why === "no-item" && again.s.coins === 10 + value, `${id}: 同じ1つを2度売れた（${again.why}）`);
+    need(view(env, r.s).rares.length === 0, `${id}: 売ったあとも、売れる品に並ぶ`);
+  }
+  const s = quiet(env);
+  s.rares = {x: 1};
+  s.dex = {...s.dex, "r:gear": T0};
+  need(!view(env, s).rares.some((x) => x.key === "r:gear"), "図鑑に在るだけの珍品が、売れる品に並ぶ");
+  const no = act(env, s, {type: "shop.sell", key: "r:gear", n: 1});
+  need(!no.ok && no.why === "no-item", `図鑑に在るだけの珍品を売れた（${no.why}）`);
+  const p = env.en.parseAct4({op: newOp(), type: "shop.sell", key: "r:x", n: 1}, env.reg);
+  need(!p || !env.en.act4(s, p.act, p.def, ctx({op: p.act.op}), env.reg).ok, "知らない珍品を売れた");
+  return true;
+});
+
+add("SH-6 1つしか無い珍品の「売る」を同時に2回押しても、減るのは1つ・入るコインも1回分。同じ押した印の再送は1回と数える（V-E04-2・U-05）", async (env) => {
+  const f = makeDb();
+  const v = v4Caller(env, f);
+  const s = quiet(env, {coins: 0, c: ctx({uid: UID.t})});
+  s.rares = {gear: 1};
+  s.dex = {...s.dex, "r:gear": T0 - DAY};
+  f.docs.set(TR(UID.t), {v: s, ver: 0});
+  const value = env.K["K-57"].buyback.rare;
+  const sell = (op) => v.call("POST", "/game/v4/act", "Bearer t", {op, type: "shop.sell", key: "r:gear", n: 1});
+  const same2 = newOp();
+  const rs = await Promise.all([sell(same2), sell(newOp())]);
+  const doc = f.docs.get(TR(UID.t)).v;
+  const bodies = rs.map((r) => r.body);
+  need(bodies.filter((b) => b.ok).length === 1 && bodies.some((b) => b.why === "no-item"), `同時の2回が両方通った・両方断られた（${bodies.map((b) => b.why ?? "ok")}）`);
+  need(doc.coins === value && !(doc.rares.gear > 0) && doc.dex["r:gear"] === T0 - DAY, `コインか数が合わない（${doc.coins}・${JSON.stringify(doc.rares)}）`);
+  await sell(same2);
+  need(f.docs.get(TR(UID.t)).v.coins === value, "同じ押した印の再送で、もう1回売れた");
   return true;
 });
 
@@ -806,6 +868,18 @@ const breaks = {
   "sh-media": {why: "動画素材を売店で買い取らない",
     patches: B("game/v4/parts/cook", "if (isMediaKey(key))\n        return (0, shop_1.mediaPrice)(key);\n", ""),
     red: ["SH-1"]},
+  "sh-rare": {why: "珍品を売店で買い取らない（前の形）",
+    patches: B("game/v4/parts/cook", "(0, catalog_1.isRare)(key.slice(2)) ? k_gen_1.K[\"K-57\"].buyback.rare : null", "null"),
+    red: ["SH-5", "SH-6"]},
+  "sh-rarekeep": {why: "珍品を売っても、手元の数を減らさない（何度でも売れる）",
+    patches: B("game/v4/bag", "if (rare)\n        s.rares = box;", "if (rare)\n        void box;"),
+    red: ["SH-5", "SH-6"]},
+  "sh-raredex": {why: "珍品を売ったら、図鑑からも消す",
+    patches: B("game/v4/bag", "if (rare)\n        s.rares = box;", "if (rare) {\n        s.rares = box;\n        const { [key]: _x, ...d } = s.dex;\n        s.dex = d;\n    }"),
+    red: ["SH-5", "SH-6"]},
+  "sh-rarecheap": {why: "珍品を、メディア素材と同じ小数の割合の値で買い取る（料理より安い）",
+    patches: B("game/v4/k.gen", "\"rare\": 280", "\"rare\": 80"),
+    red: ["SH-5"]},
   "sh-charge": {why: "食材を買っても、コインを取らない（売店でコインが生まれる）",
     patches: B("game/v4/shop", "s.coins = (Number(s.coins) || 0) - coins;\n    (0, bag_1.addItem4)", "(0, bag_1.addItem4)"),
     red: ["BF-1", "SH-1"]},

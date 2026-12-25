@@ -680,6 +680,43 @@ export async function syncCard4(
 }
 
 /**
+ * **手に持っていた品が、この取引で外れたか**（手元から無くなった品を外す `book.ts` の `dropHeld4` のあと）。
+ * 着せ替えの操作（`CARD_OP4`）は、取引のあとで `syncCard4` が写すので数えない。
+ * @param {Json | null} raw 読んだ書類
+ * @param {Life4} s 書く書類
+ * @param {Job4} job 取引に渡すもの
+ * @return {boolean} 外れたか
+ */
+function heldOut4(raw: Json | null, s: Life4, job: Job4): boolean {
+  const was = isObj(raw?.wear) ? raw?.wear.item : null;
+  return job.act?.act.type !== CARD_OP4 && typeof was === "string" &&
+    s.wear.item === null;
+}
+
+/**
+ * キャラクターの札に書くもの（取引の中で読む。書くのは呼ぶ側が、ほかの読みのあとで）。書類が無ければ書かない。
+ * @param {Db} db 置き場
+ * @param {Tx} tx 取引
+ * @param {string} path キャラクターの書類の道
+ * @param {Life4} s 書く書類
+ * @param {Job4} job 取引に渡すもの
+ * @return {Promise<{ref: DocRef, patch: Json} | null>} 書くもの
+ */
+async function cardPut4(
+  db: Db,
+  tx: Tx,
+  path: string,
+  s: Life4,
+  job: Job4,
+): Promise<{ref: DocRef; patch: Json} | null> {
+  const ref = db.doc(path);
+  const ch = await tx.get(ref);
+  const patch = ch.exists ? planCard4((ch.data() ?? {}) as Json, s, job.uid,
+    new Date(job.now).toISOString()) : null;
+  return patch ? {ref, patch} : null;
+}
+
+/**
  * 数え札に足すもの（取引の中で読み直す。書くのは呼ぶ側が、ほかの読みのあとで）。本番の島で、
  * 移行の前の形の数え札には書かない。
  * @param {Db} db 置き場
@@ -730,6 +767,10 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
       act4(raw, job.act.act, job.act.def, c, reg) :
       me4(raw, c, reg);
     if (out.kind === "maintenance") return {route: "maintenance"};
+    /* 手に持っていた品が外れたら（V-A02-3）、アラートと住人の札からも、同じ取引で外す（読みは書く前に） */
+    const card = route === "live" && job.card && out.write &&
+      heldOut4(raw, out.s, job) ? await cardPut4(db, tx, job.card, out.s, job) :
+      null;
     /* 共同クエストの数え（V-F01-2）: 書く前に、数え札を同じ取引で読み直す */
     const shard = out.ok && out.tally ?
       await shardPut4(db, tx, route, job, out.tally) : null;
@@ -739,6 +780,7 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
         p.data);
     }
     if (shard) tx.set(shard.ref, shard.data);
+    if (card) (tx as unknown as TxUpdate4).update(card.ref, card.patch);
     return {
       route,
       ok: out.ok,

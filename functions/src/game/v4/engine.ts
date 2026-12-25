@@ -39,7 +39,7 @@ import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
 import {soonest4, staminaMax} from "./cooldown";
-import {settleRares4} from "./book";
+import {dropHeld4, settleRares4} from "./book";
 import {repair4, settlePlays4} from "./repair4";
 import {questGains4, tallyOf4, type Tally4} from "./coop";
 import {askOf4, asks4, dailyHit, ensureDaily, swapDaily4}
@@ -634,6 +634,7 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   pinStamina(s, lv0, c.now);
   ensureDaily(s, c.world, c.uid, c.now);
   for (const part of reg.parts) part.settle?.(s, c.now, c.world);
+  dropHeld4(s);
   return s;
 }
 
@@ -791,6 +792,8 @@ export function act4(
   const guard = def.trialOnly ? null :
     staminaGuard(def.stamina, s, work, c.now);
   if (guard) return headOnly(false, {why: guard});
+  /* 買っただけの品が手元から無くなったら、着せ替えから外す（減る操作の全部を、ここの1か所で。V-A02-3） */
+  dropHeld4(work);
   const p = credit(work, r.did ?? [], c, r.sealed ?? []);
   for (const h of Object.keys(work.hobbies ?? {}) as Hobby4[]) {
     if (!before.has(h) && !p.unlocked.includes(h)) p.unlocked.push(h);

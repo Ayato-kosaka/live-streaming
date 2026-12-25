@@ -28,7 +28,7 @@
  * - HB-veil    まだのレベルの料理・撮っていない名所は、名前も絵も返さない（図鑑の影絵と同じ。V-E03-4・V-C06-2）。
  *              いまのレベルの料理は名前と絵と在りか（買った料理は「受け取る前」）を返す
  * - CQ-row     島の発展の行が、趣味の画面の島クエストの札の結び付け（VU-23）・最大の数・帯の整数の分数を返す
- * - BK-n       図鑑の料理に作った皿数・珍品に持ち帰った数が付き、まだのもの（影絵）には付かない
+ * - BK-n       図鑑の料理に作った皿数が付き、まだのもの（影絵）と、珍品には付かない（珍品の数は手元の数で、売ると減る）
  *
  * ## 対照（守りを1本外すと、狙った足だけが赤くなる）
  *
@@ -475,7 +475,7 @@ const checks = [
       const d = items.find((x) => x.key === `d:${dish}`);
       if (d?.n !== 7) return `作った料理の皿数 ${d?.n}（7 のはず）`;
       const r = items.find((x) => x.key === `r:${city.rares[0]}`);
-      if (r?.n !== 2) return `珍品の数 ${r?.n}（2 のはず）`;
+      if (!r || r.n !== undefined) return `珍品に数 ${r?.n} が付いた（手元の数は図鑑に出さない。売ると減る）`;
       if (items.some((x) => x.key === null && x.n !== undefined)) return "影絵に数が付いた";
       if (items.find((x) => x.key === `d:${old}`).n !== undefined) return "皿数の記録が無い料理に数が付いた";
       const t = items.find((x) => x.key === `t:${city.id}`);

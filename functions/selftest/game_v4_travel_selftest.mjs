@@ -602,7 +602,7 @@ add("LB-1 旅歩きのレベルの上乗せは K-22 の levelBonus のとおり�
 
 /* ---------------- 珍品（V-E04） ---------------- */
 
-add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは受け取りで「その都市のまだ持っていないもの」から選ぶ。全部持っていれば出ない（V-E04-1）", (env) => {
+add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは受け取りで選ぶ。図鑑に無いものが先（市場で買って手元に在るだけのものを含む。見つけて図鑑に載る）、全部載っていれば手元に無いもの（売ったもの）。図鑑に載っていて手元に在るものは重ねて出ず、全部そうなら出ない（V-E04-1・決定の記録 0141）", (env) => {
   const K = env.K;
   const tr = env.tr;
   const s0 = quiet(env, ctx(), capLv(K));
@@ -619,9 +619,10 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
     const tol = 4 * Math.sqrt((p * (1 - p)) / N) + 1e-9;
     need(Math.abs(hits / N - p) <= tol, `${ride}: 当たりの割合 ${(hits / N).toFixed(4)} が K-24 の ${p} と違う`);
   }
-  /* その都市の珍品を全部持っている都市では当たらない（どの都市にも珍品が在る。V-C02-3） */
+  /* その都市の珍品が全部、図鑑に載っていて手元にも在る都市では当たらない（どの都市にも珍品が在る。V-C02-3） */
   for (const c of tr.CITIES4) {
-    const owned = {...s0, rares: Object.fromEntries(c.rares.map((r) => [r, 1]))};
+    const owned = {...s0, rares: Object.fromEntries(c.rares.map((r) => [r, 1])),
+      dex: {...s0.dex, ...Object.fromEntries(c.rares.map((r) => [`r:${r}`, T0]))}};
     for (let i = 0; i < 200; i++) {
       const w = copy(owned);
       tr.dispatchTrip(w, c.id, "flix", 1, i, T0);
@@ -654,11 +655,47 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
       need(got.ok && got.got.trip.rare === (left[0] ?? null) && got.s.rares[had] === 1,
         `${c.id}: ${had} を持っている人の次の当たりが、まだの品でない`);
     }
+    /* 売った人（図鑑に在って手元に無い）: 図鑑に無いものが先。図鑑がそろったら、売った品がまた出る。手元に在る品は二重にならない */
+    if (!c.rares.length) continue; // 珍品の無い都市は CT-1・CT-2 が見る
+    const dexOf = (ids) => Object.fromEntries(ids.map((r) => [`r:${r}`, T0 - 1000]));
+    const next = (rares, dex) => {
+      const g = act(env, {...quiet(env, ctx(), capLv(K)), rares, dex}, go(c.id, "walk"));
+      g.s.trips["trip-1"].hit = true;
+      const got = act(env, g.s, take("trip-1"), ctx({now: g.s.trips["trip-1"].endsAt}));
+      need(got.ok, `受け取れない（${got.why}）`);
+      need(Object.values(got.s.rares).every((n) => n === 1), `${c.id}: 手元に在る珍品が2つになった（${JSON.stringify(got.s.rares)}）`);
+      return got.got.trip;
+    };
+    const [a0] = c.rares;
+    const other = c.rares[1] ?? null;
+    const t1 = next({}, dexOf([a0]));
+    need(t1.rare === (other ?? a0) && t1.rareFirst === (other !== null), `${c.id}: 売った人の次の当たりが、図鑑に無いものからでない（${t1.rare}）`);
+    const t2 = next({}, dexOf(c.rares));
+    need(t2.rare === a0 && t2.rareFirst === false, `${c.id}: 図鑑がそろって全部売った人に、珍品が出ない・初めてと言う（${t2.rare}）`);
+    if (other) need(next({[a0]: 1}, dexOf(c.rares)).rare === other, `${c.id}: 手元に無いほうが出ない`);
+    /* 市場で買っただけの人（手元に在って、図鑑に無い）: 旅で同じ品が見つかり、図鑑に載る。手元は2つになる */
+    const b0 = {...quiet(env, ctx(), capLv(K)), rares: Object.fromEntries(c.rares.map((r) => [r, 1])),
+      dex: dexOf(c.rares.slice(1))};
+    b0.bagAt = {...b0.bagAt, ...Object.fromEntries(c.rares.map((r) => [`r:${r}`, T0 - 1000]))};
+    const bg = act(env, b0, go(c.id, "walk"));
+    need(bg.s.dex[`r:${a0}`] === undefined, `${c.id}: 買っただけの珍品が、旅に出ただけで図鑑に載った`);
+    bg.s.trips["trip-1"].hit = true;
+    const bt = act(env, bg.s, take("trip-1"), ctx({now: bg.s.trips["trip-1"].endsAt}));
+    need(bt.ok && bt.got.trip.rare === a0 && bt.got.trip.rareFirst === true && bt.s.rares[a0] === 2 && bt.s.dex[`r:${a0}`] !== undefined,
+      `${c.id}: 買っただけの珍品を、旅で見つけられない（${bt.got?.trip?.rare}）`);
+    /* 図鑑がそろっても、売って手元に無ければ当たりを引く */
+    let again = 0;
+    for (let i = 0; i < 200; i++) {
+      const w = {...copy(s0), rares: {}, dex: dexOf(c.rares)};
+      tr.dispatchTrip(w, c.id, "flix", 1, i, T0);
+      if (w.trips["trip-1"].hit) again++;
+    }
+    need(again > 0, `${c.id}: 売った人に、もう当たりが出ない`);
   }
   return true;
 });
 
-add("RA-2 珍品は持ち物（売り買いできる品）に入れず、珍品の欄と図鑑に入る。受け取りの知らせでは食材より先に置く（V-E04-2・V-E04-3）", (env) => {
+add("RA-2 珍品は食材の入れ物（`bag`）に混ぜず、手元の数の欄（`rares`）と図鑑に入る。受け取りの知らせでは食材より先に置く（V-E04-2・V-E04-3）", (env) => {
   const K = env.K;
   const s0 = quiet(env, ctx(), capLv(K));
   const a = act(env, s0, go("skopje", "bus"));
@@ -667,7 +704,7 @@ add("RA-2 珍品は持ち物（売り買いできる品）に入れず、珍品�
   const r = act(env, a.s, take("trip-1"), ctx({now: end}));
   const rare = env.tr.findCity("skopje").rares[0];
   need(r.ok && r.got.trip.rare === rare, `珍品を持ち帰らない（${r.why}）`);
-  need(r.s.rares[rare] === 1 && r.s.dex[`r:${rare}`] === end, "珍品の欄か図鑑に入らない");
+  need(r.s.rares[rare] === 1 && r.s.dex[`r:${rare}`] === end && r.s.bagAt[`r:${rare}`] === end, "珍品の欄・図鑑・手に入れた時刻に入らない");
   const keys = Object.keys(r.s.bag);
   need(!keys.some((k) => k.includes(rare)) && keys.every((k) => k.startsWith("m:")),
     `珍品か食材でないものが持ち物に入った: ${keys.join(",")}`);
@@ -1166,12 +1203,21 @@ const breaks = {
       "< 0.5 * (0, buff_1.rareMult)(boarded);"),
     red: ["RA-1"]},
   "ra-dup": {why: "受け取りで、持っている珍品をもう1つ持ち帰る",
-    patches: B("game/v4/travel", "rare = (_c = raresLeft(city, s.rares)[0]) !== null && _c !== void 0 ? _c : null;",
-      "rare = (_c = city.rares[0]) !== null && _c !== void 0 ? _c : null;"),
+    patches: B("game/v4/travel", "rare = (_b = raresLeft(city, s)[0]) !== null && _b !== void 0 ? _b : null;",
+      "rare = (_b = city.rares[0]) !== null && _b !== void 0 ? _b : null;"),
+    red: ["RA-1"]},
+  "ra-sold": {why: "一度見つけた珍品は、売って手元に無くても、もう出さない（前の形）",
+    patches: B("game/v4/travel", "return [...c.rares.filter((r) => !known(r)),\n        ...c.rares.filter((r) => known(r) && !have(r))];", "return c.rares.filter((r) => !known(r));"),
+    red: ["RA-1"]},
+  "ra-bought": {why: "市場で買って手元に在る珍品は、旅で出さない（図鑑に載せる道が無くなる）",
+    patches: B("game/v4/travel", "c.rares.filter((r) => !known(r))", "c.rares.filter((r) => !known(r) && !have(r))"),
+    red: ["RA-1"]},
+  "ra-order": {why: "図鑑に無いものを先にせず、都市の表の順に出す",
+    patches: B("game/v4/travel", "return [...c.rares.filter((r) => !known(r)),\n        ...c.rares.filter((r) => known(r) && !have(r))];", "return c.rares.filter((r) => !known(r) || !have(r));"),
     red: ["RA-1"]},
   "ra-bag": {why: "珍品を持ち物にも入れる",
-    patches: B("game/v4/travel", "(0, book_1.firstDex)(s, `r:${rare}`, now);",
-      "(0, book_1.firstDex)(s, `r:${rare}`, now); (0, bag_1.addItem4)(s, island, `m:${rare}`, 1, now);"),
+    patches: B("game/v4/travel", "(0, bag_1.addItem4)(s, island, `r:${rare}`, 1, now);",
+      "(0, bag_1.addItem4)(s, island, `r:${rare}`, 1, now);\n    (0, bag_1.addItem4)(s, island, `m:${rare}`, 1, now);"),
     red: ["RA-2"]},
   "xp-dex": {why: "初めての都市の上乗せ（K-55）を付けない",
     patches: B("game/v4/travel", "(firstCity ? (0, mastery_1.dexBonus)() : 0)", "0"),
@@ -1208,8 +1254,7 @@ const breaks = {
         "if (!require(\"../stamina\").payStamina(s, \"shake\", c.now)) return { ok: false, why: \"stamina\" }; const r = (0, travel_1.dispatchTrip)("]]},
     red: ["ST-1"]},
   "mig-rare": {why: "前の冒険の珍品を受け取りで捨てる",
-    patches: B("game/v4/travel", "if (t.old) {\n        rare = typeof t.rare === \"string\" &&",
-      "if (t.old) {\n        rare = null && typeof t.rare === \"string\" &&"),
+    patches: B("game/v4/travel", "const r = typeof t.rare === \"string\" ? t.rare : null;", "const r = null;"),
     red: ["MIG-1"]},
   "tr-first": {why: "はじめての旅も K-21 の時間で帰る（第3話のあと、待つだけになる）",
     patches: B("game/v4/travel", "return firstTrip4(s) ?", "return false ?"),

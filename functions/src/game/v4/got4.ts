@@ -64,9 +64,7 @@ export type Got4 = {
   photo?: Shot4;
   /** 市場。`n` は動いた個数、`want` は買うときに頼んだ個数（売り台に足りないと `n` が少ない） */
   market?: {did: "list" | "cancel" | "buy" | "claim"; n: number;
-    key?: string; coins?: number; want?: number; price?: number; id?: string;
-    /** 買って、図鑑に初めて載った（珍品だけ。V-E04-2） */
-    book?: boolean};
+    key?: string; coins?: number; want?: number; price?: number; id?: string};
   /* ペットの家・着せ替え */
   adopted?: Adopted4;
   cared?: Cared4;

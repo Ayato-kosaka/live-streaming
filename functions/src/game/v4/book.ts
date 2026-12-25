@@ -3,18 +3,20 @@
  * V-E03-6。段10。#1771）。
  *
  * - 図鑑（書類の `dex`）と最高品質（`best`）を書くのは、ここの `firstDex` の**1本だけ**。遊びの部品は
- *   「自分の手で手に入れた」ところ（作った・食べた・撮った・旅で見つけた・迎えた）と、市場で買ったところで呼ぶ
- *   （V-E03-2）。市場で買って載る種類は `BOUGHT_BOOK4` だけ（いまは珍品。決定の記録 0141）。
- *   売店で買う・品を受け取るところは呼ばない
+ *   「自分の手で手に入れた」ところ（作った・食べた・撮った・旅で見つけた・迎えた）でだけ呼ぶ（V-E03-2）。
+ *   市場で買う・売店で買う・品を受け取るところは呼ばない（種類を問わない。決定の記録 0141）
+ * - 手に持てるか（着せ替えに付けられるか）も、ここの `mayHold4` の**1本だけ**で決める: 図鑑に自分で載せた品か、
+ *   いま手元に1つ以上在る品（買った品を含む。V-A02-2）。手元から無くなった品は `dropHeld4` が外す（V-A02-3）
  * - 一度載ったら、載った時刻を動かさない。最高品質は大きいほうだけを書き、下がらない（V-E03-3）。
  *   品を売る・食べる・編集に入れる・ご飯にあげても、ここで書いたものは減らない（持ち物 `bag` と別の欄）
  * - 図鑑の報酬は、初めて載ったときの趣味の経験値の上乗せ（K-55）と、着せ替えに使えることだけ（V-E03-6）。
  *   **コイン・称号・島民経験値はここから出さない**。上乗せは、遊びの部品が経験値の式で `first` を見て足す
  * - そろえる前の書き込み（段4〜7）と、そろえた形は、移行の文書 表2-15
  *
- * 書類の形（`shape.ts`）だけを読む。ほかの遊びの部品を読まない（遊びの部品から読まれるため）。
+ * 書類の形（`shape.ts`）と持ち物の数（`bag.ts`）だけを読む。ほかの遊びの部品を読まない（遊びの部品から読まれるため）。
  */
 
+import {bagEntries4} from "./bag";
 import {type DexKey4, type Life4} from "./shape";
 
 /** 図鑑の部（V-E03-1） */
@@ -56,21 +58,64 @@ export function bookKind4(key: string): BookKind4 | null {
   return BOOK_KINDS4.find((k) => k.head === head) ?? null;
 }
 
-/**
- * **市場で買っても図鑑に載る種類**（鍵の頭。V-E03-2・V-E04-2。決定の記録 0141）。載れば着せ替えにも使え、
- * 売ったあとも残る。種類を足すときは、ここに頭を1つ足すだけでよい（料理の `d` は #2057 で確かめている）
- */
-export const BOUGHT_BOOK4: readonly string[] = ["r"];
+/* ======================================================= 手に持てるか */
 
 /**
- * 市場で買った品の鍵（表1-4）を、載せる図鑑の鍵（表1-5）にする。買っても載らない種類なら null。
- * 星は図鑑の鍵に入らない（`d:<料理>:<星>` → `d:<料理>`）。
- * @param {string} key 品の鍵
- * @return {DexKey4 | null} 図鑑の鍵
+ * 手元の品の鍵の頭（表1-4）→ 手に持つときの鍵の頭（図鑑の鍵と同じ。表1-5）。食材とアプリの品は、手に持つ絵が
+ * 無いので入れない（V-A02-2）
  */
-export function boughtKey4(key: string): DexKey4 | null {
+const HAND_HEADS4: ReadonlyMap<string, string> =
+  new Map([["d", "d"], ["v", "o"], ["f", "l"], ["r", "r"]]);
+
+/**
+ * 手元の品の鍵を、手に持つときの鍵（図鑑の鍵と同じ形）にする。星は入らない（`d:<料理>:<星>` → `d:<料理>`、
+ * 動画素材 `v:` → 外食 `o:`、写真素材 `f:` → 名所 `l:`）。手に持つ種類でなければ null。
+ * @param {string} key 品の鍵
+ * @return {DexKey4 | null} 手に持つときの鍵
+ */
+export function handKey4(key: string): DexKey4 | null {
   const [head, id] = key.split(":");
-  return id && BOUGHT_BOOK4.includes(head) ? `${head}:${id}` as DexKey4 : null;
+  const to = HAND_HEADS4.get(head);
+  return to && id ? `${to}:${id}` as DexKey4 : null;
+}
+
+/**
+ * いま手元に在る数（星のちがう同じ品は合わせて数える。市場に出しているあいだの品は手元に無い）。
+ * @param {Life4} s 書類
+ * @param {string} dexKey 手に持つときの鍵
+ * @return {number} 数
+ */
+export function inHand4(s: Life4, dexKey: string): number {
+  let n = 0;
+  for (const [key, have] of bagEntries4(s, s.island)) {
+    if (handKey4(key) === dexKey) n += have;
+  }
+  return n;
+}
+
+/**
+ * **手に持てる品か**（V-A02-2・決定の記録 0141）: 図鑑に自分で載せた品か、いま手元に1つ以上在る品。自分の姿・
+ * 持ち物・着せ替えの操作・アラートと住人の札・物語の手順は、どれもここを通す（手に持つ絵が在るかは
+ * `bookview.ts` の `canWear4` が合わせて見る）。
+ * @param {Life4} s 書類
+ * @param {string} dexKey 手に持つときの鍵
+ * @return {boolean} 手に持てるか
+ */
+export function mayHold4(s: Life4, dexKey: string): boolean {
+  return s.dex?.[dexKey] !== undefined || inHand4(s, dexKey) > 0;
+}
+
+/**
+ * **手元から無くなった品を、着せ替えから外す**（V-A02-3）。品が減る操作ごとに書き足さず、取引の頭と、通った操作の
+ * 終わりで1度ずつ見る（`engine.ts`）。図鑑に自分で載せた品は、手元に無くても外れない。
+ * @param {Life4} s 書類（書き換える）
+ * @return {boolean} 外したか
+ */
+export function dropHeld4(s: Life4): boolean {
+  const item = s.wear?.item;
+  if (typeof item !== "string" || mayHold4(s, item)) return false;
+  s.wear = {...s.wear, item: null};
+  return true;
 }
 
 /**
@@ -86,7 +131,6 @@ export const BOOK_OPS4: Readonly<Record<string, readonly string[]>> = {
   "trip.take": ["t", "m", "r"],
   "story.step": ["p"],
   "pet.care": ["k"],
-  "market.buy": BOUGHT_BOOK4,
 };
 
 /**
@@ -119,7 +163,8 @@ export function firstDex(
  *
  * - 前の版の部品が持ち物 `bag` に入れた珍品（版を戻したあいだに、出品を取り下げた・受け取ったとき）を、手元の数
  *   `rares` へ移す。移した鍵は `bag` から消すので、二度は足さない
- * - 手元に在るのに図鑑に無い珍品を、図鑑に載せる（V-E04-2: 手元に来た珍品は図鑑に載る）
+ * - 売り買いが始まる前に旅で見つけたのに、図鑑に無い珍品を、図鑑に載せる。始まる前の珍品は、手に入れた時刻
+ *   （`bagAt` の `r:`）を持たない。時刻を持つ品は、市場で買っただけかもしれないので載せない（V-E03-2）
  * @param {Life4} s 書類（書き換える）
  * @return {number} 直した数
  */
@@ -137,8 +182,9 @@ export function settleRares4(s: Life4): number {
     n++;
   }
   for (const [id, have] of Object.entries(s.rares ?? {})) {
-    if (!(Number(have) > 0) || s.dex?.[`r:${id}`] !== undefined) continue;
-    firstDex(s, `r:${id}`, Number(s.bagAt?.[`r:${id}`]) || Number(s.made) || 0);
+    if (!(Number(have) > 0) || s.dex?.[`r:${id}`] !== undefined ||
+      s.bagAt?.[`r:${id}`] !== undefined) continue;
+    firstDex(s, `r:${id}`, Number(s.made) || 0);
     n++;
   }
   return n;

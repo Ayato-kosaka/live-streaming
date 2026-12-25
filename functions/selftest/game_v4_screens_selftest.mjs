@@ -21,7 +21,7 @@
  * - BG-all     持ち物の全種類（食材・料理・動画素材・写真素材・アプリの品・珍品）が1つの並びに入る。0 個と読めない鍵は入らない
  * - BG-order   並びは手に入れた新しい順（`bagAt`。珍品は図鑑に載った時刻）
  * - BG-star    星の違う同じ料理は別のマス
- * - BG-hold    「手に持つ」の鍵は、図鑑に載っていて手に持てる品だけに付く
+ * - BG-hold    「手に持つ」の鍵は、手に持つ絵のある品に付く（図鑑に載っていない買った品も。食材には付かない）
  * - BG-view    読み出しの答え（`view4`）が `levels` と `bag.items` を返す
  *
  * ## 対照（守りを1本外すと、狙った足だけが赤くなる）
@@ -32,7 +32,7 @@
  * - shift   市場を1つ先の段（レベル3）へずらす → LT-story
  * - order   古い順に並べる → BG-order
  * - zero    0 個の鍵も並べる → BG-all
- * - hold    図鑑に載っていなくても「手に持つ」を付ける → BG-hold
+ * - hold    図鑑に載っている品にだけ「手に持つ」を付ける（前の形） → BG-hold
  */
 
 import {readFileSync} from "node:fs";
@@ -294,7 +294,8 @@ const checks = [
       const d = items.find((x) => x.key === `d:${dish}:1`);
       if (d.hold !== `d:${dish}`) return "図鑑に載った料理に「手に持つ」が無い";
       const f = items.find((x) => x.key === `f:${lm}:1`);
-      if (f.hold !== undefined) return "図鑑に載っていない名所の写真に「手に持つ」が付いた";
+      if (doc.dex[`l:${lm}`] !== undefined) return "見本が違う（名所が図鑑に載っている）";
+      if (f.hold !== `l:${lm}`) return "買った名所の写真（図鑑に無い）に「手に持つ」が無い";
       const t = items.find((x) => x.key === "m:tomato");
       if (t.hold !== undefined) return "食材に「手に持つ」が付いた";
       return true;
@@ -345,8 +346,8 @@ const breaks = {
     red: ["BG-all"],
   },
   hold: {
-    why: "図鑑に載っていなくても「手に持つ」を付ける",
-    patches: {[BAGVIEW]: [["return (0, bookview_1.canWear4)(s, dex) ? { hold: dex } : {};", "return (0, bookview_1.holdArt4)(dex) ? { hold: dex } : {};"]]},
+    why: "図鑑に載っている品にだけ「手に持つ」を付ける（前の形）",
+    patches: {[BAGVIEW]: [["return (0, bookview_1.canWear4)(s, dex) ? { hold: dex } : {};", "return s.dex[dex] !== undefined && (0, bookview_1.canWear4)(s, dex) ? { hold: dex } : {};"]]},
     red: ["BG-hold"],
   },
 };

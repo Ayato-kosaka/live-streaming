@@ -56,7 +56,7 @@
 import {addItem4, itemCount4} from "./bag";
 import {GATHER_FOODS} from "./gather";
 import {saleFoods4} from "./shop";
-import {bookKind4, firstDex, type BookPart4} from "./book";
+import {bookKind4, firstDex, mayHold4, type BookPart4} from "./book";
 import {giveRecipe, recipe4} from "./cook";
 import {
   ITEM_FIXED_STEPS4,
@@ -336,13 +336,13 @@ const DISH_PARTS: readonly BookPart4[] = ["cook", "dine"];
 
 /**
  * **`wear:<枠>` が見る着せ替えの枠**（書類の `wear` を読むだけ。書かない）。
- * - `dish`: 品の枠に、図鑑に載せた料理（外食の料理を含む）が付いている
+ * - `dish`: 品の枠に、手に持てる料理（外食の料理を含む。`book.ts` の `mayHold4`）が付いている
  * - `pet`: ペットの枠に、迎えた子が付いている
  */
 export const WEAR_SLOTS: Readonly<Record<string, (s: Life4) => boolean>> = {
   dish: (s) => {
     const k = s.wear?.item;
-    if (typeof k !== "string" || s.dex?.[k] === undefined) return false;
+    if (typeof k !== "string" || !mayHold4(s, k)) return false;
     const part = bookKind4(k)?.part;
     return part !== undefined && DISH_PARTS.includes(part);
   },
