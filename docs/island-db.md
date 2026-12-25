@@ -1814,7 +1814,7 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `pets` | 迎えたペットの id の並び（`PETS`。迎えた順）。足すのは `pet.buy` だけで、消す口は無い（G-99） |
 | `petState` | map（迎えたペット → `{full, sick}`。満腹度 0〜100 と病気。歩いた距離で減り、0 で病気。G-125〜G-127） |
 | `walkAt` | number（歩いた距離 `pet.walk` を前に受けた時刻。1回に受ける距離の上限を決める） |
-| `rares` | 冒険で持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a） |
+| `rares` | 冒険で持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a）。**Ver.4 では手元の数**で、売る・出すと減り、買う・受け取ると増える。見つけた記録は `dex` の `r:<珍品>`（`docs/island-game-v4-migration.md` 表1-4・決定の記録 0141） |
 | `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
 | `deck` | `{seed, drawn, count}`（冒険の山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
