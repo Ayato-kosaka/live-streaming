@@ -406,7 +406,7 @@ def brand_section(cfg: dict, unread: list[str], serp, images, pause: float = BRA
         if top < len(tries):
             act.append(f"「{q}」で {len(tries)}回中 {len(tries) - top}回、公式サイトが1位に出ていない")
         if old:
-            act.append(f"「{q}」で旧ドメイン（{b['old']}）が出ている。`gsc_request.py` で旧い表紙の再クロールを頼む")
+            act.append(f"「{q}」で旧ドメイン（{b['old']}）が出ている。`/sitemap-old.xml` が旧ドメインで 200 か・旧い表紙の最後のクロール日を見る（`docs/seo.md` 4章）")
         time.sleep(pause)
     q = b["queries"][0]
     pics = images(q)

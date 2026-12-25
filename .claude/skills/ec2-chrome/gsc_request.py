@@ -54,6 +54,8 @@ BTN = ["REQUEST INDEXING", "Request indexing", "インデックス登録をリ�
 DONE = ["Indexing requested", "インデックス登録をリクエスト済み", "priority crawl queue", "優先クロール キュー", "優先クロールキュー"]
 # 画面の実物は「Quota Exceeded」（2026-12-23）。大文字小文字が違うだけで「4分で読めなかった」になったので、小文字で比べる
 QUOTA = ["quota exceeded", "daily quota", "割り当て", "上限に達し"]
+# Google の側の一時の失敗。窓が出たまま変わらないので、4分待たずに次へ行く（2026-12-25。上限ではないので、残りは押してよい）
+OOPS = ["something went wrong", "had a problem submitting", "問題が発生しました"]
 STATES = ["URL is on Google", "URL is not on Google", "URL is unknown to Google",
           "URL は Google に登録されています", "URL が Google に登録されていません", "URL は Google に認識されていません"]
 SIGNIN = ["Sign in", "ログイン"]
@@ -152,13 +154,16 @@ def main(urls: list[str]) -> int:
             if any(x in b.lower() for x in QUOTA):
                 res = "上限（今日はもう押せない）"
                 break
+            if any(x in b.lower() for x in OOPS):
+                res = "Google の側で失敗（あとで押し直す）"
+                break
             time.sleep(2)
         print(f"{u}\t前: {st}\t後: {res or '4分で読めなかった'}", flush=True)
         t.shot(f"/home/ubuntu/shots/gsc-{n}.jpg")
         if res and res.startswith("上限"):
             full.add(prop)
             code = 1
-        if not res:
+        if not res or res.startswith("Google の側"):
             code = 1
         # 窓を閉じて次へ（閉じなくても次の go で消えるが、押しどころを残さない）
         t.key("Escape")
