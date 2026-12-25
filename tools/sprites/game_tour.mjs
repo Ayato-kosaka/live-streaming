@@ -939,7 +939,7 @@ const NPC = { bird: "案内鳥", nextlevel: "ネクストレベルニキ", takas
  * | `presses` | 6つの画面の広さで、塔・屋台の裏・台所・広場に立ち、見えているボタンが何かに覆われていないか（`game_covered.mjs`）。続けて3つの広さで、匂い・店・コンロ・塔の扉の絵のまん中を本当に押し、歩く・席に着く・選び口が開く・登るまで見る |
  * | `pickOne` | いちばん近い点に立って1回拾う（品と、進んだ名所の知らせ） |
  * | `sites` | 口が建設中と返す名所の区画を1つずつ撮る |
- * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の相手へ「自動で歩く」で戻って話せるか |
+ * | `reroute <場所> [beside]` | 話す手順の途中で（`beside` は先に相手のそばまで歩いて）、行き方の一覧からその場所へ歩き、着いたあとに帯の「物語にもどる」と「自動で歩く」で相手へ戻って話せるか |
  * | `veilWalk` | 布をかぶった名所へ「自動で歩く」で着き、「布を外す」を押す（着いた所の1枚も撮る） |
  * | `press <字>` | 決めるボタンの字がその字を含めば押す |
  * | `waitAct <字>` | 決めるボタンにその字が出るまで待つ（住人が通りかかるのを待つ） |
@@ -2692,13 +2692,21 @@ async function reroute(t, place, beside = false) {
   await tap(page, SEL.auto);
   await settle(page, 60_000);
   await sleep(2500);
-  const s = await look(page);
+  let s = await look(page);
   /* 行き方で選んだ所に着いたか（前は、相手から離れた所で帯の道に上書きされ、途中で止まっても、出た「自動で歩く」を見て通していた。#408） */
   const goal = t.G.district.placeOf(place)?.at ?? null;
   const short = goal && s.where ? Math.round(Math.hypot(s.where.x - goal[0], (s.where.y - goal[1]) * 1.4)) : null;
   if (short !== null && short > 160) throw new Missing(`行き方で「${place}」を選んで歩いても着かない（${short} 手前で止まった。帯「${s.band}」・自動で歩く ${s.auto ? "有り" : "無し"}）`);
   const n = { place, step, short, apart: apartOf(t, step, s.where), where: s.where, auto: s.auto, act: s.act };
   t.notes.reroute = n;
+  /* 行き方の用事は、着いてもその画面を使うか離れるまで残る（VU-43-2）。帯の「物語にもどる」を押すと、相手への道が戻る */
+  const back = s.auto ? null : await page.$(".st4-band-more");
+  if (back && /物語にもどる/.test((await back.innerText()) ?? "")) {
+    await tap(page, ".st4-band");
+    await page.waitForSelector(SEL.auto, { state: "visible", timeout: 8000 }).catch(() => {});
+    s = await look(page);
+    n.back = true;
+  }
   if (!s.auto) throw new Missing(`行き方で「${place}」に着いたあと、帯「${s.band}」の相手への「自動で歩く」が出ない（相手まで ${n.apart}・決めるボタン「${s.act ?? "無し"}」）`);
   for (let i = 0; i < 4; i++) {
     await tap(page, SEL.auto);
