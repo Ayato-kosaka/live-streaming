@@ -240,6 +240,8 @@ MJS_ROOTS = (
     #   quiz/quiz_stock_selftest.py — 美食家のクイズの在庫。本物の在庫と焼いた TS を、足6本と対照（BREAK=）で数秒
     #   legacy_residue_selftest.mjs — 旧版の残り（VU-62）と Bench の import（VU-12）が基準より増えない歯止め。対照つきで数十秒
     REPO / "tools" / "game",
+    # 見本の関所（決定の記録 0140）。ショートとアラートの道具の両方が呼ぶので、どちらの置き場にも入れない
+    REPO / "tools" / "sample_gate",
 )
 
 # 1本にかける上限。止まった見張りは「落ちた」であって「待つもの」ではない

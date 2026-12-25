@@ -141,11 +141,6 @@ EXCUSES: dict[str, str] = {
         "`tools/shorts/script/critic_gate.py` に掛ける道具。批評役を起こすのに "
         "Claude の認証とトークンが要るので、PR ごとには回さない。合否を数える側"
         "（`critic_gate.py`）は `critic_gate_selftest.py` が毎 PR で見る（2026-10-21・#1011）",
-    "tools/shorts/cost/tally.py":
-        "Claude Code の記録（`~/.claude/projects/*.jsonl` と担当ごとの出力）から、"
-        "担当ごとのトークンと時間を数える道具。記録はセッションの箱の中にしか無く、"
-        "CI には無いので回せない。数えかたは `tally_selftest.py` が作った記録で見る"
-        "（2026-10-21・#1011）",
 
     "tools/sprites/alert-pipoface.mjs":
         "11月の城の貯金箱のピポの顔の幅を、PRISM の縮み方を入れて画面上の幅から数え、前の版の書き出しと並べる。"
