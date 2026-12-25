@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 引っ越す前の家の URL。Google に旧い表紙を読み直させ、301 に気づいてもらうため（#1262）。
+     載せるのは Google が登録していた1枚だけ（docs/seo-2026-11/F_gsc.md 2章）。
+     旧ドメインが検索から消えたら、このファイルと site/app/robots.ts の1行を一緒に消す -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://live-streaming-d3cac.web.app/</loc>
+<lastmod>2026-11-17</lastmod>
+</url>
+</urlset>

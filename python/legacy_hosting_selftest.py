@@ -59,6 +59,7 @@ LEGACY_NAMED = {
     "site/lib/handoff.ts": "手元の記録を取りに行く先",
     "site/lib/flow.ts": "古いドメインと1往復して戻った人を、新しく着いたことにしない（ADR 0125）",
     "public/handoff.html": "受け渡しの面の説明",
+    "public/sitemap-old.xml": "旧い表紙を Google に読み直させる sitemap（中身が旧い URL そのもの。#1262）",
     "tools/sprites/handoff.mjs": "引き継ぎの試し（本番のホスト名のまま）",
     ".github/workflows/legacy_preview.yml": "プレビューの説明",
     ".github/workflows/firebase-hosting-deploy-prod.yml": "段 B のあと古いドメインを数える",
