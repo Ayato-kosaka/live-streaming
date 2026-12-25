@@ -1,7 +1,7 @@
 # 0023 島の投げ銭は、知らせ・画面の確かめ・1時間ごとの照合の3つから同じ1本で書き、照合の見つけたものは issue に映す
 
 - 日付: 2026-11-28
-- 状態: 採用（あやとを呼ぶところは置き換え → 0138）
+- 状態: 採用（あやとを呼ぶところは置き換え → 0142）
 - 決めた人: あやと（求め: 払ったのに記録されないを起こさない）／運営（設計: 書く道・照合・確かめの口・後から確定する支払い）
 - 仕様の条: `docs/island-api.md` 13章（「届いたかを確かめる」「Stripe と照合する」）・12章の表、`docs/island-db.md` の `islandSiteTips.via` と `islandFundHealth/tipReconcile`、`docs/island-money.md` 2章、`docs/island-tickets.md`「全部には入れない」
 

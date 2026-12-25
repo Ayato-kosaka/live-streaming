@@ -934,7 +934,7 @@ def case13_real():
 
 
 def case14_wait_and_ping():
-    """**出てしまった赤でも、オーナーを呼ばない・待たない**（決定の記録 0138）。"""
+    """**出てしまった赤でも、オーナーを呼ばない・待たない**（決定の記録 0142）。"""
     print("\n[14] 札はいつも運営の側で、鳴らさない")
     for name, r0, steps in (("出る前", BEFORE, STEPS_BEFORE), ("出たあと", AFTER, STEPS_AFTER)):
         gh = FakeGh()

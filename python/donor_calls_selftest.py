@@ -818,7 +818,7 @@ def case12_unlinked():
 
 
 def case13_mention():
-    """**1日1通へ、変わり目でだけ積むか。** 本文では鳴らさない（決定の記録 0138）。"""
+    """**1日1通へ、変わり目でだけ積むか。** 本文では鳴らさない（決定の記録 0142）。"""
     print("\n[13] お願いの積みかた")
     text = donor_calls.body(3, "2026-09-01", 0)
     ck("本文は鳴らない", not ticket_labels.mention_live(text), "鳴らない")

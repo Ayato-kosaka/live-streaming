@@ -35,7 +35,7 @@
 | 札を読めなかった | **開きも閉じもしない** |
 
 **どれもあやとは呼ばない。** 直すのは運営なので、待ちの札は `待ち-システム`
-（決定の記録 0138）。
+（決定の記録 0142）。
 
 ## 本文に書くもの / 書かないもの
 
@@ -318,7 +318,7 @@ def run(gh, a: dict, apply: bool = False) -> dict:
         return {"action": "dry", "planned": what,
                 "number": issue["number"] if issue else None}
     # **オーナーは呼ばない。** 直すのは運営で、札 `待ち-システム` がセッションの頭に出る
-    # （決定の記録 0138）
+    # （決定の記録 0142）
     return run_watch.apply_plan(gh, what, issue, TITLE, want, LABEL, log=logger)
 
 

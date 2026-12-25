@@ -4,7 +4,7 @@
     python3 python/owner_notice_selftest.py --no-drill   # 足だけ
     BREAK=label python3 python/owner_notice_selftest.py --no-drill  # 守りを1本外す
 
-守るもの（決定の記録 0138）: 用がないのに鳴らさない・止めたお願いが消えない・
+守るもの（決定の記録 0142）: 用がないのに鳴らさない・止めたお願いが消えない・
 1日1通を超えない・0件の日に出さない・**関所を通らない呼びかけがリポジトリに無い**。
 """
 

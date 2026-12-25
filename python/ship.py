@@ -869,7 +869,7 @@ def report_fail(gh: Gh, d: Decision, lines: list[str], merged: bool = False,
         gh.req("DELETE", gh.r(f"/issues/{d.n}/labels/{urllib.parse.quote(LABEL)}"))
     for i in closes or []:
         comment(gh, i, f"#{d.n} はマージしました（`{sha7}`）が、{lines[0]}（[run]({run_url()})）")
-    # **オーナーは呼ばない。** 直すのは運営で、札 `待ち-システム` で残る（決定の記録 0138）
+    # **オーナーは呼ばない。** 直すのは運営で、札 `待ち-システム` で残る（決定の記録 0142）
     print(body)
     step_summary([f"- #{d.n} ✕ " + body.replace("\n", " / ")])
 
