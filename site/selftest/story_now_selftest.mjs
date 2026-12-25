@@ -9,8 +9,8 @@
  *
  *  1. dish   台所の板の「作る料理」の最初の選び: 手順が名指す料理（第3話の「コンロで料理を作る」は教わったばかりの
  *            暗殺者のパスタ。台本の `dish` は第3話の章で受け取るレシピと同じ）を、ほかに新しいレシピがあっても選ぶ。名指しが
- *            無ければ、作れる料理のうち最後に教わったもの。作れる料理が無ければ最後に教わったもの。台所の画面がこれを最初の
- *            選びに使い、並びも教わった新しい順にしている（パンを3台焼かせていた）。材料が足りない料理の手順は、帯・印・台所が
+ *            無ければ、作れる料理のうち最後に教わったもの。作れる料理が無ければ最後に教わったもの。コンロの前の選び口（`world/cook/pick.ts`）は
+ *            名指し → 最後に作った料理 → 作れる料理の順に選んで開く（パンを3台焼かせていた）。材料が足りない料理の手順は、帯・印・選び口が
  *            足りない食材の採集ポイントを指し、売店でまとめ買いさせない（物語の手順で売店の品を買わせない。2026-12-16）
  *  2. store  売店の板: 「売店で、あまったものを売る」なら「売る」の札で料理を選んだ形、素材を売る手順なら素材を選んだ形、
  *            ほかは「買う」の札で何も選ばない。売店の画面がこれを最初の札と選びに使う（「買う」で開いて止まっていた）
@@ -30,8 +30,8 @@
  *  7. veil   撮る手順（第5話〈名所写真家〉の `media1`・美食家を選んだ人の第6話の `media2`）で、名所が建っているのに撮れる名所
  *            （口の `pool`）が0なら、帯・印・「いまやること」は展望台でなく、布をかぶった名所の立つ点（帯「名所の布を外しに行く」）
  *            を指し、布を外して物語の途中なら、その物語の次の手順を指す。**対照: 布を外して物語を終えた後（`pool` 1）は展望台**。
- *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。展望台の画面は、撮れる名所が0なら
- *            「のぞく」を押せなくし、布の所へ行く1行を出す（押すと `no-landmark` で断られていた。V-F01-1・G-155）
+ *            名所が1つも建っていない島（VS-14）・美食家の撮らない手順は展望台／店のまま。塔の眺めは、撮れる名所が0なら「撮る」を
+ *            出さず、布をかぶった名所に触れると降りて足あとを出す（V-F01-1・VU-105）
  *
  *  8. trip   第5話「2つ目の街へ旅に出る」（`k77:trip2city`）で、乗り場で選べる街が1つ（ほかの街はレシピ屋で買って物語を終えると
  *            行ける。V-C02-2・決定の記録 0092・表4-4 の注）なら、帯・印・「いまやること」・求める施設は乗り場でなくレシピ屋を指し、
@@ -44,7 +44,7 @@
  *
  *  10. wait  旅の荷物・料理のでき上がり・編集のでき上がりを待つ手順は、届く・できるまで「待つあいだ、島で拾う」に替わり、残りの時間を言う。
  *            帰れば・できれば元の手順に戻り、鍋の合図が残っているあいだ・空いたコンロがある料理の回数の手順は替えない。
- *            台所と乗り場は、待つほかにすることが無いあいだ、押せないボタンでなく「島に戻る」を出す（決定の記録 0115）
+ *            乗り場は、待つほかにすることが無いあいだ、押せないボタンでなく「島に戻る」を出す（決定の記録 0115）
  *
  * TS は本体をそのまま Node の型の取り除きで読む（`story_layer_selftest.mjs` と同じ手）。対照の写しは、読み込みの口が
  * URL の印（`?ctl=名前`）の付いた組だけ字を置き換えて読む。画面の部品は、字がそのまま在るかだけを見る。
@@ -66,13 +66,12 @@ const GAME = join(SITE, "components", "game");
 
 /** 字だけを見るもの（鍵 → 道） */
 const TEXT = {
-  "Kitchen4.tsx": join(GAME, "v4", "screens", "place", "Kitchen4.tsx"),
   "Store4.tsx": join(GAME, "v4", "screens", "place", "Store4.tsx"),
   "RecipeShop4.tsx": join(GAME, "v4", "screens", "place", "RecipeShop4.tsx"),
   "Bag4.tsx": join(GAME, "v4", "screens", "Bag4.tsx"),
   "Isle4.tsx": join(GAME, "v4", "Isle4.tsx"),
   "Layer4.tsx": join(GAME, "v4", "story", "Layer4.tsx"),
-  "Tower4.tsx": join(GAME, "v4", "screens", "place", "Tower4.tsx"),
+  "world/photo/play.ts": join(GAME, "v4", "world", "photo", "play.ts"),
   "GameWear.tsx": join(GAME, "..", "wardrobe", "GameWear.tsx"),
   "WearPanel.tsx": join(GAME, "..", "wardrobe", "WearPanel.tsx"),
 };
@@ -81,12 +80,13 @@ const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, rea
 const NOW = "v4/story/now.ts";
 const SCRIPT = "v4/story/script.ts";
 const AIM = "v4/story/aim.ts";
+const PICK = "v4/world/cook/pick.ts";
 /** 帯の手順の代わりに指すもの・「いまの1つ」（物語の層・島の画面・メニューが、この答えを読む） */
 const LEAD = "v4/story/lead.ts";
 const LEAD4 = "v4/story/lead4.ts";
 /** 行き方の行き先（採集の場所は、要る食材のポイント） */
 const GOAL4 = "v4/goal4.ts";
-const TS_SRC = { [NOW]: readFileSync(join(GAME, NOW), "utf8"), [SCRIPT]: readFileSync(join(GAME, SCRIPT), "utf8"), [AIM]: readFileSync(join(GAME, AIM), "utf8"), [LEAD]: readFileSync(join(GAME, LEAD), "utf8"), [LEAD4]: readFileSync(join(GAME, LEAD4), "utf8"), [GOAL4]: readFileSync(join(GAME, GOAL4), "utf8") };
+const TS_SRC = { [NOW]: readFileSync(join(GAME, NOW), "utf8"), [SCRIPT]: readFileSync(join(GAME, SCRIPT), "utf8"), [AIM]: readFileSync(join(GAME, AIM), "utf8"), [LEAD]: readFileSync(join(GAME, LEAD), "utf8"), [LEAD4]: readFileSync(join(GAME, LEAD4), "utf8"), [GOAL4]: readFileSync(join(GAME, GOAL4), "utf8"), [PICK]: readFileSync(join(GAME, PICK), "utf8") };
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -97,13 +97,15 @@ const CONTROLS = [
   ["wait-slots", "wait", NOW, "if (!v.travel?.slots || trips.length < v.travel.slots) return null;", "if (v) return null;"],
   ["wait-call", "wait", NOW, ": r.play.next ? null : seen", ": seen"],
   ["wait-free", "wait", NOW, 'if (st.step !== "k77:cook" && row.some((r) => !r.play)) return null;', ""],
-  ["wait-tell", "wait", "Isle4.tsx", "const text = dueLine4(news, !greeted.current);", "const text = null;"],
+  ["wait-tell", "wait", "Isle4.tsx", "const text = dueLine4(news, back);", "const text = null;"],
   /* 第3話の「コンロで料理を作る」から、作る料理の名指しを外す */
   ["dish-script", "dish", SCRIPT, 'act: { at: "コンロで、", do: "cook" }, dish: "assassins-pasta" }', 'act: { at: "コンロで、", do: "cook" } }'],
   /* 教わった順で並べない（表の順の作れる最初の1品＝パンになる） */
   ["dish-order", "dish", NOW, "(b.got ?? -1) - (a.got ?? -1)", "0"],
-  /* 台所の画面が、表の順の作れる最初の1品を選ぶ形に戻る */
-  ["dish-unwired", "dish", "Kitchen4.tsx", "useState<string>(() => firstDish(view.story ?? null, recipes, opt))", 'useState<string>(recipes.find((r) => r.can > 0)?.id ?? "")'],
+  /* コンロの前の選び口が、手順の名指す料理でなく、最後に作った料理を選ぶ・作れない料理を選んで開く・作れる料理を先に並べない */
+  ["dish-pick", "dish", PICK, "(named && items.find((x) => x.id === named)) ||", ""],
+  ["dish-last", "dish", PICK, "items.find((x) => x.id === last && x.can)", "items.find((x) => x.id === last)"],
+  ["dish-sort", "dish", PICK, "  items.sort((a, b) => Number(b.can) - Number(a.can));\n", ""],
   /* 売る手順でも「買う」の札で開く */
   ["store-sell", "store", NOW, 'if (st?.step === "k77:sellShop") return', 'if (st?.step === "k77:sellShop-") return'],
   /* 第4話「レシピを買う」でも、レシピ屋を何も選ばない形で開く */
@@ -146,10 +148,8 @@ const CONTROLS = [
   ["only-cook", "only", NOW, "  if (st && COOKING.test(st.step)) return true;\n", ""],
   /* 元気が足りないのに、揺するポイントへ案内する */
   ["dish-shake", "dish", NOW, '  return (gather?.points ?? []).filter((p) => p.kind !== "shake" || gather?.canShake !== false);', "  return [...(gather?.points ?? [])];"],
-  /* 火にかけた料理の材料が尽きても、選びを次に作れる料理へ移さない（コンロ1台しか使わない） */
-  ["dish-next", "dish", "Kitchen4.tsx", "    setSel(nextDish);\n", ""],
-  /* 台所の板が「また実るのを待とう」に戻る */
-  ["dish-line", "dish", "Kitchen4.tsx", "{leadLine(lead, (f) => foodName4(f, names))}", "{`${foodName4(lead.food, names)}が足りないよ。島でまた実るのを待とう`}"],
+  /* 材料が足りないとき、選び口の決めるボタンが、採りに行く所を指さない */
+  ["dish-lead", "dish", PICK, "const lead = short.length ? gatherLead", "const lead = false ? gatherLead"],
   /* 40回の手順で、採集だけでそろう料理を選ばない（鶏肉のシチューの材料を採集に探しに行かせる） */
   ["dish-free", "dish", NOW, "    if (!onlyGather(r.uses, opt.gatherable)) continue;\n", ""],
   /* 40回で、コンロの数だけ並べる分をそろえない（1皿ごとに遠くの食材を採りに行く） */
@@ -185,8 +185,12 @@ const CONTROLS = [
   ["veil-layer", "veil", LEAD, "  if (l.veil) return veilAim(l.veil, here, story.done);\n", ""],
   /* 島の画面の「いまやること」が、案内を通さない */
   ["veil-isle", "veil", "Isle4.tsx", "    if (go) routeTo(go.route);\n", '    if (go) routeTo("tower");\n'],
-  /* 展望台の「のぞく」が、撮れる名所が0でも押せる（押すと「まだ、遠くに何も見えません。」で断られる） */
-  ["veil-tower", "veil", "Tower4.tsx", "disabled={busy || blind || weather", "disabled={busy || !p.ready || weather"],
+  /* 塔の眺めで布をかぶった名所に触れても、降りるだけで足あとが出ない */
+  ["veil-tower", "veil", "world/photo/play.ts", "this.leave({ place: `plot:${id}` });", "this.leave();"],
+  /* 降りたあと、足あとは出すが、歩き出さない */
+  ["veil-walk", "veil", "world/photo/play.ts", "      if (at) void this.stage.goTo({ x: at[0], y: at[1] });\n", ""],
+  /* 撮れる名所が0のわけを、名所の名前で言わない */
+  ["veil-why", "veil", "world/photo/play.ts", "veil ? veilWhy4(this.p.veils) :", 'veil ? "まだ、霧の中です。" :'],
   /* 行ける街が2つ以上かを、持っているか（`open`）でなく並んでいる数で見る（影絵の街も数え、乗り場を指したまま） */
   ["trip-open", "trip", NOW, "if (travel.cities.filter((c) => c.open).length >= 2) return null;", "if (travel.cities.length >= 2) return null;"],
   /* 買った行き先の物語の途中でも、レシピ屋を指す（物語の続きのタカシおじさんへ導かない） */
@@ -274,7 +278,7 @@ async function build(ctl) {
   const key = tsCtl ? tsCtl[0] : "clean";
   if (built.has(key)) return built.get(key);
   const js = (f) => import(pathToFileURL(join(GAME, f)).href + (tsCtl ? `?ctl=${key}` : ""));
-  const m = { ...(await js("v4/story/aim.ts")), ...(await js(SCRIPT)), ...(await js(NOW)), ...(await js(LEAD4)), ...(await js(GOAL4)), ...(await js("v4/name4.ts")), ...(await js("v4/say4.ts")), D: await js("v4/district.ts") };
+  const m = { ...(await js("v4/story/aim.ts")), ...(await js(SCRIPT)), ...(await js(NOW)), ...(await js(LEAD4)), ...(await js(PICK)), ...(await js(GOAL4)), ...(await js("v4/name4.ts")), ...(await js("v4/say4.ts")), D: await js("v4/district.ts") };
   built.set(key, m);
   return m;
 }
@@ -337,9 +341,23 @@ function check(m, text) {
     ok("dish", m.firstDish(free, three) === "assassins-pasta", `名指しの無い手順で、最初の選びが ${m.firstDish(free, three)}（作れる中で最後に教わった暗殺者のパスタのはず）`);
     ok("dish", m.firstDish(null, three.map((r) => ({ ...r, can: 0 }))) === "chicken-cream-stew", "作れる料理が無いとき、最後に教わった料理を選んでいない");
     ok("dish", m.newestFirst(three)[0].id === "chicken-cream-stew", "台所の並びが、教わった新しい順になっていない");
-    const k = stripComments(text["Kitchen4.tsx"]);
-    ok("dish", k.includes("useState<string>(() => firstDish(view.story ?? null, recipes, opt))"), "台所の画面が、最初の選びに firstDish を使っていない");
-    ok("dish", /const recipes = newestFirst\(/.test(k), "台所の画面の並びが、教わった新しい順になっていない");
+    /* コンロの前の選び口（`world/cook/pick.ts`）: はじめに選んでおく料理・並び・足りない材料と、採りに行く所 */
+    {
+      const uses = { "assassins-pasta": { tomato: 2 }, "chicken-cream-stew": { milk: 1 }, "raisin-walnut-bread": { flour: 1 } };
+      const view = (story, bag = {}) => ({ story, bag: { items: Object.entries(bag).map(([f, n]) => ({ key: `m:${f}`, n })) }, gather: { have: {}, points: [{ kind: "pick", spot: 0, food: "tomato", verb: "pick" }] } });
+      const kit = (rows) => ({ stoves: 1, shelf: [], row: [], recipes: rows.map((x) => ({ ...x, uses: uses[x.id] })) });
+      const any = () => true;
+      const a = m.dishes4(view(c3cook), kit(fresh), "raisin-walnut-bread", any);
+      ok("dish", a.first === "assassins-pasta", `第3話の選び口が、はじめに選ぶのが ${a.first}（暗殺者のパスタのはず）`);
+      const b = m.dishes4(view(free), kit(three), "raisin-walnut-bread", any);
+      ok("dish", b.first === "raisin-walnut-bread", `最後に作った料理を選んで開かない（${b.first}）`);
+      ok("dish", b.items.map((x) => x.id).join() === "assassins-pasta,raisin-walnut-bread,chicken-cream-stew" && !b.items[2].can, `作れる料理が先・新しい順に並んでいない（${b.items.map((x) => x.id).join("・")}）`);
+      const d = m.dishes4(view(free), kit(three), "chicken-cream-stew", any);
+      ok("dish", d.first === "assassins-pasta", `最後に作った料理の材料が無いのに、それを選んで開く（${d.first}）`);
+      const e = m.dishes4(view(free, { tomato: 1 }), kit([{ id: "assassins-pasta", can: 0, got: 1 }]), null, any).items[0];
+      ok("dish", JSON.stringify(e.need) === JSON.stringify([{ food: "tomato", n: 2, have: 1 }]) && e.lead?.food === "tomato" && e.lead.verb === "拾う" && e.lead.spot === 0, `足りない材料か、採りに行く所が違う（${JSON.stringify(e)}）`);
+      ok("dish", !m.dishes4(view(free), kit(three), null, (id) => id !== "assassins-pasta").items.some((x) => x.id === "assassins-pasta"), "絵の引けない料理を並べる");
+    }
     /* 手順の料理の材料が足りない: 足りない分を返し、帯・印・台所は足りない食材の採集の場所を指す（物語の手順で売店の品を買わせない） */
     const pasta = [{ id: "raisin-walnut-bread", can: 3, got: 0, uses: { flour: 2, honey: 1 } }, { id: "assassins-pasta", can: 0, got: 1, uses: { flour: 1, tomato: 2, spice: 1, olive: 1 } }];
     const bagN = { flour: 6, honey: 3, tomato: 1 };
@@ -417,21 +435,12 @@ function check(m, text) {
     ok("dish", dl.at.kind === "gather" && m.D.GATHER_FOODS4[dl.at.gather][dl.at.spot] === "tomato" && /拾う/.test(dl.title) && dl.one === true, `トマトが足りない第3話のパスタで、帯・印が ${JSON.stringify(dl.at)}「${dl.title}」`);
     ok(
       "dish",
-      k.includes("const short = told && told.dish === cur?.id ? told :") &&
-        k.includes("empty && short && lead && (short === told || !pots.length) ?") &&
-        k.includes("firstDish(view.story ?? null, recipes, opt)") &&
-        !stripComments(text["Store4.tsx"]).includes("dishShort") &&
+      !stripComments(text["Store4.tsx"]).includes("dishShort") &&
         lay.includes("gatherLead(short, reach, pos ?") &&
         lay.includes("const reach = reachable(view?.gather);") &&
         lay.includes("leadBand(l.lead,") &&
-        k.includes('gatherLead(short, reach, distFrom("kitchen"))') &&
-        k.includes("const reach = reachable(view.gather);") &&
-        k.includes("recipes.find((r) => r.can > 0 && r.id !== cur.id)") &&
-        k.includes("!named && cur && cur.can < 1") &&
-        k.includes("fired.current = cur.id;") &&
-        k.includes("setSel(nextDish);") &&
-        !/また実る/.test(k + lay),
-      "台所・帯が足りない材料の採集の場所を指さない、か売店が足りない材料の形を出す",
+        !/また実る/.test(lay),
+      "帯が足りない材料の採集の場所を指さない、か売店が足りない材料の形を出す",
     );
   }
 
@@ -656,14 +665,15 @@ function check(m, text) {
     /* 美食家の撮らない手順（第5話〈美食家〉の店で食べる・名所写真家を選んだ人の第6話の店で食べる）は、布の所へ引かない */
     ok("veil", m.veilLead(storyAt("c5g", "k77:media1", ["c1", "c2", "c3", "c4"]), veiled) === null, "第5話〈美食家〉の「店で食べる」で、布の所へ引く");
     ok("veil", m.veilLead(storyAt("c6", "k77:media2", ["c1", "c2", "c3", "c4", "c5p"]), veiled) === null, "名所写真家を選んだ人の第6話（店で食べる）で、布の所へ引く");
-    /* 画面: 物語の層の帯・印と、島の画面の「いまやること」が案内を通し、展望台は撮れる名所が0なら「のぞく」を押せない */
+    /* 画面: 物語の層の帯・印と、島の画面の「いまやること」が案内を通し、塔の眺めでは、影が無いので「撮る」が出ず、布の名所に触れると降りて足あとが出る */
     const layer = stripComments(text["Layer4.tsx"]);
     ok("veil", layer.includes("led.title") && !/\b(veilLead|tripLead|petLead|landmarkWait)\b/.test(layer), "物語の層の帯・印が、いまの1つを読まない（自分で案内を組む）");
     const isle = stripComments(text["Isle4.tsx"]);
     ok("veil", isle.includes("const { at } = ledRef.current.todo;") && isle.includes("const go = goOf4(at);") && isle.includes("    if (go) routeTo(go.route);\n"), "島の画面の「いまやること」が、撮れる名所が0のときの案内を通さない");
-    const tw = stripComments(text["Tower4.tsx"]);
-    ok("veil", tw.includes("const veiled = p.ready && p.pool === 0;") && tw.includes("disabled={busy || blind || weather") && tw.includes('`${veilName}の布を外しに行こう。`'),
-      "展望台の画面が、撮れる名所が0でも「のぞく」を押せる・布の所へ行く1行を出さない");
+    const tw = stripComments(text["world/photo/play.ts"]);
+    ok("veil", tw.includes("const can = !dark && list.length > 0 && this.p.open;") && tw.includes("this.leave({ place: `plot:${id}` });") && tw.includes("if (!to) return;") && tw.includes("this.host.route(to);") && tw.includes("if (at) void this.stage.goTo({ x: at[0], y: at[1] });"),
+      "塔の眺めが、撮れる名所が0でも「撮る」を出す・布の名所に触れても、足あとを出して歩き出さない");
+    ok("veil", tw.includes("veil ? veilWhy4(this.p.veils) :") && tw.includes("none ? veilWhy4(this.p.veils) :") && tw.includes("`${name}の布を外すと、ここから撮れます。`"), "塔の眺めが、まだ見えない名所を名前で言わない");
   }
   /* 8. trip */
   {
@@ -785,10 +795,8 @@ function check(m, text) {
     const edit = storyAt("c5g", "k77:receiveEdit", ["c1", "c2", "c3", "c4"]);
     const room = (o) => ({ edit: { media: [], busy: [{ endsAt: T + 5 * MIN }], done: { n: 0 }, ...o } });
     ok("wait", led(edit, room({})) === "c5g:k77:lack:wait" && led(edit, room({ done: { n: 1 } })) === "c5g:k77:receiveEdit" && led(edit, room({}), T + 5 * MIN) === "c5g:k77:receiveEdit", "編集を待つあいだ・できたあとの案内が違う");
-    const kc = stripComments(text["Kitchen4.tsx"]);
-    ok("wait", kc.includes("pots.length && (!empty || !canStart)") && kc.includes("pots.some((f) => f.calls)") && kc.includes("できたら知らせるよ。島で待っていてね"), "台所が、火にかけているあいだ「島に戻る」を出さない（合図が残っているときの言い分けが無い）");
     const isle = stripComments(text["Isle4.tsx"]);
-    ok("wait", isle.includes("const text = dueLine4(news, !greeted.current);") && isle.includes("dueCount4(view0, now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
+    ok("wait", isle.includes("const text = dueLine4(news, back);") && isle.includes("dueCount4(view0, now)") && isle.includes('const got = dueAct4(id, due);\n    if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };'), "料理ができたことを、島で知らせない");
   }
   return bad;
 }

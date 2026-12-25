@@ -21,6 +21,14 @@ export const GROUND4 = {
   done: "var(--u4-done)",
   /** 旅の荷札（到着・出発の場面の紙） */
   tag: "#fffdf3",
+  /** 店の人の声の、木の札（`world/gourmet/gourmet.css`） */
+  wood: "#945828",
+  /** 答えの皿（ふつう・正解・ちがった） */
+  plate: "#dfae6a",
+  hit: "#a5dc8d",
+  miss: "#f6c3ac",
+  /** 決めるボタンの金色 */
+  gold: "#ffbe26",
   /** 思い出・会話の暗い帯 */
   dusk: "#3a2c1c",
   /** ゲームの仕様のページの番号の丸と「目次」のボタン（`rules4.css`） */
@@ -57,16 +65,25 @@ export const INK4: Readonly<Record<string, Ink4>> = {
   "#4a3410": { on: ["white", "paper"] },
   "#7a5a26": { on: PAPERS },
   "#b45309": { on: ["paper", "white"] },
-  "#a85100": { on: PAPERS },
-  "#b35c00": { on: ["paper", "white"] },
   "#b3261e": { on: PAPERS },
   "#b03324": { on: PAPERS },
+  /* 島の中の遊び（`world/`）。島の絵に直に浮かべる明るい字は、濃い縁取り（#4a2f1b の線）で読ませる */
+  "#fffaf0": { on: ["dusk", "wood"] },
+  "#ffe9ad": { on: ["wood"] },
+  "#ffe08a": { on: ["dusk"] },
+  "#4a2f1b": { on: ["paper", "white", "tag", "gold"] },
+  "#a4561c": { on: ["white", "tag"] },
+  "#a33a22": { on: ["white", "tag"] },
+  "#8a5a2b": { on: ["white", "tag"] },
+  "#43270f": { on: ["plate"] },
+  "#1c4423": { on: ["hit"] },
+  "#6b2413": { on: ["miss"] },
+  "#d9780f": { on: ["white"], big: true },
   /* 字でない印 */
   "#8a6a3a": { on: ["white"], icon: true },
   "#f4595f": { on: ["white"], icon: true },
   "rgba(122, 90, 38, 0.55)": { free: "まだ知らない品の「？」の影。名前は読み上げと、選んだあとの札が言う" },
   "rgba(91, 63, 21, 0.45)": { free: "押せないボタンの絵と、まだ撮っていない枠の番号" },
-  "rgba(91, 63, 21, 0.3)": { free: "残っている回数の印（使った分を薄くする）。回数は字でも書いてある" },
   "color-mix(in srgb, var(--u4-head) 60%, transparent)": { free: "アルバムの空いた枠の点線の中の印。空いていることは、下の字が言う" },
   inherit: { free: "親の色のまま（親の行で見る）" },
   transparent: { free: "送っているあいだ、ボタンの字を隠して「送っています」を重ねる" },
@@ -77,12 +94,4 @@ export const INK4: Readonly<Record<string, Ink4>> = {
 export const FADE4: Readonly<Record<string, string>> = {
   ".ar-snow": "降る雪",
   ".m4-hobby[data-wait] .m4-ico": "待っている趣味の絵（動きを減らす設定のとき）",
-  /* 台所・料理通り・塔は、島の中の遊びへの作り替えで無くなる。無くなったら、ここも赤くなって消せる */
-  ".kc4-stove.is-live .kc4-dish": "煙の下の料理の絵",
-  ".kc4-stove.is-wait .kc4-pot": "空くのを待つコンロの絵",
-  ".tw4-shape": "霧の中の名所の影",
-  ".tw4-corner": "ファインダーの四隅の線",
-  ".tw4-pop.is-miss": "撮り逃したときの大きい字（0.9 で、濃い字のまま 6:1 を超える）",
-  ".ea4-seat.is-wait .ea4-name b": "空いていない席の名前（0.8 で 5:1 を超える）",
-  ".ea4-opt.is-off": "ヒントで外れた答え（押せない）",
 };

@@ -733,13 +733,19 @@ add("QA-4 撮影の依頼の名所は、次の1回で必ず撮れる（撮れる
   const base = h.me(s, now);
   const ask = (lm, over = {}) => ({...base, daily: {...base.daily, tasks: [
     task4("photo", `l:${lm}`, {id: "x-0", ...over})]}});
+  /* 影は、撮り始めの種ではなく、本人・島・枠・その枠を何回撮ったかで決まる（決定の記録 0134）。枠の回数を替えて、抽選を回す */
+  const stir = (doc, n) => {
+    const at = doc.local[world.island] ??= {};
+    at.shade = Object.fromEntries([0, 1, 2].map((i) => [String(i), {lm: "", n}]));
+    return doc;
+  };
   let hit = 0;
   for (let lv = 1; lv <= env.K["K-51"].cap; lv++) {
     marks.forEach((lm, order) => {
       const open = lv >= env.ph.unlockLv(order);
       const free = new Set();
       for (const seed of env.broken ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6]) {
-        const doc = ask(lm);
+        const doc = stir(structuredClone(ask(lm)), seed);
         doc.xp = {...doc.xp, photo: env.K["K-51"].cum[lv - 1]};
         const r = h.act(doc, {type: "photo.start"}, now, seed * 97);
         must(r.ok, `始められない（${r.why}）`);
@@ -747,7 +753,7 @@ add("QA-4 撮影の依頼の名所は、次の1回で必ず撮れる（撮れる
         must(!open || got === lm, `Lv${lv}: ${lm} の依頼があるのに ${got} が出た`);
         if (open) hit += 1;
         else free.add(got);
-        const over = h.act({...ask(lm, {n: 1, done: now, op: "y"}), xp: doc.xp}, {type: "photo.start"}, now, seed * 97);
+        const over = h.act(stir({...structuredClone(ask(lm, {n: 1, done: now, op: "y"})), xp: doc.xp}, seed), {type: "photo.start"}, now, seed * 97);
         free.add(over.s.play.photo.plan.lm);
       }
       must(free.size > 1, `Lv${lv}: 依頼が無いのに、いつも同じ名所が出る`);
@@ -1045,7 +1051,9 @@ const breaks = {
   "as-wait": {why: "旅枠がふさがった・元気が減っただけで、待てば終えられる依頼を替える",
     patches: B(DAILY, ["canDo4(a, s, world, now, (0, day_1.dayEnd4)(now), true)", "canDo4(a, s, world, now)"]), red: ["QA-21"]},
   "as-wish": {why: "撮影が、望む名所を受け取らない",
-    patches: B("game/v4/photo", ["`l:${x.m.plot.id}` === wish", "false"]), red: ["QA-1a", "QA-1b", "QA-4", "QA-14", "QA-15"]},
+    patches: B("game/v4/photo", ["`l:${x.m.plot.id}` === wish", "false"]),
+    /* 物語の手順に、名所を撮る手順は無い（QA-14 は、望む名所に掛からない） */
+    red: ["QA-1a", "QA-1b", "QA-4", "QA-15"]},
   "as-old": {why: "前の版の、種類だけの依頼を数えない",
     patches: B(DAILY, ["return ((_c = t.target) !== null && _c !== void 0 ? _c : null) === ((_d = d.spot) !== null && _d !== void 0 ? _d : null);",
       "return false;"]), red: ["QA-9", "QA-18"]},

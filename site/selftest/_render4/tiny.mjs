@@ -141,7 +141,8 @@ export function mount(el, { effects = false } = {}) {
   /** 押す（送った答えが返り、描き直すまで待つ） */
   M.press = async (n, more = {}) => {
     const e = { detail: 1, type: "click", currentTarget: node(n), target: node(n), preventDefault() {}, stopPropagation() {}, nativeEvent: {}, clientX: 0, clientY: 0, ...more };
-    for (let x = n; x; x = x.up) x.props?.onClick?.({ ...e, currentTarget: node(x) });
+    /* マウスで1回押したときと同じ順（指を置いた瞬間に働く「外を押して閉じる」も当たる） */
+    for (const on of ["onPointerDown", "onClick"]) for (let x = n; x; x = x.up) x.props?.[on]?.({ ...e, ...(on === "onClick" ? {} : { type: "pointerdown", pointerType: "mouse", pointerId: 1 }), currentTarget: node(x) });
     await M.calm();
   };
   M.calm = async () => {

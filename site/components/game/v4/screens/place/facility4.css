@@ -412,131 +412,6 @@
   100% { transform: translateX(0); }
 }
 
-/* ================================================================ 宿の台所（`Kitchen4.tsx`・`StoveRow4.tsx`） */
-
-.kc4-row {
-  display: grid;
-  grid-template-columns: repeat(var(--kc4-n, 4), minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.kc4-stove {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 48px;
-  padding: 4px 2px 6px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--u4-ground-2);
-  color: var(--u4-ink);
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.kc4-stove:disabled { cursor: default; }
-.kc4-stove:focus-visible { outline: 3px solid var(--u4-head); outline-offset: 2px; }
-.kc4-pot { position: relative; display: grid; place-items: end center; width: 100%; height: 96px; }
-.kc4-pot > .kc4-art { max-width: 88%; max-height: 92px; width: auto; height: auto; object-fit: contain; }
-.kc4-stove.is-locked .kc4-art { filter: grayscale(1) opacity(0.45); }
-/* 鍋の上の料理（作っているあいだは小さく、できたら大きく） */
-.kc4-dish {
-  position: absolute;
-  left: 50%;
-  top: 2px;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 0 rgba(91, 63, 21, 0.18);
-  transform: translateX(-50%);
-}
-.kc4-dish > img { width: 38px; height: 38px; object-fit: contain; }
-.kc4-stove.is-ready .kc4-dish,
-.kc4-stove.is-burnt .kc4-dish { top: 0; width: 64px; height: 64px; }
-.kc4-stove.is-ready .kc4-dish > img,
-.kc4-stove.is-burnt .kc4-dish > img { width: 56px; height: 56px; }
-.kc4-stove.is-burnt .kc4-dish > img { filter: grayscale(0.85) brightness(0.55); }
-.kc4-stove.is-ready { background: #f4fdf0; box-shadow: inset 0 0 0 2px var(--u4-done); }
-/* 押す合図（鍋の上の輪。出ているあいだは光って揺れる） */
-.kc4-sig { position: absolute; left: 50%; top: 0; width: 52px; height: 52px; transform: translateX(-50%); pointer-events: none; opacity: 0; }
-.kc4-sig svg { width: 52px; height: 52px; }
-.kc4-sig .kc4-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.9); stroke-width: 5; }
-.kc4-sig .kc4-ring { fill: none; stroke: #ff9a1f; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%; }
-.kc4-stove.is-live { background: #fff3d6; box-shadow: 0 0 0 3px #ffb02e, 0 0 18px rgba(255, 160, 30, 0.75); animation: kc4-shake 0.5s ease-in-out infinite; }
-.kc4-stove.is-live .kc4-sig { opacity: 1; }
-.kc4-stove.is-live .kc4-dish { opacity: 0.25; }
-/* 合図のあいだ、鍋（コンロの絵）が跳ねて揺れる（#384 ⑪「押さないといけないのに気づかない」）。輪は跳ねない */
-.kc4-stove.is-live .kc4-art { animation: kc4-hop 0.42s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes kc4-shake {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-2deg); }
-  75% { transform: rotate(2deg); }
-}
-@keyframes kc4-hop {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  30% { transform: translateY(-7px) rotate(-5deg); }
-  60% { transform: translateY(-2px) rotate(4deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kc4-stove.is-live,
-  .kc4-stove.is-live .kc4-art { animation: none; }
-}
-/* 押した・逃したの一言 */
-.kc4-pop {
-  position: absolute;
-  left: 50%;
-  top: 18px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--u4-done);
-  color: var(--u4-done-ink);
-  font-size: 15px;
-  font-weight: 900;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  animation: kc4-pop 0.7s ease-out forwards;
-  pointer-events: none;
-}
-.kc4-pop.is-miss { background: #fff; color: var(--u4-ink); }
-@keyframes kc4-pop {
-  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
-  25% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
-  100% { opacity: 0; transform: translate(-50%, -12px) scale(1); }
-}
-/* 進みの帯（React の外で毎フレーム書く） */
-.kc4-bar { position: relative; display: block; width: 84%; height: 8px; overflow: hidden; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(91, 63, 21, 0.22); }
-.kc4-bar.is-none { visibility: hidden; }
-.kc4-bar > i { position: absolute; inset: 0; border-radius: 999px; background: var(--u4-main); transform: scaleX(0); transform-origin: 0 50%; }
-.kc4-cap { min-height: 18px; font-size: 13px; font-weight: 900; line-height: 18px; white-space: nowrap; }
-.kc4-stove.is-empty .kc4-cap { display: grid; justify-items: center; }
-.kc4-stove.is-empty .kc4-cap > span { grid-area: 1 / 1; }
-.kc4-last { animation: kc4-gone 0.4s ease-in 2.6s both; }
-.kc4-free.is-late { animation: kc4-come 0.4s ease-out 3s both; }
-@keyframes kc4-gone { to { opacity: 0; } }
-@keyframes kc4-come { from { opacity: 0; } to { opacity: 1; } }
-.kc4-stove.is-ready .kc4-cap { color: var(--u4-done-ink); }
-.kc4-stove.is-live .kc4-cap { color: #a85100; }
-/* 電波が切れて止まって待っている鍋（絵を少し沈める。押した1回は控えてある） */
-.kc4-stove.is-wait .kc4-pot { opacity: 0.6; }
-.kc4-memo { margin: 8px 4px 0; padding: 8px 12px; border-radius: 14px; background: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; }
-
-/* 作る料理（選んだ料理の材料） */
-.kc4-need { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.kc4-need li { display: inline-flex; align-items: center; gap: 3px; min-height: 34px; padding: 1px 9px 1px 5px; border-radius: 999px; background: var(--u4-ground-2); font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-.kc4-need li img { width: 26px; height: 26px; object-fit: contain; }
-/* 足りない材料は、何があと何こ要るかを字で（前は灰色の小さい絵だけで、何を取りに行くか読めなかった） */
-.kc4-need li.is-short { background: #fff; box-shadow: inset 0 0 0 2px var(--u4-main); }
-.kc4-need li.is-short b { margin-left: 6px; color: var(--u4-main); font-weight: 900; }
-
 /* ================================================================ 市場（`MarketPlace4.tsx`） */
 
 .mp4-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -600,19 +475,10 @@
 .mp4-item .u4-btn { min-height: 48px; padding: 0 14px; font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kc4-stove.is-live, .kc4-pop, .st4-trip.is-new .st4-where img { animation: none; }
+  .st4-trip.is-new .st4-where img { animation: none; }
 }
-/* 初めての1品の合図のあいだだけの1行（`Kitchen4.tsx` の FIRST_TAP4。光っている鍋と同じ色） */
-.pl4-foot-line.kc4-first { color: #b35c00; animation: kc4-first 0.84s ease-in-out infinite; }
-@keyframes kc4-first {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pl4-foot-line.kc4-first { animation: none; }
-}
-/* 一番の操作の字を、句の切れ目でだけ折る（`Kitchen4.tsx`） */
-.kc4-nowrap { display: inline-block; max-width: 100%; }
+/* 一番の操作の字を、句の切れ目でだけ折る */
+.pl4-nowrap { display: inline-block; max-width: 100%; }
 .pl4-bought-hint { display: block; color: var(--u4-head); font-size: 13px; font-weight: 700; line-height: 1.45; }
 
 /* レシピ屋の棚の1段（並びの中で箱を作らない）。美食家の料理は配信の写真で縦長・横長のまま来るので、角丸の正方形に

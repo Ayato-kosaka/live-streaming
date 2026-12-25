@@ -336,7 +336,7 @@ function check(m, text) {
     const PULL = new Set(["aimOf", "bandOf", "gatherLead", "veilLead", "veilAim", "tripLead", "tripAim", "petLead", "landmarkWait", "eatFull", "boardStepOf", "leadsOf", "leadAimOf", "subBandOf", "GUIDE_AT", "nearestGatherAt", "todayNext", "levelWait", "hudAim", "menuAim", "openBoardOf", "OPEN_BOARD", "BOARD_GO"]);
     const HOME = ["story/aim.ts", "story/now.ts", "story/hint.ts", "story/lead.ts", "story/lead4.ts", "story/today.ts"];
     /** 「行き方」の行き先の表（物語の1つとは別に頼まれた用事）と、行き先を引かない読み手: 台所の板の一言（足りない材料。島の台所へ作り替え中）・持ち物の「おなかをすかせてから」の一言 */
-    const LEFT = { "goal4.ts": ["nearestGatherAt"], "screens/place/Kitchen4.tsx": ["gatherLead"], "screens/Bag4.tsx": ["eatFull"] };
+    const LEFT = { "goal4.ts": ["nearestGatherAt"], "world/cook/pick.ts": ["gatherLead"], "screens/Bag4.tsx": ["eatFull"] };
     const files = readdirSync(V4, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !HOME.includes(f));
     const hits = [];
     for (const f of files) {

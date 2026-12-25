@@ -158,11 +158,17 @@ const CONTROLS = [
   /* 施設を手順の場所1つに絞る（前の onlyPlace・spotFits。旅の受け取りの手順で乗り場だけ） */
   ["isle-only", "isle", "Isle4.tsx", "      spot: focus ? spotAction(focus) : null,\n", "      spot: focus && (!story || focus === askedId) ? spotAction(focus) : null,\n"],
   /* 物語の層に「遊び場の前」を見せない（前の focus の絞り） */
-  ["isle-focus", "isle", "Isle4.tsx", "    focus,\n    board: sheet", "    focus: story ? null : focus,\n    board: sheet"],
+  ["isle-focus", "isle", "Isle4.tsx", "    focus,\n    /* 島の中の遊びの場面", "    focus: story ? null : focus,\n    /* 島の中の遊びの場面"],
   /* 物語の手順のあいだ、住人の「話す」を出さない（チュートリアル中に住人と話せない。#384） */
-  ["isle-folk", "isle", "v4/story/aim.ts", "c.here ?? asked ?? c.folk ?? c.spot", "c.here ?? asked ?? c.spot"],
+  ["isle-folk", "isle", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ?? c.spot", "c.here ?? c.shop ?? asked ?? soon ?? c.spot"],
   /* 物語の先生（ひとことを持たない主）にも島の「話す」を出す（押しても会話が出ず、乗り場で「旅に出る」をふさいでいた） */
   ["isle-words", "isle", "Isle4.tsx", " && hasWords(near.icon) ? near : null", " ? near : null"],
+  /* 開いている店の前で、近くの住人の「話す」・採集が「入る」より先に出る（匂いをたどって着いたのに、店に入れない。VU-103） */
+  /* その場で済む手順（受け取る）が、住人の「話す」に負ける（帯は「ここを押すと、受け取れます」、金のボタンは「話す」だった） */
+  ["isle-soon", "isle", "v4/story/aim.ts", "const soon = c.spot === null ? c.soon : null;", "const soon = null;"],
+  /* その場で済む手順が、遊び場のボタンをふさぐ */
+  ["isle-soon-spot", "isle", "v4/story/aim.ts", "const soon = c.spot === null ? c.soon : null;", "const soon = c.soon;"],
+  ["isle-shop", "isle", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ??", "c.here ?? asked ?? soon ?? c.folk ?? c.shop ??"],
   /* 住人が話せる近さから出た瞬間に「話す」を消す */
   ["isle-hold", "isle", "Isle4.tsx", "else folkLeave.current = window.setTimeout(() => setFolkNear(null), FOLK_HOLD_MS);", "else setFolkNear(null);"],
   /* どこでもできる物語の手順（思い出を見る…）が、住人のそばでも「話す」より先に決めるボタンを取る（#384） */
@@ -174,13 +180,17 @@ const CONTROLS = [
   /* 第1話の「拾う」で、揺する所も物語の求める操作に数える（決めるボタンの先が帯と違う） */
   ["asks-kind", "asks", "v4/story/aim.ts", 'return act.kind === "gather" && act.point === st.step.slice("k77:".length);', 'return act.kind === "gather";'],
   /* 物語の手順が求める島の操作より、近くの住人の「話す」を先に出す */
-  ["asks-order", "asks", "v4/story/aim.ts", "c.here ?? asked ?? c.folk ??", "c.here ?? c.folk ?? asked ??"],
+  ["asks-order", "asks", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ?? c.folk ??", "c.here ?? c.shop ?? soon ?? c.folk ?? asked ??"],
   /* 描き手が住人のほうを向いているあいだ（遊び場の向きが無い）は、求める遊び場を引かない */
   ["asks-focus", "asks", "Isle4.tsx", '      take(sp.id, q(sp.x, sp.y, sp.id === "kitchen" ? REACH_KITCHEN : SPOT_REACH));\n', ""],
   /* 物語の相手と話す手順の借りるボタンを、住人の「話す」・求める島の操作より後に出す（相手が先生でも消える） */
-  ["partner-first", "partner", "v4/story/aim.ts", "c.here ?? asked ??", "asked ?? c.folk ?? c.here ??"],
+  ["partner-first", "partner", "v4/story/aim.ts", "c.here ?? c.shop ?? asked ?? soon ??", "c.shop ?? asked ?? soon ?? c.folk ?? c.here ??"],
   /* 相手のそばに着いた（足あとを消した）あと、`ARRIVE` の外へ少し出ると「（名前）と話す」も足あとも出ない */
   ["partner-arrived", "partner", "Layer4.tsx", "wantOf(storyLed, hereTalk)", "wantOf(storyLed, here)"],
+  /* コンロの前では、すぐそばの相手とも話せない（帯は「シェフおじと話す」、ボタンは料理） */
+  ["partner-cook", "partner", "v4/story/aim.ts", "dist !== null && dist < BESIDE", "dist !== null && dist < 0"],
+  /* 受け取るだけの手順で、中身の無い板をはさむ */
+  ["partner-reward", "partner", "Layer4.tsx", "if (plainReward(w.st)) return void step(w.st);", ""],
 ];
 
 const LEGS = ["band", "aim", "talk", "go", "no-open", "slot", "chapters", "claim", "effects", "lead", "hide", "isle", "asks", "partner"];
@@ -761,7 +771,12 @@ function check(m, text) {
     }
     /* 住人の「話す」は、どの手順のあいだも出す（#384）。遊び場より先（手順が無いときと同じ並び） */
     ok("isle", m.isleOrder({ here: null, asked: null, askedIsSpot: false, folk: "folk", spot: "recipe", anywhere: "anywhere" }) === "folk", "住人の「話す」が遊び場より後になっている");
+    ok("isle", m.isleOrder({ here: null, shop: "shop", asked: "asked", askedIsSpot: false, folk: "folk", spot: null, anywhere: "anywhere" }) === "shop", "開いている店の前で、「入る」より先にほかの操作が出る");
     ok("isle", m.isleOrder({ here: null, asked: null, askedIsSpot: false, folk: null, spot: null, anywhere: "anywhere" }) === "anywhere", "遊び場の外で、どこでもできる物語の手順を出さない");
+    /* その場で1度で済む手順（思い出・受け取る）だけは、遊び場の外なら住人の「話す」より先。遊び場の前では遊び場が先 */
+    ok("isle", m.isleOrder({ here: null, asked: null, askedIsSpot: false, soon: "soon", folk: "folk", spot: null, anywhere: "soon" }) === "soon" && m.isleOrder({ here: null, asked: null, askedIsSpot: false, soon: "soon", folk: "folk", spot: "recipe", anywhere: "soon" }) === "folk",
+      "その場で済む手順と、住人の「話す」・遊び場の順が違う");
+    ok("isle", Object.values(m.CHAPTER_STEPS).flat().every((step) => !m.settles4({ step }) || ["memory", "reward"].includes(m.kindOf(step))), "続く手順（品をそろえる・待つ・着せ替え）まで、住人の「話す」より先に出る");
     /* 前の絞り（isleActFits・onlyPlace・spotFits）が戻っていない */
     const nowSrc = stripComments(readFileSync(join(GAME, "v4/story/now.ts"), "utf8"));
     ok("isle", !("isleActFits" in m) && !/export function (onlyPlace|spotFits)\b/.test(nowSrc), "物語の手順で島のボタンを絞る判断（isleActFits・onlyPlace・spotFits）が戻っている");
@@ -833,8 +848,14 @@ function check(m, text) {
     /* 着いた（足あとを消した）あいだは、`ARRIVE` から少し出ても相手と話せる（足あとも「話す」も無い所を作らない） */
     const atAim = layer.indexOf("const atAim = ");
     const want0 = layer.indexOf("const want0 = ");
-    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = atAim && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
+    ok("partner", atAim >= 0 && want0 > atAim && layer.includes("wantOf(storyLed, hereTalk)") && /const hereTalk: Here = \(atAim \|\| \(led\.at\.kind === "npc" && besideCook\(here\.focus, dist\)\)\) && aimAt \? \{ \.\.\.here, near: \(at\) => here\.near\(at\) \|\|/.test(layer),
       "話す相手のそばに着いて足あとを消したあと、少し離れると「（名前）と話す」も足あとも出ない");
+    /* コンロの前で、帯の相手がすぐそばなら、その相手と話すのを先に出す。離れているとき・ほかの遊び場の前では、いまの遊びのまま */
+    ok("partner", m.besideCook("cook:1", 90) && m.besideCook("kitchen", 90) && !m.besideCook("cook:1", 200) && !m.besideCook("cook:1", null) && !m.besideCook("busstop", 10) && !m.besideCook(null, 10),
+      "コンロの前で、すぐそばの帯の相手と話せない（または、離れた相手・ほかの遊び場でも料理より先に出す）");
+    /* 受け取るだけで言うことの無い手順は、板をはさまず、押したその場で受け取る（続きで出たときも） */
+    ok("partner", layer.includes("if (plainReward(w.st)) return void step(w.st);") && layer.includes("if (next && plainReward(next)) {") && /return s\?\.kind === "reward" && !s\.lead;/.test(layer),
+      "受け取るだけの手順で、中身の無い板に同じ字のボタンをもう1つ出す");
     /* 物語の先生は島の「話す」を出さない（押しても会話が出ない）が、物語の層の「（名前）と話す」は先生にも出る（`wantOf` は先生を外さない） */
     const takashi = m.standOf("takashi");
     const w = m.wantOf(storyAt("c2", "talk:takashi.c2"), { near: (at) => at[0] === takashi[0] && at[1] === takashi[1], focus: "busstop", pos: takashi, district: null, points: [] });

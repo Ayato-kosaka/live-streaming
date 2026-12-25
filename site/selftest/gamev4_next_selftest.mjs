@@ -38,8 +38,8 @@ try {
 } catch {
   stop("typescript が無い（cd site && npm ci）");
 }
-/** 自前で待って読み直している画面（島の中の遊びへ作り替え中の2枚。作り替えで面ごと消える） */
-const LEFT = { "screens/place/Tower4.tsx": 1, "screens/place/Eatery4.tsx": 1 };
+/** 自前で待って読み直してよい画面（無い。塔と飲食店の2枚は、島の中の遊びへの作り替えで面ごと消えた） */
+const LEFT = {};
 const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const MIN = 60_000;
 

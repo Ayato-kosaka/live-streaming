@@ -6,7 +6,7 @@
  */
 
 import type { Hobby4, PlaceOpen4, View4 } from "./api4";
-import { EATS4, type PlaceId4 } from "./district";
+import { CARTS4, EATS4, SHOPS4, type PlaceId4 } from "./district";
 import { eateryOf, seatsOpen4 } from "./screens/place/fields4";
 
 /** 使える・まだ使えない（始める趣味と、それが開く島民レベルつき）・まだ分からない（くらしを読む前・前の口） */
@@ -54,13 +54,28 @@ export function placeHobby4(view: Pick<View4, "places" | "hobbies"> | null | und
   return { hobby: use.find((h) => view?.hobbies?.find((x) => x.id === h)?.open) ?? use[0], locked: false };
 }
 
+/** 店か屋台の置き場の字（席の `at`）→ その扉の鍵 */
+export const doorAt4 = (at: string | null | undefined): string | null => (at ? ([...SHOPS4, ...CARTS4].find((x) => x.at === at)?.spot ?? null) : null);
+
 /**
- * **料理通りへの道の行き先。** いま食べられる席のある通りの店の前（無ければ、物語の料理通り）。前はデイリーだけがこう選び、持ち物や
+ * **食べかけの席。** 食べている途中で席を立つと、口はその店を開けたまま待つ（席の並びには出ない）。始めていない・途中でないなら null。
+ * 道を引く所は、どれもここを先に見る（空いた席だけを探して、閉まった店へ連れて行った）
+ * @param view くらし
+ * @return 店の扉の鍵と、料理
+ */
+export function keptSeat4(view: View4 | null | undefined): { spot: string; dish: string } | null {
+  const g = view ? eateryOf(view) : undefined;
+  const spot = g?.open ? doorAt4(g.play?.at) : null;
+  return spot && g?.play ? { spot, dish: g.play.dish.id } : null;
+}
+
+/**
+ * **料理通りへの道の行き先。** 食べかけの席があれば、その店の前。無ければ、いま食べられる席のある通りの店の前（無ければ、物語の料理通り）。前はデイリーだけがこう選び、持ち物や
  * 編集所からは、準備中の通りへ案内していた（2026-12-23 の総点検）。
  * @param view くらし
  * @return 行き方の行き先
  */
 export function openStreet4(view: View4 | null | undefined): string {
   const e = view ? eateryOf(view) : undefined;
-  return EATS4.find((x) => seatsOpen4(e, x.street) > 0)?.doors[0].id ?? "diner";
+  return keptSeat4(view)?.spot ?? EATS4.find((x) => seatsOpen4(e, x.street) > 0)?.doors[0].id ?? "diner";
 }

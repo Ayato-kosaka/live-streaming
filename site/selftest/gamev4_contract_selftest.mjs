@@ -35,7 +35,7 @@ const API = `${V}api4.ts`;
 const FIELDS = `${V}screens/place/fields4.ts`;
 const HOBBY = `${V}screens/hobby/hobby4.ts`;
 const WEAR = "site/components/wardrobe/model.ts";
-const STOVES = `${V}screens/place/useStoves4.ts`;
+const STOVES = `${V}world/cook/useStoves4.ts`;
 
 /** [答えの欄（`me` の道。操作の答えは `got:`）, 口の型, 画面の型…]。型の名前の後ろの `()` は関数の返り値、`>` は欄を1つ下りる */
 const ROWS = [
@@ -78,7 +78,7 @@ const KNOWN = {
   "cook.level 余り": BENCH, "cook.xp 余り": BENCH, "cook.cap 余り": BENCH, "cook.grace 余り": BENCH, "cook.fails 余り": BENCH, "cook.stall 余り": BENCH,
   "cook.recipes[].signals 余り": BENCH, "cook.recipes[].sec 余り": BENCH, "coop.counts 余り": BENCH,
   "edit.min 余り": BENCH, "edit.baseMin 余り": BENCH, "edit.boostMin 余り": BENCH, "edit.gourmetLv 余り": BENCH, "edit.media[].coins 余り": BENCH, "edit.media[].direct 余り": BENCH,
-  "gourmet.level 余り": BENCH, "gourmet.cap 余り": BENCH, "gourmet.editMin 余り": BENCH, "photo.level 余り": BENCH, "photo.cap 余り": BENCH, "photo.dex 余り": BENCH, "pet.level 余り": BENCH,
+  "gourmet.level 余り": BENCH, "gourmet.cap 余り": BENCH, "gourmet.editMin 余り": BENCH, "photo.level 余り": BENCH, "photo.cap 余り": BENCH, "pet.level 余り": BENCH,
   "book.parts[].items[].walk 余り": BENCH,
   "cook.recipes[].starter 余り": NOBODY, "edit.maxLanes 余り": NOBODY, "gourmet.play.startedAt 余り": NOBODY, "photo.play.startedAt 余り": NOBODY, "pet.line 余り": NOBODY, "pet.trickNeed 余り": NOBODY,
   "pet.shop[].story 余り": NOBODY, "book.total 余り": NOBODY, "got:cooked.hit 余り": NOBODY, "got:cooked.miss 余り": NOBODY, "got:story.item 余り": NOBODY, "got:story.foods 余り": NOBODY,

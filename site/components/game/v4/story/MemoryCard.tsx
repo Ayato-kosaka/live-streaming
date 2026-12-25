@@ -126,9 +126,9 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
           <p className="st4-mem-date">{dateLabel(m.date)}・{m.place}</p>
           <p className="st4-mem-title"><Ph4 t={m.title} /></p>
           {m.quotes.map((q) => (
-            <p key={q} className="st4-quote">「{q}」</p>
+            <p key={q} className="st4-quote"><Ph4 t={`「${q}」`} /></p>
           ))}
-          {m.note ? <p className="lv4-sub">（{m.note}）</p> : null}
+          {m.note ? <p className="lv4-sub"><Ph4 t={`（${m.note}）`} /></p> : null}
           <ul className="st4-links">
             <li>
               <a href={memoryHref(m)} target="_blank" rel="noopener noreferrer">YouTube で配信のこの場面を見る</a>

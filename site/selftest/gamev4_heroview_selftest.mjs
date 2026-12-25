@@ -85,7 +85,7 @@ const KNOWN = new Set([
  * 対照: [名前, 落ちるはずの立つ所（表の id）, ファイル（TS の鍵）, 外す字, 入れる字]。どれも決定の記録 0096 の直しを1つ外す
  */
 const BREAKS = [
-  ["bazaar-homes", ["facility:shop-skopje-2", "eat:oldtown:0", "eat:oldtown:1", "rest-oldtown"], "v4/island4.ts", `...fillHomes(SLOTS, 1404).filter((h) => h.street !== "old-lane-0")]`, `...fillHomes(SLOTS, 1404)]`],
+  ["bazaar-homes", ["facility:shop-skopje-2", "facility:eat-doner", "facility:eat-chorba", "eat:oldtown:0", "eat:oldtown:1", "rest-oldtown"], "v4/island4.ts", `...fillHomes(SLOTS, 1404).filter((h) => h.street !== "old-lane-0")]`, `...fillHomes(SLOTS, 1404)]`],
   ["rest-old", ["rest-oldtown", "facility:hammam"], "v4/island4.ts", `{ id: "rest-oldtown", x: REST_OLD_AT[0], y: REST_OLD_AT[1],`, `{ id: "rest-oldtown", x: HAMMAM_X - 30, y: Math.round(yAt(LANE2, HAMMAM_X) + W_LANE / 2 + 35),`],
   ["well", ["rest-oldtown"], "v4/island4.ts", `"courtyard-well", restOld.x, restOld.y - 34)`, `"courtyard-well", restOld.x, restOld.y + 20)`],
   ["ring-bench", ["rest-ring"], "v4/island4.ts", `const REST_RING_BENCH = 56;`, `const REST_RING_BENCH = 45;`],
@@ -260,6 +260,7 @@ function spots(M) {
   for (const p of def.plotSites ?? []) add("名所", `plot:${p.id}`, p.stand);
   /* 飲食店街の店の前 */
   for (const e of D.EATS4) e.shops.forEach((p, i) => add("店の前", `eat:${e.district}:${i}`, p));
+  for (const c of D.CARTS4) add("屋台の前", `eat:cart:${c.id}`, c.stand);
   /* コンロの前（足元をコンロの足元の線にそろえる。島の定義の注記「前のコンロの絵が奥に立つ人を隠さない」と同じ見かた） */
   D.STOVES4.forEach(([x, y], i) => add("コンロ", `stove:${i}`, [x, y + STOVE_FRONT]));
   /* 休む場所・乗り場・降り立つ点・展望の塔 */

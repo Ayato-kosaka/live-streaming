@@ -380,6 +380,11 @@ const REST_OLD_AT: XY = [1950, 1632];
 const STORE: HouseDef = house("boulevard", STORE_X, S_DOOR, STORE_W, 150, 270, "discount-store");
 /** 公園（砂利。あずまや）。島の外へ出る大通りの南、川沿いの路地の続きの小道が抜ける */
 const PARK: AreaDef = { id: "park", x: 1990, y: 2640, rx: 290, ry: 100, surface: "gravel" };
+/**
+ * 公園のあずまや（新市街の休む場所）の x。前は公園のまん中（1990）で、飲食店の並びを西の1軒と東の3軒に割っていた。西のはしへ
+ * 寄せて、並びを1本の通りにする（V-D05-10）
+ */
+const GAZEBO_X = 1816;
 const SEA_DOOR = Y_SEA - W_AV / 2 - NEW_YARD;
 /** 大通りのカフェ（公園の向かいの西の角）と、ペットの家（公園の北東の角の向かい。川沿いの路地の東の角） */
 /*
@@ -407,6 +412,48 @@ const HAMMAM_W = 220;
 /** 石段の x（市場の通りの西・城壁の門・宿の西・塔・北の家並みのあいだ・東の角・東の端） */
 const STEP_X = { w: 1960, gate: 2760, innW: 3020, tower: 3462, mid: 3820, ne: 4560, far: 5020 };
 
+/* ---------------------------------------------------------------- 通りの小さな飲食店（V-D05-10） */
+/**
+ * **小さな店8軒**（1軒に1つの料理）。島の定義には**閉まった姿**（`<絵>-shut`。同じ輪郭・同じ足元）で建て、開いた姿は近景の
+ * 美食家の層が上に重ねる（全景と表紙で、どの店が開いているかを先に言わない）。背は絵の寸法 × 0.1818
+ * - 広場の北東のふち（環状の大通りの南。ティラナの店の向かい）に2軒
+ * - 市場の通りの南の中庭（旧市街の裏通り）に2軒
+ * - 公園に4軒（公園を南北に抜ける小道の、西に2軒・東に2軒。軒を寄せて1本の通りにする。扉の右に寄った店と左に寄った店を、扉どうしが
+ *   隣り合わない順に並べる）
+ */
+type EatShopRow = { id: string; name: string; x: number; /** 絵の扉のまん中の、`x` からの東西のずれ（絵の幅は背から決まる。`gamev4_door_selftest.mjs` が絵と突き合わせる） */ door: number; y: number; h: number; w: number; street: string };
+export const EAT_SHOPS_SMALL: readonly EatShopRow[] = [
+  { id: "byrek", name: "ティラナのパン屋", x: 3690, door: 20, y: 1888, h: 94.9, w: 84, street: "eats-ring" },
+  { id: "gjelltore", name: "大衆食堂ジェルトレ", x: 3790, door: 21, y: 1888, h: 102, w: 84, street: "eats-ring" },
+  { id: "doner", name: "ハムザ・ドネル", x: 2082, door: -22, y: 1660, h: 98.9, w: 80, street: "eats-old" },
+  { id: "chorba", name: "旧市街の裏通りの食堂", x: 2240, door: -22, y: 1660, h: 94.5, w: 84, street: "eats-old" },
+  { id: "mekitsa", name: "揚げパン専門店", x: 1935, door: -28, y: 2632, h: 107.6, w: 84, street: "eats-park" },
+  { id: "banitsa", name: "パン屋フレバー", x: 2028, door: 21, y: 2632, h: 95.8, w: 84, street: "eats-park" },
+  { id: "musaka", name: "女性市場の食堂", x: 2212, door: -23, y: 2632, h: 100.4, w: 84, street: "eats-park" },
+  { id: "papanasi", name: "パパナシの店", x: 2305, door: 23, y: 2632, h: 93.2, w: 84, street: "eats-park" },
+];
+/** 小さな店の前の、公園の通りの y（あずまやの東から、南北の大通りの歩道まで続く） */
+const EATS_PARK_Y = 2672;
+/**
+ * **屋台の置き場**（飲食店街の外。`back` は通りの奥・坂の上・橋のたもとで、珍しい料理だけが出る）。屋台は出ているあいだだけ
+ * 近景に描く。立つ所は足元の 34 手前。手前の屋台は、台所・乗り場・売店・市場・塔のあいだを行き来する道の脇に置く（用事の途中で、
+ * たまたま目に入る。252通りの行き来で数えて、1つの屋台を1〜3割が見る。前の置き場は多くが1割に届かなかった）。口の表（`functions/src/game/v4/gourmet.ts` の `CARTS4`）と同じ id
+ */
+export const EAT_CARTS: readonly { id: string; street: string; at: XY; back?: true }[] = [
+  { id: "ring-1", street: "s1", at: [3300, 1920] },
+  { id: "ring-2", street: "s1", at: [2060, 1870], back: true },
+  { id: "old-1", street: "s2", at: [2220, 1810] },
+  { id: "old-2", street: "s2", at: [2500, 1570] },
+  { id: "old-3", street: "s2", at: [1480, 2230], back: true },
+  { id: "new-1", street: "s3", at: [3420, 2320] },
+  { id: "new-2", street: "s3", at: [2640, 2330] },
+  { id: "new-3", street: "s3", at: [4340, 2330] },
+  { id: "new-4", street: "s3", at: [5300, 2060] },
+  { id: "new-5", street: "s3", at: [5400, 1190], back: true },
+];
+/** 店と屋台の、足元から立つ所まで */
+export const EAT_STAND = 34;
+
 /* ---------------------------------------------------------------- 施設の建物（型で描く。VU-57） */
 const FACILITIES: HomeDef[] = [
   /* 隊商宿（宿。中庭は正面の南） */
@@ -426,7 +473,9 @@ const FACILITIES: HomeDef[] = [
   /* バスターミナル（乗り場）。立つ所は扉の前 */
   { ...facility("bus-terminal", "new", "bus-terminal", "boulevard", TERMINAL_X, S_DOOR, TERMINAL_W, 150, 300, "facility", "busstop"), stand: TERMINAL_STAND },
   /* 公園のあずまや（休む場所） */
-  facility("gazebo", "new", "gazebo", "park-path", PARK.x, PARK.y - 10, 130, 70, 190, "pavilion", "rest-newtown", 44),
+  facility("gazebo", "new", "gazebo", "park-path", GAZEBO_X, PARK.y - 10, 130, 70, 190, "pavilion", "rest-newtown", 44),
+  /* 通りの小さな飲食店（閉まった姿で建てる） */
+  ...EAT_SHOPS_SMALL.map((r) => facility(`eat-${r.id}`, "old", `eat-${r.id}-shut`, r.street, r.x, r.y, r.w, 38, r.h, "stand", `eat:${r.id}`, EAT_STAND)),
 ];
 
 /**
@@ -596,7 +645,8 @@ const PATHS: PathDef[] = [
   path("inn-gate", "lane", "cobble-rough", [[COURT.x, INN_DOOR + 35], [COURT.x, RING_N]], W_LANE, "old"),
   /* 旧市街のすそ: 川沿いの路地（市場の通りから南へ。環状の大通りと島の外へ出る大通りを渡り、公園の小道へ続く）と、
      市場の通りの西の橋のたもとから川沿いを下りて川沿いの路地へ出るすその路地 */
-  path("river-lane", "lane", "cobble-rough", [[X_RIVER_LANE, Y_BAZAAR], [X_RIVER_LANE, Y_BLVD]], W_LANE, "old"),
+  /* 市場の通りの南の中庭では、裏通りの2軒の店のあいだへ少し東に寄る */
+  path("river-lane", "lane", "cobble-rough", [[X_RIVER_LANE, Y_BAZAAR], [X_RIVER_LANE + 38, 1602], [X_RIVER_LANE + 38, 1690], [X_RIVER_LANE, 1770], [X_RIVER_LANE, Y_BLVD]], W_LANE, "old"),
   path("old-lane-0", "lane", "cobble-rough", [[1770, Y_BAZAAR + 30], [1790, 1740], [X_RIVER_LANE, 1770], [2330, yAt(RING, 2330) - W_RING / 2 + 6]], W_LANE, "old"),
   /* 町の外: 川の西の畑の道（環状の大通りの橋から北の城の丘へ・南の帆船の船着き場へ） */
   path("west-road", "alley", "packed-snow", [[1450, 2200], [1150, 2140]], W_ALLEY),
@@ -610,8 +660,15 @@ const PATHS: PathDef[] = [
   /* 海沿いの大通りの南の歩道のふちがオリーブの林（浜の小道は置かない。大通りの南の歩道から揺する） */
 
   /* 公園の小道（砂利。川沿いの路地の続きで、島の外へ出る大通りから海沿いの大通りへ。あずまやの前を東西に） */
-  path("park-walk", "alley", "gravel", [[X_RIVER_LANE, Y_BLVD + W_AV / 2 - 4], [X_RIVER_LANE, Y_SEA - W_AV / 2 + 4]], W_ALLEY, "new"),
-  path("park-path", "alley", "gravel", [[PARK.x - 190, PARK.y + 80], [X_RIVER_LANE, PARK.y + 80]], 72, "new"),
+  path("park-walk", "alley", "gravel", [[X_RIVER_LANE, Y_BLVD + W_AV / 2 - 4], [X_RIVER_LANE, Y_SEA - W_AV / 2 + 4]], 76, "new"),
+  /* あずまやの前から、飲食店の通りへ入る道 */
+  path("park-path", "alley", "gravel", [[GAZEBO_X - 56, EATS_PARK_Y + 14], [1890, EATS_PARK_Y + 14]], 70, "new"),
+  /* 小さな飲食店の前の細い道（広場の北東のふち・市場の通りの南の中庭・公園の小道の両わき。
+     並べ方は旧市街の決まり〈前庭 0〜20・間 0〜30〉で、軒を寄せて並べる） */
+  path("eats-ring", "lane", "cobble-ochre", [[3640, 1926], [3840, 1926]], W_LANE, "old"),
+  path("eats-old", "lane", "cobble-rough", [[2036, 1700], [2290, 1700]], W_LANE, "old"),
+  /* 公園の飲食店の通り（あずまやの東から、南北の大通りの歩道まで。店の前は石畳にして、公園の砂利と見分ける） */
+  path("eats-park", "lane", "cobble-ochre", [[1890, EATS_PARK_Y], [X_B1 - W_AV2 / 2 + 4, EATS_PARK_Y]], W_LANE, "old"),
 ];
 
 /* ---------------------------------------------------------------- 面（広場・中庭・小さな広場） */
@@ -956,6 +1013,7 @@ const DECOR_R4: Record<string, number> = {
   "market-stall-dairy-honey-v4": 22,
   "market-stall-bakery-v4": 22,
   "eatery-bazaar": 0,
+  "pergola-winter": 0,
   "eatery-newtown": 0,
   "eatery-oldtown": 0,
   "errand-coach-v4": 0,
@@ -1025,6 +1083,25 @@ const EATERY_FRONT: PropDef[] = [
   prop("eats-oldtown", "eatery-bazaar", SKOPJE_SHOPS[1][0] + 50, BAZAAR_DOOR + 20, true),
   prop("eats-ring", "eatery-newtown", TIRANA_X + 128, N_DOOR + 36),
   prop("eats-newtown", "eatery-oldtown", CAFE_X + 127, S_DOOR + 34),
+  /* 小さな店の並びの向かい（テラス席・街灯・花の鉢）。店が閉まっていても、飲食店の通りに見せる。立つ所に立つ主人公より背の低い物か、
+     左右 21 の外に置く */
+  prop("eats-park", "eatery-oldtown", 1982, EATS_PARK_Y + 62),
+  prop("eats-park", "eatery-newtown", 2259, EATS_PARK_Y + 62, true),
+  /* 通りの入口の門（公園の小道の北と南。くぐって入る） */
+  prop("eats-park", "pergola-winter", X_RIVER_LANE, 2552),
+  prop("eats-park", "pergola-winter", X_RIVER_LANE, EATS_PARK_Y + 72),
+  prop("lamps", "lamp-gas-snow", 1886, EATS_PARK_Y + 54),
+  prop("lamps", "lamp-gas-snow", 2072, EATS_PARK_Y + 42),
+  prop("lamps", "lamp-gas-snow", 2168, EATS_PARK_Y + 42),
+  prop("lamps", "lamp-gas-snow", 2354, EATS_PARK_Y + 42),
+  prop("eats-park", "flower-box", 1884, 2636),
+  prop("eats-park", "flower-box", 2358, 2636),
+  prop("eats-row", "eatery-newtown", 3752, 1994),
+  prop("lamps", "lamp-gas-snow", 3880, 1972),
+  prop("eats-row", "flower-box", 3636, 1890),
+  prop("eats-row", "flower-box", 3844, 1892, true),
+  prop("lamps", "lamp-gas-snow", 2304, 1734),
+  prop("eats-old", "flower-box", 2296, 1656),
 ];
 
 /**
@@ -1267,6 +1344,7 @@ function heroStands(): XY[] {
     LANDING,
     [LANDING[0], LANDING[1] + 20],
     ...Object.values(EAT_DOORS).flat(),
+    ...EAT_CARTS.map((c): XY => [c.at[0], c.at[1] + EAT_STAND]),
     ...GATHER_ROWS4.map((r) => r.at),
     ...PLOT_SITES.map((p) => p.stand),
   ];
@@ -1338,9 +1416,9 @@ function decorOf(geo: Geo4 | null): PropDef[] {
   placed.push(prop("rest-oldtown", "rest-bench", restOld.x - 70, restOld.y + 6), prop("rest-oldtown", "rest-bench", restOld.x + 70, restOld.y + 6, true), prop("rest-oldtown", "courtyard-well", restOld.x, restOld.y - 34));
   const restRing = AREAS.find((a) => a.id === "rest-ring")!;
   placed.push(prop("rest-ring", "rest-bench", restRing.x - REST_RING_BENCH, restRing.y + 6), prop("rest-ring", "rest-bench", restRing.x + REST_RING_BENCH, restRing.y + 6, true));
-  placed.push(prop("rest-newtown", "rest-bench", PARK.x - 150, PARK.y + 20), prop("rest-newtown", "rest-bench", PARK.x + 60, PARK.y + 20, true));
+  placed.push(prop("rest-newtown", "rest-bench", GAZEBO_X - 52, PARK.y + 86), prop("rest-newtown", "rest-bench", GAZEBO_X + 52, PARK.y + 86, true));
   /* 公園の木（赤い実の木。小道と面のふちを避ける） */
-  for (const [dx, dy] of [[-250, -30], [-110, -70], [150, -70], [260, -10], [120, 130], [-70, 130]] as XY[]) {
+  for (const [dx, dy] of [[-268, -46], [-96, -66], [395, -40], [120, 130], [-70, 130]] as XY[]) {
     const x = PARK.x + dx;
     const y = PARK.y + dy;
     if (!nearPath(x, y, 16) && clearOf(x, y, 14)) placed.push(prop("park", "tree-berry-snow", x, y, dx > 0));
@@ -1427,6 +1505,8 @@ export const TERMINAL_AT: XY = TERMINAL_STAND;
 /** 島に降り立つ所（案内鳥のそば） */
 export const LANDING_AT: XY = LANDING;
 export const TOWER_AT: XY = FACILITIES.find((f) => f.id === "tower")!.stand;
+/** 展望の塔の扉の足元（絵の上） */
+export const TOWER_DOOR4: XY = [TOWER_X, TOWER_DOOR];
 export const FACILITY_HOMES: readonly HomeDef[] = FACILITIES;
 export const OLD_GATE: XY = [STEP_X.gate, yAt(RING, STEP_X.gate)];
 export const NEW_CROSS: XY = [X_B1, Y_BLVD];
@@ -1439,7 +1519,7 @@ export const EAT_DOORS: Readonly<Record<"oldtown" | "ring" | "newtown", readonly
 export const EAT_FRONTS = { oldtown: SKOPJE_SHOPS.map(([x]) => [x, BAZAAR_DOOR + STAND_OLD + 8] as XY), ring: [-55, 55].map((dx) => [TIRANA_X + dx, N_DOOR + STAND_NEW] as XY), newtown: [-60, 60].map((dx) => [CAFE_X + dx, S_DOOR + STAND_NEW] as XY) };
 export const REST_OLD = AREAS.find((a) => a.id === "rest-oldtown")!;
 export const REST_RING = AREAS.find((a) => a.id === "rest-ring")!;
-export const REST_NEW: AreaDef = { id: "rest-newtown", x: PARK.x, y: PARK.y + 40, rx: 150, ry: 50, surface: "gravel" };
+export const REST_NEW: AreaDef = { id: "rest-newtown", x: GAZEBO_X, y: PARK.y + 40, rx: 90, ry: 50, surface: "gravel" };
 export const MARKET_STREET_Y = Y_BAZAAR;
 
 /**

@@ -13,7 +13,7 @@
  * **島の定義は読むだけ**（`v4/district.ts` の `ISLAND4`・`placeOf`、`keepers.ts` の立ち位置、`aim.ts` の目的地の決め方）。
  * 特定の座標を書き込まないので、街並みを作り直しても、そのまま新しい島を確かめる。
  *
- * ## 何を見ているか（足は5本）
+ * ## 何を見ているか（足は6本）
  *
  *  1. drawn   目的地が島に描かれる。話す相手は島の主の表（`keepersOn(ISLAND4)`）に居て、絵が在り、立つ点が目的地の点と
  *             同じ。島の主の表に居ない話し相手（`AS_PROP`。子猫）は、島の定義の飾りの絵が印の点の近くに描かれている。
@@ -26,6 +26,8 @@
  *  4. one     止まる近さと話す近さが1つの定数: 描き手の足あとが `ARRIVE_STOP` で消え、`ARRIVE_STOP` は `ARRIVE` から引き、
  *             島の画面の話す・着くの近さが `ARRIVE`、物語の層が印を「着いた」を見る点（`a.at`）へ引く
  *  5. stoves  Ver.4 の島は V3 のかまどの輪を描かない（`stoves: null`）、描き手は null のとき輪の絵と通れない円を外す
+ *  6. cook    中庭の6台のどれで料理しても、主人公の体と鍋に、動かない人（宿の人・シェフおじ）の絵が重ならない。前は宿の人が
+ *             2台目の立つ点の 19 横に立ち、鍋を振る手も焦げた皿を見つめる姿も、始めから終わりまで隠していた（審査 2026-12-24）
  *
  * ## 対照（わざと壊すと、その足だけが落ちる）
  *
@@ -65,6 +67,7 @@ const ARTS = await imp("art.ts");
 const DIS = await imp("v4/district.ts");
 const KEEP = await imp("keepers.ts");
 const AIM = await imp("v4/story/aim.ts");
+const SPOTS = await imp("v4/world/cook/spots.ts");
 const { STOVES } = await import(pathToFileURL(join(SITE, "content", "game.ts")).href);
 const MANIFEST = JSON.parse(readFileSync(join(SITE, "public", "game", "art.json"), "utf8"));
 const SPRITES = JSON.parse(readFileSync(join(SITE, "content", "sprites.json"), "utf8"));
@@ -82,6 +85,8 @@ const AS_PROP = { kitten: "npc-kittens" };
 const PROP_NEAR = 60;
 /** 隠れていると見なす割合（相手の絵の芯のうち、手前の絵に覆われる割合） */
 const HIDDEN = 0.5;
+/** 料理する主人公・鍋に、動かない人の絵が重なってよい割合（足元の角がすこし触れるまで） */
+const COOK_OVER = 0.06;
 /** 道さがしの升（描き手の `CELL` と同じ物差しで、確かめは細かめに） */
 const STEP = 12;
 
@@ -294,7 +299,7 @@ function targetsOf() {
 
 /* ---------------------------------------------------------------- 確かめ */
 
-const LEGS = ["drawn", "hidden", "reach", "one", "stoves"];
+const LEGS = ["drawn", "hidden", "reach", "one", "stoves", "cook"];
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1");
 
 function check(opt) {
@@ -383,6 +388,24 @@ function check(opt) {
     /* 3. reach */
     ok("reach", reachable(grid, tg.at, STOP), `${name}: 目的地 [${tg.at}] の ${STOP} の内に、降り立つ点から歩いて着けない`);
   }
+  /* 6. cook: 台の数だけ、立つ主人公（体の芯）と鍋の箱を置き、手前に描かれる主の箱がどれだけ掛かるか */
+  DIS.STOVES4.forEach((_, i) => {
+    const no = i + 1;
+    const me = SPOTS.standAt(no);
+    const pot = SPOTS.shelfAt(no);
+    const H = LAY.AVATAR_H;
+    const see = { 主人公: { l: me.x - 22, r: me.x + 22, t: me.y - H, b: me.y }, 鍋: { l: pot.x - 16, r: pot.x + 16, t: pot.y - 16, b: pot.y + 6 } };
+    for (const { keeper, at } of keepers) {
+      const p = opt.moveKeeper?.[keeper.id] ?? at;
+      const b = boxOf(ARTS.ART[keeper.id], p[0], p[1], keeper.id);
+      for (const [what, box] of Object.entries(see)) {
+        if (!b || (what === "主人公" && b.y <= me.y)) continue;
+        const over = Math.max(0, Math.min(b.r, box.r) - Math.max(b.l, box.l)) * Math.max(0, Math.min(b.b, box.b) - Math.max(b.t, box.t));
+        const part = over / ((box.r - box.l) * (box.b - box.t));
+        ok("cook", part <= COOK_OVER, `${no}台目: ${keeper.name}が、${what}の ${Math.round(part * 100)}% に重なる`);
+      }
+    }
+  });
   for (const who of Object.keys(WAITING)) ok("drawn", seen.has(who), `待ちの表の ${who} が、物語の目的地に出てこない（待ちから外す）`);
   return { bad, n, targets: out.length };
 }
@@ -424,6 +447,8 @@ const CONTROLS = [
   ["side-south", ["one"], () => ({ text: patched("scene.ts", "const end = route.side ?? route;", "const end = route;") })],
   /* ほかの遊ぶ人を、NPC の前でもそのまま描く（直す前の形） */
   ["walker-front", ["hidden"], () => ({ text: patched("scene.ts", "...offKeeper(w0.x + n.x, w0.y + n.y)", "x: w0.x + n.x, y: w0.y + n.y") })],
+  /* 宿の人を、2台目の立つ点のすぐ右（直す前の所）へ戻す */
+  ["cook-front", ["cook"], () => ({ text: TEXT, moveKeeper: { "npc-nextlevel": [SPOTS.standAt(2).x + 13, SPOTS.standAt(2).y + 13] } })],
   /* シェフおじが島に描かれない */
   ["no-chef", ["drawn"], () => ({ text: TEXT, dropKeeper: "npc-chef" })],
   /* 子猫2匹の飾りが島に描かれない（料理通りの奥の店の前から外す） */

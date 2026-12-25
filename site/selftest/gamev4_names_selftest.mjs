@@ -42,7 +42,6 @@ const SRC = {
   cell: readFileSync(join(V4, "ui/wrap4.ts"), "utf8"),
   pics: readFileSync(join(V4, "pics.ts"), "utf8"),
   place: readFileSync(join(V4, "screens/place/facility4.css"), "utf8"),
-  eatery: readFileSync(join(V4, "screens/place/eatery4.css"), "utf8"),
   hobby: readFileSync(join(V4, "screens/hobby/hobby4.css"), "utf8"),
   rules: readFileSync(join(V4, "rules4.css"), "utf8"),
   rulesTsx: readFileSync(join(V4, "Rules4.tsx"), "utf8"),
@@ -125,7 +124,7 @@ const LEGS = {
     need(s.rulesPage.includes("b.chapters.map((c) => [{ item: { t: c.title } }"), "物語の題が、切れ目を通らない（スマホで「ネクストレベ／ル」と折れる）");
   },
   async css(s) {
-    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["eatery", ".ea4-own b"], ["eatery", ".ea4-name b"], ["hobby", ".hb5-cell-name"], ["rules", ".r4-name > span"], ["rules", ".r4-item > span"]]) {
+    for (const [file, sel] of [["place", ".pl4-name"], ["place", ".pl4-pick-t > b"], ["hobby", ".hb5-cell-name"], ["rules", ".r4-name > span"], ["rules", ".r4-item > span"]]) {
       need(rule(s[file], sel).includes("word-break: keep-all"), `${sel} が、語の途中でも折る`);
     }
     need(s.rulesTsx.includes("{brName4(c.item.t)}"), "ゲームの仕様のページの表の名前に、切れ目が無い（スマホで「ティミショア／ラ」と折れる）");

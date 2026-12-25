@@ -32,7 +32,7 @@ import { Ph4 } from "../../ui/phrase4";
 import { dishInBag4 } from "../table4";
 import { foodPic4 } from "../../pics";
 import type { Help4Id } from "../../help4";
-import type { Body4, Res4, View4 } from "../../api4";
+import type { Body4, Res4, View4, Why4 } from "../../api4";
 import type { Goal4 } from "../../goal4";
 import { FullScreen4, Tabs4 } from "../../ui/panel";
 import type { Rule4 } from "../../ui/layer4";
@@ -41,7 +41,7 @@ import { brName4, nameEm4 } from "../../ui/ItemCell4";
 import { LockMark4 } from "../../ui/state";
 import { lockLine4 } from "../../Menu4";
 import type { Hobby4 } from "../../api4";
-import { why4 } from "../reply4";
+import { why4, type Op4 } from "../../why4";
 import { placeArt4 } from "../table4";
 import { TERMS4 } from "../../terms4";
 import { Buffs4 } from "./buffs4";
@@ -119,7 +119,7 @@ export function Cost4({ n }: { n: number | undefined }) {
  * @param type 送った操作
  * @return 遊ぶ人に出す1行
  */
-export const whyPlace4 = (why: string, type?: string): string => why4(why, type);
+export const whyPlace4 = (why: string, type: string): string => why4(type as Op4, why as Why4);
 
 /**
  * 送って、断られたら知らせで1行返す。
@@ -376,24 +376,6 @@ export function Lock4() {
 }
 
 /**
- * まだ始まっていない趣味の施設の中身（始まるレベルの1行。下のボタンは `soonMain4`）。
- */
-export function Soon4({ view, hobby }: { view: View4; hobby: Hobby4 }) {
-  return (
-    <p className="pl4-empty pl4-soon">
-      <LockMark4 size={20} />
-      <span>{lockLine4(view, hobby)}</span>
-    </p>
-  );
-}
-/** 施設がまだ使えないときの、下の1つのボタン（島に戻ると、帯が次にすることを言う） */
-export const soonMain4 = (onBack: () => void): ReactNode => (
-  <button type="button" className="u4-btn" onClick={onBack}>
-    {TERMS4.home}
-  </button>
-);
-
-/**
  * 句の切れ目でだけ折る字（「つぎは／「フレッドと話す」」）。狭い列で「フ／レッド」「作れ／る」と語の途中で折れていた。
  * @param parts 句の並び（続けて1つの文になる）
  */
@@ -401,7 +383,7 @@ export function Phrases4({ parts }: { parts: readonly string[] }) {
   return (
     <>
       {parts.map((p, i) => (
-        <span key={i} className="kc4-nowrap">
+        <span key={i} className="pl4-nowrap">
           {p}
         </span>
       ))}

@@ -156,6 +156,8 @@ export type BookItem4 = {
   best?: number;
   n?: number;
   failed?: true;
+  /** もう撮った光（名所。`photo.ts` の `LIGHTS4`） */
+  lights?: string[];
   src?: { date: string; v: string; t?: number };
   art?: { photo: string; card: boolean; v: string; date: string; mark: "video" | "camera" };
   items?: BookItem4[];

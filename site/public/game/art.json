@@ -318,8 +318,14 @@
   ],
   "md": {
    "src": "/game/md/prop/chestnut-cart.webp",
-   "w": 237,
-   "h": 250,
+   "w": 537,
+   "h": 565,
+   "of": "cc69313bb72c"
+  },
+  "lo": {
+   "src": "/game/lo/prop/chestnut-cart.webp",
+   "w": 268,
+   "h": 282,
    "of": "cc69313bb72c"
   }
  },
@@ -1062,6 +1068,35 @@
    0.967
   ]
  },
+ "deck-lamp-off": {
+  "src": "/game/fx/deck-lamp-off.webp",
+  "w": 112,
+  "h": 136,
+  "anchor": [
+   0.5,
+   0.963
+  ],
+  "k": 0.1818
+ },
+ "deck-lamp-on": {
+  "src": "/game/fx/deck-lamp-on.webp",
+  "w": 112,
+  "h": 136,
+  "anchor": [
+   0.5,
+   0.963
+  ],
+  "k": 0.1818
+ },
+ "deck-rail": {
+  "src": "/game/fx/deck-rail.webp",
+  "w": 1170,
+  "h": 215,
+  "anchor": [
+   0.5,
+   1
+  ]
+ },
  "discount-store": {
   "src": "/game/facility/discount-store.webp",
   "w": 5343,
@@ -1172,6 +1207,290 @@
    "h": 492,
    "of": "92f18d25d1da"
   }
+ },
+ "eat-banitsa": {
+  "src": "/game/eat/banitsa.webp",
+  "w": 540,
+  "h": 532,
+  "anchor": [
+   0.493,
+   0.991
+  ],
+  "k": 0.1818
+ },
+ "eat-banitsa-shut": {
+  "src": "/game/eat/banitsa-shut.webp",
+  "w": 540,
+  "h": 532,
+  "anchor": [
+   0.493,
+   0.991
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/banitsa-shut.webp",
+   "w": 245,
+   "h": 242,
+   "of": "a82038ccf50b"
+  }
+ },
+ "eat-byrek": {
+  "src": "/game/eat/byrek.webp",
+  "w": 559,
+  "h": 526,
+  "anchor": [
+   0.502,
+   0.992
+  ],
+  "k": 0.1818
+ },
+ "eat-byrek-shut": {
+  "src": "/game/eat/byrek-shut.webp",
+  "w": 559,
+  "h": 526,
+  "anchor": [
+   0.502,
+   0.992
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/byrek-shut.webp",
+   "w": 254,
+   "h": 239,
+   "of": "bd4b77b68268"
+  }
+ },
+ "eat-cart": {
+  "src": "/game/eat/cart.webp",
+  "w": 415,
+  "h": 485,
+  "anchor": [
+   0.584,
+   0.984
+  ],
+  "k": 0.1818
+ },
+ "eat-cart-rare": {
+  "src": "/game/eat/cart-rare.webp",
+  "w": 415,
+  "h": 485,
+  "anchor": [
+   0.584,
+   0.984
+  ],
+  "k": 0.1818
+ },
+ "eat-chair": {
+  "src": "/game/fx/eat-chair.webp",
+  "w": 139,
+  "h": 220,
+  "anchor": [
+   0.5,
+   0.98
+  ],
+  "k": 0.1818
+ },
+ "eat-chorba": {
+  "src": "/game/eat/chorba.webp",
+  "w": 536,
+  "h": 524,
+  "anchor": [
+   0.507,
+   0.992
+  ],
+  "k": 0.1818
+ },
+ "eat-chorba-shut": {
+  "src": "/game/eat/chorba-shut.webp",
+  "w": 536,
+  "h": 524,
+  "anchor": [
+   0.507,
+   0.992
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/chorba-shut.webp",
+   "w": 244,
+   "h": 238,
+   "of": "cc80234cfec3"
+  }
+ },
+ "eat-doner": {
+  "src": "/game/eat/doner.webp",
+  "w": 507,
+  "h": 550,
+  "anchor": [
+   0.499,
+   0.989
+  ],
+  "k": 0.1818
+ },
+ "eat-doner-shut": {
+  "src": "/game/eat/doner-shut.webp",
+  "w": 507,
+  "h": 550,
+  "anchor": [
+   0.499,
+   0.989
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/doner-shut.webp",
+   "w": 230,
+   "h": 250,
+   "of": "50b1677fe443"
+  }
+ },
+ "eat-gjelltore": {
+  "src": "/game/eat/gjelltore.webp",
+  "w": 527,
+  "h": 566,
+  "anchor": [
+   0.487,
+   0.991
+  ],
+  "k": 0.1818
+ },
+ "eat-gjelltore-shut": {
+  "src": "/game/eat/gjelltore-shut.webp",
+  "w": 527,
+  "h": 566,
+  "anchor": [
+   0.487,
+   0.991
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/gjelltore-shut.webp",
+   "w": 240,
+   "h": 257,
+   "of": "e695312e2778"
+  }
+ },
+ "eat-mekitsa": {
+  "src": "/game/eat/mekitsa.webp",
+  "w": 535,
+  "h": 596,
+  "anchor": [
+   0.498,
+   0.993
+  ],
+  "k": 0.1818
+ },
+ "eat-mekitsa-shut": {
+  "src": "/game/eat/mekitsa-shut.webp",
+  "w": 535,
+  "h": 596,
+  "anchor": [
+   0.498,
+   0.993
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/mekitsa-shut.webp",
+   "w": 243,
+   "h": 271,
+   "of": "aee109bbc819"
+  }
+ },
+ "eat-musaka": {
+  "src": "/game/eat/musaka.webp",
+  "w": 534,
+  "h": 556,
+  "anchor": [
+   0.486,
+   0.993
+  ],
+  "k": 0.1818
+ },
+ "eat-musaka-shut": {
+  "src": "/game/eat/musaka-shut.webp",
+  "w": 534,
+  "h": 556,
+  "anchor": [
+   0.486,
+   0.993
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/musaka-shut.webp",
+   "w": 243,
+   "h": 253,
+   "of": "975906c1f8ea"
+  }
+ },
+ "eat-papanasi": {
+  "src": "/game/eat/papanasi.webp",
+  "w": 546,
+  "h": 518,
+  "anchor": [
+   0.492,
+   0.99
+  ],
+  "k": 0.1818
+ },
+ "eat-papanasi-shut": {
+  "src": "/game/eat/papanasi-shut.webp",
+  "w": 546,
+  "h": 518,
+  "anchor": [
+   0.492,
+   0.99
+  ],
+  "k": 0.1818,
+  "lo": {
+   "src": "/game/lo/eat/papanasi-shut.webp",
+   "w": 248,
+   "h": 235,
+   "of": "9680afc21643"
+  }
+ },
+ "eat-shut-cafe-block": {
+  "src": "/game/eat/over-cafe-block.webp",
+  "w": 1567,
+  "h": 542,
+  "anchor": [
+   0.4901,
+   1.0161
+  ]
+ },
+ "eat-shut-shop-old-1": {
+  "src": "/game/eat/over-shop-old-1.webp",
+  "w": 1426,
+  "h": 556,
+  "anchor": [
+   0.4622,
+   1.1183
+  ]
+ },
+ "eat-shut-shop-old-2": {
+  "src": "/game/eat/over-shop-old-2.webp",
+  "w": 874,
+  "h": 463,
+  "anchor": [
+   0.5009,
+   1.2548
+  ]
+ },
+ "eat-shut-tirana-block": {
+  "src": "/game/eat/over-tirana-block.webp",
+  "w": 757,
+  "h": 384,
+  "anchor": [
+   0.51,
+   1.0468
+  ]
+ },
+ "eat-table": {
+  "src": "/game/fx/eat-table.webp",
+  "w": 182,
+  "h": 176,
+  "anchor": [
+   0.5,
+   0.98
+  ],
+  "k": 0.1818
  },
  "eatery-bazaar": {
   "src": "/game/prop/eatery-bazaar.webp",
@@ -1493,6 +1812,33 @@
   "anchor": [
    0.51,
    0.951
+  ]
+ },
+ "fog-far": {
+  "src": "/game/fx/fog-far.webp",
+  "w": 1024,
+  "h": 69,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "fog-near": {
+  "src": "/game/fx/fog-near.webp",
+  "w": 1024,
+  "h": 241,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "fx-char": {
+  "src": "/game/fx/fx-char.webp",
+  "w": 256,
+  "h": 199,
+  "anchor": [
+   0.5,
+   1
   ]
  },
  "gather-dig-spot": {
@@ -1831,6 +2177,56 @@
    "h": 545,
    "of": "566722a32bd4"
   }
+ },
+ "hold-broom": {
+  "src": "/game/fx/hold-broom.webp",
+  "w": 220,
+  "h": 124,
+  "anchor": [
+   0.12,
+   0.5
+  ],
+  "k": 0.1818
+ },
+ "hold-camera": {
+  "src": "/game/fx/hold-camera.webp",
+  "w": 143,
+  "h": 109,
+  "anchor": [
+   0.3,
+   0.8
+  ],
+  "k": 0.1818
+ },
+ "hold-mitt": {
+  "src": "/game/fx/hold-mitt.webp",
+  "w": 132,
+  "h": 99,
+  "anchor": [
+   0.12,
+   0.5
+  ],
+  "k": 0.1818
+ },
+ "hold-pan": {
+  "src": "/game/fx/hold-pan.webp",
+  "w": 220,
+  "h": 113,
+  "anchor": [
+   0.1,
+   0.5
+  ],
+  "k": 0.1818
+ },
+ "hold-turner": {
+  "src": "/game/fx/hold-turner.webp",
+  "w": 198,
+  "h": 89,
+  "anchor": [
+   0.12,
+   0.5
+  ],
+  "k": 0.1818
  },
  "home-new-1": {
   "src": "/game/house/home-new-1.webp",
@@ -2337,6 +2733,42 @@
   "anchor": [
    0.485,
    0.976
+  ]
+ },
+ "ic-broom": {
+  "src": "/game/fx/ic-broom.webp",
+  "w": 96,
+  "h": 96,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "ic-mitt": {
+  "src": "/game/fx/ic-mitt.webp",
+  "w": 96,
+  "h": 96,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "ic-pot": {
+  "src": "/game/fx/ic-pot.webp",
+  "w": 96,
+  "h": 96,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
+ "ic-turner": {
+  "src": "/game/fx/ic-turner.webp",
+  "w": 96,
+  "h": 96,
+  "anchor": [
+   0.5,
+   0.5
   ]
  },
  "jewel": {
@@ -3758,6 +4190,69 @@
    "of": "ac26513dc509"
   }
  },
+ "shade-any": {
+  "src": "/game/fx/shade-any.webp",
+  "w": 268,
+  "h": 180,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
+ "shade-bridge": {
+  "src": "/game/fx/shade-bridge.webp",
+  "w": 268,
+  "h": 96,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
+ "shade-castle": {
+  "src": "/game/fx/shade-castle.webp",
+  "w": 268,
+  "h": 233,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
+ "shade-dome": {
+  "src": "/game/fx/shade-dome.webp",
+  "w": 268,
+  "h": 151,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
+ "shade-ship": {
+  "src": "/game/fx/shade-ship.webp",
+  "w": 268,
+  "h": 220,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
+ "shade-stairs": {
+  "src": "/game/fx/shade-stairs.webp",
+  "w": 268,
+  "h": 217,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
+ "shade-tower": {
+  "src": "/game/fx/shade-tower.webp",
+  "w": 133,
+  "h": 268,
+  "anchor": [
+   0.5,
+   0.92
+  ]
+ },
  "shop-old-1": {
   "src": "/game/facility/shop-old-1.webp",
   "w": 3221,
@@ -4668,6 +5163,15 @@
    "of": "cabe4deac1fe"
   }
  },
+ "view-sea": {
+  "src": "/game/fx/view-sea.webp",
+  "w": 1280,
+  "h": 853,
+  "anchor": [
+   0.5,
+   0.5
+  ]
+ },
  "walked-countries-han": {
   "src": "/game/house/walked-countries-han.webp",
   "w": 3058,
@@ -4997,7 +5501,13 @@
   "anchor": [
    0.461,
    0.982
-  ]
+  ],
+  "md": {
+   "src": "/game/md/prop/xmas-tree-plaza.webp",
+   "w": 677,
+   "h": 1170,
+   "of": "41972b715ec9"
+  }
  },
  "yogurt-shop:before": {
   "src": "/game/plot/yogurt-shop-before.webp",

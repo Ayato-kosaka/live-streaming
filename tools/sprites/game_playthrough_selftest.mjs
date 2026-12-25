@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, floorPassed, shopPick, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -137,9 +137,9 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   {
     const two = { ...me, cook: { ...me.cook, recipes: [{ ...me.cook.recipes[0], id: "soup", uses: { tomato: 1 }, can: 1 }, me.cook.recipes[0]] } };
     ok(at({ type: "cook", on: "d:bread" }, two) === "[900,120]" && at({ type: "cook", on: "d:soup" }, two) === '"kitchen"', "名指しの料理: ほかの品が作れても台所へ行かず、頼まれた料理の足りない食材へ（BREAK=dailyon の足）");
-    const eats = [{ street: "balkan", doors: [{ id: "eat:b1" }] }, { street: "tirana", doors: [{ id: "eat:t1" }] }];
-    const e = { ...me, gourmet: { streets: [{ id: "balkan", seats: [{ free: true, dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, dish: { id: "byrek" } }] }] } };
-    ok(dailyAim(e, { type: "dine", on: "o:byrek" }, spots, here0, eats)?.at === "eat:t1" && dailyAim(e, { type: "dine", on: "o:none" }, spots, here0, eats)?.at === "diner", "名指しの食べ歩き: その料理が出ている通りの店へ。席が無ければ料理通りの入口へ（BREAK=dailyon の足）");
+    const shops = [{ at: "shop:burek", spot: "eat:b1" }, { at: "cart:2", spot: "eat:cart:2" }];
+    const e = { ...me, gourmet: { streets: [{ id: "balkan", seats: [{ free: true, at: "shop:burek", dish: { id: "burek" } }] }, { id: "tirana", seats: [{ free: true, at: "cart:2", dish: { id: "byrek" } }] }] } };
+    ok(dailyAim(e, { type: "dine", on: "o:byrek" }, spots, here0, shops)?.at === "eat:cart:2" && dailyAim(e, { type: "dine", on: "o:none" }, spots, here0, shops)?.at === "diner", "名指しの食べ歩き: その料理が出ている店・屋台の扉の前へ。席が無ければ料理通りの入口へ（BREAK=dailyon の足）");
   }
   {
     /* 帯の字は画面の関数から取る（字を写しておくと、画面の言い方が替わった日に、島民レベルを待つあいだデイリーを1件もしなくなる。2026-12-23） */
@@ -179,15 +179,19 @@ const siteHooks = () =>
   const { SPOT_ACT4 } = signs;
   /* 待っている受け取りがあるときの、施設の前の字（`due4.ts`）。依頼の施設のものは、その依頼で押す */
   const { DUE4 } = await import(new URL("due4.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
-  const { EATS4 } = await import(new URL("district.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
   hooks.deregister();
-  /* 飲食店のボタンの字は、画面の字を作る所から引く（通りの名前から作る `eatAct4`。まだ無い版は、島の画面に書いてある字）。
-     どちらからも引けなければ落とす（字の置き場が替わったのに、古い字のまま合格しない） */
-  const isle = readFileSync(join(root, "site/components/game/v4/Isle4.tsx"), "utf8");
-  const eats = signs.eatAct4 ? EATS4.map((e) => signs.eatAct4(e.name)) : isle.includes('if (id.startsWith("eat:")) return { label: "店に入る",') ? ["店に入る"] : [];
+  /* 飲食店のボタンの字（`world/gourmet/store.ts` の `actWord4`）。店の名前は、店先の看板が出すので、ボタンには入れない */
+  const store = readFileSync(join(root, "site/components/game/v4/world/gourmet/store.ts"), "utf8");
+  ok(store.includes('(o.resume ? "席にもどる" : "入る")'), "飲食店のボタンの字は「席にもどる」か「入る」");
+  const eats = ["入る", "席にもどる"];
+  /* 使うスタミナの数が付いたボタン（「入る ⚡12」）を、数を外して読む。外さない回は、開いている店の前に着いても通り過ぎ、
+     「美食家の料理を買って食べる」の筋が止まった（2026-12-25） */
+  const tour4 = readFileSync(join(root, "tools/sprites/game_tour.mjs"), "utf8");
+  const cost4 = readFileSync(join(root, "site/components/game/v4/screens/place/facility4.tsx"), "utf8");
+  ok(!dailyFits("dine", "入る12") && cost4.includes(`className="${SEL.cost.slice(1)}"`) && tour4.split("matches?.(S.cost)").length === 3 && tour4.includes("{ act: SEL.act, cost: SEL.cost, auto:"), "決めるボタンの字は、使うスタミナの数を外して読む（巡回と、字だけのプレイの2か所）");
   ok(eats.length > 0 && eats.every((x) => dailyFits("dine", x)), `デイリー「dine」: 画面の字「${eats.join("・") || "引けない"}」を押す`);
   ok(eats.length > 0 && eats.every((x) => ["cook", "trip", "photo", "edit", "pet", "gather"].every((k) => !dailyFits(k, x))) && Object.values(SPOT_ACT4).every((x) => !dailyFits("dine", x)), "対照: 飲食店のボタンはほかの依頼では押さず、食べる依頼ではほかの施設（売店・レシピ屋に入る）のボタンを押さない");
-  ok(eats.every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");
+  ok(eats.filter((x) => x.endsWith("入る")).every((x) => !dailyFits("dine", x.replace("入る", "はいる"))), "対照: 画面の字が替わったら、食べる依頼のボタンに合わなくなる（上の行が落ちる）");
   const home = { cook: "kitchen", trip: "busstop", photo: "tower", edit: "seedShed", pet: "petshop" };
   for (const [type, spot] of Object.entries(home)) {
     ok(dailyFits(type, SPOT_ACT4[spot]), `デイリー「${type}」: 画面の字「${SPOT_ACT4[spot]}」を押す`);
@@ -360,11 +364,26 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
   ok(JSON.stringify(quizPicks(["無料で食べられた", "客は誰も頼んでいなかった"], "白っぽい乳のソースがたっぷり。")) === "[0]", "ヒントと重なる項目が無ければ、はじめの項目を1つ選ぶ（何も選ばずに答えない）");
   ok(JSON.stringify(quizPicks(["お寿司のよう", "おにぎりのよう", "甘いクレープ"], "甘いクレープのようだった")) === "[2]", "対照: ひらがなだけの重なり（「のよう」）では選ばない");
   ok(JSON.stringify(placeMove({ ...ask({ hint: HINT, hintButton: false }), right: [0, 2] })) === JSON.stringify(placeMove(ask({ hint: HINT, hintButton: false }))), "口の正しい項目を渡しても、選ぶ項目は変わらない（画面の字だけで選ぶ）");
-  ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove({ place: "diner", phase: "finish" })?.kind === "next", "答え合わせと「ぜんぶの問題に答えたよ」は下のボタン（つぎの問題・けっかを見る）");
-  ok(placeMove({ place: "diner", phase: "done" })?.kind === "close", "食べ終えたカードが出たら板を閉じる（物語とデイリーは食べ終えた時点で進む。V-C05-4）");
+  {
+    /* 「どれか1つ」の問いを、画面と同じ入れ替わりで最後まで押す（ヒントに重なる項目が2つあっても「これ！」に届く） */
+    const run = (one) => {
+      let on = -1;
+      for (let i = 0; i < 6; i++) {
+        const m = placeMove(ask({ phase: "ask", hint: "昨日のパンみたいなチョコのパン", hintButton: false, one, opts: ["チョコのパン", "昨日のパン", "お茶"].map((text, k) => ({ text, on: k === on })) }));
+        if (m?.kind === "answer") return true;
+        if (m?.kind === "toggle") on = m.i;
+      }
+      return false;
+    };
+    ok(run(true), "「どれか1つ」の問いで、ヒントに重なる項目が2つあっても、1つに決めて「これ！」を押す");
+    ok(!run(false), "対照: 1つだけ選ぶ問いだと読めなければ、押し替え続けて「これ！」に届かない");
+  }
+  ok(placeMove(ask({ phase: "review" }))?.kind === "next" && placeMove(ask({ phase: "review", opts: [] }))?.kind === "next", "答え合わせは下のボタン（つぎへ・写真を撮る）");
+  ok(placeMove({ place: "diner", phase: "shoot" })?.kind === "snap", "全部答えたら、丸いボタンで料理を撮る（撮った時に食べ終える）");
+  ok(placeMove({ place: "diner", phase: "done" })?.kind === "leave" && placeMove({ place: "diner", phase: "wait" })?.kind === "wait", "料理の名前と星が出たら画面を押して店を出る。席に着く途中・写真ができる途中は待つ");
   ok(placeMove({ place: "diner", phase: null }) === null && placeMove({ place: "kitchen" }) === null && placeMove(null) === null, "対照: 席を選ぶ段・ほかの施設は受け持たない（金のボタンの押しかたのまま）");
-  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", shutter: null }) === null,
-    "塔: シャッターが押せれば撮る・撮った直後は待つ・撮れた写真のカードで閉じる・のぞく前は受け持たない");
+  ok(placeMove({ place: "tower", shutter: "on" })?.kind === "shoot" && placeMove({ place: "tower", shutter: "off" })?.kind === "wait" && placeMove({ place: "tower", done: true })?.kind === "close" && placeMove({ place: "tower", phase: "climb", shutter: "off" })?.kind === "wait",
+    "塔: 「撮る」が出ていれば押す・登る途中と霧が割れるあいだは待つ・1回撮り終えて影の前に戻ったら降りる");
   /* 長い回 2026-12-16 の止まり: 問いの画面で金のボタン（ヒント・こたえる）を2回押して板を閉じた。施設の画面の中の手を先に見る */
   const tour = readFileSync(join(here, "game_tour.mjs"), "utf8");
   const pmAt = tour.indexOf("const pm = placeMove(ps);");
@@ -379,23 +398,39 @@ ok(judgePlay(floorRun(true)).pass, "最低の手順（第4話の料理）に入�
    */
   const tiredDiner = { place: "diner", phase: null, tired: true, q: null, hint: null, hintButton: false, opts: [] };
   ok(placeMove(tiredDiner)?.kind === "rest", "スタミナで断られた料理通りの店: 板を閉じ、そばの休む場所で休んでから戻る（長い回 2026-12-16 の第5話の止まり）");
-  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（のぞく前）: 同じく休む場所で休んでから戻る");
-  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: null }) === null, "対照: 断られていなければ、席を選ぶ段・のぞく前は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
+  const tourSrc = readFileSync(join(root, "tools/sprites/game_tour.mjs"), "utf8");
+  ok(
+    /p\?\.place !== "diner" && p\?\.place !== "tower"/.test(tourSrc) && tourSrc.split("await seatStep(t)").length === 3,
+    "塔の上も、店の席と同じく板が開かない: 2つの回し方が、板の無いときに塔の1手を選ぶ（塔の画面だけを板として読み、字だけの第8話が影の前で30回止まった。2026-12-25）",
+  );
+  ok(placeMove({ place: "tower", tired: true, done: false, shutter: null })?.kind === "rest", "スタミナで断られた塔（影の前）: 同じく休む場所で休んでから戻る");
+  ok(placeMove({ ...tiredDiner, tired: false }) === null && placeMove({ place: "tower", tired: false, shutter: "on" })?.kind === "shoot", "対照: 断られていなければ、塔は撮り、席を選ぶ段は受け持たない（入る・撮るは金のボタンの押しかたのまま）");
   ok(placeMove({ place: "kitchen", tired: true }) === null, "対照: 休みに行くのは入る・撮るでスタミナを使う店と塔だけ（ほかの施設は受け持たない）");
   /* 画面の断りの1行と、読み手の字がそろっているか（画面の字が替わったら、読み手が気づけずにまた止まる） */
-  for (const f of ["Eatery4.tsx", "Tower4.tsx"]) {
-    const src = readFileSync(join(root, "site/components/game/v4/screens/place", f), "utf8");
-    ok(/canPay[^\n]*\n?\s*[^\n]*<Tired4 view=|tired \? <Tired4 view=/.test(src), `${f}: スタミナで断るときに、スタミナが足りない人への帯（Tired4）を出す`);
+  {
+    const at4 = (f) => readFileSync(join(root, "site/components/game/v4", f), "utf8");
+    const lay = at4("world/gourmet/Layer.tsx");
+    const pho = at4("world/photo/Photo4.tsx");
+    const weary = at4("world/Weary4.tsx");
+    ok(weary.includes("<Tired4") && weary.includes('className="w4-pick w4-weary"'), "Weary4: スタミナが足りない人への帯（Tired4）を、島の上に出す");
+    ok(/!o\.resume && !g\.canPay\) \{[\s\S]{0,160}?setWeary\(true\);/.test(lay) && lay.includes("<Weary4 view={view}"), "world/gourmet/: スタミナで断るときに、Weary4 を出す");
+    ok(/if \(!this\.p\.canPay\) \{[\s\S]{0,80}?this\.host\.weary\(\);/.test(at4("world/photo/play.ts")) && pho.includes("weary: () => setWeary(true),") && /<Weary4\s/.test(pho), "world/photo/: スタミナで断るときに、Weary4 を出す");
+    ok(reader.includes('document.querySelector(".ge-meal")'), "読み手は、島の中の席を見る");
+    ok(reader.includes('getAttribute("data-took")') && pho.includes("data-took={took.current}"), "読み手は、撮り終えた回数（data-took）を画面から読む");
   }
   const tired = readFileSync(join(root, "site/components/game/v4/screens/place/facility4.tsx"), "utf8").split("export function Tired4(")[1]?.split("\n}\n")[0] ?? "";
   const line = /className="pl4-foot-line">\{`([^`]*)`\}/.exec(tired)?.[1] ?? "";
   const seen = [4, 0].map((n) => line.replace(/\$\{[^}]*\}/, n ? String(n) : ""));
   const reads = new RegExp(/\.test\(el\.textContent/.test(reader) ? /\/(\^スタミナ[^/]*)\//.exec(reader)?.[1] ?? "(?!)" : "(?!)");
   ok(seen.join() === "スタミナが4足りません,スタミナが足りません" && seen.every((t) => reads.test(t)), `画面の断りの1行（${seen.join("・")}）を、読み手の式（${reads}）が読める`);
-  ok(reader.includes(".u4-full .pl4-foot-line") && !reads.test("スタミナがあと4"), "読み手は、下の1行だけを見て、足りないと言っていない字では休みに行かない");
+  ok(reader.includes(".w4-weary .pl4-foot-line") && !reads.test("スタミナがあと4"), "読み手は、下の1行だけを見て、足りないと言っていない字では休みに行かない");
   const restAt0 = tour.indexOf('if (pm.kind === "rest")');
   ok(restAt0 > pmAt && restAt0 < goldAt, "休みに行く手は、板の金のボタンを2回まで押して閉じる決まりより先に見る");
   const rest = tour.slice(tour.indexOf("async function restNearby("), tour.indexOf("async function advance("));
+  const step = tour.match(/export const waitStep = (.+);/);
+  const f = step ? new Function(`return ${step[1]}`)() : null;
+  ok(f && f("コンロで調理中") <= 2500 && f("残り時間の札") === 20_000 && f(null) === 20_000, "煮えているあいだは、火の合図（数秒）を飛び越えない刻みで時計を進める");
+  ok(!/advance\(t, 20_000\)/.test(tour), "待ちの時計を、合図を見ない20秒で直に進める所が無い");
   ok(rest.length > 100 && !/advance\(|server\.|\.patch\(|db\./.test(rest), "休む手は、時計を進めず・書類を書き換えず、画面の操作（歩く・休む場所に近づく）と HUD の字だけで戻す");
 }
 
@@ -446,7 +481,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   const story = SCENES.filter((x) => x.states?.includes("story")).map((x) => x.id);
   ok(JSON.stringify(story) === JSON.stringify(["c1-memory", "c1-folk", "c3-cook"]), `物語を進める場面は物語の順（実際 ${story.join("→")}）`);
   ok(STATES.find((x) => x.id === "story")?.named === true && !STATES.find((x) => x.id === "story")?.from, "物語を進める人は新規の書類から始め、名指しした場面だけを回す");
-  ok(!SCENES.filter((x) => x.named).some((x) => !x.accept), "名指しの場面は、どれも受入の指摘の番号を持つ");
+  const moved = new Set(SIDE.flatMap((x) => (x.env.SCENES === "none" ? [] : x.env.SCENES.split(","))));
+  ok(!SCENES.filter((x) => x.named).some((x) => !x.accept && !moved.has(x.id)), "名指しの場面は、どれも受入の指摘の番号を持つか、通しのプレイの仕事（SIDE）が回す");
 }
 {
   /* 場面を絞った行でも、表が落ちない（2026-12-16 の引き継ぎ: 絞って回すと集計で落ちた） */
@@ -492,6 +528,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.textHits("宿の台所に入る", "宿の台所へ行く 印のところまで行くと、続きが始まります"), "字: 建物の名前（台所）が帯に出れば押す");
   ok(T.textHits("市場をのぞく", "市場をのぞく 印のところで「市場をのぞく」を押す"), "字: 市場は、決めるボタンの字がそのまま帯に出る");
   ok(!T.textHits("話す", "案内鳥と話す"), "対照: 住人の「話す」を、案内鳥と話す手順と取り違えない");
+  ok(T.textHits("入る", "料理通りで食べて、動画の素材を手に入れる 料理通りで、灯りのついたお店に入る"), "字: 補足が「お店に入る」と言っていれば、飲食店の「入る」を押す");
+  ok(!T.textHits("入る", "売店に入る") && !T.textHits("入る", "案内鳥と話す"), "対照: ほかの建物に入る手順・話す手順では、通りがかりの飲食店に入らない");
   ok(!T.textHits("売店に入る", "レシピ屋でレシピを1つ買う"), "対照: 「入る」だけの重なりでは別の建物に入らない");
   ok(!T.textHits("なでる", "迎えた子をなでる") && T.sameWord("なでる", "迎えた子をなでる"), "字: ひらがなだけの名前（なでる）も、帯にそのまま入っていれば押す");
   ok(!T.sameWord("遊ぶ", "迎えた子をなでる") && !T.sameWord("お風呂", "迎えた子をなでる") && !T.sameWord("話す", "案内鳥と話す"), "対照: 帯に無い名前・短い動詞だけでは押さない");

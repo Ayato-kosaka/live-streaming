@@ -119,7 +119,7 @@ export type CookPlay4 = {
   failed: boolean;
   /** 終えられる（`cook.end` を呼べる） */
   done: boolean;
-  /** 覚えているあいだの1品か（合図が消えず、離れてもこげない。K-84） */
+  /** 前の決まりで火にかけた1品か（合図が押すまで消えず、離れてもこげない。決定の記録 0134） */
   calm: boolean;
 };
 
@@ -328,6 +328,21 @@ const stepOp = defineOp<{stove: number; i: number; t: number | null}>({
   },
 });
 
+/**
+ * 1品を始めたときに使った材料（鍵 `m:<食材>` → 数）。
+ * @param {Play4} p 1品
+ * @return {Record<string, number>} 材料
+ */
+function paidOf(p: Play4): Record<string, number> {
+  const items = (p.paid as {items?: unknown} | null | undefined)?.items;
+  const out: Record<string, number> = {};
+  if (typeof items !== "object" || items === null) return out;
+  for (const [key, n] of Object.entries(items)) {
+    if (key.startsWith("m:") && typeof n === "number" && n > 0) out[key] = n;
+  }
+  return out;
+}
+
 /** 1品を受け取った結果（`got.cooked`） */
 export type Cooked4 = {
   stove: number;
@@ -338,6 +353,8 @@ export type Cooked4 = {
   hit: number;
   /** 覚えているあいだに渡した材料（食材 → 数）と、いくつ目の品か（K-84） */
   treat?: {n: number; items: Record<string, number>};
+  /** 焦げた品の材料を、宿の人が渡し直したぶん（食材 → 数。覚えているあいだだけ。V-C03-14） */
+  back?: Record<string, number>;
   /** 逃した合図の数 */
   miss: number;
   /** 入ったクッキングの経験値 */
@@ -362,10 +379,19 @@ const endOp = defineOp<{stove: number}>({
     const miss = p.steps.length - hit;
     const base = {stove: b.stove, dish, hit, miss};
     if (failedOf(p)) {
-      /* 材料は始めたときに使ったまま。失敗の記録だけを残し、経験値にしない（V-C03-4） */
+      /* 失敗の記録だけを残し、経験値にしない（V-C03-4） */
       if (s.fails?.[dish] === undefined) s.fails = {...s.fails, [dish]: c.now};
       const got: Cooked4 = {...base, failed: true, star: null, xp: 0,
         first: false};
+      /* 覚えているあいだは、使った材料をその場で渡し直す（V-C03-14。焦げる手ごたえは残し、材料は失わせない） */
+      if (plan.learn) {
+        const back: Record<string, number> = {};
+        for (const [key, n] of Object.entries(paidOf(p))) {
+          addItem4(s, c.world.island, key, n, c.now);
+          back[key.slice(2)] = n;
+        }
+        got.back = back;
+      }
       return {ok: true, got: {cooked: got}};
     }
     /* 星は押す上手さで決めず、始めたときの習熟度と種で引く（K-71。V-C03-5） */
@@ -578,7 +604,7 @@ export function cookView(s: Life4, c: Ctx4): CookView4 {
     }
     const signals = signalsOf(r.tier);
     return {id: r.id, level: r.tier, uses: {...r.uses}, signals,
-      sec: dishMs(signals) / 1000, can: Number.isFinite(can) ? can : 0,
+      sec: dishMs(r.tier) / 1000, can: Number.isFinite(can) ? can : 0,
       starter: r.starter, got: learned.indexOf(r.id)};
   });
   const dishes: CookView4["dishes"] = [];

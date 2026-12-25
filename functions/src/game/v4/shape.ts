@@ -186,6 +186,14 @@ export type PetState4 = {
   fullAt?: number;
 };
 
+/** 霧の中の影1つ（V-C06-2。`lm` は画面に返さない） */
+export type Shade4 = {
+  /** 何の名所か */
+  lm: string;
+  /** その枠で何回目の影か */
+  n: number;
+};
+
 /** 人×島の待ち（表1-3 の `local.{島}`） */
 export type Local4 = {
   /** 採集ポイント → 使った時刻 */
@@ -203,6 +211,11 @@ export type Local4 = {
    */
   seatDish?: Record<string, string[]>;
   shots: Record<string, number>;
+  /**
+   * 影の枠の番号 → 霧の中の影。撮り終えるまで変えない（`photo.ts` の `shadesOf4`。足した欄。無い書類の影は、
+   * 本人と島から決まり、次に撮り始めた取引で入る）
+   */
+  shade?: Record<string, Shade4>;
 };
 
 /** ミニゲームの途中（表1-7） */
@@ -337,6 +350,8 @@ export type Life4 = {
   };
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
   quizRecent?: Record<string, string[]>;
+  /** 名所写真家で、名所ごとに、もう撮った光（朝・雪・夕やけ・夜・昼。`photo.ts` の `LIGHTS4`。V-C06-2。無ければ空） */
+  lights?: Record<string, string[]>;
   playDay?: {day: string; n: number};
   stall: {day: string; n: number; sold: number; coins: number};
   ads?: unknown;

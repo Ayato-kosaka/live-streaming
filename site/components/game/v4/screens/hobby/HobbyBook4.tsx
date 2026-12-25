@@ -38,6 +38,7 @@ import { placeArt4 } from "../table4";
 import { nextOf4 } from "../../story/whereNext";
 import { openOf4 } from "../../places4";
 import type { PlaceId4 } from "../../district";
+import { Lights4 } from "../../world/photo/Lights4";
 import { BOUGHT_OF4, BoughtList4, boughtRows4 } from "../place/bought4";
 import { cityArt4 } from "../place/look4";
 import { backTo4 } from "../../terms4";
@@ -323,6 +324,12 @@ function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyV
         <p className="bg5-meta">
           {it.best ? <Stars4 n={it.best} size={22} inline /> : null}
           {count ? <span>{count}</span> : null}
+        </p>
+      ) : null}
+      {it.lights?.length ? (
+        <p className="bg5-meta">
+          <span>撮った光</span>
+          <Lights4 had={it.lights} off="#a98a5e" />
         </p>
       ) : null}
       {next ? <p className="hb5-where">{next.line}</p> : null}

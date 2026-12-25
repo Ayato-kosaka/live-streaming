@@ -27,6 +27,9 @@ const HEADS = /[をにへがはのでと、](?:ごはん|お風呂|おなか|さ
 const GLUED = [/\p{Script=Han}$/u, /^\p{Script=Han}/u, /[ァ-ヴー]$/u, /^(?:場|風|屋|店|人|語|駅|製|用|島|号|代)/u] as const;
 const glued = (a: string, b: string) => (GLUED[0].test(a) && GLUED[1].test(b)) || (GLUED[2].test(a) && GLUED[3].test(b));
 
+/** 数と単位（「1万円」「5〜10本」「30℃」「1,800円」）と、2つの語でできた1つの言葉（店の席の問いで、途中で折れていた） */
+const WORDS = /約?\d[\d,.]*(?:[〜～]\d[\d,.]*)?[万億]?(?:か月|ヶ月|時間|年|月|日|円|泊|回|人|本|個|こ|品|点|分|秒|つ|皿|枚|か所|℃|度|ユーロ|タップ|階|杯|位)?|あやと島|[一-龠ァ-ヴー]{1,6}屋さん|もう撮った光です。|LINEスタンプ|Googleマップ|揚げパン|ごまパン|パン屋|白?インゲン豆|買い込|買い食い|目の前|次の日|真夏日/gu;
+
 /**
  * 折ってよい所で分ける。つなぐと元の字。
  * @param t 字
@@ -36,7 +39,7 @@ export function phrases4(t: string): string[] {
   const cuts = new Set<number>();
   let at = 0;
   for (const p of talkPhrases(t)) cuts.add((at += p.length));
-  for (const m of t.matchAll(KEEP)) {
+  for (const m of [...t.matchAll(KEEP), ...t.matchAll(WORDS)]) {
     const from = m.index ?? 0;
     /* 言葉のとちゅうの切れ目を外し、言葉の頭では折ってよい */
     for (let i = from + 1; i < from + m[0].length; i++) cuts.delete(i);
@@ -65,8 +68,13 @@ export function phrases4(t: string): string[] {
     from = Math.max(from, c);
   }
   /* 1〜2字だけの塊は前に付ける（行の頭に「な」「う」だけが落ちない） */
-  return out.reduce<string[]>((a, p) => {
+  return out.reduce<string[]>((a, p, n) => {
     const last = a[a.length - 1];
+    /* 終わりの漢字1字も前に付ける（「スフラキの／店」「いちばん安いと言われる／店」） */
+    if (last && n === out.length - 1 && /^\p{Script=Han}$/u.test(p) && /[ぁ-ん]$/u.test(last) && last.length < LONG) {
+      a[a.length - 1] = last + p;
+      return a;
+    }
     if (last && /^[ぁ-んー]{1,2}$/u.test(p) && !/[、。！？\s]$/u.test(last) && last.length + p.length <= LONG) a[a.length - 1] = last + p;
     else a.push(p);
     return a;

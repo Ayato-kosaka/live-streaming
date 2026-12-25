@@ -20,7 +20,7 @@
  *  5. pics    市場は、口が返した素材の絵（`market.pics`）で品の絵を引く（VU-10。売り台の品は持ち物に無いことがある）
  *
  *  6. clear   次にすることと、使うもの・引かれるものが、押す前に分かる: レシピ屋は売り物が「買ったもの」より上・飲食店は入った通りの中から
- *             選ぶ・入店とのぞくのボタンにスタミナの数・市場に手数料の額・島の「受け取る」で入ったら、そのまま受け取る・荷物の品に名前
+ *             選ぶ（島の中の遊びでは、立っている店に入る）・入店と撮るのボタンにスタミナの数・市場に手数料の額・島の「受け取る」で入ったら、そのまま受け取る・荷物の品に名前
  *
  * どの足にも、守りを1本外すと狙った足だけが赤くなる対照（`BREAK=`）がある（`docs/island-standards.md` §15）。
  * 読むのは字だけ（組み立てない）。型は `npx tsc --noEmit` が見る。
@@ -33,6 +33,10 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const V4 = join(HERE, "..", "components", "game", "v4");
 const PLACE = join(V4, "screens", "place");
+/** 料理の遊び（板は無い。コンロの前で遊ぶ。決定の記録 0134） */
+const COOK = join(V4, "world", "cook");
+/** 店と塔の遊び（板は無い。店先と塔の上で遊ぶ） */
+const PLAYS = ["gourmet", "photo"];
 
 const stop = (why) => {
   console.log(`見張れません: ${why}`);
@@ -42,7 +46,10 @@ if (!existsSync(PLACE)) stop("screens/place/ が無い");
 
 const SRC = { "Isle4.tsx": readFileSync(join(V4, "Isle4.tsx"), "utf8"), "signs4.ts": readFileSync(join(V4, "signs4.ts"), "utf8") };
 for (const f of readdirSync(PLACE)) if (/\.tsx?$/.test(f)) SRC[`place/${f}`] = readFileSync(join(PLACE, f), "utf8");
-for (const f of ["Station4", "Kitchen4", "RecipeShop4", "Store4", "MarketPlace4", "StoveRow4", "useStoves4", "Eatery4", "Tower4", "PetHouse4", "EditRoom4"]) {
+for (const f of readdirSync(COOK)) if (/\.tsx?$/.test(f)) SRC[`cook/${f}`] = readFileSync(join(COOK, f), "utf8");
+for (const d of PLAYS) for (const f of readdirSync(join(V4, "world", d))) if (/\.tsx?$/.test(f)) SRC[`${d}/${f}`] = readFileSync(join(V4, "world", d, f), "utf8");
+if (!SRC["cook/Layer.tsx"] || !SRC["cook/useStoves4.ts"]) stop("world/cook/ が無い");
+for (const f of ["Station4", "RecipeShop4", "Store4", "MarketPlace4", "PetHouse4", "EditRoom4"]) {
   if (!SRC[`place/${f}.tsx`] && !SRC[`place/${f}.ts`]) stop(`place/${f} が無い`);
 }
 
@@ -57,15 +64,17 @@ const BREAKS = [
   ["select", "words", "place/Station4.tsx", "<ul className=\"st4-pick is-ride\"", "<select className=\"st4-pick\"></select><ul className=\"st4-pick is-ride\""],
   ["selectpet", "words", "place/PetHouse4.tsx", '<ul className="u4-grid pt5-dishes">', '<select className="pt5-dishes"></select><ul className="u4-grid pt5-dishes">'],
   ["inner", "words", "place/Station4.tsx", "荷物が届いたら、次の旅に出られます", "旅枠があいたら、次の旅に出られます"],
-  ["eat", "kitchen", "place/Kitchen4.tsx", 'notice({ text: whyPlace4("no-material") });', 'notice({ text: whyPlace4("no-material") }); void act({ type: "dish.eat", key: "d:x" });'],
+  ["eat", "kitchen", "cook/Layer.tsx", "    keepLast(d.id);\n", '    keepLast(d.id);\n    void call({ type: "dish.eat", key: "d:x" });\n'],
   ["mediaonly", "sell", "place/Store4.tsx", "sellRows4(view as View4 & SellIn4)", "sellRows4({ shop } as View4 & SellIn4)"],
   ["mineup", "clear", "place/RecipeShop4.tsx", "          {(full ? [] : shelves).map((s) => (\n", "          {mine ? null : null}\n          {(full ? [] : shelves).map((s) => (\n"],
-  ["street", "clear", "place/Eatery4.tsx", "?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null", "?? free[0] ?? null"],
-  ["cost", "clear", "place/Eatery4.tsx", "<Cost4 n={g.cost} />", ""],
-  ["costtower", "clear", "place/Tower4.tsx", "<Cost4 n={p.cost} />", ""],
+  ["street", "clear", "gourmet/index.tsx", "const o = openOf4(v).find((x) => x.spot === spot);", "const o = openOf4(v)[0];"],
+  ["cost", "clear", "Isle4.tsx", "<Cost4 n={shownAction.cost} />", ""],
+  ["costdoor", "clear", "gourmet/index.tsx", "cost: o.resume ? undefined : eateryOf(v)?.cost", "cost: undefined"],
+  ["costsay", "clear", "gourmet/Layer.tsx", "<Cost4 n={say.cost} />", ""],
+  ["costtower", "clear", "photo/Photo4.tsx", "<Cost4 n={p?.cost} />", ""],
   ["fee", "clear", "place/MarketPlace4.tsx", "市場の手数料", "のこり"],
   ["claim", "clear", "place/Station4.tsx", 'if (takeClaim4("trip")) takeNow.current();', ""],
-  ["claimdish", "clear", "place/Kitchen4.tsx", 'if (takeClaim4("dish")) takeNow.current();', ""],
+  ["claimdish", "clear", "cook/Layer.tsx", 'if (f.kind === "ready") return add({ no, what: "take" });', 'if (f.kind === "ready") return add({ no, what: "pick" });'],
   ["names", "clear", "place/Station4.tsx", "name: x.name, n: x.n", 'name: "", n: x.n'],
   ["nopics", "pics", "place/MarketPlace4.tsx", "pics: m?.pics", "pics: undefined"],
 ];
@@ -79,10 +88,7 @@ const BOARDS = {
   travel: ["Station4"],
   store: ["Store4"],
   market: ["MarketPlace4"],
-  cook: ["Kitchen4"],
   recipe: ["RecipeShop4"],
-  gourmet: ["Eatery4"],
-  photo: ["Tower4"],
   pet: ["PetHouse4"],
   edit: ["EditRoom4"],
 };
@@ -93,7 +99,7 @@ const INNER = ["旅枠", "合図", "星の上限", "コンロ台数", "熟練", 
 function check(src) {
   const out = {};
   const isle = src["Isle4.tsx"];
-  const place = Object.entries(src).filter(([k]) => k.startsWith("place/"));
+  const place = Object.entries(src).filter(([k]) => k.includes("/"));
 
   out.wire = (() => {
     for (const b of BENCHES) {
@@ -145,7 +151,7 @@ function check(src) {
   })();
 
   out.kitchen = (() => {
-    const kitchen = ["place/Kitchen4.tsx", "place/StoveRow4.tsx", "place/useStoves4.ts"].map((k) => bare(src[k] ?? "")).join("\n");
+    const kitchen = Object.keys(src).filter((k) => k.startsWith("cook/")).map((k) => bare(src[k])).join("\n");
     for (const t of ["dish.eat", "shop.sell", "shop.buy", "recipe.buy", "market.", "buff.use"]) {
       if (kitchen.includes(`"${t}`)) return `宿の台所が ${t} を送る（食べる・売る・買うは持ち物・売店・市場・レシピ屋）`;
     }
@@ -154,14 +160,17 @@ function check(src) {
   })();
 
   out.clear = (() => {
-    const [r, e, t, m, s, k, d] = ["RecipeShop4", "Eatery4", "Tower4", "MarketPlace4", "Station4", "Kitchen4", "EditRoom4"].map((f) => bare(src[`place/${f}.tsx`]));
+    const [r, m, s, d] = ["RecipeShop4", "MarketPlace4", "Station4", "EditRoom4"].map((f) => bare(src[`place/${f}.tsx`]));
+    const [door, eat, tower, stove] = ["gourmet/index", "gourmet/Layer", "photo/Photo4", "cook/Layer"].map((f) => bare(src[`${f}.tsx`]));
     const shelf = r.indexOf("{(full ? [] : shelves).map(");
     if (shelf < 0 || r.indexOf("{mine ?") < shelf) return "レシピ屋で、買ったものが売り物より上に積もる";
     if (!r.includes('<details className="pl4-fold"')) return "レシピ屋の受け取った料理を畳まない";
-    if (!e.includes("const here = street ? free.filter((f) => f.street === street) : free;") || !e.includes("?? here.find((f) => fresh.has(f.dish)) ?? here[0] ?? null")) return "入った通りとは別の街の店が選ばれる";
-    if (!e.includes("<Cost4 n={g.cost} />") || !t.includes("<Cost4 n={p.cost} />")) return "決めるボタンに、使うスタミナの数が無い";
+    if (!door.includes("const o = openOf4(v).find((x) => x.spot === spot);") || !door.includes("run: () => doing4.enter?.(spot)")) return "立っている店とは別の店に入る";
+    if (!door.includes("cost: o.resume ? undefined : eateryOf(v)?.cost") || !src["Isle4.tsx"].includes("<Cost4 n={shownAction.cost} />") || !eat.includes("<Cost4 n={say.cost} />") || !tower.includes("<Cost4 n={p?.cost} />")) return "決めるボタンと店先のひとことに、使うスタミナの数が無い";
     if (!m.includes("市場の手数料 {feeOf(total, m.fee)") || !m.includes("売店なら {(shop * n)")) return "市場が、引かれる手数料と売店の値を言わない";
-    for (const [name, code, id] of [["乗り場", s, "trip"], ["台所", k, "dish"], ["編集所", d, "edit"], ["市場", m, "market"]]) if (!code.includes(`if (takeClaim4("${id}")) takeNow.current();`)) return `島の「受け取る」で${name}に入っても、もう一度押させる`;
+    for (const [name, code, id] of [["乗り場", s, "trip"], ["編集所", d, "edit"], ["市場", m, "market"]]) if (!code.includes(`if (takeClaim4("${id}")) takeNow.current();`)) return `島の「受け取る」で${name}に入っても、もう一度押させる`;
+    /* 料理の「受け取る」は、できた台を押すとそのまま受け取る（選び口を開かない） */
+    if (!stove.includes('if (f.kind === "ready") return add({ no, what: "take" });')) return "できた料理の台を押しても、もう一度押させる";
     if (!/<GotList4 items=\{got\.items\.map\(\(x\) => \(\{[^}]*name: x\.name, n: x\.n/.test(s)) return "届いた荷物の品に名前が無い";
     return true;
   })();

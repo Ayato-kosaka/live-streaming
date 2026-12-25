@@ -274,9 +274,11 @@ export type CookPlan = {
   lv: number;
   /** 合図が出ているあいだ（押せる猶予の ms。K-69。始めたときの習熟度で広げた値） */
   grace: number;
+  /** 覚えているあいだの1品か（K-84・V-C03-14）。猶予が長く、焦げたら材料を返す */
+  learn?: true;
   /**
-   * 覚えているあいだの1品か（K-84・V-C03-14）。合図はすぐ出て、押すまで消えない。離れても、押さずに過ぎても
-   * 「逃した」にしない
+   * 前の決まりで火にかけた、覚えているあいだの1品（決定の記録 0123。0134 でやめた）。合図は押すまで消えず、離れても
+   * 「逃した」にしない。**新しい1品には付けない**（付いている1品は、始めたときの決まりのまま終える）
    */
   calm?: true;
 };
@@ -293,13 +295,14 @@ export function signalsOf(tier: number): number {
 }
 
 /**
- * 1品の長さ（K-68: 土台 + 合図1つあたり × 合図の数。試算の `dishSec` を ms にしたもの）。
- * @param {number} n 合図の数
+ * 1品の長さ（K-68。レシピが開く習熟度ごと。やさしい料理ほど早くできる。試算の `dishSec` を ms にしたもの）。
+ * @param {number} tier レシピが開く習熟度
  * @return {number} ms
  */
-export function dishMs(n: number): number {
-  const k = K["K-68"];
-  return Math.round((k.baseSec + k.perSignalSec * n) * 1000);
+export function dishMs(tier: number): number {
+  const by = K["K-68"].secByLevel;
+  const i = Math.min(by.length - 1, Math.max(0, Math.round(tier) - 1));
+  return Math.round(by[i] * 1000);
 }
 
 /**
@@ -369,19 +372,21 @@ export function starOfSeed(lv: number, seed: number): number {
  * @param {Recipe4} r レシピ
  * @param {number} lv クッキングの習熟度
  * @param {number | null} made 覚えているあいだ（導入クエストの「料理を10回」を終えるまで）に、もう作った品の数。
- *   合図を1つだけ、すぐに出し、押すまで消さない。2品目からは火の時間も短い（K-84・V-C03-14）。覚え終えていれば null
+ *   合図を1つだけ、すぐに出し、猶予を延ばす。2品目からは火の時間も短い（K-84・V-C03-14）。覚え終えていれば null
  * @return {CookPlan} 中身
  */
 export function makePlan(
   r: Recipe4, lv: number, made: number | null = null,
 ): CookPlan {
-  const learn = made !== null;
-  const n = learn ? 1 : signalsOf(r.tier);
-  const durMs = made ? Math.round(K["K-84"].againSec * 1000) : dishMs(n);
-  if (learn) {
-    return {recipe: r.id, tier: r.tier, n, durMs, lv, grace: durMs,
-      at: [Math.round(K["K-84"].signalSec * 1000)], calm: true};
+  if (made !== null) {
+    const k = K["K-84"];
+    return {recipe: r.id, tier: r.tier, n: 1,
+      durMs: made ? Math.round(k.againSec * 1000) : dishMs(r.tier), lv,
+      grace: Math.round(graceMs(lv) * k.graceTimes),
+      at: [Math.round(k.signalSec * 1000)], learn: true};
   }
+  const n = signalsOf(r.tier);
+  const durMs = dishMs(r.tier);
   return {recipe: r.id, tier: r.tier, n, durMs, at: signalTimes(n, durMs),
     lv, grace: graceMs(lv)};
 }

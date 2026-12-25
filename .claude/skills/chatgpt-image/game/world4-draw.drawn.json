@@ -1,0 +1,382 @@
+{
+ "deck-rail": {
+  "job": "deck-rail",
+  "v": 1,
+  "prompt_sha": "3174263d72",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd4c9-aa18-83ee-bce2-95a22f49d539",
+  "drawn": "2026-12-23",
+  "step": 5,
+  "thread": null,
+  "refs": [
+   "ref-art-lookout-deck-704c830f.png"
+  ]
+ },
+ "eat-banitsa": {
+  "job": "eat-banitsa",
+  "v": 1,
+  "prompt_sha": "a789fc7008",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdc22-afb4-83ee-b372-32e38d7c70d2",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-banitsa",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-banitsa-shut": {
+  "job": "eat-banitsa-shut",
+  "v": 1,
+  "prompt_sha": "6487017360",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdc22-afb4-83ee-b372-32e38d7c70d2",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-banitsa",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-byrek": {
+  "job": "eat-byrek2",
+  "v": 2,
+  "prompt_sha": "f90155f85b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bcf7a-0100-83ee-85cc-c3dc92eb558e",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-eat-byrek-v2",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ],
+  "why": "戸が主人公の半分の背で、人が入れない店に見えた。背の半分の戸にそろえる図を添える"
+ },
+ "eat-byrek-shut": {
+  "job": "eat-byrek-shut2",
+  "v": 2,
+  "prompt_sha": "9887d755b8",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bcf7a-0100-83ee-85cc-c3dc92eb558e",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-eat-byrek-v2",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-cart": {
+  "job": "eat-cart",
+  "v": 1,
+  "prompt_sha": "dec5499fb1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd163-cf7c-83ee-a7bf-f8a2bc29223b",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": "s3-eat-cart",
+  "refs": [
+   "ref-art-eatery-bazaar-a115f962.png"
+  ]
+ },
+ "eat-cart-rare": {
+  "job": "eat-cart-rare",
+  "v": 1,
+  "prompt_sha": "7dc50d3131",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd163-cf7c-83ee-a7bf-f8a2bc29223b",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": "s3-eat-cart",
+  "refs": [
+   "ref-art-eatery-bazaar-a115f962.png"
+  ]
+ },
+ "eat-chorba": {
+  "job": "eat-chorba",
+  "v": 1,
+  "prompt_sha": "7ccd287333",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdb1e-d6e4-83ee-9fcd-58c058ffde82",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-chorba",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-chorba-shut": {
+  "job": "eat-chorba-shut",
+  "v": 1,
+  "prompt_sha": "d0985b9a85",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdb1e-d6e4-83ee-9fcd-58c058ffde82",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-chorba",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-doner": {
+  "job": "eat-doner2",
+  "v": 2,
+  "prompt_sha": "61da9f8737",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd059-628c-83ee-82f3-eba4da5fff27",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-eat-doner-v2",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ],
+  "why": "戸が主人公の半分の背で、人が入れない店に見えた。背の半分の戸にそろえる図を添える"
+ },
+ "eat-doner-shut": {
+  "job": "eat-doner-shut2",
+  "v": 2,
+  "prompt_sha": "c903bd6be8",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd059-628c-83ee-82f3-eba4da5fff27",
+  "drawn": "2026-12-23",
+  "step": 1,
+  "thread": "s1-eat-doner-v2",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-gjelltore": {
+  "job": "eat-gjelltore",
+  "v": 1,
+  "prompt_sha": "4ce60d338f",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bda31-f128-83ee-bbdb-553875dce3ff",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-gjelltore",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-gjelltore-shut": {
+  "job": "eat-gjelltore-shut",
+  "v": 1,
+  "prompt_sha": "030314c53e",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bda31-f128-83ee-bbdb-553875dce3ff",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-gjelltore",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-mekitsa": {
+  "job": "eat-mekitsa",
+  "v": 1,
+  "prompt_sha": "34bdbdc0fe",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdd17-8c10-83ee-aefc-31cfee28eae6",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-mekitsa",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-mekitsa-shut": {
+  "job": "eat-mekitsa-shut",
+  "v": 1,
+  "prompt_sha": "ad8265fc25",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdd17-8c10-83ee-aefc-31cfee28eae6",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-mekitsa",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-musaka": {
+  "job": "eat-musaka",
+  "v": 1,
+  "prompt_sha": "3db091b54c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdefc-7eb4-83ee-bc7c-05feb4a1ea7d",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-musaka",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-musaka-shut": {
+  "job": "eat-musaka-shut",
+  "v": 1,
+  "prompt_sha": "8f3f34e45f",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bdefc-7eb4-83ee-bc7c-05feb4a1ea7d",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-musaka",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-papanasi": {
+  "job": "eat-papanasi",
+  "v": 1,
+  "prompt_sha": "9b652ed7bd",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bde01-97d0-83ee-a6e5-29df6d5e00a4",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-papanasi",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-papanasi-shut": {
+  "job": "eat-papanasi-shut",
+  "v": 1,
+  "prompt_sha": "9be5374ed4",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bde01-97d0-83ee-a6e5-29df6d5e00a4",
+  "drawn": "2026-12-23",
+  "step": 2,
+  "thread": "s2-eat-papanasi",
+  "refs": [
+   "ref-art-shop-old-2-3f26f48c.png",
+   "ref-art-shop-old-1-7d47dbee.png"
+  ]
+ },
+ "eat-shut-cafe-block": {
+  "job": "eat-shut-cafe-block2",
+  "v": 2,
+  "prompt_sha": "9281d6d5c5",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2be284-3f74-83ee-92c6-eb1c930e10dc",
+  "drawn": "2026-12-23",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "photo-5ec9680466b6.png"
+  ],
+  "why": "日よけの両端が壁の外に出ているので、消した所を重ね絵で隠せなかった"
+ },
+ "eat-shut-shop-old-1": {
+  "job": "eat-shut-shop-old-12",
+  "v": 2,
+  "prompt_sha": "30832facd6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2be21b-2674-83ee-84db-60d3aa34a8bc",
+  "drawn": "2026-12-23",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "photo-e1fc9b414fa5.png"
+  ],
+  "why": "元の開いた雨戸が壁の外に残り、雨戸が4枚に見えた"
+ },
+ "eat-shut-shop-old-2": {
+  "job": "eat-shut-shop-old-2",
+  "v": 1,
+  "prompt_sha": "beec415793",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd699-1e7c-83ee-ad8d-3ac8c7ff8dae",
+  "drawn": "2026-12-23",
+  "step": 6,
+  "thread": null,
+  "refs": []
+ },
+ "eat-shut-tirana-block": {
+  "job": "eat-shut-tirana-block",
+  "v": 1,
+  "prompt_sha": "0d6f98d9db",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd6ff-c180-83ee-8444-110bf9ca176c",
+  "drawn": "2026-12-23",
+  "step": 6,
+  "thread": null,
+  "refs": []
+ },
+ "fx-char": {
+  "job": "fx-char",
+  "v": 1,
+  "prompt_sha": "9409d3754a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd255-9a68-83ee-a620-3fe47967cc94",
+  "drawn": "2026-12-23",
+  "step": 3,
+  "thread": null,
+  "refs": []
+ },
+ "sheet-fog": {
+  "job": "sheet-fog",
+  "v": 1,
+  "prompt_sha": "07e03d6449",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd59e-38b8-83ee-b6b3-c1b797525b94",
+  "drawn": "2026-12-23",
+  "step": 5,
+  "thread": null,
+  "refs": []
+ },
+ "sheet-hold": {
+  "job": "sheet-hold",
+  "v": 1,
+  "prompt_sha": "c17532142b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd2e4-d830-83ee-b805-ebf1f067f906",
+  "drawn": "2026-12-23",
+  "step": 4,
+  "thread": null,
+  "refs": [
+   "ref-art-eatery-bazaar-a115f962.png"
+  ]
+ },
+ "sheet-ic": {
+  "job": "sheet-ic",
+  "v": 1,
+  "prompt_sha": "a4f6a1d33a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd345-1b94-83ee-98cf-fb7927af1b8e",
+  "drawn": "2026-12-23",
+  "step": 4,
+  "thread": null,
+  "refs": []
+ },
+ "sheet-lamp": {
+  "job": "sheet-lamp",
+  "v": 1,
+  "prompt_sha": "d6da696e7a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd460-021c-83ee-8cf5-5ffc979a9c87",
+  "drawn": "2026-12-23",
+  "step": 4,
+  "thread": null,
+  "refs": [
+   "ref-art-eatery-bazaar-a115f962.png"
+  ]
+ },
+ "sheet-seat": {
+  "job": "sheet-seat",
+  "v": 1,
+  "prompt_sha": "8ac7ec814b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2be2e8-31cc-83ee-89de-5eccf0e6cdfc",
+  "drawn": "2026-12-23",
+  "step": 7,
+  "thread": null,
+  "refs": [
+   "ref-art-eatery-oldtown-67e99bb0.png"
+  ]
+ },
+ "sheet-shade": {
+  "job": "sheet-shade",
+  "v": 1,
+  "prompt_sha": "2e32cd1f45",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd3b2-9e60-83ee-9e2e-f22944502406",
+  "drawn": "2026-12-23",
+  "step": 4,
+  "thread": null,
+  "refs": []
+ },
+ "view-sea": {
+  "job": "view-sea",
+  "v": 1,
+  "prompt_sha": "17af28cab5",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b2bd538-57d0-83ee-ac51-629ffc9ecd5f",
+  "drawn": "2026-12-23",
+  "step": 5,
+  "thread": null,
+  "refs": [
+   "ref-art-lookout-deck-704c830f.png"
+  ]
+ }
+}
