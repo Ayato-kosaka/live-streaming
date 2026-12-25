@@ -30,7 +30,7 @@ const mixTint = (a: number, b: number, p: number): number => {
 };
 /** できあがりの色（皿の絵のまん中あたりの色のならし。読めなければ、こんがりした色） */
 const TOAST = 0xd08a3c;
-export function dishTone(t: Texture | null): number {
+function dishTone(t: Texture | null): number {
   const src = t?.source.resource as CanvasImageSource | undefined;
   if (!t || !src) return TOAST;
   const cv = document.createElement("canvas");

@@ -195,13 +195,3 @@ export type EditRoom4View = {
 export const editRoomOf = (v: View4) => (v as View4 & { edit?: EditRoom4View }).edit;
 
 /* ================================================================ 時刻の言い方 */
-
-/**
- * 時刻を「14:05」に（日本時間）。
- * @param at 時刻（ミリ秒）
- * @return 字
- */
-export function clock4(at: number): string {
-  const d = new Date(at + 9 * 3600_000);
-  return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}

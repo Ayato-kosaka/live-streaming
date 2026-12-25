@@ -115,7 +115,6 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import Bag4 from "@/components/game/v4/screens/Bag4";
 import Hobby4 from "@/components/game/v4/screens/hobby/Hobby4";
-import Eatery4 from "@/components/game/v4/screens/place/Eatery4";
 import { BoardView4 } from "@/components/game/v4/screens/place/buffs4";
 import EditRoom4 from "@/components/game/v4/screens/place/EditRoom4";
 import MarketPlace4 from "@/components/game/v4/screens/place/MarketPlace4";
@@ -126,7 +125,7 @@ import Store4 from "@/components/game/v4/screens/place/Store4";
 import WearPanel from "@/components/wardrobe/WearPanel";
 import { useNotices4 } from "@/components/game/v4/ui/notice";
 import { hudVars4 } from "@/components/game/v4/hud4";
-const ALL: any = { Bag4, Hobby4, Eatery4, EditRoom4, MarketPlace4, PetHouse4, RecipeShop4, Station4, Store4, WearPanel };
+const ALL: any = { Bag4, Hobby4, EditRoom4, MarketPlace4, PetHouse4, RecipeShop4, Station4, Store4, WearPanel };
 const w = window as any;
 w.SENT = []; w.ROUTED = []; w.NEXT = null;
 /* 本物（engine.ts）と同じく、答えは画面に映す前に hold へ渡す */

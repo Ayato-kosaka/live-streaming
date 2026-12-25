@@ -151,7 +151,7 @@ export const EATS4: readonly Eats4[] = DISTRICTS4.map((d) => {
     name: STREET_NAME4[d.street],
     doors: [
       ...EAT_DOORS[d.id].map((at, i) => ({ id: i ? `eat:${d.id}:${i + 1}` : `eat:${d.id}`, at: [at[0], at[1]] as XY })),
-      ...EAT_SHOPS_SMALL.filter((r) => SMALL_STREET[r.street] === d.street).map((r) => ({ id: `eat:${r.id}`, at: [r.x, r.y + EAT_STAND] as XY })),
+      ...EAT_SHOPS_SMALL.filter((r) => SMALL_STREET[r.street] === d.street).map((r) => ({ id: `eat:${r.id}`, at: [r.x + r.door, r.y + EAT_STAND] as XY })),
     ],
   };
 });

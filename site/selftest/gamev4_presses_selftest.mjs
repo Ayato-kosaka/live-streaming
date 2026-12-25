@@ -50,6 +50,7 @@ try {
 
 const FILES = {
   tokens: join(SITE, "app/css/tokens.css"),
+  strata: join(SITE, "app/css/strata.css"),
   isle: join(SITE, "app/css/gameisle.css"),
   game: join(SITE, "components/game/game.css"),
   ui4: join(V4, "ui/ui4.css"),
@@ -68,19 +69,21 @@ const FILES = {
   stove: join(V4, "world/cook/Layer.tsx"),
   door: join(V4, "world/photo/Door4.tsx"),
 };
-const CSS = ["tokens", "isle", "game", "ui4", "screens", "sending", "isle4", "story", "world", "cook", "gourmet", "photo", "wardrobe", "me"];
+const CSS = ["tokens", "strata", "isle", "game", "ui4", "screens", "sending", "isle4", "story", "world", "cook", "gourmet", "photo", "wardrobe", "me"];
 /** 遊びの css（名前の突き合わせの、こちら側） */
 const PLAY = ["world", "cook", "gourmet", "photo"];
 /** 遊びの css だけが使ってよい名前の頭 */
 const OWN = /^(w4|ge|ck|ph4)-/;
 /** 島の画面と分け合う名前の頭（枠・決めるボタン・帯・知らせ・案内鳥） */
 const SHARED = /^(gi|play|st4|u4)-|^wd4$/;
+/** 施設の足もとと同じ部品（スタミナの数 `Cost4`・効いているアプリ `Buffs4`・足りないときの道 `Tired4`。`w4-`・`ge-`・`ph4-` の箱の中に置いたときの色だけを決める） */
+const PART = new Set(["pl4-buffs", "pl4-cost", "pl4-foot-line"]);
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, 置き場, 元の字, 置き換える字] */
 const CONTROLS = [
-  ["front", "press", "world", ".w4-floor { position: absolute; inset: 0; z-index: 1;", ".w4-floor { position: absolute; inset: 0; z-index: 8;"],
+  ["front", "press", "world", ".w4-floor { position: absolute; inset: 0; z-index: var(--z4i-surface);", ".w4-floor { position: absolute; inset: 0; z-index: var(--z4i-scrim);"],
   /* 島の面より後ろへ下げる（ボタンは無事だが、店を押しても入れない） */
-  ["under", "hit press", "world", ".w4-floor { position: absolute; inset: 0; z-index: 1;", ".w4-floor { position: absolute; inset: 0; z-index: 0;"],
+  ["under", "hit press", "world", ".w4-floor { position: absolute; inset: 0; z-index: var(--z4i-surface);", ".w4-floor { position: absolute; inset: 0; z-index: var(--z4i-world);"],
   /* 1つ前の置き場: 道具の層の中 */
   ["inside", "floor press", "slot", 'document.querySelector(".gi-frame")', 'document.querySelector(".gi-play")'],
   ["shop", "floor", "eat", "<Floor4>", "<>"],
@@ -117,7 +120,7 @@ function hud() {
   const mod = { exports: {} };
   new Function("require", "module", "exports", out)(() => ({}), mod, mod.exports);
   const css = (o) => Object.entries(o).map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${typeof v === "number" ? `${v}px` : v}`).join(";");
-  return { vars: css(mod.exports.hudVars4()), band: css(mod.exports.bandBox4()) };
+  return css(mod.exports.hudVars4());
 }
 
 /** `<Floor4>` の中に在る部品の名前と class（構文の木で読む） */
@@ -164,7 +167,7 @@ const REAL = [
 
 /** 道具の層と、丸いボタンの骨組み（`GameLive.tsx`・`Isle4.tsx` の class と並びのまま） */
 function page(css, floor) {
-  const { vars, band } = hud();
+  const vars = hud();
   const layer = `<div class="${floor.cls}"><button type="button" class="ge-shop" style="width:100vw;height:100vh"></button><button type="button" class="ck-touch" style="width:100vw;height:100vh"></button></div>`;
   /* 本物の大きさの押す広さを、ボタンの無い所に置いた層（`hit`） */
   const real = `<div class="${floor.cls}" data-real hidden>${REAL.map(([c, w, h, x, y]) => `<button type="button" class="${c}" style="${w ? `width:${w}px;height:${h}px;` : ""}transform:translate(${x},${y})"></button>`).join("")}</div>`;
@@ -173,7 +176,7 @@ function page(css, floor) {
     <button type="button" class="play-side">話す</button>
     <button type="button" class="play-act is-main">展望の塔にのぼる</button>
     <button type="button" class="play-auto is-up" aria-label="自動で歩く"><span>自動で歩く</span></button>
-    <button type="button" class="play-band st4-band" aria-label="帯" style="${band}">タカシおじさんと話す</button>
+    <button type="button" class="play-band st4-band" aria-label="帯">タカシおじさんと話す</button>
     <button type="button" class="gi-zoom" aria-label="見わたす"><span class="gi-zoom-art"></span><span class="gi-zoom-cap">見わたす</span></button>
     <div class="h4" style="${vars}"><button type="button" class="h4-btn" data-hud="menu" aria-label="メニュー" style="top:8px;height:72px"></button><button type="button" class="h4-st" data-hud="stamina" aria-label="スタミナ">100 / 130</button></div>
     ${floor.sel === ".gi-play" ? layer : ""}
@@ -225,8 +228,8 @@ function run(swap) {
   const others = cssFiles().filter((p) => !PLAY.some((k) => FILES[k] === p));
   for (const k of PLAY) {
     const mine = classesOf(read(k));
-    for (const c of mine) if (!OWN.test(c) && !SHARED.test(c)) bad.names.push(`.${c}（${relative(SITE, FILES[k])}）は、遊びの名前の頭（w4-・ge-・ck-・ph4-）でも、島の画面と分け合う名前でもない`);
-    for (const p of others) for (const c of OTHER.get(p)) if (mine.has(c) && !SHARED.test(c)) bad.names.push(`.${c} が ${relative(SITE, FILES[k])} と ${relative(SITE, p)} の両方に在る`);
+    for (const c of mine) if (!OWN.test(c) && !SHARED.test(c) && !PART.has(c)) bad.names.push(`.${c}（${relative(SITE, FILES[k])}）は、遊びの名前の頭（w4-・ge-・ck-・ph4-）でも、島の画面と分け合う名前でもない`);
+    for (const p of others) for (const c of OTHER.get(p)) if (mine.has(c) && !SHARED.test(c) && !PART.has(c)) bad.names.push(`.${c} が ${relative(SITE, FILES[k])} と ${relative(SITE, p)} の両方に在る`);
   }
   const css = CSS.map(read).join("\n").replace(/@import[^;]+;/g, "");
   const dir = mkdtempSync(join(tmpdir(), "presses-"));

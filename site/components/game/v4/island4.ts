@@ -418,18 +418,19 @@ const STEP_X = { w: 1960, gate: 2760, innW: 3020, tower: 3462, mid: 3820, ne: 45
  * 美食家の層が上に重ねる（全景と表紙で、どの店が開いているかを先に言わない）。背は絵の寸法 × 0.1818
  * - 広場の北東のふち（環状の大通りの南。ティラナの店の向かい）に2軒
  * - 市場の通りの南の中庭（旧市街の裏通り）に2軒
- * - 公園に4軒（公園を南北に抜ける小道の、西に2軒・東に2軒。軒を寄せて1本の通りにする）
+ * - 公園に4軒（公園を南北に抜ける小道の、西に2軒・東に2軒。軒を寄せて1本の通りにする。扉の右に寄った店と左に寄った店を、扉どうしが
+ *   隣り合わない順に並べる）
  */
-type EatShopRow = { id: string; name: string; x: number; y: number; h: number; w: number; street: string };
+type EatShopRow = { id: string; name: string; x: number; /** 絵の扉のまん中の、`x` からの東西のずれ（絵の幅は背から決まる。`gamev4_door_selftest.mjs` が絵と突き合わせる） */ door: number; y: number; h: number; w: number; street: string };
 export const EAT_SHOPS_SMALL: readonly EatShopRow[] = [
-  { id: "byrek", name: "ティラナのパン屋", x: 3690, y: 1888, h: 94.9, w: 84, street: "eats-ring" },
-  { id: "gjelltore", name: "大衆食堂ジェルトレ", x: 3790, y: 1888, h: 102, w: 84, street: "eats-ring" },
-  { id: "doner", name: "ハムザ・ドネル", x: 2082, y: 1660, h: 98.9, w: 80, street: "eats-old" },
-  { id: "chorba", name: "旧市街の裏通りの食堂", x: 2240, y: 1660, h: 94.5, w: 84, street: "eats-old" },
-  { id: "banitsa", name: "パン屋フレバー", x: 1935, y: 2632, h: 95.8, w: 84, street: "eats-park" },
-  { id: "mekitsa", name: "揚げパン専門店", x: 2028, y: 2632, h: 107.6, w: 84, street: "eats-park" },
-  { id: "papanasi", name: "パパナシの店", x: 2212, y: 2632, h: 93.2, w: 84, street: "eats-park" },
-  { id: "musaka", name: "女性市場の食堂", x: 2305, y: 2632, h: 100.4, w: 84, street: "eats-park" },
+  { id: "byrek", name: "ティラナのパン屋", x: 3690, door: 20, y: 1888, h: 94.9, w: 84, street: "eats-ring" },
+  { id: "gjelltore", name: "大衆食堂ジェルトレ", x: 3790, door: 21, y: 1888, h: 102, w: 84, street: "eats-ring" },
+  { id: "doner", name: "ハムザ・ドネル", x: 2082, door: -22, y: 1660, h: 98.9, w: 80, street: "eats-old" },
+  { id: "chorba", name: "旧市街の裏通りの食堂", x: 2240, door: -22, y: 1660, h: 94.5, w: 84, street: "eats-old" },
+  { id: "mekitsa", name: "揚げパン専門店", x: 1935, door: -28, y: 2632, h: 107.6, w: 84, street: "eats-park" },
+  { id: "banitsa", name: "パン屋フレバー", x: 2028, door: 21, y: 2632, h: 95.8, w: 84, street: "eats-park" },
+  { id: "musaka", name: "女性市場の食堂", x: 2212, door: -23, y: 2632, h: 100.4, w: 84, street: "eats-park" },
+  { id: "papanasi", name: "パパナシの店", x: 2305, door: 23, y: 2632, h: 93.2, w: 84, street: "eats-park" },
 ];
 /** 小さな店の前の、公園の通りの y（あずまやの東から、南北の大通りの歩道まで続く） */
 const EATS_PARK_Y = 2672;

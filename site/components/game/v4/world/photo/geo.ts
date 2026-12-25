@@ -10,7 +10,9 @@ export type Pt = { x: number; y: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
 /** 影1つ（口の `ShadeView4`。何の名所かは入っていない） */
-export type Shade4 = { i: number; n: number; size: number; form: string; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true };
+/** 影の形の型。`any` は、どの型でもない影（口の `photo.ts` の `Form4` と同じ） */
+export type Form4 = "tower" | "bridge" | "dome" | "castle" | "stairs" | "ship" | "any";
+export type Shade4 = { i: number; n: number; size: number; form: Form4; kira: number; x: number; y: number; far?: -1 | 0 | 1; light?: Light4; had?: true };
 
 /** 影がまとう光（口の `photo.ts` の `LIGHTS4` と同じ並び） */
 export type Light4 = "morning" | "snow" | "sunset" | "night" | "day";

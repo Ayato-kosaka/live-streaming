@@ -13,13 +13,11 @@ import { emit } from "../../act/bus";
 import { now4 } from "../../clock4";
 import { placeOf } from "../../district";
 import { goalWay4 } from "../../goal4";
-import { pickOf4 } from "../../quest4";
 import { dishPic4, foodPic4 } from "../../pics";
 import { dishName4, foodName4 } from "../../screens/place/look4";
 import { NPCS } from "../../story/script";
 import { usePress4 } from "../../ui/press4";
 import { Bubble4, RING4, type Dial4 } from "../Bubble4";
-import { Pick4, type PickItem4 } from "../Pick4";
 import type { PlayProps4 } from "../plays";
 import type { Moving4, P4, Stage4 } from "../stage";
 import { brName4 } from "../../ui/ItemCell4";
@@ -28,12 +26,12 @@ import { atStove4, holdShow4, setAir4, setScene4 } from "../tier4";
 import { Floor4, useTick4 } from "../World4";
 import { burst4, twinkle4, type Fx4 } from "../fx";
 import { keepLast, keepSeen, readLast, readSeen, setDesk } from "./desk";
+import { Choose4 } from "./Choose4";
 import { dishes4, soonest4, TREATS4, type Dish4 } from "./pick";
 import { CHAR, crumble4, flyArt4, holdUp4, makeRange4, PAN, unveil4, type Range4 } from "./range";
 import { BUBBLE_UP, COURT_FAR, EDGE_FAR, GIVER, shelfAt, standAt, stoveAt } from "./spots";
 import { cookOf4, heat4, useStoves4, type Cook4, type Cooked4, type StoveFace4 } from "./useStoves4";
 import { boughtRows4 } from "../../screens/place/bought4";
-import { PickMark4 } from "../../ui/Target4";
 import { why4 } from "../../why4";
 import "./cook.css";
 
@@ -483,7 +481,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     if (away) setPick(null);
   }, [away]);
   const bought = useMemo(() => (pick === null ? [] : boughtRows4(view, "recipe", now4(), () => setPick(null))), [pick, view]);
-  const list = useMemo(() => (pick === null ? null : dishes4(view, c, readLast(), (id) => !!dishPic4(id), bought)), [pick, view, c, bought]);
+  const list = useMemo(() => (pick === null ? null : dishes4(view, c, readLast(), (id) => !!dishPic4(id), bought, (f) => foodName4(f, view.travel?.names?.foods))), [pick, view, c, bought]);
   const [sel, setSel] = useState<string | null>(null);
   const none = !!list && !list.items.length;
   useEffect(() => {
@@ -516,7 +514,6 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
     });
   };
   const cur = list?.items.find((x) => x.id === sel) ?? null;
-  const items: PickItem4[] = (list?.items ?? []).map((d) => ({ id: d.id, art: dishPic4(d.id) ?? undefined, label: dishName4(d.id), line: d.soon ? `${dishName4(d.id)} — ${d.soon}` : d.lack && d.lack.goal.place !== "gather" ? `${foodName4(d.lack.food, names)}は、旅先で手に入ります` : dishName4(d.id), dim: !d.can, mark: <PickMark4 p={pickOf4(view, "cook", `d:${d.id}`)} /> }));
 
   /* ------------------------------------------------------------ 描く */
 
@@ -530,42 +527,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
       {pick !== null && list?.items.length && !cue ? (
         <>
           <Look stage={stage} no={pick} foods={cur?.can ? cur.need.map((x) => x.food) : []} />
-          {cur?.need.length ? (
-            <ul className="ck-need" aria-label={`${dishName4(cur.id)}の材料`}>
-              {cur.need.map((x) => {
-                const lack = x.n - x.have;
-                const art = foodPic4(x.food);
-                return (
-                  <li key={x.food} data-short={lack > 0 ? "" : undefined} aria-label={`${foodName4(x.food, names)} ${lack > 0 ? `あと${lack}こ` : `${x.n}こ`}`}>
-                    {art ? <img src={art} alt="" width={27} height={27} draggable={false} /> : null}
-                    <b>{lack > 0 ? `あと${lack}こ` : `×${x.n}`}</b>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-          <Pick4
-            key={pick}
-            title="作る料理をえらぶ"
-            items={items}
-            first={sel && list.items.some((x) => x.id === sel) ? sel : list.first}
-            onSelect={setSel}
-            act={(id) => {
-              const d = list.items.find((x) => x.id === id);
-              return !d ? null : d.can ? "火にかける" : d.soon ? (bought.find((b) => b.id === id)?.go.word ?? null) : !d.lack ? null : d.lack.goal.place !== "gather" ? `${placeOf(d.lack.goal.place)?.name ?? "乗り場"}へ行く` : d.lead && !d.lead.any ? `${foodName4(d.lead.food, names)}を${d.lead.verb}` : "食材を採りに行く";
-            }}
-            to={(id) => {
-              const d = list.items.find((x) => x.id === id);
-              return d && !d.can ? (d.lack?.goal.place ?? null) : null;
-            }}
-            onPick={(id) => {
-              const d = list.items.find((x) => x.id === id);
-              /* 買って、まだ受け取っていない料理: その物語を追う形にして閉じる（左上の札が次にすることを出す） */
-              if (d?.soon) bought.find((b) => b.id === id)?.go.run();
-              else if (d) start(pick, d);
-            }}
-            onClose={() => setPick(null)}
-          />
+          <Choose4 key={pick} view={view} list={list} bought={bought} sel={sel} onSelect={setSel} onDish={(d) => start(pick, d)} onClose={() => setPick(null)} />
         </>
       ) : null}
       {cue ? (
@@ -713,8 +675,7 @@ function Bubbles({
             at={at(f.no)}
             up={BUBBLE_UP}
             label={label}
-            /* 合図の泡は、選び口が出ていても押せる（選び口の外を押す面より前） */
-            rank={rankOf(f)}
+            front={live1}
             near={f.no === front && !hot ? Infinity : 0}
             top={f.no === hot?.no}
             quick={live1}

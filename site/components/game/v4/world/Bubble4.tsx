@@ -7,7 +7,7 @@
  * 輪・時計は毎フレーム変わるので、数でなく**関数**（`dial`）で渡す（React は描き直さない）
  */
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { usePress4 } from "../ui/press4";
 import type { P4, Stage4 } from "./stage";
 import { useTick4 } from "./World4";
@@ -42,8 +42,8 @@ export type BubbleProps4 = {
   onPress?: () => void;
   /** 毎フレーム聞く、輪と時計 */
   dial?: () => Dial4;
-  /** 重なったときの前後（大きいほうが前） */
-  rank?: number;
+  /** 合図の鳴っている泡。選び口（外を押す面）が出ていても、その前で押せる */
+  front?: boolean;
   /** 大きくなる近さ（単位） */
   near?: number;
   /** 画面の外でも、ふちに出すか（既定 true） */
@@ -57,7 +57,7 @@ export type BubbleProps4 = {
 /** 泡のふちの丸（`viewBox` 64） */
 const R = 28.5;
 
-export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, rank = 0, near = 170, edge = true, top = false, quick = false }: BubbleProps4) {
+export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dial, front = false, near = 170, edge = true, top = false, quick = false }: BubbleProps4) {
   const box = useRef<HTMLDivElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const pie = useRef<SVGCircleElement>(null);
@@ -105,9 +105,8 @@ export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dia
       <span className="w4-ico">{art ? <img src={art} alt="" draggable={false} /> : children}</span>
     </>
   );
-  const style: CSSProperties = { zIndex: rank };
   return (
-    <div ref={box} className="w4-bubble" data-size="far" data-top={top ? "" : undefined} style={style}>
+    <div ref={box} className="w4-bubble" data-size="far" data-front={front ? "" : undefined} data-top={top ? "" : undefined}>
       {onPress ? (
         <button type="button" className="w4-bub" aria-label={label} data-quick4={quick ? "" : undefined} {...press}>
           {inner}

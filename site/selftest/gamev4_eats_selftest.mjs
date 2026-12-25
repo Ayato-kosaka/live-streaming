@@ -216,9 +216,9 @@ const BREAKS = {
   far: ["stands", T("district.ts"), "stand: [c.at[0], c.at[1] + EAT_STAND]", "stand: [c.at[0], c.at[1] - EAT_STAND]"],
   road: ["car", T("island4.ts"), "at: [3420, 2320]", "at: [3420, 2420]"],
   move: ["hold", T("world/gourmet/store.ts"), "near4.get(key) ?? x.at", "x.at"],
-  all: ["quiet", T("world/gourmet/index.tsx"), "focus: open, ", "focus: true, "],
+  all: ["quiet", T("world/gourmet/index.tsx"), "focus: open || shut,", "focus: true,"],
   narrow: ["reach", T("world/gourmet/reach.ts"), "SHOP_REACH4 = 78", "SHOP_REACH4 = 14"],
-  lone: ["row", T("island4.ts"), 'x: 1935, y: 2632', 'x: 1765, y: 2632'],
+  lone: ["row", T("island4.ts"), 'x: 1935, door: -28, y: 2632', 'x: 1765, door: -28, y: 2632'],
   board: ["gone", null, "", ""],
 };
 

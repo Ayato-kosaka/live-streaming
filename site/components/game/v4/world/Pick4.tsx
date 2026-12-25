@@ -67,6 +67,7 @@ export function Pick4({
   const live = useRef({ onClose, onPick, onSelect });
   live.current = { onClose, onPick, onSelect };
   const gone = useRef(false);
+  const seen = useRef(false);
   /** 下がりきってから知らせる */
   const leave = useCallback((then: () => void) => {
     if (gone.current) return;
@@ -78,7 +79,9 @@ export function Pick4({
   const id = it?.id;
   useEffect(() => {
     if (id) live.current.onSelect?.(id);
-    row.current?.querySelector<HTMLElement>(`[data-on]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    /* 開いたときは、選んである物が見える所からはじめる（流して見せると、着くまで選んだ物が見えない）。選び替えたら、流す */
+    row.current?.querySelector<HTMLElement>(`[data-on]`)?.scrollIntoView({ block: "nearest", inline: "center", behavior: seen.current ? "smooth" : "instant" });
+    seen.current = true;
   }, [id]);
   const go = usePress4(() => {
     if (it && word && !busy) leave(() => live.current.onPick(it.id));

@@ -57,6 +57,15 @@ const DOOR = {
   "legends-rotunda": { x: 0.48, sig: "f5e579d9" },
   "about-ayato-house": { x: 0.509, sig: "2705035e" },
   "goods-xmas-chalet": { x: 0.489, sig: "eeccab84" },
+  /* 小さな飲食店8軒（閉まった姿。開いた姿の扉も同じ所に在る） */
+  "eat-byrek-shut": { x: 0.7, sig: "4eaa5f39" },
+  "eat-gjelltore-shut": { x: 0.71, sig: "fc53ec31" },
+  "eat-doner-shut": { x: 0.265, sig: "581c2f8c" },
+  "eat-chorba-shut": { x: 0.285, sig: "02370e44" },
+  "eat-banitsa-shut": { x: 0.71, sig: "f4a6e497" },
+  "eat-mekitsa-shut": { x: 0.21, sig: "a538a1bc" },
+  "eat-papanasi-shut": { x: 0.72, sig: "07e0336b" },
+  "eat-musaka-shut": { x: 0.25, sig: "d430fd00" },
   "requests-board": { x: 0.496, sig: "7438a55f" },
 };
 /** 扉のまん中から左右にずれてよい幅（単位。主人公の体の半分ほど） */
@@ -79,6 +88,9 @@ const BEFORE = {
   "town:friends": [2895, 1679],
   "town:kitchen": [4110, 2052],
   "town:apps": [4510, 2052],
+  /* 小さな飲食店の、建物のまん中（扉は左右どちらかに寄っている） */
+  "eat:byrek": [3690, 1922],
+  "eat:mekitsa": [1935, 2666],
 };
 
 let M;
@@ -145,7 +157,7 @@ for (const line of [
   '{ id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true }',
   '{ id: "tower", x: DECK4[0], y: DECK4[1], focus: true }',
   '{ id: "seedShed", x: PLACES4.edit.at[0], y: PLACES4.edit.at[1], focus: true }',
-  "return e.doors.map((d, i) => ({ id: d.id, x: d.at[0], y: d.at[1], focus: true,",
+  "...EATS4.flatMap((e) => e.doors.map((d) => ({ id: d.id, x: d.at[0], y: d.at[1], focus: true }))),",
 ]) if (!M.isle.includes(line)) fails.push(`Isle4.tsx が遊び場の点を表から引いていない: ${line}`);
 
 /** 扉と点の差が線の外なら理由 */

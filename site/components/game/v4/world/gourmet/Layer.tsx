@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { emit } from "../../act/bus";
 import { DECK4, SHOPS4, STOVES4 } from "../../district";
+import { Buffs4 } from "../../screens/place/buffs4";
 import { Cost4 } from "../../screens/place/facility4";
 import { eateryOf } from "../../screens/place/fields4";
 import { askedFirst4, pickOf4 } from "../../quest4";
@@ -555,6 +556,7 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
             <Ph4 t={say.text} />
             <Cost4 n={say.cost} />
           </span>
+          {say.cost ? <Buffs4 place="diner" view={view} /> : null}
         </div>
       ) : null}
       {weary && !meal && !away ? <Weary4 view={view} cost={eateryOf(view)?.cost ?? 0} eat={eat} route={route} onClose={() => setWeary(false)} /> : null}

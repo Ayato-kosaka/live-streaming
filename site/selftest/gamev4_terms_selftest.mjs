@@ -34,11 +34,11 @@ const OTHER = [
   [/つぎに覚える芸/, "「つぎの芸」（TERMS4.nextTrick）"],
   [/もうすぐ$/, "「まもなく」（leftAt）"],
 ];
-/** `clock4`（「14:05」だけを返す古い手）を使ってよい画面。島の中の遊びに作り替えている2枚で、作り替えと一緒に消える */
-const CLOCK4_LEFT = ["screens/place/Eatery4.tsx", "screens/place/Tower4.tsx"];
+/** `clock4`（「14:05」だけを返す古い手）を使ってよい画面（無い。使っていた2枚は、島の中の遊びへの作り替えで消えた） */
+const CLOCK4_LEFT = [];
 
-/** 割れた言い方が残っていてよい所（作り替え中の宿の台所の1か所。作り替えで消えたら、この行も消す） */
-const OTHER_LEFT = new Map([["screens/place/Kitchen4.tsx", 1]]);
+/** 割れた言い方が残っていてよい所（無い） */
+const OTHER_LEFT = new Map();
 
 /** 画面の字（文字列・埋め込みの字・部品のあいだの字）と、時刻を組む呼び出し */
 const PARSED = new Map();

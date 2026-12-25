@@ -11,12 +11,10 @@ import type { P4, Stage4 } from "./stage";
 export type Fx4 = { off: () => void };
 
 /** 軽い段で、同時に出してよい粒の数（島ぜんぶで） */
-export const LITE_MAX4 = 24;
+const LITE_MAX4 = 24;
 let alive = 0;
 /** 粒を1つ数えに入れる（軽い段で上限なら false） */
 const room = (lite: boolean, n = 1): boolean => !lite || alive + n <= LITE_MAX4;
-/** いま出ている粒の数（見張りが読む） */
-export const grains4 = (): number => alive;
 
 const TAU = Math.PI * 2;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -50,7 +48,7 @@ const puffAt = (r: number, color: number, alpha = 1) => {
 /* ------------------------------------------------------------ 湯気・煙（下から上へ、ほどけていく丸） */
 
 /** 焦げの段ごとの煙の色（白 → 灰 → 濃い灰 → 黒） */
-export const SMOKE4 = [0xffffff, 0xc4c8cf, 0x747a86, 0x23232a] as const;
+const SMOKE4 = [0xffffff, 0xc4c8cf, 0x747a86, 0x23232a] as const;
 
 /**
  * 湯気・煙。`step` を上げるほど、色が濃く、太く、速くなる。
@@ -117,7 +115,6 @@ export function smoke4(stage: Stage4, at: P4, o: { step?: 0 | 1 | 2 | 3; z?: num
   const free = stage.onGone(off);
   return { off, step: (n) => (step = n) };
 }
-export const steam4 = (stage: Stage4, at: P4, o: { z?: number; size?: number } = {}): Fx4 => smoke4(stage, at, { ...o, step: 0 });
 
 /* ------------------------------------------------------------ 匂いの帯（店から、道に沿って流れてくる） */
 
@@ -265,17 +262,6 @@ export function lamp4(stage: Stage4, at: P4, o: { windows?: readonly { x: number
       for (const f of offs) f();
     },
   };
-}
-
-/* ------------------------------------------------------------ 影（人・名所の、色を持たない形） */
-
-/** 足元の影（柔らかい楕円。どの端末でも出す） */
-export function shade4(stage: Stage4, at: P4, rx: number, ry: number, alpha = 0.34): Fx4 {
-  const s = puffAt(rx, 0x39425f, alpha);
-  s.width = rx * 2.3;
-  s.height = ry * 2.3;
-  s.position.set(at.x, at.y);
-  return { off: stage.put(s, "under") };
 }
 
 /* ------------------------------------------------------------ 光の粒（弧で飛ぶ・ぱっと散る・きらめく） */

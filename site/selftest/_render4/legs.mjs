@@ -10,7 +10,7 @@ import { ROOT } from "./mat.mjs";
 const cls = (n) => String(n.props.className ?? "").split(/\s+/);
 const some = (n, f) => { for (let x = n; x; x = x.up) if (f(x)) return x; return null; };
 export const isTab = (n) => n.props.role === "tab" || cls(n).includes("u4-tab");
-export const isCell = (n) => isButton(n) && (cls(n).includes("u4-cell") || n.props["aria-pressed"] !== undefined);
+export const isCell = (n) => isButton(n) && (cls(n).includes("u4-cell") || n.props["aria-pressed"] !== undefined || n.props.role === "option");
 /** 題の段（もどる・？・財布）。どの画面にも在るので、「押せる所が在る」には数えない */
 export const isHead = (n) => !!some(n, (x) => x.tag === "header" || cls(x).some((c) => c === "u4-x" || c === "u4-back" || c === "hp4-q"));
 const inCell = (n) => !!some(n, isCell);
@@ -125,7 +125,8 @@ function buff({ s, root, state, me, path, names }, hit) {
 }
 
 /** 買って物語が始まった品は、買った所と図鑑に、名前・絵・次の1手で並ぶ */
-const AT = { recipe: ["cook", "hobby-cook-book"], trip: ["travel", "hobby-travel-book"], dish: ["gourmet", "hobby-gourmet-book"], pet: ["pet", "hobby-pet-book"] };
+/* 買った料理の店は、島で仕込み中の姿になる（描き手の画。`gamev4_eats_selftest.mjs`）。字で並ぶのは図鑑 */
+const AT = { recipe: ["cook", "hobby-cook-book"], trip: ["travel", "hobby-travel-book"], dish: ["hobby-gourmet-book"], pet: ["pet", "hobby-pet-book"] };
 const KIND = { recipe: "レシピ", trip: "行き先", dish: "料理", pet: "ペット" };
 function bought({ s, root, state, path, names, me }, hit) {
   if (!state.startsWith("bought") || path.length) return;

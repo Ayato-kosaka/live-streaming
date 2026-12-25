@@ -1,6 +1,6 @@
 /**
  * **本物の部品と本物の css を1枚に束ねて、本物のブラウザの中で動かす舞台。**（サーバーも書き出しも要らない）
- * 使う側: `gamev4_layers_fit_selftest.mjs`（重なりの組）・`gamev4_kitchen_fit_selftest.mjs`（台所のコンロ）・
+ * 使う側: `gamev4_layers_fit_selftest.mjs`（重なりの組）・`gamev4_kitchen_fit_selftest.mjs`（コンロの前の選び口と、火の合図）・
  * `gamev4_headnotice_fit_selftest.mjs`（見出しの行の知らせ）。
  *
  * ```js
@@ -28,9 +28,10 @@ const V = `${G}/v4`;
  * @param entry 入口の名前（実在しなくてよい）
  * @param source 入口の字（`#root` に描き、`window` に動かす口を置く）
  * @param stop 見張れないときに呼ぶ（終了コード 2 で終わる）
+ * @param stub ほかに動かさないもの（名前 → 代わりの字。島の描き手など）
  * @return `read`（本物の字）・`run`（画面ごとに動かす）
  */
-export function stage4({ entry: ENTRY, source: STAGE, stop }) {
+export function stage4({ entry: ENTRY, source: STAGE, stop, stub = {} }) {
   const req = createRequire(join(SITE, "package.json"));
   const CHROME = [process.env.CHROME, "/opt/pw-browsers/chromium-1194/chrome-linux/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
   if (!CHROME) stop("ブラウザが無い");
@@ -55,7 +56,7 @@ export function stage4({ entry: ENTRY, source: STAGE, stop }) {
     return built.get(key);
   };
   /** この検査では動かさないもの（ページの移動・記録を送る口） */
-  const STUB = { "next/link": "exports.default = (p) => require('react').createElement('a', p);" };
+  const STUB = { "next/link": "exports.default = (p) => require('react').createElement('a', p);", ...stub };
   const VENDOR = {
     react: "react/cjs/react.production.js",
     "react/jsx-runtime": "react/cjs/react-jsx-runtime.production.js",

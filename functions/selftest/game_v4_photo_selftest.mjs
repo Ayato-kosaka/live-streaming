@@ -776,7 +776,7 @@ add("SH-4 無い番号の影では始めず、機会もスタミナも影も減�
   const c = ctx({seed: 340});
   const s0 = quiet(env, c);
   const no = act(env, s0, {type: "photo.start", shade: env.K["K-16"].count}, c);
-  need(!no.ok && no.why === "no-shade" && same(no.s.local, s0.local) && !no.s.play?.photo &&
+  need(!no.ok && no.why === "no-target" && same(no.s.local, s0.local) && !no.s.play?.photo &&
     env.st.staminaNow(no.s, c.now) === env.st.staminaNow(s0, c.now), `無い影を撮れた・何かを使った（${no.why}）`);
   for (const bad of [-1, 0.5, "1", null]) {
     const p = env.en.parseAct4({op: newOp(), type: "photo.start", shade: bad}, env.reg);

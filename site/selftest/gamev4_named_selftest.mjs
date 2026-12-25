@@ -135,6 +135,10 @@ const ALLOW = [
   ["why4.ts", "受け取ってから、次の旅に出てね", "枠がいっぱいのときの断り。行き先は選んだあと"],
   ["signs4.ts", "〈名〉から旅に出る", "乗り場の札（その場所で何ができるか）。行き先は中で選ぶ"],
   ["story/items.ts", "材料をそろえる", "台本の無い物語の受け皿。台本の足りない物語は0本（`story_script_selftest.mjs` の items の足）なので、画面には出ない"],
+  ["play4.ts", "写真を撮ると、", HOWTO],
+  ["world/cook/Choose4.tsx", "食材を採りに行く", "足りない食材が島に出ていないとき。どれを採っても次の実りが出るので、1つに名指しすると嘘になる。足りない食材の名前と数は、すぐ上の列と1行が言う"],
+  ["world/gourmet/Meal.tsx", "写真を撮る", "席に着いて、目の前の料理を撮るボタン。どの料理かは、目の前に在る"],
+  ["world/photo/play.ts", "名所写真家を始めると、ここから名所を撮れます。", "塔がまだ使えないわけ（趣味の始め方）。頼みではない"],
   ["story/script.ts", "まずは近くの街まで、旅に出てごらん", "タカシおじさんの台詞。頼みは、すぐ下の帯が「ティラナへ旅に出る」と名前で言う"],
   ["story/script.ts", "まず旅に出んとな", "第9話のタカシおじさんの台詞。頼みは、すぐ下の帯が「乗り場から、ティラナへ旅に出る」と名前で言う"],
   ["story/script.ts", "ペットのお世話に慣れてきたね", "趣味の先生の祝いの台詞（すんだことを言う。頼みではない）"],
@@ -431,12 +435,19 @@ async function legs(edit = {}) {
     return v;
   };
   const full = LIVES.find((x) => x.label === "全部開いた").me;
-  const Kitchen4 = load(join(V4, "screens", "place", "Kitchen4.tsx")).default;
+  /** コンロの前の選び口（島の中の遊び。はじめに選んである料理の、材料の列・印・決めるボタンまで） */
+  const { Choose4 } = load(join(V4, "world", "cook", "Choose4.tsx"));
+  const { dishes4 } = load(join(V4, "world", "cook", "pick.ts"));
+  const { PickMark4 } = load(join(V4, "ui", "Target4.tsx"));
+  const { dishPic4 } = load(join(V4, "pics.ts"));
+  const hob = (view) => el(Choose4, { view, list: dishes4(view, view.cook, null, (id) => !!dishPic4(id)), bought: [], sel: null, onSelect() {}, onDish() {}, onClose() {} });
+  /** 扉に立った料理の、店先の1行に付く印（`world/gourmet/Layer.tsx`）。開いている店の並びは口の席から */
+  const { openOf4, scentful4 } = load(join(V4, "world", "gourmet", "store.ts"));
   const placeProps = { busy: false, send: none, api, notice() {}, onBack() {}, onRoute() {} };
 
   leg("route", () => {
     const goal4 = load(join(V4, "goal4.ts"));
-    const { EATS4, PLACE_IDS4, eatOf4 } = { ...load(join(V4, "district.ts")), PLACE_IDS4: load(join(V4, "signs4.ts")).ROUTE_IDS4 };
+    const { EATS4, PLACE_IDS4 } = { ...load(join(V4, "district.ts")), PLACE_IDS4: load(join(V4, "signs4.ts")).ROUTE_IDS4 };
     const { dailyLook4 } = load(join(V4, "screens", "table4.ts"));
     const lost = (place) => !goal4.wayOf4(place);
     for (const id of [...PLACE_IDS4, "hostel", ...EATS4.flatMap((e) => e.doors.map((d) => d.id))]) if (lost(id)) return `行き先 ${id} が引けない`;
@@ -450,12 +461,13 @@ async function legs(edit = {}) {
       n += 1;
       return g;
     };
-    /* 食べる: 料理が出ている通りの扉へ（どの通りでも） */
-    for (const st of full.gourmet.streets) {
-      const v = only1(full, { type: "dine", on: "o:byrek" }, (x) => x.gourmet.streets.forEach((s) => (s.seats = s.id === st.id ? [{ seat: 1, free: true, backAt: null, dish: { ...full.gourmet.streets[0].seats[0]?.dish, id: "byrek" } }] : [])));
+    /* 食べる: その料理を出している店の扉（屋台なら立つ所）へ。12軒と屋台の全部で */
+    const { SHOPS4, CARTS4 } = load(join(V4, "district.ts"));
+    for (const shop of [...SHOPS4, ...CARTS4]) {
+      const v = only1(full, { type: "dine", on: "o:byrek" }, (x) => x.gourmet.streets.forEach((s) => (s.seats = s.id === shop.street ? [{ seat: 1, free: true, backAt: null, at: shop.at, dish: { ...full.gourmet.streets[0].seats[0]?.dish, id: "byrek" } }] : [])));
       const g = go(v);
       if (typeof g === "string") return g;
-      if (eatOf4(g.goal.place)?.street !== st.id) return `${st.name}に出ている料理の行き方が、${g.goal.place} を指す`;
+      if (g.goal.place !== shop.spot) return `${shop.at} に出ている料理の行き方が、${g.goal.place} を指す`;
     }
     for (const { me } of LIVES) {
       for (const t of me.daily.tasks) if (typeof go(only1(me, t)) === "string") return go(only1(me, t));
@@ -480,8 +492,9 @@ async function legs(edit = {}) {
       const name = name4.nameOfKey4(`m:${g.lack.food}`);
       const day = el(Daily4, { view: bare, onBack() {}, opened: none, onRoute() {} });
       if (!day.includes(`data-lack="${g.lack.food}"`) || !day.includes(`${name}が あと${g.lack.n}こ`)) return `依頼のカードが、足りない ${name} を言わない`;
-      const kit = el(Kitchen4, { view: { ...bare, cook: { ...bare.cook, recipes: [bare.cook.recipes.find((x) => x.id === r.id)] } }, ...placeProps });
-      if (kit.includes("材料が足りません") || !/data-route="(gather|busstop)"/.test(kit)) return `台所が、材料の無い ${r.id} で止まる（材料の所へ行くボタンが無い）`;
+      const kit = hob({ ...bare, cook: { ...bare.cook, recipes: [bare.cook.recipes.find((x) => x.id === r.id)] } });
+      if (kit.includes("材料が足りません") || !/data-route="(gather|busstop)"/.test(kit)) return `コンロの前の選び口が、材料の無い ${r.id} で止まる（材料の所へ行くボタンが無い）`;
+      if (!kit.includes(`${name} あと${g.lack.n}こ`)) return `コンロの前の選び口が、足りない ${name} の数を言わない`;
       const lit = only1(bare, { type: "cook", on: `d:${r.id}` }, (v) => (v.cook.row[0].play = { recipe: r.id }));
       if (go(lit).goal?.place !== "kitchen") return `火にかけている ${r.id} の行き方が、台所でない`;
       short += 1;
@@ -497,8 +510,7 @@ async function legs(edit = {}) {
      * 品を選ぶ所。[画面, 選ぶ品の並び, 依頼の欄, くらしの直し, 選んだ形で開くか]。**選ぶ所を足したら1行足す**
      */
     const CHOOSERS = {
-      cook: ["Kitchen4.tsx", (v) => v.cook.recipes.map((r) => `d:${r.id}`), {}, (v) => v.cook.recipes.forEach((r) => (r.can = 1)), true],
-      dine: ["Eatery4.tsx", (v) => v.gourmet.streets.flatMap((s) => s.seats.flatMap((x) => (x.free && x.dish ? [`o:${x.dish.id}`] : []))), {}, null, true],
+      cook: [["コンロの前の選び口", hob], (v) => v.cook.recipes.map((r) => `d:${r.id}`), {}, (v) => v.cook.recipes.forEach((r) => (r.can = 1)), true],
       trip: ["Station4.tsx", (v) => v.travel.cities.filter((c) => c.open).map((c) => `t:${c.id}`), {}, null, true],
       edit: ["EditRoom4.tsx", (v) => v.bag.items.filter((x) => /^[vf]:/.test(x.key)).map((x) => quest4.sourceKey4(x.key)), {}, null, "bar"],
       ...Object.fromEntries(["pet", "bath", "play", "trick", "walk", "feed"].map((care) => [care, ["PetHouse4.tsx", (v) => v.pet.pets.map((p) => `p:${p.id}`), { type: "pet", care }, null, null]])),
@@ -508,24 +520,53 @@ async function legs(edit = {}) {
     const [kid] = life.pet.pets;
     life.pet.pets = [kid, { ...copy(kid), ...life.pet.shop.find((x) => x.id !== kid.id) }];
     /** 選ぶ所の無い依頼と、その理由 */
-    const NONE = { pick: "島の実りの前で採る", shake: "島の木の前で揺する", dig: "島の畑の前で掘る", photo: "のぞくたびに、依頼の名所が必ず入る（V-G02-5）" };
+    const NONE = { pick: "島の実りの前で採る", shake: "島の木の前で揺する", dig: "島の畑の前で掘る", photo: "塔から見える影に、依頼の名所が必ず入る（V-G02-5。眺めは「この中にいます」だけを言う。どの影かは言わない＝V-G02-9）", dine: "品は選ばず、開いている店を島で見つけて入る（V-C04-11。匂いと店先の印は、すぐ下で見る）" };
     const { DAILY_DO4 } = load(join(V4, "screens", "table4.ts"));
     const none1 = DAILY_DO4.filter((d) => !CHOOSERS[d] && !NONE[d]);
     if (none1.length) return `依頼の種類 ${none1.join("・")} に、選ぶ所の行も理由も無い`;
-    for (const [kind, [file, keysOf, extra, mod, opens]] of Object.entries(CHOOSERS)) {
-      const C = at(file);
+    for (const [kind, [what, keysOf, extra, mod, opens]] of Object.entries(CHOOSERS)) {
+      const [file, draw1] = Array.isArray(what) ? what : [what, null];
+      const C = draw1 ? null : at(file);
       const keys = [...new Set(keysOf(life))];
       if (keys.length < 2) return `${file}: 選べる品が ${keys.length} つしか無い（見張れない）`;
       for (const key of keys) {
         const v = only1(life, { type: kind, on: key, ...extra }, (x) => (mod?.(x), (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [key], shot: null })))));
-        const html = el(C, { view: v, ...placeProps, street: null, depart: () => ({ answer: none }) });
-        const items = html.split(opens === "bar" ? /<div class="pl4-pick/ : /<li\b/).filter((x) => x.includes('data-asked="1"'));
+        const html = draw1 ? draw1(v) : el(C, { view: v, ...placeProps, street: null, depart: () => ({ answer: none }) });
+        const items = html.split(draw1 ? /<button\b/ : opens === "bar" ? /<div class="pl4-pick/ : /<li\b/).filter((x) => x.includes('data-asked="1"'));
         if (!html.includes('data-asked="1"')) return `${file}: 依頼の ${key} に印が付かない`;
         if (!extra.type && !items.some((x) => x.includes(`data-key="l:${v.coop.plots[0].id}"`))) return `${file}: ${key} に、効く名所の印が付かない`;
-        if (opens === true && !items.some((x) => x.includes('aria-pressed="true"'))) return `${file}: 依頼の ${key} と違う品を選んだ形で開く`;
+        if (opens === true && !items.some((x) => x.includes(draw1 ? 'aria-selected="true"' : 'aria-pressed="true"'))) return `${file}: 依頼の ${key} と違う品を選んだ形で開く`;
         if (extra.type && !html.includes(`>${name4.nameOfKey4(key)}</h3>`)) return `${file}: 依頼の子（${key}）でない子を開く`;
       }
     }
+    /* 食べる: 依頼の料理の店は、匂いの順番を待たない（どの時間でも）。店の泡と店先の1行に、依頼と名所の印が付く */
+    const shops = openOf4(life);
+    if (shops.length < 3) return `開いている店が ${shops.length} 軒しか無い（見張れない）`;
+    let waits = 0;
+    for (const o of shops) {
+      const v = only1(life, { type: "dine", on: `o:${o.dish.id}` }, (x) => (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [`o:${o.dish.id}`], shot: null }))));
+      const first = quest4.askedFirst4(v, "dine", openOf4(v), (x) => `o:${x.dish.id}`);
+      if (first?.dish.id !== o.dish.id) return `依頼の ${o.dish.id} の店を、匂いの先頭に選ばない`;
+      for (let k = 0; k < shops.length; k++) {
+        const now = k * 150_000;
+        if (!scentful4(openOf4(v), now).some((x) => x.key === first.key)) waits += 1;
+        if (!scentful4(openOf4(v), now, first.key).some((x) => x.key === first.key)) return `依頼の ${o.dish.id} の店が、匂いの順番を待つ`;
+      }
+      for (const inline of [false, true]) {
+        const mark = el(PickMark4, { inline, p: quest4.pickOf4(v, "dine", `o:${o.dish.id}`) });
+        if (!mark.includes('data-asked="1"') || !mark.includes(`data-key="l:${v.coop.plots[0].id}"`)) return `店先の印に、依頼の ${o.dish.id} か、効く名所が無い`;
+      }
+    }
+    if (!waits) return "依頼でない店が、いつも匂っている（匂いの順番を見ていない）";
+    const street = textOf(join(V4, "world", "gourmet", "Layer.tsx"), edit);
+    for (const [what, line] of [
+      ["依頼の店を、匂いの順番の外に置く", 'scentful4(opens, performance.now(), asked?.key)'],
+      ["匂いの帯は、依頼の店から先に出す", "const from: Open4 | null = lead ? asked : best;"],
+      ["開いた店の上に、依頼と名所の印", 'mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}'],
+      ["店先の1行に、依頼と名所の印", '{say.dish ? <PickMark4 inline p={pickOf4(view, "dine", `o:${say.dish}`)} /> : null}'],
+    ]) if (!street.includes(line)) return `料理通りが「${what}」を守っていない`;
+    /* 撮る: 依頼の名所が影の中に居ることを、塔に登ったところで言う */
+    if (!textOf(join(V4, "world", "photo", "Photo4.tsx"), edit).includes('t.type === "photo" && !t.done && t.on') || !textOf(join(V4, "world", "photo", "play.ts"), edit).includes("this.host.wish() && !this.ui.tell) this.set({ tell: WISH })")) return "塔の上で、依頼の名所が影の中に居ることを言わない";
     /* 物語の名指しは、依頼より先 */
     const [a, b] = full.travel.cities.filter((c) => c.open).map((c) => `t:${c.id}`);
     const both = { story: { step: { step: "k77:dispatch", on: b }, open: [] }, daily: { tasks: [{ type: "trip", on: a, done: false }] } };
@@ -601,14 +642,26 @@ const CONTROLS = [
   ["media", ["pick"], { [F("quest4.ts")]: [['return head === "v" ?', 'return head === "never" ?']] }],
   /* 店の扉の鍵が引けない（前の「:」で切っていた形と同じ結果） */
   ["door", ["route"], { [F("goal4.ts")]: [["  if (eatOf4(place)) return { spot: place };\n", ""]] }],
+  /* 開いている店でなく、その料理の通りの代表の扉へ引く */
+  ["anydoor", ["route"], { [F("goal4.ts")]: [["  return at ?? EATS4", "  return (void at, null) ?? EATS4"]] }],
   /* 引けない行き先で、黙って前の道を残す */
   ["silent", ["route"], { [F("Isle4.tsx")]: [['if (mock || process.env.NODE_ENV !== "production") throw new Error(`行き先が引けない: ${to}`);', ""]] }],
   /* 材料が無くても台所へ引く */
   ["nolack", ["route"], { [F("goal4.ts")]: [["const lack = ready ? null :", "const lack = true ? null :"]] }],
-  /* 台所だけ、材料の所へ行くボタンを出さない */
-  ["stuck", ["route"], { [F("screens", "place", "Kitchen4.tsx")]: [["const lack = cur && cur.can < 1 && !inPot ?", "const lack = null as ReturnType<typeof lackGoal4>; void inPot; void (false ?"], [": null;\n  const short = told", ": null);\n  const short = told"]] }],
+  /* コンロの前だけ、材料の所へ行くボタンを出さない */
+  ["stuck", ["route"], { [F("world", "cook", "Choose4.tsx")]: [["          if (!d.lack) return null;\n          if (d.lack.goal", "          if (!d.can) return null;\n          if (!d.lack) return null;\n          if (d.lack.goal"], ["return d && !d.can ? (d.lack?.goal.place ?? null) : null;", "return null;"]] }],
+  /* 選び口が、足りない数を言わない */
+  ["mute", ["route"], { [F("world", "cook", "Choose4.tsx")]: [['${lack > 0 ? `あと${lack}こ` : `${x.n}こ`}`}>', '`}>']] }],
   /* 選ぶ所の1つが、印を渡さない */
-  ["nomark", ["choose"], { [F("screens", "place", "Kitchen4.tsx")]: [[" pick={pickOf4(view, \"cook\", `d:${r.id}`)}", ""]] }],
+  ["nomark", ["choose"], { [F("world", "cook", "Choose4.tsx")]: [["mark: <PickMark4 p={pickOf4(view, \"cook\", `d:${d.id}`)} />,", ""]] }],
+  /* コンロの前が、依頼の品と違う料理を選んで開く */
+  ["othercook", ["choose"], { [F("world", "cook", "pick.ts")]: [['    askedFirst4(v, "cook", items, (x) => `d:${x.id}`) ||\n', ""]] }],
+  /* 依頼の店も、匂いの順番を待つ */
+  ["queue", ["choose"], { [F("world", "gourmet", "store.ts")]: [[" || o.key === asked", ""]] }],
+  /* 開いた店に、依頼の印を出さない */
+  ["noshopmark", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}', "mark={null}"]] }],
+  /* 塔の上で、依頼の名所のことを言わない */
+  ["nowish", ["choose"], { [F("world", "photo", "Photo4.tsx")]: [['t.type === "photo" && !t.done && t.on', "false"]] }],
   /* 選ぶ所の1つが、依頼の品と違う品を選んで開く */
   ["other", ["choose"], { [F("screens", "place", "Station4.tsx")]: [["askedFirst4(view, \"trip\", openCities, (c) => `t:${c.id}`) ?? ", ""]] }],
   /* 名所に効くものを、名前だけで言う */

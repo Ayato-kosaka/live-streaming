@@ -43,6 +43,9 @@ const FILES = {
   motion: join(W, "motion.ts"),
   pose: join(W, "pose4.ts"),
   isle: join(V4, "Isle4.tsx"),
+  layer: join(V4, "ui", "layer4.ts"),
+  notice: join(V4, "ui", "notice.tsx"),
+  purse: join(V4, "purse4.tsx"),
   route: join(V4, "screens", "Route4.tsx"),
   world: join(W, "World4.tsx"),
   core: join(W, "core.ts"),
@@ -68,7 +71,10 @@ const BREAKS = [
   ["board", "wired", "isle", "const play = playOf4(id);", "const play = null as ReturnType<typeof playOf4>;"],
   ["say", "wired", "isle", "if (worldNow4().scene || worldNow4().show) return void", "if (false) return void"],
   /* できた皿を掲げているあいだに、「コイン +25」の札が料理の名前と星に重なる */
-  ["show", "wired", "isle", "if (hudHidden || world.show) return holdGain(true);", "if (hudHidden) return holdGain(true);"],
+  ["show", "wired", "isle", 'useLayer4(!world.scene && (world.show || !settled) ? "show" : null);', ""],
+  ["showcoin", "wired", "layer", "show: { ...NONE, walk: true,", "show: { ...NONE, purse: true, walk: true,"],
+  ["scenegot", "wired", "isle", 'useLayer4(world.scene ? "play" : null);', ""],
+  ["loud", "wired", "notice", "may.notice && queue.length ?", "queue.length ?"],
   /* 塔の前で横へ寄せすぎて、主人公が画面の外に出る */
   ["lean", "lean", "core", "lean.x = clamp(lean.x, ...keep(near));", ""],
   ["glad", "burnt", "cook", 'const sad = stage.body("down", { ms: Infinity });', 'const sad = stage.body("lift", { hold: "plate", art: CHAR, ms: 900 });'],
@@ -269,11 +275,14 @@ const LEGS = {
       has("goPlay.current(PLACE_OF4[play.id])", "板の代わりに、場所への道を出さない") ??
       has("play.act(id, v)?.run()", "遊びの点を押しても、その遊びが受けない") ??
       has("if (worldNow4().scene || worldNow4().show) return void", "場面・見せ場のあいだに、帯の1行が出る") ??
-      has("if (hudHidden || world.show) return holdGain(true);", "皿を掲げているあいだに、知らせが出る") ??
-      has("!!world.scene || world.show)", "皿を掲げているあいだに、コインの +N が出る") ??
-      has("setHush(hush4())", "台所の点が、遊びの点と二重に在る") ??
+      /* 何が前にあるか（`ui/layer4.ts` の列）で止める。載せているか・その層の規則・読む側の3つを見る */
+      has('useLayer4(!world.scene && (world.show || !settled) ? "show" : null);', "皿を掲げているあいだが、前に出ている層の列に載らない（知らせと +N が出る）") ??
+      has('useLayer4(world.scene ? "play" : null);', "場面のあいだが、前に出ている層の列に載らない（知らせと +N が出る）") ??
+      ["show", "play"].flatMap((k) => ["notice", "gain", "purse", "moment", "tip"].filter((r) => load(src, "layer").frontOf4([{ kind: k }]).may[r]).map((r) => `${k} のあいだに ${r} が出る`))[0] ??
+      (src.notice.includes("may.notice && queue.length ?") && src.notice.includes("const quiet = !may.gain;") ? null : "手に入れた知らせが、前に出ている層の答えを読まない") ??
+      (src.purse.includes("const hold = !useStage4().may.purse;") ? null : "コインの +N が、前に出ている層の答えを読まない") ??
+      has("setHush(courtShut ? [] : hush4())", "台所の点が、遊びの点と二重に在る") ??
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??
-      has("const hudHidden = !!talk || held || !!world.scene ||", "場面のあいだに、手に入れた知らせが出る") ??
       has("away={front.away}", "会話や板が前に来ても、遊びが止まらない") ??
       (/badge/.test(isle) ? "店の扉の上に、料理の写真の吹き出しがまだ在る（VU-103）" : null)
     );

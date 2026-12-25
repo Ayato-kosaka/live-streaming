@@ -20,10 +20,14 @@
   --z4i-play: 7;
   --z4i-scrim: 8;
   --z4i-panel: 9;
+  --z4p-world: 1;
   --z4p-talk: 2;
   --z4p-story: 3;
   --z4p-hud: 4;
   --z4p-line: 5;
+  --z4p-play: 6;
+  --z4p-act: 7;
+  --z4p-top: 8;
   --in4-under: -1;
   --in4-0: 0;
   --in4-1: 1;

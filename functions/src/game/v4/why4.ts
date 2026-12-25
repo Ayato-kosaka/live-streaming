@@ -26,7 +26,7 @@ export const WHYS4 = [
   "active", "ad-limit", "ad-off", "already", "bad-play", "cap", "claim-first",
   "coins", "early", "energy", "full", "gone", "jewels", "level",
   "listing-limit", "locked", "no-art", "no-chance", "no-done", "no-item",
-  "no-landmark", "no-material", "no-pet", "no-play", "no-recipe", "no-shade",
+  "no-landmark", "no-material", "no-pet", "no-play", "no-recipe",
   "no-target", "no-trip", "not-built", "not-dex", "not-done", "not-food",
   "not-now", "not-owned", "not-worn", "not-yet", "owned", "queue-full", "seat",
   "sold-out", "stamina", "stamina-guard", "started", "story", "stove",
@@ -67,7 +67,7 @@ export const OPS4 = {
   "market.buy": ["coins", "sold-out"],
   "market.claim": ["already"],
   "photo.start": [
-    "locked", "no-chance", "no-landmark", "no-shade", "stamina"],
+    "locked", "no-chance", "no-landmark", "no-target", "stamina"],
   "photo.shoot": ["locked", "no-play"],
   "photo.finish": ["locked", "no-play", "not-done"],
   "pet.adopt": ["already", "cap", "coins", "locked"],

@@ -160,12 +160,13 @@ for (const gap of [100, 250, 350]) {
 const SPEND = ["trip.go", "pet.feed", "pet.adopt", "cook.start", "gourmet.enter", "photo.start", "edit.add", "shop.buy", "shop.sell", "buff.use", "market.buy", "market.list", "recipe.buy", "shelf.trip", "shelf.dish", "boost.jewel", "dish.eat"];
 /** 使わない操作（受け取る・遊びの途中・時間で戻る元気だけ・取り消し） */
 const FREE = ["trip.take", "pet.care", "cook.step", "cook.show", "cook.end", "gourmet.answer", "gourmet.finish", "photo.shoot", "photo.finish", "edit.take", "edit.back", "market.claim", "market.cancel", "boost.ad", "boost.ticket"];
-const screens = readdirSync(join(V4, "screens"), { recursive: true }).filter((f) => /\.tsx?$/.test(f));
+/* 施設の画面（`screens/`）と、島の中の遊び（`world/`。台所・飲食店・塔は、板でなく島の上に在る） */
+const screens = ["screens", "world"].flatMap((d) => readdirSync(join(V4, d), { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/Demo4/.test(f)).map((f) => join(d, String(f))));
 const sent = new Set();
 let marks = 0;
 ok(buttons(join(V4, "ui", "buy4.tsx")).every((a) => a.has("data-spend4")), "買うボタンの部品（Buy4）に、物を使う決定の印がある");
 for (const f of screens) {
-  const file = join(V4, "screens", f);
+  const file = join(V4, f);
   const walk = (n) => {
     if (ts.isPropertyAssignment(n) && n.name.getText() === "type")
       (function lit(x) {
@@ -178,14 +179,14 @@ for (const f of screens) {
   if (file.endsWith("x")) marks += spends(file);
 }
 const lost = [...sent].filter((t) => !SPEND.includes(t) && !FREE.includes(t));
-ok(sent.size > 20 && !lost.length, `施設の画面が送る操作は、使う・使わないに分けてある（${lost.join("・") || `${sent.size} 種類`}）`);
+ok(sent.size > 20 && !lost.length, `施設の画面と島の中の遊びが送る操作は、使う・使わないに分けてある（${lost.join("・") || `${sent.size} 種類`}）`);
 for (const [file, n] of [
   ["Station4", 1],
   ["PetHouse4", 3],
-  ["Kitchen4", 1],
-  ["StoveRow4", 1],
-  ["Eatery4", 1],
-  ["Tower4", 1],
+  /* 作る料理の「火にかける」（店・塔の前の決めるボタンは、下の「決めるボタン」が見る） */
+  ["../../world/Pick4", 1],
+  ["../../world/gourmet/Layer", 1],
+  ["../../world/photo/Photo4", 1],
   ["EditRoom4", 1],
   ["Store4", 4],
   ["MarketPlace4", 3],
@@ -198,6 +199,13 @@ for (const [file, n] of [
   ok(got === n, `${file} の物を使う決定（${n}つ）に印がある（${got}）`);
 }
 ok(marks === 0, "上の表に無い画面に、物を使う決定の印は無い");
+{
+  /* 島の決めるボタン（店に入る）: 使うスタミナの数を添えるときは、いつも印が付く。道を出すだけの札（食材を採りに行く）には付けない */
+  const act = buttons(join(V4, "Isle4.tsx")).filter((a) => a.get("className")?.includes("shownAction.tone"));
+  ok(act.length === 1 && act[0].get("data-spend4") === '{shownAction.cost ? "" : undefined}', `島の決めるボタンが、スタミナを使うときに印を持つ（${act[0]?.get("data-spend4")}）`);
+  const pick = buttons(join(V4, "world", "Pick4.tsx")).find((a) => a.has("data-spend4"));
+  ok(pick?.get("data-spend4") === '{it && to?.(it.id) ? undefined : ""}', "選び口の決めるボタンが、道を出すだけのときに印を外す");
+}
 {
   const css = [];
   for (const f of readdirSync(V4, { recursive: true }).filter((f) => f.endsWith(".tsx"))) {
@@ -222,9 +230,11 @@ for (const [file, cls, n] of [
   ["screens/place/facility4.tsx", "pl4-step", 2],
   ["screens/Level4.tsx", "lv5-arrow", 2],
   ["story/Album4.tsx", null, 2],
-  ["screens/place/Eatery4.tsx", null, 2],
-  ["screens/place/Tower4.tsx", "tw4-shutter", 1],
-  ["screens/place/StoveRow4.tsx", null, 1],
+  /* 島の中の遊びの、間に合わせて押す所: 決める・シャッター／塔のシャッター／火を見る・鳴っている台とその泡 */
+  ["world/gourmet/Meal.tsx", null, 2],
+  ["world/photo/Photo4.tsx", "ph4-go", 1],
+  ["world/cook/Layer.tsx", null, 2],
+  ["world/Bubble4.tsx", "w4-bub", 1],
 ]) {
   const got = buttons(join(V4, file)).filter((a) => a.has("data-quick4") && (!cls || a.get("className")?.includes(cls)));
   ok(got.length === n, `${file} の続けて押すボタン（${n}つ）が、守りから外れている`);

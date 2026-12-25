@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { towerOf } from "../../screens/place/fields4";
+import { Buffs4 } from "../../screens/place/buffs4";
 import { Cost4 } from "../../screens/place/facility4";
 import { InnerBack4 } from "../../ui/inner4";
 import { usePress4 } from "../../ui/press4";
@@ -92,6 +93,7 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
           {throws ? <Cost4 n={p?.cost} /> : null}
         </button>
       ) : null}
+      {aim && !weary ? <Buffs4 place="tower" view={view} /> : null}
       {weary ? (
         <Weary4
           view={view}

@@ -39,6 +39,8 @@ const TEXT = {
   "RecipeShop4.tsx": join(PLACE, "RecipeShop4.tsx"),
   "Station4.tsx": join(PLACE, "Station4.tsx"),
   "facility4.tsx": join(PLACE, "facility4.tsx"),
+  "Layer.tsx": join(GAME, "v4", "world", "cook", "Layer.tsx"),
+  "Choose4.tsx": join(GAME, "v4", "world", "cook", "Choose4.tsx"),
 };
 const TEXT_SRC = Object.fromEntries(Object.entries(TEXT).map(([k, p]) => [k, readFileSync(p, "utf8")]));
 const BOUGHT = "v4/story/bought.ts";
@@ -70,7 +72,9 @@ const CONTROLS = [
   ["shop-unwired", "shop", "RecipeShop4.tsx", "<BoughtList4 key={s.kind} rows={boughtRows(s.kind)}", "<BoughtList4 key={s.kind} rows={[]}"],
   ["shop-trip", "shop", "RecipeShop4.tsx", 'trip: boughtRows4(view, "trip", now, onBack)', "trip: []"],
   /* コンロの前の選び口が準備中のレシピを出さない・持っているレシピも準備中に出す・いつ作れるかを言わない */
-  ["kitchen-unwired", "kitchen", PICK, 'boughtOf(v.story, "recipe", now)', '[] as ReturnType<typeof boughtOf>'],
+  ["kitchen-unwired", "kitchen", PICK, 'for (const b of bought) if', 'for (const b of [] as typeof bought) if'],
+  ["kitchen-norows", "kitchen", "Layer.tsx", 'boughtRows4(view, "recipe", now4(), () => setPick(null))', "[]"],
+  ["kitchen-dead", "kitchen", "Choose4.tsx", "if (d?.soon) bought.find((b) => b.id === id)?.go.run();", "if (d?.soon) return;"],
   ["kitchen-owned", "kitchen", PICK, " && !items.some((x) => x.id === b.id)", ""],
   ["kitchen-soon", "kitchen", PICK, "soon: b.soon });", "soon: null });"],
   /* 乗り場が準備中の行き先を出さない・影絵を押すと「レシピ屋で行き先を買うと行けます」のまま */
@@ -217,6 +221,12 @@ function check(m, text) {
     ok("kitchen", items.map((x) => x.id).join() === "ajillo,shopska-salad", `選び口の並びが ${items.map((x) => x.id).join("・")}（持っているレシピは1つだけ、買ったレシピは後ろに1つのはず）`);
     const b = items.find((x) => x.id === "shopska-salad");
     ok("kitchen", !b || (b.can === false && !!b.soon), `買って受け取る前のレシピが ${JSON.stringify(b)}`);
+  }
+
+  {
+    const l = stripComments(text["Layer.tsx"] + text["Choose4.tsx"]);
+    ok("kitchen", l.includes('boughtRows4(view, "recipe", now4(), () => setPick(null))') && l.includes("(id) => !!dishPic4(id), bought, ") && l.includes("<Choose4 key={pick} view={view} list={list} bought={bought} "), "コンロの前の選び口が、買って受け取っていないレシピを読んでいない");
+    ok("kitchen", l.includes("if (d.soon) return bought.find((b) => b.id === id)?.go.word ?? null;") && l.includes("if (d?.soon) bought.find((b) => b.id === id)?.go.run();"), "買って受け取っていないレシピを選んでも、次にすること（物語を見る）を押せない");
   }
 
   /* 5. station */

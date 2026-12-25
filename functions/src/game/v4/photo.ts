@@ -719,7 +719,7 @@ export function startPhoto(
   wish: string | null = null,
 ): {play: Play4; resumed: boolean} | {why: WhyOf4<"photo.start">} {
   if (!s.play?.photo && !builtOf(world).length) return {why: "no-landmark"};
-  type Why = "no-chance" | "no-landmark" | "no-shade";
+  type Why = "no-chance" | "no-landmark" | "no-target";
   return beginPaid<Why>(s, "photo", "photo", now, () => {
     const lv = photoLevel(s);
     const pool = landmarkPool4(world, lv, unveiledOf4(s, world));
@@ -728,7 +728,7 @@ export function startPhoto(
     const asked = shades.findIndex((x) => `l:${x.lm}` === wish);
     const at = shade ?? Math.max(0, asked);
     const mine = shades[at];
-    if (!mine) return {why: "no-shade"};
+    if (!mine) return {why: "no-target"};
     const ms = recoverMs("shot");
     const size = sizeOf("shot");
     if (mapState(shotsOf(s, world.island), size, ms, now).free <= 0) {

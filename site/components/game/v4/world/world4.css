@@ -8,17 +8,18 @@
  * 島の絵そのものを押せる広さ（`World4.tsx` の `Floor4`）。枠の直下、島の面（`.gi-surface` の 1）の上・入口と丸いボタン（2〜4）と
  * 道具の層（7）の下。ここに置くものは見えないので、見えているボタンの前に出してはいけない
  */
-.w4-floor { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.w4-floor { position: absolute; inset: 0; z-index: var(--z4i-surface); overflow: hidden; pointer-events: none; }
 .w4-floor > button { cursor: pointer; }
 :is(.wd4, .w4-floor) button { -webkit-tap-highlight-color: transparent; touch-action: none; }
 
 /* ---------------------------------------------------------------- 泡 */
 
-.w4-bubble { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; --w4-b: 36px; }
+.w4-bubble { position: absolute; z-index: var(--z4p-world); left: 0; top: 0; width: 0; height: 0; will-change: transform; --w4-b: 36px; }
 .w4-bubble[data-size="near"] { --w4-b: 64px; }
 .w4-bubble[data-size="edge"] { --w4-b: 48px; }
 /* 一番に押してほしい1つ。ふちに寄っても小さくしない */
-.w4-bubble[data-top] { --w4-b: 68px; }
+.w4-bubble[data-front] { z-index: var(--z4p-act); }
+.w4-bubble[data-top] { z-index: var(--z4p-top); --w4-b: 68px; }
 .w4-bubble[data-top] .w4-ico { animation: w4-beat 0.62s ease-in-out infinite; }
 @keyframes w4-beat { 40% { transform: scale(1.18) rotate(-7deg); } 70% { transform: scale(0.96) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .w4-bubble[data-top] .w4-ico { animation: none; } }
@@ -82,7 +83,7 @@ button.w4-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
 
 /* ---------------------------------------------------------------- 選び口（画面の下から3分の1まで。島は暗くしない） */
 
-.w4-pick { position: absolute; inset: 0; z-index: 6; }
+.w4-pick { position: absolute; inset: 0; z-index: var(--z4p-play); }
 .w4-pick-out { position: absolute; inset: 0; border: 0; background: none; pointer-events: auto; }
 .w4-pick-box {
   position: absolute;
@@ -169,11 +170,15 @@ button.w4-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
 :is(.w4-go, .ph4-go, .ge-say, .play-act) .pl4-cost { margin-left: 6px; padding: 1px 8px 1px 5px; background: rgba(74, 47, 27, 0.14); font-size: 15px; font-weight: 900; }
 .ge-say .pl4-cost { margin: 0 0 0 8px; background: rgba(255, 250, 240, 0.2); vertical-align: middle; }
 
+/* 効いているアプリ（店の前のひとことの下・塔の上の「撮る」の上。`Buffs4`） */
+.ge-say > .pl4-buffs { justify-content: center; margin: 3px 0 1px; }
+.ph4-top > .pl4-buffs { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(96px + env(safe-area-inset-bottom)); margin: 0; pointer-events: none; }
+
 /* ---------------------------------------------------------------- 上の1行（いつもの帯と入れ替わり） */
 
 .w4-tell {
   position: absolute;
-  z-index: 5;
+  z-index: var(--z4p-line);
   top: calc(var(--h4-band-top, 10px) + env(safe-area-inset-top));
   left: calc(var(--h4-band-left, 10px) + env(safe-area-inset-left));
   right: calc(var(--h4-band-right, 82px) + env(safe-area-inset-right));
@@ -206,7 +211,7 @@ button.w4-tell { pointer-events: auto; cursor: pointer; }
 
 /* ---------------------------------------------------------------- 名前と星 */
 
-.w4-name { position: absolute; z-index: 5; top: 15%; left: 16px; right: 16px; display: grid; justify-items: center; gap: 4px; color: #fff; text-align: center; }
+.w4-name { position: absolute; z-index: var(--z4p-line); top: 15%; left: 16px; right: 16px; display: grid; justify-items: center; gap: 4px; color: #fff; text-align: center; }
 .w4-name p { margin: 0; }
 /* 帯と元気が出ているときは、その下に（重ねない） */
 .gi-frame:not(:has(.gi-world[data-show])) .w4-name { top: calc(var(--route-safe-top, 160px) + 14px); }
@@ -221,7 +226,7 @@ button.w4-tell { pointer-events: auto; cursor: pointer; }
 
 /* ---------------------------------------------------------------- 飛ぶ1枚 */
 
-.w4-fly { position: absolute; z-index: 7; left: 0; top: 0; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(57, 66, 95, 0.4)); }
+.w4-fly { position: absolute; z-index: var(--z4p-act); left: 0; top: 0; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(57, 66, 95, 0.4)); }
 
 /* ---------------------------------------------------------------- 気配のあいだの「自動で歩く」（足あと・矢印は描き手が薄くする） */
 

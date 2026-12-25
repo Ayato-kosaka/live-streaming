@@ -124,7 +124,6 @@ export default function Demo4({ stage, away }: { stage: StageScope4; away: boole
             up={104}
             art={i % 2 ? DISH : undefined}
             label={`${i + 1}つ目のコンロ`}
-            rank={i === 0 ? 3 : i === 1 ? 2 : 1}
             onPress={() => setPicked(String(i))}
             dial={(): Dial4 => {
               const t = ((performance.now() - born) / 1000 + i * 2.7) % LOOP;
