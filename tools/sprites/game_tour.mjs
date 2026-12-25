@@ -5819,7 +5819,7 @@ async function textPlay(t, route) {
         did(`帯の無いときの決めるボタン「${s.act}」`);
         continue;
       }
-      blind += 1;
+      if (!bandCovered(s)) blind += 1;
       await sleep(700);
       continue;
     }
@@ -5977,7 +5977,7 @@ async function textPlay(t, route) {
       await sleep(700);
       continue;
     }
-    if (!bandCovered(s)) blind += 1;
+    blind += 1;
     await sleep(700);
   }
   if (R.shots && tp.reached) {

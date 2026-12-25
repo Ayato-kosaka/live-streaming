@@ -58,7 +58,11 @@ ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照
 ok(bandCovered({ band: null, say: "料理ができました。宿の台所で受け取れます" }) === true, "知らせが帯を隠しているあいだは「選べない」に数えない");
 ok(bandCovered({ band: null, say: null }) === false, "対照: 帯も知らせも無ければ「選べない」に数える");
 ok(bandCovered({ band: { text: "シェフおじと話す" }, say: null }) === false, "対照: 帯が読めているのに押すものが無ければ「選べない」に数える");
-ok(/if \(!bandCovered\(s\)\) blind \+= 1;/.test(readFileSync(join(here, "game_tour.mjs"), "utf8")), "数える所が、この決まりを通っている");
+/* 数える所は「帯が無いとき」の枝。ここを外すと、決まりがあっても1回も通らない（はじめ、帯が在るときしか来ない所に入れていた） */
+const coveredAt = (src) => /\n {4}if \(!band\) \{(?:(?!\n {4}\}).)*?if \(!bandCovered\(s\)\) blind \+= 1;/s.test(src);
+const tourSrc = readFileSync(join(here, "game_tour.mjs"), "utf8");
+ok(coveredAt(tourSrc), "帯が無いときの枝が、この決まりを通っている");
+ok(!coveredAt(tourSrc.replace("if (!bandCovered(s)) blind += 1;", "blind += 1;")), "対照: その枝がそのまま数えれば落ちる");
 ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
 {
   const seen = new Set();
