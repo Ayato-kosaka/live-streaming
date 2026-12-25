@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, floorPassed, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -269,6 +269,24 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
   const r = good();
   r.notes.tutorial.runs[0].reached = false;
   ok(!judgePlay(r).pass, "止まりが無くても目標に届かなければ不合格");
+}
+/* レシピ屋の目当て: 並んでいない品の代わりは、帯が買えと言うときだけ */
+{
+  const cells = [{ label: "ジョージア風お好み焼き 150コイン" }, { label: "アヒージョ 600コイン" }];
+  const bread = { label: "ほったらかしパン 150コイン" };
+  const w = { kind: "recipe", name: "ほったらかしパン", bought: false };
+  ok(shopPick(w, [...cells, bread], "タカシおじさんと話す") === bread, "レシピ屋: 目当ての品が並んでいれば、それを買う");
+  ok(shopPick(w, cells, "タカシおじさんと話す 乗り場にいます") === null, "レシピ屋: 目当ての品がまだ並んでいなければ、寄り道では何も買わない（お好み焼きを買って止まった）");
+  ok(shopPick(w, cells, "レシピ屋でレシピを1つ買う") === cells[0] && shopPick(w, [], "レシピ屋でレシピを1つ買う") === null, "レシピ屋: 帯が「レシピを1つ買う」なら、代わりに最初の品を買う");
+  ok(shopPick({ kind: "trip", name: "ソフィア", bought: false }, cells, "") === null && shopPick({ ...w, bought: true }, [bread], "") === null && shopPick({ kind: "trip", bought: false }, cells, "") === cells[0], "レシピ屋: 行き先・料理は代わりを買わない・買ったあとは買わない・名前を決めない運転は最初の品");
+}
+/* 表に出す手順の名前: 品の名前を後から入れる手順（`act` が字でない）も、字で出る（「[object Object]」と書いていた。2026-12-25） */
+{
+  await loadGame();
+  const r = good();
+  r.notes.tutorial.runs[0] = { goal: "hobbies:3", reached: false, end: "k77:n:cook:40", floor: "k77:n:cook:40", floorHit: false };
+  const why = judgePlay(r).why.join();
+  ok(/宿のみんなに/.test(why) && !/object/.test(why), "表の手順の名前が、画面と同じ字で出る");
 }
 /* 最低の手順: 居る瞬間を見逃しても（作った数がもう足りていて一瞬で済む）、過ぎていれば届いたと数える */
 {

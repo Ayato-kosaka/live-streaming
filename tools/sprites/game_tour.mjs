@@ -2817,6 +2817,21 @@ export function goalReached(goal, { step, hobbies, moved }) {
 }
 
 /**
+ * **レシピ屋で、運転の目当てとして買う品**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。目当ての品が並んでいなければ、
+ * 帯が「レシピを1つ買う」と言っているときだけ、代わりに最初の品を買う。どの場面でも代わりを買っていたころは、第2話の途中に寄った店で
+ * （ほったらかしパンは第3話のあとに並ぶ）お好み焼きを買い、材料に要る600コインの行き先を買えずに止まった（2026-12-25 の #1998）
+ * @param {{ kind: string, name?: string, bought: boolean } | null} want 運転の目当て
+ * @param {{ label: string }[]} cells その棚の買える品
+ * @param {string} text 帯と補足の字
+ * @return {{ label: string } | null} 買う品
+ */
+export function shopPick(want, cells, text) {
+  if (!want || want.bought) return null;
+  const named = want.name ? cells.find((c) => c.label.includes(want.name)) : cells[0];
+  return named ?? (want.kind === "recipe" && /レシピ屋でレシピを/.test(text) ? (cells[0] ?? null) : null);
+}
+
+/**
  * **最低の手順に入ったか、もう過ぎたか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。料理の手順は回数が
  * はじめからの合計なので、寄り道でたくさん作った回は一瞬で済み、見回りの合間に通り過ぎる。居た瞬間だけを数えていたころは、
  * 過ぎたのに「届いていない」と扱い、そのあとの島民レベル待ちを止まりにした（2026-12-25 の #1998 の字だけのプレイ）
@@ -5182,7 +5197,7 @@ async function textPlay(t, route) {
       if (sh.title === "レシピ屋") {
         const shelfWord = want?.kind === "trip" ? "行き先" : want?.kind === "dish" ? "料理" : "レシピ";
         const cells = sh.cells.filter((c) => !c.off && (c.shelf ?? "").includes(shelfWord));
-        const mine = want && !want.bought ? (want.name ? cells.find((c) => c.label.includes(want.name)) : cells[0]) ?? (want.kind === "recipe" ? cells[0] : null) : null;
+        const mine = shopPick(want, cells, text);
         /* 「レシピを1つ買う」は1つだけ。板を開いているあいだ帯は隠れて、覚えた帯の字（買う前の字）のままなので、
            買ったあとも字に当たり続けて棚を全部買っていた（字だけのプレイ 2026-12-21） */
         const tutorialBuy = !mine && !tp.boughtAt?.has(rk) && /レシピ屋でレシピを/.test(text) ? sh.cells.find((c) => !c.off && (c.shelf ?? "").includes("レシピ")) : null;
@@ -5652,7 +5667,7 @@ function stepLabel(step) {
   let a = null;
   if (sc?.kind === "talk") a = `${SCRIPT.NPCS?.[sc.who]?.name ?? sc.who}と話す`;
   else if (sc?.kind === "memory") a = "思い出を見る";
-  else if (sc?.act) a = sc.act;
+  else if (sc?.act) a = typeof sc.act === "string" ? sc.act : SCRIPT.guideAct(sc);
   else if (step === "choose") a = "つぎの趣味を選ぶ";
   if (!a) return step;
   return `${no ? `第${no}話` : ""}「${a}」`;
