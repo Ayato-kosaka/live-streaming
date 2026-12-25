@@ -27,7 +27,7 @@
 | `c_cards` | 批評役の1枚に、作文者と同じカード（ID の見出しが全部）と「当てる ID」の並びが入る |
 | `rows_stop` | spec が `rows` でなく `lines` で書いてあれば、批評役の1枚を作らずに止まる（滝の回 p1 は、画の列が空のまま回っていた） |
 | `w_order` | 作文者の1枚は、固定の頼む文（`writer_prompt.md` の線より後ろ）→ 見本（`writer_pairs.md`）→ 材料（まとめ役から → 字幕）の順で、差し込み口が残らない。帳面のカード・当て表を組まない。字幕は ‹h:mm:ss› の印。節ごとの字数を返す（#1457） |
-| `w_titles` | 作文者の1枚の「題の型」は、調べ担当の `references/title_study_2026-12.md` の「バズる題の型3つ」の節（下の見出しごと、同じ深さの次の見出しの手前まで）。表が無い・節が無いうちは帳面 F-122 の決まりを全文で入れる。1,000字を越えたら止まる（2026-12-21 #1403、帳面 F-122）。`--title` の決まった題を渡せば型は入らず、`--way` の進め方が材料の頭に入る。「肩書き」の行は入れない（2026-12-24 #1985、F-124）。同じ見出しが2つあれば後ろ（追記の節）。終わりに、この回の肩書きの言い方（台帳 posted.json の YouTube の記録の順番で次。無ければ先頭。`--head` で名指し、候補に無い id は止まる）を1行（帳面 F-119 の A/B） |
+| `w_titles` | 作文者の1枚の「題の型」は、調べ担当の `references/title_study_2026-12.md` の「バズる題の型3つ」の節（下の見出しごと、同じ深さの次の見出しの手前まで）。表が無い・節が無いうちは帳面 F-122 の決まりを全文で入れる。1,000字を越えたら止まる（2026-12-21 #1403、帳面 F-122）。同じ見出しが2つあれば後ろ（追記の節）。終わりに、この回の肩書きの言い方（台帳 posted.json の YouTube の記録の順番で次。無ければ先頭。`--head` で名指し、候補に無い id は止まる）を1行（帳面 F-119 の A/B） |
 | `w_caps` | 頼む文 6,000字・見本 3,000字・材料 8,000字・合わせて 2万字。1つでも越えたら止まり、どこが何字かを出す。`--spec`・`--plan` を渡すと、材料は書いた時刻の前後30秒だけ（#1457、帳面 F-101） |
 | `w_nochat` | 作文者の1枚にチャットの本文が1行も入らない（同じ区間のチャットがあっても、本人が読み上げて自動字幕に入っていても。読み上げは〔コメントの読み上げ〕に伏せる）。`--chat` を渡すと止まる（F-048） |
 | `w_read` | 本人が読み上げた書き込みを伏せる（こしらえた字幕とチャットで）: 6字のそのまま・かな ↔ 漢字（漢字の側まで伏せる）・長音と句読点と絵文字の名前・1行に2回・長い書き込みの一部（切れ目なく12字）・5字のめずらしい字・6字の頭4字（末尾の笑いの w を除いて 2/3）。伏せないもの: 書き込みから80秒を越えた読み上げ（4字の書き込みも）・本人が先に言った字（前の行・同じ行の前のほう。5字の書き込みも）・3字と挨拶・合う字が少ない書き込み・8字の書き込みの半分だけ。伏せた所の前後の本人の言葉は残す |
@@ -146,14 +146,9 @@ CUTS = {
                 "表が無いうちに、帳面 F-122 の決まりを全文で渡す（書きかたが頼む文と二重になる）"),
     # 前の節（1,028字）は上限の1,000字を越えるので、作文者の1枚を作る足が全部止まる
     "t_last": ("brief.py", "    for i in range(len(lines) - 1, -1, -1):\n", "    for i in range(len(lines)):\n",
-               {"w_titles"}, "同じ見出しが2つあるとき、前（入れ替える前の記録）を取る"),
-    "t_head": ("brief.py", '    tt += "\\n\\n" + persona_ab.brief_line(assign_head(head, rows))\n', "",
-               {"w_titles", "w_order"}, "この回の名乗りの言い方を1枚に書かない（F-119 の A/B）"),
-    "t_fixed": ("brief.py", "if title and title.strip() else title_types(study))", "if False else title_types(study))", {"w_titles"},
-                "決まった題（--title）を読まない"),
-    "t_old_name": ("brief.py", '        body = [x for x in body if not x.startswith("**肩書き")]', "        body = list(body)", {"w_titles"},
-                   "題の型の節の「肩書きを題の頭に」の行まで渡す"),
-    "t_way": ("brief.py", "    if way is not None:\n", "    if False:\n", {"w_titles"}, "背骨の違う3案の書かせ分け（--way）を材料に書かない"),
+               {"w_titles", "w_caps", "w_multi", "w_nochat", "w_order"}, "同じ見出しが2つあるとき、前（入れ替える前の記録）を取る"),
+    "t_head": ("brief.py", 'tt = title_types(study) + "\\n\\n" + persona_ab.brief_line(assign_head(head, rows))', "tt = title_types(study)",
+               {"w_titles", "w_order"}, "この回の肩書きの言い方を1枚に書かない（F-119 の A/B）"),
     "t_named": ("brief.py", "    if hid:\n        h = persona_ab.by_id(hid)\n", "    if False:\n        h = persona_ab.by_id(hid)\n", {"w_titles"},
                 "--head の名指しを読まない"),
     "t_cap": ("brief.py", '"題の型": 1000,', '"題の型": 100000,', {"w_titles", "w_caps"}, "題の型の上限を見ない"),
@@ -300,7 +295,7 @@ CUTS = {
     "cap_sheet": ("brief.py", "    if total > cap:\n", "    if False:\n", {"caps_sheets"}, "1枚の上限を見ない"),
     "cap_edit": ("brief.py", '    sheet_gate("edit", parts)\n', "", {"caps_sheets"}, "本編集の1枚の上限を見ない（前の形）"),
     "cap_critic": ("brief.py", '    sheet_gate("critic", parts)\n', "", {"caps_sheets"}, "批評役の1枚の上限を見ない（前の形）"),
-    "cap_viewer": ("brief.py", '    sheet_gate("viewer", {', '    dict({', {"caps_sheets"}, "耳の確かめ役の1枚の上限を見ない"),
+    "cap_viewer": ("brief.py", '    sheet_gate("viewer", {', '    dict({', {"caps_sheets"}, "視聴者役の1枚の上限を見ない"),
     "cap_fact": ("brief.py", '    sheet_gate("fact", {', '    dict({', {"caps_sheets"}, "事実の確かめ役の1枚の上限を見ない"),
     "cap_fixed": ("brief.py", "    if cap is not None and len(text) > cap:\n", "    if False:\n", {"caps_fixed"},
                   "固定の頼む文の上限を見ない"),
@@ -738,7 +733,7 @@ def leg_w_titles(B):
         st = Path(td) / "title_study_2026-12.md"
         st.write_text(STUDY, encoding="utf-8")
         got = writer(B, study=st)[0]
-        part = got.split("## 題\n", 1)[1].split("\n## 見本", 1)[0] if "## 題\n" in got else ""
+        part = got.split("## 題の型", 1)[1].split("\n## 見本", 1)[0] if "## 題の型" in got else ""
         none = writer(B, study=Path(td) / "nai.md")[0]
         other = Path(td) / "other.md"
         other.write_text("# 表\n\n## ほかの節\n\nみはりの外\n", encoding="utf-8")
@@ -759,15 +754,6 @@ def leg_w_titles(B):
         nxt = writer(B, study=st, rows=rows)[0]
         first = writer(B, study=st, rows=[])[0]
         named = writer(B, study=st, head=hs[-1]["id"])[0]
-        fixed = writer(B, study=st, title="静かなバスの中で、みはりのカバンが鳴った", way=2)[0]
-        try:
-            writer(B, way=4)
-            way4 = ""
-        except ValueError as e:
-            way4 = str(e)
-        st3 = Path(td) / "study3.md"
-        st3.write_text("## バズる題の型3つ\n\nみはりの型C\n**肩書き:** みはりの題の頭に付ける\n", encoding="utf-8")
-        nohead = B.title_types(st3)
         try:
             writer(B, study=st, head="zzz")
             bad = ""
@@ -778,12 +764,7 @@ def leg_w_titles(B):
     return [("表の「バズる題の型3つ」の節が、下の見出し（### 根拠）ごと入る", "みはりの型A" in part and "みはりの数字" in part),
             ("同じ見出しが2つあれば後ろ（追記の節）だけが入り、追記の前書きと後ろの節は入らない",
              "みはりの新しい型B" in later and "みはりの型A" not in later and "前書き" not in later and "みはりの後ろ" not in later),
-            ("--title の題が「1行目はこの字のまま」で入り、題の型は入らない（名乗りの1行は残る）",
-             "1行目はこの字のまま" in fixed and "みはりのカバンが鳴った" in fixed and "みはりの型A" not in fixed and "この回の名乗り" in fixed),
-            ("--way 2 の進め方が材料の頭に入り、ほかの進め方は入らない。4 は止まる",
-             B.DRAFT_WAYS[1] in fixed.split("## 材料", 1)[-1] and B.DRAFT_WAYS[0] not in fixed and B.DRAFT_WAYS[0] not in got and "1〜3" in way4),
-            ("題の型の節の「肩書き」の行（題の文の頭に付ける、前の決まり）は入れない", "みはりの型C" in nohead and "みはりの題の頭" not in nohead),
-            ("題の型の終わりに、台帳の順番で次の名乗りの言い方が1行入る（YouTube の記録だけを数える。無ければ先頭）",
+            ("題の型の終わりに、台帳の順番で次の肩書きの言い方が1行入る（YouTube の記録だけを数える。無ければ先頭）",
              line(hs[1]) in nxt and line(hs[0]) in first and line(hs[0]) not in nxt),
             ("--head で名指した言い方が入り、候補に無い id は止まる", line(hs[-1]) in named and "候補" in bad),
             ("同じ深さの次の見出し（## ほかの節）から後ろは入らない", "みはりの外" not in got),
@@ -1400,12 +1381,11 @@ def leg_e_order(B):
         out.append((f"{what}: 素材の節の頭に素材の順番の決まり（F-094）", head == B.MATERIAL_ORDER))
         out.append((f"{what}: 素材の節に歌の場面の印の決まり（F-110。`sing: true`・山の動きで終える）",
                     B.SING_LINE in mat and "`sing: true`" in B.SING_LINE and "山の動き" in B.SING_LINE))
-        out.append((f"{what}: 素材の節に画の選びかた（F-123。原稿は変えない・かけ離れていない → 画質と綺麗さ → 近さ）",
+        out.append((f"{what}: 素材の節に画の選びかた（F-123。原稿は変えない・写る → 綺麗 → 画質の足切り）",
                     B.PICK_ORDER in mat))
     p = B.PICK_ORDER
-    out.append(("画の選びかたは 台帳から先に → ① かけ離れていない（足切り）→ ② 画質が良く綺麗（sharpness）→ ③ 近さ。平均2〜3秒で切り替え、行の字は変えない",
-                p.index("library.py find") < p.index("① 行の話とかけ離れていない") < p.index("② 画質が良く綺麗") < p.index("③ 行の物・場面に近い")
-                and "sharpness" in p and "変えない" in p and "平均2〜3秒" in p))
+    out.append(("画の選びかたは ① その物が写る → ② 綺麗 → ③ 画質の足切り（sharpness）。行の字は変えない",
+                p.index("写る") < p.index("綺麗") < p.index("画質") and "sharpness" in p and "変えない" in p))
     o = B.MATERIAL_ORDER
     out.append(("順番は、あやとが渡した動画 → 配信の動画 → 静止画（動画の無い行だけ）。線と検査の名前、顔はぼかさない",
                 o.index("あやとが渡した動画") < o.index("配信の動画") < o.index("静止画") and "動画の無い行だけ" in o
@@ -1679,20 +1659,20 @@ def _lowered(table: dict, key: str, cap: int, fn) -> str:
 
 
 def leg_caps_sheets(B):
-    """本編集・批評役・耳の確かめ役・事実の確かめ役の1枚が、上限を越えたら止まり、どの節が何字かを出す。"""
+    """本編集・批評役・視聴者役・事実の確かめ役の1枚が、上限を越えたら止まり、どの節が何字かを出す。"""
     ep = Path("shorts/videos/CKJvprUMOgA")
     e = _lowered(B.SHEET_MAX, "edit", 1000, lambda: B.build_edit_brief(ep, None, "", None, None))
     c = _lowered(B.SHEET_MAX, "critic", 1000, lambda: B.build_critic(VUSD_NG, None, [], "x"))
     v = _lowered(B.SHEET_MAX, "viewer", 100, lambda: B.build_viewer(VUSD_NG))
     f = _lowered(B.SHEET_MAX, "fact", 100, lambda: B.build_fact(VUSD_NG, None, "VusdZVyjgjQ", ["0:00:00-0:05:00"], []))
-    return [("上限は 本編集 2万・作文者 2万・事実 2万・耳 6,000・批評役 5万（上げていない）",
+    return [("上限は 本編集 2万・作文者 2万・事実 2万・視聴者 6,000・批評役 5万（上げていない）",
              B.SHEET_MAX == {"writer": 20000, "edit": 20000, "viewer": 6000, "fact": 20000, "critic": 50000}
              and B.EDIT_MAX == B.SHEET_MAX["edit"]),
             ("本編集の1枚: 越えたら止まり、帳面・原稿の表・雛形の字数を出す", all(k in e for k in ("上限 1,000字", "帳面", "原稿の表", "雛形"))),
             ("批評役の1枚: 越えたら止まり、カードの字数を出す", "上限 1,000字" in c and "カード" in c),
-            ("耳の確かめ役の1枚: 越えたら止まる", "上限 100字" in v and "原稿" in v),
+            ("視聴者役の1枚: 越えたら止まる", "上限 100字" in v and "原稿" in v),
             ("事実の確かめ役の1枚: 越えたら止まり、字幕の字数を出す", "上限" in f and "字幕" in f),
-            ("上限の内なら止まらない（本編集・批評役・耳の確かめ役）",
+            ("上限の内なら止まらない（本編集・批評役・視聴者役）",
              not _stops(lambda: B.build_edit_brief(ep, None, "", None, None)) and not _stops(lambda: B.build_critic(VUSD_NG, None, [], "x"))
              and not _stops(lambda: B.build_viewer(VUSD_NG)))]
 
@@ -1704,13 +1684,13 @@ def leg_caps_fixed(B):
     e = _lowered(B.FIXED_MAX, "editor_prompt.md", 100, lambda: B.build_edit_brief(Path("shorts/videos/CKJvprUMOgA"), None, "", None, None))
     c = _lowered(B.FIXED_MAX, "critic_prompt.md", 100, lambda: B.build_critic(VUSD_NG, None, [], "x"))
     v = _lowered(B.FIXED_MAX, "viewer_critic_prompt.md", 100, lambda: B.build_viewer(VUSD_NG))
-    return [(f"固定の頼む文 {len(sizes)}本（picture_critic を除く *_prompt.md の全部）が、それぞれの上限の内（{'・'.join(f'{k} {v:,}/{B.FIXED_MAX[k]:,}' for k, v in sizes.items())}）",
-             not over and set(sizes) == {p.name for p in B.REFS.glob("*_prompt.md")} - {"picture_critic_prompt.md"} | {"writer_pairs.md"}),
+    return [(f"固定の頼む文 {len(sizes)}本が、それぞれの上限の内（{'・'.join(f'{k} {v:,}/{B.FIXED_MAX[k]:,}' for k, v in sizes.items())}）",
+             not over and len(sizes) == 6),
             ("作文者の頼む文・見本の上限は、作文者の1枚の上限と同じ", B.FIXED_MAX["writer_prompt.md"] == B.WRITER_MAX["頼む文"]
              and B.FIXED_MAX["writer_pairs.md"] == B.WRITER_MAX["見本"]),
             ("editor_prompt.md が上限を越えたら、本編集の1枚を作らない", "editor_prompt.md" in e and "上限 100字" in e),
             ("critic_prompt.md が上限を越えたら、批評役の1枚を作らない", "critic_prompt.md" in c),
-            ("viewer_critic_prompt.md が上限を越えたら、耳の確かめ役の1枚を作らない", "viewer_critic_prompt.md" in v)]
+            ("viewer_critic_prompt.md が上限を越えたら、視聴者役の1枚を作らない", "viewer_critic_prompt.md" in v)]
 
 
 LEGS = {

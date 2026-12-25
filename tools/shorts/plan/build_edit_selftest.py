@@ -21,7 +21,6 @@
 | `over_cap_fits` | 上限を越えるが、上限で読んで59秒以内 → 上限で読ませ、注意を1行出して組む（終了コード 0）。注意に出す見込みの尺が、組んだ指示書の尺と同じ。上限は様式から読む（様式を 1.3 にすれば 1.3） |
 | `over_60_stops` | 上限で読んでも59秒を越える（声だけなら入るが、行の間と末尾を足すと越える）→ 指示書を書かずに終了コード 2。尺・何%・何字を出し、その数が下の手計算と合う。言われたとおり減らせば通る |
 | `card_own` | 題の札が1行目と同じ言葉（国旗・改行・句読点だけ違う）なら、札が1行目の字幕を兼ねる（字幕を出さない・札に line）。別の言葉（あやと F-043「札は手段と日数、1行目は回れた中身」）なら兼ねない（1行目の字幕を出す・札に line を持たせない・札は題の行の終わりか4秒の早いほうで消す） |
-| `card_name` | 札の1段目が名乗り（声では読まない。帳面 F-119・F-124）なら、2段目からの題が1行目と同じとき札が字幕を兼ね、`title.name` が付く。名乗りの無い札には付かない |
 | `voice_src` | 声だけを配信の別の秒から取った行（spec の `voice_src`。画は別の秒。猫の回 p2）: 本番の声で組むと、その行に `orig_voice`・`voice_src` の印が行の最後に付く（書き出しが元の声として揃える）・声は声の一覧のその行の音（`audio`）で、元の音は切らない・ほかの行には付かない・仮の声（`--voice` 無し）なら付けない・`orig_voice` と両方ある行は元の声の行として組む |
 | `vsrc_tempo` | voice_src の行（本人の声）は速めない: 本番の声で組むと、その行は素の速さの長さで組み（偽の測りは書き出しと同じく voice_src の印の行に倍率を掛けない）、喋る速さの倍率は AI の声の行の字と長さだけから決める。仮の声なら、ふつうの行として倍率に数えて速める（ハトのフンの回 v2 は 17・18行の叫びが 1.4倍の早送りだった。帳面 F-019） |
 | `orig_voice` | 元の声の行（あやと F-051「叫びは配信の本人の声で」）: 声の一覧にその行のぶんが無くても組む（あれば止まる）・その行の声はカットと同じ区間の元の音（`file`）で、仮の声にも倍率にも数えない・画は声と同じコマから取り、最後のカットだけ行の間ぶん延ばす・【大】でも声を遅らせない・延ばした画が until を越えるなら入りをずらさずに止まる |
@@ -58,7 +57,6 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "script"))   # build_edit.py の写しが読む persona_ab.py
 BREAK = os.environ.get("BREAK", "")
 
 # 外す守り: 名前 → (本物の字, 書き換えた字, 落ちるはずの足, 何を外すか)
@@ -104,16 +102,12 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
                      '            keep = ro.get("telop_keep", cov < TELOP_DUP)\n', {"line_kind"},
                      "段の見出しの札が行の字幕と同じ言葉なら消す（前の形。⑦ は約1秒しか出せなかった）"),
     # 題の札と1行目が別の言葉のとき（あやと F-043）
-    "card_always_same": ("    card_own = card_row is not None and bare_text(card_title) != bare_text(rows[card_row][\"line\"])\n",
+    "card_always_same": ("    card_own = card_row is not None and bare_text(title) != bare_text(rows[card_row][\"line\"])\n",
                          "    card_own = False\n",
                          {"card_own"}, "札が別の言葉でも1行目の字幕を兼ねさせる（読み上げの字が画面に出ない）"),
-    "card_raw_compare": ("    card_own = card_row is not None and bare_text(card_title) != bare_text(rows[card_row][\"line\"])\n",
-                         "    card_own = card_row is not None and card_title != rows[card_row][\"line\"]\n",
-                         {"card_own", "card_name"}, "国旗・改行・句読点の違いで別の言葉と読む（同じ言葉が札と字幕に2回出る）"),
-    "card_name_split": ("    card_own = card_row is not None and bare_text(card_title) != bare_text(rows[card_row][\"line\"])\n",
-                        "    card_own = card_row is not None and bare_text(title) != bare_text(rows[card_row][\"line\"])\n",
-                        {"card_name"}, "名乗りの段まで1行目と比べる（題が札と字幕に2回出る）"),
-    "card_name_flag": ("    if card_name:\n", "    if False:\n", {"card_name"}, "1段目が名乗りの印を指示書に付けない（名乗りが題と同じ大きさで出る）"),
+    "card_raw_compare": ("    card_own = card_row is not None and bare_text(title) != bare_text(rows[card_row][\"line\"])\n",
+                         "    card_own = card_row is not None and title != rows[card_row][\"line\"]\n",
+                         {"card_own"}, "国旗・改行・句読点の違いで別の言葉と読む（同じ言葉が札と字幕に2回出る）"),
     "card_to": ("            edit[\"title\"][\"to\"] = min(edit[\"title\"][\"to\"], row[\"from\"] + row[\"frames\"])\n",
                 "            pass\n",
                 {"card_own"}, "兼ねない札を題の行の終わりで消さない（2行目の字幕と並ぶ）"),
@@ -399,19 +393,6 @@ def leg_card_own(b: Bench):
              "line" not in to and to.get("look") == "card" and to.get("text") == own[1]),
             (f"別の言葉: 札は題の行の終わり（{end0} コマ）か {cap_f} コマの早いほうで消す（{to.get('to')}）",
              0 < end0 < cap_f and to.get("to") == min(end0, cap_f))]
-
-
-def leg_card_name(b: Bench):
-    """札の1段目が名乗り（声では読まない）の回。"""
-    line = "宿代4000円をドヤ顔で払ったら60円のお札やった"
-    title = "宿代4000円をドヤ顔で払ったら、\n60円のお札やった"
-    got = [b.run([17] * 8, 6.6, card=(line, t)) for t in ("脱サラ海外旅ライバー\n" + title, title)]
-    if any(r["rc"] != 0 or not r["edit"] for r in got):
-        return [("名乗りの札・題だけの札の2本が組める", False)]
-    (tn, cn), (tp, _) = [(r["edit"]["title"], r["edit"]["narration"]["lines"][0].get("caption")) for r in got]
-    return [("名乗りの札: 2段目からの題が1行目と同じなので字幕を兼ねる（line 0・1行目の字幕なし）", tn.get("line") == 0 and cn == ""),
-            ("名乗りの札に印（title.name）が付き、字は2段とも残る", tn.get("name") is True and tn["text"].startswith("脱サラ海外旅ライバー\n宿代")),
-            ("題だけの札には印が付かない", "name" not in tp and tp.get("line") == 0)]
 
 
 def leg_orig_voice(b: Bench):
@@ -787,7 +768,6 @@ LEGS = {
     "over_cap_fits": leg_over_cap_fits,
     "over_60_stops": leg_over_60_stops,
     "card_own": leg_card_own,
-    "card_name": leg_card_name,
     "orig_voice": leg_orig_voice,
     "voice_src": leg_voice_src,
     "vsrc_tempo": leg_vsrc_tempo,

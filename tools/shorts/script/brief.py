@@ -3,12 +3,10 @@
 
     # 作文者へ（書く前）: 固定の頼む文（references/writer_prompt.md）＋見本（writer_pairs.md）＋その回の材料。上限を数え、越えたら止まる
     python3 tools/shorts/script/brief.py writer --video A_cJ9CNM0G8 --video ir-qwKKlr2k \\
-        --range A_cJ9CNM0G8@0:00:00-0:45:00 --range ir-qwKKlr2k@0:00:00-0:20:00 --title "<決まった題>" --way 1 \\
-        --about "誰に向けてか・気をつけること" -o <scratch>/brief_writer.md
-    #   題が決まっていなければ --title を省く（題の型が入り、作文者が3案出す）。--way 1〜3 は背骨の違う3案の書かせ分け（DRAFT_WAYS）
+        --range A_cJ9CNM0G8@0:00:00-0:45:00 --range ir-qwKKlr2k@0:00:00-0:20:00 --about "誰に向けてか・基本線" -o <scratch>/brief_writer.md
     #   材料が 8,000字を越えるときは --spec <spec.json> か --plan <plan.md>（書いた時刻の前後30秒だけに切る）
 
-    # 耳の確かめ役へ（題の札・原稿の行・画の短い説明だけ）／事実の確かめ役へ（原稿の行と根拠の時刻の字幕）
+    # 何も知らない視聴者役へ（題の札・原稿の行・画の短い説明だけ）／事実の確かめ役へ（原稿の行と根拠の時刻の字幕）
     python3 tools/shorts/script/brief.py viewer shorts/videos/<回>/p3/script.txt -o <scratch>/viewer.md
     python3 tools/shorts/script/brief.py fact shorts/videos/<回>/p3/script.txt --video <id> -o <scratch>/fact.md
 
@@ -31,14 +29,12 @@
 前は帳面からカード48枚・方針・書く形・当て表を毎回組み、⑥の1枚は 162,225字だった（カード 60,241・書く形 28,738・材料 46,026）。
 指摘が1つ増えるたびに1枚が勝手に長くなり、作文者は当て表を埋めることに力を使って、目的（何も知らない人がストレスなく続きを見たくなる1分）が埋もれた。
 いまは**頼む文 6,000字・題の型 1,000字・見本 3,000字・材料 8,000字・合わせて 2万字**を道具が数え、1つでも越えたら渡さない（どこが何字かを出して止まる）。
-題の欄は、`--title` で渡した題（題の大会 `panel.py title-*` で決めた1本）。渡さなければ `references/title_study_2026-12.md` の「バズる題の型3つ」の節（帳面 F-122）で、
-無いうちは帳面 F-122 の決まり。同じ見出しが2つあれば後ろ（追記の節）。節の中の「肩書き」の行（題の文の頭に付ける、という前の決まり）は入れない。
-欄の終わりに、この回の名乗りの言い方を1行足す（帳面 F-119 の A/B テスト。台帳 posted.json の順番で次の候補、`--head` で名指し。`persona_ab.py`）。
-**1本の原稿に、背骨の違う3案を別々の作文者に書かせる**（2026-12-24 #1985、帳面 F-124）。`--way 1〜3` が、材料の頭に「今回の進め方」を1行足す。
+題の型（2026-12-21、帳面 F-122）は `references/title_study_2026-12.md` の「バズる題の型3つ」の節で、無いうちは帳面 F-122 の決まり。同じ見出しが2つあれば後ろ（追記の節）。
+題の型の終わりに、この回の肩書きの言い方を1行足す（帳面 F-119 の A/B テスト。台帳 posted.json の順番で次の候補、`--head` で名指し。`persona_ab.py`）。
 頼む文と見本はリポジトリの固定のファイルで、変えるときはチケットで（前後はコミットに残る）。帳面は記録で、1枚に写さない。
 材料は使う区間の字幕だけ（チャットの本文は入れない。読み上げた書き込みは伏せる。F-048）。
 
-## 批評役の1枚（前の関所。2026-11-26 から流れでは使わず、耳の確かめ役と事実の確かめ役に分けた）
+## 批評役の1枚（前の関所。2026-11-26 から流れでは使わず、視聴者役と事実の確かめ役に分けた）
 
 帳面の原稿の段の項目を**全部の ID で**カードにする。批評役は当てた ID を全部 `checked` に並べ、欠けたら `critic_gate.py` が ✕ にする。
 いま見ている原稿の行を引いている直しの例だけは、伏せる（例との一致で落とす・通すのを避ける。`quotes_script`）。
@@ -70,7 +66,7 @@
 1枚には、その回の原稿（行・秒・素材の時刻・画）・企画の取り込みの表・帳面の画・音・投稿（と題の札）の項目・企画の節の
 どこを読むかの地図・道具の呼び出しの形（雛形）を入れる。**検査（`check.py`）が落とす項目は名前だけ**にする。
 雛形に書いた道具と引数が今の道具に在るかを毎回見て、無ければ作らない（古い呼び出しを渡すと、担当はソースを読みに行く）。
-**耳の確かめ役が通した原稿だけを本編集へ**（2026-11-27、帳面 F-100。`viewer_pass`）: 原稿の隣に、今の原稿の指紋つきの耳の確かめ役の返事
+**視聴者役が通した原稿だけを本編集へ**（2026-11-27、帳面 F-100。`viewer_pass`）: 原稿の隣に、今の原稿の指紋つきの視聴者役の返事
 （`critic_viewer.py --keep` が置く `viewer*.txt`）が無い・✕ が残るなら、1枚を作らない。
 """
 from __future__ import annotations
@@ -1132,19 +1128,14 @@ def leaks(text: str, k: int = 8) -> list:
 
 
 def aim_block(c) -> str:
-    """作文者が書く前に決めた「誰に向けてか」と「話の背骨」（spec の persona・spine。帳面 F-099・F-124）。
-    前の形の spec（baseline。その回で実際にした行動の流れ）なら、それを出す。"""
+    """作文者が書く前に決めた「誰に向けてか」と「基本線」（spec の persona・baseline。帳面 F-099）。
+    批評役は、題と山がこの基本線の中で本当に起きたことか、選んだ人に刺さるかを当てる。"""
     who = str(getattr(c, "persona", None) or "").strip()
-    spine = str(getattr(c, "spine", None) or "").strip()
     base = [str(b).strip() for b in (getattr(c, "baseline", None) or []) if str(b).strip()]
-    if not who and not spine and not base:
-        return "\n\n- 誰に向けてか・話の背骨: 作文者が書いていない（spec の persona・spine が無い。lint の L-SPINE）"
-    lines = [f"- 誰に向けてか（作文者）: {who or '（無い）'}"]
-    if spine or not base:
-        lines.append(f"- 話の背骨（作文者。信じていたことと、その崩れかた）: {spine or '（無い）'}")
-    if base:
-        lines.append("- 基本線（作文者。その回で実際にした行動の流れ）:")
-        lines += [f"  {i}. {b}" for i, b in enumerate(base, 1)]
+    if not who and not base:
+        return "\n\n- 誰に向けてか・基本線: 作文者が書いていない（spec の persona・baseline が無い。lint の L-BASE）"
+    lines = [f"- 誰に向けてか（作文者）: {who or '（無い）'}", "- 基本線（作文者。その回で実際にした行動の流れ）:"]
+    lines += [f"  {i}. {b}" for i, b in enumerate(base, 1)] or ["  （無い）"]
     return "\n\n" + "\n".join(lines)
 
 
@@ -1187,12 +1178,8 @@ WRITER_MAX = {"頼む文": 6000, "題の型": 1000, "見本": 3000, "材料": 80
 # そのまま差し込む。表が無いうちは帳面 F-122 の決まり（帳面で伸びた形の3つ）。1,000字を越える節は渡さない（表の側で詰める）
 TITLE_STUDY = REFS / "title_study_2026-12.md"
 TITLE_HEAD = re.compile(r"^(#+)\s.*バズる題の型3つ")
-TITLE_FALLBACK = re.compile(r"表が無いうちは帳面の3つ:\s*(.+?)。題の文に")   # 帳面 F-122 の決まりの、型の3つ
+TITLE_FALLBACK = re.compile(r"表が無いうちは帳面の3つ:\s*(.+?)。どの案も")   # 帳面 F-122 の決まりの、型の3つ
 WRITER_TOTAL = 20000
-# 背骨の違う3案を、別々の作文者に書かせる（2026-12-24 #1985、帳面 F-124）。同じ頼む文だけだと、3人とも同じ背骨を書く
-DRAFT_WAYS = ("いちばん素直に思いついた背骨は捨て、2番目に思いついたものを使う",
-              "見る人が題を聞いて浮かべるツッコミに、1行ずつ答えていく形にする（見る人との会話）",
-              "主人公の小さな欲か見栄を1つ決め、全部の行をその欲に使う。最後にその欲がひっくり返る")
 WRITER_PAD = 30   # spec・plan に書いた時刻の前後に足す秒（30秒ごとの字幕なら前後1行ずつ）
 
 # ---------- 1枚の上限（2026-11-27、帳面 F-101） ----------
@@ -1208,16 +1195,11 @@ FIXED_MAX = {
     "fact_check_prompt.md": 2000,      # = FACT_MAX
     "editor_prompt.md": 10000,         # 本編集の1枚（2万字）の半分まで。残りは回ごとの表・素材・帳面
     "critic_prompt.md": 9000,
-    # 初見役・仕上げ・題の大会（`panel.py`。2026-12-24）
-    "panel_prompt.md": 1500,
-    "finish_prompt.md": 1500,
-    "title_writer_prompt.md": 2000,
-    "title_viewer_prompt.md": 1500,
 }
 SHEET_MAX = {
     "writer": WRITER_TOTAL,
     "edit": 20000,     # = EDIT_MAX（#1011）
-    "viewer": 6000,    # 耳の確かめ役: 頼む文 3,000 ＋ 題の札と原稿の行と画の短い説明
+    "viewer": 6000,    # 頼む文 3,000 ＋ 題の札と原稿の行と画の短い説明
     "fact": 20000,     # 頼む文 2,000 ＋ 原稿 ＋ 字幕（16,000 まで）。F-101 の「合わせて2万字」
     # 批評役（流れでは使わない前の関所）はカードの決まりを全文で入れるので、ほかより大きい。越えたら、カードの形か字幕を削る
     # （2026-12-22 に畳んで、本物の2回で 37,000〜38,500字。帳面 F-085）
@@ -1228,14 +1210,14 @@ GATES = {
     "writer_size": "作文者の1枚: 頼む文 6,000・題の型 1,000・見本 3,000・材料 8,000・合わせて 2万字を1つでも越えたら渡さない",
     "edit_size": "本編集の1枚: 2万字を越えたら渡さない（節ごとの字数を出す）",
     "critic_size": "批評役の1枚: 5万字を越えたら渡さない",
-    "viewer_size": "耳の確かめ役の1枚: 6,000字を越えたら渡さない",
+    "viewer_size": "視聴者役の1枚: 6,000字を越えたら渡さない",
     "fact_size": "事実の確かめ役の1枚: 2万字を越えたら渡さない",
     "fixed_size": "固定の頼む文（references/*_prompt.md・writer_pairs.md）が、ファイルごとの上限を越えたら、どの1枚にも入れない",
     "no_chat": "作文者の1枚にチャットの本文を入れない（帳面 F-048）",
     "read_mask": "字幕の中の、本人が読み上げた視聴者さんの書き込みを伏せる（帳面 F-048）",
     "tool_calls": "本編集の雛形に書いた道具と引数が、いまの道具に在る（無ければ作らない）",
-    "viewer_pass": "本編集の1枚: 今の原稿の指紋つきの耳の確かめ役の返事（viewer*.txt）が無い・耳で取れない行（×）が残るなら作らない（帳面 F-100）",
-    "pick_order": "本編集の1枚の素材の節に、画の選びかた（原稿は変えない・かけ離れていない（足切り） → 画質と綺麗さ → 近さ・2〜3秒で切り替え・台帳から先に探す）を決まりとして入れる（帳面 F-123）",
+    "viewer_pass": "本編集の1枚: 今の原稿の指紋つきの視聴者役の返事（viewer*.txt）が無い・ストレス1以上の行が残るなら作らない（帳面 F-100）",
+    "pick_order": "本編集の1枚の素材の節に、画の選びかた（原稿は変えない・その物が写る → 綺麗 → 画質の足切り）を決まりとして入れる（帳面 F-123）",
     "material_order": "本編集の1枚の素材の節の頭に、素材の順番（あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ）を決まりとして入れる（帳面 F-094）",
     "voice_emotion": "声に渡す字の雛形（--voice-lines）: 行ごとの気持ちの欄 emotion を置き、spec の行の気持ちは tts_text の頭の [印] にする（字幕には入れない。帳面 F-107）",
 }
@@ -1288,7 +1270,7 @@ def used_ranges(videos: list, spec: Path | None, plan: Path | None) -> dict:
 
 
 def material(video, ranges: list, about: str, extra: list, spec: Path | None = None, plan: Path | None = None) -> str:
-    """その回の材料: まとめ役から（誰に向けてか・話の種）＋ 使う区間の字幕（読み上げた書き込みは伏せる）。"""
+    """その回の材料: まとめ役から（誰に向けてか・基本線）＋ 使う区間の字幕（読み上げた書き込みは伏せる）。"""
     videos = videos_of(video)
     per = used_ranges(videos, spec, plan) if (spec or plan) else (video_ranges(videos, ranges) if ranges else {})
     bare = [v for v, rs in per.items() if not rs]
@@ -1337,12 +1319,11 @@ def title_types(study: Path | None = None, led=None) -> str:
             if h and len(h.group(1)) <= len(m.group(1)):
                 break
             body.append(x)
-        body = [x for x in body if not x.startswith("**肩書き")]   # 名乗りは題の文に入れない（札の1段目。F-119、2026-12-24）
         if "\n".join(body).strip():
             return "\n".join(body).strip() + f"\n\n（出どころ: `{p.name}`）"
     it = (led or ledger_mod.load()).items.get("F-122")
     rule = flat(it.fields.get("決まり", "")) if it else ""
-    # 決まりの全文（約400字）のうち、書きかた（根拠・◎）は頼む文の「題」に在る。型の3つだけを渡す
+    # 決まりの全文（約400字）のうち、書きかた（名乗り・根拠・◎）は頼む文の「書く前に決める」3 に在る。型の3つだけを渡す
     m = TITLE_FALLBACK.search(rule)
     body = re.sub(r"\s*(?=[②③])", "\n", m.group(1)) if m else rule
     return f"（数字の表 `{p.name}` の節がまだ無いので、帳面 F-122 の3つ）\n{body}"
@@ -1357,7 +1338,7 @@ def size_line(sizes: dict, total: int) -> str:
 
 
 def assign_head(hid: str | None = None, rows: list | None = None) -> dict:
-    """この回の名乗りの言い方（F-119 の A/B テスト）。既定は台帳 posted.json の順番で次の候補。--head で名指しもできる。"""
+    """この回の肩書きの言い方（F-119 の A/B テスト）。既定は台帳 posted.json の順番で次の候補。--head で名指しもできる。"""
     if hid:
         h = persona_ab.by_id(hid)
         if h is None:
@@ -1368,22 +1349,15 @@ def assign_head(hid: str | None = None, rows: list | None = None) -> dict:
 
 def build_writer(video, ranges: list, about: str, chat: bool, extra: list, spec: Path | None = None,
                  plan: Path | None = None, prompt: Path | None = None, pairs: Path | None = None,
-                 study: Path | None = None, head: str | None = None, rows: list | None = None,
-                 title: str | None = None, way: int | None = None) -> tuple:
+                 study: Path | None = None, head: str | None = None, rows: list | None = None) -> tuple:
     """作文者の1枚と、節ごとの字数。上限（WRITER_MAX・WRITER_TOTAL）を1つでも越えたら止まる（ValueError に字数）。
-    題の欄は、決まった題（title）か、題の型。終わりに、この回に割り当てた名乗りの言い方を1行足す（spec の head に id。lint の T-HEAD）。
-    way（1〜3）は、材料の頭に足す「今回の進め方」（DRAFT_WAYS）。"""
+    題の型の終わりに、この回に割り当てた肩書きの言い方を1行足す（3案ともその言い方で。spec の head に id。lint の T-HEAD）。"""
     if chat:
         raise ValueError("作文者の1枚にチャットの本文は入れない（視聴者の書き込みで話を動かさない。帳面 F-048）。--chat を外す")
     tmpl = fixed_text(prompt or WRITER_TMPL)
     ex = fixed_text(pairs or PAIRS_TMPL).strip("\n")
-    if way is not None:
-        if not 1 <= way <= len(DRAFT_WAYS):
-            raise ValueError(f"--way は 1〜{len(DRAFT_WAYS)}")
-        about = f"{about.strip()}\n\n**今回の進め方:** {DRAFT_WAYS[way - 1]}。".strip()
     mat = material(video, ranges, about, extra, spec, plan)
-    tt = (f"**決まった題（1行目はこの字のまま）:** {title.strip()}" if title and title.strip() else title_types(study))
-    tt += "\n\n" + persona_ab.brief_line(assign_head(head, rows))
+    tt = title_types(study) + "\n\n" + persona_ab.brief_line(assign_head(head, rows))
     sizes = writer_sizes(tmpl, ex, mat, tt)
     text = fill(tmpl, {"TITLES": tt, "PAIRS": ex, "MATERIAL": mat})
     over = [k for k, v in sizes.items() if v > WRITER_MAX[k]]
@@ -1393,10 +1367,10 @@ def build_writer(video, ranges: list, about: str, chat: bool, extra: list, spec:
     return text, sizes
 
 
-# ---------- 耳の確かめ役・事実の確かめ役（2026-11-26 #1457。2026-12-24 に視聴者役を耳だけへ絞った #1985） ----------
+# ---------- 何も知らない視聴者役・事実の確かめ役（2026-11-26 #1457） ----------
 #
 # 前の批評役は、帳面のカードと書き起こしを読んでいたので、初見のつまずき（前提が無い・唐突）に気づけなかった。2つに分ける:
-# 耳の確かめ役（viewer）は**題の札と、原稿の行と、画の短い説明だけ**を読む（字幕・企画・意図は渡さない）。続きを見たくなるかは初見役（`panel.py`）が点で見る。事実の確かめ役は、原稿の行と根拠の時刻の字幕を読む。
+# 視聴者役は**題の札と、原稿の行と、画の短い説明だけ**を読む（字幕・企画・意図は渡さない）。事実の確かめ役は、原稿の行と根拠の時刻の字幕を読む。
 
 VIEWER_TMPL = REFS / "viewer_critic_prompt.md"
 FACT_TMPL = REFS / "fact_check_prompt.md"
@@ -1422,7 +1396,7 @@ def script_rows(script: Path, spec: Path | None) -> tuple:
 def build_viewer(script: Path, spec: Path | None = None) -> str:
     tmpl = fixed_text(VIEWER_TMPL)
     if len(tmpl) > VIEWER_MAX:
-        raise ValueError(f"耳の確かめ役の頼む文が {len(tmpl):,}字で、上限 {VIEWER_MAX:,}字を越えた")
+        raise ValueError(f"視聴者役の頼む文が {len(tmpl):,}字で、上限 {VIEWER_MAX:,}字を越えた")
     card, rows = script_rows(script, spec)
     out = [f"題の札: {card}"]
     for i, (ln, r) in enumerate(rows, 1):
@@ -1727,14 +1701,12 @@ MATERIAL_ORDER = ("- **素材の順番（F-094）:** あやとが渡した動画
 SING_LINE = "- あやとが歌う場面のカットには `sing: true` を付ける。声は切らずに聞かせ、山の動きで終える（F-110）"
 
 
-# 画の選びかた（帳面 F-123。あやと 2026-12-21「原稿と映像がぴったり合わなくてもいいから…」）。原稿は先に決まっていて、画は後から当てる。
-# 2026-12-24 #1985 に順を入れ替えた:「画質と映像の綺麗さを優先し、かけ離れてない」「2〜3秒ごとに切り替え」。
-# 足切りの画質は品質チェックの sharpness・hook_picture が測る。素材は、台帳（`footage/library.py`）から先に引く
-PICK_ORDER = ("- **画の選びかた（F-123）:** 行の字は画に合わせて変えない。**先に台帳を引く**"
-              "（`python3 tools/shorts/footage/library.py find <語…> --quality 4`。無ければ配信の clips）。1カットずつ "
-              "① 行の話とかけ離れていない（足切り。別の国・物・逆の気持ちは不可）→ ② 画質が良く綺麗（`sharpness`）→ "
-              "③ 行の物・場面に近い、の順に選び、写っている物を `shows` に書く（F-104）。たとえ・物の名・手順の行だけは、その物が写る画を先に。"
-              "**切り替えは平均2〜3秒**（1カット3秒未満）。情報の行は切り替え、笑わせる行は止める")
+# 画の選びかた（帳面 F-123。あやと 2026-12-21 チャット「原稿と映像がぴったり合わなくてもいいから…映像を、なるべく綺麗な、
+# なるべくそのものに合ってるもので画質が悪すぎないものを決めた優先の順に選ぶ」）。原稿は先に決まっていて、画は後から当てる。
+# 足切りの画質は品質チェックの sharpness・hook_picture が測る
+PICK_ORDER = ("- **画の選びかた（F-123）:** 原稿は決まっている。行の字は画に合わせて変えない。1カットずつ "
+              "① その行の物・場面が写る → ② 綺麗 → ③ 画質が悪すぎない（足切り。`sharpness`）の順に選ぶ。"
+              "①が無ければ同じ回の近い画（F-104 の `shows` に写っている物を書く）")
 
 
 def material_block(vdir: Path, spec: dict | None, excerpt: str, scratch: str | None) -> str:
@@ -2005,10 +1977,8 @@ def main() -> int:
     w.add_argument("--plan", help="材料を、この企画（plan.md）に書いた時刻の前後30秒に切る")
     w.add_argument("--prompt", help="頼む文を差し替える（試すとき。既定は references/writer_prompt.md）")
     w.add_argument("--pairs", help="見本を差し替える（試すとき。既定は references/writer_pairs.md）")
-    w.add_argument("--title", help="決まった題（題の大会で選んだ1本・あやとが決めた題）。渡すと題の型は入らず、1行目はこの字になる")
-    w.add_argument("--way", type=int, choices=(1, 2, 3), help="背骨の違う3案の書かせ分け（DRAFT_WAYS）。3人の作文者に 1・2・3 を1枚ずつ")
     w.add_argument("--titles", help="題の型の表を差し替える（既定は references/title_study_2026-12.md の「バズる題の型3つ」。無ければ帳面 F-122）")
-    w.add_argument("--head", help="名乗りの言い方を名指す（persona_ab.json の id）。既定は台帳 posted.json の順番で次。"
+    w.add_argument("--head", help="肩書きの言い方を名指す（persona_ab.json の id）。既定は台帳 posted.json の順番で次。"
                                   "週にまとめて書くときは、同じ言い方が続かないようにここで回す")
     w.add_argument("--chat", action="store_true", help="使わない（作文者の1枚にチャットの本文は入れない。帳面 F-048）。渡すと止まる")
     c = sub.add_parser("critic", help="批評役へ（関所）")
@@ -2019,7 +1989,7 @@ def main() -> int:
     c.add_argument("--range", action="append", default=[],
                    help="[<videoId>@]H:MM:SS-H:MM:SS（何回でも）。区間の無い回は、spec の why・src にその回で書いた時刻の前後30秒")
     c.add_argument("--as-of", help="承認済みの原稿を読み直すとき（lint の結果をその時点の決まりで出す。`lint.py --help`）")
-    vw = sub.add_parser("viewer", help="耳の確かめ役へ（題の札・原稿の行・画の短い説明だけ）")
+    vw = sub.add_parser("viewer", help="何も知らない視聴者役へ（題の札・原稿の行・画の短い説明だけ）")
     vw.add_argument("script")
     vw.add_argument("--spec", help="spec.json（既定は原稿の隣）")
     fc = sub.add_parser("fact", help="事実の確かめ役へ（原稿の行と、根拠の時刻の前後の字幕）")
@@ -2032,7 +2002,7 @@ def main() -> int:
     ed.add_argument("--pattern", help="案（script_A.txt の A。案が1つの回は付けない）")
     ed.add_argument("--name", help="書き出しの名前（remote.py の --name。既定は検査の記録の版の次）")
     ed.add_argument("--scratch", help="作業の置き場（スクラッチパッド）。手元に開いた素材を探し、鍵・BGM の道を埋める")
-    ed.add_argument("--viewer", help="耳の確かめ役の返事（既定は原稿の隣の viewer*.txt。critic_viewer.py --keep が置く）。"
+    ed.add_argument("--viewer", help="視聴者役の返事（既定は原稿の隣の viewer*.txt。critic_viewer.py --keep が置く）。"
                                      "今の原稿の指紋が無い・✕ が残るなら1枚を作らない（F-100）")
     ed.add_argument("--voice-lines", help="1枚は作らず、声に渡す字の雛形を spec の tts_text からこの道に書く")
     ed.add_argument("--shelf", help="素材の棚（tools/shorts/footage/shelf.py の shelf.json）。上位を1枚に入れる（#1690）")
@@ -2069,14 +2039,13 @@ def main() -> int:
             return 0
         elif a.who == "edit":
             _, sc, _ = pick(Path(a.episode), a.pattern)
-            viewer_mod.gate(sc, Path(a.viewer) if a.viewer else None)   # F-100: 耳の確かめ役が通した原稿だけを本編集へ
+            viewer_mod.gate(sc, Path(a.viewer) if a.viewer else None)   # F-100: 視聴者役が通した原稿だけを本編集へ
             text = build_edit_brief(Path(a.episode), a.pattern, a.about, a.name, a.scratch, a.type,
                                     Path(a.shelf) if a.shelf else None)
         else:
             text, sizes = build_writer(a.video, a.range, a.about, a.chat, a.extra, Path(a.spec) if a.spec else None,
                                        Path(a.plan) if a.plan else None, Path(a.prompt) if a.prompt else None,
-                                       Path(a.pairs) if a.pairs else None, Path(a.titles) if a.titles else None, a.head,
-                                       title=a.title, way=a.way)
+                                       Path(a.pairs) if a.pairs else None, Path(a.titles) if a.titles else None, a.head)
             print(size_line(sizes, len(text)), file=sys.stderr)
     except (OSError, KeyError, ValueError) as e:
         print(f"作れない: {e}", file=sys.stderr)

@@ -37,9 +37,6 @@
 
 - 行の `speaker`（話し手の印）→ 指示書の声の行の `speaker`。字幕の色は回の様式の `talk.speakers`（`render/talk.py`）
 - spec の `title_card_full: true` → 題の札を0コマ目から最後まで（F-015 の4秒を外す。字幕は兼ねない）
-- spec の `title_card` の1段目が名乗り（`persona_ab.py` の言い方。声では読まない）→ 1行目の読み上げとは2段目からの題で比べ、
-  指示書の `title.name: true` を付ける（書き出しが1段目を小さく1行で描く。帳面 F-119・F-124）
-- spec の `title_card_split: ["猫に2ミリ｜引っかかれただけで、"]` → 題の札の、その段の中の割れ目を人が決める（指示書の `title.split`）
 - spec の `title_card_highlight: ["語"]` → 題の札のその語だけ色を変える（指示書の `title.highlight`）
 - overrides の `views: {"band": {"crop": [x, y, w, h], "fit": "blur"}, "A": {...}}` と `view_default`、カットの `view`
   → 同じ窓を、名前ごとの切り出し（素材の名前 `c01@band`・`crop`）とカットの `fit` で使い分ける（2人の帯と、話す人の寄り）
@@ -108,9 +105,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import material as M  # noqa: E402
-
-sys.path.insert(0, str(HERE.parent / "script"))
-import persona_ab  # noqa: E402  （題の札の1段目の名乗り。帳面 F-119・F-124）
 
 RENDER = HERE.parent / "render"
 FOOTAGE_INDEX = HERE.parents[2] / "shorts" / "footage" / "index.json"   # 撮影の素材の台帳（tools/shorts/footage）
@@ -861,9 +855,7 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
     # 題の札が、その行の読み上げと別の言葉のとき（あやと F-043: 札は「手段と日数」、1行目は「回れた中身」。
     # フランス周遊の「🇫🇷 フランスを10日レンタカー旅してみた！」）は、札はその行の字幕を兼ねない。
     # 兼ねさせると、読み上げている1行目の字が画面のどこにも出ない
-    # 1段目が名乗り（「脱サラ海外旅ライバー」。声では読まない）の札は、2段目からの題だけを1行目と比べる（F-124）
-    card_name, card_title = persona_ab.split_card(title) if card_row is not None or spec.get("title_card_full") else (None, title)
-    card_own = card_row is not None and bare_text(card_title) != bare_text(rows[card_row]["line"])
+    card_own = card_row is not None and bare_text(title) != bare_text(rows[card_row]["line"])
     if card_row is not None and not card_own:
         # 題の札がその行の字幕を兼ねる（札と字幕に同じ言葉を2回出さない）
         lines[card_row]["caption"] = ""
@@ -1170,10 +1162,6 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
         if not spec.get("title_card"):
             sys.exit("title_card_full は題の札（spec の title_card）を全編に出す印。title_card が無い")
         edit["title"] = {"text": title, "look": "card", "from": 0, "to": t}
-    if card_name:
-        edit["title"]["name"] = True   # 1段目は名乗り。書き出しが小さく1行で描く（render.py の title_card_img）
-    if spec.get("title_card_split"):
-        edit["title"]["split"] = [str(m) for m in spec["title_card_split"]]
     if spec.get("title_card_highlight"):
         # 題の中で色を変える1〜2語（書き出しの title.highlight。render.py の title_card_img）
         edit["title"]["highlight"] = [str(h) for h in spec["title_card_highlight"]]

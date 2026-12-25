@@ -7,7 +7,6 @@
 | --- | --- |
 | `conf` | 本物の `persona_ab.json` が読める（候補3つまで・id が重ならない・言い方の字が自分の match に合う）。例の題がその言い方で始まる |
 | `of` | 題がどの言い方で始まるか: 国旗が頭でも読み、どれでもない題・名乗りが途中の題は None |
-| `card` | 題の札は1段目に名乗り・2段目から題、YouTube の題は名乗り＋題で、`of` がどの言い方か読める（A/B の数えが壊れない）。札を名乗りと題に分け、題の文に名乗りを入れた前の形は分けない |
 | `next` | 台帳の順番: YouTube の記録（dropped を除く）のいちばん新しい言い方の次。最後の次は先頭。無ければ先頭。TikTok と言い方の無い記録は数えない |
 | `posted` | 台帳の記録に head が残り（`posted.begin`）、id の字でない head は読めない台帳として止まる |
 | `post` | `post.py` が手元の投稿文の YouTube の題から言い方を読む（`--dir` の post_<案>.json・`--post-json`）。読めなければ None |
@@ -68,20 +67,6 @@ def leg_of():
     check(P.of("脱サラ旅人が死ぬまでにやりたいこと。セルビアで…") == "shinu", "「脱サラ旅人が死ぬまでにやりたいこと」は shinu")
     check(P.of("🇷🇸セルビアの大聖堂に入ったら…") is None and P.of("セルビアで脱サラ海外旅ライバーが…") is None,
           "名乗りの無い題・名乗りが途中の題は None")
-
-
-def leg_card():
-    title = "宿代4000円をドヤ顔で払ったら、\n60円のお札やった"
-    for h in P.heads():
-        c, y = P.card(h, title), P.yt_title(h, title.replace("\n", ""))
-        check(P.split_card(c) == (h["head"], title), f"{h['id']}: 札を（名乗り, 題）に分ける")
-        check(P.of(c) == P.of(y) == P.of("🇷🇸" + y) == h["id"], f"{h['id']}: 札と YouTube の題から、割り当てた言い方が読める")
-        check(h["head"] in P.brief_line(h) and "入れない" in P.brief_line(h), f"{h['id']}: 作文者には、題にも1行目にも入れないと書く")
-    old = "脱サラ海外旅ライバーが\nセルビアの大聖堂行ったら、金ピカ！"
-    check(P.split_card(old) == (None, old), "題の文に名乗りを入れた前の形は分けない")
-    check(P.split_card("アプリ作り始めて1年、\nついに1日4700人突破！")[0] is None and P.split_card("脱サラ海外旅ライバー")[0] is None,
-          "名乗りの無い札・名乗りだけの札は分けない")
-    check(P.split_card("🇷🇸 脱サラ海外旅ライバー\n🇷🇸セルビアで…")[0] == "脱サラ海外旅ライバー", "国旗が頭の名乗りの段も読む")
 
 
 def leg_next():
@@ -148,7 +133,7 @@ def leg_metrics():
 
 
 def main() -> int:
-    for name, leg in (("conf", leg_conf), ("of", leg_of), ("card", leg_card), ("next", leg_next), ("posted", leg_posted), ("post", leg_post),
+    for name, leg in (("conf", leg_conf), ("of", leg_of), ("next", leg_next), ("posted", leg_posted), ("post", leg_post),
                       ("metrics", leg_metrics)):
         print(f"[{name}]")
         leg()

@@ -69,7 +69,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "海外に出て、初めての病院です。不安だったので、話したいことをジョージア語と英語とロシア語に翻訳して持っていきました。"
     },
     {
-     "text": "助かったのは、待っていた人が英語に通訳してくれたこと。そこからは、次にいつ来ればいいのかも分かりました。"
+     "text": "助かったのは、待っていた人が英語に通訳してくれたこと。そこからは話が通じて、バトゥミの街を離れても大丈夫なことも分かりました。"
     }
    ],
    "scene": {
@@ -168,6 +168,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-25",
  "updated": "2026-12-25",
- "hash": "a23d1cdd48de1854"
+ "hash": "e557c8bf46eea2a7"
 }
 /* END GUIDE */;

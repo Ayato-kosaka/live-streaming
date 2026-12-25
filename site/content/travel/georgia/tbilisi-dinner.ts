@@ -43,11 +43,11 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "h": "トビリシのホステルで何があった？",
   "toc": "何があった？",
   "icon": "rice",
-  "text": "同じ宿のおじさんが、晩ご飯をごちそうしてくれました。始まりは、ラマダンの時期に配られる無料のお弁当です。",
+  "text": "同じ宿のおじさんが、よく晩ご飯をごちそうしてくれました。ラマダンの時期には、無料で配られるお弁当も分けてくれました。",
   "days": [],
   "points": [
    {
-    "head": "始まり",
+    "head": "お弁当",
     "text": "おじさんがお弁当を2人分もらってきてくれて、一緒に食べました。"
    },
    {
@@ -200,6 +200,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-25",
  "updated": "2026-12-25",
- "hash": "9c53a0ae08841f78"
+ "hash": "fc1e39bc891eaefb"
 }
 /* END GUIDE */;

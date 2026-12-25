@@ -52,7 +52,7 @@
 
 {{material}}
 
-**棚に無い画は使わない。フック（0〜3秒）は `hook_ok` の上位から。** 行は削らない（F-123）。
+**棚に無い画は使わない。フック（0〜3秒）は `hook_ok` の上位から。** 画の無い行はカードの止め絵（行は削らない。F-123）。
 
 {{shelf}}
 
@@ -104,7 +104,7 @@
      合わない文だけ `tts_text` を直して `fish_web.py gen … --only {{sid}}/04 --attempt-limit 2`。誤検出と確かめた文は `collect.py … --accept {{sid}}/09=理由`
    - 終わったら `python3 fish_web.py restore --backup <写し>` で下書きを戻し、写しを消す（札は道具が終われば消える）
 3. **spec と overrides**: 行ごとの画は `{{spec}}`（`rows[].src` は配信の時刻。`visual`・`looks` は狙い）。無ければ企画の原稿の表の画から作る:
-   `{"id": "{{sid}}", "title_card": "<`persona_ab.py card` の札>", "title_card_seconds": 4.0, "narration_cps_target": 9.0, "rows": [{"line", "src": ["H:MM:SS.s"], "visual", "why", "tts_text", "card": true（1行目）, "mood", "big": true, "corner_note"}]}`。
+   `{"id": "{{sid}}", "title_card": "🇫🇷 …", "title_card_seconds": 4.0, "narration_cps_target": 9.0, "rows": [{"line", "src": ["H:MM:SS.s"], "visual", "why", "tts_text", "card": true（1行目）, "mood", "big": true, "corner_note"}]}`。
    様式は上の「回の型と様式」の `presets/<型>.json` を重ねる（`--style`）。`mood` は感情が動く行だけ（`tense_shake` 不安・`tense_tilt` 困惑・`tense_still` 落胆・`up_pop` 喜び。ほかは `plain`）。spec に書けない割りかたは
    `{{ov}}` に `{"rows": {"<0始まりの行>": {"cuts": [{"t": "H:MM:SS.s", "share": 0.6, "until": "…", "note": "なぜこの画か"}, …]}}}`。
    `share`（行の中の割合。全カットに書いたときだけ効く）か `len`（秒）。ほかに `zoom`・`hold`（行の後ろに足す秒）・

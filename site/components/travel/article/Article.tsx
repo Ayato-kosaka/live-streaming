@@ -116,7 +116,8 @@ export function Head({
   h1: string[];
   lead: string;
   cover: Photo | null;
-  went: { from: string; text: string };
+  /** `label` は、出来事の日が配信で分からない回だけ「話した日」にする（batumi/police） */
+  went: { from: string; text: string; label?: string };
   published: string;
   updated: string;
 }) {
@@ -137,7 +138,7 @@ export function Head({
       <p className="ta-lead">{lead}</p>
       <p className="ta-dates">
         <span>
-          行った日 <time dateTime={went.from}>{went.text}</time>
+          {went.label ?? "行った日"} <time dateTime={went.from}>{went.text}</time>
         </span>
         <span>
           公開 <time dateTime={published}>{jpDate(published)}</time>

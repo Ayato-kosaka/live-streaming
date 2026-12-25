@@ -14,7 +14,7 @@ import "@/components/travel/article/article.css";
 /**
  * 記事「バトゥミの海辺で深夜に職務質問されて、出てきたのはnanacoだった【2026年1月】」。F-097 のショートの行き先の1枚（あやと 2026-11-26「ショート投稿する時に、
  * あやと島の記事書いて欲しい…記事をショートと本編からリンクして、記事からショートをリンクする双方向」）。
- * 2026年第52週のショート（`shorts/videos/w52-keisatsu`）。型はスプリトのステーキ（`croatia/split/steak/page.tsx`）と同じ。
+ * 2026年第52週のショート。型はスプリトのステーキ（`croatia/split/steak/page.tsx`）と同じ。
  *
  * - **読む人**: バトゥミを夜に散歩したい一人旅の人が「夜中に歩くと何があるか・パスポートは持ち歩いているか」を調べる
  * - **狙う語**: バトゥミ 治安／ジョージア 職務質問／バトゥミ 夜 散歩
@@ -32,7 +32,7 @@ export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   description: articleLead(A),
 });
 
-/** 行った日（配信の日）。行った箱の日付と同じ1日 */
+/** 配信で話した日。出来事の日は「この前」としか言っていないので、「行った日」とは書かない */
 const DAY = "2026-01-13";
 
 /** 配信の一覧で、畳まずに見せる本数（場面をよく引いた回から） */
@@ -68,7 +68,7 @@ export default function BatumiPolicePage() {
           h1={A.h1}
           lead={A.lead}
           cover={A.cover}
-          went={{ from: DAY, text: jpDate(DAY) }}
+          went={{ from: DAY, text: jpDate(DAY), label: "話した日" }}
           published={A.published}
           updated={A.updated}
         />

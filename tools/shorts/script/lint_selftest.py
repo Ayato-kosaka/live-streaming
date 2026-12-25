@@ -43,9 +43,7 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 
 | 足 | 確かめること |
 | --- | --- |
-| `retired` | 2026-11-26（#1457）に退かせた4つ（当て表 L-ATE・15字に割る L-WIDE・2行目の前置き L-CLIFF・8秒までの数 L-NUM38）は、今日の決まりでは当てず「退かせた」と書く。退かせる前の日なら当てる（この4つの足は 2026-11-25 で当てる）。2026-12-24（#1985、F-124）に退かせた7つ（【足】の L-ASHI・骨の形の L-RUN・L-ANSNEXT・L-KIND・基本線の L-BASE・話の形の L-STORY・頭の本人の声の L-VOICE0）も同じで、足は 2026-12-23 で当てる |
-| `soft` | 2026-12-24 に △ へ下げた8つ（T-REAL・T-METAPHOR・L-MIETE・L-AFTER・L-PICKWHY・L-SETUP・L-BUY・L-SHOUT）は、前の日なら ✕・今日は △。円・内輪の言葉・国旗・名乗りは ✕ のまま |
-| `spine` | spec に誰に向けてか（persona）と話の背骨（spine）が無ければ △（L-SPINE。F-124） |
+| `retired` | 2026-11-26（#1457）に退かせた4つ（当て表 L-ATE・15字に割る L-WIDE・2行目の前置き L-CLIFF・8秒までの数 L-NUM38）は、今日の決まりでは当てず「退かせた」と書く。退かせる前の日なら当てる（この4つの足は 2026-11-25 で当てる） |
 | `approved` | 出してよいと言われた6本が、言われた時点の決まりで ✕ 0（城塞はコメントの時点、フォカッチャの添削版は添削の時点） |
 | `later_rule_live` | ホステル p2 を 10-22 の決まりで当てると、T-FLAG だけが落ちる（承認のあとにできた決まりが効いている） |
 | `miete` | 「地下鉄1回に見えてきた」を 15行目で拾う。「海が見えてきた！」は拾わない |
@@ -129,17 +127,6 @@ import legs  # noqa: E402
 TODAY = "2099-12-31"   # 「いまある決まり全部」の代わり（日付で切らない）
 BEFORE = "2026-11-25"  # 退かせた規則を当てる日（#1457 の前の日）
 RETIRED = ("L-ATE", "L-WIDE", "L-CLIFF", "L-NUM38")   # 2026-11-26 に退かせた（新しい頼む文と食い違う）
-# 2026-12-24（#1985、F-124）の頼む文の入れ替えで、退かせた規則と △ に下げた規則。規則の中身は、入れ替えの前の日で見る
-LATE = "2026-12-23"
-RETIRED24 = ("L-ASHI", "L-RUN", "L-ANSNEXT", "L-VOICE0", "L-BASE", "L-KIND", "L-STORY")
-SOFT24 = ("T-REAL", "T-METAPHOR", "L-MIETE", "L-AFTER", "L-PICKWHY", "L-SETUP", "L-BUY", "L-SHOUT")
-
-
-def day_of(rule):
-    """その規則の中身（✕ か △ か・どの行か）を見る日。"""
-    return BEFORE if rule in RETIRED else LATE if rule in RETIRED24 + SOFT24 else TODAY
-
-
 CASTLE_AT = "2026-10-21:6306110329"     # 城塞 p1 の承認（あやと #977「これで、進めて」）
 FOCACCIA_AT = "2026-10-23:6354242835"   # フォカッチャのあやとの添削（#1014）
 WF = "rejected/LdgTh1DC3Jk_p1"          # 滝の回 p1（#1019「字幕をつなげてるだけ」）
@@ -148,20 +135,20 @@ WF = "rejected/LdgTh1DC3Jk_p1"          # 滝の回 p1（#1019「字幕をつな
 CUTS = {
     # `cli` の足は本物の lint.py を別に起こすので、ここで外した字の影響を受けない（mutation_drill の側で当たる）
     "miete": ("lint.py", "        m = MIETE.search(ln)\n", "        m = None\n",
-              {"miete", "soft"}, "見立てを拾わない"),
+              {"miete"}, "見立てを拾わない"),
     "real": ("lint.py", "    if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):\n", "    if True:\n",
-             {"soft", "title_real"}, "題の現実の手がかりを見ない"),
+             {"title_real"}, "題の現実の手がかりを見ない"),
     "real_place": ("lint.py", "    if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):\n",
-                   "    if places_in(t) or REAL_NUM.search(t):\n", {"approved", "soft", "title_real"}, "あやとが題の場所に使った「海外」を場所に数えない"),
+                   "    if places_in(t) or REAL_NUM.search(t):\n", {"title_real", "approved"}, "あやとが題の場所に使った「海外」を場所に数えない"),
     "metaphor": ("lint.py", "    m = METAPHOR.search(t)\n", "    m = None\n",
-                 {"soft", "title_metaphor"}, "題の見立てを拾わない"),
+                 {"title_metaphor"}, "題の見立てを拾わない"),
     "hide": ("lint.py", '    m = HIDE.search(t.replace("\\n", ""))\n', "    m = None\n",
              {"title_hide"}, "題が結果を伏せても拾わない"),
     "hide_hard": ("lint.py", '"そうでなければ本当に起きたこと（出来事・数）で言い切る（F-031）", look=True)]',
                   '"そうでなければ本当に起きたこと（出来事・数）で言い切る（F-031）", look=False)]',
                   {"title_hide"}, "あやとの「まさかの事態に」（F-071）まで ✕ で落とす"),
     "flag_none": ("lint.py", '        return [Hit("T-FLAG", 0, card, f"題の札に国旗が無い', '        return [] and [Hit("T-FLAG", 0, card, f"題の札に国旗が無い',
-                  {"flag", "later_rule_live", "soft"}, "国旗が無くても通す"),
+                  {"flag", "later_rule_live"}, "国旗が無くても通す"),
     "flag_wrong": ("lint.py", "        if code and code not in codes:\n", "        if False:\n",
                    {"flag"}, "違う国の旗を通す"),
     "flag_order": ("lint.py", "    if flags[0][0] > where[0][0]:\n", "    if False:\n",
@@ -171,7 +158,7 @@ CUTS = {
     "phrase": ("lint.py", "        for pat, good in PHRASES:\n", "        for pat, good in ():\n",
                {"phrase"}, "直された言い回しを拾わない"),
     "yen": ("lint.py", "        m = CURRENCY.search(ln)\n", "        m = None\n",
-            {"soft", "yen"}, "現地の通貨を拾わない"),
+            {"yen"}, "現地の通貨を拾わない"),
     "length": ("lint.py", "    if n <= MAX_CHARS:\n", "    if True:\n",
                {"length"}, "字数を見ない"),
     # L-END は △ になった（F-091）ので、誘い・アーカイブの許しを外しても、通した原稿（approved は ✕ 0 を見る）は落ちない
@@ -198,7 +185,7 @@ CUTS = {
     "sec_head": ("lint.py", "        if n > LINE_HARD and i == 1 and title_head(ln):\n", "        if False:\n", {"sec"},
                  "あやとの名乗りつきの題（47字）まで ✕ で落とす"),
     "sec_soft": ("lint.py", "        elif sec > LINE_SOFT:\n", "        elif False:\n", {"sec"}, "4秒を越える行を出さない"),
-    "after_hard": ("lint.py", "    if len(between) >= AFTER_HARD:\n", "    if False:\n", {"after", "soft"}, "答えのあとの3行を落とさない"),
+    "after_hard": ("lint.py", "    if len(between) >= AFTER_HARD:\n", "    if False:\n", {"after"}, "答えのあとの3行を落とさない"),
     "after_close": ("lint.py", '    if n >= 2 and "アーカイブ" in lines[-1] and ("？" in lines[-2] or "?" in lines[-2]):\n        return n - 1\n', "",
                     {"after", "ask", "prev"}, "問い → アーカイブの終わりで、問いを締めに数えない"),
     "answer_mark": ("lint.py", '        if "【答】" in s:\n            answer.add(len(lines) + 1)\n', "",
@@ -208,9 +195,9 @@ CUTS = {
     "num": ("lint.py", "            if v is not None and v >= 2 and v - 1 not in said and v not in said:\n", "            if False:\n",
             {"num"}, "序数の手前の数を見ない"),
     "num_said": ("lint.py", "                said.add(v)\n", "                pass\n", {"num"}, "前の行で言った数を覚えない"),
-    "quote": ("lint.py", "        if ATTR.search(rest) or ATTR.search(prev) or SAYER.search(ln):\n            continue\n", "",
+    "quote": ("lint.py", "        if ATTR.search(rest) or ATTR.search(prev):\n            continue\n", "",
               {"quote"}, "誰の言葉かの印を見ない"),
-    "quote_prev": ("lint.py", "        if ATTR.search(rest) or ATTR.search(prev) or SAYER.search(ln):\n", "        if ATTR.search(rest) or SAYER.search(ln):\n",
+    "quote_prev": ("lint.py", "        if ATTR.search(rest) or ATTR.search(prev):\n", "        if ATTR.search(rest):\n",
                    {"quote"}, "1つ前の行の印を見ない"),
     "ask": ("lint.py", '    if not ("？" in ln or "?" in ln) or "アーカイブ" in ln or "みんな" in ln:\n', "    if True:\n",
             {"ask"}, "終わりの問いの「みんな」を見ない"),
@@ -218,12 +205,12 @@ CUTS = {
     "desu_quote": ("lint.py", '        m = DESU.search(QUOTE.sub("", ln))\n', "        m = DESU.search(ln)\n",
                    {"desu"}, "「」の中のです・ますまで拾う"),
     # ---- 2026-11-04: 語の途中の「です」「でした」（別茹でする・僕ですら） ----
-    "desu_word": ("lint.py", 'DESU = re.compile(r"(?<![茹撫奏愛詣秀])で(?:す(?![るら])|した|しょう)|(?<!ます)(?<!だ)ます(?!ます)|ました|ません")\n',
+    "desu_word": ("lint.py", 'DESU = re.compile(r"(?<![茹撫奏愛詣秀])で(?:す(?![るら])|した|しょう)|(?<!ます)ます(?!ます)|ました|ません")\n',
                   'DESU = re.compile(r"です|ます|でした|ました|ません|でしょう")\n', {"desu"}, "語の途中の「です」「でした」まで拾う（前の形）"),
     "desu_stem": ("lint.py", '(?<![茹撫奏愛詣秀])で(?:す', '(?<![茹撫奏愛詣秀])(?:で|茹で)(?:す', {"desu"},
                   "「茹で」のあとでも、です・でしたを拾う"),
     # ---- 2026-10-23（#1014、F-047）に足した規則 ----
-    "read_any": ("lint.py", "    if norm_title(title) == first:\n", "    if True:\n", {"title_read"}, "1行目が題の札と違っても通す"),
+    "read_any": ("lint.py", "    if card == first:\n", "    if True:\n", {"title_read"}, "1行目が題の札と違っても通す"),
     "read_norm": ("lint.py", '    return TITLE_NOISE.sub("", FLAG_PAIR.sub("", s or ""))\n', '    return s or ""\n',
                   {"title_read", "approved", "particle", "new_fixtures"}, "国旗・改行・句読点の置きかたの違いまで ✕ にする"),
     "next_none": ("lint.py", "    if invites(last) and not TIME.search(last):\n", "    if False:\n", {"next_time"}, "時刻の無い誘いを通す"),
@@ -237,12 +224,12 @@ CUTS = {
                       "「コメント」を、誰の言葉かの印に数える（前の形）"),
     # ---- 2026-10-23（#1019、F-048・F-049・F-050）に足した規則 ----
     # ---- 2026-12-18（#1865・#1861・#1862・#1669）: 題の頭の名乗り（F-119）と、話の腰を折る配信の道具の話（F-048） ----
-    "head": ("lint.py", "    if title_head(t):\n        return []\n", "    if True:\n        return []\n", {"head", "soft"},
+    "head": ("lint.py", "    if title_head(t):\n        return []\n", "    if True:\n        return []\n", {"head"},
              "名乗りの無い題を通す"),
     "head_form": ("lint.py", 'NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"',
                   'NAME_OLD = r"無帰国二年ライバーが"', {"head"}, "「無帰国ライバーの」（#1669）・前のあやとの題「海外二年無帰国ライバーの」を落とす"),
     # ---- 2026-12-18 16:41Z（#1865 の 7846920206・チャットの書き置き #1853）: 名乗りが「脱サラ海外旅ライバー」に変わった ----
-    "head_new": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")', 'NAME_HEAD = re.compile(NAME_OLD)', {"head", "head_ab"},
+    "head_new": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")', 'NAME_HEAD = re.compile(NAME_OLD)', {"head", "trio", "head_ab"},
                  "新しい名乗り「脱サラ海外旅ライバーが／による」の題を ✕ で落とす"),
     "head_old": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")',
                  'NAME_HEAD = re.compile(f"{NAME_NEW}|{persona_ab.pattern()}")', {"head", "sec"},
@@ -253,7 +240,7 @@ CUTS = {
     "gear_look": ("lint.py", "(GEAR_LOOK, True)", "(GEAR_LOOK, False)", {"gear"}, "旅の出来事のこともある「充電」まで ✕ で落とす"),
     "gear_close": ("lint.py", "        if i == 1 or i >= end:\n", "        if i == 1:\n", {"gear"}, "締めの問いまで見る"),
     "inner": ("lint.py", "        m = next((x for x in INNER.finditer(ln) if not self_comment(ln, x)), None)\n", "        m = None\n",
-              {"inner", "soft"}, "内輪の言葉を拾わない"),
+              {"inner"}, "内輪の言葉を拾わない"),
     # ---- 2026-11-04: 本人が人の動画に「コメントした」は内輪ではない ----
     "inner_self": ("lint.py", "    return bool(SELF_COMMENT.match(ln, m.start())) and not OTHERS.search(ln[: m.start()])\n",
                    "    return False\n", {"inner"}, "本人がした「コメントした」まで内輪にする（前の形）"),
@@ -294,9 +281,9 @@ CUTS = {
     "wide_count": ("lint.py", "    return [(i, spoken_chars(ln)) for i, ln in", "    return [(i, chars(ln)) for i, ln in",
                    {"wide"}, "L-SEC の数えかた（「ー」を数えない）で数える"),
     "wide_voice": ("lint.py", '    return isinstance(r, dict) and bool(r.get("orig_voice") or r.get("voice_src"))\n', "    return False\n",
-                   {"bang", "passed7", "shout", "tempo", "voice0", "voicen", "wide", "width_median"}, "本人の声の行まで読み上げる行に数える（L-VOICE0・L-BANG・L-VOICEN も同じ見分けを使う）"),
+                   {"wide", "width_median", "voice0", "bang", "voicen", "shout", "passed7", "new_fixtures", "tempo"}, "本人の声の行まで読み上げる行に数える（L-VOICE0・L-BANG・L-VOICEN も同じ見分けを使う）"),
     "wide_vsrc": ("lint.py", 'bool(r.get("orig_voice") or r.get("voice_src"))', 'bool(r.get("orig_voice"))',
-                  {"wide"}, "声だけ別の秒から取る本人の声（voice_src）を読み上げる行に数える"),
+                  {"wide", "new_fixtures"}, "声だけ別の秒から取る本人の声（voice_src）を読み上げる行に数える"),
     "width_line": ("lint.py", "    if wl:\n        out.append(wl)\n", "", {"width_median"}, "行の字数の中央値を出さない"),
     "retire": ("lint.py", "    if until and when(as_of or date.today().isoformat())[0] >= until:\n", "    if False:\n", {"retired"},
                "退かせた規則も今日の決まりで当てる"),
@@ -329,7 +316,7 @@ CUTS = {
     "ans_turn": ("lint.py", ' or "o" in (turn_of(row_at(c, j)) or ""):\n', ":\n", {"ansnext"}, "turn の o（問いを開く）を見ない"),
     "ans_window": ("lint.py", "ANS_WINDOW = 3.0", "ANS_WINDOW = 0.0", {"ansnext"}, "短い反応のあと3秒のうちに開いても出す"),
     "ans_opens": ("lint.py", 'OPENS = ("出来事", "引っ張り")', 'OPENS = ("出来事",)', {"ansnext"}, "引っ張り（〜たら……）を、開く行に数えない"),
-    "src": ("lint.py", '         l_run, src=("#1403",), until=F124),\n', "         l_run, until=F124),\n", {"hypo_link"}, "L-RUN が出どころの issue を持たない"),
+    "src": ("lint.py", '         l_run, src=("#1403",)),\n', "         l_run),\n", {"hypo_link"}, "L-RUN が出どころの issue を持たない"),
     # ---- 2026-11-25（#1403・#1441、帳面 F-093）: 温泉 v5・ボザ v9 の作りかたを全部の回へ ----
     "cliff_off": ("lint.py", "    if not m:\n        return []\n    return [Hit(\"L-CLIFF\"", "    if True:\n        return []\n    return [Hit(\"L-CLIFF\"",
                   {"cliff"}, "題の直後の前置きを拾わない"),
@@ -365,7 +352,7 @@ CUTS = {
               {"tenki"}, "「天気やから」を拾わない"),
     # ---- 2026-11-25（#1447、F-056）: 選んだ訳 ----
     "pickwhy": ("lint.py", "        m = next((x for x in PICKWHY.finditer(ln) if not head or x.start() >= head.end()), None)\n",
-                "        m = None\n", {"pickwhy", "soft"}, "選んだ訳（〜から、…にした）を拾わない"),
+                "        m = None\n", {"pickwhy"}, "選んだ訳（〜から、…にした）を拾わない"),
     "pickwhy_head": ("lint.py", "        head = HEAD_CONJ.match(ln)\n", "        head = None\n",
                      {"pickwhy"}, "行の頭のつなぎ（だから、…にした）まで拾う"),
     # ---- 2026-11-26（#1446・#1451・#1445、F-099・F-078）----
@@ -401,23 +388,8 @@ CUTS = {
     "trio_count": ("lint.py", "    if len(ts) != TRIO or len(ok) != TRIO:\n        return [Hit", "    if not ts:\n        return [Hit", {"trio"},
                    "2案でも3案に数える"),
     "trio_type": ("lint.py", '    if len({norm_title(x["type"]) for x in ok}) != TRIO:\n', "    if False:\n", {"trio"}, "型の重なる3案を通す"),
-    "trio_head": ("lint.py", '            if title_head(x["title"]) and assigned_miss(c, x["title"])]', "            if False]", {"head_ab"},
-                  "割り当てと違う名乗りの案を通す"),
-    "trio_name": ("lint.py", '            if title_head(x["title"]) and assigned_miss(c, x["title"])]', '            if assigned_miss(c, x["title"]) or not title_head(x["title"])]',
-                  {"trio"}, "名乗りの無い案を落とす（12-24 より前の形）"),
-    # ---- 2026-12-24（#1985、帳面 F-124）: 盲検で勝った頼む文に合わせる ----
-    "soft": ("lint.py", "        if r.soft and in_force(r.soft, as_of):\n", "        if False:\n", {"soft", "passed7"}, "△ に下げた規則を ✕ のまま出す"),
-    "soft_all": ("lint.py", "        if r.soft and in_force(r.soft, as_of):\n", "        if r.soft:\n",
-                 {"soft", "miete", "title_real", "title_metaphor", "after", "pickwhy", "setup", "buy", "shout", "passed7"}, "下げる前の日まで △ にする"),
-    "read_name": ("lint.py", "    if name and first.startswith(norm_title(name)):\n", "    if False:\n", {"title_read"}, "名乗りまで読んでいることを名指さない"),
-    "end_ring": ("lint.py", "    return any((w[:3] if re.fullmatch(", "    return False and any((w[:3] if re.fullmatch(", {"end"}, "頭へ戻る落ちまで △ に出す"),
-    "sayer": ("lint.py", "ATTR.search(prev) or SAYER.search(ln):\n            continue\n", "ATTR.search(prev):\n            continue\n", {"quote"},
-              "「店員さんに「…」」まで、誰の言葉か分からないと出す"),
-    "spine": ("lint.py", '    if not str(c.spine or "").strip():\n', "    if False:\n", {"spine"}, "背骨の無い spec を通す"),
-    "spine_who": ("lint.py", "    if not any(k in who for k in PERSONAS):\n        out.append(Hit(\"L-SPINE\"", "    if False:\n        out.append(Hit(\"L-SPINE\"",
-                  {"spine"}, "誰に向けてかの無い spec を通す"),
-    "tempo_lines": ("lint.py", '    if span and not span.get("min", 0) <= n <= span.get("max", n):\n', "    if False:\n", {"tempo"}, "行の数を見ない"),
-    "trio_card": ("lint.py", "    if c.title_card and norm_title(persona_ab.split_card(c.title_card)[1]) not in keys:\n", "    if False:\n", {"trio"},
+    "trio_head": ("lint.py", '            if not title_head(x["title"])]', "            if False]", {"trio"}, "名乗りの無い案を通す"),
+    "trio_card": ("lint.py", "    if c.title_card and norm_title(c.title_card) not in keys:\n", "    if False:\n", {"trio"},
                   "題の札が3案の外でも通す"),
     "trio_plan": ("lint.py", '        if gone:\n            out.append(Hit("T-TRIO", None, "plan.md"', '        if False:\n            out.append(Hit("T-TRIO", None, "plan.md"',
                   {"trio"}, "plan.md に3案が並んでいなくても通す"),
@@ -430,7 +402,7 @@ CUTS = {
     "tempo_title": ("lint.py", "for i, n in read_lines(c) if i > 1]", "for i, n in read_lines(c)]", {"tempo"}, "1行目の題まで数える"),
     "tempo_shape": ("lint.py", '    if not isinstance(d, dict) or not any(isinstance(d.get(k), dict) and d[k] for k in ("line_chars", "line_sec")):\n        return None\n',
                     "", {"tempo"}, "形の違う物差しも読む"),
-    "tempo_build": ("lint.py", "spine=spine, tempo=load_tempo())", "spine=spine, tempo=None)", {"tempo"}, "build が物差しを読まない"),
+    "tempo_build": ("lint.py", "               tempo=load_tempo())", "               tempo=None)", {"tempo"}, "build が物差しを読まない"),
     "head_assigned": ("lint.py", "    miss = assigned_miss(c, t)\n", "    miss = None\n", {"head_ab"}, "題が割り当てられた言い方でなくても通す（F-119 の A/B）"),
     "head_missing": ("lint.py", "    if c.has_spec and c.titles and not c.head:\n", "    if False:\n", {"head_ab"},
                      "題の3案の回で spec に head（割り当て）が無くても通す"),
@@ -455,12 +427,12 @@ CUTS = {
     "pitch": ("lint.py", "        m = PITCH.search(ln)\n", "        m = None\n", {"pitch"}, "企画の都合の言い回しを拾わない"),
     "pitch_close": ("lint.py", "    for i in range(2, closing_index(c.lines)):\n        ln = c.lines[i - 1]\n        m = PITCH",
                     "    for i in range(2, len(c.lines) + 1):\n        ln = c.lines[i - 1]\n        m = PITCH", {"pitch"}, "締めの行まで見る"),
-    "setup": ("lint.py", "            shared = sorted(w for w in words if w in prev)\n", "            shared = []\n", {"setup", "soft"},
+    "setup": ("lint.py", "            shared = sorted(w for w in words if w in prev)\n", "            shared = []\n", {"setup"},
               "落ちの物の前ふりを拾わない"),
     "setup_wish": ("lint.py", "            if not WISH.search(prev):\n                continue\n", "", {"setup"},
                    "願いでない行（看板にあった）まで前ふりに数える"),
     "buy": ("lint.py", "    if not got or any(YEN.search(ln) for ln in c.lines):\n", "    if not got:\n", {"buy", "passed7"}, "値段があっても落とす"),
-    "buy_off": ("lint.py", "    if not got or any(YEN.search(ln) for ln in c.lines):\n", "    if True:\n", {"buy", "passed7", "soft"}, "買った物の値段を見ない"),
+    "buy_off": ("lint.py", "    if not got or any(YEN.search(ln) for ln in c.lines):\n", "    if True:\n", {"buy", "passed7"}, "買った物の値段を見ない"),
     "buy_why": ("lint.py", "    if c.no_price:\n        return []\n", "", {"buy"}, "配信で値段を言っていない訳（no_price）を読まない"),
     "buy_neg": ("lint.py", "買(った|うた|って(?!(ない|へん|なかった)))", "買(った|うた|って)", {"buy"}, "「買ってない」まで買った物に数える"),
     "four": ("lint.py", '    miss = [p for p in PILLARS if got.get(p, "").strip().strip("*") in EMPTY]\n', "    miss = []\n", {"four"},
@@ -471,8 +443,8 @@ CUTS = {
     "mood_count": ("lint.py", "    if len(moved) > len(c.lines) * MOOD_SHARE:\n", "    if False:\n", {"mood"}, "感情の字の行の数を見ない"),
     "mood_family": ("lint.py", "感情を出すなら2系統のどちらかに（F-011）\", look=True)", "感情を出すなら2系統のどちらかに（F-011）\", look=False)",
                     {"mood"}, "様式に無い名前（anxious）を ✕ で落とす（通した回に残っている）"),
-    "shout": ("lint.py", "        if m and not own_voice(row_at(c, i)):\n", "        if False:\n", {"shout", "soft"}, "叫びを AI の声で読む行を拾わない"),
-    "shout_own": ("lint.py", "        if m and not own_voice(row_at(c, i)):\n", "        if m:\n", {"passed7", "shout"},
+    "shout": ("lint.py", "        if m and not own_voice(row_at(c, i)):\n", "        if False:\n", {"shout"}, "叫びを AI の声で読む行を拾わない"),
+    "shout_own": ("lint.py", "        if m and not own_voice(row_at(c, i)):\n", "        if m:\n", {"shout", "passed7", "new_fixtures"},
                   "本人の声の叫びまで落とす"),
 }
 
@@ -517,10 +489,10 @@ def leg_later_rule_live(L):
 
 
 def leg_miete(L):
-    f = fails(L, fix(L, "rejected/nGgoJ753rBw_p1"), LATE)
+    f = fails(L, fix(L, "rejected/nGgoJ753rBw_p1"))
     hit = [h for h in f if h.rule == "L-MIETE"]
     ok1 = len(hit) == 1 and hit[0].line == 15 and "地下鉄1回に見えてきた" in hit[0].text
-    ok2 = not [h for h in fails(L, ctx(L, ["ストックホルム来たら、地下鉄が高すぎた！", "海が見えてきた！", "日本の三倍や！", "みんなはどっち？"]), LATE)
+    ok2 = not [h for h in fails(L, ctx(L, ["ストックホルム来たら、地下鉄が高すぎた！", "海が見えてきた！", "日本の三倍や！", "みんなはどっち？"]))
                if h.rule == "L-MIETE"]
     return [("地下鉄 p1 の 15行目「地下鉄1回に見えてきた。」を拾う", ok1),
             ("「海が見えてきた！」（本当に見えた）・「日本の三倍や！」は拾わない", ok2)]
@@ -534,12 +506,12 @@ AYATO_TITLES = ("🇲🇰 北マケドニアの夕日見に行ったら、野良
 
 
 def title_hits(L, card, rule):
-    return [h for h in fails(L, ctx(L, ["題", "みんなは？"], title_card=card), day_of(rule)) if h.rule == rule]
+    return [h for h in fails(L, ctx(L, ["題", "みんなは？"], title_card=card)) if h.rule == rule]
 
 
 def leg_title_real(L):
     out = [("「銅像だらけの国で、僕まで銅像にされた」を拾う",
-            bool([h for h in fails(L, fix(L, "rejected/CKJvprUMOgA_p2"), LATE) if h.rule == "T-REAL"])),
+            bool([h for h in fails(L, fix(L, "rejected/CKJvprUMOgA_p2")) if h.rule == "T-REAL"])),
            ("「夕日待ってたら、野良犬にケバブ狙われた」を拾う",
             bool(title_hits(L, "🇲🇰 夕日待ってたら、野良犬にケバブ狙われた", "T-REAL")))]
     for t in AYATO_TITLES:
@@ -562,7 +534,7 @@ def leg_title_metaphor(L):
 
 def title_looks(L, card, rule):
     """△（look）だけ。✕ にはならないことを別に見る。"""
-    return [h for h in L.lint(ctx(L, ["題", "みんなは？"], title_card=card), day_of(rule))["hits"] if h.rule == rule and h.look]
+    return [h for h in L.lint(ctx(L, ["題", "みんなは？"], title_card=card), TODAY)["hits"] if h.rule == rule and h.look]
 
 
 AYATO_HIDE = ("海外キッチンでワンパンチーズフォカッチャ\n作ったらまさかの事態に！",          # F-071 と同じ形（フォカッチャ）
@@ -643,10 +615,7 @@ def leg_end(L):
     # L-END は △（F-091 で、終わりは臨機応変になった）。拾うかどうかは △ も含めて見て、落とさないことは別の足で見る
     def hits(lines):
         return [h for h in L.lint(ctx(L, lines), TODAY)["hits"] if h.rule == "L-END"]
-    ring = ["宿代をドヤ顔で払ったら、60円のお札やった", "わざとちゃうねん。", "お札も悪い。", "いちばん堂々としてたん、僕。", "次の宿でも、出してみよかな。"]
-    return [("頭（題とすぐ後の3行）の言葉へ戻る落ち「……それ、わざとやん。」は通す（F-124）", not hits(ring + ["……それ、わざとやん。"])),
-            ("頭に無い言葉で終わる「ほんまに楽しかった。」は、行が多くても △", bool(hits(ring + ["ほんまに楽しかった。"]))),
-            ("問いで切る（「みんなは、この宿、泊まれる？」）は通す", not hits(["題", "宿", "みんなは、この宿、泊まれる？"])),
+    return [("問いで切る（「みんなは、この宿、泊まれる？」）は通す", not hits(["題", "宿", "みんなは、この宿、泊まれる？"])),
             ("次の配信への誘い（あやと #1014「…本日22時から作るので配信見にきてね！」）で終えるのも通す",
              not hits(["題", "うまい！", "リベンジにワンパンピザを本日22時から作るので配信見にきてね！"])),
             ("問い → 「…アーカイブ見てね！」は通す（#977）", not hits(["題", "みんなやったら、ケバブ守る？あげる？", "この国で見た爆焼夕日は配信のアーカイブ見てね！"])),
@@ -662,11 +631,11 @@ def leg_end(L):
 
 
 def leg_ashi(L):
-    ck = L.lint(fix(L, "rejected/CKJvprUMOgA_p2"), LATE)["hits"]
-    ng = L.lint(fix(L, "rejected/nGgoJ753rBw_p1"), LATE)["hits"]
-    blind = L.lint(ctx(L, ["題", "みんなは？"]), LATE)["blind"]
+    ck = L.lint(fix(L, "rejected/CKJvprUMOgA_p2"), TODAY)["hits"]
+    ng = L.lint(fix(L, "rejected/nGgoJ753rBw_p1"), TODAY)["hits"]
+    blind = L.lint(ctx(L, ["題", "みんなは？"]), TODAY)["blind"]
     marked = L.lint(L.Ctx(lines=["題", "会社の集合写真か！", "みんなは？"], title_card=None, title_from="足",
-                          rows=None, ashi_marked={2}), LATE)["hits"]
+                          rows=None, ashi_marked={2}), TODAY)["hits"]
     return [("銅像 p2 の【足】5行を、全部 △ で出す（数では落とさない）",
              [h.line for h in ck if h.rule == "L-ASHI" and h.look] == [4, 6, 8, 19, 20]
              and not [h for h in ck if h.rule == "L-ASHI" and not h.look]),
@@ -727,20 +696,16 @@ ROWS2 = [{"line": "題"}, {"line": "みんなは？"}]
 
 def hits_of(L, c, rule, as_of=None):
     """規則の当たり。退かせた規則（L-ATE・L-WIDE・L-CLIFF・L-NUM38）は、退かせる前の日で当てる。"""
-    return [h for h in L.lint(c, as_of or day_of(rule))["hits"] if h.rule == rule]
+    return [h for h in L.lint(c, as_of or (BEFORE if rule in RETIRED else TODAY))["hits"] if h.rule == rule]
 
 
 def leg_retired(L):
-    """退かせた規則（2026-11-26 の4つ・2026-12-24 の7つ）は、今日の決まりでは当てず「退かせた」と書き、退かせる前の日なら当てる。"""
+    """2026-11-26（#1457）に退かせた4つは、今日の決まりでは当てず「退かせた」と書き、退かせる前の日なら当てる。"""
     c = ctx(L, ["題", "あ" * 16, "みんなは？"])
     now, before = L.lint(c, TODAY), L.lint(c, BEFORE)
     rep = L.report("足", c, now, TODAY)
-    gone = RETIRED + RETIRED24
-    late = L.lint(c, LATE)
-    return [("今日の決まりでは退かせた規則を当てず、退かせた並びに入れる",
-             sorted(now["retired"]) == sorted(gone) and not set(gone) & set(now["ran"] + now["blind"])),
-            ("入れ替えの前の日（2026-12-23）なら、12-24 に退かせた7つは残っていて、退いているのは前の4つだけ",
-             sorted(late["retired"]) == sorted(RETIRED)),
+    return [("今日の決まりでは L-ATE・L-WIDE・L-CLIFF・L-NUM38 を当てず、退かせた並びに入れる",
+             sorted(now["retired"]) == sorted(RETIRED) and not set(RETIRED) & set(now["ran"] + now["blind"])),
             ("退かせる前の日（2026-11-25）なら当てる（16字の行に L-WIDE の △）",
              not before["retired"] and any(h.rule == "L-WIDE" for h in before["hits"])),
             ("報告に「退かせた決まり」の1行が出る", "退かせた決まり" in rep)]
@@ -784,7 +749,7 @@ def leg_after(L):
     inline = L.build(tmp_script(["題", "a", "【答】船も乗れるねん！", "x", "y", "z", "みんなは？"]))
     in_spec = L.build(tmp_script(["題", "a", "船も乗れるねん！", "x", "y", "z", "みんなは？"],
                                  {"rows": [{"line": "題"}, {"line": "a"}, {"line": "船", "why": "【答】題の答え"}, {}, {}, {}, {}]}))
-    blind = L.lint(ctx(L, ["題", "みんなは？"]), LATE)["blind"]
+    blind = L.lint(ctx(L, ["題", "みんなは？"]), TODAY)["blind"]
     return [("【答】から締めまで3行で ✕", len(three) == 1 and not three[0].look),
             ("2行は ✕ にせず △ が2つ（4・5行目）", [h.line for h in two if h.look] == [4, 5] and all(h.look for h in two)),
             ("答えのすぐあとが締めなら何も出さない", not zero),
@@ -812,9 +777,7 @@ def leg_quote(L):
     bare = hits_of(L, ctx(L, ["題", "「全然似てへん」。", "みんなは？"]), "L-QUOTE")
     label = hits_of(L, ctx(L, ["題", "来たのは「1A」。……これ、違う？", "みんなは？"]), "L-QUOTE")
     comment = hits_of(L, ctx(L, ["題", "ほんまに「最高や」とコメント。", "みんなは？"]), "L-QUOTE")
-    sayer = hits_of(L, ctx(L, ["題", "詐欺師が「実は、見た」。", "店員さんに、「それください」", "みんなは？"]), "L-QUOTE")
-    return [("「詐欺師が「…」」「店員さんに、「…」」は、誰の言葉かが分かるので出さない（2026-12-24）", not sayer),
-            ("城塞 p1 の「」（って・言うたら）は出さない", not castle),
+    return [("城塞 p1 の「」（って・言うたら）は出さない", not castle),
             ("前の行が「返事」なら出さない", not reply),
             ("印の無い「全然似てへん」を △", [h.line for h in bare] == [2] and all(h.look for h in bare)),
             ("2字の札「1A」は見ない", not label),
@@ -836,12 +799,12 @@ def leg_desu(L):
     p2 = hits_of(L, fix(L, "rejected/CKJvprUMOgA_p2_17"), "L-DESU")
     castle = hits_of(L, fix(L, "approved/TDArug_te90_p1"), "L-DESU")
     # 語の途中（2026-11-04 のクラムチャウダーの回の「別茹で」、バゲットの回の「僕ですら」）。こしらえた行で見る
-    word = hits_of(L, ctx(L, ["題", "鶏だけ別茹でする！", "鶏は冷凍のまま別茹でした。", "僕ですら作れた。", "ますます寒くなった。", "詐欺師より、だますのうまい。",
+    word = hits_of(L, ctx(L, ["題", "鶏だけ別茹でする！", "鶏は冷凍のまま別茹でした。", "僕ですら作れた。", "ますます寒くなった。",
                               "みんなは？"]), "L-DESU")
     still = hits_of(L, ctx(L, ["題", "鶏を茹でます。", "うまそうなんですけど！", "大雨でした。", "スープは別茹でです。", "みんなは？"]), "L-DESU")
     return [("銅像 p2（17行）の10・12行目を △", [h.line for h in p2] == [10, 12] and all(h.look for h in p2)),
             ("城塞 p1 の「」の中の「閉まってますよ」は見ない", not castle),
-            ("語の途中「別茹でする」「別茹でした」「僕ですら」「ますます」「だます」は拾わない", not word),
+            ("語の途中「別茹でする」「別茹でした」「僕ですら」「ますます」は拾わない", not word),
             ("「茹でます」「〜なんですけど」「大雨でした」「別茹でです」は今までどおり △",
              [h.line for h in still] == [2, 3, 4, 5] and all(h.look for h in still))]
 
@@ -856,16 +819,7 @@ def leg_title_read(L):
     castle = hits_of(L, fix(L, "approved/TDArug_te90_p1"), "T-READ")
     blind = L.lint(ctx(L, ["題", "みんなは？"]), TODAY)["blind"]
     before = L.lint(fix(L, VUSD_NG), "2026-10-22")
-    two = "脱サラ海外旅ライバー\n宿代4000円をドヤ顔で払ったら、\n60円のお札やった"
-    rd = lambda first, card=two: [(h.line, "名乗り" in h.note) for h in  # noqa: E731
-                                  hits_of(L, ctx(L, [first, "わざとちゃうねん。"], title_card=card), "T-READ")]
-    return [("札が「名乗り／題」の2段なら、1行目は題から読む（F-124）", rd("宿代4000円をドヤ顔で払ったら、60円のお札やった") == []),
-            ("2段の札で名乗りまで読む1行目は ✕（最初の3秒を題に使う）",
-             rd("脱サラ海外旅ライバー、宿代4000円をドヤ顔で払ったら、60円のお札やった") == [(1, True)]),
-            ("題の中に名乗りを入れた前の形の札（2行でも）は、札の字をそのまま読む",
-             rd("脱サラ海外旅ライバーがセルビアで、金ピカ！", "脱サラ海外旅ライバーが\nセルビアで、金ピカ！") == []
-             and rd("セルビアで、金ピカ！", "脱サラ海外旅ライバーが\nセルビアで、金ピカ！") == [(1, False)]),
-            ("フォカッチャの下書きの1行目（札と違う字）を ✕", [(h.line, h.look) for h in ng] == [(1, False)]),
+    return [("フォカッチャの下書きの1行目（札と違う字）を ✕", [(h.line, h.look) for h in ng] == [(1, False)]),
             ("あやとの添削版（札の改行と1行目の句読点だけが違う）は通す", not ok),
             ("城塞 p1（札は国旗と改行つき）は通す", not castle),
             ("札が無ければ「見ていない」", "T-READ" in blind),
@@ -928,19 +882,19 @@ def leg_head(L):
     def th(card, as_of=TODAY):
         return [h for h in L.lint(ctx(L, ["題", "みんなは？"], title_card=card), as_of)["hits"] if h.rule == "T-HEAD"]
     ours = th("🇷🇸セルビアの大聖堂に入ったら、壁一面が金ピカやった！")
-    line1 = "T-HEAD" in L.lint(ctx(L, ["セルビアの宿で15時間寝たら、「出て行って」って言われた！", "みんなは？"]), TODAY)["blind"]
+    line1 = [h for h in fails(L, ctx(L, ["セルビアの宿で15時間寝たら、「出て行って」って言われた！", "みんなは？"])) if h.rule == "T-HEAD"]
     return [("あやとの題5本（#1865・#1861・#1862・#1669・#1551）は通す", not any(th(t) for t in AYATO_HEADS)),
             ("新しい名乗りの題（#1865 の 16:41Z「脱サラ海外旅ライバーが…」・チャットの「…による〜ランキング」）は通す",
              not any(th(t) for t in NEW_HEADS)),
             ("名乗りの無いランキングの題「セルビアで食べた物ランキング」は ✕", bool(th("🇷🇸セルビアで食べた物ランキング"))),
             ("「脱サラ」だけ・「海外旅ライバー」だけの題は ✕", bool(th("脱サラしてセルビアの大聖堂行ったら、金ピカ！"))
              and bool(th("海外旅ライバーがセルビアの大聖堂行ったら、金ピカ！"))),
-            ("✕ の言葉は、札の1段目に名乗りを置くことを言う", bool(ours) and "1段目に名乗り" in ours[0].note),
+            ("✕ の言葉は新しい名乗りを勧める", bool(ours) and "脱サラ海外旅ライバー" in ours[0].note),
             ("国旗が頭・名乗りの後ろでも通す（「🇷🇸無帰国…」「無帰国二年ライバーが🇷🇸セルビアの…」）",
              not th("🇷🇸無帰国二年ライバーがセルビアの大聖堂行ったら、壁一面が金ピカすぎた！")
              and not th("無帰国二年ライバーが🇷🇸セルビアの大聖堂行ったら、壁一面が金ピカすぎた！")),
             ("こちらの題「🇷🇸セルビアの大聖堂に入ったら…」を ✕（題の札・行 0）", [(h.line, h.look) for h in ours] == [(0, False)]),
-            ("札が無ければ「見ていない」（1行目は題から読むので、名乗りが無いのが正しい。2026-12-24）", line1),
+            ("札が無ければ1行目を題として ✕", len(line1) == 1),
             ("名乗りが題の途中（「セルビアで無帰国二年ライバーが…」）は ✕", bool(th("セルビアで無帰国二年ライバーが、大聖堂に入ったら金ピカ！"))),
             ("12-18 のコメントより前の決まりでは当てない", not th("🇷🇸セルビアの大聖堂に入ったら、壁一面が金ピカやった！", "2026-12-17"))]
 
@@ -1206,7 +1160,7 @@ def leg_run(L):
     unknown = got(numbered(5), ["題", "出来事", "オチ", "反応", "締め"])
     turn_bad = got(numbered(5), ["題", "出来事", "出来事", "反応", "締め"], [None, "x", "oc", "ー", "-"])
     roof = got(numbered(len(ROOF)), list(ROOF))
-    blind = L.lint(kctx(L, numbered(4), [None] * 4), LATE)["blind"]
+    blind = L.lint(kctx(L, numbered(4), [None] * 4), TODAY)["blind"]
     return [(f"前置き・説明・前置き → 4行目、反応・反応・味・味 → 8・9行目を △（{base[0]}）", base[0] == [4, 8, 9] and base[2] and not base[1]),
             (f"題の1行目は数えない（題・反応・反応 で出さない。{title[0]}）", not title[0]),
             (f"締めの行は数えない（反応・反応・締め で出さない。{close[0]}）", not close[0]),
@@ -1241,8 +1195,8 @@ def leg_ansnext(L):
     in_spec = L.build(tmp_script(head + ["あ、なんか嫌や！", "みんなは？"], {"rows": [
         {"line": "題", "kind": "題"}, {"line": "a", "kind": "引っ張り"}, {"line": "b", "kind": "出来事", "why": "【答】題の答え"},
         {"line": "c", "kind": "反応"}, {"line": "d", "kind": "締め"}]}))
-    no_kind = L.lint(kctx(L, head + ["あ、なんか嫌や！", "みんなは？"], [None] * 5, {3}), LATE)["blind"]
-    no_ans = L.lint(kctx(L, head + ["あ、なんか嫌や！", "みんなは？"], head_k + ["反応", "締め"], ()), LATE)["blind"]
+    no_kind = L.lint(kctx(L, head + ["あ、なんか嫌や！", "みんなは？"], [None] * 5, {3}), TODAY)["blind"]
+    no_ans = L.lint(kctx(L, head + ["あ、なんか嫌や！", "みんなは？"], head_k + ["反応", "締め"], ()), TODAY)["blind"]
     return [(f"答え → 反応 → 締め なら、反応の行（4行目）を △（{react}）", react == [(4, True)]),
             ("答えのすぐあとが締め（問い・問い → アーカイブ・問い → 誘い）なら出さない", not (to_close or to_archive or to_invite)),
             ("答えの次が出来事・引っ張りなら出さない", not (to_event or to_pull)),
@@ -1318,7 +1272,7 @@ def leg_voice0(L):
         rows = [{"line": ln, **({"orig_voice": "0:22:00〜0:22:02"} if i == voice_at else {})} for i, ln in enumerate(lines, 1)]
         c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=rows, has_spec=True)
         return [h.look for h in hits_of(L, c, "L-VOICE0")]
-    blind = L.lint(ctx(L, ["題", "みんなは？"]), LATE)["blind"]
+    blind = L.lint(ctx(L, ["題", "みんなは？"]), TODAY)["blind"]
     return [("4行目（見込み 7.7秒）の本人の声なら通す", got(4) == []),
             ("7行目（8秒より後）の本人の声だけなら △", got(7) == [True]),
             ("spec が無ければ「見ていない」", "L-VOICE0" in blind),
@@ -1349,7 +1303,7 @@ BASELINE = ["東欧を回ってる", "ブルガリアでバスに乗る", "お�
 
 
 def leg_base(L):
-    def got(persona="将来の海外旅の情報として見たい人", baseline=BASELINE, as_of=LATE, spec=True):
+    def got(persona="将来の海外旅の情報として見たい人", baseline=BASELINE, as_of=TODAY, spec=True):
         lines = ["🇧🇬ブルガリアからルーマニア行きのバス移動してみた！", "みんなは乗ってみたい？"]
         c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=[{"line": ln} for ln in lines], has_spec=spec,
                   persona=persona, baseline=baseline)
@@ -1374,7 +1328,7 @@ def leg_kind_turn(L):
 
     def got(rows, spec=True):
         c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=rows, has_spec=spec)
-        res = L.lint(c, LATE)
+        res = L.lint(c, TODAY)
         return "L-KIND" in res["blind"], sorted((h.line, h.look) for h in res["hits"] if h.rule == "L-KIND")
     no_kind = [dict(good[0]), {"line": lines[1], "turn": "o"}, dict(good[2])]
     no_turn = [dict(good[0]), dict(good[1]), {"line": lines[2], "kind": "締め"}]
@@ -1423,7 +1377,7 @@ def leg_story(L):
 
     def got(story, spec=True):
         c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=[{"line": ln} for ln in lines], has_spec=spec, story=story)
-        res = L.lint(c, LATE)
+        res = L.lint(c, TODAY)
         return "L-STORY" in res["blind"], [h.look for h in res["hits"] if h.rule == "L-STORY"]
     with tempfile.TemporaryDirectory() as td:
         sc = Path(td) / "script.txt"
@@ -1447,7 +1401,7 @@ TRIO3 = [{"type": "出来事の言い切り", "title": f"🇷🇸{NAME}セルビ
 
 
 def leg_trio(L):
-    """F-122 spec の titles に型の違う3案。題の札の題がそのどれかで、plan.md があればそこに並ぶ。"""
+    """F-122 spec の titles に型の違う3案。どれも名乗りで始まり、題の札がそのどれかで、plan.md があればそこに並ぶ。"""
     lines = [TRIO3[0]["title"][2:], "入ったら……", "みんなは？"]
 
     def got(titles, card=TRIO3[0]["title"], plan=None, spec=True):
@@ -1456,7 +1410,6 @@ def leg_trio(L):
         res = L.lint(c, TODAY)
         return "T-TRIO" in res["blind"], [h.note for h in res["hits"] if h.rule == "T-TRIO"]
     swap = lambda k, **kw: [dict(x, **kw) if i == k else x for i, x in enumerate(TRIO3)]  # noqa: E731
-    bare3 = [dict(x, title=x["title"].replace(NAME, "")) for x in TRIO3]
     plan_all = "## 題の3案\n" + "\n".join(x["title"] for x in TRIO3)
     with tempfile.TemporaryDirectory() as td:
         sc = Path(td) / "script.txt"
@@ -1465,14 +1418,11 @@ def leg_trio(L):
                                                        ensure_ascii=False), encoding="utf-8")
         built = L.build(sc)
         md = L.titles_md(built) or ""
-    return [("型の違う3案・札が1案目なら通す", got(TRIO3) == (False, [])),
+    return [("型の違う3案・名乗りつき・札が1案目なら通す", got(TRIO3) == (False, [])),
             ("titles が無い・2案なら ✕（3案を書く）", got(None)[1] == got(TRIO3[:2])[1] == ["spec の titles に題を3案（type・title・why）書く"]),
             ("why の無い案があれば3案に数えない", got(swap(1, why=""))[1] == ["spec の titles に題を3案（type・title・why）書く"]),
             ("型の重なる3案は ✕", got(swap(2, type="素直"))[1] == ["3案の型が重なる。型ごとに1案"]),
-            ("名乗りの無い案は通す（名乗りは札の1段目に置く。2026-12-24）", got(swap(1, title="セルビアの大聖堂に行ってみた！")) == (False, [])),
-            ("札が「名乗り／題」の2段なら、2段目の題が3案のどれかを見る",
-             got(bare3, card="脱サラ海外旅ライバー\n" + bare3[0]["title"]) == (False, [])
-             and got(bare3, card="脱サラ海外旅ライバー\nベオグラードを歩いてみた！")[1] == ["題の札が3案のどれでもない（推す1案を札に）"]),
+            ("名乗りの無い案は ✕（T-HEAD）", got(swap(1, title="セルビアの大聖堂に行ってみた！"))[1] == ["2案目が名乗りで始まらない（T-HEAD）"]),
             ("題の札が3案のどれでもなければ ✕", got(TRIO3, card=f"{NAME}ベオグラードを歩いてみた！")[1] == ["題の札が3案のどれでもない（推す1案を札に）"]),
             ("plan.md に3案が並べば通し、2案だけなら ✕",
              got(TRIO3, plan=plan_all) == (False, []) and got(TRIO3, plan=plan_all.rsplit("\n", 1)[0])[1] == ["plan.md に3案目の題が無い（3案を並べる）"]),
@@ -1518,57 +1468,7 @@ def leg_tempo(L):
             ("本人の声の行は見ない", got(long1, rows=voice) == (False, [])),
             ("物差しが無ければ「見ていない」（素通り）", got(quick, goal=None)[0] and none is None),
             ("形の違う物差し（line_chars が数でない欄）は読まない", odd is None),
-            ("build は tempo_targets.json を読む", read == TEMPO_GOAL),
-            ("行の数が幅（lines）の外なら △、中なら出さない（F-124）",
-             got(quick, goal=dict(TEMPO_GOAL, lines={"min": 28, "max": 36}))[1] == [(None, True)]
-             and got(quick, goal=dict(TEMPO_GOAL, lines={"min": 4, "max": 6}))[1] == [])]
-
-
-def leg_soft(L):
-    """2026-12-24（F-124）に △ へ下げた8つ: 前の日の決まりでは ✕、今日の決まりでは同じ行が △。事実と字の決まりは ✕ のまま。"""
-    cases = {
-        "T-REAL": ctx(L, ["題", "みんなは？"], title_card="静かなバスの中で、僕のカバンだけブーンと鳴り出した"),
-        "T-METAPHOR": ctx(L, ["題", "みんなは？"], title_card="🇸🇪 ストックホルムの地下鉄、迷路みたいだった"),
-        "L-MIETE": ctx(L, ["題", "コーヒー1杯が、地下鉄1回に見えてきた。", "みんなは？"]),
-        "L-AFTER": L.Ctx(lines=["題", "船も乗れるねん！", "x", "y", "z", "みんなは？"], title_card=None, title_from="足", rows=None,
-                         answer_marked={2}),
-        "L-PICKWHY": ctx(L, ["題", "高いから、安い宿にした。", "みんなは？"]),
-        "L-SETUP": ctx(L, ["題", "名物のムサカ、食べたかったんよ。", "まさかのムサカや！", "みんなは？"]),
-        "L-BUY": ctx(L, ["題", "2日後、コルクの袋を買うた。", "みんなは？"]),
-        "L-SHOUT": sctx(L, ["題", "ああっ！沼にはまった！", "みんなは？"]),
-    }
-
-    def looks(c, rule, day):
-        return [h.look for h in L.lint(c, day)["hits"] if h.rule == rule]
-    out = [(f"{r}: 前の日は ✕・今日は △", looks(c, r, LATE) == [False] and looks(c, r, TODAY) == [True]) for r, c in cases.items()]
-    hard = ctx(L, ["題", "40レクのパン。", "コメントで教えてもらった。", "みんなは？"], title_card="ストックホルムに来たら、地下鉄が高すぎた！")
-    got = {h.rule for h in fails(L, hard)}
-    return out + [("下げた並びは SOFT24 と同じ", sorted(cases) == sorted(r.id for r in L.RULES if r.soft) == sorted(SOFT24)),
-                  ("円・内輪の言葉・国旗・名乗りは ✕ のまま", {"L-YEN", "L-INNER", "T-FLAG", "T-HEAD"} <= got),
-                  ("気持ち・たとえ・屁理屈の行（盲検で勝った形の見本用の作り話）は ✕ にも △ にもしない",
-                   not L.lint(ctx(L, ["海外のコンビニで傘を買おうとしたら、鼻で笑われた", "しかも、2回。", "1回目は、くしゃみやと信じた。",
-                                      "僕の傘、アンテナになった。", "今ならテレビ映ると思う。", "神様、店を出る。",
-                                      "鼻で笑われたん、僕だけ？ みんなは？"]), TODAY)["hits"])]
-
-
-def leg_spine(L):
-    """F-124・F-099 spec に誰に向けてか（persona）と話の背骨（spine）が無ければ △。起きた順の行動（baseline）は求めない。"""
-    lines = ["静かなバスの中で、僕のカバンだけブーンと鳴り出した", "隣の人のせいにしよ。", "みんなは？"]
-
-    def got(spec=True, **kw):
-        c = L.Ctx(lines=lines, title_card=None, title_from="足", rows=rows_of(lines), has_spec=spec, **kw)
-        res = L.lint(c, TODAY)
-        return "L-SPINE" in res["blind"], [(h.text, h.look) for h in res["hits"] if h.rule == "L-SPINE"]
-    good = {"persona": "海外ハプニングを笑いたい人", "spine": "怪しくないと言い張るほど、怪しくなる"}
-    read = L.build(tmp_script(lines, dict(good, rows=rows_of(lines)))).spine
-    return [("persona と spine があれば通す（baseline が無くても）", got(**good) == (False, [])),
-            ("spine が無ければ △", got(persona=good["persona"])[1] == [("spine 無し", True)]),
-            ("persona が無い・ペルソナ3つのどれでもないなら △", got(spine="x")[1] == [("persona 無し", True)]
-             and got(spine="x", persona="旅好き")[1] == [("旅好き", True)]),
-            ("spec の spine を読む", read == good["spine"]),
-            ("spec が無ければ「見ていない」", got(spec=False)[0])]
-
-
+            ("build は tempo_targets.json を読む", read == TEMPO_GOAL)]
 def leg_voicen(L):
     def got(n, spec=True):
         lines = [f"{i}行目" for i in range(1, 9)]
@@ -1740,7 +1640,7 @@ def leg_shout(L):
     lines = ["題", "ああっ！沼にはまった！", "うまっ！めっちゃ濃厚！", "みんなは？"]
     ai = [(h.line, h.look) for h in hits_of(L, sctx(L, lines), "L-SHOUT")]
     own = hits_of(L, sctx(L, lines, rows_of(lines, {2: {"orig_voice": "0:10:20〜0:10:22"}})), "L-SHOUT")
-    blind = "L-SHOUT" in L.lint(ctx(L, lines), LATE)["blind"]
+    blind = "L-SHOUT" in L.lint(ctx(L, lines), TODAY)["blind"]
     return [(f"「ああっ！沼にはまった！」を AI の声で読むと ✕（行 2。「うまっ！」は叫びに数えない）← {ai}", ai == [(2, False)]),
             ("配信の本人の声（orig_voice）なら通す", not own),
             ("spec が無ければ「見ていない」", blind)]
@@ -1755,17 +1655,15 @@ PASSED7 = {"KjB_aBsTIf0_p1_A": ("script_A.txt", "2026-11-26:7188529428"), "sOvaH
 
 
 def leg_passed7(L):
-    """通した7本に、2026-11-27 に足した規則の ✕ が出ない（通した時点で）。頼む文を入れ替える前の日（12-23）の決まりで当たるのは④の L-BUY だけ
-    （承認が F-102 より前）。今日の決まりでは L-BUY も △ なので 0。"""
+    """通した7本に、2026-11-27 に足した規則の ✕ が出ない（通した時点で）。今日の決まりで当たるのは④の L-BUY だけ（承認が F-102 より前）。"""
     out = []
     for name, (script, at) in PASSED7.items():
         c = fix(L, f"approved/passed7/{name}", script)
         then = [h.rule for h in fails(L, c, at) if h.rule in NEW27]
-        now = [h.rule for h in fails(L, c, LATE) if h.rule in NEW27]
-        today = [h.rule for h in fails(L, c) if h.rule in NEW27]
+        now = [h.rule for h in fails(L, c) if h.rule in NEW27]
         want = ["L-BUY"] if name == "tr_YBmyLGUc_p1_D" else []
-        out.append((f"{name} は通した時点（{at}）で新しい規則の ✕ 0・12-23 は {want or '0'}" + (f" ← {then}・{now}・{today}" if then or now != want or today else ""),
-                    not then and now == want and not today))
+        out.append((f"{name} は通した時点（{at}）で新しい規則の ✕ 0・今日は {want or '0'}" + (f" ← {then}・{now}" if then or now != want else ""),
+                    not then and now == want))
     return out
 
 
@@ -1785,7 +1683,7 @@ LEGS = {
     "run": leg_run, "ansnext": leg_ansnext,
     "cliff": leg_cliff, "hook": leg_hook, "num38": leg_num38, "voice0": leg_voice0, "bang": leg_bang, "new_fixtures": leg_new_fixtures,
     "base": leg_base, "voicen": leg_voicen, "kind_turn": leg_kind_turn, "shape": leg_shape, "story": leg_story,
-    "trio": leg_trio, "tempo": leg_tempo, "soft": leg_soft, "spine": leg_spine,
+    "trio": leg_trio, "tempo": leg_tempo,
     "gourmet": leg_gourmet, "town": leg_town, "easy": leg_easy, "pitch": leg_pitch, "setup": leg_setup, "buy": leg_buy,
     "four": leg_four, "mood": leg_mood, "shout": leg_shout, "passed7": leg_passed7,
 }

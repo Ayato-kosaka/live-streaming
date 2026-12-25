@@ -19,7 +19,6 @@
 | --- | --- |
 | `title_flag` | ホステルの回の題（様式 v3）に 🇦🇱 を書くと、1行目の頭に**アルバニアの赤と鷲の黒**が出る。赤の塊の縦横比が国旗（7:5）で、高さが字の大きさの 0.82 倍前後。国旗の右に1行目の白い字が始まり、国旗と字が重ならない。🇦🇱 の無い同じ題には、その赤が1画素も無い |
 | `dark_edge` | 縁の無い様式（style.json の黒い箱に白い字）で 🇩🇪 を置いても、黒い帯の上の辺に明るい縁が出る（黒い箱に溶けない） |
-| `name_row` | 題の札の1段目が名乗り（`title.name`。帳面 F-119・F-124）のとき、名乗りは小さく1行で、題の段より低い。印が無ければ今までの大きさのまま。題の行の字と数は変わらない |
 | `measure` | 国旗1つの送り幅が「絵の縦横比 × 高さ 0.82em ＋ 両側 0.09em」。数は `textlook.py` の関数を使わずに PNG の大きさから手で出す |
 | `glue` | 折り返しで国旗を割らない・国の名前から離さない（地域指示子の間・国旗の直後では割らない。空白を挟んでも。割ってよい所は `qa/linebreak.py`） |
 | `missing` | 絵の無い国（ZZ）は、豆腐を焼かずに止まり、足す手順（`flags.py add ZZ`）を言う |
@@ -64,7 +63,6 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
     # そちらの「国旗の直後（空白を挟んでも）は割らない」を外す
     "cut": ("../qa/linebreak.py", "            return \"国旗の直後（国旗は後ろの国の名前と1つ）\"\n", "            pass\n",
             {"glue"}, "割ってよい所の決め（qa/linebreak.py）で、国旗の直後を割ってよいことにする"),
-    "name_row": ("render.py", "    if name and len(parts) > 1:\n", "    if False:\n", {"name_row"}, "名乗りの段を小さくしない（題と同じ大きさで出る）"),
     "missing": ("textlook.py", "    if not path.exists():\n",
                 "    if not path.exists():\n        return Image.new(\"RGBA\", (7, 5))\n",
                 {"missing"}, "絵の無い国で止まらない（透明な絵を黙って置く）"),
@@ -214,22 +212,6 @@ def leg_dark_edge(R, TL, F) -> list[tuple[str, bool]]:
     return out
 
 
-def leg_name_row(R, TL, F) -> list[tuple[str, bool]]:
-    """1段目の名乗りだけが小さくなり、題は様式の1つ目の見た目から始まるか。"""
-    style = R.load_style("style_v3.json", HERE)
-    st = {**style["title_card"], "max_height": None}   # 上限に当たると両方が同じ高さまで縮み、名乗りの足す高さが測れない
-    title = "宿代4000円をドヤ顔で払ったら、\n60円のお札やった"
-    small, plain, only = [], [], []
-    a = R.title_card_img("脱サラ海外旅ライバー\n" + title, st, style, small, name=True)
-    b = R.title_card_img("脱サラ海外旅ライバー\n" + title, st, style, plain)
-    c = R.title_card_img(title, st, style, only)
-    return [(f"名乗りは1行（{small[:1]}）", small[:1] == ["脱サラ海外旅ライバー"]),
-            (f"題の行は、名乗りの無い札と同じ割れ目（{small[1:]}）", small[1:] == only),
-            (f"名乗りの段が足す高さ {a.height - c.height}px は、大きさ {R.NAME_SIZE}px の1行ぶん（縁・間こみで {R.NAME_SIZE * 2}px まで）",
-             0 < a.height - c.height <= R.NAME_SIZE * 2 and R.NAME_SIZE < min(ls["size"] for ls in st["lines"])),
-            ("印の無い札は別の絵（今までの大きさのまま）", a.size != b.size or a.tobytes() != b.tobytes())]
-
-
 def leg_measure(R, TL, F) -> list[tuple[str, bool]]:
     from PIL import Image, ImageFont
     out = []
@@ -298,7 +280,6 @@ def leg_manifest(R, TL, F) -> list[tuple[str, bool]]:
 LEGS = {
     "title_flag": leg_title_flag,
     "dark_edge": leg_dark_edge,
-    "name_row": leg_name_row,
     "measure": leg_measure,
     "glue": leg_glue,
     "missing": leg_missing,

@@ -67,9 +67,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "body": [
     {
      "text": "スーパーに野菜が無いはずがないと思って、何軒も回りました。路上の市場でも、カードが使えるか聞いて回って、どこも駄目。前に行った首都のティラナでは、こんなことは無かったです。"
-    },
-    {
-     "text": "小さい街なので、野菜の店はGoogleマップにもほとんど出てきません。"
     }
    ],
    "scene": {
@@ -176,6 +173,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-25",
  "updated": "2026-12-25",
- "hash": "4a53fd0f8af3e401"
+ "hash": "929bd20097f29c64"
 }
 /* END GUIDE */;

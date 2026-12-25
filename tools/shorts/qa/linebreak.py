@@ -67,7 +67,7 @@ WEAK_KANA = 500
 BUDOUX_PIN = "0.9.3"
 MARK = "｜"   # 人が決めた割れ目の印（【大】の字の split）
 # budoux が高い点で語の中を切れ目と言った実例（shorts/ の字を全部 budoux に通して、目で拾った）
-NO_SPLIT = ("日の入り", "日の出", "間に合", "追い払", "絵はがき", "正々堂々", "もうちょい", "はしご", "飼い主", "取り調べ")
+NO_SPLIT = ("日の入り", "日の出", "間に合", "追い払", "絵はがき", "正々堂々", "もうちょい", "はしご", "飼い主")
 
 DIGIT = re.compile(r"[0-9０-９]")
 HIRA = re.compile(r"[ぁ-ゖー]")
@@ -413,7 +413,7 @@ def plan_items(plan: dict) -> list[dict]:
         src = t.get("src") or "\n".join(rows)
         out.append({"kind": "題の札" if t.get("look") == "card" else "タイトル", "src": src,
                     "lines": t.get("drawn") or rows, "from": t.get("from", 0), "legacy": "drawn" not in t
-                    and t.get("look") == "card", "manual": t.get("manual_breaks")})
+                    and t.get("look") == "card"})
     for n in plan.get("notes") or []:
         out.append({"kind": "注", "src": n.get("text", ""), "lines": n.get("lines") or [n.get("text", "")],
                     "from": n.get("from", 0), "legacy": "lines" not in n})

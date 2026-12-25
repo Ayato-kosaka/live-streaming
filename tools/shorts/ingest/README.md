@@ -108,7 +108,7 @@ openssl pkey -in <スクラッチパッド>/keys/priv.pem -pubout -out <スク�
 {"mode": "captions", "videos": ["VusdZVyjgjQ"], "pubkey": "-----BEGIN PUBLIC KEY-----\n…"}
 # 置き場は shorts/.work/<id>/captions/。届いたら開く（作業枝は git fetch しない。API でこの置き場だけ取る）
 python3 tools/shorts/ingest/decrypt.py --key <秘密鍵> --out <リポジトリの外> \
-  --branch <作業枝> shorts/.work/VusdZVyjgjQ/captions
+  --branch claude/serene-darwin-sf09tt shorts/.work/VusdZVyjgjQ/captions
 ```
 
 - **媒体は落とさない**（`yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs ja-orig,ja`）。
@@ -161,7 +161,7 @@ HMAC はつないだ全体に掛けてある。`push.sh` は 90MB 以上のフ�
 
 ```bash
 python3 tools/shorts/ingest/decrypt.py --key <スクラッチパッド>/keys/priv.pem --out <スクラッチパッド>/ingest \
-  --branch <作業枝> shorts/.work/yk-by7R7iPA/archive
+  --branch claude/serene-darwin-sf09tt shorts/.work/yk-by7R7iPA/archive
 # clips の見る用の小さな封だけ: --sheets を足す（約1MB）
 ```
 
@@ -187,7 +187,7 @@ clips は数百MB になるので、全体をメモリに載せずに 1MB ずつ
 
 ```bash
 K=<スクラッチパッド>/keys/ref_private.pem; O=<スクラッチパッド>/ingest
-python3 tools/shorts/ingest/decrypt.py --key $K --out $O --sheets --branch <作業枝>
+python3 tools/shorts/ingest/decrypt.py --key $K --out $O --sheets --branch claude/serene-darwin-sf09tt
 #   → この鍵で包んだ clips を全部。1つだけなら末尾に shorts/.work/weSZaHeQVlI/clips のように足す
 ls $O/weSZaHeQVlI/clips/sheets/          # 01_01.jpg 01_02.jpg 02_01.jpg …（Read で開く）
 ```

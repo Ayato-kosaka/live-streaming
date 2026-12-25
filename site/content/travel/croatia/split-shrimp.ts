@@ -185,7 +185,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      }
     },
     {
-     "text": "お粥みたいになるのが心配でしたが、米の芯もちゃんと残りました。店のシーフードリゾットを調べると3000円ぐらいなので、材料に1100円かけても、自分で作るほうがずっと安いです。"
+     "text": "お粥みたいになるのが心配でしたが、米の芯もちゃんと残りました。店のシーフードリゾットを調べると3000円ぐらい。僕のも、エビと白身魚だけで1100円かかっています。"
     }
    ],
    "scene": {
@@ -197,6 +197,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-25",
  "updated": "2026-12-25",
- "hash": "f28e8af1778730a4"
+ "hash": "fff5171484d3514f"
 }
 /* END GUIDE */;

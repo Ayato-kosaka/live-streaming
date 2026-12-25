@@ -27,11 +27,9 @@ spec を直すか、原稿だけを当てるなら `--no-spec`。
 正しいか、は字では決まらない。そこは批評役の (h) で当てる（`script_writing.md` 7.4）。
 **ここが緑でも「字で拾える指摘には当たっていない」だけ**で、原稿が良いという意味ではない。
 
-印は2つ。✕ は落とす。△ は落とさないが、出す前に人が読む行。
-**2026-12-24（#1985、帳面 F-124）から、気持ち・ツッコミ・言い訳・たとえ・誇張の書き足しは止めない。** 頼む文を「頭の中で引っ張る」形に
-入れ替えたので、起きた順・行の種類・足した行を見張る規則を退かせ（`until`）、あやとの直しから来た言い回しの規則のうち新しい書き方と
-ぶつかるものを △ に下げた（`soft`）。事実（店・人・国・値段・相手の言葉・事故）と、字の決まり（国旗・円・390字・内輪の言葉・呼び名・
-次の配信の時刻・名乗り）は ✕ のまま。どちらの日付も `--as-of` で戻る。
+印は2つ。✕ は落とす。△ は落とさないが、批評役が必ず読む行——【足】の行（配信で本人が言っていない言葉）は
+全部出す。2026-10-21 の地下鉄 p1 は、【足】の2文が2文ともあやとに直された（F-035・F-036）。
+【足】は「その出来事が配信に無い行」の印で、言い方を組み直しただけの行には付けない（F-050）。だから【足】の数・割合では何も言わない。
 
 ## 「いつからの決まりか」を持つ
 
@@ -117,8 +115,7 @@ class Ctx:
     has_spec: bool = False                           # spec を読んだか（--no-spec・spec が無いなら False）
     promises: dict | None = None                     # spec の promises（作文者の当て表。F-050）。spec に鍵が無ければ None
     persona: str | None = None                       # spec の persona（誰に向けてか。F-099）
-    baseline: list | None = None                     # spec の baseline（その回で実際にした行動の流れ。F-099。2026-12-24 からは spine）
-    spine: str | None = None                         # spec の spine（話の背骨を1文で。僕が信じていたことと、その崩れかた。F-124）
+    baseline: list | None = None                     # spec の baseline（その回で実際にした行動の流れ。F-099）
     plan: str | None = None                          # 隣の plan.md の字（3案の比べ。F-022）。無ければ None
     option: str | None = None                        # 案の字（script_A.txt なら A）。script.txt なら None
     no_price: str | None = None                      # spec の no_price（買った物の値段を配信で言っていない訳。F-102）
@@ -134,12 +131,6 @@ class Ctx:
         src = self.title_card if self.title_card is not None else (self.lines[0] if self.lines else "")
         return FLAG_PAIR.sub("", src).replace("\n", "").strip()
 
-    @property
-    def topic(self) -> str:
-        """題だけの字（札の1段目の名乗りを除く）。題の中身を見る規則は、名乗りの「海外」を題の言葉に数えない。"""
-        src = self.title_card if self.title_card is not None else (self.lines[0] if self.lines else "")
-        return FLAG_PAIR.sub("", persona_ab.split_card(src)[1]).replace("\n", "").strip()
-
 
 @dataclass
 class Rule:
@@ -151,7 +142,6 @@ class Rule:
     hypo: tuple = ()   # 帳面の代わりに持つ、仮説の台帳（`playbook.md`）の番号。出した本の数字から決めた規則だけ
     src: tuple = ()    # 帳面でも台帳でもない出どころ（研究の issue。"#1403"）。研究から決めた規則だけ
     until: str = ""    # この日から当てない（新しい頼む文と食い違う規則を退かせた日）。as_of がこの日より前なら当てる
-    soft: str = ""     # この日から △ に下げる（✕ を出しても落とさない）。as_of がこの日より前なら ✕ のまま
 
 
 # ---------- 場所 ----------
@@ -252,17 +242,14 @@ REAL_PLACE = re.compile(r"海外")
 
 
 def t_real(c: Ctx):
-    """F-031 題に、現実の手がかり（場所か数字）がある。
-
-    2026-12-24 から △（F-124）。出来事から始まる短い題（「静かなバスの中で、僕のカバンだけブーンと鳴り出した」）は、場所も数字も
-    無くて「どうなるの？」が立つ。良し悪しは、題だけを見せる初見役の点で決める（`title_viewer_prompt.md`）。"""
-    t = c.topic
+    """F-031 題に、現実の手がかり（場所か数字）がある。"""
+    t = c.title
     if not t:
         return None
     if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):
         return []
-    return [Hit("T-REAL", 0, t, "題に場所も数字も無い。本当に起きたことだけで絵が浮かび、「どうなるの？」が立つか（題だけの採点で確かめる。F-124）。"
-                "弱ければ場所か数字を入れる（あやとの直し:「🇲🇰 北マケドニアに来たら、銅像に1,200億円かけてる国だった」）")]
+    return [Hit("T-REAL", 0, t, "題に場所も数字も無い。「〈場所〉に来たら／行ったら、〈本当に起きたこと〉」で言い切る"
+                "（あやとの直し:「🇲🇰 北マケドニアに来たら、銅像に1,200億円かけてる国だった」）")]
 
 
 # F-119 題の頭は、話し手の名乗り。2026-12-18 16:41Z（#1865 のコメント 7846920206）から「脱サラ海外旅ライバー」
@@ -273,7 +260,6 @@ NAME_NEW = r"脱サラ海外旅行?ライバー"
 NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"
 # 2026-12-21（#1403 の返事 7922191472「ABテストで良い文言を探りたい」）: 言い方の候補（`persona_ab.json`）も名乗りに数える。
 # spec に割り当て（`head`）があれば、T-HEAD・T-TRIO はその言い方だけを通す
-# 2026-12-24（#1985、F-124）: 名乗りは題の文に入れず、札の1段目に小さく置く（`persona_ab.card`）。2段目が題で、声は題から読む
 NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")
 HEAD_NOISE = re.compile(r"^[\W_]+")   # 頭の記号（◆・空白・国旗を外した跡）
 
@@ -296,9 +282,7 @@ def assigned_miss(c: Ctx, t: str) -> str | None:
 def t_head(c: Ctx):
     """F-119 題は、名乗り（肩書き）で始める（あやとの仮の題の頭の名乗りを落とさない）。spec に割り当て（head）があれば、その言い方で。"""
     t = c.title
-    # 札の1段目に名乗りだけを置く形（2026-12-24。題は2段目、声は題から）も、題の中に名乗りを入れた前の形も、札の頭が名乗り。
-    # 札が分からない原稿（--no-spec・spec の無い下書き）は見ない: 1行目は題から読むので、名乗りが無いのが正しい
-    if not t or c.title_card is None:
+    if not t:
         return None
     if c.has_spec and c.titles and not c.head:
         return [Hit("T-HEAD", 0, "（spec の head が無い）", "題の3案の回は、brief.py writer が割り当てた言い方の id を spec の head に書く（A/B テスト）")]
@@ -308,7 +292,7 @@ def t_head(c: Ctx):
     if title_head(t):
         return []
     # 字は短く（作文者と批評役の1枚に、lint の出力ごと入る。手本の字は帳面 F-119 にある）
-    return [Hit("T-HEAD", 0, t, "題の札が名乗りで始まっていない。札の1段目に名乗り、2段目に題")]
+    return [Hit("T-HEAD", 0, t, "題が名乗り「脱サラ海外旅ライバー」で始まっていない。頭に足す")]
 
 
 METAPHOR = re.compile(r"見えて(き|く)|みたい[なだにや]|のような|ように見え|と化し|気分(だ|や|に)")
@@ -317,8 +301,8 @@ DID = re.compile(r"(た|だ)ら[、,]?")
 
 
 def t_metaphor(c: Ctx):
-    """F-031 題を比喩・見立てで作らない（2026-12-24 から △。F-124）。"""
-    t = c.topic
+    """F-031 題を比喩・見立てで作らない。"""
+    t = c.title
     if not t:
         return None
     m = METAPHOR.search(t)
@@ -352,7 +336,7 @@ MIETE = re.compile(r"に(見え|思え)て(き|く)")
 
 
 def l_miete(c: Ctx):
-    """F-035 作った見立て「〇〇に見えてきた」を言わない（2026-12-24 から △。気持ち・たとえの書き足しはしてよい。F-124）。"""
+    """F-035 作った見立て「〇〇に見えてきた」を言わない。"""
     out = []
     for i, ln in enumerate(c.lines, 1):
         m = MIETE.search(ln)
@@ -418,15 +402,6 @@ def l_length(c: Ctx):
                 f"{n}字は上限 1.4 倍で読んでも60秒に入らない見込み（{MAX_CHARS}字まで）。倍率ではなく字を {n - MAX_CHARS} 字減らす")]
 
 
-HEAD_LINES = 4   # 題と、題のすぐ後の3行（いちばん力を入れる所。`writer_prompt.md`）
-RING = re.compile(r"[ァ-ヶー]{2,}|[一-龥々]+[ぁ-ん]?|[ぁ-ん]{3,}")
-
-
-def rings(head: str, last: str) -> bool:
-    """最後の行が、頭の言葉を拾っているか（漢字の語・片仮名2字以上・平仮名3字以上の続き）。"""
-    return any((w[:3] if re.fullmatch(r"[ぁ-ん]+", w) else w) in head for w in RING.findall(last))
-
-
 def l_end(c: Ctx):
     """F-032・F-091 最後の行は、問いか、アーカイブへの1行か、次の配信への誘い——でなければ △ で批評役に回す。
 
@@ -446,9 +421,6 @@ def l_end(c: Ctx):
         return []
     # 次の配信への誘いも終わりの形（あやと #1014「リベンジにワンパンピザを本日22時から作るので配信見にきてね！」）。時刻は L-NEXT が見る
     if invites(last):
-        return []
-    # 頭へ戻る落ち（2026-12-24、F-124）: 題と、題のすぐ後の3行に出た言葉が最後の行に戻っていれば、選んだ終わりと読む
-    if len(c.lines) > HEAD_LINES and rings("".join(c.lines[:HEAD_LINES]), last):
         return []
     return [Hit("L-END", len(c.lines), last, "最後の行が、「みんな」への問いでも、アーカイブへの1行でも、次の配信への誘いでもない"
                 "（落ちで切る・0秒目に戻す輪ならよい。挨拶・まとめ・別の話で終えていないか）", look=True)]
@@ -507,13 +479,10 @@ def t_read(c: Ctx):
     """
     if c.title_card is None or not c.lines:
         return None
-    name, title = persona_ab.split_card(c.title_card)   # 札の1段目が名乗りだけなら、読むのは2段目の題から（最初の3秒を題に使う。F-124）
-    first = norm_title(c.lines[0])
-    if norm_title(title) == first:
+    card, first = norm_title(c.title_card), norm_title(c.lines[0])
+    if card == first:
         return []
-    shown = title.replace("\n", "")
-    if name and first.startswith(norm_title(name)):
-        return [Hit("T-READ", 1, c.lines[0], f"札の1段目の名乗り「{name}」まで読んでいる。声は題「{shown}」から（最初の3秒を題に使う）")]
+    shown = c.title_card.replace("\n", "")
     return [Hit("T-READ", 1, c.lines[0], f"1行目が題の札の字と違う。札「{shown}」をそのまま読む（句読点と改行は変えてよい）")]
 
 
@@ -675,9 +644,6 @@ ATTR = re.compile(r"って|言われ|言うて|言うた|言った|言わ|言う
                   r"返事|メール|メッセージ|看板|張り紙|貼り紙|いわく|曰く|教えて|呼ばれ|叫")
 
 
-SAYER = re.compile(r"([一-龥々ァ-ヶー]|さん|ちゃん|くん)(が|に)、?「")   # 「おじいさんが「…」」「店員さんに「…」」は、誰の言葉かが分かる（2026-12-24）
-
-
 def l_quote(c: Ctx):
     """F-039 人の言葉は「」に、誰の言葉かの印を声で（同じ行か、1つ前の行に）。印の無い「」の行を △ で出す。
 
@@ -690,7 +656,7 @@ def l_quote(c: Ctx):
             continue
         rest = QUOTE.sub("", ln)
         prev = c.lines[i - 2] if i >= 2 else ""
-        if ATTR.search(rest) or ATTR.search(prev) or SAYER.search(ln):
+        if ATTR.search(rest) or ATTR.search(prev):
             continue
         out.append(Hit("L-QUOTE", i, ln, f"「{qs[0][:12]}」が誰の言葉か・どこの字かの印が、声に無い（〜って・言われて。画に居る人の言葉か）",
                        look=True))
@@ -711,7 +677,7 @@ def l_ask(c: Ctx):
 # 語の途中の「です」「でした」「ます」は拾わない（2026-11-04）。クラムチャウダーの回の「別茹でする」「別茹でした」（茹で＋する・した）、
 # バゲットの回の「僕ですら」（で＋すら）に △ が出ていた。「で」で終わる動詞（茹で・撫で・奏で・愛で・詣で・秀で）のあとの「です・でした」、
 # 「です」のあとが「る・ら」（〜でする・〜ですら）、「ますます」は、です・ます調ではない。「茹でます」の「ます」は拾う
-DESU = re.compile(r"(?<![茹撫奏愛詣秀])で(?:す(?![るら])|した|しょう)|(?<!ます)(?<!だ)ます(?!ます)|ました|ません")
+DESU = re.compile(r"(?<![茹撫奏愛詣秀])で(?:す(?![るら])|した|しょう)|(?<!ます)ます(?!ます)|ました|ません")
 
 
 def l_desu(c: Ctx):
@@ -953,7 +919,7 @@ def l_particle(c: Ctx):
         return None
     out = []
     title_line = 0 if c.title_card is not None else 1
-    title = persona_ab.split_card(c.title_card)[1].replace("\n", "") if c.title_card is not None else c.lines[0]
+    title = c.title_card.replace("\n", "") if c.title_card is not None else c.lines[0]
     for got, fix in particle_drops(title):
         out.append(Hit("L-PARTICLE", title_line, title, f"題に助詞の抜け（「{got}」→「{fix}」）。あやとの題でも札ごと直し、"
                                                        "1行目も直した字で読む（直したことを提出に書く）"))
@@ -1285,22 +1251,6 @@ def l_base(c: Ctx):
     return out
 
 
-def l_spine(c: Ctx):
-    """F-099・F-121・F-124 書く前に決めたこと（spec の persona と spine）が無ければ △。
-
-    2026-12-24 に、起きた順の行動5〜7行（baseline。L-BASE）と話の形（story。L-STORY）の代わりに置いた。骨は出来事の並びではなく、
-    「僕が何を信じていて、それがどう崩れるか」の1文（`writer_prompt.md` の「書く前に、3つだけ答える」）。"""
-    if not c.has_spec:
-        return None
-    out = []
-    who = str(c.persona or "").strip()
-    if not any(k in who for k in PERSONAS):
-        out.append(Hit("L-SPINE", None, who or "persona 無し", "誰に向けてか（海外ハプニング／海外の情報／海外グルメ）を spec の persona に1つ", look=True))
-    if not str(c.spine or "").strip():
-        out.append(Hit("L-SPINE", None, "spine 無し", "話の背骨（僕が信じていたことと、その崩れかた）を spec の spine に1文", look=True))
-    return out
-
-
 VOICE_MIN = 3
 
 
@@ -1390,8 +1340,8 @@ def l_voicen(c: Ctx):
     n = sum(1 for i in range(1, len(c.lines) + 1) if own_voice(row_at(c, i)))
     if n >= VOICE_MIN:
         return []
-    return [Hit("L-VOICEN", None, f"本人の声 {n}行", f"本人の声の行が{n}つ。配信で言った言葉がそのまま使える行は、"
-                f"本編集で{VOICE_MIN}〜4か所まで本人の声にできるか（声のために原稿は変えない。F-078・F-124）", look=True)]
+    return [Hit("L-VOICEN", None, f"本人の声 {n}行", f"本人の声の行が{n}つ。食べた・見た直後の感想や驚いた所で、"
+                f"{VOICE_MIN}〜4か所にできるか（F-078 の2回目）", look=True)]
 
 
 def l_bang(c: Ctx):
@@ -1416,7 +1366,7 @@ def l_bang(c: Ctx):
 
 
 # ---------- 2026-11-27（あやと「同じ指摘がないように永続化してください」）: 2回以上言われたのに人の目だけだった項目 ----------
-# 帳面の決まりのうち字で決まる所だけ。中身（店の空気が伝わるか・初見に通じるか）は批評役の (h) と耳の確かめ役（`critic_viewer.py`）が数える。
+# 帳面の決まりのうち字で決まる所だけ。中身（店の空気が伝わるか・初見に通じるか）は批評役の (h) と視聴者役（`critic_viewer.py`）が数える。
 # どの規則も、あやとが通した7本（①〜④と p5 の3本）に今日の決まりで当てて ✕ が出ないことを確かめた（`lint_selftest.py` の `passed7`）
 
 def _title_line(c: Ctx) -> int:
@@ -1519,7 +1469,7 @@ def l_pitch(c: Ctx):
     """F-070 企画の都合の言い回し（「日本を感じたくて、宿で一から挑戦！」）を ✕。題と締めの行は見ない。
 
     「なぜやるのか」は見る人が自分のこととして分かる気持ち（日本が恋しい）で言う。初見に通じるか・次が気になるかは
-    耳の確かめ役（`critic_viewer.py`）と批評役の (h) が数える。
+    視聴者役（`critic_viewer.py`）と批評役の (h) が数える。
     """
     out = []
     for i in range(2, closing_index(c.lines)):
@@ -1702,12 +1652,6 @@ S1019 = "2026-10-23:6370959237"
 # 消さずに until を付け、承認の時点（--as-of）で当て直すときは前の決まりのまま当てる
 RETIRE = "2026-11-26"
 
-# 2026-12-24（#1985、帳面 F-124）: 頭の中（見栄・言い訳・屁理屈・独り言）で引っ張る頼む文に入れ替えた。盲検で前の頼む文は、最後まで見る確率が
-# 3通りの新しい頼む文のどれよりも低かった。前の頼む文が面白さを止めていた決まりを、2つに分けて外す:
-# - 退かせる（until）: 行動の順・行の種類・答えと失敗の数・足した行の見張り（L-ASHI・L-RUN・L-ANSNEXT・L-VOICE0・L-BASE・L-KIND・L-STORY）
-# - △ に下げる（soft）: あやとが実際に直した字から来ていて、丸ごとは捨てられないが、新しい書き方では当たっても良い行があるもの
-F124 = "2026-12-24"
-
 # ---------- 2026-12-21（#1403 の書き置き 7920067916）: 題の3案（F-122）とテンポ（F-034） ----------
 # あやと「タイトルは3パターンぐらいあってもいい」「生き急ぐOLとテンポ感が合ってない（いま60点）」。
 # 題の型の雛形は `references/title_study_2026-12.md`、テンポの物差しは `tempo_targets.json`（どちらも調べ担当が数字から作る）。
@@ -1717,8 +1661,7 @@ TEMPO = HERE / "tempo_targets.json"
 
 
 def t_trio(c: Ctx):
-    """F-122 spec の titles に、型の違う題が3案（type・title・why）。題の札（1段目の名乗りを除いた題）は3案のどれか。
-    名乗りは札の1段目に置くので、3案の字には要らない（2026-12-24、F-119）。題の中に名乗りを入れた案は、割り当ての言い方だけを通す。
+    """F-122 spec の titles に、型の違う題が3案（type・title・why）。どれも名乗りで始まり（T-HEAD）、題の札は3案のどれか。
     隣に plan.md があれば、3案がそこに並んでいるか（あやとに見せる企画に3案を出す）。"""
     if not c.has_spec:
         return None
@@ -1729,10 +1672,12 @@ def t_trio(c: Ctx):
     out = []
     if len({norm_title(x["type"]) for x in ok}) != TRIO:
         out.append(Hit("T-TRIO", 0, "・".join(x["type"] for x in ok), "3案の型が重なる。型ごとに1案"))
+    out += [Hit("T-TRIO", 0, x["title"], f"{k}案目が名乗りで始まらない（T-HEAD）") for k, x in enumerate(ok, 1)
+            if not title_head(x["title"])]
     out += [Hit("T-TRIO", 0, x["title"], f"{k}案目が{assigned_miss(c, x['title'])}") for k, x in enumerate(ok, 1)
             if title_head(x["title"]) and assigned_miss(c, x["title"])]
     keys = [norm_title(x["title"]) for x in ok]
-    if c.title_card and norm_title(persona_ab.split_card(c.title_card)[1]) not in keys:
+    if c.title_card and norm_title(c.title_card) not in keys:
         out.append(Hit("T-TRIO", 0, c.title, "題の札が3案のどれでもない（推す1案を札に）"))
     if c.plan is not None:
         gone = [str(k) for k, x in enumerate(keys, 1) if x not in norm_title(c.plan)]
@@ -1745,19 +1690,17 @@ def titles_md(c: Ctx) -> str | None:
     """plan.md に貼る題の3案（`lint.py <script> --titles`）。推す1案（題の札）に ◎。表にしない（題をそのまま写せるように。F-098）。"""
     if not c.titles:
         return None
-    card = norm_title(persona_ab.split_card(c.title_card or "")[1])
+    card = norm_title(c.title_card or "")
     out = ["## 題の3案（◎ が推す1案。題の札と1行目はこの字）", ""]
     for k, x in enumerate(c.titles, 1):
         x = x if isinstance(x, dict) else {}
         out += [f"{'◎' if card and norm_title(x.get('title', '')) == card else '・'} {k}. 〈{x.get('type', '')}〉 {x.get('title', '')}",
                 f"   選んだ理由: {x.get('why', '')}"]
     return "\n".join(out)
-
-
 def load_tempo(path: Path | None = None) -> dict | None:
     """参考のテンポの物差し。無い・読めない・形が違うなら None（L-TEMPO は素通り）。
 
-    形: {"line_chars": {"median": 字, "max": 字}, "line_sec": {"median": 秒, "max": 秒}, "lines": {"min": 行, "max": 行}, "tolerance": 0.15}。
+    形: {"line_chars": {"median": 字, "max": 字}, "line_sec": {"median": 秒, "max": 秒}, "tolerance": 0.15}。
     字は読み上げる行の字（`spoken_chars`）、秒は1行の声と間の見積もり（`est_sec`）。どちらかの片方だけでもよい。"""
     try:
         d = json.loads((path or TEMPO).read_text(encoding="utf-8"))
@@ -1770,8 +1713,7 @@ def load_tempo(path: Path | None = None) -> dict | None:
 
 def l_tempo(c: Ctx):
     """F-034 テンポを参考（生き急ぐOL西園寺さん）に寄せる。1行目（題）と本人の声の行は見ない。
-    中央値が物差しの中央値を tolerance より越えたら ✕（原稿ぜんぶが遅い）、1行が物差しの最長を越えたら △。
-    行の数が物差しの幅（lines）の外なら △（2026-12-24、F-124。少ないと人柄の入る行が残らず、多いと390字に入らない）。"""
+    中央値が物差しの中央値を tolerance より越えたら ✕（原稿ぜんぶが遅い）、1行が物差しの最長を越えたら △。"""
     t = c.tempo
     if not isinstance(t, dict):
         return None
@@ -1789,10 +1731,6 @@ def l_tempo(c: Ctx):
         if goal.get("max"):
             out += [Hit("L-TEMPO", r[0], c.lines[r[0] - 1], f"{f(r[pos])}。参考の最長 {f(goal['max'])}を越える", look=True)
                     for r in rows if r[pos] > goal["max"]]
-    span = t.get("lines") if isinstance(t.get("lines"), dict) else {}
-    n = len(c.lines)
-    if span and not span.get("min", 0) <= n <= span.get("max", n):
-        out.append(Hit("L-TEMPO", None, f"{n}行", f"行の数が {span.get('min')}〜{span.get('max')} の外（題を入れて）", look=True))
     return out
 
 
@@ -1802,22 +1740,22 @@ RULES = (
     Rule("L-YEN", ("F-007",), "2026-10-16", "現地の通貨を読む", l_yen),
     Rule("L-LENGTH", ("F-019",), "2026-10-18", f"原稿が {MAX_CHARS} 字を越える（早送りになる）", l_length),
     Rule("T-FLAG", ("F-030",), "2026-10-21", "題の札の国旗（無い・違う国・国の名前の後ろ）", t_flag),
-    Rule("T-REAL", ("F-031",), "2026-10-21", "題に場所も数字も無い", t_real, soft=F124),
-    Rule("T-METAPHOR", ("F-031",), "2026-10-21", "題が見立て（〜に見えて・みたいな・のような）", t_metaphor, soft=F124),
+    Rule("T-REAL", ("F-031",), "2026-10-21", "題に場所も数字も無い", t_real),
+    Rule("T-METAPHOR", ("F-031",), "2026-10-21", "題が見立て（〜に見えて・みたいな・のような）", t_metaphor),
     Rule("T-HIDE", ("F-031", "F-071"), "2026-11-25", "題が結果を伏せている（まさかの・事態・衝撃の。△。落ちを言うと見る理由が消えるか）", t_hide),
     Rule("L-END", ("F-032", "F-091"), "2026-10-21", "最後の行が、問いでもアーカイブへの1行でもない（△。落ち・輪ならよい）", l_end),
-    Rule("L-MIETE", ("F-035",), "2026-10-21", "作った見立て「〜に見えてきた」", l_miete, soft=F124),
-    Rule("L-ASHI", ("F-035", "F-036"), "2026-10-21", "【足】の行（全部 △。数では落とさない）", l_ashi, until=F124),
+    Rule("L-MIETE", ("F-035",), "2026-10-21", "作った見立て「〜に見えてきた」", l_miete),
+    Rule("L-ASHI", ("F-035", "F-036"), "2026-10-21", "【足】の行（全部 △。数では落とさない）", l_ashi),
     Rule("L-SORRY", ("F-040",), "2026-10-21", "謝る行（全部 △。謝って言い切りを引っ込めていないか）", l_sorry),
     Rule("T-CARD", ("F-015",), "2026-10-16", "題の札が4秒を越えて出る（spec の title_card_seconds）", t_card),
     Rule("L-SEC", ("F-034",), "2026-10-21", f"1行が{LINE_HARD}字を越える（✕）・{LINE_SOFT:.0f}秒を越える（△）", l_sec),
-    Rule("L-AFTER", ("F-037",), "2026-10-21", f"【答】から締めまでに{AFTER_HARD}行以上（✕）・1〜2行（△）", l_after, soft=F124),
+    Rule("L-AFTER", ("F-037",), "2026-10-21", f"【答】から締めまでに{AFTER_HARD}行以上（✕）・1〜2行（△）", l_after),
     Rule("L-NUM", ("F-039",), "2026-10-21", "序数の手前の数が、前の行の声に無い（△）", l_num),
     Rule("L-QUOTE", ("F-039",), "2026-10-21", "「」の言葉に、誰の言葉かの印が無い（△）", l_quote),
     Rule("L-ASK", ("F-032",), "2026-10-21", "終わりの問いに「みんな」が無い（△）", l_ask),
     Rule("L-DESU", ("F-004",), "2026-10-16", "です・ます調の行（△。「」の中は見ない）", l_desu),
     # ---- 2026-10-23（#1014、F-047）: フォカッチャの下書きを、関所の批評役が落とせなかった所のうち、字で決まるもの ----
-    Rule("T-READ", ("F-047",), "2026-10-23", "1行目が題の札の題と違う・札の1段目の名乗りまで読む（札があるときだけ。句読点・改行・国旗は見ない）", t_read),
+    Rule("T-READ", ("F-047",), "2026-10-23", "1行目が題の札の字と違う（札があるときだけ。句読点・改行・国旗は見ない）", t_read),
     Rule("L-NEXT", ("F-047",), "2026-10-23", "次の配信に誘う最後の行に時刻が無い・spec の next_stream の時刻を言っていない", l_next),
     # ---- 2026-10-23（#1019、F-048・F-049・F-050）: 字幕を写した滝の回 p1 を、あやとが直した所のうち字で決まるもの ----
     Rule("L-INNER", ("F-048",), S1019, "配信の内輪（コメント・チャット・リスナー・視聴者・スパチャ・投げ銭・配信で言われ）", l_inner),
@@ -1831,47 +1769,45 @@ RULES = (
     Rule("L-PREV", ("F-008",), "2026-11-13:6850736486", "前の回・ほかの日の事情の補足（先週・前回・リベンジ。題と締めの行は見ない）", l_prev),
     # ---- 2026-11-23（#1403）: 研究の決まり。帳面にも台帳にも足さず、出どころの issue を持つ。どれも △（落とさない） ----
     Rule("L-RUN", (), "2026-11-23", f"出来事・引っ張り・数の無い行が{RUN_MAX}行続く（△。spec に kind がある原稿だけ。欄の抜け・字の揺れも △）",
-         l_run, src=("#1403",), until=F124),
+         l_run, src=("#1403",)),
     Rule("L-ANSNEXT", (), "2026-11-23", "題の答え（【答】）の次の行が、問いも出来事も開かない（△。kind がある原稿だけ。次がすぐ締めなら見ない）",
-         l_ansnext, src=("#1403",), until=F124),
+         l_ansnext, src=("#1403",)),
     # ---- 2026-11-25（#1403・#1441、帳面 F-093）: 温泉 v5・ボザ v9 の作りかたを全部の回へ。L-CLIFF だけ ✕ ----
     Rule("L-CLIFF", (), "2026-11-25", "題の直後の行（2行目）が前置きの決まり文句（やってきた・〜へ移動・最近・〜に着いて、…）", l_cliff,
          src=("#1403",), until=RETIRE),
     Rule("T-HOOK", (), "2026-11-25", "題の行の画（spec の visual の頭）が景色・建物・写真・カード・地図（△。hook に最中・答え・手元を書けば通す）",
          t_hook, src=("#1403",)),
     Rule("L-NUM38", (), "2026-11-25", f"題の直後から{EARLY:g}秒（見込み）までに数が無い（△）", l_num38, src=("#1403",), until=RETIRE),
-    Rule("L-VOICE0", (), "2026-11-25", f"0〜{EARLY:g}秒（見込み）に本人の声の行が無い（△。spec がある原稿だけ）", l_voice0, src=("#1403",), until=F124),
+    Rule("L-VOICE0", (), "2026-11-25", f"0〜{EARLY:g}秒（見込み）に本人の声の行が無い（△。spec がある原稿だけ）", l_voice0, src=("#1403",)),
     Rule("L-BANG", (), "2026-11-25", f"山でない行の「！」が1本に{BANG_MAX}行を越える（△。確かめ用）", l_bang, src=("#1403",)),
     # ---- 2026-11-25（#1447、F-056）: 揚げパンの回 A の「ヌテラは全部ヌテラ味になるから、蜂蜜ナッツにした。」→「いらない」 ----
-    Rule("L-PICKWHY", ("F-056",), "2026-11-25:7173925743", "選んだ訳（1行の中の「〜から、…にした」。題・締め・行の頭の「だから」は見ない）", l_pickwhy, soft=F124),
+    Rule("L-PICKWHY", ("F-056",), "2026-11-25:7173925743", "選んだ訳（1行の中の「〜から、…にした」。題・締め・行の頭の「だから」は見ない）", l_pickwhy),
     # ---- 2026-11-26（#1450、F-103）: 「今日は天気やから」→「良い天気だから」 ----
     Rule("L-TENKI", ("F-103",), "2026-11-26:7202917751", "「天気やから」（良し悪しの無い天気）", l_tenki),
     # ---- 2026-11-26（#1446・#1445、F-099・F-078）: 誰に向けてか・基本線・本人の声の数 ----
-    Rule("L-BASE", ("F-099",), "2026-11-26:7192063851", "spec に誰に向けてか（persona）・基本線（baseline 5〜7行）が無い", l_base, until=F124),
+    Rule("L-BASE", ("F-099",), "2026-11-26:7192063851", "spec に誰に向けてか（persona）・基本線（baseline 5〜7行）が無い", l_base),
     Rule("L-VOICEN", ("F-078",), "2026-11-26:7191788789", f"本人の声の行が{VOICE_MIN}つ未満（△。spec がある原稿だけ）", l_voicen),
     # ---- 2026-11-27（あやと「同じ指摘がないように永続化してください」）: 2回以上言われたのに人の目だけだった項目。since は言われた日 ----
     Rule("L-GOURMET", ("F-055",), "2026-10-28:6467902838", "グルメの回の題が評価の言葉（大当たり）で閉じる・メニューを AI に聞いた話で埋める", l_gourmet),
     Rule("T-TOWN", ("F-057",), "2026-10-29:6495119160", "題に知られていない街（グルメ・名物の題は ✕、ほかは △）・引く言葉（内臓）", t_town),
     Rule("T-EASY", ("F-061",), "2026-10-31:6550407728", "題が「簡単」の回の失敗の行・温度・時間・分量の数が無い", t_easy),
     Rule("L-PITCH", ("F-070",), "2026-11-11:6800754106", "企画の都合の言い回し（〜を感じたくて・挑戦！。題と締めは見ない）", l_pitch),
-    Rule("L-SETUP", ("F-095",), "2026-11-26:7188503464", "「まさかの〜」の落ちの物を、前の行の願い（〜が食べたかった）で前ふり", l_setup, soft=F124),
-    Rule("L-BUY", ("F-102",), "2026-11-26:7202945549", "買った物（買った・購入）があるのに、円の値段が1つも無い", l_buy, soft=F124),
+    Rule("L-SETUP", ("F-095",), "2026-11-26:7188503464", "「まさかの〜」の落ちの物を、前の行の願い（〜が食べたかった）で前ふり", l_setup),
+    Rule("L-BUY", ("F-102",), "2026-11-26:7202945549", "買った物（買った・購入）があるのに、円の値段が1つも無い", l_buy),
     Rule("L-FOUR", ("F-022",), "2026-10-18", "3案の企画で、この案の土台・山・結末・終わりのどれかが plan.md の比べに無い", l_four),
     Rule("L-MOOD", ("F-011",), "2026-10-16:6219894353", "感情の字（mood）の行が半分を越える（✕）・2系統の外の名前（△）", l_mood),
-    Rule("L-SHOUT", ("F-051",), "2026-10-23:6372556052", "叫び・驚き（うわー・やばい・ああっ）で始まる行を AI の声で読む", l_shout, soft=F124),
+    Rule("L-SHOUT", ("F-051",), "2026-10-23:6372556052", "叫び・驚き（うわー・やばい・ああっ）で始まる行を AI の声で読む", l_shout),
     # ---- 2026-11-27: 控えの F-093・F-052 を字で数える ----
-    Rule("L-KIND", ("F-093",), "2026-11-27", "spec の行に種類（kind）・問いの開け閉め（turn）が無い・決まりの字でない", l_kind, until=F124),
+    Rule("L-KIND", ("F-093",), "2026-11-27", "spec の行に種類（kind）・問いの開け閉め（turn）が無い・決まりの字でない", l_kind),
     Rule("L-SHAPE", ("F-052",), "2026-11-27", "spec に回の型（shape）が無い（「配信」でない型には配信の回の型の規則を当てない）", l_shape),
     # ---- 2026-12-18（#1865・#1861・#1862・#1669、F-119・F-048）: あやとが書き直した題と、大聖堂の回の「マイク」の行 ----
     Rule("T-HEAD", ("F-119",), "2026-12-18:7825286889", "題が名乗りで始まっていない（spec の head に割り当てがあれば、その言い方で。12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
     Rule("L-GEAR", ("F-048",), "2026-12-18:7825286889", "題の話でない配信の道具の話（マイク・機材は ✕、充電・電波・Wi-Fi は △。題と締めは見ない）", l_gear),
     # ---- 2026-12-20（#1853 チャット、F-121）: カレー・すき焼きの形（人の一言の答え・途中の失敗）を企画の段で決めさせる ----
-    Rule("L-STORY", ("F-121",), "2026-12-20", "話の形（spec の story）が無い（✕）・答えが物か失敗0（△）", l_story, until=F124),
+    Rule("L-STORY", ("F-121",), "2026-12-20", "話の形（spec の story）が無い（✕）・答えが物か失敗0（△）", l_story),
     # ---- 2026-12-21（#1403 の書き置き、F-122・F-034）: 題の3案・テンポを参考に ----
-    Rule("T-TRIO", ("F-122",), "2026-12-21", "題の3案（spec の titles）が無い・型が重なる・札の題が3案の外・plan.md に無い", t_trio),
-    Rule("L-TEMPO", ("F-034",), "2026-12-21", "1行の字・秒の中央値が物差しより遅い（✕）・最長を越える行・行の数が幅の外（△）", l_tempo),
-    # ---- 2026-12-24（#1985、F-124）: 頼む文の入れ替え。L-BASE・L-STORY の代わり ----
-    Rule("L-SPINE", ("F-124", "F-099", "F-121"), F124, "spec に誰に向けてか（persona）・話の背骨（spine）が無い（△）", l_spine),
+    Rule("T-TRIO", ("F-122",), "2026-12-21", "題の3案（spec の titles）が無い・型が重なる・名乗りが無い・札が3案の外・plan.md に無い", t_trio),
+    Rule("L-TEMPO", ("F-034",), "2026-12-21", "1行の字・秒の中央値が参考より遅い（✕）・参考の最長を越える行（△）", l_tempo),
 )
 
 
@@ -1905,7 +1841,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     rows, card, came, secs, nxt = None, None, "原稿の1行目（国旗は見ていない）", None, None
     sp = spec or spec_for(script)
     has_spec, promises, persona, baseline, no_price = False, None, None, None, None
-    shape, story, titles, head, spine = None, None, None, None, None
+    shape, story, titles, head = None, None, None, None
     if use_spec and sp.exists():
         s = json.loads(sp.read_text(encoding="utf-8"))
         rows = s.get("rows")
@@ -1926,7 +1862,6 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
         story = s.get("story") if isinstance(s.get("story"), dict) else None
         titles = s.get("titles") if isinstance(s.get("titles"), list) else None
         head = str(s.get("head") or "").strip() or None
-        spine = str(s.get("spine") or "").strip() or None
         for i, r in enumerate(rows or [], 1):
             if "【答】" in (r.get("why") or ""):
                 answer.add(i)
@@ -1941,7 +1876,7 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     return Ctx(lines=lines, title_card=card, title_from=came, rows=rows, ashi_marked=ashi, answer_marked=answer,
                card_seconds=secs, next_stream=nxt, has_spec=has_spec, promises=promises, persona=persona, baseline=baseline,
                plan=plan, option=option, no_price=no_price, shape=shape, story=story, titles=titles, head=head,
-               spine=spine, tempo=load_tempo())
+               tempo=load_tempo())
 
 
 AS_OF = re.compile(r"20\d\d-\d\d-\d\d(:\d+)?")
@@ -1990,9 +1925,6 @@ def lint(c: Ctx, as_of: str | None = None) -> dict:
             blind.append(r.id)
             continue
         ran.append(r.id)
-        if r.soft and in_force(r.soft, as_of):
-            for h in got:
-                h.look = True
         hits.extend(got)
     return {"hits": hits, "ran": ran, "blind": blind, "later": later, "retired": retired, "off": off}
 
@@ -2000,7 +1932,6 @@ def lint(c: Ctx, as_of: str | None = None) -> dict:
 BLIND_WHY = {
     "T-FLAG": "題の札が無い（--title か spec の title_card を渡す）",
     "T-READ": "題の札が無い（--title か spec の title_card を渡す）",
-    "T-HEAD": "題の札が無い（--title か spec の title_card を渡す）",
     "L-ASHI": "spec が無く、原稿の字にも【足】の印が無い",
     "T-REAL": "題が空", "T-METAPHOR": "題が空", "L-END": "原稿が空",
     "T-CARD": "spec に title_card_seconds が無い",
@@ -2013,7 +1944,6 @@ BLIND_WHY = {
     "L-ANSNEXT": "spec の rows に行の種類（kind）が無い・【答】の印が無い",
     "T-HOOK": "spec の題の行に visual も hook も無い",
     "L-VOICE0": "spec が無い（本人の声は spec の orig_voice・voice_src で見る）",
-    "L-SPINE": "spec が無い（誰に向けてか・背骨は spec の persona・spine に書く）",
     "L-BASE": "spec が無い（誰に向けてか・基本線は spec の persona・baseline に書く）",
     "L-VOICEN": "spec が無い（本人の声は spec の orig_voice・voice_src で見る）",
     "L-GOURMET": "題が空", "T-TOWN": "題が空",
@@ -2045,14 +1975,14 @@ def report(path: str, c: Ctx, res: dict, as_of: str | None) -> str:
     if res.get("off"):
         out.append(f"回の型が「{c.shape}」（配信の回でない）ので当てていない配信の回の型の規則: {'・'.join(res['off'])}（F-052）")
     if res.get("retired"):
-        out.append(f"退かせた決まり（頼む文と食い違う。{RETIRE} と {F124}）: {'・'.join(res['retired'])}")
+        out.append(f"退かせた決まり（{RETIRE}。頼む文と食い違う）: {'・'.join(res['retired'])}")
     wl = width_line(c)
     if wl:
         out.append(wl)
     fails = sum(1 for h in res["hits"] if not h.look)
     looks = sum(1 for h in res["hits"] if h.look)
     out.append(f"結果: ✕ {fails}・△ {looks}（当てた規則 {len(res['ran'])}/{len(RULES)}）"
-               + ("。✕ が残っているうちは事実と耳の確かめ役に回さない" if fails else "。字で拾える指摘には当たっていない（面白いかは初見役の点と main の目で）"))
+               + ("。✕ が残っているうちは批評役に回さない" if fails else "。字で拾える指摘には当たっていない（面白いかは批評役の (h) で）"))
     return "\n".join(out)
 
 

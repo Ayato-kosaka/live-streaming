@@ -42,7 +42,6 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "script"))   # build_edit.py の写しが読む persona_ab.py
 BREAK = os.environ.get("BREAK", "")
 FPS = 30
 

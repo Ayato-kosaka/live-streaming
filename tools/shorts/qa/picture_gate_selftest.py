@@ -6,7 +6,7 @@
 - `gate`: フック80・本編70の線ちょうどは通り、1点下は落ちる。当てていない画のカードがあれば落ちる。
   形の違う JSON（点が100を越える・知らない欄）は 2 で止まる。動画の外の時刻は 2 で止まる。2人目で落ちたら「見せない」
 - `prompt`: 1枚に帳面の画の項目が全部（ID と決まり）・`production.md` 3 の当て表・コマの数が入り、`{{…}}` が残らない。
-  物差しは F-123 の順（①かけ離れていない（足切り） → ②画質と綺麗さ → ③近さ）で、`brief.py` の `PICK_ORDER` と同じ並び
+  物差しは F-123 の順（その物に合う → 綺麗 → 画質は足切り）で、`brief.py` の `PICK_ORDER` と同じ並び
 - `frames`: フックは 0.25秒ごと（3秒で12コマ）・本編は 0.5秒ごとを3コマずつ横に並べた絵。コマごとに鮮明さの数が付き、
   くっきりした画は線より上・同じ画をぼかすと全部が線より下（対照）
 - `refuse`: 控えの置き場がリポジトリの中なら断る・同じ名前で2人回ったら3人目は断る（物差し合わせ `--calibrate` は数えない）
@@ -103,21 +103,19 @@ def main() -> int:
         ok("production.md 3 の当て表が入る", table.splitlines()[0] in text and len(table.splitlines()) >= 3)
         ok("埋めていない {{…}} が残らない", "{{" not in text)
         ok("担当に渡す字だけ（雛形の頭の説明は入らない）", PC.MARK not in text)
-        # 物差しの並びは、本編集の1枚の選ぶ順（brief.py の PICK_ORDER。帳面 F-123）と同じ。かけ離れた画だけが足切り
-        order = ["① かけ離れていない", "② 画質が良く綺麗", "③ 近さ"]
+        # 物差しの並びは、本編集の1枚の選ぶ順（brief.py の PICK_ORDER。帳面 F-123）と同じ。画質は順位ではなく足切り
+        order = ["① その物に合う", "② 綺麗", "③ 画質が悪すぎない"]
         pick = re.search(r'^PICK_ORDER = \((.*?)\)\n', (ROOT / "tools/shorts/script/brief.py").read_text(encoding="utf-8"),
                          re.M | re.S)
         pick = pick.group(1) if pick else ""
-        ok("物差しは F-123 の順（① かけ離れていない＝足切り → ② 画質が良く綺麗 → ③ 近さ）で、brief.py の PICK_ORDER と同じ並び",
+        ok("物差しは F-123 の順（① その物に合う → ② 綺麗 → ③ 画質が悪すぎない＝足切り）で、brief.py の PICK_ORDER と同じ並び",
            all(o in text for o in order) and text.index(order[0]) < text.index(order[1]) < text.index(order[2])
-           and "足切り" in text and bool(pick) and pick.index("かけ離れていない") < pick.index("画質が良く綺麗") < pick.index("近い"))
+           and "足切り" in text and bool(pick) and pick.index("写る") < pick.index("綺麗") < pick.index("画質"))
         steps = text.split("付けかたの順番", 1)[-1].split("付けるときの決まり", 1)[0]
-        ok("付けかたは「かけ離れていないか」で帯を決めてから画質で下げ、綺麗さは帯の中だけ（上の帯に上げない）、近さは最後",
-           all(x in steps for x in ("① かけ離れていないか", "② 画質", "② 綺麗さ", "③ 近さ"))
-           and steps.index("① かけ離れていないか") < steps.index("② 画質") < steps.index("② 綺麗さ") < steps.index("③ 近さ")
+        ok("付けかたは「その物に合うか」で帯を決めてから足切りで下げ、綺麗さは帯の中だけ（上の帯に上げない）",
+           "① その物に合うか" in steps and "③ 足切り" in steps and "② 綺麗さ" in steps
+           and steps.index("① その物に合うか") < steps.index("③ 足切り") < steps.index("② 綺麗さ")
            and "上の帯には上げない" in steps)
-        # 2026-12-21 の順（① その物に合う → ② 綺麗 → ③ 画質が悪すぎない）が残ると、綺麗でない合う画を選ばせる
-        ok("前の順（その物に合うかが先）の物差しが残っていない", "その物に合う" not in text and "③ 画質" not in text)
         ok("「見て惹かれるかが先」の古い物差しが残っていない", "だけでは高くしない" not in text and "ぼけ・ぶれ・暗さが無いか**が先" not in text)
         try:
             PC.table_block("# x\n## 3. y\n本文だけ\n## 4. z\n")

@@ -28,7 +28,7 @@ D=<動画と投稿文の置き場（A.mp4 post_A.json …）>
 A=<あやとが出してよいと書いたコメントの URL>   # send・yt-publish・投稿の段は全部、承認が要る（あやと本人の言葉か見て、台帳に残す。F-002）
 # チャットで言われたら、URL の代わりに --approval-chat（下の「承認」）。issue に書き直してもらわない
 python3 tools/shorts/post/post.py send       --dir $D --video <元の動画ID> --option A --edit shorts/videos/<id>/<版>/edit_A.json --approval $A   # 1分ほど（ほとんどが Actions の URL 待ち）。送る前に関所（記事・BGM・クレジット・版の数）。版が3を越えたら --rounds-why "<どこで往復が増え、頼む文のどこを直したか>"
-python3 tools/shorts/post/post.py yt-draft   --video <元の動画ID> --option A --sha <sha256> --post-json $D/post_A.json --approval $A   # 非公開で保存。ショートの ID が出る（sha256 は send が出す mp4_sha256。--post-json は題の頭の名乗りの言い方を台帳の head に残すため。題は「名乗り｜題」＝ `persona_ab.py card` の youtube_title。F-119 の A/B）
+python3 tools/shorts/post/post.py yt-draft   --video <元の動画ID> --option A --sha <sha256> --post-json $D/post_A.json --approval $A   # 非公開で保存。ショートの ID が出る（sha256 は send が出す mp4_sha256。--post-json は題の肩書きの言い方を台帳の head に残すため。F-119 の A/B）
 python3 tools/shorts/post/post.py yt-related --video <元の動画ID> --id <ショートのID>   # 関連動画に元のアーカイブ
 python3 tools/shorts/post/post.py cover      --dir $D --video <元の動画ID> --option A   # 題の札が見えるコマ（既定 1.0秒）を切り出して送る
 python3 tools/shorts/post/post.py yt-thumb   --video <元の動画ID> --option A --id <ショートのID>   # それをサムネイルに

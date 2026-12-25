@@ -1,6 +1,6 @@
 """`shorts/.work/` に届いた暗号文を、秘密鍵で開いて**リポジトリの外に**展開する。
 
-    python3 tools/shorts/ingest/decrypt.py --key K --out O --branch <作業枝> shorts/.work/yk-by7R7iPA/archive
+    python3 tools/shorts/ingest/decrypt.py --key K --out O --branch claude/serene-darwin-sf09tt shorts/.work/yk-by7R7iPA/archive
     python3 tools/shorts/ingest/decrypt.py --key ~/keys/ref_private.pem --out /path/outside/repo   # 取り込み済みの置き場を全部
 
 作業箱では作業枝を `git fetch` しない（ほかの担当の clips の暗号文まで落ちてディスクが埋まる。2026-11-26）。
@@ -35,7 +35,7 @@ clips の置き場には、mp4 の大きな封とは別に、見る用の小さ�
 `<out>/<dest>/` の `sheets/` を入れ替える（先に開いた mp4 は消さない）。
 
     python3 tools/shorts/ingest/decrypt.py --key K --out O --sheets \\
-        --branch <作業枝> shorts/.work/weSZaHeQVlI/clips
+        --branch claude/serene-darwin-sf09tt shorts/.work/weSZaHeQVlI/clips
 
 **`--branch` は git を通さない。** 枝を fetch すると mp4 の暗号文（数百MB）も全部落ちてくる。
 `--branch` は GitHub の API（`gh api`）で、その枝の先の commit から manifest.json と

@@ -77,7 +77,7 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
                    "        if False:\n", {"strict"}, "【大】の行の話し手の印でも止まらない"),
     "title_plan": ("render/render.py", "            ti[\"hl\"] = [str(h) for h in title[\"highlight\"]]\n",
                    "            pass\n", {"title_hl"}, "指示書の title.highlight を時間割に運ばない"),
-    "title_pass": ("render/render.py", "style, drawn, hl=it.get(\"hl\"), name=", "style, drawn, name=",
+    "title_pass": ("render/render.py", "style, drawn, hl=it.get(\"hl\"))\n", "style, drawn)\n",
                    {"title_hl"}, "題の札を描くときに、色を変える語を渡さない"),
     "title_scale": ("render/render.py", "\"fill\": \"#F9D342\"}), \"scale\": 1.0}\n", "\"fill\": \"#F9D342\"})}\n",
                     {"title_hl"}, "題の札の強調で字を大きくする（札の幅で決めた大きさが崩れる）"),
@@ -144,9 +144,6 @@ def make_src(top: Path, cut: str | None) -> None:
     shutil.copytree(HERE / "flags", render / "flags")
     shutil.copytree(HERE.parent / "qa", top / "qa", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(HERE.parent / "plan", top / "plan", ignore=shutil.ignore_patterns("__pycache__"))
-    (top / "script").mkdir()
-    for n in ("persona_ab.py", "persona_ab.json"):   # build_edit.py が題の札の名乗りを読む
-        shutil.copy(HERE.parent / "script" / n, top / "script" / n)
     if cut:
         rel, old, new, _, _ = CUTS[cut]
         text = (top / rel).read_text(encoding="utf-8")

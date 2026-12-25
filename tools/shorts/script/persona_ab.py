@@ -3,8 +3,7 @@
 
     python3 tools/shorts/script/persona_ab.py next        # 次の回に割り当てる言い方（台帳 posted.json の順番から）
     python3 tools/shorts/script/persona_ab.py list        # 言い方の候補と、台帳で何本ずつ出たか
-    python3 tools/shorts/script/persona_ab.py card "<題>" [id]   # 題の札（1段目に名乗り、2段目に題）と YouTube の題（名乗り＋題）
-    python3 tools/shorts/script/persona_ab.py of "<YouTube の題>"   # その題がどの言い方で始まるか
+    python3 tools/shorts/script/persona_ab.py of "<題>"   # その題がどの言い方で始まるか
 
 あやと「脱サラして海外を旅してるとかって入れるといい」「ここはABテストで良い文言を探りたい」。
 肩書きは外さない（F-119）。YouTube Studio の題の「テストと比較」（A/B テスト）は、長い動画には題の欄の下にボタンが出るが、
@@ -12,10 +11,8 @@
 なので1本ごとに言い方を順番に替え、7日の数字（`tools/shorts/metrics/shorts_metrics.py by-head`）で比べる。
 
 - 候補は `persona_ab.json`（3つまで）。足す・替えるのは、あやとの言葉があるときだけ
-- **置く場所は、題の札の1段目と YouTube の題の頭**（2026-12-24、#1985・帳面 F-124）。題は出来事から始まる短い字にし、名乗りを文に
-  入れない。声は題から読む（最初の3秒を題に使う）。`card` が spec の `head`・`title_card` と YouTube の題を組む
-- `brief.py writer` が `next` の言い方を作文者の1枚に書く（作文者は題に入れない）。spec の `head` に id を書く
-- `lint.py` の T-HEAD は、題の札が spec の `head` の言い方で始まっているか、T-READ は1行目が札の題（名乗りの後ろ）と同じかを見る
+- `brief.py writer` が `next` の言い方を作文者の1枚に書く。3案ともその言い方で始め、spec の `head` に id を書く
+- `lint.py` の T-HEAD は、spec の `head` の言い方で始まっているかを見る
 - `post.py` は、出した題の言い方を台帳の記録の `head` に残す（題の字から読む。割り当てと違えば、出した字のほうが正）
 
 割り当ては**台帳の順番**: いちばん新しい「言い方の付いた YouTube の記録」の次の候補。まだ1本も無ければ先頭。
@@ -34,8 +31,6 @@ CONF = HERE / "persona_ab.json"
 LEDGER = ROOT / "tools" / "shorts" / "post" / "posted.json"
 FLAG = re.compile(r"[\U0001F1E6-\U0001F1FF]{2}")
 NOISE = re.compile(r"^[\W_]+")
-TAIL = re.compile(r"[\W_]+$")
-JOIN = "｜"   # YouTube の題で、名乗りと題のあいだに置く字
 
 
 def load(path: Path | None = None) -> dict:
@@ -63,28 +58,6 @@ def by_id(hid: str | None, conf: dict | None = None) -> dict | None:
 def bare(title: str) -> str:
     """国旗・頭の記号・改行を外した題（lint.py の title_head と同じ読みかた）。"""
     return NOISE.sub("", FLAG.sub("", title or "").replace("\n", ""))
-
-
-def split_card(card: str, conf: dict | None = None) -> tuple:
-    """題の札の字を（1段目の名乗り, 題）に分ける。1段目が名乗りの言い方だけでなければ（None, 札の字のまま）。
-
-    2026-12-24（#1985、帳面 F-124）から、名乗りは題の文に入れず札の1段目に小さく置き、声は題から読む（最初の3秒を題に使う）。
-    「脱サラ海外旅ライバーが…」と題の文に入れた前の形は、分けずにそのまま返す。"""
-    first, sep, rest = (card or "").partition("\n")
-    name = TAIL.sub("", bare(first))
-    if sep and rest.strip() and any(re.fullmatch(h["match"], name) for h in heads(conf)):
-        return name, rest
-    return None, card or ""
-
-
-def card(h: dict, title: str) -> str:
-    """題の札（spec の title_card）: 1段目に名乗り、2段目から題。"""
-    return f"{h['head']}\n{title}"
-
-
-def yt_title(h: dict, title: str) -> str:
-    """YouTube に付ける題: 名乗り＋題。`of` が台帳の head を読めるよう、名乗りで始める。"""
-    return f"{h['head']}{JOIN}{title}"
 
 
 def starts(title: str, h: dict) -> bool:
@@ -131,9 +104,9 @@ def counts(rows: list | None = None, conf: dict | None = None) -> dict:
 
 
 def brief_line(h: dict) -> str:
-    """作文者の1枚の「題」の終わりに足す、この回の名乗り（字は短く。題の型の節は1,000字まで）。"""
-    return (f"**この回の名乗り（A/B テスト・{h['id']}）:** 「{h['head']}」。題の字にも原稿の1行目にも入れない"
-            f"（題の札の1段目と、YouTube の題の頭に、まとめ役が付ける）")
+    """作文者の1枚の「題の型」の終わりに足す、この回の言い方（字は短く。題の型の節は1,000字まで）。"""
+    return (f"**この回の肩書き（A/B テスト・{h['id']}）:** 3案とも題の頭を「{h['head']}」で始め、spec の `head` に "
+            f"`\"{h['id']}\"` と書く。例: {h['example']}")
 
 
 def main(argv: list | None = None) -> int:
@@ -147,13 +120,6 @@ def main(argv: list | None = None) -> int:
         c = counts()
         for h in heads():
             print(f"{h['id']}\t{c.get(h['id'], 0)}本\t{h['head']}")
-        return 0
-    if cmd == "card" and len(a) in (2, 3):
-        h = by_id(a[2]) if len(a) == 3 else next_head()
-        if h is None:
-            print(f"言い方の候補に無い id: {a[2]}", file=sys.stderr)
-            return 2
-        print(json.dumps({"head": h["id"], "title_card": card(h, a[1]), "youtube_title": yt_title(h, a[1])}, ensure_ascii=False))
         return 0
     if cmd == "of" and len(a) == 2:
         print(of(a[1]) or "（どの言い方でも始まらない）")
