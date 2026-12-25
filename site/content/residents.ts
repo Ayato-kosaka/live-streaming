@@ -44,23 +44,23 @@ export type Resident = {
 };
 
 export const RESIDENTS: Resident[] = [
-  { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", emoji: "💙", days: 86, score: 0.942, channel: "UCNTxy7hXktoG4V6jT6A3M9A" },
+  { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", emoji: "💙", days: 86, score: 0.938, channel: "UCNTxy7hXktoG4V6jT6A3M9A" },
   { icon: "f203e9529b7941c89940a568e03b83b00", emoji: "🫘", days: 86, score: 0.918, channel: "UCgCbojfalXxkRW9XPdoX6pQ" },
   { icon: "cf129e7ea06f499693a002543dcd7c290", emoji: "🐏", days: 82, score: 0.957, channel: "UCjPL5OEBxF25njVbJ1Kq_wQ" },
   { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", emoji: "🧩", days: 72, score: 0.904, channel: "UCQEkHcVktFFDrFJRSaN_40w" },
   { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", emoji: "🍃", days: 69, score: 0.981, channel: "UCfhX-rOzBe-QhWPPv03FtQA" },
   { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", emoji: "🐯", days: 67, score: 0.971, channel: "UCL08aPtZiZQ5wigmTKlUjeg" },
-  { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", emoji: "🪟", days: 61, score: 0.913, channel: "UCaHTatQmUMV4TEkSDIeSzHw" },
-  { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", emoji: "🇨🇦", days: 58, score: 0.466, channel: "UCsBjGz8D3lLxUhV_eNxN0CQ" },
-  { icon: "0c8468a6411842cdb144f70eefee5b7b0", emoji: "🐂", days: 53, score: 0.933, channel: "UCsMubXzZi2kznysLnAv5kQQ" },
+  { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", emoji: "🪟", days: 61, score: 0.918, channel: "UCaHTatQmUMV4TEkSDIeSzHw" },
+  { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", emoji: "🇨🇦", days: 59, score: 0.466, channel: "UCsBjGz8D3lLxUhV_eNxN0CQ" },
+  { icon: "0c8468a6411842cdb144f70eefee5b7b0", emoji: "🐂", days: 54, score: 0.933, channel: "UCsMubXzZi2kznysLnAv5kQQ" },
   { icon: "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K", emoji: "🐟", days: 40, score: 0.947, channel: "UCTXgxriwnTlJ0y1tff0yU5A" },
-  { icon: "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt", emoji: "🐼", days: 39, score: 0.933, channel: "UCceC2uQXoN9wt2POovos37Q" },
+  { icon: "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt", emoji: "🐼", days: 38, score: 0.933, channel: "UCceC2uQXoN9wt2POovos37Q" },
   { icon: "1oRv9hYOkvlbBvDepLcDWEd6CWm19BJkS", emoji: "🐕", days: 30, score: 0.933, channel: "UCEw49OqT87MZEDQJVkjWNRA" },
-  { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", emoji: "🪆", days: 20, score: 0.913, channel: "UCbz2F3GGD_EpBzrWb8WM-cg" },
+  { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", emoji: "🪆", days: 21, score: 0.913, channel: "UCbz2F3GGD_EpBzrWb8WM-cg" },
   { icon: "1t-p13QOO6AKU1hfzLERn9UtQi7KaCkj_", emoji: "🍄", days: 17, score: 0.803, channel: "UCEFc53GW9WOuIauCdV5G3dA" },
   { icon: "508cd9231743446bb25a93ae17dd3abf0", emoji: "🇺🇸", days: 17, score: 0.822, channel: "UC0ZXhCT93ddhsTij2Jtj01A" },
   { icon: "a43e965774df4900b7c8724c66f5deba0", emoji: "🦐", days: 17, score: 0.880, channel: "UCrfV94VGIIo6irYh5F_T0Gw" },
-  { icon: "1pnLoE5eN_KBshkVkc-im25pkffjC3mwc", emoji: "🪐", days: 14, score: 0.808, channel: "UCO1YuQIwotwvoS9zad6ZI9w" },
+  { icon: "1pnLoE5eN_KBshkVkc-im25pkffjC3mwc", emoji: "🪐", days: 13, score: 0.808, channel: "UCO1YuQIwotwvoS9zad6ZI9w" },
   { icon: "5cc99a90acad4e7997d92b27c5207c6c0", emoji: "🦆", days: 10, score: 0.851, channel: "UCjiF-3vPERhqlWe5VzLBENw" },
   { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", emoji: "🌱", days: 9, score: 0.413, channel: "UC_XH7WpZiMgGbaqcPYyQslQ" },
   { icon: "1m_QE_hV46Ppy50vh5ic2H89AdkRVWMLG", emoji: "🥨", days: 7, score: 0.409, channel: "UCCqqpILZ4PF5SPJvPIpxUQg" },
@@ -152,7 +152,7 @@ export const RESIDENTS: Resident[] = [
 ];
 
 /** 直近90日で5日以上コメントしてくれた人の総数(キャラ未登録も含む) */
-export const ACTIVE_FRIENDS = 58;
+export const ACTIVE_FRIENDS = 57;
 
 /** 出席の分母。期間内に**読めた**配信日の数
  *  （配信はあったのに取り込めていない2日は、出席にも分母にも入れていない） */
