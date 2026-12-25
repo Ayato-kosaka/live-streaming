@@ -322,13 +322,13 @@ function FusenWrite4({ dest, work, more, perk, fill, road, onPosted, onFailed }:
   };
 
   /* 断りは、押したボタンのすぐ上に出す（ボタンは足元に貼り付くので、並びの終わりに置くと画面の外になる）。ボタンが並びの中に
-     在るあいだも見えるように、出たときに見える所まで送る */
-  const wrong = useRef<HTMLParagraphElement>(null);
+     在るあいだも、断りとボタンの両方が見える所まで送る */
+  const foot = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (err) wrong.current?.scrollIntoView({ block: "nearest" });
+    if (err) foot.current?.scrollIntoView({ block: "nearest" });
   }, [err]);
   const says = err ? (
-    <p ref={wrong} className="fs4-err" role="alert">
+    <p className="fs4-err" role="alert">
       {err}
     </p>
   ) : null;
@@ -393,7 +393,7 @@ function FusenWrite4({ dest, work, more, perk, fill, road, onPosted, onFailed }:
         />
       </div>
       {begun || text ? (
-        <div className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>
+        <div ref={foot} className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>
           {says}
           <button type="submit" className="u4-btn" disabled={sending}>
             {sending ? "送っています…" : wins ? `貼って、${work}本を仕上げる` : "貼る"}

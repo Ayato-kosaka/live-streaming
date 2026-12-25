@@ -160,7 +160,7 @@ await report({
     /* 書けても、送るボタンをリンクの欄の下に置いたまま（前の作り） */
     ["under", "send", `${PLACE}/Fusen4.tsx`, 'className={ready ? "fs4-send fs4-dock" : "fs4-send"}', 'className="fs4-send"'],
     /* 断りの1行を、足元の帯の外（リンクの欄の下）に置いたまま（前の作り） */
-    ["far", "err", `${PLACE}/Fusen4.tsx`, '{begun || text ? (\n        <div className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>\n          {says}', '{says}\n      {begun || text ? (\n        <div className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>'],
+    ["far", "err", `${PLACE}/Fusen4.tsx`, '{begun || text ? (\n        <div ref={foot} className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>\n          {says}', '{says}\n      {begun || text ? (\n        <div ref={foot} className={ready ? "fs4-send fs4-dock" : "fs4-send"} data-fusen-send={ready ? "dock" : ""}>'],
     /* 帯を敷かず、ボタンだけを足元に貼り付ける（前の作り） */
     ["peek", "peek", `${PLACE}/editroom4.css`, "bottom: -20px; z-index: var(--in4-1); margin: 0 -16px -20px; padding: 18px 16px 20px;", "bottom: 0; z-index: var(--in4-1);"],
     /* 帯が板の下の余白まで届かない */
