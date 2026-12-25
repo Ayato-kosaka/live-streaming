@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
 import type { Goal4 } from "../goal4";
+import { loseLine4, losesHold4, type HoldIn4 } from "../hold4";
 import { tryLine4 } from "../name4";
 import { Help4 } from "../Help4";
 import { InnerBack4 } from "../ui/inner4";
@@ -166,6 +167,7 @@ export default function Bag4({
             ) : null}
             {/* 満タンで食べられないわけを、いつも1行出す（前は物語の「自分の分も食べる」のあいだだけで、ほかのときは押せないボタンだけが出ていた）。食べる操作は断る（V-D03-6）。島で揺する・掘ると、おなかがすいて食べられる（`now.ts` の `eatFull`） */}
             {sel.it.tab === "dish" && (st.v >= st.max || eatFull(view.story ?? null, st)) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
+            {sel.it.tab === "dish" && st.v < st.max && losesHold4(view as HoldIn4, { [sel.it.key]: 1 }) ? <p className="bg5-from">{loseLine4("食べると").join("")}</p> : null}
             {use ? <p className="bg5-from">{use.line}</p> : null}
             {use ? <GoBtn4 go={use} view={view} onRoute={onRoute} onHome={onClose} /> : null}
             {sel.it.hold && onHold ? (

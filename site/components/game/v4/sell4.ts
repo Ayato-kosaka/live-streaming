@@ -9,6 +9,8 @@
  * 画面とサーバーを知らない純粋な関数だけを置く（自己テスト `gamev4_storyasks_selftest.mjs` が tsc に通して読む）。
  */
 
+import { inBook4, loseLine4, losesHold4, type HoldIn4 } from "./hold4";
+
 /** 売店の板の1行 */
 export type SellRow4 =
   | { kind: "food"; key: string; food: string; n: number; value: number }
@@ -74,11 +76,26 @@ export const sellAll4 = (row: Pick<SellRow4, "kind">): boolean => row.kind === "
 export const askSell4 = <T extends { kind: string }>(rows: readonly T[]): T[] => rows.filter((r) => r.kind !== "rare");
 
 /**
- * めずらしい品を売る・売りに出す前の1行（V-E04-2。売店と市場で同じ）。
- * @param n 持っている数
+ * 品を売る・売りに出す前の1行（V-E04-2・V-A02-3。売店と市場で同じ）。言うことが無ければ空。
+ * - めずらしい品: 1つだけの品だと分かり、自分で見つけた品なら、図鑑と着せ替えに残ること
+ * - 買っただけの品を手に持っていて、これで手元から無くなる: 手に持っている品が外れること
+ * @param v 口の答え
+ * @param key 品の鍵
+ * @param have 持っている数
+ * @param n 手放す数
+ * @param verb 手放す操作（「売ると」「出すと」）
  * @return 句の並び（続けて1つの文。画面は句の切れ目でだけ折る）
  */
-export const rareLine4 = (n: number): string[] => [...(n === 1 ? ["1つだけの"] : []), "めずらしい品だよ。", "売っても、", "図鑑と着せ替えには", "のこるよ"];
+export function sellLine4(v: HoldIn4, key: string, have: number, n: number, verb: string): string[] {
+  const rare = key.startsWith("r:");
+  const lose = losesHold4(v, { [key]: n });
+  const stays = rare && inBook4(v, key) === true;
+  return [
+    ...(rare && have === 1 ? ["1つだけの"] : []),
+    ...(rare ? [lose || stays ? "めずらしい品だよ。" : "めずらしい品だよ"] : []),
+    ...(lose ? loseLine4(verb) : stays ? ["売っても、", "図鑑と着せ替えには", "のこるよ"] : []),
+  ];
+}
 
 /**
  * 売るときに送る中身（クッキングの板と同じ `shop.sell`）。

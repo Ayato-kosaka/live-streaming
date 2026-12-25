@@ -3,7 +3,7 @@
  *
  * | 関数 | 返すもの | 元 |
  * | --- | --- | --- |
- * | `holdsOf` | 手に持てる品（図鑑に載った料理・外食・名所の写真・珍品）。新しく載った順 | `book.parts` の `wear: true` の項目（`functions/src/game/v4/bookview.ts`） |
+ * | `holdsOf` | 手に持てる品（図鑑に載った料理・外食・名所の写真・珍品と、買って手元に在る品）。新しい順 | `book.parts` と `book.hand` の `wear: true` の項目（`functions/src/game/v4/bookview.ts`） |
  * | `kindsOf` | 品の種類（料理・外食・名所・珍品）のうち、品のあるもの。絞り込みの札 | 品の鍵の頭 |
  * | `petsOf` | 迎えた子（なかよし度・おなか） | `pet.pets`（`functions/src/game/v4/pet.ts` の `petView`） |
  * | `wearNowOf` | いま付けている品・子・位置と大きさ | `book.wear` |
@@ -32,6 +32,8 @@ export type HoldOne = {
   hold: Hold;
   /** 写真（白い縁の1枚にして持つ） */
   photo: boolean;
+  /** 買っただけの品（図鑑に載っていない。手元から無くなると外れる。V-A02-3） */
+  bought: boolean;
 };
 
 /** 迎えた子の1匹 */
@@ -49,7 +51,8 @@ export type WearNow = { item: string | null; pet: string | null; x: number; y: n
 /** 口の答えのうち、ここが読む欄（`View4` に型の無い欄） */
 type BookItem = { key: string | null; at: number | null; name?: string; art?: { photo?: unknown }; wear?: true; items?: BookItem[] };
 type Shape = View4 & {
-  book?: { parts?: { items?: BookItem[] }[]; wear?: Partial<WearNow> | null };
+  /** `hand` は、図鑑に載っていないが手元に在って手に持てる品（前の口は返さない） */
+  book?: { parts?: { items?: BookItem[] }[]; hand?: Omit<BookItem, "items">[]; wear?: Partial<WearNow> | null };
   pet?: { pets?: { id: string; name?: string; bond?: number; full?: { v?: number; max?: number; low?: boolean } }[] };
 };
 
@@ -79,14 +82,14 @@ function nameOf(it: BookItem & { key: string }): string {
 }
 
 /**
- * 手に持てる品（図鑑に自分で載せて、手に持つ絵を持つもの）。新しく載った順。
+ * 手に持てる品（図鑑に自分で載せたか、買って手元に在って、手に持つ絵を持つもの。V-A02-2）。新しく載った・手に入れた順。
  * @param view 口の答え
  */
 export function holdsOf(view: View4 | null): HoldOne[] {
-  const parts = (view as Shape | null)?.book?.parts ?? [];
+  const book = (view as Shape | null)?.book;
   const got: (HoldOne & { at: number })[] = [];
   const seen = new Set<string>();
-  const walk = (xs: BookItem[] | undefined) => {
+  const walk = (xs: BookItem[] | undefined, bought = false) => {
     for (const it of xs ?? []) {
       if (it.key && it.wear && !seen.has(it.key)) {
         const one = it as BookItem & { key: string };
@@ -94,13 +97,14 @@ export function holdsOf(view: View4 | null): HoldOne[] {
         const pic = hold ? picOf(hold) : null;
         if (hold && pic) {
           seen.add(it.key);
-          got.push({ key: it.key, name: nameOf(one), pic, hold, photo: hold.kind === "media", at: it.at ?? 0 });
+          got.push({ key: it.key, name: nameOf(one), pic, hold, photo: hold.kind === "media", bought, at: it.at ?? 0 });
         }
       }
       walk(it.items);
     }
   };
-  for (const p of parts) walk(p.items);
+  for (const p of book?.parts ?? []) walk(p.items);
+  walk(book?.hand, true);
   return got.sort((a, b) => b.at - a.at).map(({ at: _at, ...rest }) => rest);
 }
 

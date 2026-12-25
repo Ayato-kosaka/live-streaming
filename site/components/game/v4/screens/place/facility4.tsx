@@ -459,6 +459,18 @@ export function PickBar4({
 }
 
 /**
+ * 決める帯の、品の説明の1行（自分の段に置く。「持っている 1」に続けて並べると「1 1つだけの」と読めた）。
+ * @param parts 句の並び
+ */
+export function PickLine4({ parts }: { parts: readonly string[] }) {
+  return (
+    <span className="pl4-line">
+      <Phrases4 parts={parts} />
+    </span>
+  );
+}
+
+/**
  * 材料の並び（絵と「持っている数/要る数」。そろったものは印）と、足りないものの手に入れ方。
  * @param rows 並び（`story/hint.ts` の `needRows`）
  */

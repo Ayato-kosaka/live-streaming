@@ -22,13 +22,14 @@ import { appBySlug } from "@/content/apps";
 import { nameOfKey4, tryLine4 } from "../../name4";
 import type { Body4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
-import { SELL_MAX4, rareLine4, sellAll4, sellBody4, sellCount4, sellRows4, type SellIn4, type SellRow4 } from "../../sell4";
+import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellLine4, sellRows4, type SellIn4, type SellRow4 } from "../../sell4";
+import type { HoldIn4 } from "../../hold4";
 import { storeStart } from "../../story/now";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
-import { CellName4, Count4x, Lock4, Phrases4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
+import { CellName4, Count4x, Lock4, PickLine4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
 import { GuideTo4 } from "../../ui/guide4";
 import { lockLine4 } from "../../Menu4";
@@ -186,6 +187,7 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
     const x = rows.find((y) => y.r.key === pick);
     if (x) {
       const n = sellCount4(count, x.r.n);
+      const line = sellLine4(view as HoldIn4, x.r.key, x.r.n, n, "売ると");
       const sell = async () => {
         const r = await act(sellBody4(x.r, n));
         if (r.ok) setCount(1);
@@ -197,8 +199,8 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
           star={starOf(x.r)}
           have={x.r.n}
           price={x.r.value}
-          below={x.r.kind === "rare"}
-          sub={x.r.kind === "rare" ? <Phrases4 parts={rareLine4(x.r.n)} /> : null}
+          below={line.length > 0}
+          sub={line.length ? <PickLine4 parts={line} /> : null}
           count={x.r.n > 1 ? <Count4x n={n} max={Math.min(x.r.n, SELL_MAX4)} all={sellAll4(x.r)} onChange={setCount} /> : null}
           action={
             <button type="button" className="u4-btn" data-spend4="" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>

@@ -61,7 +61,7 @@ export const HOW_LINE4 = {
   eat: "料理通りで食べる",
   shot: "展望の塔で撮る",
   trip: "旅で見つける",
-  rare: "旅か市場で見つかる",
+  rare: "旅でまれに見つかる",
   adopt: "ペットの家で迎える",
   goal: "行き先をレシピ屋で買う",
   far: "レベルが上がると行ける",
@@ -317,7 +317,7 @@ function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyV
       </div>
       <h3 className="bg5-name">{nameOf(it)}</h3>
       {recipe?.local ? <p className="hb5-local">{recipe.local}</p> : null}
-      {group?.key ? <p className="bg5-from">{key.startsWith("r:") ? `${group.name}のめずらしい品` : `${group.name}で見つけたもの`}</p> : null}
+      {group?.key ? <p className="bg5-from">{group.name}で見つけたもの</p> : null}
       {pet?.from ? <p className="bg5-from">{pet.from}で出会った子</p> : null}
       {it.best || count ? (
         <p className="bg5-meta">

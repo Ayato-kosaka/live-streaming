@@ -335,14 +335,14 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     },
     {
       id: "rare-rate", title: "珍品が当たる確率（旅1回）", short: "珍品が当たる", sum: "rows",
-      note: `アプリの「${spelieve}」を使うと、確率が${num(rareMult)}倍になります。その行き先の珍品がぜんぶ手元にあるあいだは、当たりません。`,
+      note: `アプリの「${spelieve}」を使うと、確率が${num(rareMult)}倍になります。その行き先の珍品がぜんぶ図鑑に載っていて、手元にもあるあいだは、当たりません。`,
       cols: [L("乗り物"), R("当たる"), R("当たらない")],
       rows: b.rides.flatMap((r) => ([["", 1], [`＋${spelieve}`, rareMult]] as const).map(([t, x]): Cell4[] =>
         [`${r.name}${t}`, { p: Math.min(1, rare[r.id] * x) }, { p: 1 - Math.min(1, rare[r.id] * x) }])),
     },
     {
       id: "rares", title: "珍品の一覧", list: true,
-      note: `図鑑に無い品が、上から順に当たります。ぜんぶ図鑑に載ったら、売って手元に無い品がまた当たります。売店に売ると、どれも${num(rareCoin)}コインです。売っても、図鑑と着せ替えには残ります。`,
+      note: `図鑑に無い品が、上から順に当たります。ぜんぶ図鑑に載ったら、売って手元に無い品がまた当たります。売店に売ると、どれも${num(rareCoin)}コインです。旅で見つけた品は、売っても図鑑と着せ替えに残ります。`,
       cols: [L("珍品"), L("行き先"), R("当たる順")],
       rows: b.cities.flatMap((c) => c.rares.map((x, i): Cell4[] => [{ item: { t: x.name, pic: { k: "rare", id: x.id } } }, c.name, { n: i + 1, u: "番目" }])),
     },
@@ -642,7 +642,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ["1回に買える個数", { n: b.market.buyMax, u: "個まで" }],
       ["売れないとき、戻るまで", { sec: mk.expiryHours * 3600 }],
       ["受け取らずにためておける出品", { n: b.market.unclaimed, u: "口" }],
-    ], { note: "手数料は、1口で売れた合計に掛かります。市場で買った品は、趣味の経験値になりません。図鑑に載るのは珍品だけで、着せ替えでも持てます。" }),
+    ], { note: "手数料は、1口で売れた合計に掛かります。市場で買った品は、図鑑に載らず、趣味の経験値にもなりません。料理・素材・珍品は、手元にあるあいだだけ、着せ替えで手に持てます。" }),
   ];
 
   /* ---------------------------------------- 12 時間短縮 */

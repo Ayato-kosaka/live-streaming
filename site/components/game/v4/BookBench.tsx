@@ -59,7 +59,7 @@ const PART_NAME: Record<PartId, string> = { cook: "料理", dine: "外食", sigh
 
 /** 断られたときの一言（着せ替えの理由だけ） */
 const WHY: Record<string, string> = {
-  "not-dex": "図鑑に載せたものだけ、付けられます。",
+  "not-dex": "図鑑に載せたものか、いま持っているものだけ、手に持てます。",
   "no-art": "その品は、まだ手に持てません。",
   "no-pet": "いっしょに暮らしている子だけ、連れて歩けます。",
   "bad-request": "その操作は受け付けられませんでした。",
