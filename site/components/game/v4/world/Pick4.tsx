@@ -89,7 +89,7 @@ export function Pick4({
   return (
     <div className="w4-pick" data-out={out ? "" : undefined} role="dialog" aria-label={title}>
       <InnerBack4 onClose={close} />
-      <button type="button" className="w4-pick-out" aria-hidden="true" tabIndex={-1} onPointerDown={close} />
+      <button type="button" className="w4-pick-out" aria-label="とじる" aria-hidden="true" tabIndex={-1} onPointerDown={close} />
       <div className="w4-pick-box">
         {/* 閉じ方を、見える所に（外を押す・戻るでも閉じる） */}
         <button type="button" className="w4-pick-x" onClick={close}>

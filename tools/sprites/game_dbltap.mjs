@@ -233,6 +233,11 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
     }
     if (!process.env.ONLY || ONLY.includes("menu")) {
       await boot();
+      /* 来たときの1行（食べかけの席の知らせ）が消えて、物語の帯が戻るのを待つ。知らせの字は押しても何も起きないので、守りを試せない */
+      await calm();
+      if (server.last()?.gourmet?.play) await page.waitForFunction(() => !!document.querySelector(".play-band.is-go"), null, { timeout: 40000 }).catch(() => null);
+      if (!(await page.waitForFunction(() => !!document.querySelector(".play-band") && !document.querySelector(".play-band.is-say"), null, { timeout: 30000 }).then(() => true, () => false)))
+        note({ door: "暗い幕の左上", gap: "-", sent: [], why: "物語の帯が戻らない（守りを試せていない）" });
       /* 守りを通った押しだけが、ここまで届く */
       await page.evaluate(() => {
         window.__taps = [];

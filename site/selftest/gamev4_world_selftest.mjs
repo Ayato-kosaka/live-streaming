@@ -347,7 +347,7 @@ const LEGS = {
       has("street", "x.free && x.dish && x.at === undefined", "店が開けない数分を見分けない") ??
       has("meal", "届かない知らせを残さない */\n    setOops(null);", "届かない知らせが、答えが届いたあとも残る") ??
       has("meal", "const plate = usePress4(snap);", "皿を押しても撮れない") ??
-      has("meal", 'className="ge-finder" aria-hidden="true" tabIndex={-1} data-quick4="" {...plate}', "皿の枠が、押せる所になっていない") ??
+      has("meal", 'className="ge-finder" aria-label="写真を撮る" aria-hidden="true" tabIndex={-1} data-quick4="" {...plate}', "皿の枠が、押せる所になっていない") ??
       has("pickbox", 'className="w4-pick-x" onClick={close}', "選び口に、見える閉じ方が無い") ??
       has("pickcss", ".wd4 .w4-pick-x {", "選び口の「とじる」の形が無い")
     );

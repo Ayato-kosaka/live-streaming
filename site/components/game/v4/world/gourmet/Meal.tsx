@@ -426,7 +426,7 @@ export default function Meal({
       ) : null}
       {step === "shoot" ? (
         <>
-          <button ref={finder} type="button" className="ge-finder" aria-hidden="true" tabIndex={-1} data-quick4="" {...plate}>
+          <button ref={finder} type="button" className="ge-finder" aria-label="写真を撮る" aria-hidden="true" tabIndex={-1} data-quick4="" {...plate}>
             <i />
             <i />
             <i />
