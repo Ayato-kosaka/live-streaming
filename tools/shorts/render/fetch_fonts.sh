@@ -5,7 +5,8 @@ set -euo pipefail
 # 落としかけ（途中で切れたもの）を本物の名前で残さない。残すと、取り直したときに `[ -s ]` が「もう在る」と
 # 読んで飛ばし、M PLUS は sha256 を確かめないので欠けた書体のまま書き出す。書き出しの Actions は、止まった
 # この段を上限で切って取り直す（shorts_render.yml の「道具を入れる」。1本にも上限を置く）
-get() { curl -sSfL --connect-timeout 20 --max-time 120 -o "$1.part" "$2" && mv "$1.part" "$1"; }
+# 配布元がときどき 503 を返す（2026-12-25 に検査が2回これで落ちた）。間を空けて4回まで取り直す
+get() { curl -sSfL --retry 4 --retry-all-errors --connect-timeout 20 --max-time 120 -o "$1.part" "$2" && mv "$1.part" "$1"; }
 dir="$(cd "$(dirname "$0")" && pwd)/fonts"
 mkdir -p "$dir"
 base=https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c
