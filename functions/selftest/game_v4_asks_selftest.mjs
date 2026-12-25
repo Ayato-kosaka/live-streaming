@@ -1055,6 +1055,31 @@ add("QA-20 編集の候補を数える手間は、素材の数で増えない（
   return true;
 });
 
+add("QA-23 食事の通りは、入れる店が30分のうちに現れる通りがほかに在れば、待つだけの通りを名指ししない（短く遊ぶ日に終わらない。V-G02-5）", (env) => {
+  const {s, world} = rich(env, D0 + 12 * H);
+  /* スコピエの通りと、ソフィアとブカレストの通りを2品ずつで名指しできる人（やや珍しい料理だけ持つ通りは、待ちが長い日がある） */
+  const own = ["kebapi", "doner", "banitsa", "papanasi"];
+  const asks = {soon: 0, slow: 0, none: 0};
+  for (let i = 0; i < 160; i++) {
+    const now = D0 + (i % 40) * DAY + 9 * H + i * 7 * MIN;
+    const doc = clone(s);
+    doc.daily = undefined;
+    for (const id of quiz.QUIZ_DISHES4.map((d) => d.id)) delete doc.story.done[`dish:${id}`];
+    for (const id of own) doc.story.done[`dish:${id}`] = now - DAY;
+    const wait = (st) => env.gr.shopsOf4(doc, ISL, EATS, st, now, now + 30 * MIN).some((e) => own.includes(e.dish) && e.openAt < now + 30 * MIN);
+    const can = env.dl.asksOf4("dine", doc, world, now).map((a) => a.on.slice(2));
+    const near = env.streets.filter((st) => can.includes(st.id) && wait(st)).map((st) => st.id);
+    const got = env.dl.makeDaily(doc, world, `uidDINE${i}`, now).tasks.find((t) => t.type === "dine")?.street;
+    if (near.length && near.length < can.length) {
+      asks.slow += 1;
+      must(!got || near.includes(got), `${i}: 30分のうちに入れる店の来ない ${got} を名指しした（来る通りは ${near}）`);
+    }
+    asks[got ? "soon" : "none"] += 1;
+  }
+  must(env.broken || (asks.slow >= 5 && asks.soon >= 40), `端を見ていない（${JSON.stringify(asks)}）`);
+  return true;
+});
+
 /** 前の形の依頼を読む道（`daily.ts` の `hitTask4` の後ろ半分と `byKind`）を消す期限（日本時間） */
 const LEGACY_UNTIL = "2027-01-31";
 
@@ -1114,6 +1139,8 @@ const breaks = {
     patches: B("game/v4/http4", ["q.body[engine_1.NAMED_MARK4] === 1", "false"]), red: ["QA-18"]},
   "as-long": {why: "長く待つ旅を、先に出す",
     patches: B(DAILY, ["const LONG_WAIT_MS = 60 * 60000;", "const LONG_WAIT_MS = Infinity;"]), red: ["QA-19"]},
+  "as-far": {why: "入れる店が長く来ない通りも、同じ順で名指しする",
+    patches: B(DAILY, ["const DINE_WAIT_MS = 30 * 60000;", "const DINE_WAIT_MS = 24 * 60 * 60000;"]), red: ["QA-23"]},
   "as-copy": {why: "素材ごとに書類の全部を写す",
     patches: B("game/v4/studio", ["for (const key of held)", "for (const key of held.map((k) => (copy(), k)))"]), red: ["QA-20"]},
   "as-late": {why: "期限を過ぎても、前の形の依頼を読む道が残っている",

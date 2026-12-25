@@ -4,7 +4,8 @@
  * **のぞく。**（VU-103 の表13-2-1・V-C04-13。レシピを持っていない、開いている店の前）
  *
  * のぞきこむ → 湯気の一皿が窓を横切る（料理の名前と、あやとが食べた日）→ はじめてなら看板の白い板が影絵に裏返り、影が図鑑へ
- * 飛ぶ → 店の人のひとこと。2度目からは、はじめの2つだけ。スタミナは使わず、どこを押しても次へ飛ばせる。
+ * 飛ぶ → 店の人のひとこと。2度目からは、看板のところだけを飛ばす（ひとことを飛ばすと、日をまたいで戻った人に、入るには何が要るかが
+ * どこにも出なかった）。スタミナは使わず、どこを押しても次へ飛ばせる。
  * 「入れない」とは言わない（錠・ばつ・押せないボタンも置かない）。次に来る理由だけを渡す
  */
 
@@ -27,9 +28,15 @@ import { look4 } from "./table";
 type Step = "lean" | "pass" | "learn" | "word";
 /** 段の長さ（ミリ秒） */
 const MS = { lean: 600, pass: 2000, learn: 1650, word: 2800 } as const;
+/** 2度目からの、押すもののないひとこと（ミリ秒） */
+const AGAIN = 1800;
 
 /** `2026-09-03` → 2026年9月3日 */
 export const dayOf4 = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
+
+/** その料理のレシピが、いまどこに在るか: レシピ屋の棚・買って物語の途中・まだ並ばない */
+export const recipeAt4 = (v: View4, dish: string): "shelf" | "bought" | "later" =>
+  v.shelf?.gourmet?.some((x) => x.id === dish) ? "shelf" : v.shelf?.gourmetBought?.some((x) => x.id === dish) ? "bought" : "later";
 
 export default function Peek({
   stage,
@@ -119,12 +126,13 @@ export default function Peek({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 1回に1度だけ
   }, []);
 
+  const at = dish && recipeAt4(view, dish.id);
+  const sold = at === "shelf";
   /* 段ごとの動きと、次の段まで */
   useEffect(() => {
     if (step === "lean" || away) return;
     const next = () => {
-      const first = !!got.current?.first;
-      if (step === "pass" && first) return setStep("learn");
+      if (step === "pass") return setStep(got.current?.first ? "learn" : "word");
       if (step === "learn") return setStep("word");
       end();
     };
@@ -146,7 +154,7 @@ export default function Peek({
       body.current = stage.body("notice", { to: win });
       stall?.greet(true);
     }
-    const id = window.setTimeout(next, MS[step]);
+    const id = window.setTimeout(next, step === "word" && !sold && !got.current?.first ? AGAIN : MS[step]);
     const up = step === "learn" ? window.setTimeout(() => setFly(true), 560) : 0;
     return () => {
       window.clearTimeout(id);
@@ -161,7 +169,6 @@ export default function Peek({
     onRecipe();
     end();
   });
-  const sold = !!dish && (view.shelf?.gourmet ?? []).some((x) => x.id === dish.id);
   const back = (): void | false => (step === "lean" ? false : end());
 
   return (
@@ -182,7 +189,7 @@ export default function Peek({
       {step === "word" ? (
         <div className="ge-invite" role="status">
           <p>
-            <Ph4 t="レシピを手に入れたら、ぜひ寄ってね" />
+            <Ph4 t={at === "later" ? "レシピ屋にレシピが並んだら、また寄ってね" : "レシピを手に入れたら、ぜひ寄ってね"} />
           </p>
           {sold ? (
             <button type="button" className="ge-recipe" {...recipe}>

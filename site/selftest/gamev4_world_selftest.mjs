@@ -87,7 +87,7 @@ const BREAKS = [
   /* 材料選びで、手前の主の顔に材料の札が重なる */
   ["crowded", "calm", "scene", "f.box.alpha += ((thin ? 0.22 : 1) - f.box.alpha)", "f.box.alpha += (1 - f.box.alpha)"],
   ["gadget", "calm", "cook", 'pick !== null ? "pick" : burnt ? "down" : pot ? "tend" : null', 'pick !== null ? null : burnt ? "down" : null'],
-  ["silent", "calm", "street", "const line = gossip4({ me, id, seen: shops, next, first });", "const line = null;"],
+  ["silent", "calm", "street", "const line = gossip4({ me, id, seen: shops, next, first, last: heard });", "const line = null;"],
   ["stale", "calm", "meal", "届かない知らせを残さない */\n    setOops(null);", "届かない知らせを残さない */"],
   ["dead", "calm", "meal", "const plate = usePress4(snap);", "const plate = {};"],
   ["shutin", "calm", "pickbox", 'className="w4-pick-x" onClick={close}', 'className="w4-pick-x" onClick={() => {}}'],
@@ -343,7 +343,7 @@ const LEGS = {
       has("scene", "const thin = !f.talk && !!core?.shooting() && f.y > me.y - 6", "材料選びで寄ったとき、手前に立つ主が透けない") ??
       has("scene", "f.box.alpha += ((thin ? 0.22 : 1) - f.box.alpha)", "材料選びで寄ったとき、手前に立つ主が透けない") ??
       has("cook", 'pick !== null ? "pick" : burnt ? "down" : pot ? "tend" : null', "火の番・材料選びで、スマホとパソコンを持ったまま立つ") ??
-      has("street", "const line = gossip4({ me, id, seen: shops, next, first });", "店が開いていない数分に、島の人が何も言わない") ??
+      has("street", "const line = gossip4({ me, id, seen: shops, next, first, last: heard });", "店が開いていない数分に、島の人が何も言わない") ??
       has("street", "!x.ate && !x.first && now4() < x.openAt", "これから開く店を見分けない") ??
       has("meal", "届かない知らせを残さない */\n    setOops(null);", "届かない知らせが、答えが届いたあとも残る") ??
       has("meal", "const plate = usePress4(snap);", "皿を押しても撮れない") ??

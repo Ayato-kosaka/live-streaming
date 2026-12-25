@@ -1616,6 +1616,16 @@ export async function makeServer(G, state) {
     },
     /** 置き場の書類と時刻の控え（`SAVE_FROM` で、ここからの続きを始められる） */
     save: () => ({ now: clock(), docs: Object.fromEntries([...docs].map(([path, d]) => [path, d.v])) }),
+    /** いまの置き場（書類と時計）を控える。返す関数で、そこへ戻す（場面の撮り直しが、1回めの途中から始まらないように） */
+    mark() {
+      const kept = [...docs].map(([path, d]) => [path, structuredClone(d)]);
+      const at = skew;
+      return () => {
+        docs.clear();
+        for (const [path, d] of kept) docs.set(path, structuredClone(d));
+        skew = at;
+      };
+    },
     async attach(ctx) {
       /* ほかの口（住人の数え・島の開き・見た印など）は 404。数えて表に出す */
       await ctx.route(/\/island-api\//, async (r) => {
@@ -2112,11 +2122,11 @@ async function op(t, [name0, ...args]) {
         if (!r) throw new Missing("はじめの1軒が、時刻表に無い");
         await boot(t, { cover: false });
         await page.evaluate(([H, x]) => window[H].near(x), [HOOK, r.spot]);
-        await page.waitForFunction(([q, w]) => (document.querySelector(q)?.textContent ?? "").trim().startsWith(w), [SEL.act, "入る"], { timeout: 25_000 }).catch(() => {
-          throw new Error("はじめの1軒が、前に立っても開かない");
+        await page.waitForFunction(([q, w]) => (document.querySelector(q)?.textContent ?? "").trim().startsWith(w), [SEL.act, "入る"], { timeout: EAT_WAIT }).catch(async () => {
+          throw new Error(`はじめの1軒の前に立っても「入る」が出ない（${(await look(page)).act ?? "ボタン無し"}）`);
         });
-        await page.click(SEL.act, { timeout: 5000 });
-        await page.waitForSelector(".ge-meal", { timeout: 20_000 });
+        await page.click(SEL.act, { timeout: EAT_WAIT });
+        await page.waitForSelector(".ge-meal", { timeout: EAT_WAIT });
         return;
       }
       case "pressPeek":
@@ -3258,6 +3268,9 @@ async function touchReal(t, what = "play") {
   return said;
 }
 
+/** 店の前の1手を待つ上限（ミリ秒）。いつもは1〜3秒で起きる。箱が混むと、1コマに1秒かかって押す所が落ち着かず、5秒では、起きる前に落ちていた */
+const EAT_WAIT = 45_000;
+
 /**
  * **野鳥観察の1周**（決定の記録 0140 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
  * 開く → 看板に色が付く → 次に会ったら「入る」が出て、席に着く。店の前の手は画面で押し、口は本物。レシピを買って物語を読む所だけは、
@@ -3276,7 +3289,7 @@ async function eatRound(t) {
   const stand = async (spot, want) => {
     await boot(t, { cover: false });
     await page.evaluate(([H, x]) => window[H].near(x), [HOOK, spot]);
-    await page.waitForFunction(([q, w]) => (document.querySelector(q)?.textContent ?? "").trim().startsWith(w), [SEL.act, want], { timeout: 15_000 }).catch(async () => {
+    await page.waitForFunction(([q, w]) => (document.querySelector(q)?.textContent ?? "").trim().startsWith(w), [SEL.act, want], { timeout: EAT_WAIT }).catch(async () => {
       throw new Error(`${spot} の前で「${want}」が出ない（${(await look(page)).act ?? "ボタン無し"}）`);
     });
   };
@@ -3288,10 +3301,10 @@ async function eatRound(t) {
     /* 屋台には看板が無い。レシピ屋の棚に出ている料理は、のぞいてみないと分からない */
     if (r.x.at.startsWith("cart:")) continue;
     await stand(r.spot, "のぞく");
-    await page.click(SEL.act, { timeout: 5000 });
-    const name = await page.waitForSelector(".ge-seen", { timeout: 15_000 }).then(async (e) => (await e.innerText()).split("\n")[0].trim(), () => null);
+    await page.click(SEL.act, { timeout: EAT_WAIT });
+    const name = await page.waitForSelector(".ge-seen", { timeout: EAT_WAIT }).then(async (e) => (await e.innerText()).split("\n")[0].trim(), () => null);
     if (!name) throw new Error(`${r.x.at} をのぞいても、料理の名前が出ない`);
-    await page.waitForFunction(() => !document.querySelector(".ge-peek"), null, { timeout: 15_000 });
+    await page.waitForFunction(() => !document.querySelector(".ge-peek"), null, { timeout: EAT_WAIT });
     const row = server.last().shelf.gourmet.find((x) => x.met && x.name === name);
     if (row) met = { at: r.x.at, spot: r.spot, id: row.id, name };
   }
@@ -3311,8 +3324,8 @@ async function eatRound(t) {
     const me1 = (await server.answer("GET", "/game/v4/me", null))[1].me;
     if (me1.gourmet.shops.find((x) => x.id === r.x.id)?.dish?.id !== met.id) continue;
     await stand(r.spot, "入る");
-    await page.click(SEL.act, { timeout: 5000 });
-    await page.waitForSelector(".ge-meal", { timeout: 20_000 });
+    await page.click(SEL.act, { timeout: EAT_WAIT });
+    await page.waitForSelector(".ge-meal", { timeout: EAT_WAIT });
     return `${met.at}「${met.name}」`;
   }
   throw new Error(`${met.id} の店に、もう一度会えない`);
@@ -4831,10 +4844,17 @@ async function runScenes(browser, pw, G, dev, state, rows) {
     const e0 = { page: errs.page.length, console: errs.console.length };
     const ms0 = Date.now();
     laps.clear();
-    /* 撮れなかった場面は、島を開き直して1回だけ撮り直す（混んだ箱の取りこぼし。通っても、前の理由を表に残す）。
+    const rewind = server.mark();
+    /* 撮れなかった場面は、口の置き場をその場面の頭に戻し、島を開き直して1回だけ撮り直す（混んだ箱の取りこぼし。通っても、前の理由を
+       表に残す）。置き場を戻さないと、1回めで席に着いた人が「店が開かない」と、起きていない理由で落ちた（2026-12-25 の審査）。
        最初から自分で開く場面（表紙）は撮り直さない: ときどきしか出ない入れ替わりを、撮り直しで消さない */
     for (let take = 0; take < (sc.own ? 1 : 2); take++) {
-      if (take) row.retried = row.reason;
+      if (take) {
+        row.retried = row.reason;
+        /* 1回めの画面を先に閉じる（送りかけの操作が、戻したあとの置き場に届かないように） */
+        await page.goto("about:blank").catch(() => {});
+        rewind();
+      }
       Object.assign(row, { missing: false, reason: null });
       Object.assign(t, { files: [], notes: {}, name, skip: false, reason: null });
       try {

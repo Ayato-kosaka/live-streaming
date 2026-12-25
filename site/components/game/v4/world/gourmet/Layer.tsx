@@ -12,7 +12,7 @@ import { emit } from "../../act/bus";
 import { now4 } from "../../clock4";
 import { CARTS4, DECK4, EATS4, SHOPS4, STOVES4 } from "../../district";
 import { Buffs4, type Buff4 } from "../../screens/place/buffs4";
-import { Cost4 } from "../../screens/place/facility4";
+import { Cost4, whyPlace4 } from "../../screens/place/facility4";
 import { eateryOf } from "../../screens/place/fields4";
 import { pickOf4 } from "../../quest4";
 import { Ph4 } from "../../ui/phrase4";
@@ -26,6 +26,7 @@ import type { P4 } from "../stage";
 import { mayScent4, setAir4, setScene4 } from "../tier4";
 import { Weary4 } from "../Weary4";
 import { Floor4, useTick4 } from "../World4";
+import { boardFit4 } from "./fit";
 import { gossip4, streetAt4 } from "./hear";
 import Meal from "./Meal";
 import Peek from "./Peek";
@@ -33,7 +34,7 @@ import { post4 } from "./post";
 import { roadTo4, warmRoad4 } from "./road";
 import { mark4, stall4, type Sign4, type Stall4 } from "./shop";
 import { doing4, held4, openOf4, rise4, settle4, shopsOf4, waiting4, type Open4 } from "./store";
-import { AIR4, callOf4, DISH4, look4, SMELL4 } from "./table";
+import { AIR4, callOf4, DISH4, look4, signAt4, SMELL4 } from "./table";
 import "./gourmet.css";
 
 const RANK = { common: 0, uncommon: 1, rare: 2 } as const;
@@ -46,6 +47,8 @@ const known = (o: Open4) => !o.own && peeked.has(o.key);
 /** 住人がひとこと言った通りと、その時刻（ms。同じ通りで続けて言わない） */
 const spoke = new Map<string, number>();
 const SPOKE_GAP = 150_000;
+/** さっき聞いたひとこと（同じ字を、続けて聞かせない） */
+let heard = "";
 /** 店と屋台の置き場 */
 const SITES = [...SHOPS4, ...CARTS4];
 /** 持っている料理（新しく増えた分の看板に、色がつく場面を出す。はじめて読んだときは控えるだけ） */
@@ -139,9 +142,8 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
   live.current = { view, away, meal, peek };
   const sayEl = useRef<HTMLDivElement>(null);
   const smellEl = useRef<HTMLButtonElement>(null);
-  /** 帯の途中の点（押す所を置く）と、帯の来る店の扉の前 */
+  /** 帯の途中の点（押す所を置く） */
   const ahead = useRef<P4 | null>(null);
-  const door = useRef<P4 | null>(null);
 
   /** 建てた店（置き場の字 → いまの見え方） */
   const built = useRef(new Map<string, { stall: Stall4; look: string; lamps: number; key: string }>());
@@ -216,7 +218,6 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
       }
       const go = tail(road.pts, (stage.size().w * 0.8) / stage.scale(), 40);
       ahead.current = go.length ? go[go.length - 1] : { x: o.stand[0], y: o.stand[1] };
-      door.current = { x: o.stand[0], y: o.stand[1] };
       setSmell(true);
     }
     band.current?.fx.strength(power);
@@ -228,12 +229,16 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
     for (const s of SITES) {
       const b = map.get(s.at);
       const d = dist(me, s.foot);
-      if (d > (b ? AIR4.drop : AIR4.build) && reveal.current !== s.at) {
+      const gone = d > (b ? AIR4.drop : AIR4.build) && reveal.current !== s.at;
+      /* もとからある建物の1階の店は、もとの絵が営業中の姿。「見わたす」で遠くを見たとき、閉まった姿を重ねる（扉も窓も灯って見え、
+         行ってみると閉まっていた）。遠くからは、開いているかどうかは分からないまま */
+      const cover = gone && !!look4(s.at, false).shut && stage.inView({ x: s.foot[0], y: s.foot[1] - 40 }, 160);
+      if (gone && !cover) {
         b?.stall.off();
         map.delete(s.at);
         continue;
       }
-      const o = shops.find((x) => x.at === s.at);
+      const o = cover ? undefined : shops.find((x) => x.at === s.at);
       const cart = s.at.startsWith("cart:");
       const signs: Sign4[] = cart
         ? o && o.phase !== "ember" && !o.resume
@@ -409,12 +414,13 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
         if (app?.active && app.active.left > 0 && !mine.length) void call({ type: "gourmet.call", street: id });
       }
       if (!st.said && st.t > 1.4 && !say && performance.now() - (spoke.get(id) ?? -SPOKE_GAP) > SPOKE_GAP) {
-        const next = g.shops.filter((x) => !x.ate && !x.first && now4() < x.openAt).flatMap((x) => SITES.filter((s) => s.at === x.at).map((s) => ({ ...x, stand: s.stand })));
-        const line = gossip4({ me, id, seen: shops, next, first });
+        const next = g.shops.filter((x) => !x.ate && !x.first && now4() < x.openAt).flatMap((x) => SITES.filter((s) => s.at === x.at).map((s) => ({ ...x, lit: now4() >= x.litAt, stand: s.stand })));
+        const line = gossip4({ me, id, seen: shops, next, first, last: heard });
         const who = line && stage.folk().filter((f) => stage.inView({ x: f.x, y: f.y - 50 }, -34)).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
         if (who) {
           st.said = true;
           spoke.set(id, performance.now());
+          heard = line.text;
           setWord({ who: who.id, text: line.text });
           /* 遠い店のことなら、そのほうを見る（どちらへ歩けばよいかが、字だけに頼らない） */
           if (line.to && !me.walking) stage.body("look", { to: { x: line.to[0], y: line.to[1] } });
@@ -568,10 +574,27 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
       b.style.transform = `translate(${Math.max(s.x0 + 34, Math.min(s.x1 - 34, p.x)).toFixed(1)}px, ${Math.max(s.y0 + 34, Math.min(s.y1 - 34, p.y)).toFixed(1)}px) translate(-50%, -50%)`;
     }
   });
-  /** 店の絵を押して、向かっている店 */
+  /** 店の絵か匂いを押して、向かっている店と、何回めの歩きか（同じ店を押し直したとき、前の歩きの終わりで外さない） */
   const going = useRef<string | null>(null);
-  /** 入れなかったときなど、押したあとのひとこと（店の前を離れるまで、店のひとことと入れ替えて出す） */
-  const tired = useRef<{ key: string } | null>(null);
+  const trip = useRef(0);
+  /** 入れなかったときなど、押したあとのひとこと（店の前を離れるまで、店のひとことと入れ替えて出す。`net` は、つながれば消えるもの） */
+  const tired = useRef<{ key: string; net: boolean } | null>(null);
+  /** 断りのひとことを、その店の軒先に出す */
+  const refuse = (o: Open4, why: string) => {
+    tired.current = { key: o.key, net: why === whyPlace4("down", "gourmet.enter") };
+    setSay({ at: topOf(o), key: o.key, text: why });
+  };
+  /* つながったら（電波の合図か、次のくらしが届いたら）、電波の話をやめて、店のひとことに戻す */
+  useEffect(() => {
+    const back = () => {
+      if (!tired.current?.net) return;
+      tired.current = null;
+      setSay(null);
+    };
+    back();
+    window.addEventListener("online", back);
+    return () => window.removeEventListener("online", back);
+  }, [view]);
   const wordOff = useRef(0);
   useEffect(() => () => window.clearTimeout(wordOff.current), []);
 
@@ -631,7 +654,9 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
       stall.signs(s.dishes.map((d) => ({ dish: d, face: was.has(d) ? "own" : d === fresh ? "met" : "new" })));
       built.current.set(s.at, { stall, look: "", lamps: 0, key: "" });
     }
-    const far = stage.shot({ at: { x: s.foot[0] + (l.door.x < 0 ? -20 : 20), y: s.foot[1] - 36 }, zoom: 1.5, ms: 620 });
+    const b = signAt4(s.at, l, s.dishes.indexOf(fresh));
+    const f = boardFit4({ ...stage.size(), s: stage.scale() }, { x: b.x, y: b.y, door: l.door.x });
+    const far = stage.shot({ at: { x: s.foot[0] + f.x, y: s.foot[1] + f.y }, zoom: f.zoom, ms: 620 });
     let over = false;
     const ts: number[] = [];
     const turn = () => {
@@ -660,20 +685,31 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 料理が増えて、島に戻ったときだけ
   }, [ids, away, meal, peek]);
 
-  /* 匂いを押したら、店の正面まで歩き切る（途中で止まると、裏や横に着いて、どこから入るのか分からなかった） */
-  const follow = usePress4(() => door.current && void stage.goTo(door.current));
   const [shopsUp, setShopsUp] = useState("");
   const shopsRef = useRef("");
+  /** その店の正面まで歩き切る。歩いているあいだは、店の人が戸を押さえて待つ（`going`。別の所を押したら、待つのをやめる） */
+  const walkTo = async (o: Open4): Promise<boolean> => {
+    const mine = (trip.current += 1);
+    going.current = o.key;
+    const ok = await stage.goTo({ x: o.stand[0], y: o.stand[1] });
+    if (trip.current === mine) going.current = null;
+    return ok;
+  };
   const visit = async (key: string) => {
     const o = openOf4(live.current.view).find((x) => x.key === key);
     if (!o || live.current.meal || live.current.peek || live.current.away || busy.current) return;
     emit({ id: "press" });
-    going.current = o.key;
     setSay(sayOf(o, eateryOf(live.current.view)?.cost));
-    const ok = await stage.goTo({ x: o.stand[0], y: o.stand[1] });
-    if (going.current === o.key) going.current = null;
-    if (ok) start(o.spot);
+    if (await walkTo(o)) start(o.spot);
   };
+  /* 匂いを押したら、店の絵を押したときと同じ道で、正面まで歩く（途中で止まると、裏や横に着いて、どこから入るのか分からなかった。
+     戸を押さえずに歩かせると、着いた目の前で閉まった）。何の店かは着いて分かるので、入るのは本人が決める */
+  const follow = usePress4(() => {
+    const o = openOf4(live.current.view).find((x) => x.key === band.current?.key);
+    if (!o) return;
+    setSay(null);
+    void walkTo(o);
+  });
 
   return (
     <>
@@ -721,12 +757,11 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
           onRecipe={() => route("recipe")}
           onEnd={(why, gone) => {
             const at = peek;
-            if (why) tired.current = { key: at.key };
-            else if (!gone) peeked.add(at.key);
+            if (!why && !gone) peeked.add(at.key);
             setPeek(null);
             setScene4("gourmet", false);
             if (gone) stage.body("look", { to: { x: at.foot[0], y: at.foot[1] - 60 } });
-            if (why) setSay({ at: topOf(at), key: at.key, text: why });
+            if (why) refuse(at, why);
           }}
         />
       ) : null}
@@ -739,11 +774,10 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
           shop={meal}
           away={away}
           onRefuse={(why) => {
-            tired.current = { key: meal.key };
             setMeal(null);
             setScene4("gourmet", false);
             stage.body("down");
-            setSay({ at: topOf(meal), key: meal.key, text: why });
+            refuse(meal, why);
           }}
           onEnd={(ate) => {
             if (ate) {

@@ -84,6 +84,8 @@ const RECENT_MAX = 40;
 
 /** 出すときに、待つだけの時間がこれより長い対象は後ろに回す（受け取るまで何もできない依頼を先に出さない） */
 const LONG_WAIT_MS = 60 * 60_000;
+/** 食事の通りは、入れる店がこの間に1軒も現れないなら後ろに回す（短く遊ぶ日に、待つだけで終わらない） */
+const DINE_WAIT_MS = 30 * 60_000;
 /**
  * 作って（替えて）から、この間は替えない。島の様子は口ごとに `ROLL_MS4` まで古いので、別の口で読むと、建った
  * ばかりの名所や開いたばかりの旅枠が「まだ無い」に見える。その食い違いが必ず消える長さ
@@ -266,6 +268,27 @@ function dineReady(
     n += meets4(s, world.island, world.eats, st, now, end, most);
   }
   return n >= most;
+}
+
+/**
+ * その通り（`any` はどれか）に、入れる店が `DINE_WAIT_MS` のうちに現れるか。いま開いている店と、はじめの1軒も数える。
+ * @param {Life4} s 書類
+ * @param {World4} world 島の様子
+ * @param {string} street 飲食店街か `any`
+ * @param {number} now いま
+ * @return {boolean} 現れれば true
+ */
+function dineSoon(
+  s: Life4,
+  world: World4,
+  street: string,
+  now: number,
+): boolean {
+  const till = now + DINE_WAIT_MS;
+  return streetsOf4(world.island).some((st) =>
+    (street === "any" || st.id === street) &&
+    (firstEat4(s, world.island)?.street === st.id ||
+      meets4(s, world.island, world.eats, st, now, till, 1) > 0));
 }
 
 /**
@@ -464,7 +487,8 @@ function lineUp(o: {
   const ago = (a: Ask4) => seen.get(targetOf4(a)) ?? Infinity;
   /* 待つだけの時間が長い対象（帰りの遠い旅・列の長い編集）は、ほかに無いときだけ出す */
   const ready = editReady4(s, world, now, dayEnd4(now));
-  const long = (a: Ask4) => LONG_WAIT_MS < (a.type === "trip" ?
+  const long = (a: Ask4) => a.type === "dine" ?
+    !dineSoon(s, world, a.on.slice(2), now) : LONG_WAIT_MS < (a.type === "trip" ?
     tripReady4(s, a.on.slice(2), world.tripSlots ?? 1, now) :
     a.type === "edit" ? ready.get(a.on) ?? now : now) - now;
   const rows = o.kinds.map((kind) => asksOf4(kind, s, world, now))

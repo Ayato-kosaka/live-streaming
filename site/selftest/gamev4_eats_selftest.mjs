@@ -19,6 +19,11 @@
  * | first | はじめの1軒は、近づくまで火を入れず、開いたら食べ終えるまで閉まらない |
  * | quiet | 開いている店の並びを、歩いて見つける前に画面へ出さない（決めるボタンの的は開いた店だけ・行き先の点は12軒とも同じ形）。レシピのある店は「入る」、無い店は「のぞく」 |
  * | near | 住人のひとことが、いま居る所で本当のこと: 別の通りの店の匂いが届く所で「しずかだね」と言わない・画面の外の遠い店は方角で言い、その場で待たせない・見えない店の灯りの話をしない。通りの境目では、店のすぐ前まで来るまで通りに入ったことにしない |
+ * | later | 「もうすぐ」と音の話は、火を入れた店だけ。まだの店は「あとで」と言う。さっきと同じ字を、続けて言わない |
+ * | folk | どの通りにも、店の前を行き来する住人が1人居て（人数を5人に減らす端末でも）、2軒以上の店の扉の前から、縦に持ったスマホの画に入る |
+ * | sign | レシピを開いたとき、13品のどれでも、色のつく看板と扉が画の中に在る（390×664・390×844・844×390） |
+ * | again | のぞくのは2度目でも、最後に店の人が「レシピ」の話をする。棚に在れば「レシピ屋へ」、買って物語の途中なら、並ぶのを待たせない |
+ * | walk | 匂いを押しても、店の絵を押しても、歩いているあいだは戸を押さえる。匂いでは、着いても勝手に入らない。電波の話は、つながったら消える。「見わたす」の遠い店は、閉まった姿を重ねる |
  * | hint | 匂わせの字（扉の前の匂い・住人のひとこと）が、料理の名前も、時間の数も言わない。住人のひとことは28字まで |
  * | reach | 開いた店と屋台は、裏・左右・正面のどこから着いても「入る」が出る。それより先に、住人やほかの点を選ばない |
  * | row | 小さな店は、通りごとに軒を寄せて並ぶ（1軒だけ離れない）。公園の通りは、小道の両わきに2軒ずつ |
@@ -290,7 +295,7 @@ const LEGS = {
     need(say({}) === HUSH4, "静かな通りで、何も言わない");
     for (const phase of ["open", "lit"]) need(say({ seen: [shop({ street: "s3", phase })] }) === null, "隣の通りの店の匂いが届く所で、しずかと言う");
     need(say({ seen: [shop({ street: "s3", stand: [me.x + 1500, me.y] })] }) === HUSH4, "遠い通りの店のせいで、黙る");
-    const next = (x, y) => [{ street: "s1", openAt: 1, scent: "meat", stand: [me.x + x, me.y + y] }];
+    const next = (x, y, lit = true) => [{ street: "s1", openAt: 1, lit, scent: "meat", stand: [me.x + x, me.y + y] }];
     need(say({ next: next(200, 0) }) === SMELL4.meat.soon, "近くで開く店のことを言わない");
     for (const [x, y, w] of [[-1300, 80, "西"], [1300, 80, "東"], [40, -1300, "北"], [40, 1300, "南"]]) {
       const t = say({ next: next(x, y) });
@@ -312,10 +317,88 @@ const LEGS = {
       }
     need(edge > 0, "通りの境目が1か所も無い（見ていない）");
   },
+  later(L) {
+    const { gossip4 } = L(join(V4, "world/gourmet/hear.ts"));
+    const { SMELL4 } = L(join(V4, "world/gourmet/table.ts"));
+    const me = { x: 1000, y: 1000 };
+    const say = (lit, x, scent, last) => gossip4({ me, id: "s1", seen: [], next: [{ street: "s1", openAt: 1, lit, scent, stand: [me.x + x, me.y] }], first: false, last })?.text ?? null;
+    for (const scent of Object.keys(SMELL4))
+      for (const x of [120, 1300]) {
+        const [yet, lit] = [say(false, x, scent), say(true, x, scent)];
+        need(yet?.startsWith("あとで") && !/もうすぐ|音|鳴/.test(yet), `火を入れる前の店を「${yet}」と言う`);
+        need(lit && !lit.includes("あとで"), `火を入れた店を「${lit}」と言う`);
+        need(x < 200 ? lit.includes("もうすぐ") : !lit.includes("もうすぐ"), `火を入れた店（${x} 先）を「${lit}」と言う`);
+        need(say(false, x, scent, yet) !== yet && say(true, x, scent, lit) !== lit, "さっきと同じ字を、続けて言う");
+      }
+    const quiet = (last) => gossip4({ me, id: "s1", seen: [], next: [], first: false, last })?.text;
+    need(quiet() && quiet(quiet()) && quiet(quiet()) !== quiet(), "静かな通りで、続けて同じ字を言うか、黙る");
+  },
+  folk(L) {
+    const { ISLAND4, SHOPS4 } = L(join(V4, "district.ts"));
+    const { onCarriage, makeGeo } = L(join(SITE, "components/game/layout.ts"));
+    const geo = makeGeo(ISLAND4);
+    const at = ISLAND4.residentsWander.findIndex((w) => w.area.startsWith("eats-"));
+    const mine = ISLAND4.residentsWander.filter((w) => w.area.startsWith("eats-"));
+    need(at === 1 && mine.length === 3 && ISLAND4.residentsWander[0].max === 2, "人数を5人に減らす端末で、料理通りに住人が居ない");
+    const seen = new Set();
+    for (const w of mine) {
+      const pts = [];
+      for (let x = -1; x <= 1; x += 0.125) for (let y = -1; y <= 1; y += 0.125) if (x * x + y * y <= 1) pts.push([w.x + x * w.rx, w.y + y * w.ry]);
+      const ok = pts.filter(([x, y]) => geo.walkable(x, y) && !onCarriage(ISLAND4, x, y));
+      need(ok.length > pts.length * 0.8, `${w.area} の住人の歩く所が、車道か建物に掛かる（歩ける ${ok.length}/${pts.length}）`);
+      /* 扉の前に立つ主人公から、縦に持ったスマホ（390×844。横 166・縦 359 単位）の、ひとことを言える所（横 49・縦 145）に、歩く所の3割より多くが入る */
+      const shops = SHOPS4.filter((s) => ok.filter(([x, y]) => Math.abs(x - s.stand[0]) < 49 && Math.abs(y - s.stand[1]) < 145).length > ok.length * 0.3);
+      need(shops.length >= 2, `${w.area} の住人が、${shops.length}軒の店の前からしか見えない`);
+      for (const s of shops) seen.add(s.street);
+    }
+    need(seen.size === 3, "住人の見えない通りが在る");
+  },
+  sign(L) {
+    const { SHOPS4 } = L(join(V4, "district.ts"));
+    const { look4, signAt4 } = L(join(V4, "world/gourmet/table.ts"));
+    const { boardFit4 } = L(join(V4, "world/gourmet/fit.ts"));
+    const { sNear } = L(join(SITE, "components/game/layout.ts"));
+    let n = 0;
+    for (const [w, h] of [[390, 664], [390, 844], [844, 390]])
+      for (const s of SHOPS4)
+        s.dishes.forEach((d, i) => {
+          const l = look4(s.at, false);
+          const p = signAt4(s.at, l, i);
+          const f = boardFit4({ w, h, s: sNear(w, h) }, { x: p.x, y: p.y, door: l.door.x });
+          const k = f.zoom * sNear(w, h);
+          const out = [[p.x, p.y, 15], [l.door.x, -20, 12]].some(([x, y, r]) => Math.abs(x - f.x) + r > w / 2 / k || Math.abs(y - f.y) + r > h / 2 / k);
+          need(!out && f.zoom > 0.6, `${w}×${h} の ${d}: 看板か扉が画の外（倍率 ${f.zoom.toFixed(2)}）`);
+          n += 1;
+        });
+    need(n === 39, `見た料理が ${n / 3} 品`);
+  },
+  again(L) {
+    const src = L0["Peek.tsx"] ?? readFileSync(T("world/gourmet/Peek.tsx"), "utf8");
+    need(src.includes('if (step === "pass") return setStep(got.current?.first ? "learn" : "word");'), "2度目からは、入るのに何が要るかを言わずに終わる");
+    const at = { shelf: "shelf", mid: "bought", none: "later" };
+    const m = src.match(/export const recipeAt4 = [\s\S]*?;\n/)?.[0];
+    need(m, "レシピの在りかを決める式が読めない");
+    const f = new Function(`${ts.transpileModule(m.replace("export ", ""), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText}; return recipeAt4;`)();
+    const v = { shelf: { gourmet: [{ id: "shelf" }], gourmetBought: [{ id: "mid" }] } };
+    for (const [id, want] of Object.entries(at)) need(f(v, id) === want, `${id} の在りかが ${f(v, id)}`);
+    need(f({}, "none") === "later" && /at === "later" \? "レシピ屋にレシピが並んだら/.test(src) && /\{sold \? \(/.test(src), "棚に在る料理・まだの料理の、言い分けが無い");
+  },
+  walk() {
+    const src = L0["Layer.tsx"] ?? readFileSync(T("world/gourmet/Layer.tsx"), "utf8");
+    const cut = (from, to) => src.slice(src.indexOf(from), src.indexOf(to, src.indexOf(from)));
+    const go = cut("const walkTo = async", "\n  };");
+    need(go.includes("going.current = o.key;") && go.includes("stage.goTo("), "歩いているあいだ、戸を押さえる印が立たない");
+    const follow = cut("const follow = usePress4", "\n  });");
+    need(follow.includes("walkTo(o)") && !follow.includes("start("), "匂いを押したとき、戸を押さえずに歩くか、着いて勝手に入る");
+    need(cut("const visit = async", "\n  };").includes("if (await walkTo(o)) start(o.spot);"), "店の絵を押しても、着いて席に着かない");
+    need(src.split("stage.goTo(").length === 2, "戸を押さえずに店へ歩く道が、ほかに在る");
+    need(/window\.addEventListener\("online", back\);[\s\S]{0,120}\}, \[view\]\);/.test(src), "つながっても、電波の話が店の前に残る");
+    need(src.includes("const cover = gone && !!look4(s.at, false).shut && stage.inView(") && src.includes("const o = cover ? undefined :"), "「見わたす」の遠い店が、営業中の姿のまま見える");
+  },
   hint(L) {
-    const { SMELL4, HUSH4, LATE4 } = L(join(V4, "world/gourmet/table.ts"));
+    const { SMELL4, HUSH4, HUSH4B, LATE4 } = L(join(V4, "world/gourmet/table.ts"));
     const names = Object.values(stock).flatMap((d) => [d.name, d.id]);
-    const all = [...Object.values(SMELL4).flatMap((x) => [x.door, x.soon, `西のほうから、${x.far}`]), HUSH4, LATE4];
+    const all = [...Object.values(SMELL4).flatMap((x) => [x.door, x.soon, `西のほうから、${x.far}`, `あとで、${x.later}がしてきそう`, `このあたり、あとで${x.later}がしそうだね`, `あとで、西のほうから${x.later}がしてきそう`]), HUSH4, HUSH4B, LATE4];
     const bad = all.filter((w) => names.some((n) => w.includes(n)) || /[0-9０-９]|分|秒/.test(w) || w.length > 28);
     need(!bad.length, `言いすぎの匂わせ: ${bad.join("・")}`);
   },
@@ -366,7 +449,15 @@ const BREAKS = {
   swirl: ["arts", T("dishArt4.ts"), "    { d: oval(-2.6, 0.6, 9.2, 8.6), f: \"#e39a4a\", o: 1 },", "    { d: oval(0, 2.4, 11, 7.8), f: \"#e39a4a\", o: 1 }, { d: oval(0, -4.6, 4), f: \"#efae5f\", o: 1 }, { d: \"M-3.2 -6Q0 -9.6 3.2 -6Z\", f: \"#fffdf6\" },"],
   blot: ["arts", T("dishArt4.ts"), "slit: x.c ?? 0", "slit: 0"],
   hush: ["near", T("world/gourmet/hear.ts"), "o.first || live.some((x) => far(me, x.stand) < AIR4.sound)", "o.first"],
-  await: ["near", T("world/gourmet/hear.ts"), "far(me, soon.stand) < AIR4.sound", "true"],
+  await: ["near", T("world/gourmet/hear.ts"), 'text: `${way}のほうから、${s.far}`', "text: s.far"],
+  hasty: ["later", T("world/gourmet/hear.ts"), "if (soon.lit) return", "if (true) return"],
+  twice: ["later", T("world/gourmet/hear.ts"), "linesOf(o).find((x) => x.text !== o.last)", "linesOf(o)[0]"],
+  alone: ["folk", T("island4.ts"), '{ area: "eats-old", x: 2050, y: 1585,', '{ area: "eats-old", x: 2450, y: 1585,'],
+  crop: ["sign", T("world/gourmet/fit.ts"), "x: (x0 + x1) / 2, y: top / 2, zoom: Math.min(1.5, (o.w * 0.9) / (x1 - x0) / o.s,", "x: b.door < 0 ? -20 : 20, y: -36, zoom: Math.min(1.5,"],
+  mute: ["again", null, "Peek.tsx", 'return setStep(got.current?.first ? "learn" : "word");', 'return got.current?.first ? setStep("learn") : end();'],
+  slip: ["walk", null, "Layer.tsx", "void walkTo(o);", "void stage.goTo({ x: o.stand[0], y: o.stand[1] });"],
+  linger: ["walk", null, "Layer.tsx", 'window.addEventListener("online", back);', ""],
+  lure: ["walk", null, "Layer.tsx", "const o = cover ? undefined :", "const o ="],
   border: ["near", T("world/gourmet/hear.ts"), "(b?.[1] ?? Infinity) - a[1] > AIR4.edge", "true"],
   short: ["time", T("world/gourmet/table.ts"), "scent: 45", "scent: 20"],
   dark: ["phase", T("world/gourmet/store.ts"), "Math.ceil((3 *", "Math.ceil((2 *"],
@@ -382,7 +473,13 @@ const BREAKS = {
 const run = (tag) => {
   const b = BREAKS[tag];
   const red = [];
-  L0["Isle4.tsx"] = tag === "board" ? 'import Eatery4 from "./screens/place/Eatery4";' : undefined;
+  for (const k of Object.keys(L0)) delete L0[k];
+  if (tag === "board") L0["Isle4.tsx"] = 'import Eatery4 from "./screens/place/Eatery4";';
+  else if (b && !b[1]) {
+    const src = readFileSync(T(`world/gourmet/${b[2]}`), "utf8");
+    if (!src.includes(b[3])) stop(`対照 ${tag} が外す字が ${b[2]} に無い`);
+    L0[b[2]] = src.replace(b[3], b[4]);
+  }
   for (const [leg, f] of Object.entries(LEGS)) {
     try {
       f(loader(b?.[1] ? b.slice(1) : null));
