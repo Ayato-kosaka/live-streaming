@@ -1,0 +1,50 @@
+name: オーナーへのお知らせを1日1通にまとめる
+
+# 札 `待ち-あやと` の付いたチケットを引いて、日本時間の朝に1通だけ鳴らす。
+# 出すか・何を載せるかは `python/owner_notice.py`（決定の記録 0138）。ここは起こすだけ。
+#
+# - cron は何時間も遅れるので、朝に終わる実績のある2本の完了に繋ぐ（`conclusion` は見ない）。
+#   cron 3本は保険。何回起きても、出るのは1日1通（前の1通の印を見て止まる）
+# - 早い時刻に起きた回は「まだ出しません」で終わり、次の回が出す
+# - 本文も題もログに出さない。出すのは件数だけ
+on:
+  workflow_run:
+    workflows: ["Fetch YouTube Chat Data", "Fetch Doneru Donations"]
+    types: [completed]
+  schedule:
+    - cron: "47 18 * * *"
+    - cron: "47 20 * * *"
+    - cron: "47 22 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "本当に出す（外すと件数を数えるだけ）"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: owner-digest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      # 本番のチケットに書く前に、関所が生きているかを見る
+      - run: python3 python/owner_notice_selftest.py
+      - name: 今日の1通
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLY: ${{ (github.event_name == 'workflow_dispatch' && !inputs.apply) && '0' || '1' }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$APPLY" = "1" ]; then args+=(--apply); fi
+          python3 python/owner_notice.py digest "${args[@]}"

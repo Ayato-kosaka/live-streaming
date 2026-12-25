@@ -24,19 +24,18 @@
 
 ## 何を見て開くか
 
-| 札 | issue | あやとを呼ぶか |
-| --- | --- | --- |
-| 書けなかったもの（`unfixable`）が1件以上 | 開く | **呼ぶ**（払われたお金が記録に無い） |
-| 額・本番かどうか・返金の状態の食い違い（`mismatched`）が1件以上 | 開く | **呼ぶ**（記録の額が Stripe と違う） |
-| 照合が書いたもの（`recovered`）が窓の中に1件以上 | 開く | 呼ばない（記録は入った。知らせが届いていない＝アラートとチャットが鳴っていない） |
-| 窓の中を見られなかった（`ok` が偽） | 開く | 呼ばない |
-| 札が無い・`STALE_HOURS` より古い | 開く（照合が止まっている） | 呼ばない |
-| どれも無い | 閉じる | — |
-| 札を読めなかった | **開きも閉じもしない** | — |
+| 札 | issue |
+| --- | --- |
+| 書けなかったもの（`unfixable`）が1件以上（払われたお金が記録に無い） | 開く |
+| 額・本番かどうか・返金の状態の食い違い（`mismatched`）が1件以上 | 開く |
+| 照合が書いたもの（`recovered`）が窓の中に1件以上（アラートとチャットが鳴っていない） | 開く |
+| 窓の中を見られなかった（`ok` が偽） | 開く |
+| 札が無い・`STALE_HOURS` より古い（照合が止まっている） | 開く |
+| どれも無い | 閉じる |
+| 札を読めなかった | **開きも閉じもしない** |
 
-あやとを呼ぶのは「お金の記録が Stripe と合っていない」ときだけ
-（`docs/island-tickets.md`「全部には入れない」）。直すのはシステム側なので、
-待ちの札は `待ち-システム`。
+**どれもあやとは呼ばない。** 直すのは運営なので、待ちの札は `待ち-システム`
+（決定の記録 0138）。
 
 ## 本文に書くもの / 書かないもの
 
@@ -71,7 +70,7 @@ PROJECT = os.environ.get("BQ_PROJECT_ID", "")
 
 import run_watch  # noqa: E402
 from run_watch import PLAN, decide, find_issue  # noqa: E402,F401
-from ticket_labels import HANDLE, WAIT_STYLE, WAIT_US, should_ping  # noqa: E402
+from ticket_labels import WAIT_STYLE, WAIT_US  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -239,8 +238,7 @@ def body(a: dict) -> str:
     if a["ayato"]:
         lines += ["**島の投げ銭で、Stripe の支払いと記録（`islandSiteTips`）が"
                   "合っていないものがあります。払われたお金の記録に関わります。**", "",
-                  f"{HANDLE} お知らせです。直すのはシステム側です"
-                  "（この issue は直ればひとりでに閉じます）。", ""]
+                  "直すのは運営です（この issue は直ればひとりでに閉じます）。", ""]
     elif a["n"]["recovered"]:
         lines += ["**Stripe の知らせ（Webhook）が届かず、1時間ごとの照合が記録に書いた"
                   "投げ銭があります。** 記録と貯金箱には入っていますが、"
@@ -318,17 +316,10 @@ def run(gh, a: dict, apply: bool = False) -> dict:
         logger.info("--apply を付けていないので GitHub には書きません")
         logger.info("付けると: %s", PLAN[what])
         return {"action": "dry", "planned": what,
-                "number": issue["number"] if issue else None, "pinged": False}
-    prev = (issue or {}).get("body") or ""
-    out = run_watch.apply_plan(gh, what, issue, TITLE, want, LABEL, log=logger)
-    # **本文を書き換えても通知は飛ばない。** あやとの番になった変わり目でだけ、
-    # コメントを1本足して鳴らす（`ticket_labels.should_ping`）
-    pinged = False
-    if out.get("number") and should_ping(what, prev, a["ayato"]):
-        gh.comment(out["number"], f"{HANDLE} 島の投げ銭で、Stripe と記録が合っていない"
-                                  "ものが見つかりました（本文の表）。直すのはシステム側です。")
-        pinged = True
-    return {**out, "pinged": pinged}
+                "number": issue["number"] if issue else None}
+    # **オーナーは呼ばない。** 直すのは運営で、札 `待ち-システム` がセッションの頭に出る
+    # （決定の記録 0138）
+    return run_watch.apply_plan(gh, what, issue, TITLE, want, LABEL, log=logger)
 
 
 def say(a: dict) -> None:

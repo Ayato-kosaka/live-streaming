@@ -1,6 +1,8 @@
 name: あやとを呼ぶ
 
-# **こちらからあやとに相談を届ける、唯一の口。**
+# **こちらからあやとに用件を届ける、唯一の口。** 押すと、種類・期限・いまの影響から
+# `python/owner_notice.py` が「すぐ鳴らす・1日1通にまとめる・鳴らさない」を決める
+# （決定の記録 0138。判定はこの yaml に書かない）。
 #
 # あやと（2026-10-08）:
 #
@@ -21,7 +23,12 @@ name: あやとを呼ぶ
 # ## 使いかた
 #
 #   gh api -X POST repos/:owner/:repo/actions/workflows/call_ayato.yml/dispatches \
-#     -f ref=master -f inputs[issue]=701 -f inputs[text]='画像をどこに置くか決めてください'
+#     -f ref=master -f inputs[issue]=701 -f inputs[kind]=判断 -f inputs[due]=2026-12-28 \
+#     -f inputs[text]='画像をどこに置くか決めてください'
+#
+# `kind` を書かない古い押しかたは「判断・期限なし」と読み、1日1通に載る。
+
+run-name: ${{ format('#{0} {1}', inputs.issue, inputs.kind) }}
 
 on:
   workflow_dispatch:
@@ -31,12 +38,30 @@ on:
         required: true
         type: string
       text:
-        description: "何を決めてほしいか（1〜2行。視聴者さんの素性を入れない）"
+        description: "何をしてほしいか（1〜2行。視聴者さんの素性を入れない）"
         required: true
         type: string
+      kind:
+        description: "判断・操作はあやとへ。報告・異常は鳴らさない"
+        required: false
+        default: 判断
+        type: choice
+        options: [判断, 操作, 報告, 異常]
+      due:
+        description: "期限（日本時間の YYYY-MM-DD。今日ならすぐ鳴る）"
+        required: false
+        default: ""
+        type: string
+      now:
+        description: "いま影響が出ている先（操作のときだけ。在ればすぐ鳴る）"
+        required: false
+        default: なし
+        type: choice
+        options: [なし, 配信, 支払い]
 
 permissions:
   contents: read
+  # コメントを1本書き、待ちの札を付けるぶん
   issues: write
 
 jobs:
@@ -44,32 +69,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: 番号が番号か
-        env:
-          ISSUE: ${{ inputs.issue }}
-        run: |
-          set -euo pipefail
-          # **数字だけ通す。** `701 && curl …` のようなものを後ろの step へ渡さない
-          case "$ISSUE" in
-            ''|*[!0-9]*) echo "::error::issue は番号だけ: $ISSUE"; exit 1 ;;
-          esac
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            python/owner_notice.py
+            python/ticket_labels.py
+            python/ticket_stock.py
+          sparse-checkout-cone-mode: false
 
-      - name: 呼ぶ
+      # 入れた字は環境変数で渡す（シェルの字にしない）。番号かどうかも道具が見る
+      - name: 関所を通して書く
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ inputs.issue }}
           TEXT: ${{ inputs.text }}
-        run: |
-          set -euo pipefail
-          # **`@Ayato-kosaka` を囲いにも引用にも入れない。**
-          # コードブロック・行頭の `>`・バッククォートの中は、字として在っても飛ばない
-          # （python/ticket_labels.py の mention_live にその判定が書いてある）。
-          # だから本文は「素の行」で始める。$TEXT は jq に値として渡して、
-          # 中身が何であれ字として扱う（本文の形を壊させない）
-          body="$(jq -rn --arg t "$TEXT" '
-            "@Ayato-kosaka 判断をお願いします。\n\n" + $t +
-            "\n\n---\n_あやと島案内鳥が呼んでいます_"
-          ')"
-          printf '%s\n' "$body" | gh api -X POST \
-            "repos/$REPO/issues/$ISSUE/comments" -F body=@- --jq '.html_url'
+          KIND: ${{ inputs.kind }}
+          DUE: ${{ inputs.due }}
+          NOW: ${{ inputs.now }}
+        run: python3 python/owner_notice.py call

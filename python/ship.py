@@ -850,36 +850,6 @@ def comment(gh: Gh, n: int, body: str) -> None:
         print(f"::warning::#{n} に書けなかった（{st}）: {str(b)[:200]}")
 
 
-def call_ayato(gh: Gh, n: int, text: str) -> None:
-    """あやとに**通知が飛ぶ形**で知らせる（`call_ayato.yml` を押す）。
-
-    ## なぜ要るか（あやと 2026-12-21）
-
-    > あなたはシステム開発会社なのだから、リリース完了する or
-    > 課題が発生してチケットで通知がくる の二択でないのはおかしい
-
-    出せなかったとき、ここは PR にコメントを書いて札を替えるだけだった。
-    **コメントだけでは通知が飛ばない**（セッションが書くのはあやと本人の
-    トークンで、GitHub は自分で自分を呼んでも通知しない。
-    `docs/island-verify.md` 2章）。だから「札を外して待ちにしました」が
-    誰にも届かないまま残り、**出したつもりのものが何日も止まっていた**
-    （#1889・#1923 が実際にそうなった）。
-
-    `github-actions[bot]` に書かせれば通知が飛ぶ。**押すのはここ1か所**——
-    呼ぶ側それぞれに「知らせるかどうか」を決めさせると、決め忘れた道から
-    また黙って止まる。
-
-    **落ちても出すのは止めない。** 知らせは本筋の付け足しで、
-    ここで例外を上げると札の付け替えまで巻き添えになる。
-    """
-    st, b = gh.req(
-        "POST", gh.r("/actions/workflows/call_ayato.yml/dispatches"),
-        {"ref": "master", "inputs": {"issue": str(n), "text": text[:240]}},
-    )
-    if st != 204:
-        print(f"::warning::#{n} の知らせを押せなかった（{st}）: {str(b)[:200]}")
-
-
 def fail_body(n: int, lines: list[str], merged: bool, run_url: str) -> str:
     """落ちたときのコメント。**落ちた行だけ**＋札をどうしたか。"""
     head = lines[:3] + ([f"ほか {len(lines) - 3}件"] if len(lines) > 3 else [])
@@ -899,12 +869,7 @@ def report_fail(gh: Gh, d: Decision, lines: list[str], merged: bool = False,
         gh.req("DELETE", gh.r(f"/issues/{d.n}/labels/{urllib.parse.quote(LABEL)}"))
     for i in closes or []:
         comment(gh, i, f"#{d.n} はマージしました（`{sha7}`）が、{lines[0]}（[run]({run_url()})）")
-    # **二択にする。** 出しきれなかったら、必ずあやとに通知が飛ぶ（上の `call_ayato`）
-    call_ayato(
-        gh, d.n,
-        ("マージはしましたが、出しきれませんでした" if merged else "出せませんでした")
-        + f": {lines[0]}"[:180] + "。直して出し直します",
-    )
+    # **オーナーは呼ばない。** 直すのは運営で、札 `待ち-システム` で残る（決定の記録 0138）
     print(body)
     step_summary([f"- #{d.n} ✕ " + body.replace("\n", " / ")])
 

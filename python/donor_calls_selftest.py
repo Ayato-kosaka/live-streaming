@@ -818,52 +818,30 @@ def case12_unlinked():
 
 
 def case13_mention():
-    """**あやとに本当に届くか。** 題名の【】では1通も飛ばない（#478）。
-
-    見るのは2つ:
-
-    1. 本文の `@Ayato-kosaka` が、囲いにも引用にも入っていないこと
-       （字として在るのに飛ばない、がいちばん起きやすい外し方）
-    2. **毎晩は鳴らさないこと。** 書き換えのたびにコメントすると雑音になる。
-       鳴るのは「開き直した」ときと「前の本文にメンションが無かった」ときだけ
-    """
-    print("\n[13] あやとを呼ぶところ")
-
-    # (a) 本文が飛ぶ形になっているか
+    """**1日1通へ、変わり目でだけ積むか。** 本文では鳴らさない（決定の記録 0138）。"""
+    print("\n[13] お願いの積みかた")
     text = donor_calls.body(3, "2026-09-01", 0)
-    ck("本文に名乗りが在る", ticket_labels.HANDLE in text, "在る")
-    ck("囲いにも引用にも入っていない（飛ぶ形）",
-       ticket_labels.mention_live(text), "飛ぶ")
+    ck("本文は鳴らない", not ticket_labels.mention_live(text), "鳴らない")
+    ck("あやとの番だと、印で分かる", ticket_labels.asked(text), "分かる")
 
-    # (b) 開く回は鳴らさない（本文のメンションで飛ぶ）
     gh = FakeGh()
     night(gh, T1)
-    ck("開いた回はコメントを足さない", gh.commented == 0, gh.commented)
-    ck("開いた本文が飛ぶ形",
-       ticket_labels.mention_live(gh.issues[0]["body"]), "飛ぶ")
+    ck("開いた回は積まない（札だけで載る）", gh.commented == 0, gh.commented)
 
-    # (c) メンションの無い本文が載っていたら、1回だけ鳴らす
+    # 印の無い本文が載っていたら、1回だけ積む
     gh.issues[0]["body"] = donor_calls.MARK + "\n\nむかしの本文"
     night(gh, T1)
-    ck("メンションの無い本文を書き換えたときは、1回鳴らす",
-       gh.commented == 1, gh.commented)
-    ck("鳴らしたコメントも飛ぶ形",
-       ticket_labels.mention_live(gh.pings[0]), "飛ぶ")
-
-    # (d) もう入っている本文の書き換えでは鳴らさない
+    ck("印の無い本文を書き換えたときは、1回積む", gh.commented == 1, gh.commented)
+    ck("積んだ字は、まとめが読む形で、鳴らない",
+       gh.pings[0].startswith("<!-- owner-notice queue 操作")
+       and not ticket_labels.mention_live(gh.pings[0]), "読める")
     night(gh, T1_U6)
-    ck("2回目は鳴らさない（毎晩の雑音にしない）", gh.commented == 1, gh.commented)
+    ck("2回目は積まない（毎日「新しいお願い」にしない）", gh.commented == 1, gh.commented)
 
-    # (e) **対照。** 鳴らす分岐を外したら、(c) が落ちる
-    blind = lambda *a, **k: False  # noqa: E731
-    ck("鳴らす分岐を外すと、メンションの無い本文でも鳴らなくなる",
-       not blind("update", "むかしの本文", True)
-       and ticket_labels.should_ping("update", "むかしの本文", True),
-       "対照が効いている")
-    # **対照その2。** 飛ばない形にしたら、(a) が落ちる
-    ck("囲いに入れたら「飛ぶ」と言わない",
-       not ticket_labels.mention_live(f"`{ticket_labels.HANDLE}`"),
-       "落ちる")
+    # `@` で呼んでいた頃の本文は、もう知らせてあるものとして読む
+    gh.issues[0]["body"] = f"{donor_calls.MARK}\n\n{ticket_labels.HANDLE} お願いします。"
+    night(gh, T1)
+    ck("前の形の本文からの書き換えでは積まない", gh.commented == 1, gh.commented)
 
 
 # 札の決まり（2026-09-19）より前に立った本文。**メンションが無い**
