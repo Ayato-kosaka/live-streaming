@@ -56,7 +56,7 @@
  * ## 着せ替えの札（#1469 の受け入れの3・#1564。下の `wear`。`ONLY=wear` で絞れる）
  *
  * 「◯◯として届ける」の行の右端の札（`site/components/tip/TipWear.tsx`）は、**キャラクターの棚に絵が1枚でもある人に出る**。
- * 押すと、島のくらし・`/me` と同じ着せ替えの板（`components/wardrobe/WearPanel.tsx`。世界を残す板。VU-34。2026-12-14 に
+ * 押すと、島のくらし・`/me` と同じ着せ替えの板（`components/wardrobe/WearPanel.tsx`。全画面。VU-34。2026-12-14 に
  * 着せ替えを1つの部品にした。前は行の下に棚を広げ、棚が2枚以上の人にだけ札を出していた）が開く。
  * 口の差し替えの棚（`GET /me/wardrobe`）は、既定では「選ぶものが無い」（`{ character: null }`。札は出ず、ほかの段は前と同じ絵）。
  * `wear` だけ、棚が `WEAR_SHELF` 枚（既定 3）の人として、金額の段（`form` と同じ画面）を ①札が閉じている（`wear-closed`）

@@ -64,7 +64,7 @@ export default function SignInHow({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0);
   const last = i === STEPS.length - 1;
   return (
-    <GotCard4 label="ログインのしかた" onClose={onClose} got="signin-how">
+    <GotCard4 label="ログインのしかた" onClose={onClose} className="is-how" got="signin-how">
       <div className="sh">
         <h3 className="sh-h">ログインのしかた</h3>
         <figure className="sh-fig" data-step={i + 1}>

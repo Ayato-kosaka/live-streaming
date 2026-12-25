@@ -11,9 +11,9 @@
  * | --- | --- |
  * | full | 全画面（`data-screen="wear"`）で、画面の背と幅を全部使う |
  * | list | 「手に持つもの」を開いた直後に、マスが2段のうち1段は丸ごと・2段目は絵が見え、マスは 76px 以上。横にはみ出さない |
- * | see | 選ぶ欄をいちばん下まで送っても、見本が全部見えている。いちばん下の品まで送れる |
+ * | see | 選ぶ欄をいちばん下まで送っても、見本が全部見えている。いちばん下の品の絵が見え、その下は 48px より空かない |
  * | kinds | 絞り込みは品のある種類だけで、押すとその種類だけになる（「なし」は残る）。1種類だけの人には出さない |
- * | fix | 「直す」で大きさ・傾き・左右が 48px 以上の背で画面の中に全部出て、「できた」と戻るで選ぶ欄に戻る（着せ替えは閉じない） |
+ * | fix | 「直す」で大きさ・傾き・左右が 48px 以上の背で画面の中に全部出て、「できた」・左上の戻る・端末の戻る・Esc で選ぶ欄に戻る（着せ替えは閉じない）。もう一度の戻る・Esc で着せ替えが1回だけ閉じる |
  *
  * 終了コード: 0 = 通った／1 = 落ちた／2 = 見張れない。
  */
@@ -22,6 +22,16 @@ import { report } from "./parts4.mjs";
 import { views4 } from "./views4.mjs";
 
 const VIEWS = [[390, 844], [390, 664], [360, 640], [844, 390], [1280, 800]];
+/* 島と `/me`・`/tip` の開いた側（`holdBack` と窓の Esc）の代わり。着せ替えの段を1つ持つ */
+const HOST = `${SCREENS}
+import { holdBack } from "@/components/game/backStack";
+w.hold = (close: () => void) => {
+  const free = holdBack(close);
+  const key = (e: KeyboardEvent) => void (e.key === "Escape" && !e.defaultPrevented && close());
+  window.addEventListener("keydown", key);
+  return () => { free(); window.removeEventListener("keydown", key); };
+};
+`;
 const PANEL = "components/wardrobe/WearPanel.tsx";
 const CSS = "components/wardrobe/wardrobe.css";
 const { views } = await views4(["max"]);
@@ -68,9 +78,12 @@ async function drive() {
   await tap("すべて");
   const body = $(".u4-body");
   if (body) body.scrollTop = body.scrollHeight;
+  out.scrolls = body.scrollTop > 4;
   await wait(60);
   out.stage1 = box($(".wd-stage"));
   out.last = box(all(".wd-grid .u4-cell").at(-1));
+  out.lastName = box(all(".wd-grid > li").at(-1));
+  out.top = box($(".wd-top > .u4-tabs"))?.b;
   out.fixgo = await tap(".wd-fixgo");
   out.fix = all('.wd-fix input, .wd-fix button').map((e) => ({ ...box(e), name: e.textContent.trim() || e.closest("label")?.textContent.trim() }));
   out.stage2 = box($(".wd-stage"));
@@ -79,6 +92,26 @@ async function drive() {
   await tap(".wd-fixgo");
   await tap("できた");
   out.ok = { closed: out.closed, list: all(".wd-grid .u4-cell").length };
+  /* 端末の戻る・Esc。1回目は選ぶ欄へ、2回目で着せ替えが閉じる */
+  const esc = () => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  out.keys = {};
+  for (const [name, press] of [["端末の戻る", () => history.back()], ["Esc", esc]]) {
+    const from = out.closed;
+    const free = window.hold(wear.onClose);
+    await wait(120);
+    await tap(".wd-fixgo");
+    await wait(120);
+    const fixing = !!$(".wd-fix");
+    press();
+    await wait(200);
+    const one = { closed: out.closed - from, list: all(".wd-grid .u4-cell").length, fix: !!$(".wd-fix") };
+    /* もう閉じていたら押さない（戻る段が無く、舞台ごと前のページへ出る） */
+    if (!one.closed) press();
+    await wait(200);
+    out.keys[name] = { fixing, one, two: out.closed - from };
+    free();
+    await wait(200);
+  }
   window.put("WearPanel", "dish", wear);
   await wait(120);
   await tap("手に持つもの");
@@ -95,7 +128,7 @@ await report({
   legs: ["full", "list", "see", "kinds", "fix"],
   run: async (swap) => {
     const bad = { full: [], list: [], see: [], kinds: [], fix: [] };
-    const rows = await chrome4(bundle4(SCREENS, { swap }), VIEWS, drive, { data: { max, dish } });
+    const rows = await chrome4(bundle4(HOST, { swap }), VIEWS, drive, { data: { max, dish } });
     rows.forEach((g, i) => {
       const at = VIEWS[i].join("×");
       const { W, H } = g;
@@ -110,14 +143,21 @@ await report({
       if (g.wide) bad.list.push(`${at}: 横にはみ出す`);
       if (!g.stage1 || g.stage1.t < 0 || g.stage1.b > H + 1 || Math.abs(g.stage1.t - g.stage0.t) > 8) bad.see.push(`${at}: 送ると見本が見えなくなる（${JSON.stringify(g.stage1)}）`);
       if (!g.last || g.last.b > H + 1) bad.see.push(`${at}: いちばん下の品まで送れない`);
+      /* 縦のスマホは札と絞り込みが上に留まるので、横に広い画面だけ絵の高さを見る（縦は list の足が見る） */
+      else if (W > H && g.last.t < g.top - 1) bad.see.push(`${at}: 送りきると、いちばん下の品の絵が札に隠れる（絵 ${Math.round(g.last.t)}・札の下 ${Math.round(g.top)}）`);
+      if (g.lastName && H - g.lastName.b > 48 && g.scrolls) bad.see.push(`${at}: 送りきった下が ${Math.round(H - g.lastName.b)}px 空く`);
       if (g.kinds.join() !== WANT.join()) bad.kinds.push(`${at}: 札が ${g.kinds.join("・")}（持っている種類は ${WANT.join("・")}）`);
       else if (WANT.slice(1).reduce((a, k) => a + g.names[k] - 1, 0) !== g.names["すべて"] - 1) bad.kinds.push(`${at}: 種類ごとの数の合計が「すべて」と合わない（${JSON.stringify(g.names)}）`);
       if (!g.one.list || g.one.kinds) bad.kinds.push(`${at}: 1種類だけの人に札が ${g.one.kinds}（品 ${g.one.list}）`);
       if (!g.fixgo || g.fix.length < 5) bad.fix.push(`${at}: 直す段に ${g.fix.length} つだけ`);
       for (const x of g.fix) if (x.h < 44 || x.t < 0 || x.b > H + 1 || (H > W && x.t < g.stage2.b - 1)) bad.fix.push(`${at}: 「${x.name}」が小さいか画面の外か見本の下（${Math.round(x.t)}〜${Math.round(x.b)}）`);
       if (g.back.closed || !g.back.list || g.ok.closed || !g.ok.list) bad.fix.push(`${at}: 直す段から選ぶ欄に戻れない（${JSON.stringify([g.back, g.ok])}）`);
+      for (const [k, x] of Object.entries(g.keys)) {
+        if (!x.fixing || x.one.closed || x.one.fix || !x.one.list) bad.fix.push(`${at}: 直す段の${k}で、選ぶ欄に戻らない（${JSON.stringify(x)}）`);
+        if (x.two !== 1) bad.fix.push(`${at}: 選ぶ欄の${k}で、着せ替えが ${x.two} 回閉じる`);
+      }
     });
-    return { ...bad, n: rows.length * 10 };
+    return { ...bad, n: rows.length * 14 };
   },
   least: 50,
   controls: [
@@ -125,6 +165,8 @@ await report({
     ["small", "list", CSS, ".wd .u4-grid { grid-template-columns: repeat(3, minmax(0, 1fr));", ".wd .u4-grid { grid-template-columns: repeat(5, minmax(0, 1fr));"],
     ["loose", "see", CSS, "  position: sticky;\n  top: -4px;\n  z-index: var(--in4-1);\n  display: grid;", "  position: relative;\n  z-index: var(--in4-1);\n  display: grid;"],
     ["empty", "kinds", "components/wardrobe/model.ts", ".filter((k) => has.has(k))", ".filter((k) => k || has.has(k))"],
+    ["void", "see", CSS, "gap: 0 24px; align-items: start; }", "gap: 12px 24px; align-items: start; }"],
+    ["noback", "fix", PANEL, "{fixing ? <InnerBack4 onClose={() => setFix(false)} /> : null}", "{null}"],
     ["nofix", "fix", PANEL, "onBack={fix ? () => setFix(false) : onClose}", "onBack={onClose}"],
   ],
 });

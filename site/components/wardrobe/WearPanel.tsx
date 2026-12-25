@@ -26,6 +26,7 @@ import { AYATO_SRC } from "@/lib/ayatoArt";
 import { SignInGo4 } from "@/components/game/v4/ui/SignInGo4";
 import { WEAR_RANGE, WEAR_TILT } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
+import { InnerBack4 } from "@/components/game/v4/ui/inner4";
 import { FullScreen4, Tabs4 } from "@/components/game/v4/ui/panel";
 import { ItemCell4, brName4 } from "@/components/game/v4/ui/ItemCell4";
 import { Help4 } from "@/components/game/v4/Help4";
@@ -116,7 +117,7 @@ const KEY_STEP = 0.03;
 
 export default function WearPanel(props: WearPanelProps) {
   const { who, onClose, backLabel } = props;
-  /** 品の大きさ・傾き・左右を直しているか。直しているあいだの「戻る」は、選ぶ欄へ */
+  /** 品の大きさ・傾き・左右を直しているか。直しているあいだの「戻る」は、左上のボタンも、端末の戻る・Esc も、選ぶ欄へ */
   const [fix, setFix] = useState(false);
   return (
     <FullScreen4 title="着せ替え" onBack={fix ? () => setFix(false) : onClose} backLabel={fix ? "選ぶ画面に戻る" : backLabel} help={<Help4 id="wear" />} id="wear" wide>
@@ -309,6 +310,7 @@ function Room({
 
   return (
     <div className="wd" ref={root}>
+      {fixing ? <InnerBack4 onClose={() => setFix(false)} /> : null}
       <div className="wd-top">
         <Stage body={body} carry={carry} pet={petSrc} mini={mini} movable={movable} onMove={onMove} onMoveEnd={onMoveEnd} onNudge={nudge} onFix={fixing ? undefined : () => setFix(true)} />
         {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}

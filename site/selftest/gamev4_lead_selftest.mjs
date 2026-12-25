@@ -284,7 +284,7 @@ function check(m, text) {
     ok("level", e.at.place === "busstop" && !/デイリー依頼/.test(e.sub ?? ""), `今日の依頼を終えた人に、待っている荷物の所を指さない（${JSON.stringify(e.at)}・「${e.sub}」）`);
     const o = L({ chapter: null, level: null, done: DONE.c8 }, trips);
     ok("level", o.title === m.OVER_BAND && o.at.place === "busstop" && !!o.sub, `読み終えた人に、今日できることを指さない（${JSON.stringify(o)}）`);
-    ok("level", m.leadOf4(null, hereAt(spots[0]), T).title === "" && m.leadOf4({ ...viewOf("c1", "k77:pick"), story: undefined }, hereAt(spots[0]), T).at.board === "daily", "くらしが読めない・物語の欄が無いとき、帯を出す・投げる");
+    ok("level", m.leadOf4(null, hereAt(spots[0]), T).title === "" && m.tileOf4(m.leadOf4(null, hereAt(spots[0]), T).at) === null && m.leadOf4({ ...viewOf("c1", "k77:pick"), story: undefined }, hereAt(spots[0]), T).at.board === "daily", "くらしが読めない人に帯か印を出す・物語の欄が無い人にデイリー依頼を指さない・投げる");
     const rows = [4, 5].map((level) => ({ level, hobbies: level === 4 ? ["gourmet", "photo"] : ["pet"] }));
     const c = m.leadOf4({ ...viewOf("c4", "choose"), levels: rows, hobbies: [{ id: "cook", open: true }] }, hereAt(spots[0]), T);
     ok("level", c.at.board === "level" && m.tileOf4(c.at) === "level" && c.at.page === 4, `趣味を選ぶ段（4）を通り過ぎた人に、選べる頁を開かない（${JSON.stringify(c.at)}）`);

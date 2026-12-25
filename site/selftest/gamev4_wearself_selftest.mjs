@@ -101,6 +101,7 @@ const panelOf = (src, self) =>
     "@/lib/ayatoArt": { AYATO_SRC: AYATO },
     "@/lib/auth": { useAuth: () => ({}), readySignIn: async () => {} },
     "@/content/game": { WEAR_RANGE: { s: [0.1, 0.5] } },
+    "@/components/game/v4/ui/inner4": { InnerBack4: nothing },
     "@/components/game/v4/ui/panel": { FullScreen4: pass, Tabs4: nothing },
     "@/components/game/v4/ui/ItemCell4": { ItemCell4: nothing },
     "@/components/game/v4/Help4": { Help4: nothing },

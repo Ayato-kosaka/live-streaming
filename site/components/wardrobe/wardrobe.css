@@ -26,11 +26,12 @@
  * 品の並びが1つも見えず選べなかった（レビュー 2026-12-23・記録 #425）。条件は `WearPanel.tsx` の LOW・WIDE と同じ
  */
 @media ((max-height: 480px) and (min-width: 560px)) or ((min-width: 960px) and (min-height: 481px)) {
-  .wd { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-auto-rows: max-content; column-gap: 24px; align-items: start; }
+  .wd { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-auto-rows: max-content; gap: 0 24px; align-items: start; }
   .wd-top { display: contents; }
   .wd-top > .wd-stage { position: sticky; top: 0; grid-column: 1; grid-row: 1 / span 20; align-self: start; }
   .wd-top > :not(.wd-stage),
-  .wd > :not(.wd-top) { grid-column: 2; min-width: 0; }
+  /* 段の間は、右の欄の側に持つ（行の間にすると、見本がまたぐ空の行の分まで足され、送りきった下が大きく空いた） */
+  .wd > :not(.wd-top) { grid-column: 2; min-width: 0; margin-bottom: 12px; }
   .wd-top > .u4-tabs { position: sticky; top: -4px; z-index: var(--in4-1); padding: 4px 0; background: var(--u4-ground); }
   .u4-full.is-wide .wd .u4-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   /* 理由の字と読み直しのボタンは、姿の札より上（下だと画面の外に隠れ、読み直せることに気づけない） */
@@ -39,7 +40,7 @@
 @media (max-height: 480px) and (min-width: 560px) {
   .u4-full[data-screen="wear"] > .u4-head,
   .u4-full[data-screen="wear"] > .u4-body { max-width: 920px; }
-  .wd { column-gap: 16px; }
+  .wd { gap: 0 16px; }
   .wd-top > .u4-tabs { gap: 4px; }
   .wd-top > .u4-tabs > .u4-tab { flex: 1 1 auto; min-width: 0; padding: 0 5px; font-size: 15px; letter-spacing: -0.02em; }
   .u4-full.is-wide .wd .u4-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
