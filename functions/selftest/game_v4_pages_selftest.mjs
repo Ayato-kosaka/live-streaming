@@ -968,7 +968,7 @@ const checks = [
       /* 付箋: ショートの宛先なら、案でなくても付く */
       if (!["shorts-idea", "shorts-improvement-idea"].every(TIP4.isShortTheme4)) return "口では、ショートの宛先の付箋に特典が付かない";
       if (!/ショートについての付箋/.test(said("note", "もらい方"))) return "付箋の特典の条件が、口より狭い";
-      /* 付箋: ひとことだけ・編集所が空のときは付かない（決定の記録 0137）。字数は口の線と同じ */
+      /* 付箋: ひとことだけ・編集所が空のときは付かない（決定の記録 0138）。字数は口の線と同じ */
       const line = said("note", "付くだけの中身");
       if (!line.startsWith(`${TIP4.TIP_LETTERS4}字以上`) || !line.includes(`${TIP4.TIP_PARTS4}つのこと`)) return `付箋の特典が付く中身が、口と違う: 「${line}」`;
       const idle = STUDIO.postEdit4(ENGINE.fresh4("u1", SEAT_AT), 2, SEAT_AT);
@@ -1665,7 +1665,7 @@ const breaks = {
   "r-jewel-more": {why: "投げ銭で付くジュエルで終えられる時間を、1個ぶん多く出した", red: [C["r-jewel"]]},
   "r-fee": {why: "市場の手数料の、切り捨てと最低額を面から落とした", red: [C["r-rule"], C["r-moves"]]},
   "r-deck": {why: "荷物の割合がそろう個数を、1つ多く写した", red: [C["r-rule"]]},
-  "r-tip-bank": {why: "編集所が空のときの1回を、取っておけると書いた（決定の記録 0137 の前の字）", red: [C["r-rule"]]},
+  "r-tip-bank": {why: "編集所が空のときの1回を、取っておけると書いた（決定の記録 0138 の前の字）", red: [C["r-rule"]]},
   "r-tip-line": {why: "付箋の特典が付く字数を、口より短く書いた", red: [C["r-rule"]]},
   "r-tip-idea": {why: "付箋の特典を、ショートの案だけと書いた", red: [C["r-rule"]]},
   "r-ride2": {why: "旅の時間を、2倍にして写した", red: [C["r-same"]]},

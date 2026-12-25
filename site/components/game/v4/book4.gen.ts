@@ -66,7 +66,7 @@ export type Book4 = {
   /** `live` は、本番の設定で動いているか */
   jewel: { yen: number; days: number; live: boolean };
   ad: { waitSec: number; live: boolean };
-  /** 付箋の特典が付く長さと、書いてあることの数（決定の記録 0137） */
+  /** 付箋の特典が付く長さと、書いてあることの数（決定の記録 0138） */
   tip: { letters: number; parts: number };
 };
 

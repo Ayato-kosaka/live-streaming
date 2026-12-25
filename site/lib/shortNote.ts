@@ -1,5 +1,5 @@
 /**
- * **ショートの付箋の、欄・見本・1つの文への整え方。**（V-A06-6・V-A06-7。決定の記録 0137）
+ * **ショートの付箋の、欄・見本・1つの文への整え方。**（V-A06-6・V-A06-7。決定の記録 0138）
  *
  * ゲームの書く板（`components/game/v4/screens/place/Fusen4.tsx`）と掲示板（`components/live/Notes.tsx`）が、
  * ショートのテーマ（id が `shorts` で始まる。サーバーの `tip4.ts` の `isShortTheme4` と同じ）にだけ使う。
