@@ -281,6 +281,13 @@ export const STATES = [
     patch: (doc, now) => sideDoc(doc, now, "c3", "k77:eat", { level: "cook", drop: /^d:/ }),
   },
   {
+    id: "first-eat",
+    label: "第5話の、はじめて店で食べる手順の人",
+    from: "existing",
+    named: true,
+    patch: (doc, now) => sideDoc(doc, now, "c5g", "k77:media1", { level: "choice", drop: /^[vf]:/ }),
+  },
+  {
     id: "side-media",
     label: "第5話の「編集所に素材を入れる」で、素材を先に売った人",
     from: "existing",
@@ -973,6 +980,7 @@ export const SCENES = [
   { id: "cover-chapter", label: "章の島の面（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover", "/island/balkans.html"]] },
   /* 店の絵を押す見えない広さが、塔の前で決めるボタンを覆い、「展望の塔にのぼる」で飲食店に入っていた（2026-12-24 の審査） */
   { id: "eat-round", label: "まだ会っていない店をのぞく → レシピを開く → 看板に色が付く → 次に会ったら入れる", named: true, states: ["gourmet"], do: [["eatRound"], ["wait", 4000], ["shot"]] },
+  { id: "eat-first", label: "第5話のはじめの1軒: 通りへ歩いていくと目の前で開き、入れる", named: true, states: ["first-eat"], do: [["eatFirst"], ["wait", 4000], ["shot"]] },
   { id: "presses", label: "見えているボタンが、店・コンロの押せる広さに覆われていないか", named: true, states: ["cook"], do: [["presses"], ["near", "tower"], ["wait", 800], ["shot"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
@@ -1425,7 +1433,7 @@ export const SIDE = [
   { id: "pc-videos", label: "PC の動画（歩く・メニュー）", env: { DEVICES: "pc", SCENES: "none", VIDEOS: "walk,menu-flow,menu-walk", FLIP: "0" } },
   /* 画面の広さを替えて何度も開き直し、店とコンロを本当に押すので、1場面で2分を超える */
   /* 店に会うたびに画面を開き直すので、1場面で30秒を超える */
-  { id: "eat-round", label: "美食家の1周（のぞく → レシピを開く → 入る）", env: { SCENES: "eat-round", STATES: "gourmet", VIDEOS: "none", FLIP: "0" } },
+  { id: "eat-round", label: "美食家の1周（のぞく → レシピを開く → 入る）と、はじめの1軒", env: { SCENES: "eat-round,eat-first", STATES: "gourmet,first-eat", VIDEOS: "none", FLIP: "0" } },
   { id: "presses", label: "ボタンが覆われていないか・店とコンロを本当に押す", env: { SCENES: "presses", STATES: "cook", VIDEOS: "none", FLIP: "0" } },
 ];
 /** 名指しの無い巡回で、通しのプレイの仕事に回した動画か */
@@ -2096,6 +2104,19 @@ async function op(t, [name0, ...args]) {
       case "eatRound":
         t.notes.eatRound = await eatRound(t);
         return;
+      case "eatFirst": {
+        /* はじめの1軒は、扉の近くへ来たときに火が入り、数秒で開く（VS-14-2）。待つだけで開き、時刻表を待たせない */
+        const r = await eatAt(t.server, t.G, { when: "first" });
+        if (!r) throw new Missing("はじめの1軒が、時刻表に無い");
+        await boot(t, { cover: false });
+        await page.evaluate(([H, x]) => window[H].near(x), [HOOK, r.spot]);
+        await page.waitForFunction(([q, w]) => (document.querySelector(q)?.textContent ?? "").trim().startsWith(w), [SEL.act, "入る"], { timeout: 25_000 }).catch(() => {
+          throw new Error("はじめの1軒が、前に立っても開かない");
+        });
+        await page.click(SEL.act, { timeout: 5000 });
+        await page.waitForSelector(".ge-meal", { timeout: 20_000 });
+        return;
+      }
       case "presses": {
         /* 立つ所 × 画面の広さ。見えているボタンが、店・匂い・コンロの見えない広さや、ほかの部品に覆われていないか */
         const size = page.viewportSize();
@@ -3633,7 +3654,7 @@ async function dailyPoint(t, at) {
  * @param {number} [rounds] まわる回数
  * @return {Promise<boolean>} 決めるボタンが「入る」になったか
  */
-async function findEatery(t, street = null, rounds = 10) {
+async function findEatery(t, street = null, rounds = street ? 30 : 10) {
   const { page, G } = t;
   const all = G.district.SHOPS4.filter((x) => !street || x.street === street);
   t.peeked ??= new Set();
@@ -3675,7 +3696,8 @@ async function findEatery(t, street = null, rounds = 10) {
       left = left.filter((x) => x !== near);
       await go([near.stand[0], near.stand[1]]);
     }
-    if (!(await advance(t, 60_000))) await sleep(20_000);
+    /* 店は3分より長く開いているので、2分ずつなら、開いたのを飛び越えない（K-15 の openMin） */
+    if (!(await advance(t, street ? 120_000 : 60_000))) await sleep(20_000);
     await sleep(600);
   }
   return false;
@@ -5820,6 +5842,15 @@ async function textPlay(t, route) {
       await advance(t, leftMs(text) || 20_000);
       did("待つあいだに拾ったので、残りの時間を待つ");
       await sleep(t.clock ? 400 : 1000);
+      continue;
+    }
+    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0136） */
+    if (/店で、1皿食べる/.test(bandText) && !dailyFits("dine", s.act) && !s.story && tryOnce(`eatery|${rk}`, 2)) {
+      const e = t.G.district.EATS4.find((x) => bandText.includes(x.name));
+      const found = await findEatery(t, e?.street ?? null);
+      if (found) await page.click(SEL.act).catch(() => {});
+      did(`${e?.name ?? "料理通り"}を歩いて、店を探す${found ? "（入る）" : "（見つからない）"}`);
+      await sleep(1500);
       continue;
     }
     /* 運転の目的（決めた品を買う・旅に出る）: 帯の外の遊び。行き方で施設へ歩く */

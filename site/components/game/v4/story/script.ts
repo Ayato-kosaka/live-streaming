@@ -1665,7 +1665,7 @@ export function chapterLabel(id: string): string {
  * 口へは送らない。料理が無い・撮る素材が無いときは、章の手順（`k77:cook`・`k77:media1`）の字をそのまま使う
  */
 export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "guide" }>>> = {
-  "k77:lack:dine": { kind: "guide", act: { at: "料理通りで、", do: "dine" } },
+  "k77:lack:dine": { kind: "guide", act: { do: "dine" } },
   "k77:lack:sell": { kind: "guide", act: { at: "売店で、", do: "sell" } },
   "k77:lack:pick": { kind: "guide", act: { at: "島で、", do: "pick" } },
   /* 出した旅がまだ帰らないあいだ（`now.ts` の `lackOf`。乗り場で待たせず、島で遊べることを1つ指す。VU-66） */

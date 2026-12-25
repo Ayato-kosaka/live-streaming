@@ -237,7 +237,7 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
           : []
         : (g?.streets.find((x) => x.id === s.street)?.signs ?? []).filter((x) => x.at === s.at).map((x) => ({ dish: x.dish?.id ?? null, face: x.face }));
       let row = b;
-      if (!row) map.set(s.at, (row = { stall: stall4(stage, { at: s.at, foot: s.foot, stand: s.stand, signs: cart ? 1 : signs.length }), look: "", lamps: 0, key: "" }));
+      if (!row) map.set(s.at, (row = { stall: stall4(stage, { at: s.at, foot: s.foot, stand: s.stand, signs: "dishes" in s ? s.dishes.length : 1 }), look: "", lamps: 0, key: "" }));
       if (frozen.current !== s.at) row.stall.signs(signs);
       const look = o?.phase ?? "shut";
       const lamps = o?.lamps ?? 0;
