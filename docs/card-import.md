@@ -427,7 +427,7 @@ Google フォトの2024年9月以降の**10秒以内（10.5秒まで）の動画
 - **写真の持ち主は Firestore（`islandStreamEventImage`）のまま。** 台帳は写真の id で指し、画像も URL も持たない
 - 撮った月ごとの `site/content/cardPhotos/<YYYY-MM>.json`。1行1枚。公開してよい欄だけ（下の表）
 - 語の表は動画の台帳と同じ `tools/shorts/footage/vocab.json`（写真だけの欄は `photo`）。1枚に統制語を1つ以上
-- 視聴者さんの名前・カードの持ち主・番号・URL は書かない（`photos.py check` が落とす）
+- 視聴者さんの名前・カードの持ち主・番号・URL は書かない（`card_photos.py check` が落とす）
 - 同じ写真の行は、流し直しても上書きしない。直すときは台帳の行を直す
 
 | 欄 | 中身 |
@@ -442,4 +442,4 @@ Google フォトの2024年9月以降の**10秒以内（10.5秒まで）の動画
 | `use` | 使いどころ（名所・料理・動物・乗り物・品・店・催し・背景・表紙・思い出） |
 | `check` | `true` なら、使う前に人が見る（ほかの人の顔・番号が読めるなど）。理由は書かない |
 
-道具は `tools/shorts/footage/photos.py`（`find` で引く・`todo` でまだの枚数・`sheets` → `build` で足す）。使いかたは `tools/shorts/footage/README.md`。
+道具は `tools/shorts/footage/card_photos.py`（`find` で引く・`todo` でまだの枚数・`sheets` → `build` で足す）。使いかたは `tools/shorts/footage/README.md`。

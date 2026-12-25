@@ -18,7 +18,7 @@
 
 1. 台帳は `site/content/cardPhotos/<YYYY-MM>.json`。1行1枚。**写真の id とタグだけ**を持ち、URL は書かない。写真の持ち主は今までどおり Firestore と Storage。
 2. 語の表は動画の台帳と同じ `tools/shorts/footage/vocab.json`。写真だけの欄（時間帯・色・雰囲気・人・使いどころ）の語も同じ表の `photo` に置く。
-3. 道具は `tools/shorts/footage/photos.py`（`find`・`todo`・`sheets`・`build`・`check`）。毎週の回でカードを登録したあとに、増えた分だけ付ける。
+3. 道具は `tools/shorts/footage/card_photos.py`（`find`・`todo`・`sheets`・`build`・`check`）。毎週の回でカードを登録したあとに、増えた分だけ付ける。
 4. 使う前に人が見たほうがよい写真は、台帳には印（`check`）だけを書き、理由は書かない。
 
 ## 理由

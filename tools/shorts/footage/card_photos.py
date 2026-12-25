@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """あやと島カードの写真の台帳（`site/content/cardPhotos/<YYYY-MM>.json`）を引く・足す・検める（2026-12-25 あやと）。
 
-    P=tools/shorts/footage/photos.py
+    P=tools/shorts/footage/card_photos.py
     python3 $P find ピザ --quality 4                       # 語はタグ・1行・国・街・場所・料理名に当てる
     python3 $P find --use 名所 --country クロアチア --json    # ゲーム・記事から使う形で出す（写真の URL つき）
     python3 $P todo                                       # 本番に在って、まだタグの無い写真を数える

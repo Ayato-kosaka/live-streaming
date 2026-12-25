@@ -1,7 +1,7 @@
 """**あやと島カードの写真の台帳に、秘密が入らないか・手で直した行が残るか・引けるか。**
 
-    python3 tools/shorts/footage/photos_selftest.py
-    BREAK=leak python3 tools/shorts/footage/photos_selftest.py   # 守りを1つ外した版で回す（対照の子）
+    python3 tools/shorts/footage/card_photos_selftest.py
+    BREAK=leak python3 tools/shorts/footage/card_photos_selftest.py   # 守りを1つ外した版で回す（対照の子）
 
 終了コード 0=通った / 1=落ちた / 2=外す字が見つからない（`docs/island-standards.md` §15）。
 
@@ -29,7 +29,7 @@ import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SRC = HERE / "photos.py"
+SRC = HERE / "card_photos.py"
 BREAK = os.environ.get("BREAK", "")
 
 # 名前: (本物の字, 外した字, 落ちるはずの足)

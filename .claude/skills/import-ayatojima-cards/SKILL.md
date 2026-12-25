@@ -62,7 +62,7 @@ description: Google フォトの旅の写真をまとめて取り込み、機械
    続けて、**増えたカードの写真にタグを付けて台帳に足す**（あやと 2026-12-25。決まりは `docs/card-import.md` 7章「カードの写真の台帳」）:
 
    ```bash
-   P=tools/shorts/footage/photos.py; W=<スクラッチパッド>/photos-$B
+   P=tools/shorts/footage/card_photos.py; W=<スクラッチパッド>/photos-$B
    python3 $P todo && python3 $P sheets --out $W                       # まだタグの無い写真だけの一覧画と補助
    #   → tools/shorts/footage/photo_prompt.md を埋めて担当に渡す（結果は $W/tags/ に）。場所と料理の名前は、付けていない担当がもう1回画と突き合わせる
    python3 $P build --work $W --tags $W/tags && python3 $P check       # 1枚でも抜け・誤りがあれば1行も足さない
