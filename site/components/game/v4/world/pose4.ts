@@ -37,6 +37,8 @@ export function artOf4(kind: Motion4, t: number, tossAt: number, hold: Hold4 | n
       return of(t > tossAt - 0.04 && t < tossAt + 0.3 ? "cook1" : "cook0");
     case "swing":
       return of(t % 0.45 > 0.13 && t % 0.45 < 0.33 ? "cook1" : "cook0");
+    case "tend":
+      return of("cook0");
     case "lift":
       return of(t < 0.3 && hold ? "cook0" : "lift");
     case "down":

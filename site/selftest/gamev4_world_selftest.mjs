@@ -8,7 +8,7 @@
  *  1. front  `tier4.ts` の `front4`。出ているものの全部の組（2の10乗 × 見えている・いない）で、決まりを1つずつ見る
  *  2. state  場面は同時に1つ・会話や板が前なら始まらない・気配と選び口の数え方
  *  3. plays  `ready: false` のあいだ島の点は1つも変わらない。`true` の遊びだけが、自分の持ち場を受ける
- *  4. motion 体の動き14種が、数として読め（NaN が無い）、終わりでいつもの姿に戻り、互いにちがう姿になる
+ *  4. motion 体の動き15種が、数として読め（NaN が無い）、終わりでいつもの姿に戻り、互いにちがう姿になる
  *  4b. pose  「遊びの姿」の絵の並び・寸法が、焼く道具（`posebake.mjs`）・絵・画面の表で同じ。どの姿も、どれかの動きから使う
  *  5. wired  島の画面が、板を開く口・決めるボタン・知らせ・帯の1行を、この表と並びに通している
  *  5b. lean   歩きながら店へ画を寄せても、主人公の体が、いつも画面の左右の内に在る（4つの広さ × 店が左右どちらに在るか）
@@ -52,6 +52,10 @@ const FILES = {
   gear: join(W, "gear.ts"),
   cook: join(W, "cook", "Layer.tsx"),
   scene: join(V4, "..", "scene.ts"),
+  street: join(W, "gourmet", "Layer.tsx"),
+  meal: join(W, "gourmet", "Meal.tsx"),
+  pickbox: join(W, "Pick4.tsx"),
+  pickcss: join(W, "world4.css"),
 };
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, read(p)]));
 
@@ -80,6 +84,13 @@ const BREAKS = [
   ["lean", "lean", "core", "lean.x = clamp(lean.x, ...keep(near));", ""],
   ["glad", "burnt", "cook", 'const sad = stage.body("down", { ms: Infinity });', 'const sad = stage.body("lift", { hold: "plate", art: CHAR, ms: 900 });'],
   ["ghost", "burnt", "scene", "avatar.visible && !core?.laden() && hiddenBehind()", "avatar.visible && hiddenBehind()"],
+  /* 材料選びで、手前の主の顔に材料の札が重なる */
+  ["crowded", "calm", "scene", "f.box.alpha += ((thin ? 0.22 : 1) - f.box.alpha)", "f.box.alpha += (1 - f.box.alpha)"],
+  ["gadget", "calm", "cook", 'pick !== null ? "pick" : burnt ? "down" : pot ? "tend" : null', 'pick !== null ? null : burnt ? "down" : null'],
+  ["silent", "calm", "street", "else if (soon)", "else if (false)"],
+  ["stale", "calm", "meal", "届かない知らせを残さない */\n    setOops(null);", "届かない知らせを残さない */"],
+  ["dead", "calm", "meal", "const plate = usePress4(snap);", "const plate = {};"],
+  ["shutin", "calm", "pickbox", 'className="w4-pick-x" onClick={close}', 'className="w4-pick-x" onClick={() => {}}'],
   ["seats", "route", "route", "e.name", "e.name + 空き"],
 ];
 
@@ -225,7 +236,7 @@ const LEGS = {
   motion(src) {
     const { MOTION_S, SEAT_MOVE4, poseOf, holdOf } = load(src, "motion");
     const kinds = Object.keys(MOTION_S);
-    if (kinds.length !== 14) return `体の動きが ${kinds.length} 種`;
+    if (kinds.length !== 15) return `体の動きが ${kinds.length} 種`;
     const nums = (p) => [p.x, p.y, p.rot, p.sx, p.sy, ...(p.gear ? [p.gear.x, p.gear.y, p.gear.rot] : []), p.mark?.v ?? 0];
     const looks = new Map();
     for (const k of kinds) {
@@ -324,6 +335,22 @@ const LEGS = {
     if (!poses.length || poses.some((x) => x !== "down")) return `焦げた皿の片づけで、肩を落とす以外の姿になる（${poses.join("・")}）`;
     if (!src.scene.includes("!core?.laden() && hiddenBehind()")) return "手に物を持つあいだも、物陰の写しが体に重なり、手元の皿を隠す";
     return null;
+  },
+  /* 遊びの場面の、行き止まりと見えにくさ（2026-12-25 の審査） */
+  calm(src) {
+    const has = (k, s, why) => (src[k].includes(s) ? null : why);
+    return (
+      has("scene", "const thin = !f.talk && !!core?.shooting() && f.y > me.y - 6", "材料選びで寄ったとき、手前に立つ主が透けない") ??
+      has("scene", "f.box.alpha += ((thin ? 0.22 : 1) - f.box.alpha)", "材料選びで寄ったとき、手前に立つ主が透けない") ??
+      has("cook", 'pick !== null ? "pick" : burnt ? "down" : pot ? "tend" : null', "火の番・材料選びで、スマホとパソコンを持ったまま立つ") ??
+      has("street", "else if (soon)", "店が開けない数分に、理由が出ない") ??
+      has("street", "x.free && x.dish && x.at === undefined", "店が開けない数分を見分けない") ??
+      has("meal", "届かない知らせを残さない */\n    setOops(null);", "届かない知らせが、答えが届いたあとも残る") ??
+      has("meal", "const plate = usePress4(snap);", "皿を押しても撮れない") ??
+      has("meal", 'className="ge-finder" aria-hidden="true" tabIndex={-1} data-quick4="" {...plate}', "皿の枠が、押せる所になっていない") ??
+      has("pickbox", 'className="w4-pick-x" onClick={close}', "選び口に、見える閉じ方が無い") ??
+      has("pickcss", ".wd4 .w4-pick-x {", "選び口の「とじる」の形が無い")
+    );
   },
   route(src) {
     const s = src.route.replace(/\/\*[\s\S]*?\*\//g, "");

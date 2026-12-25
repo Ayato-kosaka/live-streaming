@@ -68,8 +68,13 @@ export function phrases4(t: string): string[] {
     from = Math.max(from, c);
   }
   /* 1〜2字だけの塊は前に付ける（行の頭に「な」「う」だけが落ちない） */
-  return out.reduce<string[]>((a, p) => {
+  return out.reduce<string[]>((a, p, n) => {
     const last = a[a.length - 1];
+    /* 終わりの漢字1字も前に付ける（「スフラキの／店」「いちばん安いと言われる／店」） */
+    if (last && n === out.length - 1 && /^\p{Script=Han}$/u.test(p) && /[ぁ-ん]$/u.test(last) && last.length < LONG) {
+      a[a.length - 1] = last + p;
+      return a;
+    }
     if (last && /^[ぁ-んー]{1,2}$/u.test(p) && !/[、。！？\s]$/u.test(last) && last.length + p.length <= LONG) a[a.length - 1] = last + p;
     else a.push(p);
     return a;

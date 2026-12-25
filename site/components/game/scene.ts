@@ -5624,6 +5624,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const r = rng(Math.floor(t * 10));
     for (const f of folk) {
       if (!f.box.visible) continue;
+      /* 材料選びと遊びの場面で寄っているあいだ、手前に立つ主は透かす（2台目のコンロで、材料の札が宿の人の顔に重なった） */
+      if (f.keeper) {
+        const thin = !f.talk && !!core?.shooting() && f.y > me.y - 6 && f.y - me.y < 130 && Math.abs(f.x - me.x) < 150;
+        f.box.alpha += ((thin ? 0.22 : 1) - f.box.alpha) * Math.min(1, dt * 8);
+      }
       if (f.talk) {
         /* 話し始めに横へよける一歩（`talk` が行き先に置く）。着いてから手を振る */
         const sx = f.tx - f.x;

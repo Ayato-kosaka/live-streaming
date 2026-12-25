@@ -44,18 +44,19 @@ export const MOTION_S: Readonly<Record<Motion4, number>> = {
   eat: 1.24,
   hmm: 0.95,
   yum: 0.9,
+  tend: Infinity,
   stand: 0.25,
 };
 /** 材料が手を離れる時刻（秒。`toss`） */
 export const TOSS_AT = 0.24;
 /** 手に物を持って見せる動き（かならず横を向く） */
-export const SIDE4: ReadonlySet<Motion4> = new Set<Motion4>(["toss", "swing", "lift", "aim", "eat", "hmm", "yum"]);
+export const SIDE4: ReadonlySet<Motion4> = new Set<Motion4>(["toss", "swing", "lift", "aim", "eat", "hmm", "yum", "tend"]);
 /** 椅子に座ったままの動き（座る面を出し、腰の高さを変えない） */
 export const SEAT_MOVE4: ReadonlySet<Motion4> = new Set<Motion4>(["sit", "eat", "hmm", "yum"]);
 /** 正面を向く動き（顔が見えないと読めない） */
 export const FRONT4: ReadonlySet<Motion4> = new Set<Motion4>(["panic", "down", "notice"]);
 /** 動きを減らす設定で見せる、止めた1枚の時刻（秒） */
-const STILL_S: Readonly<Record<Motion4, number>> = { look: 0.2, notice: 0.18, peek: 0.6, panic: 0.3, toss: 0.3, swing: 0.17, lift: 0.8, down: 0.7, aim: 1, sit: 1, eat: 0.3, hmm: 0.5, yum: 0.4, stand: 1 };
+const STILL_S: Readonly<Record<Motion4, number>> = { look: 0.2, notice: 0.18, peek: 0.6, panic: 0.3, toss: 0.3, swing: 0.17, lift: 0.8, down: 0.7, aim: 1, sit: 1, eat: 0.3, hmm: 0.5, yum: 0.4, tend: 1, stand: 1 };
 
 /** 何も言わないときに持つ物 */
 export const holdOf = (kind: Motion4, hold?: Hold4 | null, art?: unknown): Hold4 | null =>
@@ -193,6 +194,14 @@ export function poseOf(kind: Motion4, t0: number, o: { total: number; hold: Hold
       p.sx = 1 - 0.03 * up * on;
       p.y = 1 - 5 * up * on;
       p.gear = { x: 19, y: -29, rot: 0 };
+      return p;
+    }
+    case "tend": {
+      /* 台のそばで、静かに息をする（膝を少しゆるめて、火を見ている） */
+      const br = o.calm ? 0 : Math.sin(t * 2.6);
+      p.sy = 1 - (0.012 + 0.012 * br) * on;
+      p.rot = 0.02 * on;
+      p.gear = { x: 20, y: -23 + 0.8 * br * on, rot: 0.3 };
       return p;
     }
     case "stand":

@@ -382,7 +382,12 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
         shut = s;
       }
     }
+    /* 前の版のサーバーが答えているあいだ（席が、島のどこに開くかを返さない。配り替えの数分だけ）は、どの店も開けない。
+       黙って閉まっていると、依頼の道で来た人が行き止まりになる */
+    const soon = !!g?.open && !g.play && g.streets.some((s) => s.seats.some((x) => x.free && x.dish && x.at === undefined));
     if (!shut) still.current.done = "";
+    else if (soon)
+      want = { at: { x: shut.foot[0], y: shut.foot[1] - look4(shut.at, false).h }, key: `soon:${shut.id}`, text: "準備中です。少し待ってください" };
     else if (g?.open !== undefined) {
       const dish = shut.dishes.find((x) => mine.has(x)) ?? shut.dishes[0];
       if (still.current.t > AIR4.peek && still.current.done !== shut.id && (!best || bd > AIR4.door)) {
@@ -561,7 +566,7 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
         <div ref={sayEl} key={say.key + say.text} className="ge-say" role="status">
           {say.head ? (
             <b>
-              {say.head}
+              <Ph4 t={say.head} />
               {say.dish ? <PickMark4 inline p={pickOf4(view, "dine", `o:${say.dish}`)} /> : null}
             </b>
           ) : null}

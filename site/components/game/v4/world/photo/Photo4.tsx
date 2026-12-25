@@ -20,7 +20,7 @@ import { onClimb4 } from "./climb";
 import { Lights4 } from "./Lights4";
 import "./photo4.css";
 
-export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
+export function Photo4({ stage, view, call, away, route, story, eat }: PlayProps4) {
   const [ui, setUi] = useState<Ui>(OFF);
   const play = useRef<Play4 | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -28,8 +28,8 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
   const took = useRef(0);
   /** スタミナが足りない（数と、足す道を出している） */
   const [weary, setWeary] = useState(false);
-  const live = useRef({ view, call, route });
-  live.current = { view, call, route };
+  const live = useRef({ view, call, route, story });
+  live.current = { view, call, route, story };
   const p = towerOf(view);
 
   useEffect(() => {
@@ -47,6 +47,7 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
       play.current = new Play4(stage, now, {
         call: (b) => live.current.call(b),
         route: (to) => live.current.route(to),
+        story: (chapter) => live.current.story(chapter),
         ui: setUi,
         end: stop,
         hot: (on) => box.current?.toggleAttribute("data-hot", on),
@@ -73,6 +74,8 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
   const aim = ui.phase === "aim";
   /** 押すと光を投げる（スタミナを使う） */
   const throws = aim && ui.can && ui.picked && !ui.veil;
+  /** まだ撮れる名所が無いとき、先にしに行くこと */
+  const first = !aim ? null : ui.veil ? "布を外しに行く" : ui.hear ? "話を聞きに行く" : null;
   return (
     <div ref={box} className="ph4-top" data-phase={ui.phase} data-took={took.current}>
       {/* 戻る・Esc は、どの段でも塔だけを相手にする（前は、撮っている途中に押すと島ごと閉じた）。撮っている途中は降りて、続きは残る。
@@ -87,10 +90,10 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
           降りる
         </button>
       ) : null}
-      {(aim && !weary && (ui.can || ui.veil)) || ui.phase === "shoot" ? (
-        <button type="button" className="ph4-go" data-shoot={ui.phase === "shoot" ? "" : undefined} data-go={aim && ui.veil ? "veil" : aim && !ui.picked ? "pick" : undefined} data-spend4={throws ? "" : undefined} data-quick4={ui.phase === "shoot" ? "" : undefined} {...go}>
+      {(aim && !weary && (ui.can || first)) || ui.phase === "shoot" ? (
+        <button type="button" className="ph4-go" data-shoot={ui.phase === "shoot" ? "" : undefined} data-go={first ? "veil" : aim && !ui.picked ? "pick" : undefined} data-spend4={throws ? "" : undefined} data-quick4={ui.phase === "shoot" ? "" : undefined} {...go}>
           {aim && !ui.picked ? null : <img src="/game/fx/hold-camera.webp" alt="" width={44} height={36} draggable={false} />}
-          {aim && ui.veil ? "布を外しに行く" : aim && !ui.picked ? "影を選ぶ" : "撮る"}
+          {first ? first : aim && !ui.picked ? "影を選ぶ" : "撮る"}
           {throws ? <Cost4 n={p?.cost} /> : null}
         </button>
       ) : null}

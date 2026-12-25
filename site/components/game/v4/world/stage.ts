@@ -32,9 +32,10 @@ export type P4 = { x: number; y: number };
  * | `eat` | 座ったまま、匙をひと口ずつ運ぶ | 1.24秒（2口） |
  * | `hmm` | 座ったまま、首をかしげる（ちがった） | 0.95秒 |
  * | `yum` | 座ったまま、笑ってはずむ（合っていた） | 0.9秒 |
+ * | `tend` | 火のそばで待つ（スマホとパソコンを持たない立ち姿。`hold` でフライ返し） | `stop()` まで |
  * | `stand` | 立つ（座る・構えるを終える） | 0.25秒 |
  */
-export type Motion4 = "look" | "notice" | "peek" | "panic" | "toss" | "swing" | "lift" | "down" | "aim" | "sit" | "eat" | "hmm" | "yum" | "stand";
+export type Motion4 = "look" | "notice" | "peek" | "panic" | "toss" | "swing" | "lift" | "down" | "aim" | "sit" | "eat" | "hmm" | "yum" | "tend" | "stand";
 /** 手に持つ物（絵を読まずに描く） */
 export type Hold4 = "pan" | "turner" | "camera" | "plate" | "broom";
 

@@ -673,7 +673,7 @@ function check(m, text) {
     const tw = stripComments(text["world/photo/play.ts"]);
     ok("veil", tw.includes("const can = !dark && list.length > 0 && this.p.open;") && tw.includes("this.leave({ place: `plot:${id}` });") && tw.includes("if (!to) return;") && tw.includes("this.host.route(to);") && tw.includes("if (at) void this.stage.goTo({ x: at[0], y: at[1] });"),
       "塔の眺めが、撮れる名所が0でも「撮る」を出す・布の名所に触れても、足あとを出して歩き出さない");
-    ok("veil", tw.includes("veil ? veilWhy4(this.p.veils) :") && tw.includes("hear ? veilWhy4(this.p.veils) :") && tw.includes("`${name}の布を外すと、ここから撮れます。`"), "塔の眺めが、まだ見えない名所を名前で言わない");
+    ok("veil", tw.includes("veil ? veilWhy4(this.p.veils) :") && tw.includes("none ? veilWhy4(this.p.veils) :") && tw.includes("`${name}の布を外すと、ここから撮れます。`"), "塔の眺めが、まだ見えない名所を名前で言わない");
   }
   /* 8. trip */
   {

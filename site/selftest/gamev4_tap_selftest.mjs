@@ -230,8 +230,8 @@ for (const [file, cls, n] of [
   ["screens/place/facility4.tsx", "pl4-step", 2],
   ["screens/Level4.tsx", "lv5-arrow", 2],
   ["story/Album4.tsx", null, 2],
-  /* 島の中の遊びの、間に合わせて押す所: 決める・シャッター／塔のシャッター／火を見る・鳴っている台とその泡 */
-  ["world/gourmet/Meal.tsx", null, 2],
+  /* 島の中の遊びの、間に合わせて押す所: 決める・シャッター・皿の枠／塔のシャッター／火を見る・鳴っている台とその泡 */
+  ["world/gourmet/Meal.tsx", null, 3],
   ["world/photo/Photo4.tsx", "ph4-go", 1],
   ["world/cook/Layer.tsx", null, 2],
   ["world/Bubble4.tsx", "w4-bub", 1],

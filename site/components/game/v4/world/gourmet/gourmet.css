@@ -25,6 +25,8 @@
   font-weight: 800;
   line-height: 1.4;
   text-align: center;
+  /* 使うスタミナの札も数に入れて、行の長さをそろえる（最後の「店」だけが次の行に落ちた） */
+  text-wrap: balance;
 }
 .ge-say > b { font-size: 16px; font-weight: 900; color: #ffe9ad; }
 .ge-say > * { animation: w4-in 0.22s ease-out both; }
@@ -182,11 +184,30 @@
 /* 画を寄せているあいだ、枠は決めるボタンをぜんぶ隠す（`gameisle.css` の `data-show`）。席の決めるボタンは、その間に使う */
 .gi-frame:has(.gi-world[data-show]) .wd4 .ge-go { opacity: 1; visibility: visible; }
 .wd4 .ge-go:disabled { background: #f5ecda; color: var(--u4-dim); box-shadow: none; }
-.ge-oops { position: absolute; left: 16px; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); margin: 0; font-size: 16px; font-weight: 900; text-align: center; paint-order: stroke; -webkit-text-stroke: 4px #4a2f1b; color: #fff; }
+/* 届かなかった知らせ。問いのあいだは吹き出しの中、吹き出しの無い段（最後のひと口）は同じ所に下地つき */
+.ge-talk > small.ge-oops { color: #a33a22; font-weight: 900; }
+.ge-oops:not([data-in]) {
+  position: absolute;
+  left: 66px;
+  right: 14px;
+  top: calc(14px + env(safe-area-inset-top));
+  box-sizing: border-box;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: rgba(50, 33, 16, 0.86);
+  color: #fffaf0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
 
 /* ---------------------------------------------------------------- 撮る */
 
-.ge-finder { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); animation: ge-focus 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.ge-finder { position: absolute; left: 50%; top: 27%; padding: 0; border: 0; background: none; pointer-events: auto; transform: translate(-50%, -50%); animation: ge-focus 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 .ge-finder > i { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; filter: drop-shadow(0 1px 2px rgba(40, 24, 10, 0.6)); }
 .ge-finder > i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0; }
 .ge-finder > i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
@@ -290,7 +311,7 @@
   .wd4 .ge-meal .ge-go { right: calc(12px + env(safe-area-inset-right)); left: auto; bottom: 8px; min-width: 132px; max-width: 170px; min-height: 48px; padding: 0 12px; }
   .ge-opts::after { content: ""; order: 9; flex: none; width: 144px; height: 48px; margin-left: auto; }
   .ge-shutter { bottom: 14px; width: 76px; height: 76px; margin-left: -38px; }
-  .ge-oops { right: 63%; bottom: 84px; }
+  .ge-oops:not([data-in]) { left: 39%; right: 12px; top: 6px; max-width: none; }
   /* 名前と思い出も右へ（写真は、左の主人公の手の上） */
   .ge-meal .w4-name { left: 39%; right: 12px; top: 16%; }
   .ge-memo { left: 39%; right: 12px; bottom: 20px; }

@@ -242,14 +242,23 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   }, [stage]);
 
   /* 焦げた皿の横に立っているあいだは、片づけるまで肩を落としている（頭を抱えたすぐあとに、笑った顔で立っていた）。
-     歩く・ほかの台の用事・選び口・会話が始まったら、やめる */
-  const mourn = useRef<Moving4 | null>(null);
+     歩く・ほかの台の用事・会話が始まったら、やめる。火のそばで待つ・材料を選ぶあいだの姿も、同じ所で決める */
+  const mourn = useRef<{ m: Moving4; k: "down" | "tend" | "pick" } | null>(null);
   useTick4(stage, () => {
-    const on = free.current && !panicking.current && !live.current.away && pickRef.current === null && !stage.me().walking && faceRef.current.some((f) => f.kind === "burnt" && near(f.no, MOURN));
-    if (on && !mourn.current) {
-      const m = (mourn.current = stage.body("down", { ms: Infinity }));
-      void m.done.then(() => mourn.current === m && (mourn.current = null));
-    } else if (!on && mourn.current && free.current) mourn.current.stop();
+    const still = free.current && !panicking.current && !live.current.away && !stage.me().walking;
+    const by = (kind: StoveFace4["kind"]) => faceRef.current.find((f) => f.kind === kind && near(f.no, MOURN));
+    const pick = pickRef.current;
+    const burnt = still && pick === null ? by("burnt") : undefined;
+    /* 火のそばで待つ・材料を選ぶあいだは、スマホとパソコンを置く（いつもの立ち姿のままで、料理をしているように見えなかった） */
+    const pot = still && pick === null && !burnt ? by("cook") : undefined;
+    const k = !still ? null : pick !== null ? "pick" : burnt ? "down" : pot ? "tend" : null;
+    const was = mourn.current;
+    if (was?.k === k) return;
+    if (was && free.current) was.m.stop();
+    if (!k) return;
+    const m = k === "down" ? stage.body("down", { ms: Infinity }) : stage.body("tend", { to: stoveAt(pick ?? pot!.no), hold: k === "tend" ? "turner" : null });
+    const now = (mourn.current = { m, k });
+    void m.done.then(() => mourn.current === now && (mourn.current = null));
   });
 
   /** 見せ場のあいだ、知らせとコインの +N を待たせる（口の答えより前に始める。答えと同時に札が出る） */

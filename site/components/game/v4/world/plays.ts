@@ -38,6 +38,8 @@ export type PlayProps4 = {
   open: (board: Board4) => void;
   /** 行き方を頼む（場所か用事。着くまで・材料がそろうまで続く）。点は、その場の道だけ。null で消す */
   route: (to: string | Goal4 | readonly [number, number] | null) => void;
+  /** 物語の続きへ（次の手順の所まで歩く。その場でできる手順なら始める。`landmark:<名所の id>`） */
+  story: (chapter: string) => void;
   /** スタミナが足りないとき: 持ち物を、いちばん上の料理を選んだ形で開く */
   eat: () => void;
 };

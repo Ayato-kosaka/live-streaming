@@ -39,16 +39,20 @@ export type Ui = {
   picked: boolean;
   /** まだ撮れる名所が無く、布をかぶった名所がある（決めるボタンが「布を外しに行く」になる） */
   veil: boolean;
+  /** まだ撮れる名所が無く、布は外れて話の途中（決めるボタンが「話を聞きに行く」になる） */
+  hear: boolean;
   tell: string | null;
   /** 読み上げだけの1行（選んだ影） */
   read: string;
   name: { name: string; stars: number; line: string; fresh: boolean; light?: string; lights?: readonly string[] } | null;
 };
-export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, tell: null, read: "", name: null };
+export const OFF: Ui = { phase: "off", can: false, picked: false, veil: false, hear: false, tell: null, read: "", name: null };
 
 /** はじめて影の前に立った人への、ひとこと（選んだら消す） */
 const PICK = "気になる影に、触れてください。";
 const WISH = "依頼の名所も、この中にいます。";
+/** 前の版のサーバーが答えているあいだ（影の並びが返らない。配り替えの数分だけ）の1行 */
+const SOON = "準備中です。少し待ってください。";
 /** ランタンがぜんぶ消えているときの1行。うしろに、次の灯りまでの長さが続く */
 const DARK = "灯りがともると、また撮れます。";
 const darkLine = (ms: number): string => `${DARK}${ms > 60_000 ? `次の灯りまで、あと${Math.ceil(ms / 60_000)}分です。` : "もうすぐともります。"}`;
@@ -72,6 +76,8 @@ const ease = (p: number) => p * p * (3 - 2 * p);
 export type Host = {
   call: (b: Body4) => Promise<Res4>;
   route: (to: Goal4) => void;
+  /** 名所の物語の続きへ（話す相手の所まで歩く） */
+  story: (chapter: string) => void;
   ui: (u: Ui) => void;
   end: () => void;
   /** 枠が影に重なった・離れた（「撮る」を光らせる。毎フレームではなく、替わったときだけ） */
@@ -256,14 +262,14 @@ export class Play4 {
     this.shot = stage.shot({ at: () => ({ x: stage.me().x + aside / Math.max(0.2, stage.scale()), y: stage.me().y }), fy: LINE.feet, zoom: this.zoom, ms: 0 });
     this.look();
   }
-  leave(to?: Goal4): void {
+  leave(to?: Goal4 | { story: string }): void {
     if (this.ui.phase !== "aim" && this.ui.phase !== "shoot") return;
     /* 撮っている途中で降りる: 撮った回は口が持っている。次に登ると、その影の前から続く（V-C06-13） */
     if (this.run) this.host.hot(false);
     this.run = null;
     this.finger = null;
     this.deck.finderAt(null);
-    this.set({ phase: "climb", tell: null, can: false, picked: false, veil: false });
+    this.set({ phase: "climb", tell: null, can: false, picked: false, veil: false, hear: false });
     emit({ id: "close" });
     void (async () => {
       await this.wait(0.36, (p) => this.deck.sweep(p));
@@ -277,6 +283,7 @@ export class Play4 {
       await this.wait(0.2);
       this.host.end();
       if (!to) return;
+      if ("story" in to) return this.host.story(to.story);
       /* 行き先へ、そのまま歩き出す（指を出せば止まる。足あとは、終わるまで残る。`errand4.ts`） */
       this.host.route(to);
       const at = to.place.startsWith("plot:") ? ISLAND4.plotSites.find((x) => x.id === to.place.slice(5))?.stand : null;
@@ -333,15 +340,17 @@ export class Play4 {
     const veiled = (this.p.veils ?? []).some((v) => v.state === "veil");
     const veil = this.p.open && this.p.pool === 0 && veiled;
     if (this.ui.phase === "aim" && veil !== this.ui.veil) this.set({ veil });
-    const hear = this.p.ready && this.p.pool === 0 && !veiled;
-    const tell = veil ? veilWhy4(this.p.veils) : !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : hear ? veilWhy4(this.p.veils) : null;
+    const none = this.p.ready && this.p.pool === 0 && !veiled;
+    const hear = this.p.open && none && !!this.p.veils?.length;
+    if (this.ui.phase === "aim" && hear !== this.ui.hear) this.set({ hear });
+    const tell = veil ? veilWhy4(this.p.veils) : !this.p.open ? "名所写真家を始めると、ここから名所を撮れます。" : !this.p.ready ? "島に名所が建つと、ここから見えます。" : none ? veilWhy4(this.p.veils) : !this.p.shades ? SOON : null;
     /* 灯りを使い切った: 何を待てばよいかを、次の灯りまでの長さといっしょに（前は霧が濃くなるだけで、理由が分からなかった） */
     const next = Math.min(...(this.p.chances.backs ?? []), this.p.chances.nextAt ?? Infinity);
     const wait = !tell && dark && list.length ? darkLine(next - now4()) : null;
     if (this.ui.phase !== "aim") return;
     if (tell || wait) {
       if ((tell ?? wait) !== this.ui.tell) this.set({ tell: tell ?? wait });
-    } else if (this.ui.tell?.startsWith(DARK)) this.set({ tell: null });
+    } else if (this.ui.tell?.startsWith(DARK) || this.ui.tell === SOON) this.set({ tell: null });
   }
   private spotsAt() {
     return this.deck.spots.filter((s) => s.born > 0).map((s) => ({ i: s.v.i, ...this.deck.mid(s), w: s.w, h: s.h }));
@@ -463,6 +472,10 @@ export class Play4 {
     if (this.ui.phase === "aim") {
       const v = this.ui.veil ? (this.p.veils ?? []).find((x) => x.state === "veil") : undefined;
       if (v) this.toVeil(v.id);
+      else if (this.ui.hear) {
+        emit({ id: "press" });
+        this.leave({ story: `landmark:${this.p.veils![0].id}` });
+      }
       else if (this.aim === null) {
         /* まだ選んでいない: 手前の影に輪を付けるところまで（いきなり投げない） */
         const near = this.ui.can ? this.nearSpot() : undefined;
@@ -608,6 +621,9 @@ export class Play4 {
     const a = { ...deck.cam };
     const b = deck.close(s, play.cam.target, this.p.look);
     await this.wait(0.22, (p) => deck.camMix(a, b, p));
+    /* 降りる前に撮った分を、左下に戻す（登り直すと、撮った1枚がどこにも無かった） */
+    deck.dropPrints();
+    for (const x of play.shots) deck.print(play.cam, this.p.look, x.t, s, x.i, true);
     const last = play.shots[play.shots.length - 1];
     if (play.shots.length < play.total) {
       await new Promise<void>((full) => {

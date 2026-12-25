@@ -129,6 +129,22 @@ button.w4-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
 .w4-pick-it > b { position: absolute; right: -2px; bottom: -2px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: #5b3a15; color: #fff; font-size: 13px; line-height: 22px; text-align: center; }
 /* 板は敷かない（島と主人公の上に、皿と名前とボタンだけを浮かべる）。名前は縁取りで読ませる */
 .w4-pick-line { margin: 0; min-height: 26px; font-size: 18px; font-weight: 900; line-height: 1.45; text-align: center; paint-order: stroke; -webkit-text-stroke: 5px #4a2f1b; }
+/* 閉じる札（並びの左の上に小さく。島と主人公を隠さない） */
+.wd4 .w4-pick-x {
+  position: absolute;
+  left: 4px;
+  bottom: 12px;
+  min-width: 64px;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(50, 33, 16, 0.72);
+  color: #fffaf0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.w4-pick-x:is(:active, [data-down]) { background: rgba(50, 33, 16, 0.92); }
 .w4-pick-box > * { pointer-events: auto; }
 .w4-pick-box > .w4-pick-line { pointer-events: none; }
 .wd4 .w4-go {
@@ -146,7 +162,7 @@ button.w4-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
 }
 .w4-go:is(:active, [data-down]) { transform: translateY(3px); box-shadow: none; }
 .w4-go:disabled { background: #cbbfa9; box-shadow: none; }
-:is(.w4-go, .w4-pick-it):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+:is(.w4-go, .w4-pick-it, .w4-pick-x):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (max-height: 600px) {
   .w4-pick-box { gap: 3px; padding: 6px 12px 8px; }
   .wd4 .w4-pick-it { width: 50px; height: 50px; }

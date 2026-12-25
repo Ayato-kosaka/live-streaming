@@ -8,7 +8,7 @@
 
 import { CanvasSource, Container, Graphics, Sprite, Texture, TilingSprite } from "pixi.js";
 import type { Stage4 } from "../stage";
-import { LINE, ASPECT, GLOWS4, arcAt, at, barsOf, camAt, faceOf, finderOf, lightName, lightOf, placeOf, type Light4, type Pt, type Shade4 } from "./geo";
+import { LINE, ASPECT, GLOWS4, arcAt, at, barsOf, camAt, faceOf, finderOf, lightName, lightOf, placeOf, turnOf, type Light4, type Pt, type Shade4, type Turn4 } from "./geo";
 import type { PhotoCam, PhotoLook } from "../../photoCam";
 
 const FX = "/game/fx/";
@@ -245,6 +245,11 @@ export const RISE = 0.34;
 
 export type Spot = {
   v: Shade4;
+  /** 見える向き（同じ形が並ぶときだけ替わる） */
+  turn: Turn4;
+  /** 足元を隠す霧と、寄って撮っているあいだ晴れているか */
+  cover: Sprite[];
+  bare: boolean;
   box: Container;
   /** 影の体（足元が原点） */
   core: Container;
@@ -568,7 +573,7 @@ export class Deck {
 
   private settle(s: Spot): void {
     const p = placeOf(s.v, this.W, this.H);
-    Object.assign(s, p);
+    Object.assign(s, p, { w: p.w * s.turn.wide });
     s.box.position.set(p.x, p.foot);
     s.box.zIndex = p.foot;
     this.dress(s);
@@ -588,6 +593,7 @@ export class Deck {
       s.water.scale.y *= -1;
       for (const r of s.rim) put(r, t, s.w, s.h);
       s.body.anchor.set(0.5, 1);
+      for (const x of [s.body, s.water, ...s.rim]) x.scale.x = Math.abs(x.scale.x) * s.turn.flip;
     } else {
       /* 絵が届くまで: 足元まで届く、ぼけた影 */
       put(s.body, softTex(), s.w * 1.2, s.h * 1.5);
@@ -611,11 +617,16 @@ export class Deck {
       m.width = s.w * (0.95 - (k % 2) * 0.15);
       m.height = s.h * 0.72;
     });
+    s.cover.forEach((m, k) => {
+      m.width = s.w * 0.95;
+      m.height = s.h * s.turn.hide * 2.2;
+      m.position.set((k - 1) * s.w * 0.36, -s.h * s.turn.hide * 0.34);
+    });
     s.stars.forEach((g, k) => {
       g.position.set(Math.sin(k * 2.5 + s.v.i) * s.w * 0.56, -s.h * (0.12 + 0.98 * ((k * 0.618 + 0.1) % 1)));
     });
   }
-  private make(v: Shade4, wait: number): Spot {
+  private make(v: Shade4, wait: number, turn: Turn4): Spot {
     const box = new Container();
     const core = new Container();
     const sprite = () => {
@@ -632,6 +643,7 @@ export class Deck {
     const body = sprite();
     const water = sprite();
     const mist = Array.from({ length: 4 }, () => puff(10, 0xf3f8fd, 0));
+    const cover = Array.from({ length: turn.hide ? 3 : 0 }, () => puff(10, 0xeef5fc, 0));
     const stars = Array.from({ length: v.kira > 1 ? 9 : v.kira ? 3 : 0 }, () => {
       const r = v.kira > 1 ? 13 : 8;
       const g = new Graphics();
@@ -642,9 +654,9 @@ export class Deck {
     core.addChild(...rim, body);
     const mark = new Container();
     mark.alpha = 0;
-    box.addChild(glow, mark, water, core, ...mist, ...stars);
+    box.addChild(glow, mark, water, core, ...cover, ...mist, ...stars);
     this.spotsBox.addChild(box);
-    const s: Spot = { v, box, core, body, water, rim, mist, glow, mark, stars, x: 0, foot: 0, w: 1, h: 1, a: 0, to: 1, born: -wait, sink: 0, rimTo: 0, mistTo: 0, shake: 0 };
+    const s: Spot = { v, turn, cover, bare: false, box, core, body, water, rim, mist, glow, mark, stars, x: 0, foot: 0, w: 1, h: 1, a: 0, to: 1, born: -wait, sink: 0, rimTo: 0, mistTo: 0, shake: 0 };
     this.settle(s);
     return s;
   }
@@ -662,7 +674,7 @@ export class Deck {
     });
     const fresh = list.filter((v) => !this.spots.some((s) => same(s, v)));
     /* 手前から順に湧く */
-    const made = [...fresh].sort((a, b) => b.y - a.y).map((v, k) => this.make(v, 0.1 + k * RISE));
+    const made = [...fresh].sort((a, b) => b.y - a.y).map((v, k) => this.make(v, 0.1 + k * RISE, turnOf(v, list)));
     this.spots.push(...made);
     return made;
   }
@@ -680,12 +692,14 @@ export class Deck {
 
   /** 影が、撮る枠の的に収まる寄りかた */
   close(s: Spot, target: Pt, look: PhotoLook): typeof this.cam {
+    s.bare = true;
     const b = finderOf(this.W, this.H);
     const z = clamp(Math.min((look.frame.w * b.w * 0.98) / s.w, (look.frame.h * b.h * 0.96) / s.h), 0.8, 3.4);
     const p = at(b, target);
     return { x: s.x, y: s.foot - s.h * 0.5, sx: p.x, sy: p.y, z };
   }
   wide(): typeof this.cam {
+    for (const s of this.spots) s.bare = false;
     return { x: this.W / 2, y: this.H * 0.4, sx: this.W / 2, sy: this.H * 0.4, z: 1 };
   }
   camMix(a: typeof this.cam, b: typeof this.cam, p: number): void {
@@ -832,8 +846,8 @@ export class Deck {
   private flashT = 9;
   private cut = 0;
 
-  /** 撮った1枚（枠の中に写っていたもの）。画面の左下へ縮んで重なる */
-  print(cam: PhotoCam, look: PhotoLook, t: number, s: Spot, n: number): void {
+  /** 撮った1枚（枠の中に写っていたもの）。画面の左下へ縮んで重なる。`old` は、降りる前に撮った1枚（はじめから左下に在る） */
+  print(cam: PhotoCam, look: PhotoLook, t: number, s: Spot, n: number, old = false): void {
     const b = finderOf(this.W, this.H);
     const w = look.frame.w * b.w;
     const h = look.frame.h * b.h;
@@ -852,6 +866,7 @@ export class Deck {
     pic.anchor.set(0.5, 0.5);
     pic.width = s.w * this.cam.z;
     pic.height = s.h * this.cam.z;
+    pic.scale.x *= s.turn.flip;
     pic.tint = light.ink;
     pic.position.set(m.x - from.x, m.y - from.y);
     win.addChild(pic, mask);
@@ -860,7 +875,7 @@ export class Deck {
     c.position.set(from.x, from.y);
     this.prints.addChild(c);
     const k = 66 / w;
-    this.shots.push({ c, t: 0, from, to: { x: 16 + (w * k) / 2 + n * 30, y: this.H * 0.625 - n * 5 }, k, rot: [-0.13, 0.03, 0.15][n % 3] });
+    this.shots.push({ c, t: old ? 1 : 0, from, to: { x: 16 + (w * k) / 2 + n * 30, y: this.H * 0.625 - n * 5 }, k, rot: [-0.13, 0.03, 0.15][n % 3] });
   }
   /**
    * 写真の後ろの空と海。昼は塔から見えている絵の切り取り、ほかの光は、その光の空と海（青い海の絵に色をかぶせると、夕方の写真が
@@ -1130,6 +1145,8 @@ export class Deck {
       const a = s.a * up * (1 - s.sink);
       s.core.alpha = a * (s.v.y < 0.3 ? 0.88 : 0.95);
       s.water.alpha = a * 0.2;
+      /* 足元を隠す霧は、寄って撮るときに晴れる（枠を合わせる形が見える） */
+      for (const m of s.cover) m.alpha += ((s.bare ? 0 : a * 0.95) - m.alpha) * (calm ? 1 : 1 - Math.exp(-dt * 6));
       s.water.position.set(quake * 0.5, 1);
       /* 珍しい影は、選んでいるあいだ輪郭もうっすら光る（撮るときの「いま」の光と混ざらないよう、霧に包まれたら消す） */
       const rare = s.v.kira > 1 && !s.rimTo && !s.mistTo ? 0.42 + (lite || calm ? 0 : 0.2 * Math.sin(this.t * 2.4)) : 0;

@@ -1188,6 +1188,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
   /** 島の物から物語の層へ頼む物語（`StoryHost4.ask`） */
   const [ask, setAsk] = useState<{ chapter: string } | null>(null);
+  const playStory = useCallback((chapter: string) => setAsk({ chapter }), []);
   /** 布を外す（V-F01-1・決定の記録 0092）。送るのは、近景で決めるボタンを押したときだけ */
   const unveil = (plot: string, name: string) => {
     if (!signedIn) return setSheet({ kind: "signin" });
@@ -1494,9 +1495,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const seat = seatWas.current && kept?.spot === seatWas.current ? kept : null;
     seatWas.current = null;
     if (seat) {
-      const hi = greeted.current ? "" : "おかえり！";
-      greeted.current = true;
-      return setToast({ text: `${hi}${shortName4(nameOfKey4(`o:${seat.dish}`))}が食べかけです。席で待っています`, img: artOfKey4(`o:${seat.dish}`, "") || "", go: { place: seat.spot } });
+      /* 短く言う（幅 360 の帯で4行になり、スタミナの札の下に隠れた） */
+      return setToast({ text: `${shortName4(nameOfKey4(`o:${seat.dish}`))}が食べかけです`, img: artOfKey4(`o:${seat.dish}`, "") || "", go: { place: seat.spot } });
     }
     const was = readBuilt4();
     const say = builtNews4(was, veiled, !!view0.story?.done.includes("c7"));
@@ -2094,7 +2094,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
 
       {/* 島の中の遊び（美食家・料理・名所写真家。`world/`）。近景のあいだだけ置く */}
       {ready && mode === "near" && view && (
-        <World4 key={tick} scene={scene.current} view={view} call={boardApi.act} send={send} mock={mock} away={front.away} open={needIn} route={playRoute} eat={eatNow} />
+        <World4 key={tick} scene={scene.current} view={view} call={boardApi.act} send={send} mock={mock} away={front.away} open={needIn} route={playRoute} story={playStory} eat={eatNow} />
       )}
 
       {shownAction && may.walk && !sheet && zoomBtn.zoom === "big" && (

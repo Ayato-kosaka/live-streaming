@@ -14,6 +14,9 @@
  *  5. clock  1秒に何コマの端末でも、次が押せるのは、口の決まりの間（K-79 の `freezeMs`）のあと
  *  6. light  沖・まん中・手前の影が、別々の光に見え、手前ほど大きい（影を選ぶ手がかり。V-C06-2）
  *  7. fly    光は手元から出て、選んだ影に着く。ゆらぎは1〜3回で、同じ影なら何度見ても同じ回数
+ *  8. turn   同じ形の影が並ぶときは、5つとも見える向きが違う（名所が1つの島）。1つだけの形は絵のまま。枠で決まる
+ *  9. again  塔に登り直すと、降りる前に撮った1枚が左下に在る。影の並びが返らない数分は、理由の1行が出る。布を外した直後は、
+ *            話を聞きに行くボタンが在る
  *
  * 見ないもの: 絵の見た目（`tools/sprites/world_film.mjs` で撮って、人が見る）。
  *
@@ -38,7 +41,7 @@ try {
 } catch {
   stop("typescript が無い（cd site && npm ci）");
 }
-const FILES = { geo: join(V4, "world", "photo", "geo.ts"), cam: join(V4, "photoCam.ts"), server: join(FN, "photo.ts"), k: join(FN, "k.gen.ts") };
+const FILES = { geo: join(V4, "world", "photo", "geo.ts"), cam: join(V4, "photoCam.ts"), server: join(FN, "photo.ts"), k: join(FN, "k.gen.ts"), play: join(V4, "world", "photo", "play.ts"), draw: join(V4, "world", "photo", "draw.ts"), ui: join(V4, "world", "photo", "Photo4.tsx") };
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(p, "utf8")]));
 
 /** 対照: わざと壊して、落ちることを見る（名前・見る足・ファイル・元の字・壊した字） */
@@ -56,6 +59,12 @@ const BREAKS = [
   ["plain", "light", "geo", "s.light && GLOWS4[s.light] ? s.light", "false ? s.light"],
   ["mute", "light", "geo", "${lightOf(s).name}の影です。", "影です。"],
   ["astray", "fly", "geo", "Math.sin(p * Math.PI) * up", "Math.cos(p * Math.PI) * up"],
+  ["stamp", "turn", "geo", "TURNS[((s.i % TURNS.length) + TURNS.length) % TURNS.length] : FRONT", "FRONT : FRONT"],
+  ["bent", "turn", "geo", "o.i !== s.i && faceOf(o)", "faceOf(o)"],
+  ["lost", "again", "play", "deck.print(play.cam, this.p.look, x.t, s, x.i, true);", ""],
+  ["dark", "again", "play", ": !this.p.shades ? SOON : null", ": null"],
+  ["stuck", "again", "ui", 'ui.hear ? "話を聞きに行く" : null', "null"],
+  ["nowhere", "again", "play", "this.leave({ story: `landmark:${this.p.veils![0].id}` });", ""],
   ["reroll", "fly", "geo", "(s.i * 7 + s.n * 5) % 3", "Math.floor(Math.random() * 97) % 3"],
 ];
 
@@ -188,6 +197,28 @@ const LEGS = {
     if (new Set(five.map((s) => g.sayOf(s))).size !== names.length) return "影を選んでも、どの影も同じ1行";
     const h = (f) => g.placeOf({ i: 0, n: 0, size: 2, form: "tower", kira: 0, x: 0.5, y: list[far.indexOf(f)][1] }, 390, 844).h;
     return h(-1) > h(0) && h(0) > h(1) ? null : "手前の影ほど大きく見えない";
+  },
+  turn(src) {
+    const g = geoOf(src);
+    const same = Array.from({ length: 5 }, (_, i) => ({ i, n: 3, form: "bridge" }));
+    const look = (s, all) => JSON.stringify(g.turnOf(s, all));
+    const got = same.map((s) => look(s, same));
+    if (new Set(got).size !== 5) return `同じ形の影5つの見える向きが ${new Set(got).size} 通り`;
+    const one = [{ i: 3, n: 1, form: "tower" }, { i: 1, n: 1, form: "bridge" }];
+    if (one.some((s) => look(s, one) !== JSON.stringify({ flip: 1, wide: 1, hide: 0 }))) return "1つだけの形まで、向きが替わる";
+    /* 霧で隠す割合が大きいと、枠を合わせる形が読めない */
+    if (same.some((s) => { const t = g.turnOf(s, same); return t.wide < 0.6 || t.wide > 1 || t.hide > 0.5; })) return "細すぎる・隠れすぎる影がある";
+    return look(same[2], same) === look({ ...same[2], n: 9 }, same) ? null : "登り直すと、同じ枠の影の向きが替わる";
+  },
+  again(src) {
+    const has = (k, s, why) => (src[k].includes(s) ? null : why);
+    return (
+      has("play", "for (const x of play.shots) deck.print(play.cam, this.p.look, x.t, s, x.i, true);", "登り直すと、撮った1枚が左下に無い") ??
+      has("draw", "t: old ? 1 : 0", "戻した1枚が、撮った瞬間からやり直す") ??
+      has("play", "!this.p.shades ? SOON : null", "影の並びが返らないあいだ、理由が出ない") ??
+      has("ui", 'ui.hear ? "話を聞きに行く" : null', "布を外した直後に、次へ行くボタンが無い") ??
+      has("play", "this.leave({ story: `landmark:${this.p.veils![0].id}` });", "「話を聞きに行く」を押しても、物語の相手へ歩かない")
+    );
   },
   fly(src) {
     const g = geoOf(src);

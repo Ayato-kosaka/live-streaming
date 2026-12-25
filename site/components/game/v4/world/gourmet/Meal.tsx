@@ -73,7 +73,7 @@ export default function Meal({
   const body = useRef<Moving4 | null>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const print = useRef<HTMLDivElement>(null);
-  const finder = useRef<HTMLSpanElement>(null);
+  const finder = useRef<HTMLButtonElement>(null);
   const live = useRef({ step, away, onRefuse, onEnd, call });
   live.current = { step, away, onRefuse, onEnd, call };
   /** 料理の思い出（終えると口の欄から消えるので、控えておく） */
@@ -193,6 +193,8 @@ export default function Meal({
      そのあと（すぐ食べ始めると、合っていたときと同じ顔に戻り、まちがえたと分からなかった） */
   useEffect(() => {
     if (!judged || step !== "eat") return;
+    /* 答えが届いた。送り直しで届いたときも、届かない知らせを残さない */
+    setOops(null);
     const m = react(good ? "yum" : "hmm");
     if (good) mark4(stage, "good", 62);
     emit({ id: good ? "right" : "wrong" });
@@ -319,7 +321,7 @@ export default function Meal({
   }, [step, dined, away]);
 
   /* 問い・答え・ヒントで、吹き出しと木札の段が替わる。替わったら寄せ直す */
-  const layout = step === "eat" ? `${ask.phase}:${ask.q?.i}:${ask.hint}` : "";
+  const layout = step === "eat" ? `${ask.phase}:${ask.q?.i}:${ask.hint}:${!!oops}` : "";
   useLayoutEffect(() => {
     if (!layout) return void (fitted.current = null);
     askShot(fitted.current ? 300 : 420);
@@ -338,6 +340,8 @@ export default function Meal({
     if (ask.picked.length) void ask.answer();
   });
   const shut = usePress4(snap);
+  /* 皿と枠を押しても撮れる（目が行くのは皿で、下のボタンだけだと、押しても何も起きなかった） */
+  const plate = usePress4(snap);
   const next = usePress4(() => step === "show" && steady() && leave(true));
   const stand = usePress4(() => leave(false));
   const q = step === "eat" ? ask.q : null;
@@ -366,6 +370,12 @@ export default function Meal({
             <Ph4 t={talk} />
           </p>
           {q && !mark ? <small data-hint={ask.hint ? "" : undefined}>{ask.hint ? <Ph4 t={q.hint} /> : q.pick === 1 ? "どれか1つ" : "当てはまるものを、ぜんぶ"}</small> : null}
+          {/* 届かなかった知らせは、吹き出しの中（木札の段が多いと、木札の字に重なった） */}
+          {oops && !mark ? (
+            <small className="ge-oops" data-in="">
+              <Ph4 t={oops} />
+            </small>
+          ) : null}
           {limit > 0 && q && !mark ? (
             <span className="ge-bar" aria-hidden="true">
               <span ref={bar} />
@@ -409,15 +419,19 @@ export default function Meal({
           <span>{!q ? "もう一度" : mark ? (ask.more ? "つぎへ" : "平らげる") : "これ！"}</span>
         </button>
       ) : null}
-      {oops ? <p className="ge-oops">{oops}</p> : null}
+      {oops && !talk ? (
+        <p className="ge-oops" role="status">
+          <Ph4 t={oops} />
+        </p>
+      ) : null}
       {step === "shoot" ? (
         <>
-          <span ref={finder} className="ge-finder" aria-hidden="true">
+          <button ref={finder} type="button" className="ge-finder" aria-hidden="true" tabIndex={-1} data-quick4="" {...plate}>
             <i />
             <i />
             <i />
             <i />
-          </span>
+          </button>
           <button type="button" className="ge-shutter" aria-label="写真を撮る" data-quick4="" {...shut}>
             <Mark4 k="camera" size={34} />
           </button>

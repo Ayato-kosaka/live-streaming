@@ -57,6 +57,19 @@ export const sayOf = (s: Shade4): string =>
 /** 型の決まらない影（`any`）の、描き分け。並んだ5つの枠で、同じ形が隣り合わない */
 export const faceOf = (s: Shade4): string => (s.form === "any" ? ["any", "any1", "any2", "any3", "any4"][(((s.i * 3 + s.n) % 5) + 5) % 5] : s.form);
 
+/** 同じ形の影の、見える向き: 左右（`flip`）・横から見た細さ（`wide`）・足元から霧に隠れる背の割合（`hide`） */
+export type Turn4 = { flip: 1 | -1; wide: number; hide: number };
+const FRONT: Turn4 = { flip: 1, wide: 1, hide: 0 };
+/** 枠ごとの向き。どの2つも、向き・細さ・霧のどれかが見て分かるほど違う */
+const TURNS: readonly Turn4[] = [FRONT, { flip: -1, wide: 0.86, hide: 0 }, { flip: 1, wide: 0.7, hide: 0 }, { flip: -1, wide: 1, hide: 0.42 }, { flip: 1, wide: 0.86, hide: 0.42 }];
+/**
+ * 影1つの向き。撮れる名所が1つの島では、眺めの5つが全部同じ形になり、判で押したように並んだ。同じ形の影が並ぶときだけ、
+ * 枠ごとに向きを変える（ほかに同じ形の無い影は、名所の絵のとおり）。枠で決まるので、降りて登り直しても同じ
+ * @param s 影
+ * @param all いっしょに並ぶ影（その影を含んでいてよい）
+ */
+export const turnOf = (s: Shade4, all: readonly Shade4[]): Turn4 => (all.some((o) => o.i !== s.i && faceOf(o) === faceOf(s)) ? TURNS[((s.i % TURNS.length) + TURNS.length) % TURNS.length] : FRONT);
+
 /**
  * 影を立てる所。`y` が 0 なら沖（小さく高い所）、1 なら手前（大きく低い所）。
  * @return 足元のまん中と、絵の幅・背

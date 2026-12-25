@@ -14,6 +14,8 @@
  *  4. act    同じ理由の言い分け: コンロ・撮影・飲食店の「終わっている」と、食べるときの「いっぱい」が、別の字
  *  5. wait   物語の待つ手順の断りが、待つものの名前から作られる（漬けている間に「生地」と言わない）
  *  6. fold   報酬の1行（「コイン +25・島民経験値 +40」）が、言葉のとちゅうで折れない塊に分かれる
+ *  8. tail   行の終わりに漢字1字だけが落ちない（店の看板「スフラキの／店」）
+ *  9. gain   品と並んだ趣味の経験値の札は縮まない（「美… +31」になり、何が増えたのか読めなかった）
  *  7. once   増えた品の「+n」を、持ち物の前後を比べる1か所のほかが言わない（2か所が言うと、足し合わさって2倍になる。R2）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -50,6 +52,7 @@ const FILES = {
   aim: "story/aim.ts",
   script: "story/script.ts",
   phrase: "ui/phrase4.tsx",
+  css: "ui/ui4.css",
 };
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(V4, p), "utf8")]));
 
@@ -200,6 +203,18 @@ const LEGS = {
     const got = flat(r.Ph4({ t: "スパイスを拾う　達成\nコイン +25・島民経験値 +40" }), false);
     need(got.filter(([t]) => t.includes("\n")).length === 1 && got.every(([t, box]) => !t.includes("\n") || (t === "\n" && !box)), `知らせの改行が、折らない塊の中で消える（${JSON.stringify(got)}）`);
   },
+  async tail(s) {
+    const file = join(V4, "ui", "phrase4.tsx");
+    const m = world({ globals: { window: {}, document: {}, Intl, process }, stub: { react: {}, "react/jsx-runtime": {} }, edit: (f, src) => (f === file ? s.phrase : src) })(file);
+    for (const t of ["料理通りのスフラキの店", "旧市街でいちばん安いと言われる店"]) {
+      const ps = [...m.phrases4(t)];
+      need(ps.join("") === t && [...ps[ps.length - 1]].length > 1, `「${t}」の終わりに1字だけ落ちる: ${ps.join("｜")}`);
+    }
+  },
+  async gain(s) {
+    need(s.notice.includes('sum && !n.item && !n.fly ? "is-gain" : ""'), "経験値の札に印が付かない");
+    need(/\.u4-notices:not\(\.is-head\) > \.u4-notice\.u4-notice\.is-gain \{ flex: none; \}/.test(s.css), "経験値の札が縮む");
+  },
   async once(s) {
     const own = /(?:notice\(\{ text: |tell\()`[^`]*\+\$\{/;
     for (const k of ["kitchen", "tower", "meal", "pet"]) need(!own.test(s[k]), `${FILES[k]} が、増えた数を自分でも言う`);
@@ -218,6 +233,8 @@ const BREAKS = {
   /* 「・」を語に含めても、いまは長い塊を分ける段が「・」のあとで切るので、対照は「1語に固める」の段そのものを外す（2026-12-23） */
   boxbreak: ["渡した改行を、折らない塊の中へ入れたまま描く（直す前）", "fold", "phrase", 't.split("\\n").map(', "[t].map("],
   longfold: ["決まった言葉（島民経験値 +40）を、1つに固めない（直す前）", "fold", "phrase", "for (let i = from + 1; i < from + m[0].length; i++) cuts.delete(i);", ""],
+  lonely: ["終わりの漢字1字を、前の塊に付けない（直す前）", "tail", "phrase", "a[a.length - 1] = last + p;\n      return a;\n    }\n", "}\n"],
+  shrink: ["経験値の札も縮める（直す前）", "gain", "css", ".is-gain { flex: none; }", ".is-gain { flex: 0 1 auto; }"],
   twice: ["台所でも、もらった材料の数を言う（直す前）", "once", "kitchen", "    tell(line, { art, ms: 3600 });", "    tell(`${line} +${1}`);\n    tell(line, { art, ms: 3600 });"],
 };
 async function run(s) {
