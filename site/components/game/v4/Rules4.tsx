@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import { appBySlug } from "@/content/apps";
+import { cutAfter } from "@/lib/cut";
 import { gameSize, picSrc } from "../art";
 import { BOOK4 } from "./book4.gen";
 import { K4, type K4Json, type K4Row } from "./k4.gen";
@@ -358,7 +359,7 @@ export default function Rules4() {
           {quick.map((q) => (
             <div key={q.t}>
               <dt><a href={`#t-${q.to}`}>{q.t}{q.off ? <span className="r4-off">止めています</span> : null}</a></dt>
-              <dd>{q.v.split(/(?<=・)/).map((x) => <span key={x}>{x}</span>)}</dd>
+              <dd>{cutAfter(q.v, /・/g).map((x) => <span key={x}>{x}</span>)}</dd>
             </div>
           ))}
         </dl>

@@ -1,4 +1,3 @@
-/* eslint-disable */
 /**
  * **手で直さない。正本は functions/src/game/v4/ の表と関数**（「ゲームの仕様」のページ `Rules4.tsx` の一覧。V-X04-1）
  *

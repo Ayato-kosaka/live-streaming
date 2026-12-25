@@ -23,6 +23,9 @@ export const GROUND4 = {
   tag: "#fffdf3",
   /** 思い出・会話の暗い帯 */
   dusk: "#3a2c1c",
+  /** ゲームの仕様のページの番号の丸と「目次」のボタン（`rules4.css`） */
+  ink: "var(--ink)",
+  ink2: "var(--ink-2)",
 } as const;
 export type Ground4 = keyof typeof GROUND4;
 
@@ -50,6 +53,7 @@ export const INK4: Readonly<Record<string, Ink4>> = {
   "#a8541a": { on: ["tag", "white"] },
   "#51618c": { on: ["tag", "white"] },
   "#fffdf3": { on: ["dusk", "head"] },
+  "var(--paper)": { on: ["ink", "ink2"] },
   "#4a3410": { on: ["white", "paper"] },
   "#7a5a26": { on: PAPERS },
   "#b45309": { on: ["paper", "white"] },
