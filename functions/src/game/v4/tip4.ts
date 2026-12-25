@@ -55,8 +55,9 @@ const LABEL = /^\s*(?:見せ場|気になったところ|こうしてほしい)[
 
 /**
  * **特典が付くだけのことが書いてあるか**（V-A06-7・決定の記録 0135）。どの配信の何の話か分からない
- * ひとことだけの付せんには付けない。字が {@link TIP_LETTERS4} 字以上で、文の切れ目（改行・句読点・※）で
- * 分けた塊が {@link TIP_PARTS4} つ以上。中身の良し悪しは見ない。画面の側の写しは `site/lib/shortNote.ts` の
+ * ひとことだけの付せんには付けない。字が {@link TIP_LETTERS4} 字以上で、文の切れ目（改行・句点・「！」「？」・※）で
+ * 分けた塊が {@link TIP_PARTS4} つ以上。**読点では分けない**（「〜を、もっと見たいです」の1文を2つと数えると、
+ * 長いだけのひとことに特典が付く）。中身の良し悪しは見ない。画面の側の写しは `site/lib/shortNote.ts` の
  * `worthOf`（同じ答えになることを `site/selftest/gamev4_sticky_selftest.mjs` が見る）。
  * @param {string} text 付せんの字
  * @return {boolean} 足りているか
@@ -65,7 +66,7 @@ export function tipWorth4(text: string): boolean {
   const said = text.normalize("NFKC")
     .replace(/https?:\/\/\S+/g, " ").replace(LABEL, "");
   const letters = (x: string) => (x.match(/[\p{L}\p{N}]/gu) ?? []).length;
-  const parts = said.split(/[\n。、,!?※→]|\.{2,}/)
+  const parts = said.split(/[\n。!?※→]|\.{2,}/)
     .filter((x) => letters(x) >= PART_LETTERS);
   return letters(said) >= TIP_LETTERS4 && parts.length >= TIP_PARTS4;
 }

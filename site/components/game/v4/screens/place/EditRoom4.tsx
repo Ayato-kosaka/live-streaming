@@ -38,7 +38,7 @@ import Hurry4 from "./Hurry4";
 import { CellName4, Count4x, PickBar4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import type { NoPerk4 } from "../../sticky4";
-import { FusenBand4, FusenDone4, FusenPad4, useFusenDests4, useFusenSeen4, type FusenTab4 } from "./Fusen4";
+import { FusenBand4, FusenDone4, FusenPad4, thanks4, useFusenDests4, useFusenSeen4, type FusenTab4 } from "./Fusen4";
 import { TimeLeft4, useNow4 } from "./Time4";
 import { editRoomOf, type Line4 } from "./fields4";
 import { clockAt } from "../../story/left";
@@ -161,17 +161,12 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
       bandRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     }
   };
-  /* 付箋を貼れた: 編集所を読み直す（終わった素材はそこで仕上がりに移り、下の祝いが出る）。特典が付かなかったときは、
-     付くようにする道を1行で言う（訳を返さない前の版の口なら、お礼だけ） */
+  /* 付箋を貼れた: 編集所を読み直す（終わった素材はそこで仕上がりに移り、下の祝いが出る） */
   const posted = async (perk: boolean, why?: NoPerk4) => {
     setPad(null);
     keep({ hint: true });
-    const thanks = {
-      empty: "付箋を貼ったよ。素材を入れてからもう1枚貼ると、ぜんぶ仕上がるよ。",
-      thin: "付箋を貼ったよ。見せたいところも書いてもう1枚貼ると、ぜんぶ仕上がるよ。",
-      used: "付箋を貼ったよ。ありがとう！",
-    }[why ?? "used"];
-    if (!perk) notice({ text: thanks, tone: "done", ms: why && why !== "used" ? 4500 : 2500 });
+    const say = thanks4(why, e.tip.held);
+    if (!perk) notice({ text: say, tone: "done", ms: say === thanks4("used", false) ? 2500 : 4500 });
     if (!perk && !why) return;
     const r = await api.me();
     if (!perk) return;
@@ -366,6 +361,7 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
           onPut={canPut ? goPut : undefined}
           onClose={() => setPad(null)}
           onPosted={(perk, why) => void posted(perk, why)}
+          onFailed={(say) => notice({ text: say, ms: 4500 })}
         />
       ) : null}
       {swept ? (

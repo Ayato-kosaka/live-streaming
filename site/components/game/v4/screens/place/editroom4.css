@@ -138,12 +138,14 @@
 .fs4-wall.is-wait > li:nth-child(3) { animation-delay: 0.4s; }
 .fs4-blank { display: grid; justify-items: center; gap: 14px; padding: 28px 0; font-size: 16px; font-weight: 800; }
 .fs4-blank p { margin: 0; }
-/* 並びが長くても、書くボタンはいつも見える */
-.fs4-mywrite { width: 100%; margin-top: 14px; }
-/* 読むあいだ、次にすることを足元に置いておく */
-.fs4-mywrite, .fs4-start { position: sticky; bottom: 0; }
+/* 読むあいだ、次にすることを足元に置いておく。板の余白（`.u4-body` の左右16・下20）まで板の地の色を敷き、
+   ボタンのまわりから、下を通る写真や字をのぞかせない。上の端は、地の色へなじませる */
+.fs4-dock { position: sticky; bottom: -20px; z-index: var(--in4-1); margin: 0 -16px -20px; padding: 18px 16px 20px; background: linear-gradient(transparent, var(--u4-ground) 14px); }
+.fs4-dock > .u4-btn { width: 100%; }
+/* 広い画面の板は下の角も丸い（`.u4-panel`）。帯の角を合わせる */
+@media (min-width: 640px) { .fs4-dock { border-radius: 0 0 22px 22px; } }
 /* 横向きの端末は背が低く、足元のボタンが読むものを隠すので、並びの終わりに置く */
-@media (max-height: 480px) { .fs4-mywrite, .fs4-start { position: static; } }
+@media (max-height: 480px) { .fs4-dock { position: static; margin: 0; padding: 0; background: none; } .fs4-dock.is-wall { margin-top: 14px; } }
 /* 横に広い所では板も広くして、見本を見ながら書けるようにする（`shortnote.css` の `.sn-two`） */
 @media (min-width: 760px) { .u4-panel[data-panel="fusen"] { width: min(900px, calc(100vw - 48px)); } }
 @keyframes fs4-wait { to { background: #fffae2; } }

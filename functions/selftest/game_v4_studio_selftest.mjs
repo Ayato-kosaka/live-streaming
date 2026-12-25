@@ -715,7 +715,7 @@ add("TP-4 ショートのテーマに貼ると、編集中と順番待ちの素�
   need(/Object\.assign\(\{\}, perk\)/.test(api.slice(jsonAt, jsonAt + 300)), "特典が付いたことを、付せんの口が返さない");
   const body = api.slice(api.indexOf("async function noteShortTip("), api.indexOf("async function privateStickies("));
   need(/try \{[\s\S]*await tip\.markTip4\([\s\S]*\}\s*catch \(e\) \{[\s\S]*logger\.warn[\s\S]*return \{\};/.test(body), "特典のしくじりが、付せんの口まで投げる");
-  need(/return "miss" in got \? \{ perkWhy: got\.miss \} : \{ perk: true, perkN: got\.n \};/.test(body), "付いた本数と、付かない訳を、付せんの口が返さない");
+  need(body.includes('return "miss" in got ? { perkWhy: got.miss } : { perk: true, perkN: got.n };'), "付いた本数と、付かない訳を、付せんの口が返さない");
   return true;
 });
 
@@ -783,7 +783,7 @@ add("TP-6 編集所が空のときに貼っても、特典は付かず、その�
   return true;
 });
 
-add("TP-9 ひとことだけの付せんには特典が付かず、その日の1回は残る。線は、かな・漢字・英数字で30字と、2つのこと。記号・リンク・書く板の見出しでは届かない（V-A06-7・決定の記録 0135）", async (env) => {
+add("TP-9 ひとことだけの付せんには特典が付かず、その日の1回は残る。線は、かな・漢字・英数字で30字と、2つのこと（読点では分けない）。記号・リンク・書く板の見出しでは届かない（V-A06-7・決定の記録 0135）", async (env) => {
   const vk = V(env);
   const s = ok(act(env, quiet(env, {media: {[vk]: 3}}), add1({[vk]: 3})), "入れる");
   const t = tipDb(env, s);
@@ -796,6 +796,8 @@ add("TP-9 ひとことだけの付せんには特典が付かず、その日の1
     [`${x(15)}\n見せ場：${x(15)}`, true], [`${x(15)}\n見せ場：${x(12)}`, false], [`${x(15)}\n気になったところ：${x(8)}`, false],
     [`${x(10)}\n${x(10)}\nhttps://www.youtube.com/watch?v=abcdefghijklmno`, false], [`${x(10)}！！！！！！！！！！\n${x(10)}……………………`, false],
     [`${x(20)}\n※${x(20)}`, true], ["", false],
+    /* 読点では分けない: 長いだけの1文を、2つのことと数えない */
+    [`${x(20)}、${x(20)}`, false], [`${x(12)}、${x(12)},${x(12)}、${x(12)}`, false], [`${x(12)}、${x(12)}。${x(12)}`, true],
   ]) need(w(text) === want, `「${text.slice(0, 40)}」を${want ? "足りない" : "足りる"}と答える`);
   return true;
 });
@@ -1140,6 +1142,9 @@ const breaks = {
     red: ["TP-9"]},
   "tp-parts": {why: "長いだけの一続きの文でも、足りると答える",
     patches: B("game/v4/tip4", "&& parts.length >= exports.TIP_PARTS4", ""),
+    red: ["TP-9"]},
+  "tp-comma": {why: "読点でも分け、長いだけのひとことを2つのことと数える（2026-12-25 の審査で付いた）",
+    patches: B("game/v4/tip4", "[\\n。!?※→]", "[\\n。、,!?※→]"),
     red: ["TP-9"]},
   "tp-stay": {why: "使った特典を消さない（入れるたびにぜんぶ終わる）",
     patches: B("game/v4/studio", "    delete e.sweep;\n}", "}"),

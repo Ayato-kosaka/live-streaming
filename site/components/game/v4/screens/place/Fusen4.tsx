@@ -30,9 +30,10 @@ import type { Sticky } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useDests } from "@/lib/dests";
 import { useLimits } from "@/lib/liveStats";
+import { callName } from "@/lib/callName";
 import { linkLabel, okLink } from "@/lib/noteUrl";
 import { replyName } from "@/lib/replyName";
-import { composeShort, nextField, NO_VALS, shortFormOf, type ShortVals } from "@/lib/shortNote";
+import { composeShort, nextField, shortFormOf } from "@/lib/shortNote";
 import NotePic from "@/components/live/NotePic";
 import Longer from "@/components/ui/Longer";
 import { ShortFields, ShortSamples } from "@/components/ui/ShortNote";
@@ -42,6 +43,7 @@ import { GotCard4 } from "../../ui/gotcard4";
 import { heart4, hearted4, readWall4, sendSticky4, type NoPerk4 } from "../../sticky4";
 import { Tabs4, WorldPanel4 } from "../../ui/panel";
 import type { Fusen4View } from "./fields4";
+import { postDraft4, setDraft4, useDraft4, useDraftNow4 } from "./fusenDraft4";
 import { GotList4, type Got4 } from "../../ui/item4";
 
 /** 貼れるショートのテーマ */
@@ -170,8 +172,18 @@ export function FusenBand4({ tip, work, onWrite, onSee, fill, road }: { tip: Fus
   );
 }
 
-/** 書きかけ（素材を入れに戻っても、板を閉じても消さない。貼れたら空にする） */
-const DRAFT = { to: "", vals: NO_VALS, link: "" };
+/**
+ * 貼れたが、特典は付かなかったときの1行（付くようにする道を言う。訳を返さない前の版の口なら、お礼だけ）。
+ * @param why 付かなかった訳
+ * @param held 前に取り置いた1回がある（つぎに入れた素材はもう1枚貼らなくても仕上がるので、お礼だけを言う）
+ * @return 1行
+ */
+export const thanks4 = (why: NoPerk4 | undefined, held: boolean): string =>
+  !held && why === "empty"
+    ? "付箋を貼ったよ。素材を入れてからもう1枚貼ると、ぜんぶ仕上がるよ。"
+    : !held && why === "thin"
+      ? "付箋を貼ったよ。見せたいところも書いてもう1枚貼ると、ぜんぶ仕上がるよ。"
+      : "付箋を貼ったよ。ありがとう！";
 
 /** 板の2枚の札 */
 export type FusenTab4 = "write" | "see";
@@ -186,6 +198,7 @@ export type FusenTab4 = "write" | "see";
  * @param onPut 先に素材を入れに行く（入れられる素材が無ければ渡さない）
  * @param onClose とじる
  * @param onPosted 貼れた（特典が付いたか・付かない訳）
+ * @param onFailed 板を閉じたあとに、貼れなかったと分かった（板の中の1行が見えないので、外で言う）
  */
 export function FusenPad4({
   dests,
@@ -196,6 +209,7 @@ export function FusenPad4({
   onPut,
   onClose,
   onPosted,
+  onFailed,
 }: {
   dests: FusenDest4[];
   tab: FusenTab4;
@@ -205,9 +219,10 @@ export function FusenPad4({
   onPut?: () => void;
   onClose: () => void;
   onPosted: (perk: boolean, why?: NoPerk4) => void;
+  onFailed: (say: string) => void;
 }) {
   const [tab, setTab] = useState(tab0);
-  const [to, setTo] = useState(DRAFT.to);
+  const { to, sending } = useDraftNow4();
   const dest = dests.find((d) => d.id === to) ?? dests[0];
   const close = useRef(onClose);
   close.current = onClose;
@@ -240,7 +255,7 @@ export function FusenPad4({
       {dests.length > 1 ? (
         <div className="fs4-dests" role="group" aria-label="どこへ">
           {dests.map((d) => (
-            <button key={d.id} type="button" className="fs4-dest" aria-pressed={d.id === dest.id} onClick={() => (setTo(d.id), (DRAFT.to = d.id))}>
+            <button key={d.id} type="button" className="fs4-dest" aria-pressed={d.id === dest.id} disabled={sending} onClick={() => setDraft4({ to: d.id })}>
               {d.name}
             </button>
           ))}
@@ -249,7 +264,7 @@ export function FusenPad4({
         <p className="fs4-name">{dest.name}</p>
       )}
       {tab === "write" ? (
-        <FusenWrite4 key={dest.id} dest={dest} work={work} more={more} perk={perk} onPut={onPut} onPosted={onPosted} />
+        <FusenWrite4 key={dest.id} dest={dest} work={work} more={more} perk={perk} onPut={onPut} onPosted={onPosted} onFailed={onFailed} />
       ) : (
         <FusenWall4 key={dest.id} dest={dest} onWrite={() => setTab("write")} />
       )}
@@ -258,21 +273,17 @@ export function FusenPad4({
 }
 
 /** 「書く」の札（いま仕上がる本数 → 見本 → 欄 → 貼る） */
-function FusenWrite4({ dest, work, more, perk, onPut, onPosted }: { dest: FusenDest4; work: number; more: number; perk: boolean; onPut?: () => void; onPosted: (perk: boolean, why?: NoPerk4) => void }) {
+function FusenWrite4({ dest, work, more, perk, onPut, onPosted, onFailed }: { dest: FusenDest4; work: number; more: number; perk: boolean; onPut?: () => void; onPosted: (perk: boolean, why?: NoPerk4) => void; onFailed: (say: string) => void }) {
   const { user, token } = useAuth();
   const limits = useLimits();
   const form = shortFormOf(dest.id)!;
-  const [vals, setVals] = useState<ShortVals>(DRAFT.vals);
-  const [link, setLink] = useState(DRAFT.link);
-  const [sending, setSending] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const { vals, link, sending, err } = useDraft4();
+  const setErr = (say: string) => setDraft4({ err: say });
   /** 足りないまま「貼る」を押した（足すことを1行で言い、このまま貼る道も出す） */
   const [short, setShort] = useState(false);
   /** 書きはじめた（まだのあいだは、足元に「書きはじめる」を出して、見本の下の欄まで連れていく） */
   const [begun, setBegun] = useState(false);
   const box = useRef<HTMLFormElement>(null);
-  DRAFT.vals = vals;
-  DRAFT.link = link;
 
   /** その欄へ連れていく（題と、足すとよいことの1行まで見える所に） */
   const toField = (key: string) => {
@@ -291,18 +302,10 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted }: { dest: FusenD
       setShort(true);
       return toField(need.key);
     }
-    setSending(true);
-    setErr(null);
-    const r = await sendSticky4(token, { theme: dest.id, text, link: u || undefined });
-    if (r.ok) {
-      setVals(NO_VALS);
-      setLink("");
-      DRAFT.vals = NO_VALS;
-      DRAFT.link = "";
-      return onPosted(r.perk, r.why);
-    }
-    setErr(r.say);
-    setSending(false);
+    const got = await postDraft4(() => sendSticky4(token, { theme: dest.id, text, link: u || undefined }));
+    if (!got) return;
+    if (got.r.ok) onPosted(got.r.perk, got.r.why);
+    else if (got.hidden) onFailed(got.r.say);
   };
 
   return (
@@ -312,7 +315,7 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted }: { dest: FusenD
       onFocus={(e) => e.target.matches("textarea,input") && setBegun(true)}
       onSubmit={(e) => {
         e.preventDefault();
-        if (!sending) void post();
+        void post();
       }}
     >
       {perk && (work || onPut) ? (
@@ -346,13 +349,14 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted }: { dest: FusenD
           max={limits.note}
           maxLink={limits.link}
           by={user?.name}
+          busy={sending}
           tip={
             need && (short || text)
               ? { key: need.key, body: <Cut parts={vals[need.key].trim() ? ["もう少しくわしく書くと、", `${work}本がぜんぶ仕上がるよ`] : ["ここも書くと、", `${work}本がぜんぶ仕上がるよ`]} /> }
               : null
           }
-          onVal={(k, t) => (setVals({ ...vals, [k]: t }), setErr(null))}
-          onLink={(t) => (setLink(t), setErr(null))}
+          onVal={(k, t) => setDraft4({ vals: { ...vals, [k]: t }, err: null })}
+          onLink={(t) => setDraft4({ link: t, err: null })}
         />
       </div>
       {err ? (
@@ -362,12 +366,14 @@ function FusenWrite4({ dest, work, more, perk, onPut, onPosted }: { dest: FusenD
       ) : null}
       {begun || text ? (
         <button type="submit" className="u4-btn" disabled={sending}>
-          {wins ? `貼って、${work}本を仕上げる` : "貼る"}
+          {sending ? "送っています…" : wins ? `貼って、${work}本を仕上げる` : "貼る"}
         </button>
       ) : (
-        <button type="button" className="u4-btn fs4-start" onClick={() => toField(form.fields[0].key)}>
-          書きはじめる
-        </button>
+        <div className="fs4-dock">
+          <button type="button" className="u4-btn" data-fusen-start="" onClick={() => toField(form.fields[0].key)}>
+            書きはじめる
+          </button>
+        </div>
       )}
       {short && need ? (
         <button type="button" className="fs4-more" disabled={sending} onClick={() => void post(true)}>
@@ -454,7 +460,7 @@ function FusenWall4({ dest, onWrite }: { dest: FusenDest4; onWrite: () => void }
           return (
             <li key={n.id} className={mine ? "is-mine" : undefined} data-note="">
               <p className="fs4-who">
-                {mine ? <b>自分の付箋</b> : <span>{n.byOwner ? "あやと" : n.by ? `${n.by} さん` : "名前なし"}</span>}
+                {mine ? <b>自分の付箋</b> : <span>{n.byOwner ? "あやと" : n.by ? callName(n.by) : "名前なし"}</span>}
               </p>
               <WroteFold t={n.text} lines={7} />
               {n.pic ? <NotePic pic={n.pic} /> : null}
@@ -481,9 +487,11 @@ function FusenWall4({ dest, onWrite }: { dest: FusenDest4; onWrite: () => void }
           );
         }}
       </Longer>
-      <button type="button" className="u4-btn fs4-mywrite" onClick={onWrite}>
-        {user ? "自分も書く" : "書く"}
-      </button>
+      <div className="fs4-dock is-wall">
+        <button type="button" className="u4-btn" onClick={onWrite}>
+          {user ? "自分も書く" : "書く"}
+        </button>
+      </div>
     </>
   );
 }

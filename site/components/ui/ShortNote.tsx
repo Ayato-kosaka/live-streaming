@@ -35,14 +35,14 @@ export function ShortSamples({ form }: { form: ShortForm }) {
       <div className="sn-sheet" key={i} aria-live="polite">
         <dl>
           {form.fields.map((f) => {
-            const [head, ...rest] = s[f.key].split("\n");
+            const [head, ...rest] = s.cut[f.key].map((line) => line.map((p) => <i key={p}>{p}</i>));
             return (
               <div key={f.key}>
                 <dt>{f.label}</dt>
                 <dd>
                   {f.key === "a" ? <strong>{head}</strong> : head}
-                  {rest.map((t) => (
-                    <span key={t}>{t}</span>
+                  {rest.map((line, n) => (
+                    <span key={n}>{line}</span>
                   ))}
                 </dd>
               </div>
@@ -69,6 +69,7 @@ export function ShortSamples({ form }: { form: ShortForm }) {
  * @param max 付箋1枚の字の上限（3つの欄で分ける。まだ届いていなければ undefined）
  * @param by 紙の右下に出す名前
  * @param first 1つ目の欄（焦点を移す）
+ * @param busy 送っている（書き足しても、貼れた字には入らないので止める）
  * @param tip 次に書いてほしい欄と、その欄のすぐ下に出す1行
  */
 export function ShortFields({
@@ -79,6 +80,7 @@ export function ShortFields({
   maxLink,
   by,
   first,
+  busy,
   tip,
   onVal,
   onLink,
@@ -90,6 +92,7 @@ export function ShortFields({
   maxLink?: number;
   by?: string;
   first?: Ref<HTMLTextAreaElement>;
+  busy?: boolean;
   tip?: { key: ShortKey; body: ReactNode } | null;
   onVal: (k: ShortKey, t: string) => void;
   onLink: (t: string) => void;
@@ -102,7 +105,7 @@ export function ShortFields({
         <Fragment key={f.key}>
           <label className={vals[f.key].trim() ? "is-on" : undefined}>
             <span>{f.label}</span>
-            <textarea ref={i ? undefined : first} data-field={f.key} rows={2} value={vals[f.key]} maxLength={each} placeholder={f.hint} onChange={(e) => onVal(f.key, e.target.value)} />
+            <textarea ref={i ? undefined : first} data-field={f.key} readOnly={busy} rows={2} value={vals[f.key]} maxLength={each} placeholder={f.hint} onChange={(e) => onVal(f.key, e.target.value)} />
           </label>
           {tip?.key === f.key ? (
             <p className="sn-tip" role="status">
@@ -116,7 +119,7 @@ export function ShortFields({
           {form.link}
           <small>なくてもいい</small>
         </span>
-        <input type="url" inputMode="url" value={link} maxLength={maxLink} placeholder="https://" onChange={(e) => onLink(e.target.value)} />
+        <input type="url" inputMode="url" readOnly={busy} value={link} maxLength={maxLink} placeholder="https://" onChange={(e) => onLink(e.target.value)} />
       </label>
       {by ? <em>{by}</em> : null}
     </div>

@@ -26,6 +26,7 @@ import {
 import { destById, overlayShelf, useDests } from "@/lib/dests";
 import { useAuth, useOwner, withRead, type Read } from "@/lib/auth";
 import { useLimits } from "@/lib/liveStats";
+import { callName } from "@/lib/callName";
 import { linkLabel, okLink } from "@/lib/noteUrl";
 import { replyName } from "@/lib/replyName";
 import { composeShort, NO_VALS, shortFormOf, type ShortVals } from "@/lib/shortNote";
@@ -813,6 +814,7 @@ export default function Notes({
                   max={limits.note}
                   maxLink={limits.link}
                   first={box}
+                  busy={sending}
                   onVal={(k, t) => setVals((v) => ({ ...v, [k]: t }))}
                   onLink={setLink}
                 />
@@ -1095,7 +1097,7 @@ export default function Notes({
                   {linkLabel(n.link)}
                 </a>
               )}
-              {n.by && <em className="nb-by">{n.by} さん</em>}
+              {n.by && <em className="nb-by">{callName(n.by)}</em>}
 
               {/* あやとからの返信。紙の上の紙なので、厚みは付けない。
                   **長いときは本文と同じ10行で畳む**（2026-12-08 に返信の字数の上限を外した。
