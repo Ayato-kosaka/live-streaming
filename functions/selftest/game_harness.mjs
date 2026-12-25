@@ -472,8 +472,13 @@ export const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
  */
 export const sumOf = (counts, active = 1, plays = {}) => {
   const all = {...zero(), ...counts};
-  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
-  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+  /* 種類ごとに札を全部なめ直すと、札の多い見張り（`game_v4_coop`）の時間の4分の1がここになる。1回なめて種類に振り分ける */
+  const named = zero();
+  for (const [key, n] of Object.entries(plays)) {
+    const at = key.indexOf(":");
+    if (at > 0 && Object.hasOwn(named, key.slice(0, at))) named[key.slice(0, at)] += n;
+  }
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named[k]]))}, active};
 };
 
 /** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */

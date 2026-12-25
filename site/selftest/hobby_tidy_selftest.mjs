@@ -26,6 +26,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOBBY = join(SITE, "components", "game", "v4", "screens", "hobby");
@@ -58,7 +59,7 @@ function world(edit = {}) {
       if (!src.includes(from)) stop(`対照の元の字が ${file} に無い: ${from.slice(0, 50)}`);
       src = src.replace(from, to);
     }
-    const out = ts.transpileModule(src, { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+    const out = transpile(ts, src, { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
     const r = (id) => {
       if (id.endsWith(".css")) return {};
       if (id === "react-dom") return portal;

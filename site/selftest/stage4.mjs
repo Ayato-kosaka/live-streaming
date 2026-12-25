@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { faces4, FONT4, READY4 } from "./faces4.mjs";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const G = "components/game";
@@ -52,7 +53,7 @@ export function stage4({ entry: ENTRY, source: STAGE, stop, stub = {} }) {
   const js = (f, src) => {
     const key = `${f}\n${src}`;
     if (!built.has(key)) {
-      built.set(key, ts.transpileModule(src, { fileName: f, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText);
+      built.set(key, transpile(ts, src, { fileName: f, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }));
     }
     return built.get(key);
   };

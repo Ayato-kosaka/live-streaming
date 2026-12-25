@@ -55,7 +55,11 @@ export function artOf4(kind: Motion4, t: number, tossAt: number, hold: Hold4 | n
       return of("hmm");
     case "yum":
       return of("yum");
-    default:
+    /* 歩きの絵のままで足りる動き。`default` にまとめない（動きを足した人が、姿の絵を決め忘れたのに気づけない） */
+    case "look":
+    case "notice":
+    case "peek":
+    case "stand":
       return null;
   }
 }

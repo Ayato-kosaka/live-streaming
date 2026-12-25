@@ -30,6 +30,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { coveredIn, PRESS_SIZES } from "../../tools/sprites/game_covered.mjs";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const V4 = join(SITE, "components", "game", "v4");
@@ -97,7 +98,7 @@ const CONTROLS = [
 
 /** 本物の `Floor4` を、代わりの React で1度だけ動かして、出す先と層の名前を読む */
 function floorOf(src) {
-  const out = ts.transpileModule(src, { fileName: "World4.tsx", compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const out = transpile(ts, src, { fileName: "World4.tsx", compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
   let sel = null;
   let cls = null;
   const jsx = (type, props) => ({ type, props });
@@ -116,7 +117,7 @@ function floorOf(src) {
 
 /** 上の道具の置き場（`hud4.ts` の表。枠と `.h4` に CSS の変数で付く） */
 function hud() {
-  const out = ts.transpileModule(readFileSync(join(V4, "hud4.ts"), "utf8"), { fileName: "hud4.ts", compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const out = transpile(ts, readFileSync(join(V4, "hud4.ts"), "utf8"), { fileName: "hud4.ts", compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   const mod = { exports: {} };
   new Function("require", "module", "exports", out)(() => ({}), mod, mod.exports);
   const css = (o) => Object.entries(o).map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${typeof v === "number" ? `${v}px` : v}`).join(";");

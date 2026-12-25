@@ -23,6 +23,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(SITE, "..");
@@ -56,10 +57,10 @@ function loader(swap) {
       src = src.replace(swap[1], swap[2]);
     }
     if (file.endsWith(".json")) return (mod.exports = JSON.parse(src));
-    const out = ts.transpileModule(src, {
+    const out = transpile(ts, src, {
       fileName: file,
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
+    });
     const r = (id) => {
       if (id.endsWith(".css")) return {};
       if (!id.startsWith("@/") && !id.startsWith(".")) return req(id);
