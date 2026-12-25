@@ -80,20 +80,26 @@ export function storyOp4(type: string): boolean {
  * 点を行き先にするとき（`goal`）は、その点が描き手に渡っていなければ引かずに待つ。前は `setTimeout` で引いていたので、
  * 点が渡る前に引くと、描き手は前の点か、点の無い `goal` へ行き方を作り、最初の印と矢印が出なかった。
  * `Isle4.tsx` は、点を渡す effect の中で `setSpots(spots)` のすぐあとにこれを呼ぶ。
+ *
+ * 待つのは、**頼んだ所の点**が渡るまで。行き先を替えた回に、くらしの知らせなど別の理由で点が替わると、子（物語の層）の頼みの
+ * あと・新しい点の前に effect が回り、渡るのは前の行き先の点。それで引くと、印は前の所を指し、「自動で歩く」は新しい所へ歩いて、
+ * いつまでも着かなかった（旅の荷物が届いた瞬間。受入の巡回 2026-12-25）。
  * @param scene 描き手（まだ無ければ null。そのときは待つ）
  * @param spots いま描き手に渡した点
  * @param want 待っている行き先（遊び場の鍵か `goal`。無ければ null）
  * @param pin 着いたあと、行き先の印を残すか（行き方の一覧から引いた道は残さない）
+ * @param at `goal` で頼んだ所（いちばん新しい頼み）
  * @return まだ待つ行き先（引いたら null）
  */
 export function routeAfterSpots4(
   scene: { setRoute: (id: string | null, opt?: { pin?: boolean }) => void } | null,
-  spots: readonly { id: string }[],
+  spots: readonly { id: string; x: number; y: number }[],
   want: string | null,
-  pin = true,
+  pin: boolean,
+  at: { x: number; y: number } | null,
 ): string | null {
   if (!scene || !want) return want;
-  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;
+  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4 && s.x === at?.x && s.y === at.y)) return want;
   scene.setRoute(want, { pin });
   return null;
 }

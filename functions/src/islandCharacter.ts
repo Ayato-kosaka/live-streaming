@@ -713,6 +713,32 @@ export function wear4Of(raw: unknown): Wear4Out | null {
   return {item: item4Of(w.item), pet};
 }
 
+/** 島に返す着せ替え（1人ぶん） */
+export type Worn = {held: Held | null; wear4: Wear4Out | null};
+
+/**
+ * 島の `/state` に返す着せ替え。**島に立つ住人・カード・図鑑は、これだけを見る。**
+ *
+ * Ver.4 が写した人の `held` は、**いま手に持っている品が料理のときの、その料理**。前の版の欄
+ * （`wearing.dish`）は Ver.4 が書かないので、そのまま返すと、着せ替えで外した・持ち替えた人が、
+ * 前の料理をいつまでも持って見える（2026-12-25 の付箋。決定の記録 0139）。
+ * `wear4` は、品か子を連れている人だけ（どちらも無い人は null＝欄を増やさない）。
+ *
+ * アラートの名簿（`shapeFull`）は、前の版のアラートのために `held` を前の欄のまま返す（R55）。
+ * @param {unknown} raw `wearing` に入っている値
+ * @return {Worn} 持つ料理と、Ver.4 の写し
+ */
+export function wornOf(raw: unknown): Worn {
+  const w = (typeof raw === "object" && raw ? raw : {}) as Json;
+  const wear4 = wear4Of(raw);
+  if (!wear4) return {held: heldOf(w.dish), wear4: null};
+  const it = wear4.item;
+  const held = it?.hold.kind === "dish" ? heldOf({
+    slug: it.hold.recipe, x: it.x, y: it.y, s: it.s,
+  }) : null;
+  return {held, wear4: it || wear4.pet ? wear4 : null};
+}
+
 /**
  * 図鑑に出す1人。**名前は入らない。**
  * @param {string} id 書類ID

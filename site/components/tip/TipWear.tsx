@@ -14,7 +14,7 @@ import type { ShelfHook } from "@/components/me/Wardrobe";
  *
  * ## 開くのは、島のくらし・`/me` と同じ着せ替えの板（VU-34）
  *
- * 押すと、着せ替えの板（`components/wardrobe/WearPanel.tsx`）が世界を残す板で開く。姿の棚・手に持つもの・
+ * 押すと、着せ替えの板（`components/wardrobe/WearPanel.tsx`）が全画面で開く。姿の棚・手に持つもの・
  * いっしょに歩く子と、配信での姿（投げ銭のアラートと同じ式の小さな見本）。前は行の下に棚を広げていたが、
  * 入口ごとに別の着せ替えを持たない（3つの入口で1つの部品）。
  *

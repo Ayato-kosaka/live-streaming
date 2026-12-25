@@ -187,6 +187,6 @@ await report({
     ["have", "pick", `${P}/MarketPlace4.tsx`, "have={bagN(x.b.key)}", "have={null}"],
     ["cut", "list", `${V4}/ui/item4.tsx`, "{rest > 0 ?", "{rest > 99 ?"],
     ["merge", "note", `${V4}/ui/noticeQueue.ts`, "x.item === n.item && ", ""],
-    ["noname", "hold", "components/wardrobe/WearPanel.tsx", '<span className="wd-name">{brName4(h.name)}</span>', ""],
+    ["noname", "hold", "components/wardrobe/WearPanel.tsx", '<span className="wd-name">{brName4(h.name.split("（")[0])}</span>', ""],
   ],
 });

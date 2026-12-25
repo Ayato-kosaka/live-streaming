@@ -10,7 +10,7 @@
  *  1. walk   ほかの人の歩く姿（いまの G-102〜G-104。`v4/walk4.ts`）。印の置き場の島の名前が、いまの版の島
  *            （`GAME_ISLAND`）と違い、ルールの受ける形（英小文字 1〜20 字）。書くのは描いたキャラクターの姿だけで、
  *            手に持つのは料理だけ（ペットの欄は印に無い）。Ver.4 の島がいまの版の道具（`startWalk`・`restWalk`）を
- *            Ver.4 の名前で回し、描き手へ渡す。本人と結び付いた住人を出さない（`setSelf`）・住人の持たせた料理（`setHeld`）
+ *            Ver.4 の名前で回し、描き手へ渡す。本人と結び付いた住人を出さない（`setSelf`）・住人の着せ替え（`setHeld`。品と子の中身は `functions/selftest/state_worn_selftest.mjs`）
  *  2. pet    連れたペット（`book.wear.pet`。V-A02-1）が、島に絵の在る子なら描き手へ渡る。料理のほかの品は手に持たせない。
  *            歩いた距離（いまの `pet.walk`）を送らない（V-C08-6）
  *  3. purse  コインとジュエルの +N（`v4/money4.ts`・`v4/purse4.tsx`）。はじめて読めたときは出さない・変わらなければ
@@ -170,7 +170,7 @@ function walkLeg(src, { walk }) {
     has(isle, "mark: () => markRef.current,", "書く印を walkMark4 から取らない"),
     has(isle, "markRef.current = walkMark4(look, sceneView.wear);", "書く印を walkMark4 から取らない"),
     has(isle, "scene.current?.setSelf(charId);", "本人と結び付いた住人を出さないままにしない（setSelf が無い）"),
-    has(isle, "scene.current?.setHeld(heldDishes);", "住人の持たせた料理を描き手へ渡さない"),
+    has(isle, "scene.current?.setHeld(worn.held, worn.pets);", "住人の着せ替え（品と子）を描き手へ渡さない"),
   );
 }
 

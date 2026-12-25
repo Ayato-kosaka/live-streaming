@@ -36,7 +36,7 @@ const CONTROLS = [
   ["mixed", "play", "dir", "p.path !== PLAY && ", ""],
   ["nome", "me", "isle", '      if (id === "me") return leave("/me");\n', ""],
   ["roundabout", "signin", "isle", "                <SignInGo4 />\n", ""],
-  ["noentry", "signin", "menu", "{signedOut ? <MenuSignIn4 /> : null}", ""],
+  ["noentry", "signin", "menu", "{signedOut ? <MenuSignIn4 here /> : null}", ""],
   ["second", "signin", "isle", ") : sheet.lost ? (", ") : true ? ("],
   ["wearline", "signin", "wear", "      <SignInGo4 />\n", ""],
   ["wearpass", "signin", "gamewear", 'user === undefined ? "wait" : "out"', '"out"'],
@@ -54,7 +54,7 @@ function run(src) {
   ok("me", src.menu.includes('onTile("me")') && /signedOut \? null : \(\s*<li>[^]*?onTile\("me"\)/.test(src.menu) && src.isle.includes('if (id === "me") return leave("/me");'), "島のメニューから、じぶんのことへ行けない");
   const sheet = src.isle.slice(src.isle.indexOf('{sheet.kind === "signin" && ('));
   ok("signin", sheet.slice(0, 1600).includes("<SignInGo4 />"), "ログインの要る板で、その場でログインできない");
-  ok("signin", src.menu.includes("{signedOut ? <MenuSignIn4 /> : null}"), "メニューに、ログインの入口が無い");
+  ok("signin", src.menu.includes("{signedOut ? <MenuSignIn4 here /> : null}"), "メニューに、ログインの入口が無い");
   ok("signin", src.isle.split("<MenuSignIn4").length === 2 && /sheet\.lost \? \(\s*(\{?\s*)<MenuSignIn4/.test(sheet.slice(0, 1600)), "途中で切れた人の1枚（もう一度ログインすると…）が、ほかの人にも出る");
   ok("signin", src.wear.includes('who === "out" ? <SignedOut />') && src.wear.slice(src.wear.indexOf("function SignedOut()")).includes("<SignInGo4 />"), "着せ替えで、その場でログインできない");
   ok("signin", src.gamewear.includes('user === undefined ? "wait" : "out"'), "まだ分からないあいだに、着せ替えがログインの1押しを出す（ログインしている人に、一瞬だけ見える）");

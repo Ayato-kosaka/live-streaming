@@ -42,7 +42,9 @@
 
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
-import {heldOf, keysOf, type Held} from "./islandCharacter";
+import {
+  keysOf, wornOf, type Held, type Wear4Out,
+} from "./islandCharacter";
 import {capHit} from "./capWatch";
 import {
   CARDS,
@@ -309,6 +311,11 @@ type Book = {
    * （`heldByIcon`）。持っていない人は入っていない。
    */
   held: Map<string, Held>;
+  /**
+   * **書類ID → Ver.4 の着せ替え**（手に持つ品と、連れて歩く子）。`held` と同じ読みから作る。
+   * 島の `/state` が `wear4` として返す（`wear4ByIcon`）。品も子も無い人は入っていない。
+   */
+  wear4: Map<string, Wear4Out>;
 };
 
 /** 温かいインスタンスに持つ名簿。 */
@@ -348,10 +355,12 @@ async function characterBook(): Promise<Book> {
   const twiceChannel = new Set<string>();
   const twiceKey = new Set<string>();
   const held = new Map<string, Held>();
+  const wear4 = new Map<string, Wear4Out>();
   snap.forEach((d) => {
     const v = d.data() ?? {};
-    const h = heldOf((v.wearing ?? {}).dish);
-    if (h) held.set(d.id, h);
+    const worn = wornOf(v.wearing);
+    if (worn.held) held.set(d.id, worn.held);
+    if (worn.wear4) wear4.set(d.id, worn.wear4);
     /* **`channelId` が先。** 変わらない値で引ければ、名前は見なくてよい。 */
     const cid = typeof v.channelId === "string" ? v.channelId.trim() : "";
     if (cid) {
@@ -372,7 +381,7 @@ async function characterBook(): Promise<Book> {
   });
   twiceChannel.forEach((k) => byChannel.delete(k));
   twiceKey.forEach((k) => byKey.delete(k));
-  const book = {byChannel, dupChannel: twiceChannel, byKey, held};
+  const book = {byChannel, dupChannel: twiceChannel, byKey, held, wear4};
   cached = {at: now, book};
   return book;
 }
@@ -484,6 +493,23 @@ export async function heldByIcon(): Promise<Record<string, Held> | null> {
     return out;
   } catch (e) {
     logger.warn("held dishes failed", String(e));
+    return null;
+  }
+}
+
+/**
+ * **書類ID → Ver.4 の着せ替え**（手に持つ品と、連れて歩く子）。島の `/state` の `wear4`。
+ *
+ * 島に立つ住人（視聴者さんのキャラクター）は、これを見て品を持ち、子を連れる（V-A03-1）。
+ * 名簿は `heldByIcon` と同じ1回の読みを使い回す。返すのは書類IDと、絵と位置に要るものだけ
+ * （写した人・持ち物の鍵は返さない。`wear4Of`）。読めなかったら `null`。
+ * @return {Promise<Record<string, Wear4Out> | null>} 書類ID → 品と子
+ */
+export async function wear4ByIcon(): Promise<Record<string, Wear4Out> | null> {
+  try {
+    return Object.fromEntries((await characterBook()).wear4);
+  } catch (e) {
+    logger.warn("wear4 failed", String(e));
     return null;
   }
 }

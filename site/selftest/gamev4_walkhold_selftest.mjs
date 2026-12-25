@@ -254,8 +254,8 @@ async function legs(src) {
     if (!s.includes("item?: ({ src: string; photo: boolean; x: number; y: number; s: number } & Turn) | null;")) return "描き手がほかの人の品（item）を受けない";
     if (!s.includes("w.held ?? (w.item ? { dish: \"\", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo, ...turnOf(w.item) } : null)"))
       return "描き手がほかの人の品を手に置かない";
-    if (!s.includes("h?.r !== o?.r || h?.f !== o?.f")) return "ほかの人の品の向きの変わり目を見分けない";
-    if (!s.includes("h?.src !== o?.src")) return "ほかの人の持ち替えを見分けない";
+    if (!s.includes("if (!sameHeld(h, o))") || !s.includes("a.s === b.s && a.r === b.r && a.f === b.f")) return "ほかの人の品の向きの変わり目を見分けない";
+    if (!s.includes("a.src === b.src")) return "ほかの人の持ち替えを見分けない";
     if (!s.includes("const src = h.src ?? sceneDish(h.dish);") || !s.includes("void (h.photo ? needPhoto(src) : need(src, 0.5))"))
       return "ほかの人の写真を白い縁の1枚にしない";
     return null;

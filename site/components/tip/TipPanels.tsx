@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { readySignIn, useAuth } from "@/lib/auth";
-import { ChannelFix, SignInNote } from "@/components/live/SignIn";
+import { ChannelFix, SignInHowGo, SignInNote } from "@/components/live/SignIn";
 import Phrase from "@/components/ui/Phrase";
 import { TIP_NAME } from "@/content/tip";
 import { useTipLimits } from "./api";
@@ -70,6 +70,7 @@ function GoSignIn({ label }: { label: string }) {
           {error}
         </p>
       )}
+      <SignInHowGo />
     </>
   );
 }

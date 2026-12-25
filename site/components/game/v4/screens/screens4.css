@@ -55,6 +55,7 @@
 .m4-body { padding-top: 4px; }
 /* ログインしていない人の入口（頭のすぐ下。`Menu4.tsx` の `MenuSignIn4`）。紙の地の札に、一言・押す前の一言・幅いっぱいのボタン */
 .m4-in {
+  position: relative;
   display: grid;
   gap: 8px;
   margin: 0 0 12px;
@@ -165,6 +166,24 @@
   border: 2.5px solid #fff;
   border-radius: 50%;
   background: var(--u4-alert);
+}
+
+/* ログインの入口の赤い「ここ」（HUD のメニューのボタンと、メニューの中のログインの札。同じ印でたどれる） */
+.h4-here {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  padding: 0 7px;
+  border: 2.5px solid #fff;
+  border-radius: 999px;
+  background: #c8323a;
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 20px;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .m4-links {

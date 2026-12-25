@@ -98,6 +98,7 @@ export default function PageWear({ shelf, onClose }: { shelf: ShelfHook | null; 
       onSelfRetry={read.again}
       name={me?.nickname || user?.name || null}
       onClose={onClose}
+      backLabel="戻る"
       onRetry={() => void g.load()}
     />
   );

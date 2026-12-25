@@ -231,7 +231,7 @@ export default function Menu4({
           </button>
         </header>
         <div className="u4-body m4-body">
-          {signedOut ? <MenuSignIn4 /> : null}
+          {signedOut ? <MenuSignIn4 here /> : null}
           <ul className="m4-basic" aria-label="基本">
             {BASIC4.map((t, i) => item(t.id, t.label, 64, i))}
           </ul>
@@ -280,14 +280,17 @@ export default function Menu4({
  * ログインの1押しの札（島のほかのログインと同じ字と流れ。`ui/SignInGo4.tsx`）。メニューの頭の下と、途中でログインが切れた人の
  * 1枚（`Isle4.tsx`）が使う
  */
-export function MenuSignIn4({ lead = SIGNIN_PARTS4, onIn }: {
+export function MenuSignIn4({ lead = SIGNIN_PARTS4, onIn, here = false }: {
   /** 1行（折ってよい所で分ける） */
   lead?: readonly string[];
   /** ログインが済んだ */
   onIn?: () => void;
+  /** HUD のメニューのボタンと同じ赤い「ここ」を付ける（ログインしていない人のメニュー） */
+  here?: boolean;
 } = {}) {
   return (
     <div className="m4-in g-signin" data-tile="signin">
+      {here ? <i className="h4-here" aria-hidden="true">ここ</i> : null}
       <p className="m4-in-lead"><Phrase parts={[...lead]} /></p>
       <SignInGo4 onIn={onIn} />
     </div>

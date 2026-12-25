@@ -9,6 +9,7 @@ import Icon from "@/components/ui/IconCore";
 import ReadAgain from "@/components/me/ReadAgain";
 import { getStickies, type Sticky } from "@/lib/api";
 import { withRead, type Read } from "@/lib/auth";
+import { callName } from "@/lib/callName";
 import type { IsleBoardSpec } from "./board";
 import WroteFold from "@/components/ui/WroteFold";
 
@@ -229,7 +230,7 @@ export default function IsleBoard({ themes, blank }: IsleBoardSpec) {
                   同じ1枚が面によって別のものに見える。
                   閉じているあいだは小さいほうしか落ちてこない */}
               {n.pic && <NotePic pic={n.pic} />}
-              {n.by && <em className="nb-by">{n.by} さん</em>}
+              {n.by && <em className="nb-by">{callName(n.by)}</em>}
             </li>
           ))}
         </ul>

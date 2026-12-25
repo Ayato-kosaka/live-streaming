@@ -1,5 +1,5 @@
 /**
- * **ゲームの中から付箋を1枚送る。**（ショート編集所の「ショートの案」。V-A06-4）
+ * **ゲームの中から付箋を1枚送る・みんなの付箋を読む。**（ショート編集所の「ショートの案」。V-A06-4・V-A06-6）
  *
  * 付箋だけが `api4.ts` を通らず、島の付箋の口（`POST /stickies`）を画面から直に呼んでいた。そのため、
  *
@@ -12,14 +12,16 @@
  * `site/selftest/gamev4_sticky_selftest.mjs` が赤くなる（口の側の字は、口のソースから拾う）。
  */
 
-import { postSticky } from "@/lib/api";
+import { getMyStickies, getStickies, heartedLocally, heartSticky, postSticky, rememberHeart, type PostedSticky, type Sticky } from "@/lib/api";
 import { askRefusal } from "@/lib/ask";
 import { beginSend4 } from "./ui/sending4";
 
 /** 送る中身（宛先のテーマ・書いたこと・アーカイブのリンク） */
 export type StickyBody4 = { theme: string; text: string; link?: string };
-/** 貼れた（特典が付いたか）・貼れなかった（遊ぶ人に出す1行） */
-export type Sticky4 = { ok: true; perk: boolean } | { ok: false; say: string };
+/** 特典が付かない訳（編集所が空・ひとことだけ・きょうの分は済んだ。前の版の口は返さない） */
+export type NoPerk4 = NonNullable<PostedSticky["perkWhy"]>;
+/** 貼れた（特典が付いたか・付かない訳）・貼れなかった（遊ぶ人に出す1行） */
+export type Sticky4 = { ok: true; perk: boolean; why?: NoPerk4 } | { ok: false; say: string };
 
 /** 合言葉を取れなかった（1通も送っていない） */
 const SIGNIN = "ログインが切れました。ログインしなおすと、貼れるよ。";
@@ -99,10 +101,54 @@ export async function sendSticky4(token: () => Promise<string | null>, body: Sti
     const t = await within(token());
     if (!t) return { ok: false, say: SIGNIN };
     const r = await within(postSticky(body, t));
-    return { ok: true, perk: r.perk === true };
+    return { ok: true, perk: r.perk === true, why: r.perkWhy };
   } catch (e) {
     return { ok: false, say: stickySay4(e) };
   } finally {
     end();
+  }
+}
+
+/** みんなの付箋（新しい順）と、そのうち自分が貼ったもの */
+export type Wall4 = { notes: Sticky[]; mine: Set<string> };
+
+/**
+ * その宛先に貼られた付箋を、新しい順に読む（公開の口 `GET /stickies`）。自分の分の印は、合言葉のある人だけ。
+ * 印が読めなくても、付箋は出す。
+ * @param token 合言葉の取り方
+ * @param theme 宛先
+ * @return 付箋（読めなければ null）
+ */
+export async function readWall4(token: () => Promise<string | null>, theme: string): Promise<Wall4 | null> {
+  const mine = within(token())
+    .then((t) => (t ? within(getMyStickies(t)) : null))
+    .then((r) => new Set((r?.notes ?? []).map((n) => n.id)))
+    .catch(() => new Set<string>());
+  try {
+    const { notes } = await within(getStickies({ theme }));
+    return { notes, mine: await mine };
+  } catch {
+    return null;
+  }
+}
+
+/** この端末でハートを押した付箋（掲示板と同じ控え） */
+export const hearted4 = heartedLocally;
+
+/**
+ * ハートを押す・外す（掲示板と同じ口・同じ控え）。
+ * @param token 合言葉の取り方
+ * @param id 付箋
+ * @param on 押すなら true
+ * @return 押したあとの数（届かなければ null。画面は押した形のまま）
+ */
+export async function heart4(token: () => Promise<string | null>, id: string, on: boolean): Promise<{ hearts: number; on: boolean } | null> {
+  rememberHeart(id, on);
+  try {
+    const r = await within(heartSticky(id, await within(token())));
+    rememberHeart(id, r.on);
+    return r;
+  } catch {
+    return null;
   }
 }

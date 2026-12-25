@@ -78,13 +78,14 @@ const CONTROLS = [
   ["keyhidden", "host", "Isle4.tsx", "    shownAction.run();\n", "    action?.run();\n"],
   ["loudstory", "host", "Isle4.tsx", "        take(r, body.type as Op4, storyOp4(body.type));", "        take(r, body.type as Op4);"],
   ["mutestory", "host", "host4.ts", '  return type.startsWith("story.");', '  return type.startsWith("story") || type.startsWith("shop.");'],
-  ["timeout", "route", "Isle4.tsx", "    routeWant.current = routeKeep.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });",
-    '    setGoal({ x: to[0], y: to[1] });\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
+  ["timeout", "route", "Isle4.tsx", "    routeWant.current = routeKeep.current = GOAL4;\n    goalAt.current = { x: to[0], y: to[1] };\n    setGoal(goalAt.current);",
+    '    goalAt.current = { x: to[0], y: to[1] };\n    setGoal(goalAt.current);\n    window.setTimeout(() => scene.current?.setRoute("goal"), 0);'],
   ["order", "route", "Isle4.tsx",
-    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);",
-    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n    scene.current?.setSpots(spots);"],
+    "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current, goalAt.current);",
+    "    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current, goalAt.current);\n    scene.current?.setSpots(spots);"],
   ["forgetroute", "route", "Isle4.tsx", "        if (routeKeep.current) routeWant.current = routeKeep.current;\n", ""],
-  ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4)) return want;\n", ""],
+  ["nowait", "route", "host4.ts", "  if (want === GOAL4 && !spots.some((s) => s.id === GOAL4 && s.x === at?.x && s.y === at.y)) return want;\n", ""],
+  ["oldgoal", "route", "host4.ts", " && s.x === at?.x && s.y === at.y)", ")"],
   /* 行き方で引いた点への道が着いて消えても、帯の印を引き直さない（だれが引いたかを、描き手の鍵で見分けていた。記録 #405） */
   ["samegoal", "route", "host4.ts", "  return route ? (byMenu ? BY_MENU + route.id : route.id) : null;", "  return route ? route.id : null;"],
   ["ownroute", "route", "Isle4.tsx", "    route: (to, walk) => (errandRef.current ? undefined : routeTo(to, false, walk)),", "    route: routeTo,"],
@@ -267,9 +268,9 @@ function routeLeg(src, { host }) {
   const base = [{ id: "busstop", x: 10, y: 10 }];
   const spotsOf = (goal, extra = []) => [...base, ...extra, ...(goal ? [{ id: G, x: goal.x, y: goal.y }] : [])];
   /* 点を描き手に渡す effect（`Isle4.tsx`）: 点を渡してから、待っている行き先を引く */
-  const effect = (scene, spots, want) => {
+  const effect = (scene, spots, want, at = spots.find((s) => s.id === G) ?? null) => {
     scene?.setSpots(spots);
-    return host.routeAfterSpots4(scene, spots, want);
+    return host.routeAfterSpots4(scene, spots, want, true, at);
   };
   const sc = fakeScene();
   /* 1回目の点（最初の印） */
@@ -279,6 +280,11 @@ function routeLeg(src, { host }) {
   /* 行き先が替わる */
   want = effect(sc, spotsOf({ x: 300, y: 400 }), G);
   if (!sc.route || sc.route.x !== 300) return `行き先を替えたのに、前の点を指す（${JSON.stringify(sc.route)}）`;
+  /* 行き先を替えた回に、ほかの理由で点が替わった（旅の荷物が届いた）: 渡ったのは前の行き先の点。引かずに待つ */
+  want = effect(sc, spotsOf({ x: 300, y: 400 }, [{ id: "g:p9", x: 1, y: 1 }]), G, { x: 500, y: 600 });
+  if (want !== G) return "頼んだ所の点が渡る前に、前の行き先の点で道を引く（印は前の所、歩く先は新しい所になり、着かない）";
+  want = effect(sc, spotsOf({ x: 500, y: 600 }), want);
+  if (want !== null || sc.route?.x !== 500) return `頼んだ所の点が渡ったのに、道を引かない（${JSON.stringify(sc.route)}）`;
   /* 点がまだ渡っていない回（ほかの理由で effect が先に回った）は、引かずに待つ */
   const s2 = fakeScene();
   want = effect(s2, spotsOf(null), G);
@@ -298,7 +304,7 @@ function routeLeg(src, { host }) {
   /* 遊び場の鍵は、点を待たずに引く */
   const s4 = fakeScene();
   s4.setSpots([{ id: "kitchen", x: 50, y: 60 }]);
-  if (host.routeAfterSpots4(s4, s4.spots, "kitchen") !== null || s4.route?.id !== "kitchen") return "遊び場の鍵の行き先を引かない";
+  if (host.routeAfterSpots4(s4, s4.spots, "kitchen", true, null) !== null || s4.route?.id !== "kitchen") return "遊び場の鍵の行き先を引かない";
   /* 帯の相手への道（点）を、行き方の「採集の場所」（点）・台所（遊び場の鍵）が上書きし、着いて消えた。描き手の鍵は点どうしで同じ */
   for (const id of [G, "kitchen"]) {
     if (!host.redraws4(host.routing4({ id }, true), host.routing4(null, true))) return `行き方で引いた道（${id}）が着いて消えても、帯の印を引き直さない（「自動で歩く」が戻らない）`;
@@ -319,10 +325,10 @@ function routeLeg(src, { host }) {
   const r0 = isle.indexOf("const routeTo = useCallback(");
   const routeTo = isle.slice(r0, isle.indexOf("const nearTo = useCallback(", r0));
   return first(
-    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current);\n    walkIfAsked();\n  }, [spots, tick, walkIfAsked]);",
+    has(isle, "    scene.current?.setSpots(spots);\n    /* 行き先は、点を描き手に渡したあとに引く（点を行き先にしたとき、前の点や点の無い `goal` へ引かない。#1810） */\n    routeWant.current = routeAfterSpots4(scene.current, spots, routeWant.current, !routeByMenu.current, goalAt.current);\n    walkIfAsked();\n  }, [spots, tick, walkIfAsked]);",
       "点を渡す effect の中で、点を渡したあとに行き先を引かない"),
     has(layer, "    if (waits) {\n      routed.current = !!routeKey && !!a;\n      return;\n    }", "行き方の道を歩いているあいだも、物語の層が道を引く・消す"),
-    has(routeTo, "    routeWant.current = routeKeep.current = GOAL4;\n    setGoal({ x: to[0], y: to[1] });", "点を行き先にするとき、点を足して待つ形になっていない"),
+    has(routeTo, "    routeWant.current = routeKeep.current = GOAL4;\n    goalAt.current = { x: to[0], y: to[1] };\n    setGoal(goalAt.current);", "点を行き先にするとき、点を足して待つ形になっていない"),
     has(isle, "        if (routeKeep.current) routeWant.current = routeKeep.current;\n", "描き手を作り直したとき、行き方の道を引き直していない"),
     /setTimeout/.test(routeTo) ? "行き先を setTimeout で引く（点が渡る前に引くことがある）" : null,
     has(isle, "    route: (to, walk) => (errandRef.current ? undefined : routeTo(to, false, walk)),\n    walking: !!route?.auto,\n    routing: errand ? routing4({ id: \"errand\" }, true) : routing4(route, !!route?.byMenu),", "物語の層の引いた道を、行き方の道と見分けて渡していない"),

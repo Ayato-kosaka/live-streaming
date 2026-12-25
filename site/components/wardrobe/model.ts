@@ -4,6 +4,7 @@
  * | 関数 | 返すもの | 元 |
  * | --- | --- | --- |
  * | `holdsOf` | 手に持てる品（図鑑に載った料理・外食・名所の写真・珍品）。新しく載った順 | `book.parts` の `wear: true` の項目（`functions/src/game/v4/bookview.ts`） |
+ * | `kindsOf` | 品の種類（料理・外食・名所・珍品）のうち、品のあるもの。絞り込みの札 | 品の鍵の頭 |
  * | `petsOf` | 迎えた子（なかよし度・おなか） | `pet.pets`（`functions/src/game/v4/pet.ts` の `petView`） |
  * | `wearNowOf` | いま付けている品・子・位置と大きさ | `book.wear` |
  * | `carryAt` | 見本とアラートに重ねる品の形（`lib/held.ts` の `carryOf` を通す。アラートと同じ1本） | |
@@ -101,6 +102,22 @@ export function holdsOf(view: View4 | null): HoldOne[] {
   };
   for (const p of parts) walk(p.items);
   return got.sort((a, b) => b.at - a.at).map(({ at: _at, ...rest }) => rest);
+}
+
+/** 手に持てる品の種類（鍵の頭 → 絞り込みの字）。並びもこの順 */
+export const HOLD_KINDS = { d: "料理", o: "外食", l: "名所", r: "珍品" } as const;
+export type HoldKind = keyof typeof HOLD_KINDS;
+
+/** 品の鍵の種類 */
+export const kindOf = (key: string): string => key.slice(0, key.indexOf(":"));
+
+/**
+ * 絞り込みに並べる種類（品が1つも無い種類は出さない。押して空になる札を作らない）。
+ * @param holds 手に持てる品
+ */
+export function kindsOf(holds: readonly { key: string }[]): HoldKind[] {
+  const has = new Set(holds.map((h) => kindOf(h.key)));
+  return (Object.keys(HOLD_KINDS) as HoldKind[]).filter((k) => has.has(k));
 }
 
 /**
