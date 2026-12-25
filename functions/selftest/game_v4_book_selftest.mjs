@@ -20,6 +20,7 @@
 import {existsSync, readFileSync, readdirSync} from "node:fs";
 import {dirname, join, relative, resolve} from "node:path";
 import {
+  EATS,
   CHANNELS,
   LIB,
   REPO,
@@ -30,6 +31,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  nextEat,
   runAll,
   ownAll,
 } from "./game_harness.mjs";
@@ -106,6 +108,7 @@ function envOf(patches) {
     book: one("game/v4/book"),
     bv: one("game/v4/bookview"),
     ck: one("game/v4/cook"),
+    go: one("game/v4/gourmet"),
     c4: one("game/v4/content4"),
     tr: one("game/v4/travel"),
     ph: one("game/v4/photo"),
@@ -133,7 +136,7 @@ const DAY = 24 * H;
 const ISL = "balkans";
 const ME = "uidSELFTESTBOOKBOOKBOOKBOOK";
 /** 名所が8つ建った島（名所写真家が撮れる） */
-const W8 = {island: ISL, landmarks: 8, tripSlots: 1};
+const W8 = {island: ISL, landmarks: 8, tripSlots: 1, eats: EATS};
 /** 見本の料理（ペットのご飯にもなる1品）。最初のレシピ（K-66）とは限らないので、作る前にレシピを持たせる（#1817 で最初のレシピが替わった） */
 const STARTER = "hottarakashi-bread";
 const SLOT = "trip-1";
@@ -229,21 +232,17 @@ function cookBefore(env, s, c) {
 }
 
 /**
- * 美食家: 空いている1つ目の席に入り、全部正しく答えた、終える手前。
+ * 美食家: 次に開く店に入り、全部正しく答えた、終える手前。
  * @param {object} env 一式
  * @param {object} s 書類
- * @param {object} c 文脈
+ * @param {object} was 文脈（店が開く時刻まで進めて返す）
  * @param {string} how `right` か `wrong`
  * @return {object} `{s, c, body, dish}`
  */
-function gourmetBefore(env, s, c, how = "right") {
-  const g = view(env, s, c).gourmet;
-  let w = null;
-  for (const st of g.streets) {
-    for (const x of st.seats) if (!w && x.free && x.dish) w = {street: st.id, seat: x.seat, dish: x.dish.id};
-  }
-  need(w, "空いている席が無い");
-  const e = act(env, s, {type: "gourmet.enter", street: w.street, seat: w.seat}, c);
+function gourmetBefore(env, s, was, how = "right") {
+  const w = nextEat(env.go, s, was.world, was.now);
+  const c = {...was, now: w.now};
+  const e = act(env, s, w.body, c);
   need(e.ok, `入れない（${e.why}）`);
   let cur = e.s;
   const qs = cur.play.gourmet.plan.qs;
@@ -784,6 +783,29 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   return true;
 });
 
+add("BK-9 外食は、まだ → 見かけた → レシピがある → 食べた の4つの段で埋まる。まだの料理は、名前を明かさずに出会える通りだけを返し、見かけた料理は名前と会った日を返す。数に入れるのは食べたものだけで、いま開いているか・次はいつかは、どの段でも返さない（V-E03-1・V-C04-13・V-C04-15）", (env) => {
+  const DISH = env.qg.QUIZ_DISHES4.find((d) => d.id === "bakery");
+  const at = (x) => {
+    const b = view(env, x).book;
+    const items = b.parts.find((p) => p.id === "dine").items;
+    return {items, got: b.total.got, one: items.find((i) => i.key === `o:${DISH.id}` || i.met?.id === DISH.id)};
+  };
+  const none = {...life(env), story: env.en.fresh4(ME, T0, ISL).story, met: {}};
+  const a = at(none);
+  need(!a.one, `会っていない料理の名前を返した（${JSON.stringify(a.one)}）`);
+  need(a.items.every((i) => i.at !== null || (typeof i.street === "string" && i.key === null)), "まだの料理に、出会える通りが無い");
+  const b = at({...none, met: {[DISH.id]: T0 - 1000}});
+  need(b.one && b.one.key === null && b.one.met.name === DISH.name && b.one.met.at === T0 - 1000 && b.one.street, `見かけた料理が残らない（${JSON.stringify(b.one ?? null)}）`);
+  const own = {...none, met: {[DISH.id]: T0 - 1000}, story: {...none.story, done: {...(none.story?.done ?? {}), [`dish:${DISH.id}`]: T0}}};
+  const c = at(own);
+  need(c.one?.own && c.one.name === DISH.name && c.one.at === null, `レシピを持つ料理の段が違う（${JSON.stringify(c.one ?? null)}）`);
+  need(a.got === b.got && b.got === c.got, "食べていない料理を、図鑑の数に入れた");
+  const d = at({...own, dex: {...own.dex, [`o:${DISH.id}`]: T0}});
+  need(d.one?.at === T0 && d.got === a.got + 1, "食べた料理が数に入らない");
+  need([a, b, c, d].every((x) => !/openAt|closeAt|backAt|litAt|"seat/.test(JSON.stringify(x.items))), "図鑑が、開いているか・いつ開くかを返した");
+  return true;
+});
+
 /* ---------------- 着せ替え（V-A02-1〜V-A02-4） ---------------- */
 
 add("WR-1 着せ替えの枠は品1枠とペット1枠だけ（衣装・帽子・靴の枠を受けない）。付け替えはスタミナを使わず 0 でもでき、1回の中の段の呼び出しでもない（V-A02-1）", (env) => {
@@ -945,7 +967,7 @@ add("CD-3 ゲームの口の答えは、素材の絵と出典（配信と日付�
   };
   walk(body);
   need(!badKeys.length, `人を指す欄がある: ${badKeys}`);
-  const ok = new Set(["key", "at", "name", "best", "n", "failed", "src", "art", "wear", "walk", "items"]);
+  const ok = new Set(["key", "at", "name", "best", "n", "failed", "src", "art", "wear", "walk", "items", "street", "met"]);
   const items = [];
   const each = (xs) => xs.forEach((x) => {
     items.push(x);
@@ -1026,7 +1048,7 @@ const breaks = {
     red: ["BK-5"]},
   "bk-own": {why: "持っているがまだ作っていないレシピも、影絵にする",
     patches: B("game/v4/bookview", "        if (x.own)", "        if (false && x.own)"),
-    red: ["BK-8"]},
+    red: ["BK-8", "BK-9"]},
   "bk-how": {why: "開いていないレシピの開き方を、どれも「レシピ屋で買う」にする",
     patches: B("game/v4/bookview", "it.how = HOW_OF4[w.where];", "it.how = \"shop\";"),
     red: ["BK-8"]},
@@ -1036,13 +1058,16 @@ const breaks = {
   "bk-how2": {why: "料理のほかの部の影絵に、手に入れ方を付けない（直す前）",
     patches: B("game/v4/bookview", "if (it.at === null)\n        it.how = how;", "if (false)\n        it.how = how;"),
     red: ["BK-8"]},
+  "bk-met": {why: "のぞいて見かけた料理を、図鑑に残さない",
+    patches: B("game/v4/bookview", "typeof met === \"number\" ?", "false ?"),
+    red: ["BK-9"]},
   "bk-dine": {why: "棚に並んでいない外食の料理も「レシピ屋で買える」と言う（直す前）",
-    patches: B("game/v4/bookview", "withHow(it, HOW_OF4[where])", "withHow(it, where === \"chapter\" ? \"story\" : \"shop\")"),
+    patches: B("game/v4/bookview", "HOW_OF4[where]);", "where === \"chapter\" ? \"story\" : \"shop\");"),
     red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",
       "        if (true)\n            return Object.assign(Object.assign({}, x), kids);"),
-    red: ["BK-5", "BK-8"]},
+    red: ["BK-5", "BK-8", "BK-9"]},
   "bk-pet": {why: "迎えた子が図鑑に初めて載っても、上乗せ（K-55）を足さない",
     patches: B("game/v4/story", "(0, mastery_1.gainHobbyXp)(s, \"pet\", (0, mastery_1.dexBonus)());",
       "(0, mastery_1.gainHobbyXp)(s, \"pet\", 0);"),

@@ -83,7 +83,7 @@ const PLAY: Readonly<Record<string, string>> = {
 };
 /** デイリーが、遊びごとに名前で頼むもの（`functions/src/game/v4/daily.ts` の `everyAsk`・`canDo4`） */
 const ASK: Readonly<Record<string, string>> = {
-  gather: "島で採れる食材", trip: "行ける行き先", cook: "覚えていて、材料をそろえられる料理", dine: "いま席に出ている料理",
+  gather: "島で採れる食材", trip: "行ける行き先", cook: "覚えていて、材料をそろえられる料理", dine: "料理の通りの店（どの料理でもよい）",
   photo: "いま撮れる名所", edit: "今日のうちに仕上がる写真か動画", pet: "いっしょに暮らす子と、その日できる世話",
 };
 const SLOT: Readonly<Record<string, string>> = { tripSlot: "旅の枠", stove: "コンロ", editSlot: "編集の枠" };
@@ -134,7 +134,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const last = <T,>(xs: readonly T[]): T => xs[xs.length - 1];
   const lv = (x: number): Cell4 => ({ n: x, pre: "Lv" });
 
-  const daily = v<{ types: Record<string, readonly [number, number]>; maxMin: number; totalMaxMin: number }>("K-07");
+  const daily = v<{ types: Record<string, readonly [number, number]>; maxMin: number; totalMaxMin: number; dineMeets: number }>("K-07");
   const pay = v<Nums>("K-06");
   const count = n("K-05");
   const skip = v<Nums>("K-65");
@@ -170,6 +170,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ["新しくなる時刻（日本時間）", { n: v<Nums>("K-76").hourJst, u: "時" }],
       ["1件にかかる時間の上限", { sec: daily.maxMin * 60 }],
       ["1日分にかかる時間の上限", { sec: daily.totalMaxMin * 60 }],
+      ["外食を頼むのは、その日のうちに入れる店が現れる数が", { n: daily.dineMeets, u: "軒以上のとき" }],
     ], { note: "できる遊びが少ないうちは、件数が減ります。かかる時間は、どの依頼もこの上限に収まるように決めてあります。" }),
     {
       id: "daily-kinds", title: "デイリーで頼まれること",
@@ -423,29 +424,47 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const quiz = v<Nums>("K-34");
   const full = quiz.questions * quiz.correct;
   const k35 = v<{ perQuestion: string; starAt: readonly number[] }>("K-35");
-  const seats = v<Nums>("K-15");
+  const eat = v<{ slotMin: Nums; lateRate: Nums; phaseMin: Nums; openMin: readonly [number, number]; soonMin: number; litSec: number; scentSec: number;
+    holdSec: number; graceSec: number; maxOpen: number; gapSec: number; shopRate: number }>("K-15");
+  const round = v<{ cards: Record<string, Nums>; unlockLv: Nums; stayPerLevelSec: number; stayMaxSec: number }>("K-37");
   const stock = v<Nums>("K-36");
   const gourmet: Table4[] = [
     {
       id: "meals", title: "お店の料理の一覧", first: 8, list: true,
-      note: buyNote("お店の料理", "通りの席に出ます"),
-      cols: [L("料理と街"), R("値段", "コイン"), R("出会えるレベル"), L("珍しさ"), L("店")],
+      note: buyNote("お店の料理", "その料理の店に入れます"),
+      cols: [L("料理と街"), R("値段", "コイン"), R("レシピ屋に並ぶレベル"), L("珍しさ"), L("店")],
       rows: b.meals.map((m) => [{ item: { t: m.name, pic: { k: "meal", id: m.id } }, sub: m.given ? `${m.city}・${m.given}でもらう` : m.city },
         m.price === null ? null : { n: m.price }, lv(m.level), RARITY_NAME4[m.rarity], m.shop]),
     },
     ...b.streets.map((s): Table4 => ({
-      id: `street-${s.id}`, title: `${s.name}の席に出る確率`, short: `席の料理（${s.name.replace(/の通り$/, "")}）`, sum: "cols",
-      note: `美食家のレベルごとの、1席あたりの確率です。${num(seats.seatsPerStreet)}席のどちらかに出る確率は、この${num(seats.seatsPerStreet)}倍（上限は${pct4(1)}）です。`,
-      cols: [L("料理"), ...lvs.map((x) => R(`Lv${x}`))],
+      id: `street-${s.id}`, title: `${s.name}に現れる店の割合`, short: `現れる店（${s.name.replace(/の通り$/, "")}）`, sum: "cols",
+      note: "レシピを持っているかや、美食家のレベルでは変わりません。だれが来ても、同じ時刻に同じ店が開いています。",
+      cols: [L("料理"), R("現れる割合")],
       rows: b.meals.filter((m) => m.street === s.id).map((m) => [{ item: { t: m.name, pic: { k: "meal", id: m.id } }, sub: RARITY_NAME4[m.rarity] },
-        ...lvs.map((x): Cell4 => (b.meet[x - 1][m.id] ? { p: b.meet[x - 1][m.id] } : null))]),
+        { p: b.meet[m.id] ?? 0 }]),
     })),
-    facts("seat-rule", "席に出る料理の決まり", [
-      ["席が開くのは", "その料理の店か、街のどこかに出る屋台"],
-      ["上の確率になるのは", `${num(seats.seatsPerStreet)}席とも空いてから、料理が決まるとき。通りの料理をぜんぶ持っていて、ぜんぶ食べたことがある人の場合`],
-      ["まだ入っていない席の料理は", "食べるまで変わらない（片方の席だけ食べると、上の確率とは少し違う）"],
-      ["同じ通りの席に、同じ料理は", "並ばない（出せる料理が1つだけのときは並ぶ）"],
-      ["まだ食べたことがない料理は", "先に出る（もう決まっている席の料理とも入れ替わる）"],
+    {
+      id: "eat-pace", title: "通りごとの、店の現れ方",
+      note: "ひと回りの中に、その通りの料理が必ず1度は現れます。",
+      cols: [L("通り"), R("1軒が現れる間隔"), R("ずれの上限", "間隔の倍"), R("始まりのずれ"), ...RARITIES.map((r) => R(RARITY_NAME4[r], "軒"))],
+      rows: b.streets.map((s) => [s.name, { sec: eat.slotMin[s.id] * 60 }, { n: eat.lateRate[s.id] }, { sec: eat.phaseMin[s.id] * 60 },
+        ...RARITIES.map((r): Cell4 => ({ n: round.cards[s.id][r] }))]),
+    },
+    facts("eat-rule", "店が開いて閉まるまでの決まり", [
+      ["入れるのは", "その料理のレシピを持っていて、その店の通りに居る人。1軒に入れるのは、現れるごとに1回"],
+      ["レシピを持っていない料理の店は", "同じように現れる。窓からのぞけるが、入れない"],
+      ["店が開いている長さは（短いとき）", { sec: eat.openMin[0] * 60 }],
+      ["店が開いている長さは（長いとき）", { sec: eat.openMin[1] * 60 }],
+      ["開く前に火を入れて、煙が立つ長さ", { sec: eat.litSec }],
+      ["近いうちに開くと、島の人が話しはじめるのは", { sec: eat.soonMin * 60 }],
+      ["閉まったあとに匂いが残る長さ", { sec: eat.scentSec }],
+      ["前に人が居るとき、戸を押さえて待つ長さ", { sec: eat.holdSec }],
+      ["通信の遅れを待つ時間", { sec: eat.graceSec }],
+      ["1つの通りで同時に開く数", { n: eat.maxOpen, u: "軒まで" }],
+      ["同じ場所で、次の店が開くまでの間", { sec: eat.gapSec }],
+      ["屋台でなく、その料理の店で開く割合", { p: eat.shopRate }],
+      ["珍しい店が長く待つ長さ（レシピ屋に並ぶレベルから1つ上がるごと）", { sec: round.stayPerLevelSec }],
+      ["珍しい店が長く待つ長さの上限", { sec: round.stayMaxSec }],
     ]),
     {
       id: "quiz-star", title: "クイズの点と星",
@@ -453,15 +472,12 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       cols: [L("星"), R("要る点")],
       rows: stars.map((s) => [`星${s}`, { n: k35.starAt[s - 1], u: "点以上" }]),
     },
-    facts("quiz", "クイズと席の決まり", [
+    facts("quiz", "クイズの決まり", [
       ["問題の数", { n: quiz.questions, u: "問" }],
       ["1問の選択肢", { n: quiz.choices, u: "つ" }],
       ["1問の正しい選択肢", { n: quiz.correct, u: "つ" }],
       ["1問の時間", { sec: quiz.secPerQuestion }],
       ["1問の点", k35.perQuestion],
-      ["通りの数", { n: seats.streets, u: "つ" }],
-      ["1つの通りの席", { n: seats.seatsPerStreet, u: "席" }],
-      ["食べた席がまた空くまで", { sec: seats.recoverMin * 60 }],
       ["お店に出すのに要る問題の数", { n: stock.minStock, u: "問以上" }],
       ["続けて出さない直近の問題", { n: stock.avoidRecent, u: "問" }],
     ]),
@@ -602,7 +618,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   const k57 = v<{ buyback: Nums; sale: Nums }>("K-57");
   const k33 = v<{ byTier: readonly number[]; trip: readonly number[]; dish: Nums }>("K-33");
   const mk = v<{ tiers: readonly number[]; slots: number; fee: number; expiryHours: number }>("K-58");
-  const effect = (on: string): string => (on === "trip" ? `次の旅の珍品の確率が${num(rareMult)}倍` : on === "seat" ? "使った席が、すぐ次の店で埋まる" : "撮っても、撮影の機会が減らない");
+  const effect = (on: string): string => (on === "trip" ? `次の旅の珍品の確率が${num(rareMult)}倍` : on === "eat" ? "静かな通りで、次の店がすぐ火を入れる" : "撮っても、撮影の機会が減らない");
   const waitMax = Math.max(...b.waits.map((w) => w.min));
   const shop: Table4[] = [
     {
@@ -620,7 +636,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       id: "after-buy", title: "買ってから使えるまで",
       note: `どれも、コインを払うとその品の物語が始まり、終えるまでは使えません。レシピの物語には、${time4(waitMax * 60)}待つ所が在るものもあります（「物語の中で待つ時間」の表）。`,
       cols: [L("買うもの"), L("物語を終えると")],
-      rows: [["レシピ", "台所で作れる"], ["行き先", "旅に行ける"], ["お店の料理", "通りの席に出る"], ["ペット", "島に来る"]],
+      rows: [["レシピ", "台所で作れる"], ["行き先", "旅に行ける"], ["お店の料理", "その料理の店に入れる"], ["ペット", "島に来る"]],
     },
     {
       id: "recipe-shop", title: "レシピ屋の値段の決まり方",

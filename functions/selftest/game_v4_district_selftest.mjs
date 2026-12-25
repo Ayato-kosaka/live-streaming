@@ -341,10 +341,11 @@ const verbOf = (i) => foodAt("shake", i).verb;
 
 /* ---------------- 地区（V-D05） ---------------- */
 
-add("D-1 地区（V-D05-1・VU-48）: 飲食店街の数（K-15 streets）と同じ数で、名前とならった街を持つ。島の道はどこもどれかの地区で、どの地区も入口がその地区の中で歩いて着き、境目は x の線でない（同じ x の帯に旧市街と新市街が両方ある）。環状の大通りの上は境目の広場",
+add("D-1 地区（V-D05-1・VU-48）: 飲食店街の数（K-15 の時刻表の通り）と同じ数で、名前とならった街を持つ。島の道はどこもどれかの地区で、どの地区も入口がその地区の中で歩いて着き、境目は x の線でない（同じ x の帯に旧市街と新市街が両方ある）。環状の大通りの上は境目の広場",
   wrap((env) => {
     const ds = env.DISTRICTS4;
-    need(ds.length === K["K-15"].streets, `地区 ${ds.length}（飲食店街 ${K["K-15"].streets}）`);
+    const lanes = Object.keys(K["K-15"].slotMin).length;
+    need(ds.length === lanes, `地区 ${ds.length}（飲食店街 ${lanes}）`);
     need(ds.every((d) => d.name && d.city && /^[a-z]+$/.test(d.id)), "名前・ならった街・id の無い地区");
     const ids = new Set(ds.map((d) => d.id));
     const cols = new Map();

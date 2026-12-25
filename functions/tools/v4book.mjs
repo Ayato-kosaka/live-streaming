@@ -71,6 +71,7 @@ const cook = await server("cook.ts");
 const cooldown = await server("cooldown.ts");
 const gather = await server("gather.ts");
 const gourmet = await server("gourmet.ts");
+const timetable = await server("timetable.ts");
 const items = await server("items.ts");
 const level = await server("level.ts");
 const market = await server("market.ts");
@@ -187,28 +188,16 @@ const meals = shelf.dishTable4().map((r) => ({
 }));
 const streets = gourmet.STREETS4.map((s) => ({id: s.id, name: s.name}));
 /**
- * 1つの通りの席に出る料理の、1席あたりの割合（合計 1）。引き方は `gourmet.ts` の `drawSeat`・`streetDishes` のとおり:
- * 引く対象と重みは `poolOf`、先の席に出た料理は引き直す、出ていない料理が1つも無いときだけ重なる。
- * 料理をぜんぶ持っていて、どれも食べたことがある人の割合。サーバーの `streetDishes` を大勢ぶん呼んだ割合と同じなことは、
- * `functions/selftest/game_v4_pages_selftest.mjs` が見る。
+ * 1つの通りに現れる店のうち、その料理の店の割合（通りごとに合計 1）。だれが見ても同じで、美食家のレベルでは変わらない（V-C04-3）。
+ * 札は `timetable.ts` の `cardsOf4` が配る。余りの札は、ひと回りごとに料理の順に渡るので、料理の数の階乗だけ回して平らにする
  */
-const seatShare = (street, lv) => {
-  const pool = gourmet.poolOf(street, lv);
-  const seats = gourmet.seatCount();
-  const out = {};
-  (function draw(seat, p, taken) {
-    if (seat === seats) return;
-    const left = pool.filter((x) => !taken.includes(x.d.id));
-    const from = left.length ? left : pool;
-    const sum = from.reduce((a, x) => a + x.w, 0);
-    for (const x of from) {
-      out[x.d.id] = (out[x.d.id] ?? 0) + p * x.w / sum / seats;
-      draw(seat + 1, p * x.w / sum, [...taken, x.d.id]);
-    }
-  })(0, 1, []);
-  return out;
-};
-const meet = LVS.map((lv) => Object.assign({}, ...gourmet.STREETS4.map((s) => seatShare(s, lv))));
+const meet = Object.assign({}, ...gourmet.STREETS4.map((s) => {
+  const lane = timetable.laneOf4(s);
+  const turns = lane.dishes.reduce((a, _, i) => a * (i + 1), 1);
+  const all = Array.from({length: turns}, (_, b) => timetable.cardsOf4(lane, b)).flat();
+  if (!all.length) return nothing(`${s.name}に現れる料理が無い`);
+  return Object.fromEntries(lane.dishes.map((d) => [d.id, all.filter((x) => x.id === d.id).length / all.length]));
+}));
 
 const marks = photo.landmarks4();
 const top = LVS[LVS.length - 1];
@@ -354,7 +343,7 @@ const text = `/**
 import type { Feature4 } from "./api4";
 
 export type Rarity4 = "common" | "uncommon" | "rare";
-/** 並びの番号は、趣味のレベル − 1（\`cookStars\`・\`grace\`・\`meet\`・\`shots\`・\`editMin\`・\`trickNeed\`）か、星 − 1（\`sell\`・\`eat\`・\`edit\`・\`direct\`・\`stars\`） */
+/** 並びの番号は、趣味のレベル − 1（\`cookStars\`・\`grace\`・\`shots\`・\`editMin\`・\`trickNeed\`）か、星 − 1（\`sell\`・\`eat\`・\`edit\`・\`direct\`・\`stars\`） */
 export type Book4 = {
   foods: { id: string; name: string; gather: string[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
   /** \`spots\` は場所の数、\`points\` は同時に採れる数 */
@@ -379,8 +368,8 @@ export type Book4 = {
     given: string | null; price: number | null;
   }[];
   streets: { id: string; name: string }[];
-  /** 料理 → その通りの1席に出る割合（まだ出会えない料理は無い） */
-  meet: Record<string, number>[];
+  /** 料理 → その通りに現れる店のうち、その料理の店の割合（だれが見ても同じ） */
+  meet: Record<string, number>;
   /** \`need\` は1人あたりの建てる量、\`share\` は全部の名所が撮れるときの出やすさ */
   landmarks: { id: string; name: string; country: string; rarity: Rarity4; level: number; need: number; share: number; likes: string[] }[];
   shots: { miss: number; stars: number[] }[];

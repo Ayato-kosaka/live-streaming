@@ -59,7 +59,6 @@ const SAME4 = {
   "bad-play": "うまくいきませんでした。もう一度どうぞ。",
   story: "それは、お話の中で手に入ります。",
   /* 飲食店・展望の塔・名所 */
-  seat: "その席は、いま準備中です。",
   "no-landmark": "まだ、遠くに何も見えません。",
   "no-chance": "灯りがともると、また撮れます。",
   "not-built": "島に名所が建つと、できるようになります。",
@@ -112,6 +111,8 @@ const BY_OP4 = {
   "shop.sell": { "no-item": "その品は、もう持っていません。" },
   "buff.use": { "no-item": "そのアプリは、もう持っていません。" },
   "gourmet.enter": { gone: "そのお店は、いま閉まりました。ほかの灯りを探してみてね。" },
+  "gourmet.peek": { gone: "そのお店は、いま閉まりました。ほかの灯りを探してみてね。" },
+  "gourmet.call": { "no-item": "なに食べよは、もう使い終わっています。", "not-now": "この通りには、もう灯りのともる店があります。" },
   "gourmet.answer": TABLE,
   "gourmet.finish": { ...TABLE, "not-done": "まだ、答えていない問題があります。" },
   "photo.start": { "no-target": "その影は、霧の奥へ消えてしまいました。" },

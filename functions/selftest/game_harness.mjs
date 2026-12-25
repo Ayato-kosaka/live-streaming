@@ -443,6 +443,18 @@ export function ownAll(s, at = 1) {
 export const EATS = "5e1f7e575e1f7e575e1f7e575e1f7e57";
 
 /**
+ * 島の書類に、店の種をもう置いてある所から始める（種は島につき1度だけ口が書く。書き込みの数や道を数える見張りは、
+ * その1度をここで済ませておく。種を書く所そのものは、美食家の見張りの GM-19・GM-20 が見る）。
+ * @param {Map} docs `makeDb` の書類
+ * @param {string} island 章の島
+ */
+export function seedEats(docs, island = "balkans") {
+  for (const path of [`gameIsland/${island}`, `gameTrial/island/gameIsland/${island}`]) {
+    if (!docs.has(path)) docs.set(path, {v: {island, eats: EATS, v: 4}, ver: 0});
+  }
+}
+
+/**
  * **その人が次に入れる店と、その時刻**（店は時刻表で現れるので、食事を回す見本は、時刻をここまで進める）。
  * 開いたばかりか、`now` のときに開いていて1分より長く残っている店を返す。
  * @param {object} go `lib/game/v4/gourmet` の exports

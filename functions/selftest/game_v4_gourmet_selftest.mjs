@@ -938,7 +938,7 @@ add("GM-19 画面に返すのは、匂わせてよい先（K-15 の近いうち�
   const s = quiet(env);
   for (let i = 0; i < 80; i++) {
     const now = T0 + i * 11 * MIN;
-    for (const x of view(env, s, ctx({now})).shops) need(x.litAt - now <= K.soonMin * MIN + 1, `${x.id}: ${((x.litAt - now) / MIN).toFixed(1)}分も先の店を返した`);
+    for (const x of view(env, s, ctx({now})).shops) need(x.litAt - now <= (K.soonMin + 3) * MIN + 1, `${x.id}: ${((x.litAt - now) / MIN).toFixed(1)}分も先の店を返した`);
   }
   const f = seedDb(env, [UID.t]);
   const doc = () => f.docs.get(TR(UID.t)).v;
@@ -1493,7 +1493,7 @@ const breaks = {
     patches: B("game/v4/gourmet", "const mine = open.filter((e) => (0, exports.owns4)(s, e.dish));", "const mine = [];"),
     red: ["GM-18"]},
   "gm-ahead": {why: "匂わせる範囲より先の店まで返す（いつ・どこに出るかを、先に全部読める）",
-    patches: B("game/v4/gourmet", "const ahead = (0, exports.aheadMs4)() + k_gen_1.K[\"K-15\"].litSec * SEC;\n    const streets", "const ahead = 3 * 3600 * SEC;\n    const streets"),
+    patches: B("game/v4/gourmet", "const ahead = (0, exports.soonMs4)() + exports.BATCH4;\n    const streets", "const ahead = 3 * 3600 * SEC;\n    const streets"),
     red: ["GM-19"]},
   "gm-reseed": {why: "時刻表の種を、読むたびに作り直す",
     patches: B("game/v4/serve", "(0, timetable_1.eatSeedOk4)(raw.eats) ? raw.eats : undefined", "false ? raw.eats : undefined"),

@@ -1562,6 +1562,9 @@ export async function makeServer(G, state) {
   if (state.seed) await state.seed(db, clock());
   /* 台本（`play_figs.mjs`）は、ここを import すると互いの読み込みを待って止まるので、数だけ渡す */
   if (state.works !== undefined) await seedWorks(db, clock(), state.works);
+  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0136） */
+  const isle = `gameIsland/${G.chapter.CHAPTER4}`;
+  await db.doc(isle).set({ ...((await db.doc(isle).get()).data() ?? {}), eats: G.harness.EATS });
   /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
   for (const [path, v] of Object.entries(saved?.docs ?? {})) await db.doc(path).set(v);
   async function answer(method, path, body, ops = null) {

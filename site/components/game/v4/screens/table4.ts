@@ -9,7 +9,7 @@
 import { appBySlug } from "@/content/apps";
 import { gameSize, picSrc } from "../../art";
 import { NPCS, type Who } from "../story/script";
-import { artOfKey4, askText4, doOf4, nameOfKey4 } from "../name4";
+import { EATERY_ART4, artOfKey4, askText4, doOf4, nameOfKey4 } from "../name4";
 import { foodPic4, mediaPic4, rarePic4 } from "../pics";
 import { BARE4, shortName4, type DailyDo4 } from "../say4";
 import type { BagItem4, Hobby4, Task4 } from "../api4";
@@ -108,7 +108,7 @@ const DAILY4: Readonly<Record<DailyDo4, { who: Who; line: (name: string) => stri
   dig: { who: "bird", line: (n) => `${n}、そろそろ掘りごろだよ`, place: "gather" },
   trip: { who: "takashi", line: (n) => `タカシ、${n}の土産話を待っとるぞ`, place: "busstop" },
   cook: { who: "chef", line: (n) => `今日は、${n}の気分だな`, place: "kitchen" },
-  dine: { who: "nextlevel", line: (n) => `${n}、食べに行ってみてよ`, place: "diner" },
+  dine: { who: "nextlevel", line: (n) => `${n}へ、食べに行ってみてよ`, place: "diner" },
   photo: { who: "bird", line: (n) => `${n}、撮ってきてほしいな`, place: "tower" },
   edit: { who: "nextlevel", line: (n) => `${n}、仕上げてみようよ`, place: "edit" },
   pet: { who: "bird", line: (n) => `${n}が、なでてほしそうだよ`, place: "petshop" },
@@ -203,8 +203,7 @@ export const placeArt4 = (id: string): string | null => {
   return k.startsWith("/") ? k : picSrc(k);
 };
 
-/** 料理通りの絵（地区 → その通りの店の前に置いてある小物。`island4.ts` の `EATERY_FRONT`） */
-export const EATERY_ART4: Readonly<Record<string, string>> = { oldtown: "eatery-bazaar", ring: "eatery-newtown", newtown: "eatery-oldtown" };
+export { EATERY_ART4 };
 /**
  * 料理通りの絵の道。
  * @param district 地区

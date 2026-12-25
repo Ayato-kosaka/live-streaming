@@ -1,5 +1,5 @@
 /**
- * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-44）と、その対照（`BREAKS`）。**
+ * **島のくらし Ver.4 の数値の制約（BAL-01〜BAL-49）と、その対照（`BREAKS`）。**
  *
  * - 制約1つ = 何を測るか・どの遊ぶ人の型か・合格の範囲・根拠・測る関数（`measure`）
  * - 型（`PERSONAS`）は、数値の仕様 `docs/island-game-v4-balance.md` 0章の定義をそのまま写す
@@ -13,7 +13,7 @@ import { v, cloneK } from "./k.mjs";
 import { RECIPES, LANDMARKS, STREETS, CITIES } from "./content.mjs";
 import {
   simulate, rng, ASSUME, DAY, hobbyLevel, starCap, dishValue, editReward, cookBatch, cookStar, dishSec, stovesOf, quizStar, dineSec,
-  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool, levelBonus,
+  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool, levelBonus, eatsIn,
 } from "./sim.mjs";
 import { COMMUNITIES, build, community, daysOf, longestGap } from "./coop.mjs";
 
@@ -23,6 +23,8 @@ const ISLE_DAYS = 42;
 /** 島の記録の日付の切れ目（日本時間の時）。配信の記録・日誌は日本時間の暦の日付で数える */
 export const ISLAND_DAY_HOUR_JST = 0;
 const MC = 4000;
+/** 店の時刻表を数える日数と種（枠・ひと回りの長さが24時間を割り切らないので、長く数えて時間帯の偏りを見る） */
+const SHOP_DAYS = 180, SHOP_SEED = 1;
 
 /** 旅歩きのレベルの上乗せ（K-22 の levelBonus。V-C02-7）の、いちばん大きい数（上限のレベルまで） */
 const maxLevelBonus = (k) => Math.max(0, ...Array.from({ length: v(k, "K-51").cap }, (_, i) => levelBonus(k, i + 1)));
@@ -82,6 +84,8 @@ export function makeCtx(k, { isleSeeds } = {}) {
       return isles.get(name);
     },
     /** 型を種ごとに回した結果（同じ k の中では1回だけ回す） */
+    /** 店の時刻表の数え（同じ k の中では1回だけ） */
+    shops() { return (this.shopMemo ??= shopStats(k)); },
     run(name) {
       if (!cache.has(name)) cache.set(name, SEEDS.map((s) => simulate(k, PERSONAS[name], s)));
       return cache.get(name);
@@ -120,11 +124,92 @@ export function hobbyRates(k, lv) {
   const dishes = new Array(stovesOf(k, 0)).fill(r01);
   const sec = cookBatch(k, lv, dishes, 0.6, rng(10)).sec;
   const cook = mc(11, MC / 4, (R) => cookBatch(k, lv, dishes, 0.6, R).stars.reduce((a, s) => a + (s ? dishValue(k, r01, s) : 0), 0)) / sec * 60;
-  const dpool = dishPool(k, 0, lv);
+  const dpool = STREETS.flatMap((_, i) => dishPool(k, i)).filter((x) => lv >= v(k, "K-37").unlockLv[x.d.rarity]);
   const gourmet = mc(12, MC, (R) => editReward(k, "video", quizStar(k, lv, 0.7, R), pickWeighted(dpool, R).d.rarity)) / dineSec(k) * 60;
   const lpool = landmarkPool(k, LANDMARKS.length, lv);
   const photo = mc(13, MC, (R) => { const s = photoStar(k, lv, 0.6, R); return s ? editReward(k, "photo", s, pickWeighted(lpool, R).m.rarity) : 0; }) / photoSec() * 60;
   return { cook, gourmet, photo };
+}
+
+/* ------------------------------------------------------------ 店の時刻表の上を歩く人（BAL-03・BAL-46〜BAL-49） */
+
+/**
+ * 時刻表を長く並べて数える。**歩く人の模型**は、3つの通りを順に歩き抜け（`ASSUME.strollStreet` 秒ずつ）、いま居る通りで
+ * 開いている店と、火を入れた店（煙と奥の灯り。V-C04-15。必ず開くので、開くまで前で待つ）に気づく。ほかの通りの店と、
+ * 遠くから音や匂いで気づく分は数えない（厳しめに測る）
+ * @param {object} k K
+ */
+function shopStats(k) {
+  const lit = v(k, "K-15").litSec, step = 5, span = SHOP_DAYS * DAY, first = STREETS[0].dishes.find((d) => d.rarity === "common").id;
+  const all = eatsIn(k, SHOP_SEED, 0, span).filter((e) => e.open >= 0);
+  const quiet = {}, hours = {};
+  for (const x of STREETS) {
+    const mine = all.filter((e) => e.street === x.id);
+    const at = new Uint8Array(span / step);
+    for (const e of mine) at.fill(1, Math.ceil(e.open / step), Math.ceil(e.close / step));
+    quiet[x.id] = 1 - at.reduce((a, b) => a + b, 0) / at.length;
+    const h = new Array(24).fill(0);
+    for (const e of mine) h[Math.floor((e.open % DAY) / 3600)]++;
+    hours[x.id] = Math.max(...h) / Math.min(...h) - 1;
+  }
+  /** t から len 秒歩いて気づく店を、順に渡す（true を返したら止める） */
+  const by = STREETS.map((x) => all.filter((e) => e.street === x.id));
+  const walk = (t, len, see) => {
+    const met = new Set(), i = by.map((row) => { let a = 0, b = row.length; while (a < b) { const m = (a + b) >> 1; if (row[m].open < t - 1800) a = m + 1; else b = m; } return a; });
+    for (let u = 0; u < len; u += step) {
+      const s = Math.floor(u / ASSUME.strollStreet) % by.length, now = t + u;
+      for (let j = i[s]; j < by[s].length && by[s][j].open - lit <= now; j++) {
+        const e = by[s][j];
+        if (e.close > now && !met.has(e.id)) { met.add(e.id); if (see(e, Math.max(u, e.open - t))) return; }
+      }
+    }
+  };
+  const R = rng(77), wait = [], runs = [];
+  let none = 0;
+  const n = 4000, at0 = () => Math.floor(R() * (span - 3 * 3600));
+  for (let i = 0; i < n; i++) {
+    let got = Infinity;
+    walk(at0(), 3 * 3600 - 60, (e, u) => { if (e.dish !== first) return false; got = u; return true; });
+    wait.push(got); if (got > 300) none++;
+  }
+  for (let i = 0; i < 400; i++) {
+    let run = 0;
+    walk(at0(), 2 * 3600, (e) => { if (e.dish === first) { runs.push(run); run = 0; } else run++; return false; });
+  }
+  wait.sort((a, b) => a - b); runs.sort((a, b) => a - b);
+  /* 全部のレシピを持つ人が、どの通りの店も1軒も逃さないときの、1時間の軒数（稼ぎの上限） */
+  return { quiet, hours, wait: wait[Math.floor(n / 2)], none: none / n, run: runs[Math.floor(runs.length * 0.9)], perHour: all.length / (span / 3600) };
+}
+
+/**
+ * なに食べよ1回ぶんの入店が、食事を何皿増やすか（V-D04-4）。全部のレシピを持つ人が3つの通りを歩いて2時間食べ続ける模型を、
+ * 静かな通りで毎回呼ぶ形と、呼ばない形で回し、増えた皿数を、早く来た店に入った回数で割る。早めた1軒は、待っていれば
+ * 元の時刻に会えた1軒なので、1より小さい
+ * @param {object} k K
+ */
+function callGain(k) {
+  const e = v(k, "K-15"), span = SHOP_DAYS * DAY, R = rng(78), step = 5;
+  let more = 0, used = 0;
+  for (let i = 0; i < 120; i++) {
+    const t0 = Math.floor(R() * (span - 4 * 3600)), end = t0 + 2 * 3600;
+    const row = eatsIn(k, SHOP_SEED, t0 - 1800, end + 5400);
+    const meals = (call) => {
+      const ate = new Set(); let n = 0, hit = 0, early = null;
+      for (let t = t0; t < end;) {
+        const s = STREETS[Math.floor((t - t0) / ASSUME.strollStreet) % STREETS.length].id;
+        if (early && early.close <= t) early = null;
+        const mine = row.filter((x) => x.street === s && !ate.has(x.id) && x.close > t).sort((a, b) => a.open - b.open);
+        const go = early?.street === s && early.open - e.litSec <= t ? early : mine.find((x) => x.open - e.litSec <= t);
+        if (go) { if (go === early) { hit++; early = null; } ate.add(go.id); n++; t = Math.max(t, go.open) + dineSec(k); continue; }
+        if (call && !early && mine[0]) early = { ...mine[0], open: t + e.litSec, close: t + e.litSec + mine[0].close - mine[0].open };
+        t += step;
+      }
+      return { n, hit };
+    };
+    const a = meals(true), b = meals(false);
+    more += a.n - b.n; used += a.hit;
+  }
+  return more / used;
 }
 
 /* ------------------------------------------------------------ 制約 */
@@ -165,17 +250,16 @@ export const CHECKS = [
   },
   {
     id: "BAL-03", axis: "待ちのバランス",
-    title: "撮影の機会と空席を使い切ったあと、次が戻るまでの待ちが短い",
-    persona: "計算（型によらない）", metric: "続けて使い切ったあと、最初の1つが戻るまでの秒（撮影・入店の大きいほう）",
+    title: "撮影の機会を使い切ったあとの待ちと、入れる店に次に会うまでの間が短い",
+    persona: "計算（撮影は型によらない。入店はレシピが1つの人）", metric: "撮影: 続けて使い切ったあと、最初の1つが戻るまでの秒。入店: 料理のレシピがスフラキ1つの人が3つの通りを歩いて、次に入れる店へ会うまでの秒の中央値",
     pass: "K-64 の mediaWaitMaxSec（300秒）以下",
-    basis: "オーナーの目安「5分くらいなら待てる」（Ver.4 9節。確定値ではない）・V-C07-4",
+    basis: "オーナーの目安「5分くらいなら待てる」（Ver.4 9節。確定値ではない）・V-C07-4。2026-12-25 に、入店の側を「席が戻るまで」から「入れる店に会うまで」に作り直した（決定の記録 0136。席が無くなった）。偶然の出会いなので最悪でなく中央値で見て、会えない回の多さは BAL-47 が見る",
     ks: ["K-15", "K-16", "K-34", "K-64"],
     measure(ctx) {
-      const k = ctx.k, o = v(k, "K-16"), f = v(k, "K-15");
+      const k = ctx.k, o = v(k, "K-16");
       const photo = Math.max(0, o.recoverMin * 60 - o.count * photoSec());
-      const dine = Math.max(0, f.recoverMin * 60 - f.streets * f.seatsPerStreet * dineSec(k));
+      const dine = ctx.shops().wait;
       const w = Math.max(photo, dine);
-      /* 1問の秒（K-34）は小数を持つので、字にするときだけ 0.1秒に丸める（判定は丸めない） */
       return { value: `撮影 ${+photo.toFixed(1)}秒・入店 ${+dine.toFixed(1)}秒`, ok: w <= v(k, "K-64").mediaWaitMaxSec };
     },
   },
@@ -376,13 +460,13 @@ export const CHECKS = [
   {
     id: "BAL-16", axis: "趣味ごとの稼ぎ", letter: "f",
     title: "無料の外食を編集に回すだけで、コインが青天井にならない",
-    persona: "計算（Lv6）・P6g と P6", metric: "①空席と遊ぶ時間だけで決まる、外食1時間の稼ぎの上限（スタミナは料理で戻せるので数えない）÷ ふつうに遊ぶ人の1時間の新しいコイン ②外食だけを回す人の1日の新しいコイン ÷ ふつうに遊ぶ人",
+    persona: "計算（Lv6）・P6g と P6", metric: "①時刻表と遊ぶ時間だけで決まる、外食1時間の稼ぎの上限（全部のレシピを持ち、3つの通りに出る店を1軒も逃さない人）（スタミナは料理で戻せるので数えない）÷ ふつうに遊ぶ人の1時間の新しいコイン ②外食だけを回す人の1日の新しいコイン ÷ ふつうに遊ぶ人",
     pass: "どちらも 1.3 以下",
-    basis: "Ver.4 15節（無料の外食→編集の上限）・V-B09-3。外食はお金がかからない代わりに、空席（K-15）と時間で上限がつく",
+    basis: "Ver.4 15節（無料の外食→編集の上限）・V-B09-3。外食はお金がかからない代わりに、店の時刻表（K-15）と時間で上限がつく（2026-12-25 に、席の数と戻る時間の式から、時刻表の軒数の式に作り直した。決定の記録 0136）",
     ks: ["K-12", "K-15", "K-34", "K-45"],
     measure(ctx) {
-      const k = ctx.k, f = v(k, "K-15");
-      const perHour = Math.min((f.streets * f.seatsPerStreet * 60) / f.recoverMin, 3600 / dineSec(k));
+      const k = ctx.k;
+      const perHour = Math.min(ctx.shops().perHour, 3600 / dineSec(k));
       const cap = perHour * hobbyRates(k, 6).gourmet * dineSec(k) / 60;
       const p6 = ctx.run("P6").reduce((s, r) => s + inTotal(r.st), 0) / SEEDS.length / PERSONAS.P6.days / (S120[0].len / 60);
       const g = ctx.run("P6g").reduce((s, r) => s + inTotal(r.st), 0) / PERSONAS.P6g.days;
@@ -506,14 +590,14 @@ export const CHECKS = [
   {
     id: "BAL-24", axis: "品質と希少性",
     title: "珍しいものは珍しいが、手が届かないほどではない",
-    persona: "P2（30日）・計算（Lv6）", metric: "30分の型が30日に出した旅の数 × 珍品の確率（期待値。2つで1都市ぶん）・外食と撮影で珍しい店と名所に当たる割合",
+    persona: "P2（30日）・計算（Lv6）", metric: "30分の型が30日に出した旅の数 × 珍品の確率（期待値。2つで1都市ぶん）・外食と撮影で珍しい店（ひと回りの枚数の割合。K-37）と名所に当たる割合",
     pass: "2つ以上・3〜20%",
     basis: "調査 H2（確認済み: 希少さは出る条件と必要レベルで付く）。原則8（積み上げを大切に）。確率のものは期待値で見る（種の運の振れ幅を測らない）",
     ks: ["K-24", "K-37", "K-39"],
     measure(ctx) {
       const k = ctx.k, p = v(k, "K-24");
       const ex = Math.min(...ctx.run("P2").map((r) => Object.entries(r.st.tripLens).reduce((a, [L, n]) => a + n * p[L], 0)));
-      const dp = dishPool(k, 0, 6), lp = landmarkPool(k, LANDMARKS.length, 6);
+      const dp = STREETS.flatMap((_, i) => dishPool(k, i)), lp = landmarkPool(k, LANDMARKS.length, 6);
       const share = (pool, f) => pool.filter((x) => f(x) === "rare").reduce((a, x) => a + x.w, 0) / pool.reduce((a, x) => a + x.w, 0);
       const q = (share(dp, (x) => x.d.rarity) + share(lp, (x) => x.m.rarity)) / 2;
       return { value: `珍品 ${ex.toFixed(1)}・珍しい素材 ${pct(q)}`, ok: ex >= 2 && q >= 0.03 && q <= 0.2 };
@@ -603,7 +687,7 @@ export const CHECKS = [
     measure(ctx) {
       const k = ctx.k, p = v(k, "K-19"), u = v(k, "K-20"), r = hobbyRates(k, 6);
       const audio = (u.audioGuideUses * r.photo * photoSec() / 60) / p.audioGuide;
-      const nani = (u.nanitabeyoUses * r.gourmet * dineSec(k) / 60) / p.nanitabeyo;
+      const nani = (u.nanitabeyoUses * callGain(k) * r.gourmet * dineSec(k) / 60) / p.nanitabeyo;
       const dp = v(k, "K-24").flix * (u.spelieveRareMult - 1);
       const T = v(k, "K-22"), flix = (T.items.flix + levelBonus(k, 6)) * 9.5 + T.coins.flix;
       const spe = (p.spelieve / dp) / flix;
@@ -744,6 +828,47 @@ export const CHECKS = [
       return { value: `8軒目 ${eighth.map((x) => `${label[x.name]} ${x.day.toFixed(1)}日`).join("・")}／間の最長 ${gap.toFixed(1)}日（20人→3人の島 ${longestGap(isles.at(-1).b, ISLE_DAYS).toFixed(1)}日）／止まる名所 ${stuck}軒`,
         ok: eighth[0].day >= 24 && eighth[0].day <= 33 && eighth.every((x) => x.day <= 35) && gap <= 14 && stuck === 0 };
     },
+  },
+
+  /* ---------------- 美食家の店の時刻表（決定の記録 0136） ---------------- */
+  {
+    id: "BAL-46", axis: "店の出現",
+    title: "どの料理通りにも、1軒も開いていない間がある",
+    persona: `計算（時刻表を ${SHOP_DAYS} 日ぶん）`, metric: "通りごとの、1軒も開いていない時間の割合の、いちばん小さい通りと、いちばん大きい通り",
+    pass: "30% 以上・80% 以下",
+    basis: "あやと 2026-12-25（「合計6個常に開いてる状態。遊び放題。遊んでは待って」「全然面白くなくて」）・V-C04-2。3割を切ると、いつ行っても開いている街に戻る。8割を超えると、歩いても見つからない街になる",
+    ks: ["K-15"],
+    measure(ctx) {
+      const xs = Object.values(ctx.shops().quiet), lo = Math.min(...xs), hi = Math.max(...xs);
+      return { value: `${pct(lo)}〜${pct(hi)}`, ok: lo >= 0.3 && hi <= 0.8 };
+    },
+  },
+  {
+    id: "BAL-47", axis: "店の出現",
+    title: "レシピが1つの人も、3回に2回は、5分のうちに入れる店に会える",
+    persona: "計算（レシピがスフラキ1つの人が、3つの通りを5分歩く。4,000回）", metric: "入れる店に1度も会えない回の割合",
+    pass: "3回に1回（33.3%）以下",
+    basis: "V-C04-12（入れるのはレシピを持っている店だけ）と、原則6（遊びたいときに遊べる）の両立。はじめたばかりの人がいちばん会いにくい",
+    ks: ["K-15", "K-37"],
+    measure(ctx) { const x = ctx.shops().none; return { value: pct(x), ok: x <= 1 / 3 }; },
+  },
+  {
+    id: "BAL-48", axis: "店の出現",
+    title: "入れない店とばかり、続けて会わない",
+    persona: "計算（レシピがスフラキ1つの人が、3つの通りを2時間歩く。400回）", metric: "入れる店に会うまでに、続けて会う入れない店の数（9割の点）",
+    pass: "5軒以下",
+    basis: "V-C04-13（入れない店の前を、断られ続ける所にしない）。料理ごとのひと回りの枚数（K-37）で決まる",
+    ks: ["K-37"],
+    measure(ctx) { const x = ctx.shops().run; return { value: `${x}軒`, ok: x <= 5 }; },
+  },
+  {
+    id: "BAL-49", axis: "店の出現",
+    title: "どの時間帯に来ても、現れる店の数が変わらない",
+    persona: `計算（時刻表を ${SHOP_DAYS} 日ぶん）`, metric: "24の時間帯の軒数の、いちばん多い ÷ いちばん少ない − 1（通りごとの最悪）",
+    pass: "10% 以下",
+    basis: "V-C04-10（この時刻に来ないと会えない、を作らない）・原則4（急かさない）",
+    ks: ["K-15"],
+    measure(ctx) { const x = Math.max(...Object.values(ctx.shops().hours)); return { value: pct(x), ok: x <= 0.1 }; },
   },
 
   /* ---------------- 章と移行 ---------------- */
@@ -957,46 +1082,50 @@ export const CHECKS = [
 export const BREAKS = {
   "BAL-01": { kind: "線", note: "K-64 の idleMax を -0.01 に（2時間の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMax = -0.01; } },
   "BAL-02": { kind: "値", alsoFails: ["BAL-01", "BAL-04"], note: "K-09 揺する・掘るの戻りを 18分に（2026-12-23 に料理の1品を短くしてから〈K-68〉、30分では BAL-38 まで落ちるので弱めた。それまでは 30分）（拾う食材が尽きたあと、揺するで手が埋まらない）。2026-12-13 に物語で開く2レシピを試算に入れてから、40分では BAL-01 も一緒に落ちるようになったので、狙いの1つだけが落ちる 30分に替えた。2026-12-16 に試算を本物の採集（食材は入れ替えがきかない）に直してから、導入クエストの料理の課題のあいだは揺する・掘る（オリーブ）と食べてから揺するで手を埋めるので、揺するを遅らせると同じ課題の 30分の型（BAL-04）と2時間の型（BAL-01）の待ちも一緒に増える（10分でも BAL-02 70秒・BAL-04 6.4%）。3つは同じ待ちを長さ・割合で見ているので、結びつきとして申告した", apply: (k) => { k["K-09"].value.shakeMin = 18; } },
-  "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 12分に", apply: (k) => { k["K-16"].value.recoverMin = 12; } },
+  "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 10分に。2026-12-25 に店を時刻表にしてから、12分では BAL-35 も落ちるので弱めた", apply: (k) => { k["K-16"].value.recoverMin = 10; } },
   "BAL-04": { kind: "線", note: "K-64 の idleMaxShort を -0.01 に（5分・30分の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMaxShort = -0.01; } },
   "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDay = 30; } },
   "BAL-06": { kind: "値", note: "K-63 を 500回に（2026-12-22 までの値）", apply: (k) => { k["K-63"].value = 500; } },
   "BAL-07": { kind: "値", note: "K-08 出ている採集の場所を、いつも全部にする（採集だけを回す人が旅より得になる）。2026-12-12 の並べたコンロと旅歩きの上乗せが重なり、拾う採集の戻りを縮める壊し方は BAL-25 ③ も落とすようになり、旅の持ち帰りを半分にする壊し方は 2026-12-13 に物語で開く2レシピを入れてから BAL-04 も一緒に落ちるようになったので、採集の側を太らせる形に替えた。2026-12-16 に拾う採集の戻りを 9分にしてから（K-09）、全部にすると BAL-25 ③ も落ちるようになったので 0.9 に、2026-12-23 に試算の中身をゲームの表にそろえてから 0.9 では BAL-26 も、道の秒を合わせてから 0.85 では BAL-35 も落ちるので 0.82 にした", apply: (k) => { k["K-08"].value.activeShare = 0.82; } },
-  "BAL-08": { kind: "値", note: "K-22 ミニ旅行のコインを 250 に（いちばん短い旅が、1分あたりバスより得になる）。2026-12-13 に物語で開く2レシピを入れてから、バスの持ち帰りを減らす壊し方では BAL-02・BAL-04 も一緒に落ちるようになったので、反対の側（ミニ旅行を太らせる）から壊す形に替えた", apply: (k) => { k["K-22"].value.coins.mini = 250; } },
+  "BAL-08": { kind: "値", alsoFails: ["BAL-35"], note: "K-22 ミニ旅行のコインを 250 に（いちばん短い旅が、1分あたりバスより得になる）。2026-12-13 に物語で開く2レシピを入れてから、バスの持ち帰りを減らす壊し方では BAL-02・BAL-04 も一緒に落ちるようになったので、反対の側（ミニ旅行を太らせる）から壊す形に替えた。BAL-35 も一緒に落ちる（2026-12-25 に店を時刻表にしてから、5つ目の趣味が開くのは線の端の11日目で、旅のコインが増えると1日早まる）", apply: (k) => { k["K-22"].value.coins.mini = 250; } },
   "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },
-  "BAL-10": { kind: "値", note: "K-54 星5 の倍率を 3.8 に（星5 の料理が、材料を売店で買った値を超える）。前は K-57 基本の食材の販売値を 13 にしていたが、2026-12-16 に料理の売値（K-56）を 1.1 にしてから落ちなくなり、販売値をさらに下げると BAL-11 が先に落ちるので、料理の側から壊す形に替えた", apply: (k) => { k["K-54"].value = [1, 1.25, 1.5, 2, 3.8]; } },
+  "BAL-10": { kind: "値", alsoFails: ["BAL-12"], note: "K-54 星5 の倍率を 3.8 に（星5 の料理が、材料を売店で買った値を超える）。前は K-57 基本の食材の販売値を 13 にしていたが、2026-12-16 に料理の売値（K-56）を 1.1 にしてから落ちなくなり、販売値をさらに下げると BAL-11 が先に落ちるので、料理の側から壊す形に替えた。BAL-12 も一緒に落ちる（2026-12-25 に店を時刻表にしてから、いちばん偏る型の割合が線の端の 49.4% で、星5 の写真の値打ちが上がると5割を超える）", apply: (k) => { k["K-54"].value = [1, 1.25, 1.5, 2, 3.8]; } },
   "BAL-11": { kind: "値", note: "K-58 手数料を 0 に", apply: (k) => { k["K-58"].value.fee = 0; } },
   "BAL-12": { kind: "値", alsoFails: ["BAL-15"], note: "K-45 写真の編集の基礎を 26 に・K-22 の旅のコインを3割減らす（名所写真家の割合が5割を超える）。BAL-15 も一緒に落ちる（写真の1分の稼ぎが外食の2倍を超えるため。外食の1問を 16.7秒に延ばしてから結びついた）。2026-12-13 に物語で開く2レシピを入れてから、25・1割減では 48.8% で5割に届かなくなったので強めた。写真の側だけを太らせると BAL-15・BAL-16 が、旅の側だけを細らせると BAL-07 が先に落ちるので、2つを組んで壊す。2026-12-16 に拾う採集の戻りを 9分にしてから（K-09）、徒歩の旅のコインまで減らすと BAL-07 も落ちるので、減らすのはバス・ミニ旅行・FlixBus だけにした", apply: (k) => { k["K-45"].value.base.photo = 26; for (const x of ["bus", "mini", "flix"]) k["K-22"].value.coins[x] = Math.round(k["K-22"].value.coins[x] * 0.7); } },
-  "BAL-13": { kind: "値", alsoFails: ["BAL-25"], note: "K-33 レシピと K-47 ペットの値段を 1/10 に。BAL-25 も一緒に落ちる（2026-12-20 に導入クエストの料理を10回にしてから〈決定の記録 0102〉、30分の型が自由に遊び始めるのが早まり、レシピが安いと趣味の Lv6 に 6.9日で届くため）", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 10); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 10); } },
+  "BAL-13": { kind: "値", alsoFails: ["BAL-12"], note: "K-33 レシピと K-47 ペットの値段を 1/4 に（2026-12-25 に店を時刻表にしてから、1/10 では BAL-35 も落ちるので弱めた）。BAL-12 も一緒に落ちる（趣味が早く育ち、長く遊ぶ人の撮影が5割を超える）。1/10 では BAL-25 も落ちた（2026-12-20 に導入クエストの料理を10回にしてから〈決定の記録 0102〉、30分の型が自由に遊び始めるのが早まり、レシピが安いと趣味の Lv6 に 6.9日で届くため）", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 4); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 4); } },
   "BAL-14": { kind: "値", alsoFails: ["BAL-42"], note: "K-47 はじめのペットを 4000 に。BAL-42 も一緒に落ちる（ペットを迎えるのが遅れて第7話の終わりが延び、その間に島民レベルが第8話に届く）。2026-12-16 に試算を本物の採集に直してから、6000 ではペットを迎えない分ほかの趣味が伸び、BAL-25 ④ も落ちる（いちばん早い趣味 88.9日）ようになったので 4000 にした", apply: (k) => { k["K-47"].value.byOrder[0] = 4000; } },
   "BAL-15": { kind: "値", alsoFails: ["BAL-02"], note: "K-70 はじめの島のコンロを 6台に（2026-12-23 に料理の1品を短くしてから〈K-68〉、8台では、入れ終わる前にはじめの合図が出て BAL-39 まで落ちるので弱めた。それまでは 8台）（クッキングが1分あたり稼ぎすぎる）。BAL-02 との結びつきを申告している（導入クエストの料理の課題の案内は、コンロの台数ぶんの材料がそろうまで採集を指す〈`now.ts` の dishShort〉ので、8台ぶんを待つあいだ手が止まりうる。2026-12-16 に試算を本物の採集に直したときに申告した。決定の記録 0094 のあとの実行では BAL-02 は 30秒のままで、一緒には落ちない）", apply: (k) => { k["K-70"].value.byTier[0] = 6; } },
-  "BAL-16": { kind: "値", note: "K-15 空席の戻りを 8分に（外食の上限が時間だけで決まる）。2026-12-17 にはじめのコンロを1台にし、料理の売値（K-56）を 1.4 に戻してから、3分では BAL-35 ① の5つ目が線の端（14日目）にかかるようになったので、狙いの1つだけが落ちる 4分に弱めた（決定の記録 0097）。2026-12-23 に島の道の端をつないで歩く秒が替わり、4分でも5つ目が14日目にかかったので 5分にした（①は 4分と同じ 1.63 で落ちる）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、5〜7分では BAL-25 ③ のいちばん早い習熟が 6.9日まで早まって一緒に落ちるので、狙いの1つだけが落ちる 8分にした（①は 1.31）", apply: (k) => { k["K-15"].value.recoverMin = 8; } },
-  "BAL-17": { kind: "値", alsoFails: ["BAL-12"], note: "K-57 地域の素材の買い取りを 55・K-22 徒歩とバスのコインを 5・15 に（1日2回だけ開く人だけが得をする）。BAL-12 との結びつきを申告している（地域の素材の買い取りが上がり、30分の型の稼ぎの中で旅の割合が5割を超えるため。旅歩きの上乗せ（levelBonus）と、外食の1問を 16.7秒に延ばしたのが重なった 2026-12-12 の値で一緒に落ちた。2026-12-13 の実行から後は一緒には落ちず、決定の記録 0094 のあとの実行の BAL-12 は最大 42.0%）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、40 では1日2回だけ開く人が 0.89 に留まり壊れなくなったので 55 に強めた", apply: (k) => { k["K-57"].value.buyback.regional = 55; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
+  "BAL-16": { kind: "値", alsoFails: ["BAL-29"], note: "K-15 の枠を、ティラナの通り 3.7分・ほかの2つ 6.1分に・開く長さを 1.5〜2.5分に（店が次々に出て、外食の上限が時間だけで決まる）。BAL-29 も一緒に落ちる（待たずに次の店へ入れるので、なに食べよで早める得が無くなる）", apply: (k) => { Object.assign(k["K-15"].value, { slotMin: { s1: 3.7, s2: 6.1, s3: 6.1 }, openMin: [1.5, 2.5], gapSec: 60 }); } },
+  "BAL-17": { kind: "値", alsoFails: ["BAL-12", "BAL-16"], note: "K-57 地域の素材の買い取りを 60・K-22 徒歩とバスのコインを 5・15 に（1日2回だけ開く人だけが得をする）。BAL-12 との結びつきを申告している（地域の素材の買い取りが上がり、30分の型の稼ぎの中で旅の割合が5割を超えるため。旅歩きの上乗せ（levelBonus）と、外食の1問を 16.7秒に延ばしたのが重なった 2026-12-12 の値で一緒に落ちた。2026-12-13 の実行から後は一緒には落ちず、決定の記録 0094 のあとの実行の BAL-12 は最大 42.0%）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、40 では1日2回だけ開く人が 0.89 に留まり壊れなくなったので 55 に、店を時刻表にしてから 55 では BAL-43 の間の日が線の端にかかるので 60 にした。BAL-16 も一緒に落ちる（2時間の型の1時間の稼ぎが下がり、外食だけの人との比が上がる）", apply: (k) => { k["K-57"].value.buyback.regional = 60; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
   "BAL-18": { kind: "値", note: "K-49 元気を使わない世話の経験値を 1〜2 に", apply: (k) => { Object.assign(k["K-49"].value.xp, { pet: 1, feed: 2, bath: 2, walk: 2 }); } },
-  "BAL-19": { kind: "値", note: "K-44 編集1本の基礎を 30分に", apply: (k) => { k["K-44"].value.baseMin = 30; } },
-  "BAL-20": { kind: "値", note: "K-44 美食家のレベルでの短縮を Lv ごと 1% に", apply: (k) => { k["K-44"].value.cutPerLevel = 0.01; } },
+  "BAL-19": { kind: "値", note: "K-44 編集1本の基礎を 25分に。2026-12-25 に店を時刻表にしてから、30分では BAL-12 も落ちるので弱めた", apply: (k) => { k["K-44"].value.baseMin = 25; } },
+  "BAL-20": { kind: "値", note: "K-44 美食家のレベルでの短縮を Lv ごと 2% に。2026-12-25 に店を時刻表にしてから、1% では BAL-12 も落ちるので弱めた", apply: (k) => { k["K-44"].value.cutPerLevel = 0.02; } },
   "BAL-21": { kind: "値", note: "K-46 直接売る値を編集の 0.8 に", apply: (k) => { k["K-46"].value.directShare = 0.8; } },
-  "BAL-22": { kind: "値", alsoFails: ["BAL-15"], note: "K-40 星の出方を 星5 に寄せる（2026-12-16 に、もっと寄せると BAL-25 ④ も落ちるようになったので、少し弱めた）。BAL-15 との結びつきを申告している（写真の星が上がると写真の1分の稼ぎが上がる。2026-12-17 にはじめのコンロを1台にしてから、Lv6 でいちばん稼ぎの小さい趣味がクッキングになり、写真がその2倍を超えるため。星5 を 53% まで弱めても一緒に落ちる。決定の記録 0097）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、星5 を 53% まで寄せると写真が稼ぎの半分を超えて BAL-12 まで落ちるので、狙いの1つだけが落ちる所まで弱めた", apply: (k) => { k["K-40"].value.starDist = [0.15, 0.25, 0.25, 0.2, 0.15]; } },
+  "BAL-22": { kind: "値", alsoFails: ["BAL-15", "BAL-12"], note: "K-40 星の出方を 星5 に寄せる（2026-12-16 に、もっと寄せると BAL-25 ④ も落ちるようになったので、少し弱めた）。BAL-15 との結びつきを申告している（写真の星が上がると写真の1分の稼ぎが上がる。2026-12-17 にはじめのコンロを1台にしてから、Lv6 でいちばん稼ぎの小さい趣味がクッキングになり、写真がその2倍を超えるため。星5 を 53% まで弱めても一緒に落ちる。決定の記録 0097）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、星5 を 53% まで寄せると写真が稼ぎの半分を超えて BAL-12 まで落ちるので、狙いの1つだけが落ちる所まで弱めた。BAL-12 も一緒に落ちる（2026-12-25 に店を時刻表にしてから、撮影の割合が線の端の 49.4% で、写真の星が上がると5割を超える）", apply: (k) => { k["K-40"].value.starDist = [0.15, 0.25, 0.25, 0.2, 0.15]; } },
   "BAL-23": { kind: "値", note: "K-39 後に建った名所ほど出やすく（1つごと +50%）", apply: (k) => { k["K-39"].value.newerWeightBonus = 0.5; } },
-  "BAL-24": { kind: "値", note: "K-37 珍しい店の出やすさを 0.15倍に（名所の側 K-39 も下げると、BAL-23 まで落ちるので、店だけにする）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、0 では、同じ店に続けて当たって星5 の図鑑が早く埋まり BAL-26 まで落ちるので弱めた", apply: (k) => { k["K-37"].value.weights.rare *= 0.15; } },
-  "BAL-25": { kind: "値", note: "K-54 星の倍率を 1・1.2・1.45・1.7・1.95 に（星5 が星1 の2倍に届かない）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、まん中の段が 1.25・1.5・1.75 では BAL-26 が線の端（62.1%）にかかるので、まん中だけ下げた", apply: (k) => { k["K-54"].value = [1, 1.2, 1.45, 1.7, 1.95]; } },
+  "BAL-24": { kind: "値", note: "K-37 珍しい店をひと回りに 0枚に（珍しい料理の店が、いつまでも現れない）", apply: (k) => { for (const c of Object.values(k["K-37"].value.cards)) c.rare = 0; } },
+  "BAL-25": { kind: "値", alsoFails: ["BAL-29"], note: "K-54 星の倍率を 1・1.2・1.45・1.7・1.95 に（星5 が星1 の2倍に届かない）。2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、まん中の段が 1.25・1.5・1.75 では BAL-26 が線の端（62.1%）にかかるので、まん中だけ下げた。BAL-29 も一緒に落ちる（写真の基礎を 14 にしてから、星の倍率が下がるとオーディオガイドの得が 0.6 を割る）", apply: (k) => { k["K-54"].value = [1, 1.2, 1.45, 1.7, 1.95]; } },
   "BAL-26": { kind: "値", note: "K-52 星5 の段を Lv11（届かない）に", apply: (k) => { k["K-52"].value.capByLevel = [[1, 3], [4, 4], [11, 5]]; } },
-  "BAL-27": { kind: "値", note: "K-13 スタミナの戻りを 1点 200秒に", apply: (k) => { k["K-13"].value.secPerPoint = 200; } },
-  "BAL-28": { kind: "値", note: "K-12 揺するのスタミナを 8 に（7 では、名指しの採集の依頼が終わらない BAL-44 も一緒に落ちる）", apply: (k) => { k["K-12"].value.shake = 8; } },
+  "BAL-27": { kind: "値", note: "K-13 スタミナの戻りを 1点 190秒に。2026-12-25 に店を時刻表にしてから、200秒では BAL-12・BAL-43 も落ちるので弱めた", apply: (k) => { k["K-13"].value.secPerPoint = 190; } },
+  "BAL-28": { kind: "値", alsoFails: ["BAL-02", "BAL-12"], note: "K-12 揺するのスタミナを 8 に（7 では、名指しの採集の依頼が終わらない BAL-44 も一緒に落ちる）。BAL-02・BAL-12 も一緒に落ちる（2026-12-25 に店を時刻表にしてから、揺するが安いと食事と撮影に回るスタミナの配分が替わり、レシピが1つの日の待ちが 75〜90秒になる）", apply: (k) => { k["K-12"].value.shake = 8; } },
   "BAL-29": { kind: "値", note: "K-19 オーディオガイドを 1000 に", apply: (k) => { k["K-19"].value.audioGuide = 1000; } },
   "BAL-30": { kind: "値", alsoFails: ["BAL-44"], note: "K-07 撮影の依頼の量を 6〜8 回に（1件が10分を超える）。BAL-44 も一緒に落ちる（同じ K-07 の時間の線を、実際に追いきった分で測っているため）", apply: (k) => { k["K-07"].value.types.photo = [6, 8]; } },
   "BAL-31": { kind: "値", note: "K-06 デイリー1件のコインを 95 に。2026-12-13 に物語で開く2レシピを入れてから、70 では BAL-02 も一緒に落ちるようになったので、BAL-02 に響かない 100 に、2026-12-23 に 100 では BAL-42（第8話が開く日）も落ちるようになったので 95 に替えた", apply: (k) => { k["K-06"].value.coins = 95; } },
   "BAL-32": { kind: "値", alsoFails: ["BAL-43"], note: "K-59 人数の係数を 2.2 に（条件が人数の2.2乗で増え、5人の島で旅枠2 と枠3 が14日で開かない）。名所の量は人数に比例で固定（K-85）なので、はじめの名所の日は動かない。BAL-43 も一緒に落ちる（施設が遅れて旅と編集の回数が減り、名所の8軒目も線より遅れる）", apply: (k) => { k["K-59"].value.alpha = 2.2; } },
   "BAL-33": { kind: "値", note: "K-60 計画の基準を全部 1/10 に（2026-12-25 までは 1/20。K-85 の段の量と合わせると BAL-43 まで落ちるので弱めた）", apply: (k) => { for (const p of k["K-60"].value.projects) p.base /= 10; } },
-  "BAL-34": { kind: "値", alsoFails: ["BAL-02", "BAL-04"], note: "K-77 料理の回数の手順を 22回に（前は 25回。25回では BAL-35 の5つ目が線の端にかかる。導入クエストが長く、はじめての日の2時間で段2 を終えるのに45分を超える）。2026-12-20 に線を「導入クエストは短く終わり、3つ目は島民経験値で届く」に改めたので（決定の記録 0102）、導入クエストの長さの側から壊す形に替えた。BAL-02・BAL-04 との結びつきを申告している（2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、料理の課題が長いほど、コンロの台数ぶんの材料がそろうまでの待ちが何度も来て、5分の型の手が止まる。17回〜24回のどこでも一緒に落ちる。素の回数では落ちない）", apply: (k) => { k["K-77"].value.find((s) => /^n:cook:\d+$/.test(s.ev)).ev = "n:cook:22"; } },
-  "BAL-35": { kind: "値", alsoFails: ["BAL-42"], note: "K-06 デイリー1件の島民経験値を 55 に（60 では BAL-37 の割合も落ちる。4つ目・5つ目が早く開きすぎる）。BAL-42 も一緒に落ちる（第8話が開く日と、その先の間隔も、同じデイリーの島民経験値で決まる）", apply: (k) => { k["K-06"].value.xp = 55; } },
+  "BAL-34": { kind: "値", alsoFails: ["BAL-02", "BAL-04"], note: "K-77 料理の回数の手順を 23回に（22回では、2026-12-25 に店を時刻表にしてから BAL-12 が線の端にかかる。前は 25回。25回では BAL-35 の5つ目が線の端にかかる。導入クエストが長く、はじめての日の2時間で段2 を終えるのに45分を超える）。2026-12-20 に線を「導入クエストは短く終わり、3つ目は島民経験値で届く」に改めたので（決定の記録 0102）、導入クエストの長さの側から壊す形に替えた。BAL-02・BAL-04 との結びつきを申告している（2026-12-25 に島の中の遊び（決定の記録 0134）と名指しの依頼（0126）を合わせて歩く秒と1品の秒が替わり、料理の課題が長いほど、コンロの台数ぶんの材料がそろうまでの待ちが何度も来て、5分の型の手が止まる。17回〜24回のどこでも一緒に落ちる。素の回数では落ちない）", apply: (k) => { k["K-77"].value.find((s) => /^n:cook:\d+$/.test(s.ev)).ev = "n:cook:23"; } },
+  "BAL-35": { kind: "値", alsoFails: ["BAL-42"], note: "K-06 デイリー1件の島民経験値を 50 に（60 では BAL-37 の割合も、2026-12-25 に店を時刻表にしてから 55 では BAL-02・BAL-04 も落ちる。4つ目・5つ目が早く開きすぎる）。BAL-42 も一緒に落ちる（第8話が開く日と、その先の間隔も、同じデイリーの島民経験値で決まる）", apply: (k) => { k["K-06"].value.xp = 50; } },
   "BAL-36": { kind: "値", note: "K-61 既定の星を 4 に", apply: (k) => { k["K-61"].value = 4; } },
   "BAL-37": { kind: "値", note: "K-72 満腹の減りを1時間 8 に", apply: (k) => { k["K-72"].value.lossPerHour = 8; } },
   "BAL-38": { kind: "値", alsoFails: ["BAL-16", "BAL-01", "BAL-02", "BAL-04", "BAL-35", "BAL-43"], note: "K-14 料理の回復を食材1つ 1 に（スタミナが尽き、2時間で集まる素材が減る）。BAL-01 も一緒に落ちる（2026-12-23 に料理の1品を短くしてから〈K-68〉、材料が早く料理になり、2時間の型も同じ待ちを受ける）。BAL-16 も一緒に落ちる（2時間の型の1時間の稼ぎが下がり、外食の上限の比が上がるため）。BAL-02・BAL-04 も一緒に落ちる（導入クエストの料理の課題のあいだは、作った料理を食べてから揺する・掘るで手を埋めるので、回復が細ると手が止まる。2026-12-16 に試算を本物の採集に直してから結びついた）。BAL-35 も一緒に落ちる（この壊し方では5つ目の趣味が1日ほど早く開く。前から 11〜12日目に早まっていて、2026-12-23 に採集の置き場を動かして 10〜11日目になり、線の下の端 11日目を越えた。素の値は 12日目で線の内）。BAL-43 も一緒に落ちる（スタミナが尽きて遊びの回数が減り、名所の8軒目が線より遅れる）", apply: (k) => { k["K-14"].value.perIngredient = 1; } },
-  "BAL-39": { kind: "値", note: "K-68 Lv6 のレシピの合図を 10 に（ハートピアの Lv11 の数。並べた台数で追いつけない）", apply: (k) => { k["K-68"].value.signalsByLevel[5] = 10; } },
+  "BAL-39": { kind: "値", note: "K-68 Lv6 のレシピの合図を 11 に（10 はハートピアの Lv11 の数。10 では 2026-12-25 に店を時刻表にしてから BAL-43 の間の日が線の端の 14日にかかる。並べた台数で追いつけない）", apply: (k) => { k["K-68"].value.signalsByLevel[5] = 11; } },
   "BAL-40": { kind: "値", note: "K-76 日の切れ目を 4時に（いまの島のくらしの形）", apply: (k) => { k["K-76"].value.hourJst = 4; } },
   "BAL-43": { kind: "値", note: "K-85 段の量を全部 1.5 倍に（7人の8軒目が33日を超える）", apply: (k) => { k["K-85"].value.step = k["K-85"].value.step.map((x) => x * 1.5); } },
-  "BAL-44": { kind: "値", note: "K-07 料理の依頼を同じ料理3皿に（旅の素材が1皿ぶんしか無い日に終えられない）", apply: (k) => { k["K-07"].value.types.cook = [3, 3]; } },
+  "BAL-46": { kind: "値", note: "K-15 の開く長さを 8〜10分に（次の店が来るまで開いたまま。常に開いている街に戻る）", apply: (k) => { k["K-15"].value.openMin = [8, 10]; } },
+  "BAL-47": { kind: "値", alsoFails: ["BAL-12"], note: "K-15 の枠を、ティラナの通りだけ 8.5分に。BAL-12 も一緒に落ちる（食事が減って、長く遊ぶ人の稼ぎが撮影に寄る）", apply: (k) => { k["K-15"].value.slotMin.s1 = 8.5; } },
+  "BAL-48": { kind: "値", alsoFails: ["BAL-03", "BAL-47"], note: "K-37 ティラナの通りのひと回りを、スフラキ 4枚・スープ 5枚に。BAL-03・BAL-47 も一緒に落ちる（レシピが1つの人の入れる店が減るのを、待ちの長さ・会えない回・続けて断られる数の3つの側から見ているため）", apply: (k) => { Object.assign(k["K-37"].value.cards.s1, { common: 4, uncommon: 5 }); } },
+  "BAL-49": { kind: "値", note: "K-15 の枠を、スコピエの通りだけ 12分に（ひと回りが96分になり、24時間にちょうど15回で、毎日同じ時刻に同じ番が来る）", apply: (k) => { k["K-15"].value.slotMin.s2 = 12; } },
+  "BAL-44": { kind: "値", alsoFails: ["BAL-12", "BAL-43"], note: "K-07 料理の依頼を同じ料理3皿に（旅の素材が1皿ぶんしか無い日に終えられない）。BAL-12・BAL-43 も一緒に落ちる（2026-12-25 に店を時刻表にしてから、依頼を終えられない日が出て、撮影に寄り、名所の点が遅れる）", apply: (k) => { k["K-07"].value.types.cook = [3, 3]; } },
   "BAL-42": { kind: "値", note: "K-78 Lv5→6 を前の 1100 に戻す（第8話が第7話の6〜7日後になる）", apply: (k) => { k["K-78"].value.need[4] = 1100; } },
   "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3回に", apply: (k) => { k["K-73"].value.perDay = 3; } },
 };

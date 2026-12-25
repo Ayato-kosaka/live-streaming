@@ -28,6 +28,8 @@ import {tmpdir} from "node:os";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  EATS,
+  seedEats,
   FUNCTIONS,
   LIB,
   REPO,
@@ -110,7 +112,7 @@ const H = 3_600_000;
 const DAY = 24 * H;
 const ISL = "balkans";
 const ME = "uidSELFTESTCOOKCOOKCOOKCOOK";
-const W1 = {island: ISL, landmarks: 1};
+const W1 = {island: ISL, landmarks: 1, eats: EATS};
 /**
  * 並べて回す確かめの島（共同クエストでコンロの段を2つ開いた島。K-70 の3つ目の段）。はじめのコンロは1台（決定の記録 0097）
  * なので、2台より多く並べる確かめはこの島で回す。はじめの島の姿は CK-2 が W1 で確かめる
@@ -1286,6 +1288,7 @@ add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返す
   const tc = ctx({uid: UID.t});
   const doc = cook(env, {bag: stock(env, BREAD, 1), c: tc});
   const f = makeDb();
+  seedEats(f.docs);
   f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
   const {call, clock} = v4Caller(env, f);
   const post = async (body) => {
@@ -1319,6 +1322,7 @@ add("QT-1 1日の枠は始めた1品で数える: 合図を出した・押した
   const tc = ctx({uid: UID.t});
   const doc = cook(env, {xp: xpOf(K, 6), recipes: [BIG, BREAD], bag: stockAll(env, [[BIG, 1], [BREAD, 1]]), c: tc});
   const f = makeDb();
+  seedEats(f.docs);
   f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
   const {call, quota, clock} = v4Caller(env, f);
   const post = async (body) => {

@@ -38,10 +38,28 @@ export type OwnDish4 = {
   street: string;
   streetName: string;
   eaten: boolean;
-  /** いま出ている席（出ていなければ null） */
-  seat: number | null;
-  /** 席がどれも使ったあとなら、次に空く時刻 */
-  backAt: number | null;
+  /** 口が、開いたままの前の画面のために返す2つの欄（この画面は読まない。時刻は、いつも null） */
+  seat?: number | null;
+  backAt?: number | null;
+};
+
+/** もうすぐ火が入る店・開いている店・閉まったばかりの店の1軒（口の `EatView4`） */
+export type Eat4 = {
+  id: string;
+  street: string;
+  /** 島のどこに現れるか（`shop:<店>`・`cart:<置き場>`） */
+  at: string;
+  face: "new" | "met" | "own";
+  dish: Dish4 | null;
+  rarity: Dish4["rarity"];
+  scent: "meat" | "dough" | "stew" | "sweet";
+  litAt: number;
+  openAt: number;
+  closeAt: number | null;
+  own: boolean;
+  ate: boolean;
+  first?: boolean;
+  early?: boolean;
 };
 
 /** 1問（口は字だけを返す） */
@@ -58,13 +76,19 @@ export type Eatery4View = {
   streets: {
     id: string;
     name: string;
+    /** 店の看板（顔ぶれの順。会ったことのない料理は名前が無い。前の口は返さない） */
+    signs?: { at: string; face: Eat4["face"]; dish: { id: string; name: string } | null }[];
     seats: { seat: number; free: boolean; backAt: number | null; dish: Dish4 | null; /** 島のどこに開いているか（`shop:<店>`・`cart:<置き場>`。V-C04-11） */ at: string | null }[];
   }[];
+  /** 現れる店（前の口は返さない） */
+  shops?: Eat4[];
   /** 持っている料理（前の口は返さない） */
   dishes?: OwnDish4[];
   play: {
     id: string;
     dish: Dish4 & { intro: string; memory: string };
+    /** 入った出現の番号（前の口は返さない） */
+    eat?: string;
     /** 入った所（席の `at` と同じ形） */
     at: string;
     total: number;
@@ -77,10 +101,6 @@ export type Eatery4View = {
 export type Dined4 = { dish: string; star: number; first: boolean; item: string };
 
 export const eateryOf = (v: View4) => (v as View4 & { gourmet?: Eatery4View }).gourmet;
-
-/** その通りで、いま食べられる席の数（始めていない・読めていないときは 0） */
-export const seatsOpen4 = (e: Eatery4View | undefined, street: string): number =>
-  e?.open ? (e.streets.find((s) => s.id === street)?.seats.filter((x) => x.free && x.dish).length ?? 0) : 0;
 
 /* ================================================================ 名所写真家（塔） */
 

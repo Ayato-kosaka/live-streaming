@@ -285,12 +285,12 @@ function Needs({ list }: { list: readonly Need4[] }) {
  * 建設中の名所（同時に4軒）。1軒を1段にして、4軒の進みが1画面で見渡せる: 絵・名前・帯・いちばんのおすすめ。
  * 押すと、効くものを全部、することの文で出す（まだできないものも名前まで）
  */
-function Plots({ plots, asks }: { plots: readonly Plot4[]; asks: HobbyView4["asks"] }) {
+function Plots({ plots, asks, dishes }: { plots: readonly Plot4[]; asks: HobbyView4["asks"]; dishes?: readonly { id: string }[] }) {
   const [at, setAt] = useState<string | null>(null);
   return (
     <ul className="hb5-plots">
       {plots.map((p) => {
-        const list = plotNeeds4(p, asks);
+        const list = plotNeeds4(p, asks, dishes);
         const best = list[0];
         const open = at === p.id;
         return (
@@ -379,7 +379,7 @@ function Quest({ h, v, veiled = [], road }: { h: Hobby4; v: HobbyView4; veiled?:
         <section className="hb5-sec">
           <h3 className="hb5-h">島のみんなで建てています</h3>
           {plots.length ? (
-            <Plots plots={plots} asks={v.asks} />
+            <Plots plots={plots} asks={v.asks} dishes={v.gourmet?.dishes} />
           ) : (
             <p className="hb5-qwait">島のみんなが遊ぶと、つぎの名所の工事が始まります</p>
           )}

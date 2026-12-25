@@ -8,6 +8,8 @@
  * 足して返す。途中の操作が断られたら投げる。
  */
 
+import {nextEat} from "./game_harness.mjs";
+
 /** 断られたら投げる */
 function pass(r, what) {
   if (!r.ok) throw new Error(`${what}（${r.why}）`);
@@ -61,24 +63,25 @@ export function trip(h, s, {city, ride}, t, after) {
 }
 
 /**
- * 美食家: その席に入り、`answers` 問だけ答えて食べ終える。
+ * 美食家: 次に入れる店が開くまで待って入り、`answers` 問だけ答えて食べ終える（店は時刻表で現れる。V-C04-2）。
  * @param {object} h 操作を通す口
  * @param {object} s 書類
- * @param {{street: string, seat: number}} o 席
+ * @param {{go: object, world: object, want: Function}} o 美食家の exports・島の様子（`eats` を持つ）・店を選ぶ条件
  * @param {number} t いま
  * @param {number} answers 答える問の数
- * @return {object} `{enter, finish, now}`
+ * @return {object} `{enter, finish, now, eat}`
  */
-export function dine(h, s, {street, seat}, t, answers) {
-  const enter = pass(h.act(s, {type: "gourmet.enter", street, seat}, t), "入店できない");
+export function dine(h, s, {go, world, want}, t, answers) {
+  const eat = nextEat(go, s, world, t, want);
+  const enter = pass(h.act(s, eat.body, eat.now), "入店できない");
   let cur = enter.s;
-  let now = t;
+  let now = eat.now;
   for (let i = 0; i < answers; i++) {
     now += 5000;
     cur = pass(h.act(cur, {type: "gourmet.answer", i, picked: [1]}, now), "答えられない").s;
   }
   now += 1000;
-  return {enter, finish: h.act(cur, {type: "gourmet.finish"}, now), now};
+  return {enter, finish: h.act(cur, {type: "gourmet.finish"}, now), now, eat};
 }
 
 /**

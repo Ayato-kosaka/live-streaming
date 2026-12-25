@@ -130,7 +130,7 @@ export type Eats4 = {
 };
 
 /** 通りの名前（口の `functions/src/game/v4/gourmet.ts` の `STREETS4` と同じ字。`game_v4_district_selftest.mjs` の D-2 が突き合わせる） */
-const STREET_NAME4: Readonly<Record<string, string>> = { s1: "ティラナの通り", s2: "スコピエの通り", s3: "ソフィアとブカレストの通り" };
+export const STREET_NAME4: Readonly<Record<string, string>> = { s1: "ティラナの通り", s2: "スコピエの通り", s3: "ソフィアとブカレストの通り" };
 
 const eatArea = (id: string, shops: readonly XY[]): AreaDef => {
   const x = shops.reduce((a, p) => a + p[0], 0) / shops.length;

@@ -41,9 +41,9 @@ export const K = {
   /** ペットの世話ごとの間隔（ご飯を除く。ご飯は K-72 の満腹度で区切る） */
   "K-18": {"pet":5,"bath":60,"play":10,"trick":15,"walk":30},
   /** アプリのバフの値段 */
-  "K-19": {"spelieve":150,"audioGuide":200,"nanitabeyo":150},
+  "K-19": {"spelieve":150,"audioGuide":200,"nanitabeyo":60},
   /** アプリのバフの効く回数と効き目の大きさ */
-  "K-20": {"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":4},
+  "K-20": {"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":6},
   /** 旅の4段の時間 */
   "K-21": {"walk":10,"bus":60,"mini":180,"flix":480},
   /** 旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む） */
@@ -83,7 +83,7 @@ export const K = {
   /** 編集1本の基礎の処理時間と、美食家のレベルでの短縮 */
   "K-44": {"baseMin":10,"cutPerLevel":0.05,"cutMax":0.4},
   /** 編集の報酬（素材の種類・星・希少度ごと） */
-  "K-45": {"base":{"video":16,"photo":16},"rarityMult":{"common":1,"uncommon":1.3,"rare":1.7}},
+  "K-45": {"base":{"video":22,"photo":14},"rarityMult":{"common":1,"uncommon":1.3,"rare":1.7}},
   /** 直接売る値と、編集の報酬の差 */
   "K-46": {"directShare":0.4},
   /** ペットを迎えるコイン */

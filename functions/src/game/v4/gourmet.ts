@@ -224,10 +224,17 @@ export const holdMs4 = (): number =>
   (K["K-15"].holdSec + K["K-15"].graceSec) * SEC;
 
 /**
- * 早めに見せておく長さ（ms）。「近いうち」と匂わせる範囲（V-C04-15）までで、その先の時刻表は返さない。
+ * 「近いうち」と匂わせ始めてから、開くまでの長さ（ms。K-15 の `soonMin` と、火を入れる `litSec`。V-C04-15）。
  * @return {number} 長さ
  */
-export const aheadMs4 = (): number => K["K-15"].soonMin * 60 * SEC;
+export const soonMs4 = (): number =>
+  (K["K-15"].soonMin * 60 + K["K-15"].litSec) * SEC;
+
+/**
+ * 匂わせる範囲より余分に先まで返す長さ（ms）。このあいだに続けて現れる店を、1回の読み直しにまとめる（`eatTimes4`）。
+ * これより先の時刻表は返さない。
+ */
+export const BATCH4 = 3 * 60 * SEC;
 
 /**
  * その出現で、もう食べたか（控えは、その店じまいまで持つ）。
@@ -1125,7 +1132,7 @@ export function gourmetView(
   const p = s.play?.gourmet;
   const here = open ? streetsOf4(island) : [];
   const past = Math.max(holdMs4(), K["K-15"].scentSec * SEC);
-  const ahead = aheadMs4() + K["K-15"].litSec * SEC;
+  const ahead = soonMs4() + BATCH4;
   const streets = here.map((st) => ({
     id: st.id,
     name: st.name,
@@ -1154,7 +1161,9 @@ export function gourmetView(
 }
 
 /**
- * **次に読み直す時刻**: 新しい店の気配を見せ始めるときと、その人が入れる店が開く・閉まるとき（前の画面の席が替わる）。
+ * **次に読み直す時刻**: まだ返していない店が、匂わせ始める所（`soonMs4`）まで来たとき。返すのはそれより `BATCH4` だけ
+ * 先までなので、続けて現れる店は1回の読み直しにまとまる。開く・閉まるは、返した時刻から画面が自分で見せる（そのたびに
+ * 読むと、画面を開いたままの人が1時間に60回あまり読む）。
  * @param {Life4} s 書類
  * @param {string} island 章の島
  * @param {string | undefined} seed 島の種
@@ -1168,12 +1177,10 @@ export function eatTimes4(
   now: number,
 ): number[] {
   if (!s.hobbies?.gourmet) return [];
-  const ahead = aheadMs4() + K["K-15"].litSec * SEC;
+  const seen = now + soonMs4() + BATCH4;
   return streetsOf4(island).flatMap((st) =>
-    shopsOf4(s, island, seed, st, now, now + ahead + CALL_AHEAD)
-      .flatMap((e) => [e.openAt - ahead,
-        ...(owns4(s, e.dish) && !e.ate && e.closeAt !== null ?
-          [e.openAt, e.closeAt] : [])]));
+    shopsOf4(s, island, seed, st, seen, seen + CALL_AHEAD)
+      .filter((e) => e.openAt >= seen).map((e) => e.openAt - soonMs4()));
 }
 
 /**

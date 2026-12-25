@@ -11,10 +11,9 @@ import { EATS4, PLACES4 } from "../district";
 import type { Hobby4 } from "../api4";
 import type { OwnDish4 } from "../screens/place/fields4";
 import { nameOfKey4 } from "../name4";
-import { clock } from "./left";
 import { CHAPTERS } from "./script";
 
-/** ここが読む口の欄（`gourmet.dishes` は持っている料理。どの通りの、どの店で、いつ食べられるか） */
+/** ここが読む口の欄（`gourmet.dishes` は持っている料理。どの通りの、どの店で食べられるか） */
 export type WhereView4 = { gourmet?: { dishes?: (OwnDish4 & { shop?: string })[] } };
 
 /** 次に使う所（`go` は行き方の行き先・`line` は1行・`at` は場所の名前） */
@@ -44,8 +43,8 @@ export function nextOf4(key: string, v: WhereView4): Next4 | null {
       const d = v.gourmet?.dishes?.find((x) => x.id === id);
       const go = d && eatGo4(d.street);
       if (!d || !go) return null;
-      const when = d.seat !== null ? "いま食べられます" : d.backAt ? `${clock(d.backAt)}に席が空きます` : d.eaten ? "いまはほかの料理の番です" : "ほかの料理を食べると、席に出ます";
-      return { go, at: d.streetName, line: `${d.streetName}${d.shop ? `「${d.shop}」` : "の店"}。${when}` };
+      /* いま開いているか・いつ開くかは言わない（店は偶然現れる。見つけるのは街歩き。V-C04-15・VU-94） */
+      return { go, at: d.streetName, line: `${d.streetName}${d.shop ? `「${d.shop}」` : "の店"}で食べられます` };
     }
     default:
       return null;

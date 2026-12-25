@@ -106,7 +106,7 @@ function beatOf(street: string):
  * @param {number} b ひと回りの番号
  * @return {Card4[]} 札
  */
-function cardsOf(street: Lane4, b: number): Card4[] {
+export function cardsOf4(street: Lane4, b: number): Card4[] {
   const count = cardCount(street.id);
   return RARITIES4.flatMap((rarity) => {
     const ds = street.dishes.filter((d) => d.rarity === rarity);
@@ -156,7 +156,7 @@ export function layRound4(
   const e = K["K-15"];
   const {slot, late, n} = beatOf(street.id);
   const [lo, hi] = e.openMin;
-  const cards = cardsOf(street, b);
+  const cards = cardsOf4(street, b);
   let order = cards;
   for (let t = 0; t < ORDER_TRIES; t++) {
     const a = cards.slice();
@@ -203,7 +203,7 @@ export function layRound4(
  * @param {Street4} st 飲食店街
  * @return {Lane4} 顔ぶれと屋台
  */
-const laneOf = (st: Street4): Lane4 => ({id: st.id,
+export const laneOf4 = (st: Street4): Lane4 => ({id: st.id,
   dishes: castOf4(st).map((d) => ({id: d.id, rarity: RARITY4[d.id],
     shop: SHOP_OF4[d.id] ?? d.id})),
   carts: CARTS4.filter((c) => c.street === st.id)});
@@ -232,7 +232,7 @@ function roundOf(
   const {slot, phase, n} = beatOf(st.id);
   const from = b * slot * n + phase;
   const r = rng(createHash("sha256").update(key).digest().readUInt32BE(0));
-  const list = layRound4(r, b, laneOf(st)).map((x, i): Eat4 => ({
+  const list = layRound4(r, b, laneOf4(st)).map((x, i): Eat4 => ({
     id: `${st.id}:${b * n + i}`,
     street: st.id,
     dish: x.dish,

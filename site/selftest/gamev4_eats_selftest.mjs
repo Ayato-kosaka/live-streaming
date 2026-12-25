@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(SITE, "..");
 const V4 = join(SITE, "components", "game", "v4");
-const SRC = join(ROOT, "functions", "src", "game", "v4", "gourmet.ts");
+const SRC = join(ROOT, "functions", "src", "game", "v4", "streets.ts");
 const STOCK = join(ROOT, "tools", "game", "quiz", "stock");
 const req = createRequire(join(SITE, "package.json"));
 const stop = (why) => {
@@ -77,7 +77,7 @@ const need = (ok, why) => {
   if (!ok) throw new Error(why);
 };
 const stock = Object.fromEntries(readdirSync(STOCK).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(STOCK, f), "utf8")).dish).map((d) => [d.id, d]));
-/* 口の表は字で持つので、置き場の写しだけを読む（`gourmet.ts` は firebase-admin を引くので、そのままは読めない） */
+/* 口の表は字で持つので、置き場の写しだけを読む（`streets.ts`） */
 const serverTables = () => {
   const sf = ts.createSourceFile(SRC, readFileSync(SRC, "utf8"), ts.ScriptTarget.ES2022, true);
   const got = {};

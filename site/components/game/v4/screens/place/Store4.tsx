@@ -47,7 +47,7 @@ type Shop4 = {
 function effect(b: Buff4): string {
   if (b.on === "trip") return "次の旅で、めずらしい物が見つかりやすくなる";
   if (b.on === "shot") return `${b.uses}回ぶん、撮る機会が減らない`;
-  return `${b.uses}回ぶん、空いた席にすぐ次のお店が入る`;
+  return `${b.uses}回ぶん、静かな通りの次のお店が、すぐに火を入れる`;
 }
 
 type Tab = "buy" | "sell";

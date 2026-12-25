@@ -156,6 +156,10 @@ export type BookItem4 = {
   best?: number;
   n?: number;
   failed?: true;
+  /** 出る通りの名前（外食。まだ会っていない料理にも付く。V-E03-1） */
+  street?: string;
+  /** 見かけた料理（外食。のぞいたが、まだ食べていない） */
+  met?: { id: string; name: string; at: number };
   /** もう撮った光（名所。`photo.ts` の `LIGHTS4`） */
   lights?: string[];
   src?: { date: string; v: string; t?: number };
@@ -465,6 +469,7 @@ const DO_OF4: Readonly<Record<string, (id: string) => Do4>> = {
   o: () => "dine",
   t: () => "go",
   l: () => "photo",
+  s: () => "dine",
   m: (id) => (GATHER_FOODS4.pick.includes(id) ? "pick" : TREE4.has(id) ? "shake" : "dig"),
 };
 /**
@@ -501,10 +506,11 @@ export function rowNeeds4(by: readonly Count4[], asks: Asks4 | undefined): { lis
  * 名所1軒に効くもの（いまできるものを先に）。
  * @param p 建設中の名所
  * @param asks 口の `asks`
+ * @param dishes 持っているお店の料理（食事の依頼は通りを名指すので、料理ができるかは `asks` に無い）
  * @return 対象
  */
-export function plotNeeds4(p: Plot4, asks: Asks4 | undefined): Need4[] {
-  const can = new Set(Object.values(asks?.can ?? {}).flat());
+export function plotNeeds4(p: Plot4, asks: Asks4 | undefined, dishes: readonly { id: string }[] = []): Need4[] {
+  const can = new Set([...Object.values(asks?.can ?? {}).flat(), ...dishes.map((d) => `o:${d.id}`)]);
   return needs([...p.likes, ...(p.shot ? [p.shot] : [])], (key) => can.has(key)).sort((a, b) => Number(b.can) - Number(a.can));
 }
 

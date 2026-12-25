@@ -63,7 +63,7 @@ export function recoverMs(system: System4, sub?: string): number {
 }
 
 /**
- * 系統ごとの数（空席は飲食店街ごとの席の数、撮影の機会は機会の数。ほかは 1）。
+ * 系統ごとの数（撮影の機会は機会の数。ほかは 1）。
  * @param {System4} system 系統
  * @return {number} 数
  */
@@ -150,7 +150,7 @@ function live(times: readonly unknown[], ms: number, now: number): number[] {
 }
 
 /**
- * 束（飲食店街の空席）の様子。**1つずつ、それぞれの時間のあとに戻る。**
+ * 束の様子。**1つずつ、それぞれの時間のあとに戻る。**
  * @param {unknown[]} times 使った時刻の並び
  * @param {number} size 束の数
  * @param {number} ms 戻るまでの時間
@@ -169,25 +169,6 @@ export function listState(
     nextAt: busy.length ? busy[0] + ms : null,
     fullAt: busy.length ? busy[busy.length - 1] + ms : null,
   };
-}
-
-/**
- * 束から1つ使う。使えなければ null（何も変えない）。戻った分は並びから外す。
- * @param {unknown[]} times 使った時刻の並び
- * @param {number} size 束の数
- * @param {number} ms 戻るまでの時間
- * @param {number} now いま
- * @return {number[] | null} 新しい並び
- */
-export function takeFromList(
-  times: readonly unknown[],
-  size: number,
-  ms: number,
-  now: number,
-): number[] | null {
-  const busy = live(times, ms, now).slice(-size);
-  if (busy.length >= size) return null;
-  return [...busy, now];
 }
 
 /**
