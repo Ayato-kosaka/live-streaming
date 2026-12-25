@@ -3734,7 +3734,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     const free = !now || bandWaits(s.band) || (t.dailyNow && now === t.dailyNow.step);
     const daily = t.long && free ? (t.dailyNow ?? null) : null;
     /* 受け取った品の札は、上にかぶっている「持ち物に入れた」を先に押す。札は板の外（`body` の直下。`gotcard4.tsx`）に在るので、物語の
-       手順の板でも同じ（デイリーの板だけにしていて、第4話の荷物で、札の下のボタンを待って落ちた。記録 #440） */
+       手順の板でも同じ（デイリーの板だけにしていて、第4話の荷物で、札の下のボタンを待って落ちた。記録 #441） */
     const got = s.sheet ? await page.$(`${SEL.got} button.u4-btn`) : null;
     if (got) {
       await got.click({ timeout: 3000, force: true }).catch(() => {});
@@ -3886,7 +3886,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     }
     /* 台所の「行き方」で頼んだ用事（VU-43-2）のあいだに、物語が人と話す手順へ進んだ: 帯の「物語にもどる」を押して、相手への道に戻す
        （料理の40回のあと「オリーブの木を揺する」の用事が残って止まった。長い回 2026-12-24）。ほかの手順では押さない: 帯とボタンが食い違う
-       不具合（記録 #440）を、用事をやめて通り過ぎてしまう */
+       不具合（記録 #441）を、用事をやめて通り過ぎてしまう */
     if (talkNow && x.errand) {
       await tap(page, ".st4-band");
       await sleep(t.pace ?? 900);
