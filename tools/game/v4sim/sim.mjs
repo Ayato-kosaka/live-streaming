@@ -552,7 +552,8 @@ function initState(k, persona, R) {
     pets: [],
     petLv: 1,
     decks: CITIES.map(() => ({ cards: [], i: 0 })),
-    rares: new Set(),
+    // 珍品: 図鑑に載った品（減らない）と、手元に在る品（売ると減る。V-E04-1・V-E04-2）
+    rares: new Set(), rareHeld: new Set(),
     dex: { recipe: new Map(), dine: new Map(), landmark: new Map(), city: new Set(), fail: new Set() },
     buff: { spelieve: 0, audio: 0, nani: 0 },
     ledger: { in: {}, out: {} },
@@ -1170,6 +1171,12 @@ function chooseCity(st) {
   return order.find((c) => CITIES[c].rares.some((r) => !st.rares.has(r))) ?? order[0];
 }
 
+/** その都市で次に見つかる珍品（実装 `functions/src/game/v4/travel.ts` の `raresLeft`）: 図鑑に無い品が先、そろったら手元に無い品 */
+const rareNext = (st, city) => {
+  const left = CITIES[city].rares.filter((r) => !st.rareHeld.has(r));
+  return left.find((r) => !st.rares.has(r)) ?? left[0];
+};
+
 function dispatch(st, len, wantCity) {
   const k = st.k, R = st.R;
   const i = st.trips.indexOf(null);
@@ -1187,7 +1194,7 @@ function dispatch(st, len, wantCity) {
     items.push(dk.cards[dk.i++]);
   }
   let rp = v(k, "K-24")[len];
-  const allRares = CITIES[city].rares.every((r) => st.rares.has(r));
+  const allRares = rareNext(st, city) === undefined;
   if (st.persona.buffs && st.open.travel && !allRares && len === "flix" && st.coins >= v(k, "K-19").spelieve + ASSUME.coinReserve) {
     st.coins -= v(k, "K-19").spelieve; add(st, "out", "buff", v(k, "K-19").spelieve);
     rp *= v(k, "K-20").spelieveRareMult;
@@ -1220,8 +1227,8 @@ function receiveTrips(st) {
     }
     st.coins += tr.coins; add(st, "in", "trip", tr.coins); st.hobbyCoins.travel += tr.coins; st.travelValue += tr.coins;
     if (tr.rare) {
-      const left = CITIES[tr.city].rares.filter((r) => !st.rares.has(r));
-      if (left.length) st.rares.add(left[0]);
+      const r = rareNext(st, tr.city);
+      if (r !== undefined) { st.rares.add(r); st.rareHeld.add(r); }
     }
     if (!st.dex.city.has(tr.city)) { st.dex.city.add(tr.city); gainXp(st, "travel", v(k, "K-55")); }
     gainXp(st, "travel", v(k, "K-26")[tr.len]);
@@ -1270,6 +1277,8 @@ function sellSurplus(st, force) {
     if (!sellTo(st, dishValue(k, d.r, d.star), "shopDish", "cook")) break;
     st.inv.dish.shift(); sold++;
   }
+  // 珍品は、見つけるたびに全部売る（いちばん稼ぐ見立て。飾って残す人はこれより少ない）
+  for (const r of [...st.rareHeld]) if (sellTo(st, bb.rare, "shopRare", "travel")) { st.rareHeld.delete(r); sold++; }
   // 食材は、いちばん多く持っているものから売る
   for (const kind of ["pick", "shake"]) {
     while (nOf(st, kind) > keep[kind] && sellTo(st, bb.basic, "shopIngredient", "gatherSale")) { st.inv.food[mostOf(st, kind)]--; sold++; }

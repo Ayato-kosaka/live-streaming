@@ -107,7 +107,7 @@ export const K = {
   /** 料理の売値（材料との差） */
   "K-56": {"factor":1.4},
   /** 売店の買い取り値・販売値 */
-  "K-57": {"buyback":{"basic":4,"regional":15},"sale":{"basic":16},"mediaDirect":"K-45 × K-46"},
+  "K-57": {"buyback":{"basic":4,"regional":15,"rare":280},"sale":{"basic":16},"mediaDirect":"K-45 × K-46"},
   /** 市場の値段の段・口数・手数料・期限 */
   "K-58": {"tiers":[1,1.25,1.5,2,3],"slots":5,"fee":0.1,"expiryHours":72},
   /** 共同クエストの人数の係数 */
