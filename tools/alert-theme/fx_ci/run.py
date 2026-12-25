@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -77,6 +78,31 @@ def git_changed(before, sha):
     return [x for x in d.stdout.splitlines() if x]
 
 
+FX_DIR = "tools/alert-theme/fx_tiers"
+# master から来た台本だけの push だったときの断り書き。digest はこれが在れば、焼く段が無くても赤くしない
+SETTLED = "変わった台本は master でもう済んだものだけなので焼かない"
+
+
+def in_master(repo, files):
+    """files のうち、master にもう同じ中身で在る台本。
+
+    作業枝に master を取り込んで押すと、master でもう焼いてある台本まで「変わった」に並ぶ。前は焼き直して
+    その PR の枝に積もうとしていた（2026-12-25 の #1998）。読めなかったときは何も外さない（焼くほうへ倒す）
+    """
+    if not files:
+        return set()
+    tree = gh_api(f"repos/{repo}/git/trees/master:{FX_DIR.replace('/', '%2F')}?recursive=1")
+    have = {f"{FX_DIR}/{t['path']}": t["sha"] for t in (tree or {}).get("tree", []) if t.get("type") == "blob"}
+    got = set()
+    for f in files:
+        p = os.path.join(ROOT, f)
+        if f in have and os.path.isfile(p):
+            b = open(p, "rb").read()
+            if hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest() == have[f]:
+                got.add(f)
+    return got
+
+
 # ------------------------------------------------------------------ 台本の在りか
 def scripts_of(theme):
     """{段: 台本}。テーマ専用の置き場（fx_tiers/<theme>/）があればそちら、無ければ fx_tiers/ の直下（いまは城だけ）"""
@@ -120,6 +146,7 @@ def cmd_plan(o):
     quality = os.environ.get("IN_QUALITY") or "final"
     sha = os.environ["SHA"]
     notes = []
+    settled = False
     if ev == "push":
         ref = os.environ["REF_NAME"]
         before = os.environ.get("BEFORE", "")
@@ -135,7 +162,11 @@ def cmd_plan(o):
                 cmp = None
             else:
                 files = got
-        changed = [f for f in files if f.startswith("tools/alert-theme/fx_tiers/")]
+        changed = [f for f in files if f.startswith(FX_DIR + "/")]
+        if ref != "master":
+            done = in_master(repo, changed)
+            settled = bool(done) and len(done) == len(changed)
+            changed = [f for f in changed if f not in done]
         # push には theme の入力が無い。テーマ専用の置き場（fx_tiers/<theme>/）の台本だけが変わったなら、そのテーマを焼く。
         # 決めないと城（直下）の同じ段の台本を焼くので、12月の台本を直した push で 11月の段を焼き直してしまう
         subs = {f.split("/")[3] for f in changed if f.count("/") == 4}
@@ -180,6 +211,9 @@ def cmd_plan(o):
         got = gh_api(f"repos/{repo}/pulls?state=open&head={owner}:{target}")
         if got:
             pr = str(got[0]["number"])
+    if settled and not tiers:
+        notes.append(SETTLED)
+        pr = ""  # 焼いていないので、PR に空の表を貼らない
     slug = re.sub(r"[^A-Za-z0-9._-]", "-", ref)
     for n in notes:
         print("::notice::" + n)
@@ -614,7 +648,8 @@ def cmd_digest(o):
     txt = "\n".join(lines) + "\n"
     open(o.out, "w", encoding="utf-8").write(txt)
     print(txt)
-    return 1 if bad_any or not want else 0
+    # 焼く段が無いのは取り違え（赤）。ただし master から来た済みの台本だけの push は、焼かないのが正しい
+    return 1 if bad_any or (not want and SETTLED not in (env.get("NOTES") or "")) else 0
 
 
 def main():

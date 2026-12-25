@@ -12,9 +12,12 @@
  * その日のうちに終える**（`game_v4_play.mjs`）。出してよいかの判定（`canDo4`）は使わない。同じ状態と同じ依頼の
  * 組は1度だけ遊ぶ。
  *
+ * 対照は、名前の並びの1つおきに、これと `game_v4_asks_rest_selftest.mjs` の2本で回す（1本だと混んだ箱で上限に届く）。
+ *
  * 足の名前の頭は QA（依頼書の番号）。どの足にも、守りを1本外すと赤くなる対照（`BREAK=`）がある。
  */
 
+import {existsSync} from "node:fs";
 import {createRequire} from "node:module";
 import {join} from "node:path";
 import {EATS, LIB, UID, blind, build, caller, didFor, load, loadAll, makeDb, nextEat, ownAll, runAll, task4} from "./game_harness.mjs";
@@ -731,7 +734,7 @@ add("QA-4 撮影の依頼の名所は、次の1回で必ず撮れる（撮れる
   const base = h.me(s, now);
   const ask = (lm, over = {}) => ({...base, daily: {...base.daily, tasks: [
     task4("photo", `l:${lm}`, {id: "x-0", ...over})]}});
-  /* 影は、撮り始めの種ではなく、本人・島・枠・その枠を何回撮ったかで決まる（決定の記録 0134）。枠の回数を替えて、抽選を回す */
+  /* 影は、撮り始めの種ではなく、本人・島・枠・その枠を何回撮ったかで決まる（決定の記録 0135）。枠の回数を替えて、抽選を回す */
   const stir = (doc, n) => {
     const at = doc.local[world.island] ??= {};
     at.shade = Object.fromEntries([0, 1, 2].map((i) => [String(i), {lm: "", n}]));
@@ -1129,10 +1132,12 @@ const legName = (leg) => {
   return c.name;
 };
 for (const b of Object.values(breaks)) b.red = b.red.map(legName);
+if (!existsSync(new URL("./game_v4_asks_rest_selftest.mjs", import.meta.url))) blind("残りの対照を回す game_v4_asks_rest_selftest.mjs が無い");
 for (const c of checks) {
   if (!Object.values(breaks).some((b) => b.red.includes(c.name))) blind(`対照の無い足: ${c.name}`);
 }
 
 await runAll({title: "島のくらし Ver.4 の名指しのデイリー（決定の記録 0126）", checks, breaks, envOf, mustPass: checks.length,
-  /* 1周が7〜10秒で対照が22本。1本ずつだと、混んだ箱で回し役の上限（300秒）に当たった（2026-12-25） */
-  jobs: 3});
+  /* 1周が7〜10秒で対照が22本。1本ずつだと、混んだ箱で回し役の上限（300秒）に当たった（2026-12-25）。3本ずつ並べても
+     GitHub の箱で 294秒かかったので、対照を2つの見張りに分ける */
+  jobs: 3, part: [Number(process.env.ASKS_PART ?? 1), 2]});

@@ -510,8 +510,13 @@ export const zero = () => Object.fromEntries(KINDS.map((k) => [k, 0]));
  */
 export const sumOf = (counts, active = 1, plays = {}) => {
   const all = {...zero(), ...counts};
-  const named = (k) => Object.entries(plays).reduce((a, [key, n]) => a + (key.startsWith(`${k}:`) ? n : 0), 0);
-  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named(k)]))}, active};
+  /* 種類ごとに札を全部なめ直すと、札の多い見張り（`game_v4_coop`）の時間の4分の1がここになる。1回なめて種類に振り分ける */
+  const named = zero();
+  for (const [key, n] of Object.entries(plays)) {
+    const at = key.indexOf(":");
+    if (at > 0 && Object.hasOwn(named, key.slice(0, at))) named[key.slice(0, at)] += n;
+  }
+  return {counts: all, plays: {...plays, ...Object.fromEntries(KINDS.map((k) => [k, all[k] - named[k]]))}, active};
 };
 
 /** デイリーの型 → その依頼を進める行動（採集はどちらでも同じ `gather` に数える） */
@@ -679,8 +684,10 @@ const readRed = (out) => {
  * @param {number} o.mustPass 先に通らなければならない確かめの数（§15）
  * @param {number} [o.jobs] 対照を何本ずつ並べるか（既定は1）。確かめ1周に数秒かかり、対照の数だけ掛け算になる見張りだけに使う。
  *   子は同じファイルを `BREAK=` で1本ずつ回す。`lib/` は親が書き出したものを読む（子は書かない）
+ * @param {[number, number]} [o.part] 対照を分けて回すときの [何本目, 何本で]。1本目だけが、素の確かめを回す。
+ *   2本目からは対照だけ（子が全部の足を回して狙いと突き合わせるので、偽物が壊れていれば赤くなる）
  */
-export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1}) {
+export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1, part = [1, 1]}) {
   const runChecks = async (patches, loud) => {
     const failed = [];
     for (const c of checks) {
@@ -707,8 +714,11 @@ export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1})
     process.exit(failed.length ? 1 : 0);
   }
 
-  console.log(`# ${title}`);
-  const failed = await runChecks({}, true);
+  const [nth, of] = part;
+  const mine = Object.entries(breaks).filter((_, i) => i % of === nth - 1);
+  if (!mine.length) blind(`対照の ${nth} / ${of} に、回すものが無い`);
+  console.log(`# ${title}${of > 1 ? `（対照の ${nth} / ${of}）` : ""}`);
+  const failed = nth === 1 ? await runChecks({}, true) : [];
   const passed = checks.length - failed.length;
   if (passed < mustPass) {
     blind(`通った確かめが ${passed} 本（${mustPass} 本は通るはず）。偽物が壊れている`);
@@ -718,12 +728,12 @@ export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1})
   console.log("\n# 対照: 守りを1本ずつ外すと、狙った確かめだけが赤くなる");
   const childs = new Map();
   if (jobs > 1) {
-    const tags = Object.keys(breaks);
+    const tags = mine.map(([tag]) => tag);
     await Promise.all(Array.from({length: jobs}, async () => {
       for (let tag = tags.shift(); tag; tag = tags.shift()) childs.set(tag, await oneBreak(tag));
     }));
   }
-  for (const [tag, b] of Object.entries(breaks)) {
+  for (const [tag, b] of mine) {
     let red;
     try {
       red = jobs > 1 ? readRed(childs.get(tag)) : await runChecks(b.patches, false);
@@ -739,6 +749,6 @@ export async function runAll({title, checks, breaks, envOf, mustPass, jobs = 1})
     console.log(`  ${good ? "ok" : "NG"}   BREAK=${tag}（${b.why}）→ ` +
       (good ? `赤いのは狙った ${red.length} 本だけ` : `赤: [${got}] 狙い: [${want}]`));
   }
-  console.log(`\n確かめ ${checks.length} 本・対照 ${Object.keys(breaks).length} 本 / 落ちた ${bad}`);
+  console.log(`\n確かめ ${nth === 1 ? checks.length : 0} 本・対照 ${mine.length} 本 / 落ちた ${bad}`);
   process.exit(bad ? 1 : 0);
 }

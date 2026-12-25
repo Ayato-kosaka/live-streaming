@@ -31,6 +31,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
@@ -72,9 +73,9 @@ const LEGS = ["retry", "all", "wire", "fallen"];
 
 /** TS を CommonJS に落として読む（写しを置かない） */
 function load(src, more = {}) {
-  const out = ts.transpileModule(src, {
+  const out = transpile(ts, src, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-  }).outputText;
+  });
   const mod = { exports: {} };
   const names = Object.keys(more);
   new Function("require", "module", "exports", ...names, out)((id) => (id === "./Shut4" ? { Shut4: () => null } : req(id)), mod, mod.exports, ...names.map((k) => more[k]));

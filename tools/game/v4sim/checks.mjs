@@ -4,7 +4,7 @@
  * - 制約1つ = 何を測るか・どの遊ぶ人の型か・合格の範囲・根拠・測る関数（`measure`）
  * - 型（`PERSONAS`）は、数値の仕様 `docs/island-game-v4-balance.md` 0章の定義をそのまま写す
  * - 対照（`BREAKS`）は、K の値を壊して「その制約だけ」が落ちることを確かめるためのもの。`run.mjs` の `BREAK=` と
- *   自己検査（`v4sim_selftest.mjs`）が使う
+ *   自己検査（`v4sim_breaks_selftest.mjs`）が使う
  *
  * 値は `k.mjs` から読む。ここに書いてある数は、型の定義（遊ぶ時刻と長さ）と、乱数の種と、モンテカルロの回数だけ。
  */

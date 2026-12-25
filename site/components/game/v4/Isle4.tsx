@@ -1042,7 +1042,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 島の中へ来た遊びの場所への道を出す（下の `goRoute` を入れる。板を開く代わり） */
   const goPlay = useRef<(place: string) => void>(() => {});
   const openBoard = useCallback((id: Board4) => {
-    /* 島の中で遊ぶもの（美食家・料理・名所写真家）は、板を開かずに、その場所への道を出す（決定の記録 0134） */
+    /* 島の中で遊ぶもの（美食家・料理・名所写真家）は、板を開かずに、その場所への道を出す（決定の記録 0135） */
     const play = playOf4(id);
     if (play) {
       up.current.setMenuOpen(false);
@@ -1953,7 +1953,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "cook":
       case "gourmet":
       case "photo":
-        /* 板は無い。`openBoard` がその場所への道を出し、島の中（`world/`）で遊ぶ（決定の記録 0134） */
+        /* 板は無い。`openBoard` がその場所への道を出し、島の中（`world/`）で遊ぶ（決定の記録 0135） */
         return null;
       case "travel":
         return (

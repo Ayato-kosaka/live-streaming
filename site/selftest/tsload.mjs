@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(SITE, "package.json"));
@@ -24,10 +25,10 @@ export function loader(swap = new Map()) {
     cache.set(file, mod);
     const src = swap.get(file) ?? readFileSync(file, "utf8");
     if (file.endsWith(".json")) return (mod.exports = JSON.parse(src));
-    const out = ts.transpileModule(src, {
+    const out = transpile(ts, src, {
       fileName: file,
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    }).outputText;
+    });
     const r = (id) => {
       if (id.endsWith(".css")) return {};
       /* 全画面の枠は `document.body` へ出す。ここでは、その場に描く */

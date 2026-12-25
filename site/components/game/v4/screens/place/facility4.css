@@ -61,6 +61,8 @@
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
+/* 値段は1つの言葉。狭い帯（幅375の「売る」）で「4コイ／8ン」と割れていた */
+.pl4-pick-sub > .pl4-price { flex: none; white-space: nowrap; }
 .pl4-price > img { width: 18px; height: 18px; }
 /* マス・名前・値段の3段。同じ行の値段の高さをそろえる（名前が1行と2行のマスが並ぶ） */
 .pl4-cell { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 3px; justify-items: center; }

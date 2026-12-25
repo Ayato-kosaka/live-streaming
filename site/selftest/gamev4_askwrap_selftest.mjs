@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loader } from "./tsload.mjs";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const V4 = join(SITE, "components", "game", "v4");
@@ -169,14 +170,14 @@ function run(swap, shot) {
   const css = CSS.map((f) => readFileSync(f, "utf8").replace(/@import[^;]+;/g, "")).join("\n");
   const work = mkdtempSync(join(tmpdir(), "askwrap-"));
   const page = join(work, "ask.html");
-  const doc = (b) => `<!doctype html><meta charset=utf-8><style>${css}
-*{box-sizing:border-box;animation:none!important}html,body{margin:0;height:auto;overflow:visible;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static;height:auto}</style>${b}`;
+  const doc = (b) => `<!doctype html><meta charset=utf-8><style>${faces4(b)}${css}
+*{box-sizing:border-box;animation:none!important}html,body{margin:0;height:auto;overflow:visible;font:700 16px/1.6 ${FONT4}}ul{list-style:none;margin:0;padding:0}.u4-full{position:static;height:auto}</style>${b}`;
   const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
   writeFileSync(
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;display:flex;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff8e4}pre{display:none}</style>` +
       pages.map(([leg, w, b]) => `<iframe data-leg=${leg} width=${w} height=1600 srcdoc="${esc(doc(b))}"></iframe>`).join("") +
-      `<pre id=out></pre><script>const N=${JSON.stringify(names)},m=${measure};onload=()=>{out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,N,${JSON.stringify(WORD.source)},${JSON.stringify(HEAD.source)})))}</script>`,
+      `<pre id=out></pre><script>${READY4};const N=${JSON.stringify(names)},m=${measure};onload=async()=>{await ready4([...document.querySelectorAll("iframe")].map(f=>f.contentDocument));out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,N,${JSON.stringify(WORD.source)},${JSON.stringify(HEAD.source)})))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=4700,1640", "--virtual-time-budget=6000"];
   try {

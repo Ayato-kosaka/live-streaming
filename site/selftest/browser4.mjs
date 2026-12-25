@@ -12,6 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 import { SITE, find, read, stop, toJs } from "./parts4.mjs";
 
 const CHROME = [process.env.CHROME, "/opt/pw-browsers/chromium-1194/chrome-linux/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
@@ -73,7 +74,7 @@ export function bundle4(entry, { swap = new Map(), stub = {} } = {}) {
 /** 字だけ書き出すブラウザは、こまを進めない（動きは終わりの形） */
 const STILL = "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}";
 export const page4 = (b, data = {}, still = true) =>
-  `<!doctype html><html lang="ja" class="gi-lock"><meta charset=utf-8><meta name=viewport content="width=device-width"><style>*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 sans-serif}.g-sr{position:absolute;width:1px;height:1px;overflow:hidden}\n${b.css}\n${still ? STILL : ""}</style><body><div id=root></div><script>window.DATA=${JSON.stringify(data).replaceAll("</", "<\\/")};${still ? "requestAnimationFrame=(f)=>setTimeout(()=>f(performance.now()),16);" : ""}${b.js}</script></body></html>`;
+  `<!doctype html><html lang="ja" class="gi-lock"><meta charset=utf-8><meta name=viewport content="width=device-width"><style>${faces4(b.js)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}.g-sr{position:absolute;width:1px;height:1px;overflow:hidden}\n${b.css}\n${still ? STILL : ""}</style><body><div id=root></div><script>window.DATA=${JSON.stringify(data).replaceAll("</", "<\\/")};${still ? "requestAnimationFrame=(f)=>setTimeout(()=>f(performance.now()),16);" : ""}${b.js}</script></body></html>`;
 
 /**
  * ブラウザで開いて、`drive(arg)` を回す。
@@ -91,7 +92,7 @@ export async function chrome4(b, views, drive, { data = {}, arg = null } = {}) {
     return await Promise.all(
       views.map(async ([w, h], i) => {
         const page = join(work, `run${i}.html`);
-        writeFileSync(page, `<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:0;display:block}pre{display:none}</style><iframe width=${w} height=${h} src="stage.html"></iframe><pre id=out></pre><script>const drive=${drive};onload=async()=>{const f=document.querySelector("iframe").contentWindow;try{out.textContent=JSON.stringify(await f.eval("("+drive+")")(${JSON.stringify(arg)}))}catch(e){out.textContent=JSON.stringify({err:String(e&&e.stack||e)})}}</script>`);
+        writeFileSync(page, `<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:0;display:block}pre{display:none}</style><iframe width=${w} height=${h} src="stage.html"></iframe><pre id=out></pre><script>${READY4};const drive=${drive};onload=async()=>{const f=document.querySelector("iframe").contentWindow;try{await ready4([f.document],${JSON.stringify([...new Set(b.js)].filter((c) => c > " ").join("")).replaceAll("</", "<\\/")});out.textContent=JSON.stringify(await f.eval("("+drive+")")(${JSON.stringify(arg)}))}catch(e){out.textContent=JSON.stringify({err:String(e&&e.stack||e)})}}</script>`);
         const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, `u${i}`)}`, `--window-size=${Math.max(w, 600)},${h + 200}`, "--virtual-time-budget=240000", "--dump-dom", pathToFileURL(page).href];
         const dom = await new Promise((done, fail) => execFile(CHROME, args, { timeout: 120_000, maxBuffer: 1e8 }, (e, o) => (e ? fail(e) : done(o))));
         const got = /<pre id="out">([^<]+)<\/pre>/.exec(dom);

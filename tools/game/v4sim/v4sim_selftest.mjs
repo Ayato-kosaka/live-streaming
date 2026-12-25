@@ -15,8 +15,8 @@
  *   3. **制約と対照が揃っている**: 制約ごとに対照が1つ以上・`k.mjs` が名指す制約が在る・(a)〜(k) が全部制約になっている。
  *      どの制約にも効かない K は、ほかに確かめる場所（`check`）を名指す
  *   4. **素の値で全部の制約が合格**（落ちたら 1。数値の仕様 3章と食い違う）
- *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
- *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
+ *   5. **対照が狙いどおりに落ちる**: 隣の `v4sim_breaks_selftest.mjs` が見る（在ることを、ここで見る）。1本にまとめていたころは、
+ *      混んだ GitHub の箱で回し役の1本の上限（300秒）に当たった（2026-12-25 の #1998。手元では 138秒）
  *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に全部の K、1章に BAL の全部
  *   0. **ゲームから焼いた2枚の表が、いまのゲームと同じ**: 歩く秒の表（`walk.gen.mjs`。島の置き場・道・場所ごとの食材）と、
  *      中身の表（`list.gen.mjs`。都市・料理・お店の料理・名所と、名所に効くもの）。直したのに焼き直していなければ 1
@@ -34,7 +34,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneK, K_IDS, REMOVED } from "./k.mjs";
-import { CHECKS, BREAKS, evaluate, runBreak } from "./checks.mjs";
+import { CHECKS, BREAKS, evaluate } from "./checks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DOC = join(HERE, "..", "..", "..", "docs", "island-game-v4-balance.md");
@@ -100,14 +100,11 @@ const baseFails = new Set(base.filter((r) => !r.ok).map((r) => r.id));
 say(!baseFails.size, `素の値で ${base.length} の制約のうち ${base.length - baseFails.size} が合格`);
 if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails].join(" ")}`);
 
-// 5. 対照
+// 5. 対照を回す隣の1本が在る
 {
-  const res = Object.keys(BREAKS).map((id) => runBreak(id, baseFails));
-  const dead = res.filter((r) => !r.targetFailed).map((r) => r.id);
-  const wide = res.filter((r) => r.targetFailed && !r.ok).map((r) => `${r.id}（ほかに ${r.extra.join("・")}）`);
-  say(!dead.length && !wide.length, `対照 ${res.length}: 狙いどおり ${res.filter((r) => r.ok).length}・狙いが落ちない ${dead.length}・ほかも落とす ${wide.length}`);
-  if (dead.length) noCount.push(`狙いが落ちない対照: ${dead.join(" ")}`);
-  if (wide.length) problems.push(`ほかの制約も落とす対照: ${wide.join(" ")}`);
+  const there = existsSync(join(HERE, "v4sim_breaks_selftest.mjs"));
+  say(there, "対照を回す1本（v4sim_breaks_selftest.mjs）が在る");
+  if (!there) noCount.push("対照が1つも回らない");
 }
 
 // 6. 数値の仕様の表

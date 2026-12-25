@@ -99,6 +99,9 @@ waits_us() {
 
 echo "──────── 始める前に ────────"
 echo
+echo "0. **最初に docs/spec/management.md を読む。** 誰が何を決めるか・判断の基準・もう出さない案。"
+echo "   運営は CEO、あやとは取締役会（2026-12-25）。運営が見つけた案は /board-review で決裁に出す。"
+echo
 echo "1. **あやとの返事は issue にある。** チャットの一言で止めない。"
 echo "   開いている issue を引いて、**最後のコメントが誰のものか**を見る:"
 echo "     mcp__github__list_issues   state=open"
@@ -106,7 +109,7 @@ echo "     mcp__github__issue_read    method=get_comments（1本ずつ）"
 echo "   「確認した」だけに見えても、**別の issue に指示が書いてある**ことがある。"
 [ -z "${CI:-}${GITHUB_ACTIONS:-}" ] && waits_us
 echo
-echo "2. **可否を預けない。** 決めて、やって、報告する（docs/island-standards.md §2）。"
+echo "2. **頼まれた仕事の作り方と出す判断は、預けない。** 決めて、やって、報告する（docs/island-standards.md §2）。"
 echo "   「どちらにしますか」「押してみてください」で turn を終えない。"
 echo "   仕様そのものが分からないときだけ issue で聞き、**答えを待つあいだも止まらない。**"
 echo

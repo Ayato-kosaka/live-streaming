@@ -25,6 +25,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(SITE, "package.json"));
@@ -74,7 +75,7 @@ const CONTROLS = [
 const LEGS = ["flight", "config", "stale", "once", "calm", "boot", "rescue", "face"];
 
 function load(src, names = {}, mods = {}) {
-  const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const out = transpile(ts, src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
   const mod = { exports: {} };
   const k = Object.keys(names);
   new Function("require", "module", "exports", ...k, out)((id) => mods[id] ?? req(id), mod, mod.exports, ...k.map((x) => names[x]));

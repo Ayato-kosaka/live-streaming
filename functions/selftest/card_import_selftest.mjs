@@ -179,6 +179,7 @@ function query(col, filters = [], lim = Infinity, order = null) {
     limit: (n) => query(col, filters, n, order),
     orderBy: (f, dir = "asc") => query(col, filters, lim, [f, dir]),
     startAfter: () => q,
+    select: () => q,
     get: async () => {
       COUNT.reads += 1;
       let rows = [...STORE.keys()]
@@ -189,6 +190,8 @@ function query(col, filters = [], lim = Infinity, order = null) {
         return filters.every(([f, op, want]) => {
           if (op === "==") return v[f] === want;
           if (op === "in") return want.includes(v[f]);
+          // 本物と同じく、欄の無い書類は != に当たらない
+          if (op === "!=") return v[f] !== undefined && v[f] !== want;
           throw new Error(`この偽物は ${op} を知らない`);
         });
       });
@@ -220,6 +223,7 @@ const DB = {
     where: (f, op, v) => query(name).where(f, op, v),
     orderBy: (f, d) => query(name).orderBy(f, d),
     limit: (n) => query(name).limit(n),
+    select: () => query(name),
     get: () => query(name).get(),
   }),
   getAll: async (...refs) => {
@@ -1062,6 +1066,28 @@ seed();
     count("islandStreamEventImage/", (x) => "importSha" in x) === 0);
 }
 
+/* ---------------- 8-2 写真の一覧は、600枚を超えても切れない ---------------- */
+
+console.log("\n# 写真の一覧（/nordic/photos）は、何枚あっても切れない");
+seed();
+{
+  const N = 700; // 前の栓（600）を超える。いちばん古い写真が落ちるのを見る
+  const day = (i) => new Date(Date.UTC(2026, 10, 30) - Math.floor(i / 10) *
+    86400000).toISOString().slice(0, 10);
+  for (let i = 0; i < N; i += 1) {
+    STORE.set(`islandStreamEventImage/bulk${String(i).padStart(4, "0")}`, {
+      day: day(i), url: `https://example.invalid/${i}.webp`, w: 1200, h: 1600,
+      note: "", role: "card", at: 2_000_000 - i,
+    });
+  }
+  const r = await call("GET", "/island-api/nordic/photos");
+  const got = (r.body?.days ?? []).flatMap((d) => d.photos);
+  const ids = new Set(got.map((p) => p.id));
+  check("写真の一覧が、貼ってある写真を全部返す",
+    r.status === 200 && got.length === N && ids.size === N &&
+      ids.has(`bulk0${N - 1}`), `${r.status} ${got.length} / ${N}枚`);
+}
+
 /* ---------------- 9・10 外す／戻す・認識合わせ ---------------- */
 
 console.log("\n# 外す／戻す・認識合わせ");
@@ -1115,6 +1141,9 @@ seed();
 
 /** [名前, ファイル, 探す字, 置き換える字, 落ちてほしい確かめ] */
 const BREAKS = [
+  ["写真の一覧を600枚で切る", "islandApi.js",
+    "PHOTOS_HARD_CAP = 10000", "PHOTOS_HARD_CAP = 600",
+    "写真の一覧が、貼ってある写真を全部返す"],
   ["あやとかを見るのをやめる", "cardImport.js",
     "if (!uid) {", "if (false) {",
     "合言葉なし: 9本とも 403"],

@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -54,6 +54,15 @@ const clock = { stallSec: 40, waitMaxSec: 300 };
 ok(stallOf({ idleMs: 41_000, waitMs: 0, ...clock }) === "idle", "進まないまま 40 秒を超えたら止まり");
 ok(stallOf({ idleMs: 1_000, waitMs: 120_000, ...clock }) === null, "画面が待っていると示していた 120 秒は止まりに数えない（待ちのあいだは idle が進まない）");
 ok(stallOf({ idleMs: 1_000 + 120_000, waitMs: 0, ...clock }) === "idle", "対照: 同じ 120 秒でも、待ちを示していなければ止まり");
+/* 知らせの1行が帯の場所に出ているあいだは、字だけのプレイの「押すものを選べない」に数えない。帯も知らせも無ければ数える */
+ok(bandCovered({ band: null, say: "料理ができました。宿の台所で受け取れます" }) === true, "知らせが帯を隠しているあいだは「選べない」に数えない");
+ok(bandCovered({ band: null, say: null }) === false, "対照: 帯も知らせも無ければ「選べない」に数える");
+ok(bandCovered({ band: { text: "シェフおじと話す" }, say: null }) === false, "対照: 帯が読めているのに押すものが無ければ「選べない」に数える");
+/* 数える所は「帯が無いとき」の枝。ここを外すと、決まりがあっても1回も通らない（はじめ、帯が在るときしか来ない所に入れていた） */
+const coveredAt = (src) => /\n {4}if \(!band\) \{(?:(?!\n {4}\}).)*?if \(!bandCovered\(s\)\) blind \+= 1;/s.test(src);
+const tourSrc = readFileSync(join(here, "game_tour.mjs"), "utf8");
+ok(coveredAt(tourSrc), "帯が無いときの枝が、この決まりを通っている");
+ok(!coveredAt(tourSrc.replace("if (!bandCovered(s)) blind += 1;", "blind += 1;")), "対照: その枝がそのまま数えれば落ちる");
 ok(stallOf({ idleMs: 0, waitMs: 301_000, ...clock }) === "wait", "待ちが明けないまま上限を超えたら止まり");
 {
   const seen = new Set();
@@ -273,6 +282,32 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
   const r = good();
   r.notes.tutorial.runs[0].reached = false;
   ok(!judgePlay(r).pass, "止まりが無くても目標に届かなければ不合格");
+}
+/* レシピ屋の目当て: 並んでいない品の代わりは、帯が買えと言うときだけ */
+{
+  const cells = [{ label: "ジョージア風お好み焼き 150コイン" }, { label: "アヒージョ 600コイン" }];
+  const bread = { label: "ほったらかしパン 150コイン" };
+  const w = { kind: "recipe", name: "ほったらかしパン", bought: false };
+  ok(shopPick(w, [...cells, bread], "タカシおじさんと話す") === bread, "レシピ屋: 目当ての品が並んでいれば、それを買う");
+  ok(shopPick(w, cells, "タカシおじさんと話す 乗り場にいます") === null, "レシピ屋: 目当ての品がまだ並んでいなければ、寄り道では何も買わない（お好み焼きを買って止まった）");
+  ok(shopPick(w, cells, "レシピ屋でレシピを1つ買う") === cells[0] && shopPick(w, [], "レシピ屋でレシピを1つ買う") === null, "レシピ屋: 帯が「レシピを1つ買う」なら、代わりに最初の品を買う");
+  ok(shopPick({ kind: "trip", name: "ソフィア", bought: false }, cells, "") === null && shopPick({ ...w, bought: true }, [bread], "") === null && shopPick({ kind: "trip", bought: false }, cells, "") === cells[0], "レシピ屋: 行き先・料理は代わりを買わない・買ったあとは買わない・名前を決めない運転は最初の品");
+}
+/* 表に出す手順の名前: 品の名前を後から入れる手順（`act` が字でない）も、字で出る（「[object Object]」と書いていた。2026-12-25） */
+{
+  await loadGame();
+  const r = good();
+  r.notes.tutorial.runs[0] = { goal: "hobbies:3", reached: false, end: "k77:n:cook:40", floor: "k77:n:cook:40", floorHit: false };
+  const why = judgePlay(r).why.join();
+  ok(/宿のみんなに/.test(why) && !/object/.test(why), "表の手順の名前が、画面と同じ字で出る");
+}
+/* 最低の手順: 居る瞬間を見逃しても（作った数がもう足りていて一瞬で済む）、過ぎていれば届いたと数える */
+{
+  const { aim } = await loadGame();
+  const at = (step, done = []) => floorPassed("k77:n:cook:40", step, done, aim.CHAPTER_STEPS);
+  ok(at("k77:n:cook:40") && at("open:level") && at(null, ["c1", "c2", "c3", "c4"]), "最低の手順: 入った・同じ章のうしろの手順に居る・章を終えた、のどれでも届いた");
+  ok(!at("k77:buyRecipe") && !at("talk:fred.bread") && !at(null, ["c1", "c2", "c3"]) && !at("talk:chef.c3", ["c1", "c2"]), "対照: 手前の手順・ほかの物語の手順・章を終えていないときは、届いていない");
+  ok(!floorPassed(undefined, "open:level", ["c4"], aim.CHAPTER_STEPS), "最低の手順を持たない道では、数えない");
 }
 /* PR ごとの通し（決定の記録 0090 の2つ目の改め）: 上限の時間で3つ目の趣味に届かなくても、最低の手順に入り、止まりが無ければ合格 */
 const floorRun = (hit) => {

@@ -37,7 +37,7 @@ sys.path.insert(0, str(HERE.parent / "preview"))
 sys.path.insert(0, str(HERE.parent / "ingest"))
 import branch as br  # noqa: E402
 import seal  # noqa: E402
-from req import Bad, compare_files, norm_pem, out_branch  # noqa: E402
+from req import Bad, compare_files, new_requests, norm_pem, out_branch  # noqa: E402
 
 ROOT = HERE.parents[2]
 REQ_DIR = "shorts/upload/"
@@ -92,9 +92,8 @@ def requests_now() -> list[dict]:
     head = ev.get("after") or os.environ.get("GITHUB_SHA", "")
     if not before.strip("0"):
         before = (ev.get("repository") or {}).get("default_branch") or "master"
-    files = [f for f in compare_files(before, head)
-             if f.startswith(REQ_DIR) and f.endswith(".json") and f.count("/") == 2
-             and (ROOT / f).is_file()]
+    files = new_requests([f for f in compare_files(before, head)
+                          if f.startswith(REQ_DIR) and f.endswith(".json") and f.count("/") == 2], ROOT)
     print(f"この push で来た依頼: {len(files)}件")
     return [read_request(json.loads((ROOT / f).read_text(encoding="utf-8")), f) for f in files]
 

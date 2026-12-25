@@ -39,6 +39,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 process.removeAllListeners("warning");
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -74,7 +75,7 @@ function world(edit = {}) {
     const mod = { exports: {} };
     cache.set(file, mod);
     if (file.endsWith(".json")) return (mod.exports = JSON.parse(readFileSync(file, "utf8")));
-    const out = ts.transpileModule(textOf(file, edit), { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+    const out = transpile(ts, textOf(file, edit), { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
     const r = (id) => {
       if (id.endsWith(".css")) return {};
       if (id === "react-dom") return portal;

@@ -5,7 +5,7 @@
  *
  * コンロ1台に1品（`cook.start {stove, recipe}`）→ 合図ごとに `cook.show`・`cook.step` → できあがりを受け取る
  * （`cook.end`）。コンロは並行に回り、1台の合図を押しているあいだも、ほかのコンロは進む。時計は**島を歩いているあいだ、
- * ずっと動く**（前は台所の板を開いているあいだだけ動いた。決定の記録 0134）。
+ * ずっと動く**（前は台所の板を開いているあいだだけ動いた。決定の記録 0135）。
  *
  * - **判定と星はサーバーが決める。** ここはコンロごとに調理の時計を回し、サーバーが返した次の合図の時刻に合図を出し
  *   （`cook.show`）、押した調理の時計の時刻を送るだけ（`cook.step`）。時計はサーバーが返した値から始め、ほかのコンロの
@@ -50,7 +50,7 @@ export type CookPlay4 = {
   clock: number;
   failed: boolean;
   done: boolean;
-  /** 前の決まりで火にかけた1品か（合図が押すまで消えず、離れてもこげない。新しい品には付かない。決定の記録 0134） */
+  /** 前の決まりで火にかけた1品か（合図が押すまで消えず、離れてもこげない。新しい品には付かない。決定の記録 0135） */
   calm?: boolean;
 };
 
@@ -331,6 +331,7 @@ export function useStoves4(
         await resume(no);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `hold` は控え（ref）と描き直しだけを触る。`resume` と同じ
     [call, resume],
   );
 
@@ -490,7 +491,6 @@ export function useStoves4(
     const from = p.steps.length ? (l.from ??= t) : 0;
     const to = nx ? nx.at : p.durMs;
     return { pie: to > from ? Math.max(0, Math.min(1, (t - from) / (to - from))) : 1, left: -1, held: l.held || l.lost, cooked };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const count = Math.max(c.stoves, ...Object.keys(plays.current).map(Number));

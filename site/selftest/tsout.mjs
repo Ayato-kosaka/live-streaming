@@ -21,6 +21,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileS
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const ts = createRequire(join(dirname(fileURLToPath(import.meta.url)), "..", "package.json"))("typescript");
 
@@ -31,7 +32,7 @@ const WANTS = new Map();
 
 function toJs(file, text, options) {
   const key = `${JSON.stringify(options)}\0${file.endsWith(".tsx")}\0${text}`;
-  if (!DONE.has(key)) DONE.set(key, ts.transpileModule(text, { fileName: file.endsWith(".tsx") ? "a.tsx" : "a.ts", compilerOptions: options }).outputText);
+  if (!DONE.has(key)) DONE.set(key, transpile(ts, text, { fileName: file.endsWith(".tsx") ? "a.tsx" : "a.ts", compilerOptions: options }));
   return DONE.get(key);
 }
 

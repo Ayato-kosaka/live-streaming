@@ -22,7 +22,7 @@ export function Weary4({ view, cost, eat, route, onClose }: { view: View4; cost:
     if (enough) live.current();
   }, [enough]);
   return (
-    <div className="w4-pick w4-weary" role="dialog" aria-label="スタミナが足りません">
+    <div className="w4-pick w4-weary" role="dialog" data-layer="pick" aria-label="スタミナが足りません">
       <InnerBack4 onClose={onClose} />
       <button type="button" className="w4-pick-out" aria-label="とじる" tabIndex={-1} onPointerDown={onClose} />
       <div className="w4-pick-box">

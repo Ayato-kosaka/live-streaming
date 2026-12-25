@@ -962,6 +962,7 @@ node functions/selftest/api_trust_selftest.mjs --routes
 | `listResidents`（島に立てる人） | 500 | 島の名札とカードの名前が黙って減る |
 | `eventsOnDay`（その日の出来事） | 30 | その日の出来事が落ちる |
 | `GET /streamevents/{id}/images` | 600 | 写真が落ちる |
+| `GET /nordic/photos`（写真の一覧） | 10,000 | 古い写真が一覧から落ちる。**2026-12-25 まで600で切っていて、鳴ってもいなかった**（974枚のうち374枚が落ち、投げ銭の無かった日の写真が画面から消えていた） |
 | `GET /characters` | 500 | 図鑑が減り、`total` まで嘘になる |
 | `GET /alertbox/{合言葉}/characters` | 500 | OBS の当てが外れて、絵の出ないアラートになる |
 | `charactersByChannel`（カードの絵） | 500 | カードの絵が既定に落ちる |

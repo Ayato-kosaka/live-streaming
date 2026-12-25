@@ -1,5 +1,5 @@
 /**
- * **あやとの「遊びの姿」の並び。**（絵は `tools/characters/posebake.mjs` が焼く `ayato-pose.webp`。決定の記録 0134）
+ * **あやとの「遊びの姿」の並び。**（絵は `tools/characters/posebake.mjs` が焼く `ayato-pose.webp`。決定の記録 0135）
  *
  * 歩きの絵は、いつもスマホとパソコンを持って笑っている。鍋を振る・がっかりする・座って食べるときは、こちらの姿に替える。
  * 着せ替えた姿（1枚の絵の人）には、この絵が無い。いままでどおり、傾きと伸び縮みと手の物で見せる
@@ -55,7 +55,11 @@ export function artOf4(kind: Motion4, t: number, tossAt: number, hold: Hold4 | n
       return of("hmm");
     case "yum":
       return of("yum");
-    default:
+    /* 歩きの絵のままで足りる動き。`default` にまとめない（動きを足した人が、姿の絵を決め忘れたのに気づけない） */
+    case "look":
+    case "notice":
+    case "peek":
+    case "stand":
       return null;
   }
 }

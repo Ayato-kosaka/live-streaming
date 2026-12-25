@@ -248,6 +248,8 @@ const BUCKET =
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 /** 写真に添える一言。長い文章の置き場ではない。 */
 const MAX_PHOTO_NOTE = 120;
+/** 写真の一覧（`GET /nordic/photos`）の栓。落ちる前に気づくための鈴で、上限ではない。 */
+const PHOTOS_HARD_CAP = 10000;
 /** 1日に貼れる枚数。「何枚でも」だが、事故で無限には入らないようにする。 */
 const PHOTOS_PER_DAY = 120;
 
@@ -2689,7 +2691,15 @@ async function listPhotoDays(): Promise<Json[]> {
      **返す形は1バイトも変えていない。** 新しいほうは旧の持つ欄
      （`day` `url` `w` `h` `note` `at`）を全部持っているので、
      画面は触らずに済む。 */
-  const snap = await IMAGES.orderBy("at", "desc").limit(MAX_IMAGES).get();
+  /* **切らない**（あやと 2026-10-01「大昔のカードも取得できないとおかしい」）。
+     前は新しい順 `MAX_IMAGES`（600）枚で、2026-12-25 には974枚のうち374枚が
+     ここから落ちていた。カードの付いた写真は `/cards` の側から出るので、
+     **投げ銭の無かった日の写真だけが、黙って画面から消えていた。**
+     栓は `/cards` と同じ考え（鳴ったら広げずに送りを入れる）。 */
+  const snap = await IMAGES.orderBy("at", "desc")
+    .select("day", "url", "w", "h", "note", "at")
+    .limit(PHOTOS_HARD_CAP).get();
+  capHit("GET /nordic/photos / PHOTOS_HARD_CAP", snap.size, PHOTOS_HARD_CAP);
   const byDay = new Map<string, PhotoShape[]>();
   snap.forEach((d) => {
     const v = d.data() ?? {};

@@ -116,6 +116,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -826,8 +828,28 @@ def fetch(style: str) -> Path:
     dst = CACHE / f"ZenMaruGothic-{style}.ttf"
     if not dst.exists():
         print(f"落とす: {dst.name}")
-        urllib.request.urlretrieve(SRC_URL.format(style), dst)
+        download(SRC_URL.format(style), dst)
     return dst
+
+
+def download(url: str, dst: Path, waits: tuple[int, ...] = (5, 15, 30, 60)) -> None:
+    """元の書体を取り寄せる。配布元が混んでいるとき（5xx・429・繋がらない）だけ、間を置いてやり直す。
+
+    2026-12-25 に、配布元の 503 で検査が2回、始まる前に落ちた。無い（404）ものはやり直さずにそのまま落とす。
+    途中で切れた字を残さないように、別の名で受けてから置き換える。
+    """
+    part = dst.with_suffix(".part")
+    for wait in (*waits, None):
+        try:
+            urllib.request.urlretrieve(url, part)
+            part.replace(dst)
+            return
+        except urllib.error.URLError as e:
+            code = getattr(e, "code", None)
+            if wait is None or (code is not None and code < 500 and code != 429):
+                raise
+            print(f"取り寄せられない（{code or e.reason}）。{wait}秒おいてやり直す", flush=True)
+            time.sleep(wait)
 
 
 def glyphs(weight: str) -> set[str]:
