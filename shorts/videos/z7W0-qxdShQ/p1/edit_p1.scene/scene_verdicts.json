@@ -1,0 +1,79 @@
+{
+ "c:864d317ed81c3103": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "赤い屋根の街を見下ろす画。海は写らないが街は合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:2e109964954219df": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "綺麗と言う対象の青い海と空が見える",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:53b6263fc61c091d": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "途中で会った猫と伸ばした手が写る。海は無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:f53c4daf8768392a": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "背を向け毛づくろいし、思い通りにならない猫",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:b64d2d9e28cb245e": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "手すりの上を勝手に歩く猫で行と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:76905b99aa2d32a0": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "生意気と言う相手の猫が居らず、ただの階段の道中",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:02ea266932dbfa74": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "水平線に沈む間際の太陽の光が写り行と合う",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ }
+}

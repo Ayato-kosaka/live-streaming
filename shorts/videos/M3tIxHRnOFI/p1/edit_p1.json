@@ -4,23 +4,26 @@
  "id": "p1",
  "style": "style_p1.json",
  "sources": {
-  "f_fd1d01dd22": {
-   "footage": "fd1d01dd22"
-  },
   "f_f38807bf30": {
    "footage": "f38807bf30"
   },
   "f_fccee8f671": {
    "footage": "fccee8f671"
   },
-  "f_f4014ebffe": {
-   "footage": "f4014ebffe"
+  "f_f82f077e03": {
+   "footage": "f82f077e03"
   },
-  "f_f92b74c8a1": {
-   "footage": "f92b74c8a1"
+  "f_f9d49eee85": {
+   "footage": "f9d49eee85"
+  },
+  "f_f8883a15d4": {
+   "footage": "f8883a15d4"
   },
   "f_f75e9e059d": {
    "footage": "f75e9e059d"
+  },
+  "f_fb4c6a5be3": {
+   "footage": "fb4c6a5be3"
   },
   "c02": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/M3tIxHRnOFI/clips/02_1-00-15_1-02-40.mp4",
@@ -32,6 +35,9 @@
    "watermark": "prism_live",
    "t0": 3680.0
   },
+  "f_f92b74c8a1": {
+   "footage": "f92b74c8a1"
+  },
   "c2_02": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/clips_a/M3tIxHRnOFI/clips/02_1-12-40_1-14-10.mp4",
    "watermark": "prism_live",
@@ -42,13 +48,11 @@
    "watermark": "prism_live",
    "t0": 4525.0
   },
-  "c06": {
-   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/M3tIxHRnOFI/clips/06_1-20-40_1-23-20.mp4",
-   "watermark": "prism_live",
-   "t0": 4840.0
-  },
   "f_f198bb8669": {
    "footage": "f198bb8669"
+  },
+  "f_fd1d01dd22": {
+   "footage": "fd1d01dd22"
   },
   "f_f665ba6dca": {
    "footage": "f665ba6dca"
@@ -56,18 +60,9 @@
  },
  "cuts": [
   {
-   "src": "f_fd1d01dd22",
-   "in": 60,
-   "out": 109,
-   "row": 0,
-   "note": "写っている物: 宮殿の丸天井の穴と夜の青い空、クリスマスツリー（あやとが撮った動画）",
-   "shows": "宮殿の丸天井の穴と夜の青い空、クリスマスツリー（あやとが撮った動画）",
-   "kind": "footage"
-  },
-  {
    "src": "f_f38807bf30",
    "in": 6,
-   "out": 49,
+   "out": 55,
    "row": 0,
    "note": "写っている物: 宮殿の中庭の正面。石の柱と門（あやとが撮った動画）",
    "shows": "宮殿の中庭の正面。石の柱と門（あやとが撮った動画）",
@@ -83,21 +78,30 @@
    "kind": "footage"
   },
   {
-   "src": "f_f4014ebffe",
-   "in": 6,
-   "out": 54,
-   "row": 1,
-   "note": "写っている物: 青空のスプリットの広場と大きなクリスマスツリー（あやとが撮った動画）",
-   "shows": "青空のスプリットの広場と大きなクリスマスツリー（あやとが撮った動画）",
+   "src": "f_f82f077e03",
+   "in": 30,
+   "out": 73,
+   "row": 0,
+   "note": "写っている物: 石壁の細い路地。旧市街の街並み（あやとが撮った動画）",
+   "shows": "石壁の細い路地。旧市街の街並み（あやとが撮った動画）",
    "kind": "footage"
   },
   {
-   "src": "f_f92b74c8a1",
-   "in": 6,
-   "out": 54,
+   "src": "f_f9d49eee85",
+   "in": 9,
+   "out": 57,
    "row": 1,
-   "note": "写っている物: スプリットの旧市街の石造りの広場（あやとが撮った動画）",
-   "shows": "スプリットの旧市街の石造りの広場（あやとが撮った動画）",
+   "note": "写っている物: スプリットの港に並ぶ船（あやとが撮った動画）",
+   "shows": "スプリットの港に並ぶ船（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f8883a15d4",
+   "in": 15,
+   "out": 63,
+   "row": 1,
+   "note": "写っている物: 海沿いに広がるスプリットの街（あやとが撮った動画）",
+   "shows": "海沿いに広がるスプリットの街（あやとが撮った動画）",
    "kind": "footage"
   },
   {
@@ -110,29 +114,29 @@
    "kind": "footage"
   },
   {
-   "src": "f_f92b74c8a1",
-   "in": 108,
-   "out": 155,
+   "src": "f_fb4c6a5be3",
+   "in": 9,
+   "out": 56,
    "row": 2,
-   "note": "写っている物: 石造りの家が並ぶスプリットの旧市街（あやとが撮った動画）",
-   "shows": "石造りの家が並ぶスプリットの旧市街（あやとが撮った動画）",
+   "note": "写っている物: 石積みの家と緑の扉（あやとが撮った動画）",
+   "shows": "石積みの家と緑の扉（あやとが撮った動画）",
    "kind": "footage"
   },
   {
    "src": "c02",
-   "in": 150,
-   "out": 214,
+   "in": 240,
+   "out": 304,
    "row": 3,
    "note": "写っている物: 高い石壁に空いた宮殿の門",
    "shows": "高い石壁に空いた宮殿の門",
    "scene": {
-    "key": "c:cb37980f45aa52a3",
+    "key": "c:05175ef8b05dde8a",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行の「門」である石壁のアーチ門が写る",
+    "why": "行の言う門と宮殿の石壁が写っている",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-25"
@@ -188,24 +192,13 @@
    "kind": "footage"
   },
   {
-   "src": "c02",
-   "in": 3210,
-   "out": 3252,
+   "src": "f_f92b74c8a1",
+   "in": 6,
+   "out": 48,
    "row": 5,
-   "note": "写っている物: 石壁の前に置かれた、金色と赤の玉座みたいな椅子（遠くから）",
-   "shows": "石壁の前に置かれた、金色と赤の玉座みたいな椅子（遠くから）",
-   "scene": {
-    "key": "c:5bed0a6c7039f153",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "石壁の前に空の玉座風の椅子が見える",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "note": "写っている物: 宮殿の中の石畳の広場を進む（あやとが撮った動画）",
+   "shows": "宮殿の中の石畳の広場を進む（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
    "src": "c02",
@@ -307,20 +300,20 @@
    "kind": "footage"
   },
   {
-   "src": "c05",
-   "in": 630,
-   "out": 692,
+   "src": "c2_02",
+   "in": 1590,
+   "out": 1652,
    "row": 9,
-   "note": "写っている物: 宮殿の列柱と塔を見上げる",
-   "shows": "宮殿の列柱と塔を見上げる",
+   "note": "写っている物: 宮殿の門と、高い塔",
+   "shows": "宮殿の門と、高い塔",
    "scene": {
-    "key": "c:303447465cf0132d",
+    "key": "c:fa997cada9dc68ac",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "皇帝が建てた宮殿の列柱と塔が写る",
+    "why": "皇帝が建てた宮殿の門と塔が写っている",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-25"
@@ -348,61 +341,39 @@
    }
   },
   {
-   "src": "c06",
-   "in": 435,
-   "out": 482,
-   "row": 11,
-   "note": "写っている物: 宮殿の奥の丸い部屋に入る所。真ん中に大きなツリー",
-   "shows": "宮殿の奥の丸い部屋に入る所。真ん中に大きなツリー",
-   "scene": {
-    "key": "c:cc4a8ef47f76d43b",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "最後の部屋に入る場面。天井の穴は未だ写らず",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
-  },
-  {
    "src": "f_f198bb8669",
-   "in": 72,
-   "out": 137,
+   "in": 30,
+   "out": 77,
    "row": 11,
-   "note": "写っている物: 丸い天井に空いた大きな穴から見える空（あやとが撮った動画）",
-   "shows": "丸い天井に空いた大きな穴から見える空（あやとが撮った動画）",
+   "note": "写っている物: 宮殿の奥の丸い部屋。ツリーから丸い天井の穴へ見上げる（あやとが撮った動画）",
+   "shows": "宮殿の奥の丸い部屋。ツリーから丸い天井の穴へ見上げる（あやとが撮った動画）",
    "kind": "footage"
   },
   {
-   "src": "c06",
-   "in": 645,
-   "out": 703,
+   "src": "f_fd1d01dd22",
+   "in": 87,
+   "out": 152,
+   "row": 11,
+   "note": "写っている物: 丸い天井に空いた、大きな丸い穴から見える青い空（あやとが撮った動画）",
+   "shows": "丸い天井に空いた、大きな丸い穴から見える青い空（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f198bb8669",
+   "in": 96,
+   "out": 150,
    "row": 12,
-   "note": "写っている物: 石とれんがの丸い天井に空いた、大きな丸い穴",
-   "shows": "石とれんがの丸い天井に空いた、大きな丸い穴",
-   "scene": {
-    "key": "c:28c8811a3356a358",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "屋根が落ちた跡の丸い穴が大きく写る",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "note": "写っている物: れんがの丸い壁の上に、大きな穴が空いている（あやとが撮った動画）",
+   "shows": "れんがの丸い壁の上に、大きな穴が空いている（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
    "src": "f_fd1d01dd22",
-   "in": 12,
-   "out": 69,
+   "in": 27,
+   "out": 88,
    "row": 12,
-   "note": "写っている物: 明かりに照らされた丸天井とツリー。上に穴が見えてくる（あやとが撮った動画）",
-   "shows": "明かりに照らされた丸天井とツリー。上に穴が見えてくる（あやとが撮った動画）",
+   "note": "写っている物: 明かりに照らされた丸い壁とツリー。上に穴が見えてくる（あやとが撮った動画）",
+   "shows": "明かりに照らされた丸い壁とツリー。上に穴が見えてくる（あやとが撮った動画）",
    "kind": "footage"
   },
   {
@@ -415,24 +386,13 @@
    "kind": "footage"
   },
   {
-   "src": "c02",
-   "in": 2520,
-   "out": 2583,
+   "src": "f_f92b74c8a1",
+   "in": 108,
+   "out": 171,
    "row": 13,
-   "note": "写っている物: 宮殿の中の広場。石造りの家が並ぶ",
-   "shows": "宮殿の中の広場。石造りの家が並ぶ",
-   "scene": {
-    "key": "c:774ed42288507dbe",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "住む話に合う、広場の石造りの家並み",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-25"
-   }
+   "note": "写っている物: 宮殿の中の広場。石造りの家が並ぶ（あやとが撮った動画）",
+   "shows": "宮殿の中の広場。石造りの家が並ぶ（あやとが撮った動画）",
+   "kind": "footage"
   }
  ],
  "title": {
@@ -493,7 +453,7 @@
    {
     "text": "「気分いいな！」",
     "orig_voice": true,
-    "file": "shorts/videos/M3tIxHRnOFI/p1/edit_p1.narr/orig_p1_07.wav",
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/M3tIxHRnOFI/orig_p1_07.wav",
     "at": 665
    },
    {
@@ -511,7 +471,7 @@
    {
     "text": "「どんだけ金あんねん！」",
     "orig_voice": true,
-    "file": "shorts/videos/M3tIxHRnOFI/p1/edit_p1.narr/orig_p1_10.wav",
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/M3tIxHRnOFI/orig_p1_10.wav",
     "at": 959
    },
    {
@@ -546,9 +506,9 @@
     "frames": 135,
     "voice_frames": 127,
     "cuts": [
-     "fd1d01dd22 2.00+1.63s",
-     "f38807bf30 0.20+1.43s",
-     "fccee8f671 0.20+1.43s"
+     "f38807bf30 0.20+1.63s",
+     "fccee8f671 0.20+1.43s",
+     "f82f077e03 1.00+1.43s"
     ],
     "line": "脱サラ海外旅ライバーがローマ皇帝の宮殿行ったら、街になってた！",
     "telop": null
@@ -559,8 +519,8 @@
     "frames": 96,
     "voice_frames": 88,
     "cuts": [
-     "f4014ebffe 0.20+1.60s",
-     "f92b74c8a1 0.20+1.60s"
+     "f9d49eee85 0.30+1.60s",
+     "f8883a15d4 0.50+1.60s"
     ],
     "line": "クロアチアのスプリットで、本物の宮殿を見に行く！",
     "telop": null
@@ -572,7 +532,7 @@
     "voice_frames": 85,
     "cuts": [
      "f75e9e059d 0.20+1.53s",
-     "f92b74c8a1 3.60+1.57s"
+     "fb4c6a5be3 0.30+1.57s"
     ],
     "line": "宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
     "telop": null
@@ -583,7 +543,7 @@
     "frames": 127,
     "voice_frames": 119,
     "cuts": [
-     "M3tIxHRnOFI 1:00:20.0+2.13s",
+     "M3tIxHRnOFI 1:00:23.0+2.13s",
      "M3tIxHRnOFI 1:01:04.8+2.10s"
     ],
     "line": "門をくぐったら、この一角まるごと、昔の宮殿！",
@@ -607,7 +567,7 @@
     "frames": 94,
     "voice_frames": 86,
     "cuts": [
-     "M3tIxHRnOFI 1:02:02.0+1.40s",
+     "f92b74c8a1 0.20+1.40s",
      "M3tIxHRnOFI 1:02:05.4+1.73s"
     ],
     "line": "進んでいくと、空っぽの玉座みたいな椅子を発見。",
@@ -655,7 +615,7 @@
     "voice_frames": 116,
     "cuts": [
      "f38807bf30 0.60+2.07s",
-     "M3tIxHRnOFI 1:15:46.0+2.07s"
+     "M3tIxHRnOFI 1:13:33.0+2.07s"
     ],
     "line": "1700年前のローマ皇帝が、引退して住むために建てたらしい！",
     "telop": null
@@ -678,8 +638,8 @@
     "frames": 112,
     "voice_frames": 104,
     "cuts": [
-     "M3tIxHRnOFI 1:20:54.5+1.57s",
-     "f198bb8669 2.40+2.17s"
+     "f198bb8669 1.00+1.57s",
+     "fd1d01dd22 2.90+2.17s"
     ],
     "line": "最後に入った所は、天井にでっかい穴！なんで！？",
     "telop": null
@@ -690,8 +650,8 @@
     "frames": 115,
     "voice_frames": 107,
     "cuts": [
-     "M3tIxHRnOFI 1:21:01.5+1.93s",
-     "fd1d01dd22 0.40+1.90s"
+     "f198bb8669 3.20+1.80s",
+     "fd1d01dd22 0.90+2.03s"
     ],
     "line": "昔はモザイクの丸い屋根があって、崩れ落ちた跡なんやって！",
     "telop": null
@@ -703,7 +663,7 @@
     "voice_frames": 102,
     "cuts": [
      "f665ba6dca 0.30+2.07s",
-     "M3tIxHRnOFI 1:01:39.0+2.10s"
+     "f92b74c8a1 3.60+2.10s"
     ],
     "line": "みんなは、1700年前の宮殿の中、住んでみたい？",
     "telop": null

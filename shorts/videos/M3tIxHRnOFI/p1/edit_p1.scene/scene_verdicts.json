@@ -141,5 +141,49 @@
   "frames": 2,
   "judge": "claude",
   "at": "2026-12-25"
+ },
+ "c:05175ef8b05dde8a": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の言う門と宮殿の石壁が写っている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:001164eb701da4d4": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の要の玉座みたいな椅子が無く、広場と建物だけ",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:fa997cada9dc68ac": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "皇帝が建てた宮殿の門と塔が写っている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:88c518158ba9c98c": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "天井の大きな丸い穴がそのまま写っている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
  }
 }
