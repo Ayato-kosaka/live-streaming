@@ -16,7 +16,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "天井の穴はドームの跡"
  ],
  "description": "2026年12月、クロアチアのスプリトで配信者あやとがディオクレティアヌス宮殿を歩いた記録。街の一角がまるごと宮殿の跡で、今も店やカフェがあり人が暮らしている。天井の丸い穴の理由も。",
- "lead": "スプリトのディオクレティアヌス宮殿を歩いた日の記録です。ベルサイユのような城を想像して行くと、まるで違いました。街の一角がまるごと宮殿の跡で、店もカフェもあって、今も人が暮らしています。",
+ "lead": "スプリトのディオクレティアヌス宮殿を歩いた日の記録です。ベルサイユのような城とは、まるで違います。街の一角がまるごと宮殿の跡で、店もカフェもあって、今も人が暮らしています。",
  "cover": {
   "src": "/travel/croatia/split/palace-court-960.webp",
   "srcSet": "/travel/croatia/split/palace-court-480.webp 480w, /travel/croatia/split/palace-court-960.webp 960w",
@@ -106,7 +106,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
       "q": "どんだけ金あんねん",
       "at": {
        "v": "M3tIxHRnOFI",
-       "t": 4509,
+       "t": 4545,
        "date": "2026-12-14"
       }
      }
@@ -190,6 +190,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-25",
  "updated": "2026-12-25",
- "hash": "0495c861cde7e8c0"
+ "hash": "6a15663ffcfa39e2"
 }
 /* END GUIDE */;
