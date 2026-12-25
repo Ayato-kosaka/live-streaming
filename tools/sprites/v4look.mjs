@@ -85,7 +85,7 @@ const TOOLS = () => {
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[inert],[aria-hidden=true]");
   /** 目に見える（読み上げから外した飾りも含む） */
   const seenBy = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[inert]");
-  const top = () => [...document.querySelectorAll(".st4-got,.gt,.st4-isle,.u4-full,.u4-panel,.g-sheet")].filter(vis).at(-1) ?? document.querySelector(".gi-frame") ?? document.body;
+  const top = () => [...document.querySelectorAll(".w4-pick,.ph4-top,.st4-got,.gt,.st4-isle,.u4-full,.u4-panel,.g-sheet")].filter(vis).at(-1) ?? document.querySelector(".gi-frame") ?? document.body;
   const text = (e) => (e.innerText ?? e.textContent ?? "").replace(/[\u200b\u2060\s]+/g, "");
   const name = (e) => `${e.tagName.toLowerCase()}${typeof e.className === "string" && e.className ? `.${e.className.trim().split(/\s+/)[0]}` : ""}「${(e.getAttribute("aria-label") ?? text(e)).replace(/[\u200b\u2060\s]+/g, "").replace(/\d+/g, "N").slice(0, 24)}」`;
   const at = (e) => {
@@ -182,7 +182,7 @@ const TOOLS = () => {
     },
     focus() {
       const a = document.activeElement, t = top();
-      return { on: a && a !== document.body ? name(a) : null, inside: t.matches("body,.gi-frame") || (t.matches(".st4-isle,.gt") && !!a?.closest(".gi-frame")) || !a || a === document.body || t.contains(a) || a === t };
+      return { on: a && a !== document.body ? name(a) : null, inside: t.matches("body,.gi-frame") || (t.matches(".st4-isle,.gt,.w4-pick,.ph4-top") && !!a?.closest(".gi-frame")) || !a || a === document.body || t.contains(a) || a === t };
     },
     /** 並んだ品の最後（選ぶと札やボタンが出る物）を押し、その前から在ったボタンを控える */
     last() {
@@ -283,7 +283,7 @@ async function island(state, size = PHONE, css = opt("css")) {
 /** 会話・祝い・札を閉じる */
 async function calm({ page }) {
   for (let i = 0; i < 24; i++) {
-    const s = await page.evaluate((H) => ({ busy: !!document.querySelector(".st4-isle button,.gt,.u4-gain,.st4-got,.st4-mo,.u4-full,.u4-panel:not(.m4)"), menu: !!document.querySelector("#gm-panel"), far: document.querySelector(".gi-frame")?.dataset.view === "far", H: !!window[H] }), HOOK);
+    const s = await page.evaluate((H) => ({ busy: !!document.querySelector(".w4-pick,.ph4-top,.st4-isle button,.gt,.u4-gain,.st4-got,.st4-mo,.u4-full,.u4-panel:not(.m4)"), menu: !!document.querySelector("#gm-panel"), far: document.querySelector(".gi-frame")?.dataset.view === "far", H: !!window[H] }), HOOK);
     if (s.menu) await page.evaluate((H) => window[H].menu(false), HOOK);
     else if (s.busy) await page.keyboard.press("Escape");
     else if (s.far) await page.click(SEL.walk).catch(() => {});
@@ -309,7 +309,9 @@ async function go(P, s) {
     } else die(`${s.id}: ${what} という開き方を知らない`);
     await sleep(500);
   }
-  const box = s.is.some((x) => /^(sheet|board):/.test(x)) || s.id === "menu";
+  /* 島の中の遊びの層は板でないので、画面の表が書いた目印（`look.see`）で開いたとみる */
+  const box = !s.look.see && (s.is.some((x) => /^(sheet|board):/.test(x)) || s.id === "menu");
+  if (s.look.see) await page.waitForSelector(s.look.see, { state: "visible", timeout: 20_000 });
   if (box) await page.waitForSelector(".u4-full,.u4-panel,.g-sheet", { state: "visible", timeout: 12_000 });
   if (s.id === "talk" || s.id === "follow") await page.waitForSelector(".st4-isle", { state: "visible", timeout: 12_000 });
   await sleep(900);

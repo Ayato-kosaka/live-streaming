@@ -969,7 +969,7 @@ export const SCENES = [
   { id: "cover", label: "トップページの表紙（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover"]] },
   { id: "cover-chapter", label: "章の島の面（最初の1枚と、描いたあと）", states: ["new"], own: true, do: [["cover", "/island/balkans.html"]] },
   /* 店の絵を押す見えない広さが、塔の前で決めるボタンを覆い、「展望の塔にのぼる」で飲食店に入っていた（2026-12-24 の審査） */
-  { id: "presses", label: "見えているボタンが、店・コンロの押せる広さに覆われていないか", states: ["cook"], do: [["presses"], ["near", "tower"], ["wait", 800], ["shot"]] },
+  { id: "presses", label: "見えているボタンが、店・コンロの押せる広さに覆われていないか", named: true, states: ["cook"], do: [["presses"], ["near", "tower"], ["wait", 800], ["shot"]] },
   { id: "field", label: "フィールド（島に降りた直後）", accept: "②③⑧", fresh: true, do: [["wait", 1500], ["shot"]] },
   { id: "overview", label: "島全体の俯瞰（島をながめる）", accept: "⑧", do: [["far"], ["wait", 1800], ["shot"]] },
   { id: "menu", label: "メニュー（全アイコン）", accept: "①⑧⑨", do: [["menu"], ["wait", 600], ["shot"]] },
@@ -1419,6 +1419,8 @@ const ONLY_SCENES = scenesFor(process.env.SCENES, EXT.SCENES ?? SCENES);
 export const SIDE = [
   { id: "flip", label: "切り替わりの全コマと、入口を続けて押す", env: { SCENES: "none", VIDEOS: "none", FLIP: "1" } },
   { id: "pc-videos", label: "PC の動画（歩く・メニュー）", env: { DEVICES: "pc", SCENES: "none", VIDEOS: "walk,menu-flow,menu-walk", FLIP: "0" } },
+  /* 画面の広さを替えて何度も開き直し、店とコンロを本当に押すので、1場面で2分を超える */
+  { id: "presses", label: "ボタンが覆われていないか・店とコンロを本当に押す", env: { SCENES: "presses", STATES: "cook", VIDEOS: "none", FLIP: "0" } },
 ];
 /** 名指しの無い巡回で、通しのプレイの仕事に回した動画か */
 export const sideVideo = (dev, v) => SIDE.some((x) => x.env.DEVICES === dev.id && x.env.VIDEOS.split(",").includes(v.id));

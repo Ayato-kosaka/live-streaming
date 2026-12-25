@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -445,7 +445,8 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   const story = SCENES.filter((x) => x.states?.includes("story")).map((x) => x.id);
   ok(JSON.stringify(story) === JSON.stringify(["c1-memory", "c1-folk", "c3-cook"]), `物語を進める場面は物語の順（実際 ${story.join("→")}）`);
   ok(STATES.find((x) => x.id === "story")?.named === true && !STATES.find((x) => x.id === "story")?.from, "物語を進める人は新規の書類から始め、名指しした場面だけを回す");
-  ok(!SCENES.filter((x) => x.named).some((x) => !x.accept), "名指しの場面は、どれも受入の指摘の番号を持つ");
+  const moved = new Set(SIDE.flatMap((x) => (x.env.SCENES === "none" ? [] : x.env.SCENES.split(","))));
+  ok(!SCENES.filter((x) => x.named).some((x) => !x.accept && !moved.has(x.id)), "名指しの場面は、どれも受入の指摘の番号を持つか、通しのプレイの仕事（SIDE）が回す");
 }
 {
   /* 場面を絞った行でも、表が落ちない（2026-12-16 の引き継ぎ: 絞って回すと集計で落ちた） */

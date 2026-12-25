@@ -78,7 +78,8 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
       {/* 戻る・Esc は、どの段でも塔だけを相手にする（前は、撮っている途中に押すと島ごと閉じた）。撮っている途中は降りて、続きは残る。
           光が飛んでいる・名所が出ているあいだは、段を閉じない（名所のあいだは先へ進む） */}
       <InnerBack4 onClose={() => play.current?.back()} />
-      {aim ? (
+      {/* スタミナが足りない札が前に在るあいだは、下のボタンを引っこめる（札の後ろに透けて重なるため） */}
+      {aim && !weary ? (
         <button type="button" className="ph4-down" {...down}>
           <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden="true">
             <path d="M12 4v13M5.5 11.5 12 18l6.5-6.5" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -86,7 +87,7 @@ export function Photo4({ stage, view, call, away, route, eat }: PlayProps4) {
           降りる
         </button>
       ) : null}
-      {(aim && (ui.can || ui.veil)) || ui.phase === "shoot" ? (
+      {(aim && !weary && (ui.can || ui.veil)) || ui.phase === "shoot" ? (
         <button type="button" className="ph4-go" data-shoot={ui.phase === "shoot" ? "" : undefined} data-go={aim && ui.veil ? "veil" : aim && !ui.picked ? "pick" : undefined} data-spend4={throws ? "" : undefined} data-quick4={ui.phase === "shoot" ? "" : undefined} {...go}>
           {aim && !ui.picked ? null : <img src="/game/fx/hold-camera.webp" alt="" width={44} height={36} draggable={false} />}
           {aim && ui.veil ? "布を外しに行く" : aim && !ui.picked ? "影を選ぶ" : "撮る"}

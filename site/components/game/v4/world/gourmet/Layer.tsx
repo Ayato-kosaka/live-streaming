@@ -65,6 +65,8 @@ const elsewhere = (me: P4, d: number) => [DECK4, ...STOVES4].some((p) => dist(me
  * 店の日よけは、元気の札のすぐ下に出ていれば見える（px）
  */
 const BAND_GAP = 84;
+/** 右下に並ぶ、島のボタン（`Isle4.tsx`） */
+const BTNS = ".play-act, .play-auto, .play-side";
 /** 店の絵の背のうち、日よけの上のふちまで（扉・窓・日よけが、この下にそろう） */
 const EAVE = 0.56;
 
@@ -132,6 +134,8 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
   /** 案内鳥の吹き出しの下の端（0.25秒ごとに測る） */
   const tip = useRef(0);
   const tipLow = useRef(-1);
+  /** 右下のボタンの列の左上（無ければ null） */
+  const btnAt = useRef<{ x: number; y: number } | null>(null);
   /** 店を出たあとの、次の気配（出るまでの秒 → 流れている秒） */
   const after = useRef<{ t: number; key: string | null } | null>(null);
   /** 灯りを点けて見せる店（場面のあいだ、暗いまま置く） */
@@ -423,6 +427,15 @@ export default function Layer({ stage, view, call, away, route, eat }: PlayProps
         tip.current = 0.25;
         const box = e.offsetParent?.getBoundingClientRect().top ?? 0;
         tipLow.current = (document.querySelector(".st4-tip")?.getBoundingClientRect().bottom ?? -1) - box;
+        const side = e.offsetParent?.getBoundingClientRect().left ?? 0;
+        const btns = [...document.querySelectorAll(BTNS)].map((q) => q.getBoundingClientRect());
+        btnAt.current = btns.length ? { x: Math.min(...btns.map((q) => q.left)) - side, y: Math.min(...btns.map((q) => q.top)) - box } : null;
+      }
+      /* 右下のボタン（自動で歩く・入る）には重ねない（横にしたスマホで、効いているアプリの印のぶん看板が伸びて、字に掛かった） */
+      const q = btnAt.current;
+      if (q && x + w > q.x - 4 && y > q.y - 6) {
+        if (q.y - 6 - hh >= s.y0 - BAND_GAP) y = q.y - 6;
+        else x = Math.max(8 + w, q.x - 6 - w);
       }
       e.style.opacity = tipLow.current > y - hh ? "0" : "";
       e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;

@@ -757,11 +757,13 @@ add("S-8 料理通りの飲食店街に、章が渡す料理の出る通りが�
     need(seen > 0, "料理通りへ歩かせる前に料理を渡す章が無い（第5話の美食家の章の手順が変わった）");
   }));
 
-add("S-9 施設に入る所は、絵の扉の前（利用者の付箋 2026-12-22）: 決めるボタンが出る点が、絵で測った扉のまん中（DOOR_DX4）から横に 24 以内・戸口の南 20〜50。NPC の「話す」の輪（56）と、ほかの施設の点が、その点に掛からない",
+add("S-9 施設に入る所は、絵の扉の前（利用者の付箋 2026-12-22）: 決めるボタンが出る点が、絵で測った扉のまん中（DOOR_DX4・小さな店の door）から横に 24 以内・戸口の南 20〜50。NPC の「話す」の輪（56）と、ほかの施設の点が、その点に掛からない",
   wrap((env) => {
     const P = env.PLACES4;
     const dx = IM4.DOOR_DX4;
-    const at = (k, h) => [h.x + (dx[k] ?? 0), h.y];
+    /* 小さな店の扉は、店の行が持つ（絵との突き合わせは `site/selftest/gamev4_door_selftest.mjs`） */
+    const small = Object.fromEntries(IM4.EAT_SHOPS_SMALL.map((r) => [`eat-${r.id}`, r.door]));
+    const at = (k, h) => [h.x + (dx[k] ?? small[k] ?? 0), h.y];
     const homeOf = (id) => env.homes.find((h) => h.id === id);
     const rows = [
       ["乗り場", P.busstop.at, at("bus-terminal", homeOf("bus-terminal"))],
