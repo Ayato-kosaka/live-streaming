@@ -18,7 +18,10 @@ description: EC2（i-0684d39b0c1b1abb6）のログイン済み Chrome を、こ�
 - **まず、そのセッションが EC2 を許されているかを見る。**
 
   ```bash
-  aws sts get-caller-identity    # InvalidClientTokenId なら、このセッションには鍵が無い
+  aws sts get-caller-identity
+  # InvalidClientTokenId なら、環境に入っている仮の鍵を見ている。sandbox の鍵でもう一度確かめる
+  unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; export AWS_PROFILE=sandbox
+  aws sts get-caller-identity    # これも通らなければ、このセッションには鍵が無い
   ```
 
   **鍵の無いセッションがある**（あやと 2026-11-11「元からこのセッションは EC2 許可してない」）。

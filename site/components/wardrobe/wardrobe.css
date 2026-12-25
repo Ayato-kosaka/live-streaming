@@ -139,8 +139,12 @@
   font-size: 16px;
   font-weight: 800;
 }
-.wd-size > span { flex: none; }
-.wd-size > input { flex: 1 1 auto; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
+.wd-tilt { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
+.wd-size > .wd-flip { flex: none; }
+.wd-size.is-turn { margin-top: -10px; }
+.wd .u4-btn.wd-flip[aria-pressed="true"] { background: var(--u4-main); color: #fff; }
+.wd-size span { flex: none; }
+.wd-size input { flex: 1 1 auto; min-width: 0; height: 48px; margin: 0; accent-color: var(--u4-main); }
 
 /* 物語の手順で開いた板の、一番の操作 */
 .wd-go { width: 100%; }

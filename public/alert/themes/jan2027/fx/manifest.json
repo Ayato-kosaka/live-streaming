@@ -1,0 +1,212 @@
+{
+  "tiers": {
+    "1": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t1-full-back-intro.webm",
+            "stay": "t1-full-back-stay.webm",
+            "outro": "t1-full-back-outro.webm"
+          },
+          "front": null
+        }
+      },
+      "revealAt": 0.7,
+      "introDur": 1.6,
+      "stayDur": 4.0,
+      "outroDur": 1.0,
+      "charBottom": 0.72
+    },
+    "2": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t2-full-back-intro.webm",
+            "stay": "t2-full-back-stay.webm",
+            "outro": "t2-full-back-outro.webm"
+          },
+          "front": null
+        }
+      },
+      "revealAt": 1.1,
+      "introDur": 2.0,
+      "stayDur": 4.0,
+      "outroDur": 1.0,
+      "charBottom": 0.72
+    },
+    "3": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t3-full-back-intro.webm",
+            "stay": "t3-full-back-stay.webm",
+            "outro": "t3-full-back-outro.webm"
+          },
+          "front": {
+            "intro": "t3-full-front-intro.webm",
+            "stay": "t3-full-front-stay.webm",
+            "outro": "t3-full-front-outro.webm"
+          }
+        }
+      },
+      "revealAt": 1.5,
+      "introDur": 2.4,
+      "stayDur": 4.0,
+      "outroDur": 1.0,
+      "charBottom": 0.72
+    },
+    "4": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t4-full-back-intro.webm",
+            "stay": "t4-full-back-stay.webm",
+            "outro": "t4-full-back-outro.webm"
+          },
+          "front": {
+            "intro": "t4-full-front-intro.webm",
+            "stay": "t4-full-front-stay.webm",
+            "outro": "t4-full-front-outro.webm"
+          }
+        }
+      },
+      "revealAt": 3.4,
+      "introDur": 4.0,
+      "stayDur": 3.0,
+      "outroDur": 1.0
+    },
+    "5": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t5-full-back-intro.webm",
+            "stay": "t5-full-back-stay.webm",
+            "outro": "t5-full-back-outro.webm"
+          },
+          "front": {
+            "intro": "t5-full-front-intro.webm",
+            "stay": "t5-full-front-stay.webm",
+            "outro": "t5-full-front-outro.webm"
+          }
+        }
+      },
+      "revealAt": 3.0,
+      "introDur": 3.6,
+      "stayDur": 3.0,
+      "outroDur": 1.2
+    },
+    "6": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t6-full-back-intro.webm",
+            "stay": "t6-full-back-stay.webm",
+            "outro": "t6-full-back-outro.webm"
+          },
+          "front": {
+            "intro": "t6-full-front-intro.webm",
+            "stay": "t6-full-front-stay.webm",
+            "outro": "t6-full-front-outro.webm"
+          }
+        }
+      },
+      "revealAt": 3.2,
+      "introDur": 4.0,
+      "stayDur": 3.0,
+      "outroDur": 1.2
+    },
+    "7": {
+      "variants": {
+        "full": {
+          "back": {
+            "intro": "t7-full-back-intro.webm",
+            "stay": "t7-full-back-stay.webm",
+            "outro": "t7-full-back-outro.webm"
+          },
+          "front": {
+            "intro": "t7-full-front-intro.webm",
+            "stay": "t7-full-front-stay.webm",
+            "outro": "t7-full-front-outro.webm"
+          }
+        }
+      },
+      "revealAt": 5.3,
+      "introDur": 6.0,
+      "stayDur": 3.0,
+      "outroDur": 1.5,
+      "plateTop": 0.152
+    }
+  },
+  "heroBands": {
+    "1": [
+      0.72,
+      1.0
+    ],
+    "2": [
+      0.72,
+      1.0
+    ],
+    "3": [
+      0.72,
+      1.0
+    ],
+    "4": [
+      0.0,
+      0.2
+    ],
+    "5": [
+      0.0,
+      0.2
+    ],
+    "6": [
+      0.0,
+      0.2
+    ],
+    "7": [
+      0.0,
+      0.2,
+      [
+        [
+          0.0,
+          0.503
+        ],
+        [
+          4.45,
+          0.503
+        ],
+        [
+          4.5,
+          0.47
+        ],
+        [
+          4.58,
+          0.39
+        ],
+        [
+          4.64,
+          0.31
+        ],
+        [
+          4.7,
+          0.225
+        ],
+        [
+          4.76,
+          0.16
+        ],
+        [
+          4.84,
+          0.134
+        ],
+        [
+          6.0,
+          0.134
+        ]
+      ],
+      [
+        0.434,
+        0.566
+      ]
+    ]
+  }
+}

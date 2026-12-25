@@ -17,14 +17,18 @@
  *
  * 写しの頭の注の番号の範囲と件数は、正本の K の並びから出す（手で書くと、K を足し・外すたびに古くなる）。
  *
- * ## 運営の定数のページの写し（V-X04-1）
+ * ## 「ゲームの仕様」のページの写し（V-X04-1）
  *
- * 運営の定数のページ（`/me/game-rules` の Ver.4 の章。`site/components/game/v4/Rules4.tsx`）も、数を書き写さずに
+ * 「ゲームの仕様」のページ（`/me/game-rules`。`site/components/game/v4/Rules4.tsx`）も、数を書き写さずに
  * K をその場で読んで組む。サイトも `tools/` を書き出しに入れないので、同じ1方向で `site/components/game/v4/k4.gen.ts` に写す。
- * こちらは表に出す欄（何を決める値か・値・決め方・決めた人・仮の範囲・効く制約・確かめる先・置き換え先）まで写し、
+ * こちらは面に出す欄（何を決める値か・値・決め方・決めた人・仮の範囲・効く制約・確かめる先・置き換え先）まで写し、
  * 根拠（`basis`）と試算の端（`edges`）は写さない（根拠は数値の仕様の2章の表で読む）。
+ *
+ * 素材・料理・行き先などの一覧と、式で計算した数は `v4book.mjs` が写す。**`--write` の終わりにそれも走らせる**ので、
+ * 数を直したときはこの1回で両方が新しくなる。
  */
 
+import {spawnSync} from "node:child_process";
 import {existsSync, readFileSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
@@ -74,7 +78,7 @@ ${body}
 } as const;
 `;
 
-/** 運営の定数のページに写す欄（並びもこの順。無い欄は写さない） */
+/** 「ゲームの仕様」のページに写す欄（並びもこの順。無い欄は写さない） */
 const SITE_FIELDS = ["what", "value", "how", "by", "fixed", "range", "bal", "check", "retired"];
 
 const siteBody = ids.map((id) => {
@@ -86,7 +90,7 @@ const siteText = `/* eslint-disable */
 /**
  * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。${span}）
  *
- * \`functions/tools/v4k.mjs --write\` が、正本の値と、運営の定数のページ（\`Rules4.tsx\`。V-X04-1）に出す欄を写したもの。
+ * \`functions/tools/v4k.mjs --write\` が、正本の値と、「ゲームの仕様」のページ（\`Rules4.tsx\`。V-X04-1）に出す欄を写したもの。
  * ずれたら \`node functions/tools/v4k.mjs --check\` と \`functions/selftest/game_v4_pages_selftest.mjs\` が落ちる。
  * 数を直すときは正本を直して、写し直す（ここを直しても次の写しで消える）。
  */
@@ -137,6 +141,9 @@ if (process.argv.includes("--write")) {
     writeFileSync(path, want);
     console.log(`書きました: ${path}（${ids.length} 件）`);
   }
-  process.exit(0);
+  /* 数が変わると、サーバーの関数が計算する一覧（売値・確率・時間）も変わる。試しの置き場へ書くときは走らせない */
+  if (process.env.V4K_SRC || process.env.V4K_OUT || process.env.V4K_SITE_OUT) process.exit(0);
+  const r = spawnSync(process.execPath, [join(HERE, "v4book.mjs"), "--write"], {stdio: "inherit"});
+  process.exit(r.status ?? 2);
 }
 process.stdout.write(text);

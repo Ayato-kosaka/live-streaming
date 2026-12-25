@@ -9,7 +9,7 @@
  * | 札 | 中身 | 押すと |
  * | --- | --- | --- |
  * | 姿 | キャラクターの絵の棚（あやとが描いた絵だけ）。1枚の人にも「いまの姿」として見せる。キャラクターの無い人は、あやとの姿 | 着替える（`POST /me/wardrobe`。棚を足す・消すのはあやとだけ） |
- * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品（`model.ts` の `holdsOf`） | 持つ。見本の上で指で動かし、つまみで大きさ（`WEAR_RANGE`） |
+ * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品（`model.ts` の `holdsOf`） | 持つ。見本の上で指で動かし、つまみで大きさ（`WEAR_RANGE`）と傾き（`WEAR_TILT`）、ボタンで左右を返す（#1979） |
  * | いっしょに歩く子 | 迎えた子（なかよし度・おなか） | 連れて歩く |
  *
  * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { SignInGo4 } from "@/components/game/v4/ui/SignInGo4";
-import { WEAR_RANGE } from "@/content/game";
+import { WEAR_RANGE, WEAR_TILT } from "@/content/game";
 import type { Body4, Res4, View4 } from "@/components/game/v4/api4";
 import { WorldPanel4, Tabs4 } from "@/components/game/v4/ui/panel";
 import { ItemCell4, brName4 } from "@/components/game/v4/ui/ItemCell4";
@@ -32,7 +32,7 @@ import { charImg } from "@/lib/charImg";
 import { Dressed } from "./Dressed";
 import { wearSelfOf, type SelfMe, type WearSelf } from "./self";
 import type { Rect } from "./fit";
-import { WEAR_WHY, carryAt, clampWear, holdsOf, petsOf, sameWear, wearNowOf, type WearNow } from "./model";
+import { WEAR_WHY, carryAt, clampTilt, clampWear, holdsOf, petsOf, sameWear, wearNowOf, type WearNow } from "./model";
 import "@/components/game/v4/ui/ui4.css";
 import "./wardrobe.css";
 
@@ -85,6 +85,9 @@ const TABS: readonly { id: Tab; label: string }[] = [
 
 /** 見本の箱（px）。左の大きな見本と、右の配信での姿 */
 const STAGE_H = 232;
+/** 縦の短い画面（スマホの縦）の見本の高さ。大きさ・傾きの段を足しても、品の一覧が前と同じだけ見えるように詰める（#1979） */
+const SHORT = 740;
+const STAGE_SHORT = 194;
 /** 横向きのスマホ（見本を左、札と一覧を右の2列にする。`wardrobe.css` と同じ条件） */
 const LOW = "(max-height: 480px) and (min-width: 560px)";
 const MINI_W = 112;
@@ -93,6 +96,8 @@ const MINI_H = 170;
 const MINI_PLATE = 48;
 /** 送るまで待つ（つまみを動かしている途中で何度も送らない） */
 const SEND_MS = 450;
+/** 傾きのつまみの刻み（度）。まっすぐ（0度）に戻しやすい粗さ */
+const TILT_STEP = 5;
 /** 矢印のキーで動かす幅 */
 const KEY_STEP = 0.03;
 
@@ -178,7 +183,7 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
     inFlight.current++;
     let r: Res4;
     try {
-      r = await actRef.current({ type: "wear.set", item: w.item, pet: w.pet, x: w.x, y: w.y, s: w.s });
+      r = await actRef.current({ type: "wear.set", item: w.item, pet: w.pet, x: w.x, y: w.y, s: w.s, r: w.r, f: w.f });
     } catch {
       r = { ok: false, why: "down" };
     }
@@ -213,7 +218,7 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
   );
 
   /* 口の答えが替わった（ほかの板で着せ替えた・読み直した）。送っている途中・指を動かしている途中でなければ合わせる */
-  const serverKey = `${server.item}|${server.pet}|${server.x}|${server.y}|${server.s}`;
+  const serverKey = `${server.item}|${server.pet}|${server.x}|${server.y}|${server.s}|${server.r}|${server.f}`;
   useEffect(() => {
     if (inFlight.current || dragging.current || timer.current) return;
     sent.current = server;
@@ -271,6 +276,25 @@ function Room({ view, game, act, shelf, item, suggest, petFirst, name, onClose, 
               onChange={(e) => change({ ...latest.current, s: clampWear("s", Number(e.target.value)) })}
             />
           </label>
+        ) : null}
+        {movable ? (
+          <div className="wd-size is-turn">
+            <label className="wd-tilt">
+              <span>傾き</span>
+              <input
+                type="range"
+                min={WEAR_TILT[0]}
+                max={WEAR_TILT[1]}
+                step={TILT_STEP}
+                value={draft.r}
+                aria-valuetext={`${draft.r}度`}
+                onChange={(e) => change({ ...latest.current, r: clampTilt(Number(e.target.value)) })}
+              />
+            </label>
+            <button type="button" className="u4-btn is-sub wd-flip" aria-pressed={draft.f} onClick={() => change({ ...latest.current, f: !latest.current.f })}>
+              左右を反転
+            </button>
+          </div>
         ) : null}
         {/* 物語の手順で開いた板の、一番の操作。選ぶまでは「これを手に持つ」、着たあとは島へ戻る（着た姿を見てから、自分で閉じる） */}
         {trying && tab === "hold" ? (
@@ -527,7 +551,7 @@ function Stage({
     if (!el) return;
     const read = () => {
       setW(Math.round(el.clientWidth));
-      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : tight && window.innerHeight < 620 ? STAGE_H - 60 : STAGE_H);
+      setH(window.matchMedia(LOW).matches ? Math.max(132, Math.min(STAGE_H, Math.round(window.innerHeight * 0.86) - 92)) : tight && window.innerHeight < 620 ? STAGE_H - 60 : window.innerHeight <= SHORT ? STAGE_SHORT : STAGE_H);
     };
     read();
     window.addEventListener("resize", read);

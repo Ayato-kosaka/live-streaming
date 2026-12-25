@@ -1861,7 +1861,7 @@
   "K-65": {
    "value": {
     "adMin": 30,
-    "jewelMin": 15,
+    "jewelMin": 30,
     "adPerDay": 3
    },
    "how": "試算で確定",

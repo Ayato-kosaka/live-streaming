@@ -107,8 +107,10 @@ function walkersSrc(src) {
     .replace(/from "@\/lib\/firebase"/, 'from "./firebase"')
     .replace(/from "@\/lib\/hereKey"/, 'from "./hereKey"')
     .replace(/from "@\/content\/residents"/, 'from "./residents"')
+    .replace(/^import \{ turnOf, type Held \} from "@\/lib\/held";$/m, "")
     .replace(/^import type .*$/gm, "");
   return `type Held = { dish: string; x: number; y: number; s: number };
+const turnOf = (t: { r?: number; f?: boolean }) => ({ ...(t.r ? { r: t.r } : {}), ...(t.f ? { f: true } : {}) });
 type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
 type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: "far" | "near" };
 type WalkerIn = { key: string; icon: string; x: number; y: number; left: boolean; walking: boolean; held: Held | null; pet?: string | null };

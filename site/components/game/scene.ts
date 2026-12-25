@@ -53,7 +53,7 @@ import { PLACES, type SpotId } from "@/components/island/layout";
 import { PLOTS, STOVES, findPet, findRare } from "@/content/game";
 import { charBox, charPlace } from "@/content/characterBox";
 import { charImg } from "@/lib/charImg";
-import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, containIn, heldRect, type Held, type Wear4 } from "@/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, containIn, heldRect, turnOf, type Held, type Turn, type Wear4 } from "@/lib/held";
 import {
   AYATO_WALK_FH,
   AYATO_WALK_FRAMES,
@@ -327,13 +327,26 @@ export type WalkerIn = {
    * 手に持つ料理のほかの品（Ver.4 の島の珍品・外食・名所の写真。`walkers.ts` の `walkItemOk` を通した同じ置き場の絵の道）。
    * 写真は白い縁の1枚にする（自分の手の品と同じ `needPhoto`）。料理を持つ人は `held` だけ
    */
-  item?: { src: string; photo: boolean; x: number; y: number; s: number } | null;
+  item?: ({ src: string; photo: boolean; x: number; y: number; s: number } & Turn) | null;
   /** 連れているペットの種類（V-A03-1）。描くのは Ver.4 の島（`v4` を渡した描き手）だけ。いまの島は描かない */
   pet?: string | null;
 };
 
 /** ほかの人・住人の手に持つ絵（料理は `dish` から引く。ほかの人の料理のほかの品は `src` と写真か。`WalkerIn.item`） */
 type HeldArt = Held & { src?: string; photo?: boolean };
+/**
+ * 手に持つ品の絵を矩形 `r` に置く。向き（傾き・左右の反転。#1979）のある品は、品の中心のまわりに回す
+ * （見本・アラートの `turnCss` と同じ順: 返してから傾ける）。向きの無い品は、前と同じ左上の置き方のまま
+ */
+function seatHeld(sp: Sprite, r: { x: number; y: number; w: number; h: number }, turn: Turn) {
+  const kx = r.w / sp.texture.width;
+  const ky = r.h / sp.texture.height;
+  const turned = !!(turn.r || turn.f);
+  sp.anchor.set(turned ? 0.5 : 0, turned ? 0.5 : 0);
+  sp.position.set(turned ? r.x + r.w / 2 : r.x, turned ? r.y + r.h / 2 : r.y);
+  sp.scale.set(turn.f ? -kx : kx, ky);
+  sp.rotation = ((turn.r ?? 0) * Math.PI) / 180;
+}
 
 /** 自分の姿の今（印を書くため）。歩いているか・横向きのとき左か */
 export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: Mode };
@@ -3280,9 +3293,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.held.texture = t;
       const sq = heldRect(h, v.fw, v.fh);
       const rr = containIn(sq, t.width / t.height);
-      v.held.anchor.set(0, 0);
-      v.held.position.set(-v.foot[0] * v.fw + rr.x, -v.foot[1] * v.fh + rr.y);
-      v.held.scale.set(rr.w / t.width, rr.h / t.height);
+      seatHeld(v.held, { ...rr, x: -v.foot[0] * v.fw + rr.x, y: -v.foot[1] * v.fh + rr.y }, h);
       v.held.visible = true;
     });
   }
@@ -3476,9 +3487,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.walking = w.walking;
       v.left = w.left;
       /* 料理か、料理のほかの品（Ver.4 の島。絵の道で持ち替えを見分ける） */
-      const h: HeldArt | null = w.held ?? (w.item ? { dish: "", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo } : null);
+      const h: HeldArt | null = w.held ?? (w.item ? { dish: "", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo, ...turnOf(w.item) } : null);
       const o = v.heldData;
-      if (h?.dish !== o?.dish || h?.src !== o?.src || h?.x !== o?.x || h?.y !== o?.y || h?.s !== o?.s) {
+      if (h?.dish !== o?.dish || h?.src !== o?.src || h?.x !== o?.x || h?.y !== o?.y || h?.s !== o?.s || h?.r !== o?.r || h?.f !== o?.f) {
         v.heldData = h;
         if (h) layoutFolkHeld(v);
         else v.held.visible = false;
@@ -4591,7 +4602,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /** 持たせた品の、返していないときの左端と横の倍率（あやとの姿が右を向くと、絵ごと返す） */
   await cut(2763);
-  let heldAt = { x: 0, sx: 1 };
+  let heldAt = { x: 0, sx: 1, r: 0 };
   await cut(2765);
   let heldFlip = false;
   /**
@@ -4609,10 +4620,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const r = containIn(sq, held.texture.width / held.texture.height);
     const ox = -box.foot[0] * box.w;
     const oy = -box.foot[1] * box.h;
-    held.anchor.set(0, 0);
-    heldAt = { x: ox + r.x, sx: r.w / held.texture.width };
-    held.position.set(heldAt.x, oy + r.y);
-    held.scale.set(heldAt.sx, r.h / held.texture.height);
+    seatHeld(held, { ...r, x: ox + r.x, y: oy + r.y }, wear);
+    heldAt = { x: held.position.x, sx: held.scale.x, r: held.rotation };
     heldFlip = false;
   }
   /** 後ろを向いているあいだは、持ち物を体の奥に描く（手前のままだと、背中に料理が貼り付いて見えた。レビュー 2026-12-23） */
@@ -4629,6 +4638,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     heldFlip = flip;
     held.position.x = flip ? -heldAt.x : heldAt.x;
     held.scale.x = flip ? -heldAt.sx : heldAt.sx;
+    held.rotation = flip ? -heldAt.r : heldAt.r;
   }
 
   /* ------------------------------------------------------------ カメラ（interaction.md 1.3〜1.5・4.7） */

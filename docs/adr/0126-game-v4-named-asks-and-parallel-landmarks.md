@@ -3,7 +3,7 @@
 - 日付: 2026-12-23
 - 状態: 採用（決定の記録 0102 のうち「名所は1軒ずつ順に建てる」形と、K-60 の名所の量だけを置き換える。人数に比例させること・施設の量・料理を10回にすることは 0102 のまま）
 - 決めた人: あやと（2026-12-23 のご指示。依頼を具体的にすること・ばらけること・名所が並行して進むこと・後の名所ほど重くてよいこと・疎結合にすること）／運営（同時の軒数・効き方の倍率・量・名所ごとの表・切り替えの形）
-- 仕様の条: `docs/island-game-v4.md` V-A04-2・V-G02-4〜V-G02-9・V-F01-1〜V-F01-6・V-F02-1・K-07・K-60・K-85、`docs/island-game-v4-story.md` VS-12・VS-12-1、`docs/island-game-v4-screens.md` VU-23・VU-26・VU-28〜VU-31-1、`docs/island-game-v4-balance.md` BAL-30・BAL-32・BAL-33・BAL-43・BAL-44・3-20
+- 仕様の条: `docs/island-game-v4.md` V-A04-2・V-G02-4〜V-G02-9・V-F01-1〜V-F01-6・V-F02-1・K-07・K-60・K-85、`docs/island-game-v4-story.md` VS-12・VS-12-1、`docs/island-game-v4-screens.md` VU-23・VU-26・VU-28〜VU-31-1、`docs/island-game-v4-balance.md` BAL-30・BAL-32・BAL-33・BAL-43・BAL-44・3-21
 
 ## 状況
 

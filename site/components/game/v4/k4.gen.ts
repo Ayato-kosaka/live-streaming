@@ -2,7 +2,7 @@
 /**
  * **手で直さない。正本は tools/game/v4sim/k.mjs**（島のくらし Ver.4 の数。K-02〜K-85 の 78 件）
  *
- * `functions/tools/v4k.mjs --write` が、正本の値と、運営の定数のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
+ * `functions/tools/v4k.mjs --write` が、正本の値と、「ゲームの仕様」のページ（`Rules4.tsx`。V-X04-1）に出す欄を写したもの。
  * ずれたら `node functions/tools/v4k.mjs --check` と `functions/selftest/game_v4_pages_selftest.mjs` が落ちる。
  * 数を直すときは正本を直して、写し直す（ここを直しても次の写しで消える）。
  */
@@ -89,7 +89,7 @@ export const K4: Readonly<Record<string, K4Row>> = {
   "K-62": {"what":"切り替えのときの趣味の経験値の写しと、園芸の経験値の扱い","value":{"mode":"levelFraction","oldCum":[0,100,250,550,1050,1600,2800,4500,7500,12000],"oldCap":{"travel":8,"cook":10,"pet":6},"capFraction":0,"garden":"消す（換えず、記録にも残さない。あやと 2026-12-12、U-10）"},"how":"試算で確定","bal":["BAL-36"]},
   "K-63": {"what":"ミニゲームを1日に始められる回数（機械の連打の歯止め。人は届かない）","value":25000,"how":"試算で確定","bal":["BAL-06"]},
   "K-64": {"what":"待ち時間の試算の合格線","value":{"idleMax":0.05,"idleMaxShort":0.05,"stretchMaxSec":60,"mediaWaitMaxSec":300,"editDoneMaxHours":6},"how":"試算で確定","bal":["BAL-01","BAL-02","BAL-03","BAL-04","BAL-19"]},
-  "K-65": {"what":"時間短縮1回で進める量と、広告の1日の回数の上限","value":{"adMin":30,"jewelMin":15,"adPerDay":3},"how":"試算で確定","bal":["BAL-05"]},
+  "K-65": {"what":"時間短縮1回で進める量と、広告の1日の回数の上限","value":{"adMin":30,"jewelMin":30,"adPerDay":3},"how":"試算で確定","bal":["BAL-05"]},
   "K-66": {"what":"はじめの配りもの（最初のレシピ・その材料・コイン）","value":{"recipe":"raisin-walnut-bread","pick":9,"shake":0,"coins":300},"how":"試算で確定","bal":["BAL-34"]},
   "K-67": {"what":"切り替えで、開いた畑の区画を振り替える施設と段","value":{"to":"tripSlot","overflow":"stove","skipInitial":true,"notTo":"editSlot"},"how":"試算で確定","bal":["BAL-36"]},
   "K-68": {"what":"クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと）","value":{"secByLevel":[30,30,35,35,40,45],"signalsByLevel":[1,1,1,1,1,1]},"how":"試作で確定","range":"Lv1 は 30秒から。下の端は試算（29秒で BAL-26 が、27秒で BAL-39 が落ちた。6台に入れ終わる 18秒より前に、はじめの台の合図が出てしまう）、上の端は運営の目安（1品 60秒以内。オーナーの受入の指摘による）","bal":["BAL-15","BAL-39","BAL-02"]},

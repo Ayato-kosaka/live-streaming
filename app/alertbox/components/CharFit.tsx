@@ -46,7 +46,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image } from "react-native";
-import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, heldRect, petBox, petSide, wearUnion, type Carry, type Held, type PetAt } from "@/site/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, heldRect, petBox, petSide, turnCss, wearUnion, type Carry, type Held, type PetAt, type Turn } from "@/site/lib/held";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Fit = { natW: number; natH: number; box: Box };
@@ -175,7 +175,7 @@ type Rect = { left: number; top: number; width: number; height: number };
  */
 export function fitWear(
   fit: Fit,
-  carry: { x: number; y: number; s: number } | null,
+  carry: ({ x: number; y: number; s: number } & Turn) | null,
   pet: PetAt | null,
   aw: number,
   ah: number
@@ -209,6 +209,12 @@ export function fitHeld(fit: Fit, held: Held, aw: number, ah: number): { img: Re
   const at = fitWear(fit, held, null, aw, ah);
   return { img: at.img, content: at.content, dish: at.carry! };
 }
+
+/** 品の向きを react-native の形にする（CSS と同じ順: 返してから傾ける） */
+const turnRn = (t: Turn) =>
+  t.r || t.f
+    ? { transform: [...(t.r ? [{ rotate: `${t.r}deg` }] : []), ...(t.f ? [{ scaleX: -1 }] : [])] }
+    : null;
 
 /** 測っている途中は undefined、測れなかった（読めない・画面が無い）ときは null */
 const initial = (url: string): Measured | undefined =>
@@ -328,7 +334,8 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
           source={{ uri: holding.src }}
           resizeMode="contain"
           onError={() => setCarryBad(holding.src)}
-          style={{ position: "absolute", ...carryAt }}
+          /* 向き（#1979）。傾けず返さない品には何も足さない */
+          style={{ position: "absolute", ...carryAt, ...turnRn(holding) }}
         />
       ) : null}
       {/* 外食・名所の写真は、白い縁の1枚にして持つ（品の正方形いっぱい。写真は縁の中を覆う） */}
@@ -339,6 +346,7 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
           style={{
             position: "absolute",
             ...carryAt,
+            transform: turnCss(holding),
             boxSizing: "border-box",
             padding: `${carryAt.width * PHOTO_EDGE}px ${carryAt.width * PHOTO_EDGE}px ${carryAt.width * PHOTO_EDGE_BOTTOM}px`,
             background: "#fffdf8",

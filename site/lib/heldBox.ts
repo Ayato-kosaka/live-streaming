@@ -6,8 +6,27 @@
  * （/travel・/goods・/board…24面）の JS が 11KB 増えた。計算は `held.ts` からも同じ名前で読める。
  */
 
+/**
+ * 手に持つ品の向き（#1979）。**先に左右を返し、それから品の中心のまわりに傾ける**（返しても、見たままの傾きが残る）。
+ * `r` は度（右まわりが正）、`f` は左右の反転。無ければ傾けず返さない
+ */
+export type Turn = { r?: number; f?: boolean };
+
+/** 向きを CSS の `transform` にする。傾けず返さない品は undefined（何も書かない。前の絵と1画素も変えない） */
+export function turnCss(t: Turn | null | undefined): string | undefined {
+  const out = [t?.r ? `rotate(${t.r}deg)` : "", t?.f ? "scaleX(-1)" : ""].filter(Boolean).join(" ");
+  return out || undefined;
+}
+
+/** 傾けた正方形を囲む範囲が、もとの一辺の何倍か（0度で 1、45度で √2） */
+export function turnGrow(r: number | undefined): number {
+  if (!r) return 1;
+  const a = (r * Math.PI) / 180;
+  return Math.abs(Math.cos(a)) + Math.abs(Math.sin(a));
+}
+
 /** 持たせている料理と位置。`dish` は料理の slug（`content/game.ts` の `GAME_RECIPES`） */
-export type Held = { dish: string; x: number; y: number; s: number };
+export type Held = { dish: string; x: number; y: number; s: number } & Turn;
 
 /** 枠の中の矩形（左上と幅・高さ）。単位は呼ぶ側の単位のまま */
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -37,6 +56,7 @@ export function containIn(r: Rect, ar: number): Rect {
  * 描かれた体の範囲（枠に対する割合 `[左, 上, 幅, 高さ]`）と、料理の正方形を
  * 合わせた範囲。**アラートの箱に収めるときだけ使う**（字と重ねないため。C-13）。
  *
+ * 傾けた品は、傾けた正方形を囲む範囲で数える（角が箱からはみ出さない）。
  * 料理は正方形のまま数える。絵が届く前と後で、体の大きさが跳ねないように。
  * @param ar 絵の枠の縦横比（幅÷高さ）
  */
@@ -47,7 +67,9 @@ export function heldUnion(
 ): [number, number, number, number] {
   /* 割合のまま重ねるために、枠を「幅 ar・高さ 1」と見て正方形を出し、割合へ戻す */
   const a = ar > 0 && Number.isFinite(ar) ? ar : 1;
-  const r = heldRect(held, a, 1);
+  const r0 = heldRect(held, a, 1);
+  const more = (r0.w * (turnGrow(held.r) - 1)) / 2;
+  const r = more > 0 ? { x: r0.x - more, y: r0.y - more, w: r0.w + more * 2, h: r0.h + more * 2 } : r0;
   const x0 = Math.min(body[0], r.x / a);
   const y0 = Math.min(body[1], r.y);
   const x1 = Math.max(body[0] + body[2], (r.x + r.w) / a);

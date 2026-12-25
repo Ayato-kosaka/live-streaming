@@ -431,6 +431,20 @@ function countOf(items: BookItem4[]): {got: number; of: number} {
   return {got: [...all.values()].filter(Boolean).length, of: all.size};
 }
 
+/**
+ * 品の向きの欄（#1979）。**傾けず返さないなら欄を足さない**（前からの書類・答えの形を変えない）。
+ * @param {object} w 着せ替え
+ * @return {object} `r`（度）・`f`（左右の反転）
+ */
+export function turn4(w: {r?: unknown; f?: unknown}):
+  {r?: number; f?: boolean} {
+  return {
+    ...(typeof w.r === "number" && Number.isFinite(w.r) && w.r !== 0 ?
+      {r: w.r} : {}),
+    ...(w.f === true ? {f: true} : {}),
+  };
+}
+
 /** 画面に返す着せ替え（V-A02-1） */
 export type WearView4 = {
   item: string | null;
@@ -438,6 +452,9 @@ export type WearView4 = {
   x: number;
   y: number;
   s: number;
+  /** 傾き（度）と左右の反転（傾けず返さないなら欄が無い） */
+  r?: number;
+  f?: boolean;
   /** 付けた品の手に持つ絵（外れた・描けない品なら null） */
   hold: Hold4 | null;
 };
@@ -465,7 +482,7 @@ export function wearView4(s: Life4): WearView4 {
     w.item : null;
   const pet = petShown4(s, w.pet) ? w.pet as string : null;
   return {item, pet, x: w.x, y: w.y,
-    s: w.s, hold: item ? holdArt4(item) : null};
+    s: w.s, ...turn4(w), hold: item ? holdArt4(item) : null};
 }
 
 /**

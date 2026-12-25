@@ -1682,9 +1682,12 @@ export type FarmJob = Job & { crop: MaterialId; fert: boolean };
  *   欄の名前は前のまま（投げ銭のアラートも読む）。位置と大きさ（キャラクターの絵の枠に対する割合）は本人が決める
  * - `pet` … 連れて歩くペットの id（`PETS`。迎えた子で、病気でないもの）。無ければ null
  */
-export type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
+/** `r`・`f` は Ver.4 の手に持つ品の向き（傾きの度と、左右の反転。無ければ傾けず返さない） */
+export type Wear = { dish: string | null; x: number; y: number; s: number; r?: number; f?: boolean; pet?: string | null };
 /** 持たせる位置と大きさの幅（G-27。本人が決める） */
 export const WEAR_RANGE = { x: [0, 1], y: [0, 1], s: [0.15, 0.6] } as const;
+/** 手に持つ品の傾きの幅（度。右まわりが正。#1979） */
+export const WEAR_TILT = [-180, 180] as const;
 export const WEAR_DEFAULT: Wear = { dish: null, x: 0.7, y: 0.68, s: 0.28, pet: null };
 /** 頭にのせる品の、既定の位置（`RareItem.place` が "head" の品を選んだときに画面が入れる） */
 export const WEAR_HEAD = { x: 0.5, y: 0.08, s: 0.34 } as const;

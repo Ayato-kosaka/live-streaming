@@ -1056,6 +1056,19 @@ export const SCENES = [
     states: [`hold-${k}`],
     do: [["peek", "place:store", 1.7], ["wait", 2500], ["shot"]],
   })),
+  /* 品の向き（#1979。決定の記録 0130）: つまみで傾け、ボタンで左右を返し、見本・配信での姿・島を歩く姿が同じ向きになる */
+  {
+    id: "wear-turn",
+    label: "手に持つ品を傾けて左右を反転する（着せ替え → 島を歩く姿）",
+    accept: "#1979",
+    named: true,
+    states: ["hold-dine", "hold-rare"],
+    do: [
+      ["tile", "wear"], ["wait", 800], ["tab", "手に持つもの"], ["wait", 400],
+      ["slide", ".wd-tilt input", -45], ["click", ".wd-flip"], ["waitFor", '.wd-flip[aria-pressed="true"]'], ["wait", 1500], ["shot"],
+      ["close"], ["peek", "place:store", 1.4], ["wait", 2500], ["shot", "walk"],
+    ],
+  },
   { id: "hold-wide", label: "島を歩く姿の手の品（珍品・引き）", accept: "#1909", named: true, states: ["hold-rare"], do: [["peek", "place:store", 0.7], ["wait", 2500], ["shot"]] },
   /* 島の発展はメニューに置かず、各趣味の「島クエスト」タブ（VU-16・VU-23） */
   /*
@@ -2313,6 +2326,18 @@ async function op(t, [name0, ...args]) {
         if (!el) throw new Missing(`「${args[0]}」が出ない`);
         await el.click();
         return sleep(400);
+      }
+      case "slide": {
+        /* つまみを、決まった値へ動かす（矢印のキー。遊ぶ人の操作と同じ道で `input` が起きる） */
+        const el = await page.waitForSelector(args[0], { state: "visible", timeout: 8000 }).catch(() => null);
+        if (!el) throw new Missing(`「${args[0]}」が出ない`);
+        await el.focus();
+        for (let i = 0; i < 200; i++) {
+          const v = Number(await el.inputValue());
+          if (v === args[1]) return;
+          await page.keyboard.press(v < args[1] ? "ArrowRight" : "ArrowLeft");
+        }
+        throw new Error(`つまみが ${args[1]} にならない`);
       }
       case "hit": {
         /* 動いている場面の中のボタンを、止まるのを待たずに押す（`click` は止まるのを待つので、押す前に場面が終わって「外れた」で落ちた） */
@@ -4043,7 +4068,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     const free = !now || bandWaits(s.band) || (t.dailyNow && now === t.dailyNow.step);
     const daily = t.long && free ? (t.dailyNow ?? null) : null;
     /* 受け取った品の札は、上にかぶっている「持ち物に入れた」を先に押す。札は板の外（`body` の直下。`gotcard4.tsx`）に在るので、物語の
-       手順の板でも同じ（デイリーの板だけにしていて、第4話の荷物で、札の下のボタンを待って落ちた。記録 #439） */
+       手順の板でも同じ（デイリーの板だけにしていて、第4話の荷物で、札の下のボタンを待って落ちた。記録 #440） */
     const got = s.sheet ? await page.$(`${SEL.got} button.u4-btn`) : null;
     if (got) {
       await got.click({ timeout: 3000, force: true }).catch(() => {});
@@ -4218,7 +4243,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
     }
     /* 台所の「行き方」で頼んだ用事（VU-43-2）のあいだに、物語が人と話す手順へ進んだ: 帯の「物語にもどる」を押して、相手への道に戻す
        （料理の40回のあと「オリーブの木を揺する」の用事が残って止まった。長い回 2026-12-24）。ほかの手順では押さない: 帯とボタンが食い違う
-       不具合（記録 #439）を、用事をやめて通り過ぎてしまう */
+       不具合（記録 #440）を、用事をやめて通り過ぎてしまう */
     if (talkNow && x.errand) {
       await tap(page, ".st4-band");
       await sleep(t.pace ?? 900);

@@ -13,7 +13,7 @@
  */
 
 import type { MutableRefObject } from "react";
-import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, petSide, type Carry, type PetAt } from "@/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, petSide, turnCss, type Carry, type PetAt } from "@/lib/held";
 import { fitBody, fitWear, useFit, type Rect } from "./fit";
 
 export function Dressed({
@@ -63,12 +63,13 @@ export function Dressed({
       {p && petAt && pet ? (
         <img className="wd-pet" src={pet} alt="" draggable={false} data-side={petAt.side} style={{ ...p, transform: petAt.side === "right" ? "scaleX(-1)" : undefined }} />
       ) : null}
-      {c && carry && !carry.photo ? <img className={cue ? "wd-carry is-cue" : "wd-carry"} src={carry.src} alt="" draggable={false} style={{ ...c }} /> : null}
+      {c && carry && !carry.photo ? <img className={cue ? "wd-carry is-cue" : "wd-carry"} src={carry.src} alt="" draggable={false} style={{ ...c, transform: turnCss(carry) }} /> : null}
       {c && carry && carry.photo ? (
         <span
           className={cue ? "wd-photo is-cue" : "wd-photo"}
           style={{
             ...c,
+            transform: turnCss(carry),
             padding: `${c.width * PHOTO_EDGE}px ${c.width * PHOTO_EDGE}px ${c.width * PHOTO_EDGE_BOTTOM}px`,
             borderRadius: c.width * 0.03,
           }}
