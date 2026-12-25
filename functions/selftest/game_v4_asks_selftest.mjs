@@ -730,7 +730,7 @@ add("QA-4 撮影の依頼の名所は、次の1回で必ず撮れる（撮れる
   const base = h.me(s, now);
   const ask = (lm, over = {}) => ({...base, daily: {...base.daily, tasks: [
     task4("photo", `l:${lm}`, {id: "x-0", ...over})]}});
-  /* 影は、撮り始めの種ではなく、本人・島・枠・その枠を何回撮ったかで決まる（決定の記録 0133）。枠の回数を替えて、抽選を回す */
+  /* 影は、撮り始めの種ではなく、本人・島・枠・その枠を何回撮ったかで決まる（決定の記録 0134）。枠の回数を替えて、抽選を回す */
   const stir = (doc, n) => {
     const at = doc.local[world.island] ??= {};
     at.shade = Object.fromEntries([0, 1, 2].map((i) => [String(i), {lm: "", n}]));

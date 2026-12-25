@@ -892,7 +892,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
   const points = view?.gather?.points;
   /* 店の扉の上に、いま食べられる料理の写真の吹き出しは出さない（どの店が開いているかは、匂い・灯り・行列で、歩いて見つける。
-     決定の記録 0133・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
+     決定の記録 0134・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
   const spots = useMemo<ExtraSpot[]>(() => {
     const out: ExtraSpot[] = [
       { id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true },
@@ -1036,7 +1036,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /** 島の中へ来た遊びの場所への道を出す（下の `goRoute` を入れる。板を開く代わり） */
   const goPlay = useRef<(place: string) => void>(() => {});
   const openBoard = useCallback((id: Board4) => {
-    /* 島の中で遊ぶもの（美食家・料理・名所写真家）は、板を開かずに、その場所への道を出す（決定の記録 0133） */
+    /* 島の中で遊ぶもの（美食家・料理・名所写真家）は、板を開かずに、その場所への道を出す（決定の記録 0134） */
     const play = playOf4(id);
     if (play) {
       up.current.setMenuOpen(false);
@@ -1927,7 +1927,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       case "cook":
       case "gourmet":
       case "photo":
-        /* 板は無い。`openBoard` がその場所への道を出し、島の中（`world/`）で遊ぶ（決定の記録 0133） */
+        /* 板は無い。`openBoard` がその場所への道を出し、島の中（`world/`）で遊ぶ（決定の記録 0134） */
         return null;
       case "travel":
         return (

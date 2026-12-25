@@ -75,6 +75,7 @@ Google フォト ──Takeout（EC2 の Chrome）──▶ EC2: zip を1つず�
 | `live-streaming-d3cac-shorts-preview` | `transfer/cardimport/<batch>.tar` | EC2 が上げる1本（受け取り口）。開いたら消す。**開かなくても1日で消える** | EC2（署名付き PUT URL） |
 | 同上 | `transfer/cardimport/<batch>.link` | 共有リンク1行（共有リンクの回）。`album` が読み終えたら消す。**読まなくても1日で消える** | 作業箱（署名付き PUT URL） |
 | 同上 | `uploads/<batch>/<sha の頭16桁>.<拡張子>` | ショートの素材（共有リンクの回の写真と動画の全部・元のまま）。**30日で消える**（録画の受け取り口と同じ決まり） | Actions（`album`） |
+| 同上 | `footage/albums/<鍵>.link` | 10秒以内の素材の台帳の共有アルバムの URL（7章）。**寿命の決まりの掛からない道**。URL が残るのはここだけ | Actions（`album-keep`） |
 | Firebase の既定（`…firebasestorage.app`） | `cardImport/cand/<sha>.webp` | 候補の本体。長辺1600px・webp・EXIF なし（位置情報を落とす） | Functions（`POST /cardimport/put`） |
 | 同上 | `cardImport/thumb/<sha>.webp` | 一覧用。長辺400px | 同上 |
 
@@ -267,6 +268,8 @@ manifest.json
 | `album` | 受け取り口のリンクを読み（`::add-mask::` で伏せる）、写真と動画を落とす。写真は `scan` → `select`（認識合わせなし）→ `pack` → `ingest` と同じ検めと状態の決まりで候補にする。全部を素材の置き場に置き、目録（7章）を作業枝に平文で、一覧画を封をして置く。リンクを消す |
 | `footage` | `album` から候補づくりを抜いたもの。落として、全部を素材の置き場に置き、目録と一覧画を `album` と同じ形で返す。**`/cards/import` には1枚も書かない**（7章の「素材だけの回」） |
 | `footage-take` | `footage` の目録の素材を、撮影の素材の ID に載せる（音なしの作業用を `footage/<sha256>` へ・台帳の行を作業枝の `shorts/footage/<回>.take.json` へ。名指した素材だけ音を残した窓も。7章） |
+| `album-keep` | 受け取り口の「鍵 URL」の行を読み（URL は `::add-mask::` で伏せる）、1冊ずつ頁を開いて数え、`footage/albums/<鍵>.link` に覚える。返すのは鍵ごとの本数だけ（7章の「素材の台帳」） |
+| `footage-need` | 素材の台帳の、使うと決めた1本だけを、覚えたアルバムから落として `footage/<sha256>` に載せる。行は `footage-take` と同じ形で返す。取れなかったものは理由つきで返し、ほかは止めない（7章の「素材の台帳」） |
 | `ingest` | tar を開いて検める（ふつうのファイルだけ・名前は `manifest.json` `<sha>.webp` `<sha>.t.webp` だけ・中身が webp・大きさ・day が日付・kind・位置や名前の欄が無い・manifest と tar の写真が一致）。1つでも外れたら回ごと断って何も書かない。通れば本体と一覧用を Functions に置かせ、状態の決まりに沿って Firestore に書き、tar を消す。置けなかった1枚があれば tar を残して赤く終わる |
 | `labels` | `{sha: "yes"\|"no"\|"excluded"}` を job summary に出す（`batch` を空にすれば全部の回） |
 | `status` | 回ごとの範囲・選んだ数・状態の内訳を job summary に表で出す |
@@ -384,3 +387,34 @@ python3 python/card_import_album.py --footage-only --batch 2026-12-02-zekkei \
 
 書き出しで使うときは、目録の素材を**撮影の素材の ID に載せる**（mode `footage-take`。`python3 tools/shorts/footage/footage.py take --batch <回> [--audio <置き場の頭16字>]`）。Actions が1本ずつ落として音なしの作業用（`footage.py` の pull と同じ組）を私有の置き場 `footage/<sha256>` に置き、台帳（`shorts/footage/index.json`）の行を返す。作業箱には何も落とさない。音を残すのは名指した素材だけで、音つきの窓（`index.json` つき mp4）として渡す。（[`adr/0042`](./adr/0042-footage-take.md)）
 
+### 素材の台帳（10秒以内の動画。`shorts/footage/library/`）
+
+Google フォトの2024年9月以降の**10秒以内（10.5秒まで）の動画**に、国・街・関係する配信・写っている物のタグを付けた台帳
+（あやと 2026-12-24。#1985。[`adr/0133`](./adr/0133-footage-library.md)）。ショートの素材は、まずここから引く。
+
+- **リポジトリに置くのは台帳だけ。動画は Google フォトの共有アルバムに在るまま**にし、使うと決めた1本だけを `footage-need` で私有の置き場に写す
+- 台帳は撮った月ごとの `shorts/footage/library/<YYYY-MM>.json`。1行1本。**公開してよい欄だけ**（下の表）
+- **個人的な動画は行を作らない。** 月ごとの件数（`private`。回の名前 → 件数）だけを残す。何を個人的とするかの表は `tools/shorts/footage/tag_prompt.md`。迷ったら個人的に倒し、あやとが見て戻す
+- Google の写真の鍵・URL・元のファイル名・位置・視聴者さんの名前は書かない（`library.py check` が落とす）
+- タグの語の表は `tools/shorts/footage/vocab.json` の1か所。1本に統制語を1つ以上、固有の名前（料理・名所）は自由語で足す
+- 同じ ID の行は、流し直しても上書きしない。直すときは台帳の行を直す
+
+| 欄 | 中身 |
+| --- | --- |
+| `id` | Google の写真の鍵の sha256 の頭9桁に `f`。毎週の回の素材は `footage-take` の ID と同じ（中身の sha256 から） |
+| `taken` `sec` `w` `h` | 撮った時刻（その土地の時刻と時差）・長さ・縦横 |
+| `country` `city` | 国と街。根拠は配信の場所・滞在の表・画に写る字。街は分かるときだけ |
+| `stream` | 配信の最中なら `video` と `at`（何分目）、外なら前後36時間の配信 `prev` `next` |
+| `tags` `desc` `shot` | タグ・1行（60字まで。人の名前を書かない）・撮りかた |
+| `quality` `hook` | 画の質（1〜5）・出だし3秒に置ける強さ（0〜3） |
+| `album` | 共有アルバムの鍵（`gp-<月>-<何冊目>`）か、毎週の回の名前。**URL ではない** |
+
+**同じ動画でも、共有アルバムの中の鍵はライブラリの鍵と違う**（2026-12-24 に `index.json` の78本で測って、ID の一致は0本・撮った秒と長さは78本とも一致）。
+だから台帳とアルバムは ID ではなく、**撮った時刻（秒）と長さ（±0.15秒）**で結ぶ。
+同じ秒に2本在るとき（一覧に25組）は、長さが 0.15秒より違えば別の動画として両方載せ、取り込むときは長さのいちばん近いほうを取る。
+0.15秒以内なら同じ動画（2回上げたもの・切り直した写し）とみて縦横の大きいほうの1本だけを載せ、どちらかが個人的なら両方載せない。
+
+アルバムは1冊290本まで（頁に埋まるのは300ほど。それより多いと回ごと断る）。割りは `library.py albums` が決め、個人的な動画は入らない。
+共有リンクは `library.py album-put` が受け取り口 → `album-keep` の順で私有の置き場に覚えさせる。リポジトリ・ログ・issue には出さない。
+
+毎週の共有リンクの回は、目録の10秒以内の動画に同じ形でタグを付けて足す（`/import-ayatojima-cards` の W章）。使いかたは `tools/shorts/footage/README.md`。

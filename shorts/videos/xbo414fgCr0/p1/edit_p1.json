@@ -1,0 +1,565 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "style_p1.json",
+ "sources": {
+  "c2_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest52/xbo414fgCr0/clips/02_1-09-35_1-10-10.mp4",
+   "watermark": "prism_live",
+   "t0": 4175.0
+  },
+  "f_fd7b44c57e": {
+   "footage": "fd7b44c57e"
+  },
+  "f_f45877c090": {
+   "footage": "f45877c090"
+  },
+  "f_f7f53db4f0": {
+   "footage": "f7f53db4f0"
+  },
+  "f_f76122dd42": {
+   "footage": "f76122dd42"
+  },
+  "f_fde2bbbcae": {
+   "footage": "fde2bbbcae"
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/xbo414fgCr0/clips/02_0-25-30_0-27-50.mp4",
+   "watermark": "prism_live",
+   "t0": 1530.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest52/xbo414fgCr0/clips/01_0-51-20_0-52-10.mp4",
+   "watermark": "prism_live",
+   "t0": 3080.0
+  },
+  "f_f02567a289": {
+   "footage": "f02567a289"
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/xbo414fgCr0/clips/04_1-08-30_1-09-55.mp4",
+   "watermark": "prism_live",
+   "t0": 4110.0
+  },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest52/xbo414fgCr0/clips/03_1-12-40_1-13-20.mp4",
+   "watermark": "prism_live",
+   "t0": 4360.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/xbo414fgCr0/clips/05_1-55-00_1-57-15.mp4",
+   "watermark": "prism_live",
+   "t0": 6900.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/xbo414fgCr0/clips/06_2-16-10_2-17-00.mp4",
+   "watermark": "prism_live",
+   "t0": 8170.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/xbo414fgCr0/clips/08_2-24-00_2-28-00.mp4",
+   "watermark": "prism_live",
+   "t0": 8640.0
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest52/xbo414fgCr0/clips/05_2-23-50_2-24-45.mp4",
+   "watermark": "prism_live",
+   "t0": 8630.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c2_02",
+   "in": 819,
+   "out": 870,
+   "row": 0,
+   "note": "写っている物: 台所の床から、こっちを見上げて待つ猫",
+   "shows": "台所の床から、こっちを見上げて待つ猫"
+  },
+  {
+   "src": "f_fd7b44c57e",
+   "in": 6,
+   "out": 58,
+   "row": 0,
+   "note": "写っている物: エビをのせた出来たての海鮮リゾットの寄り（あやとが撮った動画）",
+   "shows": "エビをのせた出来たての海鮮リゾットの寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f45877c090",
+   "in": 97,
+   "out": 137,
+   "row": 0,
+   "note": "写っている物: エビの鍋の奥から、猫が顔を出す（あやとが撮った動画）",
+   "shows": "エビの鍋の奥から、猫が顔を出す（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f7f53db4f0",
+   "in": 9,
+   "out": 69,
+   "row": 1,
+   "note": "写っている物: スプリットの魚市場の入口（あやとが撮った動画）",
+   "shows": "スプリットの魚市場の入口（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f76122dd42",
+   "in": 9,
+   "out": 68,
+   "row": 1,
+   "note": "写っている物: 魚市場の箱に並んだ魚（あやとが撮った動画）",
+   "shows": "魚市場の箱に並んだ魚（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fde2bbbcae",
+   "in": 6,
+   "out": 55,
+   "row": 2,
+   "note": "写っている物: 買った白身魚（あやとが撮った動画）",
+   "shows": "買った白身魚（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 690,
+   "out": 734,
+   "row": 2,
+   "note": "写っている物: 魚市場の箱に山盛りのエビ",
+   "shows": "魚市場の箱に山盛りのエビ"
+  },
+  {
+   "src": "c2_01",
+   "in": 738,
+   "out": 792,
+   "row": 2,
+   "note": "写っている物: 袋から足を出すエビ",
+   "shows": "袋から足を出すエビ"
+  },
+  {
+   "src": "f_f02567a289",
+   "in": 12,
+   "out": 61,
+   "row": 3,
+   "note": "写っている物: 鍋に入れたエビ（あやとが撮った動画）",
+   "shows": "鍋に入れたエビ（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c04",
+   "in": 2298,
+   "out": 2343,
+   "row": 4,
+   "note": "写っている物: こっちへ歩いてくる宿の猫",
+   "shows": "こっちへ歩いてくる宿の猫"
+  },
+  {
+   "src": "c2_02",
+   "in": 927,
+   "out": 972,
+   "row": 4,
+   "note": "写っている物: エビのある台の前をうろうろする猫",
+   "shows": "エビのある台の前をうろうろする猫"
+  },
+  {
+   "src": "c2_03",
+   "in": 591,
+   "out": 635,
+   "row": 5,
+   "note": "写っている物: 台所の猫に向かって話す本人の顔。本人の声「邪魔すんねやったら、出ていけ」",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "台所の猫に向かって話す本人の顔。本人の声「邪魔すんねやったら、出ていけ」"
+  },
+  {
+   "src": "f_f45877c090",
+   "in": 75,
+   "out": 136,
+   "row": 6,
+   "note": "写っている物: エビの鍋の奥から、猫が顔を出す（あやとが撮った動画）",
+   "shows": "エビの鍋の奥から、猫が顔を出す（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 3336,
+   "out": 3419,
+   "row": 7,
+   "note": "写っている物: 米を煮ている鍋。茶色くなって底が焦げつく",
+   "shows": "米を煮ている鍋。茶色くなって底が焦げつく"
+  },
+  {
+   "src": "c06",
+   "in": 723,
+   "out": 797,
+   "row": 8,
+   "note": "写っている物: 底が焦げついた鍋。本人の声「あかんわ、失敗や」",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "底が焦げついた鍋。本人の声「あかんわ、失敗や」"
+  },
+  {
+   "src": "c08",
+   "in": 1329,
+   "out": 1376,
+   "row": 9,
+   "note": "写っている物: へらですくうと、魚がほぐれて雑炊のようなリゾット",
+   "shows": "へらですくうと、魚がほぐれて雑炊のようなリゾット"
+  },
+  {
+   "src": "c08",
+   "in": 3078,
+   "out": 3135,
+   "row": 9,
+   "note": "写っている物: 机に置いた、雑炊のようなリゾットの皿",
+   "shows": "机に置いた、雑炊のようなリゾットの皿"
+  },
+  {
+   "src": "f_fd7b44c57e",
+   "in": 48,
+   "out": 90,
+   "row": 10,
+   "note": "写っている物: エビをのせたリゾット（あやとが撮った動画）",
+   "shows": "エビをのせたリゾット（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 4734,
+   "out": 4776,
+   "row": 10,
+   "note": "写っている物: スプーンにのせたリゾットをカメラに見せる本人",
+   "shows": "スプーンにのせたリゾットをカメラに見せる本人"
+  },
+  {
+   "src": "c08",
+   "in": 6114,
+   "out": 6182,
+   "row": 11,
+   "note": "写っている物: リゾットを味わって顔をしかめる本人。本人の声「めっちゃうまい」",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "リゾットを味わって顔をしかめる本人。本人の声「めっちゃうまい」"
+  },
+  {
+   "src": "c2_05",
+   "in": 522,
+   "out": 568,
+   "row": 12,
+   "note": "写っている物: パソコンの上で丸まって寝る猫",
+   "shows": "パソコンの上で丸まって寝る猫"
+  },
+  {
+   "src": "c2_05",
+   "in": 630,
+   "out": 677,
+   "row": 12,
+   "note": "写っている物: パソコンの上で丸まって寝る猫の寄り",
+   "shows": "パソコンの上で丸まって寝る猫の寄り"
+  },
+  {
+   "src": "f_fd7b44c57e",
+   "in": 63,
+   "out": 106,
+   "row": 13,
+   "note": "写っている物: 出来たての海鮮リゾット（あやとが撮った動画）",
+   "shows": "出来たての海鮮リゾット（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_02",
+   "in": 840,
+   "out": 899,
+   "row": 13,
+   "note": "写っている物: 台所の床で、エビを待つ猫",
+   "shows": "台所の床で、エビを待つ猫"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアでリゾット作ったら、\n猫に狙われた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーがクロアチアでリゾット作ったら、猫に狙われた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーがクロアチアでリゾット作ったら、猫に狙われた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "港の街スプリットの魚市場で、海鮮リゾットの材料を買う！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/02.wav",
+    "tts_text": "[happy]港の街スプリットの魚市場で、海鮮リゾットの材料を買う！",
+    "at": 143
+   },
+   {
+    "text": "白身魚とエビ3匹、合わせて1100円。エビ、まだ動いてる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/03.wav",
+    "tts_text": "[surprised]白身魚とエビさんびき、合わせてせんひゃく円。エビ、まだ動いてる！",
+    "at": 262
+   },
+   {
+    "text": "エビの下ごしらえをしてたら、",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/06b.wav",
+    "tts_text": "エビの下ごしらえをしてたら、",
+    "at": 409
+   },
+   {
+    "text": "宿に住みついた猫が、エビをずっと狙ってる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/07.wav",
+    "tts_text": "[nervous]宿に住みついた猫が、エビをずっと狙ってる！",
+    "at": 458
+   },
+   {
+    "text": "「邪魔すんねやったら、出ていけ！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/xbo414fgCr0/orig_p1_05.wav",
+    "at": 548
+   },
+   {
+    "text": "追い出しても、すぐ戻ってくる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/09.wav",
+    "tts_text": "[resigned]追い出しても、すぐ戻ってくる！",
+    "at": 592
+   },
+   {
+    "text": "お米を煮たら、今度は底が焦げる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/10.wav",
+    "tts_text": "[anxious]おこめを煮たら、今度は底が焦げる。",
+    "at": 653
+   },
+   {
+    "text": "「あかんわ、失敗や！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/xbo414fgCr0/orig_p1_08.wav",
+    "at": 736
+   },
+   {
+    "text": "魚も崩れて、見た目はもう雑炊…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/13.wav",
+    "tts_text": "[disappointed]魚も崩れて、見た目はもうぞうすい…",
+    "at": 810
+   },
+   {
+    "text": "守りきったエビをのせて、一口食べたら…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/14.wav",
+    "tts_text": "[hopeful]守りきったエビをのせて、一口食べたら…",
+    "at": 914
+   },
+   {
+    "text": "「めっちゃうまい！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/xbo414fgCr0/orig_p1_11.wav",
+    "at": 998
+   },
+   {
+    "text": "その猫はと言うと、僕のパソコンの上で寝てた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/16.wav",
+    "tts_text": "[happy]その猫はと言うと、僕のパソコンの上で寝てた。",
+    "at": 1066
+   },
+   {
+    "text": "みんなは、猫にごはん、狙われたことある？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-ebi3/p1/17.wav",
+    "tts_text": "[curious]みんなは、猫にごはん、狙われたことある？",
+    "at": 1159
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/xbo414fgCr0/p1/spec.json",
+  "fps": 30,
+  "frames": 1261,
+  "seconds": 42.033,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 143,
+    "voice_frames": 135,
+    "cuts": [
+     "xbo414fgCr0 1:10:02.3+1.70s",
+     "fd7b44c57e 0.20+1.73s",
+     "f45877c090 3.23+1.33s"
+    ],
+    "line": "脱サラ海外旅ライバーがクロアチアでリゾット作ったら、猫に狙われた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 143,
+    "frames": 119,
+    "voice_frames": 111,
+    "cuts": [
+     "f7f53db4f0 0.30+2.00s",
+     "f76122dd42 0.30+1.97s"
+    ],
+    "line": "港の街スプリットの魚市場で、海鮮リゾットの材料を買う！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 262,
+    "frames": 147,
+    "voice_frames": 139,
+    "cuts": [
+     "fde2bbbcae 0.20+1.63s",
+     "xbo414fgCr0 0:25:53.0+1.47s",
+     "xbo414fgCr0 0:51:44.6+1.80s"
+    ],
+    "line": "白身魚とエビ3匹、合わせて1100円。エビ、まだ動いてる！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 409,
+    "frames": 49,
+    "voice_frames": 41,
+    "cuts": [
+     "f02567a289 0.40+1.63s"
+    ],
+    "line": "エビの下ごしらえをしてたら、",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 458,
+    "frames": 90,
+    "voice_frames": 82,
+    "cuts": [
+     "xbo414fgCr0 1:09:46.6+1.50s",
+     "xbo414fgCr0 1:10:05.9+1.50s"
+    ],
+    "line": "宿に住みついた猫が、エビをずっと狙ってる！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 548,
+    "frames": 44,
+    "voice_frames": 36,
+    "cuts": [
+     "xbo414fgCr0 1:12:59.7+1.47s"
+    ],
+    "line": "「邪魔すんねやったら、出ていけ！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 6,
+    "from": 592,
+    "frames": 61,
+    "voice_frames": 53,
+    "cuts": [
+     "f45877c090 2.50+2.03s"
+    ],
+    "line": "追い出しても、すぐ戻ってくる！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 653,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "xbo414fgCr0 1:56:51.2+2.77s"
+    ],
+    "line": "お米を煮たら、今度は底が焦げる。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 736,
+    "frames": 74,
+    "voice_frames": 66,
+    "cuts": [
+     "xbo414fgCr0 2:16:34.1+2.47s"
+    ],
+    "line": "「あかんわ、失敗や！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 9,
+    "from": 810,
+    "frames": 104,
+    "voice_frames": 96,
+    "cuts": [
+     "xbo414fgCr0 2:24:44.3+1.57s",
+     "xbo414fgCr0 2:25:42.6+1.90s"
+    ],
+    "line": "魚も崩れて、見た目はもう雑炊…",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 914,
+    "frames": 84,
+    "voice_frames": 76,
+    "cuts": [
+     "fd7b44c57e 1.60+1.40s",
+     "xbo414fgCr0 2:26:37.8+1.40s"
+    ],
+    "line": "守りきったエビをのせて、一口食べたら…",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 998,
+    "frames": 68,
+    "voice_frames": 60,
+    "cuts": [
+     "xbo414fgCr0 2:27:23.8+2.27s"
+    ],
+    "line": "「めっちゃうまい！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 12,
+    "from": 1066,
+    "frames": 93,
+    "voice_frames": 85,
+    "cuts": [
+     "xbo414fgCr0 2:24:07.4+1.53s",
+     "xbo414fgCr0 2:24:11.0+1.57s"
+    ],
+    "line": "その猫はと言うと、僕のパソコンの上で寝てた。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1159,
+    "frames": 102,
+    "voice_frames": 79,
+    "cuts": [
+     "fd7b44c57e 2.10+1.43s",
+     "xbo414fgCr0 1:10:03.0+1.97s"
+    ],
+    "line": "みんなは、猫にごはん、狙われたことある？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 207,
+   "raw_voice_s": 45.23,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 32.4,
+   "cps_voiced": 6.39,
+   "video_s": 42.03,
+   "cps_video": 4.92
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

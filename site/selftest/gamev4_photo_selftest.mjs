@@ -1,5 +1,5 @@
 /**
- * **塔からの眺めの、影の並びと「いま」の合図が、口の判定と合っているか。**（VU-105・決定の記録 0133）
+ * **塔からの眺めの、影の並びと「いま」の合図が、口の判定と合っているか。**（VU-105・決定の記録 0134）
  *
  *     node site/selftest/gamev4_photo_selftest.mjs
  *     BREAK=hit node site/selftest/gamev4_photo_selftest.mjs     # 対照を1本だけ（終了コード 1）

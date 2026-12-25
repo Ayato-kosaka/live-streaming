@@ -1,0 +1,24 @@
+{
+ "_note": "先週（w1216）と同じ様式",
+ "extends": "presets/food.json",
+ "audio": {
+  "orig_voice": {
+   "over_ai_db": 2.95
+  }
+ },
+ "watermarks": {
+  "prism_live": {
+   "bands": [
+    [
+     90,
+     195
+    ],
+    [
+     1160,
+     1280
+    ]
+   ],
+   "margin": 5
+  }
+ }
+}

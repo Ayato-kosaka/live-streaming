@@ -50,7 +50,7 @@ export const SCREENS = [
   place("recipe", "RecipeShop4", "レシピ屋"),
   place("travel", "Station4", "乗り場", { pick: true, props: () => ({ depart: () => ({ answer: async () => {}, land: no }) }) }),
   place("pet", "PetHouse4", "ペットの家", { pick: true }),
-  /* 島の中の遊び（決定の記録 0133）。板は無く、板の名前で開くとその場所への道が出る。ここは、島の上に重ねる部品を描く */
+  /* 島の中の遊び（決定の記録 0134）。板は無く、板の名前で開くとその場所への道が出る。ここは、島の上に重ねる部品を描く */
   play("cook", ["stage:pick"], "cook/Choose4", "コンロの前の選び口", { state: "life", do: [["near", "kitchen"], ["press", "料理"]], see: ".w4-pick" }, (C, S, R) => {
     const list = R.world.dishes4(S.me, S.me.cook, null, (id) => !!R.world.dishPic4(id), S.bought(R));
     return list.items.length ? h(C.Choose4, { view: S.me, list, bought: S.bought(R), sel: null, onSelect: no, onClose: S.open, onDish: (d) => (d.can ? S.send({ type: "cook.start", stove: 1, recipe: d.id }) : S.route(d.lack?.goal)) }) : h("p", null, "レシピ屋で、レシピを買ってみよう");

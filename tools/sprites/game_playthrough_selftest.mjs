@@ -106,10 +106,10 @@ ok(bandFits("k77:pick", "乗り場の近くで、落ちているものを拾う"
   ok(!waitAsks("あと40", ["パプリカを拾う"]) && !waitAsks("トマトを拾う・あと40", ["パプリカを拾う"]) && !waitAsks(null, ["パプリカを拾う"]) && !waitAsks("トマトを拾う", []), "対照: 数だけ・画面に無い依頼・補足が無い・画面が開かないときは通さない");
   const back = tour.indexOf("if (talkNow && x.errand) {");
   ok(back > tour.indexOf("if (talkNow && s.act && !s.actOff && actFits(now, s.act)) {") && back < tour.indexOf("if (t.watch && s.auto && (await watchWalk(t, now, s))) {") && tour.split("x.errand").length === 2,
-    "行き方の用事をやめるのは、人と話す手順だけ（ほかの手順でやめると、帯とボタンの食い違いを見逃す。記録 #440）");
+    "行き方の用事をやめるのは、人と話す手順だけ（ほかの手順でやめると、帯とボタンの食い違いを見逃す。記録 #441）");
   const card = tour.indexOf("const got = s.sheet ? await page.$(`${SEL.got} button.u4-btn`) : null;");
   ok(card > 0 && card < tour.indexOf("const gold = n < 2 ? await goldOf(page) : null;") && !/if \(s\.sheet && daily\) \{\s*(?:\/\*[^*]*\*\/\s*)?const got/.test(tour),
-    "受け取った品の札は、デイリーでない手順でも、下の板のボタンより先に押す（記録 #440）");
+    "受け取った品の札は、デイリーでない手順でも、下の板のボタンより先に押す（記録 #441）");
 }
 
 {

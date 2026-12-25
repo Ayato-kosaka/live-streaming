@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const V4 = join(HERE, "..", "components", "game", "v4");
 const PLACE = join(V4, "screens", "place");
-/** 料理の遊び（板は無い。コンロの前で遊ぶ。決定の記録 0133） */
+/** 料理の遊び（板は無い。コンロの前で遊ぶ。決定の記録 0134） */
 const COOK = join(V4, "world", "cook");
 /** 店と塔の遊び（板は無い。店先と塔の上で遊ぶ） */
 const PLAYS = ["gourmet", "photo"];

@@ -1,0 +1,211 @@
+{
+ "c:71b15a480064a073": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の猫が見上げて近づく画",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:b8896a3ae69ba771": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "市場の箱に山盛りのエビが写る",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:1da4551328dbed1f": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "買ったエビの足が袋から出ている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:6ab6d50802b1704b": {
+  "related": false,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "街路で袋を持つ道中。宿も油漏れも写らない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:d7c174363b2b1da2": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "宿で買い物の中身を出す場面。油は見えない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:9da26886905b88e2": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "嘆く本人の声の場面。顔のほかに物は無い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:a4ca053575f34e9b": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の宿の猫が歩いてくる",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:5d9dc2041f08f184": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の猫が床から見上げている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:e7b4fd5918dc7b08": {
+  "related": false,
+  "shows_true": false,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "顔だけで猫が写らず、視線も足もとでない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:66064c75effbe9b7": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "鍋で茶色くなった米を煮ている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:af4e08e3302fef59": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "鍋の米をへらで混ぜる調理の場面",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:284577f0ff28a0a4": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "失敗した鍋の中身。底の焦げは見えにくい",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:2c5877a465a12bf7": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "皿に盛った雑炊のようなリゾット",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:fbe8cdbf6e079e4e": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "鍋の中で崩れた雑炊状のリゾット",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:c876befc72caff25": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": true,
+  "painted": false,
+  "why": "食べる前の一口をスプーンで見せている",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:0e9c82d601d174c4": {
+  "related": true,
+  "shows_true": true,
+  "selfie": true,
+  "face_event": false,
+  "painted": false,
+  "why": "味わう顔の場面だが、料理は写らない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:a7a93386e84adfcf": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "パソコンの上で丸まって寝る猫",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:e9c7c74aa93f0d66": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "パソコンの上で寝る猫。寄りは弱い",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ },
+ "c:7af89cad1963174a": {
+  "related": true,
+  "shows_true": true,
+  "selfie": false,
+  "face_event": false,
+  "painted": false,
+  "why": "行の猫が台所の床にいる。エビは写らない",
+  "frames": 2,
+  "judge": "claude",
+  "at": "2026-12-25"
+ }
+}

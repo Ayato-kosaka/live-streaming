@@ -776,7 +776,7 @@ const checks = [
         const order = CHAPTER.islandPlots4(isle).map((p) => p.id);
         const open = Object.fromEntries(order.slice(0, order.indexOf(plot.id)).map((id) => [id, 1]));
         const put = COOP.step4({...COOP.bookOf4(null), open}, {counts: {...COOP.bookOf4(null).counts, gather: 1}, plays: {}, active: 1}, SEAT_AT, isle).works[plot.id];
-        see(`${name.item.t}の量`, [need.n], [put.need / K["K-85"].unit.cook]);
+        see(`${name.item.t}の量（島クエストの画面に出る点）`, [need.n], [put.need]);
       }
       /* 島民レベル: 面の量の1つ手前では上がらず、面の量でちょうど1つ上がって、面のコインをもらう */
       const level = rows("level");
@@ -810,10 +810,15 @@ const checks = [
       const on = Object.keys(works).length;
       if (!note("plots").includes(`同時に${on}軒まで進み`)) return `口は同時に ${on} 軒を進めるのに、面の文が違う: 「${note("plots")}」`;
       /* 2軒目からの量は、進んでいるほかの名所の残り（いちばん多いもの）に、段の量を足したもの */
-      const need = Object.values(works).map((w) => w.need / K["K-85"].unit.cook);
+      const need = Object.values(works).map((w) => w.need);
       const step = rows("plots").map((r) => r[1].n);
       if (need.some((x, i) => x !== (i ? need[i - 1] : 0) + step[i])) return `口が置いた量 ${need.join("・")} が、面の量を順に足したものでない`;
       if (!/進んでいるほかの名所の残り（いちばん多いもの）を足した点/.test(note("plots"))) return "ほかの名所の残りを足すことが、面に無い";
+      /* 遊び1回の点: 口がどの名所にも足す点（効かない遊び）と同じ。画面と単位がちがうと、見比べても合わない */
+      const lone = PHOTO.landmarks4()[0].plot.id;
+      const dots = rows("points").map((r) => r[1].n);
+      const adds = Object.keys(e.book0.weights).map((t) => CATALOG.gain4(lone, {kind: t === "photo" ? "shot" : t}));
+      if (!dots.length || dots.join() !== adds.join()) return `遊び1回の点: 面 ${dots.join("・")} / 口 ${adds.join("・")}`;
       /* 効くもの: 面に並ぶ数だけ、口でも多く入る遊びが在る（料理・お店の料理・街・食材・前の名所の写真） */
       const kinds = {d: "cook", o: "dine", t: "trip", m: "gather", l: "shot"};
       const keys = [...COOK.RECIPES4.map((x) => `d:${x.id}`), ...e.book0.meals.map((x) => `o:${x.id}`), ...C4.CITIES4.map((x) => `t:${x.id}`),
@@ -1493,6 +1498,12 @@ async function envOf(patches) {
       break;
     }
     case "r-plot-two": env.book.landmarks = env.book.landmarks.map((m) => ({...m, need: m.need * 2})); break;
+    case "r-plot-unit": {
+      const one = K["K-85"].unit.cook;
+      env.book.landmarks = env.book.landmarks.map((m) => ({...m, need: m.need / one}));
+      env.book.weights = Object.fromEntries(Object.entries(env.book.weights).map(([t, x]) => [t, x / one]));
+      break;
+    }
     case "r-plot-like": env.book.landmarks[5].likes.pop(); break;
     case "r-coop-fix":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["途中で人が減ると、残りの量が軽くなります。増えても重くなりません。", "途中で人が増えても減っても変わりません。"]]);
@@ -1630,6 +1641,7 @@ const breaks = {
   "r-edit-up": {why: "編集の時間を、1つ上のレベルで写した", red: [C["r-worth"]]},
   "r-price-up": {why: "レシピの値段を、1段上で写した", red: [C["r-worth"]]},
   "r-slot-more": {why: "設備の量を、1人多い人数で写した", red: [C["r-worth"]]},
+  "r-plot-unit": {why: "名所の点を、料理1回を1点とした別の単位で出した（ゲームの画面の5分の1）", red: [C["r-worth"], C["r-coop"]]},
   "r-plot-two": {why: "名所の量を、2人ぶんで写した", red: [C["r-worth"], C["r-coop"]]},
   "r-plot-like": {why: "名所1軒の「よく進む遊び」から、前の名所の写真を落とした", red: [C["r-coop"]]},
   "r-coop-fix": {why: "人が減っても量が変わらないと書いた（軽くする前の字）", red: [C["r-coop"]]},

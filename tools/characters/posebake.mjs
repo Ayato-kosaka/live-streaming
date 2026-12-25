@@ -1,5 +1,5 @@
 /**
- * **あやとの「遊びの姿」を描いて、1枚のシートに焼く。**（決定の記録 0133・VU-102「体で返事をする」）
+ * **あやとの「遊びの姿」を描いて、1枚のシートに焼く。**（決定の記録 0134・VU-102「体で返事をする」）
  *
  *     node tools/characters/posebake.mjs            # site/public/characters/ayato-pose.webp を焼く
  *     node tools/characters/posebake.mjs --look x.png   # 緑の地に並べた見本も書く
