@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__w52b-kyuden-v2",
  "mode": "render",
- "dest": "render/w52b-kyuden-v2/inbox",
+ "dest": "render/w52b-kyuden-v2",
  "video": null,
  "channel": null,
  "request": "shorts/render/w52b-kyuden-v2.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 1006,
-  "tar_gz": 822,
-  "encrypted": 832
+  "plain": 43979,
+  "tar_gz": 10358,
+  "encrypted": 10368
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 832,
-   "sha256": "0278a18d9a6a38bea373d2bb41067ccdb80fa90d377084ecd7480f932d1852fd"
+   "bytes": 10368,
+   "sha256": "7a495cef484f074b739bb29b16bb7e5248bd02758eb0592ce0add8b0eb9c9f53"
   }
  ],
- "hmac_sha256": "3651b60ad12f28e2c4aa7d7709968e19ce507092621f94b6d67d526d1499ae70",
+ "hmac_sha256": "1f13734ad57e62c6a326f5e8769b7ba2cfb8b577a1400d95c68bb5c3a0c2b678",
  "pubkey_sha256": "da4dffcf0e0dbf20f9f1e255b0c1930a553370e4539ec2a6b84e026fb9869929",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-25T03:23:33+00:00",
+ "created_at": "2026-12-25T03:33:29+00:00",
  "nonce": "8fad55ebc351900a65a7183a"
 }
