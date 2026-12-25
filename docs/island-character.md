@@ -97,7 +97,7 @@
 | `images.scene` | 背景あり。同じ形 |
 | `channelId` | 分かれば YouTube のチャンネル id |
 | `editedAt` `editedBy` | **画面から直した印。移行の道具はこの行を触らない** |
-| `wearing` | **いま着ているもの。** 着る場所ごとの入れ物（`outfit`＝棚の絵のid、`dish`＝持つ料理 `{slug, x, y, s, at, by}`、`item`＝島のくらし Ver.4 の手に持つ品 `{key, hold, x, y, s, at, by}`、`pet`＝Ver.4 の連れて歩く子の id か null）と `at` `by`。`outfit`・`dish` を書くのは着替えの口（5章）、`item`・`pet` を書くのは Ver.4 の口（`game/v4/serve.ts` の `syncCard4`。中身は `game/v4/alert4.ts` の `planCard4`）。読む側へは `item`・`pet` を名簿の `wear4` として返す（`islandCharacter.ts` の `wear4Of`。`by`・`key` は返さない。`docs/island-api.md`） |
+| `wearing` | **いま着ているもの。** 着る場所ごとの入れ物（`outfit`＝棚の絵のid、`dish`＝持つ料理 `{slug, x, y, s, at, by}`、`item`＝島のくらし Ver.4 の手に持つ品 `{key, hold, x, y, s, at, by}`、`pet`＝Ver.4 の連れて歩く子の id か null）と `at` `by`。`outfit`・`dish` を書くのは着替えの口（5章）、`item`・`pet` を書くのは Ver.4 の口（`game/v4/serve.ts` の `syncCard4` と、手元から無くなった品を外す `cardPut4`。中身は `game/v4/alert4.ts` の `planCard4`）。読む側へは `item`・`pet` を名簿の `wear4` として返す（`islandCharacter.ts` の `wear4Of`。`by`・`key` は返さない。`docs/island-api.md`） |
 | 下の `wardrobe/{絵のid}` | **着せ替えの棚。** 1枚ずつ `slot`（いまは `outfit`）・`name`・`images`（`images.plain` と同じ形。URL は `island/wardrobe/` の下）・`addedAt`・`addedBy` |
 
 ### 書類 id は、いまのドライブの画像 id
