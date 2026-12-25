@@ -478,6 +478,7 @@ async function sweep(list, size, run, css) {
         if (shots && size === PHONE) await picture(P, s.id);
         for (const l of run) await LEG[l](P, s);
       } catch (e) {
+        if (shots) await picture(P, `${s.id}-error`).catch(() => {});
         hit("開く", s.id, `${size.w}: ${String(e).split("\n")[0].slice(0, 80)}`);
       }
       if (!(await calm(P))) (await P.ctx.close(), (P = await island(state, size, css)));

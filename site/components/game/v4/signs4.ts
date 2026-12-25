@@ -30,6 +30,9 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
   seedShed: `${name("edit")}に入る`,
 };
 
+/** 料理通りの店の前（ログインしていない人。ログインしている人には、遊びが開いている店の名前で言う） */
+export const guestEat4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
+
 /** 枠がぜんぶ旅に出ていて、荷物を待つだけのとき（「旅に出る」と言って、入ると出られなかった） */
 export const TRIP_WAIT_ACT4 = `${name("busstop")}で、旅の荷物を見る`;
 

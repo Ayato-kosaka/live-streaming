@@ -98,7 +98,7 @@ import type { Settled4 } from "./lost4";
 import { realApi4, type Body4, type Hobby4, type Received4, type Res4, type View4 } from "./api4";
 import { COVER_ART } from "../cover.gen";
 import { COVER_ISLE, DROP4, GROUND4, court4, shape4 } from "./shape4";
-import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, placeOf, restIntent, restNear, type DistrictId4, type PlaceId4 } from "./district";
+import { DECK4, EATS4, GATHER4, ISLAND4, PLACES4, districtAt, eatOf4, placeOf, restIntent, restNear, type DistrictId4, type PlaceId4 } from "./district";
 import { boostLine, boostOf } from "./Boost";
 import Station4 from "./screens/place/Station4";
 import { useDepart } from "./depart/useDepart";
@@ -123,7 +123,7 @@ import { artOfKey4, nameOfKey4, SIGNIN_PARTS4 } from "./name4";
 import { SAY4, shortName4 } from "./say4";
 import { addQuest4 } from "./quest4";
 import { TERMS4 } from "./terms4";
-import { ISLE_STATE4, LINKING4, NO_RETRY4, PLACE_BOARD4, PLACE_SPOT4, PLOT_DO4, SPOT_ACT4, TRIP_WAIT_ACT4, farLine4, isleState4 } from "./signs4";
+import { ISLE_STATE4, LINKING4, NO_RETRY4, PLACE_BOARD4, PLACE_SPOT4, PLOT_DO4, SPOT_ACT4, TRIP_WAIT_ACT4, guestEat4, farLine4, isleState4 } from "./signs4";
 import { askClaim4, NO_DUE4, dueAct4, dueAgain4, dueCount4, dueLine4, dueNews4, dueTaken4, dueTimes4, sameDue4, type Due4, type DueCount4 } from "./due4";
 import Level4 from "./screens/Level4";
 import Daily4 from "./screens/Daily4";
@@ -891,6 +891,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 足した点（乗り場・展望台・ショート編集所・飲食店街・採集の場所に出ている食材・行き方の行き先） */
   const [goal, setGoal] = useState<{ x: number; y: number } | null>(null);
   const points = view?.gather?.points;
+  /** ログインしていない人（くらしの書類が無く、島の中の遊びが動かない）。店・台所・塔の前では、いままでの決めるボタンを出し、押すとログインの1行を出す */
+  const guest4 = !signedIn && !view;
   /* 店の扉の上に、いま食べられる料理の写真の吹き出しは出さない（どの店が開いているかは、匂い・灯り・行列で、歩いて見つける。
      決定の記録 0134・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
   const spots = useMemo<ExtraSpot[]>(() => {
@@ -907,8 +909,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       out.push({ id: `g:${p.id}`, x: at[0], y: at[1], focus: true, art: materialArt(p.food as MaterialId) });
     }
     if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });
-    return withPlays4(out, view);
-  }, [points, goal, view]);
+    return guest4 ? out : withPlays4(out, view);
+  }, [points, goal, view, guest4]);
   /** いまの道を、物語の層の外（行き方の一覧・いまやること）から引いたか（`host4.ts` の `routing4`）。その道は、着いたら印も残さない */
   const routeByMenu = useRef(false);
   /** 「行き方」で頼まれた用事と、その的（下の `goRoute`）。`came` は、的に着いたか */
@@ -936,7 +938,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 島の定義の遊び場のうち、島の中の遊びが自分の点を出しているもの（台所）は、的にしない。まだ始まっていない人には、錠と始まる
      レベルを言う点として残す */
   const courtShut = openOf4(view, "kitchen").open === false;
-  useEffect(() => void scene.current?.setHush(courtShut ? [] : hush4()), [courtShut, tick]);
+  useEffect(() => void scene.current?.setHush(courtShut || guest4 ? [] : hush4()), [courtShut, guest4, tick]);
 
   doorNear.current = () => {
     const at = up.current.mode === "near" ? scene.current?.where() : null;
@@ -1498,10 +1500,11 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       /* 島の中の遊びには開く画面が無いので、押したら同じことを1行で言う。ログインしていない人には、先にログインの1行を出す */
       return { label: `${PLACES4[at].name}は島民レベル${shut.level}から`, run: play && signedIn ? () => tell(lockLine4(view, shut.hobby)) : run, tone: "main", lock: true };
     /* 島の中の遊びの持ち場は、その遊びが字とすることを決める（受け取る・片づけるも、台ごとに） */
-    if (play) {
+    if (play && !guest4) {
       const a = view && play.act(id, view);
       return a ? { label: a.label, run, tone: "main", cost: a.cost } : null;
     }
+    if (id.startsWith("eat:")) return { label: guestEat4(eatOf4(id)?.name ?? PLACES4.diner.name), run, tone: "main" };
     const got = dueAct4(id, due);
     if (got) return { label: got, run: () => (askClaim4(id, due), run()), tone: "main" };
     if (id.startsWith("g:")) {

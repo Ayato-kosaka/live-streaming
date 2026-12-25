@@ -68,6 +68,7 @@ const BREAKS = [
   ["stuck", "motion", "motion", "1 - ramp(t, T - 0.18, T)", "1"],
   ["pose", "pose", "pose", '"hmm", "yum"] as const', '"yum", "hmm"] as const'],
   ["orphan", "pose", "pose", 'return of("hmm")', 'return of("sit")'],
+  ["guest", "wired", "isle", "if (play && !guest4) {", "if (play) {"],
   ["board", "wired", "isle", "const play = playOf4(id);", "const play = null as ReturnType<typeof playOf4>;"],
   ["say", "wired", "isle", "if (worldNow4().scene || worldNow4().show) return void", "if (false) return void"],
   /* できた皿を掲げているあいだに、「コイン +25」の札が料理の名前と星に重なる */
@@ -281,7 +282,10 @@ const LEGS = {
       ["show", "play"].flatMap((k) => ["notice", "gain", "purse", "moment", "tip"].filter((r) => load(src, "layer").frontOf4([{ kind: k }]).may[r]).map((r) => `${k} のあいだに ${r} が出る`))[0] ??
       (src.notice.includes("may.notice && queue.length ?") && src.notice.includes("const quiet = !may.gain;") ? null : "手に入れた知らせが、前に出ている層の答えを読まない") ??
       (src.purse.includes("const hold = !useStage4().may.purse;") ? null : "コインの +N が、前に出ている層の答えを読まない") ??
-      has("setHush(courtShut ? [] : hush4())", "台所の点が、遊びの点と二重に在る") ??
+      has("setHush(courtShut || guest4 ? [] : hush4())", "台所の点が、遊びの点と二重に在る") ??
+      has("const guest4 = !signedIn && !view;", "ログインしていない人の見分けが無い") ??
+      has("return guest4 ? out : withPlays4(out, view);", "ログインしていない人の、店と塔の点が的から外れる（前に立っても何も出ない）") ??
+      has("if (play && !guest4) {", "ログインしていない人に、店・台所・塔の決めるボタンが出ない（ログインの1行へ行けない）") ??
       has("sheet.id : world.scene", "物語の層に、場面のあいだが伝わらない（会話が場面の前で始まる）") ??
       has("away={front.away}", "会話や板が前に来ても、遊びが止まらない") ??
       (/badge/.test(isle) ? "店の扉の上に、料理の写真の吹き出しがまだ在る（VU-103）" : null)
