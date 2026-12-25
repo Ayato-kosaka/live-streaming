@@ -190,13 +190,31 @@ def resume(t, vid, post):
     wizard(t, post)
 
 
+REAUTH = """[...document.querySelectorAll('tp-yt-paper-dialog, ytcp-dialog')].some(e => e.offsetWidth > 0 && /^\\s*(本人確認|Verify it.s you)/.test(e.innerText || ''))"""
+
+
+def reauth(t):
+    """Google の「本人確認」の窓が出ていたら、`次へ` を押さずに理由を出して止める。
+    気づかずに進むと、題だけ入って説明欄と AI の問いが入らず、動画も保存されない（README「YouTube の本人確認」）"""
+    if not t.js(REAUTH):
+        return False
+    shot(t, "yt_reauth")
+    result({"ok": False, "error": "reauth", "video_id": None,
+            "next": "あやとに遠隔デスクトップで本人確認をしてもらう（窓は開いたまま）。動画は保存されていない"})
+    return True
+
+
 def wizard(t, post):
     """開いているアップロードの画面（ytcp-uploads-dialog）を、詳細 → 公開設定まで進めて非公開で保存する"""
     title, desc = post["youtube"]["title"], post["youtube"]["description"]
     _wait(t, f"!!{TITLE} && {TITLE}.offsetParent !== null", 120)
     time.sleep(3)
+    if reauth(t):
+        return
     link, vid = video_link(t)
     log("video link", link, "id", vid)
+    if not vid and reauth(t):   # 動画リンクを待つあいだに出ることがある
+        return
     log("progress at start:", t.js(f"(() => {{ const p = {DLG}.querySelector('ytcp-video-upload-progress'); return p ? p.innerText.trim().replace(/\\s+/g, ' ') : ''; }})()"))
 
     got_t = set_text(t, TITLE, title)
