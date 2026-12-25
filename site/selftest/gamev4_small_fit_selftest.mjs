@@ -32,6 +32,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loader } from "./tsload.mjs";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const V4 = join(SITE, "components", "game", "v4");
@@ -224,13 +225,13 @@ function run(swap, shot) {
   const work = mkdtempSync(join(tmpdir(), "smallfit-"));
   const page = join(work, "fit.html");
   const more = Object.entries(MORE).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
-  const doc = (body, leg) => `<!doctype html><meta charset=utf-8><style>*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 sans-serif}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${leg === "login" ? more : ""}${css}</style>${body}`;
+  const doc = (body, leg) => `<!doctype html><meta charset=utf-8><style>${faces4(body)}*{box-sizing:border-box;animation:none!important}body{margin:0;font:700 16px/1.6 ${FONT4}}ul{list-style:none;margin:0;padding:0}.u4-full{position:static}${leg === "login" ? more : ""}${css}</style>${body}`;
   const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
   writeFileSync(
     page,
     `<!doctype html><meta charset=utf-8><style>body{margin:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff8e4}pre{display:none}</style>` +
       list.map(([leg, w, hh, b]) => `<iframe data-leg=${leg} width=${w} height=${hh} srcdoc="${esc(doc(b, leg))}"></iframe>`).join("") +
-      `<pre id=out></pre><script>const m=${measure};onload=()=>{out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,+f.width,+f.height)))}</script>`,
+      `<pre id=out></pre><script>${READY4};const m=${measure};onload=async()=>{await ready4([...document.querySelectorAll("iframe")].map(f=>f.contentDocument));out.textContent=JSON.stringify([...document.querySelectorAll("iframe")].map(f=>m(f.contentDocument,f.dataset.leg,+f.width,+f.height)))}</script>`,
   );
   const args = ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--disable-web-security", `--user-data-dir=${join(work, "u")}`, "--window-size=1600,1700", "--virtual-time-budget=4000"];
   try {

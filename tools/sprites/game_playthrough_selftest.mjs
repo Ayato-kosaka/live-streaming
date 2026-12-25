@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, stepNow, stallOf, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, summarize, prBody } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -269,6 +269,14 @@ ok(judgePlay(good()).pass, "止まらずに目標に着いた運転は合格");
   const r = good();
   r.notes.tutorial.runs[0].reached = false;
   ok(!judgePlay(r).pass, "止まりが無くても目標に届かなければ不合格");
+}
+/* 最低の手順: 居る瞬間を見逃しても（作った数がもう足りていて一瞬で済む）、過ぎていれば届いたと数える */
+{
+  const { aim } = await loadGame();
+  const at = (step, done = []) => floorPassed("k77:n:cook:40", step, done, aim.CHAPTER_STEPS);
+  ok(at("k77:n:cook:40") && at("open:level") && at(null, ["c1", "c2", "c3", "c4"]), "最低の手順: 入った・同じ章のうしろの手順に居る・章を終えた、のどれでも届いた");
+  ok(!at("k77:buyRecipe") && !at("talk:fred.bread") && !at(null, ["c1", "c2", "c3"]) && !at("talk:chef.c3", ["c1", "c2"]), "対照: 手前の手順・ほかの物語の手順・章を終えていないときは、届いていない");
+  ok(!floorPassed(undefined, "open:level", ["c4"], aim.CHAPTER_STEPS), "最低の手順を持たない道では、数えない");
 }
 /* PR ごとの通し（決定の記録 0090 の2つ目の改め）: 上限の時間で3つ目の趣味に届かなくても、最低の手順に入り、止まりが無ければ合格 */
 const floorRun = (hit) => {

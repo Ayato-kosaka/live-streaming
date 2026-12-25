@@ -54,6 +54,9 @@ try {
 } catch (e) {
   die(`eslint が読めない（site で npm ci）: ${e.message}`);
 }
+/* `CI=true` の箱では、型の規則が渡した字ではなく置き場のファイルを読む（1回きりの回だと見て、先に全部を読み込んでしまう）。
+ * 写しに書いた漏れが見えず、対照 float が 0 → 0 件になった（2026-12-25 の #1998。作業箱には CI が無い）。下の `eslint` 本体には渡さない */
+process.env.TSESTREE_SINGLE_RUN = "false";
 const one = new ESLint({ cwd: SITE });
 /** 写しの字で1枚を見る → その規則の件数 */
 const seen = async (file, text, rule) => {
@@ -76,7 +79,7 @@ for (const [name, rule, file, from, to] of CONTROLS) {
 const t1 = Date.now();
 
 if (!only) {
-  const r = spawnSync(process.execPath, [join(dirname(req.resolve("eslint/package.json")), "bin/eslint.js"), ...DIRS, "-f", "json"], { cwd: SITE, encoding: "utf8", maxBuffer: 1 << 28 });
+  const r = spawnSync(process.execPath, [join(dirname(req.resolve("eslint/package.json")), "bin/eslint.js"), ...DIRS, "-f", "json"], { cwd: SITE, encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, TSESTREE_SINGLE_RUN: "" } });
   let files;
   try {
     files = JSON.parse(r.stdout);

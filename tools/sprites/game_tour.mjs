@@ -1415,6 +1415,7 @@ export async function load(url, ctx, next) {
       imp("site/components/game/v4/name4.ts"),
     ]);
     SCRIPT = script;
+    ORDER = aim.CHAPTER_STEPS;
     return { sv, parts, eng, mig, harness, district, aim, script, chapter, names };
   } catch (e) {
     blind(`口の中身か島の定義を読めない（${String(e).split("\n")[0].slice(0, 200)}）`);
@@ -2816,6 +2817,22 @@ export function goalReached(goal, { step, hobbies, moved }) {
 }
 
 /**
+ * **最低の手順に入ったか、もう過ぎたか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。料理の手順は回数が
+ * はじめからの合計なので、寄り道でたくさん作った回は一瞬で済み、見回りの合間に通り過ぎる。居た瞬間だけを数えていたころは、
+ * 過ぎたのに「届いていない」と扱い、そのあとの島民レベル待ちを止まりにした（2026-12-25 の #1998 の字だけのプレイ）
+ * @param {string | undefined} floor 最低の手順
+ * @param {string | null} step いまの手順
+ * @param {string[] | undefined} done 終えた章
+ * @param {Record<string, readonly string[]>} order 章の手順の並び（`CHAPTER_STEPS`）
+ * @return {boolean} 入ったか過ぎた
+ */
+export function floorPassed(floor, step, done, order = ORDER) {
+  if (!floor) return false;
+  const [ch, steps] = Object.entries(order).find(([, l]) => l.includes(floor)) ?? [null, []];
+  return step === floor || (!!step && steps.indexOf(step) > steps.indexOf(floor)) || (!!ch && (done ?? []).includes(ch));
+}
+
+/**
  * **止まりの時計を、動いた量で戻す**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。時計を戻した所の位置（`anchor`）から
  * `min` を超えて離れたら時計を戻し、そこを新しい起点にする。1回の見回りごとの動きで見ていたころは、Actions の遅い歩き（約21/秒。
  * 描画が毎秒約7コマで、1コマで進む時間に上限がある）では1回の見回りで 24 に届かず、歩き続けているのに「止まった」と数えた
@@ -3615,7 +3632,7 @@ async function tutorial(t, goal = "end", floor = undefined) {
      * 話す・思い出を見る・行く手順のときに開いている施設の残り時間（例: 旅に出た直後の乗り場の「あと 4:59」）は、その手順の待ちではない
      */
     const holds = !!s.wait && (!!s.story || !/^(talk|memory|go):/.test(now ?? ""));
-    if (floor && now === floor) floorHit = true;
+    if (floorPassed(floor, now, me?.story?.done)) floorHit = true;
     if (now !== step) {
       dbg(`${sec()}秒 手順 ${now ?? "（無し）"}・帯「${s.band ?? ""}」・レベル ${me?.resident?.level ?? "?"}・進めた時計 ${Math.round((t.notes.clock ?? 0) / 1000)}秒`);
       log.push({ sec: sec(), step: now, band: s.band ?? null, level: me?.resident?.level ?? null, assisted: assisted !== null && assisted === step ? true : undefined });
@@ -4875,7 +4892,7 @@ async function textPlay(t, route) {
     }
     if (R.goal) {
       if ((me?.story?.done ?? []).includes(R.goal)) return true;
-      if (!t.long && stepNow(me) === R.floor) return (tp.floorHit = true);
+      if (!t.long && floorPassed(R.floor, stepNow(me), me?.story?.done)) return (tp.floorHit = true);
       return false;
     }
     if (route === "recipe") return !!want.story && (me?.story?.done ?? []).includes(want.story);
@@ -5624,6 +5641,8 @@ function cell(r) {
 /** 物語の手順の名前（表に出す短い字） */
 /** 物語の台本（`story/script.ts`）。手順の id を、画面の帯と同じ言葉にする */
 let SCRIPT = null;
+/** 章の手順の並び（`story/aim.ts` の `CHAPTER_STEPS`） */
+let ORDER = {};
 
 /** 手順の id を、帯の言葉と話数にする（例: `talk:bird.c1` → 第1話「案内鳥と話す」） */
 function stepLabel(step) {

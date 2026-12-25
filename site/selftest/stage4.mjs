@@ -18,6 +18,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { faces4, FONT4, READY4 } from "./faces4.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const G = "components/game";
@@ -112,7 +113,7 @@ export function stage4({ entry: ENTRY, source: STAGE, stop }) {
     const doc = join(work, "stage.html");
     writeFileSync(
       doc,
-      `<!doctype html><html class="gi-lock"><meta charset=utf-8><meta name=viewport content="width=device-width"><style>*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 sans-serif}.g-sr{position:absolute;width:1px;height:1px;overflow:hidden}\n${b.css}\n${STILL}</style><body><div id=root></div><script>${PAST};requestAnimationFrame=(f)=>setTimeout(()=>f(performance.now()),16);${b.js}</script></body></html>`,
+      `<!doctype html><html class="gi-lock"><meta charset=utf-8><meta name=viewport content="width=device-width"><style>${faces4(b.js)}*{box-sizing:border-box}body{margin:0;font:700 16px/1.6 ${FONT4}}.g-sr{position:absolute;width:1px;height:1px;overflow:hidden}\n${b.css}\n${STILL}</style><body><div id=root></div><script>${PAST};requestAnimationFrame=(f)=>setTimeout(()=>f(performance.now()),16);${b.js}</script></body></html>`,
     );
     try {
       return await Promise.all(
@@ -120,7 +121,7 @@ export function stage4({ entry: ENTRY, source: STAGE, stop }) {
           const page = join(work, `run${i}.html`);
           writeFileSync(
             page,
-            `<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:0;display:block}pre{display:none}</style><iframe width=${w} height=${h} src="stage.html"></iframe><pre id=out></pre><script>const drive=${drive};onload=async()=>{const f=document.querySelector("iframe").contentWindow;try{const g=await f.eval("("+drive+")")(${JSON.stringify(LEGS)});out.textContent=JSON.stringify(g)}catch(e){out.textContent=JSON.stringify({err:String(e&&e.stack||e)})}}</script>`,
+            `<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:0;display:block}pre{display:none}</style><iframe width=${w} height=${h} src="stage.html"></iframe><pre id=out></pre><script>${READY4};const drive=${drive};onload=async()=>{const f=document.querySelector("iframe").contentWindow;try{await ready4([f.document],${JSON.stringify([...new Set(b.js)].filter((c) => c > " ").join("")).replaceAll("</", "<\\/")});const g=await f.eval("("+drive+")")(${JSON.stringify(LEGS)});out.textContent=JSON.stringify(g)}catch(e){out.textContent=JSON.stringify({err:String(e&&e.stack||e)})}}</script>`,
           );
           const base = [
             "--headless=new",
