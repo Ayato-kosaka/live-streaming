@@ -1495,8 +1495,8 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     const at = SPOT_PLACE.get(id) ?? (play ? (PLACE_OF4[play.id] as PlaceId4) : undefined);
     const shut = at ? openOf4(view, at) : null;
     if (at && view && shut?.open === false && !view.choice?.includes(shut.hobby) && shut.level > view.resident.level)
-      /* 島の中の遊びには開く画面が無いので、押したら同じことを1行で言う */
-      return { label: `${PLACES4[at].name}は島民レベル${shut.level}から`, run: play ? () => tell(lockLine4(view, shut.hobby)) : run, tone: "main", lock: true };
+      /* 島の中の遊びには開く画面が無いので、押したら同じことを1行で言う。ログインしていない人には、先にログインの1行を出す */
+      return { label: `${PLACES4[at].name}は島民レベル${shut.level}から`, run: play && signedIn ? () => tell(lockLine4(view, shut.hobby)) : run, tone: "main", lock: true };
     /* 島の中の遊びの持ち場は、その遊びが字とすることを決める（受け取る・片づけるも、台ごとに） */
     if (play) {
       const a = view && play.act(id, view);

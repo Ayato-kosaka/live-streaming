@@ -80,7 +80,8 @@ const CONTROLS = [
   /* 一覧が始めた順に並ばない・印が付かない */
   ["choices-order", "choices", FOLLOW, ".sort((a, b) => order(a.st.chapter) - order(b.st.chapter) || a.i - b.i)", ".reverse()"],
   /* 名所の布を2つ外したあと、同じ「名所を撮れるようにする」が2行並び、どれを進めるかを聞く */
-  ["choices-same", "choices", FOLLOW, "const key = `${c.act}\\n${hintOf(c) ?? \"\"}`;", "const key = c.id;"],
+  ["choices-same", "choices", FOLLOW, 'c.plain ? "" : c.id', "c.id"],
+  ["choices-talk", "choices", FOLLOW, 'c.plain ? "" : c.id', '""'],
   ["choices-on", "choices", FOLLOW, "on: band?.chapter === st.chapter", "on: false"],
   /* 建物に入っても歩く手順を済ませない・済ませたあとに板を閉じる */
   ["entered-store", "entered", SIGNS, '  store: "store",\n  market: "market",\n  diner: "gourmet",', '  store: null,\n  market: "market",\n  diner: "gourmet",'],
@@ -261,9 +262,11 @@ function check(m, text) {
     const c = m.followChoices(s, s.open[1]);
     ok("choices", c.map((x) => x.id).join(",") === "c4,recipe:olive-margherita,recipe:chicken-cream-stew", `一覧が ${c.map((x) => x.id).join(",")}（メインの章、買った順のはず）`);
     ok("choices", c.filter((x) => x.on).map((x) => x.id).join(",") === "recipe:olive-margherita", "いま帯に出している物語に印が付かない");
-    const row = (id, act, on = false) => ({ id, label: id, act, on });
+    const row = (id, act, on = false, plain = true) => ({ id, label: id, act, on, plain });
     const same = m.mergeSame4([row("a", "名所を撮れるようにする"), row("b", "名所を撮れるようにする", true), row("c", "名所を撮れるようにする"), row("d", "別の事")], (x) => (x.id === "c" ? "別の補足" : null));
     ok("choices", same.map((x) => x.id).join(",") === "b,c,d", `同じ用事（字も補足も同じ）を1行にまとめない・いま帯に出している行を残さない（${same.map((x) => x.id).join(",")}）`);
+    const talks = m.mergeSame4([row("a", "ニキと話す", true, false), row("b", "ニキと話す", false, false)], () => "宿にいます");
+    ok("choices", talks.length === 2, "話す手順を1行にまとめて、買った2つの料理のどちらを進めるかを選べない");
     ok("choices", c[1]?.label === "レシピの物語 オリーブのマルゲリータ" && c[1]?.act === m.actOf({ chapter: "recipe:olive-margherita", step: "go:store", until: null }), `一覧の行が ${JSON.stringify(c[1])}`);
   }
 

@@ -12,7 +12,7 @@
  * React も `@/` も読まない（自己テスト `site/selftest/story_follow_selftest.mjs` がその場で読む）。
  */
 
-import { actOf, type StepNow, type StoryNow } from "./aim";
+import { actOf, kindOf, type StepNow, type StoryNow } from "./aim";
 import { storyLabel } from "./items";
 
 /** 端末に保存する鍵 */
@@ -42,6 +42,8 @@ export type FollowChoice = {
   act: string;
   /** いま帯に出しているものか */
   on: boolean;
+  /** 受け取るだけの手順か（話す・思い出は、字が同じでも中身が物語ごとに違う） */
+  plain: boolean;
 };
 
 /**
@@ -60,12 +62,13 @@ export function followChoices(story: StoryNow & { items?: readonly string[] }, b
     .filter((st) => st.chapter !== story.chapter || story.ready)
     .map((st, i) => ({ st, i }))
     .sort((a, b) => order(a.st.chapter) - order(b.st.chapter) || a.i - b.i)
-    .map(({ st }) => ({ id: st.chapter, label: storyLabel(st.chapter), act: actOf(st) ?? "", on: band?.chapter === st.chapter }));
+    .map(({ st }) => ({ id: st.chapter, label: storyLabel(st.chapter), act: actOf(st) ?? "", on: band?.chapter === st.chapter, plain: kindOf(st.step) === "reward" }));
 }
 
 /**
  * **同じ用事は1行にまとめる。** 字も補足も同じ行（名所の布を続けて外した人の「名所を撮れるようにする」）は、どれを選んでも
- * することが同じなので、選ばせない。いま帯に出している物語の行を残す
+ * することが同じなので、選ばせない。いま帯に出している物語の行を残す。まとめるのは受け取るだけの手順だけ——「ネクストレベルニキと
+ * 話す」が2つの料理で並んだときは、始まる話が違うので、どちらを進めるかを選べる（オーナー 2026-12-20）
  * @param list 一覧
  * @param hintOf 行の補足
  * @return まとめた一覧
@@ -73,7 +76,7 @@ export function followChoices(story: StoryNow & { items?: readonly string[] }, b
 export function mergeSame4(list: readonly FollowChoice[], hintOf: (c: FollowChoice) => string | null): FollowChoice[] {
   const by = new Map<string, FollowChoice>();
   for (const c of list) {
-    const key = `${c.act}\n${hintOf(c) ?? ""}`;
+    const key = `${c.plain ? "" : c.id}\n${c.act}\n${hintOf(c) ?? ""}`;
     const had = by.get(key);
     if (!had || (c.on && !had.on)) by.set(key, c);
   }

@@ -280,14 +280,20 @@ async function island(state, size = PHONE, css = opt("css")) {
   await calm(P);
   return P;
 }
-/** 会話・祝い・札を閉じる */
+/** 会話・祝い・札を閉じる。何も出ていないのが2回続いたら済み（はじめての人の会話は、島が出てから1〜2秒遅れて始まる） */
 async function calm({ page }) {
+  let quiet = 0;
   for (let i = 0; i < 24; i++) {
     const s = await page.evaluate((H) => ({ busy: !!document.querySelector(".w4-pick,.ph4-top,.st4-isle button,.gt,.u4-gain,.st4-got,.st4-mo,.u4-full,.u4-panel:not(.m4)"), menu: !!document.querySelector("#gm-panel"), far: document.querySelector(".gi-frame")?.dataset.view === "far", H: !!window[H] }), HOOK);
     if (s.menu) await page.evaluate((H) => window[H].menu(false), HOOK);
     else if (s.busy) await page.keyboard.press("Escape");
     else if (s.far) await page.click(SEL.walk).catch(() => {});
-    else return true;
+    else if (++quiet > 1) return true;
+    else {
+      await sleep(900);
+      continue;
+    }
+    quiet = 0;
     await sleep(350);
   }
   return false;
