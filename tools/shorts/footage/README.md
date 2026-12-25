@@ -75,6 +75,22 @@ python3 $L need <ID…>                                        # 使う1本を�
 **台帳の語**は `vocab.json` の1か所。言い換え（`alias`）は `build` が統制語に寄せ、`find` も同じ表で当てる。
 見張りは `library_selftest.py`（ffmpeg 不要）。Actions の側（`python/card_import/need.py`）は `python/card_import_album_selftest.py --take`。
 
+## 写真を引く（あやと島カード。`card_photos.py`）
+
+カードの写真の全部に、場所・料理・色・雰囲気・使いどころのタグを付けた台帳が `site/content/cardPhotos/<YYYY-MM>.json` に在る。
+決まりは `docs/card-import.md` 7章「カードの写真の台帳」。語の表は動画と同じ `vocab.json`。
+
+```bash
+P=tools/shorts/footage/card_photos.py
+python3 $P find ピザ --quality 4                         # 語はタグ・1行・国・街・場所・料理名に当てる
+python3 $P find --use 名所 --country クロアチア --json     # 1行1枚の JSON。写真の URL を添える
+python3 $P find --use 背景 --time 夜 --people なし         # 使いどころ・時間帯・人の写りかたで絞る
+python3 $P todo                                         # 本番に在って、まだタグの無い写真の数
+```
+
+`（使う前に人が見る）` の付いた写真は、ほかの人の顔や番号が読めないかを元の写真で見てから使う。足しかたは `/import-ayatojima-cards` の W章8。
+見張りは `card_photos_selftest.py`。
+
 ## 共有リンクの回を載せる（毎週の回・原稿に貼られたリンク。`docs/card-import.md` 7章）
 
 ```bash
