@@ -208,9 +208,10 @@ function stateOf(env, o) {
  * 状態の全部（建った名所 × レシピ × 手持ち × 趣味 × 旅枠 × 時刻）。細工を当てた回は間引く。
  * @param {object} env 一式
  * @param {Function} f 1つずつ呼ぶ
+ * @param {number} [every] 何人に1人を呼ぶか（呼ばない状態は組まない。組むだけで1周に数十秒かかる）
  * @return {number} 数
  */
-function everyState(env, f) {
+function everyState(env, f, every = 1) {
   const total = env.rules.plotOrder().length;
   const step = env.broken ? 127 : 1;
   let n = 0;
@@ -223,8 +224,9 @@ function everyState(env, f) {
             for (let h = 0; h < HOURS.length; h++) {
               at += 1;
               if (at % step) continue;
-              f(stateOf(env, {built, recipes, bag, stage, trips, at: h, mix: at}));
               n += 1;
+              if (n % every) continue;
+              f(stateOf(env, {built, recipes, bag, stage, trips, at: h, mix: at}));
             }
           }
         }
@@ -492,10 +494,8 @@ add("QA-1a どの状態で作った依頼も、対象が1つ名指しされ、�
 
 add("QA-1b その日の依頼を上から順に全部やり切れる（1件を終えても、残りが終えられなくならない）。はじめの日は 拾う・揺する掘る・旅 の3件（V-G02-5・V-G02-8）", (env) => {
   let n = 0;
-  let at = 0;
   everyState(env, ({s, world, now, name}) => {
-    at += 1;
-    if (at % (env.broken ? 3 : 211) || now > D0 + 13 * H) return;
+    if (now > D0 + 13 * H) return;
     const h = hand(env, world);
     let cur = {s: h.me(s, now), now};
     const {tasks} = cur.s.daily;
@@ -511,7 +511,7 @@ add("QA-1b その日の依頼を上から順に全部やり切れる（1件を�
       }
     }
     n += 1;
-  });
+  }, env.broken ? 3 : 211);
   must(env.broken || n > 80, `やり切った日が ${n} だけ`);
   for (let d = 0; d < 20; d++) {
     const now = D0 + d * DAY + 10 * H;
@@ -867,10 +867,7 @@ const reload = (h) => ({...h, act(s, body, now, seed) {
 
 add("QA-15 始めた1回の途中で画面を開き直しても、依頼は替わらず、終えれば報酬が付く（8つの種類の全部。1操作ごとに読み出しを挟む。材料は1回分だけ・席はいま入ったので最後。コンロの上の料理は、物語と島クエストの名指しからも消えない。V-G02-9）", (env) => {
   const kinds = new Map();
-  let at = 0;
   everyState(env, ({s, world, now, name}) => {
-    at += 1;
-    if (at % THIN(env)) return;
     const h = hand(env, world);
     const cur = h.me(s, now);
     /* 作ってから時間がたった依頼（替えてよい間に入っている） */
@@ -890,7 +887,7 @@ add("QA-15 始めた1回の途中で画面を開き直しても、依頼は替�
       must(r.s.residentXp >= xp + env.K["K-06"].xp, `${name}: ${t.on} を終えても、報酬が付かない`);
       kinds.set(slotOf(env, t), (kinds.get(slotOf(env, t)) ?? 0) + 1);
     }
-  });
+  }, THIN(env));
   must(env.broken || (kinds.size === 8 && Math.min(...kinds.values()) >= 5), `見た種類が足りない: ${JSON.stringify([...kinds])}`);
   /* コンロの上の料理は、材料を使い切っても「いまできる」に残る */
   const now = D0 + 12 * H;
@@ -907,17 +904,14 @@ add("QA-15 始めた1回の途中で画面を開き直しても、依頼は替�
 
 add("QA-16 新しい依頼を、前の版のサーバーでも終えられる（前の版は、種類と `target` の字〈拾う・揺する・ほかは空〉だけを見る。版を戻した日・混ざるあいだに、進まない依頼を残さない。8つの種類の全部。V-F01-6）", (env) => {
   const kinds = new Set();
-  let at = 0;
   everyState(env, ({s, world, now, name}) => {
-    at += 1;
-    if (at % THIN(env)) return;
     for (const t of hand(env, world).me(s, now).daily.tasks) {
       const slot = slotOf(env, t);
       const was = {拾う: "pick", "揺する・掘る": "shake"}[slot] ?? null;
       must((t.target ?? null) === was, `${name}: ${t.on} の依頼が、前の版で進まない（target が ${t.target}）`);
       kinds.add(slot);
     }
-  });
+  }, THIN(env));
   must(env.broken || kinds.size === 8, `見た種類が ${kinds.size}`);
   return true;
 });
