@@ -1,18 +1,19 @@
 /** 自動生成（`node tools/sprites/gameposter.mjs`）。手で直さない。表紙の止まった1枚を焼いたときの控え */
 export const COVER_ART = {
   /** 焼いたときの島の定義・絵・描き方の指紋（`tools/sprites/gameposter_selftest.mjs` が、いまのものと比べる） */
-  print: "19ef37addfe6f99c",
+  print: "f4c3eb68df449592",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
-  v: "af6f146d4d",
+  v: "c87a09b721",
   /** 絵が届く前に敷く、にじんだ1枚（`GameIsland.tsx`） */
   blur: {
-    phone: "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAAAQBgCdASoUAB8APu1iqU2ppaOiMAgBMB2JZgCxHuCv/s0FtHGADkhO1AqvADB2D3IvBkFbQJrV6sAA/sYBZAcJEI5mnE9jCMIL6Sd0GnCdZ1W8C5ytixWdw4kjOFNo2GLR0Suteq3OhDJ/5fnqGHzEHyNgdc0s+01W04GqwleIjriIO1iDilDT2T8JaLSl2G++LlvSX632jD7ruEbmgYag+6xCqABPjOMhJgwzX1CLHEeEE/LHlfQGmaxhOq3xwI0NK4tRFtj2z7cZfrhhHJu/5/C0wiOFByGe4ivDXEUbGSH+bdWmY8YGZxHIAA==",
-    wide: "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoUAAsAPu1iqk4ppaQiMAgBMB2JbAC06B0Z4QyFLuc+O6AA/pgx8xzVRsgKXGMaVAicyzuRReOOgc8G8cmcsaYU/Bq6qV4pd4r8P6nwqqcCo1XDK962ti4Yewgh/fd+sR7cSelYDmL5m19AAAA=",
+    phone: "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAADQBQCdASoUAB8APu1kqU2ppaOiMAgBMB2JaACxHyMvgHgDKlmyQsuG5DaM2yfNF4H3fM7Lg0HgAP7GAWQHOCuUGor4lR+y5h+3NZrQXXpmB81WrNuxhRUt8eGYXq9xeqLZqPbC+5tjZylPmK9Ik5AW7Y4ACeIx/3h382N2B2ffY8rExQrExZta9j+Sjzt+j56/W+quvq3xHCXKrBuBhBMMn8P8MRs1jha7YlmnMdBp/eG5SBvxR43M+001oBgeRlmPylD9USpiodEqXEO30O9NReR/KVQt4V8qS5LX5XVbMXnem95FnRnMdVgAAA==",
+    wide: "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADQAwCdASoUAAsAPu1iqU2ppaOiMAgBMB2JbAC06B0ZLKGYBo4KtwAA/pgt73sOrYtPR5L8sionDPeMyNBAU4jpWKehGdNDeE+ONmZyI9CYt/jIXnhy3HehaxpBsIc6LgonawiJ/YXZLce9Hnmvwlsgj3AAyAAA",
   },
   /** 写っている、みんなの島の建ち具合: 建った名所・開いたコンロ・置かれた予定地 */
   built: [
     "white-stairs",
     "river-galleon",
+    "queue-diner",
   ] as readonly string[],
   stoves: [
     "stove-2",
@@ -22,5 +23,9 @@ export const COVER_ART = {
     "white-stairs",
     "river-galleon",
     "queue-diner",
+    "statue-bridge",
+    "city-arch",
+    "hill-fortress",
+    "canyon-boathouse",
   ] as readonly string[],
 } as const;
