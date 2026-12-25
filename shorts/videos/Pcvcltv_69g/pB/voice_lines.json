@@ -1,0 +1,182 @@
+[
+ {
+  "key": "pB/01",
+  "plan": "pB",
+  "n": 1,
+  "caption": "脱サラ海外旅ライバーが、クロアチアの土産屋入ったら、魚に見つめられた！",
+  "emotion": "excited",
+  "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！",
+  "bytes": 120
+ },
+ {
+  "key": "pB/02",
+  "plan": "pB",
+  "n": 2,
+  "caption": "欲しいのは、ヒゲ剃り入れる袋、1個だけ。",
+  "emotion": "determined",
+  "tts_text": "[determined]欲しいのは、ひげそり入れるふくろ、いっこだけ。",
+  "bytes": 81
+ },
+ {
+  "key": "pB/03",
+  "plan": "pB",
+  "n": 3,
+  "caption": "まずは、マグネットの壁。",
+  "emotion": "happy",
+  "tts_text": "[happy]まずは、マグネットの壁。",
+  "bytes": 43
+ },
+ {
+  "key": "pB/04",
+  "plan": "pB",
+  "n": 4,
+  "caption": "冷蔵庫の外に、魚おるやん。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]冷蔵庫の外に、魚おるやん。",
+  "bytes": 50
+ },
+ {
+  "key": "pB/05",
+  "plan": "pB",
+  "n": 5,
+  "caption": "…なんか、めっちゃ見られてる。",
+  "emotion": "nervous",
+  "tts_text": "[nervous]なんか、めっちゃ見られてる。",
+  "bytes": 51
+ },
+ {
+  "key": "pB/06",
+  "plan": "pB",
+  "n": 6,
+  "caption": "イワシや。この海の名物らしい。",
+  "emotion": "curious",
+  "tts_text": "[curious]イワシや。この海の名物らしい。",
+  "bytes": 54
+ },
+ {
+  "key": "pB/07",
+  "plan": "pB",
+  "n": 7,
+  "caption": "名物やからって、全員でこっち見るな。",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]名物やからって、全員でこっち見るな。",
+  "bytes": 65
+ },
+ {
+  "key": "pB/08",
+  "plan": "pB",
+  "n": 8,
+  "caption": "お、袋コーナーあった！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]お、ふくろコーナーあった！",
+  "bytes": 50
+ },
+ {
+  "key": "pB/10",
+  "plan": "pB",
+  "n": 10,
+  "caption": "ヒゲ剃り、中で迷子なるわ。",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]ひげそり、なかで迷子なるわ。",
+  "bytes": 53
+ },
+ {
+  "key": "pB/11",
+  "plan": "pB",
+  "n": 11,
+  "caption": "別の店は、国名の主張がすごい。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]別の店は、こくめいの主張がすごい。",
+  "bytes": 62
+ },
+ {
+  "key": "pB/12",
+  "plan": "pB",
+  "n": 12,
+  "caption": "知ってる。今、おる。",
+  "emotion": "calm",
+  "tts_text": "[calm]知ってる。いま、おる。",
+  "bytes": 39
+ },
+ {
+  "key": "pB/13",
+  "plan": "pB",
+  "n": 13,
+  "caption": "お、小さいのあった！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]お、ちいさいのあった！",
+  "bytes": 44
+ },
+ {
+  "key": "pB/14",
+  "plan": "pB",
+  "n": 14,
+  "caption": "…また君か。",
+  "emotion": "resigned",
+  "tts_text": "[resigned]またきみか。",
+  "bytes": 28
+ },
+ {
+  "key": "pB/15",
+  "plan": "pB",
+  "n": 15,
+  "caption": "これ使ったら、朝の洗面所が魚市場や。",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]これ使ったら、朝の洗面所が、うおいちばや。",
+  "bytes": 74
+ },
+ {
+  "key": "pB/16",
+  "plan": "pB",
+  "n": 16,
+  "caption": "次！この柄、僕の服よりオシャレ！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]次！このがら、僕の服よりオシャレ！",
+  "bytes": 62
+ },
+ {
+  "key": "pB/17",
+  "plan": "pB",
+  "n": 17,
+  "caption": "ちっちゃ。ヒゲ剃り、肩まで出てまう。",
+  "emotion": "disappointed",
+  "tts_text": "[disappointed]ちっちゃ。ひげそり、肩まで出てまう。",
+  "bytes": 68
+ },
+ {
+  "key": "pB/19",
+  "plan": "pB",
+  "n": 19,
+  "caption": "ただ、メガネケース。僕、コンタクト。",
+  "emotion": "resigned",
+  "tts_text": "[resigned]ただ、メガネケース。僕、コンタクト。",
+  "bytes": 64
+ },
+ {
+  "key": "pB/20",
+  "plan": "pB",
+  "n": 20,
+  "caption": "ほぼ全部回って、買うた袋、0個。",
+  "emotion": "resigned",
+  "tts_text": "[resigned]ほぼ全部まわって、こうたふくろ、ゼロこ。",
+  "bytes": 70
+ },
+ {
+  "key": "pB/21",
+  "plan": "pB",
+  "n": 21,
+  "caption": "魚には、3回も会えた。",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]魚には、さんかいも会えた。",
+  "bytes": 50
+ },
+ {
+  "key": "pB/22",
+  "plan": "pB",
+  "n": 22,
+  "caption": "これ、もう魚買えってこと？",
+  "emotion": "confused",
+  "tts_text": "[confused]これ、もう魚、買えってこと？",
+  "bytes": 52
+ }
+]
