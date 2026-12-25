@@ -79,9 +79,9 @@ export function Bubble4({ stage, at, up = 78, art, children, label, onPress, dia
     const dx = sh ? Math.sin(now * 0.06) * 3.5 * sh : 0;
     const dy = calm || sh || e.out ? 0 : Math.sin(now * 0.0032 + at.x) * 2;
     /* 帯・元気・ボタンの下と、画面の左右の端にはもぐらせない（ずらしたぶん、足が物を指し直す） */
-    const f = stage.safe();
+    const f = stage.safe(e.x);
     const x = e.out ? e.x : Math.max(f.x0, Math.min(f.x1, e.x));
-    const y = e.out ? e.y : Math.max(f.y0, Math.min(f.y1, e.y));
+    const y = Math.max(f.y0, e.out ? e.y : Math.min(f.y1, e.y));
     el.style.transform = `translate3d(${(x + dx).toFixed(1)}px, ${(y + dy).toFixed(1)}px, 0) rotate(${(sh ? Math.sin(now * 0.05) * 6 * sh : 0).toFixed(1)}deg)`;
     const s = stage.toScreen({ x: at.x, y: at.y - up * 0.35 });
     const a = e.out ? e.angle : Math.abs(x - e.x) + Math.abs(y - e.y) < 3 ? Math.PI / 2 : Math.atan2(s.y - y, s.x - x);

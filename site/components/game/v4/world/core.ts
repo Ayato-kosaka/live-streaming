@@ -77,6 +77,13 @@ const LINGER = 0.09;
 const EDGE_SIDE = 40;
 /** 左右の丸いボタンの下の名前（「島をながめる」「見わたす」）に、泡が掛からないぶん（px） */
 const EDGE_LABEL = 46;
+/**
+ * 左右の丸いボタンの列（「島をながめる」「見わたす」）の、名前の下のふちに泡の半径を足した高さ（px）と、列の幅。幅の広い画面は
+ * 帯が低いぶん、ふちに寄せた泡がボタンの名前の後ろに入った（タブレットの中庭の「料理する」。2026-12-25）。列へ寄るほど下げる
+ */
+const SIDE_LOW = 204;
+const SIDE_IN = 104;
+const SIDE_OUT = 144;
 /** 帯もボタンも引っ込んでいるときの余白（px） */
 const EDGE_BARE = 44;
 /** 歩きながら画を寄せる長さの上限（単位） */
@@ -620,12 +627,14 @@ export function makeCore4(h: CoreHost4) {
         const k = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
         return { out: true, x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx), far };
       },
-      safe() {
+      safe(x) {
         const { w, h: H } = h.size();
         if (h.el.dataset.show) return { x0: EDGE_BARE, y0: EDGE_BARE, x1: w - EDGE_BARE, y1: H - EDGE_BARE };
         /* 上は帯と元気の下、下はボタンの上（足あとの矢印と同じ余白）。左右は泡の半分だけ空ける */
         const ins = h.insets(now());
-        return { x0: EDGE_SIDE, y0: cap(ins[0] + EDGE_LABEL, H * 0.4), x1: w - EDGE_SIDE, y1: H - cap(ins[2], H * 0.4) };
+        const y0 = cap(ins[0] + EDGE_LABEL, H * 0.4);
+        const side = x === undefined ? 0 : clamp((SIDE_OUT - Math.min(x, w - x)) / (SIDE_OUT - SIDE_IN), 0, 1);
+        return { x0: EDGE_SIDE, y0: y0 + Math.max(0, SIDE_LOW - y0) * side, x1: w - EDGE_SIDE, y1: H - cap(ins[2], H * 0.4) };
       },
       scale: () => h.rect().s,
       size: h.size,
