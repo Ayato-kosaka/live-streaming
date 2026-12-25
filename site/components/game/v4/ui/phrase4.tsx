@@ -13,6 +13,8 @@ import { WORDS4 } from "./wrap4";
     1つの長い塊になり、箱の中で「島／民経験値」と折れた） */
 const KEEP =
   /[^\s、。・]{1,6} ?[+＋]\d[\d,]*|(?:島民)?経験値|デイリー依頼|第\d+話(?:の)?|ほったらかしパン|案内鳥|料理通り|展望の塔|宿の台所|編集所|編集の机|島民レベル(?: ?\d+)?|名所写真家|美食家|掘りごろ|受け取る|小麦粉?|結構好きかもしれん|ひと皿|仕上がったら|仕上がった|ペットの家(?:で|へ)?|1つ|2つ|3つ|島の端|[ァ-ヴー][ァ-ヴー・]*(?:おじ|ニキ)?(?:[とをのにへはがで](?![ぁ-ん]))?|約?\d[\d,.]*(?:か月|時間|年|月|日|円|泊|回|人|本|個|こ|品|点|分|秒|つ|皿|枚|か所)?(?:ぶり)?/gu;
+/** 物語の題になっている、あやとの言葉。品の名前の切れ目（`wrap4.ts` は、題を狭い表の中で折るために「結構」でも切る）で割らない */
+const SAID = /結構好きかもしれん/gu;
 /** 1つの塊の上限（これより長い塊は、箱の中で折ってよい） */
 const LONG = 13;
 /** これより長い塊は、品の名前の切れ目（`wrap4.ts`）でも折ってよい（「チーズオリーブ／フォカッチャを」。帯の1行は9字ほど） */
@@ -51,8 +53,9 @@ export function phrases4(t: string): string[] {
   }
   for (const c of [...cuts]) if (c < t.length && glued(t.slice(0, c), t.slice(c))) cuts.delete(c);
   cuts.add(t.length);
-  /* 長い塊は、品の名前の切れ目でも分ける（助詞の前では分けない） */
-  const names = [...t.matchAll(WORDS4)].map((m) => (m.index ?? 0) + m[0].length).filter((c) => !/^(?:を|[にへがはでも](?![ぁ-ん]))/u.test(t.slice(c)));
+  /* 長い塊は、品の名前の切れ目でも分ける（助詞の前・あやとの言葉の中では分けない） */
+  const said = [...t.matchAll(SAID)].map((m) => [m.index ?? 0, (m.index ?? 0) + m[0].length] as const);
+  const names = [...t.matchAll(WORDS4)].map((m) => (m.index ?? 0) + m[0].length).filter((c) => !/^(?:を|[にへがはでも](?![ぁ-ん]))/u.test(t.slice(c)) && !said.some(([a, b]) => c > a && c < b));
   let head = 0;
   for (const c of [...cuts].sort((a, b) => a - b)) {
     if (c - head > NAME_LONG) for (const n of names) if (n > head + 1 && n < c - 1) cuts.add(n);

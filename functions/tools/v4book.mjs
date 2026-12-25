@@ -343,8 +343,7 @@ const row = (v) => JSON.stringify(v, tidy);
 const body = Object.entries(BOOK).map(([k, v]) => Array.isArray(v) && typeof v[0] === "object" ?
   `  ${k}: [\n${v.map((x) => `    ${row(x)},`).join("\n")}\n  ],` : `  ${k}: ${row(v)},`).join("\n");
 
-const text = `/* eslint-disable */
-/**
+const text = `/**
  * **手で直さない。正本は functions/src/game/v4/ の表と関数**（「ゲームの仕様」のページ \`Rules4.tsx\` の一覧。V-X04-1）
  *
  * \`functions/tools/v4book.mjs --write\`（\`v4k.mjs --write\` の終わりにも走る）が、サーバーの関数を呼んで写したもの。

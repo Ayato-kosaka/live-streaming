@@ -71,7 +71,7 @@ export type Page4 = { quick: Quick4[]; jumps: Jump4[]; chapters: Chapter4[]; loo
 
 /* ============================================================ 言葉 */
 
-export const RARITY_NAME4: Readonly<Record<Rarity4, string>> = { common: "普通", uncommon: "やや珍しい", rare: "珍しい" };
+const RARITY_NAME4: Readonly<Record<Rarity4, string>> = { common: "普通", uncommon: "やや珍しい", rare: "珍しい" };
 const RARITIES: readonly Rarity4[] = ["common", "uncommon", "rare"];
 const HOBBY: Readonly<Record<string, string>> = { travel: "旅歩き", cook: "クッキング", gourmet: "美食家", photo: "名所写真家", pet: "ペット" };
 const VERB: Readonly<Record<string, string>> = { pick: "拾う", shake: "揺する", dig: "掘る" };
@@ -97,7 +97,7 @@ const num = (n: number) => NUM.format(n);
 /** 割合の字（端数があれば小数1けた。合計が合わないときだけ、`fine` でこまかく出す） */
 export const pct4 = (p: number, fine = false): string => `${(fine ? FINE : PCT).format(p * 100)}%`;
 /** 秒を「8時間」「3分43秒」の字に */
-export function time4(sec: number): string {
+function time4(sec: number): string {
   const s = Math.round(sec * 100) / 100;
   if (s < 60) return `${num(s)}秒`;
   const h = Math.floor(s / 3600);
