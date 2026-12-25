@@ -418,3 +418,28 @@ Google フォトの2024年9月以降の**10秒以内（10.5秒まで）の動画
 共有リンクは `library.py album-put` が受け取り口 → `album-keep` の順で私有の置き場に覚えさせる。リポジトリ・ログ・issue には出さない。
 
 毎週の共有リンクの回は、目録の10秒以内の動画に同じ形でタグを付けて足す（`/import-ayatojima-cards` の W章）。使いかたは `tools/shorts/footage/README.md`。
+
+### カードの写真の台帳（`site/content/cardPhotos/`）
+
+あやと島カードの写真に、何が写っているか・何に使えるかのタグを付けた台帳（あやと 2026-12-25「ゲームとかで使うときでも、
+タグ付けされてたら引用しやすい」。[`adr/0134`](./adr/0134-card-photo-tags.md)）。ゲーム・記事・ショートで写真が要るときは、まずここから引く。
+
+- **写真の持ち主は Firestore（`islandStreamEventImage`）のまま。** 台帳は写真の id で指し、画像も URL も持たない
+- 撮った月ごとの `site/content/cardPhotos/<YYYY-MM>.json`。1行1枚。公開してよい欄だけ（下の表）
+- 語の表は動画の台帳と同じ `tools/shorts/footage/vocab.json`（写真だけの欄は `photo`）。1枚に統制語を1つ以上
+- 視聴者さんの名前・カードの持ち主・番号・URL は書かない（`card_photos.py check` が落とす）
+- 同じ写真の行は、流し直しても上書きしない。直すときは台帳の行を直す
+
+| 欄 | 中身 |
+| --- | --- |
+| `id` `day` `w` `h` | 写真の id（`islandStreamEventImage` の書類の id）・撮った日・縦横 |
+| `country` `city` `place` | 国・街・名所や店の名前。確かなときだけ |
+| `dish` | 料理・飲みもの・菓子の名前 |
+| `tags` `desc` `shot` | タグ・1行（60字まで）・撮りかた |
+| `quality` | 画の質（1〜5） |
+| `time` `color` `mood` | 時間帯・目に残る色・雰囲気 |
+| `people` | 人の写りかた（なし・本人・本人と人・人が主役・通りすがり） |
+| `use` | 使いどころ（名所・料理・動物・乗り物・品・店・催し・背景・表紙・思い出） |
+| `check` | `true` なら、使う前に人が見る（ほかの人の顔・番号が読めるなど）。理由は書かない |
+
+道具は `tools/shorts/footage/card_photos.py`（`find` で引く・`todo` でまだの枚数・`sheets` → `build` で足す）。使いかたは `tools/shorts/footage/README.md`。
