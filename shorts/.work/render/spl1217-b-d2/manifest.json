@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__spl1217-b-d2",
  "mode": "render",
- "dest": "render/spl1217-b-d2/inbox",
+ "dest": "render/spl1217-b-d2",
  "video": null,
  "channel": null,
  "request": "shorts/render/spl1217-b-d2.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 2012,
-  "tar_gz": 1184,
-  "encrypted": 1200
+  "plain": 33868,
+  "tar_gz": 8408,
+  "encrypted": 8416
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1200,
-   "sha256": "c566dd66cb1709ffba09089fb55b9314681efd4253e0b4fd2f25863537359071"
+   "bytes": 8416,
+   "sha256": "3d4a1c027662536935da86694bb8cb7a4c8ebe3764a3f811a3f6fad6ca496add"
   }
  ],
- "hmac_sha256": "6b1a9794de23e5087c04132aa64f4034e9d0985437f1507b547048442efe49bd",
+ "hmac_sha256": "a1d8ef12d46a454b970940734bd04ef6c5c865b235a6dd28a0032a4ba104e683",
  "pubkey_sha256": "da4dffcf0e0dbf20f9f1e255b0c1930a553370e4539ec2a6b84e026fb9869929",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-25T21:13:05+00:00",
+ "created_at": "2026-12-25T21:16:12+00:00",
  "nonce": "ad68824523ee5ba124b75d62"
 }
