@@ -200,6 +200,8 @@ def main() -> int:
         (["python/ship.py"], set(), []),
         (["firestore.rules"], set(), ["Firestore"]),
         ([".github/workflows/ship.yml"], set(), ["ワークフロー"]),
+        (["shorts/.work/abc/clips/payload.enc.000"], set(), ["取り込みの置き場"]),
+        (["shorts/requests/abc-clips.json"], set(), []),
     ]
     bad7 = []
     for files, want_r, want_h in cases7:
@@ -246,6 +248,8 @@ def main() -> int:
         (pr(head={"sha": "a", "ref": "x", "repo": {"full_name": "fork/r"}}), files, GREEN, [], "skip"),
         (pr(base={"ref": "dev", "repo": {"full_name": "o/r"}}), files, GREEN, [], "fail"),
         (pr(), [".github/workflows/x.yml"], GREEN, [], "fail"),
+        # 取り込みが終わると、枝に映像の暗号文（数百MB）が積まれる。緑でも出さない（#2002）
+        (pr(), ["docs/a.md", "shorts/.work/abc/clips/payload.enc.000"], GREEN, [], "fail"),
         (pr(), files, GREEN + [ck("x", conclusion="failure")], [], "fail"),
         (pr(), files, GREEN + [ck("x", "queued", None)], [], "wait"),
         (pr(mergeable=None), files, GREEN, [], "wait"),
