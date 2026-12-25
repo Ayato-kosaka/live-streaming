@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__w52b-yuhi-v2",
+ "mode": "render",
+ "dest": "render/w52b-yuhi-v2/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/w52b-yuhi-v2.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 2012,
+  "tar_gz": 1180,
+  "encrypted": 1184
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1184,
+   "sha256": "baf070ce7743ce79f889ca0dd4231729000aa958d208085058cbc75231f2740a"
+  }
+ ],
+ "hmac_sha256": "709c363a4255dab9382e1ff365f19d8cfc4ee0b4c738cc28fb689c01eca09de9",
+ "pubkey_sha256": "da4dffcf0e0dbf20f9f1e255b0c1930a553370e4539ec2a6b84e026fb9869929",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-25T03:21:04+00:00",
+ "nonce": "dc129dbdd6e0206645c19181"
+}
