@@ -1,0 +1,110 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "脱サラ海外旅ライバーがローマ皇帝の宮殿行ったら、街になってた！",
+  "emotion": "excited",
+  "tts_text": "[excited]脱サラ海外旅ライバーがローマ皇帝の宮殿いったら、街になってた！",
+  "bytes": 102
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "クロアチアのスプリットで、本物の宮殿を見に行く！",
+  "emotion": "happy",
+  "tts_text": "[happy]クロアチアのスプリットで、本物の宮殿を見に行く！",
+  "bytes": 79
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
+  "emotion": "calm",
+  "tts_text": "[calm]宮殿って言うても、ベルサイユみたいなお城ちゃうねん。",
+  "bytes": 84
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "門をくぐったら、この一角まるごと、昔の宮殿！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]門をくぐったら、このいっかくまるごと、昔の宮殿！",
+  "bytes": 83
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "お店もカフェもあって、今も人が暮らしてる！",
+  "emotion": "happy",
+  "tts_text": "[happy]お店もカフェもあって、今も人が暮らしてる！",
+  "bytes": 70
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "進んでいくと、空っぽの玉座みたいな椅子を発見。",
+  "emotion": "curious",
+  "tts_text": "[curious]進んでいくと、空っぽの玉座みたいな椅子を発見。",
+  "bytes": 78
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "座ってみたら…",
+  "emotion": "curious",
+  "tts_text": "[curious]座ってみたら…",
+  "bytes": 30
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "もっと奥には、古代ローマの遺跡が、そのまま残ってる！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]もっと奥には、古代ローマの遺跡が、そのまま残ってる！",
+  "bytes": 89
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "1700年前のローマ皇帝が、引退して住むために建てたらしい！",
+  "emotion": "curious",
+  "tts_text": "[curious]せんななひゃくねん前のローマ皇帝が、引退して住むために建てたらしい！",
+  "bytes": 111
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "最後に入った所は、天井にでっかい穴！なんで！？",
+  "emotion": "surprised",
+  "tts_text": "[surprised]最後に入った所は、天井にでっかい穴！なんで！？",
+  "bytes": 80
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "昔はモザイクの丸い屋根があって、崩れ落ちた跡なんやって！",
+  "emotion": "moved",
+  "tts_text": "[moved]昔はモザイクの丸い屋根があって、崩れ落ちた跡なんやって！",
+  "bytes": 91
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "みんなは、1700年前の宮殿の中、住んでみたい？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、せんななひゃくねん前の宮殿の中、住んでみたい？",
+  "bytes": 93
+ }
+]

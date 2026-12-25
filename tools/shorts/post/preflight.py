@@ -130,9 +130,20 @@ NOT_HUMAN_MARKS = ("<agent-message", "<task-notification", "<system-reminder", "
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
+def midturn(d: dict) -> dict | None:
+    """こちらの作業中に届いた言葉の行（type attachment・queued_command）の中身。ふつうの行なら None。
+
+    作業中に送られた言葉は type user の行にならず、この形で残る（2026-12-25 の「3本…作って予約してください」が
+    0行と言われて止まった）。知らせ・ほかのセッションの言葉も同じ形なので、`chat_line_why` が送り手（origin・humanTurn）を見る。"""
+    a = d.get("attachment")
+    return a if d.get("type") == "attachment" and isinstance(a, dict) and a.get("type") == "queued_command" else None
+
+
 def chat_text(d: dict) -> str | None:
-    """人の行の字（`message.content` が文字列か、`{"type": "text"}` の並び。絵は飛ばす）。それ以外の形なら None。"""
-    c = (d.get("message") or {}).get("content") if isinstance(d.get("message"), dict) else None
+    """人の行の字（`message.content` が文字列か、`{"type": "text"}` の並び。絵は飛ばす）。それ以外の形なら None。
+    作業中に届いた行は、届いた字そのもの（`attachment.prompt`）。`rendered` は枠の字が付くので読まない。"""
+    q = midturn(d)
+    c = q.get("prompt") if q else (d.get("message") or {}).get("content") if isinstance(d.get("message"), dict) else None
     if isinstance(c, str):
         return c
     if not isinstance(c, list):
@@ -148,12 +159,16 @@ def chat_text(d: dict) -> str | None:
 
 def chat_line_why(d, session: str) -> str | None:
     """会話の記録の1行が、このセッションで人の手で送った行でなければ、その訳。人の行なら None。"""
-    if not isinstance(d, dict) or d.get("type") != "user":
-        return "人の送った行（type user）ではない"
+    if not isinstance(d, dict) or (d.get("type") != "user" and midturn(d) is None):
+        return "人の送った行（type user か、作業中に届いた queued_command）ではない"
     if d.get("sessionId") != session:
         return f"記録のセッション（{session}）の行ではない（sessionId {d.get('sessionId')}）"
     if d.get("isSidechain") is not False:
         return "脇の会話（isSidechain。エージェントの中）の行"
+    q = midturn(d)
+    if q:   # 作業中に届いた行は、送り手が attachment の中に在る。ふつうの行と同じ欄に写してから、同じ物差しで見る
+        d = {**d, "origin": q.get("origin"),
+             "turnOrigin": "human" if q.get("humanTurn") is True and q.get("commandMode") == "prompt" else "queued"}
     origin = d.get("origin") if isinstance(d.get("origin"), dict) else {}
     if origin.get("kind") != "human":
         return f"人の手で送った行ではない（origin.kind が {origin.get('kind')}。エージェント・知らせ・道具が差し込んだ行）"

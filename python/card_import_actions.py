@@ -14,6 +14,8 @@
 | `album` | 受け取り口の共有リンクから写真と動画を落とし、写真は数えて選んで `ingest` と同じ道で候補にし、全部をショートの素材の置き場に置いて目録を作る（`docs/card-import.md` 7章） |
 | `footage` | `album` から候補づくりを抜いたもの。**ショートの素材だけ**にして目録を作り、`/cards/import` に書かない（ショートの回の共有リンク） |
 | `footage-take` | 目録の素材を撮影の素材の ID に載せる（音なしの作業用を `footage/<sha256>` へ・台帳の行を作業枝へ。`card_import/take.py`） |
+| `album-keep` | 素材の台帳の共有アルバムの URL（「鍵 URL」の行）を私有の `footage/albums/<鍵>.link` に覚える（`card_import/need.py`） |
+| `footage-need` | 素材の台帳の、使うと決めた1本だけを覚えたアルバムから落とし、`footage-take` と同じ形で返す（`card_import/need.py`） |
 | `labels` | 認識合わせの答えと外したものを `{sha: "yes"|"no"|"excluded"}` で job summary に出す |
 | `status` | 回ごとの範囲・数・状態の内訳を job summary に表で出す |
 
@@ -837,6 +839,88 @@ def mode_take(batch: str, nonce: str, branch: str, audio: str) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- 素材の台帳（album-keep・footage-need）
+
+def _out_branch(nonce: str, branch: str) -> None:
+    if not NONCE.match(nonce or ""):
+        raise Bad("nonce が無い・形が違う")
+    if not re.match(r"^claude/[A-Za-z0-9._/-]+$", branch or ""):
+        raise Bad("結果を置く枝は claude/ で始まる名前にする")
+
+
+def mode_album_keep(batch: str, nonce: str, branch: str) -> int:
+    """受け取り口の「鍵 URL」の行を読み、私有の置き場に覚える。返事は鍵ごとの本数だけ（`docs/card-import.md` 7章）。"""
+    sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
+    import branch as br  # noqa: E402
+
+    sys.path.insert(0, str(HERE))
+    from card_import import album, need  # noqa: E402
+
+    _out_branch(nonce, branch)
+    bucket = gcs_bucket()
+    lb = bucket.blob(link_object(batch))
+    if not lb.exists():
+        raise Bad("受け取り口に共有リンクが無い（上げていない・1日たって消えた・batch 違い）")
+    text = lb.download_as_bytes().decode("utf-8")
+    # 形を検める前に伏せる（断るときの文にも出さないが、万一に備える）
+    for w in re.findall(r"https://\S+", text):
+        print(f"::add-mask::{w}", flush=True)
+    try:
+        got = need.keep_core(need.read_lines(text), get=album.http_get(),
+                             put_text=lambda n, t: bucket.blob(n).upload_from_string(t, content_type="text/plain"))
+    except need.NeedError as e:
+        raise Bad(str(e)) from None
+    lb.delete()
+    bad = sum("error" in g for g in got.values())
+    log(f"覚えたアルバム {len(got) - bad}冊・断った {bad}冊")
+    summary(f"## 素材の台帳の共有アルバム `{batch}`\n\n| 鍵 | 動画 |\n| --- | --- |\n"
+            + "".join(f"| {k} | {g.get('error') or g['videos']} |\n" for k, g in got.items()))
+    ensure_branch(br, branch)
+    br.push_change(branch, {f"{result_dir(nonce)}/manifest.json":
+                            (json.dumps({"nonce": nonce, "albums": got}, ensure_ascii=False) + "\n").encode()}, [],
+                   f"素材の台帳の共有アルバムを覚えた（run {os.environ.get('GITHUB_RUN_ID', '?')}）\n\n"
+                   "鍵ごとの本数だけ。URL は私有の置き場にだけ在る。")
+    return 0
+
+
+def mode_need(batch: str, nonce: str, branch: str, spec: str) -> int:
+    """台帳の、使うと決めた1本だけを共有アルバムから落とし、`<回>.take.json` に行を返す（footage-take と同じ形）。"""
+    sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
+    import branch as br  # noqa: E402
+
+    sys.path.insert(0, str(HERE))
+    from card_import import album, need, take  # noqa: E402
+
+    inbox_object(batch)
+    _out_branch(nonce, branch)
+    bucket = gcs_bucket()
+
+    def link_of(key: str) -> str | None:
+        b = bucket.blob(need.link_name(key))
+        if not b.exists():
+            return None
+        link = b.download_as_bytes().decode("utf-8")
+        print(f"::add-mask::{link}", flush=True)
+        return link
+
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as td:
+        try:
+            r = need.need_core(need.parse_spec(spec), batch, link_of=link_of, get=album.http_get(),
+                               put_obj=lambda n, p, ct: bucket.blob(n).upload_from_filename(str(p), content_type=ct),
+                               has_obj=lambda n: bucket.blob(n).exists(), work=Path(td),
+                               today=dt.datetime.now(take.JST).strftime("%Y-%m-%d"))
+        except (need.NeedError, take.TakeError) as e:
+            raise Bad(str(e)) from None
+    r["nonce"] = nonce
+    log(f"載せた {len(r['rows'])}本・取れなかった {len(r['missing'])}本")
+    ensure_branch(br, branch)
+    br.push_change(branch, {f"{CATALOG_DIR}/{batch}.take.json":
+                            (json.dumps(r, ensure_ascii=False, indent=1) + "\n").encode()}, [],
+                   f"素材の台帳から使う素材（{batch}）を載せた行を置く（run {os.environ.get('GITHUB_RUN_ID', '?')}）\n\n"
+                   "作業箱が library.py need で index.json に足す。中身は私有の置き場の footage/ にだけ在る。")
+    return 0
+
+
 # ---------------------------------------------------------------- labels / status
 
 def mode_labels(batch: str, store=None) -> int:
@@ -941,6 +1025,11 @@ def main() -> int:
     if mode == "footage-take":
         return mode_take(batch, (g("IN_NONCE") or "").strip(), (g("IN_BRANCH") or "").strip(),
                          (g("IN_AUDIO") or "").strip())
+    if mode == "album-keep":
+        return mode_album_keep(batch, (g("IN_NONCE") or "").strip(), (g("IN_BRANCH") or "").strip())
+    if mode == "footage-need":
+        return mode_need(batch, (g("IN_NONCE") or "").strip(), (g("IN_BRANCH") or "").strip(),
+                         (g("IN_NEED") or "").strip())
     if mode == "ingest":
         inbox_object(batch)
         return mode_ingest(batch)
@@ -957,7 +1046,7 @@ def main() -> int:
         if mode == "register" and not exp.isdigit():
             raise Bad("register には expect（登録する枚数）が要る")
         return mode_register(batch, mode == "register-dry", int(exp or 0))
-    raise Bad(f"mode は url / url-link / album / footage / footage-take / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
+    raise Bad(f"mode は url / url-link / album / footage / footage-take / album-keep / footage-need / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
 
 
 if __name__ == "__main__":

@@ -38,7 +38,7 @@ import ec2  # noqa: E402
 import branch as br  # noqa: E402
 import decrypt  # noqa: E402
 
-BRANCH = "claude/serene-darwin-sf09tt"
+BRANCH = br.work_branch()
 CHUNK = 1 << 20
 # EC2 の / は空きが少ない（2026-10-18 に 482MB）。落とすぶんに足して、これだけは残す
 DISK_MARGIN = 200 * 1024 * 1024

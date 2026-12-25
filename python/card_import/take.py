@@ -177,7 +177,7 @@ def take_core(catalog: dict, batch: str, *, get_obj, put_obj, has_obj, work: Pat
         obj, orig = str(e.get("object", "")), str(e.get("sha", ""))
         if not obj.startswith(prefix) or Path(obj).name[:16] != orig[:16]:
             raise TakeError("目録の置き場が回の置き場でない")
-        i = take_id(orig)
+        i = str(e.get("id") or take_id(orig))  # 素材の台帳から来た1本は、台帳の ID のまま載せる（need.py）
         if i in seen:
             continue
         seen.add(i)

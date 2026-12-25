@@ -1,0 +1,602 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "style_p1.json",
+ "sources": {
+  "f_f438d6ba39": {
+   "footage": "f438d6ba39"
+  },
+  "f_f792c7a8e6": {
+   "footage": "f792c7a8e6"
+  },
+  "f_f0ea7824d0": {
+   "footage": "f0ea7824d0"
+  },
+  "f_fe57191b3d": {
+   "footage": "fe57191b3d"
+  },
+  "f_ff8be4dd2e": {
+   "footage": "ff8be4dd2e"
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/z7W0-qxdShQ/clips/02_0-33-00_0-33-50.mp4",
+   "watermark": "prism_live",
+   "t0": 1980.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/z7W0-qxdShQ/clips/01_0-27-00_0-29-10.mp4",
+   "watermark": "prism_live",
+   "t0": 1620.0
+  },
+  "f_f74dd1aa3c": {
+   "footage": "f74dd1aa3c"
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/z7W0-qxdShQ/clips/03_0-37-30_0-40-40.mp4",
+   "watermark": "prism_live",
+   "t0": 2250.0
+  },
+  "f_f403981d03": {
+   "footage": "f403981d03"
+  },
+  "f_f2fca2e4c7": {
+   "footage": "f2fca2e4c7"
+  },
+  "f_fc2373e523": {
+   "footage": "fc2373e523"
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/z7W0-qxdShQ/clips/05_1-08-30_1-13-00.mp4",
+   "watermark": "prism_live",
+   "t0": 4110.0
+  },
+  "f_f19e6e8e6f": {
+   "footage": "f19e6e8e6f"
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest/z7W0-qxdShQ/clips/09_2-16-20_2-18-10.mp4",
+   "watermark": "prism_live",
+   "t0": 8180.0
+  },
+  "f_fa77d2a781": {
+   "footage": "fa77d2a781"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f438d6ba39",
+   "in": 6,
+   "out": 91,
+   "row": 0,
+   "note": "写っている物: 十字架の横で水平線に沈む真っ赤な夕日（あやとが撮った動画）",
+   "shows": "十字架の横で水平線に沈む真っ赤な夕日（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f792c7a8e6",
+   "in": 6,
+   "out": 72,
+   "row": 0,
+   "note": "写っている物: 日が沈んで桃色と橙に染まった空と、丘の上の旗（あやとが撮った動画）",
+   "shows": "日が沈んで桃色と橙に染まった空と、丘の上の旗（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0ea7824d0",
+   "in": 6,
+   "out": 56,
+   "row": 1,
+   "note": "写っている物: 木に挟まれた丘の坂道（あやとが撮った動画）",
+   "shows": "木に挟まれた丘の坂道（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fe57191b3d",
+   "in": 6,
+   "out": 57,
+   "row": 1,
+   "note": "写っている物: 丘から見下ろすスプリットの街と海（あやとが撮った動画）",
+   "shows": "丘から見下ろすスプリットの街と海（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_ff8be4dd2e",
+   "in": 12,
+   "out": 66,
+   "row": 2,
+   "note": "写っている物: 丘から見る青い海とスプリットの街（あやとが撮った動画）",
+   "shows": "丘から見る青い海とスプリットの街（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 570,
+   "out": 624,
+   "row": 2,
+   "note": "写っている物: 丘から見下ろす、赤い屋根がびっしり並ぶ街",
+   "shows": "丘から見下ろす、赤い屋根がびっしり並ぶ街"
+  },
+  {
+   "src": "c01",
+   "in": 213,
+   "out": 269,
+   "row": 3,
+   "note": "写っている物: 丘の手すりの向こうに広がる青い海",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "丘の手すりの向こうに広がる青い海"
+  },
+  {
+   "src": "f_f74dd1aa3c",
+   "in": 9,
+   "out": 55,
+   "row": 4,
+   "note": "写っている物: 丘の道で会った猫（あやとが撮った動画）",
+   "shows": "丘の道で会った猫（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c03",
+   "in": 1470,
+   "out": 1517,
+   "row": 4,
+   "note": "写っている物: 手すりの上の猫に手を伸ばす",
+   "shows": "手すりの上の猫に手を伸ばす"
+  },
+  {
+   "src": "c03",
+   "in": 630,
+   "out": 676,
+   "row": 5,
+   "note": "写っている物: 背中を向けて毛づくろいする猫",
+   "shows": "背中を向けて毛づくろいする猫"
+  },
+  {
+   "src": "c03",
+   "in": 4776,
+   "out": 4822,
+   "row": 5,
+   "note": "写っている物: 手すりの上を勝手に歩いていく猫",
+   "shows": "手すりの上を勝手に歩いていく猫"
+  },
+  {
+   "src": "f_f0ea7824d0",
+   "in": 102,
+   "out": 140,
+   "row": 6,
+   "note": "写っている物: 木に挟まれた山道を登る（あやとが撮った動画）",
+   "shows": "木に挟まれた山道を登る（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f403981d03",
+   "in": 12,
+   "out": 50,
+   "row": 6,
+   "note": "写っている物: 山道の途中から見下ろす街（あやとが撮った動画）",
+   "shows": "山道の途中から見下ろす街（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2fca2e4c7",
+   "in": 0,
+   "out": 52,
+   "row": 7,
+   "note": "写っている物: 丘のてっぺんに立つ大きな十字架（あやとが撮った動画）",
+   "shows": "丘のてっぺんに立つ大きな十字架（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc2373e523",
+   "in": 78,
+   "out": 141,
+   "row": 7,
+   "note": "写っている物: てっぺんから見わたす街と海（あやとが撮った動画）",
+   "shows": "てっぺんから見わたす街と海（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2fca2e4c7",
+   "in": 43,
+   "out": 103,
+   "row": 8,
+   "note": "写っている物: 十字架の横の、まだ高い太陽（あやとが撮った動画）",
+   "shows": "十字架の横の、まだ高い太陽（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 1212,
+   "out": 1273,
+   "row": 8,
+   "note": "写っている物: 雲の向こうのまだ高い太陽と、光る海",
+   "shows": "雲の向こうのまだ高い太陽と、光る海"
+  },
+  {
+   "src": "f_f403981d03",
+   "in": 168,
+   "out": 232,
+   "row": 9,
+   "note": "写っている物: 丘の上から見下ろす街と海（あやとが撮った動画）",
+   "shows": "丘の上から見下ろす街と海（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f19e6e8e6f",
+   "in": 66,
+   "out": 120,
+   "row": 10,
+   "note": "写っている物: 十字架の横で赤くなる空と太陽（あやとが撮った動画）",
+   "shows": "十字架の横で赤くなる空と太陽（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f792c7a8e6",
+   "in": 27,
+   "out": 80,
+   "row": 10,
+   "note": "写っている物: 空と雲がどんどん赤く染まる（あやとが撮った動画）",
+   "shows": "空と雲がどんどん赤く染まる（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f438d6ba39",
+   "in": 66,
+   "out": 141,
+   "row": 11,
+   "note": "写っている物: 水平線に触れる真っ赤な太陽（あやとが撮った動画）",
+   "shows": "水平線に触れる真っ赤な太陽（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c09",
+   "in": 1407,
+   "out": 1466,
+   "row": 12,
+   "note": "写っている物: 太陽の最後の光が水平線に消えていく所。本人の声「もうやばい、行っちゃう」",
+   "event": "本人の声の行。言った瞬間の画と声（F-051・F-087）",
+   "shows": "太陽の最後の光が水平線に消えていく所。本人の声「もうやばい、行っちゃう」"
+  },
+  {
+   "src": "f_fa77d2a781",
+   "in": 9,
+   "out": 65,
+   "row": 13,
+   "note": "写っている物: 日が沈んだあとの橙の空と十字架（あやとが撮った動画）",
+   "shows": "日が沈んだあとの橙の空と十字架（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f792c7a8e6",
+   "in": 40,
+   "out": 95,
+   "row": 13,
+   "note": "写っている物: 桃色の雲と丘の上の旗（あやとが撮った動画）",
+   "shows": "桃色の雲と丘の上の旗（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f19e6e8e6f",
+   "in": 6,
+   "out": 57,
+   "row": 14,
+   "note": "写っている物: 十字架の横で水平線へ沈む金色の太陽（あやとが撮った動画）",
+   "shows": "十字架の横で水平線へ沈む金色の太陽（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f438d6ba39",
+   "in": 42,
+   "out": 105,
+   "row": 14,
+   "note": "写っている物: 水平線に沈む真っ赤な夕日と十字架（あやとが撮った動画）",
+   "shows": "水平線に沈む真っ赤な夕日と十字架（あやとが撮った動画）",
+   "kind": "footage"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷丘の上で夕日を1時間待ったら、\n空が燃えた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが丘の上で夕日を1時間待ったら、空が燃えた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが丘の上で夕日をいちじかん待ったら、空が燃えた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "クロアチアのスプリットで、街を見下ろせる丘に登る！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/02.wav",
+    "tts_text": "[happy]クロアチアのスプリットで、街を見下ろせる丘に登る！",
+    "at": 151
+   },
+   {
+    "text": "登り始めてすぐ、海と赤い屋根の街がドーン！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/03.wav",
+    "tts_text": "[excited]登り始めてすぐ、海と赤い屋根の街がドーン！",
+    "at": 252
+   },
+   {
+    "text": "「くっそ綺麗やんか！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/z7W0-qxdShQ/orig_p1_03.wav",
+    "at": 360
+   },
+   {
+    "text": "途中で会った猫と、海をバックに写真を撮りたい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/05.wav",
+    "tts_text": "[happy]途中で会った猫と、海をバックに写真を撮りたい！",
+    "at": 416
+   },
+   {
+    "text": "でも、全然思い通りに動いてくれへん…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/06.wav",
+    "tts_text": "[disappointed]でも、全然思い通りに動いてくれへん…",
+    "at": 509
+   },
+   {
+    "text": "あきらめて、山道をさらに20分。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/08.wav",
+    "tts_text": "[determined]あきらめて、山道をさらににじゅっぷん。",
+    "at": 601
+   },
+   {
+    "text": "十字架の立つてっぺんに着いたら、360度ぜんぶ見える！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/09.wav",
+    "tts_text": "[excited]十字架の立つてっぺんに着いたら、さんびゃくろくじゅう度ぜんぶ見える！",
+    "at": 677
+   },
+   {
+    "text": "ここで夕日も見たい！でも、日が沈むまで、あと1時間ぐらい。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/10.wav",
+    "tts_text": "[hopeful]ここで夕日も見たい！でも、日が沈むまで、あといちじかんぐらい。",
+    "at": 792
+   },
+   {
+    "text": "食べ物も無いけど、ここで待つ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/11.wav",
+    "tts_text": "[determined]食べ物も無いけど、ここで待つ！",
+    "at": 913
+   },
+   {
+    "text": "待ってたら、十字架の横で、空がどんどん赤くなってきた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/12.wav",
+    "tts_text": "[surprised]待ってたら、十字架の横で、空がどんどん赤くなってきた！",
+    "at": 977
+   },
+   {
+    "text": "太陽が、海に沈んでいく…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/13.wav",
+    "tts_text": "[soft tone]太陽が、海に沈んでいく…",
+    "at": 1084
+   },
+   {
+    "text": "「もうやばい、行っちゃう！」",
+    "orig_voice": true,
+    "file": "/tmp/claude-0/s/692617345551/scratchpad/work/z7W0-qxdShQ/orig_p1_12.wav",
+    "at": 1159
+   },
+   {
+    "text": "海に沈む夕日は、ジョージアで見て以来、1年ぶり！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/15.wav",
+    "tts_text": "[moved]海に沈む夕日は、ジョージアで見て以来、いちねんぶり！",
+    "at": 1218
+   },
+   {
+    "text": "みんなは、綺麗な夕日のために、1時間待てる？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/w52b-yuhi/p1/16.wav",
+    "tts_text": "[curious]みんなは、綺麗な夕日のために、いちじかん待てる？",
+    "at": 1329
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/z7W0-qxdShQ/p1/spec.json",
+  "fps": 30,
+  "frames": 1443,
+  "seconds": 48.1,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 151,
+    "voice_frames": 143,
+    "cuts": [
+     "f438d6ba39 0.20+2.83s",
+     "f792c7a8e6 0.20+2.20s"
+    ],
+    "line": "脱サラ海外旅ライバーが丘の上で夕日を1時間待ったら、空が燃えた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 151,
+    "frames": 101,
+    "voice_frames": 93,
+    "cuts": [
+     "f0ea7824d0 0.20+1.67s",
+     "fe57191b3d 0.20+1.70s"
+    ],
+    "line": "クロアチアのスプリットで、街を見下ろせる丘に登る！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 252,
+    "frames": 108,
+    "voice_frames": 100,
+    "cuts": [
+     "ff8be4dd2e 0.40+1.80s",
+     "z7W0-qxdShQ 0:33:19.0+1.80s"
+    ],
+    "line": "登り始めてすぐ、海と赤い屋根の街がドーン！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 360,
+    "frames": 56,
+    "voice_frames": 48,
+    "cuts": [
+     "z7W0-qxdShQ 0:27:07.1+1.87s"
+    ],
+    "line": "「くっそ綺麗やんか！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 4,
+    "from": 416,
+    "frames": 93,
+    "voice_frames": 85,
+    "cuts": [
+     "f74dd1aa3c 0.30+1.53s",
+     "z7W0-qxdShQ 0:38:19.0+1.57s"
+    ],
+    "line": "途中で会った猫と、海をバックに写真を撮りたい！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 509,
+    "frames": 92,
+    "voice_frames": 84,
+    "cuts": [
+     "z7W0-qxdShQ 0:37:51.0+1.53s",
+     "z7W0-qxdShQ 0:40:09.2+1.53s"
+    ],
+    "line": "でも、全然思い通りに動いてくれへん…",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 601,
+    "frames": 76,
+    "voice_frames": 68,
+    "cuts": [
+     "f0ea7824d0 3.40+1.27s",
+     "f403981d03 0.40+1.27s"
+    ],
+    "line": "あきらめて、山道をさらに20分。",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 677,
+    "frames": 115,
+    "voice_frames": 107,
+    "cuts": [
+     "f2fca2e4c7 0.00+1.73s",
+     "fc2373e523 2.60+2.10s"
+    ],
+    "line": "十字架の立つてっぺんに着いたら、360度ぜんぶ見える！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 792,
+    "frames": 121,
+    "voice_frames": 113,
+    "cuts": [
+     "f2fca2e4c7 1.43+2.00s",
+     "z7W0-qxdShQ 1:09:10.4+2.03s"
+    ],
+    "line": "ここで夕日も見たい！でも、日が沈むまで、あと1時間ぐらい。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 913,
+    "frames": 64,
+    "voice_frames": 56,
+    "cuts": [
+     "f403981d03 5.60+2.13s"
+    ],
+    "line": "食べ物も無いけど、ここで待つ！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 977,
+    "frames": 107,
+    "voice_frames": 99,
+    "cuts": [
+     "f19e6e8e6f 2.20+1.80s",
+     "f792c7a8e6 0.90+1.77s"
+    ],
+    "line": "待ってたら、十字架の横で、空がどんどん赤くなってきた！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 1084,
+    "frames": 75,
+    "voice_frames": 67,
+    "cuts": [
+     "f438d6ba39 2.20+2.50s"
+    ],
+    "line": "太陽が、海に沈んでいく…",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1159,
+    "frames": 59,
+    "voice_frames": 51,
+    "cuts": [
+     "z7W0-qxdShQ 2:17:06.9+1.97s"
+    ],
+    "line": "「もうやばい、行っちゃう！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 13,
+    "from": 1218,
+    "frames": 111,
+    "voice_frames": 103,
+    "cuts": [
+     "fa77d2a781 0.30+1.87s",
+     "f792c7a8e6 1.33+1.83s"
+    ],
+    "line": "海に沈む夕日は、ジョージアで見て以来、1年ぶり！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1329,
+    "frames": 114,
+    "voice_frames": 91,
+    "cuts": [
+     "f19e6e8e6f 0.20+1.70s",
+     "f438d6ba39 1.40+2.10s"
+    ],
+    "line": "みんなは、綺麗な夕日のために、1時間待てる？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 260,
+   "raw_voice_s": 56.27,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 40.3,
+   "cps_voiced": 6.45,
+   "video_s": 48.1,
+   "cps_video": 5.41
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
