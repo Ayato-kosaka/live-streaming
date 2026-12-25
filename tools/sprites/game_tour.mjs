@@ -872,6 +872,8 @@ export const SEL = {
   help: ":is(.u4-panel:not(.m4), .u4-full, .g-sheet) .hp4-q",
   /** 決めるボタン（話す・入る・拾うなど）と「自動で歩く」 */
   act: ".play-act",
+  /** 決めるボタンの中の、使うスタミナの数（`Cost4`）。何をするボタンかを読むときは外す */
+  cost: ".pl4-cost",
   auto: ".play-auto",
   /** 物語の帯（上の1行）と、島の知らせの帯 */
   band: ".st4-band p",
@@ -1753,7 +1755,8 @@ async function look(page) {
           ready: q(S.play)?.dataset.ready === "1",
           band: txt(S.band),
           say: txt(S.say),
-          act: txt(S.act),
+          /* 使うスタミナの数は外して読む（「入る12」では、店の前に着いても入るボタンと分からず、通り過ぎていた） */
+          act: txt(S.act) && [...q(S.act).childNodes].filter((n) => !n.matches?.(S.cost)).map((n) => n.textContent).join("").replace(/\s+/g, " ").trim(),
           actOff: !!q(S.act)?.disabled,
           auto: vis(q(S.auto)),
           story: story
@@ -4967,7 +4970,7 @@ async function textLook(page) {
       return {
         band,
         say: vis(q(".play-band.is-say p")) ? tx(q(".play-band.is-say p")) : null,
-        act: vis(actEl) ? tx(actEl) : null,
+        act: vis(actEl) ? [...actEl.childNodes].filter((n) => !n.matches?.(S.cost)).map((n) => tx(n)).join("") : null,
         actOff: !!actEl?.disabled,
         auto: vis(q(S.auto)),
         gain: !!q(".u4-gain button.u4-btn"),

@@ -305,7 +305,15 @@ async function go(P, s) {
     else if (what === "menu") await page.click(SEL.menuButton);
     else if (what === "band") await page.click(".st4-band", { timeout: 12_000 });
     else if (what === "far") await page.click(SEL.far);
-    else if (what === "near") await page.evaluate(([H, id]) => window[H].near(id), [HOOK, a]);
+    else if (what === "near") {
+      /* はじめての人の会話が、降ろすのと同時に始まることがある。閉じてから、もう一度降ろす */
+      for (let k = 0; k < 4; k++) {
+        await page.evaluate(([H, id]) => window[H].near(id), [HOOK, a]);
+        await sleep(900);
+        if (!(await page.evaluate(() => !!document.querySelector(".st4-isle button,.gt,.st4-mo")))) break;
+        await calm(P);
+      }
+    }
     else if (what === "peek") {
       const p = G.aim.standOf(a.split(":")[1]);
       await page.evaluate(([H, x, y]) => window[H].peek(x, y), [HOOK, p[0] - 44, p[1] + 2]);
