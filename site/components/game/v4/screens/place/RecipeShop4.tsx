@@ -32,7 +32,7 @@ import type { HobbyRow4 } from "../hobby/hobby4";
 import { CellName4, Phrases4, PickBar4, PlaceScreen4, Price4, useAct4, type PlaceNow4 } from "./facility4";
 import { BoughtList4, boughtRows4, type BoughtRow4 } from "./bought4";
 import { cityArt4, foodName4, dishName4 } from "./look4";
-import { cookOf4 } from "./useStoves4";
+import { cookOf4 } from "../../world/cook/useStoves4";
 import { TERMS4 } from "../../terms4";
 import { GuideTo4 } from "../../ui/guide4";
 import { openOf4 } from "../../places4";

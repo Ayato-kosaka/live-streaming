@@ -13,7 +13,6 @@ import { appBySlug } from "@/content/apps";
 import type { Got4 } from "../../../../../functions/src/game/v4/got4";
 import { UI_ART } from "../../art";
 import type { Hobby4, Progress4, Quest4, View4, Why4 } from "../api4";
-import { why4 as sayWhy4, type Op4 } from "../why4";
 import type { Gain4, Notice4 } from "../ui/notice";
 import { questLine4 } from "../quest4";
 import { CHAPTERS } from "../story/script";
@@ -24,18 +23,6 @@ import { dailyLook4, HOBBY_LINE4, HOBBY_NAME4, iconSrc4, itemLook4 } from "./tab
 
 /** スタミナの印（左上のスタミナの帯 `Hud4.tsx` と同じ稲妻）。前は島民レベルのメダルを借りていて、何が増えたか絵で分からなかった */
 const STAMINA_ART4 = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff3c4"/><path d="M27 7 12 27.5h10L20 41l17-22H27z" fill="#f59a1b"/></svg>')}`;
-
-/** 操作の名前を渡さない前の呼び方で、操作ごとに意味の変わる理由をどの操作の字で言うか（前の画面と同じ字） */
-const LOOSE4: Record<string, Op4> = { "not-now": "gather", full: "trip.go", "not-yet": "trip.take", "no-item": "market.list", owned: "recipe.buy", "not-done": "cook.end" };
-
-/**
- * 断りの1行（**前の呼び方。** 字は `../why4.ts` の1枚。新しく書く所は `why4(操作, 理由)` を使う。
- * 残りの数は `gamev4_why_selftest.mjs` の足 callers が数える）。
- * @param why 口の断りの理由
- * @param type 送った操作
- * @return 遊ぶ人に出す1行
- */
-export const why4 = (why: string, type?: string): string => sayWhy4((type ?? LOOSE4[why] ?? "region.go") as Op4, why as Why4);
 
 /** 品の知らせは、1回の操作で3つまで（残りは「ほか n 種類」） */
 const ITEM_MAX = 3;

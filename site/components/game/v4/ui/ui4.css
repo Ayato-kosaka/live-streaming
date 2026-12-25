@@ -437,8 +437,15 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-sum > span:first-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .u4-sum > span:last-child { flex: none; white-space: nowrap; }
 .u4-notices > .u4-notice { min-width: 0; min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }
+/* 趣味の経験値の札は縮めない（料理の名前と並ぶと「美… +31」になり、何が増えたのか読めなかった）。縮むのは長い名前の側 */
+.u4-notices:not(.is-head) > .u4-notice.u4-notice.is-gain { flex: none; }
 .u4-notices > .u4-notice > img { width: 34px; height: 34px; }
 .u4-notices:has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-right: 12px; gap: 6px; }
+/* 縦に持ったスマホで2つ並ぶときは、長い料理の名前でも画面のふちに届かない大きさにする */
+@media (max-width: 460px) {
+  .u4-notices:not(.is-head):has(> .u4-notice ~ .u4-notice) > .u4-notice { padding-left: 6px; font-size: 14px; }
+  .u4-notices:not(.is-head):has(> .u4-notice ~ .u4-notice) > .u4-notice > img { width: 28px; height: 28px; }
+}
 .u4-notice {
   position: relative;
   display: flex;
@@ -466,13 +473,16 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-notice .u4-stars { display: inline-flex; margin-right: 6px; vertical-align: -2px; }
 .u4-notice.is-done { background: var(--u4-done); color: var(--u4-done-ink); }
 .u4-notice.is-done b { color: var(--u4-done-ink); }
+/* 島の上の「達成」は、ほかの知らせと同じ紙の色に、金のふち（黄緑の札は、端末の通知のように見えた） */
+.u4-notices:not(.is-head) > .u4-notice.is-done { background: var(--u4-ground); color: var(--u4-ink); box-shadow: inset 0 0 0 3px #e0a437, var(--u4-thick), 0 6px 16px rgba(12, 40, 52, 0.22); }
+.u4-notices:not(.is-head) > .u4-notice.is-done b { color: var(--u4-main); }
 @keyframes u4-pop {
   from { transform: translateY(10px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 /* 名所の進み（絵と数を軒の数だけ1段に。効いた名所を先に大きく） */
 .u4-notice.is-quest { flex: none; padding: 4px 14px 4px 8px; }
-.u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) > .u4-notice.is-quest { padding-right: 10px; }
+.u4-notices:not(.is-head):has(> .u4-notice ~ .u4-notice) > .u4-notice.is-quest { padding-right: 10px; }
 /* 押せるのは、この1枚だけ（ほかの知らせは下の島と板を押せるように、指を通す）。押せる背は 44px */
 .u4-quest-go { display: flex; align-items: center; min-height: 44px; margin: -4px -14px -4px -8px; padding: 4px 14px 4px 8px; border: 0; border-radius: 26px; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
 .u4-quest { display: flex; align-items: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
@@ -483,7 +493,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-notice .u4-quest .is-hot b { color: var(--u4-main); }
 /* 幅の狭いスマホで品の札と横に並ぶとき、効いた名所のほかは絵だけにする（数まで出すと「+」と数が2行に割れた） */
 @media (max-width: 385px) {
-  .u4-notices[data-at="isle"]:has(> .u4-notice ~ .u4-notice) .u4-quest > li:not(.is-hot) b { display: none; }
+  .u4-notices:not(.is-head):has(> .u4-notice ~ .u4-notice) .u4-quest > li:not(.is-hot) b { display: none; }
 }
 /* 同じ種類がまとまって数が増えた（コイン +4 → +8）: 字だけが弾む */
 .u4-notice .is-bump { display: inline-block; animation: u4-bump 0.22s ease-out; }
@@ -492,12 +502,12 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   40% { transform: scale(1.12); }
   100% { transform: scale(1); }
 }
-/* 品のイラストが持ち物のボタンへ飛ぶ */
+/* 品のイラストが持ち物のボタンへ飛ぶ。知らせの札のすぐ上から出る（札の上から出すと、飛び立つまで「スフラキ +1」の字を隠していた） */
 .u4-fly {
   position: fixed;
   z-index: var(--in4-1);
   left: 50%;
-  bottom: calc(var(--h4-notice-bottom, 196px) + 6px);
+  bottom: calc(var(--h4-notice-bottom, 196px) + 52px);
   width: 40px;
   height: 40px;
   object-fit: contain;
@@ -508,7 +518,7 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 @keyframes u4-fly {
   0% { opacity: 1; transform: translate(-90px, 0) scale(1); }
   /* 飛ぶ先は右上のメニューのボタンの丸（持ち物はメニューから開く。#384）。横は右の列のまん中、縦は `--h4-fly-to`（`hud4.ts`） */
-  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, calc(50vw - 64px)), var(--u4-fly-y, calc(var(--h4-fly-to, 36px) + var(--h4-notice-bottom, 196px) + 26px - 100dvh))) scale(0.6); }
+  100% { opacity: 0.2; transform: translate(var(--u4-fly-x, calc(50vw - 64px)), var(--u4-fly-y, calc(var(--h4-fly-to, 36px) + var(--h4-notice-bottom, 196px) + 72px - 100dvh))) scale(0.6); }
 }
 
 .u4-cele {
@@ -615,6 +625,9 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
   .u4-gain-lines > li { gap: 8px; padding: 4px 10px; }
   .u4-gain-lines img { width: 34px; height: 34px; }
   .u4-gain > .u4-btn { margin-top: 10px; }
+  /* 島の上の札は、歩く丸と決めるボタンのあいだの下のふち（196 の高さは、横に持つと主人公の顔に掛かった）。品の絵もその上から飛ぶ */
+  .u4-fly { --h4-notice-bottom: 18px; }
+  .u4-notices:not(.is-head) { left: 156px; right: 268px; flex-wrap: wrap-reverse; }
 }
 
 @media (prefers-reduced-motion: reduce) {

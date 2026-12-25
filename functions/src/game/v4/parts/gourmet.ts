@@ -3,7 +3,7 @@
  *
  * 操作は3つ（V-X08-2: 始める・段ごとに送る・終える。どれも1操作1取引で、同じ番号の2度目は受け口が前の結果を返す）。
  *
- * - `gourmet.enter`（`{street, seat, dish?}`）: 空きのある店に入る。スタミナ K-12 `dine` を
+ * - `gourmet.enter`（`{street, seat, dish?, at?}`）: 空きのある店に入る。スタミナ K-12 `dine` を
  *   1度だけ払い、席を使う。終えていない1回があれば、その続き
  * - `gourmet.answer`（`{i, picked}`）: 1問に、選んだ項目の番号だけを送る。判定はサーバー（V-C05-11）
  * - `gourmet.finish`（`{}`）: 星を決めて、動画素材・図鑑・経験値を付ける。行動 `dine` を出す
@@ -55,8 +55,13 @@ const enterOp = defineOp<EnterReq>({
       (typeof b.dish !== "string" || b.dish.length > 40)) {
       return null;
     }
+    if (b.at !== undefined &&
+      (typeof b.at !== "string" || b.at.length > 40)) {
+      return null;
+    }
     return {street: b.street, seat,
-      ...(typeof b.dish === "string" ? {dish: b.dish} : {})};
+      ...(typeof b.dish === "string" ? {dish: b.dish} : {}),
+      ...(typeof b.at === "string" ? {at: b.at} : {})};
   },
   run(s, b, c) {
     const r = enterShop(s, b, c.world.island, c.uid, c.now, c.seed, c.op);

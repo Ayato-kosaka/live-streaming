@@ -31,10 +31,8 @@ export const LV_MAX = 10;
  * 正は `tools/game/v4sim/k.mjs`。サーバー（`functions/src/game/v4/cook.ts`）も同じ値を読む
  */
 export type CookK = {
-  /** K-68 1品の長さの土台（秒） */
-  baseSec: number;
-  /** K-68 合図1つあたりに足す長さ（秒） */
-  perSignalSec: number;
+  /** K-68 レシピが開く習熟度（Lv1〜6）ごとの、1品の長さ（秒） */
+  secByLevel: readonly number[];
   /** K-68 レシピが開く習熟度（Lv1〜6）ごとの合図の数 */
   signalsByLevel: readonly number[];
   /** K-69 合図が出ているあいだ（Lv1。秒） */
@@ -52,8 +50,7 @@ export type CookK = {
 };
 
 export const COOK_K: CookK = {
-  baseSec: 50,
-  perSignalSec: 10,
+  secByLevel: [30, 30, 35, 35, 40, 45],
   signalsByLevel: [1, 1, 1, 1, 1, 1],
   graceSec: 3,
   widenLv2: 0.2,
@@ -120,8 +117,6 @@ export type Knob = { key: string; k: string; label: string; min: number; max: nu
 
 /** 仮の範囲（数値の仕様 表2-1 の「仮の範囲」）。範囲の書いていない値は、試作で触れる広さに置いた */
 export const COOK_KNOBS: readonly Knob[] = [
-  { key: "baseSec", k: "K-68", label: "1品の長さの土台", min: 40, max: 120, step: 5, unit: "秒" },
-  { key: "perSignalSec", k: "K-68", label: "合図1つで足す長さ", min: 5, max: 20, step: 1, unit: "秒" },
   { key: "graceSec", k: "K-69", label: "合図が出ているあいだ（Lv1）", min: 2.5, max: 4, step: 0.1, unit: "秒" },
   { key: "stoves", k: "K-70", label: "並べるコンロ", min: 1, max: 6, step: 1, unit: "台" },
 ];

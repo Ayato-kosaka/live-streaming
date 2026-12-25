@@ -38,6 +38,9 @@ const LAYERS = {
   "components/game/Talk.tsx": ["components/game/v4/Isle4.tsx", 'useLayer4(talk ? "chat" : null)'],
   "components/game/v4/story/Layer4.tsx": ["components/game/v4/story/Layer4.tsx", "useLayer4(shown ? LAYER_OF[shown.kind] : null)"],
   "components/game/v4/arrive/Arrive.tsx": ["components/game/v4/arrive/Arrive.tsx", 'useLayer4(out ? null : "arrive")'],
+  /* 遊びの選び口と、スタミナが足りないときの道（`world/tier4.ts` の `holdPick4` が数え、島の画面が列に載せる） */
+  "components/game/v4/world/Pick4.tsx": ["components/game/v4/Isle4.tsx", 'useLayer4(world.pick ? "pick" : null)', "holdPick4()"],
+  "components/game/v4/world/Weary4.tsx": ["components/game/v4/Isle4.tsx", 'useLayer4(world.pick ? "pick" : null)', "holdPick4()"],
 };
 /** 確かめ台（`/play/bench`）の中だけの部品 */
 const BENCH = new Set(["components/game/v4/PetBench.tsx", "components/game/v4/story/Talk.tsx"]);
@@ -51,6 +54,7 @@ const CONTROLS = [
   ["forget", "all", "components/game/v4/Menu4.tsx", '        <Modal4 kind="menu" />\n', ""],
   ["byhand", "hand", "components/game/v4/screens/place/EditRoom4.tsx", '        <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>\n', '        <GotCard4 label="ショートが仕上がった" got="edit" onClose={() => setGot(null)}>\n<div aria-modal="true"><Modal4 kind="got" /></div>\n'],
   ["loose", "who", "components/game/v4/story/Layer4.tsx", "  useLayer4(shown ? LAYER_OF[shown.kind] : null);\n", ""],
+  ["unheld", "who", "components/game/v4/world/Weary4.tsx", "  useEffect(() => holdPick4(), []);\n", ""],
 ];
 
 /** 箱だけの偽の DOM。見分けは class の字だけ */
@@ -120,9 +124,9 @@ function run(src) {
       if (ts.isJsxElement(node) && !BENCH.has(path)) {
         const at = Object.fromEntries(node.openingElement.attributes.properties.filter((a) => ts.isJsxAttribute(a)).map((a) => [a.name.getText(), a.initializer?.text]));
         if (/^(alert)?dialog$/.test(at.role ?? "") && at["aria-modal"] !== "true") {
-          const [f, call] = LAYERS[path] ?? [];
+          const [f, call, hold = ""] = LAYERS[path] ?? [];
           who++;
-          ok("who", f && src.files[f].includes(call), `${path}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1} の板が、前に出ている層の列に載らない`);
+          ok("who", f && src.files[f].includes(call) && text.includes(hold), `${path}:${sf.getLineAndCharacterOfPosition(node.getStart()).line + 1} の板が、前に出ている層の列に載らない`);
         }
       }
       ts.forEachChild(node, visit);

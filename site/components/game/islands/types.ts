@@ -234,8 +234,8 @@ export type TownRule = {
   gap: { min: number; max: number; spread: number | null };
   align: number | null;
 };
-/** 建物の高さの帯の名前（VU-52）。old = 旧市街の家・new = 新市街の街区・tower = 塔・pavilion = あずまや・facility = 施設（G-130 の家と施設） */
-export type HeightBand = "old" | "new" | "tower" | "pavilion" | "facility";
+/** 建物の高さの帯の名前（VU-52）。old = 旧市街の家・new = 新市街の街区・tower = 塔・pavilion = あずまや・stand = 通りの小さな飲食店（1階だけ。主人公の1.5〜1.8倍）・facility = 施設（G-130 の家と施設） */
+export type HeightBand = "old" | "new" | "tower" | "pavilion" | "stand" | "facility";
 /**
  * 型で描く建物1軒（VU-55〜VU-57）。一般住宅（`role: "home"`）と、新しく描く施設の建物（`role: "facility"`。
  * バスターミナル・隊商宿・浴場・塔・あずまや・城壁の門・1階の店構えの建物・事務所）。

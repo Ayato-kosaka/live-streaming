@@ -14,7 +14,7 @@ import { askText4 } from "../name4";
 import { BARE4, type Do4 } from "../say4";
 import { pointFor, type StepNow, type StoryNow } from "./aim";
 import { stepOf } from "./items";
-import { cookOf4 } from "../screens/place/useStoves4";
+import { cookOf4 } from "../world/cook/useStoves4";
 import { needFoods, shoots, shortNow } from "./now";
 
 /** 手順の行動 → 口の名指しの鍵（同じ名前でないものだけ） */

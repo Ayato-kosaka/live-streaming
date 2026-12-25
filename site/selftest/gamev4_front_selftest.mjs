@@ -13,7 +13,8 @@
  *             2つが互いに消し合って点いたり消えたりせず、重なってはいけない2つが並んで出ない
  *  4. later   待たせたものは、上の層を全部閉じて、出たものを1つずつ片づければ、どれも出る（消えない）
  *  5. shop    売店・レシピ屋（思い出を重ねてよいと名乗る板）では思い出が出て、その上に受け取りの札が開いているあいだは待つ
- *  6. line    電波・案内鳥の1行の置き場が、全景・近景 × 板のあるなしの4通りで決まる（全景の板の上でも電波が切れたことが分かる）
+ *  6. over    島の中の遊び（場面・選び口・見せ場）は、自分の島の動きを止めない。その上に板・会話が重なったときだけ止まる
+ *  7. line    電波・案内鳥の1行の置き場が、全景・近景 × 板のあるなしの4通りで決まる（全景の板の上でも電波が切れたことが分かる）
  *
  * 0=通った / 1=落ちた / 2=見張れない
  */
@@ -22,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(SITE, "package.json"));
@@ -47,6 +49,9 @@ const WANT = {
   depart: "",
   flying: "walk story purse hud",
   unveil: "walk band hud",
+  play: "",
+  pick: "notice hud band",
+  show: "walk band hud",
   far: "walk notice gain hud band",
 };
 /** 自動で出るもの → それを出してよいと言う欄 */
@@ -54,7 +59,7 @@ const AUTO = { step: "story", talk: "story", moment: "moment", gain: "gain" };
 /** 人が押して開く・場面として始まるもの */
 const HAND = Object.keys(WANT).filter((k) => !(k in AUTO) && k !== "memory" && k !== "flying");
 
-const LEGS = ["want", "and", "settle", "later", "shop", "line"];
+const LEGS = ["want", "and", "settle", "later", "shop", "over", "line"];
 /** [名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
   ["got", "want", "layer4.ts", "  got: NONE,", "  got: { ...NONE, notice: true },"],
@@ -62,12 +67,13 @@ const CONTROLS = [
   ["duel", "settle", "layer4.ts", "if (own && rules.some((r) => !r[own])) continue;", ""],
   ["lost", "later", "layer4.ts", "    stack.splice(i, 1);\n", ""],
   ["but", "shop", "layer4.ts", "l.but ? { ...RULE4[l.kind], ...l.but } : RULE4[l.kind]", "RULE4[l.kind]"],
+  ["still", "over", "layer4.ts", "!INNER.has(l.kind) && ", ""],
   ["farnet", "line", "line4.tsx", '  if (s.board || s.card) return "board";\n  if (s.far) return null;', '  if (s.far) return null;\n  if (s.board || s.card) return "board";'],
 ];
 
 const built = new Map();
 const js4 = (f, text) => {
-  if (!built.has(text)) built.set(text, ts.transpileModule(text, { fileName: f, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText);
+  if (!built.has(text)) built.set(text, transpile(ts, text, { fileName: f, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }));
   return built.get(text);
 };
 function load(src) {
@@ -155,6 +161,11 @@ function run(src) {
   ok("shop", of([{ kind: "world", but: { tip: true } }]).may.tip && !of(["world"]).may.tip, "案内鳥の1行を重ねてよい板の見分けが無い");
   ok("shop", of(["full", "got"]).board?.kind === "full", "札が重なると、下の板を見失う");
 
+  for (const k of ["play", "pick", "show"]) {
+    ok("over", !of([k]).over, `${k} が、遊びの動かしている島を止める`);
+    for (const b of HAND) ok("over", of([k, b]).over === (!["play", "pick", "show"].includes(b) && !m.RULE4[b].walk), `${k} の上の ${b}`);
+  }
+  ok("over", of(["play", "talk"]).over && !of(["play", "far"]).over, "場面の上の会話で島が止まらない");
   const at = (...k) => m.linesAt4(of(k));
   ok("line", at() === "isle" && at("full") === "board" && at("menu") === "board", `近景: 島の上 ${at()}・板 ${at("full")}`);
   ok("line", at("far") === null && at("far", "sheet") === "board" && at("far", "full") === "board", `全景: 島の上 ${at("far")}・板 ${at("far", "sheet")}`);

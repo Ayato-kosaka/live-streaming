@@ -1,0 +1,258 @@
+/*
+ * **島の中の遊びの、上に重ねる部品。**（VU-102 の表13-1 に在る形だけ。白い板・全画面・暗幕を置かない）
+ * 泡 `Bubble4`・選び口 `Pick4`・1行 `Tell4`・名前と星 `Name4`・飛ぶ1枚 `Fly4`
+ */
+
+.gi-play > .wd4 { position: absolute; inset: 0; pointer-events: none; }
+/*
+ * 島の絵そのものを押せる広さ（`World4.tsx` の `Floor4`）。枠の直下、島の面（`.gi-surface` の 1）の上・入口と丸いボタン（2〜4）と
+ * 道具の層（7）の下。ここに置くものは見えないので、見えているボタンの前に出してはいけない
+ */
+.w4-floor { position: absolute; inset: 0; z-index: var(--z4i-surface); overflow: hidden; pointer-events: none; }
+.w4-floor > button { cursor: pointer; }
+:is(.wd4, .w4-floor) button { -webkit-tap-highlight-color: transparent; touch-action: none; }
+
+/* ---------------------------------------------------------------- 泡 */
+
+.w4-bubble { position: absolute; z-index: var(--z4p-world); left: 0; top: 0; width: 0; height: 0; will-change: transform; --w4-b: 36px; }
+.w4-bubble[data-size="near"] { --w4-b: 64px; }
+.w4-bubble[data-size="edge"] { --w4-b: 48px; }
+/* 一番に押してほしい1つ。ふちに寄っても小さくしない */
+.w4-bubble[data-front] { z-index: var(--z4p-act); }
+.w4-bubble[data-top] { z-index: var(--z4p-top); --w4-b: 68px; }
+.w4-bubble[data-top] .w4-ico { animation: w4-beat 0.62s ease-in-out infinite; }
+@keyframes w4-beat { 40% { transform: scale(1.18) rotate(-7deg); } 70% { transform: scale(0.96) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .w4-bubble[data-top] .w4-ico { animation: none; } }
+/* 押せる広さはいつも 48px 以上（見える丸が小さくても、箱は広い） */
+.w4-bub {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: max(52px, calc(var(--w4-b) + 8px));
+  height: max(52px, calc(var(--w4-b) + 8px));
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+}
+button.w4-bub { pointer-events: auto; cursor: pointer; }
+.w4-bub > * { grid-area: 1 / 1; }
+.w4-dial {
+  width: var(--w4-b);
+  height: var(--w4-b);
+  overflow: visible;
+  filter: drop-shadow(0 2px 1.5px rgba(57, 66, 95, 0.4));
+  transition: width 0.18s cubic-bezier(0.3, 1.5, 0.5, 1), height 0.18s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.w4-paper { fill: #fffdf6; stroke: #fffdf6; stroke-width: 3; }
+.w4-groove { fill: none; stroke: #ead9b8; stroke-width: 6; }
+.w4-ring { fill: none; stroke: #35a853; stroke-width: 6.4; stroke-linecap: butt; stroke-dasharray: 0 1.01; transform: rotate(-90deg); transform-origin: 32px 32px; transition: stroke 0.15s linear; }
+.w4-pie { fill: none; stroke: #ffc94a; stroke-width: 29; stroke-dasharray: 0 1.01; transform: rotate(-90deg); transform-origin: 32px 32px; }
+.w4-bubble:not([data-dial*="r"]) :is(.w4-ring, .w4-groove) { visibility: hidden; }
+.w4-bubble:not([data-dial*="p"]) .w4-pie { visibility: hidden; }
+.w4-ico { position: relative; display: grid; place-items: center; width: calc(var(--w4-b) * 0.6); height: calc(var(--w4-b) * 0.6); }
+.w4-ico > :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 泡の足（物を指す）。画面の外なら、行き先の向きへ回る */
+.w4-tail { width: 0; height: 0; }
+.w4-tail::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--w4-b) * 0.39);
+  top: calc(var(--w4-b) * -0.14);
+  width: calc(var(--w4-b) * 0.28);
+  height: calc(var(--w4-b) * 0.28);
+  border-radius: 2px 4px 2px 2px;
+  background: #fffdf6;
+  transform: rotate(45deg);
+  box-shadow: 1px -1px 2px rgba(57, 66, 95, 0.18);
+}
+.w4-bubble[data-size="edge"] .w4-tail::before {
+  left: calc(var(--w4-b) * 0.44);
+  top: calc(var(--w4-b) * -0.27);
+  width: calc(var(--w4-b) * 0.36);
+  height: calc(var(--w4-b) * 0.54);
+  border-radius: 0;
+  background: #ff8a3d;
+  transform: none;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+button.w4-bub:is(:active, [data-down]) .w4-dial { transform: scale(0.92); }
+button.w4-bub:focus-visible { outline: 3px solid #ff8a3d; border-radius: 50%; }
+
+/* ---------------------------------------------------------------- 選び口（画面の下から3分の1まで。島は暗くしない） */
+
+.w4-pick { position: absolute; inset: 0; z-index: var(--z4p-play); }
+.w4-pick-out { position: absolute; inset: 0; border: 0; background: none; pointer-events: auto; }
+.w4-pick-box {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 6px;
+  max-width: 460px;
+  max-height: calc(33.3% - 12px);
+  margin: 0 auto;
+  padding: 10px 12px 12px;
+  color: #fffaf0;
+  pointer-events: none;
+  animation: w4-up 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.w4-pick[data-out] .w4-pick-box { animation: w4-down 0.2s ease-in both; }
+.w4-pick-row { display: flex; gap: 10px; margin: -4px -6px 0; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; scroll-snap-type: x proximity; }
+.w4-pick-row::-webkit-scrollbar { display: none; }
+/* 少ないときはまん中に、多いときは端から送れる */
+.w4-pick-it:first-child { margin-left: auto; }
+.w4-pick-it:last-child { margin-right: auto; }
+.wd4 .w4-pick-it {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fffdf6;
+  color: #5b3a15;
+  box-shadow: 0 3px 5px rgba(57, 66, 95, 0.4);
+  touch-action: pan-x;
+  scroll-snap-align: center;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+.w4-pick-it > :is(img, svg) { width: 44px; height: 44px; object-fit: contain; }
+.w4-pick-it[data-on] { transform: scale(1.08); box-shadow: 0 0 0 4px #ffc94a; }
+.w4-pick-it[data-dim] > :is(img, svg) { opacity: 0.42; }
+.w4-pick-it > b { position: absolute; right: -2px; bottom: -2px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: #5b3a15; color: #fff; font-size: 13px; line-height: 22px; text-align: center; }
+/* 板は敷かない（島と主人公の上に、皿と名前とボタンだけを浮かべる）。名前は縁取りで読ませる */
+.w4-pick-line { margin: 0; min-height: 26px; font-size: 18px; font-weight: 900; line-height: 1.45; text-align: center; paint-order: stroke; -webkit-text-stroke: 5px #4a2f1b; }
+/* 閉じる札（並びの左の上に小さく。島と主人公を隠さない） */
+.wd4 .w4-pick-x {
+  position: absolute;
+  left: 4px;
+  bottom: 12px;
+  min-width: 64px;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(50, 33, 16, 0.72);
+  color: #fffaf0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.w4-pick-x:is(:active, [data-down]) { background: rgba(50, 33, 16, 0.92); }
+.w4-pick-box > * { pointer-events: auto; }
+.w4-pick-box > .w4-pick-line { pointer-events: none; }
+.wd4 .w4-go {
+  justify-self: center;
+  min-width: 172px;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#ffdc7a 0 46%, #ffc42e);
+  color: #4a2f1b;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #b27512;
+}
+.w4-go:is(:active, [data-down]) { transform: translateY(3px); box-shadow: none; }
+.w4-go:disabled { background: #cbbfa9; box-shadow: none; }
+:is(.w4-go, .w4-pick-it, .w4-pick-x):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-height: 600px) {
+  .w4-pick-box { gap: 3px; padding: 6px 12px 8px; }
+  .wd4 .w4-pick-it { width: 50px; height: 50px; }
+  .w4-pick-it > :is(img, svg) { width: 38px; height: 38px; }
+  .wd4 .w4-go { min-height: 48px; }
+}
+/* 横にしたスマホは、並びの右に決めるボタン */
+@media (max-height: 460px) {
+  .w4-pick-box { grid-template-columns: minmax(0, 1fr) auto; max-width: 620px; max-height: 44%; align-items: center; }
+  .w4-pick-line { grid-row: 2; }
+  .wd4 .w4-go { grid-row: 1 / 3; grid-column: 2; min-width: 132px; }
+}
+@keyframes w4-up { from { opacity: 0; transform: translateY(48px); } }
+@keyframes w4-down { to { opacity: 0; transform: translateY(48px); } }
+.gi-frame:has(.w4-pick) :is(.gi-stick, .gi-zoom, .gi-look, .play-act, .play-side, .play-auto) { opacity: 0; visibility: hidden; transition: none; }
+
+/* スタミナが足りないとき（`Weary4.tsx`）。数と2つの道だけを、下に浮かべる */
+.w4-weary .w4-pick-box { max-height: none; gap: 10px; padding-bottom: 18px; }
+.w4-weary .pl4-foot-line { color: #fff; font-size: 19px; font-weight: 900; paint-order: stroke; -webkit-text-stroke: 5px #4a2f1b; }
+/* 使うスタミナの数（決めるボタンの字の右。明るい地の上なので、地を茶に寄せる） */
+:is(.w4-go, .ph4-go, .ge-say, .play-act) .pl4-cost { margin-left: 6px; padding: 1px 8px 1px 5px; background: rgba(74, 47, 27, 0.14); font-size: 15px; font-weight: 900; }
+.ge-say .pl4-cost { margin: 0 0 0 8px; background: rgba(255, 250, 240, 0.2); vertical-align: middle; }
+
+/* 効いているアプリ（店の前のひとことの下・塔の上の1行の下。`Buffs4`） */
+.ge-say > .pl4-buffs { justify-content: center; margin: 3px 0 1px; }
+/* 塔: 上の1行のすぐ下。下は主人公とボタンで埋まっている */
+.ph4-top > .pl4-buffs { position: absolute; left: 0; right: 0; top: calc(var(--h4-band-top, 10px) + 56px + env(safe-area-inset-top)); justify-content: center; margin: 0; pointer-events: none; }
+/* 横にしたスマホは、1行のすぐ下に遠い影が来る。「降りる」の上（手すり）へ */
+@media (max-height: 460px) { .ph4-top > .pl4-buffs { top: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(82px + env(safe-area-inset-bottom)); justify-content: flex-start; } }
+
+/* ---------------------------------------------------------------- 上の1行（いつもの帯と入れ替わり） */
+
+.w4-tell {
+  position: absolute;
+  z-index: var(--z4p-line);
+  top: calc(var(--h4-band-top, 10px) + env(safe-area-inset-top));
+  left: calc(var(--h4-band-left, 10px) + env(safe-area-inset-left));
+  right: calc(var(--h4-band-right, 82px) + env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 420px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(22, 20, 24, 0.74);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  animation: w4-in 0.16s ease-out both;
+}
+button.w4-tell { pointer-events: auto; cursor: pointer; }
+.w4-tell[data-tone="hot"] { background: rgba(122, 24, 14, 0.84); }
+.w4-tell > img { flex: none; object-fit: contain; }
+.gi-frame:has(.w4-tell) .gi-play > .play-band { visibility: hidden; }
+/* 見せ場（帯などを引っ込めた画面）では、右のメニューの列を空けない */
+.gi-frame:has(.gi-world[data-show]) .w4-tell { right: calc(var(--h4-band-left, 10px) + env(safe-area-inset-right)); }
+@keyframes w4-in { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---------------------------------------------------------------- 名前と星 */
+
+.w4-name { position: absolute; z-index: var(--z4p-line); top: 15%; left: 16px; right: 16px; display: grid; justify-items: center; gap: 4px; color: #fff; text-align: center; }
+.w4-name p { margin: 0; }
+/* 帯と元気が出ているときは、その下に（重ねない） */
+.gi-frame:not(:has(.gi-world[data-show])) .w4-name { top: calc(var(--route-safe-top, 160px) + 14px); }
+.w4-name-1, .w4-name-2 { paint-order: stroke; -webkit-text-stroke: 5px #4a2f1b; }
+.w4-name-1 { font-size: 27px; font-weight: 900; line-height: 1.3; animation: w4-pop 0.26s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.w4-name-1 > i { display: block; font-size: 16px; font-style: normal; color: #ffe08a; }
+.w4-stars { display: flex; gap: 3px; }
+.w4-stars > svg { fill: #ffcf4d; stroke: #6b3d0c; stroke-width: 1.8; stroke-linejoin: round; animation: w4-pop 0.24s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+.w4-name-2 { max-width: 330px; font-size: 17px; font-weight: 900; line-height: 1.5; animation: w4-in 0.2s ease-out both; }
+.w4-name-foot { margin-top: 2px; animation: w4-in 0.2s ease-out 0.7s both; }
+@keyframes w4-pop { from { opacity: 0; transform: scale(0.3); } }
+
+/* ---------------------------------------------------------------- 飛ぶ1枚 */
+
+.w4-fly { position: absolute; z-index: var(--z4p-act); left: 0; top: 0; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(57, 66, 95, 0.4)); }
+
+/* ---------------------------------------------------------------- 気配のあいだの「自動で歩く」（足あと・矢印は描き手が薄くする） */
+
+
+@media (prefers-reduced-motion: reduce) {
+  .w4-pick-box, .w4-pick[data-out] .w4-pick-box, .w4-tell, .w4-name-1, .w4-name-2, .w4-stars > svg { animation-name: w4-fade; }
+  .w4-pick[data-out] .w4-pick-box { animation-direction: reverse; }
+  .w4-dial, .w4-pick-it { transition: none; }
+}
+@keyframes w4-fade { from { opacity: 0; } }

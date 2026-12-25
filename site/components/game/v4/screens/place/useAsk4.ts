@@ -3,7 +3,7 @@
 /**
  * **問いを1つずつ答えて進む口。**（V-C05-1・V-C05-11・V-X08-4。美食家のクイズの進め方だけを、画面の見た目から切り離したもの）
  *
- * 画面（`Eatery4.tsx`・確かめ台の `GourmetBench.tsx`）は、返ってきた段（問い・答え合わせ・終わり）と、選んだ項目を描くだけにする。
+ * 画面（`world/gourmet/Meal.tsx`・確かめ台の `GourmetBench.tsx`）は、返ってきた段（問い・答え合わせ・終わり）と、選んだ項目を描くだけにする。
  *
  * ## なぜ切り離したか（2026-12-23）
  *
@@ -30,7 +30,7 @@ import { useGameClock } from "../../ui";
 import { useSteady4 } from "./steady4";
 
 /** 問い1つ（`fields4.ts` の `Ask4` のうち、進め方が読むところだけ） */
-type Q4 = { i: number };
+type Q4 = { i: number; pick?: number };
 /** 口が返す1回のうち、進め方が読むところ */
 export type AskPlay4<Q extends Q4> = { id: string; steps: readonly { i: number }[]; next: Q | null };
 /** 画面に出している問い（どの1回の、どの問いか） */
@@ -62,6 +62,8 @@ export function askPhase4<Q extends Q4>(held: Held4<Q> | null, play: AskPlay4<Q>
 }
 
 const NONE: readonly number[] = [];
+/** 問いごとの、使った時間（席を立って戻っても、満タンには戻さない。ページを開き直すまで） */
+const spent = new Map<string, number>();
 
 /**
  * 問いを1つずつ進める。
@@ -117,8 +119,6 @@ export function useAsk4<Q extends Q4>({
   const sending = useRef(false);
   /** 時間切れで送った問い（1問に1度だけ。届かなかったら、本人が「こたえる」で送り直す） */
   const fired = useRef("");
-  /** 問いごとの、使った時間 */
-  const used = useRef({ key: "", t: 0 });
   const steady = useSteady4(`${phase}:${key}`);
 
   const post = async () => {
@@ -137,9 +137,9 @@ export function useAsk4<Q extends Q4>({
   useGameClock({
     running: phase === "ask" && limit > 0 && !waiting,
     turn: key,
-    base: used.current.key === key ? used.current.t : 0,
+    base: spent.get(key) ?? 0,
     onFrame: (t) => {
-      used.current = { key, t };
+      spent.set(key, t);
       onLeft(Math.max(0, 1 - t / limit));
       if (t < limit || fired.current === key) return;
       fired.current = key;
@@ -159,7 +159,7 @@ export function useAsk4<Q extends Q4>({
     waiting,
     late: !!key && fired.current === key,
     more: !!play?.next,
-    toggle: (i) => write((p) => ({ hint: p.hint, picked: p.picked.includes(i) ? p.picked.filter((x) => x !== i) : [...p.picked, i] })),
+    toggle: (i) => write((p) => ({ hint: p.hint, picked: shown?.q.pick === 1 ? [i] : p.picked.includes(i) ? p.picked.filter((x) => x !== i) : [...p.picked, i] })),
     openHint: () => write((p) => ({ picked: p.picked, hint: true })),
     answer: async () => {
       if (steady()) await post();

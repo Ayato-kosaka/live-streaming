@@ -19,7 +19,8 @@ const name = (id: PlaceId4): string => PLACES4[id].name;
  * 施設の名前を含む。行き方で選んだ名前が、着いた所のボタンに見える）
  */
 export const SPOT_ACT4: Readonly<Record<string, string>> = {
-  kitchen: `${name("kitchen")}で料理する`,
+  /* 台所に画面は無い。中庭の空いたコンロの前で、この字が出る（`world/cook/index.tsx`）。家の中に入るようには言わない */
+  kitchen: `${name("kitchen")}のコンロで料理する`,
   recipe: `${name("recipe")}に入る`,
   store: `${name("store")}に入る`,
   market: `${name("market")}をのぞく`,
@@ -29,19 +30,12 @@ export const SPOT_ACT4: Readonly<Record<string, string>> = {
   seedShed: `${name("edit")}に入る`,
 };
 
-/**
- * 飲食店の前の決めるボタン（通りの街の名前を含む。「ティラナの店に入る」。前は3つの通りとも「店に入る」で、いまどの通りに
- * いるのか分からなかった）。通りの名前のままだと「ソフィアとブカレストの通りの店に入る」が縦持ちの操作台に掛かるので、「の通り」は略す
- * @param street 通りの名前（`EATS4` の `name`）
- * @return 字
- */
-export const eatAct4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
+/** 料理通りの店の前（ログインしていない人。ログインしている人には、遊びが開いている店の名前で言う） */
+export const guestEat4 = (street: string): string => `${street.replace(/の通り$/, "")}の店に入る`;
 
 /** 枠がぜんぶ旅に出ていて、荷物を待つだけのとき（「旅に出る」と言って、入ると出られなかった） */
 export const TRIP_WAIT_ACT4 = `${name("busstop")}で、旅の荷物を見る`;
 
-/** 火にかけたまま台所を出たとき（「料理する」のままだと、待っている料理があると分からず焦がした） */
-export const COOK_ON_ACT4 = "料理の続きをする";
 /** 行き先 → 描き手の遊び場の鍵（施設の前の決めるボタンが出る所。建物の無い行き先は無い） */
 export const PLACE_SPOT4: Readonly<Partial<Record<PlaceId4, string>>> = {
   busstop: "busstop",
@@ -85,20 +79,20 @@ const REST_NAME4: Readonly<Record<string, string>> = { "rest-oldtown": "浴場",
 export const FAR_NAME4: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(PLACE_SPOT4).map(([id, spot]) => [spot, name(id as PlaceId4)])),
   inn: name("hostel"),
-  /* 飲食店の建物は通りの名前（飲食店の画面の見出し・行き方・決めるボタンと同じ字） */
+  /* 飲食店の建物は通りの名前まで（どの店が開いているかは、歩いて見つける。V-C04-11） */
   ...Object.fromEntries(EATS4.flatMap((e) => e.doors.map((d) => [d.id, e.name]))),
   ...REST_NAME4,
 };
 
 /**
- * **全景で押した建物の返事の1行**。休む場所は戸口が無いので、入るではなく休むを言う
+ * **全景で押した建物の返事の1行**。休む場所と宿の台所（中庭のコンロ）は戸口が無いので、入るとは言わない
  * @param spot 描き手の押す先の鍵
  * @return 1行（名前の無い鍵は null）
  */
 export function farLine4(spot: string): string | null {
   const n = Object.hasOwn(FAR_NAME4, spot) ? FAR_NAME4[spot] : null;
   if (!n) return null;
-  return `${n}。島を歩いて、${Object.hasOwn(REST_NAME4, spot) ? "近くのベンチでひと休みしてね" : "戸口から入ってね"}`;
+  return `${n}。島を歩いて、${Object.hasOwn(REST_NAME4, spot) ? "近くのベンチでひと休みしてね" : spot === PLACE_SPOT4.kitchen ? "コンロの前へどうぞ" : "戸口から入ってね"}`;
 }
 
 /**
@@ -161,9 +155,11 @@ export const ROUTE_HIDE4: readonly PlaceId4[] = ["hostel"];
  * 行き方の一覧に出すが、島に名前の札を持たない行き先（建物ではなく、島の実りの絵そのものが目印）。
  * - `gather`（採集の場所）: 押すと、いま採れるポイントのうちいちばん近いものへ引く（`Isle4.tsx` の `goRoute`）。着くと決めるボタンが
  *   「トマトを拾う」になる
+ * - `diner`（料理通り）: 小さな店が並ぶ通りで、「料理通り」という建物は無い（VU-103）。決めるボタンは、開いている店ごとに
+ *   「ブルガリア料理の店に入る」のように店の名前で出る
  * 足すときは、ここに理由を書く（自己テストが、この表のほかに札の無い行き先を許さない）
  */
-export const ROUTE_NOSIGN4: readonly PlaceId4[] = ["gather"];
+export const ROUTE_NOSIGN4: readonly PlaceId4[] = ["gather", "diner"];
 
 /** 行き方の一覧の行き先（並びは行き先の表のまま） */
 export const ROUTE_IDS4: readonly PlaceId4[] = PLACE_IDS4.filter((id) => !ROUTE_HIDE4.includes(id));

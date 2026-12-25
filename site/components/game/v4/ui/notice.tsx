@@ -109,7 +109,7 @@ function NoticeCard({ n, fly, onEnd, onQuest }: { n: Queued4<Notice4>; fly: bool
   }, [n.id, n.bump, ms, onEnd]);
   return (
     <>
-      <div className={["u4-notice", n.tone === "done" ? "is-done" : "", n.quest ? "is-quest" : ""].filter(Boolean).join(" ")} role="status" aria-live="polite">
+      <div className={["u4-notice", n.tone === "done" ? "is-done" : "", n.quest ? "is-quest" : "", sum && !n.item && !n.fly ? "is-gain" : ""].filter(Boolean).join(" ")} role="status" aria-live="polite">
         {n.quest ? <QuestLine q={n.quest} bump={n.bump} onOpen={onQuest && (() => (onEnd(n.id), onQuest()))} /> : null}
         {n.art ? <img src={n.art} alt="" width={40} height={40} /> : null}
         {n.text ? (

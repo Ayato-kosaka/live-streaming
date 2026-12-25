@@ -12,14 +12,15 @@
  */
 
 import type { View4 } from "./api4";
-import { eatOf4, placeOf } from "./district";
+import { CARTS4, eatOf4, placeOf } from "./district";
 import { veiledOf4 } from "./built4";
 import { now4 } from "./clock4";
 import { askGoal4, askWait4, lackLine4, type Goal4 } from "./goal4";
 import { nameOfKey4 } from "./name4";
+import { keptSeat4 } from "./places4";
 import { SAY4, shortName4 } from "./say4";
 import { foodName4 } from "./screens/place/look4";
-import { cookOf4 } from "./screens/place/useStoves4";
+import { cookOf4 } from "./world/cook/useStoves4";
 import { dailyLook4 } from "./screens/table4";
 import { leadBand, leadHint } from "./story/now";
 
@@ -37,7 +38,7 @@ export type ErrandNow4 = {
   goal: Goal4;
   /** 着いても終わらない（数がそろうまで、次の採れる所へ続ける） */
   stay: boolean;
-  /** 始めた途中（火にかけている）。施設の画面を閉じて島に出ても終わらない */
+  /** 始めた途中（火にかけている・食べかけ）。施設の画面を閉じて島に出ても終わらない */
   mid?: boolean;
   /** 帯の題・字・進み・補足 */
   title: string;
@@ -56,7 +57,7 @@ function goText(goal: Goal4): string {
   if (goal.place === "rest") return "ひと休みする";
   if (goal.place === "gather") return "採集の場所へ行く";
   if (goal.place.startsWith("plot:")) return `${shortName4(nameOfKey4(`l:${goal.place.slice(5)}`, "名所"))}の布を外す`;
-  return `${eatOf4(goal.place)?.name ?? placeOf(goal.place)?.name ?? "目的地"}へ行く`;
+  return `${eatOf4(goal.place)?.name ?? (CARTS4.some((c) => c.spot === goal.place) ? placeOf("diner") : placeOf(goal.place))?.name ?? "目的地"}へ行く`;
 }
 
 /** 食材1つを採る字（島に出ているポイントの動き。決めるボタンと同じ言い方） */
@@ -91,7 +92,10 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
     return {
       goal: go.goal,
       stay: go.goal.place === "gather",
-      mid: t.type === "cook" && !!cookOf4(view)?.row.some((x) => x.play && !x.play.done && !x.play.failed && `d:${x.play.recipe}` === t.on),
+      mid:
+        t.type === "cook"
+          ? !!cookOf4(view)?.row.some((x) => x.play && !x.play.done && !x.play.failed && `d:${x.play.recipe}` === t.on)
+          : t.type === "dine" && !!t.on && t.on === `o:${keptSeat4(view)?.dish}`,
       title: "デイリー依頼",
       text: look.what,
       n: t.need > 1 ? `${t.n}/${t.need}` : null,

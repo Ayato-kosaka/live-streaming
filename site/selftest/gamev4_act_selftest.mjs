@@ -25,9 +25,7 @@ const BUS = join(GAME, "v4/act/bus.ts");
 const LATER = {
   fall: "揺すった実が地面に落ちる絵が、まだ無い（実は手元へ飛ぶ。絵ができたら出す）",
   land: "同上",
-  first: "初めて手に入れた品の札が、まだ島の上に無い（はじめての印は、できあがりの板の作り替えで足す）",
   busIn: "バスで着く場面は表紙の側に在り、降りたあとの絵がまだ無い",
-  close: "板を閉じる音は、押した音（`sound/ui.ts`）が鳴らす",
 };
 
 function files(dir, out = []) {

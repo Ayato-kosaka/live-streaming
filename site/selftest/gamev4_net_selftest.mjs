@@ -8,7 +8,7 @@
  *     talk（案内役の3人が話せる）・hud（島の上のボタンは全部、2本目の指で押せる）・notice（読み終わるまで残す知らせ）・
  *     day（日の切れ目で読み直す。0時を越えて前の日の依頼が残らない）・lost（返事が消えた操作の押し直しで、2回買わない。
  *     済んだかを読むときに確かめて、済んでいれば成功の返事を出す）・seek（返事だけが消えた受け取りは、待っているうちに
- *     確かめて、受け取った中身を画面へ返す。届いていなかったときは同じ番号の1回で受け取る）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔は、答えが来るまで止めた枠を残す）
+ *     確かめて、受け取った中身を画面へ返す。届いていなかったときは同じ番号の1回で受け取る）・mem（思い出の板は、通信を待たずに閉じる）・tower（塔の眺めは、答えを待つあいだも影のゆらぎ・霧の渦が動く）
  *
  * 部品は TS をその場で JS に直して動かす（写しを置かない）。`BREAK` なしで回すと、対照が狙った足だけを赤くすることも見る。
  */
@@ -38,7 +38,7 @@ const FILES = {
 /** 近景で歩いているあいだに出るボタンを持つ部品（字のまま読む） */
 const HUD = ["GameLive.tsx", "v4/Isle4.tsx", "v4/screens/Hud4.tsx", "v4/story/Layer4.tsx"];
 const SRC = Object.fromEntries(Object.entries(FILES).map(([k, p]) => [k, readFileSync(join(GAME, p), "utf8")]));
-for (const p of ["Tower4.tsx", "tower4.css"]) SRC[p] = readFileSync(join(GAME, "v4/screens/place", p), "utf8");
+SRC["photo/play.ts"] = readFileSync(join(GAME, "v4/world/photo/play.ts"), "utf8");
 SRC["keepers.ts"] = readFileSync(join(GAME, "keepers.ts"), "utf8");
 for (const p of HUD) SRC[p] = readFileSync(join(GAME, p), "utf8");
 const LEGS = ["order", "rest", "clock", "back", "press", "again", "talk", "hud", "notice", "mem", "tower", "day", "lost", "seek"];
@@ -70,7 +70,7 @@ const CONTROLS = [
   ["newnumber", "seek", "api4.ts", "got: m.landed[op] } : await send();", "got: m.landed[op] } : await withRetry(() => call(\"/act\", { method: \"POST\", body: JSON.stringify({ ...body, op: newOp() }) }, token));"],
   ["allcook", "seek", "lost4.ts", "/^(?:cook\\.(?!end$)|", "/^(?:cook\\.|"],
   ["crossed", "lost", "lost4.ts", "const keyOf = (who: string, body: Sent) => `${who} ", "const keyOf = (_who: string, body: Sent) => `u1 "],
-  ["ghostfade", "tower", "tower4.css", ".tw4-frame.is-ghost.is-held { animation: none; }", ""],
+  ["stillwait", "tower", "photo/play.ts", "k < n || !answer()", "k < n"],
 ];
 
 function compile(src) {
@@ -272,7 +272,8 @@ async function run(src) {
       ok("mem", l.includes('if (shown?.kind === "memory") memRead(shown.st);') && l.includes('kindOf(st.step) === "memory" ? memRead(st)'), "思い出の「とじる」か戻るが、答えが来るまで閉じない");
     }
     {
-      ok("tower", /\.tw4-frame\.is-ghost\.is-held \{ animation: none; \}/.test(src["tower4.css"]) && src["Tower4.tsx"].includes('snap.star === undefined ? "tw4-frame is-ghost is-held"'), "答えを待つあいだに止めた枠が薄れて、枠が1つも無くなる");
+      const p = src["photo/play.ts"];
+      ok("tower", p.includes("for (let k = 0; k < n || !answer(); k++)") && p.includes("deck.swirlOn(s);\n    await run?.chain;"), "塔の眺めで、答えを待つあいだに画が止まる");
     }
     {
       const { nextChange4, waitChange4 } = c.m("next4.js");

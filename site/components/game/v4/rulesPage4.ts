@@ -399,7 +399,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     },
     facts("cook-miss", "合図を逃したとき", [
       ["合図が出ているあいだに押せないと", "失敗して、料理はできない"],
-      ["コンロに入れた材料", "戻らない"],
+      ["コンロに入れた材料", b.calm ? "戻らない" : "戻らない（料理を覚えている途中は、戻る）"],
       ["クッキングの経験値", "付かない"],
     ], { note: "合図を押せる時間は、「趣味のレベルで良くなること」の表に在ります。" }),
     facts("cook-learn", "料理を覚えている途中の決まり", [
@@ -407,6 +407,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
       ...(b.calm ? [["合図は", "押すまで消えない（失敗しない）"] as [string, Cell4]] : []),
       ["次の品からの、1品ができるまで", { sec: teach.againSec }],
       ...(teach.graceTimes === undefined ? [] : [["合図を押せる時間", { n: teach.graceTimes, u: "倍" }] as [string, Cell4]]),
+      ...(b.calm ? [] : [["合図を逃して失敗しても", "コンロに入れた材料は戻る"] as [string, Cell4]]),
       ["拾う食材は", "どの種類も、1か所はいつでも採れる"],
       ["材料をもらえるのは", { n: teach.treatEvery, u: "品ごと" }],
       ["そのときもらえる材料", { n: teach.treatDishes, u: "品ぶん" }],
@@ -440,6 +441,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
         ...lvs.map((x): Cell4 => (b.meet[x - 1][m.id] ? { p: b.meet[x - 1][m.id] } : null))]),
     })),
     facts("seat-rule", "席に出る料理の決まり", [
+      ["席が開くのは", "その料理の店か、街のどこかに出る屋台"],
       ["上の確率になるのは", `${num(seats.seatsPerStreet)}席とも空いてから、料理が決まるとき。通りの料理をぜんぶ持っていて、ぜんぶ食べたことがある人の場合`],
       ["まだ入っていない席の料理は", "食べるまで変わらない（片方の席だけ食べると、上の確率とは少し違う）"],
       ["同じ通りの席に、同じ料理は", "並ばない（出せる料理が1つだけのときは並ぶ）"],
@@ -496,16 +498,22 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
     },
     {
       id: "marks", title: "名所の一覧と、撮れる名所の出やすさ", short: "撮れる名所", sum: "cols", first: 8, list: true,
-      note: `出やすさは、名所がぜんぶ建って、ぜんぶ撮れるようになったときの確率です。撮れる名所が少ないうちは、その中で${RARITIES.map((r) => `${RARITY_NAME4[r]}${num(markWeight[r])}`).join("・")}の割合で出ます。`,
+      note: `霧の中の影1つが、その名所である確率です。名所がぜんぶ建って、ぜんぶ撮れるようになったときの数を出しています。撮れる名所が少ないうちは、その中で${RARITIES.map((r) => `${RARITY_NAME4[r]}${num(markWeight[r])}`).join("・")}の割合で出ます。`,
       cols: [L("名所"), R("出やすさ"), R("撮れるレベル"), L("珍しさ")],
       rows: b.landmarks.map((m) => [{ item: { t: m.name, pic: { k: "mark", id: m.id } } }, { p: m.share }, lv(m.level), RARITY_NAME4[m.rarity]]),
     },
     shotTable("shot-best", `${b.shotsPerTurn}枚撮って、いちばんよい1枚の星の確率`, b.shotsPerTurn, `1回の機会で${b.shotsPerTurn}枚撮り、いちばんよい1枚が残ります。${b.shotsPerTurn}枚ともぶれると、写真も経験値も付かず、使ったスタミナ${num(use.photo)}と撮影の機会1回は戻りません。レベルの上限より上の星は、上限の星に含めて数えています。`),
     shotTable("shot", "1枚の写真の星の確率", 1, "ふつうの腕前で押したときの確率です。", true),
+    facts("shade", "霧の中の影の決まり", [
+      ["いちどに出る影", { n: shoot.count, u: "つ" }],
+      ["撮る影は", "自分で選ぶ（どの名所かは、撮れたあとに分かる）"],
+      ["影が替わるのは", "その影を撮り終えたとき（待っても、開き直しても替わらない）"],
+      ["影ごとの光は", "朝・雪・夕やけ・夜・昼（場所ごとに決まっていて、撮った写真も同じ光になる）"],
+      ["デイリーで名前が出た名所は", "影のどれか1つが、必ずその名所になる（どの影かは分からない）"],
+    ]),
     facts("photo-more", "撮影のこまかい決まり", [
       ["ためておける機会", { n: shoot.count, u: "回" }],
       ["機会が1つ戻るまで", { sec: shoot.recoverMin * 60 }],
-      ["デイリーで名前が出た名所", "撮れる名所なら、終えるまで必ずその名所になる"],
       ["レベルが1つ上がるごとに撮れるようになる名所", `${num(v<Nums>("K-39").unlockLvStep)}軒ずつ（Lv${last(lvs)}で残りぜんぶ）`],
       ["新しい名所ほど出やすくなる割合", v<Nums>("K-39").newerWeightBonus ? { p: v<Nums>("K-39").newerWeightBonus } : "変わらない"],
       ["カメラの揺れの速さ（はじめ）", { n: cam.cameraSpeed, u: "倍" }],

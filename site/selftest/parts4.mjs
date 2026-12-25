@@ -14,6 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transpile } from "./tscache.mjs";
 
 export const SITE = process.env.SITE4 ?? join(dirname(fileURLToPath(import.meta.url)), "..");
 const req = createRequire(join(SITE, "package.json"));
@@ -42,10 +43,10 @@ export function toJs(file, src) {
   if (!DONE.has(key))
     DONE.set(
       key,
-      ts.transpileModule(src, {
+      transpile(ts, src, {
         fileName: file,
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-      }).outputText,
+      }),
     );
   return DONE.get(key);
 }

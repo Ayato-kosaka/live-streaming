@@ -85,7 +85,7 @@ const TOOLS = () => {
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[inert],[aria-hidden=true]");
   /** 目に見える（読み上げから外した飾りも含む） */
   const seenBy = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.closest("[inert]");
-  const top = () => [...document.querySelectorAll(".st4-got,.gt,.st4-isle,.u4-full,.u4-panel,.g-sheet")].filter(vis).at(-1) ?? document.querySelector(".gi-frame") ?? document.body;
+  const top = () => [...document.querySelectorAll(".w4-pick,.ph4-top,.st4-got,.gt,.st4-isle,.u4-full,.u4-panel,.g-sheet")].filter(vis).at(-1) ?? document.querySelector(".gi-frame") ?? document.body;
   const text = (e) => (e.innerText ?? e.textContent ?? "").replace(/[\u200b\u2060\s]+/g, "");
   const name = (e) => `${e.tagName.toLowerCase()}${typeof e.className === "string" && e.className ? `.${e.className.trim().split(/\s+/)[0]}` : ""}「${(e.getAttribute("aria-label") ?? text(e)).replace(/[\u200b\u2060\s]+/g, "").replace(/\d+/g, "N").slice(0, 24)}」`;
   const at = (e) => {
@@ -182,7 +182,7 @@ const TOOLS = () => {
     },
     focus() {
       const a = document.activeElement, t = top();
-      return { on: a && a !== document.body ? name(a) : null, inside: t.matches("body,.gi-frame") || (t.matches(".st4-isle,.gt") && !!a?.closest(".gi-frame")) || !a || a === document.body || t.contains(a) || a === t };
+      return { on: a && a !== document.body ? name(a) : null, inside: t.matches("body,.gi-frame") || (t.matches(".st4-isle,.gt,.w4-pick,.ph4-top") && !!a?.closest(".gi-frame")) || !a || a === document.body || t.contains(a) || a === t };
     },
     /** 並んだ品の最後（選ぶと札やボタンが出る物）を押し、その前から在ったボタンを控える */
     last() {
@@ -280,14 +280,20 @@ async function island(state, size = PHONE, css = opt("css")) {
   await calm(P);
   return P;
 }
-/** 会話・祝い・札を閉じる */
+/** 会話・祝い・札を閉じる。何も出ていないのが2回続いたら済み（はじめての人の会話は、島が出てから1〜2秒遅れて始まる） */
 async function calm({ page }) {
+  let quiet = 0;
   for (let i = 0; i < 24; i++) {
-    const s = await page.evaluate((H) => ({ busy: !!document.querySelector(".st4-isle button,.gt,.u4-gain,.st4-got,.st4-mo,.u4-full,.u4-panel:not(.m4)"), menu: !!document.querySelector("#gm-panel"), far: document.querySelector(".gi-frame")?.dataset.view === "far", H: !!window[H] }), HOOK);
+    const s = await page.evaluate((H) => ({ busy: !!document.querySelector(".w4-pick,.ph4-top,.st4-isle button,.gt,.u4-gain,.st4-got,.st4-mo,.u4-full,.u4-panel:not(.m4)"), menu: !!document.querySelector("#gm-panel"), far: document.querySelector(".gi-frame")?.dataset.view === "far", H: !!window[H] }), HOOK);
     if (s.menu) await page.evaluate((H) => window[H].menu(false), HOOK);
     else if (s.busy) await page.keyboard.press("Escape");
     else if (s.far) await page.click(SEL.walk).catch(() => {});
-    else return true;
+    else if (++quiet > 1) return true;
+    else {
+      await sleep(900);
+      continue;
+    }
+    quiet = 0;
     await sleep(350);
   }
   return false;
@@ -299,17 +305,41 @@ async function go(P, s) {
     else if (what === "menu") await page.click(SEL.menuButton);
     else if (what === "band") await page.click(".st4-band", { timeout: 12_000 });
     else if (what === "far") await page.click(SEL.far);
-    else if (what === "near") await page.evaluate(([H, id]) => window[H].near(id), [HOOK, a]);
+    else if (what === "near") {
+      /* はじめての人の会話が、降ろすのと同時に始まることがある。閉じてから、もう一度降ろす */
+      for (let k = 0; k < 4; k++) {
+        await page.evaluate(([H, id]) => window[H].near(id), [HOOK, a]);
+        await sleep(900);
+        if (!(await page.evaluate(() => !!document.querySelector(".st4-isle button,.gt,.st4-mo")))) break;
+        await calm(P);
+      }
+    }
     else if (what === "peek") {
       const p = G.aim.standOf(a.split(":")[1]);
       await page.evaluate(([H, x, y]) => window[H].peek(x, y), [HOOK, p[0] - 44, p[1] + 2]);
     } else if (what === "press") {
-      await page.waitForFunction(([S, t]) => document.querySelector(S)?.textContent.replace(/[\u200b\u2060\s]/g, "").includes(t), [SEL.act, a], { timeout: 12_000 });
+      const at = s.look.do.find(([w]) => w === "near")?.[1];
+      for (let k = 0; ; k++) {
+        const got = await page
+          .waitForFunction(([S, t]) => document.querySelector(S)?.textContent.replace(/[\u200b\u2060\s]/g, "").includes(t), [SEL.act, a], { timeout: 12_000 })
+          .catch((e) => e);
+        if (!(got instanceof Error)) break;
+        /* 降ろしたあとに会話が始まった（混んだ箱では、降ろしてから1秒より後に始まる）: 閉じてから、もう一度降ろす。会話でなければ赤 */
+        const talk = await page.evaluate(() => !!document.querySelector(".st4-isle button,.gt,.st4-mo"));
+        if (k > 1 || !at || !talk) {
+          const act = await page.evaluate((S) => document.querySelector(S)?.textContent ?? "無し", SEL.act);
+          throw new Error(`「${a}」が出ない（出ているのは ${act}${talk ? "・会話中" : ""}）`);
+        }
+        await calm(P);
+        await page.evaluate(([H, id]) => window[H].near(id), [HOOK, at]);
+      }
       await page.click(SEL.act);
     } else die(`${s.id}: ${what} という開き方を知らない`);
     await sleep(500);
   }
-  const box = s.is.some((x) => /^(sheet|board):/.test(x)) || s.id === "menu";
+  /* 島の中の遊びの層は板でないので、画面の表が書いた目印（`look.see`）で開いたとみる */
+  const box = !s.look.see && (s.is.some((x) => /^(sheet|board):/.test(x)) || s.id === "menu");
+  if (s.look.see) await page.waitForSelector(s.look.see, { state: "visible", timeout: 20_000 });
   if (box) await page.waitForSelector(".u4-full,.u4-panel,.g-sheet", { state: "visible", timeout: 12_000 });
   if (s.id === "talk" || s.id === "follow") await page.waitForSelector(".st4-isle", { state: "visible", timeout: 12_000 });
   await sleep(900);
@@ -448,6 +478,7 @@ async function sweep(list, size, run, css) {
         if (shots && size === PHONE) await picture(P, s.id);
         for (const l of run) await LEG[l](P, s);
       } catch (e) {
+        if (shots) await picture(P, `${s.id}-error`).catch(() => {});
         hit("開く", s.id, `${size.w}: ${String(e).split("\n")[0].slice(0, 80)}`);
       }
       if (!(await calm(P))) (await P.ctx.close(), (P = await island(state, size, css)));

@@ -137,16 +137,16 @@ function check(m) {
     const K69 = KSRC["K-69"].value;
     const K70 = KSRC["K-70"].value;
     const K71 = KSRC["K-71"].value;
-    ok("cook-judge", K.baseSec === K68.baseSec && K.perSignalSec === K68.perSignalSec && JSON.stringify(K.signalsByLevel) === JSON.stringify(K68.signalsByLevel), "1品の秒と合図の数が正（K-68）と同じ");
+    ok("cook-judge", JSON.stringify(K.secByLevel) === JSON.stringify(K68.secByLevel) && JSON.stringify(K.signalsByLevel) === JSON.stringify(K68.signalsByLevel), "1品の秒と合図の数が正（K-68）と同じ");
     ok("cook-judge", K.graceSec === K69.baseSec && K.widenLv2 === K69.widenLv2 && K.widenLv10 === K69.widenLv10, "合図が出ているあいだが正（K-69）と同じ");
     ok("cook-judge", K.stoves === K70.byTier[0] && JSON.stringify(K.starDist) === JSON.stringify(K71.starDist) && K.highPerLevel === K71.highPerLevel, "はじめのコンロの台数（K-70）と星の出方（K-71）が正と同じ");
     ok("cook-judge", [1, 2, 3, 4, 5, 6].every((lv) => m.signalsFor(K, lv) === 1) && m.signalsFor(KM, 6) === 4, "合図の数はレシピが開く習熟度で決まる（K-68 の既定はどれも1つ。Lv6 を4つにした K では4つ）");
-    ok("cook-judge", m.dishMs(K, 1) === 60000 && m.dishMs(K, 4) === 90000, "1品は合図1つで 60 秒・4つで 90 秒（K-68 の既定）");
+    ok("cook-judge", m.dishMs(K, 1) === K68.secByLevel[0] * 1000 && m.dishMs(K, 6) > m.dishMs(K, 1) && [1, 2, 3, 4, 5, 6].every((lv) => m.dishMs(K, lv) <= 60000), "やさしい料理ほど早くでき、どの料理も 60 秒以内（K-68）");
     ok("cook-judge", m.graceMs(K, 1) === 3000 && m.graceMs(K, 2) === 3600 && m.graceMs(K, 10) === 4500 && m.graceMs(K, 12) === 4500, "合図が出ているあいだは Lv1 3秒・Lv2 3.6秒・Lv10 から 4.5秒（K-69）");
     ok("cook-judge", m.graceMs(K, 6) > m.graceMs(K, 3) && m.graceMs(K, 3) > m.graceMs(K, 2), "習熟度が上がると、合図が出ているあいだが広がる");
     ok("cook-judge", JSON.stringify(m.signalTimes(4, 120000)) === "[24000,48000,72000,96000]" && JSON.stringify(m.signalTimes(1, 90000)) === "[45000]", "合図は1品の長さを等しく割った時刻に出る");
     let run = m.newCook(11, recipe, 1, K, 0, "1");
-    ok("cook-judge", run.at[0] === 30000 && run.grace === 3000 && run.slot === "1", "1品はコンロの番号と合図の時刻・猶予を持つ");
+    ok("cook-judge", run.at[0] === (K68.secByLevel[recipe.level - 1] * 1000) / 2 && run.grace === 3000 && run.slot === "1", "1品はコンロの番号と合図の時刻・猶予を持つ");
     run = m.cookTap(run, run.at[0] - 500, 1);
     ok("cook-judge", run.marks[0] === null && run.taps.length === 1 && !run.result, "合図の出ていないときの空振りは、判定に入れない");
     run = m.cookTap(run, run.at[0] + run.grace, 2);
@@ -214,7 +214,7 @@ function check(m) {
     let quiet = m.newCook(22, big, 1, KM, 0, "1");
     quiet = runTo(quiet, quiet.at[0]);
     quiet = m.cookTap(quiet, quiet.at[0] + 100, 100);
-    quiet = runTo(quiet, quiet.at[0] + 5000, 200);
+    quiet = runTo(quiet, quiet.at[0] + 3000, 200);
     const gone = m.cookLeave(quiet, 1000);
     ok("cook-leave", gone.marks.every((x, i) => (i === 0 ? x?.g === "hit" : x === null)), "合図の出ていないときに離れても、何も判定しない");
     const back = m.cookBack(gone, 1000 + 3 * 3600_000);

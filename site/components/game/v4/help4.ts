@@ -60,9 +60,9 @@ export const HELP4: Readonly<Record<Help4Id, string>> = Object.fromEntries([
 /** どの画面のどこに「？」を置くか（Ver.4 の画面。メニューの作り直しのあとの行き先） */
 export const HELP4_PLACE: Readonly<Record<Help4Id, string>> = {
   travel: "旅歩きの趣味の画面の見出し・乗り場の画面の見出し",
-  cook: "クッキングの趣味の画面の見出し・宿の台所の画面の見出し",
-  gourmet: "美食家の趣味の画面の見出し・飲食店の画面の見出し",
-  photo: "名所写真家の趣味の画面の見出し・塔の画面の見出し",
+  cook: "クッキングの趣味の画面の見出し",
+  gourmet: "美食家の趣味の画面の見出し",
+  photo: "名所写真家の趣味の画面の見出し",
   pet: "ペットの趣味の画面の見出し・ペットの家の画面の見出し",
   level: "島民レベルの画面の見出し",
   daily: "デイリー依頼の画面の見出し",

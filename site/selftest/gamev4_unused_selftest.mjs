@@ -32,8 +32,7 @@ if (only && only !== "dead") die(`BREAK=${only} という対照は無い`);
 const TEST = "画面の中でも使っている物の一部を、検査がじかに読むために出してある";
 const KEEP = {
   "district.ts:MARKET_Y4": "市場の場所が、島の定義と同じかを検査が突き合わせる",
-  "help4.ts:HELP4_PLACE": "「？」を置く場所の表。遊び方の字が、置いてある場所を言い当てているかを検査が見る", "island4.ts:FACILITY_HOMES": "施設の家の並び。主人公が隠れないかを検査が測る",
-  "photoCam.ts:fitDist": "撮る枠の合いぐあいの式。口と同じ答えかを検査が突き合わせる",
+  "help4.ts:HELP4_PLACE": "「？」を置く場所の表。遊び方の字が、置いてある場所を言い当てているかを検査が見る",
   "play4.ts:play4Figs": "遊び方の図を撮る道具（tools/sprites/play_figs.mjs）が、図の並びを引く", "play4.ts:play4Arts": "遊び方の絵が在るかを検査が見る", "signs4.ts:ROUTE_NOSIGN4": "看板を立てない場所の、理由つきの一覧。看板の漏れを数える検査が引く",
   "screens/table4.ts:DAILY_DO4": "デイリー依頼ですることの一覧。名指しと折り返しの検査が、抜けなく当てるための母数",
   "sound/bank.ts:cueWave": "音を書き出して測る道具が、鳴らさずに波だけを作る", "sound/bank.ts:loopWave": "音を書き出して測る道具が、鳴らさずに波だけを作る", "sound/dsp.ts:loud": "音の大きさを測る。検査と道具が読む",

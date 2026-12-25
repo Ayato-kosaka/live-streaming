@@ -6,7 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import { emptyOf, judgeFlip, shareOf } from "./game_flip.mjs";
-import { DEVICES, SIDE, sideVideo, VIDEOS } from "./game_tour.mjs";
+import { DEVICES, SCENES, scenesFor, SIDE, sideVideo, VIDEOS } from "./game_tour.mjs";
 
 let bad = 0;
 const ok = (c, w) => {
@@ -48,6 +48,10 @@ for (const x of SIDE) {
   const ids = x.env.VIDEOS === "none" ? [] : x.env.VIDEOS.split(",");
   ok(ids.every((id) => VIDEOS.some((v) => v.id === id && !v.play)), `移した動画の名前が台本に在る（${x.id}）`);
 }
+/* 名指しの無い巡回から外した場面のうち、見張りの場面（`presses`）は、移した分が名指しで回す */
+const side = SIDE.flatMap((x) => (x.env.SCENES === "none" ? [] : scenesFor(x.env.SCENES).map((s) => s.id)));
+ok(side.includes("presses") && !scenesFor("").some((s) => s.id === "presses"), "ボタンが覆われていないかの場面は、巡回から外れ、移した分が名指しで回す");
+ok(SIDE.every((x) => x.env.SCENES === "none" || x.env.SCENES.split(",").every((id) => SCENES.some((s) => s.id === id))), "移した場面の名前が台本に在る");
 ok(DEVICES.some((d) => VIDEOS.some((v) => sideVideo(d, v))), "移した動画が1つも無いのに、移したと言わない");
 ok(!sideVideo(DEVICES.find((d) => d.id === "phone"), { id: "walk" }), "スマホの動画は、巡回に残す");
 process.exit(bad ? 1 : 0);

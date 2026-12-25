@@ -189,7 +189,7 @@ export type StepScript =
   | { kind: "wear"; act: string; lack: string; lead?: Line }
   /**
    * 導入クエストの手順と、趣味を選ぶ手順。案内の一言だけ（送らない）。
-   * 料理を作る手順で、作る料理が決まっているときは `dish`（料理の id。台所の板が最初に選ぶ。`now.ts` の `firstDish`）
+   * 料理を作る手順で、作る料理が決まっているときは `dish`（料理の id。料理の選び口が最初に選ぶ。`now.ts` の `firstDish`）
    */
   | { kind: "guide"; act: string | Act4; dish?: string };
 

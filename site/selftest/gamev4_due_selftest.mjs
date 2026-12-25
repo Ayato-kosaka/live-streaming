@@ -48,6 +48,10 @@ const CONTROLS = [
   ["line-twice", "line", "due", "[...new Set(on.map((id) => at(ROWS[id].place)))]", "on.map((id) => at(ROWS[id].place))"],
   ["line-one", "line", "due", "if (on.length === 1) return hi + ROWS[on[0]].line;", "if (on.length) return hi + ROWS[on[0]].line;"],
   ["line-back", "line", "due", 'back ? "おかえり！" : ""', '""'],
+  ["line-stay", "line", "due", "ids.some((id) => (home?.[id] ?? 0) > 0)", "ids.length > 0"],
+  ["act-word", "act", "due", 'word: "片づける"', 'word: "受け取る"'],
+  ["isle-home", "isle", "isle", "!greeted.current && dueHome4(news, home.current)", "!greeted.current"],
+  ["isle-word", "isle", "isle", "word: dueWord4(door, due) ??", 'word: (dueAct4(door, due) && "受け取る") ||'],
   ["act-edit", "act", "signs", 'edit: "seedShed"', 'edit: "edit"'],
   ["act-claim", "act", "due", "const claim = id && ROWS[id].claim;", 'const claim = id && "trip";'],
   ["lostnote", "isle", "isle", "      saying.current = { ids: [], at: 0 };\n      setToast((t) => (t?.due", "      setToast((t) => (t?.due"],
@@ -159,6 +163,8 @@ function check(m, isle) {
     ok("line", m.dueLine4([id], true) === `おかえり！${l}`, `${id}: 降りた直後に「おかえり」が付かない`);
     const act = m.dueAct4(spot, { ...no, [id]: 1 }) ?? "";
     ok("act", act.startsWith(`${nameOf(id)}で、`) && m.dueAct4(spot, no) === null, `${id}: 施設の前のボタンが替わらない（「${act}」）`);
+    const word = m.dueWord4(spot, { ...no, [id]: 1 }) ?? "";
+    ok("act", word.length > 0 && word.length <= 6 && act.endsWith(word === "受け取る" ? "受け取る" : word) && m.dueWord4(spot, no) === null, `${id}: 隣の小さいボタンの字「${word}」が、することと違う（「${act}」）`);
     const mark = m.dueMark4(m.DUE4[id].place, { ...no, [id]: 1 }) ?? "";
     ok("act", mark.length > 0 && mark.length <= 6 && m.dueMark4(m.DUE4[id].place, no) === null, `${id}: 行き方の一覧に、待っている札が付かない（「${mark}」）`);
     ok("act", !!m.SPOT_ACT4[spot], `${id}: ${spot} は、ふだんの決めるボタンの無い所`);
@@ -171,6 +177,8 @@ function check(m, isle) {
   ok("line", m.dueLine4(["trip", "dish"], true) === "おかえり！乗り場・宿の台所で、受け取れるものがあります", `2つ待っている人に「${m.dueLine4(["trip", "dish"], true)}」`);
   ok("line", m.dueLine4(["dish", "burnt"], false) === "宿の台所で、待っているものがあります" && m.dueLine4(["sold", "unsold"], false) === "市場で、受け取れるものがあります", `同じ所の2つに「${m.dueLine4(["sold", "unsold"], false)}」`);
   ok("line", m.dueLine4([], true) === null, "無いのに言う");
+  /* 「おかえり」は、来たときに待っていたものを言うときだけ（居続けているあいだにこげた料理に「おかえり！」と言っていた） */
+  ok("line", m.dueHome4(["dish"], { ...no, dish: 1 }) && !m.dueHome4(["burnt"], { ...no, dish: 1 }) && !m.dueHome4(["burnt"], no) && !m.dueHome4(["dish"], null), "島に居続けている人に「おかえり」と言う");
 
   /*
    * 島の上の1行を、`Isle4.tsx` と同じ決まりで通す: `clear`（何も重なっていない）でないあいだは待たせ、1行は1つしか出せない。
@@ -201,7 +209,7 @@ function check(m, isle) {
 
   const s = strip(isle);
   const has = (x) => s.includes(x);
-  ok("isle", has("if (!clear || !news.length || toast) return;") && has("const text = dueLine4(news, !greeted.current);"), "何かが重なっているあいだに知らせを出す");
+  ok("isle", has("if (!clear || !news.length || toast) return;") && has("const text = dueLine4(news, back);"), "何かが重なっているあいだに知らせを出す");
   ok("isle", has("const clear = down && ready && bare;") && /const \{[^}]*\bbare\b[^}]*\} = useStage4\(\);/.test(s) && has('setDown(m === "near" && phase === "end");'), "島に降りきる前に知らせを出す");
   ok("isle", /if \(!toast \|\| !ready \|\| toastHeld\) return;\s*const id = window\.setTimeout\(\(\) => setToast\(null\)/.test(s), "消すまでの長さを、見える前から数える");
   ok("isle", has("const toastHeld = !!toast?.go && !bareNow;") && has("}, [toast, ready, toastHeld]);"), "板を開け閉めするたびに、消すまでの長さを数え直す（台所に出入りするあいだ消えず、帯を隠し続ける）");
@@ -209,6 +217,7 @@ function check(m, isle) {
   ok("isle", has("if (again.length) setNews((w) => [...again, ...w]);") && has("dueAgain4(saying.current.ids, performance.now() - saying.current.at)") && s.replace(/\s+/g, " ").includes("if (dueTaken4(was, due)) { saying.current = { ids: [], at: 0 };"), "読む前に置き換えられた知らせを忘れる・受け取ったあとにもう一度言う");
   ok("isle", has("dueCount4(view0, now)") && has("dueTimes4(view0, now4())") && !/tripsHome|dishesUp|potsAt|proceeds/.test(s), "島の画面が、表のほかで受け取りを数える");
   ok("isle", s.split("{waitBody}").length === 2 && has("onClick={() => void askMe()}"), "届かないときの板に「もう一度」が無い");
+  ok("isle", has("const back = !greeted.current && dueHome4(news, home.current);") && has("word: dueWord4(door, due) ??"), "居続けている人に「おかえり」と言う・焦げた鍋の前の小さいボタンが「受け取る」");
   return bad;
 }
 

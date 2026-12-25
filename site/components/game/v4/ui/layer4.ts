@@ -57,6 +57,12 @@ export type Stage4 =
   | "flying"
   /** 名所の布が落ちる見せ場 */
   | "unveil"
+  /** 島の中の遊びの場面（店の席・シャッターを切るまで。`world/tier4.ts`） */
+  | "play"
+  /** 島の中の遊びの選び口（作る料理・使う光） */
+  | "pick"
+  /** 島の中の短い見せ場（皿を掲げる・場面が終わって画が戻るまで）。名前と星に、知らせと +N を重ねない */
+  | "show"
   /** 島をながめている（全景） */
   | "far";
 
@@ -105,12 +111,17 @@ export const RULE4: Record<Stage4, Rule4> = {
   depart: NONE,
   flying: { ...NONE, walk: true, story: true, purse: true, hud: true },
   unveil: { ...NONE, walk: true, band: true, hud: true },
+  play: NONE,
+  pick: { ...NONE, notice: true, hud: true, band: true },
+  show: { ...NONE, walk: true, band: true, hud: true },
   /* 歩く・見わたすは描き手の段（全景・近景）が決めるので、ここでは止めない */
   far: { ...NONE, walk: true, notice: true, gain: true, hud: true, band: true },
 };
 
 /** 板（電波・案内鳥・知らせの1行を、頭の下か外の余白に置く相手） */
 const BOARD: ReadonlySet<Stage4> = new Set<Stage4>(["full", "world", "menu", "sheet"]);
+/** 島の中の遊びが自分で載せる層。島の動きは、遊びの側が歩きの止め（`stage.ts` の `lock`）だけで止める */
+const INNER: ReadonlySet<Stage4> = new Set<Stage4>(["play", "pick", "show"]);
 /** 板の上にも重なる札（出ているあいだ、上の1行は下の板の頭ではなく、札の外の余白に置く） */
 const CARD: ReadonlySet<Stage4> = new Set<Stage4>(["got", "moment", "gain"]);
 
@@ -141,6 +152,10 @@ export type Front4 = {
   card: Element | null;
   /** 島をながめているか */
   far: boolean;
+  /** 島の動きを止めるものが前に在るか（島の中の遊びそのものは数えない。数えると、遊びが動かしている島まで止まる） */
+  over: boolean;
+  /** 開いている層の種類（下から） */
+  kinds: readonly Stage4[];
 };
 
 const KEYS = Object.keys(NONE) as (keyof Rule4)[];
@@ -165,6 +180,8 @@ export function frontOf4(stack: readonly Layer4[]): Front4 {
     board: b ? { kind: b.kind, box: b.box ?? null } : null,
     card: stack.filter((l) => l.box && CARD.has(l.kind)).pop()?.box ?? null,
     far: stack.some((l) => l.kind === "far"),
+    over: stack.some((l) => !INNER.has(l.kind) && !(l.but?.walk ?? RULE4[l.kind].walk)),
+    kinds: stack.map((l) => l.kind),
   };
 }
 

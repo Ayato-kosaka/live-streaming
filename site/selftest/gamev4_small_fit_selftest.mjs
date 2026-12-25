@@ -16,7 +16,7 @@
  * | title | 360×640 | 趣味5つの題（Lv10・「？」つき）が1行で、見出しの行からはみ出さない |
  * | star | 360×640 | ★5・99こ のマスで、星と個数が重ならない |
  * | wear | 740×360 | 着せ替えの品の1段目が画面の内に見え、マスが指で押せる大きさで、札の字が切れない |
- * | quiz | 740×360・360×640 | クイズの選択肢が、開いたときに3つ以上見える |
+ * | quiz | スマホの縦横・PC の7つの幅 | 食べながらの問いが、在庫の全部の問いのいちばん長い組でも、画面の外に切れず、吹き出し・決めるボタンに重ならない（木札は 48px 以上・字は 16px 以上）。席の画（`world/gourmet/fit.ts` の大きさと高さ）で、皿と主人公の体が、吹き出しにも木札にも重ならない |
  * | post | 844×390・640×360・390×844 | 旅の荷物の札で、写真と題が「持ち物に入れた」のまわりの地の色に隠れない（2026-12-23。題の下半分が欠けていた） |
  * | coins | 390×664・360×640・844×390 | 旅の荷物の品が多くて送る札でも、コインとごほうびが、送らずにボタンの上で読める（2026-12-24。ボタンの後ろで半分切れていた） |
  * | pair | 390×664・844×390 | ボタンが2つ並ぶ札で、下のボタンのまわりの地の色が、上のボタンの下の縁に掛からない（2026-12-24） |
@@ -55,25 +55,35 @@ try {
 
 const CSS = {
   tokens: join(SITE, "app/css/tokens.css"),
+  game: join(SITE, "components/game/game.css"),
   ui4: join(V4, "ui/ui4.css"),
   help: join(V4, "help4.css"),
   screens: join(V4, "screens/screens4.css"),
   hobby: join(V4, "screens/hobby/hobby4.css"),
   place: join(V4, "screens/place/facility4.css"),
   moment: join(V4, "story/moment4.css"),
-  eatery: join(V4, "screens/place/eatery4.css"),
+  /* 書き出しでは、共通の部品の字が遊びの字のあとに来る。同じ強さの条なら共通の側が勝つ */
+  gourmet: join(V4, "world/gourmet/gourmet.css"),
+  world: join(V4, "world/world4.css"),
   wear: join(SITE, "components/wardrobe/wardrobe.css"),
 };
 /** ログインの足だけに足す css（ほかの足の枠に入れると、決まりの名前が当たって測る形が変わる） */
 const MORE = { game: join(SITE, "components/game/game.css"), pages: join(SITE, "app/css/pages.css") };
-/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, css, 元の字, 置き換える字] */
+/** 席の画の寄りかた（TS。対照は、字を置き換えて読む） */
+const FIT = join(V4, "world/gourmet/fit.ts");
+/** 守りを1つずつ外す写し。[名前, 落ちるはずの足, css（か `fit`）, 元の字, 置き換える字] */
 const CONTROLS = [
   ["title", "title", "ui4", ".u4-full > .u4-head > .u4-title { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }", ".u4-full > .u4-head > .u4-title { min-width: 0; padding: 0 44px; }"],
   ["star", "star", "ui4", "  right: 3px;\n  top: 3px;\n  min-width: 24px;", "  right: 3px;\n  bottom: 3px;\n  min-width: 24px;"],
   ["wear", "wear", "wear", "@media (max-height: 480px) and (min-width: 560px) {", "@media (max-height: 1px) {"],
+  ["wide", "quiz", "gourmet", ".ge-opts > li { min-width: 0; max-width: 100%;", ".ge-opts > li { flex: none; white-space: nowrap;"],
+  ["corner", "quiz", "gourmet", '  .ge-opts::after { content: "";', '  .ge-opts::before { content: none;'],
+  /* 木札の段を見ずに、いつもの大きさと高さで寄せる（1つ前の画。360×640 で、木札が皿と主人公に重なっていた） */
+  ["seat", "quiz", "fit", "Math.max(1, o.bottom - o.top) / (b.up + b.down)", "Infinity"],
+  ["feet", "quiz", "fit", "Math.max(o.top + b.up * s, Math.min(o.bottom - b.down * s, o.h * 0.42 + 42 * s))", "o.h * 0.42 + 42 * s"],
+  ["quiz", "quiz", "gourmet", "gap: 9px 8px; margin: 0;", "gap: 60px 8px !important; margin: 0;"],
   ["plots", "plots", "hobby", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px;", ".hb5-plot { display: flex; align-items: center; gap: 10px; width: 100%; padding: 40px 10px;"],
   ["daily", "daily", "screens", "  padding: 7px 12px;\n  border-radius: 18px;\n  background: #fff;", "  padding: 26px 12px;\n  border-radius: 18px;\n  background: #fff;"],
-  ["quiz", "quiz", "eatery", "@media (max-height: 480px) and (min-width: 560px) {\n  .ea4-play", "@media (max-height: 1px) {\n  .ea4-play"],
   ["loginwear", "login", "wear", "  .wd-out > :not(.wd-stage) { grid-column: 2; }", "  .wd-out > * { grid-column: 1 / -1; }"],
   ["loginask", "login", "game", "  .g-signin > .g-bird { display: none; }\n", ""],
   ["coins", "coins", "place", ".st4-coinrow { position: sticky; bottom: 66px;", ".st4-coinrow { position: static;"],
@@ -83,6 +93,9 @@ const CONTROLS = [
 
 const h = React.createElement;
 const PIC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/%3E";
+
+/** 美食家の問いの在庫（サーバーの側の正本の写し。正しい項目も入っている） */
+const stockOf = (load) => load(join(SITE, "../functions/src/game/v4/quiz.gen.ts")).QUIZ_STOCK4;
 
 /** 足ごとの画面（[足, 幅, 背, 中身]） */
 function scenes(load) {
@@ -99,8 +112,13 @@ function scenes(load) {
   /* 着せ替え: 見本の段と品の並びの骨組み（`WearPanel.tsx` の class のまま） */
   const cells = Array.from({ length: 9 }, () => `<li>${html(h(ItemCell4, { art: PIC, name: "x", n: 3, star: 3, onClick: nop }))}</li>`).join("");
   out.push(["wear", 740, 360, `<section class="u4-full is-wide" data-screen="wear"><header class="u4-head"><h2 class="u4-title">着せ替え</h2></header><div class="u4-body"><div class="wd"><div class="wd-top"><div class="wd-stage"><div class="wd-big" style="height:268px"></div></div><div class="u4-tabs"><button class="u4-tab">姿</button><button class="u4-tab">手に持つもの</button><button class="u4-tab">いっしょに歩く子</button></div></div><ul class="u4-grid wd-grid">${cells}</ul></div></div></section>`]);
-  const quiz = `<div class="u4-full pl4" style="position:static;overflow:auto"><div style="height:64px"></div><div class="pl4-main"><div class="ea4-play"><figure class="ea4-hero"><img src="${PIC}" alt=""><figcaption><b>スフラキ</b><small>ティラナの店</small></figcaption></figure><section class="ea4-q"><div class="ea4-q-top"><button class="ea4-hint-b">ヒント</button></div><p class="ea4-qt">この料理に使われているチーズは、どれでしょう</p><p class="ea4-qs">1つ選んでね</p><ul class="ea4-opts">${["カチカヴァル", "モッツァレラ", "フェタ", "ゴーダ", "リコッタ"].map((x) => `<li><button class="ea4-opt"><i class="ea4-box"></i>${x}</button></li>`).join("")}</ul></section></div></div></div>`;
-  out.push(["quiz", 740, 360, quiz], ["quiz", 360, 640, quiz]);
+  /* 食べながらの問い: 在庫の全部の問いを、いちばん長い組（正しい項目の長い2つ＋ちがう項目の長い3つ）で並べる。字の折れ方も本物と同じ部品 */
+  const { Ph4 } = load(join(V4, "ui/phrase4.tsx"));
+  const long = (a, n) => [...a].sort((x, y) => [...y].length - [...x].length).slice(0, n);
+  const ph = (t) => html(h(Ph4, { t }));
+  const qs = stockOf(load).map((q) => ({ id: q.id, q: ph(q.q), hint: ph(q.hint), opts: [...long(q.right, 2), ...long(q.wrong, 3)].map(ph) }));
+  const frame = `<div class="wd4" style="position:absolute;inset:0;--gi-low:16px"><div class="ge-meal"><div class="ge-talk" style="animation:none"><p></p><small>当てはまるものを、ぜんぶ</small><span class="ge-bar"><span></span></span><button class="ge-hint-b"></button></div><section class="ge-ask"><ul class="ge-opts"></ul></section><button class="play-act is-main ge-go" style="animation:none"><span>これ！</span></button></div></div><script type="application/json" id="stock">${JSON.stringify(qs).replaceAll("<", "\\u003c")}</script><script>window.fitOf=${load(FIT).seatFit4};window.seat=${JSON.stringify(load(join(V4, "world/gourmet/table.ts")).SEAT4)}</script>`;
+  for (const [w, hh] of [[360, 640], [390, 664], [390, 844], [430, 932], [740, 360], [844, 390], [1280, 720]]) out.push(["quiz", w, hh, frame]);
   /* 旅の荷物の札（`Station4.tsx` と `TripPhoto4.tsx` の class のまま）。珍品があるときは、写真が珍品の右の下に来る */
   const post = `<figure class="st4-post"><div class="st4-mo-print"><img src="${PIC}" alt="" width="640" height="512"><span class="st4-mo-stamp"><small>2026</small><b>9.28</b></span></div><figcaption><small>荷物に入っていた写真</small><b>1泊1400円の宿</b></figcaption></figure>`;
   const list = (names) => html(h(GotList4, { items: names.map((name) => ({ key: name, art: PIC, name, n: 2, star: null })), max: 12, label: "荷物の中身" }));
@@ -117,8 +135,8 @@ function scenes(load) {
   const Hobby = load(join(V4, "screens/hobby/Hobby4.tsx")).default;
   const Daily4 = load(join(V4, "screens/Daily4.tsx")).default;
   const { PLOTS } = load(join(SITE, "content/game.ts"));
-  const long = [...PLOTS].sort((a, b) => b.name.length - a.name.length).slice(0, 4);
-  const plots = long.map((p) => ({ id: p.id, name: p.name, have: 120, need: 540, likes: [...p.likes.dish.map((x) => `d:${x}`), ...p.likes.city.map((x) => `t:${x}`)], shot: null }));
+  const longest = [...PLOTS].sort((a, b) => b.name.length - a.name.length).slice(0, 4);
+  const plots = longest.map((p) => ({ id: p.id, name: p.name, have: 120, need: 540, likes: [...p.likes.dish.map((x) => `d:${x}`), ...p.likes.city.map((x) => `t:${x}`)], shot: null }));
   const none = async () => ({ ok: true });
   const view = {
     day: "2026-12-23", coins: 0, resident: { level: 9, into: 0, need: 1 }, stamina: { v: 1, max: 1 }, story: null,
@@ -216,13 +234,49 @@ function measure(doc, leg, W, H) {
     const wide = [...doc.querySelectorAll(".u4-full *")].some((e) => rect(e).right > W + 1);
     return [seen.length < want ? `見える段が ${seen.length} / ${want}（最後の段の下は ${Math.round(Math.max(...rows.map((e) => rect(e).bottom)))}px）` : "", leg === "daily" && !doc.querySelector(".dl5-lack") ? "材料の足りない依頼が交じっていない" : "", wide ? "横にはみ出す" : ""].filter(Boolean);
   }
-  const o = [...doc.querySelectorAll(".ea4-opt")].filter((e) => rect(e).bottom <= H - (W < H ? 90 : 0));
-  return o.length >= 3 ? [] : [`見える選択肢が ${o.length}`];
+  const stock = JSON.parse(doc.getElementById("stock").textContent);
+  const px = (e) => parseFloat(doc.defaultView.getComputedStyle(e).fontSize);
+  const talk = doc.querySelector(".ge-talk"), go = rect(doc.querySelector(".ge-go"));
+  const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const why = new Map();
+  const say = (k, id) => why.set(k, [...(why.get(k) ?? []), id]);
+  for (const q of stock) {
+    talk.querySelector("p").innerHTML = q.q;
+    const ul = doc.querySelector(".ge-opts");
+    ul.innerHTML = q.opts.map((t) => `<li style="animation:none"><button class="ge-opt" style="transform:none">${t}</button></li>`).join("");
+    const o = [...ul.querySelectorAll(".ge-opt")];
+    const r = o.map(rect);
+    const t = rect(talk);
+    if (r.some((x) => x.left < 4 || x.right > W - 4)) say("木札が画面の横からはみ出す", q.id);
+    if (o.some((e) => e.scrollWidth > e.clientWidth + 1)) say("木札の字がはみ出す", q.id);
+    if (r.some((x) => x.height < 47.5)) say("木札が 48px より低い", q.id);
+    if (o.some((e) => px(e) < 16) || px(talk.querySelector("p")) < 16) say("字が 16px より小さい", q.id);
+    if (r.some((x, k) => hit(x, t) || hit(x, go) || r.some((y, m) => m > k && hit(x, y)))) say("木札が、吹き出し・決めるボタン・ほかの木札に重なる", q.id);
+    if (t.top < 0 || Math.max(go.bottom, ...r.map((x) => x.bottom)) > H) say("画面の上か下にはみ出す", q.id);
+    /* 横にしたスマホ・低い窓は、左の 39% が部屋（`Meal.tsx` の `low`） */
+    if (H <= 460) {
+      if (Math.min(t.left, ...r.map((x) => x.left)) < W * 0.385) say("木札か吹き出しが、左の部屋に掛かる", q.id);
+      continue;
+    }
+    /* 席の画に、体と皿を置いてみる（`fit.ts` の答え。箱は席の寸法から。体は、椅子の上で頭まで 64） */
+    const { fitOf, seat } = doc.defaultView;
+    const f = fitOf({ w: W, h: H, top: t.bottom + 12, bottom: rect(ul).top - 10 }, seat);
+    const box = (x, half, up, down) => ({ left: W / 2 + (x - half) * f.s, right: W / 2 + (x + half) * f.s, top: f.feet - up * f.s, bottom: f.feet + down * f.s });
+    const plateY = seat.desk * 0.84 - 9;
+    const parts = { 主人公の体: box(seat.me, 21, 64, 3), 皿: box(seat.table, seat.plate / 2, plateY + 12, 14 - plateY) };
+    for (const [name, b] of Object.entries(parts)) {
+      if (r.some((x) => hit(x, b))) say(`木札が、${name}に重なる`, q.id);
+      if (hit(t, b)) say(`吹き出しが、${name}に重なる`, q.id);
+      if (b.left < 0 || b.right > W) say(`${name}が、画面の横に切れる`, q.id);
+    }
+    if (f.s < 1.25) say("席の画が小さすぎる", q.id);
+  }
+  return [...why].map(([k, ids]) => `${k}（${ids.length}問: ${ids.slice(0, 6).join("・")}）`);
 }
 
 function run(swap, shot) {
   globalThis.document ??= { body: {} };
-  const list = scenes(loader(new Map()));
+  const list = scenes(loader(new Map(swap.has("fit") ? [[FIT, swap.get("fit")]] : [])));
   const css = Object.entries(CSS).map(([k, f]) => swap.get(k) ?? readFileSync(f, "utf8")).join("\n");
   const work = mkdtempSync(join(tmpdir(), "smallfit-"));
   const page = join(work, "fit.html");
@@ -250,7 +304,7 @@ function run(swap, shot) {
 }
 
 const swapOf = ([name, , file, from, to]) => {
-  const src = readFileSync(CSS[file] ?? MORE[file], "utf8");
+  const src = readFileSync(CSS[file] ?? MORE[file] ?? FIT, "utf8");
   if (src.split(from).length !== 2) stop(`対照 ${name} の外す字が1か所に無い`);
   return new Map([[file, src.replace(from, () => to)]]);
 };
