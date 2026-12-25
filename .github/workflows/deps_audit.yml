@@ -48,6 +48,16 @@ jobs:
         with:
           node-version-file: functions/package.json
 
+      # 素性の見張り（下の step）が `island_channels` などを読み込むので、
+      # BigQuery の口も要る（`upkeep_watch.yml` と同じ理由）
+      - name: 素性の見張りが読むぶんを入れる
+        run: pip install -r python/requirements.txt
+
+      # **公開のログに素性が出ないこと**を、口を開く前に見る（#500）。
+      # この係は `upkeep_watch` の部品を借りるので、素性を扱う口に届く
+      - name: 公開のログに素性が出ない側が効いているか
+        run: python3 python/logsafe_selftest.py
+
       - name: 判断のところを、偽物で先に回す
         run: python3 python/deps_audit_selftest.py
 
