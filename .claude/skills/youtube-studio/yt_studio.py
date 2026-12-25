@@ -357,6 +357,54 @@ _DESC_BOX = "document.querySelector('#description-textarea #textbox')"
 _SAVE_BTN = "document.querySelector('ytcp-button#save')"
 
 
+def append_description(t, video_id, text):
+    """説明欄のいちばん後ろに、空行1つを挟んで text（1行か数行）を足して保存し、読み直して比べる。
+    前の説明を打ち直さない・本人確認の窓で止まるのは prepend_description と同じ。
+    使うのは、ショートの元の配信アーカイブに「あやと島の記事:」の段を足すとき（tools/shorts/post/README.md）"""
+    mask = {"videoId": True, "description": True}
+    before = get_videos(t, [video_id], mask=mask)[0].get("description", "")
+    if text in before:
+        return {"before": len(before), "after": len(before), "exact": True, "skipped": "already"}
+    want = before.rstrip("\n") + "\n\n" + text
+    t = studio(f"{BASE}/video/{video_id}/edit")
+    if "accounts.google.com" in (t.url() or ""):
+        return {"error": "signed_out"}
+    _wait(t, f"!!{_DESC_BOX} && {_DESC_BOX}.offsetParent !== null", 40)
+    time.sleep(2)
+    if t.js(f"{_DESC_BOX}.innerText").rstrip("\n") != before.rstrip("\n"):
+        return {"error": "box_differs_from_api"}
+    t.click(_DESC_BOX)
+    t.js(f"""(() => {{ const e = {_DESC_BOX}; e.focus(); const r = document.createRange();
+        r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }})()""")
+    time.sleep(0.3)
+    tail = want[len(before.rstrip("\n")):]
+    if before.endswith("\n"):          # 末尾に在った改行は数に入れる（足しすぎると空行が増える）
+        tail = tail[min(2, len(before) - len(before.rstrip("\n"))):]
+    for k, part in enumerate(tail.split("\n")):
+        if k:
+            t.js("document.execCommand('insertLineBreak')")
+            time.sleep(0.3)
+        if part:
+            t.type(part)
+            time.sleep(0.5)
+    time.sleep(1)
+    box = t.js(f"{_DESC_BOX}.innerText").rstrip("\n")
+    if box != want:
+        return {"error": "box_not_as_expected", "tail": box[-200:]}
+    _wait(t, f"!!{_SAVE_BTN} && {_SAVE_BTN}.getAttribute('aria-disabled') !== 'true'", 15)
+    t.click(_SAVE_BTN)
+    end = time.time() + 40
+    while time.time() < end:
+        if t.js(f"!!{_dlg('本人確認')}"):
+            return {"error": "reauth"}
+        if t.js(f"{_SAVE_BTN}.getAttribute('aria-disabled') === 'true'"):
+            break
+        time.sleep(1)
+    time.sleep(3)
+    after = get_videos(t, [video_id], mask=mask)[0].get("description", "")
+    return {"before": len(before), "after": len(after), "exact": after.rstrip("\n") == want}
+
+
 def prepend_description(t, video_id, line):
     """説明欄のいちばん頭に line と改行を足して保存し、読み直して「line＋改行＋前の説明」と同じかを返す。
     **前の説明は打ち直さない**（全部を打つと、ハッシュタグの候補が開いて字が化ける）。

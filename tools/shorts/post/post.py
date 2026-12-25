@@ -221,6 +221,12 @@ def cmd_yt_draft(a):
             print(f"止めた: --replaces が動画 ID の形ではない: {a.replaces}")
             return 1
         rep = f" --replaces {a.replaces}"
+    if a.resume:
+        # 本人確認の窓などで止まり、あとから下書きだけ残った回。上げ直すと同じ題が2本になるので、残った下書きの続きから進める
+        if not re.fullmatch(r"[\w-]{11}", a.resume):
+            print(f"止めた: --resume が動画 ID の形ではない: {a.resume}")
+            return 1
+        return posting(a, "youtube", f"cd {CDP} && timeout 400 python3 yt_post.py resume {a.resume} {d}/post_{a.option}.json\n", 450)
     return posting(a, "youtube", f"cd {CDP} && timeout 400 python3 yt_post.py draft {d}/{a.option}.mp4 {d}/post_{a.option}.json{rep}\n", 450)
 
 
@@ -386,6 +392,7 @@ def main(argv=None):
     p.add_argument("--draft", action="store_true", help="tt-post: 投稿せず TikTok の下書きに保存する")
     p.add_argument("--post-json", help="tt-post: 投稿文（tiktok.sound を読む）・ig-post: cover_at_s を読む。手元の post_<案>.json。"
                                        "yt-draft / tt-post / ig-post: 題の肩書きの言い方を台帳の head に残す（F-119 の A/B）")
+    p.add_argument("--resume", help="yt-draft: 途中で止まって YouTube に残った下書きの動画 ID（上げ直さずに続きから）")
     p.add_argument("--replaces", help="yt-draft: 予約を差し替える回の、非公開で残した古い動画の ID（同じ題の見張りをその1本だけ通す）")
     p.add_argument("--place", help="mark: youtube / tiktok / instagram")
     p.add_argument("--remote", help="EC2 の置き場（<REMOTE>/ の下）。無ければ --video。ほかの担当と置き場を分けて送ったとき")
