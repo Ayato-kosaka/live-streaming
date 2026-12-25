@@ -184,6 +184,19 @@ check(not m.outside_repo(os.path.join(m.ROOT, "tools", "shorts", "metrics", "out
 check(m.outside_repo(tempfile.gettempdir()), "リポジトリの外は通す")
 check(m.main(["ship", "--key", "x.pem", "--work", os.path.join(m.ROOT, "x_metrics_out")]) == 2,
       "ship はリポジトリの中を指されたら 2 で帰る（URL を開く場所）")
+sys.path.insert(0, os.path.join(m.ROOT, "tools", "shorts", "preview"))
+import branch as _br  # noqa: E402
+_was, _ship, _got = _br.work_branch, m.ship, []
+m.ship = lambda key, work, branch, timeout: _got.append(branch) or {"ok": True}
+with tempfile.TemporaryDirectory() as _td:
+    _br.work_branch = lambda: "claude/x"
+    check(m.main(["ship", "--key", "x.pem", "--work", _td]) == 0 and _got == ["claude/x"],
+          "ship は --branch 無しなら、いま開いている作業枝で送る")
+    _br.work_branch = lambda: ""
+    check(m.main(["ship", "--key", "x.pem", "--work", _td]) == 2 and len(_got) == 1, "作業枝が無ければ送らずに 2 で帰る")
+_br.work_branch, m.ship = _was, _ship
+# preview/ にも serve.py が在る。下で読むのは metrics/ の serve.py なので、道を外す
+sys.path[:] = [x for x in sys.path if not x.endswith(os.path.join("shorts", "preview"))]
 check(not os.path.exists(os.path.join(m.ROOT, "x_metrics_out")), "断ったときは置き場を作らない")
 
 # ---- 11. EC2 の JSON ----

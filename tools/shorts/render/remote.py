@@ -83,7 +83,7 @@ import decrypt  # noqa: E402
 import seal  # noqa: E402
 from req import Bad, compare_files, norm_pem  # noqa: E402
 
-BRANCH = "claude/serene-darwin-sf09tt"
+BRANCH = br.work_branch()
 REQ_DIR = "shorts/render/"
 CAS = "render/cas/"
 # 撮影の素材（#1441）の私有の置き場。寿命の決まりの掛からない道（gcs.py の SHORT_LIVED に入れない）。

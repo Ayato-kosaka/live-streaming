@@ -21,6 +21,16 @@ import { ARTICLE as BELGRADE_BUS_STATION } from "./serbia/belgrade-bus-station";
 import { ARTICLE as BELGRADE_XMAS_MARKET } from "./serbia/belgrade-xmas-market";
 import { ARTICLE as BELGRADE_SAINT_SAVA } from "./serbia/belgrade-saint-sava";
 import { ARTICLE as SPLIT_STEAK } from "./croatia/split-steak";
+import { ARTICLE as BATUMI_CAT_SCRATCH } from "./georgia/batumi-cat-scratch";
+import { ARTICLE as BATUMI_POLICE } from "./georgia/batumi-police";
+import { ARTICLE as TBILISI_DINNER } from "./georgia/tbilisi-dinner";
+import { ARTICLE as SPLIT_SHRIMP } from "./croatia/split-shrimp";
+import { ARTICLE as SPLIT_SHOES } from "./croatia/split-shoes";
+import { ARTICLE as SPLIT_PALACE } from "./croatia/split-palace";
+import { ARTICLE as SPLIT_MARJAN } from "./croatia/split-marjan";
+import { ARTICLE as SHKODER_ONION } from "./albania/shkoder-onion";
+import { ARTICLE as SHKODER_BANKNOTE } from "./albania/shkoder-banknote";
+import { ARTICLE as DUBROVNIK_POUCH } from "./croatia/dubrovnik-pouch";
 import { ARTICLE as BUCHAREST_SARMALE } from "./romania/bucharest-sarmale";
 import { ARTICLE as BUCHAREST_STARBUCKS } from "./romania/bucharest-starbucks";
 import { ARTICLE as BUCHAREST_CURRY } from "./romania/bucharest-curry";
@@ -154,6 +164,16 @@ const ARTICLES: Record<string, GuideArticle> = {
   "serbia/belgrade/xmas-market": BELGRADE_XMAS_MARKET,
   "serbia/belgrade/saint-sava": BELGRADE_SAINT_SAVA,
   "croatia/split/steak": SPLIT_STEAK,
+  "georgia/batumi/cat-scratch": BATUMI_CAT_SCRATCH,
+  "georgia/batumi/police": BATUMI_POLICE,
+  "georgia/tbilisi/dinner": TBILISI_DINNER,
+  "croatia/split/shrimp": SPLIT_SHRIMP,
+  "croatia/split/shoes": SPLIT_SHOES,
+  "croatia/split/palace": SPLIT_PALACE,
+  "croatia/split/marjan": SPLIT_MARJAN,
+  "albania/shkoder/onion": SHKODER_ONION,
+  "albania/shkoder/banknote": SHKODER_BANKNOTE,
+  "croatia/dubrovnik/pouch": DUBROVNIK_POUCH,
   "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
   "romania/bucharest/xmas-market": BUCHAREST_XMAS_MARKET,
   "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,

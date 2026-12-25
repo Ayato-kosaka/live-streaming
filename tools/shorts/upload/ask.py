@@ -33,7 +33,7 @@ import branch as br  # noqa: E402
 import decrypt  # noqa: E402
 
 REPO = "Ayato-kosaka/live-streaming"
-BRANCH = "claude/serene-darwin-sf09tt"
+BRANCH = br.work_branch()
 JST = dt.timezone(dt.timedelta(hours=9))
 
 

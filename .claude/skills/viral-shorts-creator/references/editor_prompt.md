@@ -72,11 +72,11 @@
 
 1. **素材を開く**（「素材」の配信ごとの状態で。開く先は `$S`）:
    - **コマ一覧から見る（mp4 は開かない）**: 「作業枝に在る・コマ一覧の封あり」の配信は
-     `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --sheets --branch claude/serene-darwin-sf09tt`
+     `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --sheets --branch <作業枝>`
      （1か所だけなら末尾に `shorts/.work/<videoId>/clips`）→ `$S/ingest/<videoId>/clips/sheets/NN_PP.jpg` を Read。
      区間ごと・2秒に1コマ。「古い形」は mp4 を開いて ffmpeg（`fps=0.5,scale=240:-1,tile=6x5`）で手元に
    - **mp4**（指示書を組む・書き出す・カクつきを測るのに要る）: **作業枝は `git fetch` しない**（ディスクが埋まる）。この回の置き場だけ取る:
-     `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --branch claude/serene-darwin-sf09tt shorts/.work/<videoId>/clips`
+     `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --branch <作業枝> shorts/.work/<videoId>/clips`
      （鍵違いは開かない。開いたら `$S/ingest/.sealed` の封の写しと、使い終えた mp4 を消す）
    - **「下ろしてある」配信**: `git restore --source <コミット> -- shorts/.work/<videoId>/clips`（コマ一覧だけなら `manifest.json` と
      `'sheets.*'` だけ）→ `--branch` を付けずに開く → `rm -rf shorts/.work/<videoId>/clips`（`git add` しない）
