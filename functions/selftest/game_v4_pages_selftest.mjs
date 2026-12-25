@@ -396,7 +396,7 @@ const checks = [
       if (/white-space: nowrap;/.test(plate) || !/-webkit-line-clamp: 2;/.test(plate)) return "配信での姿の名札が1行で「…」に切れる（16px では1行に5字半しか入らない）";
       if (!/text-wrap: balance;/.test(plate)) return "配信での姿の名札の2行の長さがそろわない（「ためしのひ／と」のように1字だけ落ちる）";
       const panel = e.v4src["wardrobe/WearPanel.tsx"] ?? "";
-      if (!panel.includes("height={MINI_H - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
+      if (!panel.includes("height={miniH - 18 - MINI_PLATE}")) return "配信での姿の絵の背が、名札の段（MINI_PLATE）を引いていない（2行の名札で足が切れる）";
       return true;
     },
   },
@@ -967,7 +967,12 @@ const checks = [
       if (!/自分で作ったことのある料理だけ/.test(note("cares"))) return "ご飯にできる料理の決まりが、面に無い";
       /* 付箋: ショートの宛先なら、案でなくても付く */
       if (!["shorts-idea", "shorts-improvement-idea"].every(TIP4.isShortTheme4)) return "口では、ショートの宛先の付箋に特典が付かない";
-      return /ショートについての付箋/.test(said("note", "もらい方")) ? true : "付箋の特典の条件が、口より狭い";
+      if (!/ショートについての付箋/.test(said("note", "もらい方"))) return "付箋の特典の条件が、口より狭い";
+      /* 付箋: ひとことだけ・編集所が空のときは付かない（決定の記録 0138）。字数は口の線と同じ */
+      const line = said("note", "付くだけの中身");
+      if (!line.startsWith(`${TIP4.TIP_LETTERS4}字以上`) || !line.includes(`${TIP4.TIP_PARTS4}つのこと`)) return `付箋の特典が付く中身が、口と違う: 「${line}」`;
+      const idle = STUDIO.postEdit4(ENGINE.fresh4("u1", SEAT_AT), 2, SEAT_AT);
+      return idle.miss === "empty" && /付かない.*1回は残る/.test(said("note", "編集所が空のとき")) ? true : "編集所が空のときの付箋の特典が、口と違う";
     },
   },
   {
@@ -1420,7 +1425,7 @@ async function envOf(patches) {
     case "g-plate": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("-webkit-line-clamp: 2;", "white-space: nowrap;"); break;
     case "g-orphan": env.css["wardrobe.css"] = env.css["wardrobe.css"].replace("text-wrap: balance;", ""); break;
     case "g-feet":
-      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={MINI_H - 18 - MINI_PLATE}", "height={MINI_H - 40}");
+      env.v4src["wardrobe/WearPanel.tsx"] = env.v4src["wardrobe/WearPanel.tsx"].replace("height={miniH - 18 - MINI_PLATE}", "height={miniH - 40}");
       break;
     case "w-width":
       env.v4src["Help4.tsx"] = env.v4src["Help4.tsx"].replace('querySelector(":scope > .u4-body")', 'querySelector(":scope")');
@@ -1533,6 +1538,12 @@ async function envOf(patches) {
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["（端数は切り捨て。最低${num(b.market.feeMin)}コイン）", ""]]);
       break;
     case "r-deck": env.book.deck += 1; break;
+    case "r-tip-bank":
+      env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["付かない。その日の1回は残る", "次に入れるときまで取っておける"]]);
+      break;
+    case "r-tip-line":
+      env.book.tip.letters -= 10;
+      break;
     case "r-tip-idea":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["ショートについての付箋を貼る", "ショートの案の付箋を貼る"]]);
       break;
@@ -1654,6 +1665,8 @@ const breaks = {
   "r-jewel-more": {why: "投げ銭で付くジュエルで終えられる時間を、1個ぶん多く出した", red: [C["r-jewel"]]},
   "r-fee": {why: "市場の手数料の、切り捨てと最低額を面から落とした", red: [C["r-rule"], C["r-moves"]]},
   "r-deck": {why: "荷物の割合がそろう個数を、1つ多く写した", red: [C["r-rule"]]},
+  "r-tip-bank": {why: "編集所が空のときの1回を、取っておけると書いた（決定の記録 0138 の前の字）", red: [C["r-rule"]]},
+  "r-tip-line": {why: "付箋の特典が付く字数を、口より短く書いた", red: [C["r-rule"]]},
   "r-tip-idea": {why: "付箋の特典を、ショートの案だけと書いた", red: [C["r-rule"]]},
   "r-ride2": {why: "旅の時間を、2倍にして写した", red: [C["r-same"]]},
   "r-star-up": {why: "料理の星を、1つ上のレベルの確率で写した（合計は 100% のまま）", red: [C["r-odds"]]},

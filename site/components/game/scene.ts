@@ -53,7 +53,7 @@ import { PLACES, type SpotId } from "@/components/island/layout";
 import { PLOTS, STOVES, findPet, findRare } from "@/content/game";
 import { charBox, charPlace } from "@/content/characterBox";
 import { charImg } from "@/lib/charImg";
-import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, containIn, heldRect, turnOf, type Held, type Turn, type Wear4 } from "@/lib/held";
+import { PHOTO_EDGE, PHOTO_EDGE_BOTTOM, containIn, heldRect, turnOf, type Held, type HeldArt, type Turn, type Wear4 } from "@/lib/held";
 import {
   AYATO_WALK_FH,
   AYATO_WALK_FRAMES,
@@ -332,8 +332,6 @@ export type WalkerIn = {
   pet?: string | null;
 };
 
-/** ほかの人・住人の手に持つ絵（料理は `dish` から引く。ほかの人の料理のほかの品は `src` と写真か。`WalkerIn.item`） */
-type HeldArt = Held & { src?: string; photo?: boolean };
 /**
  * 手に持つ品の絵を矩形 `r` に置く。向き（傾き・左右の反転。#1979）のある品は、品の中心のまわりに回す
  * （見本・アラートの `turnCss` と同じ順: 返してから傾ける）。向きの無い品は、前と同じ左上の置き方のまま
@@ -417,8 +415,8 @@ export type Scene = {
    * （同じ人が2人に見えない。G-102・決定の記録 0073）
    */
   setSelf: (icon: string | null) => void;
-  /** 住人の持たせている料理が届いたら差し替える */
-  setHeld: (m: Map<string, Held>) => void;
+  /** 住人の手に持つ品と、連れて歩く子（種類の id）が届いたら差し替える。子を描くのは Ver.4 の島だけ（ほかの人と同じ） */
+  setHeld: (m: Map<string, HeldArt>, pets?: Map<string, string>) => void;
   /** 板が開いているあいだは歩かない */
   setPaused: (p: boolean) => void;
   /** その遊び場の前まで歩く。`arrive` なら着いたときに `onArrive`（確かめる道具だけが使う。遊ぶ人には行き方だけを出す） */
@@ -3024,7 +3022,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     body: Container;
     fig: Sprite;
     held: Sprite;
-    heldData: Held | null;
+    heldData: HeldArt | null;
+    /** 連れて歩く子（Ver.4 の島だけ。V-A03-1）。連れていなければ null */
+    pet: WalkerPet | null;
+    /** 左を向いて歩いているか（子が並ぶ側） */
+    left: boolean;
     fw: number;
     fh: number;
     foot: [number, number];
@@ -3063,6 +3065,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (!f.keeper && ++n > spec.folk && !f.talk) f.box.visible = false;
       else if (isTwin(f)) f.box.visible = false;
       else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
+      if (f.pet) f.pet.box.visible = f.box.visible && f.pet.walk.length > 0;
     }
   }
   await cut(1847);
@@ -3182,6 +3185,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         fig,
         held,
         heldData: f.held,
+        pet: null,
+        left: false,
         fw: p.h * ar,
         fh: p.h,
         foot: [-p.x / p.w, -p.y / p.h],
@@ -3249,6 +3254,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         fig,
         held,
         heldData: null,
+        pet: null,
+        left: false,
         fw: 30,
         fh: 60,
         foot: [art.foot[0], art.foot[1]],
@@ -3279,6 +3286,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       });
     }
   }
+  /** 手に持つ絵が同じか（持ち替え・位置・大きさ・向きのどれかが替われば、描き直す） */
+  const sameHeld = (a: HeldArt | null, b: HeldArt | null) =>
+    a === b || (!!a && !!b && a.dish === b.dish && a.src === b.src && a.x === b.x && a.y === b.y && a.s === b.s && a.r === b.r && a.f === b.f);
   function layoutFolkHeld(v: Pick<FolkV, "held" | "fw" | "fh" | "foot"> & { heldData: HeldArt | null }) {
     const h = v.heldData;
     if (!h) {
@@ -3332,9 +3342,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /** 連れているペット（Ver.4 の島だけ。V-A03-1）。連れていなければ null */
     pet: WalkerPet | null;
   };
-  /** ほかの人が連れているペット1匹（自分のペットと同じ絵と動き。大きさはほかの人と同じ割合で縮める） */
+  /** 子を連れて歩く人（ほかの人と、島に立つ住人） */
+  type PetOwner = Pick<WalkerV, "x" | "y" | "left" | "box" | "pet">;
+  /** ほかの人・住人が連れているペット1匹（自分のペットと同じ絵と動き。大きさは持ち主と同じ割合 `k`） */
   type WalkerPet = {
     id: string;
+    /** 持ち主の大きさ（主人公に対して。ほかの人は `WALKER_SCALE`、住人は 1） */
+    k: number;
     box: Container;
     fig: Sprite;
     walk: Texture[];
@@ -3489,7 +3503,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       /* 料理か、料理のほかの品（Ver.4 の島。絵の道で持ち替えを見分ける） */
       const h: HeldArt | null = w.held ?? (w.item ? { dish: "", x: w.item.x, y: w.item.y, s: w.item.s, src: w.item.src, photo: w.item.photo, ...turnOf(w.item) } : null);
       const o = v.heldData;
-      if (h?.dish !== o?.dish || h?.src !== o?.src || h?.x !== o?.x || h?.y !== o?.y || h?.s !== o?.s || h?.r !== o?.r || h?.f !== o?.f) {
+      if (!sameHeld(h, o)) {
         v.heldData = h;
         if (h) layoutFolkHeld(v);
         else v.held.visible = false;
@@ -3563,34 +3577,34 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     v.box.destroy({ children: true });
   }
   /** ほかの人に連れさせるペットを替える（null で外す）。絵は自分のペットと同じ（歩き・座り） */
-  function setWalkerPet(v: WalkerV, id: string | null) {
+  function setWalkerPet(v: PetOwner, id: string | null, k: number = WALKER_SCALE) {
     v.pet?.box.destroy({ children: true });
     v.pet = null;
     const def = id ? findPet(id) : undefined;
     if (!id || !def) return;
     const box = new Container();
     const sh = new Graphics();
-    footShade(sh, 0, 1, 10 * WALKER_SCALE, 3.5 * WALKER_SCALE, 0.28);
+    footShade(sh, 0, 1, 10 * k, 3.5 * k, 0.28);
     box.addChild(sh);
     const fig = new Sprite(Texture.EMPTY);
     fig.anchor.set(0.5, 0.97);
     box.addChild(fig);
     box.visible = false;
     things.addChild(box);
-    const p: WalkerPet = { id, box, fig, walk: [], sit: null, x: v.x - PET_GAP * WALKER_SCALE, y: v.y - 4, t: 0, still: 0, left: false };
+    const p: WalkerPet = { id, k, box, fig, walk: [], sit: null, x: v.x - PET_GAP * k, y: v.y - 4, t: 0, still: 0, left: false };
     v.pet = p;
-    const h = PET_H * WALKER_SCALE;
+    const h = PET_H * k;
     const keys = [...def.walk, `${def.art}-sit`];
-    needAll(keys.map((k) => gameSize(k)?.src ?? null), (px) => h / px, (ts) => {
+    needAll(keys.map((key) => gameSize(key)?.src ?? null), (px) => h / px, (ts) => {
       if (v.pet !== p) return;
       p.walk = ts.slice(0, def.walk.length).filter((t): t is Texture => !!t);
       p.sit = ts[ts.length - 1] ?? p.walk[0] ?? null;
     });
   }
   /** ほかの人のうしろを、少し遅れてついて歩く（自分のペットの `stepPet` と同じ決まりを、ほかの人の大きさで） */
-  function stepWalkerPet(v: WalkerV, p: WalkerPet, dt: number, going: boolean) {
+  function stepWalkerPet(v: PetOwner, p: WalkerPet, dt: number, going: boolean) {
     if (!p.walk.length) return;
-    const gap = PET_GAP * WALKER_SCALE;
+    const gap = PET_GAP * p.k;
     const dx = v.x - p.x;
     const dy = v.y - p.y;
     const d = Math.hypot(dx, dy);
@@ -3605,7 +3619,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       moving = step > 0.01;
       if (Math.abs(dx) > 2) p.left = dx < 0;
       const e = Math.hypot(v.x - p.x, v.y - p.y);
-      const leash = PET_LEASH * WALKER_SCALE;
+      const leash = PET_LEASH * p.k;
       if (e > leash) {
         p.x = v.x - ((v.x - p.x) / e) * leash;
         p.y = v.y - ((v.y - p.y) / e) * leash;
@@ -3616,13 +3630,23 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const sitting = p.still > 0.6 && !!p.sit;
     const tex = sitting ? p.sit! : p.walk.length > 1 && moving ? p.walk[Math.floor(p.t / 0.16) % p.walk.length] : p.walk[0];
     if (p.fig.texture !== tex) p.fig.texture = tex;
-    const k = (PET_H * WALKER_SCALE) / tex.height;
+    const k = (PET_H * p.k) / tex.height;
     p.fig.scale.set(p.left ? -k : k, k);
     p.fig.y = moving && p.walk.length === 1 ? -Math.abs(Math.sin(p.t * 12)) * 3 : 0;
     p.box.position.set(p.x, p.y);
     p.box.zIndex = p.y + 0.4;
     p.box.alpha = v.box.alpha;
     p.box.visible = v.box.visible;
+  }
+
+  /** 住人の連れた子が、住人のうしろをついて歩く（止まっていれば座る。隠れた住人の子も隠れる） */
+  function stepFolkPets(dt: number) {
+    for (const f of folk) {
+      if (!f.pet) continue;
+      const going = !f.talk && !f.hold && f.wait <= 0;
+      if (going && Math.abs(f.tx - f.x) > 2) f.left = f.tx < f.x;
+      stepWalkerPet(f, f.pet, dt, going);
+    }
   }
 
   /* ---- あやとの歩く絵（遊ぶ人があやとの姿のときと、町の人としてのあやと） ---- */
@@ -6648,6 +6672,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       for (let i = 0; i < parts; i++) {
         stepMe(dt / parts);
         stepFolk(dt / parts, t);
+        stepFolkPets(dt / parts);
       }
       stepWalkers(dt);
       stepNpc(dt);
@@ -6981,10 +7006,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       selfIcon = icon;
       showFolk();
     },
-    setHeld(m) {
+    setHeld(m, pets) {
       for (const f of folk) {
+        if (f.keeper) continue;
+        const pet = walkerPets ? (pets?.get(f.icon) ?? null) : null;
+        if (pet !== (f.pet?.id ?? null)) setWalkerPet(f, pet, 1);
         const h = m.get(f.icon) ?? null;
-        if (h?.dish === f.heldData?.dish && h?.x === f.heldData?.x && h?.y === f.heldData?.y && h?.s === f.heldData?.s) continue;
+        if (sameHeld(h, f.heldData)) continue;
         f.heldData = h;
         layoutFolkHeld(f);
       }

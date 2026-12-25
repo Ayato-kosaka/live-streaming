@@ -213,7 +213,7 @@ function check(src, hud) {
     const menu = bare(src.menu);
     if (!isle.includes("const signedOut = guestMock || (!mock && auth.user === null);")) return "島の画面が、ログインの読み込み中（undefined）までログインしていない人として扱う（入口が一瞬出る）";
     if (!isle.includes("signedOut={signedOut}")) return "島の画面が、ログインしていない人をメニューに渡さない";
-    if (!menu.includes("{signedOut ? <MenuSignIn4 /> : null}")) return "メニューが、ログインしていない人にログインの入口を出さない";
+    if (!menu.includes("{signedOut ? <MenuSignIn4 here /> : null}")) return "メニューが、ログインしていない人にログインの入口を出さない";
     const box = menu.slice(menu.indexOf("function MenuSignIn4("));
     if (!box.includes("<SignInGo4 onIn={onIn} />")) return "メニューが、ログインの1押し（SignInGo4）を出さない";
     const ask = isle.slice(isle.indexOf('sheet.kind === "signin" && ('));

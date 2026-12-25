@@ -8,7 +8,8 @@
  * - 左上（帯の下の段）: 「島をながめる」の右にスタミナ（帯と分数）。島の上で常に出す数はこれだけ（近景だけ）。押すと持ち物の
  *   料理の札（食べるとスタミナが戻る。VU-32）
  * - 左上の帯は物語の層、見わたすと右下の操作は `Isle4.tsx` が描く
- * - 会話と全画面の画面では消す（`hidden`）。赤い点はメニューのボタンだけ（新しく開いた趣味。数を付けない）
+ * - 会話と全画面の画面では消す（`hidden`）。赤い点はメニューのボタンだけ（新しく開いた趣味。数を付けない）。ログインしていない人には、
+ *   点の代わりに赤い「ここ」（中のログインの札にも同じ印。`Menu4.tsx`）
  */
 
 import { forwardRef } from "react";
@@ -34,10 +35,12 @@ type Props = {
   onStamina: () => void;
   /** 物語のいまの手順の目的地の印を付けるボタン（島に行き先を持たない手順。`story/lead4.ts` の `tileOf4`。VU-43） */
   aim?: HudButton4 | null;
+  /** ログインしていない人: ログインの入口がメニューの中にあることを、赤い「ここ」で示す（VU-15 の例外。決定の記録 0139） */
+  here?: boolean;
 };
 
 /** HUD。`ref` はメニューのボタン（メニューを閉じたら焦点をここへ返す） */
-const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton, onStamina, aim = null }, ref) {
+const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, near, dot, menuOpen, onButton, onStamina, aim = null, here = false }, ref) {
   const st = view?.stamina;
   /* 休む場所で休んでいるあいだ、札に「休憩中」を添える（スタミナが戻り始めたことが、どこにも出ていなかった） */
   const now = ISLE_STATE4[isleState4({ read: !!view, why: null, asking: false, restAt: st?.restAt })];
@@ -57,7 +60,7 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
           data-aim={aim === id ? "1" : undefined}
           style={{ top: `calc(${hudButtonTop4(id)}px + env(safe-area-inset-top))` }}
           aria-expanded={id === "menu" ? menuOpen : undefined}
-          aria-describedby={id === "menu" && dot ? "h4-new" : undefined}
+          aria-describedby={id === "menu" ? (here ? "h4-login" : dot ? "h4-new" : undefined) : undefined}
           {...menuPress}
         >
           <span className="m4-ico-box">
@@ -66,11 +69,16 @@ const Hud4 = forwardRef<HTMLButtonElement, Props>(function Hud4({ view, hidden, 
                 {[5, 12, 19].flatMap((x) => [5, 12, 19].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.6" fill="currentColor" />))}
               </svg>
             </span>
-            {dot ? <i className="gm-tile-dot" aria-hidden="true" /> : null}
+            {here ? <i className="h4-here" aria-hidden="true">ここ</i> : dot ? <i className="gm-tile-dot" aria-hidden="true" /> : null}
           </span>
           <span className="h4-cap">{HUD4_LABEL[id]}</span>
         </button>
       ))}
+      {here ? (
+        <span className="g-sr" id="h4-login">
+          ここからログインできます
+        </span>
+      ) : null}
       {dot ? (
         <span className="g-sr" id="h4-new">
           新しいものがあります

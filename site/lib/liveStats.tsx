@@ -10,7 +10,7 @@ import {
 } from "@/lib/api";
 import { uidNow } from "@/lib/auth";
 import { hereKey } from "@/lib/hereKey";
-import type { Held } from "@/lib/held";
+import type { Held, HeldArt } from "@/lib/held";
 import { STATS_FALLBACK } from "@/content/site";
 
 /**
@@ -281,6 +281,34 @@ export function useHeld(): Map<string, Held> {
         if (h) next.set(id, h);
       }
       if (next.size) setM(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [gen]);
+  return m;
+}
+
+/** 島に立つ住人の着せ替え（手に持つ絵と、連れて歩く子の id）。どちらもキャラクターの書類ID で引く */
+export type Worn = { held: Map<string, HeldArt>; pets: Map<string, string> };
+
+/**
+ * **島に立つ住人が、着せ替えで選んだ品を持ち、選んだ子を連れる**（V-A03-1・決定の記録 0139）。Ver.4 の島が使う。
+ *
+ * `useHeld` は料理だけ（図鑑・カード・ふりかえり）。住人は人の姿で島に立つので、本人の画面・アラートと同じ品と子を出す。
+ * 往復は増えない（同じ `load()`）。誰も着せ替えていなければ何も変えない
+ */
+export function useWorn(): Worn {
+  const [m, setM] = useState<Worn>(() => ({ held: new Map(), pets: new Map() }));
+  const gen = useStateGen();
+  useEffect(() => {
+    let alive = true;
+    load().then(async (s) => {
+      if (!alive || !(s?.held || s?.wear4)) return;
+      const { wornOf } = await import("@/lib/held");
+      if (!alive) return;
+      const next = wornOf(s);
+      if (next.held.size || next.pets.size) setM(next);
     });
     return () => {
       alive = false;

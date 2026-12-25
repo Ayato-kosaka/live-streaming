@@ -32,7 +32,7 @@ import type { Lead4 } from "../story/lead4";
 import { wrapName4 } from "../ui/ItemCell4";
 import { Ph4 } from "../ui/phrase4";
 import { Target4 } from "../ui/Target4";
-import { FEATURE4 } from "./feature4";
+import { featuresOf4 } from "./feature4";
 import { tidyPlots4 } from "./hobby/tidy4";
 import { why4 } from "../why4";
 import { BIRD_FIRST4, BIRD_LINES4, HOBBY_LINE4, HOBBY_NAME4, TEACHER4, personOf } from "./table4";
@@ -175,7 +175,8 @@ export default function Level4({
 function LevelPage({ row, state, view }: { row: LevelRow4; state: "past" | "now" | "future"; view: View4 }) {
   const s = storyOf(row);
   /* 選ぶ段は、選ぶ前なら候補の2つ・選んだあとは選んだ1つを口が返す */
-  const hobbies = row.hobbies;
+  const hobbies = row.hobbies.filter((h) => Object.hasOwn(HOBBY_NAME4, h));
+  const features = featuresOf4(row.features);
   const st = row.stamina;
   return (
     <div className={`lv5-page is-${state}`} data-state={state}>
@@ -202,14 +203,14 @@ function LevelPage({ row, state, view }: { row: LevelRow4; state: "past" | "now"
             </span>
           </li>
         ) : null}
-        {row.features.length ? (
+        {features.length ? (
           <li className="lv5-card lv5-card-wide">
             <span className="lv5-card-h">使えるようになる機能</span>
             <span className="lv5-card-v">
-              {row.features.map((f) => (
-                <span key={f} className="lv5-feat">
-                  <span className="lv5-feat-art">{FEATURE4[f].art ? <img src={FEATURE4[f].art!} alt="" width={44} height={44} draggable={false} /> : null}</span>
-                  <b>{FEATURE4[f].name}</b>
+              {features.map((f) => (
+                <span key={f.id} className="lv5-feat">
+                  <span className="lv5-feat-art">{f.art ? <img src={f.art} alt="" width={44} height={44} draggable={false} /> : null}</span>
+                  <b>{f.name}</b>
                 </span>
               ))}
             </span>

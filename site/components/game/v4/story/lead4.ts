@@ -81,7 +81,7 @@ export const hintOpt4 = (view: View4 | null | undefined, now: number): Parameter
   back: tripBack(view?.travel ?? null, now),
 });
 
-/** くらしが読めていない・物語が無いとき（帯は出さない。「いまやること」はデイリー依頼） */
+/** 物語が無いとき（帯は出さない。「いまやること」はデイリー依頼） */
 const NO_LEAD4: Omit<Lead4, "todo"> = { title: "", sub: null, n: null, at: { kind: "board", board: "daily", tile: "daily" }, act: null, step: null };
 
 /** 画面でする手順が開く画面（図鑑はクッキングの画面の札。VU-22。アプリの棚は売店の中） */
@@ -183,7 +183,9 @@ function pickLevel(v: View4): number | undefined {
  */
 export function leadOf4(view: View4 | null | undefined, here: Pick<AimHere, "district" | "points"> & { pos: Here["pos"] }, now: number): Lead4 {
   const story: StoryNow | null = view?.story ?? null;
-  if (!view || !story) return { ...NO_LEAD4, todo: view ? idle4(view, now, false) : { text: null, key: null, at: NO_LEAD4.at } };
+  /* くらしが読めない（ログインしていない・まだ届かない）: 行き先は無い。メニューに目的地の印を付けない（ログインの「ここ」と競った） */
+  if (!view) return { ...NO_LEAD4, at: { kind: "none" }, todo: { text: null, key: null, at: NO_LEAD4.at } };
+  if (!story) return { ...NO_LEAD4, todo: idle4(view, now, false) };
   const own = bandStep(story);
   if (!own) {
     const over = storyOver(story);
