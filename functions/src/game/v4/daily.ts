@@ -287,7 +287,10 @@ const STEP_KIND4: Readonly<Record<string, AskKind4>> = {
 /** 手順の対象（売る・食べるは、デイリーには無い種類） */
 export type StepAsk4 = Ask4 | {type: "sell" | "eat"; on: string};
 
-/** 手持ちを使う手順 → 使える品の鍵 */
+/**
+ * 手持ちを使う手順 → 使える品の鍵。売る手順に珍品（`r:`）は入れない: 売っても数えるが、1つだけの品を
+ * こちらから名指しして売らせない（V-E04-2）
+ */
 const STEP_HELD4: Readonly<Record<string, RegExp>> = {
   sellShop: /^[mdvf]:/, sellMedia: /^[vf]:/, eat: /^d:/,
 };

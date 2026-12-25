@@ -167,7 +167,8 @@ export type BookItem4 = {
   best?: number;
   /**
    * 手に入れた数（趣味の画面の図鑑の札。VU-22）。書類が数を持つものだけ: 料理は作った皿数
-   * （`cooked`）・珍品は持ち帰った数（`rares`）。外食・名所・地域の素材は数を持たないので付けない
+   * （`cooked`）だけ。外食・名所・地域の素材・珍品は、手に入れた数を持たないので付けない
+   * （珍品の `rares` は手元の数で、売ると減る。決定の記録 0141）
    */
   n?: number;
   /** もう撮った光（名所。朝・雪・夕やけ・夜・昼。1つも無ければ付けない） */
@@ -371,12 +372,9 @@ function tripItems(s: Life4): BookItem4[] {
       /* 同じ食材が、もう行けるほかの街で採れるなら「旅で見つける」 */
       how && foodCity4(s, f)?.where ? how : "trip");
     });
-    const rares = c.rares.map((r) => {
-      const got = Math.floor(Number(s.rares?.[r]) || 0);
-      return withHow(itemOf(s, {key: `r:${r}`,
-        fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src,
-          ...(got > 0 ? {n: got} : {})})}), how ?? "rare");
-    });
+    const rares = c.rares.map((r) => withHow(itemOf(s, {key: `r:${r}`,
+      fill: () => ({name: rareInfo4(r).name, src: rareSrc(r) ?? c.src})}),
+    how ?? "rare"));
     const city = itemOf(s, {key: `t:${c.id}`,
       fill: () => ({name: c.name, src: c.src})});
     return {...city, items: [...foods, ...rares]};

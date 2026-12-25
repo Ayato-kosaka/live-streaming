@@ -161,7 +161,7 @@ export type Trip4 = {
   rare: string | null;
   /**
    * 珍品の当たり（新しい旅だけ。段4で足した欄）。出発のときに K-24 で引き、**どの珍品かは受け取るときに**
-   * その都市のまだ持っていない珍品から決める（V-E04-1）。前の冒険から移した旅には無い
+   * 図鑑に無い品 → 手元に無い品の順で決める（V-E04-1。`travel.ts` の `raresLeft`）。前の冒険から移した旅には無い
    */
   hit?: boolean;
   /**
@@ -286,6 +286,7 @@ export type Life4 = {
     pet: string | null};
   pets: string[];
   petState: Record<string, PetState4>;
+  /** 珍品の手元の数（売る・出すと減る。見つけた記録は `dex` の `r:`。V-E04-2） */
   rares: Record<string, number>;
   decks: Record<string, {seed: number; drawn: number; count: number}>;
   /**

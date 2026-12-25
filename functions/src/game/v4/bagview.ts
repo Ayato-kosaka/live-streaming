@@ -1,8 +1,8 @@
 /**
  * 島のくらし Ver.4 の**持ち物の画面に返す1つの欄**（`docs/island-game-v4-screens.md` VU-31〜VU-33）。
  *
- * - 持ち物（書類の `bag`）の全種類と、珍品（`rares`。持ち物に入れない V-E04-2）を、**1つの並び**で返す。
- *   並びは手に入れた時刻の新しい順（`bagAt`。珍品は図鑑に載った時刻 `dex["r:<珍品>"]`）。同じ時刻は札の順・鍵の順
+ * - 持ち物（書類の `bag`）の全種類と、珍品（手元の数 `rares`。V-E04-2）を、**1つの並び**で返す。
+ *   並びは手に入れた時刻の新しい順（`bagAt`。無い珍品は図鑑の時刻 `dex["r:<珍品>"]`）。同じ時刻は札の順・鍵の順
  * - 星の違う同じ品は別の行（鍵に星が入っている。V-E01-6）。個数が 0 以下の鍵と、読めない鍵は返さない
  * - 札（`tab`）は画面の種類の札（すべて・食材・料理・素材・珍品・道具）の4つ目まで: 食材 `m:`・料理 `d:`・
  *   素材（動画素材 `v:`・写真素材 `f:`）・珍品・道具（アプリの棚の品 `b:`）
@@ -178,9 +178,10 @@ export function bagView4(s: Life4): BagView4 {
     if (n <= 0) continue;
     const info = rareInfo4(id);
     if (info.name === id) continue;
-    items.push({key: `r:${id}`, tab: "rare", id, star: 0, n,
-      at: timeOf(dex[`r:${id}`]), name: info.name, rareArt: info.art,
-      from: rareFrom(id), ...holdOf(s, `r:${id}`)});
+    const key = `r:${id}`;
+    items.push({key, tab: "rare", id, star: 0, n,
+      at: timeOf(at[key]) || timeOf(dex[key]), name: info.name,
+      rareArt: info.art, from: rareFrom(id), ...holdOf(s, key)});
   }
   const order = (t: BagTab4) => BAG_TABS4.indexOf(t);
   items.sort((a, b) => b.at - a.at || order(a.tab) - order(b.tab) ||

@@ -2,8 +2,9 @@
  * **市場の部品**（段12。`docs/island-game-v4.md` 19章 V-B06-1〜V-B06-3・
  * V-B04-2・V-B05-1。#1773）。
  *
- * 操作は4つ。どれも**スタミナを書かない**（V-D03-3）・行動を出さない（買った品は図鑑・経験値・
- * 導入クエスト・デイリー・共同クエストのどれにも数えない。V-B06-3・V-F01-2）。
+ * 操作は4つ。どれも**スタミナを書かない**（V-D03-3）・行動を出さない（買った品は経験値・
+ * 導入クエスト・デイリー・共同クエストのどれにも数えない。V-B06-3・V-F01-2）。図鑑に載るのは、買って
+ * 載る種類（`book.ts` の `BOUGHT_BOOK4`。いまは珍品）だけ（V-E03-2・V-E04-2。決定の記録 0141）。
  *
  * | 操作 | 本文 | すること |
  * | --- | --- | --- |
@@ -26,6 +27,7 @@
  */
 
 import {addItem4, bagEntries4, takeItem4} from "../bag";
+import {boughtKey4, firstDex} from "../book";
 import {soonest4} from "../cooldown";
 import {defineOp, type Ctx4, type Put4, type Read4, type Part4}
   from "../engine";
@@ -196,10 +198,13 @@ const buyOp = defineOp<BuyBody>({
     }
     s.coins = s.coins - f.spent;
     addItem4(s, island, b.key, f.bought, c.now);
+    /* 買っても図鑑に載る種類（珍品）は、買った取引で載せる。星と経験値は付けない（V-E04-2・V-C10-4） */
+    const dex = boughtKey4(b.key);
+    const book = dex !== null && firstDex(s, dex, c.now);
     const done = new Set(sold.map((p) => p.id));
     return {ok: true, puts: [...swept.filter((p) => !done.has(p.id)), ...sold],
       got: {market: {did: "buy", key: b.key, n: f.bought, coins: f.spent,
-        want: b.qty}}};
+        want: b.qty, ...(book ? {book: true} : {})}}};
   },
 });
 
@@ -254,9 +259,9 @@ export type MarketView4 = {
   buyMax: number;
   /** 手数料の割合（K-58） */
   fee: number;
-  /** 動画素材と写真素材の名前（食材と料理の名前は画面が引く） */
+  /** 動画素材・写真素材・珍品の名前（食材と料理の名前は画面が引く） */
   names: Record<string, string>;
-  /** 動画素材と写真素材の絵（持ち物と同じ写真。食材と料理の絵は画面が引く） */
+  /** 動画素材・写真素材・珍品の絵（持ち物と同じ絵。食材と料理の絵は画面が引く） */
   pics: Record<string, string>;
 };
 

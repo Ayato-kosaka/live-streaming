@@ -39,6 +39,7 @@ import {bagView4} from "./bagview";
 import {level4} from "./catalog";
 import {giveStarter} from "./cook";
 import {soonest4, staminaMax} from "./cooldown";
+import {settleRares4} from "./book";
 import {repair4, settlePlays4} from "./repair4";
 import {questGains4, tallyOf4, type Tally4} from "./coop";
 import {askOf4, asks4, dailyHit, ensureDaily, swapDaily4}
@@ -484,7 +485,7 @@ export function fill4(s: Life4, uid: string, now: number): number {
       n++;
     }
   }
-  return n + repair4(s, now);
+  return n + repair4(s, now) + settleRares4(s);
 }
 
 /* ======================================================= 行動の数え */

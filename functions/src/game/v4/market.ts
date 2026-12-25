@@ -18,12 +18,13 @@
  *
  * Ver.4 で変わったところ:
  *
- * - 出せる品は食材・料理・メディア素材（動画素材・写真素材）だけ（V-B06-1・表1-4）。鍵の頭の表
+ * - 出せる品は食材・料理・メディア素材（動画素材・写真素材）・珍品だけ（V-B06-1・表1-4）。鍵の頭の表
  *   `MARKET_KINDS4` から引き、値段のもとは売店の買い取り値（`parts/cook.ts` の `sellPrice`）。
  *   写真素材（`f:`）は、名所写真家の段（段7）が売店の買い取り値を足したので、ここを変えずに出せる
  * - 出品の鍵に星を入れる（V-B06-2・V-E01-6）。同じ料理でも星ごとに別の品
  * - 買った品は持ち物に入るだけで、図鑑・最高品質・経験値・導入クエスト・デイリー・共同クエストの
- *   数えに入れない（V-B06-3・V-E03-2・V-C10-4・V-F01-2）
+ *   数えに入れない（V-B06-3・V-E03-2・V-C10-4・V-F01-2）。珍品だけは、買うと図鑑に載る
+ *   （`book.ts` の `BOUGHT_BOOK4`。V-E04-2・決定の記録 0141）
  * - 段・同時に出せる数（口数）・手数料・期限は K-58 から読む。口の大きさ・1回に買える数・
  *   受け取らずに持てる数は、V-B06-2 が作り直さないので、いまの値（`MARKET`）を引き継ぐ
  *   （移行の仕様 表2-13）
@@ -33,6 +34,7 @@
 
 import {createHash} from "crypto";
 import {MARKET} from "../rules.gen";
+import {rareInfo4} from "./catalog";
 import {type Row4} from "./engine";
 import {dishOf} from "./gourmet";
 import {K} from "./k.gen";
@@ -48,13 +50,14 @@ export type MarketKind4 = {head: string; star: boolean; what: string};
 
 /**
  * **市場に出せる品の種類**（表1-4 の「市場」の列。鍵の頭 → 星を持つか）。ここに無い頭（バフの品
- * `b:`）と、持ち物に入らないもの（珍品・レシピ・ジュエル・コイン）は出せない（V-B06-1）
+ * `b:`）と、持ち物に入らないもの（レシピ・ジュエル・コイン）は出せない（V-B06-1）
  */
 export const MARKET_KINDS4: readonly MarketKind4[] = [
   {head: "m", star: false, what: "食材"},
   {head: "d", star: true, what: "料理"},
   {head: "v", star: true, what: "動画素材"},
   {head: "f", star: true, what: "写真素材"},
+  {head: "r", star: false, what: "珍品"},
 ];
 
 /** 1人が同時に出しておける出品の数（K-58 の `slots`。口数） */
@@ -382,7 +385,7 @@ export function board4(
 }
 
 /**
- * メディア素材の名前（動画素材は外食の料理、写真素材は名所の名前）。
+ * メディア素材と珍品の名前（動画素材は外食の料理、写真素材は名所の名前）。
  * 食材と料理の名前は画面が引く。
  * @param {string} key 品の鍵
  * @return {string | null} 名前
@@ -391,11 +394,12 @@ export function mediaName4(key: string): string | null {
   const k = marketKind4(key);
   if (k?.head === "v") return dishOf(k.id)?.name ?? null;
   if (k?.head === "f") return landmarkOf(k.id)?.plot.name ?? null;
+  if (k?.head === "r") return rareInfo4(k.id).name;
   return null;
 }
 
 /**
- * メディア素材の絵（持ち物と図鑑と同じ写真。動画素材は外食の料理、写真素材は名所）。
+ * メディア素材と珍品の絵（持ち物と図鑑と同じ絵。動画素材は外食の料理、写真素材は名所）。
  * 売り台の品は自分の持ち物に無いことがあるので、市場の画面は絵をここから引く（VU-10）。
  * @param {string} key 品の鍵
  * @return {string | null} 絵の道
@@ -406,6 +410,10 @@ export function mediaPic4(key: string): string | null {
   if (k?.head === "f") {
     const m = landmarkOf(k.id);
     return m ? landmarkView(m).photo : null;
+  }
+  if (k?.head === "r") {
+    const {art} = rareInfo4(k.id);
+    return art ? `/game/item/${art}.webp` : null;
   }
   return null;
 }
