@@ -264,6 +264,22 @@ cron は保険。手で押したときの既定は「見るだけ」。
 **赤くしない。** 手入れが何件溜まっていても緑で終わる。落ちるのは
 「数えられない」（2）と「GitHub に届かない・書く先が違う」（1）だけ。
 
+### 部品の更新（`部品の安全上の不具合を数える`）
+
+毎週月曜に `python/deps_audit.py` が、全部の `package-lock.json` の重大・高を数えて、#664 の
+`<!-- deps:begin -->` の区画に件数を書く。**通知は飛ばない**（本文を書き換えるだけ。Dependabot は PR を立てるたびに
+オーナーへ通知が飛ぶので使わない）。名前と中身は、公開の場所に書かない（`docs/spec/management.md` MG-9）。
+
+**サーバー（`functions/`）に1件でも在れば、その月のうちに直す。** 月1回の `/board-review` で区画を見る。
+
+1. `cd functions && npm audit fix`。`--force` は使わない（大きい版が上がって動きが変わる）
+2. `package-lock.json` の差を見て、大きい版が変わったものは変更点と使っている所を読む。変わらないと言えないものは戻して残す
+3. `npm ci && npm run build` と、`functions/selftest/*_selftest.mjs` を全部通す
+4. 配信のない時間に、札 `出す` で出す（`/island-ship`）
+
+**戻しかた**: その PR を `git revert -m 1 <マージコミット>` した PR に札 `出す` を付ける。配りは lock のとおりに
+入れ直すので、前の版の部品に戻る。データの形は変わらないので、戻すのは部品だけでよい。
+
 ## 5. 答えが来たら、札がひとりでに裏返る（`答えが来たら待ち札を裏返す`）
 
 あやとの言葉（2026-10-13）:
@@ -487,6 +503,7 @@ GitHub は**コードブロック・引用（`>`）・バッククォート**の
 | `python/ticket_stock_selftest.py` | 棚卸しの数えかたと本文 | `nostale` と `nolabel` が**別々に**落ちる |
 | `python/closes_check_selftest.py` | 抜けを見つける／関係ない PR で落ちない | 両側 |
 | `python/upkeep_watch_selftest.py` | 人の赤が区画に出る／**機械の赤が出ない**／手で書いた本文が消えない | 振り分けを潰す・引き金を外す・印を変える、の3通りで落ちる |
+| `python/deps_audit_selftest.py` | 「引けなかった」を0件と読まない／`--force` を使わない／ほかの区画と手で書いた字が消えない／書くのは本文だけ | 両側 |
 | `python/wait_flip_selftest.py` | あやと本人／セッション／機械の見分け・裏返したあとの札・取りこぼしの拾い直し | **足の数だけ**（`BREAK=sig loose bot label keep miss window` の7通りが、別々に落ちる） |
 | `python/session_start_waits_selftest.py` | セッションの頭の「止まっている取り込み」（札が何であっても先に）と `待ち-システム` の一覧（2本・0本・gh が落ちる・遅い・gh が無い・CI）。偽の gh を PATH の先頭に置き、本物の GitHub には出ない | **足の数だけ**（`BREAK=list zero fail stderr slow nogh ci pr label stuck order anywait skip` の13通りが、別々に落ちる） |
 | `python/wait_ping_selftest.py` | 鳴らす側（札が付いた・システムが書き足した）／鳴らさない側（あやとの返事・機械・ほかの札）／重ねない側／鳴らす字が飛ぶ形 | **足の数だけ。毎回ひとりでに当てる**——足を1本ずつ外した自分を子として起こし、**その足の印を付けた判定だけが落ちる**ことを見る |
