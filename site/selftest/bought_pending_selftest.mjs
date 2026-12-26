@@ -56,7 +56,7 @@ const CONTROLS = [
   /* 待つ手順に残りの時間を添えない */
   ["pure-wait", "pure", BOUGHT, "return left ? `${s.act}（${left}）`", "return left ? s.act"],
   /* 札がいつ使えるかを言わない・残りの手順の数を言う・行の部品が札を出さない・材料の並びを描かない */
-  ["pure-soon", "pure", BOUGHT, "soon: soonWord(kind, st?.left)", 'soon: "準備中"'],
+  ["pure-soon", "pure", BOUGHT, "soon: soonWord(kind, st?.left, !!st?.later)", 'soon: "準備中"'],
   ["pure-count", "pure", BOUGHT, 'left === 1 ? "つぎで" : "お話のあとで"', 'left === 1 ? "つぎで" : `あと${left}つで`'],
   ["pure-needs", "pure", BOUGHT, "...(needs ? { needs } : {})", ""],
   ["same-needs", "same", "facility4.tsx", "{r.needs ? <Needs4 rows={r.needs} /> : null}", ""],

@@ -17,6 +17,9 @@
  *  6. tables   断りの字の表が `why4.ts`（と台本の `STORY_WHY`）のほかに無い
  *  7. callers  操作の名前を渡さない前の呼び方（`screens/reply4.ts` の `why4`）が増えていない
  *  8. skew     口が返す理由を、いま本番に出ている画面も知っている（開いたままの前の画面が「もう一度押して」と言わない）
+ *  9. shut     始めていない趣味だと断られうる操作（`locked`）を送る画面が、全部 `SHUT` に在って、始めていない人にボタンを出さない
+ *              守りの字が画面に在る。島の上の遊び（コンロ・店・塔・予定地）は、画面 × 状態の検査が押せないので、ここで見る
+ *              （名所の「布を外す」が、押せるのに断られていた。`docs/island-misses.md` 449）
  *
  * 6・7 の `LEFT` は、ほかの担当の画面に残っている数（減るだけ）。0 にしたら行を消す。
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -49,6 +52,20 @@ try {
 const LEFT = {
   tables: {},
   callers: {},
+};
+/**
+ * 始めていない趣味だと断られうる操作を送る画面 → [守りの在る画面, 始めていない人にボタンを出さない字]。
+ * 新しい画面がこの操作を送ったら、守りを確かめて行を足すまで赤
+ */
+const SHUT = {
+  "screens/place/PetHouse4.tsx": ["screens/place/PetHouse4.tsx", 'if (!p.open) return head(<GuideTo4 g={{ why: "locked", hobby: "pet" }}'],
+  "screens/place/RecipeShop4.tsx": ["screens/place/RecipeShop4.tsx", "const shelves = SHELVES.filter((s) => isOpen(s.hobby));"],
+  "screens/place/Station4.tsx": ["screens/place/Station4.tsx", "const pick = t.cities.find((c) => c.id === city && c.open);"],
+  "screens/place/Store4.tsx": ["screens/place/Store4.tsx", "const canUse = b.open && b.have > 0 && !b.active;"],
+  "screens/place/useAsk4.ts": ["world/gourmet/store.ts", "if (g?.open) {"],
+  "world/gourmet/Meal.tsx": ["world/gourmet/store.ts", "if (g?.open) {"],
+  "world/cook/useStoves4.ts": ["world/cook/Layer.tsx", "return c && open ? <Court"],
+  "world/photo/play.ts": ["world/photo/play.ts", "const can = !dark && list.length > 0 && this.p.open;"],
 };
 /**
  * いま本番に出ている画面（00177d5c）が知っている理由（`WHY4`・`WHY_PLACE`・施設ごとの表）。**画面を出したら撮り直す**:
@@ -232,6 +249,20 @@ function run(edits, only) {
     const fromServer = new Set([...Object.values(ops.OPS4).flat(), ...ops.COMMON4.filter((w) => w !== "unread")]);
     for (const w of fromServer) ok("skew", PROD.has(w), `口が返す ${w} を、本番の画面が知らない（字を持つ画面を先に出す）`);
   }
+  if (want("shut")) {
+    const locked = Object.keys(ops.OPS4).filter((op) => ops.OPS4[op].includes("locked"));
+    const sends = new Map();
+    for (const p of V4FILES) {
+      if (p === WHY) continue;
+      const os = locked.filter((op) => src(p).includes(`type: "${op}"`));
+      if (os.length) sends.set(short(p), os);
+    }
+    for (const [p, os] of sends) ok("shut", SHUT[p], `${p} が ${os.join("・")} を送るのに、始めていない人への守りが SHUT に無い`);
+    for (const [p, [at, guard]] of Object.entries(SHUT)) {
+      ok("shut", sends.has(p), `${p} は、もうその操作を送らないのに SHUT に在る`);
+      ok("shut", src(join(V4, at)).includes(guard), `${at} に、始めていない人への守りの字が無い: ${guard}`);
+    }
+  }
   run.cells = cells || run.cells;
   return bad;
 }
@@ -247,9 +278,11 @@ const BREAKS = {
   unsaid: ["理由の綴りを足して、字を書かない", "typed", ["typed"], [OPS, '  "active", "ad-limit",', '  "active", "tired", "ad-limit",']],
   owntable: ["画面に断りの字の表を足す", "tables", ["tables", "callers"], [join(V4, "screens", "place", "Store4.tsx"), "type Tab = ", 'const NG: Record<string, string> = { coins: "コインが足りないよ", locked: "まだだよ" };\ntype Tab = ']],
   oldcall: ["操作の名前を渡さない呼び方を足す", "callers", ["tables", "callers"], [join(V4, "screens", "place", "Store4.tsx"), "type Tab = ", 'import { why4 } from "../reply4";\ntype Tab = ']],
+  unveil: ["布を外す操作が、また始めていない人を断る（直す前。島の画面はボタンを出す）", "shut", ["shut"], [OPS, '"landmark.unveil": ["already", "not-built"]', '"landmark.unveil": ["already", "locked", "not-built"]']],
+  noguard: ["塔の上の「撮る」を、始めていない人にも出す", "shut", ["shut"], [join(V4, "world", "photo", "play.ts"), "const can = !dark && list.length > 0 && this.p.open;", "const can = !dark && list.length > 0;"]],
   tooearly: ["本番の画面が知らない理由を、口が先に返す", "skew", ["skew"], [OPS, '"market.claim": ["already"]', '"market.claim": ["claimed"]']],
 };
-const LEGS = ["cells", "common", "talk", "rows", "typed", "tables", "callers", "skew"];
+const LEGS = ["cells", "common", "talk", "rows", "typed", "tables", "callers", "skew", "shut"];
 
 const one = process.env.BREAK;
 if (one) {

@@ -600,6 +600,44 @@ export const STATES = [
       return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
     },
   },
+  /**
+   * 名所写真家を始めていない人（第4話で美食家を選んだ、島民レベル3）。島には名所が2つ建っていて、どちらの布もまだ外していない。
+   * 前は、この人にも「布を外す」が出るのに、押すと断られていた（記録 #449）
+   */
+  {
+    id: "veil-early",
+    label: "名所写真家を始める前に、建った名所の布を外す人",
+    from: "existing",
+    named: true,
+    /**
+     * @param {object} doc 移行した書類
+     * @param {number} now いま
+     * @return {Promise<object>} 手を入れた書類
+     */
+    async patch(doc, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      const rich = await FIG_STATES.find((s) => s.id === "rich").patch(doc, now);
+      const { levelFloor } = await import("../../functions/src/game/v4/level.ts");
+      const t = now - 3_600_000;
+      const { photo: _photo, pet: _pet, ...hobbies } = rich.hobbies;
+      return {
+        ...rich,
+        hobbies: { ...hobbies, gourmet: { at: t, by: "choice" } },
+        residentXp: levelFloor(3),
+        xp: { ...rich.xp, photo: 0, pet: 0 },
+        story: { ...rich.story, items: [], done: { c1: t, c2: t, c3: t, c4: t } },
+      };
+    },
+    /**
+     * @param {object} db 偽の置き場
+     * @param {number} now いま
+     * @return {Promise<void>}
+     */
+    async seed(db, now) {
+      const { STATES: FIG_STATES } = await import("./play_figs.mjs");
+      return FIG_STATES.find((s) => s.id === "rich").seed(db, now);
+    },
+  },
   /* `veil` と同じ人で、島の開きの口（`/game/island`）が読めない（本番でも、読み込みに失敗すると次の1分まで同じ） */
   {
     id: "veil-down",
@@ -1056,6 +1094,8 @@ export const SCENES = [
   { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["near", "tower"], ["wait", 1200], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4-top[data-phase="aim"]'], ["wait", 1200], ["shot"]] },
   /* 印へ「自動で歩く」で着いたら「布を外す」が出て、押すと物語が始まる（第5話〈名所写真家〉。記録 #405）。島の開きの口が読めない人でも同じ */
   { id: "veil-walk", label: "布をかぶった名所へ歩いて、布を外す", states: ["veil", "veil-down"], do: [["peek", "place:tower"], ["wait", 1500], ["veilWalk"], ["wait", 900], ["shot"]] },
+  /* 名所写真家を始めていない人が、布を外して、その名所の物語を最後まで読む（記録 #449）。最後の知らせは「撮れます」でなく、次の楽しみを言う */
+  { id: "veil-early", label: "名所写真家を始める前に、布を外して物語を読み終える", accept: "V-F01-1", named: true, states: ["veil-early"], do: [["near", "plot:white-stairs"], ["wait", 1500], ["shot", "01-veil"], ["press", "布を外す"], ["wait", 12000], ["shot", "02-off"], ["click", '[role="dialog"] button:has-text("とじる")'], ["wait", 900], ["shot", "03-next"], ["waitAct", "お話の続き"], ["press", "お話の続き"], ["wait", 2500], ["shot", "03-walk"], ["waitAct?", "案内鳥"], ["waitAct?", "案内鳥"], ["waitAct?", "案内鳥"], ["shot", "03-bird"], ["press", "案内鳥"], ["waitFor", ".st4-talk", 60000], ["wait", 1500], ["shot", "04-talk"], ["click", ".st4-skip"], ["waitFor", ".st4-mem"], ["wait", 1200], ["shot", "05-memory"], ["click", ".st4-memwrap .st4-end .is-gold"], ["wait", 1200], ["shot", "06-done"], ["wait", 2500], ["shot", "07-after"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
   /*
    * 着せ替えで持たせた品が、島を歩く姿の手に出るか（料理・外食・名所の写真・珍品。名指ししたときだけ回す）。近くの1枚と、

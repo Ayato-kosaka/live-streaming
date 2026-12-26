@@ -22,6 +22,7 @@
  * | buy・buff | 買えない理由の字が同じ形・使っているアプリが、効く施設の全部に出る |
  * | bought | 買って物語が始まった品が、買った所と図鑑に、名前・絵・次の1手で並ぶ |
  * | words | 同じことを1通りの字で言う |
+ * | locked | 押せるボタンが「まだ始めていない趣味です。」と断られない（始めていない趣味のボタンは、出さないか、始め方を言う） |
  * | said | 字が名指すボタンが在って、押せる |
  * | after | 口まで届く操作をでたらめに続けても、落ちない・売り切れた品が売り台に残らない・同じ受け取りを2回言わない |
  *
@@ -47,6 +48,7 @@ const CONTROLS = [
   ["star", "item", `${V}screens/Bag4.tsx`, "n={it.n} star={it.star}", "n={it.n}", ["bag"], ["max"]],
   ["dead", "deadend", `${P}Store4.tsx`, 'onClick={() => void act({ type: "buff.use", app: b.app })}', "onClick={() => undefined}", ["store"], ["life", "max"]],
   ["coins", "buy", `${P}RecipeShop4.tsx`, '<Buy4 price={sel.price} have={view.coins} cur="coin" label="買う" busy={busy} onBuy={() => void buy()} />', '<button type="button" className="u4-btn" disabled={view.coins < sel.price}>買う</button>', ["recipe"], ["poor-start"]],
+  ["shut", "locked", `${P}Store4.tsx`, "shut={!b.open}", "shut={false}", ["store"], ["shut"]],
   ["buff", "buff", `${P}buffs4.tsx`, '(place === "all" || b.places?.includes(place as PlaceId4))', 'place === "all"', ["travel"], ["buffed"]],
   ["next", "bought", `${P}facility4.tsx`, "{r.go ? (", "{false ? (", ["hobby-travel-book"], ["bought"]],
   ["how", "words", `${V}ui/guide4.tsx`, "${lockLine4(road.view, shut)}", "まだ使えません", ["pet"], ["new"]],
@@ -99,6 +101,15 @@ function snap(s, S, state, path, legs = Object.keys(EACH)) {
   for (const leg of legs) EACH[leg](x, (what, more) => hit(leg, s.id, what, more));
   if (legs.length > 1) said.add(x);
 }
+/** 押せたボタンの操作を口に聞き、まだ始めていない趣味だと断られないかを見る（趣味を全部は始めていない人だけ。同じ中身は1回） */
+const asked = new Set();
+async function shut(s, state, me, body) {
+  const k = `${state} ${s.id} ${JSON.stringify(body)}`;
+  if (me.hobbies.every((h) => h.open) || asked.has(k)) return;
+  asked.add(k);
+  const r = await (await R.view(state)).call(body);
+  if (r.why === "locked") hit("locked", s.id, `押せるボタンが、まだ始めていない趣味だと断られる（${body.type}）`);
+}
 /** 画面の全部の札を開き、押せるものを1つずつ押す */
 async function walk(s, who, state) {
   const fresh = async (path) => {
@@ -130,11 +141,13 @@ async function walk(s, who, state) {
     for (const at of jobs) {
       const name = at.at(-1);
       const T = cells.has(name) ? S : await fresh(at.slice(0, -1));
-      const n = T && find(T.M.root, name);
+      /* 札と同じ字のボタン（売店の「買う」）は、札でないほうを押す（前は札を押し直すだけで、買うボタンを1度も押していなかった） */
+      const n = T && buttons(T.M.root).find((b) => nameOf(b) === name && !isTab(b));
       if (!n || !canPress(n)) continue;
       const was = cells.has(name) ? null : print(T.M.root);
       await T.M.press(n);
       snap(s, T, state, at);
+      for (const { body } of T.sent) await shut(s, state, who.me, body);
       if (deep.has(name) && at.length === path.length + 1) for (const m of new Set(buttons(T.M.root).filter((x) => canPress(x) && !isCell(x) && !isTab(x) && !isHead(x)).map(nameOf))) if (!live.some((x) => nameOf(x) === m)) jobs.push([...at, m]);
       where = `${state}・${at.join(" → ")}`;
       if (was && n.tag !== "a" && was === print(T.M.root) && !T.sent.length && !T.went.length && !T.said.length) hit("deadend", s.id, `押しても何も起きない「${name.replace(/\s+/g, " ").replace(/[\d,]+/g, "N")}」`);
@@ -292,7 +305,7 @@ if (!only && !bad && !arg.has("--main")) {
 if (!only) {
   if (arg.has("--why")) console.log([...ops].sort().join(" "));
   const n = Object.keys(known).length;
-  console.log(`  画面 ${drawn.length}・人 ${people.length}・描いて押した ${count} 枚・壊れた形の書類 ${bent}・続けて送った操作 ${ops.size} 種類`);
+  console.log(`  画面 ${drawn.length}・人 ${people.length}・描いて押した ${count} 枚・壊れた形の書類 ${bent}・口に聞いた操作 ${asked.size}・続けて送った操作 ${ops.size} 種類`);
   console.log(`  控え ${n} 件・秒: 歩く ${tWalk}・書類 ${tBent}・操作 ${tMain}・対照まで ${sec()}`);
 }
 console.log(bad ? "✗ 画面 × 状態に漏れが在る" : "○ 画面 × 状態に、控えのほかの漏れは無い");

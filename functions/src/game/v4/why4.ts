@@ -80,7 +80,7 @@ export const OPS4 = {
   "rest.stop": ["not-now"],
   "shelf.trip": ["coins", "locked", "not-yet", "owned"],
   "shelf.dish": ["coins", "locked", "not-yet", "owned"],
-  "landmark.unveil": ["already", "locked", "not-built"],
+  "landmark.unveil": ["already", "not-built"],
   "shop.buy": ["coins", "locked"],
   "buff.use": ["active", "locked", "no-item"],
   "edit.add": ["no-item", "queue-full"],
