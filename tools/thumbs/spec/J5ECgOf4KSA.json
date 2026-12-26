@@ -1,8 +1,0 @@
-{"word": "ジジが本当にいた", "layers": [
- {"t": "photo", "src": "J5ECgOf4KSA_1480.jpg", "crop": [0, 470, 720, 875], "box": [0, 0, 1280, 720], "contrast": 1.18, "bright": 1.12, "sat": 1.4, "lift": 0.3, "sharp": 0.3},
- {"t": "photo", "src": "J5ECgOf4KSA_160.jpg", "crop": [100, 282, 680, 1010], "box": [870, -6, 420, 732], "poly": [[950, -6], [1290, -6], [1290, 726], [870, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.5], "contrast": 1.12, "bright": 1.05, "sat": 1.12, "sharp": 0.2},
- {"t": "photo", "src": "a9j2XC7KU2MZdeffhhuo.jpg", "crop": [570, 520, 810, 690], "box": [350, 330, 490, 346], "rot": 3, "edge": [11, "#ffffff"], "shadow": [0, 8, 16, 0.6], "contrast": 1.05, "bright": 1.15, "sat": 1.15, "sharp": 0.2, "lift": 0.4},
- {"t": "flag", "c": "hr", "x": 24, "y": 440, "w": 270, "name": "クロアチア", "size": 54, "line": "#12324f"},
- {"t": "text", "s": "魔女の宅急便みたいな町に", "x": 22, "y": 2, "size": 64, "font": "rock", "fill": "#ffffff", "line": [[14, "#12324f"]], "ls": -0.05},
- {"t": "text", "runs": [["ジジ", 1.15, ["#ffef6b", "#ffbf00"]], ["がいた", 0.95]], "x": 20, "y": 92, "size": 176, "font": "rock", "fill": "#ffffff", "line": [[24, "#12324f"]], "ls": -0.06}
-]}

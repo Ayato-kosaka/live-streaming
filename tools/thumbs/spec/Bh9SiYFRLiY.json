@@ -1,0 +1,9 @@
+{"word": "要塞に行ったら恐竜がいた", "layers": [
+ {"t": "photo", "src": "BZTBnCJCzWDPJ8FXTsKT.jpg", "crop": [60, 360, 1160, 979], "contrast": 1.2, "bright": 1.12, "sat": 1.45, "sharp": 0.35},
+ {"t": "shade", "dir": "t", "c": "#1d2b05", "a": 0.75, "frm": 0.0, "to": 0.3},
+ {"t": "shade", "dir": "b", "c": "#1d2b05", "a": 0.7, "frm": 0.0, "to": 0.36},
+ {"t": "cut", "src": "Bh9SiYFRLiY_6300.jpg", "crop": [0, 200, 720, 1085], "x": 868, "y": 262, "h": 470, "edge": [9, "#ffffff", 5], "contrast": 1.14, "bright": 1.1, "sat": 1.12, "lift": 0.3, "mid": 0.38, "sharp": 0.2, "cut": [0.25, 0.85]},
+ {"t": "flag", "c": "rs", "x": 1040, "y": 14, "w": 220, "name": "セルビア", "size": 48, "line": "#1d2b05"},
+ {"t": "text", "x": 22, "y": 4, "size": 116, "font": "dela", "fill": "#ffffff", "line": [[20, "#1d2b05"]], "ls": -0.06, "s": "要塞に行ったら"},
+ {"t": "text", "x": 14, "y": 492, "size": 190, "font": "dela", "fill": "#ffffff", "line": [[26, "#1d2b05"], [34, "#ffffff"]], "ls": -0.07, "runs": [["恐竜", 1.15, ["#eaff5a", "#8fd400"]], ["がいた", 0.92]]}
+]}
