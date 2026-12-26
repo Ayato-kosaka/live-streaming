@@ -433,7 +433,8 @@ img[data-off] { content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5
 .u4-notices.is-head[data-fit="ask"] > .u4-notice { flex: none; }
 .u4-notices.is-head[data-fit="tight"] .u4-quest > li:nth-child(n + 2) b { display: none; }
 /* 「トマト +1」: 名前だけを省き、数は切らない */
-.u4-sum { display: flex; align-items: flex-end; min-width: 0; gap: 0.3em; }
+/* 名前と数のあいだは、名前のうしろの空きの字（`pre` で残る） */
+.u4-sum { display: flex; align-items: flex-end; min-width: 0; gap: 0.1em; }
 .u4-sum > span:first-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: pre; }
 .u4-sum > span:last-child { flex: none; white-space: nowrap; }
 .u4-notices > .u4-notice { min-width: 0; min-height: 44px; padding-top: 3px; padding-bottom: 3px; font-size: 15px; }

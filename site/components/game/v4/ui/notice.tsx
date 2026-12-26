@@ -174,7 +174,7 @@ function HeadNotices({ box, children }: { box: Element | null; children: ReactNo
 function SumText({ name, n }: { name: string; n: number }) {
   return (
     <span className="u4-sum">
-      <span>{name.replace(/\s*\+$/, "")}</span>
+      <span>{name.replace(/\+$/, "")}</span>
       <span>+{n.toLocaleString("ja-JP")}</span>
     </span>
   );
