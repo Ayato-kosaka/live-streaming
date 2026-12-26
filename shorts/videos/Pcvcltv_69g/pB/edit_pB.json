@@ -86,7 +86,7 @@
   {
    "src": "f_fa2174c597",
    "in": 9,
-   "out": 64,
+   "out": 63,
    "row": 1,
    "note": "写っている物: 土産屋の木の棚に並ぶ小物",
    "shows": "土産屋の木の棚に並ぶ小物",
@@ -95,7 +95,7 @@
   {
    "src": "f_f0083a1f12",
    "in": 9,
-   "out": 54,
+   "out": 53,
    "row": 1,
    "note": "写っている物: 別の土産屋の店内。壁一面のマグネット",
    "shows": "別の土産屋の店内。壁一面のマグネット",
@@ -169,7 +169,7 @@
   {
    "src": "c02",
    "in": 1326,
-   "out": 1373,
+   "out": 1365,
    "row": 7,
    "note": "写っている物: 棚に並ぶ大きなかばん",
    "shows": "棚に並ぶ大きなかばん"
@@ -299,8 +299,8 @@
     "x": 0.5,
     "y": 0.45
    },
-   "note": "写っている物: 小さい袋から、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
-   "shows": "小さい袋から、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
+   "note": "写っている物: 小さいポーチから、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
+   "shows": "小さいポーチから、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
    "kind": "art"
   },
   {
@@ -347,7 +347,7 @@
   {
    "src": "f_f92b74c8a1",
    "in": 78,
-   "out": 111,
+   "out": 113,
    "row": 22,
    "note": "写っている物: 旧市街の、緑の窓の石造りの広場",
    "shows": "旧市街の、緑の窓の石造りの広場",
@@ -407,7 +407,7 @@
   {
    "src": "c3_02",
    "in": 60,
-   "out": 106,
+   "out": 107,
    "row": 25,
    "zoom": {
     "from": 1.15,
@@ -415,8 +415,8 @@
     "x": 0.5,
     "y": 0.35
    },
-   "note": "写っている物: 小さい袋からはみ出したままのヒゲ剃り（説明の画）",
-   "shows": "小さい袋からはみ出したままのヒゲ剃り（説明の画）",
+   "note": "写っている物: 小さいポーチからはみ出したままのヒゲ剃り（説明の画）",
+   "shows": "小さいポーチからはみ出したままのヒゲ剃り（説明の画）",
    "kind": "art"
   }
  ],
@@ -441,34 +441,34 @@
     "at": 0
    },
    {
-    "text": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
-    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/65.wav",
-    "tts_text": "[determined]宿で、ひげそり入れ盗まれて、ふくろが、いっこ欲しいだけ。",
+    "text": "宿でヒゲ剃り入れ盗まれて、ポーチが1個欲しいだけ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217f/pB/81.wav",
+    "tts_text": "[determined]宿で、ひげそり入れ盗まれて、ポーチが、いっこ欲しいだけ。",
     "at": 128
    },
    {
     "text": "まずは、マグネットの壁。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/03.wav",
     "tts_text": "[happy]まずは、マグネットの壁。",
-    "at": 228
+    "at": 226
    },
    {
     "text": "魚を、冷蔵庫の外に貼るんかい。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/66.wav",
     "tts_text": "[surprised]魚を、冷蔵庫の外に貼るんかい！",
-    "at": 276
+    "at": 274
    },
    {
     "text": "…なんか、めっちゃ見られてる。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/05.wav",
     "tts_text": "[nervous]なんか、めっちゃ見られてる。",
-    "at": 348
+    "at": 346
    },
    {
     "text": "イワシや。この海の名物らしい。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/06.wav",
     "tts_text": "[curious]イワシや。この海の名物らしい。",
-    "at": 397,
+    "at": 395,
     "highlight": [
      "イワシ"
     ]
@@ -477,22 +477,22 @@
     "text": "ことわざもあるらしい。「小さくても価値がある」。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/67.wav",
     "tts_text": "[curious]ことわざもあるらしい。ちいさくても、価値がある。",
-    "at": 457,
+    "at": 455,
     "highlight": [
      "小さくても価値がある"
     ]
    },
    {
-    "text": "お、袋コーナーあった！",
-    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/08.wav",
-    "tts_text": "[delighted]お、ふくろコーナーあった！",
-    "at": 533
+    "text": "お、ポーチコーナーあった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217f/pB/82.wav",
+    "tts_text": "[delighted]お、ポーチコーナーあった！",
+    "at": 531
    },
    {
     "text": "「でけえよ！でけえよ！」",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/09.wav",
     "tts_text": "「でけえよ！でけえよ！」",
-    "at": 580,
+    "at": 570,
     "orig_voice": true,
     "voice_src": true
    },
@@ -500,67 +500,67 @@
     "text": "ヒゲ剃り、中で迷子なるわ。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/10.wav",
     "tts_text": "[sarcastic]ひげそり、なかで迷子なるわ。",
-    "at": 636
+    "at": 626
    },
    {
     "text": "別の店は、国名の主張がすごい。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/11.wav",
     "tts_text": "[surprised]別の店は、こくめいの主張がすごい。",
-    "at": 697
+    "at": 687
    },
    {
     "text": "知ってる。今、おる。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/12.wav",
     "tts_text": "[calm]知ってる。いま、おる。",
-    "at": 767
+    "at": 757
    },
    {
     "text": "お、小さいのあった！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/13.wav",
     "tts_text": "[delighted]お、ちいさいのあった！",
-    "at": 803
+    "at": 793
    },
    {
     "text": "…また君か。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/14.wav",
     "tts_text": "[resigned]またきみか。",
-    "at": 841
+    "at": 831
    },
    {
     "text": "これ使ったら、朝の洗面所が魚市場や。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/15.wav",
     "tts_text": "[sarcastic]これ使ったら、朝の洗面所が、うおいちばや。",
-    "at": 876
+    "at": 866
    },
    {
     "text": "次！この柄、僕よりオシャレ！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/52.wav",
     "tts_text": "[delighted]次！このがら、僕よりオシャレ！",
-    "at": 972
+    "at": 962
    },
    {
     "text": "ちっちゃ。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/53.wav",
     "tts_text": "[surprised]ちっちゃ！",
-    "at": 1035
+    "at": 1025
    },
    {
     "text": "ヒゲ剃り、肩まで出てまう。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/54.wav",
     "tts_text": "[disappointed]ひげそり、肩まで出てまう。",
-    "at": 1056
+    "at": 1046
    },
    {
     "text": "お、これなら入る！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/68.wav",
     "tts_text": "[delighted]お、これなら入る！",
-    "at": 1115
+    "at": 1105
    },
    {
     "text": "「デコりすぎやろ！」",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/18.wav",
     "tts_text": "「デコりすぎやろ！」",
-    "at": 1152,
+    "at": 1142,
     "orig_voice": true,
     "voice_src": true
    },
@@ -568,19 +568,19 @@
     "text": "しかも、メガネケース。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/69.wav",
     "tts_text": "[confused]しかも、メガネケース。",
-    "at": 1188
+    "at": 1178
    },
    {
     "text": "僕、コンタクト。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/56.wav",
     "tts_text": "[resigned]ぼく、コンタクト。",
-    "at": 1233
+    "at": 1223
    },
    {
-    "text": "ほぼ全部回って、袋は0個。",
-    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/57.wav",
-    "tts_text": "ほぼ全部回って、袋は0個。",
-    "at": 1268,
+    "text": "ほぼ全部回って、ポーチは0個。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217f/pB/83.wav",
+    "tts_text": "[resigned]ほぼ全部まわって、ポーチは、ゼロこ。",
+    "at": 1258,
     "highlight": [
      "0個"
     ]
@@ -589,7 +589,7 @@
     "text": "魚には、3回も会えた。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/21.wav",
     "tts_text": "[satisfied]魚には、さんかいも会えた。",
-    "at": 1335,
+    "at": 1327,
     "highlight": [
      "3回"
     ]
@@ -598,21 +598,21 @@
     "text": "小さくても、価値ある一日…",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/70.wav",
     "tts_text": "[satisfied]ちいさくても、価値ある一日。",
-    "at": 1390
+    "at": 1382
    },
    {
-    "text": "いや、袋くれ！",
-    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/71.wav",
-    "tts_text": "[shouting]いや、ふくろくれ！",
-    "at": 1444
+    "text": "いや、ポーチくれ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217f/pB/84.wav",
+    "tts_text": "[shouting]いや、ポーチくれ！",
+    "at": 1436
    }
   ]
  },
  "meta": {
   "spec": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pB/spec.json",
   "fps": 30,
-  "frames": 1490,
-  "seconds": 49.667,
+  "frames": 1483,
+  "seconds": 49.433,
   "rows": [
    {
     "row": 0,
@@ -629,18 +629,18 @@
    {
     "row": 1,
     "from": 128,
-    "frames": 100,
-    "voice_frames": 97,
+    "frames": 98,
+    "voice_frames": 95,
     "cuts": [
-     "fa2174c597 0.30+1.83s",
-     "f0083a1f12 0.30+1.50s"
+     "fa2174c597 0.30+1.80s",
+     "f0083a1f12 0.30+1.47s"
     ],
-    "line": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
+    "line": "宿でヒゲ剃り入れ盗まれて、ポーチが1個欲しいだけ。",
     "telop": null
    },
    {
     "row": 2,
-    "from": 228,
+    "from": 226,
     "frames": 48,
     "voice_frames": 45,
     "cuts": [
@@ -651,7 +651,7 @@
    },
    {
     "row": 3,
-    "from": 276,
+    "from": 274,
     "frames": 72,
     "voice_frames": 69,
     "cuts": [
@@ -662,7 +662,7 @@
    },
    {
     "row": 4,
-    "from": 348,
+    "from": 346,
     "frames": 49,
     "voice_frames": 46,
     "cuts": [
@@ -673,7 +673,7 @@
    },
    {
     "row": 5,
-    "from": 397,
+    "from": 395,
     "frames": 60,
     "voice_frames": 57,
     "cuts": [
@@ -684,7 +684,7 @@
    },
    {
     "row": 6,
-    "from": 457,
+    "from": 455,
     "frames": 76,
     "voice_frames": 73,
     "cuts": [
@@ -695,18 +695,18 @@
    },
    {
     "row": 7,
-    "from": 533,
-    "frames": 47,
-    "voice_frames": 44,
+    "from": 531,
+    "frames": 39,
+    "voice_frames": 36,
     "cuts": [
-     "Pcvcltv_69g 0:43:44.2+1.57s"
+     "Pcvcltv_69g 0:43:44.2+1.30s"
     ],
-    "line": "お、袋コーナーあった！",
+    "line": "お、ポーチコーナーあった！",
     "telop": null
    },
    {
     "row": 8,
-    "from": 580,
+    "from": 570,
     "frames": 56,
     "voice_frames": 53,
     "cuts": [
@@ -717,7 +717,7 @@
    },
    {
     "row": 9,
-    "from": 636,
+    "from": 626,
     "frames": 61,
     "voice_frames": 58,
     "cuts": [
@@ -729,7 +729,7 @@
    },
    {
     "row": 10,
-    "from": 697,
+    "from": 687,
     "frames": 70,
     "voice_frames": 67,
     "cuts": [
@@ -740,7 +740,7 @@
    },
    {
     "row": 11,
-    "from": 767,
+    "from": 757,
     "frames": 36,
     "voice_frames": 33,
     "cuts": [
@@ -751,7 +751,7 @@
    },
    {
     "row": 12,
-    "from": 803,
+    "from": 793,
     "frames": 38,
     "voice_frames": 35,
     "cuts": [
@@ -762,7 +762,7 @@
    },
    {
     "row": 13,
-    "from": 841,
+    "from": 831,
     "frames": 35,
     "voice_frames": 32,
     "cuts": [
@@ -773,7 +773,7 @@
    },
    {
     "row": 14,
-    "from": 876,
+    "from": 866,
     "frames": 96,
     "voice_frames": 93,
     "cuts": [
@@ -785,7 +785,7 @@
    },
    {
     "row": 15,
-    "from": 972,
+    "from": 962,
     "frames": 63,
     "voice_frames": 60,
     "cuts": [
@@ -796,7 +796,7 @@
    },
    {
     "row": 16,
-    "from": 1035,
+    "from": 1025,
     "frames": 21,
     "voice_frames": 18,
     "cuts": [
@@ -807,7 +807,7 @@
    },
    {
     "row": 17,
-    "from": 1056,
+    "from": 1046,
     "frames": 59,
     "voice_frames": 56,
     "cuts": [
@@ -818,7 +818,7 @@
    },
    {
     "row": 18,
-    "from": 1115,
+    "from": 1105,
     "frames": 37,
     "voice_frames": 34,
     "cuts": [
@@ -829,7 +829,7 @@
    },
    {
     "row": 19,
-    "from": 1152,
+    "from": 1142,
     "frames": 36,
     "voice_frames": 33,
     "cuts": [
@@ -840,7 +840,7 @@
    },
    {
     "row": 20,
-    "from": 1188,
+    "from": 1178,
     "frames": 45,
     "voice_frames": 42,
     "cuts": [
@@ -851,7 +851,7 @@
    },
    {
     "row": 21,
-    "from": 1233,
+    "from": 1223,
     "frames": 35,
     "voice_frames": 32,
     "cuts": [
@@ -862,19 +862,19 @@
    },
    {
     "row": 22,
-    "from": 1268,
-    "frames": 67,
-    "voice_frames": 64,
+    "from": 1258,
+    "frames": 69,
+    "voice_frames": 66,
     "cuts": [
      "f2423ef2fd 0.50+1.13s",
-     "f92b74c8a1 2.60+1.10s"
+     "f92b74c8a1 2.60+1.17s"
     ],
-    "line": "ほぼ全部回って、袋は0個。",
+    "line": "ほぼ全部回って、ポーチは0個。",
     "telop": null
    },
    {
     "row": 23,
-    "from": 1335,
+    "from": 1327,
     "frames": 55,
     "voice_frames": 52,
     "cuts": [
@@ -887,7 +887,7 @@
    },
    {
     "row": 24,
-    "from": 1390,
+    "from": 1382,
     "frames": 54,
     "voice_frames": 51,
     "cuts": [
@@ -898,25 +898,25 @@
    },
    {
     "row": 25,
-    "from": 1444,
-    "frames": 46,
-    "voice_frames": 34,
+    "from": 1436,
+    "frames": 47,
+    "voice_frames": 35,
     "cuts": [
-     "artSpl1217c 0:01:02.0+1.53s"
+     "artSpl1217c 0:01:02.0+1.57s"
     ],
-    "line": "いや、袋くれ！",
+    "line": "いや、ポーチくれ！",
     "telop": null
    }
   ],
   "speech": {
-   "chars": 273,
-   "raw_voice_s": 67.2,
+   "chars": 281,
+   "raw_voice_s": 67.4,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 43.9,
-   "cps_voiced": 6.22,
-   "video_s": 49.67,
-   "cps_video": 5.5
+   "voiced_s": 43.67,
+   "cps_voiced": 6.44,
+   "video_s": 49.43,
+   "cps_video": 5.68
   }
  },
  "tour": false,

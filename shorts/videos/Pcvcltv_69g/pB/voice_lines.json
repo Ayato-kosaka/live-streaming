@@ -11,9 +11,9 @@
   "key": "pB/02",
   "plan": "pB",
   "n": 2,
-  "caption": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
+  "caption": "宿でヒゲ剃り入れ盗まれて、ポーチが1個欲しいだけ。",
   "emotion": "determined",
-  "tts_text": "[determined]宿で、ひげそり入れ盗まれて、ふくろが、いっこ欲しいだけ。"
+  "tts_text": "[determined]宿で、ひげそり入れ盗まれて、ポーチが、いっこ欲しいだけ。"
  },
  {
   "key": "pB/03",
@@ -59,9 +59,9 @@
   "key": "pB/08",
   "plan": "pB",
   "n": 8,
-  "caption": "お、袋コーナーあった！",
+  "caption": "お、ポーチコーナーあった！",
   "emotion": "delighted",
-  "tts_text": "[delighted]お、ふくろコーナーあった！"
+  "tts_text": "[delighted]お、ポーチコーナーあった！"
  },
  {
   "key": "pB/09",
@@ -179,9 +179,9 @@
   "key": "pB/23",
   "plan": "pB",
   "n": 23,
-  "caption": "ほぼ全部回って、袋は0個。",
+  "caption": "ほぼ全部回って、ポーチは0個。",
   "emotion": "resigned",
-  "tts_text": "ほぼ全部回って、袋は0個。"
+  "tts_text": "[resigned]ほぼ全部まわって、ポーチは、ゼロこ。"
  },
  {
   "key": "pB/24",
@@ -203,8 +203,8 @@
   "key": "pB/26",
   "plan": "pB",
   "n": 26,
-  "caption": "いや、袋くれ！",
+  "caption": "いや、ポーチくれ！",
   "emotion": "shouting",
-  "tts_text": "[shouting]いや、ふくろくれ！"
+  "tts_text": "[shouting]いや、ポーチくれ！"
  }
 ]
