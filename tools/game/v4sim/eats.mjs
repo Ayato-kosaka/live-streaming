@@ -66,25 +66,34 @@ export function layRound(r, b, street, e, g) {
     order = a;
     if (orderOk(a)) break;
   }
-  const carts = (back) => street.carts.filter((c) => !!c.back === back);
+  const carts = { back: street.carts.filter((c) => !!c.back), front: street.carts.filter((c) => !c.back) };
   let out = [];
   for (let t = 0; t < TIME_TRIES; t++) {
     const starts = order.map((_, i) => i * slot + r() * late).sort((x, y) => x - y);
-    const list = [];
+    const list = [], ends = []; // ends は、遅くまで開いている順の maxOpen 軒ぶん
     let fit = true;
-    order.forEach((d, i) => {
-      const len = (lo + (hi - lo) * r()) * 60;
-      const inShop = r() < e.shopRate, list2 = carts(d.rarity === "rare"), c = list2[Math.floor(r() * list2.length)];
+    for (let i = 0; i < n; i++) {
+      const d = order[i], len = (lo + (hi - lo) * r()) * 60;
+      const inShop = r() < e.shopRate, stands = d.rarity === "rare" ? carts.back : carts.front, c = stands[Math.floor(r() * stands.length)];
       const at = inShop || !c ? `shop:${d.shop}` : `cart:${c.id}`;
       /* 珍しい店は、習熟度の高い人にだけ長く待つ（K-37 の stayMaxSec）。いちばん長く待つ人の目でも、2軒まで・間が空く、を守る */
       const stay = d.rarity === "rare" ? g.stayMaxSec : 0;
       let open = Math.max(starts[i], i ? list[i - 1].open : 0);
       for (const x of list) if (x.at === at) open = Math.max(open, x.end + e.gapSec);
-      const ends = list.map((x) => x.end).sort((x, y) => y - x);
       if (ends.length >= e.maxOpen) open = Math.max(open, ends[e.maxOpen - 1]);
-      list.push({ dish: d.id, at, open, close: open + len, end: open + len + stay });
-    });
-    for (const x of list) if (x.end + e.gapSec > whole) fit = false;
+      const end = open + len + stay;
+      list.push({ dish: d.id, at, open, close: open + len, end });
+      let j = ends.length;
+      while (j > 0 && ends[j - 1] < end) j--;
+      ends.splice(j, 0, end);
+      if (ends.length > e.maxOpen) ends.pop();
+      if (end + e.gapSec > whole) {
+        fit = false;
+        /* 1軒でもはみ出したら、この回は捨てる。残りの店のぶんの乱数（1軒に3つ）だけ引いて、次の回の出方を変えない。
+           最後の回だけは、はみ出していてもそのまま返すので、置ききる */
+        if (t < TIME_TRIES - 1) { for (let m = 3 * (n - 1 - i); m > 0; m--) r(); break; }
+      }
+    }
     out = list;
     if (fit) break;
   }
@@ -109,8 +118,9 @@ export function eatsBetween(k, street, seed, from, to) {
   const e = v(k, "K-15"), g = v(k, "K-37");
   const slot = e.slotMin[street.id] * 60, n = Object.values(g.cards[street.id]).reduce((a, b) => a + b, 0);
   const whole = slot * n, off = e.phaseMin[street.id] * 60, out = [];
+  const head = `${JSON.stringify([e, g])}|${seed}|${street.id}|`;
   for (let b = Math.floor((from - off) / whole) - 1; b * whole + off < to; b++) {
-    const key = `${JSON.stringify([e, g])}|${seed}|${street.id}|${b}`;
+    const key = head + b;
     let list = memo.get(key);
     if (!list) {
       const r = rng(seedNum(`${seed}:${street.id}:${b}`)); r();

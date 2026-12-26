@@ -1,0 +1,114 @@
+[
+ {
+  "key": "pD/01",
+  "plan": "pD",
+  "n": 1,
+  "caption": "脱サラ海外旅ライバーがクロアチアの土産屋入ったら、魚に見つめられた！",
+  "emotion": "excited",
+  "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！"
+ },
+ {
+  "key": "pD/02",
+  "plan": "pD",
+  "n": 2,
+  "caption": "前に別の国の宿で盗まれた、ヒゲ剃り用ポーチの代わりを探す！",
+  "emotion": "determined",
+  "tts_text": "[determined]前に、別の国の宿で盗まれた、ひげそり用ポーチの、代わりを探す！"
+ },
+ {
+  "key": "pD/03",
+  "plan": "pD",
+  "n": 3,
+  "caption": "スプリットの1軒目で探したら、船と魚のマグネットだらけ！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]スプリットの、いっけんめで探したら、船と魚の、マグネットだらけ！"
+ },
+ {
+  "key": "pD/04",
+  "plan": "pD",
+  "n": 4,
+  "caption": "見つめてきた魚は、イワシ！アドリア海の名物らしい！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]見つめてきた魚は、イワシ！アドリア海の、めいぶつらしい！"
+ },
+ {
+  "key": "pD/05",
+  "plan": "pD",
+  "n": 5,
+  "caption": "で、小さいポーチを探して、棚を見たら…",
+  "emotion": "determined",
+  "tts_text": "[determined]で、小さいポーチを探して、棚を見たら…"
+ },
+ {
+  "key": "pD/06",
+  "plan": "pD",
+  "n": 6,
+  "caption": "「でけえよ！」",
+  "emotion": "",
+  "tts_text": "「でけえよ！」"
+ },
+ {
+  "key": "pD/07",
+  "plan": "pD",
+  "n": 7,
+  "caption": "ヒゲ剃りが迷子になるわ！",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]ひげそりが迷子になるわ！"
+ },
+ {
+  "key": "pD/08",
+  "plan": "pD",
+  "n": 8,
+  "caption": "別の店で、小さいポーチを手に取ったら…また魚！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]別の店で、小さいポーチを手に取ったら…また、さかな！"
+ },
+ {
+  "key": "pD/09",
+  "plan": "pD",
+  "n": 9,
+  "caption": "ヒゲ剃り入れまで、魚じゃなくてええねん！",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]ひげそり入れまで、魚じゃなくてええねん！"
+ },
+ {
+  "key": "pD/10",
+  "plan": "pD",
+  "n": 10,
+  "caption": "最後の店で目に入ったのは、街の絵がびっしりのメガネケース！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]最後の店で、目に入ったのは、街の絵がびっしりの、メガネケース！"
+ },
+ {
+  "key": "pD/11",
+  "plan": "pD",
+  "n": 11,
+  "caption": "「デコりすぎやろ！」",
+  "emotion": "",
+  "tts_text": "「デコりすぎやろ！」"
+ },
+ {
+  "key": "pD/12",
+  "plan": "pD",
+  "n": 12,
+  "caption": "でも、よう見たらええ柄やん！この柄のポーチが欲しかった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]でも、よう見たら、ええ柄やん！この柄のポーチが欲しかった！"
+ },
+ {
+  "key": "pD/13",
+  "plan": "pD",
+  "n": 13,
+  "caption": "結局、買えたポーチは0個！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]結局、買えたポーチは、ゼロ個！"
+ },
+ {
+  "key": "pD/14",
+  "plan": "pD",
+  "n": 14,
+  "caption": "みんなやったら、この魚柄のポーチ、買う？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなやったら、このさかながらのポーチ、買う？"
+ }
+]

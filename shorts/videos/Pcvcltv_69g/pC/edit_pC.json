@@ -1,0 +1,716 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pC",
+ "style": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pC/style_p1.json",
+ "sources": {
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/03_0-53-40_0-56-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3220.0
+  },
+  "f_f82f077e03": {
+   "footage": "f82f077e03"
+  },
+  "f_f2423ef2fd": {
+   "footage": "f2423ef2fd"
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/01_0-38-00_0-42-40.mp4",
+   "watermark": "prism_live",
+   "t0": 2280.0
+  },
+  "c5_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/01_pomaloA.mp4",
+   "t0": 0.0
+  },
+  "c5_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/02_pomaloB.mp4",
+   "t0": 60.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/02_0-43-00_0-46-10.mp4",
+   "watermark": "prism_live",
+   "t0": 2580.0
+  },
+  "c5_12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/12_tileB.mp4",
+   "t0": 660.0
+  },
+  "c5_10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/10_tile.mp4",
+   "t0": 540.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/04_1-23-40_1-24-50.mp4",
+   "watermark": "prism_live",
+   "t0": 5020.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/06_1-28-30_1-30-00.mp4",
+   "watermark": "prism_live",
+   "t0": 5310.0
+  },
+  "c5_14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/14_pomaloE.mp4",
+   "t0": 780.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c03",
+   "in": 1050,
+   "out": 1129,
+   "row": 0,
+   "note": "写っている物: 土産屋で、CROATIA の字のポーチの山に手を伸ばす",
+   "shows": "土産屋で、CROATIA の字のポーチの山に手を伸ばす"
+  },
+  {
+   "src": "f_f82f077e03",
+   "in": 0,
+   "out": 40,
+   "row": 0,
+   "note": "写っている物: 旧市街の、街灯のある石壁の路地を歩く（あやとが撮った動画）",
+   "shows": "旧市街の、街灯のある石壁の路地を歩く（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2423ef2fd",
+   "in": 3,
+   "out": 49,
+   "row": 0,
+   "note": "写っている物: 旧市街の石畳の細い路地を歩く（あやとが撮った動画）",
+   "shows": "旧市街の石畳の細い路地を歩く（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2423ef2fd",
+   "in": 50,
+   "out": 128,
+   "row": 1,
+   "note": "写っている物: 旧市街の石畳の細い路地を、そのまま歩き続ける（あやとが撮った動画）",
+   "shows": "旧市街の石畳の細い路地を、そのまま歩き続ける（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 52,
+   "out": 72,
+   "row": 1,
+   "note": "写っている物: 1軒目の土産屋の、赤い窓の店先に着く",
+   "shows": "1軒目の土産屋の、赤い窓の店先に着く"
+  },
+  {
+   "src": "c01",
+   "in": 72,
+   "out": 107,
+   "row": 2,
+   "note": "写っている物: 1軒目の土産屋の、赤い窓の店先を横へ歩く",
+   "shows": "1軒目の土産屋の、赤い窓の店先を横へ歩く"
+  },
+  {
+   "src": "c01",
+   "in": 137,
+   "out": 172,
+   "row": 2,
+   "note": "写っている物: 1軒目の土産屋の入口へ回る",
+   "shows": "1軒目の土産屋の入口へ回る"
+  },
+  {
+   "src": "c01",
+   "in": 171,
+   "out": 212,
+   "row": 3,
+   "note": "写っている物: 1軒目の土産屋の入口に入る",
+   "shows": "1軒目の土産屋の入口に入る"
+  },
+  {
+   "src": "c01",
+   "in": 7131,
+   "out": 7188,
+   "row": 3,
+   "note": "写っている物: 1軒目の店で、手に取った布のポーチの全体",
+   "shows": "1軒目の店で、手に取った布のポーチの全体"
+  },
+  {
+   "src": "c5_01",
+   "in": 0,
+   "out": 60,
+   "row": 4,
+   "note": "写っている物: 「のんびりいこう」と書かれた布のポーチの寄り",
+   "shows": "「のんびりいこう」と書かれた布のポーチの寄り"
+  },
+  {
+   "src": "c5_02",
+   "in": 0,
+   "out": 44,
+   "row": 4,
+   "note": "写っている物: 同じポーチの、「クロアチアの口ぐせ」と書かれた所の寄り",
+   "shows": "同じポーチの、「クロアチアの口ぐせ」と書かれた所の寄り"
+  },
+  {
+   "src": "c01",
+   "in": 7845,
+   "out": 7907,
+   "row": 5,
+   "note": "写っている物: 1軒目の店の出口へ歩く",
+   "shows": "1軒目の店の出口へ歩く"
+  },
+  {
+   "src": "c02",
+   "in": 3849,
+   "out": 3936,
+   "row": 6,
+   "note": "写っている物: 次の店の、緑の扉の入口に近づく。奥にかばんが並ぶ",
+   "shows": "次の店の、緑の扉の入口に近づく。奥にかばんが並ぶ"
+  },
+  {
+   "src": "c02",
+   "in": 5319,
+   "out": 5362,
+   "row": 7,
+   "note": "写っている物: 次の店の角を曲がって、離れていく",
+   "shows": "次の店の角を曲がって、離れていく"
+  },
+  {
+   "src": "c02",
+   "in": 5556,
+   "out": 5620,
+   "row": 7,
+   "note": "写っている物: 次の店から離れて、旧市街の通りを歩いていく",
+   "shows": "次の店から離れて、旧市街の通りを歩いていく"
+  },
+  {
+   "src": "c03",
+   "in": 1104,
+   "out": 1151,
+   "row": 8,
+   "note": "写っている物: CROATIA の字のポーチが積まれた棚",
+   "shows": "CROATIA の字のポーチが積まれた棚"
+  },
+  {
+   "src": "c03",
+   "in": 1950,
+   "out": 1997,
+   "row": 8,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.32,
+    "x": 0.2,
+    "y": 0.9
+   },
+   "note": "写っている物: 大きく CROATIA と書かれた青いポーチの寄り",
+   "shows": "大きく CROATIA と書かれた青いポーチの寄り"
+  },
+  {
+   "src": "c03",
+   "in": 1188,
+   "out": 1234,
+   "row": 9,
+   "note": "写っている物: CROATIA の字の青いポーチを触る",
+   "shows": "CROATIA の字の青いポーチを触る"
+  },
+  {
+   "src": "c03",
+   "in": 1236,
+   "out": 1315,
+   "row": 10,
+   "note": "写っている物: CROATIA のポーチを触って、手を離す",
+   "shows": "CROATIA のポーチを触って、手を離す"
+  },
+  {
+   "src": "c5_12",
+   "in": 0,
+   "out": 46,
+   "row": 11,
+   "note": "写っている物: 棚に掛かった、タイル柄のポーチの寄り",
+   "shows": "棚に掛かった、タイル柄のポーチの寄り"
+  },
+  {
+   "src": "c5_10",
+   "in": 0,
+   "out": 70,
+   "row": 11,
+   "note": "写っている物: 同じポーチの引き。隣に箱と別のポーチが並ぶ",
+   "shows": "同じポーチの引き。隣に箱と別のポーチが並ぶ"
+  },
+  {
+   "src": "c04",
+   "in": 1530,
+   "out": 1570,
+   "row": 12,
+   "note": "写っている物: 次の店を探して、旧市街の路地を歩く",
+   "shows": "次の店を探して、旧市街の路地を歩く"
+  },
+  {
+   "src": "c06",
+   "in": 90,
+   "out": 124,
+   "row": 13,
+   "note": "写っている物: 旧市街の、もっと細い路地を歩く",
+   "shows": "旧市街の、もっと細い路地を歩く"
+  },
+  {
+   "src": "c06",
+   "in": 876,
+   "out": 909,
+   "row": 13,
+   "note": "写っている物: 暗い路地を、明るい出口へ進む",
+   "shows": "暗い路地を、明るい出口へ進む"
+  },
+  {
+   "src": "c06",
+   "in": 1422,
+   "out": 1457,
+   "row": 14,
+   "note": "写っている物: 1軒目の店の赤い窓が並ぶ広場に出る",
+   "shows": "1軒目の店の赤い窓が並ぶ広場に出る"
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 52,
+   "row": 15,
+   "note": "写っている物: 最初に入った1軒目の店の、赤い窓の正面",
+   "shows": "最初に入った1軒目の店の、赤い窓の正面"
+  },
+  {
+   "src": "c01",
+   "in": 18,
+   "out": 89,
+   "row": 15,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.6,
+    "x": 0.41,
+    "y": 0.44
+   },
+   "note": "写っている物: 同じ1軒目の店の、赤い看板の寄り",
+   "shows": "同じ1軒目の店の、赤い看板の寄り"
+  },
+  {
+   "src": "c5_14",
+   "in": 0,
+   "out": 78,
+   "row": 16,
+   "note": "写っている物: 手に持った、最初のポーチの全体",
+   "shows": "手に持った、最初のポーチの全体"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアでポーチ1個買いに行ったら\n旧市街ぜんぶ歩いてた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーがクロアチアでポーチ1個買いに行ったら、旧市街ぜんぶ歩いてた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアでポーチいっこ買いにいったら、きゅうしがい、ぜんぶ歩いてた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "別の国の宿で盗まれた、ヒゲ剃り入れの代わり探し！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217r/pC/41.wav",
+    "tts_text": "[determined]べつの国の宿で盗まれた、ヒゲ剃り入れの、代わり探し！",
+    "at": 165,
+    "parts": [
+     {
+      "text": "別の国の宿で盗まれた、ヒゲ剃り入れの"
+     },
+     {
+      "text": "代わり探し！"
+     }
+    ]
+   },
+   {
+    "text": "ヒゲ剃りと歯ブラシが入れば、それでええねん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/03.wav",
+    "tts_text": "[confident]ひげそりと歯ブラシがはいれば、それでええねん！",
+    "at": 263
+   },
+   {
+    "text": "クロアチアのスプリット、1軒目でもうポーチ発見！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217p/pC/31.wav",
+    "tts_text": "[delighted]クロアチアのスプリット、いっけんめで、もうポーチ発見！",
+    "at": 333,
+    "parts": [
+     {
+      "text": "クロアチアのスプリット、1軒目で"
+     },
+     {
+      "text": "もうポーチ発見！"
+     }
+    ]
+   },
+   {
+    "text": "書いてあるのは「のんびりいこう」っていう、クロアチアの口ぐせ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/05.wav",
+    "tts_text": "[curious]書いてあるのは、のんびりいこう、っていう、クロアチアの、くちぐせ！",
+    "at": 431,
+    "highlight": [
+     "のんびりいこう"
+    ]
+   },
+   {
+    "text": "ほな、のんびり選ぼ！いったん保留！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217u/pC/61.wav",
+    "tts_text": "[delighted]ほな、のんびり選ぼ！いったん、保留！",
+    "at": 535
+   },
+   {
+    "text": "次の店は、調べたらポーチ5,000円ぐらい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/07.wav",
+    "tts_text": "[surprised]次の店は、調べたら、ポーチ、ごせんえんぐらい！",
+    "at": 597,
+    "highlight": [
+     "5,000円"
+    ]
+   },
+   {
+    "text": "昨日予約した宿、1泊1,000円やで？5泊できるやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/08.wav",
+    "tts_text": "[surprised]きのう予約した宿、いっぱく、せんえんやで？ごはくできるやん！",
+    "at": 684,
+    "highlight": [
+     "1泊1,000円"
+    ]
+   },
+   {
+    "text": "別の店は、「クロアチア」の字がでっかくて、ポップすぎる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/09.wav",
+    "tts_text": "[surprised]別の店は、クロアチアの字がでっかくて、ポップすぎる！",
+    "at": 791
+   },
+   {
+    "text": "「もっと歴史を感じさせてくれ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1217/reki.wav",
+    "tts_text": "「もっと歴史を感じさせてくれ！」",
+    "at": 885,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "…いや、ヒゲ剃り入れに、歴史はいらんやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pC/11.wav",
+    "tts_text": "[sarcastic]いや、ひげそり入れに、歴史はいらんやろ！",
+    "at": 931
+   },
+   {
+    "text": "次は、ええ感じの柄！でも、小さすぎてヒゲ剃りが入らへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217t/pC/51.wav",
+    "tts_text": "[delighted]次は、ええ感じの柄！[confused]でも、小さすぎて、ヒゲ剃りが入らへん！",
+    "at": 1010,
+    "parts": [
+     {
+      "text": "次は、ええ感じの柄！"
+     },
+     {
+      "text": "でも、小さすぎて"
+     },
+     {
+      "text": "ヒゲ剃りが入らへん！"
+     }
+    ]
+   },
+   {
+    "text": "ほな、また次の店や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217t/pC/52.wav",
+    "tts_text": "[determined]ほな、また次の店や！",
+    "at": 1126
+   },
+   {
+    "text": "気づいたら、旧市街ぜんぶ歩いて…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217j/pC/62.wav",
+    "tts_text": "[confused]気づいたら、きゅうしがい、ぜんぶ歩いて…",
+    "at": 1166
+   },
+   {
+    "text": "「またここに戻ってきちゃった」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1217/modo.wav",
+    "tts_text": "「またここに戻ってきちゃった」",
+    "at": 1233,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "1軒目の店の前やん！優柔不断すぎて、買えたのは0個！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217y/pC/92.wav",
+    "tts_text": "[surprised]いっけんめの店の前やん！優柔不断すぎて、買えたのは、ゼロ個！",
+    "at": 1268,
+    "highlight": [
+     "0個"
+    ]
+   },
+   {
+    "text": "みんなやったら、1軒目のポーチ、買う？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/q17c.wav",
+    "tts_text": "[curious]みんなやったら、最初のポーチで、きめてた？？",
+    "at": 1391
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pC/spec.json",
+  "fps": 30,
+  "frames": 1469,
+  "seconds": 48.967,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 165,
+    "voice_frames": 162,
+    "cuts": [
+     "Pcvcltv_69g 0:54:15.0+2.63s",
+     "f82f077e03 0.00+1.33s",
+     "f2423ef2fd 0.10+1.53s"
+    ],
+    "line": "脱サラ海外旅ライバーがクロアチアでポーチ1個買いに行ったら、旧市街ぜんぶ歩いてた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 165,
+    "frames": 98,
+    "voice_frames": 95,
+    "cuts": [
+     "f2423ef2fd 1.67+2.60s",
+     "Pcvcltv_69g 0:38:01.8+0.67s"
+    ],
+    "line": "別の国の宿で盗まれた、ヒゲ剃り入れの代わり探し！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "別の国の宿で盗まれた、ヒゲ剃り入れの"
+     },
+     {
+      "text": "代わり探し！"
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "from": 263,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "Pcvcltv_69g 0:38:02.4+1.17s",
+     "Pcvcltv_69g 0:38:04.6+1.17s"
+    ],
+    "line": "ヒゲ剃りと歯ブラシが入れば、それでええねん！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 333,
+    "frames": 98,
+    "voice_frames": 95,
+    "cuts": [
+     "Pcvcltv_69g 0:38:05.7+1.37s",
+     "Pcvcltv_69g 0:41:57.7+1.90s"
+    ],
+    "line": "クロアチアのスプリット、1軒目でもうポーチ発見！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "クロアチアのスプリット、1軒目で"
+     },
+     {
+      "text": "もうポーチ発見！"
+     }
+    ]
+   },
+   {
+    "row": 4,
+    "from": 431,
+    "frames": 104,
+    "voice_frames": 101,
+    "cuts": [
+     "stSplit1217 0:00:00.0+2.00s",
+     "stSplit1217 0:01:00.0+1.47s"
+    ],
+    "line": "書いてあるのは「のんびりいこう」っていう、クロアチアの口ぐせ！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 535,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "Pcvcltv_69g 0:42:21.5+2.07s"
+    ],
+    "line": "ほな、のんびり選ぼ！いったん保留！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 597,
+    "frames": 87,
+    "voice_frames": 84,
+    "cuts": [
+     "Pcvcltv_69g 0:45:08.3+2.90s"
+    ],
+    "line": "次の店は、調べたらポーチ5,000円ぐらい！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 684,
+    "frames": 107,
+    "voice_frames": 104,
+    "cuts": [
+     "Pcvcltv_69g 0:45:57.3+1.43s",
+     "Pcvcltv_69g 0:46:05.2+2.13s"
+    ],
+    "line": "昨日予約した宿、1泊1,000円やで？5泊できるやん！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 791,
+    "frames": 94,
+    "voice_frames": 91,
+    "cuts": [
+     "Pcvcltv_69g 0:54:16.8+1.57s",
+     "Pcvcltv_69g 0:54:45.0+1.57s"
+    ],
+    "line": "別の店は、「クロアチア」の字がでっかくて、ポップすぎる！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 885,
+    "frames": 46,
+    "voice_frames": 43,
+    "cuts": [
+     "Pcvcltv_69g 0:54:19.6+1.53s"
+    ],
+    "line": "「もっと歴史を感じさせてくれ！」",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 931,
+    "frames": 79,
+    "voice_frames": 76,
+    "cuts": [
+     "Pcvcltv_69g 0:54:21.2+2.63s"
+    ],
+    "line": "…いや、ヒゲ剃り入れに、歴史はいらんやろ！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 1010,
+    "frames": 116,
+    "voice_frames": 113,
+    "cuts": [
+     "stSplit1217 0:11:00.0+1.53s",
+     "stSplit1217 0:09:00.0+2.33s"
+    ],
+    "line": "次は、ええ感じの柄！でも、小さすぎてヒゲ剃りが入らへん！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "次は、ええ感じの柄！"
+     },
+     {
+      "text": "でも、小さすぎて"
+     },
+     {
+      "text": "ヒゲ剃りが入らへん！"
+     }
+    ]
+   },
+   {
+    "row": 12,
+    "from": 1126,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "Pcvcltv_69g 1:24:31.0+1.33s"
+    ],
+    "line": "ほな、また次の店や！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1166,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "Pcvcltv_69g 1:28:33.0+1.13s",
+     "Pcvcltv_69g 1:28:59.2+1.10s"
+    ],
+    "line": "気づいたら、旧市街ぜんぶ歩いて…",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1233,
+    "frames": 35,
+    "voice_frames": 32,
+    "cuts": [
+     "Pcvcltv_69g 1:29:17.4+1.17s"
+    ],
+    "line": "「またここに戻ってきちゃった」",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1268,
+    "frames": 123,
+    "voice_frames": 120,
+    "cuts": [
+     "Pcvcltv_69g 0:38:00.0+1.73s",
+     "Pcvcltv_69g 0:38:00.6+2.37s"
+    ],
+    "line": "1軒目の店の前やん！優柔不断すぎて、買えたのは0個！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1391,
+    "frames": 78,
+    "voice_frames": 66,
+    "cuts": [
+     "stSplit1217 0:13:00.0+2.60s"
+    ],
+    "line": "みんなやったら、1軒目のポーチ、買う？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 311,
+   "raw_voice_s": 70.17,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 44.47,
+   "cps_voiced": 6.99,
+   "video_s": 48.97,
+   "cps_video": 6.35
+  }
+ },
+ "notes": [
+  {
+   "from": 684,
+   "to": 791,
+   "text": "※44人の相部屋"
+  }
+ ],
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
