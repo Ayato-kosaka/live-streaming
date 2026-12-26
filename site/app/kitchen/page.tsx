@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { fitTitle, lead } from "@/lib/seoText";
@@ -91,8 +92,8 @@ export default function KitchenPage() {
           名前が2つあると、どこに居るのかを画面が2通りに答えてしまう。 */}
       <PageHead
         icon="hut-kitchen"
-        title="作った料理"
-        lead={`${RECIPES.length}品ぶんのスタンプ帳。${byCountry.size}カ国の宿のキッチンで作った。`}
+        title={placeById("kitchen").label}
+        lead={`${byCountry.size}カ国の宿のキッチンで、買い出しから作った料理のスタンプ帳。`}
         say={GUIDE.kitchen}
       />
 

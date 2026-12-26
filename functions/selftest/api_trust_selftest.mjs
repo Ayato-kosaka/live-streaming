@@ -161,6 +161,11 @@ const KNOWN_ROUTES = [
   "islandApi.ts method === 'GET' && path === '/nordic/photos'",
   "islandApi.ts method === 'GET' && path === '/notes/themes'",
   "islandApi.ts method === 'GET' && path === '/poll'",
+  /* これからの配信（決定の記録 0146）。読むのは誰でも、入れる・戻すのは
+     あやとだけ（`OWNER_ONLY`）。中の試験は `schedule_selftest.mjs` */
+  "islandApi.ts method === 'DELETE' && planDay",
+  "islandApi.ts method === 'GET' && path === '/schedule'",
+  "islandApi.ts method === 'POST' && path === '/schedule'",
   "islandApi.ts method === 'GET' && path === '/state'",
   "islandApi.ts method === 'GET' && path === '/stickies'",
   "islandApi.ts method === 'GET' && path === '/stickies/waiting'",
@@ -930,6 +935,9 @@ const OWNER_ONLY = [
      **`GET` は誰でも**（付箋を貼る人が貼り先を選ぶため）なのでここには入れない。 */
   ["POST", "/notes/themes"],
   ["DELETE", "/notes/themes/theme-aaaaaa"],
+  /* 休み・配信の時刻（決定の記録 0146）。**`GET` は誰でも** */
+  ["POST", "/schedule"],
+  ["DELETE", "/schedule/2026-12-27"],
   ["POST", "/nordic/arrived"],
   ["POST", "/nordic/ended"],
   ["POST", "/nordic/photos"],

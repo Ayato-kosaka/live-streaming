@@ -193,7 +193,10 @@
 
 .mei-top {
   display: grid;
-  gap: 12px;
+  /* 顔と言葉は、スマホでも横に並べる（名刺は横組み） */
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
 }
 .mei-face {
   display: block;
@@ -204,13 +207,12 @@
   box-shadow: 0 4px 10px -4px rgba(70, 96, 74, 0.4);
   rotate: -1.4deg;
 }
-.mei-face[data-gb-late] { width: 300px; aspect-ratio: 300 / 169; max-width: 100%; box-sizing: content-box; }
+.mei-face[data-gb-late] { aspect-ratio: 405 / 462; }
 .mei-face[data-gb-late] > img { display: none; }
 @media (scripting: none) { .mei-face[data-gb-late] > img { display: block; } }
 .mei-face img {
   display: block;
   width: 100%;
-  max-width: 300px;
   height: auto;
   border-radius: 3px;
 }
@@ -236,6 +238,12 @@
   font-size: 13.5px;
   line-height: 1.8;
   color: var(--ink-2);
+}
+/* 細い画面でも、句の途中で折らずに収まる大きさにする */
+@media (max-width: 374.98px) {
+  .mei-top { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+  .mei-lead { font-size: 14px; letter-spacing: 0; }
+  .mei-body { font-size: 12.5px; letter-spacing: 0; }
 }
 
 /* 数字は入口。読むだけの数を4つ並べても見応えにはならないので、
@@ -320,6 +328,8 @@
   box-shadow: inset 0 0 0 2.5px var(--accent-2),
     0 1px 0 color-mix(in srgb, var(--accent-2) 68%, #23516c);
 }
+/* この章の主役の口。金の板（押せるものの色）で、ほかの口と差を付ける */
+.mei-go.is-main { background: linear-gradient(#ffe58a 0 46%, #ffc93d); }
 .mei-go b {
   display: block;
   font-size: 14.5px;
@@ -644,7 +654,7 @@
   }
   /* 広い画面では顔と言葉を横に並べる。名刺は横組みのほうが名刺に見える */
   .mei-top {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
     align-items: center;
     gap: 22px;
   }
@@ -655,7 +665,7 @@
     grid-template-columns: repeat(4, 1fr);
   }
   .mei-gos {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
   .shelf {
     grid-template-columns: repeat(3, 1fr);
@@ -685,3 +695,60 @@
     transition: none;
   }
 }
+
+/* ───────── これから：予定表 ─────────
+   日めくりの札（左）と、その夜のこと（右）。1枚の紙に行で並べる。ふつうの夜は静かに、
+   休み・移動・題のある回だけ字を大きくして、色の札を付ける（`components/home/Agenda.tsx`。決定の記録 0146） */
+.ag { margin-bottom: var(--sp-5); }
+.ag-list { margin: 0; padding: 6px 14px; list-style: none; border-radius: var(--r-3); background: var(--paper); box-shadow: inset 0 0 0 4px var(--frame); }
+.ag-list li + li .ag-row { border-top: 2px dotted color-mix(in srgb, var(--frame-dark) 45%, transparent); }
+.ag-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 76px; padding: 9px 0; box-sizing: border-box; color: var(--ink); text-decoration: none; }
+/* 今夜の行は、紙の幅いっぱいに色を敷く */
+.ag-row.is-today { margin: 0 -8px; padding-inline: 8px; border-radius: 18px; background: #ffeebb; }
+.ag-list li + li .ag-row.is-today, .ag-list li:has(.is-today) + li .ag-row { border-top-color: transparent; }
+.ag-day { position: relative; display: grid; justify-items: center; align-content: start; width: 58px; padding: 0 0 3px; overflow: hidden; border-radius: 12px; background: #fffef9; box-shadow: 0 0 0 2px var(--frame), 0 var(--pop-d1) 0 2px var(--frame-dark); line-height: 1; }
+.ag-day > i { width: 100%; padding: 3px 0; background: var(--frame); color: var(--ink); font-size: 11.5px; font-style: normal; font-weight: 800; text-align: center; letter-spacing: 0; }
+.ag-day > b { margin-top: 3px; font-size: 21px; font-weight: 900; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.ag-day > b.is-run { font-size: 16px; line-height: 21px; }
+.ag-day > em { margin-top: 1px; font-size: 11.5px; font-style: normal; font-weight: 800; color: var(--ink-2); letter-spacing: 0; }
+.ag-day[data-wd="0"] > em { color: #b3302a; }
+.ag-day[data-wd="6"] > em { color: #1f62a5; }
+.ag-text { display: grid; gap: 2px; min-width: 0; }
+.ag-text > b { font-size: 15px; font-weight: 800; line-height: 1.45; letter-spacing: 0.01em; text-wrap: balance; }
+.ag-row.is-big .ag-text > b { font-size: 16.5px; font-weight: 900; }
+.ag-text > i { font-size: 13px; font-style: normal; font-weight: 700; line-height: 1.5; color: var(--ink-2); letter-spacing: 0; overflow-wrap: anywhere; }
+.ag-marks { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.ag-shift { padding: 1px 9px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 900; line-height: 1.6; letter-spacing: 0; }
+.ag-now { padding: 1px 9px; border-radius: 999px; background: #c8372d; color: #fff; font-size: 12px; font-weight: 900; line-height: 1.6; letter-spacing: 0.02em; }
+/* 休み・移動は、日の札の色で分かる（字だけに頼らず、色だけにも頼らない） */
+.ag-row.is-rest .ag-day > i { background: #b9b2a2; }
+.ag-row.is-rest .ag-text > b { color: var(--ink-2); }
+.ag-row.is-move .ag-day > i, .ag-row.is-arrive .ag-day > i { background: #8fd0ec; }
+/* 題のある回（年越し配信・企画のはじまり）は、この表でいちばん先に目に入るようにする */
+.ag-row.is-fes { margin: 4px -8px; padding-inline: 8px; border-radius: 18px; background: #fde3d6; }
+.ag-row.is-fes .ag-day { box-shadow: 0 0 0 2px #c8372d, 0 var(--pop-d1) 0 2px #8f1f18; }
+.ag-row.is-fes .ag-day > i { background: #c8372d; color: #fff; }
+.ag-row.is-fes .ag-text > b { font-size: 19px; }
+.ag-list li + li .ag-row.is-fes, .ag-list li:has(.is-fes) + li .ag-row { border-top-color: transparent; }
+/* ふつうの夜は詰める。同じ時刻の行が並んで、違う日を押し流さないように */
+.ag-row:not(.is-big, .is-today) { min-height: 66px; padding-block: 6px; }
+.ag-row:not(.is-big, .is-today) .ag-text > b { font-size: 14.5px; font-weight: 700; }
+.ag-go { color: var(--frame-deep); }
+.ag-foot { margin: 8px 6px 0; font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--ink-2); letter-spacing: 0; }
+.ag-all { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; margin: 10px auto 0; padding: 0 20px; width: fit-content; box-sizing: border-box; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--frame), 0 var(--pop-d3) 0 var(--frame-dark); color: var(--ink); font-size: 14.5px; font-weight: 900; text-decoration: none; letter-spacing: 0; }
+.ag-all:active { transform: translateY(4px); box-shadow: inset 0 0 0 2.5px var(--frame), 0 1px 0 var(--frame-dark); }
+@media (min-width: 720px) {
+  .ag-list { padding: 8px 22px; }
+  .ag-row { gap: 20px; }
+}
+/* 「どんな配信？」の頭。今夜の札の下に予定表。広い画面では、ボタンを右に置く（横いっぱいに伸ばさない） */
+.st-sched { display: grid; gap: 14px; margin: 0 0 var(--sp-5); scroll-margin-top: 84px; }
+.st-sched-h { margin: 6px 4px 0; font-size: var(--fs-h2); line-height: var(--lh-head); color: var(--ink); }
+.st-sched .ag { margin: 0; min-width: 0; }
+@media (min-width: 720px) {
+  .st-sched .tn-card { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; padding-right: 26px; }
+  .st-sched .tn-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; align-content: center; gap: 8px 24px; }
+  .st-sched .tn-title { font-size: 22px; }
+  .st-sched .tn-go { grid-column: 2; grid-row: 1 / 3; align-self: center; height: 58px; font-size: 17px; }
+}
+.hchap[id] { scroll-margin-top: 12px; }

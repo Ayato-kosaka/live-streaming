@@ -212,6 +212,9 @@ function loadLayout(src) {
     "@/content/nights": { say: () => "" },
     "@/content/projects": { courseOf: () => ({ km: 0 }) },
     "@/content/kinds": kinds,
+    /* 名前に入る数（旅した◯カ国・宿で作った◯品）。どの軒かの判定には関わらない */
+    "@/content/countryStats": { COUNTRIES_WALKED: 1 },
+    "@/content/recipes": { RECIPES: [] },
   };
   return run(js, STUB);
 

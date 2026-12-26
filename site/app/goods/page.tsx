@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import Link from "next/link";
@@ -269,7 +270,7 @@ export default function GoodsPage() {
         >
           <Link className="gd-go" href="/friends" prefetch={false}>
             <span>
-              <b>住んでる人</b>
+              <b>{placeById("friends").label}</b>
               <i>島のみんなの絵が、ぜんぶ並んでいる</i>
             </span>
             <Icon name="right" size={16} />

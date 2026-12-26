@@ -1,4 +1,5 @@
 import {logger} from "firebase-functions";
+import type {AskYouTube} from "./schedule";
 import {youtube, oauth2Client, guideYoutube} from "./youtubeClient";
 
 /**
@@ -38,6 +39,23 @@ export async function liveChatId(fresh = false): Promise<string | null> {
   cached = {id, at: Date.now()};
   return id;
 }
+
+/**
+ * 配信の枠を引く（`schedule.ts` が、配信中か・予約枠があるかを見るため）。
+ * **あやとの鍵で引く**ので、チャンネルの配信だけが返る。1回1単位。
+ * @param {object} by 状態か、枠の id
+ * @return {Promise<Broadcast[]>} 枠の一覧
+ */
+export const listBroadcasts: AskYouTube = async (by) => {
+  await oauth2Client.getAccessToken();
+  const res = await youtube.liveBroadcasts.list({
+    part: ["id", "snippet", "status"],
+    ...("id" in by ?
+      {id: [by.id]} :
+      {broadcastStatus: by.status, maxResults: 20}),
+  });
+  return res.data.items ?? [];
+};
 
 /** チャットの1行。名前とアイコンは、コントローラーに出すぶんだけ。 */
 export type ChatLine = {

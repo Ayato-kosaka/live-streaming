@@ -12,6 +12,9 @@
  * **先の予定が0件なのは、正常な状態。** 0件のときに行ってきた企画を出さない（#673。
  * 北欧旅が終わってから25日、表紙が「行ってきた」を「いちばん近い企画」として出していた）。
  * 見張りは `site/selftest/leadplan_selftest.mjs`。
+ *
+ * **配信があるか・何時からかは、ここに入れない。** 休み・時刻・予約枠は `lib/schedule.ts` が1か所で決め、
+ * 企画と定例の回の日だけを、ここから予定表へ渡す（`lib/scheduleEvents.ts`。決定の記録 0146）
  */
 import { daysUntil } from "@/lib/nightly";
 import { STAYS, type Stay } from "@/content/stays";
@@ -19,7 +22,6 @@ import { stayHere, stayNext, staysAhead, type StayCard } from "@/lib/stayHere";
 import { PROJECTS, isLegend, isOpenEnded, type Project } from "@/content/projects";
 import { THEMES } from "@/content/themes";
 import { streamTypeBySlug } from "@/content/streamTypes";
-import { STREAM_PLANS } from "@/content/streamPlans";
 
 /** これからの企画か、定例の配信の回。表紙の「これから」の3段目に並ぶ1件 */
 export type Ahead = {
@@ -37,11 +39,6 @@ export type Ahead = {
   href: string;
   /** ひとこと。伝説の企画はその頭の1行、配信の回はその型の1行。単発の企画は持たない */
   note?: string;
-  /**
-   * 始まる時刻（日本時間の `HH:MM`）。**いつもと違う回だけ持つ**（決定の記録 0100）。
-   * いつもは22時なので、島はふだん時刻を言わない。言う必要が出た回にだけ入る
-   */
-  at?: string;
 };
 
 /** 3つの状態（M-30）。これから／いま／おわった */
@@ -87,19 +84,6 @@ export const AHEAD: Ahead[] = [
       date: t.date as string,
       href: `/streams/${t.stream}`,
       note: streamTypeBySlug(t.stream as string)?.short,
-    }),
-  ),
-  ...STREAM_PLANS.map(
-    (p): Ahead => ({
-      id: `plan-${p.date}`,
-      kind: "stream",
-      title: p.title,
-      date: p.date,
-      at: p.at,
-      /* **道を足さない。** 面は持たない回なので、配信の一覧へ送る（あやと 2026-12-17
-         「専用ページとかはいらなくて」。`docs/spec/model.md` M-31） */
-      href: "/streams",
-      note: p.note,
     }),
   ),
 ].sort((a, b) => a.date.localeCompare(b.date));

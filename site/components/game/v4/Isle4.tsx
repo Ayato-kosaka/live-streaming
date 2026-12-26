@@ -58,7 +58,7 @@ import { useResidentShow, useWorn } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import Say from "@/components/ui/Say";
 import { HERO, UI } from "@/content/voice";
-import { PLACES } from "@/components/island/layout";
+import { PLACES, goLabel } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { MATERIALS, PETS, PLOTS, isPlaced, type IslandState, type MaterialId } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
@@ -1542,7 +1542,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     }
     if (id.startsWith("town:")) {
       const place = PLACES.find((p) => `town:${p.id}` === id);
-      return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
+      return place ? { label: goLabel(place), run, tone: "go" } : null;
     }
     if (id.startsWith("plot:")) {
       const pl = PLOTS.find((p) => `plot:${p.id}` === id);

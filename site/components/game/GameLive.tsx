@@ -91,7 +91,10 @@ function measure(fr: HTMLElement, chapter: boolean): Hud {
     ["say", chapter ? null : (ui?.querySelector<HTMLElement>(".hero-say") ?? null)],
     ["menu", fr.querySelector<HTMLElement>(".gm-watch")],
     ["islandMap", fr.querySelector<HTMLElement>(".gi-atlas")],
-    ["walk", fr.querySelector<HTMLElement>(".gi-walk")],
+    /* 表紙の「島を歩く」は「今夜の配信」の箱の中に座る（`components/home/Tonight.tsx`） */
+    chapter
+      ? ["walk", fr.querySelector<HTMLElement>(".gi-walk")]
+      : ["tonight", fr.parentElement?.querySelector<HTMLElement>(":scope > .hero-tn") ?? null],
   ];
   const hud: Hud = {};
   for (const [k, e] of pick) {
@@ -673,7 +676,7 @@ export default function GameLive({
         F: m.farLayout,
         C: m.farCss,
         I: m.farIn(def),
-        X: { posters: m.posterBoxes(def.poster), drop: chapter ? ["say"] : [] },
+        X: { posters: m.posterBoxes(def.poster), drop: chapter ? ["say", "tonight"] : ["walk"] },
       };
       solve();
     }).catch(() => {
@@ -847,9 +850,10 @@ export default function GameLive({
   return (
     <>
     {/* 近景で枠が画面いっぱいに出ているあいだ、元の場所に同じ高さを残す（下の面を詰めない） */}
-    {full && <div className="gi-hold" aria-hidden="true" />}
+    {full && <div className="gi-hold" data-cover={cover ? "1" : undefined} aria-hidden="true" />}
     <div
       className="gi-frame"
+      data-cover={cover ? "1" : undefined}
       ref={frame}
       data-live={live ? "1" : undefined}
       data-view={view}

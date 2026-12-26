@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Fragment, useEffect, useState } from "react";
 import { BUILT_AT, daysUntil } from "@/lib/nightly";
-import { phaseOf, upNext, type Ahead, type StayCard, type UpNext } from "@/lib/leadPlan";
+import { stayHere, stayNext, staysAhead, type StayCard } from "@/lib/stayHere";
 import { guidesForStay, type GuideSpan } from "@/lib/guideDay";
 import Icon from "@/components/ui/IconCore";
 import Wrote from "@/components/ui/Wrote";
@@ -27,8 +27,11 @@ export type GuideItem = GuideSpan & {
   art: ReactNode;
 };
 
+const stays = (on: Date) => ({ here: stayHere(on), next: stayNext(on), later: staysAhead(on) });
+
 /**
- * 表紙の「これから」。上から ［いまここ］→［つぎ］→ 日にちの決まった回（#1276）。
+ * 表紙の「これから」の下半分。上から ［いまここ］→［つぎ］→ そのあと、の街のガイドへの札（#1276）。
+ * **いつ配信があるかは言わない**——すぐ上の予定表（`components/home/Agenda.tsx`）の仕事（決定の記録 0146）。
  *
  * ## 滞在の表から引く。企画の表から引かない
  *
@@ -37,8 +40,7 @@ export type GuideItem = GuideSpan & {
  * 下に「企画を、ぜんぶ見る」が出ていた。あやと（2026-11-18）:「ソフィアに**いる**、は欲しい。
  * **へ移動**は変。移動はもうしちゃってる」「企画をぜんぶ見る、は要らない」。
  *
- * いまは居場所を滞在の表（`content/stays.ts`）から引く（`docs/spec/model.md` 6章「引きかた」・
- * M-32）。3段目は企画の表と、日を持つお題（定例の配信の回）から（`lib/leadPlan.ts` の `upNext`）。
+ * いまは居場所を滞在の表（`content/stays.ts`）から引く（`docs/spec/model.md` 6章「引きかた」・M-32）。
  *
  * ## ［いまここ］は日付で消えない
  *
@@ -63,7 +65,7 @@ export type GuideItem = GuideSpan & {
  *   （着く日の正午で1本選ぶと、あとから始まる街が札に付かなかった）
  */
 export default function NextUp({ guides, guideLabel, townLabel }: { guides: GuideItem[]; guideLabel: string; townLabel: string }) {
-  const [view, setView] = useState<UpNext>(() => upNext(BUILT_AT));
+  const [view, setView] = useState(() => stays(BUILT_AT));
   /** 今日。**画面が出るまでは `null`**——日数（「あと3日」）は、今日を知ってから出す */
   const [today, setToday] = useState<Date | null>(null);
 
@@ -71,21 +73,20 @@ export default function NextUp({ guides, guideLabel, townLabel }: { guides: Guid
     const read = () => {
       const now = new Date();
       setToday(now);
-      setView(upNext(now));
+      setView(stays(now));
     };
     read();
     const id = setInterval(read, 60_000);
     return () => clearInterval(id);
   }, []);
 
-  const { here, next, plans, later } = view;
+  const { here, next, later } = view;
   /* **ガイドを持つ先の滞在だけ並べる。** 滞在の行は国を移るたびに増えるので、
      ぜんぶ出すと「これから」が旅程表になる。ここに出す値打ちがあるのは、
      **押す先がある**もの（＝ガイドの出来ている滞在）だけ（決定の記録 0101） */
   const ahead = later
     .map((s) => ({ stay: s, guides: guidesForStay(guides, s, "next", today ?? BUILT_AT) }))
     .filter((x) => x.guides.length > 0);
-  const [lead, ...rest] = plans;
   return (
     <section className="nextup">
       {here && (
@@ -126,25 +127,6 @@ export default function NextUp({ guides, guideLabel, townLabel }: { guides: Guid
           />
         </Fragment>
       ))}
-      {lead && (
-        <>
-          <p className="nextup-eyebrow nextup-eyebrow2">日にちの決まった回</p>
-          <PlanBlock plan={lead} today={today} />
-          {rest.length > 0 && (
-            <div className="nextup-rest">
-              <span>ほかにも</span>
-              {rest.map((p) => (
-                <Link key={p.id} href={p.href} prefetch={false}>
-                  {p.title}
-                  {/* 時刻を持つ回は、ここでも言う。**いつもと違うから持っている**ので、
-                      日付だけ出すと、いちばん知りたいことが落ちる（決定の記録 0100） */}
-                  <i>{p.at ? `${md(p.date)} ${p.at}から` : md(p.date)}</i>
-                </Link>
-              ))}
-            </div>
-          )}
-        </>
-      )}
     </section>
   );
 }
@@ -267,46 +249,4 @@ function shortDate(date?: string) {
   if (!date) return "";
   const [, m, d] = date.split("-");
   return `${Number(m)}/${Number(d)}`;
-}
-
-/**
- * 日にちの決まった回の札。
- *
- * **「進行中」と言わない**（あやと 2026-11-18）。何日かにまたがる回が始まっていれば「開催中」。
- * 終わった回はここに来ない（`lib/leadPlan.ts` の `upNext` は行ってきたものを返さない）。
- */
-function PlanBlock({ plan, today }: { plan: Ahead; today: Date | null }) {
-  const days = today ? daysUntil(plan.date, today) : null;
-  const phase = today ? phaseOf(plan, today) : null;
-  return (
-    <Link className="nextup-card is-small" href={plan.href} prefetch={false} data-plan={plan.id}>
-      <span className="nextup-count">
-        {days === null || phase === null ? (
-          <b>{shortDate(plan.date)}</b>
-        ) : phase === "during" && (plan.until || days < 0) ? (
-          <b>開催中</b>
-        ) : days <= 0 ? (
-          <b>今日</b>
-        ) : (
-          <>
-            あと<b>{days}</b>日
-          </>
-        )}
-      </span>
-      <span className="nextup-body">
-        <b className="nextup-title">{plan.title}</b>
-        {/* **時刻は、持っている回だけ言う**（決定の記録 0100）。いつもは22時なので、
-            ふだんは日付だけ。いつもと違う回にだけ `at` が入る */}
-        <i className="nextup-when">
-          {plan.until ? `${md(plan.date)}から${md(plan.until)}まで` : md(plan.date)}
-          {plan.at ? ` ${plan.at}から` : ""}
-        </i>
-        <Wrote t={plan.note} className="nextup-note" />
-      </span>
-      <span className="nextup-go" aria-hidden>
-        くわしく見る
-        <Icon name="right" size={14} />
-      </span>
-    </Link>
-  );
 }

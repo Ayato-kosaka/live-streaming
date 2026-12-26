@@ -249,9 +249,7 @@ export default function Today({ place }: { place: TodayPlace }) {
         )}
       </div>
 
-      {/* 配信中は問いを出さない。島に留めずに外へ出すのが正解なので、
-          「見にいく」の隣に押すものを増やさない（`docs/island-play.md` 5章）。 */}
-      {top.kind !== "live" && <Poll onCount={onPoll} onEmpty={onEmpty} />}
+      <Poll onCount={onPoll} onEmpty={onEmpty} />
 
       {/* 今夜のおたずねを出せない日。**板をもう1段深くする。**
           「まだ出ていない」の1行で終わらせると、押すものが1つも増えない。
@@ -260,7 +258,7 @@ export default function Today({ place }: { place: TodayPlace }) {
           **塊は、口が落ちた晩にも出す。** 2枚目も橋も「こっちも見て」という誘いで、
           今夜について何かを言い切ってはいない。落とすと、読めなかった晩だけ
           押すものが1つに減る。 */}
-      {top.kind !== "live" && noPoll && more && (
+      {noPoll && more && (
         <div className="today-open today-more">
           <b className="poll-ask">もうひとつ</b>
           <Face news={more} />

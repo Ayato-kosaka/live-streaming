@@ -1,3 +1,5 @@
+import DoorName from "@/components/ui/DoorName";
+import { walkedDoor } from "@/content/walked";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
@@ -34,6 +36,9 @@ import { PLACES, placeById, type SpotId } from "@/components/island/layout";
  * 章ごとに違う顔をさせるため。上の章は名刺（横組み1枚）、ここは棚（格子）。
  * 同じ形が4章つづくと、看板の文字しか変わらない面になる。
  */
+
+/** 「旅した◯カ国」の数。すぐ上の `<Walked />` と同じ答えになる */
+const WALKED = walkedDoor();
 
 type Box = {
   /** 軒の鍵。**名前と行き先は入口の表から引く**（`components/island/layout.ts` の `PLACES`。R-22）。
@@ -161,7 +166,7 @@ export default function Shelf() {
       note: "配信に来てくれる人が、そのまま島の住人になる",
       n: <LiveNumber statKey="activeFriends" fallback={ACTIVE_FRIENDS} />,
       unit: "人",
-      sample: <span className="shelf-line"><em>キャラクターは自分で作れる</em></span>,
+      sample: <span className="shelf-line"><em>キャラクターも作れる</em></span>,
     },
   ];
 
@@ -182,7 +187,7 @@ export default function Shelf() {
             <em>{b.n}</em>
             <i>{b.unit}</i>
           </span>
-          <b className="shelf-name">{door.label}</b>
+          <b className="shelf-name"><DoorName label={door.label} door={WALKED} /></b>
           <span className="shelf-note">{b.note}</span>
           {b.sample}
           <span className="shelf-go" aria-hidden>

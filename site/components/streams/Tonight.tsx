@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { jstNow } from "@/lib/nightly";
 import { tripNow, type TripDest } from "@/content/trip";
+import { nightOf, nightPlan } from "@/lib/schedule";
+import { useSchedule } from "@/lib/useSchedule";
 import { DAYS } from "./days";
 
 /** 曜日に貼りついている型（`week` が範囲のもの）を、答えるのに要るぶんだけ */
@@ -47,8 +48,12 @@ export default function Tonight({
     setTrip(tripNow(t));
   }, []);
 
+  const { api } = useSchedule();
   // 画面が出るまでは何も言わない。焼いた曜日を出すと、その日から嘘になる
   if (!now) return null;
+  /* 休みの日・移動の日・題の決まった回は、すぐ上の札と予定表が言っている。曜日の型で言い直さない（決定の記録 0146） */
+  const n = nightPlan(nightOf(now), api);
+  if (n.kind !== "live" || n.title) return null;
 
   if (trip)
     return (
@@ -61,8 +66,8 @@ export default function Tonight({
       </p>
     );
 
-  const j = jstNow(now);
-  const dow = (new Date(Date.UTC(j.y, j.m - 1, j.d)).getUTCDay() + 6) % 7;
+  /* 夜の境目は朝5時。0時を過ぎても、上の札の「今夜」と同じ日の曜日を言う */
+  const dow = (new Date(`${n.date}T00:00:00Z`).getUTCDay() + 6) % 7;
   const monthend = free.find((f) => f.monthend);
   const anytime = free.find((f) => !f.monthend);
   const hit = week.filter((k) => dow >= k.from && dow <= k.to);
@@ -80,7 +85,7 @@ export default function Tonight({
      **日付を持っているものから引く。** 企画として立っている日だけ言って、
      立っていない夜は曜日の答え（下）に落ちる。日付の計算が1つも残らないので、
      次に日が進んでも古くならない。 */
-  if (monthend && monthendDays.includes(j.date))
+  if (monthend && monthendDays.includes(n.date))
     return (
       <p className="wk-now">
         今夜は<b>{monthend.name}</b>の日。

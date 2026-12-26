@@ -26,7 +26,7 @@
  *
  *  1〜2. （畳んだ）`/next` を指す札の字。**企画の面 `/next` は #1277 で畳んで `/board` へ 301 にした**ので、
  *     いまは**どの面にも `/next` を指す札が1つも無い**ことを数える（戻ってきたら、時制を名乗る札も一緒に戻る）
- *  3. **企画の在る日と、0件の日の両方を通る**（対照）。企画の在る日は表紙の「これから」に回の札が立つ
+ *  3. **企画の在る日と、0件の日の両方を通る**（対照）。企画の在る日は、表紙の予定表にその回の行が立つ
  *  4. 0件の日に、表紙の「これから」の段に**［いまここ］が立っている**（日にちの決まった回が0件でも、
  *     段は空にならない。#1276）。`docs/island-standards.md` §10 §15——黙って消えるのは、読めていない
  *     のと同じ絵になる
@@ -174,12 +174,13 @@ for (const iso of DAYS) {
       labels.get(t).add(name);
     }
     if (name === "top") {
-      /* 印は部品が持っている（`components/live/NextUp.tsx`。企画の札は `data-plan`、滞在の札は `data-role`） */
-      lead = (await p.$$(".nextup-card[data-plan]")).length > 0;
+      /* 企画の回は配信の予定表の行（`components/home/Agenda.tsx`。面を持つ回だけリンクになる。決定の記録 0146）、
+         滞在の札は `components/live/NextUp.tsx` の `data-role` */
+      lead = (await p.$$(".ag a.ag-row")).length > 0;
       none = (await p.$$('.nextup-stay[data-role="here"]')).length > 0;
     }
     /* **その区画だけを撮る。** */
-    const shots = { top: ".nextup", board: ".nb-board" };
+    const shots = { top: "[data-chap=next]", board: ".nb-board" };
     const el = await p.$(shots[name]);
     if (el) {
       await el.scrollIntoViewIfNeeded();
@@ -312,7 +313,7 @@ for (const [t, v] of all) {
 console.log(`\n■ 0件の日に黙って消えていないか（表紙は［いまここ］）`);
 for (const [day, v] of without) {
   console.log(`  ${v.none ? "○" : "×"} ${day}  表紙=${v.none ? "いまここが立つ" : "空"}`);
-  if (!v.none) bad.push(`${day}: 表紙の「これから」に、企画の札も［いまここ］も無い`);
+  if (!v.none) bad.push(`${day}: 表紙の「これから」に、企画の行も［いまここ］も無い`);
 }
 for (const [day, v] of withLead) {
   if (!v.none) bad.push(`${day}: 企画が在る日に、表紙の［いまここ］が無い`);

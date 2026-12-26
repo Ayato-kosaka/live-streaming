@@ -22,13 +22,14 @@ import type { ReactNode } from "react";
  *
  * 前は4章とも「絵・題・矢印」の横並びカードを積んだだけで、
  * 違うのは看板の文字だけだった。章の中身はそれぞれ別の部品に分けてある。
- *   これから … しらせと時計（NextUp）
- *   いま     … 名刺（Meishi）1枚
+ *   これから … 予定表（Agenda）と街のガイド（NextUp）
+ *   はじめまして … 名刺（Meishi）1枚
  *   これまで … 棚の格子（Shelf）
  *   見にいく … 画面（動画と外の口）
  */
 export default function Chapter({
   id,
+  anchor,
   kicker,
   title,
   note,
@@ -36,6 +37,8 @@ export default function Chapter({
 }: {
   /** 章の識別。home.css の [data-chap] が受ける。 */
   id: "next" | "now" | "past" | "watch";
+  /** 面の中の飛び先（`#hajimete`）。要る章だけ */
+  anchor?: string;
   /** 看板の上に小さく出る一言。章の立ち位置。 */
   kicker: string;
   /* 旅のあいだだけ言い方の変わる見出しがあるので、文字だけでなく部品も受ける */
@@ -44,7 +47,7 @@ export default function Chapter({
   children: ReactNode;
 }) {
   return (
-    <section className="hchap" data-chap={id} data-spot={`home-${id}`}>
+    <section className="hchap" id={anchor} data-chap={id} data-spot={`home-${id}`}>
       {/* 打ち寄せる泡。砂の帯の上ぎわに置くと、海から浜へ上がったことになる */}
       <span className="hchap-foam" aria-hidden />
       <div className="hchap-mat">

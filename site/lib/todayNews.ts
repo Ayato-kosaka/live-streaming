@@ -7,14 +7,14 @@
  * おたずねが出ていない日に板の中身が1つしか無いと、
  * 島に降りて押すものが1つで終わる（`docs/island-review-2.md` 12.1）。
  *
- *   1.  いま配信中（JST 22:00〜25:00）
+ *   1.  （欠番。いま配信中かは、表紙の「今夜の配信」の板が言う。決定の記録 0146）
  *   2.  今日が企画の当日
  *   3.  節目 — 新しい国に入った日・配信をはじめた日・滞在の100日目
  *   4.  きのう新しい料理が増えた
- *   5.  配信まで2時間を切っている
+ *   5.  （欠番。同じ）
  *   6.  前に来てから、これだけあった（3日以上あいた人にだけ）
  *   7.  1年前の今日に配信があった
- *   8.  どれも無い日 → 今夜まであと何分
+ *   8.  どれも無い日 → 配信の予定表へ
  *
  * 3 は**ほとんどの日は当たらない**。当たらない日があるから、当たった日が効く
  * （`docs/island-play.md` 1章 G）。乱数の当たりではなく、本当に稀な出来事だけを置く。
@@ -35,8 +35,7 @@ import { countriesWalked } from "@/content/walked";
 import { RECIPES } from "@/content/recipes";
 import { LINKS, STATS_FALLBACK } from "@/content/site";
 import { LATEST_DAY, lastYearOn, streamDaysBetween } from "@/content/onThisDay";
-import { jstNow, jstShift, readNight, spanText } from "@/lib/nightly";
-import { nights } from "@/content/nights";
+import { jstNow, jstShift } from "@/lib/nightly";
 import { travelHref } from "@/content/travelPath";
 import { atText, watchAt } from "@/lib/peak";
 
@@ -52,7 +51,7 @@ const AWAY_DAYS = 3;
 
 export type TodayNews = {
   /** 種類。板の色を出し分けるのに使う */
-  kind: "live" | "plan" | "milestone" | "recipe" | "away" | "past" | "tonight";
+  kind: "plan" | "milestone" | "recipe" | "away" | "past" | "tonight";
   /**
    * 板に添える絵。島に置いてあるスプライト（`site/public/sprites`）の名前。
    * 場所と物は自前のSVGではなくスプライトを使う（`docs/island-design.md` 1章）。
@@ -223,25 +222,10 @@ function away(now: Date, today: string, lastVisit?: string | null): TodayNews | 
  */
 export function todayNewsList(now: Date = new Date(), who: TodayWho = {}): TodayNews[] {
   const j = jstNow(now);
-  const night = readNight(now);
   const out: TodayNews[] = [];
 
-  // 1. いま配信中。島に留めずに外へ出すのが正解（島は留守番の場所）
-  if (night.onAir) {
-    out.push({
-      kind: "live",
-      icon: "tower-studio",
-      line: "いま、配信の時間",
-      title: "いま、配信の時間",
-      /* 居場所は滞在の表の［いまここ］（`stayHere`。表紙の名刺・「これから」と同じ1本。#1278）。
-         前は Firestore の `current.place`（あやとが手で打つ欄）の焼き込みを継ぎ当てして言っていた。
-         **ここは便りを読みに行かない**——この板は島に降りた瞬間に出すもので、往復を増やさない */
-      body: `${stayHere(now)?.place || "世界のどこか"}から繋いでます。`,
-      href: YOUTUBE,
-      out: true,
-      go: "見にいく",
-    });
-  }
+  /* **配信があるか・何時からかは、ここでは言わない**（1・5は欠番）。すぐ上の「今夜の配信」の板（`components/home/Tonight.tsx`）が、
+     休み・時刻・予約枠まで見て1か所で言う。時計で「いま、配信の時間」と言うと、休みの日に板と食い違う（決定の記録 0146） */
 
   // 2. 今日が企画の当日（定例の配信の回も）。国に入った日は、下の節目（滞在の表）が言う（#1276）
   const plan = aheadOn(j.date)[0];
@@ -275,24 +259,6 @@ export function todayNewsList(now: Date = new Date(), who: TodayWho = {}): Today
     });
   }
 
-  // 5. 配信まで2時間を切ったら、それを先に言う。
-  //
-  // 1年前の記録は365日ぶん埋まっているので、放っておくと毎日7番が当たり、
-  // 「今夜22時から。あと20分」が21時台にも出なくなる。
-  // だが配信の直前だけは、思い出より「もうすぐ始まる」のほうが役に立つ。
-  if (!night.loose && night.mins > 0 && night.mins <= 120) {
-    out.push({
-      kind: "tonight",
-      icon: "lantern",
-      line: `今夜22時から。あと${spanText(night.mins)}`,
-      title: "もうすぐ始まる",
-      body: `あと${spanText(night.mins)}。日本時間の22時から、だいたい2〜3時間。`,
-      href: YOUTUBE,
-      out: true,
-      go: "チャンネルへ",
-    });
-  }
-
   // 6. 前に来てから、これだけあった
   const back = away(now, j.date, who.lastVisit);
   if (back) out.push(back);
@@ -323,35 +289,16 @@ export function todayNewsList(now: Date = new Date(), who: TodayWho = {}): Today
     });
   }
 
-  // 8. どれも無い日。ここに落ちる日があるから、1〜7の日が効く
-  //
-  // **旅のあいだは、あと何分かを言わない。** 「あと3時間20分」は22時から逆算した
-  // 数字なので、22時に始まらない日に出すとただの嘘になる（`lib/nightly.ts`）。
-  // 数えられないときは、数えずに済む言い方に替える。板の場所と行き先は変えない。
-  if (night.loose) {
-    const w = nights(now);
-    out.push({
-      kind: "tonight",
-      icon: "lantern",
-      line: w.tonight,
-      title: w.tonight,
-      body: w.span,
-      href: YOUTUBE,
-      out: true,
-      go: "チャンネルへ",
-    });
-  } else if (!night.onAir) {
-    out.push({
-      kind: "tonight",
-      icon: "lantern",
-      line: `今夜22時から。あと${spanText(night.mins)}`,
-      title: "今夜も22時から",
-      body: `あと${spanText(night.mins)}。日本時間の22時から、だいたい2〜3時間。`,
-      href: YOUTUBE,
-      out: true,
-      go: "チャンネルへ",
-    });
-  }
+  // 8. どれも無い日。ここに落ちる日があるから、上の日が効く
+  out.push({
+    kind: "tonight",
+    icon: "lantern",
+    line: "これからの配信の予定",
+    title: "これからの配信の予定",
+    body: "休みの日と、いつもとちがう時刻の日も、ここに出ます。",
+    href: "/streams#schedule",
+    go: "予定を見る",
+  });
 
   return out;
 }
@@ -369,12 +316,12 @@ export function todayNews(now: Date = new Date(), who: TodayWho = {}): TodayNews
  * 片方だけ直すと、板とカモメが同時に開いて島が見えなくなるか、
  * どちらも出ない日ができる。
  *
- * - 開くのは、今日ほんとうに何かある日だけ。1年前の今日と「あとN分」は
+ * - 開くのは、今日ほんとうに何かある日だけ。1年前の今日と予定表への1行は
  *   畳んだ1行で足りている
  * - **スマホでは開かない。** 390×844 で板と問いが同時に開くと、
  *   島の絵が上端の帯しか見えなくなる（`docs/island-review-2.md` 8.3）
  */
 export function opensByItself(kind: TodayNews["kind"], phone: boolean): boolean {
   if (phone) return false;
-  return kind === "live" || kind === "plan" || kind === "recipe" || kind === "milestone";
+  return kind === "plan" || kind === "recipe" || kind === "milestone";
 }
