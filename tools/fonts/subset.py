@@ -349,6 +349,7 @@ SOLO = [
     "travel/croatia/split/shoes",
     "travel/croatia/split/palace",
     "travel/croatia/split/marjan",
+    "travel/croatia/split/souvenir",
     "travel/albania/shkoder/onion",
     "travel/albania/shkoder/banknote",
     "travel/croatia/dubrovnik/pouch",

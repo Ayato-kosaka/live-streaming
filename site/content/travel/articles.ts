@@ -28,6 +28,7 @@ import { ARTICLE as SPLIT_SHRIMP } from "./croatia/split-shrimp";
 import { ARTICLE as SPLIT_SHOES } from "./croatia/split-shoes";
 import { ARTICLE as SPLIT_PALACE } from "./croatia/split-palace";
 import { ARTICLE as SPLIT_MARJAN } from "./croatia/split-marjan";
+import { ARTICLE as SPLIT_SOUVENIR } from "./croatia/split-souvenir";
 import { ARTICLE as SHKODER_ONION } from "./albania/shkoder-onion";
 import { ARTICLE as SHKODER_BANKNOTE } from "./albania/shkoder-banknote";
 import { ARTICLE as DUBROVNIK_POUCH } from "./croatia/dubrovnik-pouch";
@@ -171,6 +172,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "croatia/split/shoes": SPLIT_SHOES,
   "croatia/split/palace": SPLIT_PALACE,
   "croatia/split/marjan": SPLIT_MARJAN,
+  "croatia/split/souvenir": SPLIT_SOUVENIR,
   "albania/shkoder/onion": SHKODER_ONION,
   "albania/shkoder/banknote": SHKODER_BANKNOTE,
   "croatia/dubrovnik/pouch": DUBROVNIK_POUCH,
