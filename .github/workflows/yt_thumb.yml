@@ -1,0 +1,50 @@
+name: 配信アーカイブのサムネイルを替える
+
+# オーナーが合格にした絵（`tools/thumbs/set/<動画ID>.jpg`）を、そのアーカイブに設定する（決定の記録 0150・#2033）。
+# 道具は `python/yt_thumb.py`。**手で押したときだけ走る。** 替える前の絵（`tools/thumbs/before/`）が無い動画は替えない。
+# ログに出るのは動画ID と結果だけ。
+#
+# 鍵: 説明欄の道具（`yt_desc.yml`）と同じ `YOUTUBE_REFRESH_TOKEN`。
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check=書かずに見る / set=替える / restore=替える前の絵に戻す"
+        required: true
+        default: check
+        type: choice
+        options: [check, set, restore]
+      videos:
+        description: "動画ID（空白で区切る。1回に20本まで）"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yt-thumb
+  cancel-in-progress: false
+
+jobs:
+  thumb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 道具を入れる
+        run: python -m pip install --quiet "pillow==11.*"
+      - name: 見張りを先に回す（壊れた道具で替えない）
+        run: python3 python/yt_thumb_selftest.py
+      - name: 替える（ログに出るのは動画ID と結果だけ）
+        env:
+          YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          VIDEOS: ${{ inputs.videos }}
+        run: python3 python/yt_thumb.py --mode "$MODE" --videos "$VIDEOS"
