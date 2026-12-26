@@ -30,7 +30,7 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 
 from ticket_labels import (  # noqa: E402
     AFTER_TRIP, HANDLE, WAIT_AYATO, WAIT_US,
-    mention_live, ping_text, should_ping, wait_of,
+    ASK_MARK, mention_live, should_ping, wait_of,
 )
 
 FAILED = []
@@ -82,35 +82,35 @@ def case_mention_live() -> None:
        "囲いを閉じたあとの行は飛ぶ")
 
     # 出す文そのものが飛ぶ形か。**ここが落ちたら、鳴らしても届かない**
-    ok(mention_live(ping_text("投げ銭の紐付け")), "鳴らすときのコメントは飛ぶ形")
 
 
 def case_should_ping() -> None:
-    print("\n[3] コメントで鳴らすかどうか")
+    print("\n[3] お願いを積むかどうか")
     was = f"{HANDLE} お願いします"
     plain = "まだ誰も待っていません"
 
     # あやと待ちでないものは、何をしても鳴らさない
     for act in ("create", "reopen", "update", "close", "noop"):
         ok(not should_ping(act, plain, False),
-           f"あやと待ちでなければ鳴らさない（{act}）")
+           f"あやと待ちでなければ積まない（{act}）")
 
     ok(not should_ping("create", "", True),
-       "開くときは鳴らさない（本文のメンションで飛ぶ）")
+       "開くときは積まない（札だけで載る）")
     ok(should_ping("reopen", was, True),
-       "開き直したら鳴らす（状態を変えるだけでは飛ばない）")
+       "開き直したら積む")
     ok(should_ping("update", plain, True),
-       "本文にメンションが無かったところへ入れたら鳴らす")
+       "あやとの番になったら積む")
     ok(not should_ping("update", was, True),
-       "もうメンションが入っている本文の書き換えでは鳴らさない")
-    ok(not should_ping("noop", was, True), "何もしない回は鳴らさない")
-    ok(not should_ping("close", was, True), "閉じる回は鳴らさない")
+       "前からあやとの番なら積まない")
+    ok(not should_ping("update", ASK_MARK + "\n\n本文", True), "印が在れば、もう積んである")
+    ok(not should_ping("noop", was, True), "何もしない回は積まない")
+    ok(not should_ping("close", was, True), "閉じる回は積まない")
 
     # **飛ばない形で入っていたら、入っていないのと同じ。**
     # ここが通らないと「囲いの中に書いてあるから鳴らさない」という
     # いちばん静かな壊れ方をする
     ok(should_ping("update", f"`{HANDLE}`", True),
-       "囲いの中にしか無い本文は、入っていない扱いで鳴らす")
+       "囲いの中にしか無い本文は、入っていない扱いで積む")
 
 
 def case_control() -> None:

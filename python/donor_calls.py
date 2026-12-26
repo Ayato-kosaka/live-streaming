@@ -138,9 +138,9 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from config import BQ_PROJECT_ID  # noqa: E402
 from doneru_supporters import jst_date  # noqa: E402
 from logsafe import mask  # noqa: E402
+from owner_notice import queued  # noqa: E402
 from ticket_labels import (  # noqa: E402
-    HANDLE, WAIT_AYATO, WAIT_STYLE, WAIT_US, mention_live, ping_text,
-    should_ping,
+    ASK_MARK, WAIT_AYATO, WAIT_STYLE, WAIT_US, asked, should_ping,
 )
 
 logging.basicConfig(level=logging.INFO,
@@ -320,10 +320,10 @@ def body(n: int, since, unlinked: int = 0) -> str:
         f"投げ銭してくれた **{n}人** が、まだ YouTube につながっていません。"
         "このままだとカードが渡りません。",
         "",
-        # **ここが唯一の「飛ぶ」行。** 題名に【あやとの操作】と書いても
-        # 通知は1通も飛ばない（#478 がそうだった）。行の頭に置くのは、
-        # 囲いや引用に巻き込まれないため（`python/ticket_labels.py`）
-        f"{HANDLE} 対応表を触れるのはあやとだけなので、ここはお願いします。",
+        # `@` は書かない。呼ぶのは1日1通のお知らせ（`python/owner_notice.py`）
+        ASK_MARK,
+        "",
+        "対応表を触れるのはあやとだけなので、ここはお願いします。",
         "",
         "`/me` の「投げ銭を、YouTube につなぐ」から紐付けてください。",
     ]
@@ -431,8 +431,8 @@ def wait_change(what: str, labels, prev_body: str, needs_ayato: bool = True):
     そこで戻すと毎晩あやと待ちに戻り、見回り（`missed_flips()`）と綱引きになる。
     タイトルを毎晩戻さないのと同じ考え方。
 
-    「前の本文のメンションの有無」で相手の変わり目を見るのは、
-    `ticket_labels.should_ping()` が鳴らす条件と同じ。**鳴らした晩は札も揃う。**
+    「前の本文があやとの番だったか」で相手の変わり目を見るのは、
+    `ticket_labels.should_ping()` が積む条件と同じ。**積んだ晩は札も揃う。**
 
     **ほかの札は見ない・動かさない。** 足す・外すのは待ちの2枚だけ。
 
@@ -454,7 +454,7 @@ def wait_change(what: str, labels, prev_body: str, needs_ayato: bool = True):
         if isinstance(name, str):
             names.add(name)
 
-    changed = mention_live(prev_body or "") != needs_ayato
+    changed = asked(prev_body) != needs_ayato
     if what == "reopen" or changed:
         return ([want] if want not in names else []), \
                ([other] if other in names else [])
@@ -646,12 +646,10 @@ def run(gh, w: dict, apply: bool = False) -> dict:
             logger.info("issue #%s の札を揃えました（足した: %s／外した: %s）",
                         issue["number"], "・".join(add) or "-",
                         "・".join(drop) or "-")
-        # **毎晩は鳴らさない。** 書き換えのたびにコメントすると雑音になる。
-        # 鳴るのは「閉じていたものが開き直った」ときと、
-        # 「前の本文にメンションが無かった」ときだけ（`ticket_labels.should_ping`）
+        # **毎晩は積まない。** 積むのは開き直ったときと、あやとの番になったときだけ
         if should_ping(what, issue.get("body") or "", True):
-            gh.comment(issue["number"], ping_text("投げ銭の紐付けが待っています"))
-            logger.info("issue #%s であやとを呼びました", issue["number"])
+            gh.comment(issue["number"], queued("投げ銭の紐付けが待っています"))
+            logger.info("issue #%s を、次のお知らせに載せます", issue["number"])
         return {"action": what, "planned": what, "number": issue["number"]}
 
     if what == "close":

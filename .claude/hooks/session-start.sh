@@ -41,6 +41,8 @@ cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)" || exit 0
 # - CI の上では引かない（ブラウザの段と同じ。そこはセッションの頭ではない）
 # - 札の名前を URL に直に書かない。gh は URL を符号化しないので、日本語の札は
 #   400 が返る（2026-11-17 に踏んだ）。`-f` で渡すと gh が符号化する
+# - **PR も並べる（頭に「（PR）」）。** 出せなかった PR には `python/ship.py` が同じ札を付ける。
+#   オーナーには知らせないので、ここに出ないと誰も気づかない（決定の記録 0142）
 # - 並びは動いた順。答えが来たばかりのものが上に来る
 # - この箱の GH_TOKEN は14文字のダミーだが、外へ出る道が本物の鍵を差し込むので
 #   `gh api` は通る（2026-11-17 に確かめた）
@@ -64,7 +66,7 @@ pull() {
   we=$(mktemp 2>/dev/null) || we=/dev/null
   wo=$(timeout -k 1 5 gh api -X GET repos/Ayato-kosaka/live-streaming/issues --paginate \
          -f state=open -f labels="$wl" -f sort=updated -f per_page=100 \
-         --jq '.[] | select(.pull_request|not) | "#\(.number) \(.title[0:40])"' 2>"$we")
+         --jq '.[] | "#\(.number) \(if .pull_request then "（PR）" else "" end)\(.title[0:40])"' 2>"$we")
   rc=$?
   if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
     why="5秒で返らなかった"

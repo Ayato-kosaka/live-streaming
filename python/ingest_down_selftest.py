@@ -750,12 +750,12 @@ def case13_mention():
     exp = ingest_down.body(ingest_down.assess(N_EXP2, TODAY))
     stale = ingest_down.body(ingest_down.assess(N_3DAY, TODAY))
 
-    ck("セッション切れの本文には名乗りが在る",
-       ticket_labels.HANDLE in exp, "在る")
-    ck("しかも飛ぶ形（囲いにも引用にも入っていない）",
-       ticket_labels.mention_live(exp), "飛ぶ")
-    ck("何日も入っていないほうには入れない",
-       ticket_labels.HANDLE not in stale, "入っていない")
+    ck("セッション切れの本文は、あやとの番だと印で分かる",
+       ticket_labels.asked(exp), "分かる")
+    ck("本文では鳴らない（呼ぶのは1日1通のお知らせ）",
+       not ticket_labels.mention_live(exp), "鳴らない")
+    ck("何日も入っていないほうは、あやとの番ではない",
+       not ticket_labels.asked(stale), "違う")
 
     # 開く回は鳴らさない。本文のメンションで飛ぶ
     gh = FakeGh()
@@ -775,14 +775,15 @@ def case13_mention():
 
     # **「何日も入っていない」→「セッション切れ」に変わった晩に、1回だけ鳴る**
     night(gh2, N_EXP2)
-    ck("こちら待ちからあやと待ちに変わったら、1回鳴らす",
+    ck("こちら待ちからあやと待ちに変わったら、1回積む",
        gh2.commented == 1, gh2.commented)
-    ck("鳴らしたコメントも飛ぶ形",
-       gh2.pings and ticket_labels.mention_live(gh2.pings[0]), "飛ぶ")
+    ck("積んだ字は、まとめが読む形で、鳴らない",
+       gh2.pings and gh2.pings[0].startswith("<!-- owner-notice queue 操作")
+       and not ticket_labels.mention_live(gh2.pings[0]), "読める")
 
     # 翌晩も切れたままなら、もう鳴らさない
     night(gh2, note("2026-09-11", "session_expired"))
-    ck("切れたままの翌晩は鳴らさない", gh2.commented == 1, gh2.commented)
+    ck("切れたままの翌晩は積まない", gh2.commented == 1, gh2.commented)
 
     # **対照。** 分岐を外したら、いまの3つが全部ひっくり返る
     ck("メンションを入れる分岐が効いている"
@@ -826,7 +827,7 @@ def case14_labels():
     ck("(a) 開き直した回はあやとを1回呼ぶ", gh.commented == 1, gh.commented)
     ck("(a) 呼ぶ字は、時刻を1行頼んでいる",
        bool(gh.pings) and "時刻を1行" in gh.pings[0]
-       and ticket_labels.mention_live(gh.pings[0]), gh.pings[:1])
+       and not ticket_labels.mention_live(gh.pings[0]), gh.pings[:1])
 
     # (b) 同じ形で、何日も入っていないほう
     gh = seeded("closed", [L], old_stale)
@@ -956,9 +957,8 @@ def case15_body():
     ck("セッション切れ — DevTools の手順は「急ぐとき」の下に在る",
        -1 < exp.find("手元のブラウザで入れ直すとき") < exp.find("DevTools"),
        "下に在る")
-    ck("セッション切れ — メンションは飛ぶ形で1つだけ",
-       ticket_labels.mention_live(exp) and exp.count(ticket_labels.HANDLE) == 1,
-       exp.count(ticket_labels.HANDLE))
+    ck("セッション切れ — あやとの番の印が1つだけ",
+       exp.count(ticket_labels.ASK_MARK) == 1, exp.count(ticket_labels.ASK_MARK))
 
     ck("何日も — メンションを入れない", ticket_labels.HANDLE not in stale, "入れない")
     ck("何日も — 運営に向けて書いている", "運営へ:" in stale, "運営へ")

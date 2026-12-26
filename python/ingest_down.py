@@ -124,9 +124,9 @@ from donor_calls import PLAN, find_issue  # noqa: E402
 
 # **待ちの相手の札と、あやとの呼び方もここから借りる。**
 # メンションの字を各所に散らすと、変わった日に半分だけ直る
+from owner_notice import queued  # noqa: E402
 from ticket_labels import (  # noqa: E402
-    HANDLE, WAIT_AYATO, WAIT_STYLE, WAIT_US, mention_live, ping_text,
-    should_ping,
+    ASK_MARK, WAIT_AYATO, WAIT_STYLE, WAIT_US, asked, should_ping,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -292,12 +292,11 @@ def body(a: dict) -> str:
             "",
             since,
             "",
-            # **ここだけがメンションを入れる分岐。**
-            # 待っても直らず、取り直しの途中でスマホの数字を1つ押す手が要る。
-            # 下の「何日も入っていない」ほうは、運営が流し直せば入ることが
-            # あるので入れない——毎晩鳴るものに毎晩メンションすると、
-            # そのうち誰も読まなくなる
-            f"{HANDLE} 取り直しは運営（あやと島案内鳥）が EC2 の Chrome でやります。"
+            # **ここだけが、あやとの番になる分岐。** 取り直しの途中で、スマホの数字を
+            # 1つ押す手が要る。`@` は書かない（呼ぶのは1日1通のお知らせ。`owner_notice.py`）
+            ASK_MARK,
+            "",
+            "取り直しは運営（あやと島案内鳥）が EC2 の Chrome でやります。"
             "あやとの手が要るのは、スマホの本人確認で数字を1つ押すところだけです。",
             "",
             # 頼むのは時刻だけ。**本人確認の画面は、開いた時点でスマホが鳴る**ので、
@@ -413,7 +412,7 @@ def wait_change(what: str, labels, prev_body: str, needs_ayato: bool):
         if isinstance(name, str):
             names.add(name)
 
-    changed = mention_live(prev_body or "") != needs_ayato
+    changed = asked(prev_body) != needs_ayato
     if what == "reopen" or changed:
         return ([want] if want not in names else []), \
                ([other] if other in names else [])
@@ -564,7 +563,6 @@ def run(gh, a: dict, apply: bool = False) -> dict:
     # **待ちの相手は、落ち方で決まる。** セッション切れは、取り直しの途中で
     # あやとがスマホの数字を1つ押す手が要るので `待ち-あやと`。
     # 何日も入っていないほうは、運営が流し直せば入ることがあるので `待ち-システム`。
-    # メンションを入れるのも「セッション切れ」のときだけ
     needs_ayato = a["why"] == "expired"
     add, drop = wait_change(what, issue.get("labels") if issue else [],
                             (issue.get("body") or "") if issue else "",
@@ -605,13 +603,13 @@ def run(gh, a: dict, apply: bool = False) -> dict:
             logger.info("issue #%s の札を揃えました（足した: %s／外した: %s）",
                         issue["number"], "・".join(add) or "-",
                         "・".join(drop) or "-")
-        # **毎晩は鳴らさない。** 鳴るのは開き直したときと、
+        # **毎晩は積まない。** 積むのは開き直したときと、
         # 「何日も入っていない」から「セッション切れ」に変わったとき
         if should_ping(what, issue.get("body") or "", needs_ayato):
-            gh.comment(issue["number"], ping_text(
+            gh.comment(issue["number"], queued(
                 "Doneru の cookie が切れています。取り直しは運営がやるので、"
                 "スマホを手に持てる時刻を1行ください"))
-            logger.info("issue #%s であやとを呼びました", issue["number"])
+            logger.info("issue #%s を、次のお知らせに載せます", issue["number"])
         return {"action": what, "planned": what, "number": issue["number"]}
 
     if what == "close":

@@ -31,6 +31,8 @@ description: 作業をエージェントに配るときの依頼文を組み立�
 
 ## 1. 型（この4つが無い依頼文は投げない）
 
+**決裁で承認された案件を配るときは、説明の字（description・label）に案件番号を入れ、配る前に `python3 python/board_tokens.py check <案件>` を打つ。** 3 が返ったら配らずに報告する（`/board-review` 6・MG-6）。
+
 **ショートの担当へは、あやとの指摘の帳面 `.claude/skills/viral-shorts-creator/references/ayato_feedback.md` を必ず届ける。** 渡さなければ、担当は前に言われたことを知らない。
 届けかたは担当で違う（#1011。全文を毎回読ませると、批評役1人が約14〜19万トークン・6〜12分になった）。
 
