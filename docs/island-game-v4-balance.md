@@ -487,7 +487,7 @@
 
 ### 3-3 対照: 49本すべてで狙った制約が落ちた（2本は合格線を壊す対照。一緒に落ちる結びつきは、対照ごとに申告した）
 
-対照は、K の値を壊して「その制約だけ」が落ちることを確かめるものです。`BREAK=BAL-07 node tools/game/v4sim/run.mjs` のように1本ずつ回せます。自己検査（`v4sim_breaks_selftest.mjs`）は、毎回49本を全部当てます。
+対照は、K の値を壊して「その制約だけ」が落ちることを確かめるものです。`BREAK=BAL-07 node tools/game/v4sim/run.mjs` のように1本ずつ回せます。自己検査（`v4sim_breaks_selftest.mjs`・`v4sim_breaks_shops_selftest.mjs`）は、2本で49本を全部当てます。
 
 表3-4 対照の結果
 
