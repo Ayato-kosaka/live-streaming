@@ -56,7 +56,7 @@ const OUT = `/tmp/navband/${TAG}`;
 const WIDTHS = (process.env.W || "390,600,820,898,900,1200,1920").split(",").map(Number);
 mkdirSync(OUT, { recursive: true });
 
-/** 看板を出す6つ（`site/components/island/layout.ts` の `PLACES` のうち `sign` の付いた軒）と、島そのもの。
+/** 看板を出す6つ（`site/components/island/layout.ts` の入口の表 `ROWS` のうち `sign` の付いた軒）と、島そのもの。
     **島（`/`）を入れておく。** 「島の入口へ行く道があるか」は、6軒へ行けるかと、
     島そのものへ戻れるかの両方。帯から札が消える幅では、戻り道のほうが先に効く。
 
@@ -65,7 +65,7 @@ mkdirSync(OUT, { recursive: true });
 const LAYOUT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "site", "components", "island", "layout.ts");
 const SIGNS = [
   ["/", "島じたい"],
-  ...must(readArray(readFileSync(LAYOUT, "utf8"), "PLACES", { keys: ["href", "label", "sign"], idKey: "id" }), "layout.ts の PLACES")
+  ...must(readArray(readFileSync(LAYOUT, "utf8"), "ROWS", { keys: ["href", "label", "sign"], idKey: "id" }), "layout.ts の ROWS")
     .filter((p) => p.sign === "true")
     .map((p) => [p.href, p.label]),
 ];

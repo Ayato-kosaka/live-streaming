@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { ymd } from "@/lib/seoText";
@@ -15,6 +16,9 @@ import { LiveNumber } from "@/lib/liveStats";
 import { Panel } from "@/components/ui/Bits";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/Icon";
+import Agenda from "@/components/home/Agenda";
+import { TonightCard } from "@/components/home/Tonight";
+import { scheduleEvents } from "@/lib/scheduleEvents";
 import WeekRail from "@/components/streams/WeekRail";
 import { Vid } from "@/components/streams/Vid";
 import { H, Rec, Sheet, Zone } from "@/components/streams/Sheet";
@@ -36,7 +40,7 @@ export const metadata: Metadata = share({
  * 数えられないもの（企画会議・月末配信）には数字を付けない。
  */
 const NUM: Record<string, { n: React.ReactNode; cap: string }> = {
-  cooking: { n: `${RECIPES.length}品`, cap: "「作った料理」にたまった品数" },
+  cooking: { n: `${RECIPES.length}品`, cap: "旅先の宿で作った料理" },
   /* **焼いた数を書かない。** 国境を越えた日の朝、行き先の `/map` だけが
      増えて、この札が前の日の数を出す（`content/walked.ts`）。 */
   walk: { n: (<><Walked />カ国</>), cap: "歩いた国" },
@@ -52,7 +56,7 @@ export default function StreamsPage() {
           「どんな配信をしてるか」は問いなので、すぐ下の1行で受ける。 */}
       <PageHead
         icon="tower-studio"
-        title="配信"
+        title={placeById("streams").label}
         /* 前置きは旅かどうかで長さが変わる（ふだん28文字／旅のあいだ34文字）。
            `Say` を素で置くと焼いた HTML は空白1文字ぶんしか場所を取らず、
            画面が出た瞬間に幅390で 1→2行、幅320で 1→3行に折れて下が逃げた
@@ -61,12 +65,19 @@ export default function StreamsPage() {
         lead={<SayRoom as="span" t={say("streams")} />}
       />
 
+      {/* 今夜と、これから。表紙と同じ札・同じ予定表（決定の記録 0146）。表紙の「このあとの予定も見る」はここへ来る */}
+      <div className="st-sched" id="schedule" data-spot="tonight">
+        <TonightCard />
+        <h2 className="st-sched-h">これからの配信</h2>
+        <Agenda events={scheduleEvents()} />
+      </div>
+
       {/* 番組表と数えたものは「やぐらに貼ってある紙」。押すものではないので、
           板の見出しと板の数字カードをやめて、蛍光ペンの帯と罫のます目にする
           （`docs/ac-reference.md` 7章 / `docs/island-world.md` 2.1）。 */}
       <Sheet>
         <Zone>
-          <H art={<ArtCam size={32} />}>今夜は、何をやってる日</H>
+          <H art={<ArtCam size={32} />}>いつ、どんな配信をしてる</H>
           <WeekRail />
         </Zone>
         <Zone tight>
@@ -117,7 +128,7 @@ export default function StreamsPage() {
               open={i === 0}
             >
               <summary className="ty-roof" style={{ ["--ty" as string]: t.color }}>
-                <img src={`/sprites/${t.icon}.webp`} alt="" />
+                <img src={`/sprites/${t.icon}.webp`} alt="" loading="lazy" decoding="async" />
                 <span className="ty-name">
                   <b>{t.name}</b>
                   <span className="ty-when">
@@ -177,8 +188,8 @@ export default function StreamsPage() {
           <Link prefetch={false} className="tile" href="/kitchen" style={{ ["--tile" as string]: "var(--roof-wood)" }}>
             <ArtStamp size={44} className="tile-icon" />
             <span className="tile-text">
-              <b>作った料理</b>
-              <i>作ってきた {RECIPES.length}品 のスタンプ帳</i>
+              <b>{placeById("kitchen").label}</b>
+              <i>買い出しから作った料理のスタンプ帳</i>
             </span>
             <Icon name="right" size={15} className="tile-go" />
           </Link>

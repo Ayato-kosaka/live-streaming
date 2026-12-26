@@ -1,5 +1,6 @@
 import { AHEAD_COUNTRIES, COUNTRIES } from "./countries";
 import { guideDay } from "@/lib/guideDay";
+import { BUILT_AT } from "@/lib/builtAt";
 import { chapterNow, type Chapter } from "./chapters";
 import { chapterCountrySlugs } from "./stayChapters";
 
@@ -138,3 +139,12 @@ export function chapterCountries(c: Chapter, now: Date = new Date()): ChapterCou
     }));
   return [...done, ...walking];
 }
+
+/**
+ * 入口の名前「旅した◯カ国」に要るだけの2つ（`components/ui/DoorName.tsx`）。**面（サーバ側）で引く。**
+ * 足もとは全部の面に出るので、国の表そのものを画面に連れて行かない
+ */
+export const walkedDoor = (): { n: number; days: string[] } => ({
+  n: countriesWalked(BUILT_AT),
+  days: walkingCountries().map((c) => c.entered).filter((d) => d > guideDay(BUILT_AT)),
+});

@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export default function AppsPage() {
     <PageShell crumbs={crumbsOf("/apps")}>
       <PageHead
         mark={<AnvilArt size={74} />}
-        title="アプリ"
+        title={placeById("apps").label}
         lead="旅をしながらアプリを作っています。目標は食べログ超え。設計も文言も、配信でみんなに相談しながら決めてきました。"
       />
 

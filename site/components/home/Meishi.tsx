@@ -3,13 +3,14 @@ import LateArt from "@/components/guidebook/LateArt";
 import Icon from "@/components/ui/Icon";
 import Days from "@/components/atlas/Days";
 import Walked from "@/components/atlas/Walked";
-import Say from "@/components/ui/Say";
-import { say } from "@/content/nights";
 import { LiveNumber } from "@/lib/liveStats";
-import { LINKS, PROFILE, STATS_FALLBACK } from "@/content/site";
+import { PROFILE, STATS_FALLBACK } from "@/content/site";
 import { ACTIVE_FRIENDS } from "@/content/residents";
 import HereLink, { HerePlace, HereTrip } from "./NowPlace";
 import { TRAVEL } from "@/content/travelPath";
+import { HOME } from "@/content/voice";
+import Phrase from "@/components/ui/Phrase";
+import { placeById } from "@/components/island/layout";
 
 /**
  * 「2024-09-11」→「2024年9月11日」。
@@ -21,8 +22,11 @@ function when(iso: string) {
   return `${iso.slice(0, 4)}年${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日`;
 }
 
+/** 折ってよいのは「、」「。」のあとだけ（390px で「日／本を出た人」「食べ／ログ超え」と折れていた） */
+const folds = (s: string): string[] => s.match(/[^、。]+[、。]?/g) ?? [s];
+
 /**
- * 名刺。「いま」の章の顔。
+ * 名刺。「はじめまして」の章の顔。**今夜の配信への口は、島の下の板（`Tonight.tsx`）が持つので、ここには置かない。**
  *
  * 切り抜きから飛んできた人が最初に知りたいのは3つだけ
  * （`docs/island-ux.md` 2章A）。この人だれ・何が面白い・いつやってる。
@@ -40,7 +44,6 @@ function when(iso: string) {
  */
 export default function Meishi() {
   const s = STATS_FALLBACK;
-  const youtube = LINKS.find((l) => l.id === "youtube")!;
 
   return (
     <div className="mei">
@@ -50,22 +53,16 @@ export default function Meishi() {
         {/* 写真は「誰かが紙に貼ったもの」として置く（`docs/island-world.md` 6.2-3）。
             縁を付けてわずかに傾ける。裸で置かない。 */}
         <span className="mei-face" data-gb-late="">
-          {/* 出すのは 300px の枠。元は 1080px の jpg（72.7KB）で、
-              **表示の 3.6倍**を運ばせていた。760px の webp（43.1KB）に
-              落としてある（dpr2 で 2.5倍、dpr3 でも 2.5倍ぶんは残る）。
-              焼き直しは `tools/sprites/firstload.mjs` の但し書きに測り方 */}
-          <img
-            src="/characters/ayato-clay.webp"
-            alt="鍋をかきまぜているあやと"
-            width={300}
-            height={169}
-            loading="lazy"
-          />
+          <img src="/home/ayato-wave.webp" alt="手をふっているあやと" width={405} height={462} loading="lazy" />
         </span>
         <div className="mei-word">
           <b className="mei-name">{PROFILE.name}</b>
-          <p className="mei-lead">{PROFILE.lead}</p>
-          <p className="mei-body">{PROFILE.body[1]}</p>
+          <p className="mei-lead">
+            <Phrase parts={folds(PROFILE.lead)} />
+          </p>
+          <p className="mei-body">
+            <Phrase parts={folds(HOME.aboutBody)} />
+          </p>
         </div>
       </div>
 
@@ -93,7 +90,7 @@ export default function Meishi() {
           <em>
             <LiveNumber statKey="activeFriends" fallback={ACTIVE_FRIENDS} />
           </em>
-          <span>人の住人</span>
+          <span>人が図鑑に登場</span>
         </Link>
       </div>
 
@@ -116,14 +113,15 @@ export default function Meishi() {
       </p>
 
       <div className="mei-gos">
-        <a className="mei-go is-live" href={youtube.href} target="_blank" rel="noopener noreferrer">
-          <Icon name="live" size={22} />
+        {/* この章の主役の口。島の札と同じ名前で呼ぶ（R-20） */}
+        <Link prefetch={false} className="mei-go is-main" href="/about">
+          <Icon name="cottage" size={22} />
           <span>
-            <b>今夜の配信を見る</b>
-            <i><Say t={say("tile")} /></i>
+            <b>{placeById("about").label}</b>
+            <i>ここまでの節目と、いまやっていること</i>
           </span>
-          <Icon name="external" size={14} />
-        </a>
+          <Icon name="right" size={14} />
+        </Link>
         {/* 「いま」は滞在の表から、押した先はいまの旅の島（`NowPlace.tsx`。#1278）。
             すぐ上の「これから」の［いまここ］と同じ1本を読むので、表紙の上と下で国が食い違わない */}
         <HereLink className="mei-go">
@@ -136,14 +134,6 @@ export default function Meishi() {
           </span>
           <Icon name="right" size={14} />
         </HereLink>
-        <Link prefetch={false} className="mei-go" href="/about">
-          <Icon name="cottage" size={22} />
-          <span>
-            <b>あやとの話をもっと聞く</b>
-            <i>ここまでの節目と、島でやっていること</i>
-          </span>
-          <Icon name="right" size={14} />
-        </Link>
       </div>
     </div>
   );

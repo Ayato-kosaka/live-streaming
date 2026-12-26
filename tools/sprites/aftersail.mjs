@@ -24,10 +24,10 @@ const PORT = process.env.PORT || 4590;
 const WHEN = process.env.WHEN || "2026-09-15T09:00:00Z";
 /** 常設。ここへ行けなくなったら不合格 */
 const MUST = [
-  ["あやとのこと", "/about"],
-  ["配信", "/streams"],
-  ["アプリ", "/apps"],
-  ["歩いた国", "/map"],
+  ["あやとって誰？", "/about"],
+  ["どんな配信？", "/streams"],
+  ["作ったアプリ", "/apps"],
+  ["カ国", "/travel"],
   ["やってほしいこと", "/board"],
 ];
 

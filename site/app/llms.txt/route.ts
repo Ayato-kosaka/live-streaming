@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import { APPS, PAST_APPS } from "@/content/apps";
 import { GAME_PUBLIC } from "@/content/game";
 import { guidebookOf } from "@/content/guidebook";
@@ -60,7 +61,7 @@ export function GET() {
       "文は配信の記録から「あやと島案内鳥」がまとめています。行った街の案内には、実際に払った額・歩いた道・配信の場面へのリンクと、" +
       "調べた事実の出どころを付けています。",
     "",
-    `- あやとのこと: ${abs("/about")}`,
+    `- ${placeById("about").label}: ${abs("/about")}`,
     ...(youtube ? [`- 配信（YouTube のチャンネル）: ${youtube}`] : []),
     `- 島ぜんぶの一覧: ${abs("/all")}`,
     "",

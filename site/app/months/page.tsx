@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import Link from "next/link";
@@ -171,7 +172,7 @@ export default function MonthsPage() {
         <Link prefetch={false} className="tile" href="/friends" style={{ ["--tile" as string]: "var(--roof-mint)" }}>
           <img className="tile-icon" src="/sprites/tent-small.webp" alt="" />
           <span className="tile-text">
-            <b>住んでる人</b>
+            <b>{placeById("friends").label}</b>
             <i>島を歩いているみんなの図鑑</i>
           </span>
           <Icon name="right" size={15} className="tile-go" />

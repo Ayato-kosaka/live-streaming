@@ -1698,3 +1698,37 @@
 .mp-note-foot > .mp-private { color: var(--accent-ink); }
 .mp-private-to { display: grid; gap: var(--sp-2); justify-items: start; }
 .mp-private-to > a.mp-send { margin-top: 0; text-decoration: none; color: var(--ink); max-width: 100%; overflow-wrap: anywhere; }
+
+/* --- 配信の休み・時刻（`components/me/PlanDesk.tsx`） -----------------------
+   日の札は1段に4枚。旅先で立ったまま親指で押すので、札は 64px、時刻と休みは 52px */
+.pd-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 7px; }
+.pd-day { display: grid; justify-items: center; gap: 1px; min-height: 68px; padding: 6px 2px 7px; border: 0; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--frame), 0 var(--pop-d2) 0 var(--frame-dark); color: var(--ink); font: inherit; letter-spacing: 0; line-height: 1.3; }
+.pd-day i { font-size: 12px; font-style: normal; font-weight: 800; color: var(--ink-2); }
+.pd-day i[data-wd="0"] { color: #b3302a; }
+.pd-day i[data-wd="6"] { color: #1f62a5; }
+.pd-day b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pd-day span { font-size: 12px; font-weight: 800; }
+.pd-day.is-usual span { color: var(--ink-2); font-weight: 700; }
+.pd-day.is-live { background: #fff0b8; }
+.pd-day.is-move { background: #d9f0fd; }
+.pd-day.is-rest { background: #e6e1d3; }
+.pd-day.is-on { box-shadow: inset 0 0 0 3.5px var(--pick), 0 var(--pop-d2) 0 var(--frame-dark); }
+.pd-hint { margin: 16px 0 4px; text-align: center; font-weight: 800; color: var(--ink-2); }
+.pd-one { scroll-margin-block: 90px 24px; display: grid; gap: 10px; margin-top: 18px; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 2px var(--frame); }
+.pd-h { margin: 0; font-size: 18px; font-weight: 900; }
+.pd-h em { margin-left: 6px; font-size: 14px; font-style: normal; font-weight: 800; color: var(--ink-2); }
+.pd-kinds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.pd-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.pd .pd-l { margin: 4px 0 -4px; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.pd-b { min-height: 52px; padding: 0 8px; border: 0; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--frame), 0 var(--pop-d2) 0 var(--frame-dark); color: var(--ink); font: inherit; font-size: 16px; font-weight: 900; letter-spacing: 0; }
+.pd-b.is-on { background: #ffe58a; box-shadow: inset 0 0 0 3.5px var(--pick), 0 var(--pop-d2) 0 var(--frame-dark); }
+.pd-day:active, .pd-b:active { transform: translateY(4px); }
+.pd-b:disabled, .pd-back:disabled { opacity: 0.55; }
+.pd-more summary { display: flex; align-items: center; min-height: 48px; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.pd-more label { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 9px; font-size: 14px; font-weight: 800; }
+.pd-more input { min-height: 48px; box-sizing: border-box; width: 100%; min-width: 0; font-size: 16px; }
+.pd-back { justify-self: center; min-height: 48px; padding: 0 16px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 14.5px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 640px) {
+  .pd-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .pd-times { grid-template-columns: repeat(6, 1fr); }
+}

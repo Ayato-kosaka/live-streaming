@@ -5,17 +5,11 @@ import { usePathname } from "next/navigation";
 import { DOORS, spotOfPath, tidyPath } from "../island/layout";
 import Icon from "./Icon";
 import TripDoor from "./TripDoor";
+import DoorName, { type WalkedDoor } from "./DoorName";
 
 /** 行き先を全部並べた面。 */
 export const ALL_HREF = "/all";
 export const ALL_LABEL = "島のなか ぜんぶ";
-
-/** 1行に入らない名前の、折ってよい所。語の途中（「やってほし｜いこと」）で折らない */
-const FOLD: Record<string, string[]> = { やってほしいこと: ["やって", "ほしいこと"] };
-
-const Name = ({ label }: { label: string }) => (
-  <span>{FOLD[label] ? FOLD[label].map((w) => <i key={w}>{w}</i>) : label}</span>
-);
 
 /**
  * 島に建っている軒ぜんぶ ＋「ぜんぶ」の一覧。
@@ -45,7 +39,7 @@ const Name = ({ label }: { label: string }) => (
  * **渡す口が無いので、渡し忘れようがない。** 面を1枚建てても、
  * その面が軒の道の下にあるなら何も書かなくて印が出る。
  */
-export default function PlaceList() {
+export default function PlaceList({ walked }: { walked: WalkedDoor }) {
   const path = usePathname();
   const current = spotOfPath(path);
   /* 自分への口は出さない。「ぜんぶ」の面そのものに居るときの `/all` がそれ。
@@ -66,12 +60,12 @@ export default function PlaceList() {
             // 厚みが「どこかへ行ける」と嘘をつく（`docs/island-design.md` 3-3）。
             <span className="ifoot-door is-here" aria-current="page">
               <img src={`/sprites/${d.icon}.webp`} alt="" loading="lazy" />
-              <Name label={d.label} />
+              <span><DoorName label={d.label} door={walked} fold /></span>
             </span>
           ) : (
             <Link href={d.href} prefetch={false} className="ifoot-door">
               <img src={`/sprites/${d.icon}.webp`} alt="" loading="lazy" />
-              <Name label={d.label} />
+              <span><DoorName label={d.label} door={walked} fold /></span>
             </Link>
           )}
         </li>

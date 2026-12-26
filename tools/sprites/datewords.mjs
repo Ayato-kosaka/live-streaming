@@ -23,11 +23,10 @@ const TARGETS = [
     label: "/（表紙）",
     sel: {
       "看板の一行": ".hero-say",
-      "いちばん近い企画": ".nextup",
-      "名刺 いまどこ": ".mei-go[href^='/island/'] b",
-      "名刺 添え字": ".mei-go[href^='/island/'] i",
+      "今夜の配信": ".tn-t",
+      "予定表": ".ag-list",
+      "行き先の札": ".nextup",
       "名刺 日本を出て": ".mei-since",
-      "今夜の配信 札": ".mei-go.is-live i",
       "見にいく 見出し": "#watch .ch-title, #watch h2",
     },
   },
@@ -50,7 +49,7 @@ const TARGETS = [
   },
   {
     page: "/about.html",
-    label: "/about（あやとのこと）",
+    label: "/about（あやとって誰？）",
     sel: {
       "いまどこ 札": ".tile[href='/now']",
       "毎日配信の日数": ".astats .stat:nth-child(1)",

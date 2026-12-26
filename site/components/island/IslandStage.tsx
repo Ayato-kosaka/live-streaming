@@ -109,7 +109,6 @@ const spotOfHref = (href: string): SpotId | null => {
  * 毎日「!」が出ていたら、出ている日に目が行かなくなるので。
  */
 const TODAY_AT: Partial<Record<TodayNews["kind"], SpotId>> = {
-  live: "streams",
   recipe: "kitchen",
   past: "map",
 };

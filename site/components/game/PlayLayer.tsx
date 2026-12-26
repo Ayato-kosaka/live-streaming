@@ -37,7 +37,7 @@ import { useHeld, useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import Say from "@/components/ui/Say";
 import { HERO, UI } from "@/content/voice";
-import { PLACES } from "@/components/island/layout";
+import { PLACES, goLabel } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
@@ -1085,7 +1085,7 @@ export default function PlayLayer(props: PlayProps) {
     switch (s.kind) {
       case "town": {
         const place = PLACES.find((p) => p.id === s.town);
-        return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
+        return place ? { label: goLabel(place), run, tone: "go" } : null;
       }
       case "market":
         return { label: "市場をのぞく", run, tone: "main" };

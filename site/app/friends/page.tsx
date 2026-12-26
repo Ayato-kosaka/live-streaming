@@ -1,3 +1,4 @@
+import { placeById } from "@/components/island/layout";
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
@@ -15,7 +16,7 @@ import { say } from "@/content/nights";
 
 export const metadata: Metadata = share({
   key: "friends",
-  title: "愉快な仲間達 — 島に住んでいる視聴者さん",
+  title: "リスナー図鑑 — 配信に来てくれる、愉快な仲間達",
   /* `<meta>` は焼かれたまま出るので、時刻を書かない（`content/site.ts` と同じ理由） */
   description:
     "配信に集まってくる仲間たち。自分で作ったキャラクターが、そのまま島を歩いています。これまでに描いた人ぜんぶと、自分のキャラクターの作りかた。投げ銭してくれた方に、1人ずつ描いています。",
@@ -46,13 +47,13 @@ export default function FriendsPage() {
   return (
     <PageShell crumbs={crumbsOf("/friends")}>
       {/* h1 は場所の名前。島に立っている札（`components/island/layout.ts`）と
-          パンくずが「住んでる人」なので、h1 もそれに合わせる。
+          パンくずと同じ字（同じ表から引く）。
           「愉快な仲間達」は、その人たちの呼び名なので1行下へ。
           カモメは遊び方のある面だけに出す決まりなので、ここには出さない
           （`docs/island-ux.md` 5.2）。 */}
       <PageHead
         mark={<FriendsMark />}
-        title="住んでる人"
+        title={placeById("friends").label}
         /* `/streams` と同じ形。出うる言い方を1マスに重ねて先に場所を取る
            （`docs/island-misses.md` #152）。 */
         lead={<SayRoom as="span" t={say("friends")} />}

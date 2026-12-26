@@ -37,8 +37,8 @@ const SEL = {
     "旅のおわり行": ".nday.is-goal.is-end",
   },
   "/index.html": {
-    "いちばん近い企画": ".nextup-card",
-    "名刺 いまどこ": ".mei-go[href^='/island/'] b",
+    "予定表": ".ag-list",
+    "いまここ": ".nextup-stay",
   },
 };
 

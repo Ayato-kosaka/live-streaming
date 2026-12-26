@@ -178,7 +178,7 @@ function checkBuiltBoot() {
   const sandbox = {
     window: {},
     document: {
-      querySelector: (q) => (q === ".gi-frame" ? { getBoundingClientRect: () => box } : null),
+      querySelector: (q) => (q === ".gi-frame" ? { getBoundingClientRect: () => box, querySelector: () => null } : null),
       getElementById: (id) => (id === "gi-far" ? style : null),
     },
   };
@@ -207,7 +207,7 @@ function checkLinks() {
   const file = join(DIST, "index.html");
   if (!existsSync(file)) return row("入口のリンク", "/index.html", false, "ビルドが無い");
   const html = readFileSync(file, "utf8");
-  const a = [...html.matchAll(/<a class="gi-door" data-door="([a-z]+)" href="([^"]+)"><span class="gi-plate">([^<]+)<\/span><\/a>/g)];
+  const a = [...html.matchAll(/<a class="gi-door" data-door="([a-z]+)"[^>]*? href="([^"]+)"[^>]*><span class="gi-plate"[^>]*>([^<]+)</g)];
   const want = L.houses.map((h) => h[0]);
   const ok = a.length === 9 && a.every((x, i) => x[1] === want[i] && x[2].startsWith("/") && x[3].length > 0);
   row("入口のリンク", "/index.html", ok, `${a.length} 本: ${a.map((x) => `${x[2]} ${x[3]}`).join("・")}`);
@@ -249,6 +249,7 @@ const MEASURE = () => {
       today: box(fr.querySelector(".gi-today")),
       menu: box(fr.querySelector(".gm-watch")),
       islandMap: box(fr.querySelector(".gi-atlas")),
+      tonight: box(fr.parentElement.querySelector(":scope > .hero-tn")),
       walk: box(fr.querySelector(".gi-walk")),
     },
     plates: [...fr.querySelectorAll(".gi-door")].map((a) => {
@@ -272,7 +273,7 @@ async function checkNoJs(browser, I) {
     await settle(900);
     const m = await page.evaluate(MEASURE);
     await ctx.close();
-    const own = F(I, fw, fh).plates.filter((p) => p.kind === "door");
+    const own = F(I, m.W, m.H).plates.filter((p) => p.kind === "door");
     const json = FRAMES.find((f) => f[0] === fw && f[1] === fh)[6];
     const order = L.houses.map((h) => h[0]);
     let dOwn = 0;
@@ -289,7 +290,7 @@ async function checkNoJs(browser, I) {
     const gHud = Math.min(...R.map((r) => Math.min(...huds.map((h) => gap(r, h)))));
     const edge = Math.min(...R.map((r) => Math.min(r[0], r[1], m.W - r[2], m.H - r[3])));
     const shown = m.plates.filter((p) => p.shown).length;
-    const ok = m.W === fw && m.H === fh && shown === 9 && dOwn <= 2 && gPlate >= 4 - 0.05 && gHud >= 2 - 0.05 && edge >= 8 - 0.05;
+    const ok = shown === 9 && dOwn <= 2 && gPlate >= 4 - 0.05 && gHud >= 2 - 0.05 && edge >= 8 - 0.05;
     row(
       "JS なしの最初の画",
       `${W}x${Hv}（枠 ${m.W}x${m.H}）`,
@@ -302,8 +303,8 @@ async function checkNoJs(browser, I) {
 }
 
 async function checkHud(browser) {
-  for (const [W, H] of FRAMES) {
-    const [vw, vh] = VIEW[`${W}x${H}`];
+  /* 枠の縦は `gameisle.css` の `--gi-h` が決める（決定の記録 0146 で変わった）。画面の大きさだけをここに持つ */
+  for (const [vw, vh] of [...Object.values(VIEW), [320, 568], [360, 640]]) {
     const page = await browser.newPage({ viewport: { width: vw, height: vh } });
     await page.goto(`${BASE}/`, { waitUntil: "load" });
     await settle(700);
@@ -312,7 +313,8 @@ async function checkHud(browser) {
     const t = table(m.W, m.H);
     let d = 0;
     const miss = [];
-    for (const k of ["logo", "say", "today", "menu", "islandMap", "walk"]) {
+    /* 表紙の「島を歩く」は今夜の板の下に座るので、札の解には入らない（`GameIsland` の `drop`）。章の島の箱は表に残る */
+    for (const k of ["logo", "say", "tonight", "today", "menu", "islandMap"]) {
       const a = t[k];
       const b = m.hud[k];
       if (!a && !b) continue;
@@ -322,7 +324,7 @@ async function checkHud(browser) {
       }
       for (let j = 0; j < 4; j++) d = Math.max(d, Math.abs(a[j] - b[j]));
     }
-    const ok = m.W === W && m.H === H && d <= 2 && !miss.length;
+    const ok = d <= 2 && !miss.length;
     row("HUD の箱", `${vw}x${vh}（枠 ${m.W}x${m.H}）`, ok, `表と DOM の差 ${d.toFixed(1)}px`, miss.join(" "));
   }
 }
@@ -386,8 +388,8 @@ async function checkTouchAndNear(browser) {
   let k = wantDoors.length;
   const doorsOk = wantDoors.every((v, i) => farTabs[i] === v);
   while (farTabs[k]?.startsWith("place:")) k++;
-  const tailOk = ["walk", "menu", "atlas"].every((v, i) => farTabs[k + i] === v);
-  const after = farTabs[k + 3];
+  const tailOk = ["walk", "atlas"].every((v, i) => farTabs[k + i] === v);
+  const after = farTabs[k + 2];
   const farOk = doorsOk && tailOk && (after === undefined || after === "today" || !after.includes(":"));
   row("Tab の順（全景）", "390x844", farOk, farTabs.join(" → "));
 

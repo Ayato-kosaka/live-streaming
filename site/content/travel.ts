@@ -116,7 +116,7 @@ function build(): TravelPlace[] {
   /* 島の札（`components/island/layout.ts` の `map`）は道を字で持っている（あちらは画面の部品からも
      読まれるので、軽く置いてある）。**食い違ったまま書き出さない** */
   if (crumbOf("map").href !== TRAVEL) {
-    throw new Error(`content/travel.ts: 島の札「歩いた国」の道（${crumbOf("map").href}）が ${TRAVEL} と違う`);
+    throw new Error(`content/travel.ts: 島の札「旅した◯カ国」の道（${crumbOf("map").href}）が ${TRAVEL} と違う`);
   }
   /* 道が固定の国は、歩いた記録を持っていること（持っていなければ `GUIDE_ONLY` の側） */
   const lost = WALKED_FIXED.filter((f) => !COUNTRIES.some((c) => c.slug === f.slug)).map((f) => f.slug);

@@ -359,7 +359,7 @@ export const SHELVES: Shelf[] = [
     id: d.id,
     title: d.label,
     note: d.blurb,
-    items: grouped(ON_SHELF.filter((p) => entranceOf(p.path) === d.label)).map(destOf),
+    items: grouped(ON_SHELF.filter((p) => entranceOf(p.path) === d.entrance)).map(destOf),
   })),
   /* 遊び方は、部品の見本と同じ「そのほか」に混ぜない（遊ぶ人が探す面） */
   {
@@ -373,7 +373,7 @@ export const SHELVES: Shelf[] = [
     title: "そのほか",
     /* 入口を持たない面（表紙と、建物の外。種類の表の「表紙」「建物の外」） */
     note: "島そのものと、応援所と、部品の見本",
-    items: ON_SHELF.filter((p) => p.path !== PLAY && !PLACES.some((d) => d.label === entranceOf(p.path))).map(destOf),
+    items: ON_SHELF.filter((p) => p.path !== PLAY && !PLACES.some((d) => d.entrance === entranceOf(p.path))).map(destOf),
   },
 ].filter((s) => s.items.length > 0);
 

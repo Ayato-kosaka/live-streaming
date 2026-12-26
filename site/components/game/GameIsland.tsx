@@ -33,7 +33,7 @@ import GameLive, { type LookMap } from "./GameLive";
 type Folk = { icon: string; days: number; score?: number };
 
 /** JS の無い読み手に出す既定の枠（interaction.md 1.11。iPhone 390×844 と PC 1280×800 の島の枠） */
-const BASE_PHONE: [number, number] = [390, 726];
+const BASE_PHONE: [number, number] = [390, 800];
 const BASE_WIDE: [number, number] = [1280, 688];
 
 /** 1.6 の表の箱で解いて、CSS の字にする（この面に無い箱は除く） */
@@ -132,7 +132,7 @@ export default function GameIsland({
   if (!def) return null;
   const inp = farIn(def);
   /* 章の島の面には看板の一言の板と今日の島が無い（ロゴの箱に章の名前の札が座る） */
-  const drop: HudKey[] = cover ? [] : ["say", "today"];
+  const drop: HudKey[] = cover ? ["walk"] : ["say", "today", "tonight"];
   const x: FarBootX = { posters: posterBoxes(def.poster), drop };
   /* 絵が届く前の下地（島ぜんぶを縮めた、にじんだ1枚。字の中に入れて運ぶので、いちばんはじめから出る。遅い回線では、絵が上から
      少しずつ届くあいだ、画面の下半分が海の色だけだった。記録 #425） */
@@ -141,7 +141,7 @@ export default function GameIsland({
 
   return (
     <>
-      {/* JS の無い読み手の既定（390×726・1280×688 の解）。下の `#gi-far` があとに書かれて勝つ */}
+      {/* JS の無い読み手の既定（390×800・1280×688 の解）。下の `#gi-far` があとに書かれて勝つ */}
       <style dangerouslySetInnerHTML={{ __html: base }} />
       <GameLive island={def.key} folk={folk} cover={cover} box={def.far.box} look={lookMap(def)}>
         <picture className="gi-poster">
