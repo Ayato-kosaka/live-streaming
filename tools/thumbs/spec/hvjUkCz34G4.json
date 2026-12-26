@@ -1,0 +1,11 @@
+{"word": "クリスマスなのにKFCが無い", "layers": [
+ {"t": "photo", "src": "hvjUkCz34G4_5130.jpg", "crop": [0, 196, 720, 900], "box": [-40, 0, 800, 760], "contrast": 1.15, "bright": 1.08, "sat": 1.2, "sharp": 0.3},
+ {"t": "shade", "dir": "t", "c": "#5a0610", "a": 0.92, "frm": 0.2, "to": 0.72},
+ {"t": "photo", "src": "hvjUkCz34G4_8656.jpg", "crop": [0, 197, 720, 960], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "contrast": 1.08, "bright": 1.12, "sat": 1.1, "sharp": 0.25},
+ {"t": "text", "s": "クリスマスなのに", "x": 24, "y": 8, "size": 84, "font": "rock", "fill": "#ffffff", "line": [[15, "#0d5b34"]], "ls": -0.05},
+ {"t": "text", "runs": [["KFC", 1.12, ["#fff6d8", "#ffd23c"]], ["が", 0.7]], "x": 20, "y": 98, "size": 200, "font": "rock", "fill": "#ffffff", "line": [[24, "#b00d1e"], [32, "#ffffff"]], "ls": -0.03},
+ {"t": "text", "s": "無い", "x": 330, "y": 290, "size": 200, "font": "rock", "fill": ["#fff6d8", "#ffd23c"], "line": [[24, "#b00d1e"], [32, "#ffffff"]], "ls": -0.03},
+ {"t": "flag", "c": "al", "x": 20, "y": 496, "w": 210, "name": "アルバニア", "size": 44, "line": "#5a0610"},
+ {"t": "plate", "box": [262, 610, 396, 84], "c": "#ffffff", "r": 14, "shadow": [0, 5, 8, 0.4]},
+ {"t": "text", "s": "→自分で揚げた", "x": 274, "y": 612, "size": 54, "font": "rock", "fill": "#b00d1e", "line": [], "shadow": null, "ls": -0.06}
+]}

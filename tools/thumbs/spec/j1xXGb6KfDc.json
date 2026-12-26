@@ -1,0 +1,7 @@
+{"word": "誕生日なのに1人でマック", "layers": [
+ {"t": "photo", "src": "TBQdcgaznHUMCUngK9M0.jpg", "crop": [0, 330, 1200, 1500], "box": [0, 0, 760, 720], "contrast": 1.12, "bright": 1.12, "sat": 1.25, "sharp": 0.2},
+ {"t": "photo", "src": "j1xXGb6KfDc_2302.jpg", "crop": [0, 192, 720, 1000], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "contrast": 1.1, "bright": 1.06, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ro", "x": 18, "y": 14, "w": 226, "name": "ルーマニア", "size": 48, "line": "#10204a"},
+ {"t": "text", "s": "誕生日なのに", "x": 20, "y": 366, "size": 112, "font": "pop", "fill": "#ffffff", "line": [[20, "#10204a"]], "ls": -0.06},
+ {"t": "text", "runs": [["1人で", 0.86], ["マック", 1]], "x": 18, "y": 506, "size": 160, "font": "pop", "fill": ["#fff27a", "#ffc400"], "line": [[20, "#c3151d"], [28, "#ffffff"]], "ls": -0.07}
+]}
