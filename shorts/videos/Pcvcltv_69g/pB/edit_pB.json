@@ -1,0 +1,927 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pB",
+ "style": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pB/style_p1.json",
+ "sources": {
+  "f_f8a0f19597": {
+   "footage": "f8a0f19597"
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/01_0-38-00_0-42-40.mp4",
+   "watermark": "prism_live",
+   "t0": 2280.0
+  },
+  "f_fa2174c597": {
+   "footage": "fa2174c597"
+  },
+  "f_f0083a1f12": {
+   "footage": "f0083a1f12"
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/02_0-43-00_0-46-10.mp4",
+   "watermark": "prism_live",
+   "t0": 2580.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/03_0-53-40_0-56-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3220.0
+  },
+  "c3_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217c/01_e.mp4",
+   "t0": 0.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/04_1-23-40_1-24-50.mp4",
+   "watermark": "prism_live",
+   "t0": 5020.0
+  },
+  "c3_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217c/02_f.mp4",
+   "t0": 60.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/05_1-25-40_1-27-10.mp4",
+   "watermark": "prism_live",
+   "t0": 5140.0
+  },
+  "f_f2423ef2fd": {
+   "footage": "f2423ef2fd"
+  },
+  "f_f92b74c8a1": {
+   "footage": "f92b74c8a1"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f8a0f19597",
+   "in": 3,
+   "out": 67,
+   "row": 0,
+   "zoom": {
+    "from": 1.35,
+    "to": 1.9,
+    "x": 0.42,
+    "y": 0.62
+   },
+   "note": "写っている物: こちらを向いて並ぶ、カラフルな魚の置物",
+   "shows": "こちらを向いて並ぶ、カラフルな魚の置物",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 6570,
+   "out": 6634,
+   "row": 0,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.8,
+    "x": 0.25,
+    "y": 0.42
+   },
+   "note": "写っている物: こちらを見つめる魚の置物の寄り",
+   "shows": "こちらを見つめる魚の置物の寄り"
+  },
+  {
+   "src": "f_fa2174c597",
+   "in": 9,
+   "out": 64,
+   "row": 1,
+   "note": "写っている物: 土産屋の木の棚に並ぶ小物",
+   "shows": "土産屋の木の棚に並ぶ小物",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0083a1f12",
+   "in": 9,
+   "out": 54,
+   "row": 1,
+   "note": "写っている物: 別の土産屋の店内。壁一面のマグネット",
+   "shows": "別の土産屋の店内。壁一面のマグネット",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 1959,
+   "out": 2007,
+   "row": 2,
+   "note": "写っている物: 壁一面の船と魚のマグネット",
+   "shows": "壁一面の船と魚のマグネット"
+  },
+  {
+   "src": "c01",
+   "in": 1872,
+   "out": 1944,
+   "row": 3,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.3,
+    "x": 0.5,
+    "y": 0.3
+   },
+   "note": "写っている物: 魚の柄のマグネットの寄り",
+   "shows": "魚の柄のマグネットの寄り"
+  },
+  {
+   "src": "c01",
+   "in": 6690,
+   "out": 6739,
+   "row": 4,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.6,
+    "x": 0.3,
+    "y": 0.4
+   },
+   "note": "写っている物: 棚の上からこちらを向く、魚の置物の列",
+   "shows": "棚の上からこちらを向く、魚の置物の列"
+  },
+  {
+   "src": "f_f8a0f19597",
+   "in": 24,
+   "out": 84,
+   "row": 5,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.35,
+    "x": 0.45,
+    "y": 0.62
+   },
+   "note": "写っている物: 「アドリア海のイワシ」と書かれた布と魚の置物",
+   "shows": "「アドリア海のイワシ」と書かれた布と魚の置物",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 6624,
+   "out": 6700,
+   "row": 6,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.85,
+    "x": 0.35,
+    "y": 0.3
+   },
+   "note": "写っている物: イワシのことわざが書かれた、棚の説明の紙",
+   "shows": "イワシのことわざが書かれた、棚の説明の紙"
+  },
+  {
+   "src": "c02",
+   "in": 1326,
+   "out": 1373,
+   "row": 7,
+   "note": "写っている物: 棚に並ぶ大きなかばん",
+   "shows": "棚に並ぶ大きなかばん"
+  },
+  {
+   "src": "c02",
+   "in": 1380,
+   "out": 1436,
+   "row": 8,
+   "note": "写っている物: 柄物の大きなかばんがぎっしり並ぶ棚",
+   "shows": "柄物の大きなかばんがぎっしり並ぶ棚"
+  },
+  {
+   "src": "c01",
+   "in": 7050,
+   "out": 7087,
+   "row": 9,
+   "note": "写っている物: 大きな布のかばんが掛かった土産屋の棚",
+   "shows": "大きな布のかばんが掛かった土産屋の棚"
+  },
+  {
+   "src": "c02",
+   "in": 1419,
+   "out": 1443,
+   "row": 9,
+   "note": "写っている物: 大きなかばんがぎっしり並ぶ棚",
+   "shows": "大きなかばんがぎっしり並ぶ棚"
+  },
+  {
+   "src": "c03",
+   "in": 1056,
+   "out": 1126,
+   "row": 10,
+   "note": "写っている物: CROATIA の字のポーチの山",
+   "shows": "CROATIA の字のポーチの山"
+  },
+  {
+   "src": "c03",
+   "in": 1938,
+   "out": 1974,
+   "row": 11,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.36,
+    "x": 0.2,
+    "y": 0.95
+   },
+   "note": "写っている物: 大きく CROATIA と書かれた青いポーチの寄り",
+   "shows": "大きく CROATIA と書かれた青いポーチの寄り"
+  },
+  {
+   "src": "c03",
+   "in": 1665,
+   "out": 1703,
+   "row": 12,
+   "note": "写っている物: 棚から小さいポーチを取り出す",
+   "shows": "棚から小さいポーチを取り出す"
+  },
+  {
+   "src": "c03",
+   "in": 1716,
+   "out": 1751,
+   "row": 13,
+   "note": "写っている物: 色とりどりの魚が並ぶ柄のポーチ",
+   "shows": "色とりどりの魚が並ぶ柄のポーチ"
+  },
+  {
+   "src": "c3_01",
+   "in": 0,
+   "out": 58,
+   "row": 14,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.5,
+    "y": 0.6
+   },
+   "note": "写っている物: イワシがびっしり並んだ朝の洗面所（説明の画）",
+   "shows": "イワシがびっしり並んだ朝の洗面所（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c3_01",
+   "in": 60,
+   "out": 98,
+   "row": 14,
+   "zoom": {
+    "from": 1.6,
+    "to": 1.75,
+    "x": 0.4,
+    "y": 0.68
+   },
+   "note": "写っている物: 洗面台からこちらを見るイワシの寄り（説明の画）",
+   "shows": "洗面台からこちらを見るイワシの寄り（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c04",
+   "in": 882,
+   "out": 945,
+   "row": 15,
+   "note": "写っている物: オレンジのタイル柄のポーチを手に取る",
+   "shows": "オレンジのタイル柄のポーチを手に取る"
+  },
+  {
+   "src": "c04",
+   "in": 930,
+   "out": 951,
+   "row": 16,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.45,
+    "y": 0.35
+   },
+   "note": "写っている物: 手のひらに載るタイル柄の小さいポーチ",
+   "shows": "手のひらに載るタイル柄の小さいポーチ"
+  },
+  {
+   "src": "c3_02",
+   "in": 0,
+   "out": 59,
+   "row": 17,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: 小さい袋から、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
+   "shows": "小さい袋から、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c05",
+   "in": 906,
+   "out": 943,
+   "row": 18,
+   "note": "写っている物: 缶のケースが並ぶ棚に手を伸ばす",
+   "shows": "缶のケースが並ぶ棚に手を伸ばす"
+  },
+  {
+   "src": "c05",
+   "in": 948,
+   "out": 984,
+   "row": 19,
+   "note": "写っている物: 缶のケースを手に取って見せる",
+   "shows": "缶のケースを手に取って見せる"
+  },
+  {
+   "src": "c05",
+   "in": 1038,
+   "out": 1083,
+   "row": 20,
+   "note": "写っている物: 缶のメガネケースの山の寄り",
+   "shows": "缶のメガネケースの山の寄り"
+  },
+  {
+   "src": "c05",
+   "in": 786,
+   "out": 821,
+   "row": 21,
+   "note": "写っている物: 缶のメガネケースが並ぶ棚",
+   "shows": "缶のメガネケースが並ぶ棚"
+  },
+  {
+   "src": "f_f2423ef2fd",
+   "in": 15,
+   "out": 49,
+   "row": 22,
+   "note": "写っている物: 旧市街の石畳の細い路地を歩く",
+   "shows": "旧市街の石畳の細い路地を歩く",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f92b74c8a1",
+   "in": 78,
+   "out": 111,
+   "row": 22,
+   "note": "写っている物: 旧市街の、緑の窓の石造りの広場",
+   "shows": "旧市街の、緑の窓の石造りの広場",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 1860,
+   "out": 1879,
+   "row": 23,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.25,
+    "x": 0.5,
+    "y": 0.3
+   },
+   "note": "写っている物: 魚の柄のマグネット",
+   "shows": "魚の柄のマグネット"
+  },
+  {
+   "src": "c01",
+   "in": 6750,
+   "out": 6768,
+   "row": 23,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.35,
+    "x": 0.3,
+    "y": 0.4
+   },
+   "note": "写っている物: 魚の置物の列",
+   "shows": "魚の置物の列"
+  },
+  {
+   "src": "c03",
+   "in": 1740,
+   "out": 1758,
+   "row": 23,
+   "note": "写っている物: 魚の柄のポーチ",
+   "shows": "魚の柄のポーチ"
+  },
+  {
+   "src": "f_f8a0f19597",
+   "in": 9,
+   "out": 63,
+   "row": 24,
+   "zoom": {
+    "from": 1.9,
+    "to": 2.1,
+    "x": 0.42,
+    "y": 0.62
+   },
+   "note": "写っている物: 小さい魚の置物の寄り",
+   "shows": "小さい魚の置物の寄り",
+   "kind": "footage"
+  },
+  {
+   "src": "c3_02",
+   "in": 60,
+   "out": 106,
+   "row": 25,
+   "zoom": {
+    "from": 1.15,
+    "to": 1.35,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "写っている物: 小さい袋からはみ出したままのヒゲ剃り（説明の画）",
+   "shows": "小さい袋からはみ出したままのヒゲ剃り（説明の画）",
+   "kind": "art"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアの土産屋入ったら\n魚に見つめられた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、クロアチアの土産屋入ったら、魚に見つめられた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/65.wav",
+    "tts_text": "[determined]宿で、ひげそり入れ盗まれて、ふくろが、いっこ欲しいだけ。",
+    "at": 128
+   },
+   {
+    "text": "まずは、マグネットの壁。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/03.wav",
+    "tts_text": "[happy]まずは、マグネットの壁。",
+    "at": 228
+   },
+   {
+    "text": "魚を、冷蔵庫の外に貼るんかい。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/66.wav",
+    "tts_text": "[surprised]魚を、冷蔵庫の外に貼るんかい！",
+    "at": 276
+   },
+   {
+    "text": "…なんか、めっちゃ見られてる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/05.wav",
+    "tts_text": "[nervous]なんか、めっちゃ見られてる。",
+    "at": 348
+   },
+   {
+    "text": "イワシや。この海の名物らしい。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/06.wav",
+    "tts_text": "[curious]イワシや。この海の名物らしい。",
+    "at": 397,
+    "highlight": [
+     "イワシ"
+    ]
+   },
+   {
+    "text": "ことわざもあるらしい。「小さくても価値がある」。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/67.wav",
+    "tts_text": "[curious]ことわざもあるらしい。ちいさくても、価値がある。",
+    "at": 457,
+    "highlight": [
+     "小さくても価値がある"
+    ]
+   },
+   {
+    "text": "お、袋コーナーあった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/08.wav",
+    "tts_text": "[delighted]お、ふくろコーナーあった！",
+    "at": 533
+   },
+   {
+    "text": "「でけえよ！でけえよ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/09.wav",
+    "tts_text": "「でけえよ！でけえよ！」",
+    "at": 580,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "ヒゲ剃り、中で迷子なるわ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/10.wav",
+    "tts_text": "[sarcastic]ひげそり、なかで迷子なるわ。",
+    "at": 636
+   },
+   {
+    "text": "別の店は、国名の主張がすごい。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/11.wav",
+    "tts_text": "[surprised]別の店は、こくめいの主張がすごい。",
+    "at": 697
+   },
+   {
+    "text": "知ってる。今、おる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/12.wav",
+    "tts_text": "[calm]知ってる。いま、おる。",
+    "at": 767
+   },
+   {
+    "text": "お、小さいのあった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/13.wav",
+    "tts_text": "[delighted]お、ちいさいのあった！",
+    "at": 803
+   },
+   {
+    "text": "…また君か。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/14.wav",
+    "tts_text": "[resigned]またきみか。",
+    "at": 841
+   },
+   {
+    "text": "これ使ったら、朝の洗面所が魚市場や。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/15.wav",
+    "tts_text": "[sarcastic]これ使ったら、朝の洗面所が、うおいちばや。",
+    "at": 876
+   },
+   {
+    "text": "次！この柄、僕よりオシャレ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/52.wav",
+    "tts_text": "[delighted]次！このがら、僕よりオシャレ！",
+    "at": 972
+   },
+   {
+    "text": "ちっちゃ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/53.wav",
+    "tts_text": "[surprised]ちっちゃ！",
+    "at": 1035
+   },
+   {
+    "text": "ヒゲ剃り、肩まで出てまう。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/54.wav",
+    "tts_text": "[disappointed]ひげそり、肩まで出てまう。",
+    "at": 1056
+   },
+   {
+    "text": "お、これなら入る！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/68.wav",
+    "tts_text": "[delighted]お、これなら入る！",
+    "at": 1115
+   },
+   {
+    "text": "「デコりすぎやろ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/18.wav",
+    "tts_text": "「デコりすぎやろ！」",
+    "at": 1152,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "しかも、メガネケース。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/69.wav",
+    "tts_text": "[confused]しかも、メガネケース。",
+    "at": 1188
+   },
+   {
+    "text": "僕、コンタクト。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217c/pB/56.wav",
+    "tts_text": "[resigned]ぼく、コンタクト。",
+    "at": 1233
+   },
+   {
+    "text": "ほぼ全部回って、袋は0個。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/57.wav",
+    "tts_text": "ほぼ全部回って、袋は0個。",
+    "at": 1268,
+    "highlight": [
+     "0個"
+    ]
+   },
+   {
+    "text": "魚には、3回も会えた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pB/21.wav",
+    "tts_text": "[satisfied]魚には、さんかいも会えた。",
+    "at": 1335,
+    "highlight": [
+     "3回"
+    ]
+   },
+   {
+    "text": "小さくても、価値ある一日…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/70.wav",
+    "tts_text": "[satisfied]ちいさくても、価値ある一日。",
+    "at": 1390
+   },
+   {
+    "text": "いや、袋くれ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pB/71.wav",
+    "tts_text": "[shouting]いや、ふくろくれ！",
+    "at": 1444
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pB/spec.json",
+  "fps": 30,
+  "frames": 1490,
+  "seconds": 49.667,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 128,
+    "voice_frames": 125,
+    "cuts": [
+     "f8a0f19597 0.10+2.13s",
+     "Pcvcltv_69g 0:41:39.0+2.13s"
+    ],
+    "line": "脱サラ海外旅ライバーが、クロアチアの土産屋入ったら、魚に見つめられた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 128,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "fa2174c597 0.30+1.83s",
+     "f0083a1f12 0.30+1.50s"
+    ],
+    "line": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 228,
+    "frames": 48,
+    "voice_frames": 45,
+    "cuts": [
+     "Pcvcltv_69g 0:39:05.3+1.60s"
+    ],
+    "line": "まずは、マグネットの壁。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 276,
+    "frames": 72,
+    "voice_frames": 69,
+    "cuts": [
+     "Pcvcltv_69g 0:39:02.4+2.40s"
+    ],
+    "line": "魚を、冷蔵庫の外に貼るんかい。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 348,
+    "frames": 49,
+    "voice_frames": 46,
+    "cuts": [
+     "Pcvcltv_69g 0:41:43.0+1.63s"
+    ],
+    "line": "…なんか、めっちゃ見られてる。",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 397,
+    "frames": 60,
+    "voice_frames": 57,
+    "cuts": [
+     "f8a0f19597 0.80+2.00s"
+    ],
+    "line": "イワシや。この海の名物らしい。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 457,
+    "frames": 76,
+    "voice_frames": 73,
+    "cuts": [
+     "Pcvcltv_69g 0:41:40.8+2.53s"
+    ],
+    "line": "ことわざもあるらしい。「小さくても価値がある」。",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 533,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "Pcvcltv_69g 0:43:44.2+1.57s"
+    ],
+    "line": "お、袋コーナーあった！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 580,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "Pcvcltv_69g 0:43:46.0+1.87s"
+    ],
+    "line": "「でけえよ！でけえよ！」",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 636,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "Pcvcltv_69g 0:41:55.0+1.23s",
+     "Pcvcltv_69g 0:43:47.3+0.80s"
+    ],
+    "line": "ヒゲ剃り、中で迷子なるわ。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 697,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "Pcvcltv_69g 0:54:15.2+2.33s"
+    ],
+    "line": "別の店は、国名の主張がすごい。",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 767,
+    "frames": 36,
+    "voice_frames": 33,
+    "cuts": [
+     "Pcvcltv_69g 0:54:44.6+1.20s"
+    ],
+    "line": "知ってる。今、おる。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 803,
+    "frames": 38,
+    "voice_frames": 35,
+    "cuts": [
+     "Pcvcltv_69g 0:54:35.5+1.27s"
+    ],
+    "line": "お、小さいのあった！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 841,
+    "frames": 35,
+    "voice_frames": 32,
+    "cuts": [
+     "Pcvcltv_69g 0:54:37.2+1.17s"
+    ],
+    "line": "…また君か。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 876,
+    "frames": 96,
+    "voice_frames": 93,
+    "cuts": [
+     "artSpl1217c 0:00:00.0+1.93s",
+     "artSpl1217c 0:00:02.0+1.27s"
+    ],
+    "line": "これ使ったら、朝の洗面所が魚市場や。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 972,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "Pcvcltv_69g 1:24:09.4+2.10s"
+    ],
+    "line": "次！この柄、僕よりオシャレ！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1035,
+    "frames": 21,
+    "voice_frames": 18,
+    "cuts": [
+     "Pcvcltv_69g 1:24:11.0+0.70s"
+    ],
+    "line": "ちっちゃ。",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1056,
+    "frames": 59,
+    "voice_frames": 56,
+    "cuts": [
+     "artSpl1217c 0:01:00.0+1.97s"
+    ],
+    "line": "ヒゲ剃り、肩まで出てまう。",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1115,
+    "frames": 37,
+    "voice_frames": 34,
+    "cuts": [
+     "Pcvcltv_69g 1:26:10.2+1.23s"
+    ],
+    "line": "お、これなら入る！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1152,
+    "frames": 36,
+    "voice_frames": 33,
+    "cuts": [
+     "Pcvcltv_69g 1:26:11.6+1.20s"
+    ],
+    "line": "「デコりすぎやろ！」",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1188,
+    "frames": 45,
+    "voice_frames": 42,
+    "cuts": [
+     "Pcvcltv_69g 1:26:14.6+1.50s"
+    ],
+    "line": "しかも、メガネケース。",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1233,
+    "frames": 35,
+    "voice_frames": 32,
+    "cuts": [
+     "Pcvcltv_69g 1:26:06.2+1.17s"
+    ],
+    "line": "僕、コンタクト。",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1268,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "f2423ef2fd 0.50+1.13s",
+     "f92b74c8a1 2.60+1.10s"
+    ],
+    "line": "ほぼ全部回って、袋は0個。",
+    "telop": null
+   },
+   {
+    "row": 23,
+    "from": 1335,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "Pcvcltv_69g 0:39:02.0+0.63s",
+     "Pcvcltv_69g 0:41:45.0+0.60s",
+     "Pcvcltv_69g 0:54:38.0+0.60s"
+    ],
+    "line": "魚には、3回も会えた。",
+    "telop": null
+   },
+   {
+    "row": 24,
+    "from": 1390,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "f8a0f19597 0.30+1.80s"
+    ],
+    "line": "小さくても、価値ある一日…",
+    "telop": null
+   },
+   {
+    "row": 25,
+    "from": 1444,
+    "frames": 46,
+    "voice_frames": 34,
+    "cuts": [
+     "artSpl1217c 0:01:02.0+1.53s"
+    ],
+    "line": "いや、袋くれ！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 273,
+   "raw_voice_s": 67.2,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 43.9,
+   "cps_voiced": 6.22,
+   "video_s": 49.67,
+   "cps_video": 5.5
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

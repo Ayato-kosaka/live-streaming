@@ -52,7 +52,7 @@ FPS = 30
 SAME_SHA = "719e40e6761d7b2470584c94dcf4d4ca8e6ddbb42adcc70ca5e6403491272e38"
 
 CUTS: dict[str, tuple[str, str, set[str], str]] = {
-    "stream_src": ('                    sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"]})\n',
+    "stream_src": ('                    sources.setdefault(key, {"path": clip["path"], **mark, "t0": clip["start"]})\n',
                    '                    sources.setdefault(key, {"path": clip["path"], "t0": clip["start"]})\n',
                    {"same_out"}, "窓の素材を撮影の素材と同じ形（透かしなし）にする（今までの回の指示書が変わる）"),
     "foot_audio": ('                if cs.get("audio_db") is not None:\n                    sys.exit(f"{i}行目: 撮影の素材',

@@ -341,6 +341,8 @@ def load_clips(paths: list[Path | str] | Path) -> list[dict]:
     一覧は複数渡せる（あとから足した区間を別の置き場 clips2/ に取り込んだとき・ほかの回の窓）。窓の番号 n は一覧ごとに
     1 から振られるので、指示書の素材の名前は2つ目から一覧の番号を付けて分ける（c03 と c2_03）。
     どの回の窓かは index.json の `video`（取り込みが書く）。`<videoId>=<index.json>` と渡せば、それで名指す。
+    index.json の `"watermark": false` は、配信の印（PRISM Live）が焼き込まれていない窓（描いた画・撮影の素材から作った
+    早送り）。印を隠す切り取りを掛けない（掛けると画の上下が落ち、泥棒の顔が切れたまま下書きに出た。2026-12-25）。
     """
     out = []
     for k, item in enumerate([paths] if isinstance(paths, Path) else paths):
@@ -358,7 +360,8 @@ def load_clips(paths: list[Path | str] | Path) -> list[dict]:
             n = int(c.get("n", len(out) + 1))
             out.append({**c, "path": str(f), "start": float(c["start"]), "end": float(c["end"]),
                         "key": f"c{n:02d}" if k == 0 else f"c{k + 1}_{n:02d}",
-                        **({"video": video} if video else {})})
+                        **({"video": video} if video else {}),
+                        **({"no_mark": True} if isinstance(d, dict) and d.get("watermark") is False else {})})
     return sorted(out, key=lambda c: c["start"])
 
 
@@ -1033,15 +1036,16 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
                         t0 = t1
                     clip, t0 = find_clip(pools.get(video), t0, m / FPS, video)
                 key = clip.get("key") or f"c{int(clip.get('n', len(sources) + 1)):02d}"
+                mark = {} if clip.get("no_mark") else {"watermark": "prism_live"}
                 vname = cs.get("view", view_default) if views else None
                 if vname is not None:
                     if vname not in views:
                         sys.exit(f"{i}行目: view {vname!r} が overrides の views に無い（{', '.join(views)}）")
                     key = f"{key}@{vname}"
-                    sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"],
+                    sources.setdefault(key, {"path": clip["path"], **mark, "t0": clip["start"],
                                              "crop": [int(v) for v in views[vname]["crop"]]})
                 else:
-                    sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"]})
+                    sources.setdefault(key, {"path": clip["path"], **mark, "t0": clip["start"]})
                 srcs_clip.setdefault(key, clip)
                 fin = round((t0 - clip["start"]) * FPS)
                 cut = {"src": key, "in": fin, "out": fin + m, "row": i}

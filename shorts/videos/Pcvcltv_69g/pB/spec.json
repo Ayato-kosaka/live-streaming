@@ -1,0 +1,452 @@
+{
+ "id": "pB",
+ "_note": "あやと 2026-12-25（チャット）「実際に動画を完成したものを見せながら話進めていきたいです。2パターンぐらい用意してほしい」。見せるための1本。投稿・予約はしない",
+ "title_card": "脱サラ海外旅ライバーが\n🇭🇷クロアチアの土産屋入ったら\n魚に見つめられた！",
+ "title": "脱サラ海外旅ライバーが🇭🇷クロアチアの土産屋入ったら魚に見つめられた！",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "persona": "将来の海外旅の情報として見たい人。持って帰るもの: アドリア海の名物はイワシ・「大きい物に価値があるわけやない」という土地のことわざ・クロアチア土産の定番",
+ "baseline": [
+  "1軒目のマグネットの壁（0:38:58）",
+  "イワシの棚（0:41:37）",
+  "トートの棚「でけえよ」（0:43:40）",
+  "CROATIA のポーチの山と魚の柄（0:54:15〜0:54:44）",
+  "タイル柄は小さい（1:24:10）",
+  "メガネケース「デコりすぎやろ」（1:26:10）",
+  "買ったのは0個（1:29）"
+ ],
+ "story": {
+  "answer": "物",
+  "answer_line": 22,
+  "fails": 3
+ },
+ "videos": {
+  "Pcvcltv_69g": "2026-12-17 クロアチアのスプリット旧市街で、ヒゲ剃り入れを探して土産屋を回った回"
+ },
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "titles": [
+  {
+   "type": "見つけた物",
+   "title": "脱サラ海外旅ライバーが、クロアチアの土産屋入ったら、魚に見つめられた！",
+   "why": "画の1枚目がそのまま題になる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、クロアチアの土産屋ほぼ全部見て、0個！",
+   "why": "結果を先に言う"
+  },
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、ヒゲ剃り入れる袋探したら、魚ばっかりやった！",
+   "why": "探し物と見つかる物のずれ"
+  }
+ ],
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、クロアチアの土産屋入ったら、魚に見つめられた！",
+   "tts_text": "脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！",
+   "emotion": "excited",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "こちらを向いて並ぶ、カラフルな魚の置物",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f8a0f19597 0.1",
+    "0:41:39.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
+   "tts_text": "宿で、ひげそり入れ盗まれて、ふくろが、いっこ欲しいだけ。",
+   "emotion": "determined",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "土産屋の木の棚に並ぶ小物",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fa2174c597 0.3",
+    "f0083a1f12 0.3"
+   ]
+  },
+  {
+   "line": "まずは、マグネットの壁。",
+   "tts_text": "まずは、マグネットの壁。",
+   "emotion": "happy",
+   "kind": "出来事",
+   "turn": "-",
+   "orig_voice": "",
+   "why": "",
+   "visual": "壁一面の船と魚のマグネット",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:39:05.3"
+   ]
+  },
+  {
+   "line": "魚を、冷蔵庫の外に貼るんかい。",
+   "tts_text": "魚を、冷蔵庫の外に貼るんかい！",
+   "emotion": "surprised",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "魚の柄のマグネットの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:39:02.4"
+   ]
+  },
+  {
+   "line": "…なんか、めっちゃ見られてる。",
+   "tts_text": "なんか、めっちゃ見られてる。",
+   "emotion": "nervous",
+   "kind": "引っ張り",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "棚の上からこちらを向く、魚の置物の列",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:41:43.0"
+   ]
+  },
+  {
+   "line": "イワシや。この海の名物らしい。",
+   "tts_text": "イワシや。この海の名物らしい。",
+   "emotion": "curious",
+   "kind": "説明",
+   "turn": "-",
+   "orig_voice": "",
+   "why": "",
+   "visual": "「アドリア海のイワシ」と書かれた布と魚の置物",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f8a0f19597 0.8"
+   ]
+  },
+  {
+   "line": "ことわざもあるらしい。「小さくても価値がある」。",
+   "tts_text": "ことわざもあるらしい。ちいさくても、価値がある。",
+   "emotion": "curious",
+   "kind": "説明",
+   "turn": "-",
+   "orig_voice": "",
+   "why": "",
+   "visual": "イワシのことわざが書かれた、棚の説明の紙",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:41:40.8"
+   ]
+  },
+  {
+   "line": "お、袋コーナーあった！",
+   "tts_text": "お、ふくろコーナーあった！",
+   "emotion": "delighted",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "棚に並ぶ大きなかばん",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:43:44.2"
+   ]
+  },
+  {
+   "line": "「でけえよ！でけえよ！」",
+   "tts_text": "",
+   "emotion": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "柄物の大きなかばんがぎっしり並ぶ棚",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:43:46.0"
+   ],
+   "voice_src": "0:43:48.33–0:43:49.32 ＋ 0:43:50.18–0:43:51.05"
+  },
+  {
+   "line": "ヒゲ剃り、中で迷子なるわ。",
+   "tts_text": "ひげそり、なかで迷子なるわ。",
+   "emotion": "sarcastic",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "大きな布のかばんが掛かった土産屋の棚",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:41:55.0",
+    "0:43:47.3"
+   ]
+  },
+  {
+   "line": "別の店は、国名の主張がすごい。",
+   "tts_text": "別の店は、こくめいの主張がすごい。",
+   "emotion": "surprised",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "CROATIA の字のポーチの山",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:54:15.2"
+   ]
+  },
+  {
+   "line": "知ってる。今、おる。",
+   "tts_text": "知ってる。いま、おる。",
+   "emotion": "calm",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "大きく CROATIA と書かれた青いポーチの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:54:44.6"
+   ]
+  },
+  {
+   "line": "お、小さいのあった！",
+   "tts_text": "お、ちいさいのあった！",
+   "emotion": "delighted",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "棚から小さいポーチを取り出す",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:54:35.5"
+   ]
+  },
+  {
+   "line": "…また君か。",
+   "tts_text": "またきみか。",
+   "emotion": "resigned",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "色とりどりの魚が並ぶ柄のポーチ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:54:37.2"
+   ]
+  },
+  {
+   "line": "これ使ったら、朝の洗面所が魚市場や。",
+   "tts_text": "これ使ったら、朝の洗面所が、うおいちばや。",
+   "emotion": "sarcastic",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "イワシがびっしり並んだ朝の洗面所（説明の画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl1217c 0:00:00.0",
+    "artSpl1217c 0:00:02.0"
+   ]
+  },
+  {
+   "line": "次！この柄、僕よりオシャレ！",
+   "tts_text": "次！このがら、僕よりオシャレ！",
+   "emotion": "delighted",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "オレンジのタイル柄のポーチを手に取る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "1:24:09.4"
+   ]
+  },
+  {
+   "line": "ちっちゃ。",
+   "tts_text": "ちっちゃ！",
+   "emotion": "surprised",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "手のひらに載るタイル柄の小さいポーチ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "1:24:11.0"
+   ]
+  },
+  {
+   "line": "ヒゲ剃り、肩まで出てまう。",
+   "tts_text": "ひげそり、肩まで出てまう。",
+   "emotion": "disappointed",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "小さい袋から、ヒゲ剃りの頭と肩がはみ出している（説明の画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl1217c 0:01:00.0"
+   ]
+  },
+  {
+   "line": "お、これなら入る！",
+   "tts_text": "お、これなら入る！",
+   "emotion": "delighted",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "缶のケースが並ぶ棚に手を伸ばす",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "1:26:10.2"
+   ]
+  },
+  {
+   "line": "「デコりすぎやろ！」",
+   "tts_text": "",
+   "emotion": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "缶のケースを手に取って見せる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "1:26:11.6"
+   ],
+   "voice_src": "1:26:13.05–1:26:14.15"
+  },
+  {
+   "line": "しかも、メガネケース。",
+   "tts_text": "しかも、メガネケース。",
+   "emotion": "confused",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "缶のメガネケースの山の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "1:26:14.6"
+   ]
+  },
+  {
+   "line": "僕、コンタクト。",
+   "tts_text": "僕、コンタクト。",
+   "emotion": "resigned",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "缶のメガネケースが並ぶ棚",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "1:26:06.2"
+   ]
+  },
+  {
+   "line": "ほぼ全部回って、袋は0個。",
+   "tts_text": "ほぼ全部まわって、ふくろは、ゼロこ。",
+   "emotion": "resigned",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "why": "",
+   "visual": "旧市街の石畳の細い路地を歩く",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f2423ef2fd 0.5",
+    "f92b74c8a1 2.6"
+   ]
+  },
+  {
+   "line": "魚には、3回も会えた。",
+   "tts_text": "魚には、さんかいも会えた。",
+   "emotion": "satisfied",
+   "kind": "反応",
+   "turn": "-",
+   "orig_voice": "",
+   "why": "",
+   "visual": "魚の柄のマグネット",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:39:02.0",
+    "0:41:45.0",
+    "0:54:38.0"
+   ]
+  },
+  {
+   "line": "小さくても、価値ある一日…",
+   "tts_text": "ちいさくても、価値ある一日。",
+   "emotion": "satisfied",
+   "kind": "反応",
+   "turn": "-",
+   "orig_voice": "",
+   "why": "",
+   "visual": "小さい魚の置物の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f8a0f19597 0.3"
+   ]
+  },
+  {
+   "line": "いや、袋くれ！",
+   "tts_text": "いや、ふくろくれ！",
+   "emotion": "shouting",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "why": "",
+   "visual": "小さい袋からはみ出したままのヒゲ剃り（説明の画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl1217c 0:01:02.0"
+   ]
+  }
+ ],
+ "tour": false
+}
