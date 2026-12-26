@@ -8,9 +8,9 @@
    "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/01_c1.mp4",
    "t0": 0.0
   },
-  "c4_01": {
-   "path": "/tmp/claude-0/s/692617345551/scratchpad/ff1217/01_f2423ef2fd.mp4",
-   "t0": 0.0
+  "c2_04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/04_c4.mp4",
+   "t0": 180.0
   },
   "c2_02": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/02_c2.mp4",
@@ -19,10 +19,6 @@
   "c2_03": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/03_c3.mp4",
    "t0": 120.0
-  },
-  "c2_04": {
-   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/04_c4.mp4",
-   "t0": 180.0
   },
   "f_f92b74c8a1": {
    "footage": "f92b74c8a1"
@@ -34,6 +30,10 @@
   },
   "f_f4014ebffe": {
    "footage": "f4014ebffe"
+  },
+  "c4_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ff1217/01_f2423ef2fd.mp4",
+   "t0": 0.0
   },
   "f_f0083a1f12": {
    "footage": "f0083a1f12"
@@ -79,7 +79,7 @@
    "row": 0,
    "zoom": {
     "from": 1.0,
-    "to": 1.15,
+    "to": 1.08,
     "x": 0.5,
     "y": 0.4
    },
@@ -88,13 +88,19 @@
    "kind": "art"
   },
   {
-   "src": "c4_01",
-   "in": 0,
-   "out": 46,
+   "src": "c2_04",
+   "in": 60,
+   "out": 106,
    "row": 0,
-   "note": "写っている物: 早送りで歩く旧市街の石畳の路地",
-   "shows": "早送りで歩く旧市街の石畳の路地",
-   "kind": "footage"
+   "zoom": {
+    "from": 1.45,
+    "to": 1.6,
+    "x": 0.5,
+    "y": 0.05
+   },
+   "note": "写っている物: こちらを見てにやける、ヒゲの長い泥棒の寄り（説明の画）",
+   "shows": "こちらを見てにやける、ヒゲの長い泥棒の寄り（説明の画）",
+   "kind": "art"
   },
   {
    "src": "c2_02",
@@ -152,24 +158,16 @@
   },
   {
    "src": "c01",
-   "in": 7053,
-   "out": 7079,
+   "in": 7098,
+   "out": 7141,
    "row": 5,
-   "note": "写っている物: 土産屋の、布のかばんとマグカップの棚",
-   "shows": "土産屋の、布のかばんとマグカップの棚"
+   "note": "写っている物: 棚の布のポーチを手に取る",
+   "shows": "棚の布のポーチを手に取る"
   },
   {
    "src": "c01",
-   "in": 7122,
-   "out": 7139,
-   "row": 5,
-   "note": "写っている物: 棚のポーチを手に取る",
-   "shows": "棚のポーチを手に取る"
-  },
-  {
-   "src": "c01",
-   "in": 7140,
-   "out": 7197,
+   "in": 7142,
+   "out": 7199,
    "row": 6,
    "note": "写っている物: 布のポーチの Pomalo の大きな字",
    "shows": "布のポーチの Pomalo の大きな字"
@@ -561,7 +559,7 @@
     "voice_frames": 111,
     "cuts": [
      "artSpl1217b 0:00:00.0+2.27s",
-     "ffSplit1217 0:00:00.0+1.53s"
+     "artSpl1217b 0:03:02.0+1.53s"
     ],
     "line": "脱サラ海外旅ライバーが、海外の宿でヒゲ剃りだけ盗まれた！",
     "telop": null
@@ -616,8 +614,7 @@
     "frames": 43,
     "voice_frames": 40,
     "cuts": [
-     "Pcvcltv_69g 0:41:55.1+0.87s",
-     "Pcvcltv_69g 0:41:57.4+0.57s"
+     "Pcvcltv_69g 0:41:56.6+1.43s"
     ],
     "line": "1軒目、もうあった！",
     "telop": null
@@ -628,7 +625,7 @@
     "frames": 57,
     "voice_frames": 54,
     "cuts": [
-     "Pcvcltv_69g 0:41:58.0+1.90s"
+     "Pcvcltv_69g 0:41:58.1+1.90s"
     ],
     "line": "なんか書いてんな。「ポマロ」？",
     "telop": null
@@ -823,6 +820,18 @@
    "cps_video": 6.25
   }
  },
+ "notes": [
+  {
+   "from": 681,
+   "to": 744,
+   "text": "※イメージ"
+  },
+  {
+   "from": 744,
+   "to": 798,
+   "text": "※イメージ"
+  }
+ ],
  "tour": false,
  "bgm": {
   "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
