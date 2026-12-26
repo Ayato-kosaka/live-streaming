@@ -33,7 +33,7 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 
 import ticket_stock as ts  # noqa: E402
 from ticket_labels import (  # noqa: E402
-    AFTER_TRIP, HANDLE, WAIT_AYATO, WAIT_US, mention_live,
+    AFTER_TRIP, WAIT_AYATO, WAIT_US, mention_live,
 )
 
 TODAY = "2026-09-19"
@@ -101,8 +101,7 @@ def has_wait(s: dict, text: str) -> bool:
     return (len(s["ayato"]) == 2
             and len(s["by_wait"][WAIT_US]) == 2
             and len(s["by_wait"][AFTER_TRIP]) == 1
-            and "あやとの手が要るもの" in text
-            and mention_live(text))
+            and "あやとの手が要るもの" in text)
 
 
 def case_survey() -> None:
@@ -120,9 +119,8 @@ def case_normal() -> None:
     print("\n[2] ふつうに回したとき、両方とも出る")
     s, text = read()
     ok(has_stale(text), f"{ts.STALE_DAYS}日以上動いていない2本が名指しされる")
-    ok(has_wait(s, text), "待ちの相手が3つとも出て、飛ぶ形のメンションが入る")
-    ok(HANDLE in text and mention_live(text),
-       f"{HANDLE} が、囲いにも引用にも入らずに本文に在る")
+    ok(has_wait(s, text), "待ちの相手が3つとも出る")
+    ok(not mention_live(text), "本文では呼ばない（呼ぶのは1日1通のお知らせ）")
     ok("#104" in text, "札が無いものは、付けてほしいものとして名指しされる")
 
 
@@ -158,24 +156,8 @@ def case_break_nostale() -> None:
 def case_break_nolabel() -> None:
     print("\n[4] 対照・札を読まない（BREAK=nolabel）")
     s, text = read({"nolabel"})
-    ok(not has_wait(s, text), "**待ちの相手が出なくなる**（メンションも消える）")
-    ok(not mention_live(text), "あやと待ちが0本になるので、呼びかけも消える")
+    ok(not has_wait(s, text), "**待ちの相手が出なくなる**")
     ok(has_stale(text), "動いていないもののほうは落ちない（ここだけが効いている）")
-
-
-def case_ping_gate() -> None:
-    print("\n[5] 鳴らしかた")
-    ok(ts.last_ping_day([]) is None, "1度も鳴らしていなければ None")
-    ok(ts.last_ping_day([{"body": "ふつうのコメント"},
-                         {"body": f"{ts.PING_MARK} 2026-09-12 -->\n\n…"}])
-       == "2026-09-12", "鳴らしたコメントから日付を拾う")
-    ok(ts.last_ping_day([{"body": f"{ts.PING_MARK} こわれた -->"}]) is None,
-       "日付が読めないコメントは数えない")
-    ok(ts.ping_due(None, TODAY), "1度も鳴らしていなければ鳴らす")
-    ok(not ts.ping_due("2026-09-18", TODAY), "きのう鳴らしたなら、今日は黙る")
-    ok(ts.ping_due("2026-09-12", TODAY), "1週間前なら、また鳴らす")
-    s, _ = read()
-    ok(mention_live(ts.ping_body(s)), "鳴らすコメントも、飛ぶ形で書けている")
 
 
 class FakeGh:
@@ -222,35 +204,15 @@ def case_run() -> None:
     got = ts.run(gh, TODAY, apply=True)
     ok([w for w, _ in gh.did] == ["create"],
        "まだ無ければ1本開く（開いた回はコメントを足さない）")
-    ok(not got["pinged"], "開いた回は、本文のメンションで飛ぶので鳴らさない")
-    ok(mention_live(gh.did[0][1]), "開くときの本文に、飛ぶ形のメンションが在る")
 
-    # 2回目 … 在って、本文が古い。書き換えて、コメントで鳴らす
+    # 2回目 … 在って、本文が古い。書き換えるだけで、鳴らさない
     stock = issue(300, ts.TITLE, ["ticket-stock"], "2026-09-01", "2026-09-12",
                   body=ts.MARK + "\n\nふるい")
     gh = FakeGh(rows, stock)
     got = ts.run(gh, TODAY, apply=True)
-    ok([w for w, _ in gh.did] == ["patch", "comment"],
-       "本文を書き換えて、コメントで鳴らす（書き換えだけでは飛ばないため）")
-    ok(got["pinged"], "鳴らしたと言っている")
+    ok([w for w, _ in gh.did] == ["patch"], "本文を書き換えるだけで、コメントは足さない")
 
-    # 3回目 … 同じ週にもう1回走った。**2回鳴らさない**
-    gh = FakeGh(rows, stock,
-                comments=[{"body": f"{ts.PING_MARK} {TODAY} -->"}])
-    got = ts.run(gh, TODAY, apply=True)
-    ok("comment" not in [w for w, _ in gh.did],
-       "同じ週に2回走っても、2回目は鳴らさない")
-
-    # 4回目 … あやと待ちが0本。**鳴らさない**
-    quiet = [i for i in rows if WAIT_AYATO not in [x["name"] for x in i["labels"]]]
-    gh = FakeGh(quiet, stock)
-    got = ts.run(gh, TODAY, apply=True)
-    ok("comment" not in [w for w, _ in gh.did],
-       "あやと待ちが0本の週は鳴らさない")
-    ok(not mention_live(got["body"]),
-       "あやと待ちが0本なら、本文にも呼びかけを書かない")
-
-    # 5回目 … `--apply` を付けていない。**1バイトも書かない。でも読みには行く**
+    # 3回目 … `--apply` を付けていない。**1バイトも書かない。でも読みには行く**
     gh = FakeGh(rows, stock)
     got = ts.run(gh, TODAY, apply=False)
     ok(gh.did == [], "--apply が無ければ、書く口を1つも押さない")
@@ -335,7 +297,6 @@ def main() -> int:
     case_idle_is_not_updated_at()
     case_break_nostale()
     case_break_nolabel()
-    case_ping_gate()
     case_run()
     case_every_gate()
 

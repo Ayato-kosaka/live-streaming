@@ -1,0 +1,75 @@
+name: 部品の安全上の不具合を数える
+
+# npm の部品に重大・高の不具合が在るかを毎週数えて、整備の札（#664）の
+# 区画を書き換える（`python/deps_audit.py`）。
+#
+# **issue も PR もコメントも作らない。** 本文の書き換えでは通知が飛ばないので、
+# オーナーには1通も届かない（Dependabot を使わないのも同じ理由）。
+# 直す手順は `docs/island-tickets.md` 4章「部品の更新」。
+#
+# **不具合が在っても緑で終わる。** 赤くなるのは「数えられない」「GitHub に
+# 届かない」＝この仕組みが動いていないときだけ。
+
+on:
+  schedule:
+    # 毎週月曜。毎時0分・30分は混むので外す
+    - cron: "43 5 * * 1"
+
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "issue #664 の区画を実際に書き換える（off なら見るだけ）"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deps-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  deps_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # `npm audit fix` の直せる範囲は npm の版で変わる。本番のサーバーと同じ版の
+      # Node に揃える（`functions/package.json` の engines）
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: functions/package.json
+
+      # 素性の見張り（下の step）が `island_channels` などを読み込むので、
+      # BigQuery の口も要る（`upkeep_watch.yml` と同じ理由）
+      - name: 素性の見張りが読むぶんを入れる
+        run: pip install -r python/requirements.txt
+
+      # **公開のログに素性が出ないこと**を、口を開く前に見る（#500）。
+      # この係は `upkeep_watch` の部品を借りるので、素性を扱う口に届く
+      - name: 公開のログに素性が出ない側が効いているか
+        run: python3 python/logsafe_selftest.py
+
+      - name: 判断のところを、偽物で先に回す
+        run: python3 python/deps_audit_selftest.py
+
+      - name: 数えて、札の区画を合わせる
+        env:
+          # 手で押したときだけ既定が「見るだけ」。cron は読む人がいないので書く
+          APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.apply || github.event_name != 'workflow_dispatch' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$APPLY" = "true" ]; then
+            python3 python/deps_audit.py --apply
+          else
+            python3 python/deps_audit.py
+          fi

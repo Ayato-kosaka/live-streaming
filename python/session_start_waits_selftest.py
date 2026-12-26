@@ -9,7 +9,7 @@
     BREAK=slow    python3 python/session_start_waits_selftest.py  # 5秒で切らない
     BREAK=nogh    python3 python/session_start_waits_selftest.py  # gh が無いのを見分けない
     BREAK=ci      python3 python/session_start_waits_selftest.py  # CI の上でも引く
-    BREAK=pr      python3 python/session_start_waits_selftest.py  # PR を除かない
+    BREAK=pr      python3 python/session_start_waits_selftest.py  # PR を落とす（出せなかった PR が誰にも見えない）
     BREAK=label   python3 python/session_start_waits_selftest.py  # 違う札で引く
     BREAK=stuck   python3 python/session_start_waits_selftest.py  # 止まっている取り込みを引かない
     BREAK=order   python3 python/session_start_waits_selftest.py  # 止まっている取り込みを後ろに並べる
@@ -22,7 +22,7 @@
 
 **本物の GitHub には1回も出ない。** PATH の先頭に偽の `gh` を置いて hook を回す。
 偽の gh は、置いた issue の束に hook が渡した `--jq` を**そのまま** `jq -r` で当てる
-（gh の `--jq` と同じ）。だから PR を除く式・題を40字で切る式も、本物の字で当たる。
+（gh の `--jq` と同じ）。だから PR に印を付ける式・題を40字で切る式も、本物の字で当たる。
 
 ## なぜ要るか
 
@@ -48,7 +48,7 @@
 
 | 場面 | 偽の gh | 欲しい結果 |
 | --- | --- | --- |
-| 2本 | 札で絞って返す（`ingest-down` 2本＝札なし・`待ち-あやと`、`待ち-システム` 2本＋PR 1本） | 先に `止まっている取り込み: 2本…` の下に2行、次に `待ち-システム: 2本…` の下に2行。PR は出ない。題は40字で切れる。札は `ingest_down.LABEL` → `WAIT_US` の順で引く |
+| 2本 | 札で絞って返す（`ingest-down` 2本＝札なし・`待ち-あやと`、`待ち-システム` 2本＋PR 1本） | 先に `止まっている取り込み: 2本…` の下に2行、次に `待ち-システム: 3本…` の下に3行。PR は頭に「（PR）」が付く。題は40字で切れる。札は `ingest_down.LABEL` → `WAIT_US` の順で引く |
 | 0本 | 空の束 | `止まっている取り込み: 0本` と `待ち-システム: 0本` の2行だけ |
 | 失敗 | 標準エラーに理由を書いて exit 1 | 2行とも `読めなかった（HTTP 401…）`。0本 とは言わない。標準エラーに漏らさない |
 | 遅い | 6秒眠ってから答える | 1行目が `読めなかった（5秒で返らなかった）`、2行目は**引かずに**そう言う。gh は1回だけ。眠り終わるのを待たない |
@@ -74,7 +74,7 @@ hook の**写し**を字の置き換えで壊して、赤くなるべき場面�
 | `slow` | `timeout 5` | 遅い |
 | `nogh` | gh が在るかを先に見るところ | gh が無い |
 | `ci` | CI / GITHUB_ACTIONS の歯止め | CI・GitHub Actions |
-| `pr` | `select(.pull_request|not)` | 2本 |
+| `pr` | PR も並べるところ | 2本 |
 | `label` | 引く札の名前 | 2本 |
 | `stuck` | 止まっている取り込みを引くところ | 2本・0本 |
 | `order` | 止まっている取り込みを先に並べるところ | 2本 |
@@ -121,7 +121,7 @@ BREAKS: dict[str, tuple[str, str, list[str]]] = {
     "nogh": ("if ! command -v gh >/dev/null 2>&1; then", "if false; then", ["gh が無い"]),
     "ci": ('[ -z "${CI:-}${GITHUB_ACTIONS:-}" ] && waits_us', "waits_us",
            ["CI", "GitHub Actions"]),
-    "pr": ("select(.pull_request|not) | ", "", ["2本"]),
+    "pr": ("--jq '.[] | ", "--jq '.[] | select(.pull_request|not) | ", ["2本"]),
     "label": ('-f labels="$wl"', '-f labels="待ち-しすてむ"', ["2本"]),
     "stuck": ('  show "止まっている取り込み" "ingest-down"', '  : "止まっている取り込み" "ingest-down"',
               ["2本", "0本"]),
@@ -323,16 +323,14 @@ def case_two(hook: Path, box: Box) -> list[str]:
     want = {
         # **札の無い #406 も、あやと待ちの #1301 も出る**（札が何であっても）
         STUCK: ["#406 Doneru のぶんが、島に入っていません", "#1301 取り込み（あやと待ち）"],
-        WAITS: ["#147 " + LONG[:40], "#1228 短い題"],
+        WAITS: ["#147 " + LONG[:40], "#1228 短い題", "#1254 （PR）札の付いた PR"],
     }
     for name, rows in want.items():
         g = got.get(name, [])
-        if not g or not g[0].startswith(f"{name}: 2本"):
-            bad.append(f"見出しが「{name}: 2本」でない: {g[:1]}")
+        if not g or not g[0].startswith(f"{name}: {len(rows)}本"):
+            bad.append(f"見出しが「{name}: {len(rows)}本」でない: {g[:1]}")
         if g[1:] != rows:
             bad.append(f"{name} の一覧が違う: {g[1:]}（欲しいのは {rows}）")
-    if any(g.startswith("#1254 ") for g in waits(r)):
-        bad.append("PR（#1254）が並んだ")
     calls = box.calls()
     if len(calls) != 2:
         bad.append(f"gh を {len(calls)} 回起こした（欲しいのは2回）")

@@ -68,7 +68,8 @@ if BREAK == "clock":
 if BREAK == "leak":
     H._head = lambda v: str(v or "")       # 頭で切らず、字も選ばずに運ぶ
 if BREAK == "ping":
-    H.should_ping = lambda action, prev, needs: needs
+    _quiet = H.body
+    H.body = lambda a: "@Ayato-kosaka\n" + _quiet(a)      # また本文で呼んでしまう
 if BREAK == "modes":
     # #1490 より前の読みかた（`livemode` で本番かテストかを決め打ち）に戻す
     H._modes = lambda doc: ("live",) if doc.get("livemode") is True else ("test",)
@@ -170,14 +171,14 @@ def watch(doc, issues=None, boom=False, now=NOW):
     return a, g, H.run(g, a, apply=True)
 
 
-print("[1] 書けなかった・食い違い → 開いて、あやとを呼ぶ")
+print("[1] 書けなかった・食い違い → 開く（あやとは呼ばない）")
 money = card(unfixableCount=1, unfixable=[{"id": "cs_live_a1b2c3d4", "what": "write"}],
              mismatchedCount=1,
              mismatched=[{"id": "cs_live_e5f6g7h8", "what": "amount,status"}])
 a, g, r = watch(money)
 text = g.did[0][1] if g.did and g.did[0][0] == "create" else ""
-ok("書けなかった・食い違い → 開いて、あやとを呼ぶ（本文のメンションが飛ぶ形）",
-   r["action"] == "create" and a["ayato"] and mention_live(text) and
+ok("書けなかった・食い違い → 開く。直すのは運営なので、あやとは呼ばない",
+   r["action"] == "create" and a["ayato"] and not mention_live(text) and
    "`cs_live_a1b2c3d4…`（書くのがしくじった）" in text and
    "`cs_live_e5f6g7h8…`（額・返金・払い戻し請求の状態）" in text and
    "| 記録に書けなかった | 1 |" in text and "| 食い違い（直していない） | 1 |" in text,
@@ -236,21 +237,14 @@ leaked = [n for n, x in [("uid", UID), ("名前", NAME), ("額", "1234"),
 ok("札に余計な欄が混ざっても、本文に出るのは決めた欄だけ（頭16字・名前の決まった字）",
    not leaked and "`cs_live_a1b2c3d4…`" in text, " / ".join(leaked))
 
-print("[8] 呼ぶのは変わり目だけ")
+print("[8] 変わり目でも呼ばない")
 a = H.look(FakeDb(money), now=NOW)
 g = FakeGh([{"number": 7, "state": "open", "body": H.body(H.look(FakeDb(card(
     recoveredCount=1, recovered=["cs_live_k1l2m3n4"])), now=NOW)), "labels": []}])
 r1 = H.run(g, a, apply=True)
-g2 = FakeGh([{"number": 7, "state": "open", "body": H.body(
-    H.look(FakeDb(card(mismatchedCount=1, mismatched=[
-        {"id": "cs_live_zzzzzzzz", "what": "amount"}])), now=NOW)), "labels": []}])
-r2 = H.run(g2, a, apply=True)
-ok("呼ばない本文 → 呼ぶ本文に変わった → コメントで1回鳴らす／もう呼んであれば重ねない",
-   r1["action"] == "update" and r1["pinged"] and
-   any(k == "comment" and mention_live(t) for k, t in
-       [(x[0], x[1] if isinstance(x[1], str) else "") for x in g.did]) and
-   r2["action"] == "update" and not r2["pinged"],
-   f"{r1['action']}/{r1['pinged']} {r2['action']}/{r2['pinged']}")
+ok("知らせの抜け → 食い違いに変わった晩も、書き換えるだけでコメントしない",
+   r1["action"] == "update" and not any(x[0] == "comment" for x in g.did),
+   f"{r1['action']} {[x[0] for x in g.did]}")
 
 print("[9] どちらの支払いを見たかを、札の modes から書く")
 
@@ -282,16 +276,14 @@ ok("modes の無い前の札は livemode から読む／鍵が1本も無い札�
 
 # ---- 対照 ----------------------------------------------------------------
 WANT = {
-    "money": ["書けなかった・食い違い → 開いて、あやとを呼ぶ（本文のメンションが飛ぶ形）",
-              "呼ばない本文 → 呼ぶ本文に変わった → コメントで1回鳴らす／もう呼んであれば重ねない"],
+    "money": ["書けなかった・食い違い → 開く。直すのは運営なので、あやとは呼ばない"],
     "recovered": ["照合が書いた → 開く・あやとは呼ばない・届いていない旨と宛先を書く"],
     "stale": ["札が古い・無い・Stripe に届かない・引き切れない → どれも開く（呼ばない）"],
     "unknown": ["札が読めない → 開いている1本を閉じない・1バイトも書かない"],
     "clock": ["1時間あとの同じ中身の札 → 本文は同じ・触らない"],
     "leak": ["札に余計な欄が混ざっても、本文に出るのは決めた欄だけ（頭16字・名前の決まった字）"],
-    # 重ねない守りは、毎時の「変わっていない」回にも効いている
-    "ping": ["1時間あとの同じ中身の札 → 本文は同じ・触らない",
-             "呼ばない本文 → 呼ぶ本文に変わった → コメントで1回鳴らす／もう呼んであれば重ねない"],
+    "ping": ["書けなかった・食い違い → 開く。直すのは運営なので、あやとは呼ばない",
+             "照合が書いた → 開く・あやとは呼ばない・届いていない旨と宛先を書く"],
     # 前の読みかた: 鍵が2本でも「本番」、鍵が無くても「テスト」と書く
     "modes": ["modes が両方 → 「本番とテストの両方の支払い」（並びが逆でも・知らない字が混ざっても同じ）",
               "modes の無い前の札は livemode から読む／鍵が1本も無い札（modes が空）はその行を書かない"],

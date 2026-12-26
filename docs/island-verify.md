@@ -265,7 +265,7 @@ await offline(ctx);
 
   ```bash
   gh api -X POST repos/Ayato-kosaka/live-streaming/actions/workflows/call_ayato.yml/dispatches \
-    -f ref=master -f 'inputs[issue]=701' -f 'inputs[text]=何を決めてほしいか'
+    -f ref=master -f 'inputs[issue]=701' -f 'inputs[kind]=判断' -f 'inputs[text]=何を決めてほしいか'
   ```
 
   **囲い・引用・バッククォートの中の `@名前` も飛ばない**（`ticket_labels.mention_live()`

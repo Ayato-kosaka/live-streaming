@@ -39,7 +39,7 @@ description: Google フォトの旅の写真をまとめて取り込み、機械
    「候補に書いた」と合うか
 5. **あやとに知らせる**（`/ask-ayato` の形）: 週の issue（初回は #1551）に、
    落とした数（写真・動画）・選んだ数・外した理由ごとの数と、`https://ayato-arigato.com/cards/import` を書き、
-   「要らないものを押して外して、最後に『残り N 枚を登録』」と頼む。札 `待ち-あやと` と理由1行、`call_ayato.yml`（inputs `issue`・`text`）。
+   「要らないものを押して外して、最後に『残り N 枚を登録』」と頼む。札 `待ち-あやと` と理由1行、`call_ayato.yml`（inputs `issue`・`text`・`kind=操作`）。
    **リンクは書かない**
 6. **ショートの素材**: 目録は `git show origin/claude/card-import-inbox:shorts/footage/<回>.md`。報告とショートの担当への依頼にはこの道を書く
 7. **10秒以内の動画にタグを付けて台帳に足す**（あやと 2026-12-24、#1985。決まりは `docs/card-import.md` 7章「素材の台帳」）。
