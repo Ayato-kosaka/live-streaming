@@ -34,7 +34,7 @@ const doneView = (swept) => ({ ...max, edit: { ...max.edit, busy: [], queue: [],
 /** 荷物が届いた乗り場・あげられる料理を持っている人（撮影の台の料理は、ご飯の印の無いものだけ） */
 const landed = { ...stall, travel: { ...stall.travel, trips: stall.travel.trips.map((t) => ({ ...t, endsAt: stall.now - 1000, ready: true })) } };
 const fed = { ...rich, pet: { ...rich.pet, dishes: rich.bag.items.filter((x) => x.tab === "dish").map((x) => ({ key: x.key, dish: x.id, star: x.star, n: x.n })) } };
-const DATA = { rich, max, stall, bought, landed, fed, done: doneView(null), swept: doneView({ at: 1, n: 13 }), bare: { ...max, book: { ...max.book, parts: [] } } };
+const DATA = { rich, max, stall, bought, landed, fed, done: doneView(null), swept: doneView({ at: 1, n: 13 }), bare: { ...max, book: { ...max.book, parts: [], hand: [] } } };
 const starred = rich.market.sell.findLast((x) => /^[dv]:/.test(x.key));
 const cooked = rich.bag.items.filter((x) => x.tab === "dish");
 const lot = need(stall.market.board[0], "市場に出ている品");
@@ -178,7 +178,7 @@ await report({
     n += got.hold.length + 1;
     if (!got.hold.length) bad.hold.push("手に持つものの一覧が無い");
     for (const h of got.hold) if (!h.name) bad.hold.push(`「${h.aria}」の名前が見えない`);
-    for (const w of ["料理", "お店", "名所", "旅"]) if (!got.bare.includes(w)) bad.hold.push(`空のときに「${w}」の道を言わない（${got.bare}）`);
+    for (const w of ["料理", "お店", "名所", "旅", "市場"]) if (!got.bare.includes(w)) bad.hold.push(`空のときに「${w}」の道を言わない（${got.bare}）`);
     return { ...bad, n };
   },
   least: 90,

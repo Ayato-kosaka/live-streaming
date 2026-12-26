@@ -14,7 +14,7 @@ import { mediaPic4 } from "../../pics";
 import { InnerBack4 } from "../../ui/inner4";
 import { brName4 } from "../../ui/ItemCell4";
 import { whyPlace4 } from "../../screens/place/facility4";
-import { eateryOf, type Ask4, type Dined4 } from "../../screens/place/fields4";
+import { eateryOf, type Ask4, type Dined4, type Dish4 } from "../../screens/place/fields4";
 import { Mark4 } from "../../screens/place/Marks4";
 import { useSteady4 } from "../../screens/place/steady4";
 import { useAsk4 } from "../../screens/place/useAsk4";
@@ -25,6 +25,7 @@ import type { Moving4, Stage4 } from "../stage";
 import { Fly4, Name4 } from "../Tell4";
 import { useTick4 } from "../World4";
 import { seatFit4 } from "./fit";
+import { dayOf4 } from "./Peek";
 import { room4, type Room4 } from "./room";
 import { mark4, puffs4 } from "./shop";
 import type { Open4 } from "./store";
@@ -37,10 +38,11 @@ type Step = "sit" | "shoot" | "print" | "eat" | "last" | "show" | "out";
 const PRINT_MS = 1250;
 /** 最後のひと口から、名前と星まで（ミリ秒） */
 const LAST_MS = 1150;
+/** 料理の写真（置き場の写しがあれば、それ） */
+const picOf = (d: Dish4) => mediaPic4(d.photo) ?? d.photo;
+
 /** 名前と星を見せておく長さ（ミリ秒。初めての料理は、思い出の1行のぶん長い。押せば進む） */
 const SHOW_MS = { first: 6200, again: 2600 } as const;
-/** `2026-09-03` → 2026年9月3日 */
-const dayOf = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1年$2月$3日");
 const nap = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 
 /** いま見せている答え合わせ（`i` 問目）。全部合っていたか・点が付いたか。答え合わせの段でなければ mark は null */
@@ -62,7 +64,8 @@ export default function Meal({
   stage: Stage4;
   view: View4;
   call: (body: Body4) => Promise<Res4>;
-  shop: Open4;
+  /** 入る店（レシピを持っている店だけなので、料理は分かっている） */
+  shop: Open4 & { dish: Dish4 };
   away: boolean;
   /** 入れなかった（扉の前に戻して、ひとこと） */
   onRefuse: (why: string) => void;
@@ -86,7 +89,15 @@ export default function Meal({
   /** 料理の思い出（終えると口の欄から消えるので、控えておく） */
   const memo = useRef("");
   if (play?.dish.memory) memo.current = play.dish.memory;
-  const photo = mediaPic4(shop.dish.photo) ?? shop.dish.photo;
+  const photo = picOf(shop.dish);
+  /** 撮った写真が届かなかったら、2秒あとに読み直す（電波が戻っても、白い枠のままだった） */
+  const [lost, setLost] = useState(0);
+  const wait = useRef(0);
+  const again = () => {
+    window.clearTimeout(wait.current);
+    wait.current = window.setTimeout(() => setLost((n) => n + 1), 2000);
+  };
+  useEffect(() => () => window.clearTimeout(wait.current), []);
   const seatAt = { x: shop.stand[0] + SEAT4.me, y: shop.stand[1] };
 
   /** 横にしたスマホ・低い窓（`gourmet.css` の `max-height: 460px` と同じ境）は、左に部屋、右に問いと名前 */
@@ -147,7 +158,7 @@ export default function Meal({
     seatShot(520);
     r.open(true);
     void (async () => {
-      const sent = shop.resume ? Promise.resolve({ ok: true } as Res4) : live.current.call({ type: "gourmet.enter", street: shop.street, seat: shop.seat, dish: shop.dish.id, at: shop.at });
+      const sent = shop.resume ? Promise.resolve({ ok: true } as Res4) : live.current.call({ type: "gourmet.enter", street: shop.street, eat: shop.eat });
       /* 場面が始まると、歩きがいちど止まる（`World4.tsx` の `lock`）。止まり終えてから椅子へ歩き、届かなければ歩き直す */
       await nap(40);
       for (let i = 0; i < 3 && !gone && Math.hypot(stage.me().x - seatAt.x, stage.me().y - seatAt.y) > 7; i++) await stage.goTo(seatAt);
@@ -445,14 +456,14 @@ export default function Meal({
         <>
           {step === "print" ? <span className="ge-flash" aria-hidden="true" /> : null}
           <div ref={print} className="ge-print" data-step={step}>
-            <img src={photo} alt="" draggable={false} />
+            <img key={lost} src={photo} alt="" draggable={false} onError={again} />
           </div>
         </>
       ) : null}
       {step === "show" && dined ? (
         <>
           <button type="button" className="ge-next" aria-label="店を出る" {...next} />
-          <Name4 name={brName4(shop.dish.name)} stars={dined.star} line={`${dayOf(shop.dish.date)}の配信`} fresh={dined.first} />
+          <Name4 name={brName4(shop.dish.name)} stars={dined.star} line={`${dayOf4(shop.dish.date)}の配信`} fresh={dined.first} />
           {dined.first && memo.current ? (
             <p className="ge-memo">
               <Ph4 t={memo.current} />

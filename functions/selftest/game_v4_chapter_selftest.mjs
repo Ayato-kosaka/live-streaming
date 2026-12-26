@@ -35,7 +35,9 @@ import {
   caller,
   fixedCrypto,
   load,
+  EATS,
   makeDb,
+  nextEat,
   ownAll,
   runAll,
   sumOf,
@@ -269,7 +271,7 @@ const mediaOf = (st) => `v:${Object.keys(st.go.RARITY4).sort()[0]}:1`;
  */
 async function before(env) {
   const p = place(env);
-  p.f.docs.set(TRIAL_ISLAND(BAL), {v: {island: BAL, v: 4, open: clone(BAL_OPEN),
+  p.f.docs.set(TRIAL_ISLAND(BAL), {v: {island: BAL, v: 4, eats: EATS, open: clone(BAL_OPEN),
     counts: {cook: 0, trip: 0, dine: 0, shot: 0, gather: 0, edit: 0}, cooks: {}, base: {},
     people: {}, first: T0 - 10 * DAY, rolledAt: T0}, ver: 1});
   const m0 = await p.bal.me();
@@ -643,7 +645,10 @@ add("CH-9 前の章の島を訪ねると、その島の店（飲食店街）で�
   const g2 = await p.nxt.post({type: "trip.go", city: "tirana", ride: "walk"});
   need(g2.ok === false && g2.why === "full", "訪ねた島の旅枠（3）で出せた。施設はいまの章の島（1）のはず");
   const st = go.me.gourmet.streets[0];
-  const e1 = await p.nxt.post({type: "gourmet.enter", street: st.id, seat: 0});
+  /* 訪ねた島の時刻表で、レシピのある店が開くまで待つ（前の章の島の店は、前の章の島の種で現れる） */
+  const at = nextEat(env.nxt.go, p.doc(DOC), {island: BAL, eats: p.f.docs.get(TRIAL_ISLAND(BAL)).v.eats}, p.clock.t, (x) => x.street === st.id);
+  p.clock.t = at.now;
+  const e1 = await p.nxt.post(at.body);
   need(e1.ok, `前の章の店に入れない（${e1.why}）`);
   const ph1 = await p.nxt.post({type: "photo.start"});
   need(ph1.ok, `前の章の名所を撮れない（${ph1.why}）`);

@@ -13,6 +13,7 @@ import type { AskKind4, Asks4, CoopRow4, Count4, Hobby4, Plot4, View4 } from "..
 import { askText4, canName4, nameOfKey4 } from "../../name4";
 import { GATHER_FOODS4, SHAKE_TREES4 } from "../../district";
 import type { Do4 } from "../../say4";
+import { INK4, dishUrl4 } from "../../dishArt4";
 import { dishPic4, foodPic4, mediaPic4 } from "../../pics";
 import { HOBBY_NAME4, PLACE_ART4, iconSrc4 } from "../table4";
 import { cityArt4 } from "../place/look4";
@@ -156,6 +157,10 @@ export type BookItem4 = {
   best?: number;
   n?: number;
   failed?: true;
+  /** 出る通りの名前（外食。まだ会っていない料理にも付く。V-E03-1） */
+  street?: string;
+  /** 見かけた料理（外食。のぞいたが、まだ食べていない） */
+  met?: { id: string; name: string; at: number; /** レシピ屋に並ぶ習熟度（まだ届いていないときだけ） */ level?: number };
   /** もう撮った光（名所。`photo.ts` の `LIGHTS4`） */
   lights?: string[];
   src?: { date: string; v: string; t?: number };
@@ -366,6 +371,8 @@ export function gainLook4(h: Hobby4, g: HobbyShow4): GainLook4 {
       if (!(g.n > 0)) break;
       return { art: null, label: `星${g.n}まで`, what: STAR_WHAT[h] ?? "星", stars: g.n };
     case "dish":
+      /* 街で見かけた料理（まだ並ばない）: 図鑑と同じ影絵と名前 */
+      if (g.where === "later" && g.id && g.name) return { art: dishUrl4(g.id, INK4), label: g.name, what: "レシピ屋に並ぶ、見かけた料理" };
       return g.name
         ? { art: mediaPic4(g.photo) ?? icon, photo: !!g.photo, label: g.name, what: DISH_WHERE4[g.where] ?? DISH_WHERE4.shelf }
         : { art: icon, shade: true, label: "？？？", what: DISH_WHERE4[g.where] ?? DISH_WHERE4.later };
@@ -465,6 +472,7 @@ const DO_OF4: Readonly<Record<string, (id: string) => Do4>> = {
   o: () => "dine",
   t: () => "go",
   l: () => "photo",
+  s: () => "dine",
   m: (id) => (GATHER_FOODS4.pick.includes(id) ? "pick" : TREE4.has(id) ? "shake" : "dig"),
 };
 /**
@@ -501,10 +509,11 @@ export function rowNeeds4(by: readonly Count4[], asks: Asks4 | undefined): { lis
  * 名所1軒に効くもの（いまできるものを先に）。
  * @param p 建設中の名所
  * @param asks 口の `asks`
+ * @param dishes 持っているお店の料理（食事の依頼は通りを名指すので、料理ができるかは `asks` に無い）
  * @return 対象
  */
-export function plotNeeds4(p: Plot4, asks: Asks4 | undefined): Need4[] {
-  const can = new Set(Object.values(asks?.can ?? {}).flat());
+export function plotNeeds4(p: Plot4, asks: Asks4 | undefined, dishes: readonly { id: string }[] = []): Need4[] {
+  const can = new Set([...Object.values(asks?.can ?? {}).flat(), ...dishes.map((d) => `o:${d.id}`)]);
   return needs([...p.likes, ...(p.shot ? [p.shot] : [])], (key) => can.has(key)).sort((a, b) => Number(b.can) - Number(a.can));
 }
 

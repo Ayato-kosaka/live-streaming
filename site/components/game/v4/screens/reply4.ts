@@ -111,7 +111,7 @@ export const SAY_GOT4 = {
   used: (g) => ({ notices: [{ text: `${appBySlug(g.app)?.name ?? "アプリ"}を使った`, art: appBySlug(g.app)?.logo ?? null, tone: "done" }] }),
   /* 受け取った中身を、次にどこで使うか（VU-94。受け取った手順のすぐあとに、行く場所を1行で）。章の終わりの一言は物語の層が言う */
   story: (_g, { prev, next }) => ({
-    notices: prev?.story && next.story ? gotLines4(prev.story.done, next.story.done, next as WhereView4).map((g) => ({ text: g.line, art: iconSrc4(g.hobby), tone: "done", ms: 4000 })) : [],
+    notices: prev?.story && next.story ? gotLines4(prev.story.done, next.story.done, next as WhereView4, prev.story.open).map((g) => ({ text: g.line, art: iconSrc4(g.hobby), tone: "done", ms: 4000 })) : [],
   }),
   progress: sayProgress4,
   /* 名所の進みは、品の知らせのすぐ次に並べる（`replyOf4`） */
@@ -129,6 +129,9 @@ export const SAY_GOT4 = {
   cooked: "board",
   ate: "quiet",
   entered: "board",
+  /* のぞいた店と、早く来た店は、街の場面（窓ごしの一皿・煙）が見せる */
+  peeked: "board",
+  called: "board",
   answered: "board",
   dined: "board",
   started: "board",
@@ -152,6 +155,18 @@ export const SAY_GOT4 = {
 
 /** 板がコインの数を大きく見せる分（知らせで2度言わない） */
 const boardCoins4 = (g: Got4): number => (g.trip?.coins ?? 0) + (g.edit?.taken?.coins ?? 0);
+
+/**
+ * 珍品を売ったときだけ、コインの知らせに品の絵と名前を添える（280コインの品が、4コインの野菜と同じ返事だった）。同じ品を
+ * 続けて売れば、1枚のまま数が足される（`noticeQueue.ts` の `sumOf4`）。
+ * @return 差し替える字と絵（珍品を売っていなければ空）
+ */
+function soldRare4(prev: View4 | null, got: Got4, coin: number): Partial<Notice4> {
+  const key = got.sold?.key;
+  const it = key?.startsWith("r:") ? prev?.bag?.items.find((x) => x.key === key) : undefined;
+  const look = it && itemLook4(it);
+  return look?.art ? { text: `${look.name}\nコイン +${jp(coin)}`, art: look.art } : {};
+}
 
 /**
  * 1回の操作の返事。**品・コイン・経験値が増えたことを言うのは、ここだけ**（施設の画面は自分で「+n」を出さない。2か所が
@@ -193,7 +208,7 @@ export function replyOf4(prev: View4 | null, next: View4, raw: Got4 | Record<str
   if (quest.length) notices.splice(Math.min(1, notices.length), 0, { text: "", quest, ms: 1800 });
   /* コインが増えた（レベル・デイリー・話の報酬は、それぞれのカードと知らせが数を言う） */
   const coin = prev && typeof prev.coins === "number" && typeof next.coins === "number" ? next.coins - prev.coins - (got.progress?.coins ?? 0) - (lost ? 0 : boardCoins4(got)) : 0;
-  if (coin > 0) notices.push({ text: `コイン +${jp(coin)}`, art: UI_ART.coin, tone: "done" });
+  if (coin > 0) notices.push({ text: `コイン +${jp(coin)}`, art: UI_ART.coin, tone: "done", ...soldRare4(prev, got, coin) });
   notices.push(...said.flatMap((x) => x.notices ?? []));
   return { notices, gains };
 }

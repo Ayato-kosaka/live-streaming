@@ -1,11 +1,10 @@
 /**
- * 島のくらし Ver.4 の**クールダウン4系統と、時間で戻る値**の共通の部品
+ * 島のくらし Ver.4 の**クールダウン3系統と、時間で戻る値**の共通の部品
  * （`docs/island-game-v4.md` 8章 V-D06-1〜V-D06-4・V-G05-1・V-G06-1）。
  *
  * | 系統 | 1つの単位 | 書類の欄（表1-3） | 戻る時間 |
  * | --- | --- | --- | --- |
  * | 採集ポイント | ポイントごと | `local.{島}.points`（ポイント → 使った時刻） | K-09 |
- * | 店の空席 | 席ごと | `local.{島}.seats`（飲食店街 → 使った時刻の並び） | K-15 |
  * | 撮影の機会 | 機会ごと | `local.{島}.shots`（機会 → 使った時刻） | K-16 |
  * | ペット | 元気は量・世話は種類ごと（ご飯を除く） | `petState.{ペット}.energy/energyAt`・`care` |
  * | | | | K-17・K-18 |
@@ -16,15 +15,17 @@
  *   ログアウト中も戻る。戻りきったものはそのまま待ち、減らない
  * - 一般の対象と希少な対象で、戻る時間を変えない（V-D06-4）。だから戻る時間は系統（と、
  *   採集ポイントの種類・世話の種類）だけで決まり、対象を受け取らない
+ * - 美食家の店は、ここに入らない。使ったから戻るのではなく、使っても使わなくても時刻表（`timetable.ts`）で現れて
+ *   消える（V-D06-1。決定の記録 0150）
  * - **時間短縮（ジュエル・広告）は受け取らない**（V-D06-6）。ここの関数には進める量の引数が無い
  *
- * スタミナ（K-11・K-13・K-74）は4系統の外だが、同じ「ある時点の値とその時刻」の形なので、
+ * スタミナ（K-11・K-13・K-74）は3系統の外だが、同じ「ある時点の値とその時刻」の形なので、
  * 量の部品（`meterRead` ほか）を共に使う。
  *
  * **ペットのご飯は、ここで区切らない**（V-C08-4。表8-1 T-09）。ご飯は間隔でなく満腹度（K-72）で
  * 区切るので、世話の間隔（K-18）に `feed` は無い（2026-12-13 に K から外した。
  * `recoverMs("care", "feed")` は投げる）。
- * 満腹度は時間で減る唯一の値（V-G06-1 の例外。V-C08-5）で、戻る向きの4系統とは別に `pet.ts` が持つ。
+ * 満腹度は時間で減る唯一の値（V-G06-1 の例外。V-C08-5）で、戻る向きの3系統とは別に `pet.ts` が持つ。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
@@ -34,7 +35,7 @@ import {K} from "./k.gen";
 const MIN = 60_000;
 
 /** クールダウンの系統（V-D06-1） */
-export type System4 = "point" | "seat" | "shot" | "care";
+export type System4 = "point" | "shot" | "care";
 
 /** 採集ポイントの種類（K-09） */
 export type PointKind = "pick" | "shake";
@@ -53,7 +54,6 @@ export function recoverMs(system: System4, sub?: string): number {
     const k = K["K-09"];
     return (sub === "shake" ? k.shakeMin : k.pickMin) * MIN;
   }
-  if (system === "seat") return K["K-15"].recoverMin * MIN;
   if (system === "shot") return K["K-16"].recoverMin * MIN;
   const care = K["K-18"] as Readonly<Record<string, number>>;
   /* ご飯は満腹度で区切る（V-C08-4）ので K-18 に無く、ここで投げる */
@@ -63,12 +63,11 @@ export function recoverMs(system: System4, sub?: string): number {
 }
 
 /**
- * 系統ごとの数（空席は飲食店街ごとの席の数、撮影の機会は機会の数。ほかは 1）。
+ * 系統ごとの数（撮影の機会は機会の数。ほかは 1）。
  * @param {System4} system 系統
  * @return {number} 数
  */
 export function sizeOf(system: System4): number {
-  if (system === "seat") return K["K-15"].seatsPerStreet;
   if (system === "shot") return K["K-16"].count;
   return 1;
 }
@@ -151,7 +150,7 @@ function live(times: readonly unknown[], ms: number, now: number): number[] {
 }
 
 /**
- * 束（飲食店街の空席）の様子。**1つずつ、それぞれの時間のあとに戻る。**
+ * 束の様子。**1つずつ、それぞれの時間のあとに戻る。**
  * @param {unknown[]} times 使った時刻の並び
  * @param {number} size 束の数
  * @param {number} ms 戻るまでの時間
@@ -170,25 +169,6 @@ export function listState(
     nextAt: busy.length ? busy[0] + ms : null,
     fullAt: busy.length ? busy[busy.length - 1] + ms : null,
   };
-}
-
-/**
- * 束から1つ使う。使えなければ null（何も変えない）。戻った分は並びから外す。
- * @param {unknown[]} times 使った時刻の並び
- * @param {number} size 束の数
- * @param {number} ms 戻るまでの時間
- * @param {number} now いま
- * @return {number[] | null} 新しい並び
- */
-export function takeFromList(
-  times: readonly unknown[],
-  size: number,
-  ms: number,
-  now: number,
-): number[] | null {
-  const busy = live(times, ms, now).slice(-size);
-  if (busy.length >= size) return null;
-  return [...busy, now];
 }
 
 /**

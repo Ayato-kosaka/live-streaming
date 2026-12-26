@@ -28,9 +28,10 @@ const SOON: Readonly<Record<BoughtKind4, string>> = { recipe: "作れる", trip:
  * 読めた。同日の点検）。
  * @param kind 中身の種類
  * @param left 残っている手順の数（いまの手順を含む。古い口は返さない）
+ * @param later お話を聞き終えても、まだ撮れない名所か（名所写真家を始める前・レベルが届く前）
  * @return 字
  */
-export const soonWord = (kind: BoughtKind4, left?: number): string => `${left === 1 ? "つぎで" : "お話のあとで"}${SOON[kind]}`;
+export const soonWord = (kind: BoughtKind4, left?: number, later = false): string => later ? "お話のとちゅう" : `${left === 1 ? "つぎで" : "お話のあとで"}${SOON[kind]}`;
 
 /** 買って、まだ使えない中身1つ（`needs` は、品をそろえる手順の材料の並び。あるときは `hint` の代わりに絵で出す。`line` は次にすることの1行。決まらなければ null。`soon` は札の字。`story` は物語の id。図鑑の「物語を見る」が追う物語にする） */
 export type Bought = { id: string; line: string | null; soon: string; story: string; hint: string | null; needs?: NeedRows };
@@ -85,7 +86,7 @@ export function boughtOf(
     /* 補足（どこで・いくつ。`hint.ts`）は、食材の名前を渡されたときだけ（図鑑・レシピ屋） */
     const needs = st && names ? needRows(st.needs, names.name, names.city) : null;
     const hint = st && names && !needs ? hintOf(st, { ...names, now, done: story.done, book: true }) : null;
-    out.push({ id, line: st ? boughtLine(st, now) : null, soon: soonWord(kind, st?.left), story: sid, hint, ...(needs ? { needs } : {}) });
+    out.push({ id, line: st ? boughtLine(st, now) : null, soon: soonWord(kind, st?.left, !!st?.later), story: sid, hint, ...(needs ? { needs } : {}) });
   }
   return out;
 }

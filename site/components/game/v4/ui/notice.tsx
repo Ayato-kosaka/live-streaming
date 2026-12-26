@@ -170,7 +170,7 @@ function HeadNotices({ box, children }: { box: Element | null; children: ReactNo
   );
 }
 
-/** 「トマト +1」の字。名前が長ければ名前だけを「…」で省き、数は折らない・切らない（「+」と「1」が2行に割れた） */
+/** 「トマト +1」の字。名前が長ければ名前だけを「…」で省き、数は折らない・切らない（「+」と「1」が2行に割れた）。珍品の「ボザ⏎コイン +280」は2段 */
 function SumText({ name, n }: { name: string; n: number }) {
   return (
     <span className="u4-sum">

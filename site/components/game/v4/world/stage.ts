@@ -121,6 +121,8 @@ export interface Stage4 {
   /** 島の枠の大きさ（px） */
   size(): { w: number; h: number };
 
+  /** 画面に出ている住人（立っている人・話している人は除く）。島の人のひとことを、その人の頭の上に出すため */
+  folk(): readonly { id: string; x: number; y: number }[];
   me(): { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean };
   /** 主人公を、その点の方へ向ける */
   face(p: P4): void;

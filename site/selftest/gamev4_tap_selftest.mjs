@@ -159,7 +159,7 @@ for (const gap of [100, 250, 350]) {
 /** 物・コイン・ジュエル・スタミナを使う操作（ボタンに `data-spend4` を付ける） */
 const SPEND = ["trip.go", "pet.feed", "pet.adopt", "cook.start", "gourmet.enter", "photo.start", "edit.add", "shop.buy", "shop.sell", "buff.use", "market.buy", "market.list", "recipe.buy", "shelf.trip", "shelf.dish", "boost.jewel", "dish.eat"];
 /** 使わない操作（受け取る・遊びの途中・時間で戻る元気だけ・取り消し） */
-const FREE = ["trip.take", "pet.care", "cook.step", "cook.show", "cook.end", "gourmet.answer", "gourmet.finish", "photo.shoot", "photo.finish", "edit.take", "edit.back", "market.claim", "market.cancel", "boost.ad", "boost.ticket"];
+const FREE = ["trip.take", "pet.care", "cook.step", "cook.show", "cook.end", "gourmet.answer", "gourmet.finish", "gourmet.peek", "gourmet.call", "photo.shoot", "photo.finish", "edit.take", "edit.back", "market.claim", "market.cancel", "boost.ad", "boost.ticket"];
 /* 施設の画面（`screens/`）と、島の中の遊び（`world/`。台所・飲食店・塔は、板でなく島の上に在る） */
 const screens = ["screens", "world"].flatMap((d) => readdirSync(join(V4, d), { recursive: true }).filter((f) => /\.tsx?$/.test(f) && !/Demo4/.test(f)).map((f) => join(d, String(f))));
 const sent = new Set();

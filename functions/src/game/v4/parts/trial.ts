@@ -92,7 +92,7 @@ function isEv(ev: string): ev is Did4["ev"] {
 function didOf(ev: Did4["ev"], on: string | undefined): Did4 | null {
   const key = on ?? SAMPLE[ev];
   const media = ev === "enqueue" || ev === "receiveEdit" || ev === "sellMedia";
-  const heads = ev === "sellShop" ? ["m:", "d:", "v:", "f:"] :
+  const heads = ev === "sellShop" ? ["m:", "d:", "v:", "f:", "r:"] :
     media ? ["o:", "l:"] : [SAMPLE[ev].slice(0, 2)];
   if (!heads.includes(key.slice(0, 2)) || key.length > 64) return null;
   if (ev !== "petCare") return {ev, on: key} as Did4;

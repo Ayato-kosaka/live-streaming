@@ -25,6 +25,7 @@ import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  EATS,
   LIB,
   REPO,
   UID,
@@ -109,7 +110,7 @@ const DAY = 24 * H;
 const ISL = "balkans";
 const ME = "uidSELFTESTGATHERGATHERGATH";
 const OTHER = "uidSELFTESTOTHEROTHEROTHERO";
-const W1 = {island: ISL, landmarks: 1};
+const W1 = {island: ISL, landmarks: 1, eats: EATS};
 const KINDS = ["pick", "shake"];
 
 let opN = 0;

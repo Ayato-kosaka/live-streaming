@@ -11,7 +11,7 @@
  * | 札 | 中身 | 押すと |
  * | --- | --- | --- |
  * | 姿 | キャラクターの絵の棚（あやとが描いた絵だけ）。1枚の人にも「いまの姿」として見せる。キャラクターの無い人は、あやとの姿 | 着替える（`POST /me/wardrobe`。棚を足す・消すのはあやとだけ） |
- * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品（`model.ts` の `holdsOf`）。2種類から、種類で絞れる（`kindsOf`） | 持つ。見本の上で指で動かし、見本の「直す」で大きさ（`WEAR_RANGE`）・傾き（`WEAR_TILT`）・左右（#1979） |
+ * | 手に持つもの | 図鑑に載った料理・外食・名所の写真・珍品と、買って手元に在る品（`model.ts` の `holdsOf`。買っただけの品には「持っている間だけ」）。2種類から、種類で絞れる（`kindsOf`） | 持つ。見本の上で指で動かし、見本の「直す」で大きさ（`WEAR_RANGE`）・傾き（`WEAR_TILT`）・左右（#1979） |
  * | いっしょに歩く子 | 迎えた子（なかよし度・おなか） | 連れて歩く |
  *
  * - **保存のボタンを置かない。** 選んだらすぐ見本に映し、少し待って `wear.set` を送る（指を動かしているあいだは送らない。
@@ -35,7 +35,7 @@ import { charImg } from "@/lib/charImg";
 import { Dressed } from "./Dressed";
 import { wearSelfOf, type SelfMe, type WearSelf } from "./self";
 import type { Rect } from "./fit";
-import { HOLD_KINDS, WEAR_WHY, carryAt, clampTilt, clampWear, holdsOf, kindOf, kindsOf, petsOf, sameWear, wearNowOf, type HoldKind, type WearNow } from "./model";
+import { HOLD_KINDS, WEAR_WHY, againWear, carryAt, clampTilt, clampWear, holdsOf, kindOf, kindsOf, petsOf, sameWear, wearNowOf, type HoldKind, type WearNow } from "./model";
 import "@/components/game/v4/ui/ui4.css";
 import "./wardrobe.css";
 
@@ -214,15 +214,24 @@ function Room({
   const push = useCallback(async (w: WearNow, force = false) => {
     if (!force && sameWear(w, sent.current)) return;
     const before = sent.current;
-    sent.current = w;
-    inFlight.current++;
-    let r: Res4;
-    try {
-      r = await actRef.current({ type: "wear.set", item: w.item, pet: w.pet, x: w.x, y: w.y, s: w.s, r: w.r, f: w.f });
-    } catch {
-      r = { ok: false, why: "down" };
+    const post = async (x: WearNow): Promise<Res4> => {
+      sent.current = x;
+      inFlight.current++;
+      try {
+        return await actRef.current({ type: "wear.set", item: x.item, pet: x.pet, x: x.x, y: x.y, s: x.s, r: x.r, f: x.f });
+      } catch {
+        return { ok: false, why: "down" };
+      } finally {
+        inFlight.current--;
+      }
+    };
+    let r = await post(w);
+    /* 付けていた品だけが無くなっていた: 選んだ子は、品を外した形でもう1度だけ送る（閉じたあとでも） */
+    const again = !r.ok && r.me ? againWear(r.why, w, before, wearNowOf(r.me)) : null;
+    if (again) {
+      if (alive.current) setDraft(again);
+      r = await post(again);
     }
-    inFlight.current--;
     if (r.ok || !alive.current) return;
     /* 断られた: 口の答え（無ければ送る前）に戻して、理由を1行 */
     const back = r.me ? wearNowOf(r.me) : before;
@@ -392,11 +401,12 @@ function Room({
                 <ItemCell4 art={h.pic} name={h.name} selected={shown === h.key} onClick={() => change({ ...latest.current, item: h.key }, true)} />
                 {/* 言い換えの括弧は省く（「ほうれん草のパイ（ビュレク）」が3行に折れ、次の段が画面の外へ出た。読み上げは全部） */}
                 <span className="wd-name">{brName4(h.name.split("（")[0])}</span>
+                {h.bought ? <span className="wd-while">持っている間だけ</span> : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="wd-line">料理を作るか、お店で食べるか、名所を撮るか、旅で珍しい物を見つけると、ここに並びます。</p>
+          <p className="wd-line">料理を作るか、お店で食べるか、名所を撮るか、旅でめずらしい物を見つけるか、市場で買うと、ここに並びます。</p>
         )
       ) : null}
       {live && tab === "pet" ? (

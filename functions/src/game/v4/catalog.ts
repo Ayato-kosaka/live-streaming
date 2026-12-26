@@ -129,6 +129,7 @@ export function knownBagKey4(key: string): boolean {
   if (rest.length) return false;
   if (kind === "m") return star === undefined && FOOD_SET.has(id);
   if (kind === "b") return star === undefined && BUFF_SET.has(id);
+  if (kind === "r") return star === undefined && RARE_SET.has(id);
   if (kind === "d" || kind === "v" || kind === "f") {
     const n = Number(star);
     return (kind === "d" ? DISH_SET : kind === "v" ? DINE_SET : PHOTO_SET)

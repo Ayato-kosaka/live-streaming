@@ -41,6 +41,9 @@ const PLAIN: Readonly<Record<Exclude<ActId, "press" | "step" | "talkLine" | "coi
   right: "right",
   wrong: "wrong",
   lampOn: "lamp",
+  /* 店が火を入れる: 焼き物の音が、遠くから聞こえる（近いほど大きい） */
+  kitchen: "sizzle",
+  lampOut: "lamp.out",
   crumble: "crumble",
   peek: "peek",
   sizzle: "sizzle",

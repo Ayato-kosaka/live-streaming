@@ -2,7 +2,7 @@
  * **対象の名前と絵。引く所はここ1つ。**（V-G02-6・V-F01-1・VU-11・決定の記録 0126）
  *
  * 対象の鍵（`functions/src/game/v4/did.ts` の表。`m:`食材・`t:`街・`d:`料理・`o:`お店の料理・`l:`名所・`p:`ペット、手持ちの
- * 素材は `v:`動画・`f:`写真、ほかに `r:`珍品・`b:`アプリ）から、図鑑と同じ名前と絵を返す。デイリー・島クエスト・物語の帯・
+ * 素材は `v:`動画・`f:`写真、ほかに `r:`珍品・`b:`アプリ・`s:`飲食店街〈`any` は、どの通りでもよい〉）から、図鑑と同じ名前と絵を返す。デイリー・島クエスト・物語の帯・
  * 達成の知らせ・選ぶ所の印は、全部この2つ（`nameOfKey4`・`artOfKey4`）か、部品 `ui/Target4.tsx` を使う。
  *
  * - 鍵の頭ごとの表は `Record<Head4, …>`。**頭を1つ足して、ここに書き忘れると型で落ちる**
@@ -15,12 +15,13 @@ import { MATERIALS, PETS, PLOTS, RARE_ITEMS } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { gameSize, picSrc } from "../art";
 import type { Ask4, View4 } from "./api4";
-import { CITY_FOOD_NAME4, CITY_NAME4, EAT_NAME4 } from "./names4.gen";
+import { EATS4, PLACES4, STREET_NAME4 } from "./district";
+import { CITY_FOOD_NAME4, CITY_NAME4, EAT_NAME4, RARE_NAME4 } from "./names4.gen";
 import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "./pics";
 import { COUNT4, SAY4, TRY4, shortName4, type Do4 } from "./say4";
 
 /** 鍵の頭 */
-export type Head4 = "m" | "t" | "d" | "o" | "l" | "p" | "v" | "f" | "r" | "b";
+export type Head4 = "m" | "t" | "d" | "o" | "l" | "p" | "v" | "f" | "r" | "b" | "s";
 
 /** 都市 → 絵の目録の鍵（その都市で配信のときに見た名所の絵。名所の無い都市は、その都市で見た物） */
 const CITY_ART4: Readonly<Record<string, string>> = {
@@ -31,6 +32,11 @@ const CITY_ART4: Readonly<Record<string, string>> = {
   timisoara: "city-timisoara",
   belgrade: "cobble-street:built",
 };
+
+/** 料理通りの絵（地区 → その通りの店の前に置いてある小物。`island4.ts` の `EATERY_FRONT`） */
+export const EATERY_ART4: Readonly<Record<string, string>> = { oldtown: "eatery-bazaar", ring: "eatery-newtown", newtown: "eatery-oldtown" };
+/** どの通りでもよい（口の `ANY_STREET`） */
+const ANY_STREET4 = "any";
 
 type Row = { name: (id: string) => string | undefined; art: (id: string) => string | null };
 
@@ -46,8 +52,12 @@ const ROWS: Readonly<Record<Head4, Row>> = {
   p: { name: (id) => PETS.find((p) => p.id === id)?.name, art: (id) => gameSize(PETS.find((p) => p.id === id)?.art ?? "")?.src ?? null },
   v: eat,
   f: plot,
-  r: { name: (id) => RARE_ITEMS.find((r) => r.id === id)?.name, art: (id) => gameSize(RARE_ITEMS.find((r) => r.id === id)?.art ?? "")?.src ?? rarePic4(id) },
+  r: { name: (id) => RARE_ITEMS.find((r) => r.id === id)?.name ?? RARE_NAME4[id], art: (id) => gameSize(RARE_ITEMS.find((r) => r.id === id)?.art ?? "")?.src ?? rarePic4(id) },
   b: { name: (id) => APPS.find((a) => a.slug === id)?.name, art: (id) => APPS.find((a) => a.slug === id)?.logo ?? null },
+  s: {
+    name: (id) => (id === ANY_STREET4 ? PLACES4.diner.name : STREET_NAME4[id]),
+    art: (id) => picSrc(EATERY_ART4[EATS4.find((e) => e.street === id)?.district ?? "ring"]),
+  },
 };
 
 /** 鍵を、頭と id に分ける（星は読まない。知らない頭は null） */
@@ -111,6 +121,7 @@ export function askText4(ask: Pick<Ask4, "on"> & Partial<Pick<Ask4, "type" | "ve
   const { head, id } = split(ask.on)!;
   const name = nameOfKey4(ask.on);
   const media = head === "v" || head === "o" ? "動画" : head === "f" || head === "l" ? "写真" : undefined;
+  if (head === "s") return `${name}の店で、${opt.n && opt.n > 1 ? opt.n : 1}皿食べる`;
   return SAY4[as]({ name: opt.short ? shortName4(name) : name, n: opt.n, unit: COUNT4[id], media });
 }
 
@@ -124,6 +135,7 @@ export function askText4(ask: Pick<Ask4, "on"> & Partial<Pick<Ask4, "type" | "ve
  */
 export function tryLine4(view: Pick<View4, "asks">, kind: keyof typeof TRY4, at: string, or: string): string {
   const on = view.asks?.can[kind]?.find(canName4);
+  if (on?.startsWith("s:")) return `${nameOfKey4(on)}の店で、何か食べてみよう`;
   return on ? `${at}${TRY4[kind](shortName4(nameOfKey4(on)))}` : or;
 }
 

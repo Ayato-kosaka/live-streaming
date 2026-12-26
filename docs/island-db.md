@@ -420,7 +420,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | ~~企画に付く写真~~ | `islandStreamEventImage` | — | **2か所ではなくなった**（2026-10-13）。読み（`GET /nordic/photos`）も書き（`POST /nordic/photos`）も新だけ。**宣言は 10-01 から「新が正」だったのに、公開の面に出ていたのは旧のほうだった** |
 | ~~「その日いた人」~~ | `islandTips`（台帳） | — | **2か所ではなくなった**（2026-10-13）。`nordicDays` は読まれていなかったが、**毎晩2本が書き続けていた**。止めた |
 | キャラクターの割り当て | Firestore `islandCharacter` | `site/content/residents.ts` | **本番が正**（2026-09-16 に確かめ直した。前の版は「あやとのスプレッドシート」と書いていたが、Viewers 表はもう誰も読んでいない。`build_residents.py` は図鑑を読む）。焼き直しで反映する。**誰のものかは 3.4** |
-| **キャラクターが手に持つ品・連れて歩く子**（島のくらし Ver.4） | Ver.4 の人ごとの書類の `wear.item`・`wear.pet`（くらしの口の取引だけが書く） | `islandCharacter.wearing.item`（`{key, hold, x, y, s, r?, f?, at, by}`）・`wearing.pet`（ペットの id か null）。写すのは `functions/src/game/v4/alert4.ts` の `planCard4` が決めた欄を、キャラクターを持つ人にだけ書く口（`syncCard4`）。読む側に返すのは名簿（`GET /alertbox/:id/characters` ほか、`shapeFull`）と `GET /me/wardrobe` の `wearing.wear4` と `GET /state` の `wear4`（品か子のある人だけ。島に立つ住人が見る。`wornOf`・決定の記録 0139）。どれも `functions/src/islandCharacter.ts` の `wear4Of` 1つで形をそろえ、**写した人（`by`）と品の鍵（`key`）は返さない** | **くらしが正**（2026-12-15）。Ver.4 がまだ写していない人（どちらの欄も無い）は `wear4` が null で、読む側は前の `wearing.dish`（R55）に落ちる。写したあとは、品も子も無い人でも `{item: null, pet: null}`（外した人を古い料理に戻さない）。`wearing.dish` は、アラートが `wear4` を読むようになるまで消さない（`docs/island-game-v4-screens.md` VU-36） |
+| **キャラクターが手に持つ品・連れて歩く子**（島のくらし Ver.4） | Ver.4 の人ごとの書類の `wear.item`・`wear.pet`（くらしの口の取引だけが書く） | `islandCharacter.wearing.item`（`{key, hold, x, y, s, r?, f?, at, by}`）・`wearing.pet`（ペットの id か null）。写すのは `functions/src/game/v4/alert4.ts` の `planCard4` が決めた欄を、キャラクターを持つ人にだけ書く口（着せ替えのあとの `syncCard4` と、買っただけの品が手元から無くなって外れた取引の `cardPut4`。決定の記録 0141）。読む側に返すのは名簿（`GET /alertbox/:id/characters` ほか、`shapeFull`）と `GET /me/wardrobe` の `wearing.wear4` と `GET /state` の `wear4`（品か子のある人だけ。島に立つ住人が見る。`wornOf`・決定の記録 0139）。どれも `functions/src/islandCharacter.ts` の `wear4Of` 1つで形をそろえ、**写した人（`by`）と品の鍵（`key`）は返さない** | **くらしが正**（2026-12-15）。Ver.4 がまだ写していない人（どちらの欄も無い）は `wear4` が null で、読む側は前の `wearing.dish`（R55）に落ちる。写したあとは、品も子も無い人でも `{item: null, pet: null}`（外した人を古い料理に戻さない）。`wearing.dish` は、アラートが `wear4` を読むようになるまで消さない（`docs/island-game-v4-screens.md` VU-36） |
 | 「このカードは誰の絵か」 | `islandCharacter.channelId` | `islandCards.nameSnapshot` で引く受け皿 | **`channelId` が正**（2.4）。持っていない人だけ名乗りに落ちる |
 | **「このカードは何日のものか」** | `islandStreamEventImage.day`（写真が自分で持つ） | 付いている出来事の `date` | **写真が正**（2026-10-01）。出来事は空のことがあるので軸にしない。出来事の日付に落ちるのは、`day` を持たない古い画像だけ |
 | **「この投げ銭はどの日の配信か」** | `islandTips.videoStartedAt`（配信の始まり） | `islandTips.day`（投げた瞬間の日本時間） | **`videoStartedAt` が正**（2.3）。0時をまたいだ晩に、生の `day` だけが翌日へずれる |
@@ -1828,7 +1828,7 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `pets` | 迎えたペットの id の並び（`PETS`。迎えた順）。足すのは `pet.buy` だけで、消す口は無い（G-99） |
 | `petState` | map（迎えたペット → `{full, sick}`。満腹度 0〜100 と病気。歩いた距離で減り、0 で病気。G-125〜G-127） |
 | `walkAt` | number（歩いた距離 `pet.walk` を前に受けた時刻。1回に受ける距離の上限を決める） |
-| `rares` | 冒険で持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a） |
+| `rares` | 冒険で持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a）。**Ver.4 では手元の数**で、売る・出すと減り、買う・受け取ると増える。見つけた記録は `dex` の `r:<珍品>`（`docs/island-game-v4-migration.md` 表1-4・決定の記録 0141） |
 | `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
 | `deck` | `{seed, drawn, count}`（冒険の山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
@@ -1884,6 +1884,7 @@ Ver.4 の島（`v: 4`）は、`cooks`・`errands`・`harvests` の代わりに�
 | `works` | map（建設中の名所 → `{n, need}`。点と建つ量の整数。最大4軒。`need` は置いたときに決め、動かすのは人が減って残りを軽くするときだけ。V-F01-4） |
 | `crowd` | map（計画 → 量を最後に決めた・軽くしたときの人数。無ければ `people`。同じ減り方で二度軽くしないための控え。施設の `people` は、このとき一緒に小さくする） |
 | `seen` | map（数え札の `plays` の鍵 → 名所に入れ終えた回数）。数え札との差だけを次のまとめで入れる。**消すと、まだ入れていない分が名所に入らない**ので、`works` と組で戻す。無い書類は、最初のまとめで建設中の名所を `works` に写す |
+| `eats` | string（32字の16進。美食家の店の時刻表の種。島に1つで、だれが読んでも同じ店が同じ時刻に現れる。無ければ、最初のまとめの取引が乱数で1度だけ書き、**動かさない**（消すと、その日の店が全部入れ替わる）。口の答えにもログにも出さない。決定の記録 0150） |
 
 **`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}, errands: {長さ: 回数}, harvests: {作物: 個数}}` を受け取り・収穫の取引が `increment` で足し、同じ書き込みで `active: {uid: 時刻}`（遊んだ人。人数を数えるだけで、島の開きには写さない）を書く
 （書類1枚に集まらないよう `SHARD_COUNT` 枚に散らす）。Ver.4 は `{counts: {種類: 回数}, plays: {種類:対象: 回数}, active}` を、遊びの取引が読み直して足す

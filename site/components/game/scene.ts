@@ -6971,6 +6971,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       held,
       posed: () => isAyato && !!poses,
       me,
+      folk: () => folk.filter((f) => f.box.visible && !f.keeper && !f.talk).map((f) => ({ id: f.icon, x: f.x, y: f.y })),
       rect: () => ({ ...lastView, s: lastS }),
       size: () => ({ w: vw(), h: vh() }),
       world: WORLD,

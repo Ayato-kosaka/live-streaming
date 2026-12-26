@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import { Coin, Jewel } from "../../ui";
 import type { BagItem4, BagTab4, Body4, Res4, View4 } from "../api4";
 import type { Goal4 } from "../goal4";
+import { partLine4, type HoldIn4 } from "../hold4";
 import { tryLine4 } from "../name4";
 import { Help4 } from "../Help4";
 import { InnerBack4 } from "../ui/inner4";
@@ -52,7 +53,8 @@ const EMPTY: Record<Tab, { line: (view: View4) => string; to: PlaceId4 }> = {
 };
 /**
  * 品の種類ごとの、使い所（持ち物の板ではできないこと）。種類を足すと、ここに書くまで型検査が通らない。
- * 料理はこの板で食べられ、珍品は飾って眺める物（持てるものは「手に持つ」）なので、行く所は無い
+ * 料理はこの板で食べられ、珍品は飾って眺める物（持てるものは「手に持つ」）なので、行く所は無い。珍品も売店と市場で売れるが、
+ * 1つだけの品を売りに行くよう、こちらからは勧めない（V-E04-2）
  */
 const USE: Record<BagTab4, { line: string; to: PlaceId4 } | null> = {
   food: { line: `${PLACES4.kitchen.name}で料理に使えるよ`, to: "kitchen" },
@@ -113,6 +115,8 @@ export default function Bag4({
   const shown = tab === "all" ? items : items.filter((x) => x.it.tab === tab);
   const sel = pick ? items.find((x) => x.it.key === pick) ?? null : null;
   const st = view.stamina;
+  /* 買っただけの料理の、最後の1つを食べる前の1文（食べられないときは言わない。V-A02-3） */
+  const lose = sel?.it.tab === "dish" && st.v < st.max ? partLine4(view as HoldIn4, { [sel.it.key]: 1 }, "食べると").join("") : "";
   const { ref, keep } = useKeepScroll4(!!sel);
   /* 使い所の1行と、そこへの道（食材・素材・道具は持ち物の板では使えない。どこで使う物かが分からないまま溜まっていた）。まだ
      始めていない施設へは送らない */
@@ -165,6 +169,7 @@ export default function Bag4({
             ) : null}
             {/* 満タンで食べられないわけを、いつも1行出す（前は物語の「自分の分も食べる」のあいだだけで、ほかのときは押せないボタンだけが出ていた）。食べる操作は断る（V-D03-6）。島で揺する・掘ると、おなかがすいて食べられる（`now.ts` の `eatFull`） */}
             {sel.it.tab === "dish" && (st.v >= st.max || eatFull(view.story ?? null, st)) ? <p className="bg5-from">おなかがいっぱい。島で揺するか掘ると、おなかがすくよ</p> : null}
+            {lose ? <p className="bg5-from">{lose}</p> : null}
             {use ? <p className="bg5-from">{use.line}</p> : null}
             {use ? <GoBtn4 go={use} view={view} onRoute={onRoute} onHome={onClose} /> : null}
             {sel.it.hold && onHold ? (

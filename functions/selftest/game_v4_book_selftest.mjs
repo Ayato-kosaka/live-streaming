@@ -20,6 +20,7 @@
 import {existsSync, readFileSync, readdirSync} from "node:fs";
 import {dirname, join, relative, resolve} from "node:path";
 import {
+  EATS,
   CHANNELS,
   LIB,
   REPO,
@@ -30,6 +31,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  nextEat,
   runAll,
   ownAll,
 } from "./game_harness.mjs";
@@ -106,6 +108,7 @@ function envOf(patches) {
     book: one("game/v4/book"),
     bv: one("game/v4/bookview"),
     ck: one("game/v4/cook"),
+    go: one("game/v4/gourmet"),
     c4: one("game/v4/content4"),
     tr: one("game/v4/travel"),
     ph: one("game/v4/photo"),
@@ -133,7 +136,7 @@ const DAY = 24 * H;
 const ISL = "balkans";
 const ME = "uidSELFTESTBOOKBOOKBOOKBOOK";
 /** 名所が8つ建った島（名所写真家が撮れる） */
-const W8 = {island: ISL, landmarks: 8, tripSlots: 1};
+const W8 = {island: ISL, landmarks: 8, tripSlots: 1, eats: EATS};
 /** 見本の料理（ペットのご飯にもなる1品）。最初のレシピ（K-66）とは限らないので、作る前にレシピを持たせる（#1817 で最初のレシピが替わった） */
 const STARTER = "hottarakashi-bread";
 const SLOT = "trip-1";
@@ -229,21 +232,17 @@ function cookBefore(env, s, c) {
 }
 
 /**
- * 美食家: 空いている1つ目の席に入り、全部正しく答えた、終える手前。
+ * 美食家: 次に開く店に入り、全部正しく答えた、終える手前。
  * @param {object} env 一式
  * @param {object} s 書類
- * @param {object} c 文脈
+ * @param {object} was 文脈（店が開く時刻まで進めて返す）
  * @param {string} how `right` か `wrong`
  * @return {object} `{s, c, body, dish}`
  */
-function gourmetBefore(env, s, c, how = "right") {
-  const g = view(env, s, c).gourmet;
-  let w = null;
-  for (const st of g.streets) {
-    for (const x of st.seats) if (!w && x.free && x.dish) w = {street: st.id, seat: x.seat, dish: x.dish.id};
-  }
-  need(w, "空いている席が無い");
-  const e = act(env, s, {type: "gourmet.enter", street: w.street, seat: w.seat}, c);
+function gourmetBefore(env, s, was, how = "right") {
+  const w = nextEat(env.go, s, was.world, was.now);
+  const c = {...was, now: w.now};
+  const e = act(env, s, w.body, c);
   need(e.ok, `入れない（${e.why}）`);
   let cur = e.s;
   const qs = cur.play.gourmet.plan.qs;
@@ -279,6 +278,7 @@ function photoBefore(env, s, c, lm = null, judges = [2, 0, 0]) {
 /**
  * 旅歩き: ティラナへの旅が帰ってきた、受け取る手前（持ち帰りはその都市の地域の素材2つと、珍品の当たり）。
  * 持ち帰りの決め方は旅歩きの見張り（`game_v4_travel`）が見る。ここは受け取るところから先だけを見る。
+ * その都市の珍品は、1つを残して見つけて手元に持っている（残りの1つが、初めてでも2度目でも当たりになる）。
  * @param {object} env 一式
  * @param {object} s 書類
  * @param {object} c 文脈
@@ -290,8 +290,33 @@ function tripBefore(env, s, c) {
   cur.trips = {[SLOT]: {city: city.id, ride: "walk", startedAt: c.now - H, endsAt: c.now - 1,
     haul: {items: Object.fromEntries(city.regional.map((f) => [`m:${f}`, 1])), coins: 3},
     rare: null, hit: true, xp: 10, buff: null, old: false}};
+  for (const id of city.rares.slice(1)) {
+    cur.rares = {...cur.rares, [id]: 1};
+    cur.dex = {...cur.dex, [`r:${id}`]: c.now - DAY};
+  }
   return {s: cur, c, body: {type: "trip.take", slot: SLOT}};
 }
+
+/**
+ * 市場: ほかの人が出した品1つを買う手前（決定の記録 0141）。取引の中の書きは市場の見張り（`game_v4_market`）が見る。
+ * @param {object} env 一式
+ * @param {object} s 書類
+ * @param {object} c 文脈
+ * @param {string} key 品の鍵
+ * @return {object} `{s, c, body}`
+ */
+function buyBefore(env, s, c, key) {
+  const row = {id: "a".repeat(32), data: {island: ISL, seller: "uidOTHERSELLER", key, price: 1, step: 0, qty: 1, left: 1, sold: 0,
+    proceeds: 0, createdAt: c.now - H, expiresAt: c.now + H, status: "open", live: true, updatedAt: c.now - H}};
+  return {s: clone(s), c: {...c, side: {cands: [row]}}, body: {type: "market.buy", key, qty: 1, maxStep: 0}};
+}
+
+/** 市場で買える、手に持つ絵のある4種類の品（持ち物の鍵と、手に持つときの鍵） */
+const goods4 = (env) => {
+  const lm = env.ph.landmarks4()[0].plot.id;
+  const o = env.qg.QUIZ_DISHES4[0].id;
+  return [[`d:${STARTER}:3`, `d:${STARTER}`], [`v:${o}:2`, `o:${o}`], [`f:${lm}:2`, `l:${lm}`], ["r:gear", "r:gear"]];
+};
 
 /**
  * ペット: 趣味を開き、はじめの子を迎えて、その子の物語の最後の手順（連れて帰る）の手前（決定の記録 0092。
@@ -461,7 +486,7 @@ add("BK-1 図鑑の部は料理・外食・名所・旅の記録・ペットの5
 
 /* ---------------- 自分の手で手に入れたものだけ（V-E03-2） ---------------- */
 
-add("BK-2 図鑑と最高品質を書くのは入口（book の firstDex）だけで、呼ぶのは作った・食べた・撮った・旅で見つけたところだけ。市場で買った品・売店で買った食材は、買っても売っても食べても図鑑に載らず、品の枠にも付けられない（V-E03-2・V-A02-2）", async (env) => {
+add("BK-2 図鑑と最高品質を書くのは入口（book の firstDex）だけで、呼ぶのは作った・食べた・撮った・旅で見つけたところだけ。市場で買った品（料理・動画素材・写真素材・珍品の4つとも）と売店で買った食材は、買っても付けても売っても食べても、図鑑にも図鑑の数にも載らない。手元に在るあいだは品の枠に付けられる（V-E03-2・V-A02-2・決定の記録 0141）", async (env) => {
   /* 字: 書類の dex・best に書く・消す字は book だけ */
   const bad = [];
   for (const n of V4) {
@@ -478,27 +503,34 @@ add("BK-2 図鑑と最高品質を書くのは入口（book の firstDex）だ�
   const seller = life(env, ctx({uid: UID.t}));
   seller.bag = {[dish]: 2, [media]: 1, [photo]: 1};
   seller.bagAt = {[dish]: T0, [media]: T0, [photo]: T0};
+  seller.rares = {gear: 1};
   const buyer = life(env, ctx({uid: UID.a}));
   buyer.stamina = {v: 0, at: T0};
   p.f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: seller, ver: 0});
   p.f.docs.set(`gameTrial/${ISL}_${UID.a}`, {v: buyer, ver: 0});
-  for (const key of [dish, media, photo]) {
+  const goods = goods4(env);
+  need(same(goods.map(([k]) => k), [dish, media, photo, "r:gear"]), "見本の品が違う");
+  for (const [key] of goods) {
     const l = await p.post("Bearer t", {type: "market.list", key, lot: 1, step: 0});
     need(l.ok, `出せない（${key}: ${l.why}）`);
   }
-  for (const key of [dish, media, photo]) {
+  for (const [key, hold] of goods) {
+    const w0 = await p.post("Bearer a", {type: "wear.set", item: hold, pet: null});
+    need(!w0.ok && w0.why === "not-dex", `買う前の品を付けた（${hold}: ${w0.why}）`);
     const r = await p.post("Bearer a", {type: "market.buy", key, qty: 1, maxStep: 0});
     need(r.ok, `買えない（${key}: ${r.why}）`);
+    const w1 = await p.post("Bearer a", {type: "wear.set", item: hold, pet: null});
+    need(w1.ok && w1.me.book.wear.item === hold && w1.me.book.wear.hold, `買った品を付けられない（${hold}: ${w1.why}）`);
+    need(w1.me.book.total.got === 0, `買った品が図鑑の数に入った（${hold}）`);
   }
   const food = `m:${env.sh.saleFoods4()[0]}`;
   const sb = await p.post("Bearer a", {type: "shop.buy", key: food, n: 1});
   need(sb.ok, `売店で買えない（${sb.why}）`);
-  const w = await p.post("Bearer a", {type: "wear.set", item: `d:${STARTER}`, pet: null});
-  need(!w.ok && w.why === "not-dex", `買っただけの料理を品の枠に付けた（${w.why}）`);
   const e = await p.post("Bearer a", {type: "dish.eat", key: dish});
   const s1 = await p.post("Bearer a", {type: "shop.sell", key: media, n: 1});
   const s2 = await p.post("Bearer a", {type: "shop.sell", key: photo, n: 1});
-  need(e.ok && s1.ok && s2.ok, `食べる・売るができない（${e.why} ${s1.why} ${s2.why}）`);
+  const s3 = await p.post("Bearer a", {type: "shop.sell", key: "r:gear", n: 1});
+  need([e, s1, s2, s3].every((r) => r.ok), `食べる・売るができない（${[e, s1, s2, s3].map((r) => r.why)}）`);
   const d = p.f.docs.get(`gameTrial/${ISL}_${UID.a}`).v;
   need(same(d.dex ?? {}, {}) && same(d.best ?? {}, {}), `買った品が図鑑に載った: ${JSON.stringify(d.dex)}`);
   const b = (await p.me("Bearer a")).me.book;
@@ -784,6 +816,36 @@ add("BK-8 料理の部は、開いたレシピと開いていないレシピを�
   return true;
 });
 
+add("BK-9 外食は、まだ → 見かけた → レシピがある → 食べた の4つの段で埋まる。まだの料理は、名前を明かさずに出会える通りだけを返し、見かけた料理は名前と会った日を返す。数に入れるのは食べたものだけで、いま開いているか・次はいつかは、どの段でも返さない（V-E03-1・V-C04-13・V-C04-15）", (env) => {
+  const DISH = env.qg.QUIZ_DISHES4.find((d) => d.id === "bakery");
+  const at = (x) => {
+    const b = view(env, x).book;
+    const items = b.parts.find((p) => p.id === "dine").items;
+    return {items, got: b.total.got, one: items.find((i) => i.key === `o:${DISH.id}` || i.met?.id === DISH.id)};
+  };
+  const none = {...life(env), story: env.en.fresh4(ME, T0, ISL).story, met: {}};
+  const a = at(none);
+  need(!a.one, `会っていない料理の名前を返した（${JSON.stringify(a.one)}）`);
+  need(a.items.every((i) => i.at !== null || (typeof i.street === "string" && i.key === null)), "まだの料理に、出会える通りが無い");
+  const b = at({...none, met: {[DISH.id]: T0 - 1000}});
+  need(b.one && b.one.key === null && b.one.met.name === DISH.name && b.one.met.at === T0 - 1000 && b.one.street, `見かけた料理が残らない（${JSON.stringify(b.one ?? null)}）`);
+  /* 見かけたのに棚に並んでいない料理は、並ぶ習熟度を返す。棚に並んでいる料理には付けない（V-C04-13） */
+  for (const lv of [1, 2, 3, 4]) {
+    const x = {...none, xp: {gourmet: env.K["K-51"].cum[lv - 1]}, met: Object.fromEntries(env.qg.QUIZ_DISHES4.map((d) => [d.id, T0]))};
+    const need4 = new Map(env.sf.dishTable4().map((r) => [r.d.id, r.level]));
+    const off = view(env, x).book.parts.find((p) => p.id === "dine").items.filter((i) => i.met).filter((i) => i.met.level !== (need4.get(i.met.id) > lv ? need4.get(i.met.id) : undefined));
+    need(!off.length, `Lv${lv}: 見かけた料理の、並ぶレベルが違う（${JSON.stringify(off[0] ?? null)}）`);
+  }
+  const own = {...none, met: {[DISH.id]: T0 - 1000}, story: {...none.story, done: {...(none.story?.done ?? {}), [`dish:${DISH.id}`]: T0}}};
+  const c = at(own);
+  need(c.one?.own && c.one.name === DISH.name && c.one.at === null, `レシピを持つ料理の段が違う（${JSON.stringify(c.one ?? null)}）`);
+  need(a.got === b.got && b.got === c.got, "食べていない料理を、図鑑の数に入れた");
+  const d = at({...own, dex: {...own.dex, [`o:${DISH.id}`]: T0}});
+  need(d.one?.at === T0 && d.got === a.got + 1, "食べた料理が数に入らない");
+  need([a, b, c, d].every((x) => !/openAt|closeAt|backAt|litAt|"seat/.test(JSON.stringify(x.items))), "図鑑が、開いているか・いつ開くかを返した");
+  return true;
+});
+
 /* ---------------- 着せ替え（V-A02-1〜V-A02-4） ---------------- */
 
 add("WR-1 着せ替えの枠は品1枠とペット1枠だけ（衣装・帽子・靴の枠を受けない）。付け替えはスタミナを使わず 0 でもでき、1回の中の段の呼び出しでもない（V-A02-1）", (env) => {
@@ -801,7 +863,7 @@ add("WR-1 着せ替えの枠は品1枠とペット1枠だけ（衣装・帽子�
   return true;
 });
 
-add("WR-2 品の枠に付けられるのは、図鑑に自分で載せた、手に持つ絵のある対象（作った料理・食べた外食・撮った名所・見つけた珍品）だけ。図鑑に無い品・絵の無い珍品・都市・素材・ペットの鍵は断る。売店にも市場にも、付けられる品をコインで買う道は無い（V-A02-2）", (env) => {
+add("WR-2 品の枠に付けられるのは、図鑑に自分で載せたか、いま手元に在って、手に持つ絵のある対象（料理・外食・名所・珍品）だけ。どちらでもない品・絵の無い珍品・都市・素材・ペットの鍵は断る。売店は付けられる品を売らない（V-A02-2・決定の記録 0141）", (env) => {
   let s = life(env);
   s = finish(env, cookBefore(env, s, ctx())).s;
   const g = gourmetBefore(env, s, ctx());
@@ -817,9 +879,12 @@ add("WR-2 品の枠に付けられるのは、図鑑に自分で載せた、手�
     need(r.ok && view(env, r.s).book.wear.item === item && view(env, r.s).book.wear.hold, `付けられない（${item}: ${r.why}）`);
   }
   const notMine = env.ck.RECIPES4.find((r) => s.dex[`d:${r.id}`] === undefined).id;
-  s.bag[`d:${notMine}:3`] = 1;
   const n1 = act(env, s, {type: "wear.set", item: `d:${notMine}`, pet: null});
-  need(!n1.ok && n1.why === "not-dex", `図鑑に無い料理を付けた（${n1.why}）`);
+  need(!n1.ok && n1.why === "not-dex", `図鑑にも手元にも無い料理を付けた（${n1.why}）`);
+  const h1 = clone(s);
+  h1.bag[`d:${notMine}:3`] = 1;
+  const y1 = act(env, h1, {type: "wear.set", item: `d:${notMine}`, pet: null});
+  need(y1.ok && y1.s.dex[`d:${notMine}`] === undefined, `手元に在る料理を付けられない・図鑑に載った（${y1.why}）`);
   /* 絵の無い珍品（新しい珍品は全部描いたので、1つの絵の鍵を外した写しで見る） */
   const bare = env.c4.NEW_RARES4[0];
   const envNo = envOf({...env.patches, "game/v4/content4": [...(env.patches["game/v4/content4"] ?? []),
@@ -836,7 +901,10 @@ add("WR-2 品の枠に付けられるのは、図鑑に自分で載せた、手�
   for (const k of [`d:${STARTER}`, `o:${g.dish}`, `l:${p.lm}`, `r:${rare}`]) {
     need(!env.en.parseAct4({op: newOp(), type: "shop.buy", key: k, n: 1}, env.reg), `売店で買える: ${k}`);
   }
-  need(!env.en.parseAct4({op: newOp(), type: "market.list", key: `r:${rare}`, lot: 1, step: 0}, env.reg), "珍品を市場に出せる");
+  /* 手元に在るだけの食材は、手に持つ種類でないので付けられない */
+  const f0 = clone(s);
+  f0.bag = {...f0.bag, "m:flour": 1};
+  need(!act(env, f0, {type: "wear.set", item: "m:flour", pet: null}).ok, "手元の食材を付けた");
   return true;
 });
 
@@ -859,6 +927,133 @@ add("WR-3 付けた品は、品を売っても食べても、持ち物から無�
   s.bag = {};
   const now = view(env, s).book.wear;
   need(now.item === `d:${STARTER}` && same(now.hold, was.hold) && now.hold, `品が外れた・絵が変わった: ${JSON.stringify(now)}`);
+  return true;
+});
+
+add("BK-10 珍品は、手元の数（`rares`）と図鑑の記録（`dex` の `r:`）を別に持つ。売って手元が 0 になっても、図鑑の時刻・集めた数・着せ替えは残る。売り買いが始まる前に見つけたのに図鑑に無い珍品だけが、次の取引で図鑑に載る（手に入れた時刻を持つ珍品は、買っただけかもしれないので載せない。V-E03-2・V-E04-2・V-A02-3・決定の記録 0141）", (env) => {
+  const {settleRares4} = env.book;
+  /* 前から持っている人（`bagAt` に珍品の時刻は無い） */
+  let s = life(env);
+  s.rares = {gear: 1};
+  s.dex["r:gear"] = T0 - DAY;
+  s = act(env, s, {type: "wear.set", item: "r:gear", pet: null}).s;
+  const was = view(env, s).book;
+  const sell = act(env, s, {type: "shop.sell", key: "r:gear", n: 1});
+  need(sell.ok && !sell.s.rares.gear, `前から持っている珍品を売れない（${sell.why}）`);
+  const now = view(env, sell.s).book;
+  need(sell.s.dex["r:gear"] === T0 - DAY && same(findItem(now, "r:gear"), findItem(was, "r:gear")) && now.total.got === was.total.got,
+    "売ったら図鑑の記録が変わった");
+  need(same(now.wear, was.wear) && now.wear.item === "r:gear" && now.wear.hold && now.wear.hand === undefined, "売ったら着せ替えから外れた・買っただけの品と言った");
+  const off = act(env, sell.s, {type: "wear.set", item: null, pet: null});
+  const on = act(env, off.s, {type: "wear.set", item: "r:gear", pet: null});
+  need(on.ok, `売ったあとに、もう一度持たせられない（${on.why}）`);
+  /* 始まる前に見つけたのに図鑑に無い書類は、次の取引で載る。買った品（時刻つき）は載らない。そろっていれば何も書かない */
+  const odd = clone(sell.s);
+  odd.rares = {boza: 1, carousel: 1};
+  odd.bagAt = {...odd.bagAt, "r:carousel": T0 - H};
+  need(settleRares4(odd) === 1 && odd.dex["r:boza"] !== undefined && odd.dex["r:carousel"] === undefined &&
+    settleRares4(odd) === 0 && odd.rares.boza === 1 && odd.rares.carousel === 1,
+  "手元の珍品の図鑑のそろえ方が違う・2度直した");
+  return true;
+});
+
+/**
+ * 手元から品が無くなる道の全部（操作の本文）。ご飯は、自分で作って図鑑に載った料理だけなので（V-C09）、買っただけの
+ * 品では通らない
+ */
+const LEAVES = [
+  {id: "shop.sell", of: "dvfr", body: (key) => ({type: "shop.sell", key, n: 1})},
+  {id: "market.list", of: "dvfr", body: (key) => ({type: "market.list", key, lot: 1, step: 0})},
+  {id: "dish.eat", of: "d", body: (key) => ({type: "dish.eat", key})},
+  {id: "edit.add", of: "vf", body: (key) => ({type: "edit.add", items: {[key]: 1}})},
+];
+
+add("BK-11 買っただけの品（料理・動画素材・写真素材・珍品の4つとも）を手に持っていて、最後の1つが手元から無くなると外れる: 売店で売る・市場に出す・食べる・編集に入れる・そのほか（書類から消えた）のどれでも。まだ1つ残っていれば外れず、星のちがう同じ品も手元と数える。外れた品は、また手元に来ても付け直さない。図鑑に自分で載せた品は、どの道でも外れない（V-A02-3・決定の記録 0141）", (env) => {
+  /* 字: 品を減らす関数を呼ぶ部品に、この表に無い操作が足されていないか（減る操作の型を、受け口の一覧から数える） */
+  const takers = V4.filter((n) => n !== "game/v4/bag" && /\btakeItem4\)?\(/.test(env.textOf(n))).map((n) => n.replace("game/v4/", "")).sort();
+  need(same(takers, ["parts/cook", "parts/market", "pet", "shop", "studio"]), `品を減らす所が増えた・減った（LEAVES を見直す）: ${takers}`);
+  for (const [key, hold] of goods4(env)) {
+    /* 買って、付ける */
+    const bought = finish(env, buyBefore(env, life(env), ctx(), key)).s;
+    need(bought.dex[hold] === undefined, `${key}: 買った品が図鑑に載った`);
+    const w = act(env, bought, {type: "wear.set", item: hold, pet: null});
+    need(w.ok, `${key}: 付けられない（${w.why}）`);
+    const b0 = view(env, w.s).book;
+    need(b0.wear.item === hold && b0.wear.hold && b0.wear.hand === 1, `${key}: 付けた品と手元の数が返らない（${JSON.stringify(b0.wear)}）`);
+    const row = b0.hand.filter((x) => x.key === hold);
+    need(row.length === 1 && row[0].wear && row[0].at > 0 && (key.startsWith("d:") || row[0].name),
+      `${key}: 着せ替えの一覧に出す品が返らない（${JSON.stringify(b0.hand)}）`);
+    need(!findItem(b0, hold)?.at && !findItem(b0, hold)?.wear, `${key}: 買った品が図鑑の部に載った`);
+    const leaves = LEAVES.filter((x) => x.of.includes(key[0]));
+    for (const lv of leaves) {
+      const s = clone(w.s);
+      /* お腹（スタミナ）と編集所は、食べる・編集に入れるが通る形にする */
+      s.stamina = {v: 1, at: T0};
+      const gone = act(env, s, lv.body(key));
+      need(gone.ok, `${key}: ${lv.id} が通らない（${gone.why}）`);
+      need(gone.s.wear.item === null && view(env, gone.s).book.wear.hold === null, `${key}: ${lv.id} で手元から無くなったのに外れない`);
+      need(!view(env, gone.s).book.hand.length, `${key}: ${lv.id} のあとも、手に持てる品に並ぶ`);
+      /* 戻っても付け直さない（自分では付けられる） */
+      const back = finish(env, buyBefore(env, gone.s, ctx(), key)).s;
+      need(back.wear.item === null && act(env, back, {type: "wear.set", item: hold, pet: null}).ok, `${key}: 戻った品を勝手に付け直した・付けられない`);
+      /* もう1つ在る（星のちがう同じ品でも）なら外れない */
+      const two = clone(s);
+      if (key.startsWith("r:")) two.rares = {...two.rares, gear: 2};
+      else two.bag[key.replace(/\d$/, "1")] = 1;
+      need(view(env, two).book.wear.hand === 2 && view(env, two).book.hand.filter((x) => x.key === hold).length === 1, `${key}: 星のちがう品を合わせて数えない`);
+      const one = act(env, two, lv.body(key));
+      need(one.ok && one.s.wear.item === hold && view(env, one.s).book.wear.hand === 1, `${key}: ${lv.id} で、まだ1つ在るのに外れた`);
+      /* 自分で載せた品は外れない */
+      const own = clone(s);
+      own.dex[hold] = T0 - DAY;
+      const kept = act(env, own, lv.body(key));
+      need(kept.ok && kept.s.wear.item === hold && view(env, kept.s).book.wear.hold, `${key}: ${lv.id} で、自分で載せた品が外れた`);
+    }
+    /* 操作によらず消えた書類（版を戻したあいだなど）: 開いた時に外れる */
+    const lost = clone(w.s);
+    lost.bag = {};
+    lost.rares = {};
+    need(env.en.me4(lost, ctx(), env.reg).s.wear.item === null, `${key}: 手元に無い書類を開いても外れない`);
+  }
+  return true;
+});
+
+add("BK-12 市場で動画素材を買っただけの、まだ食べていない外食の料理は、手には持てるが、どの段も動かさない: 図鑑は「まだ」（通りの名前だけ）のまま、看板は「まだ会っていない」のまま、店にも入れない。のぞけば「見かけた」、レシピで「レシピがある」になり、そのあいだも手に持てる。食べると図鑑に載り、手元から無くなっても持てる。食べる前に手放せば、見かけた記録だけが残って手から外れる（V-E03-1・V-E03-2・V-A02-2・V-C04-13）", (env) => {
+  const DISH = env.qg.QUIZ_DISHES4.find((d) => d.id === "bakery");
+  const hold = `o:${DISH.id}`, key = `v:${DISH.id}:3`;
+  const at = (x) => {
+    const v = view(env, x), items = v.book.parts.find((p) => p.id === "dine").items;
+    const sign = v.gourmet.streets.flatMap((st) => st.signs).filter((g) => g.dish?.id === DISH.id);
+    return {one: items.find((i) => i.key === hold || i.met?.id === DISH.id), got: v.book.total.got, sign: sign[0]?.face ?? "new",
+      hand: v.book.hand.some((h) => h.key === hold), wear: v.book.wear};
+  };
+  const none = {...life(env), story: env.en.fresh4(ME, T0, ISL).story, met: {}};
+  const was = at(none);
+  const bought = finish(env, buyBefore(env, none, ctx(), key)).s;
+  const w = act(env, bought, {type: "wear.set", item: hold, pet: null});
+  need(w.ok, `買った動画素材の料理を手に持てない（${w.why}）`);
+  const a = at(w.s);
+  need(!a.one && a.sign === "new" && a.got === was.got && !w.s.met?.[DISH.id], `買っただけで段が動いた（${JSON.stringify(a)}）`);
+  need(a.hand && a.wear.item === hold, "買った品が、手に持てる品に並ばない");
+  need(!env.go.owns4(w.s, DISH.id) && !env.go.met4(w.s, DISH.id), "買っただけで、レシピがある・会ったことになった");
+  /* のぞいた → レシピを受け取った（どちらも、手に持てる理由は変わらない） */
+  const met = {...w.s, met: {[DISH.id]: T0}};
+  const b = at(met);
+  need(b.one?.key === null && b.one.met?.id === DISH.id && !b.one.own && b.sign === "met" && b.hand && b.wear.item === hold && b.got === was.got,
+    `のぞいたあとの段が違う（${JSON.stringify(b)}）`);
+  const own = {...met, story: {...met.story, done: {...(met.story?.done ?? {}), [`dish:${DISH.id}`]: T0}}};
+  const c = at(own);
+  need(c.one?.own && c.one.at === null && c.sign === "own" && c.hand && c.wear.item === hold && c.got === was.got, `レシピを持ったあとの段が違う（${JSON.stringify(c)}）`);
+  /* 食べた: 図鑑の側に移り、売っても外れない */
+  const ate = {...own, dex: {...own.dex, [hold]: T0}};
+  const d = at(ate);
+  need(d.one?.at === T0 && d.one.wear && !d.hand && d.got === was.got + 1, `食べたあとの段が違う（${JSON.stringify(d)}）`);
+  const kept = act(env, ate, {type: "shop.sell", key, n: 1});
+  need(kept.ok && at(kept.s).wear.item === hold, `食べた料理の品が、売ったら外れた（${kept.why}）`);
+  /* 食べる前に売った: 見かけた記録は残り、手からは外れる */
+  const sold = act(env, met, {type: "shop.sell", key, n: 1});
+  const e = at(sold.s);
+  need(sold.ok && e.one?.met?.id === DISH.id && e.sign === "met" && !e.hand && e.wear.item === null, `手放したあとの段が違う（${JSON.stringify(e)}）`);
   return true;
 });
 
@@ -945,7 +1140,7 @@ add("CD-3 ゲームの口の答えは、素材の絵と出典（配信と日付�
   };
   walk(body);
   need(!badKeys.length, `人を指す欄がある: ${badKeys}`);
-  const ok = new Set(["key", "at", "name", "best", "n", "failed", "src", "art", "wear", "walk", "items"]);
+  const ok = new Set(["key", "at", "name", "best", "n", "failed", "src", "art", "wear", "walk", "items", "street", "met"]);
   const items = [];
   const each = (xs) => xs.forEach((x) => {
     items.push(x);
@@ -1010,13 +1205,29 @@ const breaks = {
   "bk-buy": {why: "市場で買った料理を図鑑に載せる",
     patches: B("game/v4/parts/market", "(0, bag_1.addItem4)(s, island, b.key, f.bought, c.now);",
       "(0, bag_1.addItem4)(s, island, b.key, f.bought, c.now);\n        s.dex = Object.assign(Object.assign({}, s.dex), { [b.key.split(\":\").slice(0, 2).join(\":\")]: c.now });"),
-    red: ["BK-2"]},
+    red: ["BK-2", "BK-11"]},
+  "bk-nohand": {why: "手元に在るだけの品は付けられない（前の形）",
+    patches: B("game/v4/book", " || inHand4(s, dexKey) > 0;", ";"),
+    red: ["BK-2", "BK-11", "BK-12", "WR-2"]},
+  "bk-nodrop": {why: "手元から無くなっても、着せ替えから外さない",
+    patches: B("game/v4/book", "s.wear = Object.assign(Object.assign({}, s.wear), { item: null });\n    return true;", "return false;"),
+    red: ["BK-11"]},
+  "bk-dropown": {why: "自分で載せた品も、手元から無くなったら外す",
+    patches: B("game/v4/book", "typeof item !== \"string\" || mayHold4(s, item)", "typeof item !== \"string\" || inHand4(s, item) > 0"),
+    red: ["BK-10", "BK-11", "BK-12", "WR-1", "WR-3", "WR-4", "WR-5"]},
+  "bk-star": {why: "手元の数を、星のちがう品で合わせない（最初の1種類だけ見る）",
+    patches: B("game/v4/book", "n += have;", "n = n || have;"),
+    red: ["BK-11"]},
+  "bk-settleall": {why: "買った珍品（手に入れた時刻を持つ）も、次の取引で図鑑に載せる",
+    patches: B("game/v4/book", "[`r:${id}`]) !== undefined)\n            continue;", "[`r:${id}`]) === \"x\")\n            continue;"),
+    red: ["BK-2", "BK-10", "BK-11"]},
   "bk-best": {why: "最高品質を、いまの星で上書きする",
     patches: B("game/v4/book", "if (star > was)", "if (star !== was)"),
     red: ["BK-3"]},
   "bk-sell": {why: "品を持ち物から出したら、図鑑の記録も消す",
-    patches: B("game/v4/bag", "const { b, t } = drop(", "if (s.dex) delete s.dex[key.split(\":\").slice(0, 2).join(\":\")];\n    const { b, t } = drop("),
-    red: ["BK-2", "BK-3", "WR-3"]},
+    patches: B("game/v4/bag", "const box = Object.assign({}, (rare ? s.rares : s.bag));",
+      "if (s.dex) delete s.dex[key.split(\":\").slice(0, 2).join(\":\")];\n    const box = Object.assign({}, (rare ? s.rares : s.bag));"),
+    red: ["BK-2", "BK-3", "BK-10", "BK-11", "WR-3"]},
   "bk-src": {why: "旅の記録の都市に、元になった配信を付けない",
     patches: B("game/v4/bookview", "fill: () => ({ name: c.name, src: c.src }) });", "fill: () => ({ name: c.name }) });"),
     red: ["BK-4"]},
@@ -1026,7 +1237,7 @@ const breaks = {
     red: ["BK-5"]},
   "bk-own": {why: "持っているがまだ作っていないレシピも、影絵にする",
     patches: B("game/v4/bookview", "        if (x.own)", "        if (false && x.own)"),
-    red: ["BK-8"]},
+    red: ["BK-8", "BK-9", "BK-12"]},
   "bk-how": {why: "開いていないレシピの開き方を、どれも「レシピ屋で買う」にする",
     patches: B("game/v4/bookview", "it.how = HOW_OF4[w.where];", "it.how = \"shop\";"),
     red: ["BK-8"]},
@@ -1036,13 +1247,22 @@ const breaks = {
   "bk-how2": {why: "料理のほかの部の影絵に、手に入れ方を付けない（直す前）",
     patches: B("game/v4/bookview", "if (it.at === null)\n        it.how = how;", "if (false)\n        it.how = how;"),
     red: ["BK-8"]},
+  "bk-met": {why: "のぞいて見かけた料理を、図鑑に残さない",
+    patches: B("game/v4/bookview", "typeof met === \"number\" ?", "false ?"),
+    red: ["BK-9", "BK-12"]},
+  "bk-boughtmet": {why: "動画素材を手元に持つだけで、見かけたことにする（看板が影絵に変わる）",
+    patches: B("game/v4/gourmet", "typeof ((_a = s.met) === null || _a === void 0 ? void 0 : _a[dish]) === \"number\"", "Object.keys(s.bag || {}).some((k) => k.startsWith(`v:${dish}:`))"),
+    red: ["BK-12"]},
+  "bk-lv": {why: "見かけた料理が、いつレシピ屋に並ぶかを返さない（直す前）",
+    patches: B("game/v4/bookview", "row.level > lv", "false"),
+    red: ["BK-9"]},
   "bk-dine": {why: "棚に並んでいない外食の料理も「レシピ屋で買える」と言う（直す前）",
-    patches: B("game/v4/bookview", "withHow(it, HOW_OF4[where])", "withHow(it, where === \"chapter\" ? \"story\" : \"shop\")"),
+    patches: B("game/v4/bookview", "HOW_OF4[where]);", "where === \"chapter\" ? \"story\" : \"shop\");"),
     red: ["BK-8"]},
   "bk-leak": {why: "影絵に鍵と名前と出典を残す",
     patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",
       "        if (true)\n            return Object.assign(Object.assign({}, x), kids);"),
-    red: ["BK-5", "BK-8"]},
+    red: ["BK-5", "BK-8", "BK-9", "BK-12"]},
   "bk-pet": {why: "迎えた子が図鑑に初めて載っても、上乗せ（K-55）を足さない",
     patches: B("game/v4/story", "(0, mastery_1.gainHobbyXp)(s, \"pet\", (0, mastery_1.dexBonus)());",
       "(0, mastery_1.gainHobbyXp)(s, \"pet\", 0);"),
@@ -1061,17 +1281,17 @@ const breaks = {
     red: ["WR-1"]},
   "wr-dex": {why: "図鑑に載っていない品も、品の枠に付けられる",
     patches: join2(
-      B("game/v4/bookview", "return ((_a = s.dex) === null || _a === void 0 ? void 0 : _a[key]) !== undefined && holdArt4(key) !== null;",
+      B("game/v4/bookview", "return (0, book_1.mayHold4)(s, key) && holdArt4(key) !== null;",
         "return holdArt4(key) !== null;"),
       B("game/v4/parts/book", "return { ok: false, why: \"not-dex\" };", "{}")),
     red: ["BK-2", "WR-2"]},
   "wr-bag": {why: "付けた品を、持ち物にあるあいだだけ描く",
-    patches: B("game/v4/bookview", "return ((_a = s.dex) === null || _a === void 0 ? void 0 : _a[key]) !== undefined && holdArt4(key) !== null;",
-      "return ((_a = s.dex) === null || _a === void 0 ? void 0 : _a[key]) !== undefined && holdArt4(key) !== null &&\n        Object.keys(s.bag || {}).some((k) => k.startsWith(key + \":\"));"),
-    red: ["WR-1", "WR-2", "WR-3", "WR-4", "WR-5"]},
+    patches: B("game/v4/bookview", "return (0, book_1.mayHold4)(s, key) && holdArt4(key) !== null;",
+      "return (0, book_1.mayHold4)(s, key) && holdArt4(key) !== null &&\n        Object.keys(s.bag || {}).some((k) => k.startsWith(key + \":\"));"),
+    red: ["BK-2", "BK-10", "BK-11", "BK-12", "WR-1", "WR-2", "WR-3", "WR-4", "WR-5"]},
   "wr-char": {why: "キャラクターを持つ人（テスター a）だけが付けられる",
     patches: B("game/v4/parts/book", "run(s, b) {", "run(s, b, c) {\n        if (c.uid !== \"uidAAAAAAAAAAAAAAAAAAAAAAAAA\") return { ok: false, why: \"no-character\" };"),
-    red: ["WR-1", "WR-2", "WR-3", "WR-4", "WR-5"]},
+    red: ["BK-10", "BK-11", "BK-12", "WR-1", "WR-2", "WR-3", "WR-4", "WR-5"]},
   "wr-petshut": {why: "ペットの趣味が閉じていても、迎えた子を出して選べる（判定を外す）",
     patches: B("game/v4/bookview", "return typeof id === \"string\" && !!((_a = s.hobbies) === null || _a === void 0 ? void 0 : _a.pet) &&",
       "return typeof id === \"string\" && true &&"),

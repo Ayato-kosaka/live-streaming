@@ -1228,7 +1228,7 @@ function PanelBody({ p, busy, wrong, onTalk, onSkip, onGreet, onStep, onOpen, on
               {s.kind === "own" && hint(st) ? <p className="st4-need">{hint(st)}</p> : null}
               <div className="st4-do">
                 {shut}
-                <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}><Ph4 t={s.act} /></button>
+                <button type="button" className="lv4-btn is-gold st4-go" disabled={busy} onClick={done}><Ph4 t={actOf(st) ?? s.act} /></button>
               </div>
             </>
           );

@@ -8,7 +8,7 @@
 import type { Feature4 } from "./api4";
 
 export type Rarity4 = "common" | "uncommon" | "rare";
-/** 並びの番号は、趣味のレベル − 1（`cookStars`・`grace`・`meet`・`shots`・`editMin`・`trickNeed`）か、星 − 1（`sell`・`eat`・`edit`・`direct`・`stars`） */
+/** 並びの番号は、趣味のレベル − 1（`cookStars`・`grace`・`shots`・`editMin`・`trickNeed`）か、星 − 1（`sell`・`eat`・`edit`・`direct`・`stars`） */
 export type Book4 = {
   foods: { id: string; name: string; gather: string[]; cities: string[]; buy: number | null; sell: number; dishes: number }[];
   /** `spots` は場所の数、`points` は同時に採れる数 */
@@ -33,8 +33,8 @@ export type Book4 = {
     given: string | null; price: number | null;
   }[];
   streets: { id: string; name: string }[];
-  /** 料理 → その通りの1席に出る割合（まだ出会えない料理は無い） */
-  meet: Record<string, number>[];
+  /** 料理 → その通りに現れる店のうち、その料理の店の割合（だれが見ても同じ） */
+  meet: Record<string, number>;
   /** `need` は1人あたりの建てる量、`share` は全部の名所が撮れるときの出やすさ */
   landmarks: { id: string; name: string; country: string; rarity: Rarity4; level: number; need: number; share: number; likes: string[] }[];
   shots: { miss: number; stars: number[] }[];
@@ -177,18 +177,7 @@ export const BOOK4: Book4 = {
     {"id":"s2","name":"スコピエの通り"},
     {"id":"s3","name":"ソフィアとブカレストの通り"},
   ],
-  meet: [
-    {"sufllaqe":1,"bakery":0.5,"leca-chorba":0.5,"sarmale":0.5,"papanasi":0.5},
-    {"sufllaqe":0.5,"qofte":0.5,"kebapi":0.183333333333,"doner":0.183333333333,"bakery":0.316666666667,"leca-chorba":0.316666666667,"banitsa":0.183333333333,"mekitsa":0.183333333333,"sarmale":0.316666666667,"papanasi":0.316666666667},
-    {"sufllaqe":0.5,"qofte":0.5,"kebapi":0.183333333333,"doner":0.183333333333,"bakery":0.316666666667,"leca-chorba":0.316666666667,"banitsa":0.183333333333,"mekitsa":0.183333333333,"sarmale":0.316666666667,"papanasi":0.316666666667},
-    {"byrek":0.146428571429,"sufllaqe":0.461904761905,"qofte":0.391666666667,"kebapi":0.171010458839,"tavche":0.060475708502,"doner":0.171010458839,"bakery":0.29875168691,"leca-chorba":0.29875168691,"banitsa":0.171010458839,"musaka":0.060475708502,"mekitsa":0.171010458839,"sarmale":0.29875168691,"papanasi":0.29875168691},
-    {"byrek":0.172290110325,"sufllaqe":0.454443509952,"qofte":0.373266379723,"kebapi":0.168289886214,"tavche":0.073860102162,"doner":0.168289886214,"bakery":0.294780062705,"leca-chorba":0.294780062705,"banitsa":0.168289886214,"musaka":0.073860102162,"mekitsa":0.168289886214,"sarmale":0.294780062705,"papanasi":0.294780062705},
-    {"byrek":0.195238095238,"sufllaqe":0.447619047619,"qofte":0.357142857143,"kebapi":0.165695415695,"tavche":0.0866355866356,"doner":0.165695415695,"bakery":0.290986790987,"leca-chorba":0.290986790987,"banitsa":0.165695415695,"musaka":0.0866355866356,"mekitsa":0.165695415695,"sarmale":0.290986790987,"papanasi":0.290986790987},
-    {"byrek":0.215718403285,"sufllaqe":0.441360340085,"qofte":0.34292125663,"kebapi":0.163219289055,"tavche":0.098838946808,"doner":0.163219289055,"bakery":0.287361237541,"leca-chorba":0.287361237541,"banitsa":0.163219289055,"musaka":0.098838946808,"mekitsa":0.163219289055,"sarmale":0.287361237541,"papanasi":0.287361237541},
-    {"byrek":0.234090909091,"sufllaqe":0.435606060606,"qofte":0.330303030303,"kebapi":0.160854341737,"tavche":0.110504201681,"doner":0.160854341737,"bakery":0.283893557423,"leca-chorba":0.283893557423,"banitsa":0.160854341737,"musaka":0.110504201681,"mekitsa":0.160854341737,"sarmale":0.283893557423,"papanasi":0.283893557423},
-    {"byrek":0.250649350649,"sufllaqe":0.430303030303,"qofte":0.319047619048,"kebapi":0.15859394864,"tavche":0.121662852784,"doner":0.15859394864,"bakery":0.280574624968,"leca-chorba":0.280574624968,"banitsa":0.15859394864,"musaka":0.121662852784,"mekitsa":0.15859394864,"sarmale":0.280574624968,"papanasi":0.280574624968},
-    {"byrek":0.265635898628,"sufllaqe":0.425404944587,"qofte":0.308959156785,"kebapi":0.15643197565,"tavche":0.132344106692,"doner":0.15643197565,"bakery":0.277395971004,"leca-chorba":0.277395971004,"banitsa":0.15643197565,"musaka":0.132344106692,"mekitsa":0.15643197565,"sarmale":0.277395971004,"papanasi":0.277395971004},
-  ],
+  meet: {"byrek":0.1,"sufllaqe":0.6,"qofte":0.3,"kebapi":0.1875,"tavche":0.125,"doner":0.1875,"bakery":0.25,"leca-chorba":0.25,"banitsa":0.1875,"musaka":0.125,"mekitsa":0.1875,"sarmale":0.25,"papanasi":0.25},
   landmarks: [
     {"id":"white-stairs","name":"ピラミッドの白い大階段","country":"アルバニア","rarity":"common","level":1,"need":750,"share":0.0594059405941,"likes":["暗殺者のパスタ","チョコチーズケーキ","スフラキ（ピタパンの包み）","ほうれん草のパイ（ビュレク）","ティラナ","オリーブ","にんにく"]},
     {"id":"river-galleon","name":"川に浮かぶ木の帆船","country":"北マケドニア","rarity":"common","level":1,"need":900,"share":0.0594059405941,"likes":["レーズンくるみパン","チーズオリーブフォカッチャ","パンパンのパン","ミートボールのスープ","スコピエ","あまいもの","玉ねぎ","ピラミッドの白い大階段の写真"]},
@@ -242,20 +231,20 @@ export const BOOK4: Book4 = {
   ],
   weights: {"cook":5,"trip":5,"dine":5,"photo":5,"edit":5,"gather":1,"pet":1},
   media: [
-    {"kind":"video","rarity":"common","edit":[16,20,24,32,40],"direct":[6,8,10,13,16]},
-    {"kind":"video","rarity":"uncommon","edit":[21,26,31,42,52],"direct":[8,10,12,17,21]},
-    {"kind":"video","rarity":"rare","edit":[27,34,41,54,68],"direct":[11,14,16,22,27]},
-    {"kind":"photo","rarity":"common","edit":[16,20,24,32,40],"direct":[6,8,10,13,16]},
-    {"kind":"photo","rarity":"uncommon","edit":[21,26,31,42,52],"direct":[8,10,12,17,21]},
-    {"kind":"photo","rarity":"rare","edit":[27,34,41,54,68],"direct":[11,14,16,22,27]},
+    {"kind":"video","rarity":"common","edit":[22,28,33,44,55],"direct":[9,11,13,18,22]},
+    {"kind":"video","rarity":"uncommon","edit":[29,36,43,57,72],"direct":[12,14,17,23,29]},
+    {"kind":"video","rarity":"rare","edit":[37,47,56,75,94],"direct":[15,19,22,30,38]},
+    {"kind":"photo","rarity":"common","edit":[14,18,21,28,35],"direct":[6,7,8,11,14]},
+    {"kind":"photo","rarity":"uncommon","edit":[18,23,27,36,46],"direct":[7,9,11,14,18]},
+    {"kind":"photo","rarity":"rare","edit":[24,30,36,48,60],"direct":[10,12,14,19,24]},
   ],
   editMin: [10,9.5,9,8.5,8,7.5,7,6.5,6,6],
   apps: [
     {"id":"spelieve","name":"スペリーブ","hobby":"travel","on":"trip","price":150,"uses":1},
     {"id":"nanikore","name":"なにこれオーディオガイド","hobby":"photo","on":"shot","price":200,"uses":5},
-    {"id":"nanitabeyo","name":"なに食べよ","hobby":"gourmet","on":"seat","price":150,"uses":4},
+    {"id":"nanitabeyo","name":"なに食べよ","hobby":"gourmet","on":"eat","price":60,"uses":6},
   ],
-  market: {"kinds":["食材","料理","動画素材","写真素材"],"lots":[1,3,5,10],"buyMax":10,"unclaimed":20,"feeMin":1},
+  market: {"kinds":["食材","料理","動画素材","写真素材","珍品"],"lots":[1,3,5,10],"buyMax":10,"unclaimed":20,"feeMin":1},
   pets: [
     {"id":"pipo-castle","name":"城主のピポ","art":"pet-pipo-castle","from":"11月のブラン城"},
     {"id":"kuro","name":"まじょのクロ","art":"pet-kuro","from":"10月のハロウィン"},

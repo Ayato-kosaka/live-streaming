@@ -51,6 +51,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
+/** 口の時刻表（`timetable.ts`）が Node の `crypto` を使うので、その型も読む */
+const NODE_TYPES = join(SITE, "node_modules", "@types");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
 const BENCH = join(SITE, "components", "game", "v4", "StoryBench.tsx");
 /* `items.ts` は中身の物語（決定の記録 0092）の手順の引き方。台本に無い中身の物語の手順は、ここが送るだけの手順に置き換える */
@@ -188,7 +190,7 @@ async function compileTree(tag, entry, also = []) {
   }
   execFileSync(
     TSC,
-    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", ...out],
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--types", "node", "--typeRoots", NODE_TYPES, ...out],
     { stdio: "inherit" },
   );
   const js = (f) => pathToFileURL(join(dir, relative(top, f)).replace(/\.ts$/, ".js")).href;

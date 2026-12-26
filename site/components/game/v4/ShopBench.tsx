@@ -4,10 +4,10 @@
  * **島のくらし Ver.4 の確かめ台の、売店とアプリのバフの欄。**（#1772。`/me/game-v4` だけが使う）
  *
  * 口が返す `shop`（`functions/src/game/v4/shop.ts` の `shopView`）を並べ、本物の操作を送る:
- * 食材とバフの品を買う（`shop.buy`）・バフを使う（`buff.use`）・食材と料理とメディア素材を売る（`shop.sell`）。
+ * 食材とバフの品を買う（`shop.buy`）・バフを使う（`buff.use`）・食材・料理・メディア素材・珍品を売る（`shop.sell`）。
  *
- * - **売店は食材・料理・メディア素材を買い取る**（V-B07-1）。食材と料理の行は口の `cook.foods`・`cook.dishes`
- *   （クッキングの板と同じ値・同じ `shop.sell`）から、メディア素材の行は `shop.media` から組む（`sell4.ts`）。
+ * - **売店は食材・料理・メディア素材・珍品を買い取る**（V-B07-1）。食材と料理の行は口の `cook.foods`・`cook.dishes`
+ *   （クッキングの板と同じ値・同じ `shop.sell`）から、メディア素材と珍品の行は `shop.media`・`shop.rares` から組む（`sell4.ts`）。
  *   物語の第4話の「売店で売る」（K-77 の `sellShop`）は、素材をまだ持っていない時期に来るため（#1810）
  *
  * - **アプリの名前・紹介・アイコンは `content/apps.ts` から引く**（V-D04-1。ここに字を書き写さない）。
@@ -32,7 +32,7 @@ import "./shop4.css";
 type Buff4 = {
   app: string;
   hobby: Hobby4;
-  on: "trip" | "seat" | "shot";
+  on: "trip" | "eat" | "shot";
   price: number;
   uses: number;
   open: boolean;
@@ -55,7 +55,7 @@ const HOBBY: Record<string, string> = { travel: "旅歩き", gourmet: "美食家
 function effect(b: Buff4): string {
   if (b.on === "trip") return "次に出す旅1回、珍品を持ち帰りやすくなる";
   if (b.on === "shot") return `撮影の機会が ${b.uses} 回ぶん減らない`;
-  return `${b.uses} 回ぶん、入った席にすぐ次の店が入る`;
+  return `${b.uses} 回ぶん、静かな通りの次の店が、すぐに火を入れる`;
 }
 
 /** 効いている様子を1行に */
@@ -69,10 +69,11 @@ function state(b: Buff4): string | null {
 
 const appName = (slug: string) => nameOfKey4(`b:${slug}`, slug);
 
-/** 売る行の名前（食材・料理・メディア素材） */
+/** 売る行の名前（食材・料理・メディア素材・珍品） */
 function rowName(r: SellRow4, foods?: Record<string, string>): string {
   if (r.kind === "food") return foodName(r.food, foods);
   if (r.kind === "dish") return dishName4(r.dish);
+  if (r.kind === "rare") return r.name;
   return `${r.name}の${r.media === "photo" ? "写真素材" : "動画素材"}`;
 }
 
@@ -93,7 +94,7 @@ export function shopLine(got: Record<string, unknown> | undefined, foods?: Recor
   const what = sold ? soldOf4(sold.key) : null;
   if (!sold || !what) return null;
   const name =
-    what.kind === "food" ? foodName(what.id, foods) : what.kind === "dish" ? dishName4(what.id) : what.kind === "photo" ? "写真素材" : "動画素材";
+    what.kind === "food" ? foodName(what.id, foods) : what.kind === "dish" ? dishName4(what.id) : what.kind === "rare" ? nameOfKey4(sold.key, what.id) : what.kind === "photo" ? "写真素材" : "動画素材";
   return `${name}を売りました（コイン +${sold.coins}）`;
 }
 
@@ -122,7 +123,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
             <li key={r.key}>
               <span className="sh4-grow">
                 <b>{rowName(r, names)}</b> ×{r.n}
-                {r.kind === "food" ? null : <Stars n={r.star} size={12} />}
+                {r.kind === "food" || r.kind === "rare" ? null : <Stars n={r.star} size={12} />}
               </span>
               <button type="button" className="lv4-btn" disabled={busy} onClick={() => void onSend(sellBody4(r))}>
                 売る {r.value}
@@ -197,6 +198,7 @@ export default function ShopBench({ v, busy, onSend }: Props) {
           {group("food", "食材")}
           {group("dish", "料理")}
           {group("media", "素材")}
+          {group("rare", "珍品")}
         </>
       ) : (
         <p className="lv4-sub">売れるものはまだありません。</p>

@@ -18,7 +18,7 @@ import type {CookPlay4, Cooked4} from "./parts/cook";
 import type {Gathered} from "./gather";
 import type {Bought4 as ShopBought4} from "./shop";
 import type {Bought4 as ShelfBought4, Unveiled4} from "./shelf";
-import type {Dined4} from "./gourmet";
+import type {Dined4, Peeked4} from "./gourmet";
 import type {Shot4} from "./photo";
 import type {Adopted4, Cared4, Fed4} from "./pet";
 import type {Taken4} from "./studio";
@@ -59,6 +59,8 @@ export type Got4 = {
   entered?: {resumed: boolean; id: string};
   answered?: {i: number; pts: number; already: boolean};
   dined?: Dined4;
+  peeked?: Peeked4;
+  called?: {street: string; at: string};
   started?: {resumed: boolean; id: string};
   shot?: {i: number; star: number | null; already: boolean};
   photo?: Shot4;

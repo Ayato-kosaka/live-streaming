@@ -16,7 +16,7 @@
 
 import type { View4 } from "./api4";
 import { CARTS4, EATS4, ISLAND4, PLACES4, RESTS4, districtAt, eatOf4, placeOf } from "./district";
-import { doorAt4, keptSeat4 } from "./places4";
+import { keptSeat4, openStreet4 } from "./places4";
 import { sourceKey4 } from "./quest4";
 import { PLACE_SPOT4 } from "./signs4";
 import { editRoomOf, eateryOf } from "./screens/place/fields4";
@@ -109,24 +109,31 @@ export function lackGoal4(view: View4, short: readonly [string, number][]): Lack
 export const lackLine4 = (name: string, n: number): string => `${name}が あと${n}こ`;
 
 /**
- * **その料理を食べに行く所。** 食べかけなら、待っているその席。無ければ、いま開いている店か屋台の扉の前。どこにも出ていなければ、その料理の店のある通り（着いてからは、匂いで
- * 見つける。どの店が開いているかの一覧は作らない。VU-103）。名指しの依頼だけが、店まで案内する
+ * **食べに行く通り。** 食べかけなら、待っているその店。無ければ、その通りの代表の店の前。いま開いている店や、これから開く店へは
+ * 案内しない（見つけるのは街歩き。V-C04-15・決定の記録 0150）
  * @param view くらし
- * @param dish 料理
+ * @param key 対象の鍵（`s:<通り>`・`s:any`。前の口は `o:<料理>`）
  * @return 行き方の行き先
  */
-function dishDoor4(view: View4, dish: string): string {
+function streetDoor4(view: View4, key: string): string {
+  const [head, id] = key.split(":");
   const kept = keptSeat4(view);
-  if (kept?.dish === dish) return kept.spot;
-  const g = eateryOf(view);
-  const seat = g?.open ? g.streets.flatMap((s) => s.seats).find((x) => x.free && x.at && x.dish?.id === dish) : undefined;
-  const at = doorAt4(seat?.at);
-  const street = g?.dishes?.find((d) => d.id === dish)?.street;
-  return at ?? EATS4.find((e) => e.street === street)?.doors[0].id ?? "diner";
+  if (kept && mineAsk4(key, kept)) return kept.spot;
+  const street = head === "s" ? id : eateryOf(view)?.dishes?.find((d) => d.id === id)?.street;
+  return EATS4.find((e) => e.street === street)?.doors[0].id ?? openStreet4(view);
 }
 
 /**
- * **依頼をしに行く所。** 採集はその食材のポイント、食べる依頼はその料理が出ている店の扉の前（出ていなければ、その料理の通り）、
+ * 食べかけの1皿が、その依頼のものか。
+ * @param key 依頼の対象の鍵
+ * @param kept 食べかけの席
+ * @return 当てはまれば true
+ */
+export const mineAsk4 = (key: string, kept: { spot: string; dish: string }): boolean =>
+  key === "s:any" || key === `o:${kept.dish}` || key === `s:${eatOf4(kept.spot)?.street ?? CARTS4.find((c) => c.spot === kept.spot)?.street}`;
+
+/**
+ * **依頼をしに行く所。** 採集はその食材のポイント、食べる依頼はその通り、
  * 料理は台所。材料が足りなければ、先に材料をそろえに行く所。
  * @param view くらし
  * @param look 依頼の見せ方（`dailyLook4` の、対象の鍵と行き先）
@@ -144,7 +151,7 @@ export function askGoal4(view: View4, look: { key: string | null; place: string 
     const lack = ready ? null : lackGoal4(view, dishLack4(r.uses, (f) => view.bag?.items.find((x) => x.key === `m:${f}`)?.n ?? 0));
     return { goal: lack?.goal ?? { place: "kitchen" }, lack };
   }
-  if (look.place === "diner") return { goal: { place: dishDoor4(view, id) }, lack: null };
+  if (look.place === "diner") return { goal: { place: streetDoor4(view, look.key ?? "s:any") }, lack: null };
   return { goal: { place: look.place }, lack: null };
 }
 

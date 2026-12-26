@@ -26,6 +26,7 @@ import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  EATS,
   LIB,
   REPO,
   UID,
@@ -37,6 +38,7 @@ import {
   fixedCrypto,
   load,
   makeDb,
+  seedEats,
   ownAll,
   runAll,
   task4,
@@ -120,8 +122,8 @@ const H = 3_600_000;
 const MIN = 60_000;
 const DAY = 24 * H;
 const ME = "uidSELFTESTMEMEMEMEMEMEMEME";
-const W1 = {island: "balkans", landmarks: 1};
-const W0 = {island: "balkans", landmarks: 0};
+const W1 = {island: "balkans", landmarks: 1, eats: EATS};
+const W0 = {island: "balkans", landmarks: 0, eats: EATS};
 const P = (uid) => `gamePlayers/balkans_${uid}`;
 const TR = (uid) => `gameTrial/balkans_${uid}`;
 
@@ -313,6 +315,7 @@ function seedDb(docs = {}) {
   for (const [p, d] of Object.entries(docs)) {
     f.docs.set(p, {v: structuredClone(d), ver: 0});
   }
+  seedEats(f.docs);
   return f;
 }
 const dump = (f) => Object.fromEntries([...f.docs].map(([p, d]) => [p, d.v]));
@@ -628,7 +631,7 @@ function replayP2(env, seed) {
   const {st, sessions} = SIM.simulate(k, P2, seed);
   const first = st.persona.choice;
   const second = first === "photo" ? "gourmet" : "photo";
-  const world = {island: "balkans", landmarks: P2.island.landmarks};
+  const world = {island: "balkans", landmarks: P2.island.landmarks, eats: EATS};
   /* 試算の時刻は、はじめの日の日本時間0時からの秒 */
   const DAY0 = Date.UTC(2026, 11, 19, 15, 0, 0);
   const at = (t) => DAY0 + t * 1000;
@@ -942,7 +945,7 @@ add("DL-6 持ち越さない・罰が無い（終えなかった依頼は次の�
 
 /* ---------------- クールダウン（V-D06） ---------------- */
 
-add("CD-1 4系統は使った1つが、それぞれの時間のあとに1つずつ戻る（一斉に戻らない）", (env) => {
+add("CD-1 3系統（採集のポイント・撮影の機会・ペットの世話）は使った1つが、それぞれの時間のあとに1つずつ戻る（一斉に戻らない）", (env) => {
   const {cd} = env;
   const shot = cd.recoverMs("shot");
   const n = cd.sizeOf("shot");
@@ -951,13 +954,6 @@ add("CD-1 4系統は使った1つが、それぞれの時間のあとに1つず�
   need(cd.mapState(map, n, shot, T0 + 2 * MIN).free === n - 3, "使った数が合わない");
   need(cd.mapState(map, n, shot, T0 + shot).free === n - 2, "1つ目が戻らない・一斉に戻った");
   need(cd.mapState(map, n, shot, T0 + MIN + shot).free === n - 1, "2つ目が戻らない");
-  const seat = cd.recoverMs("seat");
-  const m = cd.sizeOf("seat");
-  let seats = [];
-  for (let i = 0; i < m; i++) seats = cd.takeFromList(seats, m, seat, T0 + i * MIN);
-  need(cd.takeFromList(seats, m, seat, T0 + m * MIN) === null, "空席が無いのに入れた");
-  const st = cd.listState(seats, m, seat, T0 + seat);
-  need(st.free === 1 && st.nextAt === T0 + MIN + seat, `空席の戻り: ${JSON.stringify(st)}`);
   const care = {};
   need(cd.takeSlot(care, "bath", cd.recoverMs("care", "bath"), T0) &&
     !cd.takeSlot(care, "bath", cd.recoverMs("care", "bath"), T0 + MIN) &&
@@ -969,8 +965,14 @@ add("CD-2 戻る時間は系統と種類だけで決まり、K から読む（�
   const {cd, K} = env;
   need(cd.recoverMs("point", "pick") === K["K-09"].pickMin * MIN &&
     cd.recoverMs("point", "shake") === K["K-09"].shakeMin * MIN, "採集ポイント");
-  need(cd.recoverMs("seat") === K["K-15"].recoverMin * MIN && cd.sizeOf("seat") === K["K-15"].seatsPerStreet,
-    "空席");
+  /* 美食家の店は、使ったから戻るのではない（時刻表で現れて消える。V-D06-1・決定の記録 0150）。席の系統を戻さない */
+  let seat = true;
+  try {
+    cd.recoverMs("seat");
+  } catch {
+    seat = false;
+  }
+  need(!seat && !("recoverMin" in K["K-15"]) && !("seatsPerStreet" in K["K-15"]), "使うと時間で戻る席が在る");
   need(cd.recoverMs("shot") === K["K-16"].recoverMin * MIN && cd.sizeOf("shot") === K["K-16"].count,
     "撮影の機会");
   /* ご飯は間隔で区切らず満腹度（K-72）で区切る（V-C08-4・移行の文書 T-09）。K-18 に feed は無い */
@@ -1182,8 +1184,8 @@ const breaks = {
   "lv-entry": {why: "数える行動のたびに島民経験値を足す（入口を増やす）",
     patches: B("game/v4/engine", "(0, level_1.noteEvent)(s, d.ev);",
       "(0, level_1.noteEvent)(s, d.ev); (0, level_1.gainResident)(s, 1);"),
-    /* UN-5（開く日）は、名指しのデイリーで1日に数える行動が減り、1つずつ足しても日をまたがなくなったので外した（2026-12-23） */
-    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "IQ-6"]},
+    /* UN-5（開く日）は、美食家の店が時刻表になって1日に数える行動の数が動き、また日をまたぐようになった（2026-12-25） */
+    red: ["LV-3", "IQ-1", "IQ-3", "DL-5", "IQ-6", "UN-5"]},
   "un-order": {why: "選ぶ段で残りも開く",
     patches: B("game/v4/level", "if (c && lv >= u.remaining)", "if (c && lv >= u.choice)"),
     red: ["UN-1", "IQ-4", "UN-5"]},
@@ -1246,9 +1248,13 @@ const breaks = {
     patches: B("game/v4/cooldown", ".filter((t) => t + ms > now)",
       ".filter((t, _i, xs) => Math.max(...xs) + ms > now)"),
     red: ["CD-1"]},
-  "cd-k": {why: "空席の戻りを撮影の機会の K で読む",
-    patches: B("game/v4/cooldown", "return k_gen_1.K[\"K-15\"].recoverMin * MIN;",
-      "return k_gen_1.K[\"K-16\"].recoverMin * MIN;"),
+  "cd-k": {why: "撮影の機会の戻りを、採集のポイントの K で読む",
+    patches: B("game/v4/cooldown", "return k_gen_1.K[\"K-16\"].recoverMin * MIN;",
+      "return k_gen_1.K[\"K-09\"].pickMin * MIN;"),
+    red: ["CD-2"]},
+  "cd-seat": {why: "美食家の店に、使うと時間で戻る席の系統を戻す",
+    patches: B("game/v4/cooldown", "if (system === \"shot\")\n        return k_gen_1.K[\"K-16\"].recoverMin",
+      "if (system === \"seat\")\n        return 10 * MIN;\n    if (system === \"shot\")\n        return k_gen_1.K[\"K-16\"].recoverMin"),
     red: ["CD-2"]},
   "cd-frac": {why: "読むたびに端数の時間を捨てる",
     patches: B("game/v4/cooldown", "{ v, at: at0 + got * rule.stepMs }", "{ v, at: now }"),
