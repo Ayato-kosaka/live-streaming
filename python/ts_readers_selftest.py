@@ -551,6 +551,15 @@ ALLOW: dict[str, tuple[int, str]] = {
     "tools/shorts/post/ig_post.py": (
         3, "Instagram の画面が返す JSON から投稿の pk・code・id を拾う（TS ではない。焼き込みを読まない）",
     ),
+    "python/board_tokens_selftest.py": (
+        1, "台帳（`tokens.json`）から `where` の値を伏せて、残りに日本語が無いことを見る（TS ではない）",
+    ),
+    "python/owner_notice.py": (
+        1, "**自分が issue に書いた「1日のまとめ」の印**（HTML のコメント）を読み返す（TS ではない）",
+    ),
+    "tools/sample_gate/sample_gate_selftest.py": (
+        1, "投げ銭アラートの季節の表（`app/`）から id だけを拾い、関所の版の一覧と突き合わせる（対照）",
+    ),
 }
 
 
