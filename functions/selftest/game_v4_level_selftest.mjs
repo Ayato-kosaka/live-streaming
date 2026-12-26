@@ -965,7 +965,7 @@ add("CD-2 戻る時間は系統と種類だけで決まり、K から読む（�
   const {cd, K} = env;
   need(cd.recoverMs("point", "pick") === K["K-09"].pickMin * MIN &&
     cd.recoverMs("point", "shake") === K["K-09"].shakeMin * MIN, "採集ポイント");
-  /* 美食家の店は、使ったから戻るのではない（時刻表で現れて消える。V-D06-1・決定の記録 0140）。席の系統を戻さない */
+  /* 美食家の店は、使ったから戻るのではない（時刻表で現れて消える。V-D06-1・決定の記録 0147）。席の系統を戻さない */
   let seat = true;
   try {
     cd.recoverMs("seat");
