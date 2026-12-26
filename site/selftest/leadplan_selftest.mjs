@@ -272,13 +272,20 @@ check(
 /* ------------------------------------------- 5. 対照。直したものが効いているか
 
    **日を焼かない。** 表のいちばん後ろの日の、その翌年に当てる（`docs/island-misses.md` #193 の決めごと4）。 */
+/* 終わりの日が決まっていない企画（`open`）は「ぜんぶ行ってきた日」が来ないので外し、別に当てる */
+const ENDED = AHEAD.filter((a) => !a.open);
 const LAST = AHEAD.map((a) => a.until ?? a.date).sort().at(-1);
 const AFTER_ALL = noon(Number(LAST.slice(0, 4)) + 1, 1, 15);
 check(
   `ぜんぶ行ってきた日（${LAST} の翌年）に、先頭は出ない`,
-  leadPlan(AFTER_ALL) === undefined,
-  `出た=${leadPlan(AFTER_ALL)?.id}`,
+  leadWith(ENDED, AFTER_ALL) === undefined,
+  `出た=${leadWith(ENDED, AFTER_ALL)?.id}`,
 );
+/* 終わりの日が決まっていない企画は、始まった日からずっと「いま」。同じ行から印だけ外すと翌日に消える（前の姿） */
+const openOne = plan("open", "2026-10-01", { open: true });
+check("終わりの日が決まっていない企画は、始まって何日たっても「いま」", leadWith([openOne], T)?.id === "open" && phaseOf(openOne, T) === "during");
+check("対照：印を外した同じ行は、もう出ない", leadWith([{ ...openOne, open: undefined }], T) === undefined);
+check("始まる前は「これから」", phaseOf(openOne, noon(2026, 9, 30)) === "before");
 /* 対照: 行ってきたものも混ぜた並び（前の `nextPlan()` の受け）なら、同じ日に何かが出る。
    ここが空なら、上の「出ない」は表が空なだけで何も言っていない */
 check("対照：行ってきたものを混ぜた並びなら、同じ日に1件以上ある", board(AHEAD, AFTER_ALL).after.length > 0);

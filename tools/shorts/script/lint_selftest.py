@@ -88,6 +88,7 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `num38` | 題の直後から8秒（見込み）までに数（漢字の数も）が無ければ2行目に △。題の数は数えない。ボザ v9（4行目の1L）は通す（L-NUM38。#1403 Q5） |
 | `voice0` | 0〜8秒（見込み）に本人の声（orig_voice）の行が無ければ △。4行目（7.7秒）なら通し、7行目だけなら出す。spec が無ければ「見ていない」（L-VOICE0。#1403） |
 | `bang` | 山でない行の「！」が6行で △、5行は通す。題・【答】・本人の声・【大】の「！」は数えない（L-BANG。#1403） |
+| `wish` | 願いから入る題（`persona_ab.json` の entry が wish）は、場所・数字が無くても、誰でも知っている物でのたとえがあっても ✕ にせず △。結果から入る題は前のまま ✕（T-REAL・T-METAPHOR。決定の記録 0147） |
 | `new_fixtures` | 温泉 v5・ボザ v9（`approved/2EKBYEnv850_p1_v5`・`approved/bg-boza_p1_v9`。あやと #1441「ブラッシュアップ完璧」）が今日の決まりで ✕ 0（当て表 L-ATE と、書く前の persona・baseline の L-BASE は控えに入れていないので外す。ボザの「捨てる覚悟で買った！」の L-BUY は、承認 11-25 のあとの F-102（11-26）なので外す） |
 | `base` | spec に persona（題材の柱3つ: ハプニング・トラブル／情報／グルメのどれかを名指す）と baseline（5〜7行）があれば通す。persona が無い・3つのどれも名指さない・基本線が4行・8行なら ✕。spec が無ければ「見ていない」。11-26 のあやとのコメントより前の時点では当てない（L-BASE。#1446・F-099） |
 | `voicen` | 本人の声（orig_voice・voice_src）の行が3つなら通し、2つなら △（✕ にはしない）。spec が無ければ「見ていない」（L-VOICEN。#1445・F-078） |
@@ -137,11 +138,11 @@ CUTS = {
     "miete": ("lint.py", "        m = MIETE.search(ln)\n", "        m = None\n",
               {"miete"}, "見立てを拾わない"),
     "real": ("lint.py", "    if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):\n", "    if True:\n",
-             {"title_real"}, "題の現実の手がかりを見ない"),
+             {"title_real", "wish"}, "題の現実の手がかりを見ない"),
     "real_place": ("lint.py", "    if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):\n",
                    "    if places_in(t) or REAL_NUM.search(t):\n", {"title_real", "approved"}, "あやとが題の場所に使った「海外」を場所に数えない"),
     "metaphor": ("lint.py", "    m = METAPHOR.search(t)\n", "    m = None\n",
-                 {"title_metaphor"}, "題の見立てを拾わない"),
+                 {"title_metaphor", "wish"}, "題の見立てを拾わない"),
     "hide": ("lint.py", '    m = HIDE.search(t.replace("\\n", ""))\n', "    m = None\n",
              {"title_hide"}, "題が結果を伏せても拾わない"),
     "hide_hard": ("lint.py", '"そうでなければ本当に起きたこと（出来事・数）で言い切る（F-031）", look=True)]',
@@ -224,6 +225,8 @@ CUTS = {
                       "「コメント」を、誰の言葉かの印に数える（前の形）"),
     # ---- 2026-10-23（#1019、F-048・F-049・F-050）に足した規則 ----
     # ---- 2026-12-18（#1865・#1861・#1862・#1669）: 題の頭の名乗り（F-119）と、話の腰を折る配信の道具の話（F-048） ----
+    "wish_real": ("lint.py", "    if persona_ab.wish(t):\n", "    if False:\n", {"wish"}, "願いから入る題を、場所が無いだけで落とす"),
+    "wish_feel": ("lint.py", " or persona_ab.wish(t)):\n", "):\n", {"wish"}, "願いから入る題のたとえを落とす"),
     "head": ("lint.py", "    if title_head(t):\n        return []\n", "    if True:\n        return []\n", {"head"},
              "名乗りの無い題を通す"),
     "head_form": ("lint.py", 'NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"',
@@ -361,7 +364,7 @@ CUTS = {
     "base_len": ("lint.py", "    if not BASE_MIN <= len(base) <= BASE_MAX:\n", "    if not base:\n",
                  {"base"}, "基本線の行の数を見ない"),
     "voicen": ("lint.py", "    if n >= VOICE_MIN:\n", "    if True:\n", {"voicen"}, "本人の声の数を見ない"),
-    "metaphor_feel": ("lint.py", "    if FEEL.match(m.group(0)) and DID.search(t[:m.start()]):\n", "    if False:\n",
+    "metaphor_feel": ("lint.py", "    if FEEL.match(m.group(0)) and (DID.search(t[:m.start()]) or", "    if FEEL.match(m.group(0)) and (False or",
                       {"title_metaphor"}, "本当にした行動のあとの気持ちのたとえ（あやとの題）まで ✕ で落とす"),
     "flag_dest": ("lint.py", " and not card.startswith(DEST, p[0] + len(p[1]))]\n", "]\n",
                   {"flag"}, "「〜行きのバス」の行き先にも旗を求める"),
@@ -821,10 +824,13 @@ def leg_title_read(L):
     ok = hits_of(L, fix(L, VUSD_OK), "T-READ")
     castle = hits_of(L, fix(L, "approved/TDArug_te90_p1"), "T-READ")
     blind = L.lint(ctx(L, ["題", "みんなは？"]), TODAY)["blind"]
+    bar = ctx(L, ["脱サラ旅人が死ぬまでにやりたいこと、玉ねぎを買いたい！", "みんなは？"])
+    bar.title_card = "🇦🇱脱サラ旅人が死ぬまでにやりたいこと｜玉ねぎを買いたい！"
     before = L.lint(fix(L, VUSD_NG), "2026-10-22")
     return [("フォカッチャの下書きの1行目（札と違う字）を ✕", [(h.line, h.look) for h in ng] == [(1, False)]),
             ("あやとの添削版（札の改行と1行目の句読点だけが違う）は通す", not ok),
             ("城塞 p1（札は国旗と改行つき）は通す", not castle),
+            ("願いから入る題の「｜」を、1行目で「、」と読むのは通す", not hits_of(L, bar, "T-READ")),
             ("札が無ければ「見ていない」", "T-READ" in blind),
             ("10-22 の決まりでは当てない", "T-READ" in before["later"] and not [h for h in before["hits"] if h.rule == "T-READ"])]
 
@@ -931,6 +937,18 @@ def leg_head_ab(L):
              == ["2案目が割り当てられた言い方「脱サラして海外を旅してる」で始まっていない（tabi。A/B テスト）"]),
             ("割り当ての無い回（3案の無い spec）は、候補の言い方どれでも名乗りに数える", th(shinu)[0] == [] and th(tabi)[0] == []),
             ("build は spec の head を読む", built.head == "tabi")]
+
+
+def leg_wish(L):
+    """決定の記録 0147: 願いから入る題（persona_ab.json の entry が wish）は、場所と結果を題で言わない。"""
+    w = "脱サラ旅人が死ぬまでにやりたいこと｜"
+    r = "脱サラして海外を旅してる僕が"
+    return [("願いから入る題に場所も数字も無いのは △（2行目までに場所を渡しているかを人が見る）",
+             not title_hits(L, w + "黒猫に会いたい！", "T-REAL") and bool(title_looks(L, w + "黒猫に会いたい！", "T-REAL"))),
+            ("願いから入らない題に場所も数字も無ければ ✕ のまま", bool(title_hits(L, "バスに乗ったら、荷物が鳴りだした！", "T-REAL"))),
+            ("願いから入る題の「『…』みたいな街で」は △", not title_hits(L, w + "『魔女の宅急便』みたいな街で、黒猫に会いたい！", "T-METAPHOR")
+             and bool(title_looks(L, w + "『魔女の宅急便』みたいな街で、黒猫に会いたい！", "T-METAPHOR"))),
+            ("結果から入る題の見立ては ✕ のまま", bool(title_hits(L, r + "見た駅、迷路みたいだった！", "T-METAPHOR")))]
 
 
 def leg_gear(L):
@@ -1678,7 +1696,7 @@ LEGS = {
     "card": leg_card, "sec": leg_sec, "after": leg_after, "num": leg_num, "quote": leg_quote,
     "ask": leg_ask, "desu": leg_desu,
     "title_read": leg_title_read, "next_time": leg_next_time,
-    "head": leg_head, "head_ab": leg_head_ab, "gear": leg_gear,
+    "head": leg_head, "head_ab": leg_head_ab, "wish": leg_wish, "gear": leg_gear,
     "inner": leg_inner, "nick": leg_nick, "particle": leg_particle, "ate": leg_ate,
     "as_of_id": leg_as_of_id, "spec_rows": leg_spec_rows,
     "wide": leg_wide, "width_median": leg_width_median, "hypo_link": leg_hypo_link,

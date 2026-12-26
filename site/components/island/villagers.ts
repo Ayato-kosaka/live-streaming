@@ -150,10 +150,8 @@ export type Resident = {
   icon?: string;
   emoji?: string;
   days: number;
-  /** 島に出るえらばれやすさ（0〜1）。**直近90日の投げ銭の総額の順位**と
-      **出席日数の順位**を足して作ってある（`python/build_residents.py`）。
-      無い人は出席日数の順位だけで点が付く（`./roster` の `pointsOf`）。 */
-  score?: number;
+  /** どの日に島に出るか（`content/residents.ts` の頭）。誰も持っていない名簿は、出席日数で抽選する */
+  on?: string;
   /** 本人が「出す」と決めたときだけ入る表示名（ニックネーム可） */
   name?: string;
   /** 本人が「出す」と決めたときだけ入る YouTube のアイコン */

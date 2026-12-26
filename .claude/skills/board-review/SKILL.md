@@ -5,7 +5,7 @@ description: 事業を部門ごとに調べて改善案を出し、反証し、�
 
 # 経営の見直しと、決裁
 
-決まりは [`docs/spec/management.md`](../../../docs/spec/management.md)（役割・表1 決裁の範囲・MG-1〜MG-10・判断の基準・もう出さない案）。**先に読む。** ここは手順だけを持つ。
+決まりは [`docs/spec/management.md`](../../../docs/spec/management.md)（役割・表1 決裁の範囲・MG-1〜MG-15・判断の基準・もう出さない案）。**先に読む。** ここは手順だけを持つ。
 
 ## 0. いつ、どこから始めるか
 

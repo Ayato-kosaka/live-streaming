@@ -57,6 +57,7 @@ function GoSignIn({ label }: { label: string }) {
       <button
         ref={go}
         className="signin-go tip-signin"
+        data-to="signin"
         onClick={() => {
           mark("login_start");
           void signIn();

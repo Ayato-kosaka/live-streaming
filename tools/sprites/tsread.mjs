@@ -2,7 +2,7 @@
  * **`site/content/*.ts` を、字のまま読むための1本（`.mjs` 側）。** 判定も計算もしない。
  *
  *     import { readArray, must } from "./tsread.mjs";
- *     const got = readArray(src, "RESIDENTS", { keys: ["icon", "channel"], idKey: "icon" });
+ *     const got = readArray(src, "RESIDENTS", { keys: ["icon", "days"], idKey: "icon" });
  *     const folk = must(got, "residents.ts の RESIDENTS");   // 読み落としが在れば 2 で止まる
  *
  * Python 側の `python/ts_read.py` と**同じ読み方の、同じ置き場**。

@@ -482,6 +482,11 @@ console.log("\n# B. `POST /me` が、body からチャンネルを読まない�
     (me.match(/.*(FieldValue\.delete|channelId:\s*(null|""|undefined)).*/) ?? [""])[0].trim());
   check("`/me` が `link` を返す（結んだ結果を捨てない）",
     /link: linkAnswer\(got\)/.test(me));
+  /* 自分のキャラクターは、保存してあるチャンネルと図鑑の突き合わせだけで決める（決定の記録 0149）。
+     読めなかった回は欄ごと返さない（`null`＝居ない、と言い切らない） */
+  check("`/me` の `icon` は、保存してあるチャンネルを図鑑で引いた答え",
+    /const mine = myCh \? await charactersByChannel\(\) : null;/.test(me) &&
+      /icon: mine \? \(mine\.get\(myCh\) \?\? null\) : undefined/.test(me));
 
   /* **言い値を別の名前で受け直していないか。** 上の4つを避けても、
      `clean(body.ch, 64)` のような行が1本在れば穴は戻る。だから

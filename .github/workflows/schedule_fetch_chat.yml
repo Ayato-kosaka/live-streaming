@@ -255,10 +255,10 @@ jobs:
       #
       # 落ちるのは異常ではなく、**あやとへの呼び出し**。Doneru は YouTube の
       # チャンネルIDを持っていないので、新しい人にカードを渡すには
-      # python/donors_seed.json に1行足してもらう必要がある。黙って
+      # 机（/me/desk の「どねるの紐づけ」）で結んでもらう必要がある。黙って
       # 落とすと、投げ銭してくれたのに何ももらえない人が静かに増える。
       #
-      # 直したら（donors_import を apply で流したら）翌日に緑へ戻る。
+      # 結んだら、翌日に緑へ戻る。
       - name: Doneru の投げ銭を名簿に足す（新規がいたら赤くする）
         run: python python/doneru_supporters.py --days 3
 

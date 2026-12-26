@@ -46,6 +46,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { apply } from "./asme.mjs";
+import { channelOf } from "./mihon.mjs";
 
 /* 差し替える絵は、**自分の居場所から引く。** ここに別の worktree の絵の道を
    直に書いていたせいで、その worktree が消えた日から ENOENT で即死していた
@@ -384,7 +385,7 @@ async function drop(p) {
     at: 1788724247800 - n, streamEventId: "nordic-day-depart",
   });
   const cards = [
-    one("UCTXgxriwnTlJ0y1tff0yU5A", 0), // 住人の表にいる（絵が付く）
+    one(channelOf("1wQzpWPNZKnty7DIiEkrSyib145QIWy4K"), 0), // 住人の表にいる（絵が付く）
     one("UCzzzzzzzzzzzzzzzzzzzz01", 1), // いない（絵が付かない＝画面に出ない）
     one("UCzzzzzzzzzzzzzzzzzzzz02", 2),
     one("UCzzzzzzzzzzzzzzzzzzzz03", 3),

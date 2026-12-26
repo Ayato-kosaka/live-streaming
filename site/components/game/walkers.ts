@@ -519,15 +519,16 @@ const MOCK_KEY = "island-game:walk:mock";
  * `tools/sprites/route.mjs` の `relayChars`。中継できない絵は届かず、その人は出ない）。
  * 前は前の島の箱型の人形（`art:villager-*`）で描いていて、本番に出ない姿で受入の撮影が採点された（2026-12-16）。
  *
- * 選び方は数だけで決める: 名簿（`RESIDENTS`）のうち絵の在る人を、島に出るえらばれやすさ（`score`）の低い順に `n` 人。
- * 日替わりの住人（`rosterOf`。上位の人ほど出やすい）と同じ人が並びにくいように。並んだ日は、描き手が住人のほうを隠す
+ * 選び方は数だけで決める: 名簿（`RESIDENTS`）のうち絵の在る人を、島に出る日（`on`）の少ない順・出席の少ない順に `n` 人。
+ * 日替わりの住人（`rosterOf`）と同じ人が並びにくいように。並んだ日は、描き手が住人のほうを隠す
  * （`scene.ts` の `isTwin`。本番で本人が歩いているときと同じ）。名前は持たない（id だけ）
  * @param n 人数
  * @return 絵の id（`n` 人まで。名簿が足りなければ少ない）
  */
 function mockBotIcons(n: number): string[] {
   const out: string[] = [];
-  const order = RESIDENTS.map((r, i) => ({ icon: r.icon ?? "", score: r.score ?? 0, i })).sort((a, b) => a.score - b.score || a.i - b.i);
+  const outs = (on = "") => [...on].filter((c) => c !== "0").length;
+  const order = RESIDENTS.map((r, i) => ({ icon: r.icon ?? "", out: outs(r.on), days: r.days, i })).sort((a, b) => a.out - b.out || a.days - b.days || a.i - b.i);
   for (const r of order) if (r.icon && !out.includes(r.icon) && out.length < n) out.push(r.icon);
   return out;
 }

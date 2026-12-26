@@ -13,7 +13,7 @@
 そして**それは赤くならない。** 出てから「これ私じゃない」と言われて
 初めて分かる。
 
-出どころを2つから6つに増やした（`residents_map.json` / `islandUsers` /
+出どころを2つから5つに増やした（`islandUsers` /
 YouTube のハンドル引き / `islandChannels` を足した）。増やすほど
 「当たった」は増えるが、**食い違いと人違いも増える。** だから、
 増やしたぶんだけ**決めない側**を先に固定する。
@@ -21,7 +21,7 @@ YouTube のハンドル引き / `islandChannels` を足した）。増やすほ�
 ## 確かめるもの
 
   1. **新しい出どころで1人に決まる → 埋める**
-     （`residents_map.json` / YouTube のハンドル / `islandDonors` の
+     （`islandUsers` の名前 / YouTube のハンドル / `islandDonors` の
      `label` と `channelName`）
   2. **新しい出どころと `islandDonors` が食い違う → `islandDonors` を採り、
      件数を別に出す**
@@ -48,7 +48,6 @@ import io
 import json
 import os
 import sys
-import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -113,7 +112,7 @@ def cid(tag: str) -> str:
 
 CH = {
     "have": cid("have"),      # 既に channelId を持っている人の先
-    "map": cid("map"),        # residents_map.json で決まる
+    "map": cid("map"),        # islandUsers（本人のログイン）で決まる
     "yt": cid("yt"),          # YouTube のハンドルで決まる
     "hand": cid("hand"),      # islandDonors（人の手）が指すほう
     "mach": cid("mach"),      # BigQuery（機械）が指すほう。**採らない**
@@ -135,6 +134,7 @@ NAME = {
     "cname": "ちゃんねるのなまえ",
     "two": "ななし",                     # 2つのチャンネルが名乗っている
     "taken_at": AT + "mottiri2",        # 行き先が have と同じ
+    "self": "ほんにんのなまえ",
     "twin": "ふたご",
     "orphan": "いないひと",
 }
@@ -151,7 +151,7 @@ def chars() -> dict:
     """図鑑。**外し方を1つずつ仕込んである。**
 
     - have   … 既に `channelId` を持っている。**引きもしないはず**
-    - map    … `residents_map.json` に書類IDが載っている
+    - map    … 本人がログインしていて、名前で当たる（`islandUsers`）
     - yt     … ハンドルしか手がかりが無い。YouTube だけが知っている
     - clash  … 人の手は `hand`、機械は `mach` を指す。**人の手を採る**
                （鍵は `@` なしの形しか持っていない）
@@ -169,7 +169,7 @@ def chars() -> dict:
         },
         DOC["map"]: {
             "emoji": EMOJI["map"], "channelId": "",
-            "channelKeys": [], "lookupKeys": ["ちずのひと"],
+            "channelKeys": [], "lookupKeys": [NAME["self"]],
         },
         DOC["yt"]: {
             "emoji": EMOJI["yt"], "channelId": None,
@@ -229,6 +229,7 @@ def make_store() -> dict:
         # 本人がログインした行。行き先は `have` と同じ人
         "u1": {"handle": NAME["taken_at"], "name": NAME["have"],
                "channelId": CH["have"]},
+        "u2": {"handle": None, "name": NAME["self"], "channelId": CH["map"]},
     }
     channels = {
         # 同じ表示名を名乗る2つ。**どちらとも決められない**
@@ -288,9 +289,8 @@ EXPECT = {
     "blanks": len(DOC) - 1,          # have 以外
     "writes": 3,                     # map / yt / clash（lbl を足して4）
     "by": {
-        "residents_map": 1,          # map
         "islandDonors": 2,           # clash（人の手を採る）・lbl
-        "islandUsers": 0,            # taken に当たるが、飛ばす
+        "islandUsers": 1,            # map（taken にも当たるが、飛ばす）
         "YouTube": 1,                # yt
         "islandChannels": 0,         # two に当たるが、曖昧
         "BigQuery": 0,               # twin は二重、clash は採られない
@@ -439,19 +439,11 @@ def run(store: dict, apply: bool = False):
     """
     client = Fake(store)
     asked: list = []
-    was = (cl.db, cl.readonly, cl.chat_keys, cl.youtube_finder,
-           cl.RESIDENTS_MAP)
+    was = (cl.db, cl.readonly, cl.chat_keys, cl.youtube_finder)
     cl.db = lambda: client
     cl.readonly = readonly
     cl.chat_keys = fake_chat
     cl.youtube_finder = fake_youtube(asked)
-
-    # **本物の読み手を通す。** ここを辞書で差し替えると、
-    # 「ファイルが読めなかったとき黙って空になる」道が確かめられない
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False,
-                                     encoding="utf-8") as f:
-        json.dump({DOC["map"]: CH["map"]}, f)
-        cl.RESIDENTS_MAP = f.name
 
     os.environ["ARGS"] = json.dumps({"apply": True} if apply else {})
     here = BUF.tell()
@@ -460,9 +452,7 @@ def run(store: dict, apply: bool = False):
     except SystemExit as e:
         code = e.code or 0
     finally:
-        os.unlink(cl.RESIDENTS_MAP)
-        (cl.db, cl.readonly, cl.chat_keys, cl.youtube_finder,
-         cl.RESIDENTS_MAP) = was
+        (cl.db, cl.readonly, cl.chat_keys, cl.youtube_finder) = was
     return BUF.getvalue()[here:], code, client, asked
 
 

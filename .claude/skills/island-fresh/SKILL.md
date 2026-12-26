@@ -235,7 +235,7 @@ SQL を流して JSON に書き写さない。次の晩に数字が入る。
 | 取り置き（機械が書く。**手で直さない**） | 中身 |
 | --- | --- |
 | `python/data/kitchen_video_stats.json` | 動画ごとの msgs / people / paid / mins |
-| `python/data/kitchen_residents.json` | 動画ごとの、住人のチャンネルID |
+| `python/data/kitchen_residents.json` | 動画ごとの、住人の絵の id（チャンネルIDは書かない。決定の記録 0149） |
 | `python/data/kitchen_icons.json` | 引用した人のアイコン（引用の名前から引く） |
 | `python/data/kitchen_no_chat.json` | **チャットがもう来ない配信**（`NO_CHAT_FILE`）。ここに在る品だけ、数字が空のまま行が残ってよい |
 

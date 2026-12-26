@@ -17,7 +17,7 @@ ARGS 例:
 
 ## 誰を拾うか。**入力に人を指さない**
 
-`site/content/residents.ts`（icon・channel・score）と `site/content/chatter.ts`
+`site/content/residents.ts`（icon・on・days）と `site/content/chatter.ts`
 （収録済みの icon）を**このスクリプトが自分で読む。** 差はそこで出る。
 
 **ARGS に呼び名やチャンネルIDを渡さない。** ARGS はワークフローのログに出る
@@ -86,17 +86,23 @@ def voiced_icons() -> set:
 
 
 def roster() -> list:
-    """名簿を score の高い順に。`{icon, channel, score, days}`。"""
+    """名簿を、島に出る日の多い順（同じなら出席の多い順）に。`{icon, channel, out, days}`。
+
+    チャンネルは名簿（Firestore）から引く。`residents.ts` は持っていない（決定の記録 0149）。
+    """
+    from icon_book import icons_by_channel  # noqa: PLC0415 引くときだけ要る
+
+    channel_of = {icon: ch for ch, icon in icons_by_channel().items()}
     out = []
-    for r in _read(RESIDENTS, "RESIDENTS", ("icon", "channel", "score", "days")):
-        if not r["channel"]:
-            continue  # チャンネルIDの付いていない人（名乗りでしか結べていない人）
+    for r in _read(RESIDENTS, "RESIDENTS", ("icon", "on", "days")):
+        if r["icon"] not in channel_of:
+            continue  # チャンネルの分からない人
         out.append({
-            "icon": r["icon"], "channel": r["channel"],
-            "score": float(r["score"]) if r["score"] else 0.0,
+            "icon": r["icon"], "channel": channel_of[r["icon"]],
+            "out": sum(1 for c in r["on"] if c != "0"),
             "days": int(r["days"]) if r["days"].isdigit() else 0,
         })
-    out.sort(key=lambda p: -p["score"])
+    out.sort(key=lambda p: (-p["out"], -p["days"]))
     return out
 
 
@@ -170,7 +176,7 @@ def main() -> int:
     for p in want:
         got = by_ch.get(p["channel"], [])
         # **icon で見出しを出す。** チャンネルIDも表示名も出さない
-        print(f"\n## icon {p['icon']} / score {p['score']:.3f} / 出席 {p['days']}日"
+        print(f"\n## icon {p['icon']} / 島に出る日 {p['out']} / 出席 {p['days']}日"
               f" / コメント {len(got)} 件")
         if not got:
             print("   （この範囲にコメントが無い）")

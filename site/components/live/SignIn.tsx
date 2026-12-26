@@ -229,7 +229,7 @@ export default function SignIn({ compact = false }: { compact?: boolean }) {
 
   if (compact && !open) {
     return (
-      <button className="signin-link" onClick={() => setOpen(true)}>
+      <button className="signin-link" data-to="signin" data-fold="" onClick={() => setOpen(true)}>
         YouTubeでログインする
       </button>
     );
@@ -248,7 +248,7 @@ export default function SignIn({ compact = false }: { compact?: boolean }) {
         <li>付箋に絵を貼れる</li>
       </ul>
       <SignInNote />
-      <button ref={go} className="signin-go" onClick={() => void signIn()} disabled={busy}>
+      <button ref={go} className="signin-go" data-to="signin" onClick={() => void signIn()} disabled={busy}>
         {busy ? "つないでいます…" : "YouTubeでログイン"}
       </button>
       {error && <p className="err">{error}</p>}

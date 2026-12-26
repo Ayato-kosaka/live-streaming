@@ -18,7 +18,7 @@
  * | `content/residents.ts` | `python/build_residents.py` | **毎晩**（`rebake.yml`） |
  * | `content/chatter.ts` | 人 | 誰かが書いたときだけ |
  *
- * `score` も `days` も毎晩動くので、**昨日まで島にあまり出ていなかった人が、
+ * `on`（島に出る日）も `days` も毎晩動くので、**昨日まで島にあまり出ていなかった人が、
  * 今夜から常連として歩き出す。** そのとき専用のセリフが無ければ、その人は
  * 共通のセリフを喋る。赤くならない。誰も見ていない。
  *
@@ -30,14 +30,14 @@
  * ## 何を見ているか
  *
  *  1. **分母**（名簿が何人・セリフ帳が何件・共通に落ちるのが何人）
- *  2. よく歩く順（`score` 降順）に上位10・20・30・50 のカバー
- *  3. `score` がいくつ以上で未収録が何人か
+ *  2. よく歩く順（毎日出る人 → 出席の多い人）に上位10・20・30・50 のカバー
+ *  3. これから何日島に出る人で、未収録が何人か
  *  4. 落ちる条件（下）。セリフの中に手で書いた数が無いかも、ここで見る
  *
  * **名前は出さない。** 出すのは `icon` と数字だけ（`chatter.ts` の決まり5、
  * `docs/island-concept.md` 6章）。このリポジトリは公開で、Actions のログも
- * 誰でも読める。`residents.ts` の `channel`（YouTube のチャンネルid）には
- * **触らない。**
+ * 誰でも読める。`residents.ts` は人を指す番号も、
+ * 選ぶときの点も持っていない（決定の記録 0149）。
  *
  * ## 落ちる条件は、しきい値を持つものが1つだけ
  *
@@ -50,7 +50,7 @@
  *
  * 上位10人に理由があるのは、そこが**島でいちばん見られる層**だから。
  * 島に同時に立てるのは12人（`components/isle/folk.ts` の `outToday`）で、
- * 出るかどうかは `score` の重みで日替わりに決まる。上位はほぼ毎日立っている。
+ * 出るかどうかは投げ銭と出席の順位の重みで日替わりに決まる。上位はほぼ毎日立っている。
  * 島に降りて最初に話しかけられる人が共通のセリフなら、**島そのものが
  * 「誰でもない島」に見える。** ここは欠けてはいけない。
  *
@@ -368,22 +368,26 @@ console.log(`  共通のセリフに落ちる人        : ${MUTE.length} 人`
 // ------------------------------------------------------- 2. よく歩く順
 
 /**
- * よく歩く順。**`score` の降順。同じ点の人は、名簿に並んでいる順のまま。**
+ * よく歩く順。**焼いた日数ぶん毎日出る人（固定席）→ 家を持つ人 → 出席の多い順。同着は名簿の並び順のまま。**
  *
- * 同着を点以外の何か（出席日数など）で割り直さない。名簿の並びは
+ * 点は配っていない（決定の記録 0149）ので、焼いた結果から並べる。**出る日数では割らない**——
+ * 残りの席は抽選なので、2週間ぶんの当たりの多さで並べると、その週の運で赤くなる。名簿の並びは
  * `python/build_residents.py` が毎回1通りに決めていて、揺れないことを
  * `python/bake_order_selftest.py` が見ている。**すでに決まっている順を
  * ここでもう一度決め直すと、決め方が2つになる**（`docs/island-misses.md` #102）。
  * `Array#sort` は安定なので、これで同じ名簿からは毎回同じ並びが出る。
  */
-const BY_SCORE = [...RESIDENTS].sort((a, b) => b.score - a.score);
+const out = (r) => [...(r.on ?? "")].filter((c) => c !== "0").length;
+const daily = (r) => (r.on && out(r) === r.on.length ? 1 : 0);
+const byWalk = (a, b) => daily(b) - daily(a) || !!b.home - !!a.home || b.days - a.days;
+const BY_WALK = [...RESIDENTS].sort(byWalk);
 
-console.log("\n# 2. よく歩く順（score 降順）のカバー");
+console.log("\n# 2. よく歩く順（毎日出る人 → 出席の多い人）のカバー");
 const BANDS = [10, 20, 30, 50, RESIDENTS.length];
 /** 上位N人ぶんの結果。`{band: その人たち, voiced: そのうちセリフ持ちの数}` */
 const cover = {};
 for (const n of BANDS) {
-  const band = BY_SCORE.slice(0, n);
+  const band = BY_WALK.slice(0, n);
   const voiced = band.filter((r) => hasVoice(r.icon)).length;
   cover[n] = {band, voiced};
   console.log(`  上位 ${String(n).padStart(3)} 人: セリフあり ${String(voiced).padStart(3)}`
@@ -392,35 +396,35 @@ for (const n of BANDS) {
 }
 
 /* **境目が同着だと、上位N人の顔ぶれは「名簿の並び順」で決まる。**
-   決まりはするが、点が同じ人のどちらが入るかに意味は無いので、
+   決まりはするが、同着の人のどちらが入るかに意味は無いので、
    そのときは数字をそのまま読まないように断っておく。
-   いちばん下（点0の人）は 59 人が同着なので、上位50 は毎回そこを通る。 */
+   */
 for (const n of BANDS) {
   if (n >= RESIDENTS.length) continue;
-  if (BY_SCORE[n - 1].score !== BY_SCORE[n].score) continue;
-  console.log(`  ※ 上位${n}人の境目（score ${BY_SCORE[n - 1].score}）は同着。`
-    + `そこに並ぶ ${RESIDENTS.filter((r) => r.score === BY_SCORE[n - 1].score).length} 人の`
+  if (byWalk(BY_WALK[n - 1], BY_WALK[n]) !== 0) continue;
+  console.log(`  ※ 上位${n}人の境目（出席 ${BY_WALK[n - 1].days}日）は同着。`
+    + `そこに並ぶ ${RESIDENTS.filter((r) => byWalk(r, BY_WALK[n - 1]) === 0).length} 人の`
     + "どれが入るかは名簿の並び順で決まる");
 }
 
-// ------------------------------------------------------- 3. score ごと
+// ------------------------------------------------------- 3. 出る日数ごと
 
-console.log("\n# 3. score がいくつ以上で、セリフが無い人が何人か");
-for (const th of [0.9, 0.8, 0.7, 0.6, 0.5]) {
-  const hit = RESIDENTS.filter((r) => r.score >= th);
+console.log("\n# 3. 焼いた日数のうち何日以上島に出る人で、セリフが無い人が何人か");
+for (const th of [14, 7, 4, 2, 1]) {
+  const hit = RESIDENTS.filter((r) => out(r) >= th);
   const gap = hit.filter((r) => !hasVoice(r.icon));
-  console.log(`  score >= ${th.toFixed(1)}: 未収録 ${String(gap.length).padStart(3)} 人`
+  console.log(`  ${String(th).padStart(2)}日以上: 未収録 ${String(gap.length).padStart(3)} 人`
     + ` / 該当 ${String(hit.length).padStart(3)} 人`);
 }
 
 /* いちばん島に出やすい未収録の人。**ここを埋めれば、いちばん効く。**
    出すのは icon と数字だけ（名前・チャンネルidは出さない）。 */
 console.log("\n  いちばん島に出やすい未収録の人（icon と数字だけ）:");
-const worst = [...MUTE].sort((a, b) => b.score - a.score).slice(0, 5);
+const worst = [...MUTE].sort(byWalk).slice(0, 5);
 for (const r of worst) {
   const dayRank = 1 + RESIDENTS.filter((x) => x.days > r.days).length;
   console.log(`    icon ${r.icon ?? "（絵が結べていない）"}`
-    + ` / score ${r.score.toFixed(3)} / 出席 ${r.days}日`
+    + ` / 島に出る ${out(r)}日 / 出席 ${r.days}日`
     + `（出席だけなら ${dayRank}位）`);
 }
 
@@ -430,14 +434,14 @@ console.log("\n# 4. 落ちる条件");
 
 /* 本丸。**島でいちばん見られる層**が共通のセリフになっていないか。
    なぜ10人かは、このファイルの頭に書いてある（島に同時に立つのは12人で、
-   score 上位はほぼ毎日立っている）。**いまの実測値を写したしきい値ではない。** */
+   上位はほぼ毎日立っている）。**いまの実測値を写したしきい値ではない。** */
 const top = cover[10];
 check(`よく歩く順の上位10人が、ぜんぶ自分のセリフを持っている`
   + `（${top.voiced}/${top.band.length}）`,
   top.voiced === top.band.length,
   `共通のセリフの人が ${top.band.length - top.voiced} 人: `
     + top.band.filter((r) => !hasVoice(r.icon))
-      .map((r) => `icon ${r.icon ?? "?"}（score ${r.score.toFixed(3)}）`).join(" / "));
+      .map((r) => `icon ${r.icon ?? "?"}（島に出る ${out(r)}日・出席 ${r.days}日）`).join(" / "));
 
 /* 構造の確かめ。**どれも「0でなければ間違い」が定義から決まる**もので、
    実測値を写したしきい値ではない。 */

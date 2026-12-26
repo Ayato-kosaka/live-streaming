@@ -16,7 +16,7 @@
 import { daysUntil } from "@/lib/nightly";
 import { STAYS, type Stay } from "@/content/stays";
 import { stayHere, stayNext, staysAhead, type StayCard } from "@/lib/stayHere";
-import { PROJECTS, isLegend, type Project } from "@/content/projects";
+import { PROJECTS, isLegend, isOpenEnded, type Project } from "@/content/projects";
 import { THEMES } from "@/content/themes";
 import { streamTypeBySlug } from "@/content/streamTypes";
 import { STREAM_PLANS } from "@/content/streamPlans";
@@ -31,6 +31,8 @@ export type Ahead = {
   date: string;
   /** 終わる日。何日かにまたがる企画だけ */
   until?: string;
+  /** 終わる日がまだ決まっていない企画（`isOpenEnded`）。始まった日からずっと「いま」 */
+  open?: true;
   /** 押した先。伝説の企画はその面、それ以外の企画は掲示板のそのお題、配信の回はその配信の型の面 */
   href: string;
   /** ひとこと。伝説の企画はその頭の1行、配信の回はその型の1行。単発の企画は持たない */
@@ -46,8 +48,9 @@ export type Ahead = {
 export type Phase = "before" | "during" | "after";
 
 /** 日付から状態を決める。手で書かない（M-30） */
-export function phaseOf(a: Pick<Ahead, "date" | "until">, now: Date): Phase {
+export function phaseOf(a: Pick<Ahead, "date" | "until" | "open">, now: Date): Phase {
   if ((daysUntil(a.date, now) ?? 0) > 0) return "before";
+  if (a.open) return "during";
   return (daysUntil(a.until ?? a.date, now) ?? 0) < 0 ? "after" : "during";
 }
 
@@ -68,6 +71,7 @@ const ofProject = (p: Project): Ahead => ({
   title: p.title,
   date: p.date,
   ...(p.range && p.range[1] > p.date ? { until: p.range[1] } : {}),
+  ...(isOpenEnded(p) ? { open: true as const } : {}),
   href: projectHref(p),
   ...(isLegend(p) ? { note: p.lead } : {}),
 });

@@ -1,0 +1,53 @@
+# **毎週月曜の朝に、サイトの使われ方の表を1枚出す**（経営 E2・B1・D3。決定の記録 0143）。
+#
+# どの入口が見えて押されたか・トップの次の行き先・来かた・ゲーム・応援所・ログインの人数。
+# 中身・伏せる決めは `python/site_use.py` の頭、口は `docs/island-api.md` 18章。
+#
+# issue には**1つのコメントを毎週書き直す**（足すとオーナーへ毎週知らせが飛ぶ）。同じ表を run の要約にも出す。
+# 鍵は増やさない（週の検索の表と同じ `FIREBASE_SERVICE_ACCOUNT` で Firestore を読むだけ）。
+#
+# 日曜 22:53 UTC ＝ 月曜 7:53（日本時間）。数え始める前の週・一部を読めなかった週は終了コード 1 で赤くなる。
+name: サイトの使われ方の週の表
+
+on:
+  schedule:
+    - cron: "53 22 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "issue に書かずに、表を run の要約に出すだけ"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-use
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Google Cloud 認証
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: 道具を入れる
+        run: python -m pip install --quiet google-auth requests
+
+      - name: 表を書く
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: python3 python/site_use.py $DRY

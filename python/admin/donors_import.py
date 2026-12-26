@@ -7,8 +7,9 @@ Doneru の投げ銭は BigQuery の `doneru_donations` に入るが、**YouTube 
 名前で突き合わせると、別の人にカードを渡す事故が起きる。
 
 そこで **どねID（`viewer_pk`）→ YouTube のアカウント** の対応表を持つ。
-元は `python/donors_seed.json`（あやとが手で作ったもの）。ここが正で、
-Firestore の `islandDonors` はその写し。
+**正は Firestore の `islandDonors`。** 元になった種の表（JSON）は、公開の置き場には置かない
+（決定の記録 0149）。塗り直すときだけ、手元の JSON の道を環境変数 `DONORS_SEED` で渡す。
+ワークフローから回す道具ではない（どねIDはログにも引数にも出さない）。
 
 ## 3つの状態
 
@@ -31,9 +32,8 @@ Firestore の `islandDonors` はその写し。
 
 ## 使いかた
 
-ワークフロー「管理スクリプトを実行」から:
+手元で（`DONORS_SEED=<手元のJSON> ARGS='{}' python3 python/admin/donors_import.py`）。`ARGS` は:
 
-    script: donors_import
     args:   {}                … 何が入るか出すだけ（既定）
     args:   {"force": true}   … 塗り直したら何人ぶん消えるかを、書かずに見る
     args:   {"apply": true}   … Firestore に書く
@@ -67,17 +67,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from donor_channels import channels  # noqa: E402
 from logsafe import detail_lines  # noqa: E402
 
-SEED = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "donors_seed.json",
-)
+#: 種の JSON の道。`{"donors": [{"viewerPk", "handle", "label", "isOwner"}, …]}`
+SEED_ENV = "DONORS_SEED"
+
 
 def run(store, seed, found, apply: bool, force: bool) -> dict:
     """種を1行ずつ Firestore と突き合わせる。**書くのは apply のときだけ。**
 
     Args:
         store: Firestore クライアント。下見のときは書く口を塞いだもの
-        seed: 種の行（`donors_seed.json` の `donors`）
+        seed: 種の行（JSON の `donors`）
         found: 表示名 → チャンネルID
         apply: 実際に書くか
         force: 画面から直した行も種で塗り直すか
@@ -149,7 +148,13 @@ def main() -> None:
     # 画面から直したぶんも種で塗り直す。ふだんは使わない
     force = bool(a.get("force", False))
 
-    seed = json.load(io.open(SEED, encoding="utf-8"))["donors"]
+    path = os.environ.get(SEED_ENV, "")
+    if not path or not os.path.isfile(path):
+        raise SystemExit(
+            f"種の JSON がありません。環境変数 {SEED_ENV} に手元の道を渡してください"
+            "（正は Firestore の islandDonors。ふだんは /me/desk から直す）"
+        )
+    seed = json.load(io.open(path, encoding="utf-8"))["donors"]
     log.info("表: %d行", len(seed))
 
     names = sorted({d["handle"] for d in seed if d.get("handle")})

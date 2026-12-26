@@ -44,7 +44,7 @@
  * ## 書類ID は、いまのドライブの画像ID
  *
  * `site/content/residents.ts` の `icon:`、`site/content/characterBox.ts`
- * の鍵、`python/residents_map.json` の鍵——**もう全部これで引いてある。**
+ * の鍵——**もう全部これで引いてある。**
  * ここで新しいIDを振ると、3つを同じ日に書き換えないと島の住人が消える。
  *
  * **意味のある値としては使わない。** これから足す人にはドライブの絵が

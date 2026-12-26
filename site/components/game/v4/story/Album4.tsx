@@ -34,7 +34,7 @@ export default function Album4({ view }: { view: View4 }) {
       {one && at !== null ? (
         <div className="st4-al-one">
           <InnerBack4 onClose={() => setAt(null)} />
-          <div className="st4-mo-print">
+          <div className="st4-mo-print" data-see="game_memory">
             <img src={artOf(one)} alt="" width={640} height={512} decoding="async" referrerPolicy="no-referrer" />
             <DateStamp date={one.date} />
           </div>

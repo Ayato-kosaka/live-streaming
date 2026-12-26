@@ -479,6 +479,14 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+/**
+ * **終わりの日がまだ決まっていない企画か。** 面の印の企画（M-8）は「やり切るまで」の挑戦で、終わる日は前もって決まらない。
+ * 期間（`range`）を入れるまでは、始まった日からずっと「いま」（M-30）——見立ての日で終わらせない（M-22 と同じ考え）。
+ * 前はここが無く、期間の無い企画は始まった日1日で終わる扱いだったので、挑戦の2日目に付箋が締め切られるところだった
+ * （#1404 2026-12-07）。**終わったら `range` を入れる。** その日の夜で付箋が閉じ、「行ってきた企画」へ移る
+ */
+export const isOpenEnded = (p: Project): boolean => !!p.book && !p.range;
+
 /** 伝説の印が付いているか */
 export const isLegend = (p: Project): p is LegendProject => p.legend === true;
 

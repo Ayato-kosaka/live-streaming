@@ -357,17 +357,38 @@ def script_items(led: Ledger | None = None) -> list:
     return [it for it in led.items.values() if for_script(it)] + list(OWN)
 
 
+TABLE = PATH.with_name("rules_table.md")   # 帳面の項目の行き先（決定の記録 0147）
+
+
+def homeless(items, table: Path | None = None) -> list:
+    """行き先の表に番号の無い項目。表が無ければ全部。"""
+    p = table or TABLE
+    text = p.read_text(encoding="utf-8") if p.is_file() else ""
+    return [i for i in items if i not in set(re.findall(r"F-\d{3}", text))]
+
+
+def show(text: str, ids: list) -> int:
+    """頼まれた項目の全文（見出しから次の見出しまで）。無い番号は名指しして 1。"""
+    blocks = {m.group(1): m.group(0).strip() for m in re.finditer(r"^### (F-\d{3}) .*?(?=^#{2,3} |\Z)", text, re.M | re.S)}
+    for i in ids:
+        print(blocks.get(i, f"✕ {i} は帳面に無い") + "\n")
+    return 0 if all(i in blocks for i in ids) else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="あやとの指摘の帳面を読む")
     ap.add_argument("--path", default=str(PATH))
     ap.add_argument("--check", action="store_true", help="形が崩れていないか・2回以上の指摘が機械の関所を持つかを見る")
     ap.add_argument("--allow", default=str(UNGUARDED), help="控え（減ることしか許さない）")
+    ap.add_argument("--show", nargs="+", metavar="F-NNN", help="この項目だけを全文で出す（帳面を通しで読まない。どれを引くかは rules_table.md）")
     a = ap.parse_args()
     try:
         led = load(a.path)
     except OSError as e:
         print(f"帳面を読めない: {e}", file=sys.stderr)
         return 2
+    if a.show:
+        return show(Path(a.path).read_text(encoding="utf-8"), a.show)
     if a.check:
         try:
             allow_text = Path(a.allow).read_text(encoding="utf-8")
@@ -377,6 +398,9 @@ def main() -> int:
         gprobs, bad = guard(led, allow_text, code_names())
         for p in led.problems + gprobs:
             print(f"✕ {p}")
+        # 知らせるだけ。項目を足した人の手を止めない（足し忘れは次に表を直す人が拾う）
+        for i in homeless(led.items):
+            print(f"△ {i} の行き先が {TABLE.name} に無い（30行・引く表・点検のどこで見るか）")
         print(f"項目 {len(led.items)}・指摘のコメント {len(led.feedback)}・指摘ではないコメント {len(led.other)}"
               f"・崩れ {len(led.problems)}・機械の関所の崩れ {len(gprobs)}"
               f"（機械の関所の要る項目 {sum(guard_target(it) for it in led.items.values())}・控え {len(bad)}）")

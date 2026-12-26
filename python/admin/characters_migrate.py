@@ -355,7 +355,7 @@ def build(rows: list, plain: dict, scene: dict, log_gaps: bool = True) -> list:
             {
                 # **書類IDは、いまのドライブの画像ID。**
                 # `site/content/residents.ts` も `characterBox.ts` も
-                # `python/residents_map.json` も、もう全部これを鍵にしている。
+                # `GET /state` も、もう全部これを鍵にしている。
                 # ここで別のIDを振ると、3つとも同じ日に書き換えないと島が壊れる。
                 # 意味のある値としては使わない（新しく足す人には無い）。
                 "id": g["icon"],

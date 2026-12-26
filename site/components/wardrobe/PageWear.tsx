@@ -63,7 +63,7 @@ export default function PageWear({ shelf, onClose }: { shelf: ShelfHook | null; 
   const { user, me, owner, token } = useAuth();
   const channelId = me?.channelId ?? user?.channelId;
   /* 自分のキャラクターは、島を歩く姿と同じ引き方（棚で引けない人も、名簿で引けた自分の姿） */
-  const self = useSelfChar(user?.uid ?? null, channelId, () => realApi(token).character());
+  const self = useSelfChar(user?.uid ?? null, channelId, me?.icon, () => realApi(token).character());
   const read = useSelfRead();
   const g = useWearGame(!!user && !pausedFor(owner === "yes"));
   const closeRef = useRef(onClose);
