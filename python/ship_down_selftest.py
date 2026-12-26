@@ -456,7 +456,7 @@ def case1_after():
        first[:24])
     ck("落ちた step の名前が本文に出る", "**🔎 Firestore インデックスのデプロイ**" in b,
        "出る")
-    ck("出ている赤だけ、あやとを呼ぶ", ship_down.OWNER in b, "呼ぶ")
+    ck("出ている赤でも、あやとを呼ばない", ticket_labels.HANDLE not in b, "呼ばない")
     ck("見えない印が入っている", ship_down.MARK in b, "入っている")
     ck("題は作るときだけ", gh.issues[0]["title"] == ship_down.TITLE, "そのまま")
     ck("日付も run の番号も入れていない",
@@ -476,7 +476,7 @@ def case2_before():
     ck("1行目が「まだ出ていません」", first.startswith("**まだ本番には出ていません。**"),
        first[:26])
     ck("島はひとつ前のまま、と書いてある", "ひとつ前のまま" in b, "書いてある")
-    ck("出ていない赤では、あやとを呼ばない", ship_down.OWNER not in b, "呼ばない")
+    ck("出ていない赤では、あやとを呼ばない", ticket_labels.HANDLE not in b, "呼ばない")
 
     # **同じ step 名でも意味が逆になる。** 名前の表で決めていたら、ここが通らない
     after = ship_down.where_broke(STEPS_AFTER)
@@ -512,12 +512,12 @@ def case3_deploy_and_build():
     b0 = gh0.issues[0]["body"]
     ck("配れなかった回は「まだ出ていません」",
        "**まだ本番には出ていません。**" in b0, "そう出る")
-    ck("配れなかった回は、あやとを呼ばない", ship_down.OWNER not in b0, "呼ばない")
+    ck("配れなかった回は、あやとを呼ばない", ticket_labels.HANDLE not in b0, "呼ばない")
 
     gh = FakeGh()
     once(gh, SWEEP, STEPS_SWEEP)
     b = gh.issues[0]["body"]
-    ck("ひと回りが赤い回は、あやとを呼ぶ", ship_down.OWNER in b, "呼ぶ")
+    ck("ひと回りが赤い回も、あやとを呼ばない", ticket_labels.HANDLE not in b, "呼ばない")
     ck("何を見ればいいかが本文に出る", "ひと回り" in b, "出る")
 
 
@@ -678,7 +678,7 @@ def case10_breaks():
     ck("(c) 配る step の目印を外すと、出たかどうかを言えなくなる",
        w["out"] is None, w["out"])
     ck("(c) そのとき、あやとを呼ぶ本文にもならない",
-       ship_down.OWNER not in gh4.issues[0]["body"], "呼ばない")
+       ticket_labels.HANDLE not in gh4.issues[0]["body"], "呼ばない")
 
     # (d) 「分からない」を「通っている」に倒す → 直っていない issue が閉じる
     gh5 = FakeGh()
@@ -934,74 +934,17 @@ def case13_real():
 
 
 def case14_wait_and_ping():
-    """**待ちの札と、鳴らしかた**（`python/ticket_labels.py`）。
-
-    この係の issue は、同じ1本が**「出ていない（こちらで直せる）」と
-    「もう出ている（あやとの判断が要る）」のあいだを行き来する。**
-    札を置いたままにすると、毎週の棚卸し（`ticket_stock.py`）が**逆の数**を出す。
-
-    そして**本文を書き換えても通知は1通も飛ばない。** 出ていない赤で開いた
-    issue が「もう出ている」へ変わったとき、本文にメンションを足しただけでは
-    **あやとには何も届かない。** そこはコメントで鳴らす。
-    """
-    print("\n[14] 待ちの札が入れ替わり、変わり目でだけ鳴る")
-
-    # 出る前に止まった赤で開く → こちらで直せるので、呼ばない
-    gh = FakeGh()
-    once(gh, BEFORE, STEPS_BEFORE)
-    ck("出ていない赤の札", gh.issues[0]["labels"] == [ship_down.LABEL,
-                                                 ship_down.WAIT_US],
-       gh.issues[0]["labels"])
-    ck("そこでは鳴らさない", gh.comments == [], gh.comments)
-
-    # 人が別の札を貼った、という形（残るか）
-    gh.issues[0]["labels"].append("お手すきで")
-
-    # 次の回に「もう出ている」へ変わった → 札が入れ替わり、コメントで鳴る
-    r, _ = once(gh, AFTER, STEPS_AFTER)
-    ck("したこと", r["action"] == "update", r["action"])
-    ck("札が入れ替わった", ship_down.WAIT_AYATO in gh.issues[0]["labels"]
-       and ship_down.WAIT_US not in gh.issues[0]["labels"],
-       gh.issues[0]["labels"])
-    ck("人が貼った札は残る", "お手すきで" in gh.issues[0]["labels"],
-       gh.issues[0]["labels"])
-    ck("変わり目で1本だけ鳴る", len(gh.comments) == 1, len(gh.comments))
-    ck("鳴らした字が、飛ぶ形になっている",
-       ticket_labels.mention_live(gh.comments[0][1]), "飛ぶ")
-
-    # 同じ「出ている」が続くあいだは、もう鳴らさない（狼少年にしない）
-    once(gh, AFTER, STEPS_AFTER)
-    ck("続いているあいだは鳴らさない", len(gh.comments) == 1, len(gh.comments))
-
-    # 出ている赤で**開いた**ときは鳴らさない（本文のメンションで飛ぶから）
-    gh2 = FakeGh()
-    once(gh2, AFTER, STEPS_AFTER)
-    ck("開いたときは鳴らさない（本文で飛ぶ）", gh2.comments == [], gh2.comments)
-    ck("開いたときの札", gh2.issues[0]["labels"] == [ship_down.LABEL,
-                                                ship_down.WAIT_AYATO],
-       gh2.issues[0]["labels"])
-    ck("本文のメンションが、飛ぶ形になっている",
-       ticket_labels.mention_live(gh2.issues[0]["body"]), "飛ぶ")
-
-    # 出ている → 出ていない へ戻ったら、札も戻る（呼びっぱなしにしない）
-    r, _ = once(gh2, BEFORE, STEPS_BEFORE)
-    ck("戻ったら札も戻る", ship_down.WAIT_US in gh2.issues[0]["labels"]
-       and ship_down.WAIT_AYATO not in gh2.issues[0]["labels"],
-       gh2.issues[0]["labels"])
-    ck("戻るときは鳴らさない", gh2.comments == [], gh2.comments)
-
-    # **歯止め: 鳴らす決めを「いつでも鳴らす」に倒すと、毎回鳴る**
-    gh3 = FakeGh()
-    once(gh3, AFTER, STEPS_AFTER)
-    real = ship_down.should_ping
-    ship_down.should_ping = lambda action, prev, needs: needs
-    try:
-        once(gh3, AFTER, STEPS_AFTER)
-        once(gh3, AFTER, STEPS_AFTER)
-    finally:
-        ship_down.should_ping = real
-    ck("(歯止め) いつでも鳴らすに倒すと、変わっていないのに鳴る",
-       len(gh3.comments) > 0, len(gh3.comments))
+    """**出てしまった赤でも、オーナーを呼ばない・待たない**（決定の記録 0142）。"""
+    print("\n[14] 札はいつも運営の側で、鳴らさない")
+    for name, r0, steps in (("出る前", BEFORE, STEPS_BEFORE), ("出たあと", AFTER, STEPS_AFTER)):
+        gh = FakeGh()
+        once(gh, r0, steps)
+        ck(f"{name}の赤の札", gh.issues[0]["labels"] == [ship_down.LABEL, ship_down.WAIT_US],
+           gh.issues[0]["labels"])
+        ck(f"{name}の赤の本文は鳴らない",
+           not ticket_labels.mention_live(gh.issues[0]["body"]), "鳴らない")
+        once(gh, AFTER, STEPS_AFTER)
+        ck(f"{name}から続いても、コメントで鳴らさない", gh.comments == [], gh.comments)
 
 
 def case_grep():
@@ -1029,13 +972,10 @@ def case_grep():
         ck(f"本文に出た数 — {k}", n[k] == 0, n[k])
     print(f"    （見た本文は {len(text)} 文字）")
 
-    # **0 が「オーナーだけは数えない」に寄りかかっていないこと**も見る（#585 で
-    # `tools/logident.py` がそう変わった）。呼ぶほうの本文にはオーナーの名乗りが
-    # 確かに1つ在って、そこを視聴者さんのハンドルに置き換えたら**拾われる**
-    ck("呼ぶほうの本文に、オーナーの名乗りが在る", ship_down.OWNER in text, "在る")
+    # **0 が「数えていない」ではないこと**も見る。視聴者さんのハンドルを足したら拾われる
     ck("同じ場所が視聴者さんのハンドルなら拾う",
-       logident.count(text.replace(ship_down.OWNER, HANDLE))["handle"] > 0,
-       logident.count(text.replace(ship_down.OWNER, HANDLE))["handle"])
+       logident.count(f"{text}\n{HANDLE} ")["handle"] > 0,
+       logident.count(f"{text}\n{HANDLE} ")["handle"])
 
     log = BUF.getvalue().split("[素性の結果]")[0]
     n = logident.count(log)
@@ -1154,7 +1094,7 @@ def case16_two_jobs():
     text = ship_down.body(a)
     ck("本文が『島は無事』と言う", "島は無事に出ています" in text, "言う")
     # **島は出ていて、視聴者さんに見えるものは壊れていない。** 呼ばない
-    ck("あやとを呼ばない", ship_down.OWNER not in text, "呼ばない")
+    ck("あやとを呼ばない", ticket_labels.HANDLE not in text, "呼ばない")
 
     # ---- 歯止めを外す。**振り直しをやめると、読み違えること**
     flat = []
