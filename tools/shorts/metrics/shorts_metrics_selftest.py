@@ -18,6 +18,9 @@
 12. 確定した時点は Studio に聞き直さない（lifetime は毎回聞く）
 13. Actions の入口: 列が違う・知らない時点・同じ鍵の行は BigQuery に入れる前に断る。MERGE は切っても行が減らない
 14. 依頼の読みかた（名前・乱数・公開鍵）と、依頼の置き場だけを拾うこと（結果の置き場は拾わない）
+15. 4週ごとの判定（決定の記録 0147）: 14本ずつ・28本揃うまで決めない・仮の値が残れば決めない・1.2倍と8本／1本の線
+16. 週の1枚（`week_md`・`weekly.py`）: 生の数を出さない・読めていない週を 0 と書かない・同じコメントを書き直す・読めない回は前の表に触らない
+17. ショートから配信に来た視聴（`yta_web/join`）: 週で聞く・形の違う返事を 0 と読まない・週の行が本の比べに混ざらない
 
     python3 tools/shorts/metrics/shorts_metrics_selftest.py
 """
@@ -230,7 +233,7 @@ with tempfile.TemporaryDirectory() as td:
     check(len(m.load_store(p)) == len(store), "書いた JSON に同じものをもう一度重ねても行が増えない")
     check(not [f for f in os.listdir(os.path.dirname(p)) if ".tmp." in f], "書きかけのファイルを残さない")
 c = m.counts(store)
-check(c["by_checkpoint"] == {"24h": 1, "72h": 1, "7d": 0, "14d": 0, "lifetime": 1} and c["videos"] == 1,
+check(c["by_checkpoint"] == {"24h": 1, "72h": 1, "7d": 0, "14d": 0, "lifetime": 1, "week": 0} and c["videos"] == 1,
       f"時点ごとの数（実際: {c['by_checkpoint']}）")
 check(set(c) == {"by_checkpoint", "rows", "videos", "provisional", "with_missing"}
       and all(type(v) is int for v in list(c["by_checkpoint"].values()) + [c[k] for k in c if k != "by_checkpoint"]),
@@ -333,6 +336,141 @@ check("set -x" not in sh and sh.count("$URL") == 0, "PUT の sh は URL を標�
 rs = m.remote_sh({"PUB_A": "vid/p1"}, 840)
 check("timeout 780 python3 shorts_metrics.py remote" in rs and f"--store {m.STORE}" in rs,
       "EC2 では remote を、ssm の切れより前に切れる timeout で回す")
+
+# ---- 4週ごとの判定（決定の記録 0147） ----
+def ab(vid, stayed, cp="24h", prov=False, day="2026-12-28T09:00:00Z", views=1500, platform="youtube"):
+    return {"platform": platform, "video_id": vid, "checkpoint": cp, "provisional": prov, "stayed_to_watch_pct": stayed,
+            "engaged_views": 600, "views": views, "published_at": day, "fetched_at": "2027-01-28T00:00:00Z"}
+
+
+def two(n, a, b, **k):
+    rs = [ab(f"aaa{i:02}", a, **k) for i in range(n)] + [ab(f"bbb{i:02}", b, **k) for i in range(n)]
+    return rs, {r["video_id"]: ("shinu" if r["video_id"][0] == "a" else "tabi") for r in rs}
+
+
+ORD = ["shinu", "tabi"]
+rs, hd = two(14, 60, 40)
+check(m.by_head(rs, hd, ORD)["verdict"].startswith("shinu に決める") and "1.50倍" in m.by_head(rs, hd, ORD)["verdict"], "14本ずつ・1.5倍なら良いほうに決める")
+check(m.by_head(rs[1:], hd, ORD)["verdict"].startswith("まだ決めない（14本ずつ"), "片方が13本なら、差が大きくても決めない")
+rs2, hd2 = two(14, 47, 40)
+check(m.by_head(rs2, hd2, ORD)["verdict"].startswith("差なし"), "1.18倍は差なし（ご本人の好みを伺う）")
+check("仮の値" in m.by_head([dict(rs[0], provisional=True)] + rs[1:], hd, ORD)["verdict"], "仮の値が1本でも残れば決めない")
+check(m.by_head(rs + [ab("liv01", 90)], dict(hd, liv01="liver"), ORD)["heads"] == m.by_head(rs, hd, ORD)["heads"], "終わった言い方の本は、いまの比べに混ぜない")
+check(m.by_head([dict(r, checkpoint="7d") for r in rs], hd, ORD)["heads"][0]["n"] == 0, "比べる時点は公開24時間")
+
+
+def month(n, big, day="2026-12-28T09:00:00Z", views=3001):
+    return [ab(f"v{i:03}", 40, cp="lifetime", day=day, views=views if i < big else 1200) for i in range(n)]
+
+
+v = lambda *a, **k: m.hits(month(*a, **k), "2026-12-28")  # noqa: E731
+check(v(28, 8)["verdict"].startswith("上向き") and v(28, 1)["verdict"].startswith("作り方から") and "勝ち負けを言わない" in v(28, 2)["verdict"]
+      and "勝ち負けを言わない" in v(28, 7)["verdict"], "28本のうち8本以上は上向き・1本以下は見直し・間は言わない")
+check(v(27, 20)["verdict"].startswith("まだ決めない（28本"), "27本では決めない")
+check(v(28, 8, views=3000)["hits"] == 0, "3,000回ちょうどは、超えたに数えない")
+check(m.hits(month(28, 28, day="2026-12-27T14:59:00Z"), "2026-12-28")["n"] == 0 and m.hits(month(28, 28, day="2026-12-27T15:00:00Z"), "2026-12-28")["n"] == 28,
+      "4週の始まりは日本時間の日付（12/28 から）")
+late = [dict(r, video_id="z" + r["video_id"]) for r in month(5, 5, day="2027-01-25T12:30:00Z")]
+check((lambda h: (h["n"], h["hits"]))(m.hits(late + month(28, 4), "2026-12-28")) == (28, 4), "28本より後に出した本は、当たっても数に足さない")
+old, oh = two(14, 90, 10, day="2026-12-27T12:30:00Z")
+old = [dict(r, video_id="x" + r["video_id"]) for r in old]
+oh = {"x" + k: v for k, v in oh.items()}
+check(m.by_head(old + rs, {**hd, **oh}, ORD, since="2026-12-28")["heads"] == m.by_head(rs, hd, ORD)["heads"], "比べ始める日より前に出した本は、同じ言い方でも混ぜない")
+more = [dict(r, video_id="y" + r["video_id"], published_at="2027-01-26T12:30:00Z", stayed_to_watch_pct=99) for r in rs]
+check(m.by_head(more + rs, {**hd, **{"y" + k: v for k, v in hd.items()}}, ORD)["heads"] == m.by_head(rs, hd, ORD)["heads"], "14本ずつ揃ったあとに出した本で、答えが動かない")
+check(m.week_days("2027-01-04") == ("2026-12-25", "2026-12-31") == m.week_days("2027-01-07"), "月曜に読むのは、10日前の金曜〜4日前の木曜")
+
+# ---- ショートから配信に来た視聴 ----
+JOIN = lambda n: {"results": [{"key": "from_shorts", "value": {"resultTable": {"metricColumns": [  # noqa: E731
+    {"metric": {"type": "EXTERNAL_VIEWS"}, "counts": {"values": [n], "total": n}}]}}}]}
+asked = []
+
+
+def fake_join(endpoint, body):
+    asked.append((endpoint, body))
+    if len(asked) == 2:
+        raise RuntimeError("yta_web/join: HTTP 500: boom")
+    return JOIN(4123)
+
+
+weeks = m.recent_weeks("2027-01-04", 3)
+came = sm.from_shorts(fake_join, "UC_x", weeks, sleep=0)
+q = asked[0][1]["nodes"][0]["value"]["query"]
+check(weeks[0] == ("2026-12-25", "2026-12-31") and weeks[2] == ("2026-12-11", "2026-12-17"), "週は月曜に読む週から1つずつ前へ")
+check(q["timeRange"]["dateIdRange"] == {"inclusiveStart": 20261225, "exclusiveEnd": 20270101}
+      and {"dimension": {"type": "TRAFFIC_SOURCE_TYPE"}, "inValues": ["SHORTS_CONTENT_LINKS"]} in q["restricts"], "週の終わりの日まで・関連動画のリンクだけを聞く")
+check(came[0]["views"] == 4123 and "error" in came[1] and came[2]["views"] == 4123, "1週が落ちても、ほかの週は取る")
+for bad_resp in ({}, {"results": []}, {"results": [{"value": {"resultTable": {"metricColumns": [{"metric": {"type": "ENGAGED_VIEWS"}, "counts": {"total": 3}}]}}}]}):
+    try:
+        sm.parse_from_shorts(bad_resp)
+        check(False, "形の違う返事を 0 と読まない")
+    except ValueError:
+        check(True, "形の違う返事を 0 と読まない")
+wk = m.from_shorts_rows(came, PUB + 10 ** 8)
+check(len(m.check_rows(wk)) == 3 and wk[1]["views"] is None and m.failed(wk[1]) and wk[1]["provisional"], "週の行は同じ表の形で入り、落ちた週は NULL と理由で残す")
+check(m.from_shorts_rows(came[:1], 1798790400)[0]["provisional"] and not m.from_shorts_rows(came[:1], 1798790400 + 3 * 86400)[0]["provisional"],
+      "週が終わって間もない数は仮")
+check(m.counts(wk)["videos"] == 0 and m.confirmed(wk) == set(), "週の行は、動画の数にも動画の確定にも数えない")
+
+# ---- 週の1枚 ----
+import weekly as wk_mod  # noqa: E402
+CONF = wk_mod.persona_ab.load()
+life = [dict(r, checkpoint="lifetime", views=4777 if i == 0 else 1333, day=0) for i, r in enumerate(rs)]
+day_rows = [dict(r, published_at="2026-12-28T09:00:00Z") for r in rs + life]
+base_rows = m.from_shorts_rows([{"start": d, "end": m.add_days(d, 6), "views": 5000} for d in ("2026-11-27", "2026-12-04", "2026-12-11", "2026-12-18")], PUB + 10 ** 8)
+this = m.from_shorts_rows([{"start": "2026-12-25", "end": "2026-12-31", "views": 7500}], PUB + 10 ** 8)
+text, has = m.week_md(day_rows + base_rows + this, hd, CONF, "2027-01-04")
+check(has and text.startswith(m.WEEK_MARK) and "| 12/28 |" in text and "1.74倍" in text and "| ○ |" in text, "先週の本を、比と○で並べる")
+check(not any(x in text for x in ("4777", "1333", "4,777", "7500", "7,500", "5000", "20000")), "生の数を出さない")
+check("| 12/25 | 1.5倍 |" in text and "いま 1週分" in text and "人数と" in text, "来た視聴は変える前の4週との倍率だけ。4週分たまるまで決めないと書く")
+check("願いから に決める" in text and "shinu" not in text and "28本揃うまで" not in text, "14本ずつ揃えば、同じ道具の判定がそのまま出る")
+text, has = m.week_md(base_rows, hd, CONF, "2027-01-04")
+check(not has and "まだ読んでいません" in text and "0本という意味ではありません" in text and text.count("まだ、読んで") == 0
+      and "0回という意味ではありません" in text, "読めていない週は、0 ではなく「まだ読んでいません」と書く")
+check("倍率は出せません" in m.week_md(day_rows + this, hd, CONF, "2027-01-04")[0], "比べる4週が揃わなければ、倍率を出さない")
+
+early, has = m.week_md([dict(r, fetched_at="2026-12-30T00:00:00Z") for r in day_rows], hd, CONF, "2027-01-04")
+check(not has and "途中までしか読んでいません" in early and "| 12/28 |" in early, "週の途中で読んだ数字は、そろった1枚として出さない")
+
+sent, had, bq = [], [], [day_rows]
+
+
+def http(method, url, token, body=None):
+    sent.append((method, url.split("/repos/")[-1]))
+    return (201 if method == "POST" else 200), {"html_url": "x"}, None
+
+
+def bq_rows():
+    if bq[0] is None:
+        raise RuntimeError("4777")
+    return bq[0]
+
+
+wk_mod.sw.http, wk_mod.sw.comments, wk_mod.read_rows = http, (lambda *a: had[0]), bq_rows
+wk_mod.m.ledger_heads = lambda *a: hd
+os.environ["GITHUB_TOKEN"] = "x"
+os.environ.pop("GITHUB_STEP_SUMMARY", None)
+
+
+def weekly(coms, rows=day_rows):
+    import contextlib, io
+    sent.clear()
+    had[:], bq[0] = [coms], rows
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        rc = wk_mod.main(["--today", "2027-01-04"])
+    return rc, list(sent), out.getvalue()
+
+
+rc, s1, _ = weekly([{"id": 1, "body": "ほか"}])
+check(rc == 0 and [x[0] for x in s1] == ["POST"], "初めての回は、1つ足す")
+rc, s1, _ = weekly([{"id": 1, "body": "ほか"}, {"id": 9, "body": m.WEEK_MARK + "x"}])
+check(rc == 0 and s1 == [("PATCH", f"{wk_mod.sw.REPO}/issues/comments/9")], "2回目からは同じ1つを書き直す（知らせが飛ばない）")
+rc, s1, _ = weekly(None)
+check(rc == 2 and not s1, "前のコメントを読めない回は書かない")
+rc, s1, said = weekly([], None)
+check(rc == 2 and not s1 and "4777" not in said, "数を読めない回は前の表に触らず、返事の中身をログに出さない")
+check(weekly([], base_rows)[0] == 1, "先週の本がまだ無い回は 1（ワークフローは注意の1行にする）")
 
 print()
 if FAIL:

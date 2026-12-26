@@ -165,7 +165,7 @@ BigQuery から引く（`chat_messages` の `author_channel_id` と、章の期�
 数え方は `.claude/skills/monthly-review/SKILL.md` 3章と同じにする
 （日ごとに数える／配信日は UTC で切る／コメントの残っていない日は当時すでに来ていた人を出席扱い）。
 
-**どの絵が誰かは、alertbox の Viewers 表が決める**（`python/residents_map.json`）。
+**どの絵が誰かは、図鑑（`islandCharacter` の `channelId`）が決める。**
 本人に選ばせない。表に載っていない人は絵が無いので、**人数には入るが島には立たない。**
 
 ---

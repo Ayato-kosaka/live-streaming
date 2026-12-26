@@ -171,7 +171,7 @@ def main() -> int:
         for i, why in res["look"]:
             print(f"△ {i}行目: {why}")
         print(f"結果: {'落ちる' if res['fail'] else '通る'}（✕ {len(res['fail'])}・△ {len(res['look'])}）"
-              + ("。✕ の行を作文者が直して、もう一度視聴者役に回す（5回まで）" if res["fail"] else ""))
+              + ("。✕ の行を作文者が直して、もう一度視聴者役に回す（2回まで。2回で残ったら、何の話かの1文から書き直す）" if res["fail"] else ""))
     if a.keep and not res["fail"]:
         dest = kept_path(Path(a.script))
         dest.write_text(f"{KEEP_HEAD}{script_sha(lines)}\n" + text.rstrip("\n") + "\n", encoding="utf-8")

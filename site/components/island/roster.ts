@@ -17,8 +17,10 @@
  * **何回に分けて投げたかは見ない。** 点は総額の順位から決まるので、
  * 同じ額を10回に分けても1回で投げても同じ点になる。
  *
- * 点そのものを作るのは焼くほう（`python/build_residents.py`）。
- * ここは**焼いてある点を、今日の顔ぶれに直すだけ。**
+ * **いまの島の顔ぶれは、焼くときに決まっている**（決定の記録 0149）。点は配らず、「どの日に出るか」の字
+ * （`content/residents.ts` の `on`）だけを配る。決めるのは `python/island_cast.py` で、決まりの正はここの
+ * `rosterOf`（写しがずれていないかは `selftest/cast_selftest.mjs`）。ここは字を今日の顔ぶれに直す。
+ * **章の島**（`content/chapterStats.ts`。出席日数しか持たない）は、いまもここで抽選する。
  *
  * ## あやとの決め（2026-09-19 / issue #568）
  *
@@ -45,8 +47,14 @@
 
 import { rng } from "./geometry";
 
-/** 抽選にかける人。`score` は `site/content/residents.ts` が焼いた 0〜1 の点。 */
-export type Weighted = { days: number; score?: number };
+/**
+ * 抽選にかける人。`on` は焼いた「どの日に出るか」（`content/residents.ts` の頭）。
+ * `score`（0〜1 の点）は**配る名簿には無い**。焼くほうとの突き合わせ（自己テスト）だけが渡す。
+ */
+export type Weighted = { days: number; on?: string; score?: number };
+
+/** `on` の桁 k は「一度に `SEAT_BASE + k` 人以上が歩く島に出る」（`python/island_cast.py` の `SEATS`） */
+export const SEAT_BASE = 9;
 
 /**
  * 点の順で**毎日そのまま座る**席の数（島は11〜12人）。
@@ -233,6 +241,8 @@ function draw(idx: number[], w: number[], n: number, r: () => number): number[] 
 export function rosterOf<T extends Weighted>(all: T[], max: number, day: number): T[] {
   if (all.length <= max) return all;
   const r = rng((day * 2654435761) >>> 0);
+  const cast = castOf(all, max, day);
+  if (cast.length) return shuffled(cast, r).slice(0, max);
   const { live, rest } = liveOf(all);
   const w = weightsOf(all);
 
@@ -245,12 +255,30 @@ export function rosterOf<T extends Weighted>(all: T[], max: number, day: number)
       return [...fixed, ...draw(pool, pool.map((i) => w[i]), max - fixed.length, r)];
     })();
 
-  // 並びは日替わりにする。持ち場と立ち位置は配列の順で決まるので
-  // （`villagers.ts` の `assignPosts`）、点の順のまま返すと
-  // 固定席の人が毎日おなじ場所に立つ
-  for (let i = chosen.length - 1; i > 0; i--) {
+  return shuffled(chosen, r).map((i) => all[i]);
+}
+
+/**
+ * 焼いてある字から、その日に出る人。**字を持つ人が1人も居なければ空**（章の島。呼ぶほうが抽選する）。
+ * 字は長さの日数でひと回りするので、焼き直しが止まった日が続いても顔ぶれは入れ替わる。
+ */
+function castOf<T extends Weighted>(all: T[], max: number, day: number): T[] {
+  const seat = Math.max(1, max - SEAT_BASE);
+  return all.filter((p) => {
+    const k = p.on ? Number(p.on[day % p.on.length]) : 0;
+    return k > 0 && k <= seat;
+  });
+}
+
+/**
+ * 並びは日替わりにする。持ち場と立ち位置は配列の順で決まるので（`villagers.ts` の `assignPosts`）、
+ * 決まった順のまま返すと、毎日出る人が毎日おなじ場所に立つ。
+ */
+function shuffled<T>(list: T[], r: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
-    [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  return chosen.map((i) => all[i]);
+  return out;
 }

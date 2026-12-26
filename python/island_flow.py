@@ -44,6 +44,8 @@ SOURCES = {"search": "検索", "ai": "AI の回答", "youtube": "YouTube", "othe
 GOAL = ("search", "ai")
 TOP = 10
 MARKS = tuple(f"flow-{e}-{s}" for e in EVENTS for s in SOURCES)
+# 毎晩消す印。`tally` は「この端末はきょう何回届けたか」（`functions/src/tally.ts`。決定の記録 0143）
+SWEEP = (*MARKS, "tally")
 
 
 def total(doc: dict, event: str, source: str) -> int:
@@ -51,12 +53,39 @@ def total(doc: dict, event: str, source: str) -> int:
     return sum(int(n) for n in ((doc.get(event) or {}).get(source) or {}).values())
 
 
+# 公開の場所（Actions のログ・issue）に出してよい、いちばん小さい人数。これより少ない数は、誰のことか当てられうる（決定の記録 0143）
+FEW = 3
+
+
+def veil(n: int) -> str:
+    """人数を、公開してよい字に。**1人・2人は伏せる。0 は 0**（誰のことでもない）"""
+    return f"{n:,}" if n == 0 or n >= FEW else f"{FEW}人未満"
+
+
+HID = "伏せた"
+
+
+def split(parts: list[int]) -> list[str]:
+    """合計と並べて出す内訳を、公開してよい字に。**合計から引いて伏せた数が出ないように**、足りなければ小さいほうからもう1つ伏せる。
+
+    伏せた所は全部同じ字にする（どれが1人・2人かも言わない）。合計そのものが伏せてあるときは、1つずつ伏せるだけでよい
+    """
+    few = [n for n in parts if 0 < n < FEW]
+    if not few or sum(parts) < FEW:
+        return [veil(n) for n in parts]
+    floor = 0
+    # 1つだけ・全部1人・全部2人なら、合計との差でちょうどの数が出る
+    if len(few) == 1 or sum(few) in (len(few), 2 * len(few)):
+        floor = min((n for n in parts if n >= FEW), default=0)
+    return [HID if 0 < n < FEW or n == floor > 0 else f"{n:,}" for n in parts]
+
+
 def line(day: str, doc: dict | None) -> str:
     """毎晩のログの1行。**書類が無い日は「書類なし」**（0人と、まだ数えていないを分ける）"""
     head = f"島に着いた人→YouTube へ出た人 {day}（JST）: "
     if doc is None:
         return head + "書類なし"
-    return head + "・".join(f"{name} {total(doc, 'land', s)}→{total(doc, 'out', s)}" for s, name in SOURCES.items())
+    return head + "・".join(f"{name} {veil(total(doc, 'land', s))}→{veil(total(doc, 'out', s))}" for s, name in SOURCES.items())
 
 
 # ---- Firestore を読む（REST。週の表の job には google-cloud-firestore を入れていない） ----
@@ -70,13 +99,13 @@ def plain(v: dict):
     return next(iter(v.values()), None)
 
 
-def read(call, days: list[date]) -> tuple[date | None, dict[date, dict]]:
-    """（いちばん古い書類の日, 日 → 書類）。`call(method, path, body)` は読めなければ投げる"""
-    got = call("GET", f"{DOCS}/{COLLECTION}?pageSize=1&mask.fieldPaths=day", None) or {}
+def read(call, days: list[date], collection: str = COLLECTION) -> tuple[date | None, dict[date, dict]]:
+    """（いちばん古い書類の日, 日 → 書類）。日ごとの人数の入れ物なら、どれでも読める（`collection`）。`call(method, path, body)` は読めなければ投げる"""
+    got = call("GET", f"{DOCS}/{collection}?pageSize=1&mask.fieldPaths=day", None) or {}
     names = [d["name"].rsplit("/", 1)[1] for d in got.get("documents") or []]
     if not names:
         return None, {}
-    rows = call("POST", f"{DOCS}:batchGet", {"documents": [f"{DOCS}/{COLLECTION}/{d.isoformat()}" for d in days]}) or []
+    rows = call("POST", f"{DOCS}:batchGet", {"documents": [f"{DOCS}/{collection}/{d.isoformat()}" for d in days]}) or []
     docs = {date.fromisoformat(r["found"]["name"].rsplit("/", 1)[1]): plain({"mapValue": r["found"]})
             for r in rows if "found" in r}
     return date.fromisoformat(names[0]), docs
@@ -100,6 +129,9 @@ def route_kinds() -> list[tuple[str, str]]:
 
 
 def rate(land: int, out: int) -> str:
+    """率。**どちらかを伏せるなら、率も出さない**（率と片方の数から、伏せた数が出る）"""
+    if 0 < land < FEW or 0 < out < FEW:
+        return "—"
     return f"{out / land:.0%}" if land else "—"
 
 
@@ -133,16 +165,25 @@ def section(first: date | None, docs: dict[date, dict], now: tuple[date, date], 
 
     lost = sum(d not in docs for d in before)
 
+    # 「検索と AI」の行は、下の2行の合計。片方だけ伏せると、引けば出る
+    def shown(days: list[date]) -> dict[str, list[str]]:
+        both = [split([sums(days, (s,))[i] for s in GOAL]) for i in (0, 1)]
+        return {s: [both[0][n], both[1][n]] for n, s in enumerate(GOAL)}
+
     def row(name: str, sources) -> list[str]:
-        land, went = sums(week, sources)
+        def cells(days: list[date]) -> tuple[str, str, str]:
+            a, b = sums(days, sources)
+            x, y = shown(days)[sources[0]] if len(sources) == 1 and sources[0] in GOAL else (veil(a), veil(b))
+            return x, y, "—" if HID in (x, y) else rate(a, b)
+
         if not before:
             was = "まだ数えていない"
         elif lost == len(before):
             was = "書類なし"
         else:
-            a, b = sums(before, sources)
-            was = f"{a:,} → {b:,}（{rate(a, b)}）" + ("・途中から" if len(before) < 7 else "") + (f"・書類の無い日 {lost}日" if lost else "")
-        return [name, f"{land:,}", f"{went:,}", rate(land, went), was]
+            a, b, r = cells(before)
+            was = f"{a} → {b}（{r}）" + ("・途中から" if len(before) < 7 else "") + (f"・書類の無い日 {lost}日" if lost else "")
+        return [name, *cells(week), was]
 
     out.append(table(["来かた", "着いた人", "YouTube へ出た人", "率", "前週"],
                      [row("**検索と AI**", GOAL)] + [row(name, (s,)) for s, name in SOURCES.items()]))
@@ -165,16 +206,20 @@ def section(first: date | None, docs: dict[date, dict], now: tuple[date, date], 
         t = by.setdefault(kind_of(p, kinds), [0, 0, 0])
         t[0], t[1], t[2] = t[0] + 1, t[1] + c["land"], t[2] + c["out"]
     out.append("\n検索と AI から着いた面の種類:\n")
+    kinds_ = sorted(by.items(), key=lambda x: (-x[1][1], x[0]))
+    # 縦に足すと、上の「検索と AI」の数になる
+    lands, outs = split([t[1] for _, t in kinds_]), split([t[2] for _, t in kinds_])
     out.append(table(["面の種類", "面の数", "着いた人", "YouTube へ出た人", "率"],
-                     [[k, f"{n:,}", f"{a:,}", f"{b:,}", rate(a, b)]
-                      for k, (n, a, b) in sorted(by.items(), key=lambda x: (-x[1][1], x[0]))]))
+                     [[k, f"{n:,}", x, y, "—" if HID in (x, y) else rate(a, b)]
+                      for (k, (n, a, b)), x, y in zip(kinds_, lands, outs)]))
     rank = sorted(pages.items(), key=lambda x: (-x[1]["land"], -x[1]["out"], x[0]))
     out.append(f"\n検索と AI から着いた面（多い順に{TOP}まで）:\n")
     out.append(table(["着いた面", "検索から", "AI から", "YouTube へ出た人", "率"],
-                     [[f"`{p}`", f"{c['search']:,}", f"{c['ai']:,}", f"{c['out']:,}", rate(c["land"], c["out"])]
+                     [[f"`{p}`", veil(c['search']), veil(c['ai']), veil(c['out']), rate(c["land"], c["out"])]
                       for p, c in rank[:TOP]]))
     if len(rank) > TOP:
         rest = rank[TOP:]
-        out.append(f"\nほか {len(rest)}面: {sum(c['land'] for _, c in rest):,}人 → {sum(c['out'] for _, c in rest):,}人")
-    out.append("\n人数は1日ごとに数えて足したもの（同じ人が2日来れば2）。YouTube へ出た人は、押した面ではなく着いた面に付けている。")
+        out.append(f"\nほか {len(rest)}面: 着いた人 {veil(sum(c['land'] for _, c in rest))} → YouTube へ出た人 {veil(sum(c['out'] for _, c in rest))}")
+    out.append("\n人数は1日ごとに数えて足したもの（同じ人が2日来れば2）。YouTube へ出た人は、押した面ではなく着いた面に付けている。"
+               f"1人・2人の所は「{FEW}人未満」と伏せ、率も出さない。合計から引くと分かる所は、ほかの数も「{HID}」にしている。")
     return out

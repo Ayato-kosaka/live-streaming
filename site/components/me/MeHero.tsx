@@ -46,7 +46,7 @@ import { HeldOver } from "@/components/ui/HeldDish";
 export default function MeHero({
   name,
   face,
-  channelId,
+  icon,
   wear,
   held,
   carry,
@@ -55,7 +55,8 @@ export default function MeHero({
   name: string;
   /** 毎晩入れ直る顔。まだ入っていない人は空 */
   face: string;
-  channelId?: string;
+  /** 自分のキャラクターの書類ID（`useShelfSelf` の答え）。居なければ null */
+  icon: string | null;
   /**
    * いま着ている棚の絵（着せ替え。`Wardrobe.tsx`）。**渡されたら、こちらを出す。**
    *
@@ -78,24 +79,21 @@ export default function MeHero({
 }) {
   const live = useResidentDays();
   const island = useHeld();
-  const chara = channelId ? RESIDENTS.find((r) => r.channel === channelId) : undefined;
-  /* 出す絵。**棚の絵があればそれ、無ければ島の口。** 焼き込み（`RESIDENTS`）に
-     まだ載っていない人でも、棚が読めていれば自分の絵が出る。 */
+  const chara = icon ? RESIDENTS.find((r) => r.icon === icon) : undefined;
+  /* 出す絵。**棚の絵があればそれ、無ければ島の口。** 誰の絵かは口が答えるので、
+     焼き込み（`RESIDENTS`）にまだ載っていない人でも自分の絵が出る。 */
   const pic = wear
     ? { id: wear.id, src: wear.src }
-    : chara?.icon
-      ? { id: chara.icon, src: charImg(chara.icon, 256) }
+    : icon
+      ? { id: icon, src: charImg(icon, 256) }
       : null;
   /* 焼き込みの `days` は Git を出さないと変わらない。毎晩数え直したほうが
      読めていれば、そちらを出す（`lib/residentDays.ts`）。
 
-     **引くのはキャラクターの書類ID（`chara.icon`）。** 口の鍵が
-     チャンネルIDから書類IDに変わった（`functions/src/islandApi.ts` の
-     `residentDays`）。`chara` はその書類IDとチャンネルIDの対応そのものなので、
-     ここで引き直せる。
+     **引くのはキャラクターの書類ID**（`functions/src/islandApi.ts` の `residentDays` の鍵）。
      **`||` で畳まない。** 0 と「数が無い」は別もので、`0 || chara.days` は
      いちばん言ってはいけない値（古い焼き込み）を通す（#115 の決めごと1）。 */
-  const days = (chara ? live[chara.icon ?? ""] : undefined) ?? chara?.days ?? 0;
+  const days = (icon ? live[icon] : undefined) ?? chara?.days ?? 0;
 
   return (
     <div className="mh">

@@ -14,6 +14,7 @@ BigQuery も資格情報も要らない（偽の client を渡す）。置き場
 5. 本物の置き場の見張り（`stale_content_watch.kitchen_empty`）— 空の品があれば赤
 """
 
+import json
 import shutil
 import sys
 import tempfile
@@ -71,6 +72,9 @@ FAKE_BQ = SimpleNamespace(
     ArrayQueryParameter=lambda n, t, v: (n, t, list(v)), QueryJobConfig=FakeCfg
 )
 
+# 見本の対応。**本物のチャンネルIDは置かない**
+FAKE_ICONS = {"UCmihon00000000000000001": "mihon-b", "UCmihon00000000000000002": "mihon-a"}
+
 
 def tables(day: str, msgs: int | None = None) -> dict:
     # いま入っている数字をそのまま返し、対象の1本だけ値を変える（ほかの本を縮ませない）
@@ -81,7 +85,7 @@ def tables(day: str, msgs: int | None = None) -> dict:
     return {
         "COUNTIF(event_type='TEXT')": old + [
             {"video_id": day, "msgs": msgs, "people": 7, "paid": 0, "mins": 90}],
-        "STRING_AGG": [{"video_id": day, "chans": ""}],
+        "STRING_AGG": [{"video_id": day, "chans": ",".join(FAKE_ICONS)}],
         "ARRAY_AGG": [],
         "last_error_code": [],
     }
@@ -114,7 +118,7 @@ def main() -> int:
         print("2. 取り直した結果の書き込み")
         before = snapshot(d)
         client = FakeClient(tables(day))
-        got = bk.fetch(client, FAKE_BQ)
+        got = bk.fetch(client, FAKE_BQ, FAKE_ICONS)
         ck(len(client.cfgs) == 4, f"SQL は4本 {len(client.cfgs)}")
         ck(all(c.maximum_bytes_billed == 1_000_000_000 for c in client.cfgs),
            "4本とも maximum_bytes_billed が 1GB")
@@ -122,7 +126,10 @@ def main() -> int:
         after = snapshot(d)
         ck(after["kitchen_video_stats.json"] != before["kitchen_video_stats.json"], "取れたら取り置きが動く")
         ck(f'"v": "{day}"' in after["kitchen_video_stats.json"].decode(), "取れた動画の行が入る")
-        ck(bk.fetch(FakeClient(tables(day)), FAKE_BQ)["bytes"]["stats"] == 1234, "読んだバイト数を控える")
+        folk = after["kitchen_residents.json"].decode()
+        ck(json.loads(folk)[day] == ["mihon-a", "mihon-b"], "その日いた住人は、絵の id で入る")
+        ck(not any(c in folk for c in FAKE_ICONS), "チャンネルIDは取り置きに1つも入らない")
+        ck(bk.fetch(FakeClient(tables(day)), FAKE_BQ, FAKE_ICONS)["bytes"]["stats"] == 1234, "読んだバイト数を控える")
 
         keep = snapshot(d)
         try:

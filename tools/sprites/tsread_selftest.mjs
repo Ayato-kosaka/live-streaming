@@ -175,7 +175,7 @@ const LEGACY = {
   // #694 の中心。`[^}]*` は `}` を1つも跨げない
   "site/content/residents.ts|RESIDENTS": {
     who: "charfit:82",
-    re: /icon:\s*"([^"]+)"[^}]*channel:\s*"([^"]+)"/g,
+    re: /icon:\s*"([^"]+)"[^}]*linked:\s*(true)/g,
     how: "gap",
   },
   // ここだけ**数ではなく答え**で見る。昔の読み方は「`export const THEMES` から

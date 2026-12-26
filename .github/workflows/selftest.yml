@@ -107,7 +107,7 @@ jobs:
     # 5本あった（france-public・berlin-public・london-public・kazbegi-guide・font-solo-local）。
     # 取り消しは ship.yml が「緑」に数えないので、そのたびにマージが止まる。
     # 上の理由どおり、止まった見張りを切るのは回し役の300秒なので、job の上限は余裕を持たせてよい
-    timeout-minutes: 30
+    timeout-minutes: 45 # 速い日で18分、混んだ日で30分。30分にしていたら、全部通ったのに最後の1項目で取消になった（#2047 で短くする）
 
     steps:
       # **何がこの run を起こしたかを、run そのものに残す。**

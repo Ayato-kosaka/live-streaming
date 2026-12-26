@@ -882,6 +882,7 @@ export default function GameLive({
       <button
         type="button"
         className={busy ? "gi-walk is-busy" : "gi-walk"}
+        data-to="walk"
         ref={walkBtn}
         aria-busy={busy || undefined}
         aria-disabled={busy || undefined}

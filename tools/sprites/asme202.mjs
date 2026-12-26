@@ -13,12 +13,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { apply as base } from "./asme.mjs";
-import { must, readArray } from "./tsread.mjs";
+import { ICON_OF, channelOf } from "./mihon.mjs";
 
 const UID = "fakeuid0001";
 const NAME = "ゆずたつ";
 const PHOTO = "https://lh3.googleusercontent.com/d/1kzs_Lm8VmHXkfcW3_7LfssXu2P6sDA47=s96";
-const CHANNEL = "UCyct2GK_RiW5Ji3Y0gd9MMg";
+const CHANNEL = channelOf("1kzs_Lm8VmHXkfcW3_7LfssXu2P6sDA47");
 
 /** 本番の 2026-09-11（4本）・09-06（1本）・09-08（0本）そのまま。 */
 const DAYS = {
@@ -58,21 +58,6 @@ let EVENTS = [
   plan({ id: "nU5CtD9pWp97KeGtgK09", title: "ジョージアバイバイ", date: "2026-09-11", status: "proposed", by: "まこも" }),
   plan({ id: "V1ec66X2kj3p2ZqlX0Gt", title: "海外出発二周年記念日", date: "2026-09-11", status: "proposed", by: "のり" }),
 ];
-
-/** チャンネル → キャラクターの書類ID。**焼き込みから読む**（写しを置かない）。
-    `asme.mjs` と同じ本を読む。**読み方は `tsread.mjs` の1本**（#694）。 */
-const ICON_OF = (() => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const src = readFileSync(join(here, "../../site/content/residents.ts"), "utf8");
-  const out = new Map();
-  for (const r of must(
-    readArray(src, "RESIDENTS", { keys: ["icon", "channel"], idKey: "icon" }),
-    "residents.ts の RESIDENTS",
-  )) {
-    if (r.channel) out.set(r.channel, r.icon);
-  }
-  return out;
-})();
 
 /** 写真の置き場。`asme.mjs` の `/nordic/photos` が返すのと同じ形。 */
 const SHOT = (id) =>
@@ -126,7 +111,7 @@ export async function apply(ctx, opts = {}) {
     const method = r.request().method();
     if (path === "/me") {
       return json(r, {
-        uid: UID, name: NAME, channelId: CHANNEL, photo: PHOTO,
+        uid: UID, name: NAME, channelId: CHANNEL, icon: ICON_OF.get(CHANNEL) ?? null, photo: PHOTO,
         // 日次で入れ直る YouTube のプロフィール写真（#202）
         channelPhoto: PHOTO,
         nickname: null, showName: true, showPhoto: true, admin,

@@ -115,6 +115,8 @@ Path.open = _path_open
 # **写しは持たない**（写しを置くと、本体を直したのに古いものが通る）
 _PATH = os.environ.get("BUILD_RESIDENTS_PY") or str(HERE / "build_residents.py")
 _spec = importlib.util.spec_from_file_location("build_residents_under_test", _PATH)
+import icon_book  # noqa: E402
+
 br = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(br)
 print(f"# 読み込んだ本体: {_PATH}")
@@ -376,6 +378,11 @@ class FakeBq:
 SENTINEL = "// 焼く前の中身。1バイトも動いてはいけない\n"
 
 
+#: 焼いた中身 → その回に使った点（`{icon: 点}`）。**点は書き出されない**ので、書く直前の行から控える
+POINTS: dict = {}
+_real_write_ts = br.write_ts
+
+
 def run(argv=None, docs=None, bq=None, boom=False, public=False, tip_docs=None):
     """本体を1回まわす。
 
@@ -391,6 +398,13 @@ def run(argv=None, docs=None, bq=None, boom=False, public=False, tip_docs=None):
     tmp = Path(tempfile.mkdtemp(prefix="residents-selftest-")) / "residents.ts"
     _real_open(tmp, "w", encoding="utf-8").write(SENTINEL)
     br.OUT_TS = tmp
+    got: dict = {}
+
+    def write_ts(rows, *a, **kw):
+        got.update({r["icon"]: round(r["score"], 3) for r in rows})
+        return _real_write_ts(rows, *a, **kw)
+
+    br.write_ts = write_ts
 
     had = os.environ.get("GITHUB_ACTIONS")
     if public:
@@ -407,6 +421,7 @@ def run(argv=None, docs=None, bq=None, boom=False, public=False, tip_docs=None):
     try:
         code = br.main()
     finally:
+        br.write_ts = _real_write_ts
         sys.argv, sys.stdout, sys.stderr = old_argv, real_out, real_err
         for h in list(logging.getLogger().handlers):
             h.stream = sys.stderr
@@ -414,7 +429,9 @@ def run(argv=None, docs=None, bq=None, boom=False, public=False, tip_docs=None):
             os.environ.pop("GITHUB_ACTIONS", None)
         else:
             os.environ["GITHUB_ACTIONS"] = had
-    return code, _real_read_text(tmp, encoding="utf-8"), buf.getvalue()
+    text = _real_read_text(tmp, encoding="utf-8")
+    POINTS[text] = got
+    return code, text, buf.getvalue()
 
 
 BAD = 0
@@ -440,9 +457,8 @@ def line(ts, who):
 
 
 def score(ts, who):
-    """焼いたものから、その人の点を取る。無ければ None。"""
-    m = re.search(r"score: ([0-9.]+)", line(ts, who))
-    return float(m.group(1)) if m else None
+    """その回に、その人に付いた点。候補に居なければ None。"""
+    return POINTS[ts].get(who)
 
 
 print("\n# 0. 名簿から焼ける（対照。ここが動かないと下は全部「空振りで通る」）")
@@ -455,7 +471,7 @@ print("\n# 1. 名簿に居て、直近90日に出席がある人が候補に入�
 la = line(ts, ICON["a"])
 check("候補に入っている", bool(la), la)
 check("出席日数が入る（days: 20）", "days: 20" in la, la)
-check("チャンネルが結ばれている", f'channel: "{CH["a"]}"' in la, la)
+check("チャンネルが結ばれている", "linked: true" in la, la)
 check("絵文字も名簿から来る", 'emoji: "🐟"' in la, la)
 
 print("\n# 2. 名乗りの当たらない人も候補に入る（**80人が歩けなかった原因**）")
@@ -501,13 +517,13 @@ check("もう片方（i）も入っていない", not line(ts, ICON["i"]), line(
 print("\n# 6. `channelId` が入っている人は、それで結ぶ")
 le = line(ts, ICON["e"])
 check("候補に入っている", bool(le), le)
-check("channelId がそのまま入る", f'channel: "{CH["e"]}"' in le, le)
+check("channelId で結べている", "linked: true" in le, le)
 check("その出席日数が付く（days: 12）", "days: 12" in le, le)
 
 print("\n# 7. 鍵が焼かれていない人は、名前から作り直して当てる")
 lg = line(ts, ICON["g"])
 check("候補に入っている", bool(lg), lg)
-check("チャンネルが結ばれている", f'channel: "{CH["g"]}"' in lg, lg)
+check("チャンネルが結ばれている", "linked: true" in lg, lg)
 check("出席日数が付く（days: 7）", "days: 7" in lg, lg)
 
 print("\n# 8. 名簿が読めなかったら、空の residents.ts を焼かない")
@@ -547,7 +563,7 @@ check("指紋は出る（何も見ていないのではない）", "候補に入
 print("\n# 12. 点は、額の順位と出席の順位の足し算")
 # 候補5人。出席は a=20 / e=12 / g=7 / b=0 / j=0、額は j が1位・e が2位
 sa, sb, se, sg, sj = (score(ts, ICON[k]) for k in ("a", "b", "e", "g", "j"))
-check("全員に点が焼かれている", None not in (sa, sb, se, sg, sj), f"{sa} {sb} {se} {sg} {sj}")
+check("全員に点が付いている", None not in (sa, sb, se, sg, sj), f"{sa} {sb} {se} {sg} {sj}")
 check("点は 0〜1 に収まる", all(0 <= v <= 1 for v in (sa, sb, se, sg, sj)),
       f"{sa} {sb} {se} {sg} {sj}")
 
@@ -587,8 +603,21 @@ for tag, v in YEN.items():
 check("分けて投げたほうにも出ない", all(str(v) not in ts_split for v in YEN.values()))
 check("`amount` `currency` という字も焼かれていない",
       "amount" not in ts and "currency" not in ts)
-# **対照。** 点そのものは焼かれている（何も焼いていないから通った、ではない）
-check("点は焼かれている（対照）", "score: 0.500" in ts, ts[:200])
+
+print("\n# 14b. **点もチャンネルIDも、1文字も焼かれていない**（決定の記録 0149）")
+body = ts[ts.index("export const RESIDENTS"):]
+check("`score` の欄が無い", "score" not in body, body[:200])
+check("`channel` の欄が無い", "channel" not in body, body[:200])
+check("名簿・チャットのチャンネルIDがどこにも無い", not any(c in ts for c in CH.values()))
+check("点の字（0.500 など）が無い", not re.search(r"\b0\.\d{3}\b", body))
+# **対照。** 結果は焼かれている（何も焼いていないから通った、ではない）
+check("どの日に出るか（on）は焼かれている（対照）", 'on: "' in line(ts, ICON["a"]), line(ts, ICON["a"]))
+
+print("\n# 14c. チャンネルと絵の対応は、名簿から引ける（ほかの焼く道具が使う）")
+pairs = icon_book.icons_by_channel(FakeDb(chars(), False, None))
+check("channelId の入っている人は引ける", pairs.get(CH["e"]) == ICON["e"], str(len(pairs)))
+check("同じ channelId が2人に付いていたら、どちらにも結ばない", CH["hi"] not in pairs)
+check("名乗りでは結ばない", CH["a"] not in pairs and CH["g"] not in pairs)
 
 print("\n# 15. 通貨が混ざっていたら、ログに出る。**円に直さない**")
 check("混ざっていると言っている", "通貨が混ざっている" in out, out[-600:])

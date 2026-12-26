@@ -32,10 +32,10 @@
 import { chromium } from "playwright-core";
 import { offline } from "./route.mjs";
 import { apply } from "./asme.mjs";
-import { must, readArray } from "./tsread.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
+import { FOLK } from "./mihon.mjs";
 
 const SPORT = process.env.SPORT || "4502";
 const PAGES = (process.env.PAGES || "/index.html,/friends.html,/island/nordic.html").split(",");
@@ -79,19 +79,9 @@ if (process.env.ME === "1") {
   mkdirSync(OUT, { recursive: true });
   /* 誰の絵があるかは名簿だけが持っている。**ここで並べ直さない**
      （`docs/island-misses.md` 決めごと3）。 */
-  /* 読み方は `tsread.mjs` の1本に寄せてある（#694）。前はここで
-     `/icon:\s*"…"[^}]*channel:\s*"…"/` と書いていて、**`icon` と `channel` が
-     同じ `{}` の中で隣り合っていること**を当てにしていた。`[^}]*` は `}` を
-     跨げないので、あいだに注釈が1つ入るだけでその人が消える——しかも
-     **消えたぶんは分母からも消える**ので「全員おさまっています」と緑が出る。
-     いまは名乗りと読めた数が合わなければ `must()` が 2 で止める。 */
-  const src = readFileSync(`${ROOT}/site/content/residents.ts`, "utf8");
-  const folk = must(
-    readArray(src, "RESIDENTS", { keys: ["icon", "channel"], idKey: "icon" }),
-    "residents.ts の RESIDENTS",
-  )
-    .filter((r) => r.channel)
-    .map((r) => ({ icon: r.icon, channel: r.channel }));
+  /* 名簿は `mihon.mjs` が `tsread.mjs` で読む（#694。名乗りと読めた数が合わなければ 2 で止まる）。
+     チャンネルは見本の番号で、名簿には無い */
+  const folk = FOLK;
 
   const shots = [];
   let cut = 0;

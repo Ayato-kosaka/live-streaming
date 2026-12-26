@@ -1,7 +1,7 @@
 # 0144. 島の外に出す言葉は、話の芯を決めてから書き、初めての読み手に読ませてから見せる
 
 - 日付: 2026-12-26
-- 状態: 採用
+- 状態: 採用（決定2 は置き換え → 0148）
 - 関わる仕様: [`spec/copywriting.md`](../spec/copywriting.md)（新設）・[`spec/management.md`](../spec/management.md)
 
 ## 状況

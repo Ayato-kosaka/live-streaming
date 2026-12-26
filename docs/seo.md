@@ -222,6 +222,7 @@
 | YouTube へ出た人（9節） | 画面 `site/lib/flow.ts` → 口 `POST /flow`（`functions/src/flow.ts`。`docs/island-api.md` 17章）→ Firestore `islandFlow` → `python/island_flow.py`（毎晩の1行と週の表）。来かたの種類を足す・ホストを足すのは `site/lib/flow.ts` の `SOURCE_OF` | `functions/selftest/flow_selftest.mjs`・`site/selftest/flow_selftest.mjs`・`python/seo_weekly_selftest.py` |
 | 狙う語・見る面 | `python/data/seo_targets.json` | 週の表がそのまま読む |
 | 鍵 | `FIREBASE_SERVICE_ACCOUNT` のサービスアカウントを Search Console に「制限付き」で（2026-11-18）。プロジェクト `live-streaming-d3cac` で Search Console API を有効に（同じ日） | 表の「読めなかったもの」 |
+| どの入口が見えて押されたか・初めてか2回目以降か（検索の外も） | 画面 `site/lib/tally.ts` → 口 `POST /tally`（`docs/island-api.md` 18章）→ Firestore `islandTally` → `python/site_use.py`（週の別の表。`site_use.yml`） | `python/site_use_selftest.py` ほか |
 | 語ぜんぶ・面×語・URL 検査の全面（**非公開**） | `.github/workflows/seo_gsc_deep.yml` → `python/seo_gsc_deep.py`。`claude/` の枝に `seo/requests/gsc-deep.json`（公開鍵）を push すると、結果を**暗号化して**その枝の `shorts/.work/seo-gsc-deep/<日>/` に置く（`docs/shorts.md` と同じ封）。ログに出るのは数だけ。週の表は狙う語しか出せないので、語の束・あと少しで上がる組を読むときはこちら | 封の中の `meta.json` の `unread` |
 | 枝の上で表を試す | Actions の「管理スクリプトを実行」で `seo_weekly_dry`（issue に書かずにログへ） | — |
 | サイトの作りの線 | `python/seo_audit.py --expect prod`（`PRESETS["prod"]`） | `python/seo_audit_selftest.py` |

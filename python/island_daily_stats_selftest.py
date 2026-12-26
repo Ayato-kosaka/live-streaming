@@ -58,20 +58,22 @@ if not order or order[0] != "open":
     sys.exit(2)
 check("段の並びを steps.ts から読める", "pay" in order and "ask" in order, ",".join(order))
 
-doc = {"day": "2026-11-28", "updatedAt": 1, "pay": 2, "amount": 5, "open": 12, "zzz_new": 1}
+doc = {"day": "2026-11-28", "updatedAt": 1, "pay": 3, "amount": 5, "open": 12, "zzz_new": 1}
 line = m.steps_line("2026-11-28", doc, order)
-check("道のりの順に並び、表に無い名前は後ろ", line.endswith("open 12 → amount 5 → pay 2 → zzz_new 1"), line)
+check("道のりの順に並び、表に無い名前は後ろ", line.endswith("open 12 → amount 5 → pay 3 → zzz_new 3人未満"), line)
 check("day と updatedAt を出さない", "updatedAt" not in line and "day " not in line, line)
 plain = m.steps_line("2026-11-28", doc, [])
 check("対照: 並びを渡さなければ字の順（並びが効いている）",
-      plain.endswith("amount 5 → open 12 → pay 2 → zzz_new 1"), plain)
+      plain.endswith("amount 5 → open 12 → pay 3 → zzz_new 3人未満"), plain)
 check("空の日は 0件と言う", m.steps_line("2026-11-28", {"day": "x"}, order).endswith("0件"))
 
 import island_flow  # noqa: E402
 
-flow = {"day": "2026-12-24", "updatedAt": 1, "land": {"search": {"/a": 3, "/b": 1}, "none": {"/": 5}}, "out": {"search": {"/b": 1}}}
+flow = {"day": "2026-12-24", "updatedAt": 1, "land": {"search": {"/a": 3, "/b": 1}, "none": {"/": 5}}, "out": {"search": {"/b": 3}}}
 line = island_flow.line("2026-12-24", flow)
-check("着いた→出たを、来かたごとに面をまたいで足す", "検索 4→1・" in line and "AI の回答 0→0" in line and "5→0" in line, line)
+check("着いた→出たを、来かたごとに面をまたいで足す", "検索 4→3・" in line and "AI の回答 0→0" in line and "5→0" in line, line)
+few = island_flow.line("2026-12-24", {"land": {"search": {"/a": 2}}, "out": {"search": {"/a": 1}}})
+check("1人・2人は伏せる（ログは公開）", "検索 3人未満→3人未満・" in few and "AI の回答 0→0" in few, few)
 check("面の道を出さない", "/a" not in line and "/b" not in line, line)
 none = island_flow.line("2026-12-24", None)
 check("書類の無い日は「書類なし」（0 と書かない）", none.endswith("書類なし") and "→0" not in none, none)
@@ -135,12 +137,12 @@ from datetime import datetime, timedelta, timezone  # noqa: E402
 
 today = datetime.now(timezone(timedelta(hours=9)))
 ago = [(today - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(5)]
-if len(island_flow.MARKS) != 10:
-    print(f"確かめられません: 印の種別が10でない（{island_flow.MARKS}）")
+if len(island_flow.SWEEP) != 11 or island_flow.SWEEP[-1] != "tally":
+    print(f"確かめられません: 印の種別が11でない（{island_flow.SWEEP}）")
     sys.exit(2)
-old = {f"{k}_{d}_{i:032x}" for k in island_flow.MARKS for d in ago[2:] for i in range(3)}
+old = {f"{k}_{d}_{i:032x}" for k in island_flow.SWEEP for d in ago[2:] for i in range(3)}
 old |= {f"flow-land-search_{ago[2]}_{i:032x}" for i in range(900)}
-kept = {f"{k}_{d}_{1:032x}" for k in island_flow.MARKS for d in ago[:2]}
+kept = {f"{k}_{d}_{1:032x}" for k in island_flow.SWEEP for d in ago[:2]}
 kept |= {f"{k}_{ago[4]}_x" for k in ("step-open", "visit", "flown", "game-me")}
 box = old | kept
 n = m.sweep_flow_marks(Db(box))
@@ -152,5 +154,7 @@ src = (Path(__file__).resolve().parent / "island_daily_stats.py").read_text(enco
 check("毎晩の集計が、片づけを呼んでいる", "\n    sweep_flow_marks(db)\n" in src.split("def main()", 1)[1])
 ts = (Path(__file__).resolve().parent.parent / "functions/src/flow.ts").read_text(encoding="utf-8")
 check("印の種別と書類IDの字が、口と同じ", "const kind = `flow-${ev}-${from}`;" in ts and "id: `${kind}_${day}_${hash}`" in ts)
+tally = (Path(__file__).resolve().parent.parent / "functions/src/tally.ts").read_text(encoding="utf-8")
+check("届けた回数の印の書類IDの字が、口と同じ", "doc(`tally_${day}_${hash}`)" in tally)
 
 sys.exit(1 if bad else 0)

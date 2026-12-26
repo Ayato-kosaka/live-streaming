@@ -248,6 +248,9 @@ def t_real(c: Ctx):
         return None
     if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):
         return []
+    if persona_ab.wish(t):
+        # 願いから入る題（決定の記録 0147）は、場所も結果も題で言わない。2行目までに場所を渡す（CW-5）
+        return [Hit("T-REAL", 0, t, "願いから入る題に場所も数字も無い。2行目までに、どこの話かを言っているか（CW-5）", look=True)]
     return [Hit("T-REAL", 0, t, "題に場所も数字も無い。「〈場所〉に来たら／行ったら、〈本当に起きたこと〉」で言い切る"
                 "（あやとの直し:「🇲🇰 北マケドニアに来たら、銅像に1,200億円かけてる国だった」）")]
 
@@ -308,8 +311,9 @@ def t_metaphor(c: Ctx):
     m = METAPHOR.search(t)
     if not m:
         return []
-    if FEEL.match(m.group(0)) and DID.search(t[:m.start()]):
-        # 本当にした行動（〜に行ったら）のあとの、気持ちのたとえ。作った見立てとは別（あやとの題 #1451「…本屋さんに行ったら天国みたいな世界だった！」）
+    if FEEL.match(m.group(0)) and (DID.search(t[:m.start()]) or persona_ab.wish(t)):
+        # 本当にした行動（〜に行ったら）のあとの、気持ちのたとえ。作った見立てとは別（あやとの題 #1451「…本屋さんに行ったら天国みたいな世界だった！」）。
+        # 願いから入る題の「『魔女の宅急便』みたいな街で、…したい！」も、誰でも知っている物での言いかたなので同じ（決定の記録 0147）
         return [Hit("T-METAPHOR", 0, t, f"題のたとえ（「{m.group(0)}」）は、本人がその場で言った気持ちか。作った見立てなら、本当に起きたことで言い切る"
                     "（F-031・F-099）", look=True)]
     return [Hit("T-METAPHOR", 0, t, f"題が見立て（「{m.group(0)}」）。本当に起きたことで言い切る")]
@@ -464,7 +468,7 @@ def norm_time(t: str) -> str:
 
 
 # 題の札と1行目を比べるときに外すもの: 国旗・空白・改行・句読点・記号（札は改行と句読点の置きかたが1行目と違う）
-TITLE_NOISE = re.compile(r"[\s、。，．,.!！?？…‥・「」『』（）()【】〜～~：:]")
+TITLE_NOISE = re.compile(r"[\s、。，．,.!！?？…‥・「」『』（）()【】〜～~：:｜|]")
 
 
 def norm_title(s: str) -> str:
@@ -1340,8 +1344,8 @@ def l_voicen(c: Ctx):
     n = sum(1 for i in range(1, len(c.lines) + 1) if own_voice(row_at(c, i)))
     if n >= VOICE_MIN:
         return []
-    return [Hit("L-VOICEN", None, f"本人の声 {n}行", f"本人の声の行が{n}つ。食べた・見た直後の感想や驚いた所で、"
-                f"{VOICE_MIN}〜4か所にできるか（F-078 の2回目）", look=True)]
+    return [Hit("L-VOICEN", None, f"本人の声 {n}行", f"本人の声の行が{n}つ。食べた・見た直後の感想や驚きで、感情の入った声がほかに録れていれば"
+                f"{VOICE_MIN}〜4か所まで足す。無ければ足さない（F-078・F-130）", look=True)]
 
 
 def l_bang(c: Ctx):

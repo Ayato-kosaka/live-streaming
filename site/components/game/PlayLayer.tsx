@@ -108,7 +108,7 @@ export type PlayProps = {
   island: string;
   els: PlayEls;
   /** 住人の候補（その章の名簿）。今日の顔ぶれはここで選ぶ */
-  folk: { icon: string; days: number; score?: number }[];
+  folk: { icon: string; days: number; on?: string; home?: true }[];
   /** 描き手を呼んだきっかけの「押した」（島の枠の中の位置）。描けたら、そこへ歩く */
   firstTap?: { x: number; y: number; t?: number } | null;
   onReady: () => void;
@@ -185,6 +185,9 @@ export type GameSceneHook = {
    */
   sayings?: () => { raw: string[]; live: string[]; shown: string[] };
 };
+
+/** 自分のキャラクター。口で引けなかったら、ログインの口（`POST /me`）が返したもの（見本で開いているときは使わない） */
+const ownChar = (id: string | null, mock: string | null, me: { icon?: string | null } | null) => id ?? ((mock === null && me?.icon) || null);
 
 export default function PlayLayer(props: PlayProps) {
   const { island: islandKey, els, folk, firstTap, onReady, bindZoom, onZoom, mode, pendingAt, far } = props;
@@ -402,17 +405,14 @@ export default function PlayLayer(props: PlayProps) {
     let alive = true;
     void (async () => {
       const id = api ? await api.character() : null;
-      /* 口で引けなかったら、`/me` と同じく住人の名簿をチャンネルで引く */
-      const ch = mockFlag === null ? auth.user?.channelId : undefined;
-      const known = ch ? RESIDENTS.find((r) => r.channel === ch)?.icon : undefined;
-      if (alive) setOwn({ who, id: id ?? known ?? null });
+      if (alive) setOwn({ who, id: id ?? null });
     })();
     return () => {
       alive = false;
     };
-  }, [who, own, api, mockFlag, auth.user]);
+  }, [who, own, api]);
   /** 本人のキャラクターの絵の id。null は持っていない、undefined はまだ分からない */
-  const charId = who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
+  const charId = who === null ? undefined : who === "out" ? null : own?.who === who ? ownChar(own.id, mockFlag, auth.me) : undefined;
   /* 口が「描いたキャラクターは無い」と言った人は、名簿で絵が引けてもあやとの姿で歩く */
   const look: Look | null =
     charId === undefined ? null : charId && me?.character !== false ? { kind: "char", id: charId } : { kind: "ayato" };

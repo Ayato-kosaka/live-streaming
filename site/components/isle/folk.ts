@@ -100,7 +100,7 @@ function jstDay(now: Date): number {
  * 2周目からは同じ建物の外側の輪に立つ。
  */
 export function createFolk(
-  people: { icon: string; days: number; score?: number }[],
+  people: { icon: string; days: number; on?: string }[],
   g: Ground,
   r: number,
   /** 降り立つところ。**ここには必ず1人いる**（下） */

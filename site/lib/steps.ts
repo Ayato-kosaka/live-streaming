@@ -5,6 +5,8 @@
  * 打った字・名前・金額・メール・トークンを渡す引数は無い（渡す道を作らない）。
  * 口（`POST /island-api/steps`）は、同じ端末・同じ段を1日1回しか数えない。
  *
+ * **あやとの端末の分は送らない**（見て回っただけの回が、どこで止まるかの数に混ざる。`lib/flow.ts` と同じ決め。決定の記録 0143）。
+ *
  * **落ちても何もしない。** 数えられなかった1回のために、払う人の画面を止めない。
  * 支払いの画面へ出ていく直前でも届くよう `keepalive` で送る。
  *
@@ -13,6 +15,7 @@
  */
 
 import { API_BASE, clientId } from "./api";
+import { rememberedAsOwner } from "./auth";
 
 export const STEPS = [
   "open",
@@ -41,7 +44,7 @@ const sent = new Set<Step>();
  * @param s 段の名前（`STEPS` のどれか）
  */
 export function step(s: Step): void {
-  if (typeof window === "undefined" || sent.has(s)) return;
+  if (typeof window === "undefined" || sent.has(s) || rememberedAsOwner()) return;
   sent.add(s);
   try {
     void fetch(`${API_BASE}/steps`, {
