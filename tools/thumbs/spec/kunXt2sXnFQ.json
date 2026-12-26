@@ -1,0 +1,11 @@
+{"word": "隣の国まで乗せてくれた", "layers": [
+ {"t": "photo", "src": "kunXt2sXnFQ_9141g.png", "crop": [250, 200, 1440, 1710], "box": [-60, -10, 580, 600], "contrast": 1.12, "bright": 1.08, "sharp": 0.3},
+ {"t": "photo", "src": "kunXt2sXnFQ_8189.4.jpg", "crop": [0, 366, 652, 838], "flip": true, "box": [440, -6, 850, 610], "poly": [[500, -6], [1290, -6], [1290, 604], [440, 604]], "edge": [8, "#ffffff"], "shadow": [-3, 0, 12, 0.5], "contrast": 1.14, "bright": 1.03, "sat": 1.22, "lift": 0.3, "sharp": 0.16, "warm": -0.02, "mid": 0.6},
+ {"t": "flag", "c": "lv", "x": 14, "y": 12, "w": 214, "name": "ラトビア", "size": 46},
+ {"t": "flag", "c": "ee", "x": 268, "y": 12, "w": 214, "name": "エストニア", "size": 46},
+ {"t": "arrow", "x": 248, "y": 86, "r": 34, "c": "#ff7a3c", "ink": "#ffffff"},
+ {"t": "shade", "dir": "b", "c": "#0b1a2b", "a": 1, "frm": 0.2, "to": 0.27},
+ {"t": "plate", "box": [22, 572, 384, 134], "c": "#ffffff", "rot": 2, "shadow": [0, 6, 10, 0.5]},
+ {"t": "text", "s": "隣の国", "x": 34, "y": 556, "size": 122, "fill": "#0b1a2b", "line": [], "rot": 2, "shadow": null, "ls": -0.02},
+ {"t": "text", "runs": [["まで", 0.72], ["乗せてくれた", 1.0]], "x": 424, "y": 566, "size": 120, "fill": "#ffffff", "line": [[12, "#0b1a2b"]], "ls": -0.055}
+]}

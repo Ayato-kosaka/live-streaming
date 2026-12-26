@@ -1,0 +1,8 @@
+{"word": "スマホ盗まれた国にまた来た", "layers": [
+ {"t": "photo", "src": "8nF7U8ZszhlA0yOOIXBI.jpg", "hide": [[146, 664, 180, 728], [40, 722, 200, 772]], "crop": [60, 440, 1140, 1048], "contrast": 1.12, "bright": 1.08, "sat": 1.35, "lift": 0.5, "sharp": 0.2},
+ {"t": "shade", "dir": "l", "c": "#1d0b3a", "a": 0.6, "frm": 0.2, "to": 0.7},
+ {"t": "cut", "src": "l6gYCmWA9ck_354.jpg", "crop": [0, 170, 720, 1085], "x": 690, "y": 10, "h": 760, "edge": [9, "#ffffff", 5], "contrast": 1.2, "bright": 1.12, "sat": 1.15, "lift": 0.3, "mid": 0.35, "sharp": 0.2, "cut": [0.3, 0.85]},
+ {"t": "flag", "c": "al", "x": 22, "y": 14, "w": 270, "name": "アルバニア", "size": 56, "line": "#1d0b3a"},
+ {"t": "text", "runs": [["スマホ", 0.82], ["盗まれた", 1, "#ffe22e"]], "x": 22, "y": 312, "size": 142, "font": "maru", "fill": "#ffffff", "line": [[22, "#1d0b3a"]], "ls": -0.07},
+ {"t": "text", "s": "国にまた来た", "x": 22, "y": 496, "size": 146, "font": "maru", "fill": "#ffffff", "line": [[22, "#1d0b3a"]], "ls": -0.06}
+]}

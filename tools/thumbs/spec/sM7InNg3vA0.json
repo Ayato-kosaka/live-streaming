@@ -1,0 +1,7 @@
+{"word": "牛肉も砂糖も無いすき焼き", "layers": [
+ {"t": "photo", "src": "sM7InNg3vA0_7680.jpg", "crop": [0, 238, 720, 872], "box": [0, 0, 820, 720], "contrast": 1.12, "bright": 1.06, "sat": 1.12, "sharp": 0.25},
+ {"t": "photo", "src": "joFFqxskVvDT9HNzhaKk.jpg", "crop": [100, 500, 1140, 1540], "box": [740, -6, 550, 732], "poly": [[830, -6], [1290, -6], [1290, 726], [740, 726]], "edge": [8, "#ffffff"], "shadow": [-3, 0, 12, 0.5], "contrast": 1.14, "bright": 1.2, "sat": 1.25, "sharp": 0.25, "warm": 0.03},
+ {"t": "flag", "c": "ro", "x": 1000, "y": 14, "w": 262, "name": "ルーマニア", "size": 52, "line": "#2a0d05"},
+ {"t": "text", "s": "牛肉も砂糖も無い", "x": 18, "y": 2, "size": 112, "font": "maru", "fill": "#ffffff", "line": [[20, "#b3170c"]], "ls": -0.05},
+ {"t": "text", "s": "すき焼き", "x": 470, "y": 500, "size": 208, "font": "dela", "fill": ["#fff3b0", "#ffc31f"], "line": [[20, "#2a0d05"], [28, "#ffffff"]], "ls": -0.06}
+]}
