@@ -79,7 +79,7 @@ export function IslandHeader({
   here?: string;
 }) {
   return (
-    <header className="ih">
+    <header className="ih" data-spot="nav">
       <div className="ih-in">
         {/* ここも先読みしない。
             前は「島は全部の面のハブで、いちばん押される。島の JS はもう
@@ -170,7 +170,7 @@ export { PageHead } from "./PageHead";
  */
 export function IslandFooter() {
   return (
-    <footer className="ifoot">
+    <footer className="ifoot" data-spot="foot">
       {/* 上の帯の「あやと島」と同じ行き先。二重に先読みしても意味がない */}
       <Link href="/" className="ifoot-back" prefetch={false}>
         <IslandIcon name="island" size={26} /> {UI.backToIsland}

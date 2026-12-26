@@ -25,7 +25,7 @@
  *
  * ## 数に入れないもの
  *
- * 本番のドメイン以外・機械が動かすブラウザ（`navigator.webdriver`）・クローラ・あやとの端末。
+ * 本番のドメイン以外・機械が動かすブラウザ（`navigator.webdriver`）・クローラ・配信の画面の OBS・あやとの端末。
  * 道具の試しの端末（頭が `tiptest-`）は口が落とす（決定の記録 0037 と同じ1か所）。
  *
  * **落ちても何もしない。** 数えられなかった1回のために、読む人の画面を止めない。
@@ -126,7 +126,7 @@ type Memo = {
 };
 
 /** 日本時間の暦日。口の1日と同じ切りかた */
-const jstDay = (now: number) => new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);
+export const jstDay = (now: number) => new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
 function recall(): Memo | null {
   try {
@@ -154,11 +154,13 @@ const without = (list: FlowSource[], s: FlowSource) => list.filter((x) => x !== 
 
 /** クローラ。`lib/handoff.ts` の往復を断る字と同じもの */
 const CRAWLER = /bot|crawl|spider|slurp|lighthouse|inspectiontool|headless/i;
+/** 配信の画面に面を映している OBS のブラウザ。見ているのは人ではない（1回の配信で何時間も開いたままになる） */
+const OBS = /\bOBS\//;
 
 /** 数に入れてよい画面か（本番を、あやとでない人が開いている） */
-function live(): boolean {
+export function live(): boolean {
   return window.location.hostname === LIVE_HOST && navigator.webdriver !== true &&
-    !CRAWLER.test(navigator.userAgent) && !rememberedAsOwner();
+    !CRAWLER.test(navigator.userAgent) && !OBS.test(navigator.userAgent) && !rememberedAsOwner();
 }
 
 /** 1つ送る。画面は返事を待たない。`done` には口の番号を渡す（届かなければ 0） */
@@ -181,6 +183,8 @@ function send(event: FlowEvent, { from, page, day }: Visit, done: (status: numbe
 
 /** この読み込みで着いた訪問。島の中のリンクで開いたタブと、読み直したタブでは空のまま */
 let here: Visit | null = null;
+/** この読み込みの来かた。**島の中から開いた・読み直した回は null**（`lib/tally.ts` が、来かたごとの初めて／2回目以降に使う） */
+export const landedFrom = (): FlowSource | null => here?.from ?? null;
 
 /** 読み直し・「戻る」で開いたか。答えない端末は、ふつうに開いたことにする */
 function again(): boolean {

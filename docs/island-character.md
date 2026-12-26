@@ -31,7 +31,7 @@
   │ ドライブ・背景なし │  │ ドライブ・背景あり   │  │ Git に焼いてある   │
   │ 101ファイル        │  │ 69ファイル（67名）   │  │ residents.ts   22 │
   │ **ファイル名＝絵文字**│ │ **ファイル名＝絵文字**│ │ characterBox.ts 22│
-  │ 97/97 が表と一致   │  │ 65/97 をおおう       │  │ residents_map   22 │
+  │ 97/97 が表と一致   │  │ 65/97 をおおう       │  │                    │
   └──┬─────────────────┘  └───┬──────────────────┘  └─────┬──────────────┘
      │                        │                           │
      │ lh3.googleusercontent.com/d/{id}=s{大きさ}          │ icon: の値がそのまま
@@ -48,24 +48,16 @@
 | **Viewers 表**（スプシ） | 名前 ↔ 絵の id ↔ 絵文字 | 141行 / 97人 | `app/alertbox` `app/ve-comment` `app/credits` |
 | **ドライブ・背景なし** | 絵そのもの（透過 PNG、800〜1000px） | 101ファイル | 島の7か所 ＋ OBS の3画面 |
 | **ドライブ・背景あり** | 絵そのもの（1024×1024、不透過） | 69ファイル | **どこからも読まれていない**（配布用） |
-| **`site/content/residents.ts`** | 島に立つ22人（絵の id ＋ 絵文字 ＋ 日数 ＋ チャンネル） | 22行 | 島のほぼ全面 |
+| **`site/content/residents.ts`** | 島に立つ人（絵の id ＋ 絵文字 ＋ 日数 ＋ どの日に出るか） | 22行 | 島のほぼ全面 |
 | **`site/content/characterBox.ts`** | 絵の中で実際に描かれている範囲 | 22行 | 島に置くときの寸法 |
-| **`python/residents_map.json`** | 絵の id → YouTube チャンネル id | 22行 | `build_residents.py` |
 
 ### `residents.ts` はどう作られているか
 
-**BigQuery から `python/build_residents.py` が焼く**（`.github/workflows/rebake.yml`
-が毎晩 21:30 UTC に回す）。ただし**焼き直すのは日数だけ。**
+**名簿（`islandCharacter`）と BigQuery から `python/build_residents.py` が焼く**（`rebake.yml` が毎晩回す）。
+顔ぶれ（`icon` と `emoji`）は名簿、日数は BigQuery から来る。名簿に足せば、次の晩から島に立つ。
+列の一覧は `docs/island-db.md`「`residents.ts` が持っている列」。
 
-- 顔ぶれ（`icon` と `emoji`）は、**いま並んでいる `residents.ts` から読み直す**
-  （`read_icons()`）。BigQuery には絵の情報が無いので、そこは触らない
-- `channel`（YouTube のチャンネル）は `python/residents_map.json` から引く。
-  **この表はあやとが Viewers 表から手で写した22行**で、写す仕組みが無い
-- 表が無ければ `--report` を書き出すだけで `residents.ts` には触らない
-
-**つまり「スプシが反映されて焼かれる」わけではない。**
-スプシ → `residents_map.json` は**手写し**で、そこから先だけが自動。
-だから Viewers 表に絵が133件あっても、島に立つのは22人のまま増えない。
+**チャンネルIDは焼かない**（決定の記録 0149）。人との対応は名簿（`channelId`）だけが持つ。
 
 ### 大きさをドライブに任せている
 
@@ -102,8 +94,8 @@
 
 ### 書類 id は、いまのドライブの画像 id
 
-`residents.ts` の `icon:` も、`characterBox.ts` の鍵も、`residents_map.json` の
-鍵も、**もう全部これで引いてある。** 別の id を振ると、3つを同じ日に書き換え
+`residents.ts` の `icon:` も、`characterBox.ts` の鍵も、
+**もう全部これで引いてある。** 別の id を振ると、2つを同じ日に書き換え
 ないと島の住人が消える。**意味のある値としては使わない**（これから足す人には
 ドライブの絵が無いので、そのときは同じ形の乱数を振る）。
 

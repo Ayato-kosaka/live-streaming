@@ -26,6 +26,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { must, readArray } from "./tsread.mjs";
+import { ICON_OF, channelOf } from "./mihon.mjs";
 
 const KEY = "AIzaSyDts2gpO2fepPYOdiMyiz5ydTIQHNtY5kM";
 const UID = "fakeuid0001";
@@ -37,22 +38,8 @@ const PHOTO = "https://lh3.googleusercontent.com/d/1kzs_Lm8VmHXkfcW3_7LfssXu2P6s
     直っていないのに直ったと報告した（2026-09-09）。本番と同じものを置く。 */
 const YT_PHOTO =
   "https://yt3.ggpht.com/GUqKfpGZZ-RvK4x8whkP6V7GfFc4FLoPC7rBUJ5jaqOdgouJabHkcGM8et_logXB62byGalyPA=s800-c-k-c0x00ffffff-no-rj";
-/** 上の絵に割り当ててあるチャンネル（`site/content/residents.ts`） */
-const CHANNEL = "UCyct2GK_RiW5Ji3Y0gd9MMg";
-
-/** チャンネル → キャラクターの書類ID。**焼き込みから読む**（写しを置かない） */
-const ICON_OF = (() => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const src = readFileSync(join(here, "../../site/content/residents.ts"), "utf8");
-  const out = new Map();
-  for (const r of must(
-    readArray(src, "RESIDENTS", { keys: ["icon", "channel"], idKey: "icon" }),
-    "residents.ts の RESIDENTS",
-  )) {
-    if (r.channel) out.set(r.channel, r.icon);
-  }
-  return out;
-})();
+/** 上の絵の人の、見本のチャンネル（`mihon.mjs`。本物の番号は置かない） */
+const CHANNEL = channelOf("1kzs_Lm8VmHXkfcW3_7LfssXu2P6sDA47");
 
 /**
  * 誰でも読める応答の形にする（`functions/src/cards.ts` の `forEveryone`）。
@@ -318,11 +305,11 @@ const MY_CARDS = Array.from({ length: 9 }, (_, i) => ({
  *   それ以外     … つながる
  */
 let DONORS = [
-  { viewerPk: "117763460062995449096", label: "きのう来た人", handle: null, channelId: null, channelName: null, state: "new", isOwner: false, note: null, firstSeenAt: ago(1), editedAt: null, canDelete: false },
-  { viewerPk: "115344581653245733797", label: "KURA ekisu", handle: null, channelId: null, channelName: null, state: "new", isOwner: false, note: null, firstSeenAt: ago(4), editedAt: null, canDelete: false },
-  { viewerPk: "114910762433928193967", label: "信州檸檬", handle: null, channelId: null, channelName: null, state: "unlinked", isOwner: false, note: null, firstSeenAt: null, editedAt: ago(20), canDelete: false },
-  { viewerPk: "101760203751954301886", label: null, handle: "@ひめひめ-r9z", channelId: "UCaaaaaaaaaaaaaaaaaaaaaa", channelName: "@ひめひめ-r9z", state: "linked", isOwner: false, note: null, firstSeenAt: null, editedAt: null, canDelete: false },
-  { viewerPk: "103311111111111111111", label: null, handle: "@まーさん7286", channelId: "UCbbbbbbbbbbbbbbbbbbbbbb", channelName: "@まーさん7286", state: "linked", isOwner: false, note: null, firstSeenAt: null, editedAt: null, canDelete: false },
+  { viewerPk: "100000000000000000001", label: "きのう来た人", handle: null, channelId: null, channelName: null, state: "new", isOwner: false, note: null, firstSeenAt: ago(1), editedAt: null, canDelete: false },
+  { viewerPk: "100000000000000000002", label: "だいぶ前に来た人", handle: null, channelId: null, channelName: null, state: "new", isOwner: false, note: null, firstSeenAt: ago(4), editedAt: null, canDelete: false },
+  { viewerPk: "100000000000000000003", label: "つながない人", handle: null, channelId: null, channelName: null, state: "unlinked", isOwner: false, note: null, firstSeenAt: null, editedAt: ago(20), canDelete: false },
+  { viewerPk: "100000000000000000004", label: null, handle: "@みほん-a1a", channelId: "UCaaaaaaaaaaaaaaaaaaaaaa", channelName: "@みほん-a1a", state: "linked", isOwner: false, note: null, firstSeenAt: null, editedAt: null, canDelete: false },
+  { viewerPk: "100000000000000000005", label: null, handle: "@みほん-b2b", channelId: "UCbbbbbbbbbbbbbbbbbbbbbb", channelName: "@みほん-b2b", state: "linked", isOwner: false, note: null, firstSeenAt: null, editedAt: null, canDelete: false },
   /* 溜まった状態（#225）。**1人ぶんが4段ある**ので、紐付け待ちが10人たまると
      畳みの中がスマホ5画面ぶんになる。そこを測れるだけ置いておく。 */
   ...Array.from({ length: 8 }, (_, i) => ({
@@ -498,17 +485,17 @@ const RL_LINES = [
    （写真3枚 × 12人 = 36枚）。**一覧が散らかるのはそこから**なので、
    撮るときは増えた側の形で撮る。
 
-   持ち主は `site/content/residents.ts` にある実在のチャンネルから採る。
+   持ち主は `site/content/residents.ts` にいる人から採る（番号は `mihon.mjs` の見本）。
    絵に結びつかない人のカードは画面に出ない（`components/cards/cards.ts`）ので、
    でたらめな ID を並べると1枚も写らない。 */
 const CARD_CHANNELS = [
-  "UCNTxy7hXktoG4V6jT6A3M9A", "UCTXgxriwnTlJ0y1tff0yU5A", "UCEw49OqT87MZEDQJVkjWNRA",
-  "UCJPDZ4SQYonw3vZvyxVKrjg", "UCHdRx9BTg6q_SF5y-4Wg5WQ", "UCfhX-rOzBe-QhWPPv03FtQA",
-  "UCbz2F3GGD_EpBzrWb8WM-cg", "UCceC2uQXoN9wt2POovos37Q", "UCsBjGz8D3lLxUhV_eNxN0CQ",
-  "UCaHTatQmUMV4TEkSDIeSzHw", "UCn4EuDFdAfeYGhuFOxpj-NA", CHANNEL,
+  channelOf("18okO58dwMaci-9R1go0Rj1dTqliSWlz3"), channelOf("1wQzpWPNZKnty7DIiEkrSyib145QIWy4K"), channelOf("1oRv9hYOkvlbBvDepLcDWEd6CWm19BJkS"),
+  channelOf("1y17p0D56itwNXWWEzo94jF4ThNETczQg"), channelOf("1NLsB-D-jeUxQ3viqwhJu2GkRRXsYXAaQ"), channelOf("1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-"),
+  channelOf("1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz"), channelOf("1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt"), channelOf("11ygwplCCuzh5OItBynAVyglM1eZyVUO-"),
+  channelOf("1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU"), channelOf("1rJ2HWtuTb6yME_OSJ4mK6jipz08cJlXq"), CHANNEL,
 ];
 /** 名前を出してよいと言った人だけ名前が返る。全員ぶん返すと本番と違う */
-const CARD_NAMES = { [CHANNEL]: NAME, "UCTXgxriwnTlJ0y1tff0yU5A": "まこも" };
+const CARD_NAMES = { [CHANNEL]: NAME, [channelOf("1wQzpWPNZKnty7DIiEkrSyib145QIWy4K")]: "まこも" };
 /** 本番の3枚ぶん。縦と横を混ぜる（カードの絵の載せ方が向きで変わるため） */
 const CARD_SHOTS = [
   { id: "oMXREHFFNMbr37TtIwlE", day: "2026-09-06", ev: "food-wine-fest", w: 1200, h: 1600, note: "ジョージア最後の街歩きの夜景" },
@@ -681,6 +668,8 @@ export async function apply(ctx, opts = {}) {
            出るのはこれだけ**（#226 のあと。止まった `photo` は使わない）。
            NOCHARA=1 のときは、まだ入っていない人として空にする。 */
         uid: UID, name: who.name, channelId: who.channel, photo,
+        /* 自分のキャラクター。サーバーが図鑑と突き合わせた答え。居なければ null */
+        icon: ICON_OF.get(who.channel) ?? null,
         channelPhoto: ytPhoto,
         nickname: null, showName: true, showPhoto: true, admin,
       });

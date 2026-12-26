@@ -187,6 +187,9 @@ const KNOWN_ROUTES = [
   /* 島に着いた・YouTube へ出たを数える（決定の記録 0125）。誰でも叩ける。
      素性が入らないこと・でたらめの道の断りは `flow_selftest.mjs` */
   "islandApi.ts method === 'POST' && path === '/flow'",
+  /* どの入口が見えて押されたかを数える（決定の記録 0143）。誰でも叩ける。
+     素性と端末ごとの項目が残らないことは `tally_selftest.mjs` */
+  "islandApi.ts method === 'POST' && path === '/tally'",
   "islandApi.ts method === 'POST' && path === '/stickies'",
   "islandApi.ts method === 'POST' && path === '/visit'",
   "islandApi.ts method === 'POST' && planVideos",

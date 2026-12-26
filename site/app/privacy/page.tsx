@@ -76,7 +76,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-12-24";
+const UPDATED = "2026-12-26";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -319,6 +319,9 @@ function Japanese() {
           <li>
             島に着いた数と、YouTube へ出た数 … 最初に開いたページと、どこから来たかの種類（検索・AI・YouTube・そのほかのサイト・分からない、の5つ）ごとに、島に着いた人と YouTube へのリンクを押した人が1日に何人いたか。残すのは日ごとの人数だけで、誰が来たかは残しません。検索した言葉や、前に見ていたページの URL は送りません。同じ端末を1日1回だけ数えるために、端末ごとのランダムな ID を別の字に変えた印を置き、数日で消します
           </li>
+          <li>
+            ページの入口が見えた数と、押した数 … 島のページのどこにあるリンクやボタンが、何人の画面に出て、何人が押したか。トップページの次にどこへ行ったか。島のくらしを開く・思い出の場面を見る・ログインする、のそれぞれまで進んだ人が何人いたか。初めて来た人か、前から来ている人か（検索から来た初めての人・最近来た人・前から来ている人、の3つ）。残すのは日ごとの人数だけで、誰が何を見て何を押したかは残しません。同じ人を1日1回だけ数えるための覚え書きは、あなたのブラウザの中だけに置きます。送りすぎを止めるために、その端末がその日に何回送ったかの回数だけを、ID を別の字に変えた印に置き、数日で消します
+          </li>
         </ul>
       </Panel>
 
@@ -443,7 +446,7 @@ function Japanese() {
       <Panel>
         <h2>いつまで置いておくか</h2>
         <ul>
-          <li>消してほしいと言われるまで置きます。期限で消えることはありません。例外は、島に着いた数と YouTube へ出た数を1日1回だけ数えるための印で、数日で消します</li>
+          <li>消してほしいと言われるまで置きます。期限で消えることはありません。例外は、島に着いた数・YouTube へ出た数・入口が見えた数と押した数を数えるための印で、数日で消します</li>
           <li>
             毎晩のバックアップ（Google Cloud）にも写しが入り、写しは90日で消えます。消したあとも、最長90日はバックアップに残ります
           </li>
@@ -485,7 +488,7 @@ function Japanese() {
           <li>この端末でログインしたことがある印と、アカウントの ID。ログアウトすると消えます</li>
           <li>Google のログインの状態（Firebase Authentication が、ブラウザの保存領域に置きます）</li>
           <li>
-            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりと、島に着いた数・YouTube へ出た数を1日1回だけ数えるため）と、押したハート・選んだ票・来た日・その日に最初に開いたページと時刻・どこから来たかの種類・YouTube へのリンクを押したかなどの覚え書き
+            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりと、島に着いた数・YouTube へ出た数を1日1回だけ数えるため）と、押したハート・選んだ票・来た日・その日に最初に開いたページと時刻・どこから来たかの種類・YouTube へのリンクを押したか・初めて来た日・その日に見えた入口と押した入口（日が替わると消えます）などの覚え書き
           </li>
           <li>島の前の住所から移ってきたときだけ、その前にいたサイトの名前（ページの URL は含みません）。どこから来たかの種類を決めたら消します</li>
           <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
@@ -660,6 +663,15 @@ function English() {
             words you searched for or the address of the page you came from. To count a device once a day, we keep a mark
             made by scrambling its random device ID, and delete it within a few days
           </li>
+          <li>
+            Counts of links and buttons: how many people had each group of links or buttons on their screen and how many
+            pressed it, where people went next from the top page, and how many people opened the game, saw a memory scene
+            or signed in on each day. We split these by three groups: first came from search, came recently, or have been
+            coming for a while. We keep only the daily number of people, not who saw or pressed what. The notes we use to
+            count a person once a day stay in your browser. To stop too many requests, we keep only how many times a
+            device sent counts that day, under a mark made by scrambling its random device ID, and delete it within a few
+            days
+          </li>
         </ul>
       </Panel>
 
@@ -833,7 +845,7 @@ function English() {
         <ul>
           <li>
             Until you ask us to delete it. It does not expire on its own. The one exception is the marks we use to count
-            arrivals and visits to YouTube once a day, which we delete within a few days
+            arrivals, visits to YouTube, and links and buttons, which we delete within a few days
           </li>
           <li>
             A copy goes into our nightly backup (Google Cloud), and each copy is deleted after 90 days. After we delete
@@ -888,7 +900,8 @@ function English() {
             Even without signing in: a random ID for this device (for one vote per person, limits on posting, and
             counting the support page&rsquo;s steps, arrivals and visits to YouTube once a day), and
             small notes such as the hearts you pressed, the votes you chose, the days you visited, the first page
-            you opened that day and when, the kind of place you came from, and whether you followed a link to YouTube
+            you opened that day and when, the kind of place you came from, whether you followed a link to YouTube, the
+            day you first came, and which links you saw and pressed that day (cleared when the day changes)
           </li>
           <li>
             Only when you were moved here from the island&rsquo;s old address: the name of the site you were on before

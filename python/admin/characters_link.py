@@ -25,30 +25,24 @@
 `channelKeys` に入っている。**ハンドルは残っている。** 残っていないのは
 「ハンドル → チャンネルID」の対応だけで、それは YouTube に訊けば分かる。
 
-人が手で結んだ写しが1つだけ在る——`python/residents_map.json`（22行）。
-あやとが Viewers 表から手で写した「絵のID → チャンネルID」で、
-**絵のIDは図鑑の書類IDそのもの。** `build_residents.py` は図鑑の
-`channelId` を見るようになってこの表を読まなくなった
-（`docs/island-character.md`「`residents.ts` はどう作られているか」）。
-読まれなくなっただけで、中身は人が結んだ正のまま残っている。
+対応は名簿の `channelId` だけが持つ（決定の記録 0149）。
 
-## 出どころは6つ。**上の3つが人の手、下の3つが機械**
+## 出どころは5つ。**上の2つが人の手、下の3つが機械**
 
 | 順 | 出どころ | 何で引くか | どれくらい確かか |
 | --- | --- | --- | --- |
-| 1 | `residents_map.json` | **書類ID** | あやとが手で写した22行 |
-| 2 | `islandDonors` | 名前3つ | あやとが手で結んだ |
-| 3 | `islandUsers` | 名前2つ | **本人**がログインした |
-| 4 | YouTube `channels.list` | **ハンドル** | YouTube が1人1つを保証 |
-| 5 | `islandChannels` | いまの表示名 | 機械。名前は変わる |
-| 6 | BigQuery `chat_messages` | 昔の表示名も | 機械。同名の別人がいる |
+| 1 | `islandDonors` | 名前3つ | あやとが手で結んだ |
+| 2 | `islandUsers` | 名前2つ | **本人**がログインした |
+| 3 | YouTube `channels.list` | **ハンドル** | YouTube が1人1つを保証 |
+| 4 | `islandChannels` | いまの表示名 | 機械。名前は変わる |
+| 5 | BigQuery `chat_messages` | 昔の表示名も | 機械。同名の別人がいる |
 
-**1〜3 を先に見るのは、そこが人の手で結んだ正だから**
-（`docs/island-db.md` 3.1）。4 は機械だが、**表示名ではなくハンドルで引く**
+**1・2 を先に見るのは、そこが人の手で結んだ正だから**
+（`docs/island-db.md` 3.1）。3 は機械だが、**表示名ではなくハンドルで引く**
 ので、相手が名前を変えていても当たる。ここがいちばん効く——
 名前頼みで当たらなかった人は、名前を変えた人だから。
 
-5 と 6 は表示名なので、同じ名前に複数のチャンネルが付いていることがある。
+4 と 5 は表示名なので、同じ名前に複数のチャンネルが付いていることがある。
 だから引けた `channelId` が**1つのときだけ**採る。
 
 **見に行って、出どころにならなかったもの**（`docs/island-db.md` 5章）:
@@ -77,7 +71,7 @@ BigQuery から来ているので、新しい出どころにならない）。
 - 引けた `channelId` が、**すでに別の書類に付いている** → 飛ばす
 - **2つの書類が同じ `channelId` を指した** → 両方飛ばす
   （どちらが本人か、ここでは決められない。**指紋で報告する**）
-- 人の手（1〜3）と機械（4〜6）が**違う `channelId` を指した** →
+- 人の手（1・2）と機械（3〜5）が**違う `channelId` を指した** →
   **人の手を採る。** ただし件数は別に出す（黙って選ばない）
 
 ## 触るのは `channelId` の欄1つだけ
@@ -105,7 +99,6 @@ BigQuery から来ているので、新しい出どころにならない）。
         {"yt": false}             … YouTube に訊かずに回す
 """
 
-import json
 import os
 import re
 import sys
@@ -134,24 +127,16 @@ USERS = "islandUsers"
 #: チャンネルIDと名前の辞書
 CHANNELS = "islandChannels"
 
-#: あやとが手で写した「絵のID → チャンネルID」。
-#: **絵のIDは図鑑の書類IDそのもの**なので、名前を1度も通さずに結べる
-RESIDENTS_MAP = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "residents_map.json",
-)
-
 #: 1回のまとめ書きで触る数。Firestore の上限は 500
 BATCH = 400
 
 #: 出どころ。**人の手が先、機械があと**
-HAND = ("residents_map", "islandDonors", "islandUsers")
+HAND = ("islandDonors", "islandUsers")
 MACHINE = ("YouTube", "islandChannels", "BigQuery")
 SOURCES = HAND + MACHINE
 
 #: ログに並べるときの短い名前（1人ぶんを1行に収めるため）
 SHORT = {
-    "residents_map": "地図",
     "islandDonors": "どね",
     "islandUsers": "本人",
     "YouTube": "YT",
@@ -276,33 +261,6 @@ def catalog(client) -> dict:
         })
 
     return {"total": total, "taken": taken, "blanks": blanks}
-
-
-def map_keys() -> tuple[dict, dict]:
-    """`python/residents_map.json` を読む。**書類IDで直に結ぶ。**
-
-    名前を1度も通さないので、この表に載っている人は改名の影響を受けない。
-    **もう誰も読んでいない表**（`build_residents.py` が図鑑の `channelId` を
-    見るようになって外した）だが、中身はあやとが手で写した正のまま。
-
-    Returns:
-        （書類ID → channelId, 数え）
-    """
-    tally = {"行": 0}
-    try:
-        with open(RESIDENTS_MAP, encoding="utf-8") as f:
-            raw = json.load(f)
-    except (OSError, ValueError) as e:
-        log.warning("%s が読めません（%s）。この出どころは使いません",
-                    os.path.basename(RESIDENTS_MAP), type(e).__name__)
-        return {}, tally
-
-    out: dict[str, str] = {}
-    for k, v in (raw or {}).items():
-        if isinstance(k, str) and isinstance(v, str) and k and v.strip():
-            out[k] = v.strip()
-            tally["行"] += 1
-    return out, tally
 
 
 def donor_keys(client) -> tuple[dict, dict]:
@@ -555,9 +513,6 @@ def hits(b: dict, tables: dict, ask) -> dict:
         出どころ名 → 引けた channelId の集合（引けた出どころだけ）
     """
     got: dict = {}
-    one = tables["residents_map"].get(b["id"])
-    if one:
-        got["residents_map"] = {one}
     for src in ("islandDonors", "islandUsers", "islandChannels", "BigQuery"):
         s = lookup(b["keys"], tables[src])
         if s:
@@ -715,7 +670,7 @@ def fill(client, writes: list) -> int:
 
 
 def sources(store) -> dict:
-    """6つの出どころを、引ける形にして揃える。**ここでは決めない。**
+    """5つの出どころを、引ける形にして揃える。**ここでは決めない。**
 
     Args:
         store: Firestore クライアント（下見では読むだけの写し）
@@ -724,9 +679,6 @@ def sources(store) -> dict:
         出どころ名 → 引く表
     """
     tables = {}
-
-    tables["residents_map"], mt = map_keys()
-    log.info("residents_map.json: %d行（書類IDで直に結ぶ）", mt["行"])
 
     tables["islandDonors"], dt = donor_keys(store)
     log.info("%s: %d行 / channelId が結んである %d行 / "

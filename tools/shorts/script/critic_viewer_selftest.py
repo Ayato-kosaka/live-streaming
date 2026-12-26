@@ -186,7 +186,7 @@ def leg_wire(V):
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         (d / "script.txt").write_text("\n".join(LINES) + "\n", encoding="utf-8")
-        saved, argv = B.build_edit_brief, sys.argv
+        saved, argv, held = B.build_edit_brief, sys.argv, B.sample_stops
         B.build_edit_brief = lambda *a, **k: "1枚"
         # 見本の関所（決定の記録 0140）は仮の回も「2つ目」と数えて先に止める。ここで見るのは返事の関所だけ。
         # 見本の関所は tools/sample_gate/sample_gate_selftest.py が見る
@@ -197,7 +197,7 @@ def leg_wire(V):
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
                 rc = B.main()
         finally:
-            B.build_edit_brief, sys.argv = saved, argv
+            B.build_edit_brief, sys.argv, B.sample_stops = saved, argv, held
     return [(f"返事の無い原稿では本編集の1枚を作らない（終了コード {rc}）", rc == 2 and "視聴者役の返事" in err.getvalue()),
             ("関所の名前が brief.py の GATES に在る", "viewer_pass" in B.GATES)]
 

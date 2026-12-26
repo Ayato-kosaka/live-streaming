@@ -5,7 +5,7 @@
 「管理スクリプトを実行」の形（ARGS の JSON）に合わせる薄い口。
 
 毎日のぶんは、チャット取り込みのワークフローからあちらが走る。
-ここを使うのは、対応表（`python/donors_seed.json` → `donors_import`）を
+ここを使うのは、対応表（`islandDonors`）を
 直したあとに、その場で流し直したいとき。
 
     script: doneru_pull

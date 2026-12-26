@@ -26,7 +26,8 @@
 | `c_leak` | 批評役の雛形は、対照の原稿の行を8字以上そのまま引かない（終わりの形「アーカイブ見てね」は数えない）。引いた字をこしらえると拾い、1枚を作らずに止まる |
 | `c_cards` | 批評役の1枚に、作文者と同じカード（ID の見出しが全部）と「当てる ID」の並びが入る |
 | `rows_stop` | spec が `rows` でなく `lines` で書いてあれば、批評役の1枚を作らずに止まる（滝の回 p1 は、画の列が空のまま回っていた） |
-| `w_order` | 作文者の1枚は、固定の頼む文（`writer_prompt.md` の線より後ろ）→ 見本（`writer_pairs.md`）→ 材料（まとめ役から → 字幕）の順で、差し込み口が残らない。帳面のカード・当て表を組まない。字幕は ‹h:mm:ss› の印。節ごとの字数を返す（#1457） |
+| `w_order` | 作文者の1枚は、固定の頼む文（`writer_sheet.md` の線より後ろ）→ 見本（`writer_pairs.md`）→ 材料（まとめ役から → 字幕）の順で、差し込み口が残らない。帳面のカード・当て表を組まない。字幕は ‹h:mm:ss› の印。節ごとの字数を返す（#1457） |
+| `w_sheet` | 原稿を書く人の1枚 `writer_sheet.md` は、字の入った行が30行まで（越えたら渡さない）。先頭は「代わりに言う」。`--method base-2026-12` の回だけは前の `writer_prompt.md` が渡る（決定の記録 0147） |
 | `w_titles` | 作文者の1枚の「題の型」は、調べ担当の `references/title_study_2026-12.md` の「バズる題の型3つ」の節（下の見出しごと、同じ深さの次の見出しの手前まで）。表が無い・節が無いうちは帳面 F-122 の決まりを全文で入れる。1,000字を越えたら止まる（2026-12-21 #1403、帳面 F-122）。同じ見出しが2つあれば後ろ（追記の節）。終わりに、この回の肩書きの言い方（台帳 posted.json の YouTube の記録の順番で次。無ければ先頭。`--head` で名指し、候補に無い id は止まる）を1行（帳面 F-119 の A/B） |
 | `w_caps` | 頼む文 6,000字・見本 3,000字・材料 8,000字・合わせて 2万字。1つでも越えたら止まり、どこが何字かを出す。`--spec`・`--plan` を渡すと、材料は書いた時刻の前後30秒だけ（#1457、帳面 F-101） |
 | `w_nochat` | 作文者の1枚にチャットの本文が1行も入らない（同じ区間のチャットがあっても、本人が読み上げて自動字幕に入っていても。読み上げは〔コメントの読み上げ〕に伏せる）。`--chat` を渡すと止まる（F-048） |
@@ -148,7 +149,10 @@ CUTS = {
                 "表が無いうちに、帳面 F-122 の決まりを全文で渡す（書きかたが頼む文と二重になる）"),
     # 前の節（1,028字）は上限の1,000字を越えるので、作文者の1枚を作る足が全部止まる
     "t_last": ("brief.py", "    for i in range(len(lines) - 1, -1, -1):\n", "    for i in range(len(lines)):\n",
-               {"w_titles", "w_caps", "w_multi", "w_nochat", "w_order"}, "同じ見出しが2つあるとき、前（入れ替える前の記録）を取る"),
+               {"w_titles", "w_caps", "w_multi", "w_nochat", "w_order", "w_sheet"}, "同じ見出しが2つあるとき、前（入れ替える前の記録）を取る"),
+    "sheet_lines": ("brief.py", "(n := sheet_lines(tmpl)) > SHEET_LINES and", "(n := sheet_lines(tmpl)) > 99 and", {"w_sheet"}, "31行の1枚を渡す"),
+    "sheet_base": ("brief.py", "return WRITER_TMPL_BASE if method == BASE_METHOD else WRITER_TMPL", "return WRITER_TMPL", {"w_sheet"},
+                   "前の作り方の回にも、新しい1枚を渡す"),
     "t_head": ("brief.py", 'tt = title_types(study) + "\\n\\n" + persona_ab.brief_line(assign_head(head, rows))', "tt = title_types(study)",
                {"w_titles", "w_order"}, "この回の肩書きの言い方を1枚に書かない（F-119 の A/B）"),
     "t_named": ("brief.py", "    if hid:\n        h = persona_ab.by_id(hid)\n", "    if False:\n        h = persona_ab.by_id(hid)\n", {"w_titles"},
@@ -742,11 +746,33 @@ def leg_w_order(B):
     at = [w.find(x) for x in (tmpl.split("{{TITLES}}", 1)[0][-40:], tt[:30], pairs[:30], "### まとめ役から", "### ZZZZZZZZZZ1")]
     return [("固定の頼む文 → 題の型 → 見本 → 材料（まとめ役から → 字幕）の順。差し込み口は残らない",
              all(x >= 0 for x in at) and at == sorted(at) and "{{" not in w),
-            ("頼む文は references/writer_prompt.md の線より後ろの字のまま（帳面のカード・当て表を組まない）",
+            ("頼む文は references/writer_sheet.md（30行の1枚）の線より後ろの字のまま（帳面のカード・当て表を組まない）",
              w.startswith(tmpl.split("{{TITLES}}", 1)[0]) and "約束のカード" not in w and "promises" not in w),
             ("字幕は ‹h:mm:ss› の印で入る", "‹0:00:30›" in w and "[0:00:30]" not in w),
             ("字数を節ごとに返す（頼む文・題の型・見本・材料）", set(sizes) == {"頼む文", "題の型", "見本", "材料"}
              and sizes["見本"] == len(pairs) and sizes["題の型"] == len(tt + "\n\n" + B.persona_ab.brief_line(B.assign_head())))]
+
+
+def leg_w_sheet(B):
+    """決定の記録 0147: 原稿を書く人が毎回読むのは30行。前の作り方を名指した回だけ、前の頼む文が渡る。"""
+    rules = B.fixed_text(B.WRITER_TMPL).split("\n## 題の型", 1)[0]
+    first = next(ln for ln in rules.splitlines() if ln.startswith("1. "))
+    with tempfile.TemporaryDirectory() as td:
+        real, long_p = B.WRITER_TMPL, Path(td) / "writer_sheet.md"
+        long_p.write_text(B.MARK + "\n" + "".join(f"{i}. みはり\n\n" for i in range(31)) + "\n## 題の型\n\n{{TITLES}}{{PAIRS}}{{MATERIAL}}\n",
+                          encoding="utf-8")
+        B.WRITER_TMPL = long_p
+        try:
+            msg = _stops(lambda: writer(B))
+        finally:
+            B.WRITER_TMPL = real
+    base, now = writer(B, prompt=B.writer_paper(B.BASE_METHOD))[0], writer(B, prompt=B.writer_paper(None))[0]
+    return [(f"30行の1枚は、字の入った行が {B.sheet_lines(B.fixed_text(B.WRITER_TMPL))}行（上限 {B.SHEET_LINES}）",
+             B.sheet_lines(B.fixed_text(B.WRITER_TMPL)) <= B.SHEET_LINES == 30),
+            ("先頭は「見ている人が思ったことを、代わりに言う」（A8-4）", "代わりに言う" in first),
+            ("31行になったら渡さない（空行は数えない）", "31行" in msg and "上限 30行" in msg),
+            ("--method base-2026-12 の回には、前の頼む文が渡る", "いちばん跳ねたのは" in base and "いちばん跳ねたのは" not in now
+             and "かいつまんで載せない" in now and "かいつまんで載せない" not in base)]
 
 
 STUDY = """# 題の調べ（見張り）
@@ -1700,8 +1726,8 @@ def leg_caps_sheets(B):
     c = _lowered(B.SHEET_MAX, "critic", 1000, lambda: B.build_critic(VUSD_NG, None, [], "x"))
     v = _lowered(B.SHEET_MAX, "viewer", 100, lambda: B.build_viewer(VUSD_NG))
     f = _lowered(B.SHEET_MAX, "fact", 100, lambda: B.build_fact(VUSD_NG, None, "VusdZVyjgjQ", ["0:00:00-0:05:00"], []))
-    return [("上限は 本編集 2万・作文者 2万・事実 2万・視聴者 6,000・批評役 5万（上げていない）",
-             B.SHEET_MAX == {"writer": 20000, "edit": 20000, "viewer": 6000, "fact": 20000, "critic": 50000}
+    return [("上限は 本編集 2万・作文者 2万・事実 2万・視聴者 6,000・読み手 2,000・批評役 5万（上げていない）",
+             B.SHEET_MAX == {"writer": 20000, "edit": 20000, "reader": 2000, "viewer": 6000, "fact": 20000, "critic": 50000}
              and B.EDIT_MAX == B.SHEET_MAX["edit"]),
             ("本編集の1枚: 越えたら止まり、帳面・原稿の表・雛形の字数を出す", all(k in e for k in ("上限 1,000字", "帳面", "原稿の表", "雛形"))),
             ("批評役の1枚: 越えたら止まり、カードの字数を出す", "上限 1,000字" in c and "カード" in c),
@@ -1720,7 +1746,7 @@ def leg_caps_fixed(B):
     c = _lowered(B.FIXED_MAX, "critic_prompt.md", 100, lambda: B.build_critic(VUSD_NG, None, [], "x"))
     v = _lowered(B.FIXED_MAX, "viewer_critic_prompt.md", 100, lambda: B.build_viewer(VUSD_NG))
     return [(f"固定の頼む文 {len(sizes)}本が、それぞれの上限の内（{'・'.join(f'{k} {v:,}/{B.FIXED_MAX[k]:,}' for k, v in sizes.items())}）",
-             not over and len(sizes) == 6),
+             not over and len(sizes) == 8),
             ("作文者の頼む文・見本の上限は、作文者の1枚の上限と同じ", B.FIXED_MAX["writer_prompt.md"] == B.WRITER_MAX["頼む文"]
              and B.FIXED_MAX["writer_pairs.md"] == B.WRITER_MAX["見本"]),
             ("editor_prompt.md が上限を越えたら、本編集の1枚を作らない", "editor_prompt.md" in e and "上限 100字" in e),
@@ -1732,7 +1758,7 @@ LEGS = {
     "cards": leg_cards, "full": leg_full, "fold": leg_fold, "examples": leg_examples, "replaced": leg_replaced, "grows": leg_grows, "holdout": leg_holdout,
     "ranges": leg_ranges, "fill": leg_fill, "ayato": leg_ayato,
     "c_source": leg_c_source, "c_ranges": leg_c_ranges, "c_leak": leg_c_leak, "c_cards": leg_c_cards, "rows_stop": leg_rows_stop,
-    "w_order": leg_w_order, "w_caps": leg_w_caps, "w_titles": leg_w_titles, "w_nochat": leg_w_nochat,
+    "w_order": leg_w_order, "w_sheet": leg_w_sheet, "w_caps": leg_w_caps, "w_titles": leg_w_titles, "w_nochat": leg_w_nochat,
     "w_read": leg_w_read, "w_real": leg_w_real, "w_short": leg_w_short, "w_keep": leg_w_keep, "w_corpus": leg_w_corpus, "w_marks": leg_w_marks, "w_multi": leg_w_multi, "c_multi": leg_c_multi, "c_extra": leg_c_extra,
     "c_pending": leg_c_pending, "c_unmark": leg_c_unmark, "w_pairs": leg_w_pairs, "w_stay": leg_w_stay, "c_retouch": leg_c_retouch,
     "e_ledger": leg_e_ledger, "e_check": leg_e_check, "e_lines": leg_e_lines, "e_secs": leg_e_secs,

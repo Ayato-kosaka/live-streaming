@@ -38,7 +38,7 @@ description: 作業をエージェントに配るときの依頼文を組み立�
 
 | 担当 | 渡すもの | 渡さないもの |
 | --- | --- | --- |
-| 作文者 | `python3 tools/shorts/script/brief.py writer --video <id> --range <区間> --ref <参考> --about "…" -o <scratch>/brief.md` の1枚のパスと、書き出す先。頼む文の雛形は `references/writer_prompt.md`（1枚の中に入る） | 帳面の全文・参考の書き起こし全文・手引きの全文（効く所は1枚に入っている） |
+| 作文者 | `python3 tools/shorts/script/brief.py writer --video <id> --range <区間> --about "…" -o <scratch>/brief.md` の1枚のパスと、書き出す先。毎回読む30行は `references/writer_sheet.md`（1枚の中に入る） | 帳面の全文・参考の書き起こし全文・手引きの全文（効く所は1枚に入っている） |
 | 批評役 | **Agent で頼まない。** `python3 tools/shorts/script/critic.py <git show で書き出した script.txt> --ref <参考> --about "…" --out <scratch>/critic/<名前>` で回す（`brief.py critic` の1枚だけを `claude -p` に渡し、JSON を返させ、`critic_gate.py` が合否を数える。`script_writing.md` 7.4） | 往復の記録・ほかの批評役の点・作文者の3列の表（1枚に入らないので、見ようがない） |
 | 書き出し（本編集） | `python3 tools/shorts/script/brief.py edit --episode <回> --pattern <案> --about "…" --scratch <scratch> -o <scratch>/brief_edit.md` の1枚のパスだけ（原稿と素材の表・帳面の画・音・投稿の項目・企画の節のどこを読むか・声から下見までの呼び出しの形）。頼む文の雛形は `references/editor_prompt.md`（1枚の中に入る） | 手引きの全文（`SKILL.md`・`production.md`・`render/README.md`・`voice/README.md`・`ec2-chrome`）・道具のソース・帳面の全文（効く所は1枚に入っている） |
 
@@ -51,6 +51,7 @@ description: 作業をエージェントに配るときの依頼文を組み立�
 ### ① 合格の条件
 
 **「前より良い」は条件ではない**（`docs/island-standards.md`）。
+**あやとに見せるもの（言葉・画像・動画・画面・資料）は、社内の見直しで90点に届くまでを1つの仕事として配る。** 調べる役・調査を見直す役・作る役・見直す役を分け、見直す役には、あやとのこれまでの点と講評を全部渡す（MG-14・CW-4）。届かなかったら、見せずに足りない所を報告させる。
 **何が見えていれば通るか**を数で書く。
 
 ```

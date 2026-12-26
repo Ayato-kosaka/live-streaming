@@ -25,7 +25,7 @@
 | `public/review/p/<photoId>-w400.webp` | カードの壁（一覧）。長辺 400 |
 | `public/review/p/<photoId>-w960.webp` | 日ごとの大きい1枚。長辺 960。**日に1枚（代表）だけ** |
 | `public/review/c/<icon>-128.webp` | 写真の上に立つキャラクター22人。透過を保つ |
-| `public/review/manifest.json` | 日付ごとの写真・立っている人・立ち位置・枚数・**人ごとの score** |
+| `public/review/manifest.json` | 日付ごとの写真・立っている人・立ち位置・枚数・**誰をどの写真に立てるかの組（picks）** |
 | `public/review/manifest.js` | 同じ中身を `window.DECK_PHOTOS = {...}` で置いたもの |
 
 手形が2つあるのは、**資料に `fetch` をさせないため。** 資料は OBS が1枚
@@ -39,18 +39,12 @@
 **何度回しても同じものが出る。** 日は昇順、1日の中は貼った順（同着は ID 順）、
 人は icon 順。代表はカードの多い1枚（同着は ID 順）。
 
-## 誰を立てるかの物差し（score）
+## 誰をどの写真に立てるか（picks）
 
-**カードに立つ人は、投げ銭と出席の順位が高い人を優先する**（あやと・2026-09-22
-「表紙のあやと島カードは投げ銭順位や出席順位が高い人を優先して」）。
-順位はここで組まない。**島がもう持っている** `site/content/residents.ts` の
-`score`（0〜1。直近90日の投げ銭の総額の順位と出席日数の順位を足して2で割ったもの。
-島を歩く人の日替わり抽選と同じ重み）を icon 引きで焼き込むだけ。
-**並べ替えるのは資料の側**（`public/nordic_review.html`）。
-
-名簿に載っていない人（90日より前の人など）は `score: 0`。**順番が後ろになるだけで、
-カードには立てる。** 名簿そのものが読めなければ**焼かずに止める**
-（全員 0 は「順位を見ていない」と同じなのに、赤くならないため）。
+**配信の前に決めた組**を、前の手形からそのまま引き継ぐ（あやと・2026-09-22
+「表紙のあやと島カードは投げ銭順位や出席順位が高い人を優先して」で決めたもの）。
+選ぶときの材料は、手形にも資料にも置かない（決定の記録 0149）。
+組に無い写真は、資料が「立っている人の先頭（icon 順）」で埋める。
 
 ## 立ち位置は、画面と同じ値を使う
 
@@ -138,160 +132,6 @@ PLACE = {
     "tilt": 0,
 }
 
-
-# 住人の名簿（自動生成）。**ここから読むのは `icon` と `score` の2つだけ。**
-RESIDENTS_TS = os.path.join(ROOT, "site", "content", "residents.ts")
-
-
-class ResidentsParseError(ValueError):
-    """名簿が読めなかった。**黙って0人に畳まない**ための例外。"""
-
-
-def _skip_gap(s: str, i: int) -> int:
-    """空白とコメントを飛ばす。自動生成とはいえ、頭に注釈が付く形なので。"""
-    while i < len(s):
-        c = s[i]
-        if c in " \t\r\n":
-            i += 1
-        elif s.startswith("//", i):
-            j = s.find("\n", i)
-            i = len(s) if j < 0 else j + 1
-        elif s.startswith("/*", i):
-            j = s.find("*/", i)
-            if j < 0:
-                raise ResidentsParseError("閉じていないコメントがある")
-            i = j + 2
-        else:
-            break
-    return i
-
-
-def _read_string(s: str, i: int) -> tuple[str, int]:
-    q = s[i]
-    i += 1
-    out: list[str] = []
-    while i < len(s):
-        c = s[i]
-        if c == "\\":
-            nxt = s[i + 1]
-            out.append({"n": "\n", "t": "\t", "r": "\r"}.get(nxt, nxt))
-            i += 2
-            continue
-        if c == q:
-            return "".join(out), i + 1
-        out.append(c)
-        i += 1
-    raise ResidentsParseError("閉じていない文字列がある")
-
-
-def _read_value(s: str, i: int):
-    """JS のリテラルを1つ読む。**正規表現で値を抜かない。**
-
-    `residents.ts` は TypeScript で、`icon: "..."`, `score: 0.936` のような
-    素直な並びだが、**行の形に頼ると黙って外れる**（値に `}` が入った・
-    1行に2件並んだ・書式が変わった、のどれでも気づけない）。
-    出てくる形（文字列・数・真偽・null・配列・オブジェクト）だけを読む
-    小さな読み手を置いて、読めなかったら**投げる**。
-    """
-    i = _skip_gap(s, i)
-    if i >= len(s):
-        raise ResidentsParseError("値の手前で終わっている")
-    c = s[i]
-    if c in "\"'`":
-        return _read_string(s, i)
-    if c == "{":
-        obj: dict[str, object] = {}
-        i = _skip_gap(s, i + 1)
-        while i < len(s) and s[i] != "}":
-            if s[i] in "\"'`":
-                key, i = _read_string(s, i)
-            else:
-                j = i
-                while j < len(s) and (s[j].isalnum() or s[j] in "_$"):
-                    j += 1
-                if j == i:
-                    raise ResidentsParseError(f"鍵が読めない: ...{s[i:i + 20]!r}")
-                key, i = s[i:j], j
-            i = _skip_gap(s, i)
-            if i >= len(s) or s[i] != ":":
-                raise ResidentsParseError(f"`{key}` のあとに : が無い")
-            val, i = _read_value(s, i + 1)
-            obj[key] = val
-            i = _skip_gap(s, i)
-            if i < len(s) and s[i] == ",":
-                i = _skip_gap(s, i + 1)
-        if i >= len(s):
-            raise ResidentsParseError("閉じていない { がある")
-        return obj, i + 1
-    if c == "[":
-        arr: list[object] = []
-        i = _skip_gap(s, i + 1)
-        while i < len(s) and s[i] != "]":
-            val, i = _read_value(s, i)
-            arr.append(val)
-            i = _skip_gap(s, i)
-            if i < len(s) and s[i] == ",":
-                i = _skip_gap(s, i + 1)
-        if i >= len(s):
-            raise ResidentsParseError("閉じていない [ がある")
-        return arr, i + 1
-    j = i
-    while j < len(s) and (s[j].isalnum() or s[j] in "+-._$"):
-        j += 1
-    word = s[i:j]
-    if not word:
-        raise ResidentsParseError(f"読めない値: ...{s[i:i + 20]!r}")
-    if word == "true":
-        return True, j
-    if word == "false":
-        return False, j
-    if word == "null" or word == "undefined":
-        return None, j
-    try:
-        return float(word) if ("." in word or "e" in word or "E" in word) else int(word), j
-    except ValueError as e:
-        raise ResidentsParseError(f"読めない値: {word!r}") from e
-
-
-def read_resident_scores(path: str = RESIDENTS_TS) -> dict[str, float]:
-    """`site/content/residents.ts` の `score`（0〜1）を icon 引きで返す。
-
-    **自前で順位を組まない。** 「直近90日の投げ銭の総額の順位」と「同じ期間の
-    出席日数の順位」を足して2で割ったものが、もう島にある（島の日替わりの
-    抽選 `components/island/roster.ts` が使っている重み）。カードに誰を立てるかも
-    同じ物差しで決める。**名簿は手で直さない**（`python/build_residents.py` が焼く）。
-
-    **生の金額はここにも無い。** このリポジトリは公開なので、名簿に焼いてあるのは
-    0〜1 に直した点だけ。手形にもその点しか持ち出さない。
-    """
-    with open(path, encoding="utf-8") as f:
-        src = f.read()
-    # 配列の頭を見つけるところだけ。中身は上の読み手が読む
-    head = src.find("export const RESIDENTS")
-    if head < 0:
-        raise ResidentsParseError(f"RESIDENTS が見つからない: {path}")
-    start = src.find("[", src.find("=", head))
-    if start < 0:
-        raise ResidentsParseError("RESIDENTS の [ が見つからない")
-    arr, _ = _read_value(src, start)
-    if not isinstance(arr, list) or not arr:
-        raise ResidentsParseError("RESIDENTS が空、または配列ではない")
-    out: dict[str, float] = {}
-    for row in arr:
-        if not isinstance(row, dict):
-            raise ResidentsParseError(f"住人が読めない: {row!r}")
-        icon = row.get("icon")
-        score = row.get("score")
-        if not isinstance(icon, str) or not icon:
-            continue  # 絵を持たない人（絵文字だけ）。カードには出てこない
-        if not isinstance(score, (int, float)):
-            raise ResidentsParseError(f"score が数ではない: {icon[:12]} → {score!r}")
-        if not 0 <= float(score) <= 1:
-            raise ResidentsParseError(f"score が 0〜1 の外: {icon[:12]} → {score}")
-        out[icon] = round(float(score), 3)
-    if not out:
-        raise ResidentsParseError("icon を持つ住人が1人も読めなかった")
-    return out
 
 def fetch(url: str, tries: int = 4) -> bytes:
     """落ちたら少し待って取り直す。
@@ -390,7 +230,7 @@ def merge_baked(photos: dict, out_dir: str, lo: str, hi: str) -> dict:
     素直に焼き直すと**旅の頭のほうが黙って消える。**
     実際 2026-09-22 の時点で、口の 600枚には 9/06・9/11・9/12 の3日が
     入っておらず、そのまま焼くと 11日が8日に、22人が18人に減った
-    （消える4人のうち1人は score 0.922 の上位の人だった）。**赤くならない。**
+    （消える4人のうち1人は表紙に立つ人だった）。**赤くならない。**
 
     カードは消えないものなので、**一度焼いたものは残す。** 元の写真は
     もう手元に無くてよい（`public/review/p/*.webp` が焼いてある）。
@@ -509,24 +349,6 @@ def build(args: argparse.Namespace) -> int:
 
     icons = sorted({p2["icon"] for p in photos.values() for p2 in p["people"].values()})
 
-    # **カードに誰を立てるかの物差し。** 自前で順位を組まず、島がもう持っている
-    # `residents.ts` の `score`（投げ銭の総額の順位＋出席日数の順位）を引く。
-    # 名簿が読めなかったら**ここで止める**（全員 0 で焼くと「順位を見ている」
-    # つもりの並びが、ただの icon 順に戻る。しかも赤くならない）。
-    scores = read_resident_scores(args.residents)
-    missing = [i for i in icons if i not in scores]
-    print(
-        f"score: 名簿 {len(scores)}人 / カードを持つ {len(icons)}人のうち "
-        f"{len(icons) - len(missing)}人ぶん引けた"
-    )
-    if missing:
-        # **落とさない。** 90日より前の人はここに出るが、score 0 として
-        # 順番が後ろになるだけで、カードには立てる
-        print("  引けなかった（score 0 として後ろに回す）: " + ", ".join(i[:12] for i in missing))
-    for icon, sc in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:5]:
-        if icon in icons:
-            print(f"  上位: {icon[:12]} {sc:.3f}")
-
     # 日ごとに棚を作る。**昇順。** 資料は旅の順に進むので、新しい順ではない
     days: dict[str, list[dict]] = {}
     for p in photos.values():
@@ -568,14 +390,11 @@ def build(args: argparse.Namespace) -> int:
         im = im.resize((CHAR_W, max(1, round(im.height * k))), Image.LANCZOS)
         path = os.path.join(args.out, "c", f"{icon}-{CHAR_W}.webp")
         total += save_webp(im, path, args.quality, lossless_alpha=True)
-        # `score` は 0〜1 の点だけ。**額も日数も名前も入れない**
-        # （入れると「誰がいくら投げたか」の一覧になる。
-        # docs/island-incident-2026-09-14-cards.md 8-2）
+        # **額も点も日数も名前も入れない**（docs/island-incident-2026-09-14-cards.md 8-2・決定の記録 0149）
         chars[icon] = {
             "src": f"review/c/{icon}-{CHAR_W}.webp",
             "w": im.width,
             "h": im.height,
-            "score": scores.get(icon, 0.0),
         }
 
     out_days = []
@@ -646,6 +465,10 @@ def build(args: argparse.Namespace) -> int:
     }
     os.makedirs(args.out, exist_ok=True)
     mpath = os.path.join(args.out, "manifest.json")
+    # 誰をどの写真に立てるかの組は、前の手形から引き継ぐ（頭の説明）
+    if os.path.exists(mpath):
+        with open(mpath, encoding="utf-8") as f:
+            manifest["picks"] = json.load(f).get("picks") or {}
     # 並びを固定する。**差分が出るのは中身が変わったときだけ**にしたい
     text = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
     with open(mpath, "w", encoding="utf-8") as f:
@@ -688,7 +511,6 @@ def main() -> int:
     ap.add_argument("--cards", help="取りに行かず、この JSON を読む（口の応答をそのまま）")
     ap.add_argument("--trip-from", default=TRIP_FROM, help=f"焼く期間の頭（既定 {TRIP_FROM}）")
     ap.add_argument("--trip-to", default=TRIP_TO, help=f"焼く期間の尻（既定 {TRIP_TO}）")
-    ap.add_argument("--residents", default=RESIDENTS_TS, help="score を引く名簿（既定 site/content/residents.ts）")
     ap.add_argument("--out", default=OUT_DIR, help="焼き先")
     ap.add_argument("--cache", default="/tmp/deck_photos_cache", help="取ってきた元を置いておくところ（空で無効）")
     ap.add_argument("--quality", type=int, default=QUALITY, help=f"webp の品質（既定 {QUALITY}）")

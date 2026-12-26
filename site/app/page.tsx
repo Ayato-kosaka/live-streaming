@@ -111,7 +111,7 @@ export default function Home() {
 
   return (
     <main>
-      <section className="hero">
+      <section className="hero" data-spot="home-isle">
         {/* 降り立つ島は、**いま何章か**で変わる（あやと「北欧ヒッチハイクの
             期間に入れば、あやと島の表紙は初期表示が北欧周遊の島のものに変わる」）。
             静的書き出しに焼くと出発の日をまたいでも変わらないので、

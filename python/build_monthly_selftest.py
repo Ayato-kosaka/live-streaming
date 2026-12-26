@@ -108,7 +108,7 @@ def shrink(got: dict) -> tuple:
 def fixtures(tmp: Path) -> None:
     """1〜6。焼き込みも置き場も、一時の置き場の中だけ。"""
     b.OUT_TS = tmp / "months.ts"
-    b.RESIDENTS_TS = tmp / "residents.ts"   # 無い（絵は付かない）
+    b.icons_by_channel = dict   # 対応は空（絵は付かない）
     b.TAPS_JSON = tmp / "monthly_taps.json"  # 無い
     b.PUBLIC_DIR = tmp / "public"            # 授賞式のページは無い
     b.PUBLIC_DIR.mkdir()

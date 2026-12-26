@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""**題の頭の肩書きの言い方を、1本ごとに順番に替える（A/B テスト）。** 帳面 F-119・2026-12-21 #1403 の返事 7922191472。
+"""**題の入り方の2案を、1本おきに出して比べる（A/B テスト）。** 帳面 F-119・決定の記録 0147（#2017）。
 
     python3 tools/shorts/script/persona_ab.py next        # 次の回に割り当てる言い方（台帳 posted.json の順番から）
     python3 tools/shorts/script/persona_ab.py list        # 言い方の候補と、台帳で何本ずつ出たか
@@ -8,9 +8,10 @@
 あやと「脱サラして海外を旅してるとかって入れるといい」「ここはABテストで良い文言を探りたい」。
 肩書きは外さない（F-119）。YouTube Studio の題の「テストと比較」（A/B テスト）は、長い動画には題の欄の下にボタンが出るが、
 ショートではボタンが隠れていて使えない（2026-12-21 に EC2 の Chrome で、同じチャンネルのショートとライブアーカイブの編集画面を並べて確かめた）。
-なので1本ごとに言い方を順番に替え、7日の数字（`tools/shorts/metrics/shorts_metrics.py by-head`）で比べる。
+なので1本おきに替え、14本ずつ揃ったら「飛ばさずに見続けた人の割合」（公開24時間）で決める（`tools/shorts/metrics/shorts_metrics.py by-head`）。
 
-- 候補は `persona_ab.json`（3つまで）。足す・替えるのは、あやとの言葉があるときだけ
+- 比べるのは一度に1つ（いまは `persona_ab.json` の `test`。題の入り方だけ）。候補は2つ。4週・14本ずつで決めるまで、足さない・替えない
+- 終わった言い方は `retired`。新しい回には割り当てず、過去の題の検査だけが読む
 - `brief.py writer` が `next` の言い方を作文者の1枚に書く。3案ともその言い方で始め、spec の `head` に id を書く
 - `lint.py` の T-HEAD は、spec の `head` の言い方で始まっているかを見る
 - `post.py` は、出した題の言い方を台帳の記録の `head` に残す（題の字から読む。割り当てと違えば、出した字のほうが正）
@@ -36,8 +37,9 @@ NOISE = re.compile(r"^[\W_]+")
 def load(path: Path | None = None) -> dict:
     d = json.loads((path or CONF).read_text(encoding="utf-8"))
     hs = d.get("heads")
-    if not (isinstance(hs, list) and 1 <= len(hs) <= 3):
-        raise ValueError("persona_ab.json の heads は1〜3個")
+    if not (isinstance(hs, list) and 1 <= len(hs) <= 2):
+        raise ValueError("persona_ab.json の heads は1〜2個（比べるのは一度に1つ・2案まで。決定の記録 0147）")
+    hs = hs + (d.get("retired") or [])
     ids = [h.get("id") for h in hs]
     if len(set(ids)) != len(ids) or not all(isinstance(i, str) and i for i in ids):
         raise ValueError("persona_ab.json の heads の id が空か重なっている")
@@ -51,8 +53,14 @@ def heads(conf: dict | None = None) -> list:
     return (conf or load())["heads"]
 
 
+def known(conf: dict | None = None) -> list:
+    """いま比べている案と、終わった言い方（過去の題・spec を読むとき）。"""
+    c = conf or load()
+    return c["heads"] + (c.get("retired") or [])
+
+
 def by_id(hid: str | None, conf: dict | None = None) -> dict | None:
-    return next((h for h in heads(conf) if h["id"] == hid), None)
+    return next((h for h in known(conf) if h["id"] == hid), None)
 
 
 def bare(title: str) -> str:
@@ -66,12 +74,17 @@ def starts(title: str, h: dict) -> bool:
 
 def of(title: str, conf: dict | None = None) -> str | None:
     """題がどの言い方で始まるか（id）。どれでもなければ None。"""
-    return next((h["id"] for h in heads(conf) if starts(title, h)), None)
+    return next((h["id"] for h in known(conf) if starts(title, h)), None)
+
+
+def wish(title: str, conf: dict | None = None) -> bool:
+    """願いから入る題（「…やりたいこと｜○○したい！」）か。結果も場所も題では言わず、2行目までに渡す（決定の記録 0147）。"""
+    return (by_id(of(title, conf), conf) or {}).get("entry") == "wish"
 
 
 def pattern(conf: dict | None = None) -> str:
-    """候補の言い方のどれか（lint.py の名乗りの正規表現に足す）。"""
-    return "|".join(f"(?:{h['match']})" for h in heads(conf))
+    """知っている言い方のどれか（lint.py の名乗りの正規表現に足す）。"""
+    return "|".join(f"(?:{h['match']})" for h in known(conf))
 
 
 def ledger_rows(path: Path | None = None) -> list:
@@ -105,8 +118,9 @@ def counts(rows: list | None = None, conf: dict | None = None) -> dict:
 
 def brief_line(h: dict) -> str:
     """作文者の1枚の「題の型」の終わりに足す、この回の言い方（字は短く。題の型の節は1,000字まで）。"""
-    return (f"**この回の肩書き（A/B テスト・{h['id']}）:** 3案とも題の頭を「{h['head']}」で始め、spec の `head` に "
-            f"`\"{h['id']}\"` と書く。例: {h['example']}")
+    form = f"{h['form']}。" if h.get("form") else ""
+    return (f"**この回の肩書き（A/B テスト・{h['id']}）:** 3案とも題の頭を「{h['head']}」で始める。{form}"
+            f"上の型の雛形と食い違えば、こちらに合わせる。spec の `head` は `\"{h['id']}\"`。例: {h['example']}")
 
 
 def main(argv: list | None = None) -> int:

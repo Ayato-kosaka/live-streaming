@@ -44,7 +44,7 @@ export default function Chapter({
   children: ReactNode;
 }) {
   return (
-    <section className="hchap" data-chap={id}>
+    <section className="hchap" data-chap={id} data-spot={`home-${id}`}>
       {/* 打ち寄せる泡。砂の帯の上ぎわに置くと、海から浜へ上がったことになる */}
       <span className="hchap-foam" aria-hidden />
       <div className="hchap-mat">

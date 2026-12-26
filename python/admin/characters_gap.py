@@ -82,7 +82,6 @@ Actions では**空になる**。手元で回したときだけ名前が出る�
         {"days": 60}    … 日数を変える
 """
 
-import json
 import os
 import re
 import sys
@@ -108,11 +107,6 @@ from _fs import args, db, log  # noqa: E402
 # `collectLiveChat` が入れる `kind` のうち、**本文だけのもの**。
 # これ以外（スパチャ・スーパーステッカー・メンバー加入）が投げ銭の側。
 PLAIN_KIND = "textMessageEvent"
-
-# 種。`islandDonors` に無い どねID の逃げ場
-SEED = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "donors_seed.json"
-)
 
 #: 目に見えない文字と異体字セレクタ。`functions/src/islandCharacter.ts` の
 #: `normKey` と**同じ決まり**。片方だけ変えると、名簿にちゃんと居る人を
@@ -240,19 +234,12 @@ def from_bigquery(days: int) -> tuple[dict[str, dict], list[dict]]:
 
 
 def donors(client, pks: set[str]) -> dict[str, dict]:
-    """どねID → {ハンドル, チャンネルID}。**正は `islandDonors`、無ければ種。**
+    """どねID → {ハンドル, チャンネルID}。**`islandDonors` だけを見る。**
 
     **`channelId` も一緒に持ち帰る。** あやとが手で結んだぶんはここに
     入っていて、それは名前より強い鍵になる（`docs/island-db.md` 3.1）。
     """
     table: dict[str, dict] = {}
-    try:
-        with open(SEED, encoding="utf-8") as f:
-            for d in json.load(f).get("donors", []):
-                if d.get("viewerPk") and d.get("handle"):
-                    table[d["viewerPk"]] = {"handle": d["handle"], "cid": ""}
-    except OSError:
-        pass
     for pk in pks:
         doc = client.collection("islandDonors").document(pk).get()
         v = doc.to_dict() if doc.exists else None

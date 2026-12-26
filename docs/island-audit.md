@@ -438,8 +438,8 @@ Firestore の件数は **2026-09-11 の実測のまま。数え直していな�
 
 **TTL のフィールドも、TTL ポリシーも、掃除のジョブも、Firestore 側には1つも無い。**
 
-**2026-12-24 から、`islandRate` の `flow-` の印だけは毎晩消す**（きのうより前の分。`python/island_daily_stats.py` の
-`sweep_flow_marks`。決定の記録 0125）。ほかの種別は、下のまま残る。
+**2026-12-24 から、`islandRate` の `flow-` の印と、`tally` の印（2026-12-26 から）だけは毎晩消す**（きのうより前の分。`python/island_daily_stats.py` の
+`sweep_flow_marks`。決定の記録 0125・0143）。ほかの種別は、下のまま残る。
 
 `islandRate`（回数制限のカウンタ。書類ID = `{種別}_{日付}_{端末ID}`）は、
 **その日限りのものなのに永久に積む。** `takeQuota()` が書く。

@@ -22,7 +22,6 @@ ARGS: なし（`{}`）
 | ア | `islandCharacter.channelId` が、そのままカードの `channelId` | 要らない |
 | イ | `islandChannels/{cid}.name` → `channelKeys`（スパチャと同じ引き方） | 単一 |
 | ウ | 同じ名前 → `lookupKeys`（Doneru と同じ引き方） | 単一 |
-| エ | `python/residents_map.json`（手の表・22人）の書類IDが在るか | — |
 
 **どれも `array-contains` か書類IDの1発で、複合索引は要らない**（#168）。
 
@@ -36,20 +35,11 @@ ARGS: なし（`{}`）
 日付は出す。カードの日は `/cards` にもう出ているので、隠すものではない。
 """
 
-import json
-import os
 import re
 import unicodedata
 from collections import Counter
 
 from _fs import args, db, log
-
-#: 手で持っている絵とチャンネルの対応表（22人）。画面（`residents.ts`）が
-#: いま使っている唯一の対応で、**サーバーは持っていない。**
-RESIDENTS_MAP = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "residents_map.json",
-)
 
 #: 目に見えない文字と異体字セレクタ。`functions/src/islandCharacter.ts` の
 #: `normKey` と `characters_migrate.py` の `norm` と**同じ決まり**。
@@ -97,14 +87,7 @@ def main() -> None:
     log.info("  ウ lookupKeys がある人（呼び名からも引ける） … %d人", n_lk)
     log.info("  （チャンネル名が入っている人 %d人）", n_name)
 
-    # ---- 2. 手の表（22人）が、名簿にちゃんと居るか ----
-    with open(RESIDENTS_MAP, encoding="utf-8") as f:
-        hand = json.load(f)
-    hand_ok = sum(1 for icon in hand if icon in ids)
-    log.info("エ 手の表 %d人 のうち、名簿に居る %d人", len(hand), hand_ok)
-    by_hand = {cid: icon for icon, cid in hand.items() if icon in ids}
-
-    # ---- 3. 配られたカード。**どの道で何枚当たるか** ----
+    # ---- 2. 配られたカード。**どの道で何枚当たるか** ----
     cards = list(c.collection("islandCards").limit(600).stream())
     rows = []
     for d in cards:
@@ -129,7 +112,7 @@ def main() -> None:
              sum(1 for x in cids if name_of.get(x)), len(cids))
 
     def hit(cid: str) -> dict:
-        """1枚ぶん、4つの道それぞれで当たるか。**当たった書類IDは返さない。**"""
+        """1枚ぶん、3つの道それぞれで当たるか。**当たった書類IDは返さない。**"""
         k = norm(name_of.get(cid, ""))
         # `keysOf` は「@ を落としたもの」も鍵に入れてある。引く側は
         # 打たれた名前をそのまま norm するだけでよい（口と同じ形）。
@@ -138,10 +121,9 @@ def main() -> None:
             "ア": cid in by_channel_id,
             "イ": bool(k and (k in by_channel_key or k2 in by_channel_key)),
             "ウ": bool(k and (k in by_lookup_key or k2 in by_lookup_key)),
-            "エ": cid in by_hand,
         }
 
-    ways = ("ア", "イ", "ウ", "エ")
+    ways = ("ア", "イ", "ウ")
     per_day = {}
     total = Counter()
     for r in rows:

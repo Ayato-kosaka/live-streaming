@@ -249,7 +249,7 @@ export default function FriendsWall({ plans }: { plans: PlanDays }) {
   const head = useRef<HTMLParagraphElement>(null);
 
   const say = useMemo(() => Object.fromEntries(VOICES.map((v) => [v.icon, v])), []);
-  /* 島に立つ人だけが持っている中身（日数を引くチャンネル）。
+  /* 島に立つ人だけが持っている中身（直近90日の日数）。
      `residents.ts` の並びには依らない。**絵の id で引く。** */
   const onIsland = useMemo(
     () => new Map(RESIDENTS.filter((r) => r.icon).map((r) => [r.icon!, r])),
@@ -294,7 +294,7 @@ export default function FriendsWall({ plans }: { plans: PlanDays }) {
      `/state` を読んでいる最中の人だけ。そこは骨を置いて場所を取る
      （`docs/island-design.md` 4章）。結べていない人には永久に来ないので、
      骨を置くと「待てば出る」という嘘になる。 */
-  const daysWait = days === undefined && daysRead === "wait" && !!res?.channel;
+  const daysWait = days === undefined && daysRead === "wait" && !!res?.linked;
   /* 開いている1人のカード。新しい順のまま渡ってくるので並べ直さない */
   const mine = (cards ?? []).filter((c) => c.icon === r?.id);
   /* **画面に出す絵は `charImg`（口ごしの短い名前）。名簿が持っている

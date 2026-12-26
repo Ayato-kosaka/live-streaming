@@ -21,6 +21,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { offline } from "./route.mjs";
 import { deskTab, pressTab } from "./desktools.mjs";
 import { apply } from "./asme.mjs";
+import { channelOf } from "./mihon.mjs";
 
 const PORT = process.env.SPORT || "4800";
 const TAG = process.env.TAG || "dis";
@@ -52,8 +53,8 @@ const SCENES = [
     async init(ctx) {
       await ctx.addInitScript(() => {
         const HINT = [
-          { channelId: "UCNTxy7hXktoG4V6jT6A3M9A", name: "ゆずたつ", days: 41, lastAt: new Date().toISOString() },
-          { channelId: "UCTXgxriwnTlJ0y1tff0yU5A", name: "ゆうひ", days: null, lastAt: null },
+          { channelId: channelOf("18okO58dwMaci-9R1go0Rj1dTqliSWlz3"), name: "ゆずたつ", days: 41, lastAt: new Date().toISOString() },
+          { channelId: channelOf("1wQzpWPNZKnty7DIiEkrSyib145QIWy4K"), name: "ゆうひ", days: null, lastAt: null },
         ];
         const f = window.fetch;
         window.fetch = async (...a) => {

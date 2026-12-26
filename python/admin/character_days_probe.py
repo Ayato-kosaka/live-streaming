@@ -34,7 +34,7 @@ ARGS: なし（`{}`）。**読むだけ。1バイトも書かない。**
 
 対照は**焼き込みの `site/content/residents.ts`**。あれは
 `python/build_residents.py` が同じ順（`channelId` が先）で結んだ結果なので、
-ここで結べた人とは**同じチャンネルを指すはず**。1件でも食い違ったら、
+焼き込みで結べている人（`linked`）は**ここでも結べるはず**。1件でも食い違ったら、
 数字を出さずに終了コード 2 で落ちる。
 
 ## 出さないもの
@@ -73,7 +73,9 @@ ROOT = __file__.rsplit("/", 3)[0]
 RESIDENTS_TS = ROOT + "/site/content/residents.ts"
 
 def baked() -> dict:
-    """焼き込みの名簿。書類ID -> (直近90日の日数, 結べたチャンネル or None)。
+    """焼き込みの名簿。書類ID -> (直近90日の日数, チャンネルと結べているか)。
+
+    **チャンネルIDそのものは焼き込みに無い**（決定の記録 0149）。
 
     **字を読むのは `python/ts_read.py` の1本だけ**（`ts_read.py` の頭）。
     ここは前、`icon → emoji → days → score → channel` が**この順で隣り合って
@@ -81,14 +83,14 @@ def baked() -> dict:
     その人が黙って消える形で、`chapters.ts` の北欧が消えたのと同じ理由。
 
     Returns:
-        書類ID -> `(days, channel)`
+        書類ID -> `(days, linked)`
 
     Raises:
         SystemExit: 名乗っている人数と読めた人数が合わない（読み落とし）
     """
     with open(RESIDENTS_TS, encoding="utf-8") as f:
         got = ts_read.read_array(
-            f.read(), "RESIDENTS", keys=("icon", "days", "channel"), id_key="icon"
+            f.read(), "RESIDENTS", keys=("icon", "days", "linked"), id_key="icon"
         )
     if got.declared == 0:
         raise SystemExit("residents.ts の RESIDENTS が空です（置き場が変わった？）")
@@ -97,7 +99,7 @@ def baked() -> dict:
             f"residents.ts の {got.declared} 人のうち {got.missed} 人を読み落としました"
         )
     return {
-        r["icon"]: (int(r["days"]) if r["days"].isdigit() else 0, r["channel"] or None)
+        r["icon"]: (int(r["days"]) if r["days"].isdigit() else 0, r["linked"] == "true")
         for r in got.rows
     }
 
@@ -132,17 +134,17 @@ def main() -> None:
         if isinstance(n, (int, float)) and n > 0:
             days_of[d.id] = int(n)
 
-    # 3. 対照。焼き込みと同じチャンネルを指すか
+    # 3. 対照。焼き込みで結べている人が、名簿からも結べるか（結べない人は食い違い）
     bake = baked()
     agree = 0
     clash = []
-    for icon, (_, ch) in bake.items():
-        mine = chan_of.get(icon)
-        if ch and mine:
-            if ch == mine:
-                agree += 1
-            else:
-                clash.append(icon)
+    for icon, (_, linked) in bake.items():
+        if not linked:
+            continue
+        if icon in chan_of:
+            agree += 1
+        else:
+            clash.append(icon)
 
     log.info("見たもの: 名簿 %d人 / 辞書 %d人 / 焼き込み %d人",
              chars, channels, len(bake))
@@ -157,7 +159,7 @@ def main() -> None:
         for icon in clash[:10]:
             log.error("  食い違い: %s", mask(icon))
         sys.exit(2)
-    log.info("対照: 焼き込みと同じチャンネルを指したのが %d人・食い違い 0件", agree)
+    log.info("対照: 焼き込みでも名簿でも結べているのが %d人・食い違い 0件", agree)
 
     # 4. 前の口が返していたもの（上位60人）
     top = sorted(days_of.items(), key=lambda kv: -kv[1])[:OLD_LIMIT]
@@ -174,7 +176,8 @@ def main() -> None:
     gain = 0
     no_link = 0
     linked_no_days = 0
-    for icon, (bdays, ch) in bake.items():
+    for icon, (bdays, _) in bake.items():
+        ch = chan_of.get(icon)
         if not ch:
             no_link += 1
         had = (ch in top_set if ch else False) or bdays > 0

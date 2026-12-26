@@ -85,7 +85,7 @@ export default function Moment4({ shown, onDone, box }: { shown: Shown4; onDone:
       <div ref={box} className="lv4 st4-isle st4-mo" role="dialog" aria-modal="true" aria-label={m.title} tabIndex={-1} data-moment={shown.key}>
         <Modal4 kind="moment" />
         <p className="st4-mo-lead">このとき、こんなことがありました</p>
-        <div className="st4-mo-print">
+        <div className="st4-mo-print" data-see="game_memory">
           <img src={m.photo} alt="" width={640} height={512} decoding="async" />
           <DateStamp date={m.date} />
         </div>

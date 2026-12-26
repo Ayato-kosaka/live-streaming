@@ -82,7 +82,7 @@ SKILL.md 3章にはまだ「コメント消失日は当時すでに来ていた�
 **`channelId` を持たない人も候補に入る。** 名乗りが当たらなければ `days` が 0 に
 なるだけで、絵は島に立つ。結べないことと、絵が無いことは別のもの。
 
-## 島に出るえらばれやすさ（`score`）も、ここで焼く
+## 島に出るえらばれやすさ（重み）は、ここで使い切る。**焼くのは結果だけ**
 
 あやとの決め（2026-09-15）:
 
@@ -101,8 +101,10 @@ SKILL.md 3章にはまだ「コメント消失日は当時すでに来ていた�
 **何回に分けて投げたかは見ない。** 点は総額の順位からしか決まらないので、
 同じ額を10回に分けても1回で投げても同じ点になる。
 
-**生の金額は焼かない。** このリポジトリは公開なので、`residents.ts` に入るのは
-0〜1 に直した点だけ。「誰がいくら投げたか」はここから読めない。
+**金額も、0〜1 に直した点も、チャンネルIDも焼かない。** `residents.ts` は誰でも読める
+ので、点からその日に出る人（`on`）と家を持つ人（`home`）を決めて、結果だけを書き出す
+（`python/island_cast.py`・決定の記録 0149）。チャンネルと絵の対応が要る道具は、
+焼き込みではなく `python/icon_book.py` で名簿（Firestore）から引く。
 
 台帳は `islandTips`（BigQuery の `doneru_donations` ではない）。
 **スパチャと Doneru の両方が1本に入っている**のは台帳のほうなので。
@@ -138,6 +140,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # **足す円の取り出しは1本だけ**（円はそのまま／円以外は `amountJpy`）。
 # 月末（`python/admin/monthly_tips_run.py`）も同じ1本を通す。#951
 import fx_rate  # noqa: E402
+import island_cast  # noqa: E402
 from logsafe import mask  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -540,55 +543,54 @@ def write_ts(rows: list, active: int, denom: int, lost_days: int) -> None:
         f'  {{ icon: "{r["icon"]}"'
         + (f', emoji: "{r["emoji"]}"' if r.get("emoji") else "")
         + f', days: {r["days"]}'
-        + f', score: {r["score"]:.3f}'
-        + (f', channel: "{r["channel"]}"' if r.get("channel") else "")
+        + (f', on: "{r["on"]}"' if r.get("on") else "")
+        + (", home: true" if r.get("home") else "")
+        + (", linked: true" if r.get("channel") else "")
         + " },"
         for r in rows
     )
     OUT_TS.write_text(
         f'''/** 直近{WINDOW_DAYS}日で島に来てくれている仲間のうち、キャラクター登録済みの人。
  *  名前は出さない方針なので、アイコン/絵文字と「一緒にいた日数」、
- *  島に出るえらばれやすさだけを持つ。
+ *  いつ島に出るかだけを持つ。**人を指す番号と、選ぶときの点は持たない**
+ *  （`python/public_data_selftest.py` が、混ざっていないかを見ている）。
  *
  *  **手で直さない。** `python/build_residents.py` が BigQuery から焼く。
  *  日ごとに数える。**チャットが取り込めていない日は、出席にも分母にも入れない**
  *  （読めていない日を「居た」ことにすると、1回来ただけの人が常連になる）。
  *
- *  **`score`（0〜1）が、島に出ている人を日替わりで選ぶ重み**
- *  （`components/island/roster.ts` の rosterOf）。中身は2つだけ:
- *  **直近{WINDOW_DAYS}日の投げ銭の総額の順位**と、**同じ期間の出席日数の順位**を
- *  それぞれ 0〜1 に直して足して2で割ったもの。**足す**ので、額0の人も
- *  出席だけで島に出られるし、額1位は皆勤とおなじだけ強い（あやとの決め）。
- *  **何回に分けて投げたかは見ていない**（総額の順位しか見ない）。
- *  同着は全員そのかたまりの「いちばん下」の点。投げ銭0円の人は額の点が 0。
+ *  **`on` が、どの日に島に出るか。** 決まりは `components/island/roster.ts`、
+ *  決めるのは焼くとき（`python/island_cast.py`）で、ここには結果だけがある。
+ *  通算日数（日本時間）を字の長さで割った余りの桁を読み、`0` は出ない、
+ *  `k` は「一度に 9+k 人以上が歩く島に出る」。
  *
- *  **生の金額はここに無い。** このリポジトリは公開なので、焼いてあるのは
- *  0〜1 に直した点だけ。「誰がいくら投げたか」はここからは読めない。
+ *  **`home` が、ゲームの島で家を持つ人**（`components/game/v4/Isle4.tsx`）。
  *
  *  **画面に出る日数は、ここの値ではない（#91）。** `/friends` の図鑑は
  *  `/state` の `residentDays` を出す。あちらは毎晩 `islandChannels` に
  *  入り直すので、旅の途中でも古くならない。**ここの値は、それが読めなかった
- *  ときの受け皿**と、上の抽選の重み（書き出し時に1回決まる）。
+ *  ときの受け皿**。
  *  数え方が2つあるのは承知のうえ。ここは直近{WINDOW_DAYS}日、あちらは全期間。
  *
  *  **並んでいるのは、キャラクターの名簿（Firestore の `islandCharacter`）
  *  そのもの。** 島を歩く候補はここが決める。前は python 側の手書きの表（22行）が
  *  決めていて、名簿に絵があるのに一度も島に立てない人がそのぶん居た。
  *
- *  `channel` は YouTube のチャンネル id。**まず名簿の `channelId` で結び、
- *  持っていない人だけチャットの名乗りを `lookupKeys` に当てて結ぶ**
- *  （カードの絵と同じ引き方）。**決められないもの（同じ `channelId` や
- *  同じ鍵が2人に付いている・1つの絵に2つのチャンネルが当たる）は結ばない。**
- *  結べなかった人は `channel` が無く、`days` は 0。絵は島に立つ。
+ *  `linked` は、チャットの出席が数えられる人（焼くときに、名簿の `channelId` か
+ *  チャットの名乗りで結べた人）。結べなかった人は `days` が 0。絵は島に立つ。
+ *  **ログインした本人との突き合わせは、ここではしない。** 本人の口（`/me` の `icon`）が答える。
  *  本人にログイン画面で選ばせない。他人の絵を自分のものにできてしまうため。
  */
 export type Resident = {{
   icon?: string;
   emoji?: string;
   days: number;
-  /** 島に出るえらばれやすさ（0〜1）。額の順位＋出席の順位 */
-  score: number;
-  channel?: string;
+  /** どの日に島に出るか（頭の説明）。どの日にも出ない人には無い */
+  on?: string;
+  /** ゲームの島で家を持つ人 */
+  home?: true;
+  /** チャットの出席が数えられる人 */
+  linked?: true;
 }};
 
 export const RESIDENTS: Resident[] = [
@@ -731,6 +733,16 @@ def main() -> int:
         "えらばれやすさ: いちばん高い点 %.3f / 平均 %.3f / 点0の人 %d人",
         top["score"], sum(r["score"] for r in out) / len(out),
         sum(1 for r in out if r["score"] <= 0),
+    )
+    # **点はここまで。** 書き出すのは、点から決めた結果だけ（0.001 刻みに丸めてから使う）
+    pts = [round(r["score"], 3) for r in out]
+    home = island_cast.housed(pts, [r["days"] for r in out])
+    for i, (r, on) in enumerate(zip(out, island_cast.marks(pts))):
+        r["on"] = on
+        r["home"] = i in home
+    logger.info(
+        "%d日のあいだに島に出る人 %d人 / 家を持つ人 %d人",
+        island_cast.PERIOD, sum(1 for r in out if r["on"]), len(home),
     )
     write_ts(out, active, denom, lost_days)
     logger.info("焼いた: %s（%d人）", OUT_TS, len(out))
