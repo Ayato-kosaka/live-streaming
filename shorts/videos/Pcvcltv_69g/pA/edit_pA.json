@@ -1,0 +1,840 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pA",
+ "style": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pA/style_p1.json",
+ "sources": {
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/01_c1.mp4",
+   "t0": 0.0
+  },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/04_c4.mp4",
+   "t0": 180.0
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/02_c2.mp4",
+   "t0": 60.0
+  },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/03_c3.mp4",
+   "t0": 120.0
+  },
+  "f_f92b74c8a1": {
+   "footage": "f92b74c8a1"
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/01_0-38-00_0-42-40.mp4",
+   "watermark": "prism_live",
+   "t0": 2280.0
+  },
+  "f_f4014ebffe": {
+   "footage": "f4014ebffe"
+  },
+  "c4_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ff1217/01_f2423ef2fd.mp4",
+   "t0": 0.0
+  },
+  "f_f0083a1f12": {
+   "footage": "f0083a1f12"
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/02_0-43-00_0-46-10.mp4",
+   "watermark": "prism_live",
+   "t0": 2580.0
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/05_d1.mp4",
+   "t0": 240.0
+  },
+  "c2_06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/06_d2.mp4",
+   "t0": 300.0
+  },
+  "c2_07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/07_d3.mp4",
+   "t0": 360.0
+  },
+  "c2_08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1217b/08_d4.mp4",
+   "t0": 420.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/04_1-23-40_1-24-50.mp4",
+   "watermark": "prism_live",
+   "t0": 5020.0
+  },
+  "f_f2423ef2fd": {
+   "footage": "f2423ef2fd"
+  },
+  "f_f665ba6dca": {
+   "footage": "f665ba6dca"
+  }
+ },
+ "cuts": [
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 68,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.5,
+    "y": 0.4
+   },
+   "note": "写っている物: 夜の安宿の部屋から、ヒゲ剃りのポーチを抱えて逃げる泥棒（説明の画）",
+   "shows": "夜の安宿の部屋から、ヒゲ剃りのポーチを抱えて逃げる泥棒（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_04",
+   "in": 60,
+   "out": 106,
+   "row": 0,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.6,
+    "x": 0.5,
+    "y": 0.05
+   },
+   "note": "写っている物: こちらを見てにやける、ヒゲの長い泥棒の寄り（説明の画）",
+   "shows": "こちらを見てにやける、ヒゲの長い泥棒の寄り（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_02",
+   "in": 0,
+   "out": 47,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 手つかずで残ったスーツケース（説明の画）",
+   "shows": "手つかずで残ったスーツケース（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_03",
+   "in": 0,
+   "out": 53,
+   "row": 2,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 泥棒の手の中の、ヒゲ剃りの入ったポーチ（説明の画）",
+   "shows": "泥棒の手の中の、ヒゲ剃りの入ったポーチ（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_04",
+   "in": 0,
+   "out": 67,
+   "row": 3,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: ヒゲが床まで伸びた泥棒（説明の画）",
+   "shows": "ヒゲが床まで伸びた泥棒（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "f_f92b74c8a1",
+   "in": 18,
+   "out": 78,
+   "row": 4,
+   "note": "写っている物: スプリットの旧市街の、緑の窓の石造りの広場",
+   "shows": "スプリットの旧市街の、緑の窓の石造りの広場",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 7098,
+   "out": 7141,
+   "row": 5,
+   "note": "写っている物: 棚の布のポーチを手に取る",
+   "shows": "棚の布のポーチを手に取る"
+  },
+  {
+   "src": "c01",
+   "in": 7142,
+   "out": 7199,
+   "row": 6,
+   "note": "写っている物: 布のポーチの Pomalo の大きな字",
+   "shows": "布のポーチの Pomalo の大きな字"
+  },
+  {
+   "src": "c01",
+   "in": 7206,
+   "out": 7250,
+   "row": 7,
+   "note": "写っている物: 棚の Pomalo のポーチを指さす",
+   "shows": "棚の Pomalo のポーチを指さす"
+  },
+  {
+   "src": "f_f4014ebffe",
+   "in": 24,
+   "out": 63,
+   "row": 8,
+   "note": "写っている物: 青空の下の、旧市街の広場のツリー",
+   "shows": "青空の下の、旧市街の広場のツリー",
+   "kind": "footage"
+  },
+  {
+   "src": "c4_01",
+   "in": 6,
+   "out": 56,
+   "row": 9,
+   "note": "写っている物: 早送りで早歩きする旧市街の路地",
+   "shows": "早送りで早歩きする旧市街の路地",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0083a1f12",
+   "in": 9,
+   "out": 53,
+   "row": 10,
+   "note": "写っている物: 次の土産屋の店内。壁一面のマグネット",
+   "shows": "次の土産屋の店内。壁一面のマグネット",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 3870,
+   "out": 3933,
+   "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.3,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "写っている物: ブランド店の入口。奥に売り物のかばんが並ぶ",
+   "shows": "ブランド店の入口。奥に売り物のかばんが並ぶ"
+  },
+  {
+   "src": "c2_05",
+   "in": 0,
+   "out": 63,
+   "row": 12,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 安宿の大部屋（説明の画）",
+   "shows": "安宿の大部屋（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_06",
+   "in": 0,
+   "out": 54,
+   "row": 13,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: びっしり並んだ二段ベッドで寝る人たち（説明の画）",
+   "shows": "びっしり並んだ二段ベッドで寝る人たち（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_07",
+   "in": 0,
+   "out": 58,
+   "row": 14,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 豪華な個室のベッドで寝るヒゲ剃り（説明の画）",
+   "shows": "豪華な個室のベッドで寝るヒゲ剃り（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c2_08",
+   "in": 0,
+   "out": 27,
+   "row": 15,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.06,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 上は個室で寝るヒゲ剃り、下は大部屋の二段ベッド（説明の画）",
+   "shows": "上は個室で寝るヒゲ剃り、下は大部屋の二段ベッド（説明の画）",
+   "kind": "art"
+  },
+  {
+   "src": "c04",
+   "in": 882,
+   "out": 930,
+   "row": 16,
+   "note": "写っている物: オレンジのタイル柄のポーチを手に取る",
+   "shows": "オレンジのタイル柄のポーチを手に取る"
+  },
+  {
+   "src": "c04",
+   "in": 930,
+   "out": 968,
+   "row": 17,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.45,
+    "y": 0.35
+   },
+   "note": "写っている物: 手のひらに載るタイル柄の小さいポーチ",
+   "shows": "手のひらに載るタイル柄の小さいポーチ"
+  },
+  {
+   "src": "c04",
+   "in": 987,
+   "out": 1011,
+   "row": 17,
+   "note": "写っている物: 棚に掛かった、タイル柄の小さいポーチ",
+   "shows": "棚に掛かった、タイル柄の小さいポーチ"
+  },
+  {
+   "src": "f_f92b74c8a1",
+   "in": 96,
+   "out": 139,
+   "row": 18,
+   "note": "写っている物: 最初と同じ、緑の窓の広場",
+   "shows": "最初と同じ、緑の窓の広場",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2423ef2fd",
+   "in": 15,
+   "out": 39,
+   "row": 19,
+   "note": "写っている物: 旧市街の石畳の細い路地を歩く",
+   "shows": "旧市街の石畳の細い路地を歩く",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f665ba6dca",
+   "in": 6,
+   "out": 29,
+   "row": 19,
+   "note": "写っている物: 旧市街の広場のツリーと花飾り",
+   "shows": "旧市街の広場のツリーと花飾り",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f92b74c8a1",
+   "in": 150,
+   "out": 193,
+   "row": 20,
+   "note": "写っている物: 緑の窓の広場をゆっくり見回す",
+   "shows": "緑の窓の広場をゆっくり見回す",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 7167,
+   "out": 7217,
+   "row": 21,
+   "note": "写っている物: 棚の Pomalo のポーチ",
+   "shows": "棚の Pomalo のポーチ"
+  },
+  {
+   "src": "c2_01",
+   "in": 30,
+   "out": 102,
+   "row": 22,
+   "zoom": {
+    "from": 1.1,
+    "to": 1.0,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: ポーチを抱えて逃げる泥棒（説明の画）",
+   "shows": "ポーチを抱えて逃げる泥棒（説明の画）",
+   "kind": "art"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n海外の宿でヒゲ剃りだけ\n盗まれた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、海外の宿でヒゲ剃りだけ盗まれた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pA/61.wav",
+    "tts_text": "[surprised]脱サラ海外旅ライバーが、海外の宿で、ひげそりだけ盗まれた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "スーツケースは無事やのに、",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/03.wav",
+    "tts_text": "[confused]スーツケースは無事やのに、",
+    "at": 114
+   },
+   {
+    "text": "ヒゲ剃りだけ、入れ物ごと。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/04.wav",
+    "tts_text": "[disappointed]ひげそりだけ、入れ物ごと。",
+    "at": 161
+   },
+   {
+    "text": "泥棒、どんだけヒゲ伸びてたん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/05.wav",
+    "tts_text": "[sarcastic]泥棒、どんだけヒゲ伸びてたん。",
+    "at": 214
+   },
+   {
+    "text": "スプリットで、入れ物買い直しや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pA/62.wav",
+    "tts_text": "[determined]スプリットで、入れ物、買い直しや！",
+    "at": 281
+   },
+   {
+    "text": "1軒目、もうあった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/07.wav",
+    "tts_text": "[surprised]いっけんめ、もうあった！",
+    "at": 341
+   },
+   {
+    "text": "なんか書いてんな。「ポマロ」？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/08.wav",
+    "tts_text": "[curious]なんか書いてんな。ポマロ？",
+    "at": 384,
+    "highlight": [
+     "ポマロ"
+    ]
+   },
+   {
+    "text": "クロアチアの口ぐせで、",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/09.wav",
+    "tts_text": "[calm]クロアチアの、くちぐせで、",
+    "at": 441
+   },
+   {
+    "text": "「のんびりいこう」やって。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/10.wav",
+    "tts_text": "[relaxed]のんびりいこう、やって。",
+    "at": 485,
+    "highlight": [
+     "のんびりいこう"
+    ]
+   },
+   {
+    "text": "ごめん、僕、行き急いでんねん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/11.wav",
+    "tts_text": "[in a hurry tone]ごめん、僕、いきいそいでんねん。",
+    "at": 524
+   },
+   {
+    "text": "もっとええのあるかも。次！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/12.wav",
+    "tts_text": "[in a hurry tone]もっとええのあるかも。次！",
+    "at": 574
+   },
+   {
+    "text": "調べたら、ポーチ5,000円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/13.wav",
+    "tts_text": "[surprised]調べたら、ポーチ、ごせんえん！",
+    "at": 618,
+    "highlight": [
+     "5,000円"
+    ]
+   },
+   {
+    "text": "次の宿、1泊1,000円やで？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pA/63.wav",
+    "tts_text": "[confused]次の宿、いっぱく、せんえんやで？",
+    "at": 681,
+    "highlight": [
+     "1泊1,000円"
+    ]
+   },
+   {
+    "text": "しかも、44人部屋。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/15.wav",
+    "tts_text": "[resigned]しかも、よんじゅうよにん部屋。",
+    "at": 744,
+    "highlight": [
+     "44人部屋"
+    ]
+   },
+   {
+    "text": "ヒゲ剃りのほうが個室やん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/16.wav",
+    "tts_text": "[envious]ひげそりのほうが、こしつやん。",
+    "at": 798
+   },
+   {
+    "text": "代わってくれ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/17.wav",
+    "tts_text": "[envious]代わってくれ。",
+    "at": 856
+   },
+   {
+    "text": "次！この柄、ええやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/20.wav",
+    "tts_text": "[delighted]次！このがら、ええやん！",
+    "at": 883
+   },
+   {
+    "text": "…ちっちゃ。ヒゲ剃り、入らんやん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/21.wav",
+    "tts_text": "[disappointed]ちっちゃ。ひげそり、はいらんやん。",
+    "at": 931
+   },
+   {
+    "text": "あれ、最初の広場やん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/22.wav",
+    "tts_text": "[confused]あれ、最初の広場やん。",
+    "at": 993
+   },
+   {
+    "text": "ぐるっと回って、0個。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/23.wav",
+    "tts_text": "[resigned]ぐるっと回って、ゼロこ。",
+    "at": 1036,
+    "highlight": [
+     "0個"
+    ]
+   },
+   {
+    "text": "まあ、明日でええか。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/24.wav",
+    "tts_text": "[relaxed]まあ、あしたでええか。",
+    "at": 1083
+   },
+   {
+    "text": "あかん、ポマロうつってる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217e/pA/64.wav",
+    "tts_text": "[relaxed]あかん、ぽまろ、うつってる。",
+    "at": 1126,
+    "highlight": [
+     "ポマロ"
+    ]
+   },
+   {
+    "text": "…泥棒さん、入れ物だけでも返して！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217/pA/26.wav",
+    "tts_text": "[hopeful]泥棒さん、入れ物だけでも返して！",
+    "at": 1176
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pA/spec.json",
+  "fps": 30,
+  "frames": 1248,
+  "seconds": 41.6,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 114,
+    "voice_frames": 111,
+    "cuts": [
+     "artSpl1217b 0:00:00.0+2.27s",
+     "artSpl1217b 0:03:02.0+1.53s"
+    ],
+    "line": "脱サラ海外旅ライバーが、海外の宿でヒゲ剃りだけ盗まれた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 114,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "artSpl1217b 0:01:00.0+1.57s"
+    ],
+    "line": "スーツケースは無事やのに、",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 161,
+    "frames": 53,
+    "voice_frames": 50,
+    "cuts": [
+     "artSpl1217b 0:02:00.0+1.77s"
+    ],
+    "line": "ヒゲ剃りだけ、入れ物ごと。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 214,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "artSpl1217b 0:03:00.0+2.23s"
+    ],
+    "line": "泥棒、どんだけヒゲ伸びてたん。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 281,
+    "frames": 60,
+    "voice_frames": 57,
+    "cuts": [
+     "f92b74c8a1 0.60+2.00s"
+    ],
+    "line": "スプリットで、入れ物買い直しや！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 341,
+    "frames": 43,
+    "voice_frames": 40,
+    "cuts": [
+     "Pcvcltv_69g 0:41:56.6+1.43s"
+    ],
+    "line": "1軒目、もうあった！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 384,
+    "frames": 57,
+    "voice_frames": 54,
+    "cuts": [
+     "Pcvcltv_69g 0:41:58.1+1.90s"
+    ],
+    "line": "なんか書いてんな。「ポマロ」？",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 441,
+    "frames": 44,
+    "voice_frames": 41,
+    "cuts": [
+     "Pcvcltv_69g 0:42:00.2+1.47s"
+    ],
+    "line": "クロアチアの口ぐせで、",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 485,
+    "frames": 39,
+    "voice_frames": 36,
+    "cuts": [
+     "f4014ebffe 0.80+1.30s"
+    ],
+    "line": "「のんびりいこう」やって。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 524,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "ffSplit1217 0:00:00.2+1.67s"
+    ],
+    "line": "ごめん、僕、行き急いでんねん。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 574,
+    "frames": 44,
+    "voice_frames": 41,
+    "cuts": [
+     "f0083a1f12 0.30+1.47s"
+    ],
+    "line": "もっとええのあるかも。次！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 618,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "Pcvcltv_69g 0:45:09.0+2.10s"
+    ],
+    "line": "調べたら、ポーチ5,000円！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 681,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "artSpl1217b 0:04:00.0+2.10s"
+    ],
+    "line": "次の宿、1泊1,000円やで？",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 744,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "artSpl1217b 0:05:00.0+1.80s"
+    ],
+    "line": "しかも、44人部屋。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 798,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "artSpl1217b 0:06:00.0+1.93s"
+    ],
+    "line": "ヒゲ剃りのほうが個室やん。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 856,
+    "frames": 27,
+    "voice_frames": 24,
+    "cuts": [
+     "artSpl1217b 0:07:00.0+0.90s"
+    ],
+    "line": "代わってくれ。",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 883,
+    "frames": 48,
+    "voice_frames": 45,
+    "cuts": [
+     "Pcvcltv_69g 1:24:09.4+1.60s"
+    ],
+    "line": "次！この柄、ええやん！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 931,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "Pcvcltv_69g 1:24:11.0+1.27s",
+     "Pcvcltv_69g 1:24:12.9+0.80s"
+    ],
+    "line": "…ちっちゃ。ヒゲ剃り、入らんやん。",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 993,
+    "frames": 43,
+    "voice_frames": 40,
+    "cuts": [
+     "f92b74c8a1 3.20+1.43s"
+    ],
+    "line": "あれ、最初の広場やん。",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1036,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "f2423ef2fd 0.50+0.80s",
+     "f665ba6dca 0.20+0.77s"
+    ],
+    "line": "ぐるっと回って、0個。",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1083,
+    "frames": 43,
+    "voice_frames": 40,
+    "cuts": [
+     "f92b74c8a1 5.00+1.43s"
+    ],
+    "line": "まあ、明日でええか。",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1126,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "Pcvcltv_69g 0:41:58.9+1.67s"
+    ],
+    "line": "あかん、ポマロうつってる。",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1176,
+    "frames": 72,
+    "voice_frames": 60,
+    "cuts": [
+     "artSpl1217b 0:00:01.0+2.40s"
+    ],
+    "line": "…泥棒さん、入れ物だけでも返して！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 260,
+   "raw_voice_s": 60.2,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 39.0,
+   "cps_voiced": 6.67,
+   "video_s": 41.6,
+   "cps_video": 6.25
+  }
+ },
+ "notes": [
+  {
+   "from": 681,
+   "to": 744,
+   "text": "※イメージ"
+  },
+  {
+   "from": 744,
+   "to": 798,
+   "text": "※イメージ"
+  }
+ ],
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

@@ -1,0 +1,186 @@
+[
+ {
+  "key": "pA/01",
+  "plan": "pA",
+  "n": 1,
+  "caption": "脱サラ海外旅ライバーが、海外の宿でヒゲ剃りだけ盗まれた！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]脱サラ海外旅ライバーが、海外の宿で、ひげそりだけ盗まれた！"
+ },
+ {
+  "key": "pA/02",
+  "plan": "pA",
+  "n": 2,
+  "caption": "スーツケースは無事やのに、",
+  "emotion": "confused",
+  "tts_text": "[confused]スーツケースは無事やのに、"
+ },
+ {
+  "key": "pA/03",
+  "plan": "pA",
+  "n": 3,
+  "caption": "ヒゲ剃りだけ、入れ物ごと。",
+  "emotion": "disappointed",
+  "tts_text": "[disappointed]ひげそりだけ、入れ物ごと。"
+ },
+ {
+  "key": "pA/04",
+  "plan": "pA",
+  "n": 4,
+  "caption": "泥棒、どんだけヒゲ伸びてたん。",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]泥棒、どんだけヒゲ伸びてたん。"
+ },
+ {
+  "key": "pA/05",
+  "plan": "pA",
+  "n": 5,
+  "caption": "スプリットで、入れ物買い直しや！",
+  "emotion": "determined",
+  "tts_text": "[determined]スプリットで、入れ物、買い直しや！"
+ },
+ {
+  "key": "pA/06",
+  "plan": "pA",
+  "n": 6,
+  "caption": "1軒目、もうあった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]いっけんめ、もうあった！"
+ },
+ {
+  "key": "pA/07",
+  "plan": "pA",
+  "n": 7,
+  "caption": "なんか書いてんな。「ポマロ」？",
+  "emotion": "curious",
+  "tts_text": "[curious]なんか書いてんな。ポマロ？"
+ },
+ {
+  "key": "pA/08",
+  "plan": "pA",
+  "n": 8,
+  "caption": "クロアチアの口ぐせで、",
+  "emotion": "calm",
+  "tts_text": "[calm]クロアチアの、くちぐせで、"
+ },
+ {
+  "key": "pA/09",
+  "plan": "pA",
+  "n": 9,
+  "caption": "「のんびりいこう」やって。",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]のんびりいこう、やって。"
+ },
+ {
+  "key": "pA/10",
+  "plan": "pA",
+  "n": 10,
+  "caption": "ごめん、僕、行き急いでんねん。",
+  "emotion": "in a hurry tone",
+  "tts_text": "[in a hurry tone]ごめん、僕、いきいそいでんねん。"
+ },
+ {
+  "key": "pA/11",
+  "plan": "pA",
+  "n": 11,
+  "caption": "もっとええのあるかも。次！",
+  "emotion": "in a hurry tone",
+  "tts_text": "[in a hurry tone]もっとええのあるかも。次！"
+ },
+ {
+  "key": "pA/12",
+  "plan": "pA",
+  "n": 12,
+  "caption": "調べたら、ポーチ5,000円！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]調べたら、ポーチ、ごせんえん！"
+ },
+ {
+  "key": "pA/13",
+  "plan": "pA",
+  "n": 13,
+  "caption": "次の宿、1泊1,000円やで？",
+  "emotion": "confused",
+  "tts_text": "[confused]次の宿、いっぱく、せんえんやで？"
+ },
+ {
+  "key": "pA/14",
+  "plan": "pA",
+  "n": 14,
+  "caption": "しかも、44人部屋。",
+  "emotion": "resigned",
+  "tts_text": "[resigned]しかも、よんじゅうよにん部屋。"
+ },
+ {
+  "key": "pA/15",
+  "plan": "pA",
+  "n": 15,
+  "caption": "ヒゲ剃りのほうが個室やん。",
+  "emotion": "envious",
+  "tts_text": "[envious]ひげそりのほうが、こしつやん。"
+ },
+ {
+  "key": "pA/16",
+  "plan": "pA",
+  "n": 16,
+  "caption": "代わってくれ。",
+  "emotion": "envious",
+  "tts_text": "[envious]代わってくれ。"
+ },
+ {
+  "key": "pA/17",
+  "plan": "pA",
+  "n": 17,
+  "caption": "次！この柄、ええやん！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]次！このがら、ええやん！"
+ },
+ {
+  "key": "pA/18",
+  "plan": "pA",
+  "n": 18,
+  "caption": "…ちっちゃ。ヒゲ剃り、入らんやん。",
+  "emotion": "disappointed",
+  "tts_text": "[disappointed]ちっちゃ。ひげそり、はいらんやん。"
+ },
+ {
+  "key": "pA/19",
+  "plan": "pA",
+  "n": 19,
+  "caption": "あれ、最初の広場やん。",
+  "emotion": "confused",
+  "tts_text": "[confused]あれ、最初の広場やん。"
+ },
+ {
+  "key": "pA/20",
+  "plan": "pA",
+  "n": 20,
+  "caption": "ぐるっと回って、0個。",
+  "emotion": "resigned",
+  "tts_text": "[resigned]ぐるっと回って、ゼロこ。"
+ },
+ {
+  "key": "pA/21",
+  "plan": "pA",
+  "n": 21,
+  "caption": "まあ、明日でええか。",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]まあ、あしたでええか。"
+ },
+ {
+  "key": "pA/22",
+  "plan": "pA",
+  "n": 22,
+  "caption": "あかん、ポマロうつってる。",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]あかん、ぽまろ、うつってる。"
+ },
+ {
+  "key": "pA/23",
+  "plan": "pA",
+  "n": 23,
+  "caption": "…泥棒さん、入れ物だけでも返して！",
+  "emotion": "hopeful",
+  "tts_text": "[hopeful]泥棒さん、入れ物だけでも返して！"
+ }
+]
