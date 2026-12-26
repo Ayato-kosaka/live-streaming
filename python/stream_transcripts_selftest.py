@@ -244,6 +244,39 @@ def check_merge() -> None:
               (streams / "2026/10/2026-10-02_2000_b.transcript.txt").exists(), True)
 
 
+def check_refill() -> None:
+    print("あとから入ったチャットを埋める（refill）")
+    with tempfile.TemporaryDirectory() as d:
+        streams = Path(d) / "streams"
+        man = streams / "manifest.tsv"
+        base = {"start_jst": "2026-12-08 22:01", "caption": "ok", "chars": "9", "tries": "3"}
+        rows = {v: {**base, "video_id": v, "stem": f"2026/12/{v}", "chat_count": n, **x}
+                for v, n, x in (("late", "0", {}), ("never", "0", {}), ("done", "5", {}),
+                                ("nocap", "0", {"caption": "error"}))}
+        st.write_manifest(man, rows)
+        t0 = dt.datetime(2026, 12, 8, 13, 1, tzinfo=dt.timezone.utc)
+        vids = [{"video_id": v, "title": "題", "start": t0, "status": "COMPLETED"} for v in rows]
+        asked: list[list[str]] = []
+
+        def chat_of(ids):
+            asked.append(list(ids))
+            return {v: [{"offset_msec": "61000", "clock": None, "published_at": t0,
+                         "event_type": "TEXT", "author_name": "@x", "message_text": "やあ",
+                         "purchase_amount_text": None}] for v in ids}
+
+        res = tr.refill(vids, lambda ids: {"late": 1}, chat_of, streams, man)
+        back = st.read_manifest(man)
+        check("0件の回だけを数え、在る1本を埋める", res, {"empty": 2, "filled": 1})
+        check("本文を引くのは、件数の在る回だけ", asked, [["late"]])
+        check("件数の列が直る", back["late"]["chat_count"], "1")
+        check("取りに行った回数と字幕の字数は動かさない", [back["late"]["tries"], back["late"]["chars"]], ["3", "9"])
+        check("本文がファイルに入る", "やあ" in (streams / "2026/12/late.chat.txt").read_text(encoding="utf-8"), True)
+        check("1行も無い回は0件のまま", back["never"]["chat_count"], "0")
+        check("埋めたら次は数えない", tr.refill(vids, lambda ids: {}, chat_of, streams, man)["empty"], 1)
+    src = inspect.getsource(tr.main)
+    check("merge から呼んでいる", "refill(videos(), count_chat, fetch_chat)" in src, True)
+
+
 # ---------------------------------------------------------------- 続きを起こすか
 
 def check_chain() -> None:
@@ -370,6 +403,7 @@ def main() -> int:
     check_select()
     check_drive()
     check_merge()
+    check_refill()
     check_chain()
     check_cookie_jobs()
     check_workflow()

@@ -121,6 +121,11 @@ def path_of(dist: Path, f: Path) -> str:
     return "/" + rel
 
 
+def door_word(name: str) -> str:
+    """数の入った入口（「旅した29カ国」）は、道の表に数を書かず「◯」で持つ（R-20。数はデータから出る）"""
+    return re.sub(r"\d+", "◯", name)
+
+
 def judge(path: str, doc: str, routes: list[tuple[str, str]]) -> tuple[str, str] | None:
     """1面ぶんの判定。合っていれば `None`、外れていれば `(種類, 字)`。島の面でない（パンくずも道の型も無い）面は `("skip", …)`。"""
     doors = {e for _, e in routes if e not in NOT_DOOR}
@@ -139,7 +144,7 @@ def judge(path: str, doc: str, routes: list[tuple[str, str]]) -> tuple[str, str]
         if entrance in doors:
             return ("パンくずが無い", f"{path}（入口は {entrance}）")
         return None  # 表紙・建物の外の道具で、パンくずを持たない面
-    second = seen[1] if len(seen) > 1 else ""
+    second = door_word(seen[1]) if len(seen) > 1 else ""
     if entrance in doors and second != entrance:
         return ("2段目が入口でない", f"{path}: {' › '.join(seen)}（入口は {entrance}）")
     if entrance not in doors and second in doors:
@@ -183,7 +188,8 @@ def main(argv: list[str] | None = None) -> int:
             bad.append(got)
             continue
         seen = visible_crumbs(doc) or []
-        key = seen[1] if len(seen) > 1 and seen[1] in doors else "（入口を持たない面）"
+        door = door_word(seen[1]) if len(seen) > 1 else ""
+        key = door if door in doors else "（入口を持たない面）"
         by_door[key] = by_door.get(key, 0) + 1
 
     if counted < 20:

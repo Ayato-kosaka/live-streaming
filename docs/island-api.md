@@ -1600,6 +1600,23 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 
 ---
 
+## 19. これからの配信（`/schedule`。2026-12-26・#2018・#2035・決定の記録 0146）
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `GET` | `/schedule` | 誰でも（CDN に60秒） | `{known, live, booked, last, plans}`。`live`・`booked`・`last` は YouTube の公開の配信（`{id, title, at}`。`last` は `endedAt` も）。`plans` は机から入れた日（`{date, kind, at, title, note}`。きのうから先） |
+| `POST` | `/schedule` | あやと | 1日ぶんを入れる（同じ日は置き換え）。`date`・`kind`（`live`・`rest`・`move`）・`at`（日本時間の `HH:MM` か空）・`title`（30字）・`note`（60字）。返りは入れたあとの `{plans}` |
+| `DELETE` | `/schedule/{YYYY-MM-DD}` | あやと | その日を「いつもどおり」に戻す。返りは `{plans}` |
+
+- **`known` が `false` のときは、配信中かどうかが分からない**（YouTube を引けない・控えが20分より古い）。`live`・`booked`・`last` は空で返り、画面は時刻だけを言う
+- YouTube を引くのは、前に引いてから 4分（日本時間 21〜3時）か10分たった回だけ。1回に一覧を2つ引く。4秒待っても返らなければ、前の控えで返す
+- **限定公開と非公開の配信は返さない。** 誰でも読めるので、発表していない予定を入れない
+- **口は混ぜない。** どれを勝たせるかは画面の1か所（`site/lib/schedule.ts`。`spec/model.md` M-36）が決める
+- 断り: あやと以外は `403`、日が暦に無い・おとといより前・400日より先は `400 bad date`、種類か時刻の形が違う・休みに時刻が付いているときは `400 bad input`、60日ぶんを超えたら `409`
+- 見張りは `functions/selftest/schedule_selftest.mjs`（口）と `site/selftest/schedule_selftest.mjs`（重ねる順と言葉）
+
+---
+
 ## 確かめかた
 
 ### 配ったあと、本番で見るところ（2026-10-13 の3件）

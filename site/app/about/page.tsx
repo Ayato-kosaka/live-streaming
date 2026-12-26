@@ -26,23 +26,24 @@ import Days from "@/components/atlas/Days";
 import { PackArt, PotArt, CodeArt } from "@/components/atlas/art";
 import Age from "./parts";
 import "./about.css";
+import { placeById } from "@/components/island/layout";
 import { TRAVEL, travelHref } from "@/content/travelPath";
 import { courseOf } from "@/content/projects";
 
 /** 面の名前。題・パンくず・見出し・機械に渡す名札（`lib/jsonld.tsx`）が同じ字を読む */
-const NAME = "あやとのこと";
+const NAME = placeById("about").label;
 
 export const metadata: Metadata = share({
   key: "about",
   /* 題と一文は、検索結果で「何の面か」が分かるように面の中身から足す（#1199 の第2便。水増しはしない） */
-  title: `${NAME} — アプリを作りたくて日本を出た配信者`,
+  title: `${NAME}アプリを作りたくて日本を出た、旅する配信者`,
   description:
     `2024年9月にアプリを作りたくて日本を出て、世界のどこかから毎晩生配信しているあやとの、ここまで。旅と配信とアプリの年表と、視聴者さんから見たあやと。${ymd(STATS_FALLBACK.since)}から${STATS_FALLBACK.streams}回配信した。`,
   path: "/about",
 });
 
 /**
- * あやとのこと。
+ * あやとって誰？（あやと本人の面）。
  *
  * 来た人の「この人だれ」に、読ませずに答える面。実測で 0:06 で帰られていた面なので、
  * **上から順に読んで「アプリを作りたくて日本を出た人」に着地する**ことだけを狙う。
@@ -301,21 +302,21 @@ const DOING = [
     /* **焼いた数を書かない。** 国境を越えた日の朝、行き先の `/map` だけが
        増えて、この札が前の日の数を出す（`content/walked.ts`）。 */
     note: (<><Walked />カ国</>),
-    go: "歩いた国",
+    go: placeById("map").label,
   },
   {
     href: "/kitchen",
     art: <PotArt size={46} />,
     title: "作って食べる",
     note: `その土地の料理を${STATS_FALLBACK.recipes}品`,
-    go: "作った料理",
+    go: placeById("kitchen").label,
   },
   {
     href: "/apps",
     art: <CodeArt size={46} />,
     title: "アプリを作る",
     note: "グルメアプリ「なに食べよ」",
-    go: "アプリ",
+    go: placeById("apps").label,
   },
 ];
 
@@ -543,7 +544,7 @@ export default function AboutPage() {
             <Icon name="friends" size={24} />
           </span>
           <span className="tile-text">
-            <b>住んでる人</b>
+            <b>{placeById("friends").label}</b>
             <i>島に住んでいる人たち、全員</i>
           </span>
           <Icon name="right" size={16} className="tile-go" />
@@ -608,8 +609,8 @@ export default function AboutPage() {
             <Icon name="flagpost" size={24} />
           </span>
           <span className="tile-text">
-            <b>歩いた国へ</b>
-            <i>歩いた<Walked />カ国を、1枚の地図で</i>
+            <b>旅した<Walked />カ国</b>
+            <i>歩いた道のりを、1枚の地図で</i>
           </span>
           <Icon name="right" size={16} className="tile-go" />
         </Link>

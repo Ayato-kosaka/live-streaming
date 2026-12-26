@@ -1,5 +1,5 @@
 /**
- * **名所写真家を始めていない人が、布を外して物語を読み終えるまで、画面の字が本当のことを言うか。**（V-F01-1・決定の記録 0146）
+ * **名所写真家を始めていない人が、布を外して物語を読み終えるまで、画面の字が本当のことを言うか。**（V-F01-1・決定の記録 0151）
  *
  *     node site/selftest/gamev4_veil_open_selftest.mjs
  *     BREAK=act node site/selftest/gamev4_veil_open_selftest.mjs   # 対照を1本だけ（終了コード 1）

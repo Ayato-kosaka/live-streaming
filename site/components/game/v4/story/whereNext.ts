@@ -63,7 +63,7 @@ const KEY_OF: Readonly<Record<string, string>> = { recipe: "d", dish: "o", trip:
  * @param after いま終えている物語
  * @param v 口の答え
  * @param open 終える前の、進めていた手順。名所の物語を終えてもまだ撮れない人には「撮れます」と言わず、撮るのを次の楽しみとして言う
- *   （名所の布は、名所写真家を始める前から外せる。決定の記録 0146）
+ *   （名所の布は、名所写真家を始める前から外せる。決定の記録 0151）
  * @return 1行と、その中身の趣味（知らせの絵に使う。中身を受け取っていなければ空）
  */
 export function gotLines4(before: readonly string[], after: readonly string[], v: WhereView4, open: readonly StepNow[] = []): { hobby: Hobby4; line: string }[] {

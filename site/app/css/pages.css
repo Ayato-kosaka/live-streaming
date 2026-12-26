@@ -535,6 +535,8 @@
   letter-spacing: var(--ls-body);
   color: var(--ink-2);
 }
+/* 画面が出てから入る前置き（`SayRoom`）は、語の途中で折らない（「や／ってること」） */
+.phead-lead > .sayroom { word-break: auto-phrase; }
 /* 前置きの中の行き先（「いまは北欧周遊のとちゅうです」）。
    **文の中なので板にしない。** 押しどころの高さは、行の高さを変えない
    上下の余白で稼ぐ（インラインの padding は行の箱を押し広げない）。

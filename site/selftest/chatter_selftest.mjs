@@ -240,6 +240,8 @@ bring(join(CONTENT, "stayChapters.ts"), "stayChapters.ts");
 /* 滞在の表が読む2枚（街の名簿と種類の表。どちらも何も読まない。#1357） */
 bring(join(CONTENT, "cities.ts"), "cities.ts");
 bring(join(CONTENT, "kinds.ts"), "kinds.ts");
+/* 台所の建物の名前に入る品数（決定の記録 0146）。料理の表は何も読まない1枚 */
+bring(join(CONTENT, "recipes.ts"), "recipes.ts");
 writeFileSync(
   join(WORK, "stays.ts"),
   readFileSync(join(CONTENT, "stays.ts"), "utf8").replace(

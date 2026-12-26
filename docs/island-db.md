@@ -412,6 +412,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 
 | 事実 | 正 | 写し | 食い違ったら |
 | --- | --- | --- | --- |
+| **配信の予定**（今夜あるか・何時からか） | 配信中・予約枠は YouTube（控え `island/onAir`）、休みと当日の時刻は `island/streamPlans`、前もって決まっている回は `site/content/streamPlans.ts` | — | **予約枠 → 机 → 焼き込み → いつもの時刻**の順に強い（`site/lib/schedule.ts` の1か所。`spec/model.md` M-36） |
 | **いつ、どの国・街に居たか**（予定を含む） | `site/content/stays.ts`（滞在の表） | —（島の便り `island/state.current` は畳んだ。3.5） | **滞在の表が正**（2026-11-22。#1275）。`COUNTRIES[].stays`・`AHEAD_COUNTRIES`・章の国・案内の出し分け・足もとの街のガイド・カードの「居た所」・`python/stays.py` はここから引く。告知の札の表の移動の行は #1277 で消した。便りは #1278・#1281 で畳んだ |
 | 住人（誰が島にいるか） | `islandUsers` ＋ `islandChannels`（本番） | `site/content/residents.ts`（焼き込み） | **本番が正。** 焼き込みは、島の状態の口が読めなかったときの受け皿 |
 | 常連の数 | `island/state.stats.activeFriends` | `residents.ts` の `ACTIVE_FRIENDS` | **本番が正**（画面に出るのはこちら） |
@@ -819,7 +820,7 @@ SQL で書く名前（`INT64` / `BOOL`）で書いてある。
 | `islandStreamEventImage` | 2 | 出来事に付く画像 | あやと | b |
 | `islandUsers` | 2 | ログインした人 | 本人＋あやと | a |
 | `nordicPhotos` | 2 | 旧・北欧の写真（**新と同じ書類IDで両方に書く**） | あやと | e |
-| `island` | 1 | 島の状態（書類は `state` ひとつ） | 日次ジョブ＋あやと | b |
+| `island` | 3 | 島の状態（`state`）・配信の控え（`onAir`）・机から入れた配信の予定（`streamPlans`） | 日次ジョブ＋口＋あやと | b |
 | `islandRemote` | 1 | 島の遠隔操作の席 | あやと | f |
 | `monthlyReview` | 1 | 月末配信の進行同期（島とは別の機能） | OBS とコントローラー | f |
 | `rouletteSessions` | 1 | 配信のルーレットの席 | あやと | f |
@@ -847,7 +848,17 @@ BigQuery へ入った日を1枚だけ持つ札で、`python/doneru_health.py` �
 
 #### a. 人
 
-**`island/state`** — 島の状態（書類は `state` ひとつ。トップレベルの欄は4つ）
+**`island/onAir`** — いま配信しているか・予約枠・直前の配信の**控え**（決定の記録 0146）。正は YouTube。
+`{ checkedAt, askedAt, live: {id, title, at} \| null, booked: [{id, title, at}], last: {id, title, at, endedAt} \| null }`。
+時刻は ISO、`checkedAt`・`askedAt` はミリ秒。書くのは `GET /schedule` だけで、前に引いてから 4分（日本時間 21〜3時）か10分たっていたら引き直す。**公開の配信だけ**を置く。
+`checkedAt` から20分を過ぎた控えは「分からない」として返す。消えても次の1回で戻るので、控えであって記録ではない
+
+**`island/streamPlans`** — あやとが机（`/me/desk`「休み・時刻」）から入れた、いつもと違う日（決定の記録 0146）。
+`{ rows: { "YYYY-MM-DD": { kind: "live" \| "rest" \| "move", at: "HH:MM" か "", title, note } }, updatedAt }`。
+日は日本時間の、その夜が始まる日。**行の無い日は「いつもどおり」**なので、空の書類が正しい状態。60日ぶんまで。
+書くのは `POST /schedule`・`DELETE /schedule/{日}`（あやとだけ）で、書くついでにおとといより前を掃く。**誰でも読める**ので、発表していない予定を入れない
+
+**`island/state`** — 島の状態（トップレベルの欄は4つ）
 
 ```
 island/state

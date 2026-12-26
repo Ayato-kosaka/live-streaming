@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import Link from "next/link";
 import Cover from "@/components/isle/Cover";
 import WalkHero from "@/components/isle/WalkHero";
@@ -24,11 +23,16 @@ import Icon from "@/components/ui/Icon";
 import Chapter from "@/components/home/Chapter";
 import TripToday, { type TripDay } from "@/components/home/TripToday";
 import Today from "@/components/today/Today";
+import Agenda from "@/components/home/Agenda";
+import Tonight from "@/components/home/Tonight";
+import { scheduleEvents } from "@/lib/scheduleEvents";
 import { DAYS, DAY_PAGES, NORDIC_HREF, cityName, dayHref, dayName } from "@/content/nordic";
+import { HereCountry } from "@/components/home/NowPlace";
 import Meishi from "@/components/home/Meishi";
 import Shelf from "@/components/home/Shelf";
 import Latest from "@/components/home/Latest";
-import Say, { SayRoom } from "@/components/ui/Say";
+import Phrase from "@/components/ui/Phrase";
+import Say from "@/components/ui/Say";
 import { UPDATES, dayOf } from "@/content/updates";
 import { hrefOf } from "@/content/kinds";
 import { selfOnly } from "@/lib/share";
@@ -53,10 +57,11 @@ export const metadata: Metadata = {
  * 章ごとに違うのは吊り看板の文字だけだった。撮って並べると、章の境目が
  * 絵として見えない。中身をそれぞれ別の形にした。
  *
- *   これから … いまここ・つぎ・日にちの決まった回（NextUp。滞在の表から引く）
- *   いま     … 名刺。顔と3行と数字と押しどころが1枚に（Meishi）
- *   これまで … 棚の格子。数を持った6マス（Shelf）と、カードへの板1枚
- *   見にいく … 画面。今夜の1本と、外へ出る口
+ *   （島の絵の下）… 今夜の配信（Tonight。A案。決定の記録 0146）
+ *   これから     … 予定表（Agenda）と、いまここ・つぎの街のガイド（NextUp）
+ *   はじめまして … 名刺。顔と3行と数字と押しどころが1枚に（Meishi）
+ *   これまで     … 棚の格子。数を持った6マス（Shelf）と、カードへの板1枚
+ *   見にいく     … 直近の2本と、外へ出る口
  *
  * ## 消したもの
  *
@@ -184,27 +189,16 @@ export default function Home() {
                 埋まっていないのと同じ。**絵は帯の手前で切って**（上の img）、
                 言葉はここが持つ。
 
-                **時刻はここに字で書かない。** `content/voice.ts` の `HERO.eyebrow`
-                1か所から取る。ここに書くと、旅に出た日から17日ぶん「毎晩22時」と
-                焼かれたまま出る（`docs/island-misses.md` #53）。 */}
+                **1行目は、何のサイトか。** 時刻と「いまどこ」は、島の下の「今夜の配信」の板が言う（決定の記録 0146） */}
             <p className="hero-say">
-              <b><Say t={HERO.eyebrow} /></b>
-              {/* 句の切れ目（「、」のあと）でだけ折る。「グルメア／プリ」と語の途中で折らない（レビュー第1周） */}
-              <i className="hero-phrase">
-                {HERO.tagline.split("、").map((s, n, a) => (
-                  <Fragment key={n}>
-                    {s}
-                    {n < a.length - 1 && (
-                      <>
-                        、<wbr />
-                      </>
-                    )}
-                  </Fragment>
-                ))}
+              <b>{HERO.eyebrow}</b>
+              <i>
+                いまは<HereCountry />。毎晩YouTubeで生配信
               </i>
             </p>
           </div>
         </div>
+        <Tonight />
         <div className="scroll-cue" aria-hidden>
           <span>{HERO.scroll}</span>
           <i>
@@ -245,6 +239,8 @@ export default function Home() {
           kicker="これから"
           title={HOME.next}
         >
+          {/* 予定表 → 街のガイド → 自分も出せる、の順。見逃した回のあらすじ（#2040）を置くなら、この章の後ろ */}
+          <Agenda events={scheduleEvents()} max={6} />
           {/* 案内の面は、島の札と同じ表（`components/isle/spec.ts` の `guidesOf`）から引いて渡す。
               **国の名前をここに書かない**——書き写すと、国を越えた日に紙だけが前の国を指す
               （`docs/island-standards.md` 8章）。どの行かは、画面が出てから今日で選ぶ（`NextUp`）。
@@ -276,7 +272,9 @@ export default function Home() {
           <Link prefetch={false} className="hjoin" href="/board">
             <img className="hjoin-art" src="/sprites/signboard.webp" alt="" loading="lazy" />
             <span className="hjoin-body">
-              <b>{HOME.board}</b>
+              <b>
+                <Phrase parts={HOME.board} />
+              </b>
               <i>
                 行き先も、作る料理も、配信で相談しながら決めています。のべ
                 <LiveNumber statKey="people" fallback={s.people} />
@@ -296,7 +294,7 @@ export default function Home() {
           </Link>
         </Chapter>
 
-        <Chapter id="now" kicker="いま" title={HOME.about} note={HOME.aboutNote}>
+        <Chapter id="now" anchor="hajimete" kicker="はじめまして" title={HOME.about}>
           <Meishi />
         </Chapter>
 
@@ -383,18 +381,12 @@ export default function Home() {
         <Chapter
           id="watch"
           kicker="見にいく"
-          /* 章の見出しと、その下の1行。**旅かどうかで長さが変わる。**
-             見出しは「今夜も22時から」（7文字）と「旅のあいだも配信してます」（12文字）で、
-             24px の字だと幅320で 1行→2行に折れ、章の頭が 31.67px 下がっていた
-             （`docs/island-misses.md` #152）。器（`<h2>` と `<p>`）は `Chapter` が
-             持っていて触れないので、中を `span` の `SayRoom` にして1マスに重ねる。 */
-          title={<SayRoom as="span" t={HOME.tonight} />}
-          note={<SayRoom as="span" t={HOME.tonightNote} />}
+          title={HOME.watch}
+          note={HOME.watchNote}
         >
           {/* **直近の2本。手で選んだ見本ではない。**
               ここは「クッキング配信の代表」として選んだ見本の先頭2本を出していて、
-              旅に出る前日の本番で 3週間前と2ヶ月前の回が「今夜も22時から」の下に
-              並んでいた。直近は `/island-api/state` に毎晩入っていて、この面が
+              旅に出る前日の本番で 3週間前と2ヶ月前の回が並んでいた。直近は `/island-api/state` に毎晩入っていて、この面が
               もう読んでいる（`components/home/Latest.tsx`）。 */}
           <Latest />
           <div className="houts">

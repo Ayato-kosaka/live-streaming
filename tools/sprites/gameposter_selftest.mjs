@@ -74,7 +74,8 @@ function tapOver(css, d) {
 function tapShort(css, d) {
   const I = far.farIn(d);
   const out = [];
-  for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 664], [390, 844], [430, 932]]) {
+  /* 島の枠の大きさ（画面の縦から 28 引いて 520〜800。`gameisle.css` の `--gi-h`）。画面でいうと 320×568・360×640・360×740・390×664・390×844・430×932 */
+  for (const [w, h] of [[320, 540], [360, 612], [360, 712], [390, 636], [390, 800], [430, 800]]) {
     const o = far.farLayout(I, w, h);
     const s = css(o, w, h, I, null);
     const plates = o.plates.filter((p) => p.kind === "door" && !p.mute).map((p) => p.rect);
@@ -137,7 +138,7 @@ function legs({ def: d, gen, files: fs, read, src, boot, css, far: solve, hero }
   out.tap = tapOver(css, d).slice(0, 3).join("／");
   /* 看板の箱: スマホ・スマホの低い枠・広い枠・広い低い枠（`hero.css` に出てくる順）と、枠の大きさ */
   const box = [...hero.matchAll(/\.gi-frame ~ \.hero-ui \.hero-logo \{[^}]*?width: (\d+)px;\s*height: (\d+)px;/g)].map((m) => `${m[1]}×${m[2]}`);
-  const tab = [[390, 664], [390, 540], [1280, 688], [1280, 600]].map(([w, h]) => solve(I, w, h).hud.logo).map((r) => `${r[2]}×${r[3]}`);
+  const tab = [[390, 800], [390, 664], [390, 540], [1280, 688], [1280, 600]].map(([w, h]) => solve(I, w, h).hud.logo).map((r) => `${r[2]}×${r[3]}`);
   if (box.join() !== tab.join()) out.logo = `表 ${tab.join("・")}／CSS ${box.join("・")}`;
   out.small = tapShort(css, d).slice(0, 6).join("／");
   return out;
@@ -156,7 +157,7 @@ const CONTROLS = {
   /* 焼いた絵だけ置き換えて、控え（絵の道の字）を替えていない */
   swapped: ["files", { ...BASE, read: (p) => (p === def.poster.phone.src ? Buffer.from("x") : disk(p)) }],
   /* 前の版の島のまま（2026-12-19 に起きたこと） */
-  oldisle: ["print,layer", { ...BASE, def: gameIslandOf(def.key) }],
+  oldisle: ["print,layer,small", { ...BASE, def: gameIslandOf(def.key) }],
   /* 表紙が前の引きかたに戻った */
   unwire: ["wire", { ...BASE, src: { ...BASE.src, island: BASE.src.island.replaceAll("coverIslandOf(", "gameIslandOf(") } }],
   /* 看板の絵を替えて、表の箱だけ高くした（2026-12-22 に起きたこと） */

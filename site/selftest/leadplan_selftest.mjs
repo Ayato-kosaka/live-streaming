@@ -61,7 +61,7 @@ const BREAK_HINT = `わざと壊して、ここが落ちることを見るには
   LEAD_TS=/tmp/lead-old.ts node site/selftest/leadplan_selftest.mjs
 
   # 2) 名刺の「いま」を［いまここ］から引かない（前の受け皿の字に戻す）→ 8 が落ちる
-  sed 's|place: stayHere(today, rows)?.place ?? ""|place: "世界のどこか"|' site/lib/stayHere.ts > /tmp/stay-here.ts
+  sed 's|place: here?.place ?? ""|place: "世界のどこか"|' site/lib/stayHere.ts > /tmp/stay-here.ts
   STAY_TS=/tmp/stay-here.ts node site/selftest/leadplan_selftest.mjs
 
   # 3) 企画の期間を読まない（始まった日1日で終わる）→ 3 の「期間の中の日に、いま」が落ちる
@@ -441,7 +441,7 @@ const upCode = readFileSync(NEXTUP, "utf8")
   .replace(/^\s*\/\/.*$/gm, "");
 const said = ["へ移動", "進行中", "ぜんぶ見る"].filter((w) => upCode.includes(w));
 check("表紙の「これから」（NextUp.tsx）が「へ移動」「進行中」「ぜんぶ見る」を字に持たない", said.length === 0, said.join(" "));
-check("表紙の「これから」が、滞在から引く口（upNext）を読んでいる", /\bupNext\s*\(/.test(upCode));
+check("表紙の「これから」の札（NextUp）が、滞在から引く口（stayHere・stayNext）を読んでいる", /\bstayHere\s*\(/.test(upCode) && /\bstayNext\s*\(/.test(upCode));
 
 /* --------------------------- 8. 名刺と /about の「いま」（#1278）
 

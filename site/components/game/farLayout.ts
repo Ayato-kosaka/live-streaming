@@ -36,7 +36,7 @@ import {
 import type { HouseDef, IslandDef, PosterDef, Rect } from "./islands/types";
 
 /** HUD の箱の名前（interaction.md 1.6 の表の行） */
-export type HudKey = "logo" | "say" | "today" | "menu" | "islandMap" | "walk";
+export type HudKey = "logo" | "say" | "today" | "menu" | "islandMap" | "walk" | "tonight";
 /** HUD の箱（枠の左上からの px の [左, 上, 右, 下]）。出していない箱は無い */
 export type Hud = Partial<Record<HudKey, Rect>>;
 
@@ -124,7 +124,8 @@ export type FarBootX = {
   posters: { phone: PosterBox; wide: PosterBox } | null;
   /**
    * 1.6 の表のうち、この面に無い HUD の箱。章の島の面は看板の一言の板と今日の島が無い
-   * （ロゴの箱には章の名前の札が座る。interaction.md 1.6）
+   * （ロゴの箱には章の名前の札が座る。interaction.md 1.6）。表紙では「島を歩く」が「今夜の配信」の箱の中に座るので `walk` を、
+   * 章の島では `tonight` を落とす
    */
   drop: HudKey[];
 };
@@ -148,23 +149,29 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
   function table(): Hud {
     var t: Hud = {};
     if (phone) {
-      t.logo = H < 560 ? [0, 0, 140, 74] : [0, 0, 250, 122];
-      if (H >= 640) t.say = [0, 122, 262, 178];
+      t.logo = H < 560 ? [0, 0, 140, 74] : H < 700 ? [0, 0, 200, 98] : [0, 0, 250, 122];
+      if (H >= 700) t.say = [0, 122, 284, 178];
+      else if (H >= 560) t.say = [0, 98, 276, 132];
       /* 全景には時計（メニュー）も今日の島も無い（G-129・記録 #362）。ほかの島は右上の角、島を歩くは下のまん中 */
       t.islandMap = [W - 72, 0, W, 85];
       t.walk = [W / 2 - 116, H - 100, W / 2 + 116, H - 36];
+      /* 表紙だけの「今夜の配信」の板（`hero.css` の `.hero-tn`。中の左下に「島を歩く」が座る。決定の記録 0146） */
+      t.tonight = H < 560 ? [8, H - 186, W - 8, H - 18] : H < 700 ? [8, H - 228, W - 8, H - 26] : [8, H - 262, W - 8, H - 36];
     } else {
       t.logo = H < 640 ? [0, 0, 156, 82] : [0, 0, 300, 146];
       if (H >= 640) t.say = [0, 146, 334, 218];
       t.islandMap = [W - 88, 0, W, 87];
       /* 島を歩くは広い枠でも下のまん中（記録 #362）。`gameisle.css` の広い枠の `.gi-walk` と同じ箱 */
       t.walk = [W / 2 - 130, H - 96, W / 2 + 130, H - 32];
+      if (H < 520 || (W < 1024 && H < 640)) t.tonight = [W / 2 - 300, H - 74, W / 2 + 300, H - 14];
+      else if (W < 1024) t.tonight = [W / 2 - 230, H - 256, W / 2 + 230, H - 30];
+      else t.tonight = [W / 2 - 490, H - 144, W / 2 + 490, H - 32];
     }
     return t;
   }
   var box: Hud = hud || table();
   var huds: Rect[] = [];
-  var hk: HudKey[] = ["logo", "say", "today", "menu", "islandMap", "walk"];
+  var hk: HudKey[] = ["logo", "say", "today", "menu", "islandMap", "walk", "tonight"];
   for (var hi = 0; hi < hk.length; hi++) {
     var hb = box[hk[hi]];
     if (hb) huds.push(hb);
@@ -400,6 +407,10 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
   function leadOf(r: Rect, ax: number, ay: number): number {
     return Math.hypot((r[0] + r[2]) / 2 - ax, (r[1] + r[3]) / 2 - ay);
   }
+  /** 札のふちから、点まで。点が札の中なら 0 */
+  function awayOf(r: Rect, p: number[]): number {
+    return Math.hypot(Math.max(r[0] - p[0], p[0] - r[2], 0), Math.max(r[1] - p[1], p[1] - r[3], 0));
+  }
   /** 候補のうち当たらず、lead が reach 以内でいちばん短いもの */
   function best(cands: Rect[], ax: number, ay: number, placed: Rect[], withArt: number, own: string, reach: number): Rect | null {
     var pick: Rect | null = null;
@@ -420,10 +431,60 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
   }
 
   var plates: FarPlate[] = [];
+  var placed: Rect[] = [];
   var f = font;
+  /* ---- 隣りあう2軒の札が並びきれず、片方が上の段へ逃げたとき ----
+     **2枚とも自分の家を指したまま（札の点のすぐ脇までの範囲で）左右へ分けて、1段に並べ直す。** 札の名前が長くなった日
+     （「配信」→「どんな配信？」）に、右の札が2段上の家並みに乗って、どの家の札か読めなかった（決定の記録 0146） */
+  function split(iu: number, ju: number): void {
+    if (plates[iu].forced || plates[ju].forced) return;
+    var ai = anchorOf(houses[iu]);
+    var aj = anchorOf(houses[ju]);
+    var L = aj[0] < ai[0] ? ju : iu;
+    var R = L === ju ? iu : ju;
+    var aL = L === ju ? aj : ai;
+    var aR = R === ju ? aj : ai;
+    var hL = home(houses[L], cx, cy, f);
+    var hR = home(houses[R], cx, cy, f);
+    var wL = hL[2] - hL[0];
+    var wR = hR[2] - hR[0];
+    var keep = -16;
+    /* 左の札の左ふち・右の札の左ふち。動ける幅は、家の札の点が札のすぐ脇（16px）に残るまで。要るぶんしか動かさないので、
+       ふつうは点が札の中に残り、しっぽが出る。外へ出たときは短い引き出し線 */
+    var xL = Math.max(hL[0], edge);
+    var xR = Math.min(hR[0], W - edge - wR);
+    var minL = Math.max(edge, aL[0] + keep - wL);
+    var maxR = Math.min(W - edge - wR, aR[0] - keep);
+    var need = xL + wL + P.gap + 0.1 - xR;
+    if (need > 0) {
+      var a = Math.min(need / 2, Math.max(0, maxR - xR));
+      var b = Math.min(need - a, Math.max(0, xL - minL));
+      a = Math.min(need - b, Math.max(0, maxR - xR));
+      if (a + b < need - 0.01) return;
+      xL -= b;
+      xR += a;
+    }
+    var rL: Rect = [xL, hL[1], xL + wL, hL[3]];
+    var rR: Rect = [xR, hR[1], xR + wR, hR[3]];
+    var rest = placed.filter(function (_q, n) {
+      return n !== L && n !== R;
+    });
+    mine = L;
+    if (hits(rL, rest.concat([rR]), 1, "")) return;
+    mine = R;
+    if (hits(rR, rest.concat([rL]), 1, "")) return;
+    var lL = Math.round(leadOf(rL, aL[0], aL[1]) * 10) / 10;
+    var lR = Math.round(leadOf(rR, aR[0], aR[1]) * 10) / 10;
+    /* 近くなるのは、札のふちから家の札の点まで。まん中どうしで比べると、広い札を横へずらしただけで「遠くなった」に読める */
+    if (Math.max(awayOf(rL, aL), awayOf(rR, aR)) >= Math.max(awayOf(plates[L].rect, aL), awayOf(plates[R].rect, aR))) return;
+    placed[L] = plates[L].rect = rL;
+    placed[R] = plates[R].rect = rR;
+    plates[L].lead = lL;
+    plates[R].lead = lR;
+  }
   for (;;) {
     plates = [];
-    var placed: Rect[] = [];
+    placed = [];
     var lost: number[] = [];
     var stray = false;
     for (var i = 0; i < houses.length; i++) {
@@ -452,6 +513,12 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
       plates.push({ id: h.id, kind: "door", rect: got, lead: Math.round(leadOf(got, an[0], an[1]) * 10) / 10 });
     }
     /* 置けても、家から離れた札があるうちは、字を1段ずつ下げて近くに置き直す（幅 320 で、札が1つ上の段の家並みまで逃げた） */
+    if (!lost.length) {
+      for (var iu = 0; iu < houses.length; iu++)
+        for (var ju = 0; ju < houses.length; ju++) if (iu !== ju && plates[iu].lead > P.leadLine) split(iu, ju);
+      /* 分けたあとも遠い札が在るうちは、字を1段下げて置き直す（低いスマホで、札がとなりの家の上に来た） */
+      for (var fa = 0; fa < plates.length; fa++) if (plates[fa].lead > P.nearLead) stray = true;
+    }
     if (!lost.length && (!stray || f <= k.SIGN_PX_FAR.floor)) break;
     if (f > k.SIGN_PX_FAR.floor) {
       f -= 1;
@@ -665,7 +732,7 @@ export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phon
 
 /**
  * 描画の前の `<script>` の本体。**閉じた関数**（`farBoot` がこの字に `farLayout`・`farCss`・数を渡して焼く）。
- * 枠を測って1回解き、`#gi-far` に CSS を書く。何かで落ちても、CSS の既定（390×726 と 1280×688 の解）が残る
+ * 枠を測って1回解き、`#gi-far` に CSS を書く。何かで落ちても、CSS の既定（390×800 と 1280×688 の解）が残る
  */
 export function bootMain(F: typeof farLayout, C: typeof farCss, I: FarIn, X: FarBootX): void {
   try {

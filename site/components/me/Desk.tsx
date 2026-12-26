@@ -22,6 +22,8 @@ const Characters = dynamic(() => import("./Characters"), { ssr: false });
 /* 貯金箱も同じ。**台帳を3本（スパチャ・出費・目標）引く**ので、机を開いた
    だけで降ろさない（#292）。 */
 const FundDesk = dynamic(() => import("./FundDesk"), { ssr: false });
+/* 配信の予定。人が開く机の1枚目なので、これも開いたときに降ろす */
+const PlanDesk = dynamic(() => import("./PlanDesk"), { ssr: false });
 /* 付箋の貼り先も、開いた札のぶんだけ降ろす。焼き込みの表と、足したぶんの
    両方を引くので、机を開いただけでは引かせない。 */
 const NoteThemes = dynamic(() => import("./NoteThemes"), { ssr: false });
@@ -201,6 +203,7 @@ export default function Desk() {
             下書きの復元が何本も同時に走る。 */}
 
         <div className="mp-tool-body">
+          {tool === "plan" && <PlanDesk />}
           {tool === "photo" && <PhotoPost />}
           {tool === "video" && <PlanVideos />}
           {tool === "sticky" && <StickyCare waiting={waiting} />}

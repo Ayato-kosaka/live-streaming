@@ -14,10 +14,10 @@ const PORT = process.env.PORT || "3000";
  * 島を触ったら必ず回す。
  */
 // 島に建っているものは全部押せる（docs/island-design.md 6章）。看板の有無に関わらず全部見る。
-const NAMES = { "tower-studio": "配信", "hut-workshop": "アプリ", "signpost-flags": "歩いた国",
-  "tent": "これから", "signboard": "やってほしいこと", "hut-ayato": "あやとのこと",
-  "hut-kitchen": "作った料理", "hall-museum": "伝説の企画", "globe-stand": "いまどこ",
-  "tent-small": "住んでる人" };
+const NAMES = { "tower-studio": "どんな配信？", "hut-workshop": "作ったアプリ", "signpost-flags": "旅した国",
+  "tent": "これから", "signboard": "やってほしいこと", "hut-ayato": "あやとって誰？",
+  "hut-kitchen": "宿で作った料理", "hall-museum": "伝説の企画", "globe-stand": "いまどこ",
+  "tent-small": "リスナー図鑑" };
 
 /** 焼くときに測った「影を除いた物体の範囲」。ズレは絵ではなくこれで測る。 */
 const META = JSON.parse(fs.readFileSync(

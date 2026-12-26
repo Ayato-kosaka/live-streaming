@@ -67,6 +67,8 @@ export type Course = {
 type Base = {
   slug: string;
   title: string;
+  /** 予定表の1行に出す短い呼び名（`lib/scheduleEvents.ts`）。無ければ `title` */
+  call?: string;
   /**
    * 企画の日（始まった日。1日で終わったものはその日）。
    *
@@ -218,6 +220,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "india-street-food",
     title: "インド屋台飯100食、食べるまで出られません",
+    call: "インド屋台飯の企画がはじまる",
     date: "2027-01-14",
     book: true,
   },

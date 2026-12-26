@@ -41,15 +41,15 @@ TOP = 25
 
 WHO = {"search": "検索から来た初めての人", "recent": "最近来た人", "usual": "前から来ている人"}
 SPOTS = {
-    "home-isle": "トップ・島の絵", "home-next": "トップ・これから", "home-now": "トップ・いま", "home-past": "トップ・これまで",
+    "home-isle": "トップ・島の絵", "home-next": "トップ・これから", "home-now": "トップ・はじめまして", "home-past": "トップ・これまで",
     "home-watch": "トップ・見にいく", "home-foot": "トップ・足もと", "tonight": "今夜の配信の案内", "nav": "看板（トップのほか）",
     "foot": "足もと（トップのほか）", "game": "ゲームの中",
 }
 PAGES = {
-    "home": "トップ", "about": "あやとのこと", "all": "ぜんぶの一覧", "apps": "アプリ", "board": "掲示板", "cards": "カード", "friends": "住人",
-    "goods": "グッズ", "guide": "街のガイド", "island": "島の地図", "kitchen": "料理", "legends": "伝説の企画", "me": "じぶんのこと",
-    "months": "月のふりかえり", "play": "ゲームの遊び方", "privacy": "プライバシーポリシー", "roulette": "ルーレット", "streams": "配信",
-    "tip": "応援所", "tokushoho": "特商法の表記", "travel": "旅・国", "updates": "直したところ",
+    "home": "トップ", "about": "あやとって誰？", "all": "ぜんぶの一覧", "apps": "作ったアプリ", "board": "やってほしいこと", "cards": "カード", "friends": "リスナー図鑑",
+    "goods": "あやとグッズ", "guide": "街のガイド", "island": "島の地図", "kitchen": "宿で作った料理", "legends": "伝説の企画", "me": "じぶんのこと",
+    "months": "月のふりかえり", "play": "ゲームの遊び方", "privacy": "プライバシーポリシー", "roulette": "ルーレット", "streams": "どんな配信？",
+    "tip": "応援所", "tokushoho": "特商法の表記", "travel": "旅した国", "updates": "直したところ",
 }
 TOS = {**PAGES, "yt": "**YouTube**", "doneru": "Doneru", "nanitabeyo": "なに食べよ", "suzuri": "SUZURI", "sns": "SNS", "ext": "そのほかのサイト",
        "walk": "ゲームを始める", "signin": "ログイン"}

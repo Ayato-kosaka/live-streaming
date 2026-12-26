@@ -779,7 +779,7 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
               <ArtStamp size={44} className="tile-icon" />
               <span className="tile-text">
                 <b>{dishes.more.label}</b>
-                <i>作った料理のスタンプ帳に、{r.name}の料理ぜんぶ</i>
+                <i>宿で作った料理のスタンプ帳に、{r.name}の料理ぜんぶ</i>
               </span>
               <Icon name="right" size={16} className="tile-go" />
             </Link>

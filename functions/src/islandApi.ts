@@ -21,7 +21,7 @@ import {onRequest} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import {createHash, randomInt, randomUUID} from "crypto";
-import {readLiveChat, sayOnLive} from "./liveChat";
+import {listBroadcasts, readLiveChat, sayOnLive} from "./liveChat";
 import {youtube} from "./youtubeClient";
 import {
   doneruYoutubeRefreshToken,
@@ -140,6 +140,8 @@ import {
 /* 応援所の道のりを段ごとに数だけ数える（#1480。決定の記録 0028）。 */
 import {countStep, isStep} from "./steps";
 import {takeTally} from "./tally";
+/* 配信中か・予約枠・休みと時刻（決定の記録 0146） */
+import {planOf, readSchedule, writePlan} from "./schedule";
 /* 検索・AI から着いた人が YouTube へ出たかを、数だけ数える（#1262。決定の記録 0125）。 */
 import {takeFlow} from "./flow";
 /* 島で受ける投げ銭（#1405。決定の記録 0017）。同じ理由で外に置いてある。
@@ -3930,6 +3932,46 @@ export const islandApi = onRequest(
         await NOTE_THEMES.doc(id).delete();
         res.set("Cache-Control", "no-store");
         res.json({ok: true});
+        return;
+      }
+
+      /* ---------------- これからの配信（決定の記録 0146） ----------------
+         読むのは誰でも。休み・時刻を入れる・戻すのはあやとだけ。
+         YouTube の引きかたと控えは `schedule.ts`。 */
+      if (method === "GET" && path === "/schedule") {
+        const r = await readSchedule({
+          db, now: Date.now(), ask: listBroadcasts,
+        });
+        res.set(
+          "Cache-Control",
+          "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+        );
+        res.json(r.json);
+        return;
+      }
+
+      if (method === "POST" && path === "/schedule") {
+        res.set("Cache-Control", "no-store");
+        if (!(await ownerUid(req.headers.authorization))) {
+          res.status(403).json({error: "not allowed"});
+          return;
+        }
+        const r = await writePlan(
+          {db, now: Date.now()}, clean(body.date, 10), planOf(body, clean),
+        );
+        res.status(r.code).json(r.json);
+        return;
+      }
+
+      const planDay = path.match(/^\/schedule\/([\d-]{10})$/);
+      if (method === "DELETE" && planDay) {
+        res.set("Cache-Control", "no-store");
+        if (!(await ownerUid(req.headers.authorization))) {
+          res.status(403).json({error: "not allowed"});
+          return;
+        }
+        const r = await writePlan({db, now: Date.now()}, planDay[1], null);
+        res.status(r.code).json(r.json);
         return;
       }
 

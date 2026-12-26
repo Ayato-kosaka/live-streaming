@@ -1653,7 +1653,7 @@ export function waitChapterLine(chapter: string, level: number | null): string {
 
 /**
  * 名所の物語を聞き終えたのに、まだ撮れない人への、次の楽しみの1行（名所写真家を始めていない・腕がまだ届いていない）。
- * 前は、始めていない人には布を外すことも断っていた（決定の記録 0146）
+ * 前は、始めていない人には布を外すことも断っていた（決定の記録 0151）
  */
 export const LATER_SHOT = {
   start: (name: string) => `名所写真家を始めたら、${name}を撮りに行こう！`,

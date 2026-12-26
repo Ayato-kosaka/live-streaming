@@ -18,7 +18,7 @@
 
    札は HUD の箱をよけて置くので、箱がずれると札が HUD に掛かる。ここの数を変えたら表も変える
    （`tools/sprites/gamecheck-C.mjs` が10枠で DOM と表を突き合わせる）。
-   枠の縦（`--gi-h`）で替わる箱は、画面の縦で書く: スマホ 縦 640 ⇔ 画面 744.19px（86svh）、560 ⇔ 651.16px。
+   枠の縦（`--gi-h`）で替わる箱は、画面の縦で書く: スマホの表紙 縦 700 ⇔ 画面 728px（100svh − 28px）、560 ⇔ 588px。
    640〜1023 の 640 ⇔ 780.49px（82svh）、1024 からの 640 ⇔ 744.19px（86svh）。
 
    ## 重なりの順（2.5）
@@ -43,6 +43,11 @@
   background: #3aa8c8;
   -webkit-tap-highlight-color: transparent;
 }
+/* スマホの表紙は、島の下に「今夜の配信」の板が入るぶん背を足す。下の 28px は、つづきが在ると分かる砂浜（決定の記録 0146） */
+@media (max-width: 639.98px) {
+  .gi-frame[data-cover],
+  .gi-hold[data-cover] { --gi-h: clamp(520px, 100svh - 28px, 800px); }
+}
 @media (min-width: 640px) {
   .gi-frame,
   .gi-hold { --gi-h: clamp(520px, 82svh, 820px); }
@@ -57,6 +62,8 @@
    （2026-12-23） */
 @media (max-height: 519.98px) {
   .gi-frame,
+  .gi-frame[data-cover],
+  .gi-hold[data-cover],
   .gi-hold { --gi-h: max(300px, 100svh); }
 }
 
@@ -226,8 +233,8 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
   left: calc(var(--lx, 0px) - 1px);
   top: calc(var(--ly, 0px) - 1px);
   width: var(--ll, 0);
-  height: 1px;
-  background: #c9a978;
+  height: 2px;
+  background: var(--frame-deep);
   transform-origin: 0 50%;
   transform: rotate(var(--la, 0deg));
   pointer-events: none;
@@ -539,6 +546,31 @@ html[data-gi-keys] .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(
   .gi-look-cap { font-size: 13px; }
   .gm-dot { top: 13px; right: 14px; }
   .gi-atlas { top: 0; width: 88px; height: 108px; padding-top: 13px; }
+}
+
+/* 表紙の「島を歩く」は、「今夜の配信」の板の下の段の左（右は「はじめての方へ」）。箱の数は `hero.css` の `.hero-tn` と組（決定の記録 0146）。
+   色・靴・足踏みは章の島と同じ */
+.gi-frame[data-cover] .gi-walk {
+  left: 8px;
+  bottom: 36px;
+  width: calc(50% - 13px);
+  height: 52px;
+  padding: 0 12px 0 4px;
+  gap: 2px;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+.gi-frame[data-cover] .gi-walk-art { width: 40px; height: 40px; }
+.gi-frame[data-cover] .gi-walk-pic > img { width: 32px; height: 32px; }
+.gi-frame[data-cover] .gi-walk-ring { width: 26px; height: 26px; }
+.gi-frame[data-cover] .gi-pause-top { font-size: 11.5px; }
+.gi-frame[data-cover] .gi-pause-cap { font-size: 14px; }
+@media (max-width: 639.98px) and (max-height: 727.98px) { .gi-frame[data-cover] .gi-walk { bottom: 26px; } }
+@media (max-width: 639.98px) and (max-height: 587.98px) { .gi-frame[data-cover] .gi-walk { bottom: 18px; height: 48px; } }
+@media (min-width: 640px) { .gi-frame[data-cover] .gi-walk { left: calc(50% - 230px); bottom: 30px; width: 225px; } }
+@media (min-width: 1024px) { .gi-frame[data-cover] .gi-walk { left: calc(50% + 260px); bottom: 93px; width: 230px; height: 51px; } }
+@media (min-width: 640px) and (max-height: 519.98px), (min-width: 640px) and (max-width: 1023.98px) and (max-height: 780.48px) {
+  .gi-frame[data-cover] .gi-walk { left: calc(50% + 128px); bottom: 14px; width: 172px; height: 60px; }
 }
 
 /* 章の島の面の見出し（島の名前の札）。ロゴの箱に座る（1.6） */

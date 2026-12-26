@@ -25,7 +25,7 @@ const ts = createRequire(join(SITE, "package.json"))("typescript");
 const V4 = "components/game/v4/";
 const P = {
   home: "app/page.tsx", dir: "content/directory.ts", menu: `${V4}Menu4.tsx`, isle: `${V4}Isle4.tsx`, play4: `${V4}play4.ts`,
-  wear: "components/wardrobe/WearPanel.tsx", gamewear: "components/wardrobe/GameWear.tsx", span: "components/isle/span.ts", way: "app/css/way.css", list: "components/ui/PlaceList.tsx",
+  wear: "components/wardrobe/WearPanel.tsx", gamewear: "components/wardrobe/GameWear.tsx", span: "components/isle/span.ts", way: "app/css/way.css", list: "components/ui/DoorName.tsx",
 };
 const bare = (s) => s.replace(/\/\*[^]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const SRC = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, bare(readFileSync(join(SITE, p), "utf8"))]));
@@ -73,7 +73,9 @@ function run(src) {
   }
   const door = src.way.slice(src.way.indexOf(".ifoot-door {"), src.way.indexOf("}", src.way.indexOf(".ifoot-door {")));
   ok("foot", !/nowrap|overflow: hidden/.test(door), "ページ下の一覧の名前を、1行に止めて切る");
-  ok("foot", /やってほしいこと: \["やって", "ほしいこと"\]/.test(src.list), "「やってほしいこと」を、語の途中で折る");
+  const cut = new RegExp(/const FOLD = \/(.+)\/;/.exec(src.list)?.[1] ?? "$^");
+  for (const [name, head] of [["やってほしいこと", "やって"], ["旅した29カ国", "旅した"], ["宿で作った52品", "宿で作った"]])
+    ok("foot", cut.exec(name)?.[1] === head, `「${name}」を、語の途中で折る`);
   return bad;
 }
 

@@ -160,7 +160,7 @@ export default function HowToGet() {
           <h3>キャラクターって？</h3>
           <p>あやとが、ひとりずつ描いています。あなたの絵ができた日に、それまでのカードもまとめて出てきます。</p>
           <Link prefetch={false} className="akg-go" href="/friends">
-            住んでる人を見る
+            リスナー図鑑を見る
             <Icon name="right" size={14} />
           </Link>
         </section>

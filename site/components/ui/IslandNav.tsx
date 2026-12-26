@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
 import { SPOTS, spotOfPath } from "../island/layout";
+import DoorName, { type WalkedDoor } from "./DoorName";
 
 /**
  * 看板の札6つ（900px から上でだけ出る帯）。
@@ -40,7 +41,7 @@ import { SPOTS, spotOfPath } from "../island/layout";
  * 900px から上では今までどおり出る。絵は `alt=""` の飾りだったので、
  * 読み上げに出していたものも変わらない。
  */
-export default function IslandNav() {
+export default function IslandNav({ walked }: { walked: WalkedDoor }) {
   const current = spotOfPath(usePathname());
   return (
     <nav className="ih-nav" aria-label="島のなか">
@@ -61,7 +62,7 @@ export default function IslandNav() {
             aria-hidden
             style={{ "--ih-ic": `url(/sprites/${s.icon}.webp)` } as CSSProperties}
           />
-          {s.label}
+          <DoorName label={s.label} door={walked} />
         </Link>
       ))}
     </nav>

@@ -64,6 +64,11 @@ export function HerePlace() {
   return <>{useHere().place}</>;
 }
 
+/** いまいる国だけ（「ルーマニア」）。幅の足りない所で使う */
+export function HereCountry() {
+  return <>{useHere().country}</>;
+}
+
 /** いまの旅の名前（「バルカン諸国周遊」）。押した先の島の名前と同じ字 */
 export function HereTrip() {
   return <>{useHere().trip}</>;

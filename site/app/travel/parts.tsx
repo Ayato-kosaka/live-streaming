@@ -1,5 +1,8 @@
 "use client";
 
+import { placeById } from "@/components/island/layout";
+import DoorName from "@/components/ui/DoorName";
+import { walkedDoor } from "@/content/walked";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 /* `PageShell` からではなく軽い1枚から読む。あちらはソフィアのガイドブックまで束に連れてくる（`components/ui/PageHead.tsx`） */
@@ -70,7 +73,7 @@ export function MapHead() {
     // 旅にも出ていないし、いる国も引けない日。**「いま」を名乗らない**
     `${LEAD}${region}まで来ました。`
   );
-  return <PageHead icon="signpost-flags" title="歩いた国" lead={lead} />;
+  return <PageHead icon="signpost-flags" title={<DoorName label={placeById("map").label} door={walkedDoor()} />} lead={lead} />;
 }
 
 /**

@@ -90,6 +90,8 @@ export function staysAhead(today: Date, rows: readonly Stay[] = STAYS): StayCard
 export type HereNow = {
   /** いまいる所。［いまここ］の `place`（街が分からなければ国だけ） */
   place: string;
+  /** その国だけ（表紙の一言の板。字の幅が足りない） */
+  country: string;
   /** いまの旅の名前。押した先の島の名前 */
   trip: string;
   /** 押した先。いまの旅の島（`/island/<章>`） */
@@ -105,5 +107,6 @@ export type HereNow = {
  */
 export function hereNow(today: Date, rows: readonly Stay[] = STAYS): HereNow {
   const c = chapterNow(today);
-  return { place: stayHere(today, rows)?.place ?? "", trip: c.name, href: chapterHref(c) };
+  const here = stayHere(today, rows);
+  return { place: here?.place ?? "", country: here?.countryName ?? "", trip: c.name, href: chapterHref(c) };
 }

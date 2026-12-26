@@ -7,6 +7,9 @@ import { say } from "@/content/nights";
 import { courseOf } from "@/content/projects";
 /* 入口の名前と、道の型ごとの入口。種類の表（`content/kinds.ts`）は何も読まない軽い1枚なので、ここから読んでよい */
 import { KINDS, kindOf, routeOf } from "@/content/kinds";
+/* 入口の名前に入る数（旅した◯カ国・宿で作った◯品）。どちらも毎晩焼き直す表の数で、手で書かない */
+import { COUNTRIES_WALKED } from "@/content/countryStats";
+import { RECIPES } from "@/content/recipes";
 
 export const WORLD = 1200;
 
@@ -66,8 +69,10 @@ export type Place = {
   /** 建物の足元 */
   x: number;
   y: number;
-  /** 建物の名前。**入口の名前そのもの**（種類の表の「入口」欄と同じ字。型で縛る） */
-  label: Entrance;
+  /** 入口の鍵。種類の表（`content/kinds.ts`）の「入口」欄と同じ字（型で縛る）。数の入る所は `◯` のまま */
+  entrance: Entrance;
+  /** 建物の名前。画面に出す字（鍵の `◯` に、いまの数を入れたもの。`fill`） */
+  label: string;
   /** スプライト名。バーの小さな絵にも同じものを使う。 */
   icon: string;
   /** 絵の高さ(ワールド単位)。押せる範囲もこの大きさから作るので、絵と一致させる。 */
@@ -90,12 +95,12 @@ export type Place = {
  * 前は足元の y の順（奥から手前）に並べていて、その並びがそのまま下のボタンの並びになっていた。
  * 名札を手前ほど上に重ねたい所（手で作った島）は、y の順に並べ直したほうを使う（下の `BY_DEPTH`）。
  */
-export const PLACES: Place[] = [
+const ROWS: (Omit<Place, "entrance" | "label"> & { label: Entrance })[] = [
   {
     id: "about",
     x: 886,
     y: 574,
-    label: "あやとのこと",
+    label: "あやとって誰？",
     // たき火は「あやと本人」を指さない。人のことを知りたければ、その人の家へ行く。
     // 台所・工房と間違えないように、間口を1マス広げた家にしてある
     icon: "hut-ayato",
@@ -108,7 +113,7 @@ export const PLACES: Place[] = [
     id: "streams",
     x: 520,
     y: 600,
-    label: "配信",
+    label: "どんな配信？",
     icon: "tower-studio",
     size: 128,
     href: "/streams",
@@ -133,7 +138,7 @@ export const PLACES: Place[] = [
     id: "map",
     x: 262,
     y: 846,
-    label: "歩いた国",
+    label: "旅した◯カ国",
     // 桟橋は「船で出ていく」の絵で、中身（歩いた国）を指していなかった。
     // 国旗を何枚も掛けた道しるべにして、名前と絵を同じことにする
     icon: "signpost-flags",
@@ -150,7 +155,7 @@ export const PLACES: Place[] = [
     id: "apps",
     x: 812,
     y: 700,
-    label: "アプリ",
+    label: "作ったアプリ",
     icon: "hut-workshop",
     size: 78,
     href: "/apps",
@@ -161,7 +166,7 @@ export const PLACES: Place[] = [
     id: "kitchen",
     x: 330,
     y: 706,
-    label: "作った料理",
+    label: "宿で作った◯品",
     icon: "hut-kitchen",
     size: 78,
     href: "/kitchen",
@@ -171,7 +176,7 @@ export const PLACES: Place[] = [
     id: "friends",
     x: 770,
     y: 800,
-    label: "住んでる人",
+    label: "リスナー図鑑",
     icon: "tent-small",
     size: 56,
     href: "/friends",
@@ -225,6 +230,14 @@ export const PLACES: Place[] = [
   },
 ];
 
+/** 数の入る入口の、いまの数。**増えたら、入口の札・見出し・パンくずがいっしょに変わる**（決定の記録 0146） */
+const COUNTS: Partial<Record<SpotId, number>> = { map: COUNTRIES_WALKED, kitchen: RECIPES.length };
+
+export const PLACES: Place[] = ROWS.map((p) => ({ ...p, entrance: p.label, label: p.label.replace("◯", String(COUNTS[p.id] ?? "◯")) }));
+
+/** 決めるボタンの字。問いの形の名前（「あやとって誰？」）には「へ」を付けない */
+export const goLabel = (p: Place): string => (/[？?]$/.test(p.label) ? p.label : `${p.label}へ`);
+
 export type Spot = Place;
 
 /**
@@ -257,7 +270,7 @@ export const placeById = (id: SpotId) => PLACES.find((p) => p.id === id)!;
    型は軒の名前を入口の字に縛るが、「入口の字なのに軒が無い」は型では止まらないので、ここで止める */
 {
   const want = new Set<string>(KINDS.map((k) => k.entrance as string).filter((e) => e !== "表紙" && e !== "建物の外" && e !== "—"));
-  const have = new Set<string>(PLACES.map((p) => p.label));
+  const have = new Set<string>(PLACES.map((p) => p.entrance));
   const lost = [...want].filter((e) => !have.has(e));
   if (lost.length || have.size !== PLACES.length || want.size !== have.size) {
     throw new Error(`components/island/layout.ts: 入口の表（PLACES）と種類の表（content/kinds.ts）の入口が合わない（軒の無い入口: ${lost.join(", ") || "なし"}）`);
@@ -307,7 +320,7 @@ export function spotOfPath(path: string | null | undefined): SpotId | undefined 
   const route = routeOf(tidyPath(path));
   if (!route) return undefined;
   const entrance: string = kindOf(route).entrance;
-  return PLACES.find((p) => p.label === entrance)?.id;
+  return PLACES.find((p) => p.entrance === entrance)?.id;
 }
 
 /**

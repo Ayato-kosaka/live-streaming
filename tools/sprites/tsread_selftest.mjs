@@ -134,7 +134,7 @@ const ARRAYS = [
   ["site/content/projects.ts", "PROJECTS", "slug", "manifest / heroicon / nextempty"],
   ["site/content/streamTypes.ts", "STREAM_TYPES", "slug", "manifest / heroicon"],
   // 焼き込みではないが、**同じ形の危うさ**を持っていたので一緒に寄せた
-  ["site/components/island/layout.ts", "PLACES", "id", "here_selftest / navband"],
+  ["site/components/island/layout.ts", "ROWS", "id", "here_selftest / navband"],
 ];
 
 /** 表の本（`Record<string, X>`）。鍵の数だけ見る */
@@ -142,8 +142,7 @@ const MAPS = [["site/content/kitchenTalk.ts", "KITCHEN_TALK", "kdfit"]];
 
 /** ただの定数の表。`[ファイル, 名前, 要る欄, 誰が読むか]` */
 const CONSTS = [
-  ["site/content/nights.ts", "FIXED", "eyebrow", "orphan"],
-  ["site/content/nights.ts", "TRIP", "eyebrow", "orphan"],
+  ["site/content/voice.ts", "HERO", "eyebrow", "orphan"],
 ];
 
 /** 字のまま切り出す塊。`[ファイル, 頭, 誰が読むか]` */
@@ -217,7 +216,7 @@ const LEGACY = {
     how: "nest",
     nest: '\n    sub: {\n      icon: "ghost",\n    },',
   },
-  "site/components/island/layout.ts|PLACES": {
+  "site/components/island/layout.ts|ROWS": {
     who: "here_selftest:48（`[\\s\\S]*?` で欄のあいだを跨いでいた）",
     re: /id:\s*"([a-z-]+)"[\s\S]*?href:\s*"(\/[^"]*)"/g,
     how: "nest",
@@ -519,7 +518,7 @@ const ALLOW = {
     "着せ替えの部品（`.tsx`）が姿を `wearSelfOf` で決めているかの1行を当てる。焼き込みは読まない",
   ],
   "site/selftest/gamev4_doors_selftest.mjs": [
-    4,
+    3,
     "島から出る入口が部品（`.tsx`）でどう繋がっているか（棚の分け方・「じぶんのこと」・ログインが切れたときの1枚・遊び方の字）の行の形を当てる。" +
       "数は読み出さない。焼き込みは読まない",
   ],

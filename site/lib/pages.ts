@@ -19,7 +19,7 @@
  * ここは中身の表をぜんぶ読むが、`content/travel.ts` のパンくずの口もここを呼ぶので、読み込んだときに組むと輪になる。
  * 初めて呼ばれたときに1度だけ組む（`all()`）。
  */
-import { DOORS } from "@/components/island/layout";
+import { DOORS, placeById } from "@/components/island/layout";
 import { ISLE_CHAPTERS, ISLE_STREAM_CHAPTERS, chapterHref } from "@/components/chain/route";
 import { countryMapArt } from "@/components/atlas/mapArt";
 import { ALL_APPS } from "@/content/apps";
@@ -65,8 +65,8 @@ const art = (src: string) => encodeURI(`${SITE.url}${src}`);
 
 const MEMBERS: Record<Route, Member> = {
   "/": { listed: true, pages: () => one("/", "島") },
-  "/about": { listed: true, pages: () => one("/about", "あやとのこと") },
-  "/streams": { listed: true, pages: () => one("/streams", "配信") },
+  "/about": { listed: true, pages: () => one("/about", placeById("about").label) },
+  "/streams": { listed: true, pages: () => one("/streams", placeById("streams").label) },
   "/streams/<型>": {
     listed: true,
     pages: () => STREAM_TYPES.map((t) => ({ path: `/streams/${t.slug}`, name: t.name, lastmod: LASTMOD.streamType(t) })),
@@ -149,15 +149,15 @@ const MEMBERS: Record<Route, Member> = {
     pages: () =>
       ISLE_STREAM_CHAPTERS.map((c) => ({ path: `/island/${c.slug}/streams`, name: `${c.name}の配信`, crumb: "配信", lastmod: LASTMOD.chapterStreams(c.slug) })),
   },
-  "/kitchen": { listed: true, pages: () => one("/kitchen", "作った料理", { lastmod: LASTMOD.kitchen() }) },
+  "/kitchen": { listed: true, pages: () => one("/kitchen", placeById("kitchen").label, { lastmod: LASTMOD.kitchen() }) },
   "/kitchen/<料理>": {
     listed: true,
     pages: () => RECIPES.map((r) => ({ path: `/kitchen/${r.slug}`, name: r.name, lastmod: LASTMOD.recipe(r) })),
   },
-  "/apps": { listed: true, pages: () => one("/apps", "アプリ", { lastmod: LASTMOD.apps() }) },
+  "/apps": { listed: true, pages: () => one("/apps", placeById("apps").label, { lastmod: LASTMOD.apps() }) },
   /* **配信の無いアプリ（`PAST_APPS`）も並べる。** 前は索引が `APPS` だけを見ていて、書き出されている面が1枚落ちていた */
   "/apps/<アプリ>": { listed: true, pages: () => ALL_APPS.map((a) => ({ path: `/apps/${a.slug}`, name: a.name, lastmod: LASTMOD.app(a) })) },
-  "/friends": { listed: true, pages: () => one("/friends", "住んでる人") },
+  "/friends": { listed: true, pages: () => one("/friends", placeById("friends").label) },
   "/goods": { listed: true, pages: () => one("/goods", "あやとグッズ") },
   "/goods/stickers": { listed: true, pages: () => one("/goods/stickers", "あやとステッカー") },
   "/cards": { listed: true, pages: () => one("/cards", "あやと島カード") },
@@ -234,8 +234,8 @@ type Crumb = { label: string; href?: string };
  * - そのあと、道の上の段のうち面の在るもの（`/travel/bulgaria` が在れば ブルガリア）
  * - 最後はその面（押せない）
  *
- *     crumbsOf("/months/2026-10")   // 配信 › ふりかえり › 2026年10月
- *     crumbsOf("/travel/bulgaria/sofia/prices") // 歩いた国 › ブルガリア › ソフィア › 物価
+ *     crumbsOf("/months/2026-10")   // どんな配信？ › 月ごとのふりかえり › 2026年10月
+ *     crumbsOf("/travel/bulgaria/sofia/prices") // 旅した29カ国 › ブルガリア › ソフィア › 物価
  *
  * 面の無い道を渡すと投げる（押した先の無いパンくずを作らない）。
  */
@@ -243,7 +243,7 @@ export function crumbsOf(path: string, last?: string): Crumb[] {
   const here = pageAt(path);
   if (!here) throw new Error(`lib/pages.ts: ${path} の面が、面の一覧に無い（crumbsOf）`);
   const route = routeOf(path)!;
-  const door = DOORS.find((d) => d.label === kindOf(route).entrance);
+  const door = DOORS.find((d) => d.entrance === kindOf(route).entrance);
   const segs = path.split("/").filter(Boolean);
   const ups: Crumb[] = [];
   for (let i = 1; i < segs.length; i++) {

@@ -18,6 +18,7 @@ import type { IconName } from "@/components/ui/Icon";
  * `/me` に印の束が降りることはない。
  */
 export type Tool =
+  | "plan"
   | "sticky"
   | "dest"
   | "photo"
@@ -40,13 +41,14 @@ export type Tool =
  * その他に格下げ」）。ルーレットもここ（2026-11-18「ルーレットは、その他の
  * 中に入れるべきでは」）。**消さずに下ろす。** どちらも配信の日には開く。
  */
-export type Errand = "reply" | "day" | "people" | "money" | "stream";
+export type Errand = "plan" | "reply" | "day" | "people" | "money" | "stream";
 
 /**
  * 用事の見出し。**何をするところかだけ。** 中で何がどう動くかは書かない
  * （`CLAUDE.md`「画面で、システムの仕様を説明しない」）。
  */
 export const ERRANDS: Record<Errand, { title: string; fold?: true }> = {
+  plan: { title: "これからの配信" },
   reply: { title: "視聴者さんに返す" },
   day: { title: "その日の記録" },
   people: { title: "人" },
@@ -64,6 +66,8 @@ export type ToolRow = { id: Tool; label: string; icon: IconName; errand: Errand 
  * 名前が意味不明」・2026-11-18「投げ銭、という名前もわかりにくい」）。
  */
 export const TOOLS: ToolRow[] = [
+  /* 配信の休みと、いつもと違う時刻（`PlanDesk.tsx`。決定の記録 0146）。**旅先で急いで開く**ので、いちばん先に置く */
+  { id: "plan", label: "休み・時刻", icon: "calendar", errand: "plan" },
   /* 1枚ずつへの返事。待っている数が札に出る（`Desk.tsx`）。 */
   { id: "sticky", label: "付箋に返事", icon: "pinup", errand: "reply" },
   /* 付箋のお題（貼れる先）そのものを足す／締め切る（`NoteThemes.tsx`）。前の名前は「貼る先」で、

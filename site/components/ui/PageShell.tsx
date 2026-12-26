@@ -17,6 +17,8 @@ import { CITIES } from "@/content/cities";
 import { hrefOf } from "@/content/kinds";
 import { guideStops } from "@/lib/guideStop";
 import FootGuide from "./FootGuide";
+import { walkedDoor } from "@/content/walked";
+import DoorName from "./DoorName";
 
 const YOUTUBE = LINKS.find((l) => l.id === "youtube")?.href;
 
@@ -35,6 +37,9 @@ const GUIDE_STOPS = guideStops(
   STAYS,
   CITIES.map((c) => ({ name: c.name, href: hrefOf("/travel/<国>/<街>", c.country, c.slug) })),
 );
+
+/** 入口の名前「旅した◯カ国」の数。看板・足もと・パンくずが同じ1つを読む（`DoorName.tsx`） */
+const WALKED = walkedDoor();
 
 export { ALL_HREF, ALL_LABEL };
 
@@ -100,7 +105,7 @@ export function IslandHeader({
         {here && (
           <p className="ih-here">
             <span aria-hidden>いま</span>
-            <b>{here}</b>
+            <b><DoorName label={here} door={WALKED} /></b>
           </p>
         )}
         {/* ここには「ぜんぶ」（`/all`）への板があった。**看板からは外した。**
@@ -115,7 +120,7 @@ export function IslandHeader({
             1タップ、そこから96枚が2タップ。看板に出していたときと同じ数。 */}
         {/* **どの札が朱枠かは、面から渡さない。** 帯が自分で道を読む
             （`components/ui/IslandNav.tsx`）。砂浜の印と同じ式。 */}
-        <IslandNav />
+        <IslandNav walked={WALKED} />
         {/* 自分のアイコン。**ログインしている人にだけ出る**（`MeButton`）。
             島での見え方・貼った付箋・出した企画・ログアウトは、
             この先の1か所にまとめてある（#163）。 */}
@@ -144,10 +149,10 @@ export function Crumbs({ items }: { items: Crumb[] }) {
             <i aria-hidden>›</i>
             {it.href ? (
               <Link href={it.href} prefetch={false}>
-                {it.label}
+                <DoorName label={it.label} door={WALKED} />
               </Link>
             ) : (
-              <b>{it.label}</b>
+              <b><DoorName label={it.label} door={WALKED} /></b>
             )}
           </span>
         ))}
@@ -176,7 +181,7 @@ export function IslandFooter() {
         <IslandIcon name="island" size={26} /> {UI.backToIsland}
       </Link>
       <nav aria-label="島に建っているもの">
-        <PlaceList />
+        <PlaceList walked={WALKED} />
       </nav>
       {/* **背を先に取る**（`components/ui/Say.tsx` の `SayRoom`）。
           ここは `<Say>` を素で置いてあって、焼いた HTML には空白1文字しか
