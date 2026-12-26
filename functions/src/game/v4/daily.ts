@@ -487,10 +487,12 @@ function lineUp(o: {
   const ago = (a: Ask4) => seen.get(targetOf4(a)) ?? Infinity;
   /* 待つだけの時間が長い対象（帰りの遠い旅・列の長い編集）は、ほかに無いときだけ出す */
   const ready = editReady4(s, world, now, dayEnd4(now));
-  const long = (a: Ask4) => a.type === "dine" ?
-    !dineSoon(s, world, a.on.slice(2), now) : LONG_WAIT_MS < (a.type === "trip" ?
+  const until = (a: Ask4) => a.type === "trip" ?
     tripReady4(s, a.on.slice(2), world.tripSlots ?? 1, now) :
-    a.type === "edit" ? ready.get(a.on) ?? now : now) - now;
+    a.type === "edit" ? ready.get(a.on) ?? now : now;
+  const long = (a: Ask4) => a.type === "dine" ?
+    !dineSoon(s, world, a.on.slice(2), now) :
+    LONG_WAIT_MS < until(a) - now;
   const rows = o.kinds.map((kind) => asksOf4(kind, s, world, now))
     .map((all) => all.some((a) => !long(a)) ? all.filter((a) => !long(a)) : all)
     .filter((all) => all.length > 0);

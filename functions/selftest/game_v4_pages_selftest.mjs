@@ -972,7 +972,7 @@ const checks = [
       /* 付箋: ひとことだけ・編集所が空のときは付かない（決定の記録 0138）。字数は口の線と同じ */
       const line = said("note", "付くだけの中身");
       if (!line.startsWith(`${TIP4.TIP_LETTERS4}字以上`) || !line.includes(`${TIP4.TIP_PARTS4}つのこと`)) return `付箋の特典が付く中身が、口と違う: 「${line}」`;
-      const idle = STUDIO.postEdit4(ENGINE.fresh4("u1", SEAT_AT), 2, SEAT_AT);
+      const idle = STUDIO.postEdit4(ENGINE.fresh4("u1", MEET_AT), 2, MEET_AT);
       return idle.miss === "empty" && /付かない.*1回は残る/.test(said("note", "編集所が空のとき")) ? true : "編集所が空のときの付箋の特典が、口と違う";
     },
   },
