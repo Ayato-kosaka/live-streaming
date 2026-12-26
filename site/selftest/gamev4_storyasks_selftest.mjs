@@ -109,6 +109,7 @@ const CONTROLS = [
   ["noeditline", "hold", "EditRoom4.tsx", "partLine4(view as HoldIn4, sel, \"入れると\")", "([] as string[])"],
   ["nobuyline", "hold", "MarketPlace4.tsx", "<PickLine4 lines={says} />", "{null}"],
   ["nobookline", "hold", "hold4.ts", '        ["図鑑には", "のらないよ"],\n', ""],
+  ["halfgone", "hold", "hold4.ts", "return n > 0 && have > 0 && n >= have;", "return n > 0 && have > 0;"],
   ["onlyworn", "hold", "hold4.ts", "return leavesHold4(v, out) ?", "return false ?"],
   ["oneline", "hold", "sell4.ts", "return [what, then].filter((x) => x.length > 0);", "return [[...what, ...then]].filter((x) => x.length > 0);"],
   ["stalewear", "hold", "model.ts", 'if (why !== "not-dex" ||', 'if (why ||'],
@@ -293,12 +294,13 @@ function rareLeg(src, { sell }) {
 function holdLeg(src, { sell, hold, model }) {
   const pic = (id) => ({ photo: `/cards/${id}.webp` });
   const view = {
+    bag: { items: [{ key: "r:gear", n: 1 }, { key: "d:bought:3", n: 2 }, { key: "f:stairs:2", n: 1 }, { key: "f:stairs:3", n: 1 }, { key: "d:own:3", n: 1 }, { key: "m:egg", n: 9 }] },
     book: {
       parts: [{ items: [{ key: "d:own", at: 5, wear: true }, { key: "d:shadow", at: null }] }],
       hand: [
-        { key: "r:gear", at: 9, n: 1, name: "歯車", wear: true },
-        { key: "d:bought", at: 3, n: 2, wear: true },
-        { key: "l:stairs", at: 2, n: 1, name: "白い階段", art: pic("stairs"), wear: true },
+        { key: "r:gear", at: 9, name: "歯車", wear: true },
+        { key: "d:bought", at: 3, wear: true },
+        { key: "l:stairs", at: 2, name: "白い階段", art: pic("stairs"), wear: true },
       ],
       wear: { item: "d:bought", hand: 2 },
     },
@@ -318,12 +320,14 @@ function holdLeg(src, { sell, hold, model }) {
   const line = sell.sellLine4(view, "d:bought:3", 2, 2, "出すと").flat().join("");
   if (line !== "出すと、手に持っている品が外れるよ") return `手放す前の1行が違う（${line}）`;
   if (sell.sellLine4(view, "d:bought:3", 2, 1, "出すと").length) return "まだ1つ残るのに、1行を出す";
-  const rare = { book: { ...view.book, wear: { item: "r:gear", hand: 1 } } };
+  const rare = { ...view, book: { ...view.book, wear: { item: "r:gear", hand: 1 } } };
   const texts = (v, ...a) => sell.sellLine4(v, ...a).map((x) => x.join(""));
   if (!same(texts(rare, "r:gear", 1, 1, "売ると"), ["1つだけのめずらしい品だよ。", "売ると、手に持っている品が外れるよ"])) return "買っただけの珍品を手に持っているときの文が違う・文ごとに分かれない";
   /* 手に持っていない買っただけの品も、最後の1つなら着せ替えから無くなると言う（種類を問わない。図鑑に載っている品・前の口では言わない） */
   if (!same(texts(view, "r:gear", 1, 1, "売ると"), ["1つだけのめずらしい品だよ。", "売ると、着せ替えからもなくなるよ"])) return "手に持っていない買っただけの珍品を売る前に、着せ替えから無くなると言わない";
-  if (!same(texts(view, "f:stairs:2", 1, 1, "出すと"), ["出すと、着せ替えからもなくなるよ"])) return "手に持っていない買っただけの素材で、着せ替えから無くなると言わない";
+  const both = (n) => hold.partLine4(view, { "f:stairs:2": 1, "f:stairs:3": n }, "入れると").join("");
+  if (both(1) !== "入れると、着せ替えからもなくなるよ") return "手に持っていない買っただけの素材で、着せ替えから無くなると言わない";
+  if (both(0) || texts(view, "f:stairs:2", 1, 1, "出すと").length) return "星のちがう同じ品が残るのに、着せ替えから無くなると言う";
   if (texts(view, "d:own:3", 1, 1, "売ると").length || texts(old, "d:x:3", 1, 1, "売ると").length || texts(view, "m:egg", 1, 1, "売ると").length) return "残る品・分からない品で、着せ替えから無くなると言う";
   /* 買う前: まだ手に持てない、手に持つ絵のある種類だけ */
   const says = ["d:own:3", "d:bought:1", "d:new:3", "v:new:2", "f:new:1", "r:gear", "r:boza", "m:egg", "b:spelieve"].filter((k) => hold.newHold4(view, k));

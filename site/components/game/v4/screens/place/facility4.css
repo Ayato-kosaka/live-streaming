@@ -550,6 +550,9 @@
   .pl4-pick:has(.mp4-setup) .pl4-pick-art > .u4-stars svg { width: 9px; height: 9px; }
   /* 1つだけの品は説明が3段になる。行を詰めないと、決める枠の下の縁が画面から出た */
   .pl4-pick:has(.mp4-setup) .pl4-pick-sub { gap: 0 10px; font-size: 13px; line-height: 1.15; }
+  /* 買う前の文は3行になる。2つのボタンを横に並べないと、「買う」が画面の下へ出た */
+  .pl4-pick:has(.pl4-line) .pl4-pick-sub { gap: 0 10px; font-size: 13px; line-height: 1.15; }
+  .pl4-pick:has(.pl4-line) .pl4-pick-do > .u4-btn { flex: 1 1 64px; }
   .pl4-pick:has(.mp4-setup) .pl4-pick-do { flex-wrap: wrap; gap: 4px; }
   .mp4-setup .mp4-k { margin: 2px 2px 1px; font-size: 13px; line-height: 1.2; }
   .mp4-setup .mp4-chips { flex-wrap: nowrap; }

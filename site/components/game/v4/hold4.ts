@@ -9,9 +9,10 @@
  */
 
 /** 図鑑の部か項目（読む所だけ） */
-type Book4 = { key?: string | null; at?: number | null; n?: number; items?: readonly Book4[] };
+type Book4 = { key?: string | null; at?: number | null; items?: readonly Book4[] };
 /** 口の答えのうち、ここが読む所 */
 export type HoldIn4 = {
+  bag?: { items?: readonly { key: string; n: number }[] };
   book?: { parts?: readonly Book4[]; hand?: readonly Book4[]; wear?: { item?: string | null; hand?: number } | null };
 };
 
@@ -76,7 +77,8 @@ export function losesHold4(v: HoldIn4, out: Readonly<Record<string, number>>): b
 const leavesHold4 = (v: HoldIn4, out: Readonly<Record<string, number>>): boolean =>
   !!v.book?.hand?.some((x) => {
     const n = Object.entries(out).reduce((a, [key, k]) => a + (handKey4(key) === x.key ? k : 0), 0);
-    return n > 0 && n >= (x.n ?? Infinity);
+    const have = (v.bag?.items ?? []).reduce((a, it) => a + (handKey4(it.key) === x.key ? it.n : 0), 0);
+    return n > 0 && have > 0 && n >= have;
   });
 
 /**

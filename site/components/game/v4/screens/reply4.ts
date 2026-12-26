@@ -162,7 +162,7 @@ function soldRare4(prev: View4 | null, got: Got4, coin: number): Partial<Notice4
   const key = got.sold?.key;
   const it = key?.startsWith("r:") ? prev?.bag?.items.find((x) => x.key === key) : undefined;
   const look = it && itemLook4(it);
-  return look?.art ? { text: `${look.name}　コイン +${jp(coin)}`, art: look.art } : {};
+  return look?.art ? { text: `${look.name}\nコイン +${jp(coin)}`, art: look.art } : {};
 }
 
 /**
