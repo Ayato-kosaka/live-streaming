@@ -335,6 +335,17 @@ export const STATES = [
     named: true,
     patch: (doc, now) => sideDoc(doc, now, "c4", "k77:buyRecipe", { level: "cook", coins: 100 }),
   },
+  /* 第6話の「2つ目のレシピを作る」の頭。パンもパスタも1皿ぶんの材料がある（どちらも作れるので、選び口がどちらで開くかが見える） */
+  {
+    id: "side-cook2",
+    label: "第6話の「料理を作る」（まだ作っていない料理）で、パンもパスタも作れる人",
+    from: "existing",
+    named: true,
+    patch: async (doc, now) => {
+      const d = await sideDoc(doc, now, "c6", "k77:cook2", { level: "remaining", drop: /^m:/ });
+      return { ...d, cooked: { [d.recipes[0]]: 12 }, bag: { ...d.bag, "m:flour": 8, "m:honey": 4, "m:tomato": 4, "m:spice": 2, "m:olive": 2 } };
+    },
+  },
   {
     id: "side-pet",
     label: "第7話の「ペットの家へ行く」で、前からペットを1匹飼っている人",
@@ -1307,6 +1318,7 @@ export const VIDEOS = [
   { id: "text-side-eat", label: "字だけのプレイ: 作った料理を先に売った人が、第3話の「食べる」を越えるまで", states: ["side-eat"], play: true, do: [["textPlay", "side-eat"]] },
   { id: "text-side-media", label: "字だけのプレイ: 素材を先に売った人が、第5話の「編集所に素材を入れる」を越えるまで", states: ["side-media"], play: true, do: [["textPlay", "side-media"]] },
   { id: "text-side-coins", label: "字だけのプレイ: コインの足りない人が、第4話の「レシピを買う」を越えるまで", states: ["side-coins"], play: true, do: [["textPlay", "side-coins"]] },
+  { id: "text-side-cook2", label: "字だけのプレイ: パンを1つ焼いてから、帯の名指す料理（暗殺者のパスタ）を作って、第6話の「料理を作る」を越えるまで", states: ["side-cook2"], play: true, do: [["textPlay", "side-cook2"]] },
   { id: "text-side-pet", label: "字だけのプレイ: 前からペットを飼っている人が、第7話を終えるまで", states: ["side-pet"], play: true, do: [["textPlay", "side-pet"]] },
   { id: "text-chapter8", label: "字だけのプレイ: 第7話を終えた人が、第8話が開くのを待つ帯から始めて、第8話を終えるまで", states: ["after7"], play: true, do: [["textPlay", "chapter8"]] },
   { id: "text-chapter9", label: "字だけのプレイ: 第8話を終えた人が、第9話が開くのを待つ帯から始めて、第9話を終えるまで", states: ["after8"], play: true, do: [["textPlay", "chapter9"]] },
@@ -3204,6 +3216,23 @@ async function touchReal(t) {
 }
 
 /**
+ * **開いている選び口が、帯の名指す料理を選んでいるか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る。VU-31-1）。
+ * 帯が「暗殺者のパスタを作る」なのに、選び口がパンを選んで開くと、そのまま「火にかける」を押した人は手順を進められない（夜の通し
+ * 2026-12-26。パンを23分焼き続けて止まった。記録 #450）。名指しの料理が並んでいなければ見ない
+ * @param {string | null | undefined} text 帯の字（「宿のみんなに、暗殺者のパスタを作る」）
+ * @param {{ name: string, on: boolean }[]} rows 選び口の料理
+ * @return {string | null} 食い違い（無ければ null）
+ */
+export function wrongDish(text, rows) {
+  const want = /(?:^|、)([^、]+)を作る/.exec(text ?? "")?.[1];
+  const on = rows.find((r) => r.on)?.name;
+  return want && on && on !== want && rows.some((r) => r.name === want) ? `帯は「${want}」を作ると言うのに、選び口は「${on}」を選んで開いた` : null;
+}
+
+/** コンロの前の選び口に並ぶ料理（開いていなければ空） */
+const dishRows = (page) => page.$$eval('.w4-pick[aria-label="作る料理をえらぶ"]:not([data-out]) .w4-pick-it', (l) => l.map((b) => ({ name: b.getAttribute("aria-label") ?? "", on: b.hasAttribute("data-on") }))).catch(() => []);
+
+/**
  * **コンロの前の1手**（島の上の泡・選び口）。火を見る・受け取る・片づけるは、出ていればいつでも押す。空いた台の「料理する」は、
  * 料理を求められているとき（`ask`）だけ押し、選び口が開いたら、はじめに選んである料理のまま「火にかける」を押す
  * @param {object} t 撮る回の持ち物
@@ -3542,7 +3571,9 @@ export function dailyAim(me, task, spots, where, shops = []) {
 const DAILY_ACT = {
   gather: /を(拾う|揺する|掘る)$/,
   cook: /^(宿の台所のコンロで料理する|(宿の台所で、)?(料理を受け取る|鍋を片づける)|片づける)$/,
-  trip: /^乗り場(から旅に出る|で、荷物を受け取る)$/,
+  /* 旅に出ているあいだは「旅の荷物を見る」。中で、届くまでの残りを見て待つ（押さない回は、乗り場の前に立ち続けて、旅の依頼が毎日残った。
+     夜の長い回 2026-12-26） */
+  trip: /^乗り場(から旅に出る|で、荷物を受け取る|で、旅の荷物を見る)$/,
   dine: /^(入る|席にもどる)$/,
   photo: /^展望の塔にのぼる$/,
   edit: /^ショート編集所(に入る|で、ショートを受け取る)$/,
@@ -3758,6 +3789,26 @@ async function dailyRound(t, sec) {
   return did;
 }
 
+/**
+ * **火にかけた料理の、そばで火の番をする**（デイリーの料理）。煮えているあいだは時計を少しずつ進め、合図が出たら「火を見る」を押す。
+ * できたら（ほかの字になったら）戻る。前は、決めるボタンの無いコンロの前で8秒ずつ4回待ってその日の料理を打ち切り、合図も見ずに離れて
+ * 焦がし、料理の依頼が1日も済まなかった（夜の長い回 2026-12-26）
+ * @param {object} t 撮る回の持ち物
+ * @return {Promise<object>} いまの画面（`look`）
+ */
+async function mindStove(t) {
+  let a = await look(t.page);
+  for (let i = 0; i < 80; i++) {
+    if (a.stoves?.includes("火を見る")) await cookMove(t, a.stoves, false);
+    else if (a.wait === "コンロで調理中") {
+      await advance(t, waitStep(a.wait));
+      await sleep(t.clock ? 400 : 1000);
+    } else break;
+    a = await look(t.page);
+  }
+  return a;
+}
+
 /** 今日のデイリー依頼の進み（`cook 0/1` の並び） */
 const dailyLeft = (me) => (me?.daily?.tasks ?? []).map((x) => `${x.on ?? x.type} ${x.done ? "済" : `${x.n ?? "?"}/${x.need ?? "?"}`}`).join("・");
 
@@ -3799,7 +3850,14 @@ async function dailyMove(t, sec) {
     const why = await dailyGo(t, to);
     await page.evaluate((H) => window[H].route(null), HOOK).catch(() => {});
     if (to.type === "dine" && !why && !(await look(page)).act) await findEatery(t);
-    let a = await look(page);
+    let a = to.type === "cook" && !why ? await mindStove(t) : await look(page);
+    /* 採る所に開いている店が重なると、そこで出るのは「入る」（VU-103）。依頼のカードの「行き方」を押すのと同じ用事にすると「小麦を拾う」が
+       出る。点へ歩かせただけの回は、同じ所で待って日を使い切った（夜の長い回 2026-12-26。小麦だけで446秒） */
+    if (to.type === "gather" && !why && task.on && dailyFits("dine", a.act)) {
+      await page.evaluate(([H, f]) => window[H].errand({ place: "gather", foods: [f] }), [HOOK, task.on.slice(2)]).catch(() => {});
+      await sleep(900);
+      a = await look(page);
+    }
     /* 着いた所に住人がいると「話す」が先に出る。通り過ぎるまで少し待つ（8秒まで） */
     for (let k = 0; k < 10 && !why && !dailyFits(to.type, a.act); k++) {
       await sleep(800);
@@ -5186,6 +5244,8 @@ export const TEXT_ROUTES = {
   "side-eat": { label: "作った料理を先に売った人が、第3話の「食べる」を越えるまで", past: "k77:eat" },
   "side-media": { label: "素材を先に売った人が、第5話の「編集所に素材を入れる」を越えるまで", past: "k77:enqueue" },
   "side-coins": { label: "コインの足りない人が、第4話の「レシピを買う」を越えるまで", past: "k77:buyRecipe" },
+  /* 先に、選び口でパンを選んで焼く（`bake`）。選び口がその選びを覚えたままだと、次に開いたときもパンで、手順が進まない（記録 #450） */
+  "side-cook2": { label: "パンを1つ焼いてから、帯の名指す料理を作って、第6話の「料理を作る」を越えるまで", past: "k77:cook2", bake: "raisin-walnut-bread" },
   "side-pet": { label: "前からペットを飼っている人が、第7話を終えるまで", goal: "c7" },
   /* (6) 第7話を終えて第8話を待つ人（VS-3・VS-27）。待ちの帯の補足のとおりに帯を押すとデイリー依頼の画面が開き（`daily`）、1つ終えると
      島民レベルが届いて第8話が始まる。場面ごと（板の字が替わるたび）に撮る（`shots`） */
@@ -5193,6 +5253,21 @@ export const TEXT_ROUTES = {
   /* (7) 第8話を終えて第9話を待つ人（VS-27）。(6) と同じ */
   chapter9: { label: "第8話を終えて、第9話が開くのを待つところから、第9話の終わりまで", goal: "c9", daily: true, shots: true },
 };
+
+/**
+ * コンロの前の選び口で、料理を選び替えて火にかける（寄り道の始まり。あとの手は、いつもの字だけのプレイ）
+ * @param {object} t 撮る回の持ち物
+ * @param {string} dish 料理の id
+ */
+async function bakeFirst(t, dish) {
+  const { page } = t;
+  await page.evaluate((H) => window[H].near("kitchen"), HOOK);
+  await page.click('.w4-bub[aria-label="料理する"]:visible >> nth=0', { timeout: 15_000, force: true });
+  await page.click(`.w4-pick [data-pick="${dish}"]`, { timeout: 8000 });
+  await sleep(500);
+  await page.click(".w4-pick .w4-go", { timeout: 5000 });
+  await sleep(1500);
+}
 
 /**
  * **画面の字だけで進む通しのプレイ**（`op` の `textPlay <運転>`）。
@@ -5297,6 +5372,7 @@ async function textPlay(t, route) {
   places = await page.$$eval(".rt5-place b", (bs) => bs.map((b) => b.textContent.trim())).catch(() => []);
   await reset(t).catch(() => {});
   tp.places = places.length;
+  if (R.bake) await bakeFirst(t, R.bake);
   await questCheck(t, "はじめ");
 
   const goalHit = (me) => {
@@ -5487,6 +5563,12 @@ async function textPlay(t, route) {
     doHere = hint0 ?? "";
     /* 中庭のコンロ（板は無い）: 火を見る・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
     if (!s.sheet && !s.story && !s.folk && w.stoves?.length) {
+      const off = wrongDish(levelWaits(bandText) ? doHere : bandText, await dishRows(page));
+      if (off) {
+        await shot(t, "stall-1").catch(() => {});
+        tp.stalls.push({ sec: sec(), why: off, band: rb?.text ?? null, hint: rb?.hint ?? null, title: rb?.title ?? null, act: s.act, sheet: null, file: `${t.name}-stall-1.png` });
+        break;
+      }
       const lab = await cookMove(t, w.stoves, /コンロ|料理|作る|焼|煮|ふるまう/.test(text));
       if (lab) {
         did(`コンロ「${lab}」`);

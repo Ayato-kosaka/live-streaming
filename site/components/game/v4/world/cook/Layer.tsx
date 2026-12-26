@@ -30,7 +30,7 @@ import { Choose4 } from "./Choose4";
 import { dishes4, soonest4, TREATS4, type Dish4 } from "./pick";
 import { CHAR, crumble4, flyArt4, holdUp4, makeRange4, PAN, unveil4, type Range4 } from "./range";
 import { BUBBLE_UP, COURT_FAR, EDGE_FAR, GIVER, shelfAt, standAt, stoveAt } from "./spots";
-import { cookOf4, heat4, useStoves4, type Cook4, type Cooked4, type StoveFace4 } from "./useStoves4";
+import { cookOf4, heat4, useSel4, useStoves4, type Cook4, type Cooked4, type StoveFace4 } from "./useStoves4";
 import { boughtRows4 } from "../../screens/place/bought4";
 import { why4 } from "../../why4";
 import "./cook.css";
@@ -492,7 +492,7 @@ function Court({ c, view, stage, call, away, route }: PlayProps4 & { c: Cook4 })
   }, [away]);
   const bought = useMemo(() => (pick === null ? [] : boughtRows4(view, "recipe", now4(), () => setPick(null))), [pick, view]);
   const list = useMemo(() => (pick === null ? null : dishes4(view, c, readLast(), (id) => !!dishPic4(id), bought, (f) => foodName4(f, view.travel?.names?.foods))), [pick, view, c, bought]);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useSel4(pick !== null);
   const none = !!list && !list.items.length;
   useEffect(() => {
     if (!none) return;

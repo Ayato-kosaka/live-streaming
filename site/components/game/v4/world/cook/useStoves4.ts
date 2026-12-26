@@ -148,6 +148,21 @@ const keepLate = (no: number, late: Late | null): void => {
 };
 
 /**
+ * **選び口で選び替えた料理。** 選び口を閉じるまで覚え（火の合図で引っ込んだあと、続きを開くため）、閉じたら忘れて、次は `dishes4` の
+ * 決めた料理で開く。前に選んだ料理のまま開くと、帯が「暗殺者のパスタを作る」と言うのにパンを選んで出て、そのまま「火にかける」を
+ * 押した人が手順を進められない（毎晩の通しプレイ 2026-12-26。記録 #450）
+ * @param open 選び口が開いているか（合図で引っ込んでいるあいだも true）
+ * @return 選び替えた料理（選び替えていなければ null）と、選び替える口
+ */
+export function useSel4(open: boolean): [string | null, (id: string | null) => void] {
+  const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) setSel(null);
+  }, [open]);
+  return [sel, setSel];
+}
+
+/**
  * コンロを回す。
  * @param c 口のクッキングの欄（開いたときの形。あとは自分の時計で進める）
  * @param act 口を直に呼ぶ（答えは島の画面に映る）

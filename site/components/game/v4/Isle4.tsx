@@ -273,6 +273,8 @@ export type Game4Hook = {
   fresh: () => Record<string, boolean>;
   /** 行き方の道を引く（`StoryHost4.route` と同じ口。場所の ID か点） */
   route: (to: string | readonly [number, number] | null) => void;
+  /** 依頼のカードの「行き方」を押したのと同じ（着くまで続く用事。着いた所で押すものが、そばの店や人より先に出る） */
+  errand: (goal: Goal4) => void;
   /** 物語の層の決めるボタンを隠す（`StoryHost4.hideAction` と同じ口） */
   hideAction: (on: boolean) => void;
   /** 着いたことにする（描き手の `onArrive` と同じ口。`folk:<住人>` で立ち話が始まる。歩ける島の見張り `islewalk.mjs` が使う） */
@@ -1819,6 +1821,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       pet: () => petRef.current,
       fresh: () => ({ ...freshRef.current }),
       route: (to) => routeTo(to),
+      errand: (goal) => goRouteRef.current(goal),
       hideAction: (on) => setActionHidden(on),
       arrive: (id) => arrive.current(id),
       folkIcons: () => roster.map((f) => f.icon).filter(hasWords),
