@@ -112,20 +112,24 @@ const islandAt = (b, k) => (t) => {
  * @param {object} k K
  * @param {object} personas 型の表（`checks.mjs` の `PERSONAS`）
  * @param {{n: number, mix: object}} com 島
- * @param {{days: number, passes?: number, from?: object, seeds?: number[]}} o 日数・合わせる回数・はじめに使う島・種
+ * @param {{days: number, passes?: number, from?: object, seeds?: number[], logOf?: Function}} o 日数・合わせる回数・はじめに使う島・種。
+ *   `logOf(name, play)` は、1人ぶんの遊びの控えを出す所。遊びは「型・種・日数・施設と名所が開いた時刻」だけで決まり、
+ *   人数にはよらない（人数は `build` が重みで数える）ので、同じ名前の控えは使い回せる（`checks.mjs` の `makeCtx`）
  * @return {object} `build` の答え（`log` に、最後の回の遊び）
  */
-export function community(k, personas, com, { days, passes = 2, from = null, seeds = SEEDS }) {
+export function community(k, personas, com, { days, passes = 2, from = null, seeds = SEEDS, logOf = (_, play) => play(k) }) {
   let b = from ?? { marks: [], facilities: [] }, log = [];
   const { then } = com;
   const stays = (name, t) => (then && t >= then.day * DAY ? then.mix[name] ?? 0 : com.mix[name]);
   const crowd = (t) => (then && t >= (then.day + ACTIVE_DAYS) * DAY ? then.n : com.n);
   for (let i = 0; i < passes; i++) {
     log = [];
+    const isle = b, opened = JSON.stringify([days, b.marks, b.facilities]);
     for (const name of Object.keys(com.mix)) {
       for (const s of seeds) {
-        const { st } = simulate(k, { ...personas[name], days, islandAt: islandAt(b, k) }, s * 13 + name.charCodeAt(1));
-        for (const e of st.log) if (stays(name, e.t) > 0) log.push({ ...e, w: stays(name, e.t) / seeds.length });
+        const plays = logOf(`${name}:${s}:${opened}`, (kk) =>
+          simulate(kk, { ...personas[name], days, islandAt: islandAt(isle, kk) }, s * 13 + name.charCodeAt(1)).st.log);
+        for (const e of plays) if (stays(name, e.t) > 0) log.push({ ...e, w: stays(name, e.t) / seeds.length });
       }
     }
     log.sort((x, y) => x.t - y.t);

@@ -24,7 +24,7 @@
  * `functions/selftest/game_v4_gourmet_selftest.mjs` の SIM-4）。
  */
 
-import {createHash} from "crypto";
+import {createHash} from "node:crypto";
 import {K} from "./k.gen";
 import {rng} from "./seed";
 import {

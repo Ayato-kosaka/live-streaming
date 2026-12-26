@@ -987,12 +987,13 @@ function shortFoods(st, onlyGather, batch) {
   const out = new Set();
   for (const kind of staOk ? ["pick", "shake"] : ["pick"]) for (const p of st.pts[kind]) if (p.ready <= st.t) out.add(p.food);
   let best = null, bn = Infinity;
+  const have = st.inv.food;
   for (const id of [...st.recipes].reverse()) {
-    const r = recipeOf(id);
+    const { r, near } = PARTS.get(id);
     if (onlyGather ? r.reg > 0 : !regOk(st, r)) continue;
     let n = 0;
-    for (const [f, q] of PARTS.get(id).near) {
-      const lack = Math.max(0, q * batch - (st.inv.food[f] ?? 0));
+    for (const [f, q] of near) {
+      const lack = Math.max(0, q * batch - (have[f] ?? 0));
       n += lack + (lack && !out.has(f) ? 1000 : 0);
       if (n >= bn) break;   // もう、いまのいちばんより多い（足りない数は減らない）
     }
@@ -1446,8 +1447,8 @@ function adoptPet(st) {
 }
 
 function buyBuffs(st) {
-  const k = st.k, p = v(k, "K-19"), u = v(k, "K-20");
   if (!st.persona.buffs) return;
+  const k = st.k, p = v(k, "K-19"), u = v(k, "K-20");
   if (st.open.photo && st.buff.audio === 0 && st.coins >= p.audioGuide + ASSUME.coinReserve) {
     st.coins -= p.audioGuide; add(st, "out", "buff", p.audioGuide); st.buff.audio = u.audioGuideUses;
   }
@@ -1517,7 +1518,8 @@ function choose(st, t1, nextGap) {
   // 皿を切らさない（スタミナが尽きてから作り始めると、拾う採集の戻りを待つことになる）
   if (st.inv.dish.length < 2) { const r0 = canCook(st); if (r0) return doCook(st, r0); }
   // 料理に足りない拾う食材を切らさない（出ているポイントを、戻りしだい拾う。まとめて拾うと、まとめて待つことになる）
-  { const sh = shortFoods(st, false, 1); if (sh.size) { s = take(st, ["pick"], sh); if (s) return s; } }
+  const sh = shortFoods(st, false, 1);
+  if (sh.size) { s = take(st, ["pick"], sh); if (s) return s; }
   // 時間短縮（広告）: 出ている旅が、この回のうちに戻らないときに1回使う（K-65）
   if (st.persona.ads && st.trips.some((tr) => tr && tr.end > st.t)) { const s2 = watchAd(st); if (s2) return s2; }
   const call = callShop(st); if (call) return call;
@@ -1531,8 +1533,8 @@ function choose(st, t1, nextGap) {
   }
   const r = canCook(st);
   if (r) return doCook(st, r);
-  // 揺する・掘る → 拾う。料理に足りない食材のポイントを先に、無ければいちばん近いもの（売る分）
-  const sh = shortFoods(st, false, 1);
+  // 揺する・掘る → 拾う。料理に足りない食材（上の sh。ここまでに何かしていれば、もう戻っているので変わらない）の
+  // ポイントを先に、無ければいちばん近いもの（売る分）
   s = take(st, ["shake"], sh) || doShake(st); if (s) return s;
   s = take(st, ["pick"], sh) || doPick(st); if (s) return s;
   // 揺する・掘るの場所が空いていて、スタミナだけが足りないときは、料理を食べてから揺する
@@ -1572,8 +1574,8 @@ function idleWhy(st) {
 /* ------------------------------------------------------------ 回す */
 
 function useAds(st) {
-  const k = st.k, a = v(k, "K-65");
   if (!st.persona.ads) return;
+  const k = st.k, a = v(k, "K-65");
   const d = gameDay(k, st.t);
   if (st.ads.day !== d) st.ads = { day: d, used: 0 };
   while (st.ads.used < a.adPerDay) {

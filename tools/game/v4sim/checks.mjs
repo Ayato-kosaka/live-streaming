@@ -63,33 +63,59 @@ export const PERSONAS = {
 
 /* ------------------------------------------------------------ 測る道具 */
 
+/** k と同じ中身で、読まれた番号を read に控える写し（控えるのは1度目だけ。2度目からは、ただの値を読む） */
+function watched(k, read) {
+  const w = {};
+  for (const id of Object.keys(k)) {
+    Object.defineProperty(w, id, { configurable: true, enumerable: true, get() {
+      read.add(id);
+      Object.defineProperty(w, id, { value: k[id], enumerable: true });
+      return k[id];
+    } });
+  }
+  return w;
+}
+
 /**
  * 1つの K で使い回す測りの入れ物。
  * @param {object} k K
- * @param {{isleSeeds?: number[]}} o 島（`coop.mjs`）を回す種（無ければ 2つ）
+ * @param {{isleSeeds?: number[], base?: object}} o
+ *   isleSeeds: 島（`coop.mjs`）を回す種（無ければ 2つ）
+ *   base: 素の値で回し終えた入れ物（`plainCtx`）。**回した中で1度でも読んだ番号の値が、素の値と全部同じ回だけ**、回し直さずに
+ *   素の値の結果を使う（同じ種・同じ値なら結果は同じ。壊した番号を読まない型まで、対照ごとに回し直さない）
  */
-export function makeCtx(k, { isleSeeds } = {}) {
-  const cache = new Map();
-  const isles = new Map();
+export function makeCtx(k, { isleSeeds, base = null } = {}) {
+  const memo = new Map();
+  const moved = new Set(base ? Object.keys(k).filter((id) => JSON.stringify(k[id]) !== JSON.stringify(base.k[id])) : []);
+  /** 名前つきの1回を、この入れ物の中で1度だけ回す。play(k, need) は k と need（中で使うほかの1回）だけで決まること */
+  const once = (name, play) => {
+    if (memo.has(name)) return memo.get(name);
+    let hit = base?.done(name);
+    if (!hit || [...hit.read].some((id) => moved.has(id))) {
+      const read = new Set();
+      const need = (other, how) => { const h = once(other, how); h.read.forEach((id) => read.add(id)); return h.value; };
+      hit = { value: play(watched(k, read), need), read };
+    }
+    memo.set(name, hit);
+    return hit;
+  };
+  /* 7人の島で2度合わせ、ほかの人数はその島から始めて1度で合わせる（開く日は人数でほとんど変わらないので、1度で合う。
+     `results/` の表は全部を2度ずつ合わせる） */
+  const isleKey = (name) => `isle:${name}:${isleSeeds}`;
+  const isle = (name) => (kk, need) => community(kk, PERSONAS, COMMUNITIES[name],
+    { days: ISLE_DAYS, seeds: isleSeeds, logOf: (who, play) => need(`log:${who}`, play), ...(name === "seven" ? {} : { passes: 1, from: need(isleKey("seven"), isle("seven")) }) });
   return {
     k,
-    /**
-     * 共同クエストの島を回した結果（同じ k の中では1回だけ）。7人の島で2度合わせ、ほかの人数はその島から始めて1度で合わせる
-     * （開く日は人数でほとんど変わらないので、1度で合う。`results/` の表は全部を2度ずつ合わせる）
-     */
-    isle(name) {
-      if (!isles.has(name)) {
-        isles.set(name, community(k, PERSONAS, COMMUNITIES[name], { days: ISLE_DAYS, seeds: isleSeeds, ...(name === "seven" ? {} : { passes: 1, from: this.isle("seven") }) }));
-      }
-      return isles.get(name);
-    },
+    /** もう回した1回（まだなら無い） */
+    done: (name) => memo.get(name),
+    /** 共同クエストの島を回した結果（同じ k の中では1回だけ） */
+    isle: (name) => once(isleKey(name), isle(name)).value,
     /** 型を種ごとに回した結果（同じ k の中では1回だけ回す） */
+    run: (name) => once(`run:${name}`, (kk) => SEEDS.map((s) => simulate(kk, PERSONAS[name], s))).value,
     /** 店の時刻表の数え（同じ k の中では1回だけ） */
-    shops() { return (this.shopMemo ??= shopStats(k)); },
-    run(name) {
-      if (!cache.has(name)) cache.set(name, SEEDS.map((s) => simulate(k, PERSONAS[name], s)));
-      return cache.get(name);
-    },
+    shops: () => once("shops", (kk) => shopStats(kk)).value,
+    /** 決まった型でない1回（同じ名前なら、同じ型を渡すこと） */
+    solo: (name, persona) => once(`solo:${name}`, (kk) => simulate(kk, persona, SEEDS[0])).value,
   };
 }
 
@@ -782,9 +808,9 @@ export const CHECKS = [
     measure(ctx) {
       const D = v(ctx.k, "K-07");
       let all = 0, open = 0, one = 0, tot = 0, rep = 0;
-      for (const p of ["P1", "P2", "P3", "P6", "P6m"].map((n) => PERSONAS[n]).concat([
-        { ...PERSONAS.P2, island: { ...ISLANDS.base, landmarks: 0 } }, { ...PERSONAS.P3, poor: true }])) {
-        const { st } = simulate(ctx.k, { ...p, days: Math.min(p.days, 14), daily: true, probe: true }, SEEDS[0]);
+      for (const [name, p] of [...["P1", "P2", "P3", "P6", "P6m"].map((n) => [n, PERSONAS[n]]),
+        ["P2 名所0", { ...PERSONAS.P2, island: { ...ISLANDS.base, landmarks: 0 } }], ["P3 スタミナ0", { ...PERSONAS.P3, poor: true }]]) {
+        const { st } = ctx.solo(`BAL-44 ${name}`, { ...p, days: Math.min(p.days, 14), daily: true, probe: true });
         for (const d of st.dailyLog) {
           all += d.tasks.length;
           open += d.probe.tasks.filter((t) => !t.done).length;
@@ -1146,12 +1172,21 @@ export const BREAKS = {
   "BAL-41": { kind: "値", note: "K-73 特典の付く付せんを1日3回に", apply: (k) => { k["K-73"].value.perDay = 3; } },
 };
 
+/** 素の値で、全部の制約を測り終えた入れ物（対照と範囲の端が、変わらない回を使い回すための `base`） */
+export function plainCtx() {
+  const ctx = makeCtx(cloneK(), { isleSeeds: QUICK_SEEDS });
+  for (const c of CHECKS) c.measure(ctx);
+  return ctx;
+}
+/** 速く見る回（`evaluate` の `quick`）の、島を回す種 */
+const QUICK_SEEDS = [1];
+
 /**
  * 制約を全部測る。`quick` は、値を壊して「どれが落ちるか」だけを見る回（対照49本・範囲の端）で、島を回す種を1つにする
- * （島は1回で60人ぶんを42日回す。素の値はいつも種2つで測る）
+ * （島は1回で60人ぶんを42日回す。素の値はいつも種2つで測る）。`base` は `plainCtx()`
  */
-export function evaluate(k, quick = false) {
-  const ctx = makeCtx(k, quick ? { isleSeeds: [1] } : {});
+export function evaluate(k, quick = false, base = null) {
+  const ctx = makeCtx(k, { base, ...(quick ? { isleSeeds: QUICK_SEEDS } : {}) });
   return CHECKS.map((c) => {
     let r;
     try { r = c.measure(ctx); } catch (e) { r = { value: `測れない: ${e.message}`, ok: false }; }
@@ -1161,13 +1196,13 @@ export function evaluate(k, quick = false) {
 
 /**
  * 対照を1つ回す。合格 = 狙った制約が落ち、ほかに落ちたのが `alsoFails`（申告した結びつき）だけ。
- * 素の状態で落ちている制約は数えない（素で落ちているものは 3章に書く）
+ * 素の状態で落ちている制約は数えない（素で落ちているものは 3章に書く）。`base` は `plainCtx()`
  */
-export function runBreak(id, baseFails = new Set()) {
+export function runBreak(id, baseFails = new Set(), base = null) {
   const b = BREAKS[id];
   const k = cloneK();
   b.apply(k);
-  const res = evaluate(k, true);
+  const res = evaluate(k, true, base);
   const newly = res.filter((r) => !r.ok && !baseFails.has(r.id)).map((r) => r.id);
   const target = res.find((r) => r.id === id);
   const extra = newly.filter((x) => x !== id);

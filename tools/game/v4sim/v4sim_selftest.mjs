@@ -34,7 +34,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneK, K_IDS, REMOVED } from "./k.mjs";
-import { CHECKS, BREAKS, evaluate } from "./checks.mjs";
+import { CHECKS, BREAKS, evaluate, plainCtx } from "./checks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DOC = join(HERE, "..", "..", "..", "docs", "island-game-v4-balance.md");
@@ -145,6 +145,7 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
 // 7. 仮の範囲の端
 {
   const k0 = cloneK();
+  const plain = plainCtx();   // 端で動かした番号を1度も読まない型は、素の値の結果を使い回す
   const tried = [], bad = [], noEdge = [], elsewhere = [];
   for (const id of K_IDS) {
     const e = k0[id];
@@ -157,7 +158,7 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
       const k = cloneK();
       if (k[id].value !== null && typeof k[id].value === "object" && !Array.isArray(k[id].value)) Object.assign(k[id].value, edge);
       else k[id].value = edge;
-      const failsOf = (quick) => evaluate(k, quick).filter((r) => !r.ok).map((r) => r.id);
+      const failsOf = (quick) => evaluate(k, quick, plain).filter((r) => !r.ok).map((r) => r.id);
       /* 速く見る回は、島を種1つで回す。落ちた端だけ、合否を決める本来の回し方（種2つ）で測り直す（線は変えない） */
       const fails = failsOf(true).length ? failsOf(false) : [];
       tried.push(id);

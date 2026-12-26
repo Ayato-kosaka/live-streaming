@@ -34,7 +34,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { eatAt } from "./eats.mjs";
+import { eatAt } from "./eatclock.mjs";
 import { loadPlaywright } from "./repo.mjs";
 
 const env = process.env;
@@ -141,7 +141,7 @@ try {
 
 /* ------------------------------------------------------------ 時計を止めて、決めた秒だけ進める */
 
-/** `EAT` の店（時刻表を先へ送り、頼まれた面の店を探す。`eats.mjs`） */
+/** `EAT` の店（時刻表を先へ送り、頼まれた面の店を探す。`eatclock.mjs`） */
 const eatOf = async (q) => {
   const [face, when, ...rest] = q.split(":");
   const r = (await eatAt(server, G, { face, when, street: rest.join(":"), off: Number(env.OFF || 0) * 1000 })) ?? blind(`時刻表に ${q} の店が無い`);

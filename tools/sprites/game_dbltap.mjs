@@ -15,14 +15,14 @@
  *
  * 料理・美食家・名所写真家は板を開かず、島の中で始まる（決定の記録 0135）。開いたとみる目印は、コンロの前の選び口・塔の上・店の席（`SEEN`）。
  * 飲食店の「入る」は、その1回が決定（スタミナを使う）なので、入ることだけは1回まで数えず、席に着いた先まで押されないことを見る。
- * 店は時刻表で現れて消えるので、入れる店が開いている所まで、見本の口の時計を送る（`eats.mjs`）
+ * 店は時刻表で現れて消えるので、入れる店が開いている所まで、見本の口の時計を送る（`eatclock.mjs`）
  *
  * 守りの裏返しも見る。はじめの守りは、読まなかった押しのたびに時計を数え直していて、会話を 0.3〜0.5 秒おきに押すと、いつまでも
  * 進まなかった（出す前の点検で見つかった）。続けて押す所を本物の画面で押し続け、進むことを見る
  */
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { ownShop } from "./eats.mjs";
+import { ownShop } from "./eatclock.mjs";
 
 /** 入口（遊び場の鍵）と、施設の画面の目印 */
 export const DOORS = ["kitchen", "petshop", "busstop", "store", "market", "recipe", "tower", "seedShed"];

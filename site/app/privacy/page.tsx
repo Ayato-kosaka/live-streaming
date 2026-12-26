@@ -206,9 +206,9 @@ const LIFE_STORED: { fields: string; ja: string; en: string }[] = [
     en: "Your coins, ingredients and items, when you got them, and how much you have sold at the shop",
   },
   {
-    fields: "recipes cooked fails dex best seen lights",
-    ja: "覚えたレシピ、作った料理と作った回数・こがした回数、図鑑に載ったもの（料理・旅の写真・外食・名所の写真など）と、いちばん良い星、名所ごとに撮れた光（朝・雪・夕やけ・夜・昼）",
-    en: "The recipes you know, the dishes you have cooked, burned and how many times, and what is in your book (dishes, trip photos, meals out, landmark photos and so on) with your best star for each, plus the light you caught each landmark in (morning, snow, sunset, night, day)",
+    fields: "recipes cooked fails dex best seen lights met",
+    ja: "覚えたレシピ、作った料理と作った回数・こがした回数、図鑑に載ったもの（料理・旅の写真・外食・名所の写真など）と、いちばん良い星、名所ごとに撮れた光（朝・雪・夕やけ・夜・昼）、お店をのぞいて見かけた料理と、はじめて見かけた時刻",
+    en: "The recipes you know, the dishes you have cooked, burned and how many times, and what is in your book (dishes, trip photos, meals out, landmark photos and so on) with your best star for each, plus the light you caught each landmark in (morning, snow, sunset, night, day), and the dishes you have spotted by peeking into a restaurant, with when you first saw them",
   },
   {
     fields: "residentXp xp hobbies",
@@ -218,8 +218,8 @@ const LIFE_STORED: { fields: string; ja: string; en: string }[] = [
   { fields: "intro story", ja: "物語と案内を、どこまで進めたか（進めた時刻）", en: "How far you have come in the story and the guide, with the times" },
   {
     fields: "stamina rest daily playDay quizRecent local rares decks",
-    ja: "スタミナと休み始めた時刻、その日の依頼と進みぐあい、採集する場所とお店の席を使った時刻、最近のクイズに出た問題、珍しい品の当たりの記録",
-    en: "Your stamina and when you started resting, the requests of the day and your progress, when you used each gathering spot and restaurant seat, recent quiz questions, and your record of rare finds",
+    ja: "スタミナと休み始めた時刻、その日の依頼と進みぐあい、採集する場所を使った時刻、お店で食べた記録、最近のクイズに出た問題、珍しい品の当たりの記録",
+    en: "Your stamina and when you started resting, the requests of the day and your progress, when you used each gathering spot, your record of eating at restaurants, recent quiz questions, and your record of rare finds",
   },
   {
     fields: "trips play edit buffs",

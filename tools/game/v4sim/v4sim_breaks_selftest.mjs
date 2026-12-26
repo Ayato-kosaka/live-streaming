@@ -9,11 +9,13 @@
  * 0＝ぜんぶ狙いどおり / 1＝ほかの制約も落とす対照がある / 2＝狙いが落ちない対照がある（測りが数えていない。§15）。
  */
 import { cloneK } from "./k.mjs";
-import { BREAKS, evaluate, runBreak } from "./checks.mjs";
+import { BREAKS, evaluate, plainCtx, runBreak } from "./checks.mjs";
 
-const baseFails = new Set(evaluate(cloneK()).filter((r) => !r.ok).map((r) => r.id));
+/* 壊した番号を1度も読まない型の結果は、素の値と同じになるので使い回す（`checks.mjs` の `makeCtx`） */
+const plain = plainCtx();
+const baseFails = new Set(evaluate(cloneK(), false, plain).filter((r) => !r.ok).map((r) => r.id));
 const ids = Object.keys(BREAKS);
-const res = ids.map((id) => runBreak(id, baseFails));
+const res = ids.map((id) => runBreak(id, baseFails, plain));
 const dead = res.filter((r) => !r.targetFailed).map((r) => r.id);
 const wide = res.filter((r) => r.targetFailed && !r.ok).map((r) => `${r.id}（ほかに ${r.extra.join("・")}）`);
 console.log(`対照 ${res.length}: 狙いどおり ${res.filter((r) => r.ok).length}・狙いが落ちない ${dead.length}・ほかも落とす ${wide.length}`);

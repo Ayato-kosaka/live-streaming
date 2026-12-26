@@ -66,7 +66,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { coverLook } from "./cover_look.mjs";
 import { coveredIn, PRESS_PLACES, PRESS_SIZES, TOUCH_SIZES } from "./game_covered.mjs";
-import { eatAt, ownShop } from "./eats.mjs";
+import { eatAt, ownShop } from "./eatclock.mjs";
 import { runDoubleTaps, runMashes } from "./game_dbltap.mjs";
 import { flipTable, runFlips } from "./game_flip.mjs";
 import { fromRoot, loadPlaywright, repoRoot } from "./repo.mjs";
