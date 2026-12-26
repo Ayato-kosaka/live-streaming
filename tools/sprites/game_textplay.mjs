@@ -29,6 +29,7 @@
  * | `trip` | 同上 | 第3話に入ったらレシピ屋で行き先を買い、帯から切り替えて受け取り、その街へ旅に出て、荷物が届いたら受け取る |
  * | `dish` | 美食家を選んで第7話まで終えた、戻しのあとの人 | レシピ屋で美食家の料理を買い、帯の字で物語を進めて受け取り、料理通りでその料理の席に入って食べ終える |
  * | `side-eat`・`side-media`・`side-coins` | 物語の1つの手順の頭で、要る物（料理・素材・コイン）が無い人（記録 #409） | 帯の字だけで、その手順（第3話の食べる・第5話の編集所に入れる・第4話のレシピを買う）を越える |
+ * | `side-cook2` | 第6話の「料理を作る」の頭で、先にパンを1つ焼いた人（記録 #451） | 選び口が帯の名指す料理（暗殺者のパスタ）を選んで開き、作って手順を越える |
  * | `side-pet` | 前からペットを1匹飼っている人（第7話の途中） | 第7話を終える |
  * | `chapter8` | 第7話を終えて、第8話が開く島民レベルを待っている人（あと1つのデイリー依頼で届く） | 待ちの帯を押すとデイリー依頼の画面が開き、1つ終えると第8話が始まり、第8話を終える。場面ごとに撮る（VS-3・VS-27） |
  * | `chapter9` | 第8話を終えて、第9話が開く島民レベルを待っている人（`after8`。あと1つのデイリー依頼で届く） | `chapter8` と同じ形で、第9話を終える（VS-27） |
@@ -38,7 +39,7 @@
  */
 
 const env = process.env;
-const ROUTES = { tutorial: "isle1", "tutorial-photo": "isle1", "photo-wait": "nolm", recipe: "reset", trip: "reset", dish: "gourmet", "side-eat": "side-eat", "side-media": "side-media", "side-coins": "side-coins", "side-pet": "side-pet", chapter8: "after7", chapter9: "after8" };
+const ROUTES = { tutorial: "isle1", "tutorial-photo": "isle1", "photo-wait": "nolm", recipe: "reset", trip: "reset", dish: "gourmet", "side-eat": "side-eat", "side-media": "side-media", "side-coins": "side-coins", "side-cook2": "side-cook2", "side-pet": "side-pet", chapter8: "after7", chapter9: "after8" };
 const want = (env.TEXT || "tutorial,recipe,trip,dish").split(",").map((x) => x.trim()).filter((x) => ROUTES[x]);
 env.VIDEOS = want.map((x) => `text-${x}`).join(",");
 env.STATES = [...new Set(want.map((x) => ROUTES[x]))].join(",");

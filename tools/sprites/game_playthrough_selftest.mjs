@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, wrongDish, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -185,7 +185,7 @@ const siteHooks = () =>
   const hooks = siteHooks();
   /* `SIGNS4` で、ほかの枝の看板の表を当てて見られる（既定は手元の表） */
   const signs = await import(new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url).href);
-  const { SPOT_ACT4 } = signs;
+  const { SPOT_ACT4, TRIP_WAIT_ACT4 } = signs;
   /* 待っている受け取りがあるときの、施設の前の字（`due4.ts`）。依頼の施設のものは、その依頼で押す */
   const { DUE4 } = await import(new URL("due4.ts", new URL(process.env.SIGNS4 || "../../site/components/game/v4/signs4.ts", import.meta.url)).href);
   hooks.deregister();
@@ -206,6 +206,7 @@ const siteHooks = () =>
     ok(dailyFits(type, SPOT_ACT4[spot]), `デイリー「${type}」: 画面の字「${SPOT_ACT4[spot]}」を押す`);
     ok(Object.entries(SPOT_ACT4).every(([id, act]) => id === spot || !dailyFits(type, act)), `対照: デイリー「${type}」は、ほかの施設のボタンを押さない`);
   }
+  ok(dailyFits("trip", TRIP_WAIT_ACT4), `デイリー「trip」: 旅に出ているあいだの字「${TRIP_WAIT_ACT4}」を押して、届くまでを待つ`);
   ok(Object.entries({ trip: "trip", dish: "cook", burnt: "cook", edit: "edit", hungry: "pet" }).every(([d, type]) => dailyFits(type, DUE4[d].act)) && dailyFits("gather", "玉ねぎを掘る"), "帰った旅の受け取り・採集のボタンは、その依頼なら押す");
   ok(!dailyFits("dine", "乗り場から旅に出る") && !dailyFits("trip", "話す") && !dailyFits("dine", "フレッドと話す") && !dailyFits("edit", "配信へ") && !dailyFits("dine", null), "食べる依頼で乗り場に入らない（止まった回の形）。話す・島の外へ出るボタンも押さない");
   ok(dailyStray("dine", "busstop") && dailyStray("gather", "diner") && !dailyStray("dine", "diner") && !dailyStray("trip", "busstop") && !dailyStray("trip", null), "依頼と違う施設の画面は閉じる。依頼の施設と、施設でない板は閉じない");
@@ -234,6 +235,17 @@ const siteHooks = () =>
   ok(go.indexOf("window[H].route(x)") > 0 && go.indexOf("window[H].route(x)") < go.indexOf("page.click(SEL.auto, { timeout: 3000 })") && go.split("SEL.auto").length === 2, "デイリーの「自動で歩く」は、自分の道を引いた直後にだけ、3秒の上限つきで押す");
   ok(stray > 0 && stray < loop.indexOf('if (daily && s.wait === "残り時間の札")'), "長い回は、残り時間を待つ前に、依頼と違う施設かを見る");
   ok(tour.includes('waitStory: ".st4-isle .st4-left') && tour.includes('waitTime: ".tm4[role=progressbar], .st4-road'), "乗り場の旅の残りを「物語の待ち」と読まない");
+}
+
+/* ---------------------------------------------------------------- 選び口が、帯の名指す料理で開くか（記録 #451。パンを焼き続けて止まった回） */
+{
+  const rows = (on) => ["レーズンくるみパン", "暗殺者のパスタ"].map((name) => ({ name, on: name === on }));
+  const bread = rows("レーズンくるみパン");
+  const pasta = rows("暗殺者のパスタ");
+  const bands = ["暗殺者のパスタを作る", "コンロで、暗殺者のパスタを作る", "宿のみんなに、暗殺者のパスタを作る"];
+  ok(bands.every((b) => wrongDish(b, bread) !== null), "帯の名指す料理と違う料理を選んで開いた選び口を、その場で止まりにする");
+  ok(bands.every((b) => wrongDish(b, pasta) === null), "対照: 帯の名指す料理で開いていれば、何も言わない");
+  ok(wrongDish("チキンのクリームシチューを作る", bread) === null && wrongDish("トマトを拾う", bread) === null && wrongDish(null, bread) === null && wrongDish(bands[0], []) === null, "名指しの料理が並んでいない・帯が料理を名指さない・選び口が開いていないときは見ない");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
@@ -574,7 +586,7 @@ ok(TUTORIAL.waitMaxSec > 80, "待ちの上限は料理の完成（K-68 の 80 �
   ok(T.judgeText({ ...good, quests: [{ stage: "第3話", board: "宿の台所のコンロ", bad: ["いまの数が 3（口は 2）"] }] }).length === 1, "対照: 板の数が合わなければ不合格");
   ok(T.judgeText({ ...good, reached: false }).length === 1, "対照: 目標に届かなければ不合格");
   const tv = T.VIDEOS.filter((v) => v.id.startsWith("text-"));
-  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 12 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの12の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の4つと、第8話・第9話だけの道）は通しのプレイとして名指しでだけ回る");
+  ok(tv.length === Object.keys(T.TEXT_ROUTES).length && tv.length === 13 && T.TEXT_ROUTES.dish && tv.every((v) => v.play) && T.videosFor("").every((v) => !v.id.startsWith("text-")), "字のプレイの13の道（PR の4つと、長い回の名所写真家・名所の待ちと、寄り道の5つと、第8話・第9話だけの道）は通しのプレイとして名指しでだけ回る");
   /* 長い回のチュートリアルは、本番と同じく名所が1つ建った島から始める（名所が無い島では、撮る手順が名所が建つまで進まない。VS-14） */
   const isle = T.STATES.find((x) => x.id === "isle1");
   ok(!!isle?.seed && ["text-tutorial", "text-tutorial-photo"].every((id) => T.VIDEOS.find((v) => v.id === id)?.states?.[0] === "isle1"), "チュートリアルの2つの道は、名所が1つ建った島（isle1）から始める");

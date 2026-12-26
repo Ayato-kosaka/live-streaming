@@ -28,6 +28,8 @@
  * 10. far    合図までに歩いて着けない所に居るあいだ（`may` が false）、60秒たっても合図を出さず・焦がさず、着ける所に戻ってから
  *            0.6秒おいて合図が出る
  * 11. quick  押した瞬間（口の答えの前）に「押せた」を知らせ、断られたら取り消す
+ * 12. choose 選び口で選び替えた料理を、火の合図で引っ込んだあとも覚え、閉じたら忘れる（2026-12-26 の毎晩の通し: 前に焼いたパンを選んだまま
+ *            開き続け、帯の名指す「暗殺者のパスタを作る」が進まなかった。記録 #451）
  *
  * 0=通った / 1=落ちた / 2=確かめられなかった
  */
@@ -49,6 +51,8 @@ try {
   stop("typescript が無い（cd site && npm ci）");
 }
 const SRC = readFileSync(join(SITE, "components", "game", "v4", "world", "cook", "useStoves4.ts"), "utf8");
+
+const LAYER = readFileSync(join(SITE, "components", "game", "v4", "world", "cook", "Layer.tsx"), "utf8");
 
 const AT = 20_000;
 const GRACE = 3_000;
@@ -175,12 +179,15 @@ function world(src) {
   const marks = [];
   const step = (no, g) => marks.push({ g, now, sent: log.length });
   const o = { away: false, may: () => true };
+  let open = false;
+  let sel;
   const render = () => {
     for (let g = 0; dirty && g < 50; g++) {
       dirty = false;
       cur = 0;
       effects = [];
       out = mod.exports.useStoves4(c, act, refuse, step, { ...o });
+      sel = mod.exports.useSel4(open);
       effects.forEach((f) => f());
     }
   };
@@ -196,6 +203,10 @@ function world(src) {
       dirty = true;
       await settle();
     },
+    /** 選び口を開く・閉じる */
+    chooser: (on) => ((open = on), (dirty = true), settle()),
+    choose: (id) => (sel[1](id), settle()),
+    chosen: () => sel[0],
     /** 着ける所に居るか */
     may: (f) => ((o.may = f), (dirty = true), settle()),
     face: () => out.faces[0],
@@ -448,6 +459,19 @@ const LEGS = {
     await v.tap();
     need(v.marks.map((x) => x.g).join() === "hit,undo,miss", `断られたあとの知らせが ${v.marks.map((x) => x.g).join("・")}`);
   },
+  async choose(src) {
+    const w = world(src);
+    await w.boot();
+    await w.chooser(true);
+    need(w.chosen() === null, "選び替えていないのに、選んだ料理がある");
+    await w.choose("raisin-walnut-bread");
+    await w.run(200);
+    need(w.chosen() === "raisin-walnut-bread", "選び替えた料理が、開いているあいだに消えた");
+    await w.chooser(false);
+    await w.chooser(true);
+    need(w.chosen() === null, `開き直した選び口が、前に選んだ ${w.chosen()} のまま（帯の名指す料理で開かない）`);
+    need(LAYER.includes("const [sel, setSel] = useSel4(pick !== null);"), "選び口（Layer.tsx）が useSel4 を通さない");
+  },
 };
 
 const swap = (a, b) => {
@@ -455,6 +479,7 @@ const swap = (a, b) => {
   return SRC.replace(a, b);
 };
 const BREAKS = {
+  keepsel: ["閉じても、選んだ料理を覚えたまま（直す前）", ["choose"], () => swap("if (!open) setSel(null);", "")],
   nofreeze: ["離れるときも、開き直すときも時計を止めない（直す前）", ["away", "slow"], () =>
     swap("for (const key of Object.keys(plays.current)) freeze(Number(key));", "").replace(
       "    async (no: number) => {\n      freeze(no);\n", "    async (no: number) => {\n")],
