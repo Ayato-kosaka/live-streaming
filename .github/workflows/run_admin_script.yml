@@ -118,6 +118,9 @@ name: 管理スクリプトを実行
 #                        client の鍵（YOUTUBE_CLIENT_ID / SECRET）は**このスクリプトのときだけ**渡す。
 #                        コードは使い切りで、入力に載るのは受け入れる（下の step で伏せる）。
 #                        押した側は、ほどいたら実行を消す
+#   guide_say          … いま配信中のチャットに、案内鳥のチャンネルとして書く。
+#                        {"lines":["…"]} で下見、{"lines":["…"],"apply":true} で書く。
+#                        入力の字は公開に残るので、視聴者さんの名前を入れない
 # 月末配信のふりかえり（`.claude/skills/monthly-review`）。
 #   monthly_tips_run … **投げ銭ランキングを本番の値で作る。1バイトも書かない。**
 #                      出す額は**貢献額**（スパチャ ÷ 2 + Doneru + 島の投げ銭）で、
@@ -606,8 +609,11 @@ jobs:
           # 出どころであるスプレッドシートを**読む**のに要る。
           # 読むだけで、1行も書かない。移行が終わったら、この2行ごと消す。
           EXPO_PUBLIC_GAS_API_URL: ${{ secrets.EXPO_PUBLIC_GAS_API_URL }}
-          # 島の OAuth クライアント。**案内鳥の鍵づくり（guide_token）のときだけ**渡す。
+          # 島の OAuth クライアント。**案内鳥の鍵づくり（guide_token）と、案内鳥で書く（guide_say）ときだけ**渡す。
           # ほかのスクリプトには空が入る（渡す理由が無い）
-          YOUTUBE_CLIENT_ID: ${{ inputs.script == 'guide_token' && secrets.YOUTUBE_CLIENT_ID || '' }}
-          YOUTUBE_CLIENT_SECRET: ${{ inputs.script == 'guide_token' && secrets.YOUTUBE_CLIENT_SECRET || '' }}
+          YOUTUBE_CLIENT_ID: ${{ (inputs.script == 'guide_token' || inputs.script == 'guide_say') && secrets.YOUTUBE_CLIENT_ID || '' }}
+          YOUTUBE_CLIENT_SECRET: ${{ (inputs.script == 'guide_token' || inputs.script == 'guide_say') && secrets.YOUTUBE_CLIENT_SECRET || '' }}
+          # 配信を探すあやとの鍵と、チャットに書く案内鳥の鍵。**guide_say のときだけ**渡す
+          YOUTUBE_REFRESH_TOKEN: ${{ inputs.script == 'guide_say' && secrets.YOUTUBE_REFRESH_TOKEN || '' }}
+          YOUTUBE_GUIDE_REFRESH_TOKEN: ${{ inputs.script == 'guide_say' && secrets.YOUTUBE_GUIDE_REFRESH_TOKEN || '' }}
         run: python "${{ inputs.script }}.py"
