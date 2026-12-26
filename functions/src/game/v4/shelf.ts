@@ -373,7 +373,7 @@ export type Unveiled4 = {landmark: string; story: string};
 
 /**
  * **名所の布を外す**（V-F01-1）: 島で建った名所の、本人の布を外して物語を始める。コインは動かさない。
- * 名所写真家を始めているかは見ない（決定の記録 0142）。
+ * 名所写真家を始めているかは見ない（決定の記録 0146）。
  * @param {Life4} s 書類（書き換える）
  * @param {World4} world 島の様子
  * @param {string} id 名所の予定地の id
