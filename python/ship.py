@@ -110,11 +110,13 @@ EXPO = ("app/", "components/", "hooks/", "constants/", "lib/", "assets/", "web/"
 #   Hosting を押すと本番のルールがそのまま差し替わる
 # - 取り込みの置き場: 枝で取り込みが終わると、映像の暗号文（数百MB）が枝に積まれる。
 #   緑になりしだいマージすると master に入る（2026-12-25、#2002 で708MBが入りかけた）
+#   差分から消えていても、途中のコミットに在れば同じ（`buried()`）
+WORK = "shorts/.work/"
 HAND: tuple[tuple[str, str], ...] = (
     (".github/workflows/", "ワークフローを触っている（GITHUB_TOKEN ではマージできない）"),
     ("firestore.rules", "Firestore のルールを触っている（配る前に手で dry-run する面）"),
     ("storage.rules", "Storage のルールを触っている（配る前に手で dry-run する面）"),
-    ("shorts/.work/", "ショートの取り込みの置き場が残っている（手元に写してから、枝から消す。master に入れない）"),
+    (WORK, "ショートの取り込みの置き場が残っている（手元に写してから、枝から消す。master に入れない）"),
 )
 
 # **手で PR の枝に押す（`gh workflow run X --ref <枝>`）ワークフロー。** → {ファイル: なぜ}
@@ -687,6 +689,31 @@ def pr_files(gh: Gh, n: int) -> list[dict]:
     return gh.pages(gh.r(f"/pulls/{n}/files"))
 
 
+# PR のコミットの一覧は、GitHub が 250 本までしか返さない
+COMMITS_MAX = 250
+
+
+def buried(gh: Gh, pr: dict) -> str | None:
+    """途中のコミットに、取り込みの置き場が埋まっていないか。→ 出せない理由（無ければ None）
+
+    `hand()` は最後の差分しか見ない。枝に積んでから消した映像の暗号文は差分に出ないのに、
+    マージはマージコミットなので、履歴ごと master に入って消せなくなる
+    （2026-12-26、#2061 で 515MB が入った）。1本ずつ読むので、出すと決まったあとだけ見る。
+    マージのコミットは見ない（取り込んだ側の変更は、master か、別の1本に在る）。
+    """
+    rows = gh.pages(gh.r(f"/pulls/{pr['number']}/commits"))
+    if len(rows) < (pr.get("commits") or 0) or len(rows) >= COMMITS_MAX:
+        return f"コミットが多くて、途中に映像が埋まっていないか見きれない（{pr.get('commits')}本）。1つにまとめる"
+    for c in rows:
+        if len(c.get("parents") or []) > 1:
+            continue
+        files = gh.pages(gh.r(f"/commits/{c['sha']}"), "files")
+        if any(f["filename"].startswith(WORK) for f in files):
+            return (f"途中のコミット {c['sha'][:7]} に `{WORK}` が在る（あとで消しても履歴ごと master に入る）。"
+                    "枝を master から1つのコミットにまとめ直す")
+    return None
+
+
 def evaluate(gh: Gh, n: int, as_if: bool = False) -> Decision:
     """1本読んで判断する。
 
@@ -718,6 +745,10 @@ def evaluate(gh: Gh, n: int, as_if: bool = False) -> Decision:
     paths = suite_paths(gh, sha)
     own = {sid for sid, path in paths.items() if path == OWN}
     k, line = decide(pr, files, latest_checks(checks, paths), status, own, branch)
+    if k == "go":
+        why = buried(gh, pr)
+        if why:
+            k, line = "fail", why
     return Decision(n, k, line, pr, files, rows, branch)
 
 
