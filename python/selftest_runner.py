@@ -236,8 +236,7 @@ MJS_ROOTS = (
     REPO / ".claude" / "skills" / "chatgpt-image",
     # 島のくらし Ver.4 の道具（`tools/game` の下を丸ごと拾う。下の置き場を1つずつ名指しすると、親を足したときに2回走る）:
     #   v4sim/v4sim_selftest.mjs — 数値の試算。依存なしの node で、制約と範囲の端を回す。1回の試算が数秒で、数十回まわる
-    #   v4sim/v4sim_breaks_selftest.mjs・v4sim_breaks_rest_selftest.mjs — その対照（BREAK=）を半分ずつ。
-    #     1本だと、遅い機械で上限に当たった（2026-12-25・2026-12-27）
+    #   v4sim/v4sim_breaks_selftest.mjs・v4sim_breaks_shops_selftest.mjs — その対照（BREAK=）。1本だったころは混んだ箱で上限に当たった（2026-12-25）
     #   quiz/quiz_stock_selftest.py — 美食家のクイズの在庫。本物の在庫と焼いた TS を、足6本と対照（BREAK=）で数秒
     #   legacy_residue_selftest.mjs — 旧版の残り（VU-62）と Bench の import（VU-12）が基準より増えない歯止め。対照つきで数十秒
     REPO / "tools" / "game",
@@ -309,7 +308,7 @@ SLOW_FIRST: tuple[str, ...] = (
     "site/selftest/game_rules_selftest.mjs",
     # 島のくらし Ver.4 の試算を、対照の数だけ・範囲の端の数だけ回す（手元の CPU で1分あまりずつ）
     "tools/game/v4sim/v4sim_breaks_selftest.mjs",
-    "tools/game/v4sim/v4sim_breaks_rest_selftest.mjs",
+    "tools/game/v4sim/v4sim_breaks_shops_selftest.mjs",
     "tools/game/v4sim/v4sim_selftest.mjs",
     "tools/shorts/render/selectexpr_selftest.py",
     "tools/shorts/render/install_selftest.py",

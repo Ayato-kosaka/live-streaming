@@ -1,0 +1,138 @@
+[
+ {
+  "key": "pC/01",
+  "plan": "pC",
+  "n": 1,
+  "caption": "脱サラ海外旅ライバーがクロアチアでポーチ1個買いに行ったら、旧市街ぜんぶ歩いてた！",
+  "emotion": "excited",
+  "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアでポーチいっこ買いにいったら、きゅうしがい、ぜんぶ歩いてた！"
+ },
+ {
+  "key": "pC/02",
+  "plan": "pC",
+  "n": 2,
+  "caption": "別の国の宿で盗まれた、ヒゲ剃り入れの代わり探し！",
+  "emotion": "determined",
+  "tts_text": "[determined]べつの国の宿で盗まれた、ヒゲ剃り入れの、代わり探し！"
+ },
+ {
+  "key": "pC/03",
+  "plan": "pC",
+  "n": 3,
+  "caption": "ヒゲ剃りと歯ブラシが入れば、それでええねん！",
+  "emotion": "confident",
+  "tts_text": "[confident]ひげそりと歯ブラシがはいれば、それでええねん！"
+ },
+ {
+  "key": "pC/04",
+  "plan": "pC",
+  "n": 4,
+  "caption": "クロアチアのスプリット、1軒目でもうポーチ発見！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]クロアチアのスプリット、いっけんめで、もうポーチ発見！"
+ },
+ {
+  "key": "pC/05",
+  "plan": "pC",
+  "n": 5,
+  "caption": "書いてあるのは「のんびりいこう」っていう、クロアチアの口ぐせ！",
+  "emotion": "curious",
+  "tts_text": "[curious]書いてあるのは、のんびりいこう、っていう、クロアチアの、くちぐせ！"
+ },
+ {
+  "key": "pC/06",
+  "plan": "pC",
+  "n": 6,
+  "caption": "ほな、のんびり選ぼ！いったん保留！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]ほな、のんびり選ぼ！いったん、保留！"
+ },
+ {
+  "key": "pC/07",
+  "plan": "pC",
+  "n": 7,
+  "caption": "次の店は、調べたらポーチ5,000円ぐらい！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]次の店は、調べたら、ポーチ、ごせんえんぐらい！"
+ },
+ {
+  "key": "pC/08",
+  "plan": "pC",
+  "n": 8,
+  "caption": "昨日予約した宿、1泊1,000円やで？5泊できるやん！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]きのう予約した宿、いっぱく、せんえんやで？ごはくできるやん！"
+ },
+ {
+  "key": "pC/09",
+  "plan": "pC",
+  "n": 9,
+  "caption": "別の店は、「クロアチア」の字がでっかくて、ポップすぎる！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]別の店は、クロアチアの字がでっかくて、ポップすぎる！"
+ },
+ {
+  "key": "pC/10",
+  "plan": "pC",
+  "n": 10,
+  "caption": "「もっと歴史を感じさせてくれ！」",
+  "emotion": "",
+  "tts_text": "「もっと歴史を感じさせてくれ！」"
+ },
+ {
+  "key": "pC/11",
+  "plan": "pC",
+  "n": 11,
+  "caption": "…いや、ヒゲ剃り入れに、歴史はいらんやろ！",
+  "emotion": "sarcastic",
+  "tts_text": "[sarcastic]いや、ひげそり入れに、歴史はいらんやろ！"
+ },
+ {
+  "key": "pC/12",
+  "plan": "pC",
+  "n": 12,
+  "caption": "次は、ええ感じの柄！でも、小さすぎてヒゲ剃りが入らへん！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]次は、ええ感じの柄！[confused]でも、小さすぎて、ヒゲ剃りが入らへん！"
+ },
+ {
+  "key": "pC/13",
+  "plan": "pC",
+  "n": 13,
+  "caption": "ほな、また次の店や！",
+  "emotion": "determined",
+  "tts_text": "[determined]ほな、また次の店や！"
+ },
+ {
+  "key": "pC/14",
+  "plan": "pC",
+  "n": 14,
+  "caption": "気づいたら、旧市街ぜんぶ歩いて…",
+  "emotion": "confused",
+  "tts_text": "[confused]気づいたら、きゅうしがい、ぜんぶ歩いて…"
+ },
+ {
+  "key": "pC/15",
+  "plan": "pC",
+  "n": 15,
+  "caption": "「またここに戻ってきちゃった」",
+  "emotion": "",
+  "tts_text": "「またここに戻ってきちゃった」"
+ },
+ {
+  "key": "pC/16",
+  "plan": "pC",
+  "n": 16,
+  "caption": "1軒目の店の前やん！優柔不断すぎて、買えたのは0個！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]いっけんめの店の前やん！優柔不断すぎて、買えたのは、ゼロ個！"
+ },
+ {
+  "key": "pC/17",
+  "plan": "pC",
+  "n": 17,
+  "caption": "みんなやったら、1軒目のポーチ、買う？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなやったら、最初のポーチで、きめてた？？"
+ }
+]

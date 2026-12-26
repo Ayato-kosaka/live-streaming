@@ -1,0 +1,590 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pD",
+ "style": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pD/style_p1.json",
+ "sources": {
+  "f_f8a0f19597": {
+   "footage": "f8a0f19597"
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/01_0-38-00_0-42-40.mp4",
+   "watermark": "prism_live",
+   "t0": 2280.0
+  },
+  "f_f2423ef2fd": {
+   "footage": "f2423ef2fd"
+  },
+  "f_f51e06626e": {
+   "footage": "f51e06626e"
+  },
+  "f_fa2174c597": {
+   "footage": "fa2174c597"
+  },
+  "c5_13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/13_bagC.mp4",
+   "t0": 720.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/04_1-23-40_1-24-50.mp4",
+   "watermark": "prism_live",
+   "t0": 5020.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/03_0-53-40_0-56-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3220.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/ingest1217/Pcvcltv_69g/clips/05_1-25-40_1-27-10.mp4",
+   "watermark": "prism_live",
+   "t0": 5140.0
+  },
+  "c5_16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/16_deco.mp4",
+   "t0": 900.0
+  },
+  "c5_08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/08_caseA.mp4",
+   "t0": 420.0
+  },
+  "c5_18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/still1217/18_back.mp4",
+   "t0": 1020.0
+  },
+  "f_f82f077e03": {
+   "footage": "f82f077e03"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f8a0f19597",
+   "in": 3,
+   "out": 69,
+   "row": 0,
+   "zoom": {
+    "from": 1.35,
+    "to": 1.9,
+    "x": 0.42,
+    "y": 0.62
+   },
+   "note": "写っている物: こちらを向いて並ぶ、カラフルな魚の置物（あやとが撮った動画）",
+   "shows": "こちらを向いて並ぶ、カラフルな魚の置物（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 6570,
+   "out": 6635,
+   "row": 0,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.8,
+    "x": 0.25,
+    "y": 0.42
+   },
+   "note": "写っている物: こちらを見つめる魚の置物の寄り",
+   "shows": "こちらを見つめる魚の置物の寄り"
+  },
+  {
+   "src": "f_f2423ef2fd",
+   "in": 15,
+   "out": 75,
+   "row": 1,
+   "note": "写っている物: 旧市街の石畳の細い路地を歩く（あやとが撮った動画）",
+   "shows": "旧市街の石畳の細い路地を歩く（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 12,
+   "out": 73,
+   "row": 1,
+   "note": "写っている物: 1軒目の土産屋の、赤い窓の店先",
+   "shows": "1軒目の土産屋の、赤い窓の店先"
+  },
+  {
+   "src": "c01",
+   "in": 1950,
+   "out": 2003,
+   "row": 2,
+   "note": "写っている物: 壁一面の船と魚のマグネット",
+   "shows": "壁一面の船と魚のマグネット"
+  },
+  {
+   "src": "c01",
+   "in": 1872,
+   "out": 1925,
+   "row": 2,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.3,
+    "x": 0.5,
+    "y": 0.3
+   },
+   "note": "写っている物: 魚の柄のマグネットの寄り",
+   "shows": "魚の柄のマグネットの寄り"
+  },
+  {
+   "src": "f_f8a0f19597",
+   "in": 9,
+   "out": 60,
+   "row": 3,
+   "zoom": {
+    "from": 1.1,
+    "to": 1.2,
+    "x": 0.45,
+    "y": 0.62
+   },
+   "note": "写っている物: 「アドリア海のイワシ」と書かれた布と、魚の置物（あやとが撮った動画）",
+   "shows": "「アドリア海のイワシ」と書かれた布と、魚の置物（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f51e06626e",
+   "in": 12,
+   "out": 60,
+   "row": 3,
+   "note": "写っている物: スプリットのアドリア海。カモメが飛ぶ（あやとが撮った動画）",
+   "shows": "スプリットのアドリア海。カモメが飛ぶ（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fa2174c597",
+   "in": 6,
+   "out": 73,
+   "row": 4,
+   "note": "写っている物: 土産屋の木の棚に並ぶ小物（あやとが撮った動画）",
+   "shows": "土産屋の木の棚に並ぶ小物（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c5_13",
+   "in": 0,
+   "out": 30,
+   "row": 5,
+   "note": "写っている物: 棚の、持ち手の付いた水色の大きなカバン",
+   "shows": "棚の、持ち手の付いた水色の大きなカバン"
+  },
+  {
+   "src": "c5_13",
+   "in": 30,
+   "out": 76,
+   "row": 6,
+   "note": "写っている物: 同じ水色の大きなカバンを、切り替えずに続ける",
+   "shows": "同じ水色の大きなカバンを、切り替えずに続ける"
+  },
+  {
+   "src": "c04",
+   "in": 1506,
+   "out": 1534,
+   "row": 7,
+   "note": "写っている物: 次の店を探して、旧市街の路地を歩く",
+   "shows": "次の店を探して、旧市街の路地を歩く"
+  },
+  {
+   "src": "c03",
+   "in": 1617,
+   "out": 1660,
+   "row": 7,
+   "note": "写っている物: 別の店で、棚から小さいポーチを取り出す",
+   "shows": "別の店で、棚から小さいポーチを取り出す"
+  },
+  {
+   "src": "c03",
+   "in": 1683,
+   "out": 1711,
+   "row": 7,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.36,
+    "x": 0.35,
+    "y": 0.45
+   },
+   "note": "写っている物: 色とりどりの魚が並ぶ柄のポーチの寄り",
+   "shows": "色とりどりの魚が並ぶ柄のポーチの寄り"
+  },
+  {
+   "src": "c03",
+   "in": 1764,
+   "out": 1834,
+   "row": 8,
+   "note": "写っている物: 魚の柄のポーチを棚に戻す",
+   "shows": "魚の柄のポーチを棚に戻す"
+  },
+  {
+   "src": "c05",
+   "in": 783,
+   "out": 850,
+   "row": 9,
+   "note": "写っている物: 最後の店。缶のメガネケースが並ぶ棚",
+   "shows": "最後の店。缶のメガネケースが並ぶ棚"
+  },
+  {
+   "src": "c05",
+   "in": 906,
+   "out": 961,
+   "row": 9,
+   "note": "写っている物: 缶のメガネケースに手を伸ばす",
+   "shows": "缶のメガネケースに手を伸ばす"
+  },
+  {
+   "src": "c5_16",
+   "in": 0,
+   "out": 36,
+   "row": 10,
+   "note": "写っている物: 街の絵の缶のケースを手に取って見せる",
+   "shows": "街の絵の缶のケースを手に取って見せる"
+  },
+  {
+   "src": "c5_08",
+   "in": 0,
+   "out": 57,
+   "row": 11,
+   "note": "写っている物: 街の絵のメガネケースを手に持って、よく見る",
+   "shows": "街の絵のメガネケースを手に持って、よく見る"
+  },
+  {
+   "src": "c5_18",
+   "in": 0,
+   "out": 53,
+   "row": 11,
+   "note": "写っている物: 棚に戻して、並んだ街の絵のメガネケースを見る",
+   "shows": "棚に戻して、並んだ街の絵のメガネケースを見る"
+  },
+  {
+   "src": "f_f82f077e03",
+   "in": 0,
+   "out": 71,
+   "row": 12,
+   "note": "写っている物: 何も買わずに、旧市街の街灯のある路地を歩く（あやとが撮った動画）",
+   "shows": "何も買わずに、旧市街の街灯のある路地を歩く（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c03",
+   "in": 1698,
+   "out": 1778,
+   "row": 13,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.4,
+    "y": 0.6
+   },
+   "note": "写っている物: 魚の柄のポーチの寄り",
+   "shows": "魚の柄のポーチの寄り"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアの土産屋入ったら\n魚に見つめられた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーがクロアチアの土産屋入ったら、魚に見つめられた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pD/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "前に別の国の宿で盗まれた、ヒゲ剃り用ポーチの代わりを探す！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217n/pD/51.wav",
+    "tts_text": "[determined]前に、別の国の宿で盗まれた、ひげそり用ポーチの、代わりを探す！",
+    "at": 131
+   },
+   {
+    "text": "スプリットの1軒目で探したら、船と魚のマグネットだらけ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217q/pD/21.wav",
+    "tts_text": "[delighted]スプリットの、いっけんめで探したら、船と魚の、マグネットだらけ！",
+    "at": 252
+   },
+   {
+    "text": "見つめてきた魚は、イワシ！アドリア海の名物らしい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217p/pD/31.wav",
+    "tts_text": "[delighted]見つめてきた魚は、イワシ！アドリア海の、めいぶつらしい！",
+    "at": 358,
+    "highlight": [
+     "イワシ"
+    ]
+   },
+   {
+    "text": "で、小さいポーチを探して、棚を見たら…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217x/pD/91.wav",
+    "tts_text": "[determined]で、小さいポーチを探して、棚を見たら…",
+    "at": 457
+   },
+   {
+    "text": "「でけえよ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1217/deke.wav",
+    "tts_text": "「でけえよ！」",
+    "at": 524,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "ヒゲ剃りが迷子になるわ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217w/pD/81.wav",
+    "tts_text": "[sarcastic]ひげそりが迷子になるわ！",
+    "at": 554
+   },
+   {
+    "text": "別の店で、小さいポーチを手に取ったら…また魚！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217n/pD/52.wav",
+    "tts_text": "[surprised]別の店で、小さいポーチを手に取ったら…また、さかな！",
+    "at": 600,
+    "parts": [
+     {
+      "text": "別の店で、小さいポーチを手に取ったら…"
+     },
+     {
+      "text": "また魚！"
+     }
+    ]
+   },
+   {
+    "text": "ヒゲ剃り入れまで、魚じゃなくてええねん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217g/pD/11.wav",
+    "tts_text": "[sarcastic]ひげそり入れまで、魚じゃなくてええねん！",
+    "at": 699
+   },
+   {
+    "text": "最後の店で目に入ったのは、街の絵がびっしりのメガネケース！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217j/pD/65.wav",
+    "tts_text": "[surprised]最後の店で、目に入ったのは、街の絵がびっしりの、メガネケース！",
+    "at": 769
+   },
+   {
+    "text": "「デコりすぎやろ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1217/deco.wav",
+    "tts_text": "「デコりすぎやろ！」",
+    "at": 891,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "でも、よう見たらええ柄やん！この柄のポーチが欲しかった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217u/pD/61.wav",
+    "tts_text": "[surprised]でも、よう見たら、ええ柄やん！この柄のポーチが欲しかった！",
+    "at": 927
+   },
+   {
+    "text": "結局、買えたポーチは0個！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217u/pD/62.wav",
+    "tts_text": "[surprised]結局、買えたポーチは、ゼロ個！",
+    "at": 1037,
+    "highlight": [
+     "0個"
+    ]
+   },
+   {
+    "text": "みんなやったら、この魚柄のポーチ、買う？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1217o/pD/41.wav",
+    "tts_text": "[curious]みんなやったら、このさかながらのポーチ、買う？",
+    "at": 1108
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/Pcvcltv_69g/pD/spec.json",
+  "fps": 30,
+  "frames": 1188,
+  "seconds": 39.6,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 131,
+    "voice_frames": 128,
+    "cuts": [
+     "f8a0f19597 0.10+2.20s",
+     "Pcvcltv_69g 0:41:39.0+2.17s"
+    ],
+    "line": "脱サラ海外旅ライバーがクロアチアの土産屋入ったら、魚に見つめられた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 131,
+    "frames": 121,
+    "voice_frames": 118,
+    "cuts": [
+     "f2423ef2fd 0.50+2.00s",
+     "Pcvcltv_69g 0:38:00.4+2.03s"
+    ],
+    "line": "前に別の国の宿で盗まれた、ヒゲ剃り用ポーチの代わりを探す！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 252,
+    "frames": 106,
+    "voice_frames": 103,
+    "cuts": [
+     "Pcvcltv_69g 0:39:05.0+1.77s",
+     "Pcvcltv_69g 0:39:02.4+1.77s"
+    ],
+    "line": "スプリットの1軒目で探したら、船と魚のマグネットだらけ！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 358,
+    "frames": 99,
+    "voice_frames": 96,
+    "cuts": [
+     "f8a0f19597 0.30+1.70s",
+     "f51e06626e 0.40+1.60s"
+    ],
+    "line": "見つめてきた魚は、イワシ！アドリア海の名物らしい！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 457,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "fa2174c597 0.20+2.23s"
+    ],
+    "line": "で、小さいポーチを探して、棚を見たら…",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 524,
+    "frames": 30,
+    "voice_frames": 27,
+    "cuts": [
+     "stSplit1217 0:12:00.0+1.00s"
+    ],
+    "line": "「でけえよ！」",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 554,
+    "frames": 46,
+    "voice_frames": 43,
+    "cuts": [
+     "stSplit1217 0:12:01.0+1.53s"
+    ],
+    "line": "ヒゲ剃りが迷子になるわ！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 600,
+    "frames": 99,
+    "voice_frames": 96,
+    "cuts": [
+     "Pcvcltv_69g 1:24:30.2+0.93s",
+     "Pcvcltv_69g 0:54:33.9+1.43s",
+     "Pcvcltv_69g 0:54:36.1+0.93s"
+    ],
+    "line": "別の店で、小さいポーチを手に取ったら…また魚！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "別の店で、小さいポーチを手に取ったら…"
+     },
+     {
+      "text": "また魚！"
+     }
+    ]
+   },
+   {
+    "row": 8,
+    "from": 699,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "Pcvcltv_69g 0:54:38.8+2.33s"
+    ],
+    "line": "ヒゲ剃り入れまで、魚じゃなくてええねん！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 769,
+    "frames": 122,
+    "voice_frames": 119,
+    "cuts": [
+     "Pcvcltv_69g 1:26:06.1+2.23s",
+     "Pcvcltv_69g 1:26:10.2+1.83s"
+    ],
+    "line": "最後の店で目に入ったのは、街の絵がびっしりのメガネケース！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 891,
+    "frames": 36,
+    "voice_frames": 33,
+    "cuts": [
+     "stSplit1217 0:15:00.0+1.20s"
+    ],
+    "line": "「デコりすぎやろ！」",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 927,
+    "frames": 110,
+    "voice_frames": 107,
+    "cuts": [
+     "stSplit1217 0:07:00.0+1.90s",
+     "stSplit1217 0:17:00.0+1.77s"
+    ],
+    "line": "でも、よう見たらええ柄やん！この柄のポーチが欲しかった！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1037,
+    "frames": 71,
+    "voice_frames": 68,
+    "cuts": [
+     "f82f077e03 0.00+2.37s"
+    ],
+    "line": "結局、買えたポーチは0個！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1108,
+    "frames": 80,
+    "voice_frames": 68,
+    "cuts": [
+     "Pcvcltv_69g 0:54:36.6+2.67s"
+    ],
+    "line": "みんなやったら、この魚柄のポーチ、買う？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 252,
+   "raw_voice_s": 55.2,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 35.9,
+   "cps_voiced": 7.02,
+   "video_s": 39.6,
+   "cps_video": 6.36
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
