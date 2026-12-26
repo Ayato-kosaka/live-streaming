@@ -111,7 +111,7 @@ export const SAY_GOT4 = {
   used: (g) => ({ notices: [{ text: `${appBySlug(g.app)?.name ?? "アプリ"}を使った`, art: appBySlug(g.app)?.logo ?? null, tone: "done" }] }),
   /* 受け取った中身を、次にどこで使うか（VU-94。受け取った手順のすぐあとに、行く場所を1行で）。章の終わりの一言は物語の層が言う */
   story: (_g, { prev, next }) => ({
-    notices: prev?.story && next.story ? gotLines4(prev.story.done, next.story.done, next as WhereView4).map((g) => ({ text: g.line, art: iconSrc4(g.hobby), tone: "done", ms: 4000 })) : [],
+    notices: prev?.story && next.story ? gotLines4(prev.story.done, next.story.done, next as WhereView4, prev.story.open).map((g) => ({ text: g.line, art: iconSrc4(g.hobby), tone: "done", ms: 4000 })) : [],
   }),
   progress: sayProgress4,
   /* 名所の進みは、品の知らせのすぐ次に並べる（`replyOf4`） */

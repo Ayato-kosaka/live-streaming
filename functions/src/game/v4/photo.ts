@@ -207,6 +207,22 @@ export function unlockLv(order: number): number {
   return Math.min(K["K-51"].cap, 1 + Math.floor(order / step));
 }
 
+/** 名所の物語を終えても、まだ撮れない訳（`start`: 名所写真家を始めていない・`level`: 習熟度が届いていない） */
+export type ShotLater4 = "start" | "level";
+
+/**
+ * **その名所の物語を終えたら、もう撮れるか**（撮れるなら null）。布と物語は名所写真家を始める前からできるので、
+ * 終えたときに「撮れるようになった」と言ってよいかを、画面はここから読む（V-F01-1・決定の記録 0142）。
+ * @param {Life4} s 書類
+ * @param {string} id 名所の予定地の id
+ * @return {ShotLater4 | null} まだ撮れない訳
+ */
+export function shotLater4(s: Life4, id: string): ShotLater4 | null {
+  if (!s.hobbies?.photo) return "start";
+  const m = landmarks4().find((x) => x.plot.id === id);
+  return m && photoLevel(s) < unlockLv(m.order) ? "level" : null;
+}
+
 /**
  * **撮る対象の候補と重み**（K-39。試算の `landmarkPool` と同じ式）。
  * @param {World4} world 島の様子

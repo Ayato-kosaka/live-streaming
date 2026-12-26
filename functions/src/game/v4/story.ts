@@ -83,6 +83,7 @@ import {
 } from "./level";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {bringPet4} from "./pet";
+import {shotLater4, type ShotLater4} from "./photo";
 import {HOBBIES4, type Life4} from "./shape";
 import {allItemStories4, foodCity4, type Where4} from "./shelf";
 import {type WhyOf4} from "./why4";
@@ -982,6 +983,11 @@ export type StoryStep4 = {
    * （買った直後に「準備中」とだけ出て、いつ使えるのかが分からなかった。2026-12-22 の点検）
    */
   left?: number;
+  /**
+   * 名所の物語で、終えてもまだ撮れないなら、その訳（撮れるなら付けない。`photo.ts` の `shotLater4`）。
+   * 名所写真家を始める前の人に「撮れるようにする」と言わないため（決定の記録 0142）
+   */
+  later?: ShotLater4;
 };
 
 /** 品をそろえる手順の、要る食材1つ */
@@ -1093,6 +1099,9 @@ function stepView(s: Life4, ch: Chapter4): StoryStep4 | null {
     if (needs) out.needs = needs;
   }
   if (ch.kind !== "main") out.left = ch.steps.length - ch.steps.indexOf(st);
+  const it = parseStory4(ch.id);
+  const later = it?.kind === "landmark" ? shotLater4(s, it.id) : null;
+  if (later) out.later = later;
   return out;
 }
 

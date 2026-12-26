@@ -29,6 +29,7 @@ import {
   STORY_WHY,
   goLead,
   guideAct,
+  laterAct,
   talkAct,
   waitChapterLine,
   waitChooseLine,
@@ -52,6 +53,8 @@ export type StepNow = {
   needs?: readonly { food: string; n: number; have: number; at: readonly string[]; city?: string; level?: number; trip?: string }[];
   /** 買った中身の物語の、終えるまでに残っている手順の数（`api4.ts` の `StoryStep4.left`） */
   left?: number;
+  /** 名所の物語を終えても、まだ撮れない訳（`api4.ts` の `StoryStep4.later`） */
+  later?: "start" | "level";
   /** 対象の名前を入れた文と、対象の鍵（口は返さない。`named.ts` の `withNames` が足す） */
   say?: string;
   on?: string;
@@ -205,10 +208,11 @@ export function actOf(st: StepNow): string | null {
       return talkAct(s.who);
     case "memory":
       return ISLE_WORDS.memory;
+    case "reward":
+      return st.later ? laterAct(s.recipe) : s.act;
     case "go":
     case "open":
     case "own":
-    case "reward":
     case "tap":
     case "wait":
     case "wear":
