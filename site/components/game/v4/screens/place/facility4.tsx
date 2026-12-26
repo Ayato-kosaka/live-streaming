@@ -247,6 +247,7 @@ const kindOf4 = (key: string): Kind4 => (key.startsWith("m:") ? "food" : key.sta
 
 /**
  * 売る品を種類で絞る札（売店の「売る」・市場の「売りに出す」）。品が3段に収まるか、種類が1つだけなら札を出さない。
+ * 一度出した札は、画面を閉じるまで出しておく（売って品が減ったとたんに札が消え、選んでいた種類から全部の一覧へ飛ばされた）。
  * @param rows 品
  * @param key 品の鍵の引き方
  * @return 絞った品と、札
@@ -254,7 +255,9 @@ const kindOf4 = (key: string): Kind4 => (key.startsWith("m:") ? "food" : key.sta
 export function useKinds4<T>(rows: readonly T[], key: (x: T) => string): { shown: readonly T[]; tabs: ReactNode } {
   const [kind, setKind] = useState<Kind4>("all");
   const has = new Set(rows.map((x) => kindOf4(key(x))));
-  const on = rows.length > 12 && has.size > 1;
+  const many = rows.length > 12 && has.size > 1;
+  const [on, setOn] = useState(many);
+  if (many && !on) setOn(true);
   const now = on && has.has(kind) ? kind : "all";
   return {
     shown: now === "all" ? rows : rows.filter((x) => kindOf4(key(x)) === now),
@@ -459,15 +462,16 @@ export function PickBar4({
 }
 
 /**
- * 決める帯の、品の説明の1行（自分の段に置く。「持っている 1」に続けて並べると「1 1つだけの」と読めた）。
- * @param parts 句の並び
+ * 決める帯の、品の説明（自分の段に置く。「持っている 1」に続けて並べると「1 1つだけの」と読めた）。文は1つずつ行の頭から
+ * 始める（続けて流すと「品だよ。売ると、／手に…」と、次の文の頭だけが前の行に残った）。
+ * @param lines 文ごとの句の並び
  */
-export function PickLine4({ parts }: { parts: readonly string[] }) {
-  return (
-    <span className="pl4-line">
+export function PickLine4({ lines }: { lines: readonly (readonly string[])[] }) {
+  return lines.map((parts, i) => (
+    <span key={i} className="pl4-line">
       <Phrases4 parts={parts} />
     </span>
-  );
+  ));
 }
 
 /**

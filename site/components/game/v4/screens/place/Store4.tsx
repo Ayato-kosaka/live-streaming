@@ -200,7 +200,7 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
           have={x.r.n}
           price={x.r.value}
           below={line.length > 0}
-          sub={line.length ? <PickLine4 parts={line} /> : null}
+          sub={line.length ? <PickLine4 lines={line} /> : null}
           count={x.r.n > 1 ? <Count4x n={n} max={Math.min(x.r.n, SELL_MAX4)} all={sellAll4(x.r)} onChange={setCount} /> : null}
           action={
             <button type="button" className="u4-btn" data-spend4="" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>

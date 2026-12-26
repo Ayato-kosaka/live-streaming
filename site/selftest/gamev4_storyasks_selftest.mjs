@@ -18,8 +18,9 @@
  *            図鑑に無い品には「残る」と言わない）
  *  6. hold   買った品と手に持つ品（決定の記録 0141・V-A02-2・V-A02-3）: 着せ替えの一覧に、買って手元に在る品も並び、その印が付く
  *            （`wardrobe/model.ts` の `holdsOf`）。手に持っている、買っただけの品の最後の1つを手放す前（売る・市場に出す・食べる・
- *            編集に入れる）にだけ、外れると言う（`losesHold4`）。市場では、まだ手に持てない品にだけ、買うと持てると言う（`newHold4`）。
- *            前の口（`book.hand` の欄が無い）では、どれも言わず、落ちない
+ *            編集に入れる）にだけ、外れると言う（`losesHold4`）。手に持っていなければ、着せ替えから無くなると言う（`partLine4`）。市場では、
+ *            図鑑にまだ無い品にだけ、買うと持てること・図鑑には載らないことを言う（`buyLines4`）。別の端末で品を手放したあとも、選んだ子は付く
+ *            （`againWear`）。前の口（`book.hand` の欄が無い）では、手放す前のことを言わず、落ちない
  *  2. host   `StoryHost4.hideAction`: 隠しているあいだは決めるボタンも決めるキーも無い。物語の操作（`story.`）の断りは、
  *            島の画面が字を出さない。ほかの操作の断りは出す（依頼2）
  *  3. route  点を行き先にした印は、点を描き手に渡したあとで引く（`setTimeout` に頼らない）。最初の印が出る・行き先が替わったら
@@ -62,6 +63,7 @@ const SRC = {
   /* 遊ぶ人の売店（2026-12-15 から。前は検証用の `ShopBench.tsx` を読んでいた） */
   "Store4.tsx": read(join(V4, "screens", "place", "Store4.tsx")),
   "MarketPlace4.tsx": read(join(V4, "screens", "place", "MarketPlace4.tsx")),
+  "facility4.tsx": read(join(V4, "screens", "place", "facility4.tsx")),
   /* 売れたコインの知らせ（どの施設でも、島の画面の返事が1度だけ言う） */
   "reply4.ts": read(join(V4, "screens", "reply4.ts")),
   "slot4.ts": read(join(V4, "slot4.ts")),
@@ -90,10 +92,10 @@ const CONTROLS = [
   ["oldserver", "rare", "sell4.ts", "    ...(v.shop?.rares ?? [])", "    ...v.shop!.rares!"],
   ["rareall", "rare", "sell4.ts", 'row.kind === "food" || row.kind === "dish";', 'row.kind !== "media";'],
   ["askrare", "rare", "sell4.ts", 'rows.filter((r) => r.kind !== "rare")', "[...rows]"],
-  ["onlyone", "rare", "sell4.ts", '(rare && have === 1 ? ["1つだけの"] : [])', '(rare ? ["1つだけの"] : [])'],
+  ["onlyone", "rare", "sell4.ts", '(have === 1 ? ["1つだけの"] : [])', '["1つだけの"]'],
   ["staysall", "rare", "sell4.ts", "rare && inBook4(v, key) === true", "rare"],
-  ["noline", "rare", "Store4.tsx", "sub={line.length ? <PickLine4 parts={line} /> : null}", "sub={null}"],
-  ["nolistline", "rare", "MarketPlace4.tsx", "sub={line.length ? <PickLine4 parts={line} /> : null}", "sub={null}"],
+  ["noline", "rare", "Store4.tsx", "sub={line.length ? <PickLine4 lines={line} /> : null}", "sub={null}"],
+  ["nolistline", "rare", "MarketPlace4.tsx", "sub={line.length ? <PickLine4 lines={line} /> : null}", "sub={null}"],
   ["nobought", "hold", "model.ts", "  walk(book?.hand, true);\n", ""],
   ["noboughtmark", "hold", "model.ts", "  walk(book?.hand, true);\n", "  walk(book?.hand);\n"],
   ["nowhile", "hold", "WearPanel.tsx", '{h.bought ? <span className="wd-while">持っている間だけ</span> : null}', "{null}"],
@@ -102,10 +104,19 @@ const CONTROLS = [
   ["losesum", "hold", "hold4.ts", "a + (handKey4(key) === w.item ? k : 0)", "(handKey4(key) === w.item ? k : a)"],
   ["buysaysall", "hold", "hold4.ts", " && !v.book.hand.some((x) => x.key === k)", ""],
   ["buyold", "hold", "hold4.ts", "!!v.book?.hand && inBook4", "inBook4"],
-  ["nolose", "hold", "sell4.ts", "(lose ? loseLine4(verb) : stays", "(stays"],
-  ["noeatline", "hold", "Bag4.tsx", "losesHold4(view as HoldIn4, { [sel.it.key]: 1 })", "false"],
-  ["noeditline", "hold", "EditRoom4.tsx", "losesHold4(view as HoldIn4, sel)", "false"],
-  ["nobuyline", "hold", "MarketPlace4.tsx", "{newHold4(view as HoldIn4, x.b.key) ? <PickLine4 parts={HOLD_LINE4} /> : null}", "{null}"],
+  ["nolose", "hold", "sell4.ts", "const then = part.length ? part : rare", "const then = rare"],
+  ["noeatline", "hold", "Bag4.tsx", "partLine4(view as HoldIn4, { [sel.it.key]: 1 }, \"食べると\")", "[]"],
+  ["noeditline", "hold", "EditRoom4.tsx", "partLine4(view as HoldIn4, sel, \"入れると\")", "([] as string[])"],
+  ["nobuyline", "hold", "MarketPlace4.tsx", "<PickLine4 lines={says} />", "{null}"],
+  ["nobookline", "hold", "hold4.ts", '        ["図鑑には", "のらないよ"],\n', ""],
+  ["onlyworn", "hold", "hold4.ts", "return leavesHold4(v, out) ?", "return false ?"],
+  ["oneline", "hold", "sell4.ts", "return [what, then].filter((x) => x.length > 0);", "return [[...what, ...then]].filter((x) => x.length > 0);"],
+  ["stalewear", "hold", "model.ts", 'if (why !== "not-dex" ||', 'if (why ||'],
+  ["loopwear", "hold", "model.ts", " || w.item === back.item || w.pet === back.pet)", " || w.item === back.item)"],
+  ["noagain", "hold", "WearPanel.tsx", "      r = await post(again);\n", ""],
+  ["plainrare", "rare", "reply4.ts", ", ...soldRare4(prev, got, coin) });", " });"],
+  ["fliptabs", "rare", "facility4.tsx", "  if (many && !on) setOn(true);\n", "  if (many !== on) setOn(many);\n"],
+  ["gatherrare", "rare", "MarketPlace4.tsx", "      : sell.length\n", "      : false\n"],
   ["offerrare", "rare", "MarketPlace4.tsx", " ?? sell.find((x) => !isRare(x.s.key));", " ?? sell[0];"],
   ["overmenu", "route", "host4.ts", "  return !!routing?.startsWith(BY_MENU) && !asked && drawn === step;", "  return false && !!routing?.startsWith(BY_MENU) && !asked && drawn === step;"],
   ["layerover", "route", "Layer4.tsx", "    if (waits) {", "    if (waits && !a) {"],
@@ -260,7 +271,7 @@ function rareLeg(src, { sell }) {
   if (sell.askSell4(rows).some((r) => r.kind === "rare") || sell.askSell4(rows).length !== 2) return "こちらから売らせる品に、珍品が入る";
   if (sell.soldOf4("r:gear")?.kind !== "rare" || sell.soldOf4("r:gear")?.id !== "gear") return "売った珍品の種類が読めない";
   const book = { parts: [{ items: [{ key: "t:x", at: null, items: [{ key: "r:gear", at: 5 }, { key: "r:boza", at: null }] }] }], hand: [], wear: { item: null } };
-  const line = (key, have) => sell.sellLine4({ book }, key, have, 1, "売ると").join("");
+  const line = (key, have) => sell.sellLine4({ book }, key, have, 1, "売ると").flat().join("");
   const one = line("r:gear", 1);
   const two = line("r:gear", 2);
   if (!/1つだけ/.test(one) || /1つだけ/.test(two)) return `持っている数と、添える1行が合わない（${one}／${two}）`;
@@ -269,9 +280,12 @@ function rareLeg(src, { sell }) {
   if (!/1つだけのめずらしい品だよ$/.test(bought)) return `買っただけの珍品に、残ると言う・珍しい品と言わない（${bought}）`;
   if (line("m:egg", 1) || line("d:assassins-pasta:2", 1)) return "ほかの品にも1行を出す";
   return first(
-    has(src["Store4.tsx"], "sub={line.length ? <PickLine4 parts={line} /> : null}", "売店で珍品を売る前に、1行を添えない"),
-    has(src["MarketPlace4.tsx"], "sub={line.length ? <PickLine4 parts={line} /> : null}", "市場に珍品を出す前に、1行を添えない"),
+    has(src["Store4.tsx"], "sub={line.length ? <PickLine4 lines={line} /> : null}", "売店で珍品を売る前に、1行を添えない"),
+    has(src["MarketPlace4.tsx"], "sub={line.length ? <PickLine4 lines={line} /> : null}", "市場に珍品を出す前に、1行を添えない"),
     has(src["MarketPlace4.tsx"], " ?? sell.find((x) => !isRare(x.s.key));", "市場が、はじめから珍品を選んで開く"),
+    has(src["MarketPlace4.tsx"], "      : sell.length\n        ? { why: \"empty\", line: \"いまは、売りに出ている物がないよ。めずらしい品も、並べられるよ\", go: { word: \"売りに出す物を選ぶ\", run: () => turn(\"sell\") } }", "珍品だけの人を、空の市場から採集へ送る"),
+    has(src["facility4.tsx"], "  if (many && !on) setOn(true);", "売って品が減ると、種類の札が消える"),
+    has(src["reply4.ts"], "tone: \"done\", ...soldRare4(prev, got, coin) });", "珍品が売れた知らせに、品の絵と名前が付かない"),
   );
 }
 
@@ -301,20 +315,36 @@ function holdLeg(src, { sell, hold, model }) {
   if (lose(view, { "r:gear": 1, "m:egg": 9 })) return "手に持っていない品で、外れると言う";
   const own = { book: { ...view.book, wear: { item: "d:own" } } };
   if (lose(own, { "d:own:3": 9 }) || lose(old, { "d:own:3": 9 }) || lose({}, { "d:own:3": 1 })) return "図鑑に載っている品で、外れると言う";
-  const line = sell.sellLine4(view, "d:bought:3", 2, 2, "出すと").join("");
+  const line = sell.sellLine4(view, "d:bought:3", 2, 2, "出すと").flat().join("");
   if (line !== "出すと、手に持っている品が外れるよ") return `手放す前の1行が違う（${line}）`;
   if (sell.sellLine4(view, "d:bought:3", 2, 1, "出すと").length) return "まだ1つ残るのに、1行を出す";
   const rare = { book: { ...view.book, wear: { item: "r:gear", hand: 1 } } };
-  if (sell.sellLine4(rare, "r:gear", 1, 1, "売ると").join("") !== "1つだけのめずらしい品だよ。売ると、手に持っている品が外れるよ") return "買っただけの珍品を手に持っているときの1行が違う";
+  const texts = (v, ...a) => sell.sellLine4(v, ...a).map((x) => x.join(""));
+  if (!same(texts(rare, "r:gear", 1, 1, "売ると"), ["1つだけのめずらしい品だよ。", "売ると、手に持っている品が外れるよ"])) return "買っただけの珍品を手に持っているときの文が違う・文ごとに分かれない";
+  /* 手に持っていない買っただけの品も、最後の1つなら着せ替えから無くなると言う（種類を問わない。図鑑に載っている品・前の口では言わない） */
+  if (!same(texts(view, "r:gear", 1, 1, "売ると"), ["1つだけのめずらしい品だよ。", "売ると、着せ替えからもなくなるよ"])) return "手に持っていない買っただけの珍品を売る前に、着せ替えから無くなると言わない";
+  if (!same(texts(view, "f:stairs:2", 1, 1, "出すと"), ["出すと、着せ替えからもなくなるよ"])) return "手に持っていない買っただけの素材で、着せ替えから無くなると言わない";
+  if (texts(view, "d:own:3", 1, 1, "売ると").length || texts(old, "d:x:3", 1, 1, "売ると").length || texts(view, "m:egg", 1, 1, "売ると").length) return "残る品・分からない品で、着せ替えから無くなると言う";
   /* 買う前: まだ手に持てない、手に持つ絵のある種類だけ */
   const says = ["d:own:3", "d:bought:1", "d:new:3", "v:new:2", "f:new:1", "r:gear", "r:boza", "m:egg", "b:spelieve"].filter((k) => hold.newHold4(view, k));
   if (!same(says, ["d:new:3", "v:new:2", "f:new:1", "r:boza"])) return `買うと手に持てると言う品が違う（${says}）`;
   if (hold.newHold4(old, "d:new:3")) return "買っても持てない前の口で、持てると言う";
+  const buys = (k) => hold.buyLines4(view, k).map((x) => x.join(""));
+  if (!same(buys("r:boza"), ["買うと、手に持って歩けるよ。", "図鑑にはのらないよ"])) return `図鑑にまだ無い品を買う前の文が違う（${buys("r:boza")}）`;
+  if (!same(buys("r:gear"), ["買っても、図鑑にはのらないよ"])) return `買っただけの品をまた買う前の文が違う（${buys("r:gear")}）`;
+  if (buys("d:own:3").length || buys("m:egg").length || hold.buyLines4({}, "r:boza").length) return "図鑑に載っている品・食材・分からないときに、図鑑のことを言う";
+  /* 着せ替えを開いたまま、付けていた品が別の端末で無くなった: 選んだ子だけを、品を外した形で送り直す。子が同じなら送り直さない */
+  const w = { item: "d:gone", pet: null, x: 0.7, y: 0.5, s: 0.4, r: 0, f: false };
+  const back = { ...w, item: null };
+  const cat = { ...w, pet: "cat" };
+  if (!same(model.againWear("not-dex", cat, w, back), { ...back, pet: "cat" })) return "別の端末で品を手放したあと、選んだ子が付かない";
+  if (model.againWear("not-dex", w, w, back) || model.againWear("no-pet", cat, w, back) || model.againWear("not-dex", cat, w, w) || model.againWear("not-dex", { ...cat, item: "d:other" }, w, back)) return "送り直してはいけない断りで、送り直す";
   return first(
     has(src["WearPanel.tsx"], '{h.bought ? <span className="wd-while">持っている間だけ</span> : null}', "買っただけの品に、短い字が付かない"),
-    has(src["Bag4.tsx"], "losesHold4(view as HoldIn4, { [sel.it.key]: 1 })", "食べる前に、外れると言わない"),
-    has(src["EditRoom4.tsx"], "losesHold4(view as HoldIn4, sel)", "編集に入れる前に、外れると言わない"),
-    has(src["MarketPlace4.tsx"], "{newHold4(view as HoldIn4, x.b.key) ? <PickLine4 parts={HOLD_LINE4} /> : null}", "買う前に、手に持てると言わない"),
+    has(src["Bag4.tsx"], "partLine4(view as HoldIn4, { [sel.it.key]: 1 }, \"食べると\")", "食べる前に、外れると言わない"),
+    has(src["EditRoom4.tsx"], "partLine4(view as HoldIn4, sel, \"入れると\")", "編集に入れる前に、外れると言わない"),
+    has(src["MarketPlace4.tsx"], "<PickLine4 lines={says} />", "買う前に、手に持てることも図鑑に載らないことも言わない"),
+    has(src["WearPanel.tsx"], "      r = await post(again);", "品が無くなっていて断られたあと、選んだ子を送り直さない"),
   );
 }
 

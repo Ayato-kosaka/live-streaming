@@ -9,7 +9,7 @@
  */
 
 /** 図鑑の部か項目（読む所だけ） */
-type Book4 = { key?: string | null; at?: number | null; items?: readonly Book4[] };
+type Book4 = { key?: string | null; at?: number | null; n?: number; items?: readonly Book4[] };
 /** 口の答えのうち、ここが読む所 */
 export type HoldIn4 = {
   book?: { parts?: readonly Book4[]; hand?: readonly Book4[]; wear?: { item?: string | null; hand?: number } | null };
@@ -69,10 +69,40 @@ export function losesHold4(v: HoldIn4, out: Readonly<Record<string, number>>): b
 }
 
 /**
- * 外れることを、手放す前に言う1行（句の並び。画面は句の切れ目でだけ折る）。
+ * 手放すと、着せ替えの一覧からも無くなるか（買っただけの品〈`book.hand`〉の、最後の1つまで無くなる。手に持っているかは問わない）。
+ * @param v 口の答え
+ * @param out 手放す品の鍵と数
+ */
+const leavesHold4 = (v: HoldIn4, out: Readonly<Record<string, number>>): boolean =>
+  !!v.book?.hand?.some((x) => {
+    const n = Object.entries(out).reduce((a, [key, k]) => a + (handKey4(key) === x.key ? k : 0), 0);
+    return n > 0 && n >= (x.n ?? Infinity);
+  });
+
+/**
+ * 買っただけの品の最後の1つを手放す前に言う1文（句の並び。画面は句の切れ目でだけ折る）。言うことが無ければ空。
+ * 手に持っていれば外れること、持っていなければ着せ替えに並ばなくなること（自分で見つけた品の「のこるよ」と取り違えない）
+ * @param v 口の答え
+ * @param out 手放す品の鍵と数
  * @param verb 手放す操作（「売ると」「出すと」など）
  */
-export const loseLine4 = (verb: string): string[] => [`${verb}、`, "手に持っている品が", "外れるよ"];
+export function partLine4(v: HoldIn4, out: Readonly<Record<string, number>>, verb: string): string[] {
+  if (losesHold4(v, out)) return [`${verb}、`, "手に持っている", "品が外れるよ"];
+  return leavesHold4(v, out) ? [`${verb}、`, "着せ替えからも", "なくなるよ"] : [];
+}
 
-/** 買う前に、手に持てると言う1行 */
-export const HOLD_LINE4: readonly string[] = ["買うと、", "手に持って", "歩けるよ"];
+/**
+ * 市場で買う前に言うこと（文ごとの句の並び）。図鑑に載っている品・手に持つ絵の無い品では何も言わない。
+ * @param v 口の答え
+ * @param key 品の鍵
+ */
+export function buyLines4(v: HoldIn4, key: string): string[][] {
+  const k = handKey4(key);
+  if (!k || inBook4(v, k) !== false) return [];
+  return newHold4(v, key)
+    ? [
+        ["買うと、", "手に持って", "歩けるよ。"],
+        ["図鑑には", "のらないよ"],
+      ]
+    : [["買っても、", "図鑑には", "のらないよ"]];
+}

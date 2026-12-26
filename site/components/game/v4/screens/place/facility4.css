@@ -170,7 +170,7 @@
 .pl4-pick[data-two] .pl4-pick-t { flex-basis: calc(100% - 78px); }
 .pl4-pick[data-two] .pl4-pick-do { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
 .pl4-pick[data-two] .pl4-pick-do > .u4-btn { flex: 1 1 112px; min-width: max-content; padding: 0 12px; white-space: nowrap; }
-.pl4-pick-sub > .pl4-line { flex: 1 1 100%; }
+.pl4-pick-sub > .pl4-line { flex: 1 1 100%; text-wrap: balance; }
 .pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when, .pl4-got, .pl4-got ~ span) { flex: 1 1 100%; }
 .pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when) { font-size: 13px; }
 /* 背の低いスマホ（320×568 など）: 帯を詰めて、上の一番の操作（ペットの世話など）を隠さない */

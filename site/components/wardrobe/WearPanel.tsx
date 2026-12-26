@@ -35,7 +35,7 @@ import { charImg } from "@/lib/charImg";
 import { Dressed } from "./Dressed";
 import { wearSelfOf, type SelfMe, type WearSelf } from "./self";
 import type { Rect } from "./fit";
-import { HOLD_KINDS, WEAR_WHY, carryAt, clampTilt, clampWear, holdsOf, kindOf, kindsOf, petsOf, sameWear, wearNowOf, type HoldKind, type WearNow } from "./model";
+import { HOLD_KINDS, WEAR_WHY, againWear, carryAt, clampTilt, clampWear, holdsOf, kindOf, kindsOf, petsOf, sameWear, wearNowOf, type HoldKind, type WearNow } from "./model";
 import "@/components/game/v4/ui/ui4.css";
 import "./wardrobe.css";
 
@@ -214,15 +214,24 @@ function Room({
   const push = useCallback(async (w: WearNow, force = false) => {
     if (!force && sameWear(w, sent.current)) return;
     const before = sent.current;
-    sent.current = w;
-    inFlight.current++;
-    let r: Res4;
-    try {
-      r = await actRef.current({ type: "wear.set", item: w.item, pet: w.pet, x: w.x, y: w.y, s: w.s, r: w.r, f: w.f });
-    } catch {
-      r = { ok: false, why: "down" };
+    const post = async (x: WearNow): Promise<Res4> => {
+      sent.current = x;
+      inFlight.current++;
+      try {
+        return await actRef.current({ type: "wear.set", item: x.item, pet: x.pet, x: x.x, y: x.y, s: x.s, r: x.r, f: x.f });
+      } catch {
+        return { ok: false, why: "down" };
+      } finally {
+        inFlight.current--;
+      }
+    };
+    let r = await post(w);
+    /* 付けていた品だけが無くなっていた: 選んだ子は、品を外した形でもう1度だけ送る（閉じたあとでも） */
+    const again = !r.ok && r.me ? againWear(r.why, w, before, wearNowOf(r.me)) : null;
+    if (again) {
+      if (alive.current) setDraft(again);
+      r = await post(again);
     }
-    inFlight.current--;
     if (r.ok || !alive.current) return;
     /* 断られた: 口の答え（無ければ送る前）に戻して、理由を1行 */
     const back = r.me ? wearNowOf(r.me) : before;

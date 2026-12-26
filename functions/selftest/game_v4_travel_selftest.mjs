@@ -669,9 +669,9 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
     const [a0] = c.rares;
     const other = c.rares[1] ?? null;
     const t1 = next({}, dexOf([a0]));
-    need(t1.rare === (other ?? a0) && t1.rareFirst === (other !== null), `${c.id}: 売った人の次の当たりが、図鑑に無いものからでない（${t1.rare}）`);
+    need(t1.rare === (other ?? a0), `${c.id}: 売った人の次の当たりが、図鑑に無いものからでない（${t1.rare}）`);
     const t2 = next({}, dexOf(c.rares));
-    need(t2.rare === a0 && t2.rareFirst === false, `${c.id}: 図鑑がそろって全部売った人に、珍品が出ない・初めてと言う（${t2.rare}）`);
+    need(t2.rare === a0, `${c.id}: 図鑑がそろって全部売った人に、珍品が出ない（${t2.rare}）`);
     if (other) need(next({[a0]: 1}, dexOf(c.rares)).rare === other, `${c.id}: 手元に無いほうが出ない`);
     /* 市場で買っただけの人（手元に在って、図鑑に無い）: 旅で同じ品が見つかり、図鑑に載る。手元は2つになる */
     const b0 = {...quiet(env, ctx(), capLv(K)), rares: Object.fromEntries(c.rares.map((r) => [r, 1])),
@@ -681,7 +681,7 @@ add("RA-1 珍品の当たりは出発で K-24 の確率で引き、どれかは�
     need(bg.s.dex[`r:${a0}`] === undefined, `${c.id}: 買っただけの珍品が、旅に出ただけで図鑑に載った`);
     bg.s.trips["trip-1"].hit = true;
     const bt = act(env, bg.s, take("trip-1"), ctx({now: bg.s.trips["trip-1"].endsAt}));
-    need(bt.ok && bt.got.trip.rare === a0 && bt.got.trip.rareFirst === true && bt.s.rares[a0] === 2 && bt.s.dex[`r:${a0}`] !== undefined,
+    need(bt.ok && bt.got.trip.rare === a0 && bt.s.rares[a0] === 2 && bt.s.dex[`r:${a0}`] !== undefined,
       `${c.id}: 買っただけの珍品を、旅で見つけられない（${bt.got?.trip?.rare}）`);
     /* 図鑑がそろっても、売って手元に無ければ当たりを引く */
     let again = 0;

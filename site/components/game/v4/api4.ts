@@ -269,8 +269,6 @@ export type Travel4 = {
 /** 受け取ったもの（`travel.ts` の `Received`。珍品が先） */
 export type Received4 = {
   rare: string | null;
-  /** その珍品が図鑑に初めて載ったか（前の口は返さない） */
-  rareFirst?: boolean;
   slot: string;
   city: string | null;
   ride: string | null;

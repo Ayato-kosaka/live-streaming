@@ -433,8 +433,6 @@ export function dispatchTrip(
 /** 受け取ったもの（`got.trip`。珍品を先に置く。V-E04-3） */
 export type Received = {
   rare: string | null;
-  /** その珍品が図鑑に初めて載ったか（売ったあとにまた見つけたら false） */
-  rareFirst: boolean;
   slot: string;
   city: string | null;
   ride: string | null;
@@ -458,7 +456,7 @@ export type Received = {
  * @param {City4 | undefined} city 都市
  * @param {string} island 章の島
  * @param {number} now いま
- * @return {object} 持ち帰った珍品と、図鑑に初めて載ったか
+ * @return {string | null} 持ち帰った珍品
  */
 function takeRare(
   s: Life4,
@@ -466,7 +464,7 @@ function takeRare(
   city: City4 | undefined,
   island: string,
   now: number,
-): {rare: string | null; rareFirst: boolean} {
+): string | null {
   let rare: string | null = null;
   if (t.old) {
     const r = typeof t.rare === "string" ? t.rare : null;
@@ -475,9 +473,10 @@ function takeRare(
   } else if (t.hit && city) {
     rare = raresLeft(city, s)[0] ?? null;
   }
-  if (!rare) return {rare: null, rareFirst: false};
+  if (!rare) return null;
   addItem4(s, island, `r:${rare}`, 1, now);
-  return {rare, rareFirst: firstDex(s, `r:${rare}`, now)};
+  firstDex(s, `r:${rare}`, now);
+  return rare;
 }
 
 /**
@@ -515,7 +514,7 @@ export function receiveTrip(
   s.coins = (Number(s.coins) || 0) + coins;
 
   const city = typeof t.city === "string" ? findCity(t.city) : undefined;
-  const {rare, rareFirst} = takeRare(s, t, city, island, now);
+  const rare = takeRare(s, t, city, island, now);
 
   let firstCity = false;
   if (!t.old && city) {
@@ -528,7 +527,7 @@ export function receiveTrip(
     (firstCity ? dexBonus() : 0);
   const g = gainHobbyXp(s, "travel", xp);
   return {
-    rare, rareFirst, slot, city: city ? city.id : null,
+    rare, slot, city: city ? city.id : null,
     ride: typeof t.ride === "string" ? t.ride : null,
     items, coins, xp: g.xp, firstCity,
     level: {from: g.from, to: g.to},

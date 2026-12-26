@@ -35,7 +35,7 @@ import { mediaPic4 } from "../../pics";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Stars4 } from "../../ui/state";
 import Hurry4 from "./Hurry4";
-import { loseLine4, losesHold4, type HoldIn4 } from "../../hold4";
+import { partLine4, type HoldIn4 } from "../../hold4";
 import { CellName4, Count4x, PickLine4, PickBar4, PlaceScreen4, useAct4, type PlaceNow4 } from "./facility4";
 import { Badge4, Mark4 } from "./Marks4";
 import type { NoPerk4 } from "../../sticky4";
@@ -238,8 +238,8 @@ export default function EditRoom4({ view, busy, send, api, notice, onBack, onRou
               {cur.kind === "video" ? "動画" : "写真"}
               {/* 選んだマスは本数の札が角に付くので、依頼と名所の印はここに出す */}
               <PickMark4 inline p={pickOf4(view, "edit", cur.key)} />
-              {/* 買っただけの素材を手に持っていて、これで手元から無くなる（V-A02-3） */}
-              {losesHold4(view as HoldIn4, sel) ? <PickLine4 parts={loseLine4("入れると")} /> : null}
+              {/* 買っただけの素材が、これで手元から無くなる（V-A02-3） */}
+              <PickLine4 lines={[partLine4(view as HoldIn4, sel, "入れると")].filter((x) => x.length > 0)} />
             </>
           }
           count={<Count4x n={sel[cur.key]} min={0} max={most(cur.key, cur.n)} all={cur.n > 1} onChange={(n) => put(cur.key, n)} />}

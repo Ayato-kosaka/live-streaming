@@ -9,7 +9,7 @@
  * 画面とサーバーを知らない純粋な関数だけを置く（自己テスト `gamev4_storyasks_selftest.mjs` が tsc に通して読む）。
  */
 
-import { inBook4, loseLine4, losesHold4, type HoldIn4 } from "./hold4";
+import { inBook4, partLine4, type HoldIn4 } from "./hold4";
 
 /** 売店の板の1行 */
 export type SellRow4 =
@@ -76,25 +76,22 @@ export const sellAll4 = (row: Pick<SellRow4, "kind">): boolean => row.kind === "
 export const askSell4 = <T extends { kind: string }>(rows: readonly T[]): T[] => rows.filter((r) => r.kind !== "rare");
 
 /**
- * 品を売る・売りに出す前の1行（V-E04-2・V-A02-3。売店と市場で同じ）。言うことが無ければ空。
+ * 品を売る・売りに出す前に言うこと（V-E04-2・V-A02-3。売店と市場で同じ）。言うことが無ければ空。
  * - めずらしい品: 1つだけの品だと分かり、自分で見つけた品なら、図鑑と着せ替えに残ること
- * - 買っただけの品を手に持っていて、これで手元から無くなる: 手に持っている品が外れること
+ * - 買っただけの品が、これで手元から無くなる: 手に持っている品が外れること・着せ替えからも無くなること
  * @param v 口の答え
  * @param key 品の鍵
  * @param have 持っている数
  * @param n 手放す数
  * @param verb 手放す操作（「売ると」「出すと」）
- * @return 句の並び（続けて1つの文。画面は句の切れ目でだけ折る）
+ * @return 文ごとの句の並び（画面は文を1つずつ行の頭から始め、句の切れ目でだけ折る）
  */
-export function sellLine4(v: HoldIn4, key: string, have: number, n: number, verb: string): string[] {
+export function sellLine4(v: HoldIn4, key: string, have: number, n: number, verb: string): string[][] {
   const rare = key.startsWith("r:");
-  const lose = losesHold4(v, { [key]: n });
-  const stays = rare && inBook4(v, key) === true;
-  return [
-    ...(rare && have === 1 ? ["1つだけの"] : []),
-    ...(rare ? [lose || stays ? "めずらしい品だよ。" : "めずらしい品だよ"] : []),
-    ...(lose ? loseLine4(verb) : stays ? ["売っても、", "図鑑と着せ替えには", "のこるよ"] : []),
-  ];
+  const part = partLine4(v, { [key]: n }, verb);
+  const then = part.length ? part : rare && inBook4(v, key) === true ? ["売っても、", "図鑑と", "着せ替えにはのこるよ"] : [];
+  const what = rare ? [...(have === 1 ? ["1つだけの"] : []), then.length ? "めずらしい品だよ。" : "めずらしい品だよ"] : [];
+  return [what, then].filter((x) => x.length > 0);
 }
 
 /**

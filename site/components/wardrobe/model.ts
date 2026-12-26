@@ -184,5 +184,19 @@ export function carryAt(one: HoldOne | null, w: WearNow): Carry | null {
 /** 2つの着せ替えが同じか（送るかどうか） */
 export const sameWear = (a: WearNow, b: WearNow) => a.item === b.item && a.pet === b.pet && a.x === b.x && a.y === b.y && a.s === b.s && a.r === b.r && a.f === b.f;
 
+/**
+ * **付けていた品が手元から無くなっていて断られたとき、もう1度だけ送る形。** 着せ替えを開いたまま、別の端末で品を手放すと、
+ * 次に選んだ子にまで古い品が付いて送られ、子も付かずに断られた。選んだのが品でなければ、品は口の答えに合わせて、子だけを送り直す。
+ * @param why 断りの理由
+ * @param w 送った着せ替え
+ * @param before その前に送った着せ替え
+ * @param back 口の答えのいまの着せ替え
+ * @return 送り直す着せ替え（送り直すことが無ければ null）
+ */
+export function againWear(why: string, w: WearNow, before: WearNow, back: WearNow): WearNow | null {
+  if (why !== "not-dex" || w.item !== before.item || w.item === back.item || w.pet === back.pet) return null;
+  return { ...back, pet: w.pet };
+}
+
 /** 断られたときの一言（着せ替えの操作の断り。字は島の断りの表 `why4.ts` の1枚） */
 export const WEAR_WHY: Readonly<Record<string, string>> = whyLines4("wear.set");
