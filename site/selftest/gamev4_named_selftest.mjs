@@ -665,7 +665,9 @@ const CONTROLS = [
   /* 文の形から名前を落とす */
   ["noname", ["names"], { [F("say4.ts")]: [["  walk: (f) => `${f.name}と散歩に行く`,", "  walk: () => `散歩に行く`,"]] }],
   /* 街の絵を1つ落とす */
-  ["noart", ["names", "ways"], { [F("name4.ts")]: [['  sofia: "mineral-baths:built",\n', ""]] }],
+  /* その日のデイリーに「ソフィアへ旅行する」が出ていれば、依頼のカードの絵も引けない。依頼は日ごとに替わるので、
+     出ているかを見て決める（出ない日だけを想定していて、2026-12-27 に全部の PR が落ちた） */
+  ["noart", LIVES.some(({ me }) => me.daily?.tasks.some((t) => t.on === "t:sofia")) ? ["names", "screens", "ways"] : ["names", "ways"], { [F("name4.ts")]: [['  sofia: "mineral-baths:built",\n', ""]] }],
   /* 画面が、自分で図鑑を引く */
   ["lookup", ["single", "route", "choose"], { [F("screens", "place", "look4.ts")]: [["export const dishName4 = (id: string): string => nameOfKey4(`d:${id}`, id);", "export const dishName4 = (id: string): string => recipeBySlug(id)?.name ?? id;"]] }],
   /* 口の名指しを読まない（帯が種類だけに戻る） */
