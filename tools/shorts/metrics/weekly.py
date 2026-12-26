@@ -4,7 +4,7 @@
     python3 tools/shorts/metrics/weekly.py --dry-run        # issue に書かずに、表を標準出力へ（Actions の上。BigQuery に届く所）
     python3 tools/shorts/metrics/weekly.py --rows x.json    # BigQuery の代わりに、行の JSON から（手元の確かめ用。issue には書かない）
 
-回すのは `.github/workflows/shorts_weekly.yml`（月曜の朝と、数字が BigQuery に入ったあと）。
+回すのは `.github/workflows/shorts_weekly.yml`（月曜と火曜の昼）。
 
 - 出すのは**比と本数だけ**（リポジトリも issue も Actions のログも公開。生の数字は出さない）
 - issue の**1つのコメントを書き直す**。足さない（足すとオーナーへ毎週知らせが飛ぶ）。同じ表を run の要約にも出す

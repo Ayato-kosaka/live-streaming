@@ -135,7 +135,7 @@ python3 $E run <(echo 'python3 /home/ubuntu/cdp/yt_cookie_ec2.py status') 60   #
 
 | いつ | すること | 決めないこと |
 | --- | --- | --- |
-| **月曜の朝** | ①先週の数字を Studio から読んで入れる: `python3 tools/shorts/metrics/shorts_metrics.py collect` → `ship --key <秘密鍵> --work <リポジトリの外>`。②入ると週の1枚（`.github/workflows/shorts_weekly.yml`）が書き直される（#2017 の1つのコメントと run の要約。通知は飛ばない）。③先週の1枚を、オーナーへの週の報告に載せる | 「この作り方のほうが伸びる」。1本の当たり・外れで決まりを足さない |
+| **月曜の朝** | ①先週の数字を Studio から読んで入れる: `python3 tools/shorts/metrics/shorts_metrics.py collect` → `ship --key <秘密鍵> --work <リポジトリの外>`。②月曜の昼に週の1枚（`.github/workflows/shorts_weekly.yml`）が書き直される。遅れたら火曜の昼に載る（#2017 の1つのコメントと run の要約。通知は飛ばない）。③先週の1枚を、オーナーへの週の報告に載せる | 「この作り方のほうが伸びる」。1本の当たり・外れで決まりを足さない |
 | **火・金・日** | 作り終えた分をお見せする（日 2本・火 3本・金 2本）。出すのは「出して」と言われた案だけ（3章） | — |
 | **お返事を受けた日** | 直す前に帳面へ1項目（`ayato_feedback.md`）と、行き先の表へ番号を1つ（`rules_table.md`）。その回を直す | そのお返事を、比べている最中の2案の片方だけに当てない（どちらの回にも同じように当てる） |
 

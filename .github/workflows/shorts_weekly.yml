@@ -4,20 +4,17 @@
 # 出すのは `tools/shorts/metrics/weekly.py`。**出るのは比と本数だけ**（リポジトリも Actions のログも公開）。
 #
 # - issue には**1つのコメントを書き直す**（足すとオーナーへ毎週知らせが飛ぶ）。同じ表を run の要約にも出す
-# - 数字を Studio から読むのは作業箱と EC2（`shorts_metrics.py collect` → `ship`）。それが BigQuery に入った直後と、
-#   月曜の朝の2回書き直す。月曜の回で先週の数字がまだ無ければ、表に「まだ読んでいません」と書いて注意を1行出す。
+# - 数字を Studio から読むのは作業箱と EC2（`shorts_metrics.py collect` → `ship`）。それを入れるのは月曜の朝なので、
+#   月曜の昼と、遅れたときのために火曜の昼の2回書き直す（週に1回しか走らない取り込みに繋ぐと、切れても気づけない）。どちらの回も、先週の数字がまだ無ければ、表に「まだ読んでいません」と書いて注意を1行出す。
 #   **赤くはしない**（赤い run は GitHub が人にメールを送る。新しい通知は出さない約束。#2017）。読めない・書けない（終了コード 2）は赤くする
 # - 新しい秘密は足さない（`shorts_metrics.yml` と同じ `FIREBASE_SERVICE_ACCOUNT` で読むだけ）
 #
-# 月曜 3:23 UTC ＝ 12:23（日本時間）。朝の `collect`・`ship` のあと。
+# 月曜と火曜の 3:23 UTC ＝ 12:23（日本時間）。月曜の朝の `collect`・`ship` のあと。
 name: ショートの週の1枚
 
 on:
   schedule:
-    - cron: "23 3 * * 1"
-  workflow_run:
-    workflows: ["ショートの数字を BigQuery に入れる"]
-    types: [completed]
+    - cron: "23 3 * * 1,2"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -35,11 +32,10 @@ concurrency:
 
 jobs:
   weekly:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # 月曜の回も、数字が入ったあとの回（workflow_run）も、既定の枝（master）の台帳と道具を読む
+      # 既定の枝（master）の台帳と道具を読む
       - uses: actions/checkout@v5
         with:
           filter: blob:none
