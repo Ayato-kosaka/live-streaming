@@ -52,9 +52,12 @@ function sayOf(st: StepNow, story: StoryNow, view: View4): { say: string; on?: s
     ask = done?.play ? { type: "cook", on: `d:${done.play.recipe}` } : null;
   } else {
     const evs = view.asks?.ev ?? {};
+    /* 台本が料理を名指す手順（第3話の、教わったばかりのパスタ）は、その料理を言う。口の名指しは作った回数の少ない順なので、題が
+       「暗殺者のパスタ」の話で帯だけ「レーズンくるみパンを作る」と言い、選び口（`now.ts` の `stepDish`）はパスタで開いた（記録 #450） */
+    const own = as === "cook" && s.dish && cookOf4(view)?.recipes?.some((r) => r.id === s.dish) ? s.dish : null;
     /* 料理の回数の手順は、本番の回数が変わっても鍵が合うように、頭で引く */
     const key = fork ? as : ev.startsWith("n:cook:") ? Object.keys(evs).find((k) => k.startsWith("n:cook:")) : (EV_OF[ev] ?? ev);
-    ask = (key ? evs[key] : null) ?? null;
+    ask = own ? { type: "cook", on: `d:${own}` } : ((key ? evs[key] : null) ?? null);
   }
   const text = ask ? askText4(ask, { short: true, as: as === "pet" ? undefined : as }) : null;
   return text && ask ? { say: text, on: ask.on } : { say: BARE4[as] };
