@@ -12,7 +12,7 @@
  *
  * 足（確かめ）:
  *  1. bots     見本の歩く人（`walkers.ts` の `mockWalk` の `bots`）の絵は、名簿（`content/residents.ts`）の視聴者さんの
- *              キャラクターの絵の id で、えらばれやすさ（`score`）の低い順に3人・重なりなし。`art:` の絵（箱型の人形）は使わない
+ *              キャラクターの絵の id で、島に出る日（`on`）の少ない順・出席の少ない順に3人・重なりなし。`art:` の絵（箱型の人形）は使わない
  *  2. pets     見本の歩く人が連れるペット（`mockWalk.petsOf`）は、撮った日（日本時間）の月にいちばん近い月の子から2匹。
  *              12月はサンタのピポ・城主のピポ、10月はハロウィンの2匹、11月は城主のピポ・サンタのピポ。冬（11〜1月）に
  *              ハロウィンの子は出ない。ペットの表の子は、どれも生まれた月が読める
@@ -71,7 +71,7 @@ const CONTROLS = [
   /* 見本の歩く人を、前の箱型の人形に戻す */
   ["bots-art", "bots", "walkers.ts", "botIcons ??= mockBotIcons(n);", 'botIcons ??= ["art:villager-b", "art:villager-c", "art:villager-e"].slice(0, n);'],
   /* えらばれやすさの高い順に選ぶ（毎日の住人と同じ人が並ぶ） */
-  ["bots-top", "bots", "walkers.ts", "sort((a, b) => a.score - b.score || a.i - b.i)", "sort((a, b) => b.score - a.score || a.i - b.i)"],
+  ["bots-top", "bots", "walkers.ts", "sort((a, b) => a.out - b.out || a.days - b.days || a.i - b.i)", "sort((a, b) => b.out - a.out || b.days - a.days || a.i - b.i)"],
   /* 月を見ずに、表の並びの2匹目と3匹目（前のハロウィンの2匹） */
   ["pets-fixed", "pets", "walkers.ts", ".sort((a, b) => a.g - b.g || a.i - b.i)", ".sort((a, b) => a.i - b.i)\n    .slice(1)"],
   /* 月を日本時間ではなく世界時で読む（12月1日の朝が11月になる） */
@@ -259,12 +259,12 @@ async function runLegs(ctl) {
     const strangers = icons.filter((i) => !known.has(i)).length;
     if (strangers) return `見本の歩く人のうち ${strangers} 人の絵が名簿に無い`;
     if (new Set(icons).size !== icons.length) return "見本の歩く人に、同じ絵の人が並ぶ";
-    const want = RESIDENTS.map((r, i) => ({ icon: r.icon, score: r.score ?? 0, i }))
+    const want = RESIDENTS.map((r, i) => ({ icon: r.icon, out: [...(r.on ?? "")].filter((c) => c !== "0").length, days: r.days, i }))
       .filter((r) => r.icon)
-      .sort((a, b) => a.score - b.score || a.i - b.i)
+      .sort((a, b) => a.out - b.out || a.days - b.days || a.i - b.i)
       .slice(0, 3)
       .map((r) => r.icon);
-    if (!same(icons, want)) return `見本の歩く人が、えらばれやすさの低い順の3人になっていない（${icons.map((i) => want.indexOf(i)).join(",")} 番目）`;
+    if (!same(icons, want)) return `見本の歩く人が、島に出る日の少ない順の3人になっていない（${icons.map((i) => want.indexOf(i)).join(",")} 番目）`;
     if (/["'`]art:/.test(bare(text["walkers.ts"]))) return "walkers.ts の中に art: の絵の印が残っている";
     return true;
   });

@@ -3,11 +3,12 @@
 
 手元の入口は同じ置き場の `shorts_metrics.py`（台帳を読み、これを EC2 に置いて回し、EC2 の JSON に貯め、
 Actions に BigQuery へ入れてもらう）。EC2 では ubuntu のホームの `~/cdp/studio_metrics.py` に置かれ、
-`yt_studio.py` の `api()` で次の2つだけを送る。
+`yt_studio.py` の `api()` で次の3つだけを送る。
 ほかの口は `READ_ONLY` で断る（Studio に書き込む要求を、この道具からは1本も出さない）。
 
 - `creator/get_creator_videos` … 公開の状態と公開時刻（予約中・非公開・消したものはここで外す）
 - `yta_web/get_cards` … 指標
+- `yta_web/join` … ショートから配信に来た視聴（下の「ショートから配信に来た視聴」）
 
     cd ~/cdp && python3 studio_metrics.py --ids Do04EoViYdU,rVGC150Y3hA --out ~/shorts-metrics/x.json
 
@@ -28,8 +29,18 @@ count を 3・7・14 にすると 72時間・7日・14日になる。#921 の98�
 `audienceRetentionHighlightsCardConfig` は、期間を変えても同じカーブ（公開以降の全期間）を返した。
 画面もこのカードに期間を渡していない。なので 3→8秒の残りは時点の行には入れず、
 「取った時点の全期間」の行（checkpoint = lifetime）にだけ入れる。時点の行では理由つきで欠ける。
+
+## ショートから配信に来た視聴（2026-12-25 に実測。#2017・決定の記録 0147）
+
+Studio の分析の「トラフィック ソース」に `SHORTS_CONTENT_LINKS`（ショートに付けた関連動画のリンクから来た視聴）がある。
+詳細モードの画面が送る `yta_web/join` を写して、同じ口で週ごとの合計を聞く。確かめて分かったこと:
+
+- 来た先は配信のアーカイブだけだった（`CREATOR_CONTENT_TYPE` で切ると `LIVE_STREAM` 1つ）。どのショートから来たかも引ける（`TRAFFIC_SOURCE_DETAIL`）
+- **人数は取れない。** 取れるのは視聴の回数。`ESTIMATED_UNIQUE_VIEWERS` は HTTP 400
+- **リンクが押された回数だけの指標は無い。** 押して着いた視聴が、いちばん近い数
+- **リンクを使わずに来た人は入らない**（ショートを見て、あとで登録チャンネルや通知から生配信に来た人）
 """
-import argparse, json, math, os, sys, time
+import argparse, calendar, json, math, os, sys, time
 
 TOOL_VERSION = "studio_metrics 1"
 
@@ -61,7 +72,7 @@ METRICS = {
 RETENTION_COLS = ("ret_norm_3s", "ret_norm_8s", "keep_3to8_pct")
 
 IDS_PER_CALL = 50
-READ_ONLY = frozenset({"creator/get_creator_videos", "yta_web/get_cards"})
+READ_ONLY = frozenset({"creator/get_creator_videos", "yta_web/get_cards", "yta_web/join"})
 
 VIDEO_MASK = {"videoId": True, "privacy": True, "lengthSeconds": True, "videoDurationMs": True,
               "timePublishedSeconds": True, "contentType": True, "status": True,
@@ -222,6 +233,45 @@ def collect(api_fn, ids, now_s=None, sleep=1.0, skip=()):
             life["error"] = str(e)[:200]
         row["lifetime"] = life
         out["videos"].append(row)
+        time.sleep(sleep)
+    return out
+
+
+def from_shorts_body(channel, start, end):
+    """関連動画のリンクから来た視聴の合計を聞く。start・end は YYYY-MM-DD（end の日を含む。日の区切りは Studio のもの）"""
+    day = lambda s, n=0: int(time.strftime("%Y%m%d", time.gmtime(calendar.timegm(time.strptime(s, "%Y-%m-%d")) + n * 86400)))  # noqa: E731
+    return {"nodes": [{"key": "from_shorts", "value": {"query": {
+        "dimensions": [], "metrics": [{"type": "EXTERNAL_VIEWS", "includeTotal": True}],
+        "restricts": [{"dimension": {"type": "USER"}, "inValues": [channel]},
+                      {"dimension": {"type": "TRAFFIC_SOURCE_TYPE"}, "inValues": ["SHORTS_CONTENT_LINKS"]}],
+        "orders": [], "timeRange": {"dateIdRange": {"inclusiveStart": day(start), "exclusiveEnd": day(end, 1)}},
+        "currency": "JPY", "returnDataInNewFormat": True, "limitedToBatchedData": False}}}], "connectors": []}
+
+
+def parse_from_shorts(resp):
+    """合計の数。形が違えば ValueError（0 と読み違えない）"""
+    try:
+        col = resp["results"][0]["value"]["resultTable"]["metricColumns"][0]
+        if col["metric"]["type"] != "EXTERNAL_VIEWS":
+            raise ValueError("指標が違う")
+        n = col["counts"]["total"]
+    except (KeyError, IndexError, TypeError) as e:
+        raise ValueError(f"返事の形が違う（{type(e).__name__}）") from e
+    if isinstance(n, bool) or not isinstance(n, (int, float)):
+        raise ValueError("合計が数でない")
+    return int(n)
+
+
+def from_shorts(api_fn, channel, weeks, sleep=1.0):
+    """[(始まり, 終わり)] の週ごとに {start, end, views}。1週の失敗でほかを止めない（error を残す）"""
+    call, out = guarded(api_fn), []
+    for start, end in weeks:
+        w = {"start": start, "end": end}
+        try:
+            w["views"] = parse_from_shorts(call("yta_web/join", from_shorts_body(channel, start, end)))
+        except Exception as e:  # noqa: BLE001
+            w["error"] = str(e)[:200]
+        out.append(w)
         time.sleep(sleep)
     return out
 

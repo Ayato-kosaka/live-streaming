@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """**作文者と批評役に渡す「1枚」を作る。** 帳面・参考・7.4 節・配信の書き起こしを、担当が自分で全部読みに行かないように。
 
-    # 作文者へ（書く前）: 固定の頼む文（references/writer_prompt.md）＋見本（writer_pairs.md）＋その回の材料。上限を数え、越えたら止まる
+    # 作文者へ（書く前）: 30行の1枚（references/writer_sheet.md）＋題の型＋見本（writer_pairs.md）＋その回の材料。上限を数え、越えたら止まる
     python3 tools/shorts/script/brief.py writer --video A_cJ9CNM0G8 --video ir-qwKKlr2k \\
         --range A_cJ9CNM0G8@0:00:00-0:45:00 --range ir-qwKKlr2k@0:00:00-0:20:00 --about "誰に向けてか・基本線" -o <scratch>/brief_writer.md
     #   材料が 8,000字を越えるときは --spec <spec.json> か --plan <plan.md>（書いた時刻の前後30秒だけに切る）
@@ -9,6 +9,9 @@
     # 何も知らない視聴者役へ（題の札・原稿の行・画の短い説明だけ）／事実の確かめ役へ（原稿の行と根拠の時刻の字幕）
     python3 tools/shorts/script/brief.py viewer shorts/videos/<回>/p3/script.txt -o <scratch>/viewer.md
     python3 tools/shorts/script/brief.py fact shorts/videos/<回>/p3/script.txt --video <id> -o <scratch>/fact.md
+
+    # 見せる前の読み手2人へ（題と原稿の行だけ。ふだんは readers.py が、この1枚を組んで2人に渡し、返事を並べる）
+    python3 tools/shorts/script/brief.py reader shorts/videos/<回>/p3/script.txt -o <scratch>/reader.md
 
     # 批評役へ（関所）: 雛形（references/critic_prompt.md）に、同じ約束のカード・原稿の表・lint の結果・参考の拍・配信の字幕を差し込む
     python3 tools/shorts/script/brief.py critic shorts/videos/TDArug_te90/p1/script.txt --ref vJo \\
@@ -91,7 +94,10 @@ ROOT = HERE.parents[2]
 REFS = ROOT / ".claude/skills/viral-shorts-creator/references"
 BEATS = REFS / "reference_beats.md"
 CRITIC_TMPL = REFS / "critic_prompt.md"
-WRITER_TMPL = REFS / "writer_prompt.md"
+WRITER_TMPL = REFS / "writer_sheet.md"        # 原稿を書く人が毎回読む30行（#2017・決定の記録 0147）
+WRITER_TMPL_BASE = REFS / "writer_prompt.md"  # 前の作り方（--method base-2026-12）の回に渡す、前の頼む文
+BASE_METHOD = "base-2026-12"
+SHEET_LINES = 30                              # 30行の1枚の、字の入った行の上限
 EDIT_TMPL = REFS / "editor_prompt.md"
 STREAMS = ROOT / "streams"
 WORK = ROOT / "shorts/.work"
@@ -1168,7 +1174,8 @@ def build_critic(script: Path, spec: Path | None, refs: list, about: str, video=
 
 # ---------- 作文者へ ----------
 #
-# 2026-11-26（#1457、帳面 F-101）: 作文者の1枚は、**固定の頼む文（`writer_prompt.md`）＋見本（`writer_pairs.md`）＋その回の材料**だけ。
+# 2026-11-26（#1457、帳面 F-101）: 作文者の1枚は、**固定の頼む文＋見本（`writer_pairs.md`）＋その回の材料**だけ。
+# 2026-12-25（#2017、決定の記録 0147）: 固定の頼む文を、30行の1枚 `writer_sheet.md` に替えた。前の `writer_prompt.md` は、前の作り方を名指した回だけ。
 # 前は帳面からカード48枚・方針・当て表を毎回組み、⑥の1枚は 162,225字だった。指摘が増えるたびに勝手に長くなり、誰も長さを見ていなかった。
 # いまは道具が3つと合計を数え、上限を越えたら渡さない（どこが何字かを出して止まる）。頼む文を変えるのはチケットで、前後はコミットに残す。
 
@@ -1189,7 +1196,9 @@ WRITER_PAD = 30   # spec・plan に書いた時刻の前後に足す秒（30秒�
 # 固定の頼む文（references/ の雛形）も、ファイルごとに上限を置く。雛形が膨らむと、どの回の1枚も一緒に膨らむから。
 # 上限は MARK より下の、担当に渡る字で数える。上げるときはチケットで（前後はコミットに残る）
 FIXED_MAX = {
-    "writer_prompt.md": 6000,          # = WRITER_MAX["頼む文"]
+    "writer_sheet.md": 2500,           # 30行の1枚。行の数は SHEET_LINES
+    "writer_prompt.md": 6000,          # = WRITER_MAX["頼む文"]（前の作り方の回だけ）
+    "reader_prompt.md": 800,           # 見せる前の読み手（記録を渡さない2人）
     "writer_pairs.md": 3000,           # = WRITER_MAX["見本"]
     "viewer_critic_prompt.md": 3000,   # = VIEWER_MAX
     "fact_check_prompt.md": 2000,      # = FACT_MAX
@@ -1199,6 +1208,7 @@ FIXED_MAX = {
 SHEET_MAX = {
     "writer": WRITER_TOTAL,
     "edit": 20000,     # = EDIT_MAX（#1011）
+    "reader": 2000,    # 頼む文 800 ＋ 題と原稿の行だけ
     "viewer": 6000,    # 頼む文 3,000 ＋ 題の札と原稿の行と画の短い説明
     "fact": 20000,     # 頼む文 2,000 ＋ 原稿 ＋ 字幕（16,000 まで）。F-101 の「合わせて2万字」
     # 批評役（流れでは使わない前の関所）はカードの決まりを全文で入れるので、ほかより大きい。越えたら、カードの形か字幕を削る
@@ -1211,6 +1221,8 @@ GATES = {
     "edit_size": "本編集の1枚: 2万字を越えたら渡さない（節ごとの字数を出す）",
     "critic_size": "批評役の1枚: 5万字を越えたら渡さない",
     "viewer_size": "視聴者役の1枚: 6,000字を越えたら渡さない",
+    "sheet_lines": "原稿を書く人の1枚（writer_sheet.md）: 字の入った行が30行を越えたら渡さない（決定の記録 0147）",
+    "reader_size": "見せる前の読み手の1枚: 2,000字を越えたら渡さない。画の説明・企画・意図を入れない（CW-4）",
     "fact_size": "事実の確かめ役の1枚: 2万字を越えたら渡さない",
     "fixed_size": "固定の頼む文（references/*_prompt.md・writer_pairs.md）が、ファイルごとの上限を越えたら、どの1枚にも入れない",
     "no_chat": "作文者の1枚にチャットの本文を入れない（帳面 F-048）",
@@ -1248,6 +1260,16 @@ def fixed_text(path: Path) -> str:
         raise ValueError(f"固定の頼む文 {path.name} が {len(text):,}字で、上限 {cap:,}字を越えた"
                          "（決まりの中身を変えずに削る。変えるときはチケットで。帳面 F-101）")
     return text
+
+
+def sheet_lines(text: str) -> int:
+    """30行の1枚のうち、書く人が読む字の入った行（差し込む題の型・見本・材料の節より前）。"""
+    return sum(1 for ln in text.split("\n## 題の型", 1)[0].splitlines() if ln.strip())
+
+
+def writer_paper(method: str | None = None) -> Path:
+    """作文者に渡す頼む文。前の作り方を名指した回だけ、前の頼む文（紙が替わって毎日の1本が止まらないように。決定の記録 0140）。"""
+    return WRITER_TMPL_BASE if method == BASE_METHOD else WRITER_TMPL
 
 
 def plan_points(plan: Path, videos: list) -> dict:
@@ -1341,7 +1363,7 @@ def assign_head(hid: str | None = None, rows: list | None = None) -> dict:
     """この回の肩書きの言い方（F-119 の A/B テスト）。既定は台帳 posted.json の順番で次の候補。--head で名指しもできる。"""
     if hid:
         h = persona_ab.by_id(hid)
-        if h is None:
+        if h is None or h not in persona_ab.heads():
             raise ValueError(f"--head {hid} は言い方の候補（persona_ab.json）に無い: " + "・".join(x["id"] for x in persona_ab.heads()))
         return h
     return persona_ab.next_head(rows)
@@ -1355,6 +1377,8 @@ def build_writer(video, ranges: list, about: str, chat: bool, extra: list, spec:
     if chat:
         raise ValueError("作文者の1枚にチャットの本文は入れない（視聴者の書き込みで話を動かさない。帳面 F-048）。--chat を外す")
     tmpl = fixed_text(prompt or WRITER_TMPL)
+    if (n := sheet_lines(tmpl)) > SHEET_LINES and (prompt or WRITER_TMPL) == WRITER_TMPL:
+        raise ValueError(f"{WRITER_TMPL.name} が {n}行で、上限 {SHEET_LINES}行を越えた（1行足すときは1行減らす。残りは rules_table.md へ）")
     ex = fixed_text(pairs or PAIRS_TMPL).strip("\n")
     mat = material(video, ranges, about, extra, spec, plan)
     tt = title_types(study) + "\n\n" + persona_ab.brief_line(assign_head(head, rows))
@@ -1404,6 +1428,18 @@ def build_viewer(script: Path, spec: Path | None = None) -> str:
         out.append(f"{i}. {ln}" + (f"｜画: {vis}" if vis else ""))
     body = "\n".join(out) + "\n"
     sheet_gate("viewer", {"頼む文": len(tmpl), "原稿": len(body)})
+    return tmpl + body
+
+
+READER_TMPL = REFS / "reader_prompt.md"
+
+
+def build_reader(script: Path, spec: Path | None = None) -> str:
+    """見せる前の読み手（CW-4）へ。**題と、原稿の行だけ**。画の説明・根拠・企画・意図を入れない。"""
+    tmpl = fixed_text(READER_TMPL)
+    card, rows = script_rows(script, spec)
+    body = f"題: {card}\n" + "\n".join(f"{i}. {ln}" for i, (ln, _) in enumerate(rows, 1)) + "\n"
+    sheet_gate("reader", {"頼む文": len(tmpl), "原稿": len(body)})
     return tmpl + body
 
 
@@ -1996,7 +2032,7 @@ def main() -> int:
                    help="[<videoId>@]H:MM:SS-H:MM:SS（何回でも）。回を書かなければ最初の --video の回")
     w.add_argument("--spec", help="材料を、この spec の行（why・src）に書いた時刻の前後30秒に切る（材料が8,000字を越えるとき）")
     w.add_argument("--plan", help="材料を、この企画（plan.md）に書いた時刻の前後30秒に切る")
-    w.add_argument("--prompt", help="頼む文を差し替える（試すとき。既定は references/writer_prompt.md）")
+    w.add_argument("--prompt", help="頼む文を差し替える（試すとき。既定は references/writer_sheet.md、--method base-2026-12 の回は writer_prompt.md）")
     w.add_argument("--pairs", help="見本を差し替える（試すとき。既定は references/writer_pairs.md）")
     w.add_argument("--titles", help="題の型の表を差し替える（既定は references/title_study_2026-12.md の「バズる題の型3つ」。無ければ帳面 F-122）")
     w.add_argument("--head", help="肩書きの言い方を名指す（persona_ab.json の id）。既定は台帳 posted.json の順番で次。"
@@ -2013,6 +2049,9 @@ def main() -> int:
     vw = sub.add_parser("viewer", help="何も知らない視聴者役へ（題の札・原稿の行・画の短い説明だけ）")
     vw.add_argument("script")
     vw.add_argument("--spec", help="spec.json（既定は原稿の隣）")
+    rd = sub.add_parser("reader", help="見せる前の読み手へ（題と原稿の行だけ。同じ1枚を、別々の2人に渡す。CW-4）")
+    rd.add_argument("script")
+    rd.add_argument("--spec", help="spec.json（既定は原稿の隣）")
     fc = sub.add_parser("fact", help="事実の確かめ役へ（原稿の行と、根拠の時刻の前後の字幕）")
     fc.add_argument("script")
     fc.add_argument("--spec", help="spec.json（既定は原稿の隣。why・src の時刻で字幕を切る）")
@@ -2037,7 +2076,7 @@ def main() -> int:
         p.add_argument("--extra", action="append", default=[],
                        help="[<videoId>=]<道>: 足す書き起こし（復号した whisper・前日の回など、[H:MM:SS] 形式）。"
                        "回を書くと、その回のチャットで読み上げを伏せる")
-    for p in (vw, fc):
+    for p in (vw, rd, fc):
         p.add_argument("-o", "--out", help="書き出す先（無ければ標準出力）")
     for p in (w, ed):
         p.add_argument("--method", help="前の作り方で作る回のとき、その名前（tools/sample_gate/sample_gate.py status）")
@@ -2054,6 +2093,8 @@ def main() -> int:
         use_transcripts(getattr(a, "transcript", None) or [], getattr(a, "video", None) or [])
         if a.who == "viewer":
             text = build_viewer(Path(a.script), Path(a.spec) if a.spec else None)
+        elif a.who == "reader":
+            text = build_reader(Path(a.script), Path(a.spec) if a.spec else None)
         elif a.who == "fact":
             text = build_fact(Path(a.script), Path(a.spec) if a.spec else None, a.video, a.range, a.extra)
         elif a.who == "critic":
@@ -2072,7 +2113,7 @@ def main() -> int:
                                     Path(a.shelf) if a.shelf else None)
         else:
             text, sizes = build_writer(a.video, a.range, a.about, a.chat, a.extra, Path(a.spec) if a.spec else None,
-                                       Path(a.plan) if a.plan else None, Path(a.prompt) if a.prompt else None,
+                                       Path(a.plan) if a.plan else None, Path(a.prompt) if a.prompt else writer_paper(a.method),
                                        Path(a.pairs) if a.pairs else None, Path(a.titles) if a.titles else None, a.head)
             print(size_line(sizes, len(text)), file=sys.stderr)
     except (OSError, KeyError, ValueError) as e:

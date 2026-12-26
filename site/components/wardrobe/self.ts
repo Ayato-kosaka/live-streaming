@@ -5,7 +5,7 @@
  *
  * ## 1. 自分のキャラクターは誰か（`selfCharOf`。`useSelfChar.ts` が呼ぶ）
  *
- * 口の答え（`GET /me/wardrobe`）→ 住人の名簿（結んだチャンネル）→ この端末で前に引けた答え、の順。
+ * 棚の口の答え（`GET /me/wardrobe`）→ ログインの口の答え（`POST /me` の `icon`）→ この端末で前に引けた答え、の順。
  * **「引けなかった」と「居ない」を混ぜない。** 前は、口の失敗も、チャンネルがまだ読めていないのも「居ない」に倒し、
  * 引き直しもしなかったので、キャラクターを持つ人が島でもあやとの姿のままになった。
  *
@@ -56,7 +56,7 @@ export type Answer = string | null | undefined;
 /**
  * 自分のキャラクターを決める。
  * @param answer 口の答え（id・居ない `null`・まだ `undefined`）
- * @param known 住人の名簿を、結んだチャンネルで引いたもの
+ * @param known ログインの口（`POST /me`）が返した自分のキャラクター
  * @param last この端末で前に引けた答え
  * @return 自分のキャラクター
  */

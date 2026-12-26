@@ -58,7 +58,7 @@ REFS = ".claude/skills/viral-shorts-creator/references/"
 LINES = {"shorts": "ショート", "alert": "投げ銭アラート"}
 UNIT = {"shorts": "回", "alert": "段"}
 # 作り方を持つ紙。帳面（ayato_feedback.md）は毎日のように増えるので数えない
-PAPERS = {"shorts": tuple(f"{REFS}{n}.md" for n in ("writer_prompt", "script_writing", "planning", "production", "editor_prompt"))}
+PAPERS = {"shorts": tuple(f"{REFS}{n}.md" for n in ("writer_sheet", "writer_prompt", "script_writing", "planning", "production", "editor_prompt"))}
 DRIFT = 0.5
 ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$")
 

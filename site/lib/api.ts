@@ -790,6 +790,11 @@ export type Me = {
   uid: string;
   name: string;
   channelId?: string;
+  /**
+   * 自分のキャラクターの書類ID（図鑑・`content/residents.ts` の `icon` と同じ値）。**結んだチャンネルと図鑑を、サーバーが
+   * 突き合わせた答え。** 居ない・決められない人は `null`、読めなかった回は無い
+   */
+  icon?: string | null;
   /** ログインしたときの写真。**押した瞬間のもので、そのあと古くなる** */
   photo?: string;
   /**
@@ -928,7 +933,7 @@ export type IslandCard = {
    * `/cards/mine` でも null で、持ち主が分からない。
    */
   channelId?: string | null;
-  /** 名簿が絵まで持っていたときだけ。ふつうは `content/residents.ts` で引く */
+  /** 名簿が絵まで持っていたときだけ。読めなかった回は null */
   icon: string | null;
   /** 島に名前を出してよいと言った人だけ */
   name: string | null;

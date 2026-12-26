@@ -7,7 +7,7 @@
     python3 $M ship --key <秘密鍵.pem> --work <リポジトリの外>
                                              # EC2 の JSON を、Actions（shorts_metrics.yml）に BigQuery へ入れてもらう
     python3 $M summary-sql                   # 中央値との比を出す SELECT（公開側に書くのはこの比だけ）
-    python3 $M by-head --ec2                 # 題の肩書きの言い方ごとに、7日の比を並べる（EC2 の JSON で計算し、比だけ持ち帰る）
+    python3 $M by-head --ec2                 # いま比べている2案を、公開24時間の比で並べる（EC2 の JSON で計算し、比だけ持ち帰る）
 
 手元の画面に出るのは、どの入口も**件数と成否だけ**。
 
@@ -42,7 +42,7 @@ Studio の要求が落ちた行は、前に取れた行があれば前のほう�
 
 EC2 は列 `ytstudio` の札を持って触る（`ec2-chrome` 2.5）。Studio には読む要求だけを送る（`studio_metrics.READ_ONLY`）。
 """
-import argparse, json, os, re, secrets, shlex, subprocess, sys, tempfile, time
+import argparse, calendar, json, os, re, secrets, shlex, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +92,11 @@ COLUMNS = [
 ]
 KEY = ("platform", "video_id", "checkpoint")
 TYPES = dict(COLUMNS)
-CHECKPOINT_NAMES = tuple(c for c, _ in sm.CHECKPOINTS) + ("lifetime",)
+CHECKPOINT_NAMES = tuple(c for c, _ in sm.CHECKPOINTS) + ("lifetime", "week")
+# ショートから配信に来た視聴の行（#2017）。動画ではなく週の行: platform = FROM_SHORTS・video_id = 週の始まり（YYYY-MM-DD）・
+# checkpoint = "week"・views = その週の視聴の回数。表も受け渡しも、動画の行と同じものを使う（新しい置き場を増やさない）
+FROM_SHORTS = "youtube-from-shorts"
+PLATFORMS = ("youtube", "tiktok", FROM_SHORTS)
 # 維持率カーブは期間で切れない（Studio は公開以降の全期間だけを返す）。理由は短く（MERGE の字に行の数だけ入る）
 NO_PERIOD = "期間で切れない（lifetime の行にある）"
 FAILED = "Studio の要求が失敗した"
@@ -120,15 +124,26 @@ def ledger_heads(path=LEDGER):
     return out
 
 
-# ---- 言い方ごとの比（2026-12-21 #1403 の返事 7922191472「ABテストで良い文言を探りたい」） ----
+# ---- 4週ごとに決める（#2017・決定の記録 0147。オーナーが 2026-12-25 に採用） ----
 #
-# 1本ごとに言い方を順番に替える（`tools/shorts/script/persona_ab.py`）。比べるのは7日の値の、中央値（33本）との比。
-# 本数が少ないうちは、差が出ても「まだ分からない」と出す（言い方ごとに MIN_PER_HEAD 本の7日の値が揃うまで）。
-# 週の押し（12/11 の週）・国・題の型が混ざるので、揃ってからも「どれが効いたか」は人が読む。生の数は出さない
+# 1. 2つの案を1本おきに出し（`tools/shorts/script/persona_ab.py`）、14本ずつ揃ったら**1回だけ**決める。
+#    比べるのは「飛ばさずに見続けた人の割合」（視聴を継続した割合）の中央値。1.2倍以上なら良いほう、小さければ「差なし」。
+#    偶然に1.2倍以上が出る確率は、7本ずつなら23%・14本ずつなら7%（資料 A8 の計算）
+# 2. 成績は、4週28本のうち3,000回を超えた本数。8本以上なら上向き、1本以下なら作り方から見直す
+# 3. 途中の週は「まだ決めない」と出す。数字は毎週見るが、作り方の勝ち負けは決めない
+# 時点は公開24時間。いちばん新しい本でも、4日後の判定の日には確定している（7日を待つと判定が1週ずれる）
 
-MIN_PER_HEAD = 5
-HEAD_METRICS = (("engaged_x", "engaged_views", "engaged_views_7d"), ("stayed_x", "stayed_to_watch_pct", "stayed_to_watch_pct"),
-                ("views_x", "views", "views_7d"))
+MIN_PER_HEAD = 14
+AB_CHECKPOINT = "24h"
+AB_RATIO = 1.2
+HIT_VIEWS = 3000
+BLOCK_DAYS, BLOCK_N, HITS_UP, HITS_DOWN = 28, 28, 8, 1
+HEAD_METRICS = (("stayed_x", "stayed_to_watch_pct", "stayed_to_watch_pct"), ("engaged_x", "engaged_views", "engaged_views_24h"),
+                ("views_x", "views", "views_24h"))
+JST = 9 * 3600
+WEEK_MARK = "<!-- shorts-weekly v1 -->"
+FROM_SHORTS_SINCE = "2026-12-25"
+FROM_SHORTS_BASE = ("2026-11-27", "2026-12-18")   # 比べる相手: 進め方を変える前の4週（始まりの日の、最初と最後）
 
 
 def _median(xs):
@@ -139,42 +154,152 @@ def _median(xs):
     return round(xs[k] if len(xs) % 2 else (xs[k - 1] + xs[k]) / 2, 2)
 
 
-def by_head(rows, heads, order=(), min_n=MIN_PER_HEAD, checkpoint="7d"):
-    """{言い方: 本数・仮の本数・比の中央値} と判定。rows は EC2 の JSON の行、heads は {動画ID: 言い方}。比だけを返す"""
+def by_head(rows, heads, order=(), min_n=MIN_PER_HEAD, checkpoint=AB_CHECKPOINT, ratio=AB_RATIO, since=None):
+    """{案: 本数・仮の本数・比の中央値} と判定。rows は EC2 の JSON か BigQuery の行、heads は {動画ID: 案}。比だけを返す
+
+    since（日本時間の日付）より前に公開した本は、同じ言い方でも比べに入れない。数えるのは案ごとに公開の早い順の min_n 本まで
+    （決めるのは1回だけ。揃ったあとに出した本で、答えが動かないように）。"""
     per = {h: [] for h in order}
     for r in rows:
         if r.get("platform") == "youtube" and r.get("checkpoint") == checkpoint and r.get("video_id") in heads:
-            per.setdefault(heads[r["video_id"]], []).append(r)
+            h = heads[r["video_id"]]
+            if since and jst_day(r["published_at"]) < since:
+                continue
+            if not order or h in per:      # 終わった言い方の回は、いまの比べに混ぜない
+                per.setdefault(h, []).append(r)
     out = []
     for h, rs in per.items():
+        rs = sorted(rs, key=lambda r: (str(r.get("published_at")), r["video_id"]))[:min_n]
         e = {"head": h, "n": len(rs), "provisional": sum(1 for r in rs if r.get("provisional"))}
         for name, col, base in HEAD_METRICS:
             e[name] = _median([r[col] / BASELINE[base] for r in rs if isinstance(r.get(col), (int, float))])
         out.append(e)
-    short = [f"{e['head']} {e['n']}本" for e in out if e["n"] < min_n]
-    if not out or short:
-        verdict = (f"まだ分からない（言い方ごとに7日の値が{min_n}本ずつ揃うまで。いま "
-                   + ("・".join(f"{e['head']} {e['n']}本" for e in out) or "0本") + "）")
+    have = "・".join(f"{e['head']} {e['n']}本" for e in out) or "0本"
+    ranked = sorted((e for e in out if e["stayed_x"]), key=lambda e: -e["stayed_x"])
+    if len(ranked) < 2 or any(e["n"] < min_n for e in out):
+        verdict = f"まだ決めない（{min_n}本ずつ揃うまで。いま {have}）"
+    elif any(e["provisional"] for e in out):
+        verdict = f"まだ決めない（{min_n}本ずつ揃ったが、仮の値が残る。確定してから1回だけ決める）"
     else:
-        top = max(out, key=lambda e: e["engaged_x"] or 0)
-        verdict = (f"{min_n}本ずつ揃った。EV の中央値がいちばん高いのは {top['head']}（{top['engaged_x']}）。"
-                   "週・国・題の型が混ざるので、差が小さければまだ決めない")
+        x = ranked[0]["stayed_x"] / ranked[1]["stayed_x"]
+        verdict = (f"{ranked[0]['head']} に決める（見続けた人の割合が {x:.2f}倍。線は {ratio}倍）" if x >= ratio else
+                   f"差なし（{x:.2f}倍で、{ratio}倍に届かない）。どちらにするかはご本人の好みを伺う")
     return {"checkpoint": checkpoint, "min_n": min_n, "heads": out, "verdict": verdict}
 
 
 def by_head_md(res, names=None):
     names = names or {}
-    lines = [f"| 言い方 | 7日の本数（仮） | EV | 継続 | 再生 |", "| --- | ---: | ---: | ---: | ---: |"]
+    lines = ["| 案 | 本数（仮） | 見続けた人の割合 | 長く見られた回数 | 再生 |", "| --- | ---: | ---: | ---: | ---: |"]
     for e in res["heads"]:
         lines.append(f"| {names.get(e['head'], e['head'])}（{e['head']}） | {e['n']}（{e['provisional']}） | "
-                     f"{e['engaged_x'] if e['engaged_x'] is not None else '—'} | {e['stayed_x'] if e['stayed_x'] is not None else '—'} | "
+                     f"{e['stayed_x'] if e['stayed_x'] is not None else '—'} | {e['engaged_x'] if e['engaged_x'] is not None else '—'} | "
                      f"{e['views_x'] if e['views_x'] is not None else '—'} |")
     return "\n".join(lines) + "\n\n" + res["verdict"]
 
 
-def by_head_sh(heads, order, timeout=120):
+def jst_day(iso):
+    """公開の時刻（UTC の字）→ 日本時間の日付の字"""
+    t = calendar.timegm(time.strptime(str(iso)[:19].replace(" ", "T"), "%Y-%m-%dT%H:%M:%S"))
+    return time.strftime("%Y-%m-%d", time.gmtime(t + JST))
+
+
+def add_days(day, n):
+    return time.strftime("%Y-%m-%d", time.gmtime(calendar.timegm(time.strptime(day, "%Y-%m-%d")) + n * 86400))
+
+
+def hits(rows, since, need=BLOCK_N):
+    """since（日本時間の日付）から公開した早い順の28本（毎日1本で4週）のうち、3,000回を超えた本数と判定。再生は取った時点の全期間（lifetime）。
+
+    日付で切らずに本数で切る。1日に2本出した週があると本数が増えて8本に届きやすくなり、1日でも休むと28本に足りず決められないため。"""
+    got = [r for r in rows if r.get("platform") == "youtube" and r.get("checkpoint") == "lifetime"
+           and isinstance(r.get("views"), (int, float)) and since <= jst_day(r["published_at"])]
+    got = sorted(got, key=lambda r: (r["published_at"], r["video_id"]))[:need]
+    n, k = len(got), sum(1 for r in got if r["views"] > HIT_VIEWS)
+    if n < need:
+        verdict = f"まだ決めない（{need}本揃うまで。いま {n}本）"
+    elif k >= HITS_UP:
+        verdict = f"上向き（{HITS_UP}本以上）"
+    elif k <= HITS_DOWN:
+        verdict = f"作り方から見直す（{HITS_DOWN}本以下）"
+    else:
+        verdict = "これまでと同じ幅の中（ふつうは4〜5本）。勝ち負けを言わない"
+    return {"since": since, "n": n, "hits": k, "verdict": verdict}
+
+
+def week_days(today):
+    """今週の月曜に読む7日（公開日）。月曜の10日前（金）〜4日前（木）。どの本も、公開から3日以上たっている"""
+    t = time.gmtime(calendar.timegm(time.strptime(today, "%Y-%m-%d")))
+    mon = add_days(today, -t.tm_wday)
+    return add_days(mon, -10), add_days(mon, -4)
+
+
+def from_shorts_md(rows, today):
+    """ショートから配信に来た視聴の節。変える前の4週の平均を1とした倍率だけ（生の数は出さない）"""
+    got = {r["video_id"]: r for r in rows if r.get("platform") == FROM_SHORTS and isinstance(r.get("views"), (int, float))}
+    base = [r["views"] for d, r in got.items() if FROM_SHORTS_BASE[0] <= d <= FROM_SHORTS_BASE[1]]
+    avg = sum(base) / 4 if len(base) == 4 else None
+    out = ["## ショートから配信に来た視聴", ""]
+    a, _ = week_days(today)
+    if not avg:
+        out += ["比べる相手（11/27〜12/24 の4週）の数字がまだ揃っていないので、倍率は出せません。", ""]
+    elif a not in got:
+        out += ["**この週の分は、まだ読んでいません。** 0回という意味ではありません。", ""]
+    else:
+        weeks = [d for d in sorted(got) if d > FROM_SHORTS_BASE[1]][-8:] or [a]
+        out += ["| 週の始まり | 変える前の4週の平均を1とした倍率 |", "| --- | ---: |"]
+        out += [f"| {d[5:].replace('-', '/')} | {got[d]['views'] / avg:.1f}倍{'（仮）' if got[d].get('provisional') else ''} |" for d in weeks]
+        out += [""]
+        since = sum(1 for d in got if d >= FROM_SHORTS_SINCE)
+        out += [f"良し悪しは、4週分たまるまで決めません（いま {min(since, 4)}週分）。もとの数が小さいので、1週の上下は偶然でも動きます。"
+                if since < 4 else "4週分たまりました。もとの数が小さいので、1週ごとではなく4週の合計で読みます。", ""]
+    return out + ["ショートに付けた元の配信へのリンクから来た視聴の回数です。人数と、リンクが押された回数は、YouTube の数字にありません。"
+                  "リンクを使わずに生配信へ来た方は入っていません。TikTok の数字は、読む道具がまだ無いので載せていません。"]
+
+
+def week_md(rows, heads, conf, today):
+    """週の1枚（公開の issue と run の要約に出る。比と本数だけ。生の数は出さない）。→ (字, その週を終わりまで読んだか)"""
+    a, b = week_days(today)
+    names = {h["id"]: h["head"] for h in conf["heads"] + (conf.get("retired") or [])}
+    label = {h["id"]: h.get("label") or h["id"] for h in conf["heads"]}   # オーナーが読む表なので、案は id ではなく言葉で出す
+    test = conf["test"]
+    mine = [r for r in rows if r.get("platform") == "youtube" and a <= jst_day(r["published_at"]) <= b]
+    day = {}
+    for r in mine:
+        day.setdefault(r["video_id"], {})[r["checkpoint"]] = r
+    out = [WEEK_MARK, f"## ショートの週の1枚（{a[5:].replace('-', '/')}〜{b[5:].replace('-', '/')} に公開した分）", "",
+           "**この表で、作り方の勝ち負けは決めません。** 決めるのは4週に1回です（`docs/shorts.md` 6章）。", ""]
+    read = max((jst_day(r["fetched_at"]) for r in rows if r.get("platform") == "youtube" and r.get("fetched_at")), default="記録なし")
+    whole = bool(day) and read != "記録なし" and read >= add_days(b, 3)   # 最後の木曜の24時間の値が確定してから読んだか
+    if not day:
+        out += [f"**この週の数字は、まだ読んでいません**（最後に読んだ日: {read}）。0本という意味ではありません。", ""]
+    else:
+        out += ["| 公開 | 回 | 案 | 見続けた人の割合 | 長く見られた回数 | 3,000回超え |", "| --- | --- | --- | ---: | ---: | :---: |"]
+        for vid, cps in sorted(day.items(), key=lambda kv: next(iter(kv[1].values()))["published_at"]):
+            r, life = cps.get(AB_CHECKPOINT) or {}, cps.get("lifetime") or {}
+            x = lambda col, base: (f"{r[col] / BASELINE[base]:.2f}倍" + ("（仮）" if r.get("provisional") else "")  # noqa: E731
+                                   if isinstance(r.get(col), (int, float)) else "—")
+            v = life.get("views")
+            first = next(iter(cps.values()))
+            out.append(f"| {jst_day(first['published_at'])[5:].replace('-', '/')} | [{vid}](https://www.youtube.com/shorts/{vid}) | "
+                       f"{label.get(heads.get(vid), '—')} | {x('stayed_to_watch_pct', 'stayed_to_watch_pct')} | {x('engaged_views', 'engaged_views_24h')} | "
+                       f"{'—' if v is None else '○' if v > HIT_VIEWS else ''} |")
+        if not whole:
+            out += ["", f"**この週は、途中までしか読んでいません**（最後に読んだ日: {read}）。並んでいない本や「仮」が残っています。"]
+        out += ["", "倍は、2026年に出した33本の中央値を1とした比。公開24時間の値です。", ""]
+    h = hits(rows, test["since"])
+    ab = by_head(rows, {v: label[x] for v, x in heads.items() if x in label},
+                 list(label.values()), test["per_head"], ratio=test["ratio"], since=test["since"])
+    out += [f"## 4週の途中（{test['since'][5:].replace('-', '/')}〜{test['until'][5:].replace('-', '/')}。決める日 {test['judge'][5:].replace('-', '/')}）", "",
+            f"- 比べている1つ: {test['name']} — {ab['verdict']}",
+            f"- 3,000回を超えた本数: {h['n']}本のうち {h['hits']}本 — {h['verdict']}",
+            "- 案の名前: " + "・".join(f"{label[x['id']]}＝「{names[x['id']]}…」" for x in conf["heads"]), ""]
+    out += from_shorts_md(rows, today)
+    return "\n".join(out) + "\n", whole
+
+
+def by_head_sh(heads, order, timeout=120, since=None):
     """EC2 で比を出す sh。渡すのは {動画ID: 言い方}（台帳の公開物と同じ中身）だけ。返るのは比と本数だけ"""
-    doc = json.dumps({"heads": heads, "order": list(order)}, ensure_ascii=False)
+    doc = json.dumps({"heads": heads, "order": list(order), "since": since}, ensure_ascii=False)
     if "HEADS_EOF" in doc:
         raise ValueError("台帳に HEADS_EOF の字がある")
     return (f"mkdir -p {REMOTE_DIR} && cat > {REMOTE_DIR}/heads.json <<'HEADS_EOF'\n{doc}\nHEADS_EOF\n"
@@ -182,11 +307,11 @@ def by_head_sh(heads, order, timeout=120):
             f"--store {STORE} --json 2>&1 | tail -3\n")
 
 
-def by_head_remote(heads, order, timeout=120):
+def by_head_remote(heads, order, timeout=120, since=None):
     ec2 = _ec2()
     ec2.put(os.path.join(HERE, "studio_metrics.py"), f"{CDP}/studio_metrics.py")
     ec2.put(os.path.join(HERE, "shorts_metrics.py"), f"{CDP}/shorts_metrics.py")
-    st, out = ec2.run(by_head_sh(heads, order, timeout), timeout, quiet=True)
+    st, out = ec2.run(by_head_sh(heads, order, timeout, since), timeout, quiet=True)
     r = _result(out)
     return r if r else {"error": f"結果の行が無い（ssm {st}）: {out.strip()[-300:]}"}
 
@@ -260,6 +385,25 @@ def build_rows(res, plans):
     return out
 
 
+def from_shorts_rows(weeks, fetched):
+    """studio_metrics.from_shorts の結果 → 週の行。終わりの日から48時間たつまでは仮（次に回したとき取り直す）"""
+    out = []
+    for w in weeks:
+        end = calendar.timegm(time.strptime(w["end"], "%Y-%m-%d")) + 86400
+        out.append(dict({c: None for c, _ in COLUMNS}, platform=FROM_SHORTS, video_id=w["start"], checkpoint="week", checkpoint_hours=168,
+                        published_at=_iso(end - 7 * 86400), checkpoint_at=_iso(end), fetched_at=_iso(fetched),
+                        provisional=bool(w.get("error")) or fetched < end + (sm.SETTLE_H + 8) * 3600, views=w.get("views"),
+                        retention_curve=[], missing=[("views", f"{FAILED}: {w['error']}")] if w.get("error") else [],
+                        source="studio yta_web/join TRAFFIC_SOURCE_TYPE=SHORTS_CONTENT_LINKS", tool_version=sm.TOOL_VERSION))
+    return out
+
+
+def recent_weeks(today, n=8):
+    """月曜に読む週（金〜木）を、新しいほうから n 週。[(始まり, 終わり)]"""
+    a, b = week_days(today)
+    return [(add_days(a, -7 * i), add_days(b, -7 * i)) for i in range(n)]
+
+
 def skipped(res):
     """公開していないので行を作らなかった動画と、その理由"""
     return [(v["video_id"], v.get("reason", "")) for v in res.get("videos", []) if v.get("status") != "public"]
@@ -311,7 +455,7 @@ def counts(rows):
     c = {cp: 0 for cp in CHECKPOINT_NAMES}
     for r in rows:
         c[r["checkpoint"]] = c.get(r["checkpoint"], 0) + 1
-    return {"by_checkpoint": c, "rows": len(rows), "videos": len({r["video_id"] for r in rows}),
+    return {"by_checkpoint": c, "rows": len(rows), "videos": len({r["video_id"] for r in rows if r.get("platform") != FROM_SHORTS}),
             "provisional": sum(1 for r in rows if r.get("provisional") and r["checkpoint"] != "lifetime"),
             "with_missing": sum(1 for r in rows if any(why != NO_PERIOD for _, why in (r.get("missing") or [])))}
 
@@ -345,7 +489,7 @@ def check_rows(rows):
     for i, r in enumerate(rows):
         if not isinstance(r, dict) or set(r) != set(TYPES):
             raise ValueError(f"{i}行目: 列が違う")
-        if r["platform"] not in ("youtube", "tiktok") or not VIDEO_ID.match(str(r["video_id"])):
+        if r["platform"] not in PLATFORMS or not VIDEO_ID.match(str(r["video_id"])):
             raise ValueError(f"{i}行目: platform か video_id の形が違う")
         if r["checkpoint"] not in CHECKPOINT_NAMES:
             raise ValueError(f"{i}行目: 知らない時点")
@@ -452,6 +596,13 @@ def load_rows(client, rows, table=BQ_TABLE):
     return {"before": before, "after": table_counts(client, table)}
 
 
+def week_sql(table=BQ_TABLE):
+    """週の1枚に要る列だけ（Actions の `shorts_weekly.yml` が読む）"""
+    return (f"SELECT platform, video_id, checkpoint, provisional, views, engaged_views, stayed_to_watch_pct,\n"
+            f"  FORMAT_TIMESTAMP('%FT%TZ', published_at) AS published_at, FORMAT_TIMESTAMP('%FT%TZ', fetched_at) AS fetched_at\n"
+            f"FROM `{table}` WHERE platform IN ('youtube', '{FROM_SHORTS}')")
+
+
 def summary_sql(table=BQ_TABLE):
     """動画 × 時点ごとの、中央値との比。公開側に書いてよいのはこの比だけ（生の数は書かない）"""
     b = BASELINE
@@ -475,7 +626,7 @@ def cmd_remote(a):
     sys.path.insert(0, CDP)
     plans = json.load(open(a.plans))
     rows = load_store(a.store)
-    from yt_studio import api, studio, url_of
+    from yt_studio import CH, api, studio, url_of
     t = studio(url_of("videos/short"), wait=6)
     if "accounts.google.com" in t.url():
         print('RESULT {"ok": false, "error": "login_redirect"}')
@@ -491,7 +642,12 @@ def cmd_remote(a):
     with open(raw, "w") as f:
         json.dump(res, f, ensure_ascii=False)
     os.chmod(raw, 0o600)
-    merged, st = merge_rows(rows, build_rows(res, plans))
+    # ショートから配信に来た視聴（週の行）。取れなくても、本ごとの数字は止めない
+    now = time.time()
+    have = {r["video_id"] for r in rows if r.get("platform") == FROM_SHORTS and not r.get("provisional")}
+    ask = [w for w in recent_weeks(time.strftime("%Y-%m-%d", time.gmtime(now + JST))) if w[0] not in have]
+    came = sm.from_shorts(lambda ep, body: api(t, ep, body), CH, ask)
+    merged, st = merge_rows(rows, build_rows(res, plans) + from_shorts_rows(came, now))
     save_store(a.store, merged)
     pub = [v for v in res["videos"] if v["status"] == "public"]
     print("RESULT " + json.dumps({
@@ -499,7 +655,8 @@ def cmd_remote(a):
         "points_fetched": sum(len(v.get("points", [])) for v in pub),
         "points_kept": sum(len(v.get("kept", [])) for v in pub),
         "point_errors": sum(1 for v in pub for p in v.get("points", []) if p.get("error")),
-        "skipped": skipped(res), "merge": st, "counts": counts(merged)}, ensure_ascii=False))
+        "skipped": skipped(res), "from_shorts_weeks": sum(1 for w in came if "error" not in w),
+        "from_shorts_errors": sum(1 for w in came if "error" in w), "merge": st, "counts": counts(merged)}, ensure_ascii=False))
     return 0
 
 
@@ -633,7 +790,7 @@ def main(argv=None):
     p.add_argument("--timeout", type=float, default=1800)
     p = sub.add_parser("summary-sql")
     p.add_argument("--table", default=BQ_TABLE)
-    p = sub.add_parser("by-head", help="題の肩書きの言い方ごとに、7日の比を並べる（F-119 の A/B。比だけを出す）")
+    p = sub.add_parser("by-head", help="いま比べている2案（persona_ab.json）を、公開24時間の比で並べる（14本ずつ揃うまで「まだ決めない」。比だけを出す）")
     p.add_argument("--ledger", default=LEDGER)
     p.add_argument("--store", default=STORE, help="EC2 の JSON（手元で回すときは、リポジトリの外に開いた写し）")
     p.add_argument("--heads", help="{heads: {動画ID: 言い方}, order: [...]} の JSON（EC2 の上で回すとき。手元は台帳から作る）")
@@ -676,15 +833,15 @@ def main(argv=None):
     if a.cmd == "by-head":
         if a.heads:
             doc = json.load(open(a.heads))
-            heads, order, names = doc["heads"], doc.get("order", []), {}
+            heads, order, names, since = doc["heads"], doc.get("order", []), {}, doc.get("since")
             if not a.json:   # EC2 の上（--json）には persona_ab.py を置かないので、手元のときだけ言い方の字を引く
                 names = {h["id"]: h["head"] for h in _persona().heads()}
         else:
             pa = _persona()
-            hs = pa.heads()
+            hs, since = pa.heads(), pa.load()["test"]["since"]
             heads, order, names = ledger_heads(a.ledger), [h["id"] for h in hs], {h["id"]: h["head"] for h in hs}
         if a.ec2:
-            res = by_head_remote(heads, order)
+            res = by_head_remote(heads, order, since=since)
             if "error" in res:
                 print(res["error"], file=sys.stderr)
                 return 1
@@ -692,7 +849,7 @@ def main(argv=None):
             if not outside_repo(a.store):
                 print(f"断った: {a.store} はリポジトリ（公開）の中。生の数字の JSON はリポジトリの外に置く", file=sys.stderr)
                 return 2
-            res = by_head(load_store(a.store), heads, order, a.min)
+            res = by_head(load_store(a.store), heads, order, a.min, since=since)
         print("RESULT " + json.dumps(res, ensure_ascii=False) if a.json else by_head_md(res, names))
         return 0
     return 2

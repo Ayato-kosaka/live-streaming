@@ -189,16 +189,12 @@ def bake_kitchen(out: Path, flip: bool) -> str:
     real_icons = keep_icons()
 
     def icons():
-        items = list(real_icons.items())
-        return dict(reversed(items)) if flip else dict(items)
+        return list(reversed(real_icons)) if flip else list(real_icons)
 
     def load(name: str):
         v = keep_load(name)
         if flip and name == "kitchen_residents.json" and isinstance(v, dict):
-            return {
-                vid: ",".join(reversed(s.split(","))) if isinstance(s, str) else s
-                for vid, s in v.items()
-            }
+            return {vid: list(reversed(s)) for vid, s in v.items()}
         return v
 
     try:

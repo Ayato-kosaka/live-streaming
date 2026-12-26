@@ -524,7 +524,6 @@ ALLOW: dict[str, tuple[int, str]] = {
     "python/nordic_sun_selftest.py": (4, "焼いた表から日と街を抜いて、縮んだ側を作る（仕込み）"),
     "python/shrink_guard_selftest.py": (4, "名簿と箱から人を抜いて縮んだ側を作る（仕込み）"),
     "python/bake_order_selftest.py": (5, "焼いた本から数を抜き出して、焼き直しの順を当てる（対照）"),
-    "python/build_residents_selftest.py": (1, "焼いた1行の score を読み返す（対照）"),
     "python/dead_stream_watch_selftest.py": (4, "本物と別の読み方で配信IDを数える（対照）"),
     "python/months_safe_selftest.py": (
         1,

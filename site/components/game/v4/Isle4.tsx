@@ -274,6 +274,8 @@ export type Game4Hook = {
   fresh: () => Record<string, boolean>;
   /** 行き方の道を引く（`StoryHost4.route` と同じ口。場所の ID か点） */
   route: (to: string | readonly [number, number] | null) => void;
+  /** 依頼のカードの「行き方」を押したのと同じ（着くまで続く用事。着いた所で押すものが、そばの店や人より先に出る） */
+  errand: (goal: Goal4) => void;
   /** 物語の層の決めるボタンを隠す（`StoryHost4.hideAction` と同じ口） */
   hideAction: (on: boolean) => void;
   /** 着いたことにする（描き手の `onArrive` と同じ口。`folk:<住人>` で立ち話が始まる。歩ける島の見張り `islewalk.mjs` が使う） */
@@ -701,9 +703,14 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const talkTo = useRef<string | null>(null);
   readyRef.current = onReady;
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
-  /** 一般住宅の番号 → 住人の絵の鍵（VU-56。えらばれやすい順に家の番号の順で。住人より家が多ければ残りは null） */
+  /**
+   * 一般住宅の番号 → 住人の絵の鍵（VU-56）。誰が家を持つかは焼くときに決まる（`content/residents.ts` の `home`）。
+   * **家の番号は絵の鍵の順で配る**（家の並びから、選ぶときの順番を読めないように。決定の記録 0149）。
+   * 章の島の住人のように `home` の無い名簿なら、出席の多い順。住人より家が多ければ残りは null
+   */
   const homeFolk = useMemo(() => {
-    const who = folk.filter((f) => f.icon).sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.days - a.days);
+    const own = folk.filter((f) => f.icon && f.home).sort((a, b) => (a.icon < b.icon ? -1 : 1));
+    const who = own.length ? own : folk.filter((f) => f.icon).sort((a, b) => b.days - a.days);
     const ids = (ISLAND4.homes ?? []).filter((h) => h.role === "home").map((h) => h.id);
     return new Map(ids.map((id, i) => [id, who[i]?.icon ?? null]));
   }, [folk]);
@@ -794,7 +801,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   /* 姿: 描いたキャラクターを持つ人は、その姿で歩く。持たない人・ログインしていない人・撮影の台は、あやとの決まった姿。
      引き方と、届かなかったときの聞き直しは着せ替えと同じ1つ（`components/wardrobe/useSelfChar.ts`） */
   const uid = mock ? null : (auth.user?.uid ?? null);
-  const selfChar = useSelfChar(uid, auth.me?.channelId ?? auth.user?.channelId, () => realApi(auth.token).character());
+  const selfChar = useSelfChar(uid, auth.me?.channelId ?? auth.user?.channelId, auth.me?.icon, () => realApi(auth.token).character());
   const charId = selfChar.id;
   /** 旅に発つ場面（乗り場の画面が始める。板が閉じても続くので、ここに置く。決定の記録 0122） */
   /* 続けて押した指が、押した場所に新しく出たボタンまで押さない（島のどの画面にも掛かる） */
@@ -1274,7 +1281,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     [gatherAt, needIn, leave, signedIn, linking, tell],
   );
   /**
-   * 一般住宅を押したとき（VU-56）。家の番号の順に、島に出るえらばれやすい順の住人を1人ずつ住まわせ、その住人の名前と姿を出す。
+   * 一般住宅を押したとき（VU-56）。その家の住人（`homeFolk`）の名前と姿を出す。
    * 住人のいない家（住人より家が多いとき・名前がまだ読めないとき）は「だれかが暮らしている」の1行
    */
   const homeTap = (id: string) => {
@@ -1818,6 +1825,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       pet: () => petRef.current,
       fresh: () => ({ ...freshRef.current }),
       route: (to) => routeTo(to),
+      errand: (goal) => goRouteRef.current(goal),
       hideAction: (on) => setActionHidden(on),
       arrive: (id) => arrive.current(id),
       folkIcons: () => roster.map((f) => f.icon).filter(hasWords),

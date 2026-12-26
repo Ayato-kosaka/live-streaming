@@ -1,0 +1,65 @@
+# **ショートの週の1枚を書き直す**（#2017・決定の記録 0147。進め方は `docs/shorts.md` 6章）。
+#
+# 先週公開した本の比・4週の途中・ショートから配信に来た視聴。中身は `tools/shorts/metrics/shorts_metrics.py` の `week_md`、
+# 出すのは `tools/shorts/metrics/weekly.py`。**出るのは比と本数だけ**（リポジトリも Actions のログも公開）。
+#
+# - issue には**1つのコメントを書き直す**（足すとオーナーへ毎週知らせが飛ぶ）。同じ表を run の要約にも出す
+# - 数字を Studio から読むのは作業箱と EC2（`shorts_metrics.py collect` → `ship`）。それを入れるのは月曜の朝なので、
+#   月曜の昼と、遅れたときのために火曜の昼の2回書き直す（週に1回しか走らない取り込みに繋ぐと、切れても気づけない）。どちらの回も、先週の数字がまだ無ければ、表に「まだ読んでいません」と書いて注意を1行出す。
+#   **赤くはしない**（赤い run は GitHub が人にメールを送る。新しい通知は出さない約束。#2017）。読めない・書けない（終了コード 2）は赤くする
+# - 新しい秘密は足さない（`shorts_metrics.yml` と同じ `FIREBASE_SERVICE_ACCOUNT` で読むだけ）
+#
+# 月曜と火曜の 3:23 UTC ＝ 12:23（日本時間）。月曜の朝の `collect`・`ship` のあと。
+name: ショートの週の1枚
+
+on:
+  schedule:
+    - cron: "23 3 * * 1,2"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "issue に書かずに、表を run の要約に出すだけ"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: shorts-weekly
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 既定の枝（master）の台帳と道具を読む
+      - uses: actions/checkout@v5
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            tools/shorts
+            python
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Google Cloud 認証
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: 道具を入れる
+        run: python -m pip install --quiet google-auth requests "google-cloud-bigquery==3.40.1"
+
+      - name: 表を書く
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          rc=0; python3 tools/shorts/metrics/weekly.py $DRY || rc=$?
+          if [ "$rc" -eq 1 ]; then echo "::warning::先週の数字がまだ揃っていない（shorts_metrics.py collect → ship を回す）"; rc=0; fi
+          exit "$rc"

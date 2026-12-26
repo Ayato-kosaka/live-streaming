@@ -139,6 +139,7 @@ import {
 } from "./askGuard";
 /* 応援所の道のりを段ごとに数だけ数える（#1480。決定の記録 0028）。 */
 import {countStep, isStep} from "./steps";
+import {takeTally} from "./tally";
 /* 検索・AI から着いた人が YouTube へ出たかを、数だけ数える（#1262。決定の記録 0125）。 */
 import {takeFlow} from "./flow";
 /* 島で受ける投げ銭（#1405。決定の記録 0017）。同じ理由で外に置いてある。
@@ -3242,12 +3243,17 @@ export const islandApi = onRequest(
           }
         }
 
+        /* 自分のキャラクター。**図鑑との突き合わせはここでやる**（決定の記録 0149）。
+           画面に配る名簿はチャンネルIDを持たない。読めなかった回は欄ごと返さない
+           （「居ない」と言い切ると、本人の画面から絵が消える） */
+        const mine = myCh ? await charactersByChannel() : null;
+
         res.json({
           uid,
           /* **保存してあるほうを返す。** 空の body で叩いたときは
              `name`/`channelId` が本文から取れないので、そこだけ返すと
              「ログインし直すまで自分のチャンネルが分からない」画面ができる。
-             じぶんのこと(`/me` の面)は、ここでキャラクターを突き合わせる。
+             じぶんのこと(`/me` の面)は、下の `icon` で自分の絵を出す。
              名前は `nameWrite` が保存してある島の名前まで見ている。
              **`saved.name` に落とさない**——チャンネルの無い書類の `name` は
              Google の表示名の残りなので、返すと本人の画面にそれが島の名前として出る。 */
@@ -3255,6 +3261,8 @@ export const islandApi = onRequest(
           /** YouTube のハンドル。画面はこれがあれば名前として出す */
           handle: (saved.handle as string) || undefined,
           channelId: (saved.channelId as string) || undefined,
+          /** 自分のキャラクターの書類ID。居ない・決められない人は `null` */
+          icon: mine ? (mine.get(myCh) ?? null) : undefined,
           photo: (saved.photo as string) || undefined,
           /* **YouTube でいま出ている写真。** `photo` はログインを押した日の
              ままで止まる（そのとき貰ったトークンに入っていたもの）。写真を
@@ -4178,6 +4186,20 @@ export const islandApi = onRequest(
          ログインしていても uid を使わない。ほかの欄は読まない（`flow.ts` 冒頭）。 */
       if (method === "POST" && path === "/flow") {
         const r = await takeFlow({
+          db,
+          now: Date.now(),
+          inc: admin.firestore.FieldValue.increment(1),
+        }, body);
+        res.set("Cache-Control", "no-store");
+        res.status(r.code).json(r.json);
+        return;
+      }
+
+      /* ---------------- どの入口が見えて、押されたか（決定の記録 0143） ----------------
+         項目をまとめて受けて、**その日の人数を足す。** ログインしていても
+         uid を使わない。ほかの欄は読まない（`tally.ts` 冒頭）。 */
+      if (method === "POST" && path === "/tally") {
+        const r = await takeTally({
           db,
           now: Date.now(),
           inc: admin.firestore.FieldValue.increment(1),

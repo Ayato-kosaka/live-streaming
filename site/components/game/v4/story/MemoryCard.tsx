@@ -79,7 +79,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
   return (
     <div className="st4-memwrap">
       {m.lead ? <Say line={m.lead} /> : null}
-      <figure className="st4-mem">
+      <figure className="st4-mem" data-see="game_memory">
         <div className="st4-mem-frame" data-tall={tallFrame ? "1" : undefined}>
           {play ? (
             <iframe
@@ -89,7 +89,7 @@ export default function MemoryCard({ m, busy, onDone }: Props) {
               allowFullScreen
             />
           ) : (
-            <button type="button" className={`st4-mem-play has-photo is-${art.kind}`} data-art={art.kind} onClick={() => setPlay(true)}>
+            <button type="button" className={`st4-mem-play has-photo is-${art.kind}`} data-art={art.kind} data-tap="game_play" onClick={() => setPlay(true)}>
               {art.kind === "photo" && m.photo ? (
                 <img className="st4-mem-photo" src={m.photo} alt="" width={MEMORY_PHOTO.w} height={MEMORY_PHOTO.h} decoding="async" onError={next} />
               ) : art.kind === "thumb" ? (

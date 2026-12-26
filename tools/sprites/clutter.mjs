@@ -23,7 +23,7 @@
 import { chromium } from "playwright-core";
 import { offline } from "./route.mjs";
 import { repoPath } from "./repo.mjs";
-import { must, readArray } from "./tsread.mjs";
+import { FOLK } from "./mihon.mjs";
 
 const SPORT = process.env.SPORT || "4140";
 const WIDE = process.env.WIDE === "1";
@@ -48,15 +48,7 @@ await offline(ctx, { photo: repoPath("tools/sprites/photo-480.jpg") });
 // 本番では live の /state が返ってきて、住人の名札が出る。
 // 出ている状態を見ないと「1画面に何個」を数えたことにならない
 if (STATE) {
-  const { readFileSync } = await import("fs");
-  const src = readFileSync(repoPath("site/content/residents.ts"), "utf8");
-  /* 読み方は `tsread.mjs` の1本（#694）。名乗りと読めた数が合わなければ 2 で止まる */
-  const chans = must(
-    readArray(src, "RESIDENTS", { keys: ["channel"], idKey: "icon" }),
-    "residents.ts の RESIDENTS",
-  )
-    .map((r) => r.channel)
-    .filter(Boolean);
+  const chans = FOLK.map((r) => r.channel); // 見本の番号（`mihon.mjs`）
   const names = ["ゆき", "たかし", "みどり", "こうへい", "さくら", "けんた", "あおい", "りょう", "なな", "だいち", "ひなた", "しょう", "まゆ", "とおる", "えみ", "かい", "つばさ", "のぞみ", "はると", "りん", "そら", "みなと"];
   await ctx.route(/island-api\/state/, (r) =>
     r.fulfill({

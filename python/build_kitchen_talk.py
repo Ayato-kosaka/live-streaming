@@ -19,13 +19,13 @@
 この箱には application default credentials が無いので、**手元では引けない。**
 引くのは `rebake.yml` の毎晩の焼き直しで、`--refresh` が
 
-1. `recipes.ts` の videoId・`residents.ts` の channel・`kitchen_talk_picks.json` の名前から
+1. `recipes.ts` の videoId・名簿（Firestore）のチャンネル・`kitchen_talk_picks.json` の名前から
    4つの SQL（`SQL_STATS` `SQL_RESIDENTS` `SQL_ICONS` `SQL_NOCHAT`）を回し、
 2. **4つとも取れたときだけ**取り置きを書き、
 3. 焼く（`--build` と同じ）。
 
     python/data/kitchen_video_stats.json   動画ごとの msgs / people / paid / mins
-    python/data/kitchen_residents.json     動画ごとの、住人のチャンネルID（カンマ区切り）
+    python/data/kitchen_residents.json     動画ごとの、住人の絵の id。**チャンネルIDは書かない**（0149）
     python/data/kitchen_icons.json         引用した人の YouTube アイコン
     python/data/kitchen_no_chat.json       チャットが**もう来ない**配信
 
@@ -100,7 +100,7 @@ GROUP BY video_id
 """
 
 SQL_RESIDENTS = """
--- その配信にコメントした人のうち、島に絵のある人だけ。@chans は residents.ts の channel の配列
+-- その配信にコメントした人のうち、島に絵のある人だけ。@chans は名簿（`icon_book.icons_by_channel`）のチャンネルの配列
 SELECT video_id, STRING_AGG(DISTINCT author_channel_id ORDER BY author_channel_id) AS chans
 FROM `live-streaming-d3cac.youtube_chat.chat_messages`
 WHERE event_type='TEXT' AND video_id IN UNNEST(@vids) AND author_channel_id IN UNNEST(@chans)
@@ -175,18 +175,14 @@ def recipes() -> list[dict]:
     ]
 
 
-def resident_icons() -> dict[str, str]:
-    """チャンネルID → キャラクターの絵の id（residents.ts）。
+def resident_icons() -> list[str]:
+    """島に絵のある人の、キャラクターの絵の id（`residents.ts`）。
 
-    前はここも `icon: "…".*?channel: "…"` と、**2つの欄が同じ行にある**ことを
-    当てにしていた。名簿は1人1行で焼かれているので当たっていたが、
-    行の折り方が変わればその人が黙って消える。読むのは `ts_read` の1本に寄せた。
+    読むのは `ts_read` の1本。前は1行の並びを正規表現で当てにしていて、
+    行の折り方が変わればその人が黙って消えた。
     """
     got = ts_read.read_array(
-        RESIDENTS_TS.read_text(encoding="utf-8"),
-        "RESIDENTS",
-        keys=("icon", "channel"),
-        id_key="icon",
+        RESIDENTS_TS.read_text(encoding="utf-8"), "RESIDENTS", keys=("icon",), id_key="icon",
     )
     if got.declared == 0:
         raise SystemExit("residents.ts に住人が1人もいません（置き場が変わった？）")
@@ -194,8 +190,7 @@ def resident_icons() -> dict[str, str]:
         raise SystemExit(
             f"residents.ts の {got.declared} 人のうち {got.missed} 人を読み落としました"
         )
-    # チャンネルIDの付いていない人（名乗りでしか結べていない人）は入れない
-    return {r["channel"]: r["icon"] for r in got.rows if r["channel"]}
+    return [r["icon"] for r in got.rows if r["icon"]]
 
 
 def icon_url(u: str) -> str:
@@ -220,7 +215,7 @@ def build() -> list[str]:
     picks = json.loads(PICKS.read_text(encoding="utf-8"))["picks"]
     # チャットが**もう来ない**と分かっている配信（頭の「まだ来ていないと、もう来ない」）
     gone = {r["v"] for r in load("kitchen_no_chat.json")}
-    char_of = resident_icons()
+    known = set(resident_icons())
 
     rows = []
     for r in recipes():
@@ -228,14 +223,13 @@ def build() -> list[str]:
         day = cook_day(r)
         st = stats.get(day, {})
         # 島に絵のある人だけ。順番は residents.ts の並び（よく来ている人が先）
-        chans = [c for c in (res_by_video.get(day) or "").split(",") if c]
         # **並びは id 順にする。** 前は `residents.ts` の並び（よく来ている人が先）を
         # 借りていたが、あちらは直近90日の日数で毎晩並び替わる。借りると、
         # **この面の中身が1文字も変わっていない晩まで差分が出る**
         # （2026-09-16 の焼き直しで 12行。文字の集合は同着だった）。
         # ここの並びは画面に出るだけで、意味を持たない——`KitchenDay` は
         # `there` を**全部**丸に並べる。上位いくつかを切って見せてはいない。
-        there = sorted({char_of[c] for c in chans if c in char_of})
+        there = sorted(set(res_by_video.get(day) or []) & known)
         talk = [
             {
                 "v": q["v"],
@@ -331,7 +325,7 @@ def _write_no_chat(rows: list[dict]) -> None:
     (DATA / "kitchen_no_chat.json").write_text("[\n" + body + "\n]\n" if rows else "[]\n", encoding="utf-8")
 
 
-def fetch(client=None, bq=None) -> dict:  # client / bq は見張りが偽物を渡すため
+def fetch(client=None, bq=None, icon_of=None) -> dict:  # どれも見張りが偽物を渡すため
     """4つの SQL を回して、**メモリの上で**結果を組む。ここでは1バイトも書かない。
 
     返すのは `{"stats": …, "residents": …, "icons": …, "no_chat": …, "bytes": {…}}`。
@@ -344,7 +338,11 @@ def fetch(client=None, bq=None) -> dict:  # client / bq は見張りが偽物を
         client = bq.Client(project=os.environ.get("BQ_PROJECT_ID") or "live-streaming-d3cac")
 
     vids = sorted({s["v"] for r in recipes() for s in r["streams"]})
-    chans = sorted(set(resident_icons()))
+    if icon_of is None:
+        from icon_book import icons_by_channel  # noqa: PLC0415 引くときだけ要る
+
+        icon_of = icons_by_channel()
+    chans = sorted(icon_of)
     names = sorted({q["name"] for qs in json.loads(PICKS.read_text(encoding="utf-8"))["picks"].values() for q in qs})
     for v in vids:
         if not re.fullmatch(r"[A-Za-z0-9_-]{11}", v):
@@ -362,7 +360,12 @@ def fetch(client=None, bq=None) -> dict:  # client / bq は見張りが偽物を
         return rows
 
     stats = run("stats", SQL_STATS, vids=vids)
-    residents = run("residents", SQL_RESIDENTS, vids=vids, chans=chans)
+    # **チャンネルIDはここで絵の id に替える。** 取り置きは公開の置き場に入る
+    residents = [
+        {"video_id": r["video_id"],
+         "icons": sorted({icon_of[c] for c in (r["chans"] or "").split(",") if c in icon_of})}
+        for r in run("residents", SQL_RESIDENTS, vids=vids, chans=chans)
+    ]
     icons = run("icons", SQL_ICONS, names=names)
     no_chat = run("no_chat", SQL_NOCHAT, vids=vids)
     return {
@@ -395,7 +398,7 @@ def store(got: dict) -> None:
 
     res_old = load("kitchen_residents.json")
     res = {v: c for v, c in res_old.items() if v not in got["vids"]}
-    res.update({r["video_id"]: r["chans"] for r in got["residents"] if r["chans"]})
+    res.update({r["video_id"]: r["icons"] for r in got["residents"] if r["icons"]})
     _write_json("kitchen_residents.json", dict(sorted(res.items())))
 
     # アイコンは、取れた人だけ入れ替える（取れなかった人の前の URL は残す）

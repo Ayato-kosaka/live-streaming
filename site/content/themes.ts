@@ -30,7 +30,7 @@
  */
 
 import { BUILT_AT, daysUntil } from "@/lib/nightly";
-import { projectBySlug } from "./projects";
+import { isOpenEnded, projectBySlug } from "./projects";
 import { hrefOf } from "./kinds";
 
 /** 付箋の宛先ひとつ。 */
@@ -884,13 +884,14 @@ function groupOf(t: Theme, now: Date | null): string {
 
 /**
  * お題がいつまで貼れるか（その日いっぱい）。**結んだ先から引く**（`planById` を読まない）。
- * - 企画に結んだお題 … 企画の期間（`range`）の終わり、期間が無ければ企画の日
+ * - 企画に結んだお題 … 企画の期間（`range`）の終わり、期間が無ければ企画の日。
+ *   終わりの日がまだ決まっていない企画（`isOpenEnded`）は、決まるまで閉じない
  * - 日に結んだお題 … その日
  */
 function lastDayOf(t: Theme): string | undefined {
   if (t.project) {
     const p = projectBySlug(t.project);
-    return p && (p.range?.[1] ?? p.date);
+    return p && !isOpenEnded(p) ? (p.range?.[1] ?? p.date) : undefined;
   }
   return t.date;
 }
