@@ -6047,11 +6047,15 @@ async function textPlay(t, route) {
       continue;
     }
     /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0150） */
-    if (/店で、1皿食べる/.test(bandText) && !dailyFits("dine", s.act) && !s.story && tryOnce(`eatery|${rk}`, 2)) {
+    /* 帯が見えているときだけ。食べ終えた直後は帯が隠れるので、前に読んだ帯の字で動くと、もう食べたのに次の店を探しに行く
+       （字だけのプレイ 2026-12-26。5分探して、店に入ったとたんに止まりと数えた） */
+    if (band && /店で、1皿食べる/.test(bandText) && !dailyFits("dine", s.act) && !s.story && tryOnce(`eatery|${rk}`, 2)) {
       const e = t.G.district.EATS4.find((x) => bandText.includes(x.name));
       const found = await findEatery(t, e?.street ?? null);
       if (found) await page.click(SEL.act).catch(() => {});
       did(`${e?.name ?? "料理通り"}を歩いて、店を探す${found ? "（入る）" : "（見つからない）"}`);
+      /* 店が開くのを待って歩くあいだは、止まりに数えない（探すのは1つの帯に2回まで） */
+      idleFrom = Date.now();
       await sleep(1500);
       continue;
     }
@@ -6097,6 +6101,7 @@ async function textPlay(t, route) {
       }
       if (tryOnce(`diner|${want.entered}|${g}|${Math.floor(sec() / 60)}`, 1) && (await goTo("料理通り"))) {
         if (await findEatery(t)) await page.click(SEL.act).catch(() => {});
+        idleFrom = Date.now();
         await sleep(1500);
         did("料理通りへ行き、開いている店を探して入る（受け取った料理を食べる）");
         continue;
