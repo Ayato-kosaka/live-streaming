@@ -178,6 +178,9 @@
 400	travel/croatia/split/marjan	452字	49KB	travel/croatia/split/marjan
 700	travel/croatia/split/marjan	390字	38KB	travel/croatia/split/marjan
 900	travel/croatia/split/marjan	391字	37KB	travel/croatia/split/marjan
+400	travel/croatia/split/souvenir	477字	53KB	travel/croatia/split/souvenir
+700	travel/croatia/split/souvenir	385字	37KB	travel/croatia/split/souvenir
+900	travel/croatia/split/souvenir	396字	38KB	travel/croatia/split/souvenir
 400	travel/albania/shkoder/onion	448字	47KB	travel/albania/shkoder/onion
 700	travel/albania/shkoder/onion	387字	37KB	travel/albania/shkoder/onion
 900	travel/albania/shkoder/onion	391字	37KB	travel/albania/shkoder/onion
