@@ -41,6 +41,9 @@ BQ の `videos` から、開始時刻のある配信を**新しい順**に並べ
 並べて取るとき、3つが同じ `manifest.tsv` を書くと最後の1つしか残らないので、
 行は別に出して最後の1か所（merge）で足す。
 
+**字幕が済みでチャットが0件の回は、merge のたびに数え直す**（`refill`）。字幕だけ先に
+取れた回は二度と選ばれないので、ここで埋めないと0件のまま残る。
+
 ## 続きを起こす（next）
 
 残りがあって、今回1本でも取れていれば、ワークフローが自分をもう一度起こす（`should_chain`）。
@@ -576,6 +579,54 @@ def merge(dirs: list[Path], streams: Path = STREAMS, manifest: Path = MANIFEST) 
     return {"rows": len(rows), "files": files, "tally": tally}
 
 
+# ---------------------------------------------------------------- refill
+
+def refill(rows: list[dict], count_of, chat_of, streams: Path = STREAMS,
+           manifest: Path = MANIFEST) -> dict:
+    """字幕は済みなのにチャットが0件の回へ、あとから取り込まれたチャットを埋める。
+
+    字幕が ok の回は二度と取りに行かない（`st.wanted`）。チャットの取り込みより先に字幕が
+    済んだ回は、0件のまま残る（2026-12-08〜12/16 の8枠がそうなり、月末の授賞式の材料から抜けた）。
+    書くのは `.chat.txt` と `chat_count` だけで、字幕にも取りに行った回数にも触らない。
+    """
+    man = st.read_manifest(manifest)
+    start = {r["video_id"]: r for r in rows}
+    ids = [v for v, m in man.items()
+           if m.get("caption") == "ok" and str(m.get("chat_count") or "0") == "0" and v in start]
+    if not ids:
+        return {"empty": 0, "filled": 0}
+    # 本当に1行も無い古い回が数十本ある。先に件数だけ数えて、在る回だけ本文を引く
+    n = count_of(ids)
+    have = [v for v in ids if n.get(v)]
+    filled = 0
+    for vid, msgs in (chat_of(have) if have else {}).items():
+        lines, src = st.chat_lines(msgs, start[vid]["start"])
+        if not lines:
+            continue
+        dst = streams / f"{man[vid]['stem']}.chat.txt"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(st.chat_text(start[vid], lines, src), encoding="utf-8")
+        man[vid]["chat_count"] = len(lines)
+        filled += 1
+    if filled:
+        st.write_manifest(manifest, man)
+    return {"empty": len(ids), "filled": filled}
+
+
+def count_chat(ids: list[str]) -> dict[str, int]:
+    """動画ごとのチャットの件数だけ（本文の列を読まない）。"""
+    bigquery, client, project = bq()
+    sql = f"""
+SELECT video_id, COUNT(*) AS n
+FROM `{project}.{DATASET}.chat_messages`
+WHERE video_id IN UNNEST(@ids) AND event_type IN ('TEXT', 'PAID', 'MEMBERSHIP')
+GROUP BY video_id
+"""
+    cfg = bigquery.QueryJobConfig(query_parameters=[
+        bigquery.ArrayQueryParameter("ids", "STRING", ids)])
+    return {r.video_id: int(r.n) for r in client.query(sql, job_config=cfg).result()}
+
+
 # ---------------------------------------------------------------- next
 
 def should_chain(remaining: int, ok: int, waiting: list[dict] | None = None,
@@ -686,6 +737,12 @@ def main() -> int:
         if gh_out:
             with open(gh_out, "a", encoding="utf-8") as fo:
                 fo.write(f"ok={t.get('ok', 0)}\nrows={res['rows']}\n")
+        # ここで落ちても、取れた字幕のコミットは止めない（次の晩にまた数える）
+        try:
+            f2 = refill(videos(), count_chat, fetch_chat)
+            print(f"チャットが0件だった回 {f2['empty']}本 / 今回埋めた {f2['filled']}本", flush=True)
+        except Exception as ex:  # noqa: BLE001
+            print(f"::warning::チャットの埋め直しができなかった（{type(ex).__name__}）", flush=True)
         return 0
     return next_run(a.ok)
 
