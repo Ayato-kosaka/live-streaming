@@ -3509,6 +3509,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "hvjUkCz34G4",
         "title": "🇦🇱アルバニアでメリークリスマスパーティーや！！！",
         "date": "2026-12-25"
+      },
+      {
+        "videoId": "zyPrR-e1yRI",
+        "title": "🇦🇱アルバニアでお城見に行こ",
+        "date": "2026-12-26"
       }
     ]
   },
@@ -3944,6 +3949,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "hvjUkCz34G4",
         "title": "🇦🇱アルバニアでメリークリスマスパーティーや！！！",
         "date": "2026-12-25"
+      },
+      {
+        "videoId": "zyPrR-e1yRI",
+        "title": "🇦🇱アルバニアでお城見に行こ",
+        "date": "2026-12-26"
       }
     ]
   }

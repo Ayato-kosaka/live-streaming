@@ -153,5 +153,5 @@ export const RESIDENTS: Resident[] = [
 export const ACTIVE_FRIENDS = 54;
 
 /** 出席の分母。期間内に**読めた**配信日の数
- *  （配信はあったのに取り込めていない2日は、出席にも分母にも入れていない） */
+ *  （配信はあったのに取り込めていない3日は、出席にも分母にも入れていない） */
 export const STREAM_DAYS = 86;
