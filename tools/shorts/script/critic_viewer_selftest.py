@@ -188,6 +188,9 @@ def leg_wire(V):
         (d / "script.txt").write_text("\n".join(LINES) + "\n", encoding="utf-8")
         saved, argv = B.build_edit_brief, sys.argv
         B.build_edit_brief = lambda *a, **k: "1枚"
+        # 見本の関所（決定の記録 0140）は仮の回も「2つ目」と数えて先に止める。ここで見るのは返事の関所だけ。
+        # 見本の関所は tools/sample_gate/sample_gate_selftest.py が見る
+        B.sample_stops = lambda *a, **k: []
         sys.argv = ["brief.py", "edit", "--episode", str(d)]
         err = io.StringIO()
         try:

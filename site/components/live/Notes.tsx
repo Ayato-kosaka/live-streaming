@@ -12,6 +12,7 @@ import {
   postSticky,
   rememberHeart,
   replySticky,
+  type PostedSticky,
   type Sticky,
 } from "@/lib/api";
 import {
@@ -25,11 +26,15 @@ import {
 import { destById, overlayShelf, useDests } from "@/lib/dests";
 import { useAuth, useOwner, withRead, type Read } from "@/lib/auth";
 import { useLimits } from "@/lib/liveStats";
+import { callName } from "@/lib/callName";
+import { linkLabel, okLink } from "@/lib/noteUrl";
 import { replyName } from "@/lib/replyName";
+import { composeShort, NO_VALS, shortFormOf, type ShortVals } from "@/lib/shortNote";
 import ReadAgain from "@/components/me/ReadAgain";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
+import { ShortFields, ShortSamples } from "@/components/ui/ShortNote";
 import WroteFold from "@/components/ui/WroteFold";
 import { Pin } from "./art";
 import NotePic from "./NotePic";
@@ -155,41 +160,6 @@ const STEP = 12;
  */
 const SHUT_SAY = "この話の付箋は、もう締め切りました。";
 
-/**
- * 貼ってよいリンクか。**サーバー側の `safeLink` と同じ規則を、わざと両方に置く。**
- *
- * こちらは「断られる前に言う」ためだけのもの。**守りはサーバー側**で、
- * ここを抜かれても `POST /stickies` が 400 を返す（画面の判定は、
- * 画面を通らない相手には効かない）。
- *
- * `javascript:` を弾くのに前方一致を使わないのは、サーバー側と同じ理由
- * ——頭の空白やタブで姿を変えられるから。`new URL()` に解かせて
- * `protocol` だけを見る。基準（第2引数）は渡さない。渡すと `/foo` が
- * 本物の URL に化けて、島の中へ飛ばすリンクが通る。
- */
-function okLink(s: string): boolean {
-  try {
-    const u = new URL(s);
-    return u.protocol === "http:" || u.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-/**
- * リンクに出す札の字。**URL をそのまま出さない。**
- *
- * URL は2048字まで入る。素で出すと、1枚が URL で埋まって
- * 本文が読めなくなる。出すのは行き先の名前（`hostname`）だけにする。
- */
-function linkLabel(href: string): string {
-  try {
-    return `${new URL(href).hostname.replace(/^www\./, "")}を見る`;
-  } catch {
-    return "リンクを見る";
-  }
-}
-
 type Props = {
   /** テーマを選ばせる。掲示板はこちら */
   themes?: Theme[];
@@ -278,6 +248,8 @@ export default function Notes({
   const [again, setAgain] = useState(0);
   const [hearted, setHearted] = useState<Set<string>>(new Set());
   const [text, setText] = useState("");
+  /** ショートの宛先だけの、分けた欄（`lib/shortNote.ts`。ゲームの書く板と同じ見本・同じ欄） */
+  const [vals, setVals] = useState<ShortVals>(NO_VALS);
   /** 貼るリンク1本。**書かなくてよい欄**なので、空のまま出せる */
   const [link, setLink] = useState("");
   const [name, setName] = useState("");
@@ -287,8 +259,8 @@ export default function Notes({
   const [baking, setBaking] = useState(false);
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  /** 島のくらしの特典（ショートの案で、編集所の編集がぜんぶ終わる。V-A06-4）が、いま貼った1枚に付いたか */
-  const [perk, setPerk] = useState(false);
+  /** 島のくらしの特典（ショートの付箋で、編集所の編集がぜんぶ終わる。V-A06-4）が、いま貼った1枚に付いたか・付かない訳 */
+  const [perk, setPerk] = useState<Pick<PostedSticky, "perk" | "perkN" | "perkWhy">>({});
   /** 書く欄が開いているか。読みに来る面は畳んだ状態から始める
       （開きっぱなしにすると 300px ぶん、付箋の山が下へ押し出される）。
       掲示板だけは開いて出す（`writeOpen`）。 */
@@ -362,6 +334,8 @@ export default function Notes({
   /** 書く宛先。**読んでいる棚とは別に持つ**（畳んだ棚を読みながら、生きた宛先に書ける） */
   const dest =
     fixed ?? writable.find((t) => t.id === to) ?? writable[0] ?? here;
+  /** ショートの宛先なら、見本と分けた欄（ほかの宛先は、大きな欄1つのまま） */
+  const form = shortFormOf(dest.id);
   /**
    * **この面の宛先は、もう締め切られているか**（`content/themes.ts` の `shutDest`）。
    *
@@ -519,7 +493,7 @@ export default function Notes({
   };
 
   const submit = async () => {
-    const t = text.trim();
+    const t = form ? composeShort(form, vals) : text.trim();
     if (t.length < 2) {
       setErr("もう少しだけ書いてほしいな");
       return;
@@ -535,7 +509,7 @@ export default function Notes({
     setSending(true);
     setErr(null);
     try {
-      const { note, perk: won } = await postSticky(
+      const { note, ...won } = await postSticky(
         {
           theme: dest.id,
           text: t,
@@ -551,9 +525,10 @@ export default function Notes({
         },
         await token(),
       );
-      setPerk(won === true);
+      setPerk(won);
       setNotes((cur) => [note, ...(cur ?? [])]);
       setText("");
+      setVals(NO_VALS);
       setLink("");
       dropPic();
       onPosted?.();
@@ -802,7 +777,9 @@ export default function Notes({
                 onClick={() => {
                   const seed = `${ask.label}で、`;
                   // すでに書いてあるものを消さない。書き出しは前に足すだけ
-                  setText((t) => (t.startsWith(seed) ? t : seed + t));
+                  const put = (t: string) => (t.startsWith(seed) ? t : seed + t);
+                  if (form) setVals((v) => ({ ...v, a: put(v.a) }));
+                  else setText(put);
                   box.current?.focus();
                 }}
               >
@@ -826,6 +803,25 @@ export default function Notes({
               />
             )}
           </label>
+          {form ? (
+            <div className="sn-two">
+              <div className="sn-pair">
+                <ShortSamples form={form} />
+                <ShortFields
+                  form={form}
+                  vals={vals}
+                  link={link}
+                  max={limits.note}
+                  maxLink={limits.link}
+                  first={box}
+                  busy={sending}
+                  onVal={(k, t) => setVals((v) => ({ ...v, [k]: t }))}
+                  onLink={setLink}
+                />
+              </div>
+            </div>
+          ) : (
+          <>
           <label className="nt-field">
             <span>書くこと</span>
             <textarea
@@ -853,6 +849,8 @@ export default function Notes({
               placeholder="https://"
             />
           </label>
+          </>
+          )}
           {/* 絵1枚（2026-10-08）。**ログインした人だけ。**
               あやとの言葉:「付箋に画像も貼れるようにしてほしくて」。
 
@@ -909,13 +907,21 @@ export default function Notes({
               {sending ? "はりだし中…" : "はりだす"}
             </button>
           </div>
-          {perk && (
+          {(perk.perk || perk.perkWhy === "empty" || perk.perkWhy === "thin") && (
             <p className="nt-perk" role="status">
-              <span>貼ってくれてありがとう。島のショート編集所の編集が、ぜんぶ終わるよ！</span>
-              <Link className="nt-shut-go" href="/" prefetch={false}>
-                島へ受け取りに行く
-                <Icon name="right" size={13} />
-              </Link>
+              <span>
+                {perk.perk
+                  ? `貼ってくれてありがとう。島のショート編集所の編集が、${perk.perkN ? `${perk.perkN}本ぜんぶ終わったよ！` : "ぜんぶ終わるよ！"}`
+                  : perk.perkWhy === "empty"
+                    ? "貼ってくれてありがとう。島のショート編集所は、いま空っぽだよ。素材を入れてからもう1枚貼ると、入れた編集がぜんぶ終わるよ。"
+                    : "貼ってくれてありがとう。見せたいところや、面白がりそうな人も書いてもう1枚貼ると、島のショート編集所の編集がぜんぶ終わるよ。"}
+              </span>
+              {perk.perkWhy === "thin" ? null : (
+                <Link className="nt-shut-go" href="/" prefetch={false}>
+                  {perk.perk ? "島へ受け取りに行く" : "島へ素材を入れに行く"}
+                  <Icon name="right" size={13} />
+                </Link>
+              )}
             </p>
           )}
           {err && (
@@ -1091,7 +1097,7 @@ export default function Notes({
                   {linkLabel(n.link)}
                 </a>
               )}
-              {n.by && <em className="nb-by">{n.by} さん</em>}
+              {n.by && <em className="nb-by">{callName(n.by)}</em>}
 
               {/* あやとからの返信。紙の上の紙なので、厚みは付けない。
                   **長いときは本文と同じ10行で畳む**（2026-12-08 に返信の字数の上限を外した。

@@ -223,6 +223,23 @@ export function islandPath4(route: "trial" | "live", island: string): string {
 }
 
 /**
+ * いまの章の島で開いている同時処理枠の数（付せんの特典が、同じ取引の中で読む。`tip4.ts`）。重ね方は
+ * `trialWorld4` と同じで、よその島を訪ねていても、施設の枠はいまの章の島のもの（`awayWorld4`）。
+ * @param {Function} read 道 → 書類の中身（無ければ undefined）
+ * @param {boolean} trial 試しの書類に書くか
+ * @return {Promise<number>} 枠の数
+ */
+export async function homeLanes4(
+  read: (path: string) => Promise<unknown>,
+  trial: boolean,
+): Promise<number> {
+  const open = openRead(await read(islandPath4("live", CHAPTER4)));
+  if (!trial) return editLanesOf(open);
+  const own = openRead(await read(islandPath4("trial", CHAPTER4)));
+  return editLanesOf({...openOf4(open).open, ...own});
+}
+
+/**
  * 数え札の道（種から1枚を選ぶ）。
  * @param {"trial" | "live"} route 関所の答え
  * @param {string} island 章の島

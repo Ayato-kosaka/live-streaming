@@ -3,10 +3,13 @@
     script: notes_unanswered   args: {}
 
 机（`/me/desk`）の付箋の札に出る数と、**同じ物差しで数える。** 正本は
-口のほう（`functions/src/islandApi.ts` の `waitingNote`）で、ここはその
+口のほう（`functions/src/islandApi.ts` の `waitingStickies`）で、ここはその
 **写し**——だから外すものを1つでも足し引きしたら、両方を直す。
 食い違いは、数が合わないという形で出る
-（口の答えは `GET /island-api/stickies/unanswered`。あやとだけ）。
+（口の答えは `GET /island-api/stickies/waiting`。あやとだけ）。
+
+**あやとがゲーム・ショート・「あやと島へ」の宛先に貼ったものは、別の行で数える**（決定の記録 0139）。机の札には入らないが、
+運営が返す付箋なので、「あやと自身」に混ぜると返し忘れが見えない。物差しは `_sticky_wait.py`。
 
 ## 何に使うか
 
@@ -29,6 +32,7 @@ import os
 import time
 
 from _fs import args, db, log
+from _sticky_wait import owner_waits
 
 
 def notice(line: str) -> None:
@@ -61,7 +65,7 @@ def main() -> None:
         raise SystemExit(2)
 
     now = time.time() * 1000
-    # 数えないもの6種。**1種ずつ数える**——どれが効いているかが見えないと、
+    # 数えないもの。**1種ずつ数える**——どれが効いているかが見えないと、
     # 「0件」が「外し忘れ」なのか「本当に無い」のか読めない
     out = {
         "ぜんぶ": 0,
@@ -73,8 +77,9 @@ def main() -> None:
         "返事ずみ": 0,
         "見たことにした": 0,
         "まだ返していない": 0,
+        "オーナーから・運営が返す": 0,
     }
-    oldest = None
+    oldest = owner_oldest = None
     for d in rows:
         v = d.to_dict() or {}
         out["ぜんぶ"] += 1
@@ -86,6 +91,12 @@ def main() -> None:
             continue
         if v.get("archived") is True:
             out["しまった"] += 1
+            continue
+        if owner_waits(v, owners):
+            out["オーナーから・運営が返す"] += 1
+            at = v.get("createdAt")
+            if isinstance(at, (int, float)) and (owner_oldest is None or at < owner_oldest):
+                owner_oldest = at
             continue
         if v.get("byOwner") is True:
             out["立て札(byOwner)"] += 1
@@ -107,9 +118,11 @@ def main() -> None:
     notice(" / ".join(f"{k} {n}" for k, n in out.items()))
     if oldest:
         notice(f"まだ返していない1枚でいちばん古いのは {(now - oldest) / 86400000:.0f} 日前")
+    if owner_oldest:
+        notice(f"オーナーの付箋でいちばん古いのは {(now - owner_oldest) / 86400000:.0f} 日前（1日を越えさせない）")
     if a.get("quiet") is not True:
         log.info(
-            "口の答えと突き合わせる: GET /island-api/stickies/unanswered?n=1（あやとだけ）",
+            "口の答えと突き合わせる: GET /island-api/stickies/waiting（あやとだけ）",
         )
 
 
