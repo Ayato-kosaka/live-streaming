@@ -53,7 +53,7 @@ import chain_alive_watch as ca  # noqa: E402
 import ship  # noqa: E402
 from ship import (  # noqa: E402
     OWN, after_merge, build_mark, checks_verdict, clean_path, decide, entry_of, fail_body,
-    glob_re, hand, latest_checks, listed_wakes, load_docs, name_of, public_candidates, route,
+    buried, glob_re, hand, latest_checks, listed_wakes, load_docs, name_of, public_candidates, route,
     site_routes,
     wake_drift, wake_names,
 )
@@ -269,6 +269,39 @@ def main() -> int:
         ng += 1
     else:
         print(f"[9] ○ PR の判断が {len(cases9)}通りとも表どおり")
+
+    # [9b] 途中のコミットに埋まった映像。最後の差分には出ない（#2061 で 515MB が履歴に入った）
+    class Fake:
+        def __init__(self, commits):
+            self.commits = commits
+
+        def r(self, tail):
+            return tail
+
+        def pages(self, path, key=None, limit=30):
+            if key == "files":
+                return [{"filename": f} for f in self.commits[int(path.rsplit("/", 1)[1])][1]]
+            return [{"sha": str(i), "parents": [{}] * n} for i, (n, _) in enumerate(self.commits)]
+
+    enc = "shorts/.work/abc/clips/payload.enc.000"
+    cases9b = [
+        ([(1, ["docs/a.md"])], None, None),
+        ([(1, [enc]), (1, [enc, "docs/a.md"])], None, "途中のコミット 0"),   # 積んで、消した
+        ([(1, ["docs/a.md"]), (1, [enc])], None, "途中のコミット 1"),
+        ([(2, [enc]), (1, ["docs/a.md"])], None, None),                       # マージのコミットは見ない
+        ([(1, ["docs/a.md"])], 300, "見きれない"),
+        ([(1, ["docs/a.md"])] * 250, None, "見きれない"),
+    ]
+    bad9b = []
+    for i, (cs, total, want) in enumerate(cases9b):
+        got = buried(Fake(cs), {"number": 1, "commits": total or len(cs)})
+        if (want is None) != (got is None) or (want and want not in got):
+            bad9b.append(f"{i}: {got}（{want} のはず）")
+    if bad9b:
+        print(f"[9b] ✕ 途中のコミットに埋まった映像の見かたが違う: {bad9b}")
+        ng += 1
+    else:
+        print(f"[9b] ○ 途中のコミットに埋まった映像を {len(cases9b)}通りとも見分けた")
 
     # [10] paths: の形
     cases10 = [("tools/shorts/**", "tools/shorts/qa/check.py", True),
