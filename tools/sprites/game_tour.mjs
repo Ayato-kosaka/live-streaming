@@ -602,7 +602,7 @@ export const STATES = [
   },
   /**
    * 名所写真家を始めていない人（第4話で美食家を選んだ、島民レベル3）。島には名所が2つ建っていて、どちらの布もまだ外していない。
-   * 前は、この人にも「布を外す」が出るのに、押すと断られていた（記録 #449）
+   * 前は、この人にも「布を外す」が出るのに、押すと断られていた（記録 #451）
    */
   {
     id: "veil-early",
@@ -1094,7 +1094,7 @@ export const SCENES = [
   { id: "photo-veil", label: "名所写真家の撮る手順で、布を外す前（帯と展望台の画面）", states: ["veil"], do: [["peek", "place:tower"], ["wait", 1500], ["shot", "band"], ["near", "tower"], ["wait", 1200], ["press", "展望の塔にのぼる"], ["waitFor", '.ph4-top[data-phase="aim"]'], ["wait", 1200], ["shot"]] },
   /* 印へ「自動で歩く」で着いたら「布を外す」が出て、押すと物語が始まる（第5話〈名所写真家〉。記録 #405）。島の開きの口が読めない人でも同じ */
   { id: "veil-walk", label: "布をかぶった名所へ歩いて、布を外す", states: ["veil", "veil-down"], do: [["peek", "place:tower"], ["wait", 1500], ["veilWalk"], ["wait", 900], ["shot"]] },
-  /* 名所写真家を始めていない人が、布を外して、その名所の物語を最後まで読む（記録 #449）。最後の知らせは「撮れます」でなく、次の楽しみを言う */
+  /* 名所写真家を始めていない人が、布を外して、その名所の物語を最後まで読む（記録 #451）。最後の知らせは「撮れます」でなく、次の楽しみを言う */
   { id: "veil-early", label: "名所写真家を始める前に、布を外して物語を読み終える", accept: "V-F01-1", named: true, states: ["veil-early"], do: [["near", "plot:white-stairs"], ["wait", 1500], ["shot", "01-veil"], ["press", "布を外す"], ["wait", 12000], ["shot", "02-off"], ["click", '[role="dialog"] button:has-text("とじる")'], ["wait", 900], ["shot", "03-next"], ["waitAct", "お話の続き"], ["press", "お話の続き"], ["wait", 2500], ["shot", "03-walk"], ["waitAct?", "案内鳥"], ["waitAct?", "案内鳥"], ["waitAct?", "案内鳥"], ["shot", "03-bird"], ["press", "案内鳥"], ["waitFor", ".st4-talk", 60000], ["wait", 1500], ["shot", "04-talk"], ["click", ".st4-skip"], ["waitFor", ".st4-mem"], ["wait", 1200], ["shot", "05-memory"], ["click", ".st4-memwrap .st4-end .is-gold"], ["wait", 1200], ["shot", "06-done"], ["wait", 2500], ["shot", "07-after"]] },
   { id: "hammam-press", label: "浴場の戸口の前と、浴場の押し先（旧市街の休む場所）", states: ["new"], do: [["peek", "at:2110,1208"], ["wait", 1200], ["shot", "door"], ["peek", "at:1950,1632"], ["wait", 1200], ["shot"]] },
   /*
@@ -1616,7 +1616,7 @@ export async function makeServer(G, state) {
   if (state.seed) await state.seed(db, clock());
   /* 台本（`play_figs.mjs`）は、ここを import すると互いの読み込みを待って止まるので、数だけ渡す */
   if (state.works !== undefined) await seedWorks(db, clock(), state.works);
-  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0147） */
+  /* 美食家の店の時刻表の種。口は無ければ乱数で作るので、置いておかないと、回すたびに違う店が開く（決定の記録 0150） */
   const isle = `gameIsland/${G.chapter.CHAPTER4}`;
   await db.doc(isle).set({ ...((await db.doc(isle).get()).data() ?? {}), eats: G.harness.EATS });
   /* 控えの続きから始める回（`SAVE_FROM`）は、書類を控えのとおりに置き直す */
@@ -3312,7 +3312,7 @@ async function touchReal(t, what = "play") {
 const EAT_WAIT = 45_000;
 
 /**
- * **野鳥観察の1周**（決定の記録 0147 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
+ * **野鳥観察の1周**（決定の記録 0150 の「足す検査」9）: まだ会っていない店の前に立つ → のぞく → 図鑑に載る → その料理のレシピを
  * 開く → 看板に色が付く → 次に会ったら「入る」が出て、席に着く。店の前の手は画面で押し、口は本物。レシピを買って物語を読む所だけは、
  * 画面を通さずに同じ口へ頼む（画面での買い方は `text-dish` が見る）。見つけるまで歩くところは `findEatery` が見る
  * @param {object} t 巡回の1場面
@@ -5964,7 +5964,7 @@ async function textPlay(t, route) {
       await sleep(t.clock ? 400 : 1000);
       continue;
     }
-    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0147） */
+    /* 「〈通り〉の店で、1皿食べる」: 帯の言う通りを歩いて、店が開くのを見つける（店は時刻で現れる。決定の記録 0150） */
     if (/店で、1皿食べる/.test(bandText) && !dailyFits("dine", s.act) && !s.story && tryOnce(`eatery|${rk}`, 2)) {
       const e = t.G.district.EATS4.find((x) => bandText.includes(x.name));
       const found = await findEatery(t, e?.street ?? null);

@@ -4,7 +4,7 @@
 - 状態: 採用（0105 の決定6 を、実装と検査まで含めて決め直す）
 - 決めた人: あやと（2026-12-26 の付箋）／運営（撮れる前の人への言い方・引き継ぎ・検査の形）
 - 仕様の条: `docs/island-game-v4.md` V-F01-1、`docs/island-game-v4-story.md` VS-19 表4-0、`docs/island-game-v4-screens.md` VU-66-2
-- 関係: 決定の記録 0092・0105・0126、`docs/island-misses.md` #449
+- 関係: 決定の記録 0092・0105・0126、`docs/island-misses.md` #451
 
 ## 状況
 
