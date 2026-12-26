@@ -116,6 +116,7 @@ import { dishName4, foodName4 } from "./screens/place/look4";
 import { closeAfter, wearStart, withLack } from "./story/now";
 import { cookOf4, type Cooked4 } from "./world/cook/useStoves4";
 import { deskNow, useDesk4 } from "./world/cook/desk";
+import { useShops4 } from "./world/gourmet/store";
 import { holdsOf } from "@/components/wardrobe/model";
 import { hudVars4 } from "./hud4";
 import Hud4 from "./screens/Hud4";
@@ -902,7 +903,10 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
   const guest4 = !signedIn && !view;
   /* 店の扉の上に、いま食べられる料理の写真の吹き出しは出さない（どの店が開いているかは、匂い・灯り・行列で、歩いて見つける。
      決定の記録 0135・VU-103）。遊びが島の中に来た店・台所・塔の点は、その遊びが持つ（`world/plays.ts`） */
+  /* 通りの店は、くらしの読み直しを待たずに、時刻で開いて閉まる。替わるたびに、点と決めるボタンを引き直す */
+  const shops = useShops4();
   const spots = useMemo<ExtraSpot[]>(() => {
+    void shops;
     const out: ExtraSpot[] = [
       { id: "busstop", x: PLACES4.busstop.at[0], y: PLACES4.busstop.at[1], focus: true },
       { id: "tower", x: DECK4[0], y: DECK4[1], focus: true },
@@ -917,7 +921,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     }
     if (goal) out.push({ id: GOAL4, x: goal.x, y: goal.y, focus: false });
     return guest4 ? out : withPlays4(out, view);
-  }, [points, goal, view, guest4]);
+  }, [points, goal, view, guest4, shops]);
   /** いまの道を、物語の層の外（行き方の一覧・いまやること）から引いたか（`host4.ts` の `routing4`）。その道は、着いたら印も残さない */
   const routeByMenu = useRef(false);
   /** 「行き方」で頼まれた用事と、その的（下の `goRoute`）。`came` は、的に着いたか */
@@ -1618,7 +1622,7 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
       anywhere: claim,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- spotAction は view・island（遊び場の様子）だけで決まる
-  }, [playing, claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, due, jobHere, aimed, desk]);
+  }, [playing, claimed, folkNear, mode, focus, doSpot, openTalk, view, island, askedId, due, jobHere, aimed, desk, shops]);
   /** 島の中の遊びから見て、いま何が前か（重なりは `ui/layer4.ts` の列1つから引く。`world/tier4.ts`） */
   const [awake, setAwake] = useState(true);
   useEffect(() => {

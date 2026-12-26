@@ -939,13 +939,19 @@ add("ST-18 料理を手に持つ手順（wear:dish）は、着せ替えの品の
   };
   /* 付いていない・料理でない・図鑑に無い（書類を直に置く。物語は読むだけ） */
   for (const [what, item, dex] of [["何も付いていない", null, true], ["名所の写真", "l:x-sight", true],
-    ["珍品", "r:x-rare", true], ["図鑑に無い料理", `d:${PASTA}`, false]]) {
+    ["珍品", "r:x-rare", true], ["図鑑にも手元にも無い料理", `d:${PASTA}`, false]]) {
     const s = base();
     if (!dex) delete s.dex[item];
     s.wear = {...s.wear, item};
     const r = act(env, me(env, s), step("wear:dish"));
     need(!r.ok && r.why === "not-worn" && !r.write && same(r.s.story, s.story), `${what}で済んだ・書いた（${r.why}）`);
   }
+  /* 買って手元に在るだけの料理でも済む（持ち物に在るあいだは手に持てる。V-A02-2・決定の記録 0141） */
+  const had = base();
+  delete had.dex[`d:${PASTA}`];
+  had.bag = {...had.bag, [`d:${PASTA}:3`]: 1};
+  const hb = act(env, drive(env, me(env, had), [{type: "wear.set", item: `d:${PASTA}`, pet: null}]), step("wear:dish"));
+  need(hb.ok && hb.s.dex[`d:${PASTA}`] === undefined, `手元に在る料理を持っても済まない・図鑑に載った（${hb.why}）`);
   /* 付け替えるだけでは物語は進まない（手順は画面が送る） */
   const set = drive(env, me(env, base()), [{type: "wear.set", item: `d:${PASTA}`, pet: null}]);
   need(view(env, set).step.step === "wear:dish", "付け替えだけで手順が済んだ");
@@ -1392,10 +1398,12 @@ const breaks = {
   "st-dish": {why: "品の枠に付いていれば、料理でなくても済ませる（名所の写真・珍品）",
     patches: B("game/v4/story", "return part !== undefined && DISH_PARTS.includes(part);", "return part !== undefined;"),
     red: ["ST-18"]},
-  "st-dishdex": {why: "品の枠の料理が図鑑に載っているかを見ない",
-    patches: B("game/v4/story",
-      "if (typeof k !== \"string\" || ((_b = s.dex) === null || _b === void 0 ? void 0 : _b[k]) === undefined)",
-      "if (typeof k !== \"string\")"),
+  "st-dishdex": {why: "品の枠の料理が、図鑑にも手元にも無くても済む（手元から無くなった品を外すところと、合わせて外す）",
+    patches: {...B("game/v4/story", "typeof k !== \"string\" || !(0, book_1.mayHold4)(s, k)", "typeof k !== \"string\""),
+      ...B("game/v4/engine", "    (0, book_1.dropHeld4)(s);\n", "")},
+    red: ["ST-18"]},
+  "st-dishhand": {why: "買って手元に在る料理では、手に持つ手順が済まない（前の形）",
+    patches: B("game/v4/book", " || inHand4(s, dexKey) > 0;", ";"),
     red: ["ST-18"]},
   "st-pet": {why: "ペットの枠に何か付いていれば、迎えていない子でも済ませる",
     patches: B("game/v4/story", "return typeof p === \"string\" && Array.isArray(s.pets) && s.pets.includes(p);",

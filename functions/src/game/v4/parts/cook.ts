@@ -15,7 +15,7 @@
  *   U-07 の推奨 A）→ `buyRecipe`。買うとレシピの物語（`recipe:<料理>`）が始まり、物語の最後でレシピが開く
  *   （決定の記録 0092）。章が渡すレシピ（V-C03-7。第3話の暗殺者のパスタ）は `story` で断る
  * - `dish.eat` `{key}` → 料理を1皿食べてスタミナを戻す（K-14。上限なら断る）→ `eat`
- * - `shop.sell` `{key, n}` → 食材・料理・動画素材を売店に売る（K-57 の買い取り値）
+ * - `shop.sell` `{key, n}` → 食材・料理・メディア素材・珍品を売店に売る（K-57 の買い取り値）
  *   → `sellShop`（メディア素材は `sellMedia` も。動画素材は段11・写真素材は段7で足した。
  *   値は `shop.ts` の `mediaPrice`）
  *
@@ -40,7 +40,7 @@
 
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "../bag";
 import {firstDex} from "../book";
-import {FOODS4} from "../catalog";
+import {FOODS4, isRare} from "../catalog";
 import {
   cookClock,
   cookDeadline,
@@ -487,6 +487,10 @@ export function sellPrice(key: string): number | null {
   if (key.startsWith("m:")) {
     const f = key.slice(2);
     return FOOD_IDS.has(f) ? foodValue(f) : null;
+  }
+  /* 珍品はどれも同じ値（K-57 の `rare`。V-E04-2・V-C02-4） */
+  if (key.startsWith("r:")) {
+    return isRare(key.slice(2)) ? K["K-57"].buyback.rare : null;
   }
   const d = parseDishKey(key);
   const r = d ? recipe4(d.dish) : null;

@@ -107,7 +107,7 @@ const CONTROLS = [
   ["dish-last", "dish", PICK, "items.find((x) => x.id === last && x.can)", "items.find((x) => x.id === last)"],
   ["dish-sort", "dish", PICK, "  items.sort((a, b) => Number(b.can) - Number(a.can));\n", ""],
   /* 売る手順でも「買う」の札で開く */
-  ["store-sell", "store", NOW, 'if (st?.step === "k77:sellShop") return', 'if (st?.step === "k77:sellShop-") return'],
+  ["store-sell", "store", NOW, 'if (st?.step === "k77:sellShop" ||', 'if (st?.step === "k77:sellShop-" ||'],
   /* 第4話「レシピを買う」でも、レシピ屋を何も選ばない形で開く */
   ["store-recipe", "store", NOW, 'if (st?.step !== "k77:buyRecipe") return null;', "return null;"],
   /* 売店の画面が「買う」の札で開く形に戻る */

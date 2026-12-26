@@ -10,7 +10,9 @@
  * - 出している物: 自分の出品を絵と「売れた数の帯と分数」で。売り上げ・売れ残りは画面の下の1つのボタンで受け取る
  * - **相手は選べず、名前も出ない**（G-41・G-42）。手数料は割合でなく引かれる額で書き、売店で売ったときの額を添える（4コインで出して
  *   「3コイン」とだけ出て、なぜ減るのかも、売店のほうが得なことも分からなかった。2026-12-23）
- * - 品の絵は持ち物の表から、持っていない素材（動画・写真）は口が返す絵（`market.pics`）から。絵の無い品は出さない（VU-10）
+ * - 珍品も並ぶ（V-B06-1）。珍品を出す前・買っただけの最後の1つを出す前に1行（`sell4.ts` の `sellLine4`・V-E04-2・V-A02-3）。
+ *   図鑑にまだ無い品を買う前には、持って歩けることと、図鑑には載らないこと（`hold4.ts` の `buyLines4`・V-A02-2・V-B06-3）
+ * - 品の絵は持ち物の表から、持っていない素材（動画・写真）と珍品は口が返す絵（`market.pics`）から。絵の無い品は出さない（VU-10）
  *
  * 口は確かめ台と同じ: `market.buy {key, qty, maxStep}`・`market.list {key, lot, step}`・`market.cancel {id}`・`market.claim`。
  */
@@ -19,12 +21,13 @@ import { useEffect, useRef, useState } from "react";
 import type { Body4, View4 } from "../../api4";
 import { now4 } from "../../clock4";
 import { takeClaim4 } from "../../due4";
-import { sellRows4, type SellIn4 } from "../../sell4";
+import { buyLines4, type HoldIn4 } from "../../hold4";
+import { sellLine4, sellRows4, type SellIn4 } from "../../sell4";
 import { untilAt } from "../../story/left";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { Done4, Meter4, Stars4 } from "../../ui/state";
-import { CellName4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
+import { CellName4, PickLine4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { lookOf4 } from "./look4";
 import { GuideTo4, type Guide4 } from "../../ui/guide4";
 import { Buy4 } from "../../ui/buy4";
@@ -57,7 +60,7 @@ type Market4 = {
   buyMax: number;
   fee: number;
   names: Record<string, string>;
-  /** 動画素材と写真素材の絵（持っていない素材も売り台に絵で出すため） */
+  /** 動画素材・写真素材・珍品の絵（持っていない品も売り台に絵で出すため） */
   pics?: Record<string, string>;
 };
 
@@ -91,6 +94,9 @@ function stateOf(l: Mine4, now: number): string | null {
   if (l.expired) return "期限が過ぎました";
   return untilAt(l.expiresAt, now);
 }
+
+/** 珍品の鍵か */
+const isRare = (key: string) => key.startsWith("r:");
 
 type Tab = "buy" | "sell" | "mine";
 const TABS: readonly { id: Tab; label: string }[] = [
@@ -157,18 +163,22 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
 
   let main = null;
   /* 売り台が空のとき: 見て終わりにせず、手もとの品（料理を先に）を選んだ形で「売りに出す」へ誘う（出すかは自分で決める）。手もとも空なら、
-     並べるものを島で拾える。もう出しているなら「出している物」へ */
-  const offer = sell.find((x) => x.s.key.startsWith("d:")) ?? sell[0];
+     並べるものを島で拾える。もう出しているなら「出している物」へ。珍品だけの人には、品を選ばずに「売りに出す」を開く（1つだけの品を、
+     こちらから売らせない。`sell4.ts` の `askSell4`） */
+  const offer = sell.find((x) => x.s.key.startsWith("d:")) ?? sell.find((x) => !isRare(x.s.key));
   const bare: Guide4 = mine.length
     ? { why: "empty", line: "ほかの人の品は、まだないよ", go: { word: "出している物を見る", run: () => turn("mine") } }
     : offer
       ? { why: "empty", line: "いまは、売りに出ている物がないよ。最初の1つを、並べてみない？", go: { word: offer.s.key.startsWith("d:") ? "料理を売りに出してみる" : "売りに出してみる", run: () => (setTab("sell"), choose(offer.s.key)) } }
-      : { why: "empty", line: "拾った物や料理を並べられるよ", go: { to: "gather" } };
+      : sell.length
+        ? { why: "empty", line: "いまは、売りに出ている物がないよ。めずらしい品も、並べられるよ", go: { word: "売りに出す物を選ぶ", run: () => turn("sell") } }
+        : { why: "empty", line: "拾った物や料理を並べられるよ", go: { to: "gather" } };
   if (tab === "buy" && pick) {
     const x = board.find((y) => y.b.key === pick);
     if (x) {
       const total = x.b.steps.reduce((a, s) => a + s.qty, 0);
       const one = plan(x.b.steps, 1);
+      const says = buyLines4(view as HoldIn4, x.b.key);
       /* まとめ買いは、いまのコインで買える数まで（足りない字を2つ並べない） */
       let many = Math.min(5, total, m.buyMax);
       while (many > 1 && plan(x.b.steps, many).coins > view.coins) many--;
@@ -180,7 +190,13 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
           star={x.l.star}
           have={bagN(x.b.key)}
           price={one.coins}
-          sub={<span className="u4-ph">のこり {total}</span>}
+          sub={
+            <>
+              <span className="u4-ph">のこり {total}</span>
+              <PickLine4 lines={says} />
+            </>
+          }
+          below={says.length > 0}
           extra={
             lot5 ? (
               <Buy4
@@ -212,6 +228,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
       const n = lots.includes(lot) ? lot : (lots[0] ?? 1);
       const each = x.s.prices[step] ?? x.s.prices[0] ?? 0;
       const total = n * each;
+      const line = sellLine4(view as HoldIn4, x.s.key, x.s.n, n, "出すと");
       /* 売店で同じ品を売ったときの1つの値（比べられるように添える） */
       const shop = sellRows4(view as SellIn4).find((r) => r.key === x.s.key)?.value ?? 0;
       /* 個数と値段は、選んだ品の帯の中で決める（一覧の上に置いていたときは、下の品を押すと画面の外に出て見えなかった） */
@@ -229,6 +246,7 @@ export default function MarketPlace4({ view, busy, send, notice, onBack, onRoute
             name={x.l.name}
             star={x.l.star}
             have={x.s.n}
+            sub={line.length ? <PickLine4 lines={line} /> : null}
             count={
               <div className="mp4-setup" data-setup={x.s.key}>
                 <p className="mp4-k">いくつ売る？</p>

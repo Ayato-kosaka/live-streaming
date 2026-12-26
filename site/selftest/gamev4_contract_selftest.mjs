@@ -84,7 +84,7 @@ const KNOWN = {
   "pet.shop[].story 余り": NOBODY, "book.total 余り": NOBODY, "got:cooked.hit 余り": NOBODY, "got:cooked.miss 余り": NOBODY, "got:story.item 余り": NOBODY, "got:story.foods 余り": NOBODY,
   "shop.bought.cap 余り": "開いたままの前の画面が読む（`shop.ts` の `NO_CAP4`）", "shop.sold.cap 余り": "開いたままの前の画面が読む（`shop.ts` の `NO_CAP4`）", "shop.media[].dish 余り": NOBODY,
   "book.parts[].items[].own 余り": `${CARD}（HobbyBook4.tsx の Item4）`, "book.parts[].items[].how 余り": `${CARD}（HobbyBook4.tsx の Item4）`, "book.parts[].items[].travel 余り": `${CARD}（HobbyBook4.tsx の Item4）`,
-  "gourmet.dishes[].shop 余り": `${CARD}（story/whereNext.ts の WhereView4）`, "got:story.had 余り": `${CARD}（story/Layer4.tsx の done）`, "book.wear.hold 余り": `${CARD}（walk4.ts の WearIn4）`,
+  "gourmet.dishes[].shop 余り": `${CARD}（story/whereNext.ts の WhereView4）`, "got:story.had 余り": `${CARD}（story/Layer4.tsx の done）`, "book.wear.hold 余り": `${CARD}（walk4.ts の WearIn4）`, "book.wear.hand 余り": `${CARD}（hold4.ts の HoldIn4）`,
   "cook.dishes[].gain 余り": BENCH, "region 余り": NOBODY, "coop.card 余り": BENCH,
   "story.step.needs[].at[] 潰れ": LOOSE, "story.step.needs[].trip 潰れ": LOOSE, "story.open[].needs[].at[] 潰れ": LOOSE, "story.open[].needs[].trip 潰れ": LOOSE,
   "shelf.gourmet[].rarity 潰れ": LOOSE, "shop.buffs[].app 潰れ": LOOSE,

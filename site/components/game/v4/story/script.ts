@@ -359,7 +359,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第5話（美食家）ビッグマック基準で115点 ───────── */
   "talk:nextlevel.c5g": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "料理通りに、うまい店があるんだ。行こう" },
-    { who: "nextlevel", text: "空いてる席で食べると、店の人が料理のことを聞いてくるよ" },
+    { who: "nextlevel", text: "灯りのついた店で食べると、店の人が料理のことを聞いてくるよ" },
   ] },
   /* 美食家の章の始まりに渡すスフラキ（章が渡す料理。第6話で美食家が開く人は第6話で同じ手順。表4-7・決定の記録 0094） */
   "reward:dish:sufllaqe": { kind: "reward", act: "スフラキを料理通りのお店に出す", recipe: "スフラキ（ピタパンの包み）" },
@@ -1652,6 +1652,22 @@ export function waitChapterLine(chapter: string, level: number | null): string {
 }
 
 /**
+ * 名所の物語を聞き終えたのに、まだ撮れない人への、次の楽しみの1行（名所写真家を始めていない・腕がまだ届いていない）。
+ * 前は、始めていない人には布を外すことも断っていた（決定の記録 0146）
+ */
+export const LATER_SHOT = {
+  start: (name: string) => `名所写真家を始めたら、${name}を撮りに行こう！`,
+  level: (name: string) => `名所写真家の腕が上がったら、${name}を撮りに行こう！`,
+} as const;
+
+/**
+ * まだ撮れない人の、名所の物語の最後の手順の字（「撮れるようにする」と言わない）。
+ * @param name 名所の名前（台本の `recipe`）
+ * @return 字
+ */
+export const laterAct = (name: string): string => `${name}のお話を聞き終える`;
+
+/**
  * 章の題を1行に（「第1話 アルバニアにつきました」「第5話（美食家）ビッグマック基準で115点」）。
  * @param id 章
  * @return 題（知らない章なら id のまま）
@@ -1667,7 +1683,7 @@ export function chapterLabel(id: string): string {
  * 口へは送らない。料理が無い・撮る素材が無いときは、章の手順（`k77:cook`・`k77:media1`）の字をそのまま使う
  */
 export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "guide" }>>> = {
-  "k77:lack:dine": { kind: "guide", act: { at: "料理通りで、", do: "dine" } },
+  "k77:lack:dine": { kind: "guide", act: { do: "dine" } },
   "k77:lack:sell": { kind: "guide", act: { at: "売店で、", do: "sell" } },
   "k77:lack:pick": { kind: "guide", act: { at: "島で、", do: "pick" } },
   /* 出した旅がまだ帰らないあいだ（`now.ts` の `lackOf`。乗り場で待たせず、島で遊べることを1つ指す。VU-66） */

@@ -31,6 +31,7 @@
  * firebase の部品を読まない（置き場はつないだものを受け取る。見張りは偽の置き場を渡す）。
  */
 
+import {randomBytes} from "crypto";
 import {planCard4} from "./alert4";
 import {landmark4} from "./catalog";
 import {CHAPTER4, awayOf4, pastIslands4} from "./chapter";
@@ -74,6 +75,7 @@ import {
 } from "./shape";
 import {type Db, type DocRef, type DocSnap, type Tx} from "./store";
 import {editLanesOf, lanesOf} from "./studio";
+import {eatSeedOk4} from "./timetable";
 import {tripSlotsOf} from "./travel";
 
 /** 切り替えの目印の道 */
@@ -265,7 +267,11 @@ function writable4(v: unknown): boolean {
 }
 
 /** 温かいインスタンスに持つ、島のまとめ（置き場ごと・道ごと） */
-const rollCache = new WeakMap<object, Map<string, {at: number; book: Book4}>>();
+const rollCache =
+  new WeakMap<object, Map<string, {at: number; book: Rolled4}>>();
+
+/** 島のまとめと、店の時刻表の種（種はここから `World4.eats` にだけ渡す。返事とログに出さない） */
+export type Rolled4 = Book4 & {eats?: string};
 
 /**
  * **数え札をまとめて、共同クエストを進める**（1分に1回まで。いまの G-93）。島の書類と数え札を
@@ -285,12 +291,12 @@ export async function islandNow4(
   island: string,
   now: number,
   live: Record<string, number>,
-): Promise<Book4> {
+): Promise<Rolled4> {
   const path = islandPath4(route, island);
   const kept = rollCache.get(db)?.get(path);
   if (kept && Math.abs(now - kept.at) < ROLL_MS4) return kept.book;
   const ref = db.doc(path);
-  const book = await db.runTransaction(async (tx: Tx): Promise<Book4> => {
+  const book = await db.runTransaction(async (tx: Tx): Promise<Rolled4> => {
     const cur = await tx.get(ref);
     const shards = await (tx as unknown as TxQuery4)
       .get(db.collection(`${path}/${NAMES.shards}`) as unknown as Query4);
@@ -301,15 +307,29 @@ export async function islandNow4(
     }
     const docs = shards.docs.map((d) => d.data() ?? {});
     const was = Number(isObj(raw) ? raw.rolledAt : 0) || 0;
-    if (was && Math.abs(now - was) < ROLL_MS4) return prev;
-    if (route === "live" && (!writable4(raw) || !docs.every(writable4))) {
-      return prev;
+    /* 店の時刻表の種（島に1つ。V-C04-3）。無ければここで1度だけ決めて書き、同じ時刻表を全員が見る。一度書いたら動かさない */
+    const had = isObj(raw) && eatSeedOk4(raw.eats) ? raw.eats : undefined;
+    const may = route === "trial" || writable4(raw);
+    const eats = had ?? (may ? randomBytes(16).toString("hex") : undefined);
+    const keep = (): void => {
+      if (eats && !had) tx.set(ref, {...(raw ?? {}), island, eats, v: 4});
+    };
+    if (was && Math.abs(now - was) < ROLL_MS4) {
+      keep();
+      return {...prev, eats};
+    }
+    if (route === "live" && (!may || !docs.every(writable4))) {
+      keep();
+      return {...prev, eats};
     }
     const next = step4(prev, sumShards4(docs, now), now, island);
-    if (!bookChanged4(bookOf4(raw), next)) return next;
-    tx.set(ref, {...(raw ?? {}), island, ...bookData4(next), rolledAt: now,
-      v: 4});
-    return next;
+    if (!bookChanged4(bookOf4(raw), next)) {
+      keep();
+      return {...next, eats};
+    }
+    tx.set(ref, {...(raw ?? {}), island, ...bookData4(next), eats,
+      rolledAt: now, v: 4});
+    return {...next, eats};
   });
   const m = rollCache.get(db) ?? new Map();
   m.set(path, {at: now, book});
@@ -331,7 +351,7 @@ export async function trialWorld4(db: Db, job: Job4): Promise<World4> {
     live);
   const open = job.route === "trial" ? {...openOf4(live).open, ...book.open} :
     book.open;
-  return worldOf4(job.world.island, open, book);
+  return {...worldOf4(job.world.island, open, book), eats: book.eats};
 }
 
 /**
@@ -680,6 +700,43 @@ export async function syncCard4(
 }
 
 /**
+ * **手に持っていた品が、この取引で外れたか**（手元から無くなった品を外す `book.ts` の `dropHeld4` のあと）。
+ * 着せ替えの操作（`CARD_OP4`）は、取引のあとで `syncCard4` が写すので数えない。
+ * @param {Json | null} raw 読んだ書類
+ * @param {Life4} s 書く書類
+ * @param {Job4} job 取引に渡すもの
+ * @return {boolean} 外れたか
+ */
+function heldOut4(raw: Json | null, s: Life4, job: Job4): boolean {
+  const was = isObj(raw?.wear) ? raw?.wear.item : null;
+  return job.act?.act.type !== CARD_OP4 && typeof was === "string" &&
+    s.wear.item === null;
+}
+
+/**
+ * キャラクターの札に書くもの（取引の中で読む。書くのは呼ぶ側が、ほかの読みのあとで）。書類が無ければ書かない。
+ * @param {Db} db 置き場
+ * @param {Tx} tx 取引
+ * @param {string} path キャラクターの書類の道
+ * @param {Life4} s 書く書類
+ * @param {Job4} job 取引に渡すもの
+ * @return {Promise<{ref: DocRef, patch: Json} | null>} 書くもの
+ */
+async function cardPut4(
+  db: Db,
+  tx: Tx,
+  path: string,
+  s: Life4,
+  job: Job4,
+): Promise<{ref: DocRef; patch: Json} | null> {
+  const ref = db.doc(path);
+  const ch = await tx.get(ref);
+  const patch = ch.exists ? planCard4((ch.data() ?? {}) as Json, s, job.uid,
+    new Date(job.now).toISOString()) : null;
+  return patch ? {ref, patch} : null;
+}
+
+/**
  * 数え札に足すもの（取引の中で読み直す。書くのは呼ぶ側が、ほかの読みのあとで）。本番の島で、
  * 移行の前の形の数え札には書かない。
  * @param {Db} db 置き場
@@ -730,6 +787,10 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
       act4(raw, job.act.act, job.act.def, c, reg) :
       me4(raw, c, reg);
     if (out.kind === "maintenance") return {route: "maintenance"};
+    /* 手に持っていた品が外れたら（V-A02-3）、アラートと住人の札からも、同じ取引で外す（読みは書く前に） */
+    const card = route === "live" && job.card && out.write &&
+      heldOut4(raw, out.s, job) ? await cardPut4(db, tx, job.card, out.s, job) :
+      null;
     /* 共同クエストの数え（V-F01-2）: 書く前に、数え札を同じ取引で読み直す */
     const shard = out.ok && out.tally ?
       await shardPut4(db, tx, route, job, out.tally) : null;
@@ -739,6 +800,7 @@ async function once4(db: Db, job: Job4, reg: Reg4): Promise<Once4> {
         p.data);
     }
     if (shard) tx.set(shard.ref, shard.data);
+    if (card) (tx as unknown as TxUpdate4).update(card.ref, card.patch);
     return {
       route,
       ok: out.ok,

@@ -73,5 +73,6 @@ export function lookOf4(key: string, view: View4, more?: { names?: Record<string
     const app = appBySlug(id);
     return { name: app?.name ?? id, art: app?.logo ?? null, star: 0 };
   }
+  if (head === "r") return { name: nameOfKey4(key, more?.names?.[key] ?? id), art: artOfKey4(key, more?.pics?.[key] ?? null), star: 0 };
   return { name: more?.names?.[key] ?? id, art: mediaPic4(more?.pics?.[key]), star };
 }

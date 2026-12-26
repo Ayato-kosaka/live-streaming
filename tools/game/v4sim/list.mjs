@@ -8,7 +8,7 @@
  * 名所に効くものも名前で決まるので、仮の中身では「名所が止まらないか」「依頼を終えられるか」を測れない（決定の記録
  * 0126）。料理や名所を足したら、この道具で焼き直す（`v4sim_selftest.mjs` が、焼いた表とゲームが同じかを見る）。
  *
- * 読むのは値だけの純粋な表（`functions/src/game/v4/` の `cook.ts`・`content4.ts`・`gourmet.ts`・`photo.ts`・`catalog.ts`・
+ * 読むのは値だけの純粋な表（`functions/src/game/v4/` の `cook.ts`・`content4.ts`・`streets.ts`・`photo.ts`・`catalog.ts`・
  * `story.ts`）で、鍵も通信も要らない。
  */
 
@@ -21,8 +21,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "list.gen.mjs");
 const V4 = join(HERE, "..", "..", "..", "functions", "src", "game", "v4");
 const load = (name) => import(pathToFileURL(join(V4, `${name}.ts`)).href);
-const [cook, quiz, gourmet, photo, content, catalog] =
-  await Promise.all(["cook", "quiz.gen", "gourmet", "photo", "content4", "catalog"].map(load));
+const [cook, quiz, eats, photo, content, catalog] =
+  await Promise.all(["cook", "quiz.gen", "streets", "photo", "content4", "catalog"].map(load));
 
 const row = (x) => `  ${JSON.stringify(x)},`;
 const table = (name, note, list) => {
@@ -37,9 +37,10 @@ ${table("CITY_LIST", "行き先（地域の素材2つ・珍しい品2つ・山�
     { id: c.id, regional: c.regional, rares: c.rares, pick: c.pick, shake: c.shake })))}
 ${table("RECIPE_LIST", "料理（段・材料・はじめの配りものか・章が渡すか）", cook.RECIPES4.map((r) => (
     { id: r.id, tier: r.tier, uses: r.uses, starter: r.starter, story: r.story, pet: r.pet })))}
-${table("STREET_LIST", "飲食店街と、そこに出るお店の料理", gourmet.STREETS4.map((s) => ({
+${table("STREET_LIST", "飲食店街と、そこに出るお店の料理（店の建物つき）と、屋台の置き場（奥は珍しい料理だけ）", eats.STREETS4.map((s) => ({
     id: s.id,
-    dishes: quiz.QUIZ_DISHES4.filter((d) => s.cities.includes(d.city)).map((d) => ({ id: d.id, city: d.city, rarity: gourmet.RARITY4[d.id] })),
+    dishes: quiz.QUIZ_DISHES4.filter((d) => s.cities.includes(d.city)).map((d) => ({ id: d.id, city: d.city, rarity: eats.RARITY4[d.id], shop: eats.SHOP_OF4[d.id] })),
+    carts: eats.CARTS4.filter((c) => c.street === s.id).map((c) => ({ id: c.id, back: !!c.back })),
   })))}
 ${table("MARK_LIST", "名所（建つ順。希少度と、進みに効くものの鍵。`shot` は撮ると効く名所）", photo.landmarks4().map((m) => {
     const q = catalog.likesOf4(m.plot.id);

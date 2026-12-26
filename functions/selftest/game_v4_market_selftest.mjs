@@ -81,6 +81,7 @@ function envOf(patches) {
     mk: one("game/v4/market"),
     pc: one("game/v4/parts/cook"),
     sh: one("game/v4/shop"),
+    bk: one("game/v4/book"),
     ck: one("game/v4/cook"),
     go: one("game/v4/gourmet"),
     ph: one("game/v4/photo"),
@@ -237,7 +238,7 @@ const add = (name, run) => checks.push({name, run});
 
 /* ---------------- 出せる品（V-B06-1） ---------------- */
 
-add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ごと）だけで、種類は移行の仕様 表1-4 の「市場」の列と同じ。バフの品・珍品・レシピ・ジュエル・コインそのもの・星の形の違う鍵は、形で断って1日の枠も使わず何も書かない（V-B06-1・V-B06-2・G-95）", async (env) => {
+add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ごと）・珍品だけで、種類は移行の仕様 表1-4 の「市場」の列と同じ。バフの品・知らない珍品・レシピ・ジュエル・コインそのもの・星の形の違う鍵は、形で断って1日の枠も使わず何も書かない（V-B06-1・V-B06-2・G-95）", async (env) => {
   const {mk, pc} = env;
   /* 表1-4 の「市場」の列から、出せる頭と出せない頭を読む（この見張りが仕様から組む） */
   const doc = readFileSync(join(REPO, "docs/island-game-v4-migration.md"), "utf8");
@@ -249,7 +250,7 @@ add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ご�
   const got = mk.MARKET_KINDS4.map((k) => k.head).sort();
   need(same(got, want), `出せる種類が表1-4 と違う: ${got} / 表 ${want}`);
   need(rows.some((r) => r.head === "b" && !r.ok) && !got.includes("b"), "バフの品を出せる");
-  need(mk.MARKET_KINDS4.find((k) => k.head === "m").star === false &&
+  need(["m", "r"].every((h) => mk.MARKET_KINDS4.find((k) => k.head === h).star === false) &&
     ["d", "v", "f"].every((h) => mk.MARKET_KINDS4.find((k) => k.head === h).star === true),
   "星を持つ品の鍵に星が入らない（表1-4・V-B06-2）");
   /* 出せるかは「種類の表にある ∧ 売店の買い取り値がある」だけで決まる（写真素材は買い取り値が入れば出せる） */
@@ -259,7 +260,8 @@ add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ご�
   for (const d of env.qg.QUIZ_DISHES4) keys.push(`v:${d.id}:2`, `v:${d.id}`);
   const marks = env.ph.landmarks4().map((m) => m.plot.id);
   for (const id of [...marks, "landmark-1", "x"]) keys.push(`f:${id}:3`, `f:${id}`);
-  keys.push("b:spelieve", "r:dragon-shaver", "recipe:x", "jewel", "coins", "x:y", "m:", "d::3");
+  for (const id of env.cat.RARES4) keys.push(`r:${id}`, `r:${id}:3`);
+  keys.push("b:spelieve", "r:x", "recipe:x", "jewel", "coins", "x:y", "m:", "d::3");
   let listable = 0;
   for (const key of keys) {
     const head = key.split(":")[0];
@@ -276,12 +278,13 @@ add("MK-1 出せるのは食材・料理・動画素材・写真素材（星ご�
   /* 名所写真家の段（段7）が写真素材の買い取り値を足したので、撮れる名所の写真素材は全部出せる */
   need(marks.length > 0 && marks.every((id) => mk.marketPrices4(`f:${id}:3`) !== null),
     "撮れる名所の写真素材が出せない（段7の買い取り値が読めていない）");
+  need(env.cat.RARES4.length > 0 && env.cat.RARES4.every((id) => mk.marketPrices4(`r:${id}`) !== null), "出せない珍品がある（V-B06-1）");
   /* 口: 形で断る（400・枠を使わない・何も書かない） */
   const food = basicFood(env);
   const p = place(env, {[SELLER]: life(env, SELLER, {bag: {"b:spelieve": 2, [`m:${food}`]: 3}})});
-  p.doc(SELLER).rares = {"dragon-shaver": 1};
+  p.doc(SELLER).rares = {"dragon-shaver": 1, "x": 1};
   const before = p.f.stats.writes.length;
-  for (const key of ["b:spelieve", "r:dragon-shaver", "recipe:x", "jewel", "coins", `m:${food}:3`,
+  for (const key of ["b:spelieve", "r:x", "r:dragon-shaver:3", "recipe:x", "jewel", "coins", `m:${food}:3`,
     `d:${env.ck.starterRecipe().id}`, `d:${env.ck.starterRecipe().id}:9`]) {
     const r = await p.post(SELLER, {type: "market.list", key, lot: 1, step: 0});
     need(r.status === 400 && r.why === "bad-request", `${key} を出す本文を形で断らない（${r.status} ${r.why}）`);
@@ -688,6 +691,150 @@ add("MK-10 買った品は図鑑・最高品質・経験値・導入クエスト
   return true;
 });
 
+/* ---------------- 珍品（V-E04-2・V-B06-1・V-B06-3。決定の記録 0141） ---------------- */
+
+/** 珍品の手元の数（`rares`） */
+const rareN = (p, uid, key) => Number(p.doc(uid)?.rares?.[key.slice(2)]) || 0;
+/** 珍品の合計（人の手元 ＋ 出品の残り） */
+const rareSum = (p, uids, key) => uids.reduce((a, u) => a + rareN(p, u, key), 0) +
+  p.listings().filter((l) => l.key === key).reduce((a, l) => a + (Number(l.left) || 0), 0);
+/** 珍品を持つ人（見つけて図鑑に載り、手に持たせている。前からの書類なので `bagAt` に珍品の時刻は無い） */
+function finder(env, uid, key, o = {}) {
+  const s = life(env, uid, o);
+  s.rares = {[key.slice(2)]: 1};
+  s.dex = {...s.dex, [key]: T0 - 9 * H};
+  s.wear = {...s.wear, item: key};
+  return s;
+}
+
+add("MK-14 前から持っている珍品を出せて、取り下げ・期限切れ・売れた分の受け取りが食材と同じに通る。出しても・売れても、出した人の図鑑と着せ替えは残る。同じ1つを同時に2回出す・同時に2人が買うと、動くのは1つだけ（V-B06-1・V-E04-2）", async (env) => {
+  const key = "r:gear";
+  const pr = pricesOf(env, key);
+  need(pr[0] === env.K["K-57"].buyback.rare, `いちばん低い段 ${pr[0]} が売店の買い取り値でない`);
+  const p = place(env, {
+    [SELLER]: finder(env, SELLER, key, {coins: 0}),
+    [BUYER]: life(env, BUYER, {coins: 5000}),
+    [OTHER]: life(env, OTHER, {coins: 5000}),
+  });
+  const who = [SELLER, BUYER, OTHER];
+  const kept = () => p.doc(SELLER).dex[key] === T0 - 9 * H && p.doc(SELLER).wear.item === key;
+  const view = (await p.me(SELLER)).me.market;
+  need(view.sell.some((x) => x.key === key && x.n === 1 && same(x.prices, pr)) && view.names[key] && view.pics[key]?.endsWith(".webp"),
+    `出せる品に珍品が並ばない・名前と絵が無い（${JSON.stringify([view.names, view.pics])}）`);
+  /* 1つを同時に2回出す → 出るのは1つだけ */
+  const two = await Promise.all([0, 1].map(() => p.post(SELLER, {type: "market.list", key, lot: 1, step: 0})));
+  need(two.filter((r) => r.ok).length === 1 && two.some((r) => r.why === "no-item") && rareSum(p, who, key) === 1,
+    `1つしか無い珍品が2回出た（${two.map((r) => r.why ?? "ok")}・合計 ${rareSum(p, who, key)}）`);
+  need(rareN(p, SELLER, key) === 0 && kept(), "出したら、図鑑か着せ替えから消えた");
+  /* 取り下げで戻る */
+  const l1 = two.find((r) => r.ok).got.market.id;
+  const cx = await p.post(SELLER, {type: "market.cancel", id: l1});
+  need(cx.ok && rareN(p, SELLER, key) === 1 && p.bag(SELLER, key) === 0, `取り下げで珍品が手元に戻らない（${cx.why}）`);
+  /* 期限切れで戻る */
+  await list(p, SELLER, key, 1, 4);
+  p.clock.t += env.K["K-58"].expiryHours * H + 1;
+  const c1 = await p.post(SELLER, {type: "market.claim"});
+  need(c1.ok && c1.got.market.n === 1 && rareN(p, SELLER, key) === 1, `期限切れの珍品が戻らない（${JSON.stringify(c1.got ?? c1.why)}）`);
+  /* 2人が同時に買う → 売れるのは1つ */
+  await list(p, SELLER, key, 1, 0);
+  const [a, b] = await Promise.all([BUYER, OTHER].map((u) => p.post(u, {type: "market.buy", key, qty: 1, maxStep: 0})));
+  need([a, b].filter((r) => r.ok).length === 1 && rareN(p, BUYER, key) + rareN(p, OTHER, key) === 1 && rareSum(p, who, key) === 1,
+    `1つの珍品が2回売れた・消えた（${a.why ?? "ok"} ${b.why ?? "ok"}・合計 ${rareSum(p, who, key)}）`);
+  const c2 = await p.post(SELLER, {type: "market.claim"});
+  need(c2.ok && p.coins(SELLER) === pr[0] - feeOf(env, pr[0]), `売り上げが 値段 − 手数料 でない（${p.coins(SELLER)}）`);
+  need(rareN(p, SELLER, key) === 0 && kept(), "売れたら、図鑑か着せ替えから消えた");
+  const again = await p.post(SELLER, {type: "market.list", key, lot: 1, step: 0});
+  need(!again.ok && again.why === "no-item", "売れて手元に無い珍品を、もう一度出せた");
+  return true;
+});
+
+add("MK-15 市場で買った珍品は、図鑑にも図鑑の本数にも載らず、経験値・進みも増えない。手元に在るあいだだけ着せ替えに付けられ、売店に売ると外れる。買った人が旅で見つければ載る（V-E03-2・V-E04-1・V-A02-2・V-A02-3・V-C10-4・決定の記録 0141）", async (env) => {
+  const key = "r:gear";
+  const pr = pricesOf(env, key);
+  const p = place(env, {
+    [SELLER]: finder(env, SELLER, key, {coins: 0}),
+    [BUYER]: life(env, BUYER, {coins: 5000}),
+  });
+  p.doc(SELLER).rares.gear = 2;
+  await list(p, SELLER, key, 1, 0);
+  await list(p, SELLER, key, 1, 0);
+  const no = await p.post(BUYER, {type: "wear.set", item: key, pet: null});
+  need(!no.ok && no.why === "not-dex", `買う前の珍品を持てた（${no.why}）`);
+  const xp = (d) => JSON.stringify([d.xp, d.residentXp, d.intro, d.daily, d.best, d.dex]);
+  const was = xp(p.doc(BUYER));
+  const got = (await p.me(BUYER)).me.book;
+  const r = await p.post(BUYER, {type: "market.buy", key, qty: 1, maxStep: 0});
+  need(r.ok && rareN(p, BUYER, key) === 1 && p.doc(BUYER).dex?.[key] === undefined, `買えない・買った珍品が図鑑に載った（${r.why}）`);
+  need(!r.got.progress && xp(p.doc(BUYER)) === was && p.coins(BUYER) === 5000 - pr[0], "買って図鑑・経験値・進みが増えた・コインが合わない");
+  need(r.me.book.total.got === got.total.got && r.me.book.hand.some((x) => x.key === key && x.name),
+    "図鑑の本数が増えた・手に持てる品に並ばない");
+  /* 開き直しても載らない（始まる前に見つけた珍品と取り違えない） */
+  p.clock.t += MIN;
+  await p.me(BUYER);
+  const w = await p.post(BUYER, {type: "wear.set", item: key, pet: null});
+  need(w.ok && p.doc(BUYER).wear.item === key && p.doc(BUYER).dex?.[key] === undefined, `買った珍品を手に持てない・図鑑に載った（${w.why}）`);
+  const r2 = await p.post(BUYER, {type: "market.buy", key, qty: 1, maxStep: 0});
+  need(r2.ok && r2.me.book.wear.hand === 2, `2つ目を買えない・手元の数が返らない（${r2.why}）`);
+  const s1 = await p.post(BUYER, {type: "shop.sell", key, n: 1});
+  need(s1.ok && p.doc(BUYER).wear.item === key, `まだ1つ在るのに外れた（${s1.why}）`);
+  const s2 = await p.post(BUYER, {type: "shop.sell", key, n: 1});
+  need(s2.ok && rareN(p, BUYER, key) === 0 && p.doc(BUYER).wear.item === null && p.doc(BUYER).dex?.[key] === undefined,
+    `最後の1つを売っても、手に持ったまま（${s2.why}）`);
+  const w2 = await p.post(BUYER, {type: "wear.set", item: key, pet: null});
+  need(!w2.ok && w2.why === "not-dex", "手元に無くなった珍品を持てた");
+  return true;
+});
+
+add("MK-16 買った料理・動画素材・写真素材も、珍品と同じ決まり: 図鑑に載らず、手元に在るあいだ手に持て、同時に2回売っても減るのは1つで、無くなったら外れる。取り下げで戻った品は、また持てる（V-A02-2・V-A02-3・V-E03-2・#2057）", async (env) => {
+  const goods = [dishKey(env), `v:${env.qg.QUIZ_DISHES4[0].id}:2`, `f:${env.ph.landmarks4()[0].plot.id}:2`];
+  const {handKey4} = env.bk;
+  for (const key of goods) {
+    const hold = handKey4(key);
+    const p = place(env, {[SELLER]: life(env, SELLER, {bag: {[key]: 1}}), [BUYER]: life(env, BUYER, {coins: 5000})});
+    delete p.doc(BUYER).dex[hold];
+    const was = JSON.stringify([p.doc(BUYER).xp, p.doc(BUYER).best, p.doc(BUYER).dex]);
+    await list(p, SELLER, key, 1, 0);
+    const r = await p.post(BUYER, {type: "market.buy", key, qty: 1, maxStep: 0});
+    need(r.ok && JSON.stringify([p.doc(BUYER).xp, p.doc(BUYER).best, p.doc(BUYER).dex]) === was, `${key}: 買えない・経験値か最高品質か図鑑が動いた（${r.why}）`);
+    const w = await p.post(BUYER, {type: "wear.set", item: hold, pet: null});
+    need(w.ok && p.doc(BUYER).wear.item === hold, `${key}: 買った品を持てない（${w.why}）`);
+    /* 市場に出すと手元から無くなって外れ、取り下げで戻っても付け直さない */
+    const l = await list(p, BUYER, key, 1, 0);
+    need(p.doc(BUYER).wear.item === null, `${key}: 市場に出しても、手に持ったまま`);
+    const id = l?.id ?? l?.got?.market?.id ?? p.listings().find((x) => x.seller === BUYER && x.status === "open")?.id;
+    const cx = await p.post(BUYER, {type: "market.cancel", id});
+    need(cx.ok && p.doc(BUYER).wear.item === null, `${key}: 取り下げられない・勝手に付け直した（${cx.why}）`);
+    need((await p.post(BUYER, {type: "wear.set", item: hold, pet: null})).ok, `${key}: 戻った品を持てない`);
+    const two = await Promise.all([0, 1].map(() => p.post(BUYER, {type: "shop.sell", key, n: 1})));
+    need(two.filter((x) => x.ok).length === 1 && two.some((x) => x.why === "no-item") && p.bag(BUYER, key) === 0,
+      `${key}: 1つしか無い品が2回売れた（${two.map((x) => x.why ?? "ok")}）`);
+    need(p.doc(BUYER).wear.item === null, `${key}: 売っても、手に持ったまま`);
+  }
+  return true;
+});
+
+add("MK-17 前の版の部品が持ち物に入れた珍品（`bag` の `r:`）は、次の取引で手元の数に1度だけ移り、増えも消えもしない。売り買いが始まる前に見つけたのに図鑑に無い珍品（手に入れた時刻が無い）は載り、買っただけの珍品は載らない。変わりの無い書類は書き換えない（V-E04-2・移行の仕様 表1-4）", async (env) => {
+  const s = life(env, SELLER, {coins: 0});
+  s.rares = {gear: 1};
+  s.bag = {...s.bag, "r:gear": 1, "r:boza": 1};
+  s.bagAt = {...s.bagAt, "r:boza": T0 - H};
+  const p = place(env, {[SELLER]: s});
+  for (let i = 0; i < 2; i++) {
+    const me = (await p.me(SELLER)).me;
+    const rows = me.bag.items.filter((x) => x.tab === "rare");
+    need(rows.length === 2 && rows.find((x) => x.key === "r:gear")?.n === 2 && rows.find((x) => x.key === "r:boza")?.n === 1,
+      `${i + 1}回目に開いて、珍品の数が合わない（${JSON.stringify(rows.map((x) => [x.key, x.n]))}）`);
+  }
+  const r = await p.post(SELLER, {type: "shop.sell", key: "r:gear", n: 2});
+  const d = p.doc(SELLER);
+  need(r.ok && !d.rares.gear && d.rares.boza === 1 && !Object.keys(d.bag).some((k) => k.startsWith("r:")), `移した珍品を売れない・二重に残る（${r.why}・${JSON.stringify([d.bag, d.rares])}）`);
+  need(d.dex["r:boza"] === undefined && d.dex["r:gear"] !== undefined, `図鑑のそろえ方が違う（${JSON.stringify(d.dex)}）`);
+  const {settleRares4} = env.bk;
+  const before = JSON.stringify(d);
+  need(settleRares4(d) === 0 && JSON.stringify(d) === before, "そろっている書類を書き換えた");
+  return true;
+});
+
 /* ---------------- 売り台の控え ---------------- */
 
 add("MK-11 売り台は取引の外で読み、温かいインスタンスで30秒まで持つ。自分の取引で書いた出品は次の答えにすぐ出る（いまの BOARD_CACHE_MS と同じ）", async (env) => {
@@ -765,10 +912,10 @@ const breaks = {
     red: ["MK-1"]},
   "mk-tier": {why: "いちばん低い段を、売店の買い取り値より下げる（段に 0.9 を掛ける）",
     patches: B("game/v4/market", "const p = Math.max(1, Math.round(base * t));", "const p = Math.max(1, Math.round(base * t * 0.9));"),
-    red: ["MK-2", "MK-12"]},
+    red: ["MK-2", "MK-12", "MK-14", "MK-15"]},
   "mk-fee0": {why: "手数料を引かない（売り買いがコインの出口にならない）",
     patches: B("game/v4/market", "return Math.max(1, Math.floor(total * Number(k_gen_1.K[\"K-58\"].fee)));", "return 0;"),
-    red: ["MK-2", "MK-3", "MK-4", "MK-5", "MK-12"]},
+    red: ["MK-2", "MK-3", "MK-4", "MK-5", "MK-12", "MK-14"]},
   "mk-feeeach": {why: "手数料を、売れた1回ごとに切り捨てる（前の形。安い品を1こずつ売ると受け取りが減る）",
     patches: B("game/v4/market", "marketFee4((l.sold + n) * l.price) -\n                (l.sold > 0 ? marketFee4(l.sold * l.price) : 0)", "marketFee4(n * l.price)"),
     red: ["MK-3", "MK-4", "MK-12"]},
@@ -787,17 +934,17 @@ const breaks = {
     red: ["MK-3", "MK-6"]},
   "mk-mint": {why: "買う人のコインを減らさない（売り買いがコインを生む）",
     patches: B("game/v4/parts/market", "s.coins = s.coins - f.spent;\n", ""),
-    red: ["MK-3", "MK-4", "MK-5"]},
+    red: ["MK-3", "MK-4", "MK-5", "MK-15"]},
   "mk-race": {why: "買いの候補を取引の外で読む（同時の買いで数え直さない）",
     patches: B("game/v4/serve", "side: await readSide(db, tx, route, reads, job.now, job.uid)", "side: await readSide(db, null, route, reads, job.now, job.uid)"),
-    red: ["MK-5"]},
+    red: ["MK-5", "MK-14"]},
   "mk-sweep": {why: "期限切れを下げた買いを、やり直さない",
     patches: B("game/v4/serve", "await once4(db, job, reg) : first;", "first : first;"),
     red: ["MK-6"]},
   "mk-trial": {why: "試しの出品を、いまの市場の入れ物（gameListings）に書く",
     patches: B("game/v4/serve", "return route === \"trial\" ? `${shape_1.NAMES.trial}/${shape_1.NAMES.trialMarket}/${name}` :",
       "return route === \"trial\" ? name :"),
-    red: ["MK-3", "MK-4", "MK-5", "MK-6", "MK-7", "MK-8", "MK-11", "MK-13"]},
+    red: ["MK-3", "MK-4", "MK-5", "MK-6", "MK-7", "MK-8", "MK-11", "MK-13", "MK-14"]},
   "mk-anon": {why: "売り台に出した人を出す",
     patches: B("game/v4/market", ".map(([step, v]) => ({ step, price: v.price, qty: v.qty })),",
       ".map(([step, v]) => ({ step, price: v.price, qty: v.qty, by: [...ls].find((l) => l.key === key && l.step === step)?.seller })),"),
@@ -815,7 +962,28 @@ const breaks = {
   "mk-dex": {why: "買った料理を図鑑に載せる",
     patches: B("game/v4/parts/market", "(0, bag_1.addItem4)(s, island, b.key, f.bought, c.now);",
       "(0, bag_1.addItem4)(s, island, b.key, f.bought, c.now);\n        s.dex = Object.assign(Object.assign({}, s.dex), { [b.key.split(\":\").slice(0, 2).join(\":\")]: c.now });"),
-    red: ["MK-10"]},
+    red: ["MK-10", "MK-15", "MK-16"]},
+  "mk-rarekind": {why: "珍品を、出せる種類に入れない（前の形）",
+    patches: B("game/v4/market", "{ head: \"r\", star: false, what: \"珍品\" },", ""),
+    red: ["MK-1", "MK-14", "MK-15"]},
+  "mk-rarebag": {why: "珍品の数を減らさない（出しても・売っても手元に残る。何度でも売れる）",
+    patches: B("game/v4/bag", "if (rare)\n        s.rares = box;", "if (rare)\n        void box;"),
+    red: ["MK-14", "MK-15", "MK-17"]},
+  "mk-raregone": {why: "珍品を売ったら、図鑑からも消す",
+    patches: B("game/v4/bag", "if (rare)\n        s.rares = box;", "if (rare) {\n        s.rares = box;\n        const { [key]: _x, ...d } = s.dex;\n        s.dex = d;\n    }"),
+    red: ["MK-14", "MK-17"]},
+  "mk-hand": {why: "買った品を、手元に在っても持てない（前の形）",
+    patches: B("game/v4/book", " || inHand4(s, dexKey) > 0;", ";"),
+    red: ["MK-15", "MK-16"]},
+  "mk-keep": {why: "手元から無くなっても、手に持ったままにする",
+    patches: B("game/v4/engine", "(0, book_1.dropHeld4)(work);", ""),
+    red: ["MK-15", "MK-16"]},
+  "mk-rarebook": {why: "手元に在る珍品を、買った品でも図鑑に載せる（前の形）",
+    patches: B("game/v4/book", "[`r:${id}`]) !== undefined)\n            continue;", "[`r:${id}`]) === \"x\")\n            continue;"),
+    red: ["MK-15", "MK-17"]},
+  "mk-settle": {why: "前の版が持ち物に入れた珍品を、手元の数に移さない",
+    patches: B("game/v4/engine", " + (0, book_1.settleRares4)(s)", ""),
+    red: ["MK-17"]},
   "mk-events": {why: "買うと、作った・売店で売ったと数える（デイリーと導入クエストが進む）",
     patches: B("game/v4/parts/market", "got: { market: { did: \"buy\", key: b.key,",
       "did: [{ ev: \"cook\", on: \"d:raisin-walnut-bread\" }, { ev: \"sellShop\", on: b.key }], got: { market: { did: \"buy\", key: b.key,"),

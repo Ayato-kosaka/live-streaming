@@ -11,7 +11,7 @@
  * - 美食家: あやとが配信で食べた料理（店ではない）。並ぶ幅は美食家の習熟度（K-37 の
  *   `unlockLv`）。値段は K-33 の `dish`（希少度ごと）。買うと `dish:<料理>` の物語
  *
- * - 物語を終えると中身が増える（レシピが作れる・行き先に行ける・料理が飲食店街に出る）。報酬は中身だけで、島民経験値と
+ * - 物語を終えると中身が増える（レシピが作れる・行き先に行ける・料理の店に入れる）。報酬は中身だけで、島民経験値と
  *   コインを付けない（VS-19）。買ったものと、物語のあいだのものは棚に並べない
  * - 名所は買わない。共同クエストで建った名所は布をかぶって立ち、布を外すと物語が始まる（V-F01-1。`unveil4`）
  * - 買うとコインが島から出ていく（V-B05-1 の出口）。数は K（`k.gen.ts`）からだけ読む
@@ -32,6 +32,7 @@ import {
   RARITY4,
   STREETS4,
   gourmetLevel,
+  met4,
   servable,
   streetOf,
   type Rarity4,
@@ -102,7 +103,7 @@ export type DishRow4 = {d: QuizDish4; rarity: Rarity4; level: number;
   price: number; street: string; chapter: boolean};
 
 /**
- * **美食家の料理の表**（飲食店街に出る料理の全部。出会える習熟度は K-37 の `unlockLv`。V-C04-4・V-C04-7）。
+ * **美食家の料理の表**（飲食店街に出る料理の全部。レシピ屋に並ぶ習熟度は K-37 の `unlockLv`。V-C04-4・V-C04-7）。
  * レシピ屋の美食家の棚（`dishShelf4`）と、美食家の画面の「レベルごとに増えるもの」（`hobbyview.ts` の
  * `gourmetAt`）は、どちらもこの1本から作る（2026-12-21 の指摘: 画面の Lv1 に「？？？」が4つ並ぶのに、棚には1品も無かった）。
  * 飲食店街に入らない料理・問いの在庫が下限に届かない料理（V-C05-8）は入れない。章が渡す料理（`CHAPTER_ITEMS4`）は
@@ -239,7 +240,9 @@ export function foodCity4(s: Life4, food: string): FoodCity4 | null {
  */
 export type DishShelf4 = {id: string; name: string; city: string;
   rarity: Rarity4; level: number; price: number; photo: string;
-  street: string};
+  street: string;
+  /** 通りの店で見かけた料理（印を付けて、前のほうに並べる。V-C04-13） */
+  met: boolean};
 
 /** 買って、まだ受け取っていない料理1つ */
 export type DishBought4 = {id: string; name: string; photo: string;
@@ -255,16 +258,18 @@ const streetName4 = (id: string): string =>
 
 /**
  * **美食家の棚**（あやとが配信で食べた料理。並ぶ幅は美食家の習熟度 K-37 の `unlockLv`。V-C04-4・V-C04-7）。
- * 料理の表（`dishTable4`）のうち、在りかが `shelf` のものだけ。
+ * 料理の表（`dishTable4`）のうち、在りかが `shelf` のものだけ。通りの店で見かけた料理を前に並べる（V-C04-13。
+ * 並ぶ条件と値段は変えない）。
  * @param {Life4} s 書類
- * @return {DishShelf4[]} 並び（出会える習熟度の低い順、同じなら表の順）
+ * @return {DishShelf4[]} 並び（見かけた料理が先。そのあとは、並ぶ習熟度の低い順、同じなら表の順）
  */
 export function dishShelf4(s: Life4): DishShelf4[] {
   const lv = gourmetLevel(s);
   return dishTable4().filter((row) => dishWhere4(s, row, lv) === "shelf")
     .map(({d, rarity, level, price, street}) => ({id: d.id, name: d.name,
       city: d.city, rarity, level, price, photo: d.photo,
-      street: streetName4(street)}));
+      street: streetName4(street), met: met4(s, d.id)}))
+    .sort((a, b) => Number(b.met) - Number(a.met));
 }
 
 /**
@@ -373,6 +378,7 @@ export type Unveiled4 = {landmark: string; story: string};
 
 /**
  * **名所の布を外す**（V-F01-1）: 島で建った名所の、本人の布を外して物語を始める。コインは動かさない。
+ * 名所写真家を始めているかは見ない（決定の記録 0146）。
  * @param {Life4} s 書類（書き換える）
  * @param {World4} world 島の様子
  * @param {string} id 名所の予定地の id

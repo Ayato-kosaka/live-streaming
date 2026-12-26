@@ -69,7 +69,7 @@ const BREAKS = [
   ["mineup", "clear", "place/RecipeShop4.tsx", "          {(full ? [] : shelves).map((s) => (\n", "          {mine ? null : null}\n          {(full ? [] : shelves).map((s) => (\n"],
   ["street", "clear", "gourmet/index.tsx", "const o = openOf4(v).find((x) => x.spot === spot);", "const o = openOf4(v)[0];"],
   ["cost", "clear", "Isle4.tsx", "<Cost4 n={shownAction.cost} />", ""],
-  ["costdoor", "clear", "gourmet/index.tsx", "cost: o.resume ? undefined : eateryOf(v)?.cost", "cost: undefined"],
+  ["costdoor", "clear", "gourmet/index.tsx", "cost: o.resume || !o.own ? undefined : eateryOf(v)?.cost", "cost: undefined"],
   ["costsay", "clear", "gourmet/Layer.tsx", "<Cost4 n={say.cost} />", ""],
   ["costtower", "clear", "photo/Photo4.tsx", "<Cost4 n={p?.cost} />", ""],
   ["fee", "clear", "place/MarketPlace4.tsx", "市場の手数料", "のこり"],
@@ -166,7 +166,7 @@ function check(src) {
     if (shelf < 0 || r.indexOf("{mine ?") < shelf) return "レシピ屋で、買ったものが売り物より上に積もる";
     if (!r.includes('<details className="pl4-fold"')) return "レシピ屋の受け取った料理を畳まない";
     if (!door.includes("const o = openOf4(v).find((x) => x.spot === spot);") || !door.includes("run: () => doing4.enter?.(spot)")) return "立っている店とは別の店に入る";
-    if (!door.includes("cost: o.resume ? undefined : eateryOf(v)?.cost") || !src["Isle4.tsx"].includes("<Cost4 n={shownAction.cost} />") || !eat.includes("<Cost4 n={say.cost} />") || !tower.includes("<Cost4 n={p?.cost} />")) return "決めるボタンと店先のひとことに、使うスタミナの数が無い";
+    if (!door.includes("cost: o.resume || !o.own ? undefined : eateryOf(v)?.cost") || !src["Isle4.tsx"].includes("<Cost4 n={shownAction.cost} />") || !eat.includes("<Cost4 n={say.cost} />") || !tower.includes("<Cost4 n={p?.cost} />")) return "決めるボタンと店先のひとことに、使うスタミナの数が無い";
     if (!m.includes("市場の手数料 {feeOf(total, m.fee)") || !m.includes("売店なら {(shop * n)")) return "市場が、引かれる手数料と売店の値を言わない";
     for (const [name, code, id] of [["乗り場", s, "trip"], ["編集所", d, "edit"], ["市場", m, "market"]]) if (!code.includes(`if (takeClaim4("${id}")) takeNow.current();`)) return `島の「受け取る」で${name}に入っても、もう一度押させる`;
     /* 料理の「受け取る」は、できた台を押すとそのまま受け取る（選び口を開かない） */

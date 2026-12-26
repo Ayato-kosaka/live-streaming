@@ -20,6 +20,7 @@
  *   返さない。Ver.4 がまだ写していない書類は `wear4: null`（アラートはいまの料理を描く）
  * - AL-5 写しは本人のくらしの書類だけを読み、図鑑に載っていない品・迎えていない子は写さない（送られた値を使わない）
  *
+ * - AL-7 買っただけの品を手に持っていて、手元から無くなったら、同じ取引で札からも外れる（V-A02-3・決定の記録 0141）
  * - AL-6 札への写しがしくじっても、着せ替えの答えは通る（書類には残っている）。同じ操作の番号を送り直すと、札が追いつく
  *
  * 本物の `lib/wardrobe.js`・`lib/islandCharacter.js`・`lib/game/v4/*.js` を、偽の Firestore（`game_harness.mjs`）で回す。
@@ -227,7 +228,7 @@ add("AL-4 名簿は崩れた写しを出さない（外の道・`//`・`..` の�
   return true;
 });
 
-add("AL-5 写し（`syncCard4`）は本人のくらしの書類だけを読み、図鑑に載っていない品・迎えていない子は写さない", async (env) => {
+add("AL-5 写し（`syncCard4`）は本人のくらしの書類だけを読み、図鑑にも手元にも無い品・迎えていない子は写さない", async (env) => {
   const {call, life} = await live(env);
   /* 先にふつうに付けて、札に品と子がある形にする（写さない側に倒れたのか、何も書かなかったのかを分ける） */
   const r0 = await call("POST", "/game/v4/act", "Bearer a", wear("r:gear", env.cat.PETS4[0]));
@@ -275,6 +276,43 @@ add("AL-6 札への写しがしくじっても、着せ替えの答えは 200 �
   return true;
 });
 
+add("AL-7 市場で買っただけの品を手に持っていて、最後の1つが手元から無くなると、同じ取引で札（アラート・島の住人）からも外れる。くらしと札のどちらかだけが変わることは無い。連れて歩く子と前の料理は残り、2つ在るうちの1つ・図鑑に載せた品を売っても外れず、変わらない札には書かない（V-A02-3・V-A06-1・決定の記録 0141）", async (env) => {
+  const {call, life} = await live(env);
+  const pet = env.cat.PETS4[0];
+  const path = env.sv.pathOf("live", UID.a);
+  const v = life(UID.a);
+  v.rares = {...v.rares, boza: 2, gear: 1};
+  v.bagAt = {...v.bagAt, "r:boza": T0 - 1000};
+  env.f.docs.set(path, {v, ver: 9});
+  const w = await call("POST", "/game/v4/act", "Bearer a", wear("r:boza", pet));
+  const card = () => env.f.docs.get(CHAR_A).v.wearing;
+  need(w.body.ok && card().item?.key === "r:boza" && card().pet, `買った品が札に写らない（${w.body.why}・${JSON.stringify(card())}）`);
+  const sell = (key) => call("POST", "/game/v4/act", "Bearer a", {op: `op-al-${++opN}`, type: "shop.sell", key, n: 1});
+  const n0 = charWrites(env.f);
+  const r1 = await sell("r:boza");
+  need(r1.body.ok && card().item?.key === "r:boza" && charWrites(env.f) === n0, "まだ1つ在るのに札が変わった・札に書いた");
+  /* 札に書けないときは、くらしも変わらない（同じ取引） */
+  const doc = env.f.db.doc;
+  let down = true;
+  env.f.db.doc = (p) => {
+    if (down && p === CHAR_A) throw new Error("ABORTED: selftest");
+    return doc.call(env.f.db, p);
+  };
+  const bad = await sell("r:boza").catch(() => ({status: 500, body: {}}));
+  need(!bad.body.ok && life(UID.a).rares.boza === 1 && life(UID.a).wear.item === "r:boza" && card().item?.key === "r:boza",
+    "札に書けないのに、くらしだけが変わった");
+  down = false;
+  const r2 = await sell("r:boza");
+  need(r2.body.ok && life(UID.a).wear.item === null, `売っても、手に持ったまま（${r2.body.why}）`);
+  need(card().item === null && card().pet && card().dish, `札から外れない・子か前の料理まで消えた（${JSON.stringify(card())}）`);
+  /* 図鑑に載せた品は、売っても札に残る */
+  await call("POST", "/game/v4/act", "Bearer a", wear("r:gear", pet));
+  const n1 = charWrites(env.f);
+  const r3 = await sell("r:gear");
+  need(r3.body.ok && card().item?.key === "r:gear" && charWrites(env.f) === n1, "図鑑に載せた品が、売ったら札から外れた・札に書いた");
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (rel, from, to) => ({[rel]: [[from, to]]});
@@ -287,20 +325,23 @@ const breaks = {
     red: ["AL-2"]},
   "al-nopath": {why: "書類の道を返さない（持つ人の札に写らない）",
     patches: B("wardrobe", "return id ? islandCharacter_1.CHARACTERS.doc(id).path : null;", "return null;"),
-    red: ["AL-2", "AL-3", "AL-3b", "AL-5", "AL-6"]},
+    red: ["AL-2", "AL-3", "AL-3b", "AL-5", "AL-6", "AL-7"]},
   "al-noturn": {why: "品の向き（傾き・左右の反転）を札に写さない（#1979）",
     patches: B("game/v4/alert4", "(0, bookview_1.turn4)(card)", "{}"),
     red: ["AL-3b"]},
   "al-dish": {why: "Ver.4 の写しで、いまの版の料理（wearing.dish）を消す",
     patches: B("game/v4/alert4", "\"wearing.pet\": card.pet, updatedAt", "\"wearing.pet\": card.pet, \"wearing.dish\": null, updatedAt"),
-    red: ["AL-3"]},
+    red: ["AL-3", "AL-7"]},
   "al-photo": {why: "名簿が写真の道を確かめない（外の道を配信に出せる）",
     patches: B("islandCharacter", "PHOTO_PATH.test(h.photo) && !h.photo.split(\"/\").includes(\"..\")", "true"),
     red: ["AL-4"]},
   "al-always": {why: "Ver.4 がまだ写していない書類にも wear4 を返す（いまの版の料理がアラートから消える）",
     patches: B("islandCharacter", "if (!w || !(\"item\" in w || \"pet\" in w))", "if (!w)"),
     red: ["AL-4"]},
-  "al-dex": {why: "図鑑に載っていない品も写す",
+  "al-stay": {why: "手元から無くなって外れても、札に写さない（配信のアラートと島の住人だけ、持ったままになる）",
+    patches: B("game/v4/serve", "heldOut4(raw, out.s, job) ?", "false ?"),
+    red: ["AL-7"]},
+  "al-dex": {why: "図鑑にも手元にも無い品も写す",
     patches: B("game/v4/alert4", "canWear4)(s, w.item)", "holdArt4)(w.item) !== null"),
     red: ["AL-5"]},
   "al-throw": {why: "写しのしくじりを、着せ替えの失敗として返す（前の形）",

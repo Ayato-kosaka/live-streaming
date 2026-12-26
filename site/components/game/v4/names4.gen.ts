@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * **手で直さない。** 正本は `functions/src/game/v4/content4.ts`（都市・都市でしか出ない食材）と
+ * **手で直さない。** 正本は `functions/src/game/v4/content4.ts`（都市・都市でしか出ない食材・新しい珍品）と
  * `tools/game/quiz/stock/*.json`（お店の料理）。
  *
  * `functions/tools/v4names.mjs --write` が、名前と写真の道だけを写したもの。ずれたら
@@ -25,6 +25,18 @@ export const CITY_FOOD_NAME4: Readonly<Record<string, string>> = {
   "romanian-honey": "ルーマニアのはちみつ",
   "sarmale-cabbage": "サルマーレのキャベツ",
   "danube-fish": "ドナウの川魚",
+};
+
+/** 新しい珍品の名前（いまの3つは `content/game.ts` の `RARE_ITEMS`） */
+export const RARE_NAME4: Readonly<Record<string, string>> = {
+  "papanasi": "パパナシ",
+  "carousel": "回転木馬",
+  "commemorative-mic": "2000人記念のマイク",
+  "boza": "ボザ",
+  "kutsu": "ぼくのくつ",
+  "donabe": "豆の土鍋",
+  "ferriswheel": "観覧車",
+  "bananacake": "バナナケーキ",
 };
 
 /** お店の料理の名前と写真 */

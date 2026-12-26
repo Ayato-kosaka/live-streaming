@@ -15,7 +15,7 @@ import type { View4 } from "./api4";
 import { CARTS4, eatOf4, placeOf } from "./district";
 import { veiledOf4 } from "./built4";
 import { now4 } from "./clock4";
-import { askGoal4, askWait4, lackLine4, type Goal4 } from "./goal4";
+import { askGoal4, askWait4, lackLine4, mineAsk4, type Goal4 } from "./goal4";
 import { nameOfKey4 } from "./name4";
 import { keptSeat4 } from "./places4";
 import { SAY4, shortName4 } from "./say4";
@@ -88,6 +88,7 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
     if (!view || !t || t.done) return null;
     const look = dailyLook4(t);
     const go = askGoal4(view, look);
+    const kept = keptSeat4(view);
     if (!go) return null;
     return {
       goal: go.goal,
@@ -95,7 +96,7 @@ export function errandNow4(e: Errand4, view: View4 | null): ErrandNow4 | null {
       mid:
         t.type === "cook"
           ? !!cookOf4(view)?.row.some((x) => x.play && !x.play.done && !x.play.failed && `d:${x.play.recipe}` === t.on)
-          : t.type === "dine" && !!t.on && t.on === `o:${keptSeat4(view)?.dish}`,
+          : t.type === "dine" && !!t.on && !!kept && mineAsk4(t.on, kept),
       title: "デイリー依頼",
       text: look.what,
       n: t.need > 1 ? `${t.n}/${t.need}` : null,

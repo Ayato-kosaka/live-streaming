@@ -5,13 +5,13 @@
  *
  * - 上に売店のイラスト。札は「買う」「売る」の2つ（ラベルはいつも付ける）
  * - 買う: 食材と、アプリの棚の品（アプリのバフ。名前・アイコン・紹介は `content/apps.ts`）を品のマスの格子で
- * - 売る: 持っている食材・料理・素材（動画と写真）を品のマスの格子で（行は `sell4.ts` の `sellRows4`。クッキングの欄の
+ * - 売る: 持っている食材・料理・素材（動画と写真）・珍品を品のマスの格子で（行は `sell4.ts` の `sellRows4`。クッキングの欄の
  *   食材と料理を含む。物語の第4話の「売店で売る」がここで進む）
  * - マスを押して選ぶと、画面の下に選んだ品の帯が出て、そこの1つのボタンが一番の操作（VU-7）
  * - 買うのも売るのも、1日の上限は無い（V-X08-7）
  * - アプリの棚を開いたら、物語の「アプリの棚を開く」の手順を1回送る（`useOpened`）
  *
- * - 売る数は、帯の −・＋・「ぜんぶ」で選ぶ（食べた店と名所の写真は「ぜんぶ」を出さない。`sell4.ts` の `sellAll4`）。ボタンに合計のコイン
+ * - 売る数は、帯の −・＋・「ぜんぶ」で選ぶ（食べた店と名所の写真・珍品は「ぜんぶ」を出さない。`sell4.ts` の `sellAll4`）。ボタンに合計のコイン
  * - 品のマスの下に名前と値段。まだ使えないアプリは錠と「◯◯で使える」を出し、値段を薄くする
  *
  * 口は確かめ台と同じ: `shop.buy {key, n: 1}`・`buff.use {app}`・`shop.sell {key, n}`。
@@ -22,13 +22,14 @@ import { appBySlug } from "@/content/apps";
 import { nameOfKey4, tryLine4 } from "../../name4";
 import type { Body4, View4 } from "../../api4";
 import { useOpened } from "../../useOpened";
-import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellRows4, type SellIn4 } from "../../sell4";
+import { SELL_MAX4, sellAll4, sellBody4, sellCount4, sellLine4, sellRows4, type SellIn4, type SellRow4 } from "../../sell4";
+import type { HoldIn4 } from "../../hold4";
 import { storeStart } from "../../story/now";
 import { Tabs4 } from "../../ui/panel";
 import { ItemCell4 } from "../../ui/ItemCell4";
 import { foodPic4 } from "../../pics";
 import { HOBBY_NAME4 } from "../table4";
-import { CellName4, Count4x, Lock4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
+import { CellName4, Count4x, Lock4, PickLine4, PickBar4, PlaceScreen4, Price4, useAct4, useKinds4, type PlaceNow4 } from "./facility4";
 import { foodName4, lookOf4 } from "./look4";
 import { GuideTo4 } from "../../ui/guide4";
 import { lockLine4 } from "../../Menu4";
@@ -47,8 +48,11 @@ type Shop4 = {
 function effect(b: Buff4): string {
   if (b.on === "trip") return "次の旅で、めずらしい物が見つかりやすくなる";
   if (b.on === "shot") return `${b.uses}回ぶん、撮る機会が減らない`;
-  return `${b.uses}回ぶん、空いた席にすぐ次のお店が入る`;
+  return `${b.uses}回ぶん、静かな通りの次のお店が、すぐに火を入れる`;
 }
+
+/** 星（食材と珍品は持たない） */
+const starOf = (r: SellRow4): number | null => (r.kind === "food" || r.kind === "rare" ? null : r.star);
 
 type Tab = "buy" | "sell";
 const TABS: readonly { id: Tab; label: string }[] = [
@@ -183,6 +187,7 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
     const x = rows.find((y) => y.r.key === pick);
     if (x) {
       const n = sellCount4(count, x.r.n);
+      const line = sellLine4(view as HoldIn4, x.r.key, x.r.n, n, "売ると");
       const sell = async () => {
         const r = await act(sellBody4(x.r, n));
         if (r.ok) setCount(1);
@@ -191,9 +196,11 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
         <PickBar4
           art={x.look.art}
           name={x.look.name}
-          star={x.r.kind === "food" ? null : x.r.star}
+          star={starOf(x.r)}
           have={x.r.n}
           price={x.r.value}
+          below={line.length > 0}
+          sub={line.length ? <PickLine4 lines={line} /> : null}
           count={x.r.n > 1 ? <Count4x n={n} max={Math.min(x.r.n, SELL_MAX4)} all={sellAll4(x.r)} onChange={setCount} /> : null}
           action={
             <button type="button" className="u4-btn" data-spend4="" aria-label={`${n}つ売る ${n * x.r.value}コイン`} disabled={busy} onClick={() => void sell()}>
@@ -249,7 +256,7 @@ export default function Store4({ view, busy, send, api, notice, onBack, onRoute 
           <ul className="u4-grid" aria-label="売る">
             {kinds.shown.map(({ r, look }) => (
               <li key={r.key} className="pl4-cell">
-                <ItemCell4 art={look.art!} name={`${look.name} ${r.value}コイン`} n={r.n} star={r.kind === "food" ? 0 : r.star} selected={pick === r.key} onClick={() => choose(r.key)} />
+                <ItemCell4 art={look.art!} name={`${look.name} ${r.value}コイン`} n={r.n} star={starOf(r) ?? 0} selected={pick === r.key} onClick={() => choose(r.key)} />
                 <CellName4 name={look.name} />
                 <Price4 n={r.value} />
               </li>

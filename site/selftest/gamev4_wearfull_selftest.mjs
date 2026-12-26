@@ -40,7 +40,7 @@ const partOf = (id) => views.max.book.parts.find((p) => p.id === id).items.filte
 const got = (xs) => xs.map((x, i) => ({ ...x, at: 1000 + i, wear: true }));
 const eats = partOf("dine").filter((x) => x.art?.photo);
 const spot = { key: "l:sofia:1", at: 900, wear: true, name: "ソフィア", art: eats[0].art };
-const book = (items) => ({ ...views.max, book: { ...views.max.book, parts: [{ id: "all", items }], wear: { item: items[0].key, pet: null, x: 0.7, y: 0.5, s: 0.4, r: 0, f: false } } });
+const book = (items) => ({ ...views.max, book: { ...views.max.book, parts: [{ id: "all", items }], hand: [], wear: { item: items[0].key, pet: null, x: 0.7, y: 0.5, s: 0.4, r: 0, f: false } } });
 const max = book([...got(partOf("cook").slice(0, 9)), ...got(eats.slice(0, 5)), spot]);
 /** 料理だけの人 */
 const dish = book(got(partOf("cook").slice(0, 9)));

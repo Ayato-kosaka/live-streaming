@@ -32,6 +32,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
 const ROOT = join(SITE, "..");
 const TSC = join(SITE, "node_modules", ".bin", "tsc");
+/** 口の時刻表（`timetable.ts`）が Node の `crypto` を使うので、その型も読む */
+const NODE_TYPES = join(SITE, "node_modules", "@types");
 const STORY_DIR = join(SITE, "components", "game", "v4", "story");
 /* `say4.ts`（すること → 文の表）と、それが読む `terms4.ts`（用語の表）は1つ上の置き場に在る */
 const FILES = ["script.ts", "left.ts", "items.ts", "../say4.ts", "../terms4.ts"];
@@ -104,7 +106,7 @@ async function compileTree(tag, entry) {
     writeFileSync(to, src.replace(/from "(\.{1,2}\/[\w./-]+)"/g, 'from "$1.js"'));
     out.push(to);
   }
-  execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", ...out], { stdio: "inherit" });
+  execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--types", "node", "--typeRoots", NODE_TYPES, ...out], { stdio: "inherit" });
   const js = (f) => pathToFileURL(join(dir, relative(top, f)).replace(/\.ts$/, ".js")).href;
   return { ...(await import(js(join(dirname(entry), "items.ts")))), ...(await import(js(entry))) };
 }

@@ -11,7 +11,7 @@
  * `game_v4_blank_selftest.mjs` も見る。
  */
 
-import {blind, build, load, runAll} from "./game_harness.mjs";
+import {EATS, blind, build, load, runAll} from "./game_harness.mjs";
 
 build();
 const cache = new Map();
@@ -34,7 +34,7 @@ const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const MIN = 60_000;
 const UID = "uidSELFTESTSHAPESHAPESHAPESH";
 const ISL = "balkans";
-const W = {island: ISL, landmarks: 3};
+const W = {island: ISL, landmarks: 3, eats: EATS};
 /** 品の表に無い番号 */
 const Z = "no-such-thing";
 const ctx = (now = T0, op = "") => ({uid: UID, now, world: W, seed: 7, op, place: "live", ads: false});

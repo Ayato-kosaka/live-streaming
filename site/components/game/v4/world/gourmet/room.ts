@@ -3,38 +3,13 @@
  * 窯と灯り）。皿・湯気・ひと口も、ここが描く
  */
 
-import { CanvasSource, Container, Graphics, Sprite, Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import type { P4, Stage4 } from "../stage";
 import type { XY } from "../../../islands/types";
-import { OWN4 } from "./shop";
-import { gameSize } from "../../../art";
+import { keeper4, OWN4 } from "./shop";
 import { look4, SEAT4 } from "./table";
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
-
-/** 店の人の影の色（上から下へ。戸口の灯りを背にした、あたたかい茶） */
-const SHADE = ["#8a5a35", "#5f3b22"] as const;
-/** 絵の形だけを、灯りを背にした影にする（顔の線を残して染めると、別の人の顔に見える） */
-function backlit(t: Texture): Texture | null {
-  const src = t.source.resource as CanvasImageSource | undefined;
-  const cv = document.createElement("canvas");
-  cv.width = t.source.pixelWidth;
-  cv.height = t.source.pixelHeight;
-  const c = cv.getContext("2d");
-  if (!src || !c) return null;
-  try {
-    c.drawImage(src, 0, 0, cv.width, cv.height);
-  } catch {
-    return null;
-  }
-  c.globalCompositeOperation = "source-in";
-  const g = c.createLinearGradient(0, 0, 0, cv.height);
-  g.addColorStop(0, SHADE[0]);
-  g.addColorStop(1, SHADE[1]);
-  c.fillStyle = g;
-  c.fillRect(0, 0, cv.width, cv.height);
-  return new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
-}
 
 export type Room4 = {
   /** 机と椅子を出す・しまう */
@@ -73,18 +48,10 @@ export function room4(stage: Stage4, o: { at: string; foot: XY; stand: XY; photo
   const cart = o.at.startsWith("cart:");
   const tall = cart ? 52 : Math.min(48, l.door.h * 0.9);
   const who = { x: o.foot[0] + l.door.x, y: o.foot[1] - (cart ? 5 : 1) };
-  const keeper = new Sprite(Texture.EMPTY);
-  keeper.anchor.set(0.5, 1);
+  const host = keeper4(stage, tall);
+  const keeper = host.body;
   keeper.position.set(who.x, who.y);
   stage.put(keeper, "things", cart ? o.foot[1] - 0.2 : o.foot[1] + 0.45);
-  let dusk: Texture | null = null;
-  void stage.tex(gameSize("npc-chef")!.src, tall).then((t) => {
-    if (!t || keeper.destroyed) return;
-    /* 影にできない端末では、出さない（吹き出しは店へ向く） */
-    if (!(dusk = backlit(t))) return;
-    keeper.texture = dusk;
-    keeper.scale.set(tall / dusk.height);
-  });
   chair.alpha = desk.alpha = keeper.alpha = 0;
   const plate = { x: TX, y: TY - SEAT4.desk * 0.84 };
   /* 皿: ふち・料理の写真（丸く切る）・湯気 */
@@ -265,8 +232,8 @@ export function room4(stage: Stage4, o: { at: string; foot: XY; stand: XY; photo
       }
       veiled.clear();
       for (const b of bites) if (!b.g.destroyed) b.g.destroy({ children: true });
-      for (const x of [chair, desk, dish, vapor, keeper]) if (!x.destroyed) x.destroy({ children: true });
-      dusk?.destroy(true);
+      for (const x of [chair, desk, dish, vapor]) if (!x.destroyed) x.destroy({ children: true });
+      host.off();
     },
   };
 }

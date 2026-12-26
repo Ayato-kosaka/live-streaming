@@ -25,6 +25,8 @@ export type CoreHost4 = {
   /** 主人公に「遊びの姿」の絵が在るか（`pose4.ts`。あやとの姿で、絵が読めているとき） */
   posed: () => boolean;
   me: { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; target: P4 | null };
+  /** 画面に出ている住人（施設の主・話している人は除く） */
+  folk: () => readonly { id: string; x: number; y: number }[];
   /** 最後に描いた窓と倍率 */
   rect: () => View & { s: number };
   size: () => { w: number; h: number };
@@ -408,7 +410,7 @@ export function makeCore4(h: CoreHost4) {
       /* 横にしたスマホでは、店の屋根より主人公の足元が先（寄せすぎて、体が画面の下に切れていた） */
       const feet = Math.min(0, h.me.y - near.y0 - (H - 30) / s);
       lean.gy = clamp((b.y0 - near.y0) - top / s, Math.max(-LEAN_MAX, feet), 0);
-      const side = Math.min(near.w * 0.3, b.w / 2 + 12);
+      const side = Math.min(near.w * 0.42, b.w / 2 + 12);
       const x = b.x - near.x0;
       lean.gx = x < side ? Math.max(-LEAN_MAX, x - side) : x > near.w - side ? Math.min(LEAN_MAX, x - near.w + side) : 0;
     }
@@ -576,7 +578,14 @@ export function makeCore4(h: CoreHost4) {
         if (mine.delete(obj) && !obj.destroyed) obj.destroy({ children: true });
       };
     };
-    const tex = (url: string, hh = 60) => h.load(url, (px) => hh / px).then((t) => (gone ? null : t));
+    /* `.then` を1つ挟んで返すと、読めなかった絵があとから届いたときの続き（`late.ts` の `hook`）が、使う側まで届かない（席の皿が、
+       通信が戻っても空のままだった）。同じ約束を返し、片づけたあとだけ「無い」と答える */
+    const tex = (url: string, hh = 60): Promise<Texture | null> => {
+      const p = h.load(url, (px) => hh / px);
+      const then = p.then.bind(p) as typeof p.then;
+      p.then = ((ok: ((t: Texture | null) => unknown) | null, ng: ((e: unknown) => unknown) | null) => then(ok && ((t) => ok(gone ? null : t)), ng)) as typeof p.then;
+      return p;
+    };
     const scope: StageScope4 = {
       layer,
       put,
@@ -638,6 +647,7 @@ export function makeCore4(h: CoreHost4) {
       },
       scale: () => h.rect().s,
       size: h.size,
+      folk: () => h.folk(),
       me: () => ({ x: h.me.x, y: h.me.y, dir: h.me.dir, left: h.me.left, walking: h.me.walking }),
       face: (p) => h.face(p.x - h.me.x, p.y - h.me.y),
       goTo(p) {

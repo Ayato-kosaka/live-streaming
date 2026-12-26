@@ -16,7 +16,7 @@ import { COOKING, actOf, aimOf, bandStep, kindOf, pointDist, type Aim, type AimH
 import { SAY4 } from "../say4";
 import { stepOf } from "./items";
 import { waitLeft } from "./left";
-import { sellRows4, type SellIn4 } from "../sell4";
+import { askSell4, sellRows4, type SellIn4 } from "../sell4";
 import { GATHER4, ISLAND4, placeOf } from "../district";
 
 /* ======================================================= 1. 島に行き先を持たない手順 */
@@ -154,12 +154,12 @@ function onlyGather(uses: Readonly<Record<string, number>> | undefined, gatherab
 /* ======================================================= 4. 売店・持ち物の板の最初の形 */
 
 /** 売店の売る欄の1行（`sell4.ts` の `SellRow4` のうち、ここが読む所） */
-export type SellPick = { kind: "food" | "dish" | "media"; key: string };
+export type SellPick = { kind: "food" | "dish" | "media" | "rare"; key: string };
 
 /**
  * **売店の板の最初の札と選び。** 売る手順（第4話「売店で、あまったものを売る」・第6話の素材を売る）なら「売る」の札で、
  * 売る品を選んだ形で開く（画面の下の1つのボタンが「1つ売る」になる。VU-7・VU-43）。あまったものは料理を先に、
- * 素材を売る手順は素材を選ぶ。ほかは「買う」の札で、何も選ばない
+ * 素材を売る手順は素材を選ぶ。めずらしい品は、こちらから選ばない（`askSell4`）。ほかは「買う」の札で、何も選ばない
  * @param story 物語の欄
  * @param rows 売れる行（並びのまま）
  * @return 札と選び
@@ -167,8 +167,8 @@ export type SellPick = { kind: "food" | "dish" | "media"; key: string };
 export function storeStart(story: StoryNow | null | undefined, rows: readonly SellPick[]): { tab: "buy" | "sell"; pick: string | null } {
   /* 物語の手順で売店の品を買わせない（物語の仕様 表3-1 の注「第3話の材料と第7話の売店は、寄るだけの手順」）。足りない材料は採集へ（`dishShort`） */
   const st = story ? bandStep(story) : null;
-  if (st?.step === "k77:sellShop") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
-  if (st?.step === "k77:lack:sell") return { tab: "sell", pick: (rows.find((r) => r.kind === "dish") ?? rows[0])?.key ?? null };
+  const spare = askSell4(rows);
+  if (st?.step === "k77:sellShop" || st?.step === "k77:lack:sell") return { tab: "sell", pick: (spare.find((r) => r.kind === "dish") ?? spare[0])?.key ?? null };
   if (st?.step === "k77:sellMedia") return { tab: "sell", pick: rows.find((r) => r.kind === "media")?.key ?? null };
   return { tab: "buy", pick: null };
 }
@@ -941,7 +941,7 @@ function lackOf(st: StepNow, v: LackView, now: number, seen: number, done: reado
     }
     case "k77:sellShop":
     case "k77:lack:sell":
-      return v.cook && v.shop && !sellRows4(v).length ? { step: "k77:lack:pick", why: "売れるものが、手もとにありません" } : null;
+      return v.cook && v.shop && !askSell4(sellRows4(v)).length ? { step: "k77:lack:pick", why: "売れるものが、手もとにありません" } : null;
     case "k77:buyRecipe":
       return coin(cheap(v.shelf?.cook), "レシピ");
     case "k77:trip2city":

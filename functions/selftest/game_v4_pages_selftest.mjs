@@ -51,7 +51,7 @@ import {tmpdir} from "node:os";
 import {basename, join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {codeOnly, stringsIn} from "../../tools/sprites/tsread.mjs";
-import {REPO, blind, build, load, runAll} from "./game_harness.mjs";
+import {EATS, REPO, blind, build, load, ownAll, runAll} from "./game_harness.mjs";
 
 build();
 
@@ -126,6 +126,7 @@ const K = load("game/v4/k.gen", {holder}).K;
 const BOOST = load("game/v4/boost", {holder});
 const GATHER = load("game/v4/gather", {holder});
 const GOURMET = load("game/v4/gourmet", {holder});
+const TIMETABLE = load("game/v4/timetable", {holder});
 const COOK = load("game/v4/cook", {holder});
 const PET = load("game/v4/pet", {holder});
 const PHOTO = load("game/v4/photo", {holder});
@@ -647,7 +648,7 @@ const checks = [
   },
   {
     key: "r-rate",
-    name: "X04-1 割合: 採集の出やすさと、席に出る確率が、口の関数（poolsOf・streetDishes）の引く割合と1件ずつ同じ",
+    name: "X04-1 割合: 採集の出やすさと、通りに現れる店の割合が、口の関数（poolsOf・時刻表の eats4）の割合と1件ずつ同じ",
     run: (e) => {
       const rows = rowsOf(e);
       for (const kind of GATHER.POINT_KINDS) {
@@ -663,12 +664,12 @@ const checks = [
       for (const st of GOURMET.STREETS4) {
         const got = rows(`street-${st.id}`);
         if (!got.length) return `${st.name}の表が無い`;
-        for (const [i, want] of SEATS[st.id].entries()) {
-          for (const row of got) {
-            const p = row[i + 1]?.p ?? 0;
-            const w = want[row[0].item.pic.id] ?? 0;
-            if (Math.abs(p - w) > SEAT_GAP || (p === 0) !== (w === 0)) return `${st.name} Lv${i + 1} ${row[0].item.t}: 面 ${p.toFixed(3)} / 口を ${SEAT_N} 人ぶん引くと ${w.toFixed(3)}`;
-          }
+        const want = MEETS[st.id];
+        if (got.length !== Object.keys(want).length) return `${st.name}の料理が ${got.length} 件 / 口は ${Object.keys(want).length} 件`;
+        for (const row of got) {
+          const p = row[1]?.p ?? 0;
+          const w = want[row[0].item.pic.id] ?? 0;
+          if (Math.abs(p - w) > MEET_GAP || (p === 0) !== (w === 0)) return `${st.name} ${row[0].item.t}: 面 ${p.toFixed(3)} / 口の時刻表を ${MEET_DAYS} 日ぶん数えると ${w.toFixed(3)}`;
         }
       }
       return true;
@@ -775,7 +776,7 @@ const checks = [
         const isle = CHAPTER.islandOfDate4(plot.seen.date);
         const order = CHAPTER.islandPlots4(isle).map((p) => p.id);
         const open = Object.fromEntries(order.slice(0, order.indexOf(plot.id)).map((id) => [id, 1]));
-        const put = COOP.step4({...COOP.bookOf4(null), open}, {counts: {...COOP.bookOf4(null).counts, gather: 1}, plays: {}, active: 1}, SEAT_AT, isle).works[plot.id];
+        const put = COOP.step4({...COOP.bookOf4(null), open}, {counts: {...COOP.bookOf4(null).counts, gather: 1}, plays: {}, active: 1}, MEET_AT, isle).works[plot.id];
         see(`${name.item.t}の量（島クエストの画面に出る点）`, [need.n], [put.need]);
       }
       /* 島民レベル: 面の量の1つ手前では上がらず、面の量でちょうど1つ上がって、面のコインをもらう */
@@ -806,7 +807,7 @@ const checks = [
       const note = (id) => tablesOf(e).find((t) => t.id === id)?.note ?? "";
       const none = COOP.bookOf4(null);
       const isle = CHAPTER.islandOfDate4(PHOTO.landmarks4()[0].plot.seen.date);
-      const works = COOP.step4(none, {counts: {...none.counts, gather: 1}, plays: {}, active: 1}, SEAT_AT, isle).works;
+      const works = COOP.step4(none, {counts: {...none.counts, gather: 1}, plays: {}, active: 1}, MEET_AT, isle).works;
       const on = Object.keys(works).length;
       if (!note("plots").includes(`同時に${on}軒まで進み`)) return `口は同時に ${on} 軒を進めるのに、面の文が違う: 「${note("plots")}」`;
       /* 2軒目からの量は、進んでいるほかの名所の残り（いちばん多いもの）に、段の量を足したもの */
@@ -839,9 +840,9 @@ const checks = [
       /* 依頼は、どれも対象の名前を持ち、面の表の幅に収まり、ちがう対象では進まない */
       const range = Object.fromEntries(Object.keys(K["K-07"].types).map((t, i) => [t, rows("daily-kinds")[i]]));
       for (let u = 0; u < 60; u++) {
-        const s = {...ENGINE.fresh4(`u${u}`, SEAT_AT), hobbies: Object.fromEntries(["travel", "cook", "gourmet", "photo", "pet"].map((h) => [h, 1])),
+        const s = {...ENGINE.fresh4(`u${u}`, MEET_AT), hobbies: Object.fromEntries(["travel", "cook", "gourmet", "photo", "pet"].map((h) => [h, 1])),
           recipes: COOK.RECIPES4.map((x) => x.id)};
-        for (const t of DAILY.makeDaily(s, WORLD, `u${u}`, SEAT_AT).tasks) {
+        for (const t of DAILY.makeDaily(s, WORLD, `u${u}`, MEET_AT).tasks) {
           if (!t.on) return `口が、対象の名前の無い依頼を出す（${t.type}）`;
           const [, , lo, hi] = range[t.type];
           if (t.need < lo.n || t.need > hi.n) return `依頼 ${t.type} の回数 ${t.need} が、面の ${lo.n}〜${hi.n} の外`;
@@ -853,10 +854,10 @@ const checks = [
       const world = {...WORLD, landmarks: 4};
       const pool = PHOTO.landmarkPool4(world, 1).map((x) => x.m.plot.id);
       const wish = pool[pool.length - 1];
-      const shot = {...ENGINE.fresh4("u1", SEAT_AT), hobbies: {photo: 1}, story: {done: Object.fromEntries(pool.map((x) => [ITEMS.storyId4("landmark", x), 1]))}};
+      const shot = {...ENGINE.fresh4("u1", MEET_AT), hobbies: {photo: 1}, story: {done: Object.fromEntries(pool.map((x) => [ITEMS.storyId4("landmark", x), 1]))}};
       if (pool.length < 2) return "撮れる名所が1軒しか無く、頼まれた名所が選ばれるかを見られない";
       for (let seed = 1; seed <= 20; seed++) {
-        const got = PHOTO.startPhoto(structuredClone(shot), world, SEAT_AT, seed, "op", "u1", null, `l:${wish}`);
+        const got = PHOTO.startPhoto(structuredClone(shot), world, MEET_AT, seed, "op", "u1", null, `l:${wish}`);
         if (got.why) return `口で撮影を始められない（${got.why}）`;
         if (got.play.plan.lm !== wish) return "口では、頼まれた名所にならないことがある";
       }
@@ -914,20 +915,20 @@ const checks = [
       /* もらうレシピは、クッキングのレベル1でも作り始められる */
       const op = (part, type) => part.ops.find((o) => o.type === type);
       for (const id of Object.keys(C4.CHAPTER_ITEMS4.recipe)) {
-        const s = ENGINE.fresh4("u1", SEAT_AT);
+        const s = ENGINE.fresh4("u1", MEET_AT);
         s.recipes = [id];
-        for (const [f, n] of Object.entries(COOK.recipe4(id).uses)) BAG.addItem4(s, WORLD.island, `m:${f}`, n, SEAT_AT);
+        for (const [f, n] of Object.entries(COOK.recipe4(id).uses)) BAG.addItem4(s, WORLD.island, `m:${f}`, n, MEET_AT);
         const r = op(COOK_PART.cookPart, "cook.start").run(s, {stove: 1, recipe: id}, CTX());
         if (!r.ok) return `口では、もらった ${id} をレベル1で作れない（${r.why}）`;
       }
       if (!/もらうレシピには、レベルの決まりがありません/.test(note("recipes"))) return "もらうレシピにレベルの決まりが無いことが、面に無い";
       /* 拾う食材: ぜんぶ採った直後でも、覚えている途中は種類ごとに1か所出ている */
       const used = (done) => {
-        const s = ENGINE.fresh4("u1", SEAT_AT);
+        const s = ENGINE.fresh4("u1", MEET_AT);
         if (done) s.intro = {done: Object.fromEntries(K["K-77"].map((x) => [x.ev, 1])), seen: {}};
-        const all = GATHER.pointsOf(s, WORLD.island, "u1", SEAT_AT);
-        s.local = {[WORLD.island]: {...(s.local?.[WORLD.island] ?? {}), points: Object.fromEntries(all.map((x) => [x.id, SEAT_AT]))}};
-        return GATHER.pointsOf(s, WORLD.island, "u1", SEAT_AT).filter((x) => x.wait === 0);
+        const all = GATHER.pointsOf(s, WORLD.island, "u1", MEET_AT);
+        s.local = {[WORLD.island]: {...(s.local?.[WORLD.island] ?? {}), points: Object.fromEntries(all.map((x) => [x.id, MEET_AT]))}};
+        return GATHER.pointsOf(s, WORLD.island, "u1", MEET_AT).filter((x) => x.wait === 0);
       };
       if (used(false).length !== GATHER.poolsOf("pick").length || used(false).some((x) => x.kind !== "pick") || used(true).length) return "口では、覚えている途中の拾う食材の出かたが違う";
       if (!/どの種類も、1か所はいつでも採れる/.test(said("cook-learn", "拾う食材は"))) return "覚えている途中に拾う食材を待たないことが、面に無い";
@@ -944,11 +945,11 @@ const checks = [
         }
       }
       /* 写真: 3枚ともぶれたら、何も付かず、使ったものも戻らない */
-      const shot = ENGINE.fresh4("u1", SEAT_AT);
+      const shot = ENGINE.fresh4("u1", MEET_AT);
       shot.play = {photo: {id: "p", plan: {lm: PHOTO.landmarks4()[0].plot.id, size: 1, lv: 1, cap: 1, w: {bands: []}}, steps: Array.from({length: PHOTO.SHOTS4}, (_, i) => ({i, judge: "0"}))}};
       BAG.localOf(shot, WORLD.island);
       const kept = JSON.stringify([shot.stamina, shot.local, shot.bag]);
-      const blur = PHOTO.finishPhoto(shot, WORLD, SEAT_AT, 1);
+      const blur = PHOTO.finishPhoto(shot, WORLD, MEET_AT, 1);
       if (blur.star !== 0 || blur.item || blur.xp || JSON.stringify([shot.stamina, shot.local, shot.bag]) !== kept) return "口では、ぜんぶぶれても何かが付くか、戻る";
       if (!note("shot-best").includes(`${PHOTO.SHOTS4}枚ともぶれると、写真も経験値も付かず、使ったスタミナ${K["K-12"].photo}`) || !/戻りません/.test(note("shot-best"))) return "ぜんぶぶれたときの決まりが、面に無い";
       /* 名所: レベルごとに開く数と、上限のレベルで開く残り */
@@ -962,8 +963,8 @@ const checks = [
       if (![["普通", w.common], ["やや珍しい", w.uncommon], ["珍しい", w.rare]].every(([t, x]) => note("marks").includes(`${t}${x}`))) return "名所の珍しさごとの割合が、面に無い";
       /* ご飯: 作ったことの無い料理は断る */
       const food = COOK.RECIPES4.find((r) => r.pet);
-      const s = {...ENGINE.fresh4("u1", SEAT_AT), pets: ["x"], dex: {}};
-      if (PET.feed4(s, "x", `d:${food.id}:1`, WORLD.island, SEAT_AT).why !== "not-dex") return "口では、作ったことの無い料理もご飯にできる";
+      const s = {...ENGINE.fresh4("u1", MEET_AT), pets: ["x"], dex: {}};
+      if (PET.feed4(s, "x", `d:${food.id}:1`, WORLD.island, MEET_AT).why !== "not-dex") return "口では、作ったことの無い料理もご飯にできる";
       if (!/自分で作ったことのある料理だけ/.test(note("cares"))) return "ご飯にできる料理の決まりが、面に無い";
       /* 付箋: ショートの宛先なら、案でなくても付く */
       if (!["shorts-idea", "shorts-improvement-idea"].every(TIP4.isShortTheme4)) return "口では、ショートの宛先の付箋に特典が付かない";
@@ -971,7 +972,7 @@ const checks = [
       /* 付箋: ひとことだけ・編集所が空のときは付かない（決定の記録 0138）。字数は口の線と同じ */
       const line = said("note", "付くだけの中身");
       if (!line.startsWith(`${TIP4.TIP_LETTERS4}字以上`) || !line.includes(`${TIP4.TIP_PARTS4}つのこと`)) return `付箋の特典が付く中身が、口と違う: 「${line}」`;
-      const idle = STUDIO.postEdit4(ENGINE.fresh4("u1", SEAT_AT), 2, SEAT_AT);
+      const idle = STUDIO.postEdit4(ENGINE.fresh4("u1", MEET_AT), 2, MEET_AT);
       return idle.miss === "empty" && /付かない.*1回は残る/.test(said("note", "編集所が空のとき")) ? true : "編集所が空のときの付箋の特典が、口と違う";
     },
   },
@@ -994,11 +995,11 @@ const checks = [
       if (calm !== /押すまで消えない/.test(said("cook-learn", "合図は"))) return `覚えている途中の合図: 口は${calm ? "押すまで消えない" : "消える"}のに、面の文が違う`;
       /* 焦げた品の材料: 覚えている途中だけ、その場で戻る。口（cook.end）を通し、面の2つの表が同じことを言うかを見る */
       const burnt = (made) => {
-        const s = ENGINE.fresh4("u1", SEAT_AT);
-        for (const [x, n] of Object.entries(r.uses)) BAG.addItem4(s, WORLD.island, `m:${x}`, n, SEAT_AT);
+        const s = ENGINE.fresh4("u1", MEET_AT);
+        for (const [x, n] of Object.entries(r.uses)) BAG.addItem4(s, WORLD.island, `m:${x}`, n, MEET_AT);
         const plan = COOK.makePlan(r, 1, made);
-        s.play = {cook: {"1": {id: "p", seed: 1, startAt: SEAT_AT, clock: 0, paid: Object.fromEntries(Object.entries(r.uses).map(([x, n]) => [`m:${x}`, n])), plan, steps: [{i: 0, judge: "miss", at: plan.at[0]}], shownAt: null}}};
-        const got = COOK_PART.cookPart.ops.find((o) => o.type === "cook.end").run(s, {stove: 1}, CTX({now: SEAT_AT + 9e6}));
+        s.play = {cook: {"1": {id: "p", seed: 1, startAt: MEET_AT, clock: 0, paid: Object.fromEntries(Object.entries(r.uses).map(([x, n]) => [`m:${x}`, n])), plan, steps: [{i: 0, judge: "miss", at: plan.at[0]}], shownAt: null}}};
+        const got = COOK_PART.cookPart.ops.find((o) => o.type === "cook.end").run(s, {stove: 1}, CTX({now: MEET_AT + 9e6}));
         return got.ok && got.got.cooked.failed ? !!got.got.cooked.back : `焦げた品を片づけられない（${got.why ?? "焦げていない"}）`;
       };
       const [learnt, after] = [burnt(0), burnt(null)];
@@ -1006,16 +1007,19 @@ const checks = [
       if (after) return "口では、覚え終えたあとも焦げた品の材料が戻る";
       if (learnt !== /材料は戻る/.test(said("cook-learn", "合図を逃して失敗しても")) || learnt !== /途中は、戻る/.test(said("cook-miss", "コンロに入れた材料")))
         return `覚えている途中に焦げた品の材料: 口は${learnt ? "戻す" : "戻さない"}のに、面の文が違う`;
-      /* 片方の席が決まっていれば、その料理は引き直さない */
-      const st = GOURMET.STREETS4[0];
-      const top = K["K-51"].cap;
-      const pool = GOURMET.poolOf(st, top);
-      if (pool.length < 2) return "席の料理が1つしか無く、残るかを見られない";
-      const held = pool.reduce((x, y) => (y.w < x.w ? y : x)).d.id;
-      const n = GOURMET.seatCount();
-      const kept = Array.from({length: 40}, (_, u) => GOURMET.streetDishes("balkans", `u${u}`, st, Array(n).fill(0), top, SEAT_AT, null, null, [held])[0]?.id);
-      if (kept.some((x) => x !== held)) return "口では、決まっている席の料理が変わる";
-      if (!/変わらない/.test(said("seat-rule", "まだ入っていない席の料理は"))) return "席の料理が残ることが、面に無い";
+      /* 店は持ち物で変わらず、入れるのは、レシピを持っていて、その通りに居る人だけ。口を通して、面の決まりの表が同じことを言うかを見る */
+      const [st, far] = GOURMET.STREETS4;
+      const none = ENGINE.fresh4("u1", MEET_AT);
+      none.hobbies = {...none.hobbies, gourmet: {at: 1, by: "level"}};
+      none.intro.done = Object.fromEntries(K["K-77"].map((x) => [x.ev, 1]));
+      const all = ownAll(structuredClone(none), 1);
+      const list = (s) => GOURMET.shopsOf4(s, "balkans", EATS, st, MEET_AT, MEET_AT + 7_200_000);
+      if (JSON.stringify(list(none)) !== JSON.stringify(list(all))) return "口では、レシピを持っているかで現れる店が変わる";
+      const at = list(none).find((x) => x.openAt > MEET_AT);
+      const why = (s, street) => GOURMET.enterShop(structuredClone(s), {street, eat: at.id}, "balkans", EATS, at.openAt, 1, "op-1").why ?? "ok";
+      const got = [why(all, st.id), why(none, st.id), why(all, far.id)].join("・");
+      if (got !== "ok・no-recipe・gone") return `口の断りかたが違う（${got}）`;
+      if (!/レシピを持っていて、その店の通りに居る人/.test(said("eat-rule", "入れるのは")) || !/入れない/.test(said("eat-rule", "レシピを持っていない料理の店は"))) return "だれが入れるかが、面に無い";
       const note = tablesOf(e).find((t) => t.id === "tricks").note;
       if (!["芸の練習", "遊ぶ"].every((w) => note.includes(`「${w}」`))) return "芸を覚える世話が、面に2つとも無い";
       const buy = tablesOf(e).find((t) => t.id === "after-buy");
@@ -1091,36 +1095,36 @@ const checks = [
 
 const MIN = 60_000;
 const LVS = Array.from({length: K["K-51"].cap}, (_, i) => i + 1);
-const WORLD = {island: "balkans", landmarks: 1};
+const WORLD = {island: "balkans", landmarks: 1, eats: EATS};
 /** 操作の文脈（広告は出せることにする） */
-const CTX = (over = {}) => ({uid: "u1", now: SEAT_AT, world: WORLD, seed: 7, op: "op-1", place: "live", ads: true, ...over});
+const CTX = (over = {}) => ({uid: "u1", now: MEET_AT, world: WORLD, seed: 7, op: "op-1", place: "live", ads: true, ...over});
 const boostOp = (type) => BOOST_PART.boostPart.ops.find((o) => o.type === type);
 /** ジュエル `n` 個の台帳（1件） */
-const lots = (n) => (n ? [{id: "a", data: LEDGER.lotDoc({id: "a", n, source: "tip", ref: "a", now: SEAT_AT - MIN, days: 180}, 0).doc}] : []);
+const lots = (n) => (n ? [{id: "a", data: LEDGER.lotDoc({id: "a", n, source: "tip", ref: "a", now: MEET_AT - MIN, days: 180}, 0).doc}] : []);
 const TICKET = "a".repeat(16);
 /** 見終わった広告の券を持たせて、時間短縮の操作を1つ通す（`s` は書き換わる） */
 const boost = (s, type, aim, n) => {
-  s.adTicket = {id: TICKET, at: SEAT_AT - BOOST.AD_WAIT_MS4 - 1, exp: SEAT_AT + MIN};
+  s.adTicket = {id: TICKET, at: MEET_AT - BOOST.AD_WAIT_MS4 - 1, exp: MEET_AT + MIN};
   return boostOp(type).run(s, type === "boost.ad" ? {aim, ticket: TICKET} : aim, CTX({side: {[BOOST.JEWEL_READ]: lots(n)}}));
 };
 /** 残り `ms` の旅に、ジュエル `n` 個（か広告1回）を使う。答えと、旅の残り */
 function trip(ms, n, type = "boost.jewel") {
-  const s = ENGINE.fresh4("u1", SEAT_AT);
-  s.trips = {"trip-1": {city: "tirana", ride: "bus", startedAt: SEAT_AT, endsAt: SEAT_AT + ms}};
+  const s = ENGINE.fresh4("u1", MEET_AT);
+  s.trips = {"trip-1": {city: "tirana", ride: "bus", startedAt: MEET_AT, endsAt: MEET_AT + ms}};
   const r = boost(s, type, {target: "trip", slot: "trip-1"}, n);
-  return {r, left: s.trips["trip-1"].endsAt - SEAT_AT};
+  return {r, left: s.trips["trip-1"].endsAt - MEET_AT};
 }
 /** 編集が1本（残り1分）と、列に1本。1本目を終えたあとの、次の1本が短くなった分（ms） */
 function editAfter(type) {
-  const s = ENGINE.fresh4("u1", SEAT_AT);
+  const s = ENGINE.fresh4("u1", MEET_AT);
   const key = `f:${PHOTO.landmarks4()[0].plot.id}:1`;
-  s.edit = {...s.edit, queue: [{key, at: SEAT_AT}, {key, at: SEAT_AT}, {key, at: SEAT_AT}],
-    lanes: Object.fromEntries(Array.from({length: STUDIO.lanesOf(WORLD)}, (_, i) => [STUDIO.laneId(i + 1), {key, startedAt: SEAT_AT, endsAt: SEAT_AT + MIN * (i ? 9 : 1)}])), done: []};
+  s.edit = {...s.edit, queue: [{key, at: MEET_AT}, {key, at: MEET_AT}, {key, at: MEET_AT}],
+    lanes: Object.fromEntries(Array.from({length: STUDIO.lanesOf(WORLD)}, (_, i) => [STUDIO.laneId(i + 1), {key, startedAt: MEET_AT, endsAt: MEET_AT + MIN * (i ? 9 : 1)}])), done: []};
   const r = boost(s, type, {target: "edit"}, 1);
   if (!r.ok) throw new Error(`編集に使えない（${r.why}）`);
   const full = GOURMET.editMs4(1);
   /* 次に入った1本は、丸ごとの時間から始まる（余りが回っていれば、仕上がった数が増えるか、短い） */
-  const next = Object.values(s.edit.lanes).map((l) => l.endsAt - SEAT_AT);
+  const next = Object.values(s.edit.lanes).map((l) => l.endsAt - MEET_AT);
   return (s.edit.done.length - 1) * full + (next.includes(full) ? 0 : full - Math.max(...next));
 }
 
@@ -1165,24 +1169,19 @@ console.log(`# 遊び方の挿し絵: 置き場 ${PLAY4.play4Arts().length} 個�
 console.log(`# 遊び方の図: 置き場 ${PLAY4.play4Figs().length} 個のうち、絵が在るのは ${FIG_HAVE.size} 個` +
   `（島のくらしの一時停止 ${PAUSED ? "中。解く前に全部そろえる" : "は解いている。全部そろっていなければ赤"}）`);
 
-/* ---------------------------------------------- 席に出る料理を、口に引かせて数える（V-X04-1 の席の確率の相手） */
+/* ---------------------------------------------- 通りに現れる店を、口の時刻表で数える（V-X04-1 の割合の相手） */
 
-/** 数える人の数（1つの通り・1つのレベルにつき。種は人の id なので、何回回しても同じ答え） */
-const SEAT_N = 3000;
-/** 許す差（この人数の数えのぶれの、標準偏差のおよそ4つ分） */
-const SEAT_GAP = 0.03;
-/** 数える時刻（使っていない席が、どれも空いている時刻なら何でもよい） */
-const SEAT_AT = 2e12;
-const SEATS = Object.fromEntries(GOURMET.STREETS4.map((st) => [st.id, Array.from({length: K["K-51"].cap}, (_, i) => {
-  const n = GOURMET.seatCount();
+/** 数える日数（ひと回りの札を配る形なので、割合はほとんどぶれない）と、許す差 */
+const MEET_DAYS = 60;
+const MEET_GAP = 0.005;
+/** 数え始める時刻（何時でもよい） */
+const MEET_AT = 2e12;
+const MEETS = Object.fromEntries(GOURMET.STREETS4.map((st) => {
+  const list = TIMETABLE.eats4(EATS, "balkans", st, MEET_AT, MEET_AT + MEET_DAYS * 86_400_000);
   const out = {};
-  for (let u = 0; u < SEAT_N; u++) {
-    for (const d of GOURMET.streetDishes("balkans", `u${u}`, st, Array(n).fill(0), i + 1, SEAT_AT)) {
-      if (d) out[d.id] = (out[d.id] ?? 0) + 1 / (n * SEAT_N);
-    }
-  }
-  return out;
-})]));
+  for (const x of list) out[x.dish] = (out[x.dish] ?? 0) + 1 / list.length;
+  return [st.id, out];
+}));
 
 /* ---------------------------------------------- 料理の星と写真の星を、口に引かせて数える（V-X04-1 の割合の相手） */
 
@@ -1224,7 +1223,7 @@ const ODDS = (() => {
 const VIA_BOOK = {
   "K-17.play": "cares", "K-17.trick": "cares", "K-19": "apps", "K-20.audioGuideUses": "apps", "K-20.nanitabeyoUses": "apps", "K-21": "rides",
   "K-22.items": "rides", "K-22.coins": "rides", "K-23": "cities", "K-25.cities": "cities", "K-25.vehicles": "rides", "K-33.trip": "cities",
-  "K-37": "meet", "K-40.hitBase": "shots", "K-40.hitPerLevel": "shots", "K-40.starDist": "shots",
+  "K-37.unlockLv": "meals", "K-40.hitBase": "shots", "K-40.hitPerLevel": "shots", "K-40.starDist": "shots",
   "K-40.highPerLevel": "shots", "K-43.need": "projects", "K-43.tiers": "projects", "K-44.baseMin": "editMin", "K-45.base": "media", "K-50": "trickNeed", "K-75": "rest",
   "K-60": "projects", "K-68": "tiers", "K-69": "grace", "K-71": "cookStars", "K-81": "waits", "K-82": "chapters",
   "K-85.unit": "weights", "K-85.step": "landmarks",
@@ -1483,13 +1482,9 @@ async function envOf(patches) {
     case "r-spots":
       env.rpage = await viaPatch(join(V4, "rulesPage4.ts"), [["{ p: g.points / all }", "{ p: g.spots / places }"]]);
       break;
-    case "r-seat":
-      /* 席を1つ引くときの重みの割合に戻す（2席に同じ料理を並べない引き直しを数えない） */
-      env.book.meet = env.book.meet.map((_, i) => Object.assign({}, ...GOURMET.STREETS4.map((st) => {
-        const pool = GOURMET.poolOf(st, i + 1);
-        const sum = pool.reduce((a, x) => a + x.w, 0);
-        return Object.fromEntries(pool.map((x) => [x.d.id, x.w / sum]));
-      })));
+    case "r-meet":
+      /* 珍しさを数えず、その通りの料理を同じ割合で出す */
+      env.book.meet = Object.fromEntries(GOURMET.STREETS4.flatMap((st) => GOURMET.castOf4(st).map((d, _, all) => [d.id, 1 / all.length])));
       break;
     /* 値段・量・レベル・デイリーの写し違い（2026-12-24 の点検で、7つとも緑のまま通った） */
     case "r-sell-up": env.book.dishes = env.book.dishes.map((d) => ({...d, sell: d.sell.map((_, i, all) => all[Math.min(i + 1, all.length - 1)])})); break;
@@ -1647,7 +1642,7 @@ const breaks = {
   "r-sum": {why: "クッキングのレベル5の星1の確率を 1% 増やした", red: [C["r-sum"], C["r-odds"]]},
   "r-nosum": {why: "画面が合計を足さない", red: [C["r-sum"]]},
   "r-spots": {why: "採集の出やすさを、場所の数で割る形に戻した（合計は 100% のまま）", red: [C["r-rate"]]},
-  "r-seat": {why: "席の確率を、席を1つ引くときの重みの割合に戻した（合計は 100% のまま）", red: [C["r-rate"]]},
+  "r-meet": {why: "店の現れる割合を、珍しさを数えずに等しく分けた（合計は 100% のまま）", red: [C["r-rate"]]},
   "r-sell-up": {why: "料理の売値を、1つ上の星で写した", red: [C["r-worth"]]},
   "r-edit-up": {why: "編集の時間を、1つ上のレベルで写した", red: [C["r-worth"]]},
   "r-price-up": {why: "レシピの値段を、1段上で写した", red: [C["r-worth"]]},
