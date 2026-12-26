@@ -13,11 +13,12 @@
  * | | | 位置と大きさは、いまの決まり `WEAR_RANGE` の中だけ（送らなければ、いまのまま） |
  * | | | 傾き `r` は `WEAR_TILT` の中の度、左右の反転 `f` は真偽（同じく送ったときだけ） |
  *
- * - 品は、図鑑に自分で載せた対象のうち、手に持つ絵を持つもの（料理・外食の料理・珍品・名所の写真。
- *   `bookview.ts` の `holdArt4`）。載っていなければ `not-dex`、絵が無ければ `no-art` で断る。
- *   市場で買っただけの品は図鑑に載らない（段12）ので付けられない。コインで買う道は無い（V-A02-2）
+ * - 品は、図鑑に自分で載せたか、いま手元に1つ以上在る対象（市場で買った品を含む。`book.ts` の `mayHold4`）のうち、
+ *   手に持つ絵を持つもの（料理・外食の料理・珍品・名所の写真。`bookview.ts` の `holdArt4`）。どちらでもなければ
+ *   `not-dex`、絵が無ければ `no-art` で断る（V-A02-2・決定の記録 0141）
  * - ペットは迎えた子だけ（`no-pet`）。キャラクターの有無で変えない（V-A02-4。口はキャラクターを読まない）
- * - 付けた品は図鑑の記録から描くので、品を売っても食べても外れない（V-A02-3）
+ * - 図鑑に載っている品は、図鑑の記録から描くので、品を売っても食べても外れない。買っただけの品は、手元から
+ *   無くなったら外れる（V-A02-3。外すのは `engine.ts` の1か所。ここでは書かない）
  * - 付けた品をキャラクターの札（アラート・住人）へ写す口は、いまの版の `wardrobe.ts`。料理のほかの対象を
  *   受けるように直すのは、切り替えの PR（移行の文書 表2-15）
  *
@@ -27,7 +28,7 @@
 import {WEAR_RANGE, WEAR_TILT} from "../../rules.gen";
 import {bookView4, wearView4, canWear4, holdArt4, petShown4, turn4}
   from "../bookview";
-import {bookKind4} from "../book";
+import {bookKind4, mayHold4} from "../book";
 import {isPet} from "../catalog";
 import {NEVER4, defineOp, type Part4} from "../engine";
 
@@ -73,7 +74,7 @@ const wearOp = defineOp<WearBody>({
   },
   run(s, b) {
     if (b.item !== null) {
-      if (s.dex?.[b.item] === undefined) return {ok: false, why: "not-dex"};
+      if (!mayHold4(s, b.item)) return {ok: false, why: "not-dex"};
       if (!holdArt4(b.item) || !canWear4(s, b.item)) {
         return {ok: false, why: "no-art"};
       }

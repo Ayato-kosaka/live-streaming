@@ -124,7 +124,7 @@ export type Shelf4 = {
   cook: { id: string; level: number; price: number }[];
   travel: { id: string; name: string; level: number; price: number }[];
   /** 美食家の料理（`photo` は料理の写真。料理の記録に絵の無い料理も、これで棚に並ぶ） */
-  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number; photo?: string; street?: string }[];
+  gourmet: { id: string; name: string; city: string; rarity: string; level: number; price: number; photo?: string; street?: string; /** 通りの店で見かけた料理か（V-C04-13。前の口は返さない） */ met?: boolean }[];
   /** 買って、まだ受け取っていない料理（準備中の行の名前と絵。前の口は返さない） */
   gourmetBought?: { id: string; name: string; photo: string; street?: string }[];
 };
@@ -188,6 +188,8 @@ export type StoryStep4 = {
   needs?: { food: string; n: number; have: number; at: string[]; city?: string; level?: number; trip?: string }[];
   /** 買った中身の物語なら、終えるまでに残っている手順の数（いまの手順を含む。古い口は返さない） */
   left?: number;
+  /** 名所の物語で、終えてもまだ撮れないなら、その訳（名所写真家を始めていない・レベルが届いていない。`story.ts` の `later`） */
+  later?: "start" | "level";
 };
 
 /** 物語の欄（`story.ts` の `StoryView4`） */

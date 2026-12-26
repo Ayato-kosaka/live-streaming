@@ -14,7 +14,7 @@ import type { PlaceId4 } from "../../district";
 export type Buff4 = {
   app: string;
   hobby: Hobby4;
-  on: "trip" | "seat" | "shot";
+  on: "trip" | "eat" | "shot";
   /** 効く施設（前の口は返さない） */
   places?: readonly PlaceId4[];
   price: number;

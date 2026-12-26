@@ -10,6 +10,9 @@
  * | `PLAY` | `gourmet`・`cook`・`photo`・`demo`（差し込み口の見本。`world/Demo4.tsx`） |
  * | `STATE` | 遊ぶ人の書類（`game_tour.mjs` の `STATES`。既定 `rich`） |
  * | `NEAR` | 立つ所（遊び場の点の id。既定は、台所・料理通り・塔） |
+ * | `EAT` | 美食家だけ。`面:時[:通りか、店の `at`]`。面は `own`・`met`・`new`・`any`、時は `soon`（火を入れる少し前）・`lit`・`turn`（開く直前）・`open`・`late`（最後の灯りになる直前）・`shut`（店じまいの直前）・`ember`（閉まった直後）・`first`（はじめの1軒）。時刻表をそこまで進め、`NEAR` が無ければその店の前に立つ |
+ * | `EATLOG` | 1 で、選んだ店の時刻と、画ごとの時計を出す |
+ * | `OFF` | `EAT` の時から、さらに進める秒 |
  * | `AT` | 撮る秒（始めてからの、ゲームの中の秒） |
  * | `DO` | 秒ごとにすること（`;` 区切りの `秒:すること[:もの]`。下の `DOES`） |
  * | `W`・`H`・`DPR` | 画面の大きさ（既定 390×664・2倍） |
@@ -31,6 +34,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { eatAt } from "./eatclock.mjs";
 import { loadPlaywright } from "./repo.mjs";
 
 const env = process.env;
@@ -137,11 +141,28 @@ try {
 
 /* ------------------------------------------------------------ 時計を止めて、決めた秒だけ進める */
 
-await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 200));
+/** `EAT` の店（時刻表を先へ送り、頼まれた面の店を探す。`eatclock.mjs`） */
+const eatOf = async (q) => {
+  const [face, when, ...rest] = q.split(":");
+  const r = (await eatAt(server, G, { face, when, street: rest.join(":"), off: Number(env.OFF || 0) * 1000 })) ?? blind(`時刻表に ${q} の店が無い`);
+  if (env.EATLOG) console.log("店", r.x.at, r.x.id, r.x.litAt, r.x.openAt, r.x.closeAt);
+  return r;
+};
+const eat = env.EAT ? await eatOf(env.EAT) : null;
+await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 200 + (eat?.skip ?? 0)));
+if (eat) {
+  await page.evaluate(([K, p]) => window[K].near(p), [HOOK, env.NEAR || eat.spot]);
+  /* 送った時刻の答えが届くまで */
+  for (let i = 0; i < 8; i++) {
+    await page.clock.runFor(i < 2 ? 700 : 60);
+    await wait(250);
+  }
+}
 let clock = 0;
 /* 口の時計も、いっしょに止めて進める（1秒撮るのに数秒かかる。口だけ実の時計で進むと、火の時間が縮んで写る） */
 const at0 = await page.evaluate(() => Date.now());
-server.follow(() => at0 + clock * 1000);
+const ahead = server.advance(0);
+server.follow(() => at0 + clock * 1000 - ahead);
 /** CSS の動きと Web Animations を、ゲームの時計と同じだけ進める */
 const anims = (ms) =>
   page.evaluate((d) => {
@@ -225,6 +246,9 @@ const DOES = {
     await page.mouse.up();
   },
   key: async (a) => page.keyboard.press(a),
+  /** `hold:ArrowLeft`・`free:ArrowLeft` キーを押したまま歩く */
+  hold: async (a) => page.keyboard.down(a),
+  free: async (a) => page.keyboard.up(a),
   /** `back` 端末の「戻る」 */
   back: async () => page.evaluate(() => history.back()),
   /** `open:<板>`・`near:<点>`・`menu:1` 撮影の台の口 */
@@ -256,6 +280,7 @@ for (const p of plan) {
       continue;
     }
     const clip = env.CROP ? (([x, y, width, height]) => ({ x, y, width, height }))(xy(env.CROP)) : undefined;
+    if (env.EATLOG) console.log(p.t, "画面", await page.evaluate(() => Date.now()), "口", server.now());
     shots.push({ t: p.t, png: (await page.screenshot({ clip, animations: "allow", timeout: 90_000 })).toString("base64") });
   } catch (e) {
     fail = `${p.t} 秒: ${String(e.message ?? e).split("\n")[0]}`;

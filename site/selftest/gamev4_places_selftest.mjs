@@ -39,7 +39,6 @@ const PLACES = join(V4, "places4.ts");
 const ROUTE = join(V4, "screens/Route4.tsx");
 const TABLE = join(V4, "screens/table4.ts");
 const BOOK = join(V4, "screens/hobby/HobbyBook4.tsx");
-const FIELDS = join(V4, "screens/place/fields4.ts");
 const json = (x) => JSON.stringify(x);
 
 /** 字の並び（型の `"a" | "b"`）を読む */
@@ -89,18 +88,18 @@ const LEGS = {
   street(e, m) {
     const { openStreet4 } = m(PLACES);
     const { EATS4 } = m(join(V4, "district.ts"));
-    const seat = (free) => ({ seat: 0, free, backAt: free ? null : 9, dish: { id: "x" } });
-    const v = (on, open = true) => ({ gourmet: { open, streets: EATS4.map((x) => ({ id: x.street, seats: [seat(x.street === on)] })) } });
-    for (const x of EATS4) if (openStreet4(v(x.street)) !== x.doors[0].id) return `${x.name}だけが空いているのに、${openStreet4(v(x.street))} へ案内する`;
-    if (openStreet4(v(null)) !== "diner" || openStreet4(null) !== "diner" || openStreet4(v(EATS4[2].street, false)) !== "diner") return "空いている席が無い・始めていないときに、物語の料理通りでない";
+    /* どの通りに何が開いていても（`seats`）、道は、レシピを持っている料理の通りへ引く。いま開いている通りを教えない（V-C04-15） */
+    const v = (own, on, open = true) => ({ gourmet: { open, dishes: own ? [{ id: "x", street: own }] : [], streets: EATS4.map((x) => ({ id: x.street, seats: x.street === on ? [{ seat: 0, free: true, backAt: null, dish: { id: "x" } }] : [] })) } });
+    for (const x of EATS4) for (const y of [null, ...EATS4]) if (openStreet4(v(x.street, y?.street)) !== x.doors[0].id) return `${x.name}の料理を持つ人を、${openStreet4(v(x.street, y?.street))} へ案内する（${y?.name ?? "どこも"}開いている）`;
+    if (openStreet4(v(null, EATS4[2].street)) !== "diner" || openStreet4(null) !== "diner" || openStreet4(v(EATS4[2].street, null, false)) !== "diner") return "レシピの無い・始めていないときに、物語の料理通りでない";
     /* 食べかけの席があれば、いつもその店の前（屋台も）。席の並びには出ないので、空いた席だけを見ると別の通りへ連れて行く */
     const { SHOPS4, CARTS4 } = m(join(V4, "district.ts"));
     for (const x of [...SHOPS4, ...CARTS4]) {
-      const mid = { gourmet: { ...v(EATS4[0].street).gourmet, play: { id: "p", at: x.at, dish: { id: "byrek" } } } };
+      const mid = { gourmet: { ...v(EATS4[0].street, null).gourmet, play: { id: "p", at: x.at, dish: { id: "byrek" } } } };
       if (openStreet4(mid) !== x.spot) return `${x.at} に食べかけの席があるのに、${openStreet4(mid)} へ案内する`;
     }
     const isle = e(join(V4, "Isle4.tsx"));
-    if (!/goal: goal\.place === "diner" \? \{ \.\.\.goal, place: openStreet4\(viewRef\.current\) \} : goal/.test(isle)) return "島の画面の道案内が、空いている通りを選ばない";
+    if (!/goal: goal\.place === "diner" \? \{ \.\.\.goal, place: openStreet4\(viewRef\.current\) \} : goal/.test(isle)) return "島の画面の道案内が、料理通りの通りを選ばない";
   },
   how(e) {
     const hows = union(e(join(F4, "bookview.ts")), "BookHow4");
@@ -146,8 +145,8 @@ const LEGS = {
 const BREAKS = {
   editgourmet: ["編集所を、美食家だけの施設にする（直す前）", ["table", "lock"], PLACES, 'edit: ["gourmet", "photo"]', 'edit: ["gourmet"]'],
   early: ["読み終える前から、錠を描く（直す前）", ["lock"], PLACES, "?? { open: null }", '?? { open: false, hobby: "cook", level: 2 }'],
-  fixedstreet: ["料理通りを、いつも同じ通りにする（直す前）", ["street"], PLACES, "seatsOpen4(e, x.street) > 0", "false"],
-  anyseat: ["準備中の席も、食べられると数える", ["street"], FIELDS, "x.free && x.dish).length ?? 0", "x.dish).length ?? 0"],
+  fixedstreet: ["料理通りを、いつも同じ通りにする（直す前）", ["street"], PLACES, "x.street === street)", "false)"],
+  openstreet: ["いま店が開いている通りへ案内する（直す前）", ["street"], PLACES, "e.dishes?.[0]?.street", "(e.streets.find((x) => x.seats.length)?.id ?? e.dishes?.[0]?.street)"],
   leftseat: ["食べかけの席を見ない（直す前）", ["street"], PLACES, "return keptSeat4(view)?.spot ?? EATS4", "return EATS4"],
   nogo: ["持ち物からの道だけ、決まった通りへ案内する（直す前）", ["street"], join(V4, "Isle4.tsx"), 'goal.place === "diner" ? { ...goal, place: openStreet4(viewRef.current) } : goal', "goal"],
   noline: ["口の新しい手に入れ方に、字を書き忘れる", ["how"], BOOK, '  veil: "布を外すと撮れる",\n', ""],

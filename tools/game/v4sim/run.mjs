@@ -17,7 +17,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloneK, K_IDS } from "./k.mjs";
-import { CHECKS, BREAKS, PERSONAS, SEEDS, evaluate, runBreak, makeCtx } from "./checks.mjs";
+import { CHECKS, BREAKS, PERSONAS, SEEDS, evaluate, runBreak, makeCtx, plainCtx } from "./checks.mjs";
 import { COMMUNITIES, community, daysOf, longestGap } from "./coop.mjs";
 import { hobbyLevel, DAY } from "./sim.mjs";
 
@@ -99,7 +99,8 @@ if (brk) {
   const k = cloneK();
   const res = evaluate(k);
   const baseFails = new Set(res.filter((r) => !r.ok).map((r) => r.id));
-  const ctrls = Object.keys(BREAKS).map((id) => runBreak(id, baseFails));
+  const plain = plainCtx();
+  const ctrls = Object.keys(BREAKS).map((id) => runBreak(id, baseFails, plain));
   const ms = Date.now() - t0;
   mkdirSync(OUT, { recursive: true });
   const pass = res.filter((r) => r.ok).length;

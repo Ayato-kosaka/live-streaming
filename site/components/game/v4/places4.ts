@@ -7,7 +7,7 @@
 
 import type { Hobby4, PlaceOpen4, View4 } from "./api4";
 import { CARTS4, EATS4, SHOPS4, type PlaceId4 } from "./district";
-import { eateryOf, seatsOpen4 } from "./screens/place/fields4";
+import { eateryOf } from "./screens/place/fields4";
 
 /** 使える・まだ使えない（始める趣味と、それが開く島民レベルつき）・まだ分からない（くらしを読む前・前の口） */
 export type Open4 = PlaceOpen4 | { open: null };
@@ -70,12 +70,13 @@ export function keptSeat4(view: View4 | null | undefined): { spot: string; dish:
 }
 
 /**
- * **料理通りへの道の行き先。** 食べかけの席があれば、その店の前。無ければ、いま食べられる席のある通りの店の前（無ければ、物語の料理通り）。前はデイリーだけがこう選び、持ち物や
- * 編集所からは、準備中の通りへ案内していた（2026-12-23 の総点検）。
+ * **料理通りへの道の行き先。** 食べかけの席があれば、その店の前。無ければ、レシピを持っている料理の通り（無ければ、物語の料理通り）。
+ * いま店が開いている通りを選んで案内しない（どこに現れたかは、歩いて見つける。V-C04-15・決定の記録 0150）。
  * @param view くらし
  * @return 行き方の行き先
  */
 export function openStreet4(view: View4 | null | undefined): string {
   const e = view ? eateryOf(view) : undefined;
-  return keptSeat4(view)?.spot ?? EATS4.find((x) => seatsOpen4(e, x.street) > 0)?.doors[0].id ?? "diner";
+  const street = e?.open ? e.dishes?.[0]?.street : undefined;
+  return keptSeat4(view)?.spot ?? EATS4.find((x) => x.street === street)?.doors[0].id ?? "diner";
 }

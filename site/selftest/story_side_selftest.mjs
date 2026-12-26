@@ -89,6 +89,8 @@ const REG = PARTS.REG4;
 const T0 = Date.UTC(2027, 0, 5, 1, 0, 0);
 const MIN = 60_000;
 const DAY = 86_400_000;
+/** 見本の、店の時刻表の種（functions/selftest/game_harness.mjs の `EATS` と同じ。無いと、店が1軒も現れない） */
+const EATS = "5e1f7e575e1f7e575e1f7e575e1f7e57";
 const LM = PH.landmarks4().slice(0, 1).map((x) => x.plot.id);
 
 /* ======================================================= 1人の人（口の操作だけで書類が変わる） */
@@ -115,7 +117,7 @@ class Player {
     seq += 1;
     return {
       uid: "side", now: this.now, seed: (seq * 2654435761) >>> 0, op, place: "live",
-      world: { island: CH.CHAPTER4, landmarks: this.built.length, built: this.built, open: {} },
+      world: { island: CH.CHAPTER4, landmarks: this.built.length, built: this.built, open: {}, eats: EATS },
     };
   }
   /** 読み直す（画面が持つ欄。追う物語と、物が無いときの手順の差し替えは島の画面と同じ関数で足す） */
@@ -179,12 +181,12 @@ function cookOne(p, v, dish) {
   return p.act({ type: "cook.end", stove: no });
 }
 
-/** 店で1食（`want` は、依頼が名指ししたお店の料理） */
-function dine(p, v, want) {
+/** 店で1食（`where` は、依頼が名指しした通り。`any`・無しは、どの通りでも） */
+function dine(p, v, where) {
   const g = v.gourmet;
   if (!g?.play) {
-    for (const s of g?.streets ?? []) {
-      const seat = s.seats.find((x) => x.free && x.dish && (!want || x.dish.id === want));
+    for (const s of (g?.streets ?? []).filter((x) => !where || where === "any" || x.id === where)) {
+      const seat = s.seats.find((x) => x.free && x.dish);
       if (!seat) continue;
       if (!p.act({ type: "gourmet.enter", street: s.id, seat: seat.seat })) {
         return p.why.endsWith("stamina") ? p.wait(30 * MIN) : null;
@@ -194,10 +196,11 @@ function dine(p, v, want) {
   }
   for (let i = 0; i < 40; i++) {
     const pl = p.view().gourmet?.play;
-    /* 空いている店が無い: 店が戻るのを待つ（戻る時刻は店の画面に出ている） */
+    /* 入れる店が開いていない: 店は時刻表で偶然現れるので、少し歩いて、また見る（開く時刻は画面に出ない。V-C04-2）。
+       持っているレシピの店が1つも無い人は、待っても入れないので、詰まりに数える */
     if (!pl) {
-      const back = (p.view().gourmet?.streets ?? []).flatMap((x) => x.seats).map((x) => x.backAt).filter((t) => t > p.now);
-      return back.length ? p.wait(Math.min(...back) - p.now) : p.no("gourmet:no-seat");
+      const own = (g?.dishes ?? []).length > 0;
+      return own ? p.wait(MIN) : p.no("gourmet:no-recipe");
     }
     if (!pl.next) break;
     if (!p.act({ type: "gourmet.answer", i: pl.next.i, picked: [0] })) return null;

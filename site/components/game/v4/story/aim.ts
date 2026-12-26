@@ -29,6 +29,7 @@ import {
   STORY_WHY,
   goLead,
   guideAct,
+  laterAct,
   talkAct,
   waitChapterLine,
   waitChooseLine,
@@ -52,6 +53,8 @@ export type StepNow = {
   needs?: readonly { food: string; n: number; have: number; at: readonly string[]; city?: string; level?: number; trip?: string }[];
   /** 買った中身の物語の、終えるまでに残っている手順の数（`api4.ts` の `StoryStep4.left`） */
   left?: number;
+  /** 名所の物語を終えても、まだ撮れない訳（`api4.ts` の `StoryStep4.later`） */
+  later?: "start" | "level";
   /** 対象の名前を入れた文と、対象の鍵（口は返さない。`named.ts` の `withNames` が足す） */
   say?: string;
   on?: string;
@@ -205,10 +208,11 @@ export function actOf(st: StepNow): string | null {
       return talkAct(s.who);
     case "memory":
       return ISLE_WORDS.memory;
+    case "reward":
+      return st.later ? laterAct(s.recipe) : s.act;
     case "go":
     case "open":
     case "own":
-    case "reward":
     case "tap":
     case "wait":
     case "wear":
@@ -703,6 +707,9 @@ export function wantOf(story: StoryNow, here: Here, now: number = now4()): Want 
 
 /**
  * 借りるボタンの字。
+ *
+ * 名所の物語の最後の手順は、名所の名前を言わない（「名所のお話を聞き終える」「名所を撮れるようにする」）。名前は帯が言う。
+ * 名前ごと出すと2行に入りきらず、「ピラミッドの白い大階段のお話を…」と、何をするかの字が切れた（VU-66-2）
  * @param w 借りるもの
  * @return 字
  */
@@ -710,7 +717,8 @@ export function wantLabel(w: Want): string {
   if (w.kind === "talk" || w.kind === "recall") return talkAct(w.who);
   const s = stepOf(w.st.step)!;
   if (s.kind === "wear") return ISLE_WORDS.wear;
-  return actOf(w.st) ?? "";
+  const act = actOf(w.st) ?? "";
+  return s.kind === "reward" && w.st.step.startsWith("reward:landmark:") ? act.replace(s.recipe, "名所") : act;
 }
 
 /**

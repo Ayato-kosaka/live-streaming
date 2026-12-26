@@ -1,5 +1,5 @@
 /**
- * **対象の名前（都市・都市でしか出ない食材・お店の料理）を、サーバーの表から島の画面へ写す。**
+ * **対象の名前（都市・都市でしか出ない食材・新しい珍品・お店の料理）を、サーバーの表から島の画面へ写す。**
  * （デイリー・島クエスト・物語の帯が、対象を名前と絵で言うため。決定の記録 0126）
  *
  *   node functions/tools/v4names.mjs            # 写したものを出すだけ
@@ -10,7 +10,7 @@
  *
  * ## なぜ写すのか
  *
- * 名前の正は、都市と都市の食材が `functions/src/game/v4/content4.ts`、お店の料理が `quiz.gen.ts`（元は
+ * 名前の正は、都市と都市の食材と新しい珍品が `functions/src/game/v4/content4.ts`、お店の料理が `quiz.gen.ts`（元は
  * `tools/game/quiz/stock/`）に在る。前は、画面がその名前を要るときだけ口の答えの別々の欄（旅の一覧・持ち物・席）
  * から拾っていて、持っていない料理・まだ行けない街は名前で言えなかった。`quizStock.ts` は正しい項目も入る大きい
  * 在庫なので、島の画面では読まない。だから、**名前と写真の道だけを、機械で1方向に写す**（`v4k.mjs` と同じ形）。
@@ -57,9 +57,9 @@ function load(file) {
   return mod.exports;
 }
 
-const {CITIES4, CITY_FOODS4} = load(join(V4, "content4.ts"));
+const {CITIES4, CITY_FOODS4, NEW_RARES4} = load(join(V4, "content4.ts"));
 const {QUIZ_DISHES4} = load(join(V4, "quiz.gen.ts"));
-for (const [name, rows] of Object.entries({CITIES4, CITY_FOODS4, QUIZ_DISHES4})) {
+for (const [name, rows] of Object.entries({CITIES4, CITY_FOODS4, NEW_RARES4, QUIZ_DISHES4})) {
   if (!Array.isArray(rows) || !rows.length || !rows.every((r) => r.id && r.name)) {
     nothing(`${name} が読めない（読む先が違う）`);
   }
@@ -68,7 +68,7 @@ for (const [name, rows] of Object.entries({CITIES4, CITY_FOODS4, QUIZ_DISHES4}))
 const line = (id, v) => `  ${JSON.stringify(id)}: ${JSON.stringify(v)},`;
 const text = `/* eslint-disable */
 /**
- * **手で直さない。** 正本は \`functions/src/game/v4/content4.ts\`（都市・都市でしか出ない食材）と
+ * **手で直さない。** 正本は \`functions/src/game/v4/content4.ts\`（都市・都市でしか出ない食材・新しい珍品）と
  * \`tools/game/quiz/stock/*.json\`（お店の料理）。
  *
  * \`functions/tools/v4names.mjs --write\` が、名前と写真の道だけを写したもの。ずれたら
@@ -83,6 +83,11 @@ ${CITIES4.map((c) => line(c.id, c.name)).join("\n")}
 /** 都市でしか出ない食材の名前 */
 export const CITY_FOOD_NAME4: Readonly<Record<string, string>> = {
 ${CITY_FOODS4.map((f) => line(f.id, f.name)).join("\n")}
+};
+
+/** 新しい珍品の名前（いまの3つは \`content/game.ts\` の \`RARE_ITEMS\`） */
+export const RARE_NAME4: Readonly<Record<string, string>> = {
+${NEW_RARES4.map((r) => line(r.id, r.name)).join("\n")}
 };
 
 /** お店の料理の名前と写真 */

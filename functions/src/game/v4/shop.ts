@@ -14,6 +14,8 @@
  *   - 動画素材 `v:<外食の料理>:<星>`（段11で足した）。値段は K-45 × K-54 × 希少度 × K-46
  *   - 写真素材 `f:<名所>:<星>`（段7で足した）。値段は動画素材と同じ式で、K-45 の `photo`・名所の希少度
  *
+ *   - 珍品 `r:<珍品>`（決定の記録 0141）。値段は K-57 `buyback` の `rare` で、どれも同じ
+ *
  * - 売店は料理・珍品・メディア素材・地域の素材を売らない（V-B07-4。K-57 に販売値の無い品は売らない）
  * - 同じ品の買い取り値は販売値を超えない（V-B07-3）。売店で買った食材だけで作った料理を売っても、
  *   買った値を超えない（K-56・K-54。自己テスト `game_v4_shop_selftest.mjs` の SH-3 が全レシピ×全星で確かめる）
@@ -36,7 +38,8 @@ import {
   type BuffApp4,
   type BuffDef4,
 } from "./buff";
-import {FOODS4} from "./catalog";
+import {FOODS4, rareInfo4} from "./catalog";
+import {CITIES4} from "./content4";
 import {foodClass} from "./cook";
 import {day4} from "./day";
 import {RARITY4, dishOf, type Rarity4} from "./gourmet";
@@ -283,6 +286,8 @@ export type ShopView4 = {
   /** 売れるメディア素材（`name` は外食の料理か名所の名前） */
   media: {key: string; kind: Media4["kind"]; dish: string; name: string;
     star: number; n: number; value: number}[];
+  /** 売れる珍品（手元に在る分。絵は画面が鍵から引く。並びは品の表の順。前のサーバーは返さない） */
+  rares: {key: string; name: string; n: number; value: number}[];
 };
 
 /**
@@ -304,6 +309,10 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
   }
   media.sort((a, b) => b.kind.localeCompare(a.kind) ||
     a.dish.localeCompare(b.dish) || b.star - a.star);
+  const rares: ShopView4["rares"] = CITIES4.flatMap((c) => c.rares)
+    .map((id) => ({key: `r:${id}`, name: rareInfo4(id).name,
+      n: itemCount4(s, island, `r:${id}`), value: K["K-57"].buyback.rare}))
+    .filter((r) => r.n > 0);
   return {
     foods: saleFoods4().map((f) => ({key: `m:${f}`, food: f,
       price: foodSalePrice(f) as number,
@@ -318,5 +327,6 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
       active: isObj(s.buffs) ? activeBuff(s, d.app) : null,
     })),
     media,
+    rares,
   };
 }

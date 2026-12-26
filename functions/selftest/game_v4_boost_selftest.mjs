@@ -27,6 +27,8 @@ import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  EATS,
+  seedEats,
   LIB,
   REPO,
   UID,
@@ -137,7 +139,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o ?? {}).sort(([a], [b])
  * @return {object} 文脈
  */
 function ctx(over = {}) {
-  return {uid: ME, now: T0, world: {island: ISL, landmarks: 1}, seed: 7, op: "", place: "trial", ads: true,
+  return {uid: ME, now: T0, world: {island: ISL, landmarks: 1, eats: EATS}, seed: 7, op: "", place: "trial", ads: true,
     ...over};
 }
 
@@ -222,6 +224,7 @@ function lot(env, n, {at = T0 - DAY, days = 180, source = "tip"} = {}) {
  */
 function place(env, s, {live = false, lots = {}, now = T0} = {}) {
   const f = makeDb();
+  seedEats(f.docs);
   const P = live ? LV(ME) : TR(ME);
   f.docs.set(P, {v: structuredClone(s), ver: 0});
   for (const [id, d] of Object.entries(lots)) f.docs.set(`${P}/jewels/${id}`, {v: structuredClone(d), ver: 0});

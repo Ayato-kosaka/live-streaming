@@ -23,6 +23,8 @@ import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {
+  EATS,
+  seedEats,
   CHANNELS,
   KINDS,
   LIB,
@@ -101,6 +103,7 @@ function envOf(patches) {
     ck: one("game/v4/cook"),
     ph: one("game/v4/photo"),
     studio: one("game/v4/studio"),
+    go: one("game/v4/gourmet"),
     mg: one("game/v4/migrate"),
     sh: one("game/v4/shop"),
     al: one("game/v4/alert4"),
@@ -151,7 +154,7 @@ const clone = (v) => structuredClone(v);
  */
 function ctx(env, over = {}) {
   const built = env.rules.plotOrder().slice(0, 3).map((p) => p.id);
-  return {uid: ME, now: T0, world: {island: ISL, landmarks: 3, tripSlots: 2, built},
+  return {uid: ME, now: T0, world: {island: ISL, landmarks: 3, tripSlots: 2, built, eats: EATS},
     seed: 7, op: "", place: "trial", ...over};
 }
 
@@ -198,9 +201,8 @@ const hand = (env) => ({
 const cookOnce = (env, s, taps) => play.cook(hand(env), s, env.ck.starterRecipe().id, T0, taps);
 /** 旅歩き: ティラナへ徒歩で出し、`after` ms あとに受け取る */
 const tripOnce = (env, s, after) => play.trip(hand(env), s, {city: "tirana", ride: "walk"}, T0, after);
-/** 美食家: 1軒目の通りの1席に入り、`answers` 問だけ答えて食べ終える */
-const dineOnce = (env, s, answers) =>
-  play.dine(hand(env), s, {street: hand(env).view(s).gourmet.streets[0].id, seat: 0}, T0, answers);
+/** 美食家: 次に入れる店が開くまで待って入り、`answers` 問だけ答えて食べ終える */
+const dineOnce = (env, s, answers) => play.dine(hand(env), s, {go: env.go, world: ctx(env).world}, T0, answers);
 /** 名所写真家: 回ごとに星がいちばん高い（`best`）か低い時刻で押して、撮り終える */
 const photoOnce = (env, s, best) => play.photo(hand(env), s, T0, best);
 /** 基本採集: ポイント1つを採る */
@@ -221,6 +223,7 @@ const editOnce = (env, s, after) => {
  */
 function place(env) {
   const f = makeDb();
+  seedEats(f.docs);
   env.holder.db = f.db;
   const clock = {t: T0};
   const gate = {open: false, testers: new Set([UID.t, UID.a])};
@@ -246,7 +249,7 @@ function job(env, {uid, route = "trial", body = null, seed = 3, now = T0, card, 
   const p = body ? env.en.parseAct4({op: newOp(), ...body}, env.reg) : null;
   if (body && !p) throw new Error(`形が違う: ${JSON.stringify(body)}`);
   return {uid, who: {operator: false, tester: true, open: false}, now, seed,
-    world: world ?? {island: ISL, landmarks: 0, tripSlots: 1, open: {}}, route, act: p,
+    world: world ?? {island: ISL, landmarks: 0, tripSlots: 1, open: {}, eats: EATS}, route, act: p,
     ...(card !== undefined ? {card} : {})};
 }
 
@@ -394,7 +397,7 @@ add("CO-3 口（`/game/v4/act`）で遊ぶと、試しの島の数え札（`game
   need(r.ok, `採れない（${r.why}）`);
   need(pl.sumOf("gather") === 1, `数え札の採集が ${pl.sumOf("gather")}`);
   need(pl.shards().every((d) => d.v === 4 && Object.keys(d.active ?? {}).length === 1), "数え札の形が違う");
-  need(!pl.f.docs.has(TRIAL_ISLAND), "1分たつ前に島の書類をまとめた");
+  need(!pl.f.docs.get(TRIAL_ISLAND)?.ver, "1分たつ前に島の書類をまとめた");
   pl.clock.t = T0 + 2 * MIN;
   const me = await pl.me("Bearer t");
   need(me.ok, "読めない");
@@ -410,7 +413,7 @@ add("CO-3 口（`/game/v4/act`）で遊ぶと、試しの島の数え札（`game
   const r2 = await pl.post("Bearer a", {type: "gather", point: env.gather.pointId("shake", 0)});
   need(r2.ok && same(r2.got.quest?.map((x) => x.id), me.me.coop.plots.map((p) => p.id)) &&
     r2.got.quest.every((x) => x.add === (x.hot ? 5 : 1)), `遊んだその場の点が ${JSON.stringify(r2.got?.quest)}`);
-  need(!pl.f.docs.has(PROD_ISLAND), "本番の島の書類を書いた");
+  need(!pl.f.docs.get(PROD_ISLAND)?.ver, "本番の島の書類を書いた");
   const out = pl.f.stats.writes.filter((p) => !p.startsWith("gameTrial/"));
   need(!out.length, `試しの外に書いた: ${out}`);
   return true;
@@ -419,6 +422,7 @@ add("CO-3 口（`/game/v4/act`）で遊ぶと、試しの島の数え札（`game
 add("CO-4 2人が同時に同じ数え札を増やしても、数が抜けない・重ならない（取引の中で読み直して足す。5人でも同じ）", async (env) => {
   for (const n of [2, 5]) {
     const f = makeDb();
+  seedEats(f.docs);
     const uids = [UID.t, UID.a, UID.b, UID.c, UID.owner].slice(0, n);
     await Promise.all(uids.map((uid) =>
       env.sv.serve4(f.db, job(env, {uid, body: {type: "gather", point: env.gather.pointId("pick", 0)}}), env.reg)));
@@ -605,6 +609,7 @@ add("CO-11 投げ銭のアラートに写す札は、着せ替え（`wear.set`�
   const wear = {type: "wear.set", item: dish, pet};
   /* 本番の行き先・キャラクターを持つ人 */
   const f = makeDb();
+  seedEats(f.docs);
   setup(f);
   const r1 = await env.sv.serve4(f.db, job(env, {uid: ME, route: "live", body: wear, card: CHAR}), env.reg);
   need(r1.ok, `付けられない（${r1.why}）`);
@@ -730,6 +735,7 @@ add("CO-16 島の発展の板の4種（旅枠・コンロ・同時処理枠・�
 
 add("CO-17 いまの版の誰でも読む島の開き（`GET /game/island` の `islandNow`）は、Ver.4 の形の島の書類を書かない（書けば Ver.4 の印と数えが消え、Ver.4 のまとめが島を進めなくなる。2026-12-21 に本番で起きた）。いまの版の形の書類は、これまでどおりまとめる", async (env) => {
   const f = makeDb();
+  seedEats(f.docs);
   const st = load("game/store", {holder: {db: f.db}, patches: only(env.patches, closure("game/store"))});
   const path = `gameIsland/${env.rules.GAME_ISLAND}`;
   const v4 = {v: 4, island: env.rules.GAME_ISLAND, counts: {...zero(), cook: 40, trip: 7}, cooks: {}, open: {"stove-2": T0},

@@ -84,6 +84,8 @@
 /* アプリの棚: アイコンは角を丸める（四角いままだと、ほかの品と違って切り貼りに見えた）。使えない品は値段を薄くして、使える趣味を書く */
 .u4-grid[data-shelf="apps"] .u4-cell > img,
 .pl4-pick.is-app .pl4-pick-art > img { border-radius: 22%; }
+/* 通りの店で見かけた料理の印（`RecipeShop4.tsx`） */
+.pl4-met { padding: 1px 8px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 12px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
 .pl4-cell.is-locked .pl4-price { color: var(--u4-dim); }
 .pl4-cell.is-locked .pl4-price > img { opacity: 0.5; }
 .pl4-need { color: var(--u4-head); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; word-break: auto-phrase; }
@@ -170,6 +172,7 @@
 .pl4-pick[data-two] .pl4-pick-t { flex-basis: calc(100% - 78px); }
 .pl4-pick[data-two] .pl4-pick-do { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
 .pl4-pick[data-two] .pl4-pick-do > .u4-btn { flex: 1 1 112px; min-width: max-content; padding: 0 12px; white-space: nowrap; }
+.pl4-pick-sub > .pl4-line { flex: 1 1 100%; text-wrap: balance; }
 .pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when, .pl4-got, .pl4-got ~ span) { flex: 1 1 100%; }
 .pl4-pick[data-two] .pl4-pick-sub > :is(.pl4-away, .pl4-when) { font-size: 13px; }
 /* 背の低いスマホ（320×568 など）: 帯を詰めて、上の一番の操作（ペットの世話など）を隠さない */
@@ -547,6 +550,11 @@
   .pl4-pick:has(.mp4-setup) .pl4-pick-art { width: 46px; height: 46px; }
   .pl4-pick:has(.mp4-setup) .pl4-pick-art > img { width: 38px; height: 38px; }
   .pl4-pick:has(.mp4-setup) .pl4-pick-art > .u4-stars svg { width: 9px; height: 9px; }
+  /* 1つだけの品は説明が3段になる。行を詰めないと、決める枠の下の縁が画面から出た */
+  .pl4-pick:has(.mp4-setup) .pl4-pick-sub { gap: 0 10px; font-size: 13px; line-height: 1.15; }
+  /* 買う前の文は3行になる。2つのボタンを横に並べないと、「買う」が画面の下へ出た */
+  .pl4-pick:has(.pl4-line) .pl4-pick-sub { gap: 0 10px; font-size: 13px; line-height: 1.15; }
+  .pl4-pick:has(.pl4-line) .pl4-pick-do > .u4-btn { flex: 1 1 64px; }
   .pl4-pick:has(.mp4-setup) .pl4-pick-do { flex-wrap: wrap; gap: 4px; }
   .mp4-setup .mp4-k { margin: 2px 2px 1px; font-size: 13px; line-height: 1.2; }
   .mp4-setup .mp4-chips { flex-wrap: nowrap; }
@@ -556,6 +564,17 @@
   .mp4-setup .mp4-chip img { width: 15px; height: 15px; }
   .mp4-setup .mp4-get { margin: 2px 2px 0; font-size: 14px; line-height: 1.3; }
   .mp4-setup .mp4-get b { font-size: 16px; }
+}
+/* もっと背の低い横持ち（740×360 など）: 名前が2行の珍品では、決めるボタンの下が画面の外に出た。押す所の背（44px）は残して、間を詰める */
+@media (min-width: 640px) and (max-width: 959px) and (max-height: 375px) {
+  .pl4-pick:has(.mp4-setup) { gap: 2px 10px; padding: 2px 8px 4px; }
+  .pl4-pick:has(.mp4-setup) .pl4-pick-t { gap: 0; }
+  .pl4-pick:has(.mp4-setup) .pl4-pick-t > b { line-height: 1.1; }
+  .pl4-pick:has(.mp4-setup) .pl4-pick-sub { line-height: 1.1; }
+  .pl4-pick:has(.mp4-setup) .pl4-pick-do { gap: 2px; }
+  .pl4-pick:has(.mp4-setup) .pl4-pick-do > .u4-btn { min-height: 44px; }
+  .mp4-setup .mp4-k { margin: 0 2px; line-height: 1.15; }
+  .mp4-setup .mp4-get { margin-top: 0; line-height: 1.15; }
 }
 
 /* 効いているアプリの印（`buffs4.tsx`。施設の絵のすぐ下） */

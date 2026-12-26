@@ -1,4 +1,4 @@
-"""**配信アーカイブのサムネイルを、オーナーが合格にした絵に替える。**（決定の記録 0150・#2033）
+"""**配信アーカイブのサムネイルを、オーナーが合格にした絵に替える。**（決定の記録 0152・#2033）
 
     python3 python/archive_thumb.py --mode check --videos "<ID> <ID>"     # 書かずに、絵と動画がそろっているかを見る
     python3 python/archive_thumb.py --mode set --videos "<ID> <ID>"       # 替えて、公開の絵が替わったかを見る

@@ -17,7 +17,7 @@ export const K = {
   /** デイリー1件のコインと島民経験値 */
   "K-06": {"coins":25,"xp":40},
   /** デイリーの型ごとの量の幅（求める拘束の長さ。採集はその食材が同時に出る場所の数まで、ほかは1） */
-  "K-07": {"types":{"gather":[1,4],"trip":[1,1],"cook":[1,1],"dine":[1,1],"photo":[1,1],"edit":[1,1],"pet":[1,1]},"maxMin":10,"totalMaxMin":20},
+  "K-07": {"types":{"gather":[1,4],"trip":[1,1],"cook":[1,1],"dine":[1,1],"photo":[1,1],"edit":[1,1],"pet":[1,1]},"maxMin":10,"totalMaxMin":20,"dineMeets":3},
   /** 基本採集で同時に出ているポイントの割合 */
   "K-08": {"pickSpots":20,"shakeSpots":10,"activeShare":0.7},
   /** 基本採集のポイントごとのクールダウン */
@@ -32,8 +32,8 @@ export const K = {
   "K-13": {"secPerPoint":150},
   /** 料理を食べたときのスタミナの回復の量（星との関係） */
   "K-14": {"perIngredient":6,"starMult":[1,1.1,1.2,1.35,1.5]},
-  /** 美食家の、飲食店街ごとの空席の数と戻る時間 */
-  "K-15": {"streets":3,"seatsPerStreet":2,"recoverMin":10},
+  /** 美食家の店の、通りごとの出現の時刻表（枠・ずれ・開く長さ・火入れ・残り香・戸を押さえる長さ・同時の数） */
+  "K-15": {"slotMin":{"s1":7,"s2":11,"s3":11},"lateRate":{"s1":0.6,"s2":1.5,"s3":1.5},"phaseMin":{"s1":0,"s2":3,"s3":6},"openMin":[3,5],"soonMin":5,"litSec":90,"scentSec":45,"holdSec":60,"graceSec":15,"maxOpen":2,"gapSec":135,"shopRate":0.75},
   /** 撮影の機会の数と、1つが戻る時間 */
   "K-16": {"count":5,"recoverMin":6},
   /** ペットの元気の量と戻る速さ */
@@ -41,9 +41,9 @@ export const K = {
   /** ペットの世話ごとの間隔（ご飯を除く。ご飯は K-72 の満腹度で区切る） */
   "K-18": {"pet":5,"bath":60,"play":10,"trick":15,"walk":30},
   /** アプリのバフの値段 */
-  "K-19": {"spelieve":150,"audioGuide":200,"nanitabeyo":150},
+  "K-19": {"spelieve":150,"audioGuide":200,"nanitabeyo":60},
   /** アプリのバフの効く回数と効き目の大きさ */
-  "K-20": {"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":4},
+  "K-20": {"spelieveRareMult":2,"audioGuideUses":5,"nanitabeyoUses":6},
   /** 旅の4段の時間 */
   "K-21": {"walk":10,"bus":60,"mini":180,"flix":480},
   /** 旅の段ごとの食材とコインの量（旅歩きのレベルの、食材の上乗せを含む） */
@@ -67,7 +67,7 @@ export const K = {
   /** 問題の在庫の最少の数と、直近に解いた問題を避ける範囲 */
   "K-36": {"minStock":12,"avoidRecent":6},
   /** 店と料理の出会いやすさ（出現率）と、レベルでの広がり */
-  "K-37": {"weights":{"common":6,"uncommon":3,"rare":1},"unlockLv":{"common":1,"uncommon":2,"rare":4},"rarePerLevel":0.25},
+  "K-37": {"cards":{"s1":{"common":6,"uncommon":3,"rare":1},"s2":{"common":4,"uncommon":3,"rare":1},"s3":{"common":4,"uncommon":3,"rare":1}},"unlockLv":{"common":1,"uncommon":2,"rare":4},"stayPerLevelSec":30,"stayMaxSec":180},
   /** 美食家の経験値 */
   "K-38": {"base":7,"perStar":2},
   /** 名所の抽選の出現率 */
@@ -83,7 +83,7 @@ export const K = {
   /** 編集1本の基礎の処理時間と、美食家のレベルでの短縮 */
   "K-44": {"baseMin":10,"cutPerLevel":0.05,"cutMax":0.4},
   /** 編集の報酬（素材の種類・星・希少度ごと） */
-  "K-45": {"base":{"video":16,"photo":16},"rarityMult":{"common":1,"uncommon":1.3,"rare":1.7}},
+  "K-45": {"base":{"video":22,"photo":14},"rarityMult":{"common":1,"uncommon":1.3,"rare":1.7}},
   /** 直接売る値と、編集の報酬の差 */
   "K-46": {"directShare":0.4},
   /** ペットを迎えるコイン */
@@ -107,7 +107,7 @@ export const K = {
   /** 料理の売値（材料との差） */
   "K-56": {"factor":1.4},
   /** 売店の買い取り値・販売値 */
-  "K-57": {"buyback":{"basic":4,"regional":15},"sale":{"basic":16},"mediaDirect":"K-45 × K-46"},
+  "K-57": {"buyback":{"basic":4,"regional":15,"rare":280},"sale":{"basic":16},"mediaDirect":"K-45 × K-46"},
   /** 市場の値段の段・口数・手数料・期限 */
   "K-58": {"tiers":[1,1.25,1.5,2,3],"slots":5,"fee":0.1,"expiryHours":72},
   /** 共同クエストの人数の係数 */

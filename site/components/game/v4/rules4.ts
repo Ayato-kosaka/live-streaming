@@ -49,7 +49,7 @@ export const RULES4_CHAPTERS: readonly Rules4Chapter[] = [
   },
   {
     id: "gourmet", title: "美食家",
-    claim: "街で開いている店や屋台を見つけて入り、クイズに答えます。点で星が決まります。",
+    claim: "料理の通りに現れる店や屋台を、店じまいの前に見つけます。レシピを持っていれば入れて、クイズの点で星が決まります。",
     ks: ["K-15", "K-37", "K-34", "K-35", "K-36"],
   },
   {
@@ -95,15 +95,15 @@ export const RULES4_CHAPTERS: readonly Rules4Chapter[] = [
  */
 export const SHOWN4: Readonly<Record<string, true | readonly string[] | { keep: string }>> = {
   "K-02": ["base", "perLevel"], "K-03": ["travel", "cook", "choice", "remaining", "pet"], "K-05": true, "K-06": ["coins", "xp"],
-  "K-07": ["types", "maxMin", "totalMaxMin"], "K-08": ["pickSpots", "shakeSpots", "activeShare"], "K-09": ["pickMin", "shakeMin"],
+  "K-07": ["types", "maxMin", "totalMaxMin", "dineMeets"], "K-08": ["pickSpots", "shakeSpots", "activeShare"], "K-09": ["pickMin", "shakeMin"],
   "K-10": ["perPick", "perShake", "pickKinds", "shakeKinds"], "K-11": true, "K-12": ["shake", "dine", "photo", "pick"],
-  "K-13": ["secPerPoint"], "K-14": ["perIngredient", "starMult"], "K-15": ["streets", "seatsPerStreet", "recoverMin"],
+  "K-13": ["secPerPoint"], "K-14": ["perIngredient", "starMult"], "K-15": ["slotMin", "lateRate", "phaseMin", "openMin", "soonMin", "litSec", "scentSec", "holdSec", "graceSec", "maxOpen", "gapSec", "shopRate"],
   "K-16": ["count", "recoverMin"], "K-17": ["max", "secPerPoint", "play", "trick"], "K-18": ["pet", "bath", "play", "trick", "walk"],
   "K-19": ["spelieve", "audioGuide", "nanitabeyo"], "K-20": ["spelieveRareMult", "audioGuideUses", "nanitabeyoUses"],
   "K-21": ["walk", "bus", "mini", "flix"], "K-22": ["items", "coins", "citySizeStep", "levelBonus"], "K-23": ["deck"],
   "K-24": ["walk", "bus", "mini", "flix"], "K-25": ["cities", "vehicles"], "K-26": ["walk", "bus", "mini", "flix"],
   "K-32": ["base", "perStar"], "K-33": ["byTier", "trip", "dish"], "K-34": ["questions", "choices", "correct", "secPerQuestion"],
-  "K-35": ["perQuestion", "starAt"], "K-36": ["minStock", "avoidRecent"], "K-37": ["weights", "unlockLv", "rarePerLevel"],
+  "K-35": ["perQuestion", "starAt"], "K-36": ["minStock", "avoidRecent"], "K-37": ["cards", "unlockLv", "stayPerLevelSec", "stayMaxSec"],
   "K-38": ["base", "perStar"], "K-39": ["weights", "newerWeightBonus", "unlockLvStep"],
   "K-40": ["cameraSpeed", "hitBase", "hitPerLevel", "starDist", "highPerLevel", "cameraSlowPerLevel"], "K-41": ["base", "perStar"],
   "K-42": true, "K-43": ["initial", "tiers", "need"], "K-44": ["baseMin", "cutPerLevel", "cutMax"], "K-45": ["base", "rarityMult"],

@@ -73,6 +73,7 @@ export async function more(G, of) {
     } },
     { id: "buffed", label: "アプリを3つとも使っている人", from, seed, patch: async (d, now) => ({ ...(await of("life").patch(d, now)), buffs: { nanikore: { left: 3, at: now, trip: null }, spelieve: { left: 1, at: now, trip: null }, nanitabeyo: { left: 3, at: now, trip: null } } }) },
     { id: "bought-dish", label: "美食家の料理を2品買って、受け取る前の人", from, patch: async (d, now) => { const r = await of("gourmet").patch(d, now); return { ...r, story: { ...r.story, items: ["dish:bakery", "dish:leca-chorba"] } }; } },
+    { id: "shut", label: "何でも持っているのに、旅歩きとクッキングしか始めていない人（始めていない趣味のボタンが、押せるまま残らないか）", from, seed: built, patch: async (d, now) => { const r = await max(d, now); return { ...r, residentXp: L.levelFloor(2), hobbies: Object.fromEntries(Object.entries(r.hobbies).filter(([k]) => k === "travel" || k === "cook")) }; } },
     { id: "bought-pet", label: "ペットを迎えて、会いに行く前の人", from, seed, patch: async (d, now) => { const r = await rich(d, now); const id = GM.PETS.find((p) => !(r.pets ?? []).includes(p.id)).id; return { ...r, pets: [...(r.pets ?? []), id], story: { ...r.story, items: [...(r.story.items ?? []), `pet:${id}`] } }; } },
   ];
 }

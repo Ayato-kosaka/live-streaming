@@ -15,6 +15,8 @@
  * - 選んだ品の帯に、買うとお話が始まり、終わるとどこで使えるかを1行添える。レシピは材料の絵と数も出し、
  *   行き先をまだ持っていない街でしか採れない材料は、そう言う（買ってすぐ作れると思って買い、「準備中」と出てから知ることに
  *   なっていた。通しのプレイ 2026-12-22）
+ * - 美食家の料理のうち、通りの店をのぞいて出会ったものには「見かけた料理」の印を付け、棚の先頭に並べる（V-C04-13。「あの店に入りたい」
+ *   と思って来た人が、探さずに見つけられる）
  * - 棚が空のときは、全部買ったのか、これから並ぶのかを分けて言う（材料の街へまだ行けないレシピは並ばないので、買っていないのに
  *   空のことがある）
  *
@@ -42,7 +44,7 @@ import { RareMark4 } from "../../ui/item4";
 
 
 type Kind = "recipe" | "trip" | "dish";
-type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string[]; rarity?: string; uses?: Record<string, number>; away?: Record<string, string> };
+type Row = { kind: Kind; id: string; name: string; art: string; price: number; where: string[]; rarity?: string; /** 通りの店で見かけた料理 */ met?: boolean; uses?: Record<string, number>; away?: Record<string, string> };
 
 /** 棚の見出し（趣味の名前と、並ぶもの） */
 const SHELVES: readonly { kind: Kind; hobby: Hobby4; title: string; use: PlaceId4; more: string }[] = [
@@ -59,6 +61,9 @@ const whereOf = (kind: Kind, street?: string): string =>
   kind === "recipe" ? `${PLACES4.kitchen.name}で作れるよ` : kind === "trip" ? `${PLACES4.busstop.name}から旅に出られるよ` : `${street || PLACES4.diner.name}で食べられるよ`;
 /** 買う前の1行（買っても、お話を終えるまでは使えない。句の並び） */
 const buyLine = (kind: Kind, street?: string): string[] => ["お話のあと、", whereOf(kind, street)];
+
+/** 通りの店で見かけた料理の印 */
+const Met4 = () => <span className="pl4-met">見かけた</span>;
 
 /** 棚の趣味のうち、いちばん早く始められるもの（口の `places`。前の口なら最初の趣味） */
 const lockedFirst = (view: View4): Hobby4 => {
@@ -82,8 +87,8 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
        空になっていた（2026-12-21 の指摘: 美食家 Lv1 で1品も並ばない） */
     dish: (view.shelf?.gourmet ?? []).flatMap((x) => {
       const art = mediaPic4(x.photo) ?? dishPic4(x.id);
-      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price, rarity: x.rarity, where: buyLine("dish", x.street) }] : [];
-    }),
+      return art ? [{ kind: "dish" as const, id: x.id, name: x.name, art, price: x.price, rarity: x.rarity, met: x.met, where: buyLine("dish", x.street) }] : [];
+    }).sort((a, b) => Number(!!b.met) - Number(!!a.met)),
   };
   /* 第4話「レシピを買う」の手順なら、買える最初のレシピを選んだ形で開く（一番の操作が「買う」。VU-43。`story/now.ts`）。
      第5話「2つ目の街へ旅に出る」で行ける街が1つなら、買える最初の行き先を選んだ形で開く（`tripStart`） */
@@ -158,6 +163,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
       sub={
         <>
           <RareMark4 rarity={sel.rarity} />
+          {sel.met ? <Met4 /> : null}
           {sel.uses && Object.keys(sel.uses).length ? (
             <span className="pl4-uses" aria-label="材料">
               {Object.entries(sel.uses).map(([f, n]) => (
@@ -239,6 +245,7 @@ export default function RecipeShop4({ view, busy, send, notice, onBack, onRoute 
                     />
                     <CellName4 name={r.name} />
                     <RareMark4 rarity={r.rarity} />
+                    {r.met ? <Met4 /> : null}
                     <Price4 n={r.price} />
                   </li>
                 ))}

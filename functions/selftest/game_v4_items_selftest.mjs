@@ -13,6 +13,7 @@
  * - IT-6 待つ手順の長さ（K-81）
  * - IT-7 上の帯の順（メインの章 → 始めた順。VS-3）
  * - IT-8 切り替えの前から持っていた中身は、物語を見ずに持ったまま（V-C09-5 の形）
+ * - IT-9 名所写真家を始める前でも、布を外して物語を終えられる。撮るのは始めてから（決定の記録 0151）
  *
  * 対照（`BREAK=<名前>`）: 守りを1本ずつ外すと、狙った確かめだけが赤くなる。
  * 終わりの値: 0 = 全部通った / 1 = 落ちた / 2 = 見張りが壊れている。
@@ -20,7 +21,7 @@
 
 import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
-import {LIB, blind, build, load, runAll} from "./game_harness.mjs";
+import {EATS, LIB, blind, build, load, runAll} from "./game_harness.mjs";
 
 build();
 
@@ -89,7 +90,7 @@ const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const H = 3_600_000;
 const ISL = "balkans";
 const ME = "uidSELFTESTITEMSITEMSITEMS";
-const W4 = {island: ISL, landmarks: 4};
+const W4 = {island: ISL, landmarks: 4, eats: EATS};
 const HOBBIES = ["travel", "cook", "gourmet", "photo", "pet"];
 
 let opN = 0;
@@ -381,6 +382,39 @@ add("IT-8 切り替えの前から持っていた中身は、物語を見ずに�
   return true;
 });
 
+add("IT-9 名所写真家を始めていない人も、建った名所の布を外して物語を最後まで読める。ほかの欄（コイン・島民経験値・趣味の経験値・図鑑・袋・習熟度・開いた趣味）は動かず、撮るのは locked のまま。始めると、外した布と終えた物語が引き継がれて、そのまま撮れる。最後の手順は、終えてもまだ撮れない訳を返す（V-F01-1・決定の記録 0151）", (env) => {
+  const all = doc(env, {lv: 1});
+  const {photo: _photo, ...hobbies} = all.hobbies;
+  const s = me(env, {...all, hobbies});
+  const keep = (x) => ({...purse(x), dex: x.dex, best: x.best, bag: x.bag, hobbies: x.hobbies, recipes: x.recipes, photo: x.photo, daily: x.daily});
+  const shoot = (x) => act(env, x, {type: "photo.start"}).why;
+  need(shoot(s) === "locked", `見本の前提が崩れた（${shoot(s)}）`);
+  const was = keep(s);
+  const marks = env.ph.landmarks4();
+  let cur = s;
+  for (const id of env.ph.veilsOf4(s, W4).map((x) => x.id)) {
+    const b = act(env, cur, {type: "landmark.unveil", landmark: id});
+    need(b.ok, `${id}: 始める前の人が、布を外せない（${b.why}）`);
+    const open = view(env, b.s).story.open.find((x) => x.chapter === `landmark:${id}`);
+    need(open?.later === "start", `${id}: まだ撮れない訳を返さない（${open?.later}）`);
+    ({s: cur} = finishStory(env, b.s, `landmark:${id}`));
+    need(same(keep(cur), was), `${id}: 始める前なのに、ほかの欄が動いた: ${Object.keys(was).filter((k) => !same(keep(cur)[k], was[k]))}`);
+  }
+  need(!env.ph.veilsOf4(cur, W4).length && shoot(cur) === "locked", `布が残る・始める前に撮れる（${shoot(cur)}）`);
+  /* 始める（趣味が開くと書かれる欄と同じ形） */
+  const on = structuredClone(cur);
+  on.hobbies.photo = {at: T0, by: "level"};
+  const lv1 = marks.slice(0, W4.landmarks).filter((m) => env.ph.unlockLv(m.order) <= 1);
+  need(view(env, on).photo.pool === lv1.length && !view(env, on).photo.veils.length, "始めたあと、外した布と物語が引き継がれない");
+  need(act(env, on, {type: "photo.start"}).ok, `始めても、すぐ撮れない（${shoot(on)}）`);
+  /* 始めたあとの人: 撮れる名所は訳を返さず、習熟度が届かない名所は level */
+  for (const m of marks.slice(0, W4.landmarks)) {
+    const want = env.ph.unlockLv(m.order) <= 1 ? null : "level";
+    need(env.ph.shotLater4(on, m.plot.id) === want, `${m.plot.id}: まだ撮れない訳が違う`);
+  }
+  return true;
+});
+
 /* ================================================================ 対照 */
 
 const B = (name, from, to) => ({[name]: [[from, to]]});
@@ -398,12 +432,17 @@ const breaks = {
     patches: B("game/v4/items", "return !!content4_1.CHAPTER_ITEMS4.dish[it.id];", "return false;"),
     red: ["IT-1"]},
   "it-dish-owned": {why: "料理は物語を終えなくても持っている",
-    patches: B("game/v4/gourmet", ".filter((id) => (0, items_1.itemDone4)(s, (0, items_1.storyId4)(\"dish\", id))));",
-      ".filter((id) => !!id));"),
+    patches: B("game/v4/gourmet", "(0, items_1.itemDone4)(s, (0, items_1.storyId4)(\"dish\", dish))", "true"),
     red: ["IT-4"]},
   "it-unveil-built": {why: "建っていない名所の布も外せる",
     patches: B("game/v4/shelf", "return { why: \"not-built\" };", "{}"),
     red: ["IT-5"]},
+  "it-unveil-photo": {why: "布を外す操作が、名所写真家を始めているかを見る（直す前）",
+    patches: B("game/v4/parts/shelf", "type: \"landmark.unveil\",", "type: \"landmark.unveil\", hobby: \"photo\","),
+    red: ["IT-9"]},
+  "it-later": {why: "名所の物語の手順が、まだ撮れない訳を返さない",
+    patches: B("game/v4/story", "if (later)\n", "if (false)\n"),
+    red: ["IT-9"]},
   "it-wait": {why: "待つ手順の長さを K-81 から読まない（パンのほかは待たない）",
     patches: B("game/v4/story", "return typeof min === \"number\" ? min * 60000 : null;", "return null;"),
     red: ["IT-6"]},
@@ -417,7 +456,7 @@ const breaks = {
   "it-reward": {why: "中身の物語の受け取る手順で、コインを10付ける",
     patches: B("game/v4/story", "if (it.kind === \"recipe\") {",
       "s.coins = (Number(s.coins) || 0) + 10;\n        if (it.kind === \"recipe\") {"),
-    red: ["IT-3", "IT-4"]},
+    red: ["IT-3", "IT-4", "IT-9"]},
 };
 
 if (!checks.length) blind("確かめが無い");

@@ -4,10 +4,10 @@
  *
  * ## 1回の流れ（V-X08-2: 始める・段ごとに送る・終える の3つの操作。どれも1操作1取引）
  *
- * 1. **入る**（`enterShop`）: 飲食店街の「空きあり」の席を1つ選ぶ。入店は無料で、コイン・食材を使わない。
- *    スタミナを K-12 の `dine` だけ使い、その席を使ったことにする（V-C04-5）。
+ * 1. **入る**（`enterShop`）: 開いている店の、どの出現に入るかを送る。入店は無料で、コイン・食材を使わない。
+ *    スタミナを K-12 の `dine` だけ使い、その出現で食べたことにする（V-C04-5）。
  *    `stamina.ts` の `beginPaid` で**新しい1回のときだけ1度払う**。終えていない1回があれば、
- *    どの席を押しても同じ1回の続きになる（V-X08-4）
+ *    どの店を押しても同じ1回の続きになる（店じまいしたあとでも続けられる。V-C04-6・V-X08-4）
  * 2. **答える**（`answerQ`）: 1問ずつ、選んだ項目の番号だけを送る。判定はここ（V-C05-11）。判定の済んだ問いは
  *    `play.ts` の `stepPlay` が保ち、同じ問いの2度目は前の判定を返すだけ（V-C04-6・V-X08-4）
  * 3. **終える**（`finishMeal`）: 合計の点から星を決め（K-35。習熟度の星の上限 K-52 で頭打ち）、動画素材
@@ -22,35 +22,36 @@
  * 在庫は `quiz.gen.ts`（島の画面の写し `quizStock.ts` から、道具 `functions/tools/v4quiz.mjs` で
  * 写したもの）。
  *
- * ## 空席と出会い（V-C04-2〜V-C04-4・V-C04-10）
+ * ## どの店に入れるか（V-C04-2〜V-C04-5・V-C04-12〜V-C04-14・決定の記録 0150）
  *
- * - 空席は本人だけのもの（`local.{島}.seats`。飲食店街 → 席の番号の順に、使った時刻）。1席ずつ K-15 の分のあとに戻る
- * - 席に出る店と料理は、**その席が戻った時刻・本人・席**の種で、いまの習熟度で出会える料理から K-37 の重みで引く。
- *   開き直しても変わらない。まだ戻っていない席は「準備中」と戻る時刻だけを返し、何が出るかは返さない
- * - **受け取って、まだ食べていない料理は、空いた席に先に出す**（`freshDishes4`）。珍しい料理（重み 1）は、レシピ屋で買って
- *   物語を終えても抽選で外れつづけ、「買ったのにどこにも出ない」になっていた（利用者の付箋 2026-12-22）
- * - **席に1度出た料理は、その席を使うまで変えない**（`seatDish`・`holdSeats4`。決めた料理を書類に席ごとに持つ）。前は
- *   空いた席だけを相手に毎回引き直していたので、片方の席に入ると、もう片方の席の店が別の料理に入れ替わった
- * - 引く料理は在庫が K-36 の下限に届いたものだけ（V-C05-8）。出る料理を時刻・天候で変えない（V-C04-10）
- * - **席が島のどこに開くか**（`at`。その料理の店か、街のあちこちの屋台の置き場。V-C04-11・`seatPlaces4`）も口が決める。
- *   どの店が開いているかを画面が先に言わず、歩いて見つける形にするため、席の数・料理・戻る時間は変えずに、出る所だけを散らす
- * - なに食べよ（`buff.ts`。段11）が効いているあいだは、入った席を「戻る時間ぶん前に使った」と書く。席はすぐ空き、
- *   戻った時刻（入った時刻）の種で次の店が出る（V-D04-4）。習熟度で出会える料理の外は出さない（V-D04-6）
+ * 店が何を・いつ・どこに出すかは、時刻表（`timetable.ts`）だけが決める。時刻表は遊ぶ人のことを受け取らないので、
+ * レシピを持っていない料理も同じように現れ、持っている料理に差し替わらない。ここが足すのは、人によって違う次の5つだけ。
  *
- * 数値の試算（`tools/game/v4sim/sim.mjs` の `doDine`・`dishPool`・`quizStar`）と同じ式。突き合わせは
- * `functions/selftest/game_v4_gourmet_selftest.mjs` の SIM-1〜SIM-3。
+ * - **入れるか**: その料理のレシピを持っている・いま開いている・その出現でまだ食べていない・スタミナが足りる。
+ *   入った出現は `local.{島}.ate` に控え、その店じまいまで、同じ1軒には2度入れない
+ * - **珍しい店が長く待つ**: 習熟度の分だけ、その人の目でだけ遅く閉まる（K-37。`staySec4`）
+ * - **戸を押さえる**: 店の前に居る人のために、閉まったあと K-15 の `holdSec`（と、電波の遅れの `graceSec`）は入店を受ける
+ * - **はじめの1軒**（`firstEat4`）: 章の食事の手順がいまの手順で、まだ1度も食べていない人にだけ、章の料理の店を1軒足す
+ * - **なに食べよ**（`callEat4`）: 静かな通りで、次に来る1軒を、その人にだけ早く開ける。どの店が来るかは時刻表のまま
+ *
+ * 入れない店は、のぞける（`peekEat4`）。料理を「見かけた」と `met` に控えるだけで、コイン・経験値・品は付けない。
+ *
+ * 前の画面（席の番号で入る）には、その人が入れる店だけを前の形の席に当てて返し、前の形の入店も受ける
+ * （`seatsOf`・`pickEat`）。前の画面からの呼び出しが7日続けて0件になったら外す（V-F01-6）。
+ *
+ * 数値の試算（`tools/game/v4sim/sim.mjs` の `doDine`・`quizStar`）と同じ式。突き合わせは
+ * `functions/selftest/game_v4_gourmet_selftest.mjs` の SIM-1〜SIM-4。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
 
 import {addItem4, localOf} from "./bag";
 import {firstDex} from "./book";
-import {spendBuff} from "./buff";
-import {CHAPTERS4} from "./chapter";
-import {recoverMs, slotWait} from "./cooldown";
-import {day4} from "./day";
+import {activeBuff, spendBuff} from "./buff";
+import {CHAPTER_ITEMS4} from "./content4";
 import {K} from "./k.gen";
 import {itemDone4, storyId4} from "./items";
+import {introNext, mediaOf4} from "./level";
 import {dexBonus, gainHobbyXp, hobbyLevel4} from "./mastery";
 import {endPlay, stepPlay, type StepOut} from "./play";
 import {
@@ -60,100 +61,28 @@ import {
   type QuizQ4,
 } from "./quiz.gen";
 import {beginPaid, canPay, staminaCost} from "./stamina";
-import {rng, seedOf} from "./seed";
-import {type Life4, type Local4, type Play4} from "./shape";
+import {rng} from "./seed";
+import {isObj, type Life4, type Local4, type Play4} from "./shape";
+import {
+  RARITY4,
+  SCENT4,
+  SHOP_OF4,
+  STREETS4,
+  castOf4,
+  dishOf,
+  servable,
+  shopAt4,
+  stockOf4,
+  streetOf,
+  streetsOf4,
+  type Rarity4,
+  type Scent4,
+  type Street4,
+} from "./streets";
+import {eatOf4, eats4, type Eat4} from "./timetable";
 import {type WhyOf4} from "./why4";
 
-/* ======================================================= 店と料理の表 */
-
-/** 希少度（K-37 の鍵） */
-export type Rarity4 = "common" | "uncommon" | "rare";
-export const RARITIES4: readonly Rarity4[] = ["common", "uncommon", "rare"];
-
-/**
- * 飲食店街（V-D05-2。章の島の地区ごとに1つ。数は K-15 の `streets`）。`island` はその通りの在る章の島で、
- * 無ければ最初の章の島（`chapter.ts` の `CHAPTERS4` の頭。バルカン）。前の章の通りは次の章の島に出さない
- * （V-G04-4。`streetsOf4`）
- */
-export type Street4 = {
-  id: string;
-  name: string;
-  cities: readonly string[];
-  island?: string;
-};
-
-/**
- * **飲食店街と、そこに入る街**（暫定の表。島の地区の配置の段〈14段目〉で地区の名前と組みを決め直す）。
- *
- * 章（バルカン）で回った街を、旅の順に K-15 の数（3）に分けた: アルバニア・北マケドニア・ブルガリアとルーマニア。
- * 在庫の料理（`quiz.gen.ts`）は、`city` でどれか1つの通りに入る（入らない料理は自己テストが落とす）
- */
-export const STREETS4: readonly Street4[] = [
-  {id: "s1", name: "ティラナの通り", cities: ["ティラナ"]},
-  {id: "s2", name: "スコピエの通り", cities: ["スコピエ"]},
-  {id: "s3", name: "ソフィアとブカレストの通り", cities: ["ソフィア", "ブカレスト"]},
-];
-
-/**
- * **店と料理の希少度**（暫定の表。V-C04-3・V-C04-4・V-E02-1）。
- *
- * 各通りに珍しい店を1つ、残りを普通とやや珍しいに半分ずつ（普通を多めに）置いた（試算の仮の中身の割合
- * 普通3・やや珍しい2・珍しい1 に寄せた）。どれを珍しくするかは**食べた日付と関係なく**、料理の id の種
- * （`seed.ts` の `seedOf`）の順で決めた。新しい店を古い店の上位互換にしないため（V-E02-3 に倣う）。
- * 料理を足すときは、この表に1行足す（無い料理は店に出ない。自己テストが落とす）
- *
- * **例外: スフラキは普通。** 美食家の章の始まりに章が渡す料理（`content4.ts` の `CHAPTER_ITEMS4.dish`）で、
- * 美食家を開いたばかりの習熟度1（K-37 の `unlockLv` で普通だけ）で席に出ないと、最初の食事に進めない。
- * 種の順ではやや珍しいだったので、同じ通りの普通（ミートボールのスープ）と入れ替えた（通りごとの数は変えない。
- * V-D06-5・決定の記録 0094）
- */
-export const RARITY4: Readonly<Record<string, Rarity4>> = {
-  "qofte": "uncommon",
-  "sufllaqe": "common",
-  "byrek": "rare",
-  "leca-chorba": "common",
-  "bakery": "common",
-  "kebapi": "uncommon",
-  "doner": "uncommon",
-  "tavche": "rare",
-  "sarmale": "common",
-  "papanasi": "common",
-  "mekitsa": "uncommon",
-  "banitsa": "uncommon",
-  "musaka": "rare",
-};
-
-/**
- * **その章の島の飲食店街**（V-G04-4。前の章の島の店は、その島を訪ねたときだけ出る）。
- * @param {string} island 章の島
- * @return {Street4[]} 飲食店街
- */
-export function streetsOf4(island: string): Street4[] {
-  const first = CHAPTERS4[0]?.id;
-  return STREETS4.filter((st) => (st.island ?? first) === island);
-}
-
-/**
- * 料理を引く。
- * @param {string} id 料理
- * @param {QuizDish4[]} dishes 店と料理の一覧
- * @return {QuizDish4 | null} 料理
- */
-export function dishOf(
-  id: string,
-  dishes: readonly QuizDish4[] = QUIZ_DISHES4,
-): QuizDish4 | null {
-  return dishes.find((d) => d.id === id) ?? null;
-}
-
-/**
- * 料理の入る飲食店街。
- * @param {QuizDish4} d 料理
- * @return {Street4 | null} 飲食店街
- */
-export function streetOf(d: QuizDish4): Street4 | null {
-  return STREETS4.find((s) => s.cities.includes(d.city)) ?? null;
-}
+export * from "./streets";
 
 /* ======================================================= 習熟度と星 */
 
@@ -219,138 +148,26 @@ export function editMs4(lv: number): number {
   return e.baseMin * 60_000 * (1 - cut);
 }
 
-/* ======================================================= 在庫 */
-
-/** 視聴者さんを指す字（ハンドル・チャンネルの id。試作の `auditQuestion` と同じ見分け） */
-const WHO = /@|UC[\w-]{20,}/;
-
-/**
- * 出してよい問題か（V-C05-6・V-C05-7 の機械の検査: 根拠が在る・正しい項目と誤りの項目が K-34 の数だけ在る・
- * 選択肢が重ならない・ヒントが在る・視聴者さんを指す字が無い。試作の `auditQuestion` が通すものと同じ）。
- * @param {QuizQ4} q 問題
- * @return {boolean} 出してよいか
- */
-export function usable(q: QuizQ4): boolean {
-  const z = K["K-34"];
-  const all = [...q.right, ...q.wrong];
-  return q.src.length > 0 && q.src.every((x) => !!x.file && !!x.sec) &&
-    q.right.length >= Math.max(1, z.correct) &&
-    q.wrong.length >= Math.max(1, z.choices - z.correct) &&
-    new Set(all).size === all.length && q.hint.trim().length > 0 &&
-    ![q.q, q.hint, ...all].some((x) => WHO.test(x));
-}
-
-/** `usable` の答え（問題ごとに1回だけ調べる。在庫は配ったあと変わらない） */
-const FIT = new WeakMap<QuizQ4, boolean>();
-
-/**
- * 出してよい問題か（`usable` を問題ごとに1回だけ）。席の料理は操作のたびに読むので、前は毎回、在庫の全問の字を
- * 調べ直していた（2026-12-23。自己テストが 80 秒から 300 秒に延びて分かった）。
- * @param {QuizQ4} q 問題
- * @return {boolean} 出してよいか
- */
-function fit(q: QuizQ4): boolean {
-  let v = FIT.get(q);
-  if (v === undefined) FIT.set(q, v = usable(q));
-  return v;
-}
-
-/**
- * その料理の、出してよい問題。
- * @param {string} dish 料理
- * @param {QuizQ4[]} stock 在庫
- * @return {QuizQ4[]} 問題
- */
-export function stockOf4(
-  dish: string,
-  stock: readonly QuizQ4[] = QUIZ_STOCK4,
-): QuizQ4[] {
-  return stock.filter((q) => q.dish === dish && fit(q));
-}
-
-/**
- * 店に出してよい料理か（V-C05-8: 出してよい問題が K-36 の下限以上）。
- * @param {string} dish 料理
- * @param {QuizQ4[]} stock 在庫
- * @return {boolean} 出してよいか
- */
-export function servable(
-  dish: string,
-  stock: readonly QuizQ4[] = QUIZ_STOCK4,
-): boolean {
-  return stockOf4(dish, stock).length >= K["K-36"].minStock;
-}
-
-/* ======================================================= 出会い（K-37） */
-
-/**
- * 出会いやすさの重み（K-37。試算の `dishPool` と同じ式）。まだ出会えない希少度は 0。
- * @param {Rarity4} rarity 希少度
- * @param {number} lv 美食家の習熟度
- * @return {number} 重み
- */
-export function weightOf(rarity: Rarity4, lv: number): number {
-  const g = K["K-37"];
-  if (lv < g.unlockLv[rarity]) return 0;
-  return g.weights[rarity] *
-    (rarity === "rare" ? 1 + g.rarePerLevel * (lv - g.unlockLv.rare) : 1);
-}
-
-/** 引く対象1つ */
-export type Pool4 = {d: QuizDish4; w: number};
-
-/**
- * その飲食店街で、いまの習熟度で出会える店と料理と、その重み（V-C04-3・V-C04-4・V-C05-8）。
- * 時刻と天候は受け取らない（V-C04-10）。
- * @param {Street4} street 飲食店街
- * @param {number} lv 美食家の習熟度
- * @param {QuizDish4[]} dishes 店と料理の一覧
- * @param {QuizQ4[]} stock 在庫
- * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
- * @return {Pool4[]} 引く対象
- */
-export function poolOf(
-  street: Street4,
-  lv: number,
-  dishes: readonly QuizDish4[] = QUIZ_DISHES4,
-  stock: readonly QuizQ4[] = QUIZ_STOCK4,
-  owned: ReadonlySet<string> | null = null,
-): Pool4[] {
-  const out: Pool4[] = [];
-  for (const d of dishes) {
-    const r = RARITY4[d.id];
-    if (!r || !street.cities.includes(d.city)) continue;
-    /* 飲食店街に出るのは、レシピ屋で買って物語を終えた料理と、章が渡した料理だけ（V-C04-7。決定の記録 0092・0094） */
-    if (owned && !owned.has(d.id)) continue;
-    if (!servable(d.id, stock)) continue;
-    const w = weightOf(r, lv);
-    if (w > 0) out.push({d, w});
-  }
-  return out;
-}
+/* ======================================================= レシピ */
 
 /**
  * **持っている料理**（レシピ屋で買って、物語 `dish:<料理>` を終えた料理。章が渡す料理〈スフラキ〉は、渡す手順が
- * 同じ終えた記録を書く。V-C04-7。決定の記録 0092・0094）。
+ * 同じ終えた記録を書く。V-C04-7。決定の記録 0092・0094）。入れる店を決めるだけで、出る店は決めない。
  * @param {Life4} s 書類
  * @return {Set<string>} 料理
  */
 export function ownedDishes4(s: Life4): Set<string> {
-  return new Set(QUIZ_DISHES4.map((d) => d.id)
-    .filter((id) => itemDone4(s, storyId4("dish", id))));
+  return new Set(QUIZ_DISHES4.map((d) => d.id).filter((id) => owns4(s, id)));
 }
 
 /**
- * **受け取って、まだ食べていない料理**（図鑑の外食 `o:<料理>` が無いもの）。その街の通りの空いた席に先に出す。
- * いま食べている1回の料理は入れない（入れると、その料理の席に入ったとたん、もう片方の席がその料理に替わる）。
+ * その料理のレシピを持っているか。
  * @param {Life4} s 書類
- * @return {Set<string>} 料理
+ * @param {string} dish 料理
+ * @return {boolean} 持っていれば true
  */
-export function freshDishes4(s: Life4): Set<string> {
-  const eating = s.play?.gourmet ? planOf(s.play.gourmet).dish : "";
-  return new Set([...ownedDishes4(s)]
-    .filter((id) => id !== eating && !s.dex?.[`o:${id}`]));
-}
+export const owns4 = (s: Life4, dish: string): boolean =>
+  itemDone4(s, storyId4("dish", dish));
 
 /**
  * 重みで1つ選ぶ（試算の `pick` と同じ: 0 以上 1 未満の x を重みの合計に掛け、並びの頭から引いていく）。
@@ -368,403 +185,281 @@ export function pickIndex(ws: readonly number[], x: number): number {
   return ws.length - 1;
 }
 
-/* ======================================================= 空席（K-15） */
+/* ======================================================= その人に見える店 */
+
+/** はじめの1軒の番号（時刻表の番号と重ならない） */
+export const FIRST_EAT4 = "first";
+
+/** その人に見える店1つ。`closeAt` は、珍しい店が長く待つ分を足した時刻（閉めない店は null） */
+export type Shop4 = Omit<Eat4, "closeAt"> & {
+  closeAt: number | null;
+  /** その出現で、もう食べた（その人にはもう閉まっている） */
+  ate: boolean;
+  /** はじめの1軒（V-C04-14） */
+  first?: true;
+  /** なに食べよで早く来た1軒（V-D04-4） */
+  early?: true;
+};
+
+const SEC = 1000;
 
 /**
- * 1席が戻るまでの時間（ms。K-15）。
- * @return {number} 時間
- */
-export function seatMs(): number {
-  return recoverMs("seat");
-}
-
-/**
- * 飲食店街ごとの席の数（K-15）。
- * @return {number} 数
- */
-export function seatCount(): number {
-  return K["K-15"].seatsPerStreet;
-}
-
-/**
- * 飲食店街の席ごとの、使った時刻（席の番号の順。使っていない席は 0）。
- * @param {Local4 | undefined} l 人×島の待ち
- * @param {string} street 飲食店街
- * @return {number[]} 時刻
- */
-export function seatTimes(l: Local4 | undefined, street: string): number[] {
-  const raw = l?.seats?.[street];
-  const out: number[] = [];
-  for (let i = 0; i < seatCount(); i++) {
-    const t = Array.isArray(raw) ? raw[i] : undefined;
-    out.push(typeof t === "number" && Number.isFinite(t) ? t : 0);
-  }
-  return out;
-}
-
-/**
- * 飲食店街の席ごとの、もう決まっている料理（席の番号の順。決まっていない席・使った席は空の字）。
- * @param {Local4 | undefined} l 人×島の待ち
- * @param {string} street 飲食店街
- * @return {string[]} 料理の id
- */
-export function heldDishes(l: Local4 | undefined, street: string): string[] {
-  const raw = l?.seatDish?.[street];
-  return Array.from({length: seatCount()}, (_, i) => {
-    const id = Array.isArray(raw) ? raw[i] : undefined;
-    return typeof id === "string" ? id : "";
-  });
-}
-
-/**
- * 席が戻った時刻（使っていない席は 0）。席に出る料理を引く種に入れる。
- * @param {number} usedAt 使った時刻
- * @return {number} 戻った時刻
- */
-export function backAtOf(usedAt: number): number {
-  return usedAt > 0 ? usedAt + seatMs() : 0;
-}
-
-/**
- * **席に出る店と料理**（V-C04-3）。その席が戻った時刻・本人・席から決まる種で引く（開き直しても変わらない）。
- * 出会える料理が無ければ null（準備中）。
- * @param {string} island 章の島
- * @param {string} uid 本人
- * @param {Street4} street 飲食店街
- * @param {number} seat 席の番号
- * @param {number} backAt 席が戻った時刻
+ * **珍しい店が、その人を長く待つ秒**（K-37。珍しい料理がレシピ屋に並ぶ習熟度から、1つ上がるごと）。
+ * @param {Rarity4} rarity 希少度
  * @param {number} lv 美食家の習熟度
- * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
- * @return {QuizDish4 | null} 料理
+ * @return {number} 秒
  */
-export function seatDish(
-  island: string,
-  uid: string,
-  street: Street4,
-  seat: number,
-  backAt: number,
-  lv: number,
-  owned: ReadonlySet<string> | null = null,
-): QuizDish4 | null {
-  const pool = poolOf(street, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned);
-  return drawSeat(pool, island, uid, street, seat, backAt, new Set());
+export function staySec4(rarity: Rarity4 | undefined, lv: number): number {
+  const g = K["K-37"];
+  if (rarity !== "rare") return 0;
+  return Math.min(g.stayMaxSec,
+    Math.max(0, g.stayPerLevelSec * (lv - g.unlockLv.rare)));
 }
 
 /**
- * 席1つの料理を引く。最初の数で重みから引き（`seatDish` と同じ）、その料理が `taken`（同じ通りで先に出ている料理）に
- * 在れば、同じ種の次の数で、`taken` に無い料理から引き直す。`taken` に無い料理が1つも無いときだけ、最初の料理のまま。
- * @param {Pool4[]} pool 引く対象
- * @param {string} island 章の島
- * @param {string} uid 本人
- * @param {Street4} street 飲食店街
- * @param {number} seat 席の番号
- * @param {number} backAt 席が戻った時刻
- * @param {Set<string>} taken 同じ通りで先に出ている料理
- * @return {QuizDish4 | null} 料理
+ * 店の前に居る人のために戸を押さえる長さ（ms。電波の遅れの分を足す。画面は `holdSec` までを見せる）。
+ * @return {number} 長さ
  */
-function drawSeat(
-  pool: readonly Pool4[],
-  island: string,
-  uid: string,
-  street: Street4,
-  seat: number,
-  backAt: number,
-  taken: ReadonlySet<string>,
-): QuizDish4 | null {
-  if (!pool.length) return null;
-  const key = `gourmet:${island}:${uid}:${street.id}:${seat}:${backAt}`;
-  const r = rng(seedOf(key));
-  const first = pool[pickIndex(pool.map((p) => p.w), r())].d;
-  if (!taken.has(first.id)) return first;
-  const rest = pool.filter((p) => !taken.has(p.d.id));
-  if (!rest.length) return first;
-  return rest[pickIndex(rest.map((p) => p.w), r())].d;
-}
+export const holdMs4 = (): number =>
+  (K["K-15"].holdSec + K["K-15"].graceSec) * SEC;
 
 /**
- * **飲食店街の席ごとの店と料理**（V-C04-3・K-15）。同じ通りの空いた席に、同じ料理を並べない（2席に同じ店が
- * 2枚並ぶと、選べるのが1つに見える）。空いた席を戻った時刻の早い順（同じなら席の番号の順）に引き、先の席に出た料理と
- * 重なった席だけ引き直す（重ならない席の料理は `seatDish` と同じ）。使っている席（戻る前）は null。
- *
- * **もう決まっている席（`held`）は、その料理のまま**動かさない（ほかの席に入った・席が戻った・レベルが上がった、で
- * 店を入れ替えない）。引き直すのは次の3つのときだけ:
- * - その料理が、もう出せない（在庫から外した。V-C05-9）
- * - 同じ通りの、先に決まった席と同じ料理で、ほかに出せる料理が増えた（1品しか持たないときに2席に並んだもの）
- * - 受け取って、まだ食べていない料理（`fresh`）が、どの空いた席にも出ていない（受け取った料理はかならず出す）
- *
- * 画面（`gourmetView`）と入る（`enterShop`）は、どちらも `seatsNow4` からここを読むので、画面に出た料理で入れる。
+ * 「近いうち」と匂わせ始めてから、開くまでの長さ（ms。K-15 の `soonMin` と、火を入れる `litSec`。V-C04-15）。
+ * @return {number} 長さ
+ */
+export const soonMs4 = (): number =>
+  (K["K-15"].soonMin * 60 + K["K-15"].litSec) * SEC;
+
+/**
+ * 匂わせる範囲より余分に先まで返す長さ（ms）。このあいだに続けて現れる店を、1回の読み直しにまとめる（`eatTimes4`）。
+ * これより先の時刻表は返さない。
+ */
+export const BATCH4 = 3 * 60 * SEC;
+
+/**
+ * その出現で、もう食べたか（控えは、その店じまいまで持つ）。
+ * @param {Local4 | undefined} l 人×島の待ち
+ * @param {string} id 出現の番号
+ * @return {boolean} 食べていれば true
+ */
+const ateOf = (l: Local4 | undefined, id: string): boolean =>
+  typeof l?.ate?.[id] === "number";
+
+/**
+ * 出現を食べたことにする。店じまいを過ぎた控えは、ここで捨てる（同じ番号は2度と現れない）。
+ * @param {Life4} s 書類（書き換える）
  * @param {string} island 章の島
- * @param {string} uid 本人
- * @param {Street4} street 飲食店街
- * @param {number[]} times 席ごとの使った時刻（`seatTimes`）
- * @param {number} lv 美食家の習熟度
+ * @param {Eat4[]} list 出現
  * @param {number} now いま
- * @param {Set<string> | null} owned 持っている料理（null なら絞らない）
- * @param {Set<string> | null} fresh まだ食べていない料理（`freshDishes4`。空いた席に先に出す）
- * @param {string[]} held 席ごとの、もう決まっている料理（`heldDishes`）
- * @param {Set<string> | null} want 頼まれている料理（デイリーなど。`fresh` の次に、空いた席に先に出す）
- * @return {(QuizDish4 | null)[]} 席の番号の順の料理
  */
-export function streetDishes(
-  island: string,
-  uid: string,
-  street: Street4,
-  times: readonly number[],
-  lv: number,
-  now: number,
-  owned: ReadonlySet<string> | null = null,
-  fresh: ReadonlySet<string> | null = null,
-  held: readonly string[] = [],
-  want: ReadonlySet<string> | null = null,
-): (QuizDish4 | null)[] {
-  const pool = poolOf(street, lv, QUIZ_DISHES4, QUIZ_STOCK4, owned);
-  const ms = seatMs();
-  const out: (QuizDish4 | null)[] = times.map(() => null);
-  const taken = new Set<string>();
-  const order = times
-    .map((t, seat) => ({seat, t, back: backAtOf(t)}))
-    .filter((o) => slotWait(o.t, ms, now) <= 0)
-    .sort((a, b) => a.back - b.back || a.seat - b.seat);
-  const put = (seat: number, d: QuizDish4 | null): void => {
-    out[seat] = d;
-    if (d) taken.add(d.id);
-  };
-  for (const o of order) {
-    const d = pool.find((x) => x.d.id === held[o.seat])?.d;
-    if (!d) continue;
-    if (taken.has(d.id) && pool.some((x) => !taken.has(x.d.id))) continue;
-    put(o.seat, d);
-  }
-  /* 先に出す料理: まだ食べていない料理 → 頼まれている料理。どこにも出ていないものだけを引く */
-  const lines = [fresh, want].map((ids) =>
-    pool.filter((x) => ids?.has(x.d.id)));
-  const left = (news: readonly Pool4[]): boolean =>
-    news.some((x) => !taken.has(x.d.id));
-  for (const o of order) {
-    if (out[o.seat]) continue;
-    const first = lines.find(left) ?? pool;
-    put(o.seat, drawSeat(first, island, uid, street, o.seat, o.back, taken));
-  }
-  /* 先に出す料理がまだどこにも出ていなければ、そうでない料理の席を1つずつ替えて出す */
-  for (const o of order) {
-    const d = out[o.seat];
-    const news = lines.find(left);
-    if (!d || !news || fresh?.has(d.id) || want?.has(d.id)) continue;
-    put(o.seat, drawSeat(news, island, uid, street, o.seat, o.back, taken));
-  }
-  return out;
-}
-
-/**
- * **いま、その通りの席に出ている店と料理**（書類から。画面・入る・決めた料理を書く `holdSeats4` が同じこれを読む）。
- * @param {Life4} s 書類
- * @param {string} island 章の島
- * @param {string} uid 本人
- * @param {Street4} street 飲食店街
- * @param {number} now いま
- * @param {Set<string> | null} want 頼まれている料理（`streetDishes` の `want`）
- * @return {(QuizDish4 | null)[]} 席の番号の順の料理（使っている席は null）
- */
-export function seatsNow4(
+function eatUp(
   s: Life4,
   island: string,
-  uid: string,
-  street: Street4,
+  list: readonly Eat4[],
   now: number,
-  want: ReadonlySet<string> | null = null,
-): (QuizDish4 | null)[] {
+): void {
+  const l = localOf(s, island);
+  const spare = K["K-37"].stayMaxSec * SEC + holdMs4();
+  l.ate = Object.fromEntries([
+    ...Object.entries(l.ate ?? {}).filter(([, until]) => until > now),
+    ...list.map((e) => [e.id, e.closeAt + spare]),
+  ]);
+}
+
+/**
+ * **はじめの1軒**（V-C04-14・物語の仕様 VS-14-2）。美食家の章の食事の手順がいまの手順で、まだ1度も店で食べていない
+ * 人にだけ、章が渡した料理の店が開き、食べ終えるまで閉めない。きっかけは章の手順だけで、ほかの店を差し替えない。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @return {Shop4 | null} 店（その人でなければ null）
+ */
+export function firstEat4(s: Life4, island: string): Shop4 | null {
+  if (!s.hobbies?.gourmet || !firstMeal4(s)) return null;
+  const step = introNext(s);
+  if (!step || mediaOf4(s, step.ev) !== "gourmet") return null;
+  const dish = Object.keys(CHAPTER_ITEMS4.dish)[0];
+  const d = dish ? dishOf(dish) : null;
+  const st = d && streetOf(d);
+  if (!st || !streetsOf4(island).some((x) => x.id === st.id)) return null;
+  return {id: FIRST_EAT4, street: st.id, dish, at: shopAt4(dish), openAt: 0,
+    closeAt: null, ate: false, first: true};
+}
+
+/** なに食べよで早く来た1軒の控え（`buffs.nanitabeyo.early`） */
+type Early4 = {id: string; street: string; openAt: number; closeAt: number};
+
+/**
+ * 早く来た1軒の控えを読む（食べた・店じまいした控えは無いのと同じ）。
+ * @param {Life4} s 書類
+ * @param {number} now いま
+ * @return {Early4 | null} 控え
+ */
+function earlyOf(s: Life4, now: number): Early4 | null {
+  const b = activeBuff(s, "nanitabeyo") ? s.buffs.nanitabeyo : undefined;
+  const e = (b as {early?: unknown} | undefined)?.early;
+  if (!isObj(e) || typeof e.id !== "string" || typeof e.street !== "string" ||
+    typeof e.openAt !== "number" || typeof e.closeAt !== "number") return null;
+  return e.closeAt + holdMs4() > now ? e as Early4 : null;
+}
+
+/**
+ * **その通りで、その人に見える店**（開く順）。時刻表の店に、その人だけの分（食べたか・長く待つ分・はじめの1軒・早く来た
+ * 1軒）を足す。時刻表に在る店を消したり、別の料理にしたりはしない。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {string | undefined} seed 島の種
+ * @param {Street4} st 飲食店街
+ * @param {number} from いつから
+ * @param {number} to いつまで
+ * @return {Shop4[]} 店
+ */
+export function shopsOf4(
+  s: Life4,
+  island: string,
+  seed: string | undefined,
+  st: Street4,
+  from: number,
+  to: number,
+): Shop4[] {
   const l = s.local?.[island];
-  return streetDishes(island, uid, street, seatTimes(l, street.id),
-    gourmetLevel(s), now, ownedDishes4(s), freshDishes4(s),
-    heldDishes(l, street.id), want);
+  const lv = gourmetLevel(s);
+  const early = earlyOf(s, from);
+  const first = firstEat4(s, island);
+  const back = K["K-37"].stayMaxSec * SEC;
+  const list = eats4(seed, island, st, from - back, to).map((e): Shop4 => ({
+    ...e, closeAt: e.closeAt + staySec4(RARITY4[e.dish], lv) * SEC,
+    ate: ateOf(l, e.id)}))
+    .filter((e) => Number(e.closeAt) > from && e.id !== early?.id &&
+      /* はじめの1軒と同じ所の店は、その1軒として見せる（同じ戸口に2軒を重ねない） */
+      !(first && first.at === e.at));
+  const src = early && early.street === st.id ?
+    eatOf4(seed, island, early.id) : null;
+  if (early && src && early.openAt < to) {
+    list.push({...src, openAt: early.openAt, closeAt: early.closeAt,
+      ate: ateOf(l, src.id), early: true});
+  }
+  if (first && first.street === st.id) list.push(first);
+  return list.sort((a, b) => a.openAt - b.openAt);
 }
 
 /**
- * **空いた席に出ている料理を、書類に決める**（`local.{島}.seatDish`。取引の頭で、操作が書類を動かす前に呼ぶ）。
- * 席に出た料理は、その席を使うまでこれを読む。欄の無い書類（前からの人）は、いま見えている料理がそのまま入る。
- * @param {Life4} s 書類（変わったときだけ書き換える）
- * @param {string} island 章の島
- * @param {string} uid 本人
+ * いま開いているか（`hold` は、戸を押さえている分まで開いているとみる。入店とのぞくだけが使う）。
+ * @param {Shop4} e 店
  * @param {number} now いま
- * @return {boolean} 書いたか
+ * @param {boolean} hold 戸を押さえている分も入れるか
+ * @return {boolean} 開いていれば true
  */
-export function holdSeats4(
-  s: Life4,
-  island: string,
-  uid: string,
-  now: number,
-): boolean {
-  if (!s.hobbies?.gourmet) return false;
-  let moved = false;
-  for (const st of streetsOf4(island)) {
-    const ids = seatsNow4(s, island, uid, st, now).map((d) => d?.id ?? "");
-    const had = heldDishes(s.local?.[island], st.id);
-    if (ids.every((id, i) => id === had[i])) continue;
-    const l = localOf(s, island);
-    l.seatDish = {...l.seatDish, [st.id]: ids};
-    moved = true;
-  }
-  return moved;
-}
-
-/* ============================================= どこに開くか（V-C04-11・V-D05-10） */
-
-/**
- * **料理 → 島に建つ店**（V-D05-10 の表21-1。どの料理も自分の店を1つ持つ）。画面の置き場の表
- * （`site/components/game/v4/district.ts` の `SHOPS4`）と同じ id で、自己テストが突き合わせる
- */
-export const SHOP_OF4: Readonly<Record<string, string>> = {
-  "sufllaqe": "sufllaqe",
-  "byrek": "byrek",
-  "qofte": "gjelltore",
-  "kebapi": "kosmos",
-  "tavche": "kosmos",
-  "bakery": "panpan",
-  "doner": "doner",
-  "leca-chorba": "chorba",
-  "sarmale": "cafe",
-  "banitsa": "banitsa",
-  "mekitsa": "mekitsa",
-  "papanasi": "papanasi",
-  "musaka": "musaka",
-};
-
-/**
- * **屋台の置き場**（飲食店街の外。通りごとに2つ以上）。`back` は通りの奥・坂の上・橋のたもとで、珍しい料理だけが出る。
- * 画面の表（`district.ts` の `CARTS4`）と同じ id
- */
-export const CARTS4: readonly {id: string; street: string; back?: true}[] = [
-  {id: "ring-1", street: "s1"},
-  {id: "ring-2", street: "s1", back: true},
-  {id: "old-1", street: "s2"},
-  {id: "old-2", street: "s2"},
-  {id: "old-3", street: "s2", back: true},
-  {id: "new-1", street: "s3"},
-  {id: "new-2", street: "s3"},
-  {id: "new-3", street: "s3"},
-  {id: "new-4", street: "s3"},
-  {id: "new-5", street: "s3", back: true},
-];
-
-/** 店に出る割合（残りは屋台。店3回に屋台1回） */
-const SHOP_RATE = 0.75;
-
-/** 席の出る所を決めるのに要ること */
-export type PlaceIn4 = {
-  island: string;
-  uid: string;
-  street: string;
-  /** ゲームの日（`day4`）。替わると、屋台は別の置き場に移る */
-  day: string;
-  /** 席の番号の順の、出ている料理（使っている席は null） */
-  dishes: readonly (string | null)[];
-  /** 席の番号の順の、席が戻った時刻 */
-  backs: readonly number[];
-  /** 食べたことがあるか */
-  eaten: (dish: string) => boolean;
-  /** まだ1度も店で食べていない（はじめての1軒は、かならず着く道に面した店） */
-  first: boolean;
-  /** いま入っている・さっき使った店（閉まっているので、そこには開かない） */
-  busy: ReadonlySet<string>;
-};
-
-/**
- * **席が島のどこに開くか**（V-C04-11。`shop:<店>` か `cart:<置き場>`）。開き直しても変わらない（種は席が戻った時刻・本人・
- * 席・日）。画面は、いま見えている店を動かさない（口が替えても、離れるまで元の所に置く）。
- *
- * 1. はじめて食べる料理は、その料理の店
- * 2. 同じ店に2席が重なるなら、はじめて食べる料理（どちらでもなければ、先に戻った席）が店、もう1つは屋台
- * 3. ほかは、店3回に屋台1回。珍しい料理の屋台は「奥」、それ以外の屋台は手前
- * @param {PlaceIn4} a 席の様子
- * @return {(string | null)[]} 席の番号の順の、出る所
- */
-export function placeSeats4(a: PlaceIn4): (string | null)[] {
-  const out: (string | null)[] = a.dishes.map(() => null);
-  const taken = new Set<string>();
-  const order = a.dishes
-    .map((dish, seat) => ({dish, seat, back: a.backs[seat] ?? 0}))
-    .filter((o): o is {dish: string; seat: number; back: number} => !!o.dish)
-    .sort((x, y) => Number(a.eaten(x.dish)) - Number(a.eaten(y.dish)) ||
-      x.back - y.back || x.seat - y.seat);
-  for (const o of order) {
-    const shop = `shop:${SHOP_OF4[o.dish] ?? o.dish}`;
-    const key = `eat-at:${a.island}:${a.uid}:${a.street}:${o.seat}:${o.back}`;
-    const free = !taken.has(shop) && !a.busy.has(shop);
-    const atShop = free && (!a.eaten(o.dish) || rng(seedOf(key))() < SHOP_RATE);
-    if (!atShop) {
-      const rare = RARITY4[o.dish] === "rare";
-      const all = CARTS4.filter((c) => c.street === a.street &&
-        !taken.has(`cart:${c.id}`));
-      const fit = all.filter((c) => !!c.back === rare);
-      /* はじめての人の2席目は、いつも広場のまん中の屋台（店のすぐそば） */
-      const list = a.first ? all.filter((c) => !c.back) : fit;
-      const r = a.first ? 0 : rng(seedOf(`${key}:${a.day}`))();
-      const c = list[Math.floor(r * list.length)] ?? all[0];
-      if (c) {
-        out[o.seat] = `cart:${c.id}`;
-        taken.add(`cart:${c.id}`);
-        continue;
-      }
-    }
-    out[o.seat] = shop;
-    taken.add(shop);
-  }
-  return out;
+export function isOpen4(e: Shop4, now: number, hold = false): boolean {
+  if (e.ate) return false;
+  const slack = hold ? K["K-15"].graceSec * SEC : 0;
+  return e.openAt - slack <= now &&
+    (e.closeAt === null || now < e.closeAt + (hold ? holdMs4() : 0));
 }
 
 /**
- * **その通りの席が、いまどこに開いているか**（書類から。画面と「入る」が同じこれを読む）。
+ * その通りで、いま開いている店。
  * @param {Life4} s 書類
  * @param {string} island 章の島
- * @param {string} uid 本人
- * @param {Street4} street 飲食店街
+ * @param {string | undefined} seed 島の種
+ * @param {Street4} st 飲食店街
  * @param {number} now いま
- * @param {(QuizDish4 | null)[]} dishes 席に出ている料理（`seatsNow4`）
- * @return {(string | null)[]} 席の番号の順の、出る所
+ * @param {boolean} hold 戸を押さえている分も入れるか
+ * @return {Shop4[]} 店
  */
-export function placesNow4(
+export function openNow4(
   s: Life4,
   island: string,
-  uid: string,
-  street: Street4,
+  seed: string | undefined,
+  st: Street4,
   now: number,
-  dishes: readonly (QuizDish4 | null)[],
-): (string | null)[] {
-  const times = seatTimes(s.local?.[island], street.id);
-  const busy = new Set<string>();
-  const p = s.play?.gourmet;
-  if (p) busy.add(playAt4(p));
-  /* 持っている料理が1つだけの通りで、もう片方の席を使ったばかりなら、その店はいま閉まっている（食べ終えた店の前で、
-     灯りが落ちてすぐ同じ店が開かない） */
-  const own = ownedDishes4(s);
-  const here = QUIZ_DISHES4.filter((d) => own.has(d.id) &&
-    street.cities.includes(d.city));
-  if (here.length === 1 && times.some((t) => slotWait(t, seatMs(), now) > 0)) {
-    busy.add(`shop:${SHOP_OF4[here[0].id]}`);
-  }
-  return placeSeats4({
-    island,
-    uid,
-    street: street.id,
-    day: day4(now),
-    dishes: dishes.map((d) => d?.id ?? null),
-    backs: times.map(backAtOf),
-    eaten: (id) => !!s.dex?.[`o:${id}`],
-    first: !p && firstMeal4(s),
-    busy,
-  });
+  hold = false,
+): Shop4[] {
+  const wide = holdMs4();
+  return shopsOf4(s, island, seed, st, now - wide, now + wide)
+    .filter((e) => isOpen4(e, now, hold));
 }
 
+/** その日のうちに会えるかを数える、いちばん遠い先（これより先まで時刻表を引かない） */
+const MEET_AHEAD = 24 * 3600 * SEC;
+
 /**
- * 入る所の字が、その通りのその料理の出る所か（画面は、見えている店を動かさないので、口の答えと違う所から入ることがある）。
- * @param {string} at 出る所
- * @param {Street4} street 飲食店街
- * @param {string} dish 料理
- * @return {boolean} 出てよい所なら true
+ * **これから、その通りで入れる店に会う回数**（V-G02-5。`most` 回まで数えたら止める）。デイリーが、終えられない依頼を
+ * 出さないために読む。店を増やす・早めることはしない。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {string | undefined} seed 島の種
+ * @param {Street4} st 飲食店街
+ * @param {number} now いま
+ * @param {number} end いつまで
+ * @param {number} most 数える上限
+ * @return {number} 回数
  */
-export function placeFits4(at: string, street: Street4, dish: string): boolean {
-  return at === `shop:${SHOP_OF4[dish]}` ||
-    CARTS4.some((c) => c.street === street.id && at === `cart:${c.id}`);
+export function meets4(
+  s: Life4,
+  island: string,
+  seed: string | undefined,
+  st: Street4,
+  now: number,
+  end: number,
+  most: number,
+): number {
+  const own = ownedDishes4(s);
+  if (!castOf4(st).some((d) => own.has(d.id))) return 0;
+  const till = Math.min(end, now + MEET_AHEAD);
+  const step = 3600 * SEC;
+  const seen = new Set<string>();
+  for (let t = now; t < till && seen.size < most; t += step) {
+    for (const e of shopsOf4(s, island, seed, st, t,
+      Math.min(till, t + step))) {
+      if (!e.ate && own.has(e.dish)) seen.add(e.id);
+    }
+  }
+  return Math.min(most, seen.size);
+}
+
+/* ======================================================= なに食べよ（V-D04-4） */
+
+/** 次の1軒を探す、いちばん遠い先（静かな間の最長より長い） */
+const CALL_AHEAD = 90 * 60 * SEC;
+
+/**
+ * **なに食べよで、次に来る1軒を早く開ける**（V-D04-4）。1軒も開いていない通りでだけ効き、その通りの時刻表の次の1軒に、
+ * その人にだけすぐ火を入れる。レシピを持っているかは見ない（どの店が来るかは時刻表のまま）。回数はここでは減らず、
+ * その店に入ったときに1つ減る。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} island 章の島
+ * @param {string | undefined} seed 島の種
+ * @param {string} street 飲食店街
+ * @param {number} now いま
+ * @return {Shop4 | {why: string}} 早く来た店か、断る理由
+ */
+export function callEat4(
+  s: Life4,
+  island: string,
+  seed: string | undefined,
+  street: string,
+  now: number,
+): Shop4 | {why: WhyOf4<"gourmet.call">} {
+  const st = streetsOf4(island).find((x) => x.id === street);
+  if (!st) return {why: "bad-request"};
+  const b = activeBuff(s, "nanitabeyo");
+  if (!b || b.left < 1) return {why: "no-item"};
+  if (earlyOf(s, now)) return {why: "active"};
+  const lit = K["K-15"].litSec * SEC;
+  const coming = shopsOf4(s, island, seed, st, now, now + CALL_AHEAD)
+    .filter((e) => !e.ate);
+  /* 開いている店か、もう火の入った店が在れば、早める用が無い */
+  if (coming.some((e) => e.openAt - lit <= now)) return {why: "not-now"};
+  const next = coming[0];
+  if (!next || next.closeAt === null) return {why: "not-now"};
+  const openAt = now + lit;
+  const own = openAt + (next.closeAt - next.openAt);
+  /* 早く来た店が閉まるころに元の時刻が来るなら、閉めずにそのまま開けておく */
+  const closeAt = own + K["K-15"].gapSec * SEC >= next.openAt ?
+    next.closeAt : own;
+  const early: Early4 = {id: next.id, street, openAt, closeAt};
+  s.buffs = {...s.buffs, nanitabeyo: {...b, early}};
+  return {...next, openAt, closeAt, early: true};
 }
 
 /**
@@ -790,10 +485,11 @@ export type PlanQ4 = {qid: string; kind: "A" | "B"; q: string; hint: string;
 export type GourmetPlan = {
   dish: string;
   street: string;
-  seat: number;
+  /** どの出現に入ったか（時刻表の番号か `FIRST_EAT4`。前の版で始めた1回には無い） */
+  eat?: string;
   /** 始めたときの習熟度（星の上限はこの値で読む） */
   lv: number;
-  /** 入った所（`shop:<店>`・`cart:<置き場>`。離れて戻った人が、同じ店の席にもどれる） */
+  /** 入った所（`shop:<店>`・`cart:<置き場>`。離れて戻った人が、同じ店にもどれる） */
   at?: string;
   /** はじめての1軒（易しい問い・時間を数えない。V-C05-12） */
   easy?: true;
@@ -948,7 +644,7 @@ export function planOf(p: Play4 | undefined): GourmetPlan {
   return {
     dish: String(plan.dish ?? ""),
     street: String(plan.street ?? ""),
-    seat: Number(plan.seat) || 0,
+    ...(typeof plan.eat === "string" ? {eat: plan.eat} : {}),
     lv: Number(plan.lv) || 1,
     ...(typeof plan.at === "string" ? {at: plan.at} : {}),
     ...(plan.easy ? {easy: true as const} : {}),
@@ -966,19 +662,50 @@ export const firstMeal4 = (s: Life4): boolean =>
 
 /* ======================================================= 入る */
 
-/** 入る要求（本文） */
-export type EnterReq = {street: string; seat: number; dish?: string;
-  /** 入った所（`seats[].at`。無ければ口が決めた所） */
-  at?: string};
+/**
+ * 入る要求（本文）。いまの画面は、いま歩いている通り `street` と、扉の前に立った店の出現の番号 `eat` を送る。
+ * 前の画面は `eat` を持たず、`dish`・`at`・席の番号 `seat` を送る
+ */
+export type EnterReq = {street: string; eat?: string; seat?: number;
+  dish?: string; at?: string};
 
 /**
- * **空きのある店に入る**（V-C04-5）。終えていない1回があれば、その続き（`resumed`。払わない・席を使わない）。
- * 新しい1回は、1日に始めた回数（K-63）→ スタミナが足りるか → 席が空いているか → 押した料理がいまも出ているか
- * の順に見て、出題を決め、席を使い、最後にスタミナを1度払う（`beginPaid`）。断るときは何も変えない。
+ * **送られた店を、いま開いている店から引く**（閉まっている・ほかの通りの店・もう食べた店は null）。
+ *
+ * 画面が「いま歩いている」と言う通りと、出現の通りが食い違えば入れない（V-C04-11）。前の画面の形は、その通りでいま
+ * 入れる店のうち、押した料理の店（料理を送らない形は、席の番号の順）にする。どちらも、入れる店が増えることは無い。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {string | undefined} seed 島の種
+ * @param {EnterReq} req 本文
+ * @param {number} now いま
+ * @return {Shop4 | null} 店
+ */
+export function pickEat(
+  s: Life4,
+  island: string,
+  seed: string | undefined,
+  req: EnterReq,
+  now: number,
+): Shop4 | null {
+  const street = streetsOf4(island).find((x) => x.id === req.street);
+  if (!street) return null;
+  const open = openNow4(s, island, seed, street, now, true);
+  if (req.eat !== undefined) return open.find((e) => e.id === req.eat) ?? null;
+  const mine = open.filter((e) => owns4(s, e.dish));
+  if (req.dish === undefined) return mine[req.seat ?? 0] ?? null;
+  const same = mine.filter((e) => e.dish === req.dish);
+  return same.find((e) => e.at === req.at) ?? same[0] ?? null;
+}
+
+/**
+ * **開いている店に入る**（V-C04-5・V-C04-12）。終えていない1回があれば、その続き（`resumed`。払わない。店じまいした
+ * あとでも続けられる。V-C04-6）。新しい1回は、その店がいま開いていて、まだその出現で食べていないか → レシピを
+ * 持っているか → 1日に始めた回数（K-63）→ スタミナが足りるか、の順に見る。断るときは何も変えない。
  * @param {Life4} s 書類（書き換える）
  * @param {EnterReq} req 本文
  * @param {string} island 章の島
- * @param {string} uid 本人
+ * @param {string | undefined} eats 島の種（時刻表）
  * @param {number} now いま
  * @param {number} seed サーバーの種（出題を決める。画面に返さない）
  * @param {string} op 操作の番号（1回の番号にする）
@@ -989,44 +716,80 @@ export function enterShop(
   s: Life4,
   req: EnterReq,
   island: string,
-  uid: string,
+  eats: string | undefined,
   now: number,
   seed: number,
   op: string,
   stock: readonly QuizQ4[] = QUIZ_STOCK4,
 ): {play: Play4; resumed: boolean} | {why: WhyOf4<"gourmet.enter">} {
-  const street = streetsOf4(island).find((x) => x.id === req.street);
-  if (!street || !Number.isInteger(req.seat) || req.seat < 0 ||
-    req.seat >= seatCount()) {
+  if (!streetsOf4(island).some((x) => x.id === req.street)) {
     return {why: "bad-request"};
   }
-  return beginPaid<"gone" | "seat">(s, "gourmet", "dine", now, () => {
-    const times = seatTimes(s.local?.[island], street.id);
-    if (slotWait(times[req.seat], seatMs(), now) > 0) return {why: "seat"};
-    const lv = gourmetLevel(s);
-    const seen = seatsNow4(s, island, uid, street, now);
-    const d = seen[req.seat];
-    if (!d) return {why: "seat"};
-    if (req.dish !== undefined && req.dish !== d.id) return {why: "gone"};
+  const e = s.play?.gourmet ? null : pickEat(s, island, eats, req, now);
+  if (!s.play?.gourmet) {
+    if (!e) return {why: "gone"};
+    if (!owns4(s, e.dish)) return {why: "no-recipe"};
+  }
+  return beginPaid<"gone">(s, "gourmet", "dine", now, () => {
+    if (!e) return {why: "gone"};
     const easy = firstMeal4(s);
-    const qs = makePlan(seed >>> 0, d.id, recentOf(s, d.id), stock,
+    const qs = makePlan(seed >>> 0, e.dish, recentOf(s, e.dish), stock,
       easy);
-    if (!qs.length) return {why: "seat"};
-    const at = req.at && placeFits4(req.at, street, d.id) ? req.at :
-      placesNow4(s, island, uid, street, now, seen)[req.seat] ?? undefined;
-    const l = localOf(s, island);
-    /* なに食べよ（V-D04-4）が効いていれば、使った席はすぐ戻り、戻った時刻（いま）の種で次の店が出る */
-    times[req.seat] = spendBuff(s, "nanitabeyo") ? now - seatMs() : now;
-    l.seats = {...l.seats, [street.id]: times};
-    /* 残りの席は、いま見えている料理のまま持つ。使った席は空け、戻ったときに引く */
-    l.seatDish = {...l.seatDish, [street.id]:
-      seen.map((x, i) => (i === req.seat ? "" : x?.id ?? ""))};
-    const plan: GourmetPlan = {dish: d.id, street: street.id, seat: req.seat,
-      lv, ...(at ? {at} : {}), ...(easy ? {easy: true as const} : {}), qs};
-    return {id: op, seed: seed >>> 0, plan,
-      paid: {street: street.id, seat: req.seat}};
+    if (!qs.length) return {why: "gone"};
+    const src = e.first ? null : eatOf4(eats, island, e.id);
+    if (src) eatUp(s, island, [src], now);
+    /* なに食べよの回数は、早く来た店に入ったときだけ減る（V-D04-4。入れない店が来ても減らない） */
+    if (e.early) spendBuff(s, "nanitabeyo");
+    const plan: GourmetPlan = {dish: e.dish, street: e.street, eat: e.id,
+      lv: gourmetLevel(s), at: e.at, ...(easy ? {easy: true as const} : {}),
+      qs};
+    return {id: op, seed: seed >>> 0, plan, paid: {eat: e.id}};
   });
 }
+
+/* ======================================================= のぞく（V-C04-13） */
+
+/** のぞいた結果（`got.peeked`） */
+export type Peeked4 = {
+  /** 店の料理（窓ごしの一皿と、配信の日） */
+  dish: DishView4;
+  /** はじめて見かけた */
+  first: boolean;
+};
+
+/**
+ * **開いている店をのぞく**（レシピの無い店でもできる。スタミナを使わず、店も閉まらない）。料理を「見かけた」と控える
+ * だけで、コイン・経験値・品は付けない。
+ * @param {Life4} s 書類（書き換える）
+ * @param {string} island 章の島
+ * @param {string | undefined} seed 島の種
+ * @param {object} req いま歩いている通りと、出現の番号
+ * @param {number} now いま
+ * @return {Peeked4 | {why: string}} 見かけた料理か、断る理由
+ */
+export function peekEat4(
+  s: Life4,
+  island: string,
+  seed: string | undefined,
+  req: {street: string; eat: string},
+  now: number,
+): Peeked4 | {why: WhyOf4<"gourmet.peek">} {
+  const e = pickEat(s, island, seed, req, now);
+  const d = e && dishOf(e.dish);
+  if (!d) return {why: "gone"};
+  const first = !met4(s, d.id);
+  if (typeof s.met?.[d.id] !== "number") s.met = {...s.met, [d.id]: now};
+  return {dish: dishView(d), first};
+}
+
+/**
+ * その料理に会ったことがあるか（見かけた・食べた）。
+ * @param {Life4} s 書類
+ * @param {string} dish 料理
+ * @return {boolean} 会っていれば true
+ */
+export const met4 = (s: Life4, dish: string): boolean =>
+  typeof s.met?.[dish] === "number" || !!s.dex?.[`o:${dish}`];
 
 /* ======================================================= 答える */
 
@@ -1112,12 +875,14 @@ export type Dined4 = {
  * @param {Life4} s 書類（書き換える）
  * @param {string} island 章の島
  * @param {number} now いま
+ * @param {string} eats 島の種（時刻表。はじめの1軒の灯りを落とすときに読む）
  * @return {Dined4 | {why: string}} 結果か、断る理由
  */
 export function finishMeal(
   s: Life4,
   island: string,
   now: number,
+  eats?: string,
 ): Dined4 | {why: WhyOf4<"gourmet.finish">} {
   const p = s.play?.gourmet;
   if (!p) return {why: "no-play"};
@@ -1130,6 +895,13 @@ export function finishMeal(
     a + q.opts.filter((o) => o.ok).length, 0);
   const star = quizStar4(pts, max, plan.lv);
   endPlay(s, "gourmet");
+  if (plan.eat === FIRST_EAT4) {
+    /* はじめの1軒は、食べ終えると灯りが落ちる。同じ所で時刻表の店が開いていても、その人には閉まった店にする */
+    const wide = K["K-15"].litSec * SEC;
+    eatUp(s, island, STREETS4.filter((x) => x.id === plan.street)
+      .flatMap((st) => eats4(eats, island, st, now, now + wide))
+      .filter((e) => e.at === plan.at), now);
+  }
   const item = `v:${plan.dish}:${star}`;
   addItem4(s, island, item, 1, now);
   const key = `o:${plan.dish}`;
@@ -1159,23 +931,47 @@ export type DishView4 = {
   rarity: Rarity4;
 };
 
-/** 画面に返す席 */
+/** 看板の面（V-C04-13: まだ会っていない・会った・レシピを持っている） */
+export type Face4 = "new" | "met" | "own";
+
+/** 店の看板1枚。まだ会っていない料理は、何の店かを返さない */
+export type SignView4 = {at: string; face: Face4;
+  dish: {id: string; name: string} | null};
+
+/** 画面に返す店1つ（火を入れる少し前から、残り香が消えるまで。時刻は ms で、画面が灯りと煙にして見せる） */
+export type EatView4 = {
+  id: string;
+  street: string;
+  at: string;
+  face: Face4;
+  /** 店の料理（会ったことがあるか、レシピを持っている料理だけ。まだなら null で、のぞくと分かる） */
+  dish: DishView4 | null;
+  /** 気配（V-C04-11・V-C04-15。珍しさと匂いの種類） */
+  rarity: Rarity4;
+  scent: Scent4;
+  /** 火を入れる・開く・店じまいの時刻（食べ終えるまで閉めない店は、店じまいが null） */
+  litAt: number;
+  openAt: number;
+  closeAt: number | null;
+  /** レシピを持っていて入れる店か */
+  own: boolean;
+  /** この出現で、もう食べた（その人にはもう閉まっている） */
+  ate: boolean;
+  first?: true;
+  early?: true;
+};
+
+/** 前の画面に返す席（その人が、いま入れる店だけを当てる） */
 export type SeatView4 = {
   seat: number;
-  /** 空きあり（入れる）か */
   free: boolean;
-  /** 準備中の席が戻る時刻（空きなら null） */
+  /** 前の画面が準備中の時刻を出す欄。店は時刻表で現れるので、いつも null */
   backAt: number | null;
-  /** 空きの席に出ている店と料理（準備中なら null。何が出るかは戻ってから出す） */
   dish: DishView4 | null;
-  /** 島のどこに開いているか（`shop:<店>`・`cart:<置き場>`。準備中なら null。V-C04-11） */
   at: string | null;
 };
 
-/**
- * 持っている料理1つ（レシピ屋で買って受け取った料理と、章が渡した料理）。どの通りの店で食べられるかと、いまの様子。
- * 画面は「あなたの料理」の一覧に出す（席の抽選だけだと、持っている料理がいまどこで食べられるのかが分からない）
- */
+/** 持っている料理1つ（レシピ屋で買って受け取った料理と、章が渡した料理） */
 export type OwnDish4 = {
   id: string;
   name: string;
@@ -1187,9 +983,8 @@ export type OwnDish4 = {
   streetName: string;
   /** 食べたことがある（図鑑の外食に載っている） */
   eaten: boolean;
-  /** いま出ている席（出ていなければ null） */
+  /** 前の画面が読む2つの欄（いま出ている席・次に空く時刻。いつかは言わないので、時刻はいつも null） */
   seat: number | null;
-  /** 出ていないとき、その通りで次に席が空く時刻（空いているのに出ていないなら null） */
   backAt: number | null;
 };
 
@@ -1198,7 +993,9 @@ export type PlayView4 = {
   id: string;
   startedAt: number;
   dish: DishView4 & {intro: string; memory: string};
-  /** 入った所（`SeatView4` の `at` と同じ形） */
+  /** どの出現か（前の版で始めた1回は空の字） */
+  eat: string;
+  /** 入った所（`EatView4` の `at` と同じ形） */
   at: string;
   total: number;
   steps: {i: number; pts: number; picked: number[]; right: number[]}[];
@@ -1220,7 +1017,11 @@ export type GourmetView4 = {
   editMin: number;
   /** 1問の制限時間（秒。K-34。画面が数える）。はじめての1軒は 0（数えない。V-C05-12） */
   sec: number;
-  streets: {id: string; name: string; seats: SeatView4[]}[];
+  /** 飲食店街ごとの、看板（顔ぶれの順）と、前の画面が読む席 */
+  streets: {id: string; name: string; signs: SignView4[];
+    seats: SeatView4[]}[];
+  /** もうすぐ火が入る店・開いている店・閉まったばかりの店（通りの順・開く順） */
+  shops: EatView4[];
   /** 持っている料理（通りの順。`OwnDish4`） */
   dishes: OwnDish4[];
   play: PlayView4 | null;
@@ -1251,6 +1052,7 @@ function playView(p: Play4): PlayView4 | null {
     id: p.id,
     startedAt: p.startedAt,
     dish: {...dishView(d), intro: d.intro, memory: d.memory},
+    eat: plan.eat ?? "",
     at: playAt4(p),
     total: plan.qs.length,
     steps: p.steps.map((st) => {
@@ -1269,43 +1071,79 @@ function playView(p: Play4): PlayView4 | null {
 }
 
 /**
- * **画面に返す美食家の欄**（正しい項目・種・まだ戻っていない席に出る料理は返さない）。
+ * 看板の面。開いている・閉まっているとは関係しない（V-C04-13）。
+ * @param {Life4} s 書類
+ * @param {string} dish 料理
+ * @return {Face4} 面
+ */
+const faceOf = (s: Life4, dish: string): Face4 =>
+  owns4(s, dish) ? "own" : met4(s, dish) ? "met" : "new";
+
+/**
+ * 画面に返す店。
+ * @param {Life4} s 書類
+ * @param {Shop4} e 店
+ * @return {EatView4} 形
+ */
+function eatView(s: Life4, e: Shop4): EatView4 {
+  const d = dishOf(e.dish);
+  const face = faceOf(s, e.dish);
+  return {id: e.id, street: e.street, at: e.at, face,
+    dish: d && face !== "new" ? dishView(d) : null,
+    rarity: RARITY4[e.dish] ?? "common", scent: SCENT4[e.dish] ?? "stew",
+    litAt: e.openAt - K["K-15"].litSec * SEC, openAt: e.openAt,
+    closeAt: e.closeAt, own: face === "own", ate: e.ate,
+    ...(e.first ? {first: true as const} : {}),
+    ...(e.early ? {early: true as const} : {})};
+}
+
+/** 前の画面が読む席の数 */
+const OLD_SEATS = 2;
+
+/**
+ * 前の画面が読む席（いま入れる店を頭から当て、残りは準備中にする）。
+ * @param {Shop4[]} mine いま入れる店
+ * @return {SeatView4[]} 席
+ */
+const seatsOf = (mine: readonly Shop4[]): SeatView4[] =>
+  Array.from({length: OLD_SEATS}, (_, seat) => {
+    const e = mine[seat];
+    const d = e ? dishOf(e.dish) : null;
+    return {seat, free: !!d, backAt: null, dish: d ? dishView(d) : null,
+      at: d ? e.at : null};
+  });
+
+/**
+ * **画面に返す美食家の欄**（正しい項目・種・まだ匂わせてもいない先の店は返さない）。
  * @param {Life4} s 書類
  * @param {string} island 章の島
- * @param {string} uid 本人
+ * @param {string | undefined} seed 島の種
  * @param {number} now いま
  * @return {GourmetView4} 形
  */
 export function gourmetView(
   s: Life4,
   island: string,
-  uid: string,
+  seed: string | undefined,
   now: number,
 ): GourmetView4 {
   const lv = gourmetLevel(s);
   const open = !!s.hobbies?.gourmet;
-  const ms = seatMs();
-  const l = s.local?.[island];
   const p = s.play?.gourmet;
-  const owned = ownedDishes4(s);
-  const streets = open ? streetsOf4(island).map((st) => {
-    const times = seatTimes(l, st.id);
-    const ds = seatsNow4(s, island, uid, st, now);
-    const ats = placesNow4(s, island, uid, st, now, ds);
-    return {
-      id: st.id,
-      name: st.name,
-      seats: times.map((t, seat) => {
-        const wait = slotWait(t, ms, now);
-        if (wait > 0) {
-          return {seat, free: false, backAt: t + ms, dish: null, at: null};
-        }
-        const d = ds[seat];
-        return {seat, free: !!d, backAt: null, dish: d ? dishView(d) : null,
-          at: d ? ats[seat] : null};
-      }),
-    };
-  }) : [];
+  const here = open ? streetsOf4(island) : [];
+  const past = Math.max(holdMs4(), K["K-15"].scentSec * SEC);
+  const ahead = soonMs4() + BATCH4;
+  const streets = here.map((st) => ({
+    id: st.id,
+    name: st.name,
+    signs: castOf4(st).filter((d) => servable(d.id)).map((d): SignView4 => {
+      const face = faceOf(s, d.id);
+      return {at: shopAt4(d.id), face,
+        dish: face === "new" ? null : {id: d.id, name: d.name}};
+    }),
+    seats: seatsOf(openNow4(s, island, seed, st, now)
+      .filter((e) => owns4(s, e.dish))),
+  }));
   return {
     open,
     level: lv,
@@ -1315,33 +1153,51 @@ export function gourmetView(
     editMin: editMs4(lv) / 60_000,
     sec: (p ? planOf(p).easy : firstMeal4(s)) ? 0 : K["K-34"].secPerQuestion,
     streets,
-    dishes: streets.flatMap((st) => ownIn(s, st, owned)),
+    shops: here.flatMap((st) => shopsOf4(s, island, seed, st, now - past,
+      now + ahead)).map((e) => eatView(s, e)),
+    dishes: streets.flatMap((st) => ownIn(s, st)),
     play: p ? playView(p) : null,
   };
+}
+
+/**
+ * **次に読み直す時刻**: まだ返していない店が、匂わせ始める所（`soonMs4`）まで来たとき。返すのはそれより `BATCH4` だけ
+ * 先までなので、続けて現れる店は1回の読み直しにまとまる。開く・閉まるは、返した時刻から画面が自分で見せる（そのたびに
+ * 読むと、画面を開いたままの人が1時間に60回あまり読む）。
+ * @param {Life4} s 書類
+ * @param {string} island 章の島
+ * @param {string | undefined} seed 島の種
+ * @param {number} now いま
+ * @return {number[]} 時刻
+ */
+export function eatTimes4(
+  s: Life4,
+  island: string,
+  seed: string | undefined,
+  now: number,
+): number[] {
+  if (!s.hobbies?.gourmet) return [];
+  const seen = now + soonMs4() + BATCH4;
+  return streetsOf4(island).flatMap((st) =>
+    shopsOf4(s, island, seed, st, seen, seen + CALL_AHEAD)
+      .filter((e) => e.openAt >= seen).map((e) => e.openAt - soonMs4()));
 }
 
 /**
  * その通りに出る、持っている料理（`OwnDish4`）。
  * @param {Life4} s 書類
  * @param {object} st 画面に返す通り
- * @param {Set<string>} owned 持っている料理
  * @return {OwnDish4[]} 料理の表の順
  */
 function ownIn(
   s: Life4,
   st: {id: string; name: string; seats: SeatView4[]},
-  owned: ReadonlySet<string>,
 ): OwnDish4[] {
-  const backs = st.seats.flatMap((x) => (x.backAt ? [x.backAt] : []));
   return QUIZ_DISHES4
-    .filter((d) => owned.has(d.id) && streetOf(d)?.id === st.id &&
+    .filter((d) => owns4(s, d.id) && streetOf(d)?.id === st.id &&
       servable(d.id))
-    .map((d) => {
-      const at = st.seats.find((x) => x.free && x.dish?.id === d.id);
-      const free = st.seats.some((x) => x.free);
-      return {id: d.id, name: d.name, shop: d.shop, photo: d.photo,
-        street: st.id, streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
-        seat: at ? at.seat : null,
-        backAt: at || free || !backs.length ? null : Math.min(...backs)};
-    });
+    .map((d) => ({id: d.id, name: d.name, shop: d.shop, photo: d.photo,
+      street: st.id, streetName: st.name, eaten: !!s.dex?.[`o:${d.id}`],
+      seat: st.seats.find((x) => x.dish?.id === d.id)?.seat ?? null,
+      backAt: null}));
 }

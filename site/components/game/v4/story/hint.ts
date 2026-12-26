@@ -168,8 +168,10 @@ export function hintOf(
     case "go":
       /* 着いたら済む（建物でも、入らなくてよい）。市場だけは、決めるボタンで中を見る（`aim.ts` の `LOOK_IN`） */
       return LOOK_IN.has(st.step) ? `印の所で「${SPOT_ACT4[st.step.slice("go:".length)]}」を押す` : "印のところで、続きが始まります";
-    case "memory":
     case "reward":
+      /* 受け取るものがまだ無い（名所写真家を始める前の、名所の物語の終わり） */
+      return st.later && !opt.book ? `${ANYWHERE}お話のおしまいです` : anywhere;
+    case "memory":
       return anywhere;
     case "tap": {
       const at = aimOf(st, { district: null, points: [] }) ? "宿の台所で" : "どこでも";

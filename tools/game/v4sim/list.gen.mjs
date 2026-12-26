@@ -30,11 +30,11 @@ export const RECIPE_LIST = [
   {"id":"acqua-pazza","tier":2,"uses":{"danube-fish":2,"tomato":1,"olive":1},"starter":false,"story":false,"pet":false},
 ];
 
-/** 飲食店街と、そこに出るお店の料理 */
+/** 飲食店街と、そこに出るお店の料理（店の建物つき）と、屋台の置き場（奥は珍しい料理だけ） */
 export const STREET_LIST = [
-  {"id":"s1","dishes":[{"id":"byrek","city":"ティラナ","rarity":"rare"},{"id":"sufllaqe","city":"ティラナ","rarity":"common"},{"id":"qofte","city":"ティラナ","rarity":"uncommon"}]},
-  {"id":"s2","dishes":[{"id":"kebapi","city":"スコピエ","rarity":"uncommon"},{"id":"tavche","city":"スコピエ","rarity":"rare"},{"id":"doner","city":"スコピエ","rarity":"uncommon"},{"id":"bakery","city":"スコピエ","rarity":"common"},{"id":"leca-chorba","city":"スコピエ","rarity":"common"}]},
-  {"id":"s3","dishes":[{"id":"banitsa","city":"ソフィア","rarity":"uncommon"},{"id":"musaka","city":"ソフィア","rarity":"rare"},{"id":"mekitsa","city":"ソフィア","rarity":"uncommon"},{"id":"sarmale","city":"ブカレスト","rarity":"common"},{"id":"papanasi","city":"ブカレスト","rarity":"common"}]},
+  {"id":"s1","dishes":[{"id":"byrek","city":"ティラナ","rarity":"rare","shop":"byrek"},{"id":"sufllaqe","city":"ティラナ","rarity":"common","shop":"sufllaqe"},{"id":"qofte","city":"ティラナ","rarity":"uncommon","shop":"gjelltore"}],"carts":[{"id":"ring-1","back":false},{"id":"ring-2","back":true}]},
+  {"id":"s2","dishes":[{"id":"kebapi","city":"スコピエ","rarity":"uncommon","shop":"kosmos"},{"id":"tavche","city":"スコピエ","rarity":"rare","shop":"kosmos"},{"id":"doner","city":"スコピエ","rarity":"uncommon","shop":"doner"},{"id":"bakery","city":"スコピエ","rarity":"common","shop":"panpan"},{"id":"leca-chorba","city":"スコピエ","rarity":"common","shop":"chorba"}],"carts":[{"id":"old-1","back":false},{"id":"old-2","back":false},{"id":"old-3","back":true}]},
+  {"id":"s3","dishes":[{"id":"banitsa","city":"ソフィア","rarity":"uncommon","shop":"banitsa"},{"id":"musaka","city":"ソフィア","rarity":"rare","shop":"musaka"},{"id":"mekitsa","city":"ソフィア","rarity":"uncommon","shop":"mekitsa"},{"id":"sarmale","city":"ブカレスト","rarity":"common","shop":"cafe"},{"id":"papanasi","city":"ブカレスト","rarity":"common","shop":"papanasi"}],"carts":[{"id":"new-1","back":false},{"id":"new-2","back":false},{"id":"new-3","back":false},{"id":"new-4","back":false},{"id":"new-5","back":true}]},
 ];
 
 /** 名所（建つ順。希少度と、進みに効くものの鍵。`shot` は撮ると効く名所） */

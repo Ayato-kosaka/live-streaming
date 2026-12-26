@@ -1241,11 +1241,17 @@ function base(): IslandDef {
     farm: null,
     inn: INN,
     residentsWander: [
-      { area: "town-square", x: SQUARE.x, y: SQUARE.y + 40, rx: 340, ry: 110, max: 4 },
-      { area: "bazaar", x: MARKET_X, y: Y_BAZAAR + 10, rx: 300, ry: 20, max: 2 },
+      /* はじめの2人は、降り立つ点のそばに立つ */
+      { area: "town-square", x: SQUARE.x, y: SQUARE.y + 40, rx: 340, ry: 110, max: 2 },
+      /* 料理通りの店の前を行き来する人（通りに1人ずつ。V-C04-15 のひとことを言う）。人数を減らす端末でも居るように、先に割り当てる。
+         縦に持ったスマホの画は横に狭いので、店の並びの横でなく、扉の前より手前を小さく歩く */
+      { area: "eats-ring", x: 3750, y: 1985, rx: 60, ry: 40, max: 1 },
+      { area: "eats-old", x: 2050, y: 1585, rx: 60, ry: 45, max: 1 },
+      { area: "eats-park", x: 2120, y: EATS_PARK_Y + 63, rx: 60, ry: 30, max: 1 },
+      { area: "town-square", x: SQUARE.x, y: SQUARE.y + 40, rx: 340, ry: 110, max: 1 },
+      { area: "bazaar", x: MARKET_X, y: Y_BAZAAR + 10, rx: 300, ry: 20, max: 1 },
       { area: "kitchen-courtyard", x: COURT.x, y: COURT.y + 10, rx: 120, ry: 30, max: 1 },
-      { area: "boulevard", x: 4000, y: Y_BLVD + 50, rx: 600, ry: 20, max: 2 },
-      { area: "park", x: PARK.x, y: PARK.y + 30, rx: 200, ry: 50, max: 1 },
+      { area: "boulevard", x: 4000, y: Y_BLVD + 50, rx: 600, ry: 20, max: 1 },
       { area: "old-lane-2", x: 3300, y: yAt(LANE2, 3300) + 8, rx: 500, ry: 10, max: 1 },
     ],
     /* 伝説の円堂の札は足元に出す（すぐ北に「あやとのこと」の家が在り、屋根の上に札の入る隙間が無い） */

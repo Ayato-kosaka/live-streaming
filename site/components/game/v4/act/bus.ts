@@ -21,6 +21,8 @@ export type ActId =
   | "busIn" | "busOut"
   /* 食べ歩き: 匂い（`near`・`pan`）・珍しい店の鈴（`rare`）・扉・座る・皿が置かれる・ひと口・当たり・はずれ・灯りがともる・こぼれる */
   | "scent" | "shopBell" | "door" | "sit" | "plate" | "bite" | "right" | "wrong" | "lampOn" | "crumble"
+  /* 店が火を入れる（鍋のふた）・軒の灯りが1つ落ちる（`near`・`pan`） */
+  | "kitchen" | "lampOut"
   /* 気づく・のぞく（体の動きと同じ時に） */
   | "peek"
   /* 料理: 焼ける音・焦げそう（`step` 1〜3）・焦げた・片づいた（`rare`）。火が入る・混ぜる・できたは `cookStart`・`cookHit`・`cookDone` */
