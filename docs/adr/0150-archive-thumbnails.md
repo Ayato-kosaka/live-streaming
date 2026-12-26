@@ -14,7 +14,7 @@
 ## 決定
 
 1. 替える絵は `tools/thumbs/set/<動画ID>.jpg`、替える前の絵は `tools/thumbs/before/<動画ID>.jpg` に置く。前の絵が無い動画は替えない。
-2. 替えるのは `.github/workflows/yt_thumb.yml` を手で押したときだけ。1回に20本まで。道具は `python/yt_thumb.py`。
+2. 替えるのは `.github/workflows/archive_thumb.yml` を手で押したときだけ。1回に20本まで。道具は `python/archive_thumb.py`。
 3. 「替わった」は、公開の絵を取り直し、渡した絵と比べて決める。
 4. 題は同時に変えない。サムネイルだけの効き目を見るため。
 

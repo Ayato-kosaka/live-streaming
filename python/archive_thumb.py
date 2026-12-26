@@ -1,8 +1,8 @@
 """**配信アーカイブのサムネイルを、オーナーが合格にした絵に替える。**（決定の記録 0150・#2033）
 
-    python3 python/yt_thumb.py --mode check --videos "<ID> <ID>"     # 書かずに、絵と動画がそろっているかを見る
-    python3 python/yt_thumb.py --mode set --videos "<ID> <ID>"       # 替えて、公開の絵が替わったかを見る
-    python3 python/yt_thumb.py --mode restore --videos "<ID>"        # 替える前の絵に戻す
+    python3 python/archive_thumb.py --mode check --videos "<ID> <ID>"     # 書かずに、絵と動画がそろっているかを見る
+    python3 python/archive_thumb.py --mode set --videos "<ID> <ID>"       # 替えて、公開の絵が替わったかを見る
+    python3 python/archive_thumb.py --mode restore --videos "<ID>"        # 替える前の絵に戻す
 
 - 替える絵は `tools/thumbs/set/<動画ID>.jpg`、替える前の絵は `tools/thumbs/before/<動画ID>.jpg`。
   **替える前の絵が無い動画は替えない**（戻せなくなるため）。
@@ -10,7 +10,7 @@
 - `thumbnails.set` は1本 50 単位。1回に `MAX_RUN` 本まで。
 - ログに出すのは動画ID と結果だけ。題・説明欄は出さない（公開のログ）。
 
-ワークフローは `.github/workflows/yt_thumb.yml`、見張りは `python/yt_thumb_selftest.py`。鍵は説明欄の道具（`yt_desc.py`）と同じ。
+ワークフローは `.github/workflows/archive_thumb.yml`、見張りは `python/archive_thumb_selftest.py`。鍵は説明欄の道具（`yt_desc.py`）と同じ。
 """
 from __future__ import annotations
 

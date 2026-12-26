@@ -1,4 +1,4 @@
-"""`yt_thumb.py` の見張り。網へは出ない。`BREAK=before|channel|same` で壊して、落ちるかも見られる"""
+"""`archive_thumb.py` の見張り。網へは出ない。`BREAK=before|channel|same` で壊して、落ちるかも見られる"""
 from __future__ import annotations
 
 import io
@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import yt_thumb as T  # noqa: E402
+import archive_thumb as T  # noqa: E402
 from PIL import Image  # noqa: E402
 
 BREAK = os.environ.get("BREAK", "")
