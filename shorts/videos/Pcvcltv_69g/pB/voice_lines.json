@@ -5,17 +5,15 @@
   "n": 1,
   "caption": "脱サラ海外旅ライバーが、クロアチアの土産屋入ったら、魚に見つめられた！",
   "emotion": "excited",
-  "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！",
-  "bytes": 120
+  "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのみやげ屋はいったら、魚に見つめられた！"
  },
  {
   "key": "pB/02",
   "plan": "pB",
   "n": 2,
-  "caption": "欲しいのは、ヒゲ剃り入れる袋、1個だけ。",
+  "caption": "宿でヒゲ剃り入れ盗まれて、袋が1個欲しいだけ。",
   "emotion": "determined",
-  "tts_text": "[determined]欲しいのは、ひげそり入れるふくろ、いっこだけ。",
-  "bytes": 81
+  "tts_text": "[determined]宿で、ひげそり入れ盗まれて、ふくろが、いっこ欲しいだけ。"
  },
  {
   "key": "pB/03",
@@ -23,17 +21,15 @@
   "n": 3,
   "caption": "まずは、マグネットの壁。",
   "emotion": "happy",
-  "tts_text": "[happy]まずは、マグネットの壁。",
-  "bytes": 43
+  "tts_text": "[happy]まずは、マグネットの壁。"
  },
  {
   "key": "pB/04",
   "plan": "pB",
   "n": 4,
-  "caption": "冷蔵庫の外に、魚おるやん。",
+  "caption": "魚を、冷蔵庫の外に貼るんかい。",
   "emotion": "surprised",
-  "tts_text": "[surprised]冷蔵庫の外に、魚おるやん。",
-  "bytes": 50
+  "tts_text": "[surprised]魚を、冷蔵庫の外に貼るんかい！"
  },
  {
   "key": "pB/05",
@@ -41,8 +37,7 @@
   "n": 5,
   "caption": "…なんか、めっちゃ見られてる。",
   "emotion": "nervous",
-  "tts_text": "[nervous]なんか、めっちゃ見られてる。",
-  "bytes": 51
+  "tts_text": "[nervous]なんか、めっちゃ見られてる。"
  },
  {
   "key": "pB/06",
@@ -50,17 +45,15 @@
   "n": 6,
   "caption": "イワシや。この海の名物らしい。",
   "emotion": "curious",
-  "tts_text": "[curious]イワシや。この海の名物らしい。",
-  "bytes": 54
+  "tts_text": "[curious]イワシや。この海の名物らしい。"
  },
  {
   "key": "pB/07",
   "plan": "pB",
   "n": 7,
-  "caption": "名物やからって、全員でこっち見るな。",
-  "emotion": "sarcastic",
-  "tts_text": "[sarcastic]名物やからって、全員でこっち見るな。",
-  "bytes": 65
+  "caption": "ことわざもあるらしい。「小さくても価値がある」。",
+  "emotion": "curious",
+  "tts_text": "[curious]ことわざもあるらしい。ちいさくても、価値がある。"
  },
  {
   "key": "pB/08",
@@ -68,8 +61,15 @@
   "n": 8,
   "caption": "お、袋コーナーあった！",
   "emotion": "delighted",
-  "tts_text": "[delighted]お、ふくろコーナーあった！",
-  "bytes": 50
+  "tts_text": "[delighted]お、ふくろコーナーあった！"
+ },
+ {
+  "key": "pB/09",
+  "plan": "pB",
+  "n": 9,
+  "caption": "「でけえよ！でけえよ！」",
+  "emotion": "",
+  "tts_text": "「でけえよ！でけえよ！」"
  },
  {
   "key": "pB/10",
@@ -77,8 +77,7 @@
   "n": 10,
   "caption": "ヒゲ剃り、中で迷子なるわ。",
   "emotion": "sarcastic",
-  "tts_text": "[sarcastic]ひげそり、なかで迷子なるわ。",
-  "bytes": 53
+  "tts_text": "[sarcastic]ひげそり、なかで迷子なるわ。"
  },
  {
   "key": "pB/11",
@@ -86,8 +85,7 @@
   "n": 11,
   "caption": "別の店は、国名の主張がすごい。",
   "emotion": "surprised",
-  "tts_text": "[surprised]別の店は、こくめいの主張がすごい。",
-  "bytes": 62
+  "tts_text": "[surprised]別の店は、こくめいの主張がすごい。"
  },
  {
   "key": "pB/12",
@@ -95,8 +93,7 @@
   "n": 12,
   "caption": "知ってる。今、おる。",
   "emotion": "calm",
-  "tts_text": "[calm]知ってる。いま、おる。",
-  "bytes": 39
+  "tts_text": "[calm]知ってる。いま、おる。"
  },
  {
   "key": "pB/13",
@@ -104,8 +101,7 @@
   "n": 13,
   "caption": "お、小さいのあった！",
   "emotion": "delighted",
-  "tts_text": "[delighted]お、ちいさいのあった！",
-  "bytes": 44
+  "tts_text": "[delighted]お、ちいさいのあった！"
  },
  {
   "key": "pB/14",
@@ -113,8 +109,7 @@
   "n": 14,
   "caption": "…また君か。",
   "emotion": "resigned",
-  "tts_text": "[resigned]またきみか。",
-  "bytes": 28
+  "tts_text": "[resigned]またきみか。"
  },
  {
   "key": "pB/15",
@@ -122,61 +117,94 @@
   "n": 15,
   "caption": "これ使ったら、朝の洗面所が魚市場や。",
   "emotion": "sarcastic",
-  "tts_text": "[sarcastic]これ使ったら、朝の洗面所が、うおいちばや。",
-  "bytes": 74
+  "tts_text": "[sarcastic]これ使ったら、朝の洗面所が、うおいちばや。"
  },
  {
   "key": "pB/16",
   "plan": "pB",
   "n": 16,
-  "caption": "次！この柄、僕の服よりオシャレ！",
+  "caption": "次！この柄、僕よりオシャレ！",
   "emotion": "delighted",
-  "tts_text": "[delighted]次！このがら、僕の服よりオシャレ！",
-  "bytes": 62
+  "tts_text": "[delighted]次！このがら、僕よりオシャレ！"
  },
  {
   "key": "pB/17",
   "plan": "pB",
   "n": 17,
-  "caption": "ちっちゃ。ヒゲ剃り、肩まで出てまう。",
+  "caption": "ちっちゃ。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ちっちゃ！"
+ },
+ {
+  "key": "pB/18",
+  "plan": "pB",
+  "n": 18,
+  "caption": "ヒゲ剃り、肩まで出てまう。",
   "emotion": "disappointed",
-  "tts_text": "[disappointed]ちっちゃ。ひげそり、肩まで出てまう。",
-  "bytes": 68
+  "tts_text": "[disappointed]ひげそり、肩まで出てまう。"
  },
  {
   "key": "pB/19",
   "plan": "pB",
   "n": 19,
-  "caption": "ただ、メガネケース。僕、コンタクト。",
-  "emotion": "resigned",
-  "tts_text": "[resigned]ただ、メガネケース。僕、コンタクト。",
-  "bytes": 64
+  "caption": "お、これなら入る！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]お、これなら入る！"
  },
  {
   "key": "pB/20",
   "plan": "pB",
   "n": 20,
-  "caption": "ほぼ全部回って、買うた袋、0個。",
-  "emotion": "resigned",
-  "tts_text": "[resigned]ほぼ全部まわって、こうたふくろ、ゼロこ。",
-  "bytes": 70
+  "caption": "「デコりすぎやろ！」",
+  "emotion": "",
+  "tts_text": "「デコりすぎやろ！」"
  },
  {
   "key": "pB/21",
   "plan": "pB",
   "n": 21,
-  "caption": "魚には、3回も会えた。",
-  "emotion": "satisfied",
-  "tts_text": "[satisfied]魚には、さんかいも会えた。",
-  "bytes": 50
+  "caption": "しかも、メガネケース。",
+  "emotion": "confused",
+  "tts_text": "[confused]しかも、メガネケース。"
  },
  {
   "key": "pB/22",
   "plan": "pB",
   "n": 22,
-  "caption": "これ、もう魚買えってこと？",
-  "emotion": "confused",
-  "tts_text": "[confused]これ、もう魚、買えってこと？",
-  "bytes": 52
+  "caption": "僕、コンタクト。",
+  "emotion": "resigned",
+  "tts_text": "[resigned]ぼく、コンタクト。"
+ },
+ {
+  "key": "pB/23",
+  "plan": "pB",
+  "n": 23,
+  "caption": "ほぼ全部回って、袋は0個。",
+  "emotion": "resigned",
+  "tts_text": "ほぼ全部回って、袋は0個。"
+ },
+ {
+  "key": "pB/24",
+  "plan": "pB",
+  "n": 24,
+  "caption": "魚には、3回も会えた。",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]魚には、さんかいも会えた。"
+ },
+ {
+  "key": "pB/25",
+  "plan": "pB",
+  "n": 25,
+  "caption": "小さくても、価値ある一日…",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]ちいさくても、価値ある一日。"
+ },
+ {
+  "key": "pB/26",
+  "plan": "pB",
+  "n": 26,
+  "caption": "いや、袋くれ！",
+  "emotion": "shouting",
+  "tts_text": "[shouting]いや、ふくろくれ！"
  }
 ]
