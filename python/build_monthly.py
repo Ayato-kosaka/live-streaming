@@ -104,12 +104,12 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from ts_read import array_body, fields, nested_body, objects, read_array  # noqa: E402
+from ts_read import array_body, fields, nested_body, objects  # noqa: E402
+from icon_book import icons_by_channel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_TS = ROOT / "site" / "content" / "months.ts"
 TAPS_JSON = ROOT / "python" / "data" / "monthly_taps.json"
-RESIDENTS_TS = ROOT / "site" / "content" / "residents.ts"
 PUBLIC_DIR = ROOT / "public"
 # 投げ銭の順位の置き場（読む順。頭の説明「読む順は2つ」）
 TIPS_DIR = ROOT / "python" / "data" / "monthly_tips"
@@ -137,6 +137,7 @@ FINALS = [
     "2026-09-26",
     "2026-10-31",  # あやと 2026-10-15「10月31日にやります」
     "2026-11-28",  # あやと 2026-11-27「明日分の配信が残ってる」＝11/27 が前日、11/28 が月末配信
+    "2026-12-31",  # 年越し配信が12月の月末配信を兼ねる（あやと 2026-12-26、#2016）
 ]
 
 
@@ -279,28 +280,6 @@ def fetch() -> list:
 
 
 # ---------------------------------------------------------------- 焼く
-
-def icons_by_channel() -> dict:
-    """`content/residents.ts` から チャンネルID → 絵の id を引く表を作る。
-
-    **ここで名寄せを自作しない。** `residents.ts` は
-    `python/build_residents.py` が図鑑（`islandCharacter`）の `channelId` /
-    `lookupKeys` で結んだ結果なので、当たっているものをそのまま借りるだけ。
-    載っていない人（直近90日に居ない人・結べなかった人）は絵が付かず、
-    頭文字の丸になる。
-
-    **自前の正規表現で TS を読まない**（`python/ts_readers_selftest.py`）。
-    読み手は `python/ts_read.py` ひとつ。
-
-    Returns:
-        `{channelId: icon}`
-    """
-    if not RESIDENTS_TS.exists():
-        return {}
-    got = read_array(RESIDENTS_TS.read_text(encoding="utf-8"), "RESIDENTS",
-                     keys=("icon", "channel"), id_key="icon")
-    return {r["channel"]: r["icon"] for r in got.rows if r["channel"] and r["icon"]}
-
 
 def taps() -> dict:
     """タップ数の取り置きを読む。**無くても焼ける**（その月だけ出ない）。"""

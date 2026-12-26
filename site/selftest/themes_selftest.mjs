@@ -492,8 +492,21 @@ for (const c of left) {
   /* 結んだ先の終わりの日の、その日の夜はまだ書けて、翌日の 0:00（日本時間）から書けない */
   const lastOf = (t) => {
     const p = t.project && P.projectBySlug(t.project);
-    return p ? (p.range?.[1] ?? p.date) : t.date;
+    return p ? (P.isOpenEnded(p) ? undefined : p.range?.[1] ?? p.date) : t.date;
   };
+  /* 終わりの日がまだ決まっていない企画（面の印が付いていて期間が無い。`isOpenEnded`）は、決まるまで閉じない。
+     前は始まった日1日で終わる扱いで、挑戦の2日目に付箋が締め切られた（#1404） */
+  for (const t of planThemes) {
+    const p = t.project && P.projectBySlug(t.project);
+    if (!p || !P.isOpenEnded(p)) continue;
+    const [y, m, d] = p.date.split("-").map(Number);
+    check(
+      `${t.id} は終わりの日が決まっていないので、始まる前・翌日・100日後のどれでも書ける`,
+      [-1, 1, 100].every((n) => isOpenTheme(t, jst(y, m, d + n, 12)) === true),
+    );
+    /* 対照: 同じ企画に期間を入れると、その終わりの日の翌日から締まる側の判定になる */
+    check(`対照: ${p.slug} に期間が入れば、終わりの日を持つ企画として扱う`, P.isOpenEnded({ ...p, range: [p.date, p.date] }) === false);
+  }
   for (const t of planThemes) {
     const last = lastOf(t);
     if (!last) continue; // 結んでいないもの・無い企画は上で落としてある

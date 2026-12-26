@@ -577,7 +577,7 @@ Functions を配り直さなくても貼れるようにしてある（`THEME_ID`
 
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
-| `POST` | `/me` | ログイン済み | 島での見え方を保存する（`nickname` / `showName` / `showPhoto`）＋**チャンネルを結ぶ**（`ytToken`） |
+| `POST` | `/me` | ログイン済み | 島での見え方を保存する（`nickname` / `showName` / `showPhoto`）＋**チャンネルを結ぶ**（`ytToken`）。返りの `icon` は**自分のキャラクターの書類ID**（図鑑の `channelId` との突き合わせ。居ない・2人当たるときは `null`、図鑑を読めなかった回は欄が無い。画面はこれで自分の絵を引く。決定の記録 0149） |
 | `GET` | `/me/wardrobe` | ログイン済み | 自分のキャラクターの着せ替えの棚（`{character, wearing, outfits}`。結んでいない・居ない・2人当たるときは `{character: null}`）。`wearing.wear4` は名簿と同じ Ver.4 の写し（下の「名簿の1人が持つ着せ替え」。`/me` の上部が手に持つ品はこれを読む） |
 | `POST` | `/me/wardrobe` | ログイン済み | 棚の1枚を着る（`{outfit}`）。**1日1,000回**（壊れた画面が叩き続けたときの歯止め。着替えを1日で止めるための数ではない）。いま着ている絵をもう一度押しても数えない |
 
@@ -1583,6 +1583,20 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - **読む口は無い。** 毎晩の島の集計（`python/island_daily_stats.py`）がきのうの1行をログに出し、週の表（`python/seo_weekly.py` の9節）が Firestore を直に読む
 - 画面は `site/lib/flow.ts`（`components/flow/Flow.tsx` がサイトで1回組む）。参照元はここで種類に落として捨てる（古いドメインと1往復した人は、`site/lib/handoff.ts` が出る前に控えた参照元の頭を1回だけ使う）。読み直しと「戻る」は、着いたことにしない。**本番を人が開いているときだけ送る**（機械が動かすブラウザ・クローラ・あやとの端末からは送らない）。返事を待たない・`keepalive`
 - 見張りは `functions/selftest/flow_selftest.mjs`（口）と `site/selftest/flow_selftest.mjs`（画面）
+
+## 18. どの入口が見えて、押されたか（`/tally`。2026-12-26・#2018・#2020・#2043・決定の記録 0143）
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `POST` | `/tally` | 誰でも | 人数をまとめて足す。受け取るのは `day`（日本時間の `YYYY-MM-DD`）・`cid`・`who`（人の区分。`TALLY_WHO` のどれか）・`items`（項目の並び。100まで）だけ。返りは `{counted: 数えた項目の数}` |
+
+- **項目は、表の字を空白でつないだもの**（表は `functions/src/tally.ts`）: `see <場所> <行き先>`・`tap <場所> <行き先>`・`next <行き先>`・`did <段>`・`came <来かた> <first か again>`。表に無い項目は、その1つだけを捨てる。1つも残らなければ `400 bad items`
+- 断り: 端末IDが UUID でなければ `400 bad cid`、日がきょうでもきのうでもなければ `400 bad day`、区分が表に無ければ `400 bad who`、1台で1日60回を超えたら `429 too many today`、口ぜんぶで1分300回（実例ごと）を超えたら `429 too many now`（1分に1回、警告を記録に残す）。**どの断りも1バイトも書かない**
+- **1日1回にするのは端末の側**（`site/lib/tally.ts` の覚え書き。その日の分だけ）。**口は、どの端末が何を見た・押したを残さない。** 書くのは `islandTally/{日}` の人数と、`islandRate/tally_<日>_<ハッシュ>` の回数だけ（`docs/island-db.md`）。印はきのうより前の分を毎晩消す
+- **ほかの欄は読まない。** URL・問い合わせの字・uid・名前を載せて送っても、どこにも入らない。試しの端末（14章の `TEST_DEVICE`）は何も書かない
+- **読む口は無い。** 週の表（`python/site_use.py`。`site_use.yml` が月曜の朝に issue の1つのコメントを書き直す）が Firestore を直に読み、毎晩の島の集計がきのうの1行をログに出す。**どちらも1人・2人は「3人未満」と伏せる**
+- **入口を足したとき**: リンクは何もしなくても数えられる。まとまりに名前を付けたければ、箱に `data-spot`（`TALLY_SPOTS` に1行）。リンクでないボタンは `data-to`（`TALLY_TOS`）。見たこと・押したことを段として数えるなら `data-see`・`data-tap`（`TALLY_DIDS`）。表は口と画面の両方に同じ回に足す（見張りが突き合わせる）。名前は変えない（前の週の数と並ばなくなる）
+- 見張りは `functions/selftest/tally_selftest.mjs`（口・表の突き合わせ）と `site/selftest/tally_selftest.mjs`（画面・印の有無）
 
 ---
 

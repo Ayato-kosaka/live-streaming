@@ -47,7 +47,7 @@ writeFileSync(join(dir, "firebase.ts"), 'export const FIREBASE = { projectId: "p
 writeFileSync(join(dir, "hereKey.ts"), "export async function hereKey(uid: string): Promise<string | null> { return `k-${uid}`; }\n");
 writeFileSync(join(dir, "held.ts"), "export const turnOf = (t: { r?: number; f?: boolean }) => ({ ...(t.r ? { r: t.r } : {}), ...(t.f ? { f: true } : {}) });\n");
 /* 見本の歩く人の絵を選ぶ名簿の身代わり（`mockBotIcons`。ここでは見本の人を歩かせない） */
-writeFileSync(join(dir, "residents.ts"), 'export const RESIDENTS: { icon?: string; days: number; score: number }[] = [{ icon: "r1", days: 1, score: 0.5 }];\n');
+writeFileSync(join(dir, "residents.ts"), 'export const RESIDENTS: { icon?: string; days: number; on?: string }[] = [{ icon: "r1", days: 1, on: "1" }];\n');
 execFileSync(TSC, ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", "--outDir", dir, join(dir, "walkers.ts"), join(dir, "firebase.ts"), join(dir, "hereKey.ts"), join(dir, "residents.ts")], {stdio: "inherit"});
 
 /* ブラウザの身代わり（localStorage・タイマー・見える状態） */

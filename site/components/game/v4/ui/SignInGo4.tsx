@@ -27,7 +27,7 @@ export function SignInGo4({ onIn }: { onIn?: () => void }) {
   return (
     <>
       <SignInNote />
-      <button type="button" className="u4-btn m4-in-go" onClick={() => void signIn()} disabled={busy}>
+      <button type="button" className="u4-btn m4-in-go" data-to="signin" onClick={() => void signIn()} disabled={busy}>
         {busy ? "つないでいます…" : "YouTubeでログイン"}
       </button>
       {error ? (

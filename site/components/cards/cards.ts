@@ -9,7 +9,6 @@ import {
   type NordicPhoto,
 } from "@/lib/api";
 import { useAuth, withRead, type Read } from "@/lib/auth";
-import { RESIDENTS } from "@/content/residents";
 import { charImg } from "@/lib/charImg";
 /* 締めかたは**焼くほうと1本**にする（`cardPlace` の注）。ここに数を写すと、
    広げた日に画面と焼き上がりが別のところに立つ */
@@ -63,24 +62,17 @@ export type ShownCard = IslandCard & { icon: string };
  * **絵はサーバーが当てる**（`functions/src/cards.ts` の `iconsOf`）。
  * ここは返ってきた `icon` を通すだけで、当てているわけではない。
  *
- * 焼き込みの名簿（`content/residents.ts`）から引く道が下に残っているが、
- * **効くのは `channelId` の入る `/cards/mine` だけ。** 誰でも読める
- * `/cards` は `channelId` を返さなくなったので、公開の面ではサーバーの
- * `icon` がそのまま答えになる（`lib/api.ts` の `IslandCard`）。
+ * サーバーが名簿を読めなかった回の受け皿は `self`（`POST /me` が返した自分のキャラクター）だけで、
+ * **自分のカード（`/cards/mine`）にだけ渡す。** 公開の `/cards` は、サーバーの `icon` がそのまま答えになる。
  *
  * **絵に結びつかない人のカードは出さない。** カードは「写真の上に
  * その人が立っている1枚」なので、立つ人がいなければ絵にならない。
  * 「あなたのキャラクターがありません」とは言わない（本人のせいではない）。
  */
-export function withIcons(list: IslandCard[]): ShownCard[] {
-  const byChannel = new Map<string, string>();
-  RESIDENTS.forEach((r) => {
-    if (r.icon && r.channel) byChannel.set(r.channel, r.icon);
-  });
+export function withIcons(list: IslandCard[], self?: string | null): ShownCard[] {
   const out: ShownCard[] = [];
   for (const c of list) {
-    // `channelId` が入るのは `/cards/mine` だけ。公開の口では `c.icon` のみ
-    const icon = c.icon ?? (c.channelId ? byChannel.get(c.channelId) : null);
+    const icon = c.icon ?? self;
     if (!icon) continue;
     out.push({ ...c, icon });
   }

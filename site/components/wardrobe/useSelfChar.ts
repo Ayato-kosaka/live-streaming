@@ -6,12 +6,11 @@
  * 島を歩く姿（`Isle4.tsx`）と、`/me`・`/tip` の着せ替え（`PageWear.tsx`）が使う。
  *
  * - 口が届かなかったときは、間を空けて聞き直す。電波が戻った・画面に戻ってきたときも聞き直す
- * - 結んだチャンネルは、ログインのあとから入る（`POST /me` の答え）。入ったら名簿をもう一度引く
+ * - 結んだチャンネルとキャラクター（`icon`）は、ログインのあとから入る（`POST /me` の答え）。入ったらもう一度決める
  * - 引けた答えを端末に覚え、次に開いたときは最初から自分の姿を出す（人ごと。居ないと分かったら消す）
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RESIDENTS } from "@/content/residents";
 import { useAuth } from "@/lib/auth";
 import { selfCharOf, type Answer, type SelfChar, type SelfMe } from "./self";
 
@@ -60,9 +59,10 @@ function keep(uid: string, id: string | null) {
  * 自分のキャラクター。
  * @param uid ログインしている人（していなければ null）
  * @param channelId 結んだチャンネル（まだなら undefined）
+ * @param known `POST /me` が返した自分のキャラクター（`Me.icon`）
  * @param ask 口に聞く（id・居ない `null`・届かなかった `undefined`）
  */
-export function useSelfChar(uid: string | null, channelId: string | undefined, ask: () => Promise<Answer>): SelfChar {
+export function useSelfChar(uid: string | null, channelId: string | undefined, known: Answer, ask: () => Promise<Answer>): SelfChar {
   const [got, setGot] = useState<{ uid: string; answer: Answer; last: string | null } | null>(null);
   useEffect(() => {
     if (!uid) return setGot(null);
@@ -105,23 +105,22 @@ export function useSelfChar(uid: string | null, channelId: string | undefined, a
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 聞き直すのは、人か、結んだチャンネルが替わったとき
   }, [uid, channelId]);
   const g = uid && got?.uid === uid ? got : null;
-  return useKnown(uid, channelId, g?.answer, g?.last ?? null);
+  return useKnown(uid, known, g?.answer, g?.last ?? null);
 }
 
-/** 口の答え・名簿・端末の覚えから、1つに決める */
-function useKnown(uid: string | null, channelId: string | undefined, answer: Answer, last: string | null): SelfChar {
-  const known = useMemo(() => (channelId ? (RESIDENTS.find((r) => r.channel === channelId)?.icon ?? null) : null), [channelId]);
-  return useMemo(() => (uid ? selfCharOf(answer, known, last) : { id: null, wait: false }), [uid, answer, known, last]);
+/** 棚の口の答え・ログインの口の答え・端末の覚えから、1つに決める */
+function useKnown(uid: string | null, known: Answer, answer: Answer, last: string | null): SelfChar {
+  return useMemo(() => (uid ? selfCharOf(answer, known ?? null, last) : { id: null, wait: false }), [uid, answer, known, last]);
 }
 
 /**
  * 自分のキャラクター（棚をもう読んでいる面。`/me` の札）。口には聞かず、棚の読みを答えにする
  * @param uid ログインしている人
- * @param channelId 結んだチャンネル
+ * @param known `POST /me` が返した自分のキャラクター（`Me.icon`）
  * @param shelf 棚の読み（`none` は居ない。`wait`・`down` はまだ言えない）
  */
-export function useShelfSelf(uid: string | null, channelId: string | undefined, shelf: { st: string; who?: string }): SelfChar {
+export function useShelfSelf(uid: string | null, known: Answer, shelf: { st: string; who?: string }): SelfChar {
   const [last, setLast] = useState<string | null>(null);
   useEffect(() => setLast(uid ? lastOf(uid) : null), [uid]);
-  return useKnown(uid, channelId, shelf.st === "ok" ? shelf.who : shelf.st === "none" ? null : undefined, last);
+  return useKnown(uid, known, shelf.st === "ok" ? shelf.who : shelf.st === "none" ? null : undefined, last);
 }

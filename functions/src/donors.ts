@@ -13,7 +13,7 @@
  * 無かった。**あやとは9月11日から北欧に出る。スマホしか無い場所で、
  * それはできない。** ここはそのための口。
  *
- * ## 正は Firestore、`python/donors_seed.json` は種
+ * ## 正は Firestore、手元の JSON は種（公開の置き場には置かない）
  *
  * ここから書いたものには **`editedAt` を入れる。**
  * 種の取り込み(`python/admin/donors_import.py`)はそれを見て触らない。

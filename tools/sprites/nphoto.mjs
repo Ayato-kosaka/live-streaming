@@ -17,6 +17,7 @@
 import { chromium } from "playwright-core";
 import { mkdirSync, writeFileSync } from "fs";
 import { offline } from "./route.mjs";
+import { channelOf } from "./mihon.mjs";
 
 const SPORT = process.env.SPORT || "4170";
 const out = process.argv[2] || "/tmp/nphoto";
@@ -34,8 +35,8 @@ const DAYS = [
       { id: "p2", day: "2026-09-12", url: "/testphotos/wide.webp", w: 960, h: 654, note: "", at: 2 },
     ],
     people: [
-      { channelId: "UCyct2GK_RiW5Ji3Y0gd9MMg", icon: null, name: "ねずみさん" },
-      { channelId: "UCNTxy7hXktoG4V6jT6A3M9A", icon: null, name: null },
+      { channelId: channelOf("1kzs_Lm8VmHXkfcW3_7LfssXu2P6sDA47"), icon: null, name: "ねずみさん" },
+      { channelId: channelOf("18okO58dwMaci-9R1go0Rj1dTqliSWlz3"), icon: null, name: null },
       { channelId: null, icon: OTHER, name: null },
     ],
   },

@@ -202,10 +202,15 @@ def step_order() -> list:
 
 
 def steps_line(day: str, doc: Dict[str, Any], order: list) -> str:
-    """1日ぶんの段の数を1行にする。**数と段の名前だけ**（書類には、そもそもそれしか無い）。"""
+    """1日ぶんの段の数を1行にする。**数と段の名前だけ**（書類には、そもそもそれしか無い）。
+
+    このログは公開なので、1人・2人の段は伏せる（決定の記録 0143）。
+    """
+    import island_flow
+
     counts = {k: v for k, v in doc.items() if k not in ("day", "updatedAt") and isinstance(v, int)}
     names = [k for k in order if k in counts] + sorted(k for k in counts if k not in order)
-    body = " → ".join(f"{k} {counts[k]}" for k in names) or "0件"
+    body = " → ".join(f"{k} {island_flow.veil(counts[k])}" for k in names) or "0件"
     return f"応援所の道のり {day}（JST）: {body}"
 
 
@@ -256,8 +261,27 @@ def log_flow(db: firestore.Client) -> None:
         print(f"::notice::{line}", flush=True)
 
 
+def log_tally(db: firestore.Client) -> None:
+    """きのう（日本時間）のサイトの使われ方を、毎晩のログに1行出す（決定の記録 0143）。週の表を待たずに、口が止まった日に気づくため"""
+    import os
+
+    import site_use
+
+    jst = timezone(timedelta(hours=9))
+    day = (datetime.now(jst) - timedelta(days=1)).strftime("%Y-%m-%d")
+    try:
+        snap = db.collection(site_use.COLLECTION).document(day).get()
+        line = site_use.line(day, (snap.to_dict() or {}) if snap.exists else None)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("サイトの使われ方を読めませんでした: %s", type(e).__name__)
+        return
+    logger.info("%s", line)
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print(f"::notice::{line}", flush=True)
+
+
 def sweep_flow_marks(db: firestore.Client) -> int:
-    """「この端末はきょう数えた」の印（`islandRate/flow-…`）のうち、きのうより前の日のものを消す（決定の記録 0125）。
+    """「この端末はきょう数えた」の印（`islandRate/flow-…`・`tally_…`）のうち、きのうより前の日のものを消す（決定の記録 0125・0143）。
 
     **残すと「誰が来たかは残さない」（/privacy）が破れる。** 印は端末と日と来かたを結ぶので、
     票や付箋の書類に並んだ端末IDから計算し直すと、誰の動きかが当たる。口が見るのは
@@ -275,7 +299,7 @@ def sweep_flow_marks(db: firestore.Client) -> int:
     marks = db.collection("islandRate")
     gone = 0
     try:
-        for kind in island_flow.MARKS:
+        for kind in island_flow.SWEEP:
             old = marks.where("__name__", ">=", marks.document(f"{kind}_")).where(
                 "__name__", "<", marks.document(f"{kind}_{keep}"))
             # 1回の書き込みに載るのは500件まで。無くなるまで回す
@@ -323,6 +347,7 @@ def main() -> int:
     sweep_here(db)
     log_tip_steps(db)
     log_flow(db)
+    log_tally(db)
     sweep_flow_marks(db)
     return 0
 

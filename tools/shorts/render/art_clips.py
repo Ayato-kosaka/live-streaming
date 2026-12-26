@@ -109,7 +109,7 @@ def build(images: list[Path], out: Path, video: str, kind: str, sec: float, note
                           "width": w, "height": h, "art": kind, "art_image": src.name,
                           "art_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
                           **({"art_note": notes[src.stem]} if src.stem in notes else {})})
-    idx = {"video": video, "art": True,
+    idx = {"video": video, "art": True, "watermark": False,   # 配信の印は無い。隠す切り取りを掛けない
            "_note": "art_clips.py が作った絵の窓（配信ではない）。start / end は窓を引き分けるための仮の秒",
            "clips": clips}
     (out / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")

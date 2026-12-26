@@ -6,6 +6,7 @@ import {
   getMyCards,
   getMyStickies,
   type Sticky,
+  type IslandCard,
 } from "@/lib/api";
 import { useAuth, withRead } from "@/lib/auth";
 import Fold from "@/components/ui/Fold";
@@ -54,11 +55,11 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
   /* カードはここで引いて持つ。**この面は付箋とカードを、札1つで
      まとめて読み直す**ので、どちらも同じ `Bag` に揃えておく。
      企画のタブは畳んだ（#1277。視聴者さんが企画を出す道は 2026-10-01 に畳んであり、声は付箋1つで受ける） */
-  const [cards, setCards] = useState<Bag<ShownCard>>({ st: "wait" });
+  const [cards, setCards] = useState<Bag<IslandCard>>({ st: "wait" });
   /* 着せ替えの棚。**チャンネルを結んだ人だけ読みに行く**（結んでいなければ口は必ず
      `character: null` を返すので、1本ぶん無駄に引かない）。結び終わったら読みに行く。 */
   const shelf = useMyShelf(!!user && !!me?.channelId);
-  const self = useShelfSelf(user?.uid ?? null, me?.channelId ?? user?.channelId, shelf.s);
+  const self = useShelfSelf(user?.uid ?? null, me?.icon, shelf.s);
 
   const load = useCallback(async () => {
     const t = await token();
@@ -80,7 +81,7 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
          ここで `channelId` を突き合わせ直さない（突き合わせるために
          全員ぶんを配らせていたのが、そもそもの間違いだった）。 */
       const r = await withRead(getMyCards(t));
-      setCards({ st: "ok", list: withIcons(r?.cards ?? []) });
+      setCards({ st: "ok", list: r?.cards ?? [] });
     } catch {
       setCards({ st: "down" });
     }
@@ -137,6 +138,7 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
     meRead === "down" && !me ? { st: "down" }
     : !me || (!me.channelId && linking) ? { st: "wait" }
     : !me.channelId ? { st: "ok", list: [] }
+    : cards.st === "ok" ? { st: "ok", list: withIcons(cards.list, self.id) }
     : cards;
 
   /* このタブで入って、チャンネルが結べなかった。**理由ごとの1枚を、/tip と同じ部品で出す。**
@@ -150,7 +152,8 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
       <MeHero
         name={me?.nickname || user.name}
         face={face}
-        channelId={me?.channelId}
+        /* 棚・`POST /me`・端末の覚えの順で決めた自分。片方の口が答えられない回も、絵と日数が消えない */
+        icon={self.id}
         wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
         /* 棚が読めていれば、持つ料理もそこから（島の便りより新しい）。前の口は欄を返さない */
         held={shelf.s.st === "ok" && shelf.s.w.wearing.dish !== undefined ? heldOf(shelf.s.w.wearing.dish) : undefined}
