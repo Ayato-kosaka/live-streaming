@@ -250,12 +250,14 @@ function run(edits, only) {
     for (const w of fromServer) ok("skew", PROD.has(w), `口が返す ${w} を、本番の画面が知らない（字を持つ画面を先に出す）`);
   }
   if (want("shut")) {
+    const locked = Object.keys(ops.OPS4).filter((op) => ops.OPS4[op].includes("locked"));
     const sends = new Map();
     for (const p of V4FILES) {
       if (p === WHY) continue;
-      for (const m of src(p).matchAll(/type: "([a-z]+\.[a-z]+)"/g)) if ((ops.OPS4[m[1]] ?? []).includes("locked")) (sends.get(short(p)) ?? sends.set(short(p), new Set()).get(short(p))).add(m[1]);
+      const os = locked.filter((op) => src(p).includes(`type: "${op}"`));
+      if (os.length) sends.set(short(p), os);
     }
-    for (const [p, os] of sends) ok("shut", SHUT[p], `${p} が ${[...os].join("・")} を送るのに、始めていない人への守りが SHUT に無い`);
+    for (const [p, os] of sends) ok("shut", SHUT[p], `${p} が ${os.join("・")} を送るのに、始めていない人への守りが SHUT に無い`);
     for (const [p, [at, guard]] of Object.entries(SHUT)) {
       ok("shut", sends.has(p), `${p} は、もうその操作を送らないのに SHUT に在る`);
       ok("shut", src(join(V4, at)).includes(guard), `${at} に、始めていない人への守りの字が無い: ${guard}`);
