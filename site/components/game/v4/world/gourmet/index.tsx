@@ -7,11 +7,13 @@
  * | --- | --- |
  * | `table.ts` | 気配の数・店の寸法・ひとこと（1つの表） |
  * | `reach.ts` | どこに着けば「入る」が出るか |
- * | `store.ts` | どこにどの店が開いているか（口の `at`） |
+ * | `store.ts` | どこにどの店が開いているか（口の時刻と、島の時計） |
  * | `road.ts` | 匂いの帯が乗る、道の並び |
- * | `shop.ts` | 店の見え方（開いた・閉まった・仕込み中）と、頭の上の印 |
+ * | `shop.ts` | 店の見え方5つ・軒の灯り・看板と、頭の上の印 |
+ * | `post.ts` | 通りの入口の、小さな立て看板 |
  * | `room.ts` | 席（透けた壁の奥の部屋・机・皿・湯気） |
  * | `Layer.tsx` | 歩いているあいだの気配 |
+ * | `Peek.tsx` | 持っていない料理の店をのぞく |
  * | `Meal.tsx` | 席に着いてから、店を出るまで |
  */
 
@@ -43,7 +45,7 @@ export const gourmet4: WorldPlay4 = {
   spots,
   act: (spot, v) => {
     const o = openOf4(v).find((x) => x.spot === spot);
-    return o ? { label: actWord4(o), run: () => doing4.enter?.(spot), cost: o.resume ? undefined : eateryOf(v)?.cost } : null;
+    return o ? { label: actWord4(o), run: () => doing4.enter?.(spot), cost: o.resume || !o.own ? undefined : eateryOf(v)?.cost } : null;
   },
   Layer,
 };

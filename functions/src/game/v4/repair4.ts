@@ -78,6 +78,8 @@ const nums = (box: Box) => only(box, num);
 const strs = (list: unknown[]) => pick(list, str);
 // 品の鍵を持つ1件か（編集所の列・枠・できた分）
 const keyed = (v: unknown): boolean => isObj(v) && str(v.key);
+const earlyOk = (v: unknown): boolean => isObj(v) && str(v.id) &&
+  str(v.street) && num(v.openAt) && num(v.closeAt);
 const isText = (v: unknown): boolean => (v ?? null) === null || str(v);
 /**
  * 中の入れ物を1件ずつ見る。
@@ -161,13 +163,18 @@ export const EACH4 = {
       endsAt: [num, () => now], startedAt: [num, () => Number(l.endsAt)],
     })),
   buffs: (b: Box) => only(b, isObj) + each(b, (x) => put(x, {
-    at: [num, () => 0], left: [num, () => 0], trip: [isText, () => null]})),
+    at: [num, () => 0], left: [num, () => 0], trip: [isText, () => null]}) +
+    /* 早く来た1軒の控えが読めなければ、まだ使っていないことにする（回数は、入ったときにしか減らない） */
+    (x.early === undefined || earlyOk(x.early) ? 0 :
+      Number(delete x.early))),
   play: {keep: "品の表も見るので、`settlePlays4` が片づける"},
   local: (b: Box) => only(b, isObj) + each(b, (l) =>
     put(l, {points: [isObj, () => ({})], seats: [isObj, () => ({})],
       shots: [isObj, () => ({})]}) +
     nums(l.points as Box) + nums(l.shots as Box) +
     only(l.seats as Box, Array.isArray) +
+    (isObj(l.ate) ? nums(l.ate) :
+      l.ate === undefined ? 0 : Number(delete l.ate)) +
     (isObj(l.spots) ? nums(l.spots) : 0) +
     (isObj(l.seatDish) ? only(l.seatDish, Array.isArray) : 0) +
     /* 読めない影は、次に塔を開いたときに引き直す */
@@ -192,6 +199,11 @@ export const EACH4 = {
       n++;
     }
     return n;
+  },
+  met: (b: unknown, s: Life4) => {
+    if (isObj(b)) return nums(b);
+    delete s.met;
+    return 1;
   },
   quizRecent: (b: unknown, s: Life4) => {
     if (isObj(b)) return only(b, Array.isArray);
@@ -245,7 +257,7 @@ const GOES4 = {
 } satisfies Record<keyof Life4["play"], (p: Play4) => boolean>;
 
 /**
- * 続けられない1回で使ったものを返す（食材・元気・席・撮れる回数）。
+ * 続けられない1回で使ったものを返す（食材・元気・店の1軒・撮れる回数）。
  * @param {Life4} s 書類（書き換える）
  * @param {string} island 島
  * @param {unknown} p 1回
@@ -266,9 +278,10 @@ function giveBack(s: Life4, island: string, p: unknown, now: number): void {
     const {[paid.chance]: _used, ...rest} = l.shots;
     l.shots = rest;
   }
-  if (str(paid.street) && num(paid.seat) && l.seats?.[paid.street]) {
-    l.seats = {...l.seats, [paid.street]: l.seats[paid.street]
-      .map((x, i) => (i === paid.seat ? 0 : x))};
+  /* 食べたことにした出現を戻す（まだ開いていれば、もう1度入れる） */
+  if (str(paid.eat) && l.ate) {
+    const {[paid.eat]: _ate, ...rest} = l.ate;
+    l.ate = rest;
   }
 }
 

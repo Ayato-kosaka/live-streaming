@@ -12,6 +12,7 @@
  *  3. gate    描き手を作っている途中に届いても、作り終わるまで続きを動かさない。片づけたあとは動かさない
  *  4. scene   描き手が使っている: 読む所（絵・写真）が読み直しを頼み、置く所・橋・主人公・ペットが届くのを待ち、
  *             電波が戻った・画面に戻ったで読み直し、主人公の姿が無いうちは「描けた」と言わない
+ *  5. stage   島の中の遊び（`world/core.ts` の `tex`）が待っていた絵にも、あとから届く（席の皿が、通信が戻っても空のままだった。2026-12-25）
  */
 
 import { createRequire } from "node:module";
@@ -22,12 +23,12 @@ import vm from "node:vm";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ts = createRequire(join(SITE, "package.json"))("typescript");
-const SRC = { late: readFileSync(join(SITE, "components/game/late.ts"), "utf8"), scene: readFileSync(join(SITE, "components/game/scene.ts"), "utf8") };
+const SRC = { late: readFileSync(join(SITE, "components/game/late.ts"), "utf8"), scene: readFileSync(join(SITE, "components/game/scene.ts"), "utf8"), core: readFileSync(join(SITE, "components/game/v4/world/core.ts"), "utf8") };
 
 /** [名前, 落ちるはずの足, どの字, 直す前, 直した後] */
 const CONTROLS = [
-  ["noretry", ["retry", "gate"], "late", "if (!host.gone()) again();", ""],
-  ["nohook", ["retry"], "late", "if (t === null) when(key, (x) => void ok(x));", ""],
+  ["noretry", ["retry", "gate", "stage"], "late", "if (!host.gone()) again();", ""],
+  ["nohook", ["retry", "stage"], "late", "if (t === null) when(key, (x) => void ok(x));", ""],
   ["slow", ["now"], "late", "        l.again();\n      }", "      }"],
   ["hidden", ["now"], "late", "host.gone() || host.hidden()", "host.gone()"],
   ["nogate", ["gate"], "late", "host.gate() ?? Promise.resolve()", "Promise.resolve()"],
@@ -35,6 +36,8 @@ const CONTROLS = [
   ["noplace", ["scene"], "scene", "if (!t && !late.has(art.src)) return null;", "if (!t) return null;"],
   ["nohero", ["scene"], "scene", "lookReady = isAyato;", "lookReady = true;"],
   ["offline", ["scene"], "scene", 'window.addEventListener("online", again);', ""],
+  ["lost", ["stage"], "core", "const p = h.load(url, (px) => hh / px);", "const p = h.load(url, (px) => hh / px).then((t) => t);"],
+  ["dead", ["stage"], "core", "ok(gone ? null : t)", "ok(t)"],
   ["ground", ["scene"], "scene", "groundTry = setTimeout(groundRead, 10_000);", ""],
 ];
 
@@ -133,6 +136,32 @@ async function legs(src) {
     await g.tick();
     await settle();
     return got.length === 1 ? "" : "片づけたあとに続きを動かした";
+  });
+  await leg("stage", async () => {
+    /* 遊びの描き手の `tex` だけを抜き出して、本物の読み直しにつなぐ */
+    const sf = ts.createSourceFile("core.ts", src.core, ts.ScriptTarget.ES2022, true);
+    let decl = null;
+    const walk = (n) => {
+      if (!decl && ts.isVariableDeclaration(n) && n.name.getText(sf) === "tex" && ts.isArrowFunction(n.initializer)) decl = n.initializer.getText(sf);
+      ts.forEachChild(n, walk);
+    };
+    walk(sf);
+    if (!decl) return "core.ts の tex が読めない";
+    const w = bench(src);
+    const texOf = (gone) => load(`export const tex = (${decl});`, { h: { load: (k) => w.need(k) }, gone }).tex;
+    const tex = texOf(false);
+    const got = [];
+    void tex("皿").then((t) => got.push(t));
+    await settle();
+    w.net = true;
+    await w.tick();
+    await settle();
+    if (got.join() !== ",絵:皿") return `通信が戻っても、皿の絵が届かない ${JSON.stringify(got)}`;
+    const late = [];
+    void texOf(true)("皿").then((t) => late.push(t));
+    await settle();
+    if (late.join() !== "") return "片づけた遊びに、絵を渡した";
+    return "";
   });
   await leg("scene", async () => {
     const s = src.scene;

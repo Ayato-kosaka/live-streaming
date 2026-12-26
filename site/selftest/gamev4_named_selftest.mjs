@@ -194,17 +194,22 @@ const copy = (x) => JSON.parse(JSON.stringify(x));
  */
 const LEFT = await (async () => {
   const s = await TOUR.makeServer(G, stateOf("q-all"));
-  const { gourmet } = (await s.answer("GET", "/game/v4/me", null))[1].me;
-  /* その通りの代表の扉でない店を選ぶ（代表の扉へ引く間違いと、答えが同じにならない） */
+  /* 入れる店が、その通りの代表の扉でない所に現れるまで待つ（代表の扉へ引く間違いと、答えが同じにならない） */
   const { EATS4, SHOPS4, CARTS4 } = world()(join(V4, "district.ts"));
-  const front = (x, y) => EATS4.find((e) => e.street === x.id)?.doors[0].id === [...SHOPS4, ...CARTS4].find((p) => p.at === y.at)?.spot;
-  const [street, seat] = gourmet.streets.flatMap((x) => x.seats.filter((y) => y.free && y.dish && !front(x, y)).map((y) => [x.id, y]))[0] ?? stop("空いた席のある人が居ない");
-  const [, sat] = await s.answer("POST", "/game/v4/act", { type: "gourmet.enter", op: "leftseat-op-0001", street, seat: seat.seat, dish: seat.dish.id });
+  const front = (x) => EATS4.find((e) => e.street === x.street)?.doors[0].id === [...SHOPS4, ...CARTS4].find((p) => p.at === x.at)?.spot;
+  let shop = null;
+  for (let min = 0; min < 360 && !shop; min += 2) {
+    s.advance(min ? 120_000 : 0);
+    const { gourmet } = (await s.answer("GET", "/game/v4/me", null))[1].me;
+    shop = gourmet.shops.find((x) => x.own && !x.ate && x.openAt <= s.now() && x.closeAt > s.now() && !front(x)) ?? null;
+  }
+  if (!shop) stop("6時間待っても、代表の扉でない所に、入れる店が現れない");
+  const [, sat] = await s.answer("POST", "/game/v4/act", { type: "gourmet.enter", op: "leftseat-op-0001", street: shop.street, eat: shop.id });
   if (!sat.me?.gourmet?.play) stop(`席に着けない（${sat.why}）`);
   const [, up] = await s.answer("POST", "/game/v4/act", { type: "gourmet.answer", op: "leftseat-op-0002", i: 0, picked: [0] });
   const [, again] = await s.answer("GET", "/game/v4/me", null);
   if (!up.ok || up.me.gourmet.play?.steps.length !== 1 || !again.me.gourmet.play) stop(`食べかけの席を作れない（${up.why}）`);
-  return { at: seat.at, dish: seat.dish.id, views: [["席を立って遠くへ行く", up.me], ["開き直す", again.me]] };
+  return { at: shop.at, street: shop.street, dish: shop.dish.id, views: [["席を立って遠くへ行く", up.me], ["開き直す", again.me]] };
 })();
 /** 前の口の答え（この変更の前に返していなかった欄を落とす） */
 function oldMouth(me) {
@@ -467,7 +472,7 @@ async function legs(edit = {}) {
   const { dishPic4 } = load(join(V4, "pics.ts"));
   const hob = (view) => el(Choose4, { view, list: dishes4(view, view.cook, null, (id) => !!dishPic4(id)), bought: [], sel: null, onSelect() {}, onDish() {}, onClose() {} });
   /** 扉に立った料理の、店先の1行に付く印（`world/gourmet/Layer.tsx`）。開いている店の並びは口の席から */
-  const { openOf4, scentful4 } = load(join(V4, "world", "gourmet", "store.ts"));
+  const { openOf4 } = load(join(V4, "world", "gourmet", "store.ts"));
   const placeProps = { busy: false, send: none, api, notice() {}, onBack() {}, onRoute() {} };
 
   leg("route", () => {
@@ -486,26 +491,38 @@ async function legs(edit = {}) {
       n += 1;
       return g;
     };
-    /* 食べる: その料理を出している店の扉（屋台なら立つ所）へ。12軒と屋台の全部で */
+    /* 食べる: 名指しされた通りの代表の扉へ。いま開いている店の扉へは案内しない（どこに現れたかは、歩いて見つける。V-C04-15） */
     const { SHOPS4, CARTS4 } = load(join(V4, "district.ts"));
-    for (const shop of [...SHOPS4, ...CARTS4]) {
-      const v = only1(full, { type: "dine", on: "o:byrek" }, (x) => x.gourmet.streets.forEach((s) => (s.seats = s.id === shop.street ? [{ seat: 1, free: true, backAt: null, at: shop.at, dish: { ...full.gourmet.streets[0].seats[0]?.dish, id: "byrek" } }] : [])));
-      const g = go(v);
+    const dish = full.gourmet.dishes.find((d) => d.street === "s3");
+    for (const e of EATS4) {
+      for (const shop of [...SHOPS4, ...CARTS4]) {
+        const v = only1(full, { type: "dine", on: `s:${e.street}` }, (x) => x.gourmet.streets.forEach((s) => (s.seats = s.id === shop.street ? [{ seat: 1, free: true, backAt: null, at: shop.at, dish: { ...dish, id: "byrek" } }] : [])));
+        const g = go(v);
+        if (typeof g === "string") return g;
+        if (g.goal.place !== e.doors[0].id) return `${e.name}の依頼の行き方が、${g.goal.place} を指す（${shop.at} が開いている）`;
+      }
+    }
+    /* どの通りでもよい依頼は、レシピを持っている料理の通りへ。料理を名指した前の口の依頼は、その料理の通りへ */
+    const only3 = (x) => (x.gourmet.dishes = [dish]);
+    for (const on of ["s:any", `o:${dish.id}`]) {
+      const g = go(only1(full, { type: "dine", on }, only3));
       if (typeof g === "string") return g;
-      if (g.goal.place !== shop.spot) return `${shop.at} に出ている料理の行き方が、${g.goal.place} を指す`;
+      if (g.goal.place !== EATS4.find((e) => e.street === "s3").doors[0].id) return `${on} の依頼の行き方が、${g.goal.place} を指す`;
     }
     /* 食べかけの席: 席を立って遠くへ行っても、開き直しても、依頼の道・料理通りへの道・帯の用事が、待っているその店を指す */
     const { openStreet4 } = load(join(V4, "places4.ts"));
     const { errandNow4 } = load(join(V4, "errand4.ts"));
     const seatDoor = [...SHOPS4, ...CARTS4].find((x) => x.at === LEFT.at).spot;
     for (const [how, me] of LEFT.views) {
-      const v = only1(me, { type: "dine", on: `o:${LEFT.dish}` });
-      const g = go(v);
-      if (typeof g === "string") return g;
-      if (g.goal.place !== seatDoor) return `${how}と、食べかけの料理の依頼の道が ${g.goal.place} を指す（席は ${seatDoor}）`;
+      for (const on of [`s:${LEFT.street}`, "s:any", `o:${LEFT.dish}`]) {
+        const v = only1(me, { type: "dine", on });
+        const g = go(v);
+        if (typeof g === "string") return g;
+        if (g.goal.place !== seatDoor) return `${how}と、${on} の依頼の道が ${g.goal.place} を指す（席は ${seatDoor}）`;
+        const job = errandNow4({ goal: g.goal, ask: v.daily.tasks[0].id }, v);
+        if (job?.goal.place !== seatDoor || !job.mid) return `${how}と、依頼の案内が席を指し続けない（${on}）`;
+      }
       if (openStreet4(me) !== seatDoor) return `${how}と、料理通りへの道が、食べかけの席でない ${openStreet4(me)} を指す`;
-      const job = errandNow4({ goal: g.goal, ask: v.daily.tasks[0].id }, v);
-      if (job?.goal.place !== seatDoor || !job.mid) return `${how}と、依頼の案内が席を指し続けない`;
     }
     for (const { me } of LIVES) {
       for (const t of me.daily.tasks) if (typeof go(only1(me, t)) === "string") return go(only1(me, t));
@@ -577,30 +594,39 @@ async function legs(edit = {}) {
         if (extra.type && !html.includes(`>${name4.nameOfKey4(key)}</h3>`)) return `${file}: 依頼の子（${key}）でない子を開く`;
       }
     }
-    /* 食べる: 依頼の料理の店は、匂いの順番を待たない（どの時間でも）。店の泡と店先の1行に、依頼と名所の印が付く */
-    const shops = openOf4(life);
-    if (shops.length < 3) return `開いている店が ${shops.length} 軒しか無い（見張れない）`;
-    let waits = 0;
+    /* 食べる: 依頼は通りを名指す。どの店が当たりかは言わない（店の「依頼」の印は付かない）ので、代わりに通りの看板へ札が下がる（VU-103）。
+       効く名所の印は料理で付く。料理を名指した前の口の依頼だけは、その店に印が付く。レシピの無い店には、どちらの印も付けない（料理の名前を先に言わない） */
+    const EATS_AT = load(join(V4, "district.ts")).SHOPS4;
+    const eating = copy(life);
+    const t0 = Date.now();
+    const one = eating.gourmet.dishes[0];
+    eating.gourmet.play = null;
+    eating.gourmet.shops = eating.gourmet.streets.flatMap((st) =>
+      EATS_AT.filter((x) => x.street === st.id).slice(0, 2).map((x, i) => ({
+        id: `${st.id}:${i}`, street: st.id, at: x.at, face: i ? "met" : "own", own: !i, ate: false, rarity: "common", scent: "meat",
+        dish: i ? null : { ...one, id: x.dishes[0], rarity: "common" }, litAt: t0 - 120_000, openAt: t0 - 30_000, closeAt: t0 + 200_000,
+      })));
+    const shops = openOf4(eating);
+    if (shops.length < 4 || !shops.some((o) => !o.own)) return `開いている店が ${shops.length} 軒しか無い（見張れない）`;
     for (const o of shops) {
-      const v = only1(life, { type: "dine", on: `o:${o.dish.id}` }, (x) => (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [`o:${o.dish.id}`], shot: null }))));
-      const first = quest4.askedFirst4(v, "dine", openOf4(v), (x) => `o:${x.dish.id}`);
-      if (first?.dish.id !== o.dish.id) return `依頼の ${o.dish.id} の店を、匂いの先頭に選ばない`;
-      for (let k = 0; k < shops.length; k++) {
-        const now = k * 150_000;
-        if (!scentful4(openOf4(v), now).some((x) => x.key === first.key)) waits += 1;
-        if (!scentful4(openOf4(v), now, first.key).some((x) => x.key === first.key)) return `依頼の ${o.dish.id} の店が、匂いの順番を待つ`;
+      if (!o.own) {
+        if (o.dish) return `レシピの無い店（${o.at}）が、料理を名乗る`;
+        continue;
       }
-      for (const inline of [false, true]) {
-        const mark = el(PickMark4, { inline, p: quest4.pickOf4(v, "dine", `o:${o.dish.id}`) });
-        if (!mark.includes('data-asked="1"') || !mark.includes(`data-key="l:${v.coop.plots[0].id}"`)) return `店先の印に、依頼の ${o.dish.id} か、効く名所が無い`;
+      const ask = (on) => only1(eating, { type: "dine", on }, (x) => (x.coop.plots = x.coop.plots.slice(0, 1).map((p) => ({ ...p, likes: [`o:${o.dish.id}`], shot: null }))));
+      const v = ask(`o:${o.dish.id}`);
+      const street = ask(`s:${o.street}`);
+      if (!quest4.pickOf4(street, "dine", `s:${o.street}`).asked) return `${o.street} の看板に、依頼の札が下がらない`;
+      for (const inline of [false, true]) for (const [x, asked] of [[v, true], [street, false]]) {
+        const mark = el(PickMark4, { inline, p: quest4.pickOf4(x, "dine", `o:${o.dish.id}`) });
+        if (mark.includes('data-asked="1"') !== asked) return asked ? `店先の印に、依頼の ${o.dish.id} が無い` : `通りを名指した依頼で、${o.at} に依頼の印が付く`;
+        if (!mark.includes(`data-key="l:${v.coop.plots[0].id}"`)) return `店先の印に、${o.dish.id} の効く名所が無い`;
       }
     }
-    if (!waits) return "依頼でない店が、いつも匂っている（匂いの順番を見ていない）";
     const street = textOf(join(V4, "world", "gourmet", "Layer.tsx"), edit);
     for (const [what, line] of [
-      ["依頼の店を、匂いの順番の外に置く", 'scentful4(opens, performance.now(), asked?.key)'],
-      ["匂いの帯は、依頼の店から先に出す", "const from: Open4 | null = lead ? asked : best;"],
-      ["開いた店の上に、依頼と名所の印", 'mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}'],
+      ["依頼の通りの看板に、札を下げる", 'asked(pickOf4(v, "dine", `s:${e.street}`).asked || pickOf4(v, "dine", "s:any").asked)'],
+      ["持っている店の上に、依頼と名所の印（レシピの無い店には出さない）", 'mark={say?.key === o.key || !o.dish ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}'],
       ["店先の1行に、依頼と名所の印", '{say.dish ? <PickMark4 inline p={pickOf4(view, "dine", `o:${say.dish}`)} /> : null}'],
     ]) if (!street.includes(line)) return `料理通りが「${what}」を守っていない`;
     /* 撮る: 依頼の名所が影の中に居ることを、塔に登ったところで言う */
@@ -681,9 +707,9 @@ const CONTROLS = [
   /* 店の扉の鍵が引けない（前の「:」で切っていた形と同じ結果） */
   ["door", ["route"], { [F("goal4.ts")]: [["  if (eatOf4(place)) return { spot: place };\n", ""]] }],
   /* 食べかけの席を見ずに、空いた席だけを探す（直す前） */
-  ["leftseat", ["route"], { [F("goal4.ts")]: [["  if (kept?.dish === dish) return kept.spot;\n", ""]] }],
-  /* 開いている店でなく、その料理の通りの代表の扉へ引く */
-  ["anydoor", ["route"], { [F("goal4.ts")]: [["  return at ?? EATS4", "  return (void at, null) ?? EATS4"]] }],
+  ["leftseat", ["route"], { [F("goal4.ts")]: [["  if (kept && mineAsk4(key, kept)) return kept.spot;\n", ""]] }],
+  /* 名指しされた通りで、いま開いている屋台の前へ案内する（直す前。どこに現れたかを教えてしまう） */
+  ["opendoor", ["route"], { [F("goal4.ts")]: [["  return EATS4.find((e) => e.street === street)?.doors[0].id", "  return CARTS4.find((c) => c.at === eateryOf(view)?.streets.find((x) => x.id === street)?.seats[0]?.at)?.spot ?? EATS4.find((e) => e.street === street)?.doors[0].id"]] }],
   /* 引けない行き先で、黙って前の道を残す */
   ["silent", ["route"], { [F("Isle4.tsx")]: [['if (mock || process.env.NODE_ENV !== "production") throw new Error(`行き先が引けない: ${to}`);', ""]] }],
   /* 材料が無くても台所へ引く */
@@ -696,10 +722,12 @@ const CONTROLS = [
   ["nomark", ["choose"], { [F("world", "cook", "Choose4.tsx")]: [["mark: <PickMark4 p={pickOf4(view, \"cook\", `d:${d.id}`)} />,", ""]] }],
   /* コンロの前が、依頼の品と違う料理を選んで開く */
   ["othercook", ["choose"], { [F("world", "cook", "pick.ts")]: [['    askedFirst4(v, "cook", items, (x) => `d:${x.id}`) ||\n', ""]] }],
-  /* 依頼の店も、匂いの順番を待つ */
-  ["queue", ["choose"], { [F("world", "gourmet", "store.ts")]: [[" || o.key === asked", ""]] }],
+  /* 依頼の通りの看板に、札を下げない */
+  ["noflag", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['.asked(pickOf4(v, "dine", `s:${e.street}`).asked || pickOf4(v, "dine", "s:any").asked)', ".asked(false)"]] }],
+  /* レシピの無い店が、料理を名乗る */
+  ["tell", ["choose"], { [F("world", "gourmet", "store.ts")]: [["own: x.own, dish: x.dish, rarity: x.rarity", 'own: x.own, dish: x.dish ?? { id: "byrek" }, rarity: x.rarity']] }],
   /* 開いた店に、依頼の印を出さない */
-  ["noshopmark", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['mark={say?.key === o.key ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}', "mark={null}"]] }],
+  ["noshopmark", ["choose"], { [F("world", "gourmet", "Layer.tsx")]: [['mark={say?.key === o.key || !o.dish ? null : <PickMark4 p={pickOf4(view, "dine", `o:${o.dish.id}`)} />}', "mark={null}"]] }],
   /* 塔の上で、依頼の名所のことを言わない */
   ["nowish", ["choose"], { [F("world", "photo", "Photo4.tsx")]: [['t.type === "photo" && !t.done && t.on', "false"]] }],
   /* 選ぶ所の1つが、依頼の品と違う品を選んで開く */

@@ -11,7 +11,7 @@
  * - `nanikore`（なにこれオーディオガイド）: 名所写真家。値段は K-19 `audioGuide`。
  *   K-20 `audioGuideUses` 回の撮影の機会のぶん、機会の数が減らない（V-D04-3）
  * - `nanitabeyo`（なに食べよ）: 美食家。値段は K-19 `nanitabeyo`。
- *   K-20 `nanitabeyoUses` 回の入店のぶん、使った席がすぐ次の店で埋まる（V-D04-4）
+ *   静かな通りで、次に来る1軒がすぐ火を入れて開く。早く来た店に K-20 `nanitabeyoUses` 回入るまで効く（V-D04-4）
  *
  * ## 持ち方（表1-3 の `buffs`・表1-4 の `b:<アプリ>`）
  *
@@ -26,12 +26,12 @@
  *
  * - 旅歩き（`travel.ts` の `dispatchTrip`）: `boardTrip(s, 旅枠)` で付け、
  *   `rareMult(付いたか)` を確率に掛ける。受け取り（`receiveTrip`）で `landTrip(s, 旅枠)`
- * - 美食家（`gourmet.ts` の `enterShop`）: 席を使うときに `spendBuff(s, "nanitabeyo")`。
- *   真なら席をすぐ戻す
+ * - 美食家（`gourmet.ts` の `callEat4`）: 効いているあいだだけ、次の1軒を早く開ける。早く来た店に入ったときに
+ *   `spendBuff(s, "nanitabeyo")`（入れない店が来ても減らない）
  * - 名所写真家（段7）: 撮影の機会を使うときに `spendBuff(s, "nanikore")`。真なら機会を減らさない
  *
- * バフは**スタミナに触らない・星を上げない・開いていないものを開かない**（V-D04-6）。この3つの口は、確率の倍率と
- * 席・機会の戻りだけを変える。料理（クッキング）・ペット・基本採集のバフは置かない（V-D04-7）。
+ * バフは**スタミナに触らない・星を上げない・開いていないものを開かない**（V-D04-6）。この3つの口は、確率の倍率と、
+ * 店が来る早さ・機会の戻りだけを変える（どの店が来るかは変えない）。料理（クッキング）・ペット・基本採集のバフは置かない（V-D04-7）。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
@@ -54,15 +54,15 @@ export type BuffDef4 = {
   hobby: Hobby4;
   /** K-19 の鍵（値段） */
   price: keyof typeof K["K-19"];
-  /** 何に効くか: 旅1回（`trip`）・入店の回数（`seat`）・撮影の機会の回数（`shot`） */
-  on: "trip" | "seat" | "shot";
+  /** 何に効くか: 旅1回（`trip`）・入店の回数（`eat`）・撮影の機会の回数（`shot`） */
+  on: "trip" | "eat" | "shot";
 };
 
 /** バフの表（V-D04-1〜V-D04-4・V-D04-7。3つのアプリを3つの趣味に当てるだけ） */
 export const BUFFS4: readonly BuffDef4[] = [
   {app: "spelieve", hobby: "travel", price: "spelieve", on: "trip"},
   {app: "nanikore", hobby: "photo", price: "audioGuide", on: "shot"},
-  {app: "nanitabeyo", hobby: "gourmet", price: "nanitabeyo", on: "seat"},
+  {app: "nanitabeyo", hobby: "gourmet", price: "nanitabeyo", on: "eat"},
 ];
 
 /** 持ち物の鍵（表1-4） */
@@ -157,7 +157,7 @@ export function startBuff(
 }
 
 /**
- * **回数で効くバフを1回使う**（美食家の入店・名所写真家の撮影の機会が、席・機会を使うときに1行で呼ぶ）。
+ * **回数で効くバフを1回使う**（美食家の早く来た店への入店・名所写真家の撮影の機会が、使うときに1行で呼ぶ）。
  * 効いていれば残りを1つ減らして true（使い切ったら消す）。効いていなければ何もせず false。
  * @param {Life4} s 書類（書き換える）
  * @param {CountBuff4} app アプリ

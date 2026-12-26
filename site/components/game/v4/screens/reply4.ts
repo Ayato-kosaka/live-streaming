@@ -129,6 +129,9 @@ export const SAY_GOT4 = {
   cooked: "board",
   ate: "quiet",
   entered: "board",
+  /* のぞいた店と、早く来た店は、街の場面（窓ごしの一皿・煙）が見せる */
+  peeked: "board",
+  called: "board",
   answered: "board",
   dined: "board",
   started: "board",

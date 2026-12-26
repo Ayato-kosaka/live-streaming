@@ -3,7 +3,7 @@
  * `docs/island-game-v4.md` V-C04-3・決定の記録 0124）
  *
  *     node functions/selftest/game_v4_dish_where_selftest.mjs
- *     BREAK=w-seat node functions/selftest/game_v4_dish_where_selftest.mjs   # 対照を1本だけ
+ *     BREAK=w-swap node functions/selftest/game_v4_dish_where_selftest.mjs   # 対照を1本だけ
  *
  * 終了コード 0=通った / 1=落ちた / 2=見張れない。
  *
@@ -16,7 +16,7 @@
 import {register} from "node:module";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
-import {REPO, blind, build, load, ownAll, runAll} from "./game_harness.mjs";
+import {EATS, REPO, blind, build, load, nextEat, ownAll, runAll} from "./game_harness.mjs";
 
 build();
 const SITE = join(REPO, "site");
@@ -80,7 +80,7 @@ const ISL = "balkans";
 const need = (ok, why) => {
   if (!ok) throw new Error(why);
 };
-const ctx = (uid, now = T0) => ({uid, now, world: {island: ISL, landmarks: 1}, seed: 7, op: "", place: "trial"});
+const ctx = (uid, now = T0) => ({uid, now, world: {island: ISL, landmarks: 1, eats: EATS}, seed: 7, op: "", place: "trial"});
 let opN = 0;
 /** 口に1操作を通す（断られたら落とす） */
 function act(env, s, body, c) {
@@ -112,7 +112,7 @@ function take(env, s, id, c) {
   for (const step of env.items.itemSteps4(story)) x = act(env, x, {type: "story.step", step}, c);
   return x;
 }
-const viewOf = (env, s, c) => ({gourmet: env.go.gourmetView(s, ISL, c.uid, c.now), book: env.bv.bookView4(s, c.world)});
+const viewOf = (env, s, c) => ({gourmet: env.go.gourmetView(s, ISL, EATS, c.now), book: env.bv.bookView4(s, c.world)});
 const find = (v, key) => v.book.parts.flatMap((p) => p.items).find((x) => x.key === key);
 /** 行き方の行き先が島に在り、降り立つ所から歩いて着く */
 function reach(go) {
@@ -150,40 +150,34 @@ add("W-1 どの料理も、受け取る手順が食べられる通りを言い�
   }
 });
 
-add("W-2 どの料理も、受け取ったあとに行けば食べられる（ほかの料理を全部食べたことがある人でも、空いた席に出て、押すとその料理で始まる）", (env) => {
-  for (const {d} of env.shelf.dishTable4()) for (let i = 0; i < 12; i++) {
-    const c = ctx(`uidSEAT${i}-${d.id}`);
+add("W-2 どの料理も、受け取ったあと、その通りにその店が現れたときに入れて、その料理で始まる。どこで使うかの1行は、いま開いているか・いつ開くかを言わない（VU-94・V-C04-15）", (env) => {
+  for (const {d} of env.shelf.dishTable4()) {
+    const c = ctx(`uidEAT-${d.id}`);
     let s = ownAll(rich(env, c.uid), T0 - 1000);
-    for (const x of env.q.QUIZ_DISHES4) if (x.id !== d.id) s.dex = {...s.dex, [`o:${x.id}`]: T0 - 500};
-    delete s.dex?.[`o:${d.id}`];
-    s.story.done[`dish:${d.id}`] = T0;
-    const v = viewOf(env, s, c);
-    const st = v.gourmet.streets.find((x) => x.id === env.go.streetOf(d).id);
-    const seat = st.seats.find((x) => x.free && x.dish?.id === d.id);
-    need(seat, `${d.id}: 空いた席に出ていない（${st.seats.map((x) => x.dish?.id)}）`);
-    need(W.nextOf4(`o:${d.id}`, v).line.includes("いま食べられます"), `${d.id}: いま食べられると言わない`);
-    if (i) continue;
-    s = act(env, s, {type: "gourmet.enter", street: st.id, seat: seat.seat, dish: d.id}, c);
-    need(env.go.gourmetView(s, ISL, c.uid, c.now).play?.dish.id === d.id, `${d.id}: 入ったら別の料理だった`);
+    const line = W.nextOf4(`o:${d.id}`, viewOf(env, s, c)).line;
+    need(!/いま|席|時|分|開/.test(line.replace(d.shop, "")), `${d.id}: 開いているか・いつ開くかを言う（${line}）`);
+    const e = nextEat(env.go, s, c.world, T0, (x) => x.dish === d.id);
+    need(e.street === env.go.streetOf(d).id, `${d.id}: 言った通りと違う通りに現れた（${e.street}）`);
+    const at = ctx(c.uid, e.now);
+    need(W.nextOf4(`o:${d.id}`, viewOf(env, s, at)).line === line, `${d.id}: 店が開いているあいだ、図鑑の1行が変わった`);
+    s = act(env, s, e.body, at);
+    need(viewOf(env, s, at).gourmet.play?.dish.id === d.id, `${d.id}: 入ったら別の料理だった`);
   }
 });
 
-add("W-3 席が全部準備中なら、次に空く時刻を言い、その時刻に、まだ食べていない料理が席へ出る", (env) => {
-  const n = env.go.seatCount();
-  for (const st of env.go.STREETS4) {
-    const mine = env.shelf.dishTable4().filter((x) => x.street === st.id).map((x) => x.d.id);
-    const c = ctx(`uidWAIT-${st.id}`);
-    const s = rich(env, c.uid);
-    s.story = {...s.story, done: Object.fromEntries(mine.map((id, i) => [`dish:${id}`, T0 - 1000 * i]))};
-    s.dex = {...s.dex, ...Object.fromEntries(mine.slice(n).map((id) => [`o:${id}`, T0 - 500]))};
-    s.local = {[ISL]: {seats: {[st.id]: Array.from({length: n}, (_, i) => T0 - 60_000 * (i + 1))}}};
-    const v = viewOf(env, s, c);
-    const own = v.gourmet.dishes.find((x) => x.id === mine[0]);
-    need(own && own.seat === null && own.backAt === T0 - 60_000 * n + env.go.seatMs(), `${st.id}: 空く時刻が違う（${JSON.stringify(own)}）`);
-    need(/に席が空きます/.test(W.nextOf4(`o:${mine[0]}`, v).line), `${st.id}: 空く時刻を言わない`);
-    const later = viewOf(env, s, ctx(c.uid, T0 + env.go.seatMs()));
-    const out = later.gourmet.streets.find((x) => x.id === st.id).seats.map((x) => x.dish?.id).sort();
-    need(JSON.stringify(out) === JSON.stringify(mine.slice(0, n).sort()), `${st.id}: まだ食べていない料理が出ない（${out}）`);
+add("W-3 料理を受け取っても、現れる店は1軒も変わらない（受け取った料理の店を先に開けない・差し替えない）。変わるのは、その店の看板の色と、入れるかだけ（V-C04-3・V-C04-13）", (env) => {
+  const TILL = T0 + 6 * 3_600_000;
+  const bare = (s) => env.go.STREETS4.flatMap((st) => env.go.shopsOf4(s, ISL, EATS, st, T0, TILL)).map((e) => `${e.id} ${e.dish} ${e.at} ${e.openAt} ${e.closeAt}`);
+  for (const {d, chapter} of env.shelf.dishTable4()) {
+    const c = ctx(`uidSAME-${d.id}`);
+    const none = rich(env, c.uid);
+    const s = take(env, rich(env, c.uid), d.id, c);
+    need(JSON.stringify(bare(none)) === JSON.stringify(bare(s)), `${d.id}: 受け取ったら、現れる店が変わった`);
+    const e = env.go.shopsOf4(s, ISL, EATS, env.go.streetOf(d), T0, T0 + 26 * 3_600_000).find((x) => x.dish === d.id);
+    const faces = [none, s].map((x) => env.go.gourmetView(x, ISL, EATS, e.openAt).shops.find((y) => y.id === e.id));
+    need(faces[1]?.own && faces[1].face === "own", `${d.id}: 受け取っても、看板に色がつかない（${faces[1]?.face}）`);
+    if (chapter) continue;
+    need(faces[0] && !faces[0].own && faces[0].face === "new" && faces[0].dish === null, `${d.id}: 持っていない人の街から消えた・何の店かを先に教えた（${JSON.stringify(faces[0] ?? null)}）`);
   }
 });
 
@@ -197,12 +191,15 @@ add("W-4 持っていない料理は図鑑で影絵のまま、受け取って�
 });
 
 const breaks = {
-  "w-seat": {why: "空いた席の料理を、まだ食べていないものからでなく重みだけで引く",
-    patches: B("game/v4/gourmet", "const lines = [fresh, want].map(", "const lines = [null, want].map("), red: ["W-2", "W-3"]},
+  "w-swap": {why: "レシピを持っていない料理の店を、持っている料理の店に差し替える（受け取ると、街に現れる店が変わる）",
+    patches: B("game/v4/gourmet", "const list = (0, timetable_1.eats4)(seed, island, st, from - back, to).map((e) => (Object.assign(Object.assign({}, e), {",
+      "const list = (0, timetable_1.eats4)(seed, island, st, from - back, to).map((e) => (Object.assign(Object.assign(Object.assign({}, e), (() => { const mine = (0, streets_1.castOf4)(st).filter((d) => (0, exports.owns4)(s, d.id)); return (0, exports.owns4)(s, e.dish) || !mine.length ? {} : { dish: mine[0].id }; })()), {"), red: ["W-3"]},
+  "w-hide": {why: "レシピを持っていない料理の店を、その人には出さない",
+    patches: B("game/v4/gourmet", ".filter((e) => Number(e.closeAt) > from &&", ".filter((e) => (0, exports.owns4)(s, e.dish) && Number(e.closeAt) > from &&"), red: ["W-3"]},
   "w-book": {why: "受け取って食べていない料理を、図鑑で影絵にする（直す前）",
-    patches: B("game/v4/bookview", "it.at === null && where === \"done\"", "false"), red: ["W-1"]},
+    patches: B("game/v4/bookview", "if (where === \"done\")", "if (false)"), red: ["W-1"]},
   "w-own": {why: "持っていない料理まで、図鑑で名前を出す",
-    patches: B("game/v4/bookview", "it.at === null && where === \"done\"", "it.at === null"), red: ["W-4"]},
+    patches: B("game/v4/bookview", "if (where === \"done\")", "if (true)"), red: ["W-4"]},
 };
 for (const b of Object.values(breaks)) b.red = b.red.map((h) => checks.find((c) => c.name.startsWith(h)).name);
 

@@ -84,6 +84,8 @@
 /* アプリの棚: アイコンは角を丸める（四角いままだと、ほかの品と違って切り貼りに見えた）。使えない品は値段を薄くして、使える趣味を書く */
 .u4-grid[data-shelf="apps"] .u4-cell > img,
 .pl4-pick.is-app .pl4-pick-art > img { border-radius: 22%; }
+/* 通りの店で見かけた料理の印（`RecipeShop4.tsx`） */
+.pl4-met { padding: 1px 8px; border-radius: 999px; background: var(--u4-main); color: #fff; font-size: 12px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
 .pl4-cell.is-locked .pl4-price { color: var(--u4-dim); }
 .pl4-cell.is-locked .pl4-price > img { opacity: 0.5; }
 .pl4-need { color: var(--u4-head); font-size: 12px; font-weight: 800; line-height: 1.3; text-align: center; word-break: auto-phrase; }

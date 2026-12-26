@@ -32,8 +32,9 @@ import {islandPlots4} from "./chapter";
 import {RECIPES4, graceMs} from "./cook";
 import {
   editMs4,
+  met4,
+  staySec4,
   streetsOf4,
-  weightOf,
 } from "./gourmet";
 import {K} from "./k.gen";
 import {type World4} from "./level";
@@ -130,7 +131,7 @@ export type HobbyGain4 =
   | {kind: "star"; n: number}
   /**
    * 飲食店街に出る料理（レシピ屋の美食家の棚と同じ表）。`where` はどこで手に入るか（`shelf.ts` の `Where4`）。
-   * まだのレベルの料理は `id`・`name`・`photo` が null
+   * まだのレベルの料理は `id`・`name`・`photo` が null。街で見かけた料理だけは `id`・`name` を返す（画面は影絵で出す）
    */
   | {kind: "dish"; id: string | null; name: string | null;
       photo: string | null; where: Where4}
@@ -216,6 +217,7 @@ function cookAt(s: Life4, lv: number): HobbyGain4[] {
  * 終えた料理だけ）。料理はレシピ屋の美食家の棚と**同じ表**（`shelf.ts` の `dishTable4`）から並べ、どこで手に入るか
  * （`where`）を添える。いまのレベルで手に入る料理（棚に並ぶ・物語のとちゅう・持っている・章で受け取る）は名前と絵を返す
  * （棚に名前が出ているので隠さない）。まだのレベルの料理は正体を返さない（`name`・`photo` が null。V-E03-4）。
+ * ただし、街でのぞいて見かけた料理（`met`）は、名前だけを返す（写真は、食べるまで返さない）。
  * @param {Life4} s 書類
  * @param {number} lv レベル
  * @param {string} island 章の島
@@ -231,13 +233,16 @@ function gourmetAt(s: Life4, lv: number, island: string): HobbyGain4[] {
     if (row.level !== lv || !streets.has(row.street)) continue;
     const where = dishWhere4(s, row, own);
     const known = where !== "later";
-    out.push({kind: "dish", id: known ? row.d.id : null,
-      name: known ? row.d.name : null,
+    /* 見かけた料理は、図鑑にもう影絵と名前が在る。ここでも伏せると、次のレベルで並ぶのがそれだと分からない（V-C04-13） */
+    const met = met4(s, row.d.id);
+    out.push({kind: "dish", id: known || met ? row.d.id : null,
+      name: known || met ? row.d.name : null,
       photo: known ? row.d.photo : null, where});
   }
   out.push(...starGain(lv));
   if (grew(lv, (n) => -editMs4(n))) out.push({kind: "skill", id: "edit"});
-  if (lv > K["K-37"].unlockLv.rare && grew(lv, (n) => weightOf("rare", n))) {
+  /* 珍しい店が、その人を長く待つようになる（K-37。出会いやすさは変わらない。V-C04-4） */
+  if (grew(lv, (n) => staySec4("rare", n))) {
     out.push({kind: "skill", id: "rareMeet"});
   }
   return out;

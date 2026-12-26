@@ -20,7 +20,7 @@
 import {readFileSync, readdirSync, statSync} from "node:fs";
 import {createRequire} from "node:module";
 import {join} from "node:path";
-import {REPO, blind, build, load, ownAll, runAll} from "./game_harness.mjs";
+import {EATS, REPO, blind, build, load, ownAll, runAll} from "./game_harness.mjs";
 
 let world;
 try {
@@ -50,7 +50,7 @@ const LEFT = {
 const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const MIN = 60_000;
 const ME = "uidSELFTESTGOTGOTGOTGOTGOTGO";
-const W = {island: "balkans", landmarks: 1};
+const W = {island: "balkans", landmarks: 1, eats: EATS};
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const SITE_PATCH = "site:";
 

@@ -20,7 +20,7 @@
 
 import {readFileSync} from "node:fs";
 import {dirname, join, resolve} from "node:path";
-import {LIB, blind, build, load, runAll} from "./game_harness.mjs";
+import {EATS, LIB, blind, build, load, runAll} from "./game_harness.mjs";
 
 build();
 
@@ -89,7 +89,7 @@ const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const H = 3_600_000;
 const ISL = "balkans";
 const ME = "uidSELFTESTITEMSITEMSITEMS";
-const W4 = {island: ISL, landmarks: 4};
+const W4 = {island: ISL, landmarks: 4, eats: EATS};
 const HOBBIES = ["travel", "cook", "gourmet", "photo", "pet"];
 
 let opN = 0;
@@ -398,8 +398,7 @@ const breaks = {
     patches: B("game/v4/items", "return !!content4_1.CHAPTER_ITEMS4.dish[it.id];", "return false;"),
     red: ["IT-1"]},
   "it-dish-owned": {why: "料理は物語を終えなくても持っている",
-    patches: B("game/v4/gourmet", ".filter((id) => (0, items_1.itemDone4)(s, (0, items_1.storyId4)(\"dish\", id))));",
-      ".filter((id) => !!id));"),
+    patches: B("game/v4/gourmet", "(0, items_1.itemDone4)(s, (0, items_1.storyId4)(\"dish\", dish))", "true"),
     red: ["IT-4"]},
   "it-unveil-built": {why: "建っていない名所の布も外せる",
     patches: B("game/v4/shelf", "return { why: \"not-built\" };", "{}"),

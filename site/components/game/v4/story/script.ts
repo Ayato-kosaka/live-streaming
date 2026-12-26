@@ -359,7 +359,7 @@ export const STEPS: Readonly<Record<string, StepScript>> = {
   /* ───────── 第5話（美食家）ビッグマック基準で115点 ───────── */
   "talk:nextlevel.c5g": { kind: "talk", who: "nextlevel", lines: [
     { who: "nextlevel", text: "料理通りに、うまい店があるんだ。行こう" },
-    { who: "nextlevel", text: "空いてる席で食べると、店の人が料理のことを聞いてくるよ" },
+    { who: "nextlevel", text: "灯りのついた店で食べると、店の人が料理のことを聞いてくるよ" },
   ] },
   /* 美食家の章の始まりに渡すスフラキ（章が渡す料理。第6話で美食家が開く人は第6話で同じ手順。表4-7・決定の記録 0094） */
   "reward:dish:sufllaqe": { kind: "reward", act: "スフラキを料理通りのお店に出す", recipe: "スフラキ（ピタパンの包み）" },
@@ -1667,7 +1667,7 @@ export function chapterLabel(id: string): string {
  * 口へは送らない。料理が無い・撮る素材が無いときは、章の手順（`k77:cook`・`k77:media1`）の字をそのまま使う
  */
 export const LACK_STEPS: Readonly<Record<string, Extract<StepScript, { kind: "guide" }>>> = {
-  "k77:lack:dine": { kind: "guide", act: { at: "料理通りで、", do: "dine" } },
+  "k77:lack:dine": { kind: "guide", act: { do: "dine" } },
   "k77:lack:sell": { kind: "guide", act: { at: "売店で、", do: "sell" } },
   "k77:lack:pick": { kind: "guide", act: { at: "島で、", do: "pick" } },
   /* 出した旅がまだ帰らないあいだ（`now.ts` の `lackOf`。乗り場で待たせず、島で遊べることを1つ指す。VU-66） */

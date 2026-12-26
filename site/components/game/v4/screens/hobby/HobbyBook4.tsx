@@ -15,18 +15,21 @@
  * - 受け取って、まだ食べていない料理も同じ形で、通りの名前を添える。詳しい板に、次に使う所の1行（VU-94。
  *   `story/whereNext.ts`。行き方のボタンは置かない。VU-20）
  * - 詳しい板から戻ると、押す前に見ていた所に戻る（`useKeepScroll4`）
+ * - 美食家の図鑑は4つの段で埋まる（V-E03-1）: どの通りにいるかだけ（通りごとの数）→ 見かけた（影絵と名前）→ レシピがある（色つき）→
+ *   食べた。いま開いているか・次はいつかは、どの段でも出さない
  * - 押すと大きいイラスト・名前・いちばん良い星・数・元の配信の日付とサムネイル・配信への1押し
  * - 旅の記録は都市ごと、ペットは迎えた子ごとにまとめる（子の中に素材・珍品／覚えた芸）
  */
 
 import { cutAfter } from "@/lib/cut";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { findPet, findRare } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { nameOfKey4 } from "../../name4";
 import { gameSize } from "../../../art";
 import type { Hobby4 } from "../../api4";
 import { now4 } from "../../clock4";
+import { INK4, dishUrl4 } from "../../dishArt4";
 import { dishPic4, foodPic4, mediaPic4, rarePic4 } from "../../pics";
 import { InnerBack4 } from "../../ui/inner4";
 import { ItemCell4, brName4 } from "../../ui/ItemCell4";
@@ -42,8 +45,10 @@ import { Lights4 } from "../../world/photo/Lights4";
 import { BOUGHT_OF4, BoughtList4, boughtRows4 } from "../place/bought4";
 import { cityArt4 } from "../place/look4";
 import { backTo4 } from "../../terms4";
-import { GuideTo4 } from "../../ui/guide4";
+import { GoBtn4, GuideTo4 } from "../../ui/guide4";
 
+/** 案内の道に要るもの（`ui/guide4.tsx`） */
+type Road4 = Omit<ComponentProps<typeof GoBtn4>, "go" | "sub">;
 /** 口が足す3つ: 持っているがまだ使っていないレシピ・料理 `own`（料理・外食の部）・まだのものの手に入れ方 `how`（どの部も）・要る旅歩きのレベル `travel` */
 type Item4 = BookItem4 & { own?: true; how?: How4; travel?: number };
 
@@ -279,6 +284,66 @@ function Dark({ art, name, way, photo }: { art: string; name: string; way: Way4 
   );
 }
 
+/** 見かけた料理の1マス（影絵と名前。押すと、見かけた日と通り） */
+function Seen({ it, onPick }: { it: Item4; onPick: () => void }) {
+  const met = it.met!;
+  return (
+    <li className="hb5-cell is-seen" data-met={met.id}>
+      <ItemCell4 art={dishUrl4(met.id, INK4)} name={`${met.name}（見かけた料理）`} onClick={onPick} />
+      <span className="hb5-cell-name">{brName4(met.name)}</span>
+      {it.street ? <span className="hb5-cell-name is-how"><Under t={it.street} /></span> : null}
+    </li>
+  );
+}
+
+/** まだ見かけていない料理（通りごとに1枚。料理の正体は出さない） */
+function Unseen({ items }: { items: readonly Item4[] }) {
+  const n = new Map<string, number>();
+  for (const x of items) n.set(x.street!, (n.get(x.street!) ?? 0) + 1);
+  if (!n.size) return null;
+  return (
+    <>
+      <h3 className="hb5-h is-dark">まだ見かけていない</h3>
+      <ul className="hb5-rest is-street" aria-label="まだ見かけていない料理">
+        {[...n].map(([street, k]) => (
+          <li key={street} data-street={street}>
+            <img src={dishUrl4(null, INK4)} alt="" draggable={false} />
+            <span>
+              <b>{street}</b>
+              <small>あと{k}品</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** 見かけた料理の詳しい板 */
+function SeenDetail({ it, back, road }: { it: Item4; back: () => void; road: Road4 }) {
+  const met = it.met!;
+  const d = new Date(met.at + 9 * 3600_000);
+  return (
+    <div className="hb5-detail" data-met={met.id}>
+      <Back back={back} />
+      <div className="bg5-big is-seen">
+        <img src={dishUrl4(met.id, INK4)} alt="" width={168} height={168} draggable={false} />
+      </div>
+      <h3 className="bg5-name">{met.name}</h3>
+      <p className="bg5-from">
+        {d.getUTCMonth() + 1}月{d.getUTCDate()}日に、{it.street}で見かけた
+      </p>
+      <p className="hb5-where">レシピを手に入れると、この料理の店に入れます</p>
+      {/* 棚に並んでいるときだけ、買いに行く道を出す。並ぶ前は、いつ手に入るか */}
+      {it.how === "shop" ? (
+        <GoBtn4 go={{ to: "recipe" }} {...road} />
+      ) : it.how && HOW_LINE4[it.how] ? (
+        <p className="hb5-seen-how">{it.how === "later" && met.level ? `美食家のレベル${met.level}で、レシピ屋に並ぶ` : howLine4({ how: it.how, travel: it.travel })}</p>
+      ) : null}
+    </div>
+  );
+}
+
 /** 格子の1マス（載ったもの・持っているレシピ。押すと詳しい板） */
 function Cell({ h, it, onPick, bare = false, at }: { h: Hobby4; it: Item4; onPick: (it: BookItem4) => void; bare?: boolean; at?: string | null }) {
   const name = nameOf(it);
@@ -289,6 +354,21 @@ function Cell({ h, it, onPick, bare = false, at }: { h: Hobby4; it: Item4; onPic
       {bare ? null : <span className="hb5-cell-name">{brName4(name)}</span>}
       {at ? <span className="hb5-cell-name is-how"><Under t={at} /></span> : null}
     </li>
+  );
+}
+
+/** 図鑑の一覧へ戻る */
+function Back({ back }: { back: () => void }) {
+  return (
+    <>
+      <button type="button" className="bg5-back" onClick={back}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {backTo4("図鑑")}
+      </button>
+      <InnerBack4 onClose={back} />
+    </>
   );
 }
 
@@ -305,13 +385,7 @@ function Detail({ h, it, v, group, back }: { h: Hobby4; it: BookItem4; v: HobbyV
   const next = to && openOf4(v, to.go as PlaceId4).open === false ? null : to;
   return (
     <div className="hb5-detail" data-item={key}>
-      <button type="button" className="bg5-back" onClick={back}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {backTo4("図鑑")}
-      </button>
-      <InnerBack4 onClose={back} />
+      <Back back={back} />
       <div className={photo ? "bg5-big is-photo" : "bg5-big"}>
         <img src={picOf(h, it)} alt="" width={168} height={168} draggable={false} />
       </div>
@@ -382,6 +456,7 @@ export default function HobbyBook4({
   v,
   onIsland,
   onInner,
+  road,
 }: {
   h: Hobby4;
   v: HobbyView4;
@@ -389,6 +464,8 @@ export default function HobbyBook4({
   onIsland: () => void;
   /** 詳しい板を開いた・閉じた（左上の「＜」が、島でなく一覧へ戻るように） */
   onInner?: (inner: { back: () => void } | null) => void;
+  /** 見かけた料理からレシピ屋への道 */
+  road: Road4;
 }) {
   const [pick, setPick] = useState<{ it: BookItem4; group: BookItem4 | null } | null>(null);
   const part = v.book?.parts.find((p) => p.id === PART_OF4[h]);
@@ -403,7 +480,11 @@ export default function HobbyBook4({
   if (pick) {
     return (
       <div ref={ref}>
-        <Detail h={h} it={pick.it} v={v} group={pick.group} back={() => setPick(null)} />
+        {pick.it.key ? (
+          <Detail h={h} it={pick.it} v={v} group={pick.group} back={() => setPick(null)} />
+        ) : (
+          <SeenDetail it={pick.it} back={() => setPick(null)} road={road} />
+        )}
       </div>
     );
   }
@@ -490,7 +571,11 @@ export default function HobbyBook4({
   const got = part.items.filter((x) => x.key && x.at !== null);
   /* 持っているレシピで、まだ作っていない料理と、受け取って、まだ食べていない料理（「作った料理」の中に、作ったものと同じ姿で並んでいた。レビュー 2026-12-23） */
   const mine = part.items.filter((x) => x.key && x.at === null);
-  const dark = splitDark4(part.items.filter((x) => !x.key), known4(h, v, new Set([...got, ...mine].map((x) => x.key!))), h);
+  const none = part.items.filter((x) => !x.key);
+  /* 通りを返す外食の図鑑は、見かけた料理と、通りごとの残りに分ける。名前を先に見せない（前の口は通りを返さないので、今までの形） */
+  const wild = h === "gourmet" && none.some((x) => x.street);
+  const seen = wild ? none.filter((x) => x.met).sort((a, b) => b.met!.at - a.met!.at) : [];
+  const dark = splitDark4(wild ? none.filter((x) => !x.met && !x.street) : none, wild ? [] : known4(h, v, new Set([...got, ...mine].map((x) => x.key!))), h);
   const hows = new Set(dark.known.map(howLine4));
   return (
     <div className="hb5-book" ref={ref}>
@@ -514,6 +599,17 @@ export default function HobbyBook4({
           </ul>
         </>
       ) : null}
+      {seen.length ? (
+        <>
+          <h3 className="hb5-h is-dark">見かけた料理</h3>
+          <ul className="u4-grid hb5-grid">
+            {seen.map((x) => (
+              <Seen key={x.met!.id} it={x} onPick={() => show(x, null)} />
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {wild ? <Unseen items={none.filter((x) => !x.met && x.street)} /> : null}
       {dark.known.length || dark.rest.length ? (
         <h3 className="hb5-h is-dark">
           まだのもの

@@ -32,7 +32,7 @@ import "./shop4.css";
 type Buff4 = {
   app: string;
   hobby: Hobby4;
-  on: "trip" | "seat" | "shot";
+  on: "trip" | "eat" | "shot";
   price: number;
   uses: number;
   open: boolean;
@@ -55,7 +55,7 @@ const HOBBY: Record<string, string> = { travel: "旅歩き", gourmet: "美食家
 function effect(b: Buff4): string {
   if (b.on === "trip") return "次に出す旅1回、珍品を持ち帰りやすくなる";
   if (b.on === "shot") return `撮影の機会が ${b.uses} 回ぶん減らない`;
-  return `${b.uses} 回ぶん、入った席にすぐ次の店が入る`;
+  return `${b.uses} 回ぶん、静かな通りの次の店が、すぐに火を入れる`;
 }
 
 /** 効いている様子を1行に */

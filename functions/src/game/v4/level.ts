@@ -55,6 +55,11 @@ export type World4 = {
    */
   coop?: {rows: readonly unknown[]; counts: Readonly<Record<string, number>>;
     plots: readonly {id: string}[]};
+  /**
+   * 店の出現の時刻表の種（`timetable.ts`。島の書類の `eats`）。**画面に返さない・ログに出さない**（V-C04-3。先の店を
+   * 外から計算できてしまう）。読めないときは時刻表が空になる
+   */
+  eats?: string;
 };
 
 /* ======================================================= 島民レベル */
@@ -176,6 +181,19 @@ export type Media = typeof MEDIA[number];
 export function chosenOf(s: Life4): Media | null {
   for (const h of MEDIA) if (s.hobbies?.[h]?.by === "choice") return h;
   return null;
+}
+
+/**
+ * 導入クエストの「選んだ趣味を遊ぶ」（`media1`）・「もう1つの趣味を遊ぶ」（`media2`）が、その人のどちらの趣味か。
+ * デイリーの名指しと、美食家のはじめの1軒（V-C04-14）が同じこれを読む。
+ * @param {Life4} s 書類
+ * @param {string} ev 手順の行動
+ * @return {Media | null} 趣味（その2つの手順でなければ null）
+ */
+export function mediaOf4(s: Life4, ev: string): Media | null {
+  if (ev !== "media1" && ev !== "media2") return null;
+  return (ev === "media1") === (chosenOf(s) === "gourmet") ?
+    "gourmet" : "photo";
 }
 
 /**

@@ -35,7 +35,7 @@
 
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
-import {REPO, blind, build, load, runAll} from "./game_harness.mjs";
+import {EATS, REPO, blind, build, load, ownAll, runAll} from "./game_harness.mjs";
 
 build();
 
@@ -56,6 +56,7 @@ function envOf(patches) {
     en, reg: parts.REG4,
     K: load("game/v4/k.gen", {holder}).K,
     cook: load("game/v4/cook", {holder}),
+    go: load("game/v4/gourmet", {holder}),
     gather: load("game/v4/gather", {holder}),
     items: load("game/v4/items", {holder}),
     why: load("game/v4/why4", {holder, patches: pick(patches, (k) => k === "game/v4/why4")}),
@@ -71,12 +72,15 @@ const T0 = Date.UTC(2026, 11, 20, 3, 0, 0);
 const MIN = 60_000;
 const DAY_END = Date.UTC(2026, 11, 20, 15, 0, 0);
 const UID = "uidSELFTESTNEXTNEXTNEXTNEXTN";
+/** 店の種がまだ無い島（店が1軒も現れない。ほかの待ちを1つずつ見るため） */
 const W = {island: "balkans", landmarks: 1};
+/** 店が現れる島 */
+const TOWN = {...W, eats: EATS};
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 /** 読み出し1回（書類の写しを渡す）。画面に返す形 */
-function view(env, doc, now, side) {
-  const c = {uid: UID, now, world: W, seed: 7, op: "", place: "live", ads: false, ...(side ? {side} : {})};
+function view(env, doc, now, side, world = W) {
+  const c = {uid: UID, now, world, seed: 7, op: "", place: "live", ads: false, ...(side ? {side} : {})};
   const out = env.en.me4(clone(doc), c, env.reg);
   if (out.kind !== "done") blind(`読み出しが通らない: ${out.kind}`);
   return env.en.view4(out.s, c, env.reg);
@@ -105,7 +109,8 @@ function face(v) {
 
 /**
  * 1つの欄だけが待っている書類。`make(書類, 一式)` が書き、替わる時刻と、取引の外の書類を返す。
- * `part` はその時刻を言う部品（対照が黙らせる。スタミナは部品でなく口が数えるので null）。`still` は、時刻が来ても返す形は同じで、画面が時刻を読む欄
+ * `part` はその時刻を言う部品（対照が黙らせる。スタミナは部品でなく口が数えるので null）。`still` は、時刻が来ても返す形は同じで、画面が時刻を読む欄。
+ * `ahead` は、口が先の時刻まで返し、そのあいだは画面が自分で見せる欄（店の火入れ・開く・閉まる）
  */
 const CASES = {
   stamina: {part: null, make(s, env) {
@@ -136,12 +141,15 @@ const CASES = {
     s.edit = {queue: [], lanes: {"lane-1": {key: "f:river-galleon:3", startedAt: T0 - MIN, endsAt: T0 + 40 * MIN}}, done: []};
     return T0 + 40 * MIN;
   }},
-  seat: {part: "gourmet", make(s, env) {
-    const st = view(env, s, T0).gourmet.streets[0].id;
-    (s.local[W.island] ??= {}).seats = {[st]: [T0 - MIN]};
-    const back = view(env, s, T0).gourmet.streets[0].seats[0].backAt;
-    if (!back) blind("席が待ちにならない");
-    return back;
+  /* 美食家の店は、まだ返していない店が匂わせ始める所まで来たときに読み直す（店のある街で見る） */
+  eat: {part: "gourmet", world: TOWN, still: true, ahead: true, make(s, env) {
+    const seen = (at) => new Set(view(env, s, at, undefined, TOWN).gourmet.shops.map((x) => x.id));
+    const now = seen(T0);
+    const soon = env.go.STREETS4.flatMap((st) => env.go.shopsOf4(s, TOWN.island, EATS, st, T0, T0 + 3 * 60 * MIN))
+      .filter((e) => e.openAt > T0 && !now.has(e.id)).sort((x, y) => x.openAt - y.openAt)[0];
+    const at = soon.openAt - env.K["K-15"].soonMin * MIN - env.K["K-15"].litSec * 1000;
+    if (!seen(at).has(soon.id)) blind("読み直しても、次の店が返らない");
+    return at;
   }},
   shot: {part: "photo", make(s, env) {
     (s.local[W.island] ??= {}).shots = {0: T0 - MIN};
@@ -187,10 +195,11 @@ function run1(env, name) {
   const r = CASES[name].make(s, env);
   const [at, side] = Array.isArray(r) ? r : [r, undefined];
   if (!(at > T0 && at < DAY_END)) blind(`${name}: 替わる時刻が今日のうちに無い`);
-  const now = view(env, s, T0, side);
+  const town = CASES[name].world;
+  const now = view(env, s, T0, side, town);
   if (now.nextAt !== at) return `nextAt が ${now.nextAt === null ? "null" : (now.nextAt - T0) / 1000} 秒後（正しくは ${(at - T0) / 1000} 秒後）`;
-  if (face(view(env, s, at - 1, side)) !== face(now)) return "その時刻より前に、返す形が替わった（読み直しが遅い）";
-  if (!CASES[name].still && face(view(env, s, at, side)) === face(now)) return "その時刻に読んでも、返す形が替わらない（読み直しが早い）";
+  if (!CASES[name].ahead && face(view(env, s, at - 1, side, town)) !== face(now)) return "その時刻より前に、返す形が替わった（読み直しが遅い）";
+  if (!CASES[name].still && face(view(env, s, at, side, town)) === face(now)) return "その時刻に読んでも、返す形が替わらない（読み直しが早い）";
   return true;
 }
 
@@ -209,8 +218,8 @@ const checks = [
   }},
   {name: "NX-rate", run(env) {
     /* 1人が1時間、画面を開いたままにしたときの `GET /me` の回数（画面は `nextAt` の0.5秒あとに読む。`next4.ts`）。
-       スタミナを使ったばかりで、旅・編集・席・撮影・ペット2匹が動いている、いちばん多い人 */
-    const s = base(env);
+       スタミナを使ったばかりで、旅・編集・撮影・ペット2匹が動き、料理のレシピを全部持って街に店が現れている、いちばん多い人 */
+    const s = ownAll(base(env), T0 - MIN);
     s.stamina = {v: 3, at: T0 - 1000};
     s.pets = ["kuro", "shiro"];
     s.petState = Object.fromEntries(s.pets.map((id, i) => [id, {bond: 0, energy: 3, energyAt: T0 - 1000 - i * 37_000, full: 80, fullAt: T0 - i * 51_000, care: {}, tricks: {}}]));
@@ -220,7 +229,7 @@ const checks = [
     let now = T0;
     let n = 0;
     for (;;) {
-      const at = view(env, s, now).nextAt;
+      const at = view(env, s, now, undefined, TOWN).nextAt;
       now += Math.min(30 * MIN, Math.max(1000, (at ?? Infinity) - now + 500));
       if (now > T0 + 60 * MIN) break;
       n++;
@@ -276,6 +285,8 @@ const breaks = {
     patches: {"game/v4/parts/travel": [["next: (s, c) => (0, cooldown_1.soonest4)(", "next: (s, c) => (([x]) => x !== null && x !== void 0 ? x : null)("]]}},
   eachpoint: {why: "ペットの元気を、1点戻るたびに読み直させる（直す前の数え）", red: ["NX-rate"],
     patches: {"game/v4/pet": [["(aim - v - 1) * step", "0"]]}},
+  eachopen: {why: "店が開く・閉まるたびに読み直させる", red: ["NX-eat", "NX-rate"],
+    patches: {"game/v4/gourmet": [[".filter((e) => e.openAt >= seen).map((e) => e.openAt - (0, exports.soonMs4)())", ".flatMap((e) => [e.openAt - (0, exports.soonMs4)(), e.openAt - (0, exports.soonMs4)() - 60 * SEC, e.openAt - 60 * SEC, e.openAt - 180 * SEC])"]]}},
   onlyeat: {why: "編集所を、美食家だけの施設にする（直す前）", red: ["NX-places"],
     patches: {"game/v4/places4": [["edit: [\"gourmet\", \"photo\"]", "edit: [\"gourmet\"]"]]}},
   norow: {why: "断りの理由の表から、操作を1行抜く", red: ["NX-ops"],
