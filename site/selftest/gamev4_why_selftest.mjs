@@ -19,7 +19,7 @@
  *  8. skew     口が返す理由を、いま本番に出ている画面も知っている（開いたままの前の画面が「もう一度押して」と言わない）
  *  9. shut     始めていない趣味だと断られうる操作（`locked`）を送る画面が、全部 `SHUT` に在って、始めていない人にボタンを出さない
  *              守りの字が画面に在る。島の上の遊び（コンロ・店・塔・予定地）は、画面 × 状態の検査が押せないので、ここで見る
- *              （名所の「布を外す」が、押せるのに断られていた。`docs/island-misses.md` 449）
+ *              （名所の「布を外す」が、押せるのに断られていた。`docs/island-misses.md` 451）
  *
  * 6・7 の `LEFT` は、ほかの担当の画面に残っている数（減るだけ）。0 にしたら行を消す。
  * 0=通った / 1=落ちた / 2=確かめられなかった
@@ -62,8 +62,11 @@ const SHUT = {
   "screens/place/RecipeShop4.tsx": ["screens/place/RecipeShop4.tsx", "const shelves = SHELVES.filter((s) => isOpen(s.hobby));"],
   "screens/place/Station4.tsx": ["screens/place/Station4.tsx", "const pick = t.cities.find((c) => c.id === city && c.open);"],
   "screens/place/Store4.tsx": ["screens/place/Store4.tsx", "const canUse = b.open && b.have > 0 && !b.active;"],
-  "screens/place/useAsk4.ts": ["world/gourmet/store.ts", "if (g?.open) {"],
-  "world/gourmet/Meal.tsx": ["world/gourmet/store.ts", "if (g?.open) {"],
+  "screens/place/useAsk4.ts": ["world/gourmet/store.ts", "if (!g?.open) return [];"],
+  /* のぞく: 入れない店も含めて、店は1軒も出さない。通りの1軒を呼ぶ（押さない）のは、アプリの効き目が残る人だけ（使えるのは始めた人） */
+  "world/gourmet/Peek.tsx": ["world/gourmet/store.ts", "if (!g?.open) return [];"],
+  "world/gourmet/Layer.tsx": ["world/gourmet/Layer.tsx", "if (app?.active && app.active.left > 0 && !mine.length) void call({ type: \"gourmet.call\""],
+  "world/gourmet/Meal.tsx": ["world/gourmet/store.ts", "if (!g?.open) return [];"],
   "world/cook/useStoves4.ts": ["world/cook/Layer.tsx", "return c && open ? <Court"],
   "world/photo/play.ts": ["world/photo/play.ts", "const can = !dark && list.length > 0 && this.p.open;"],
 };
