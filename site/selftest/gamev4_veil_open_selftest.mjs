@@ -4,13 +4,14 @@
  *     node site/selftest/gamev4_veil_open_selftest.mjs
  *     BREAK=act node site/selftest/gamev4_veil_open_selftest.mjs   # 対照を1本だけ（終了コード 1）
  *
- * 起きたこと（2026-12-25）: 「布を外す」のボタンが出ているのに、押すと「まだ始めていない趣味です。」と断られた。断りを消すだけだと、
+ * 起きたこと（2026-12-26）: 「布を外す」のボタンが出ているのに、押すと「まだ始めていない趣味です。」と断られた。断りを消すだけだと、
  * 今度は、撮れない人に「撮れるようにする」「展望の塔から撮れます」と言う。ここは本物の口に操作を送り、返った答えを画面の式に渡して見る。
  *
  * | 足 | 見ること |
  * | --- | --- |
  * | open | 始めていない人が布を外せて、物語の手順を最後まで進められる |
  * | act | まだ撮れない人の最後の手順・補足・図鑑の札が「撮れる」と言わない。撮れる人には前のとおり言う |
+ * | btn | 島の決めるボタンの字が、どの名所でも名前を言わず、2行（1行8字）に入る。帯の字は名所の名前を言う |
  * | done | 終えた知らせが、始めていない人・腕が届かない人には次の楽しみを、撮れる人には展望の塔を言う |
  *
  * 0=通った / 1=落ちた / 2=見張れない
@@ -23,7 +24,8 @@ import { open4, ROOT } from "./_render4/mat.mjs";
 const V = "site/components/game/v4/";
 const CONTROLS = [
   ["locked", "open", "functions/src/game/v4/parts/shelf.ts", 'type: "landmark.unveil",', 'type: "landmark.unveil",\n  hobby: "photo",'],
-  ["act", "act", `${V}story/aim.ts`, "return st.later ? laterAct(s.recipe) : s.act;", "return s.act;"],
+  ["act", "act,btn", `${V}story/aim.ts`, "return st.later ? laterAct(s.recipe) : s.act;", "return s.act;"],
+  ["name", "btn", `${V}story/aim.ts`, 'act.replace(s.recipe, "名所")', "act"],
   ["tag", "act", `${V}story/bought.ts`, 'later ? "お話のとちゅう" : ', ""],
   ["done", "done", `${V}story/whereNext.ts`, "if (later) return [{", "if (false) return [{"],
 ];
@@ -61,7 +63,7 @@ async function read(edit, id, who) {
     const row = bought.boughtOf(prev.story, "landmark", R.now).find((x) => x.id === id);
     r = await step({ type: "story.step", step: st.step });
     if (!r.ok) return ok("open", false, `${who}: ${st.step} を進められない（${r.why}）`);
-    out = { act: aim.actOf(st), hint: hint.hintOf(st, { name: (x) => x, now: R.now }), soon: row?.soon, said: reply.replyOf4(prev, r.me, r.got).notices.map((x) => x.text) };
+    out = { act: aim.actOf(st), btn: aim.wantLabel({ kind: "step", st }), hint: hint.hintOf(st, { name: (x) => x, now: R.now }), soon: row?.soon, said: reply.replyOf4(prev, r.me, r.got).notices.map((x) => x.text) };
   }
   ok("open", r.me.story.done.includes(`landmark:${id}`), `${who}: ${id} の物語を終えられない`);
   n++;
@@ -82,16 +84,26 @@ for (const [who, edit, id, line] of [
   if (!x) continue;
   const title = script.STEPS[`reward:landmark:${id}`].recipe;
   ok("act", x.act === `${title}のお話を聞き終える` && !/受け取/.test(x.hint) && !/撮れる/.test(x.soon), `${who}: ${id} の最後の手順「${x.act}」・補足「${x.hint}」・札「${x.soon}」`);
+  ok("btn", x.btn === "名所のお話を聞き終える" && x.act.startsWith(title), `${who}: ${id} の決めるボタン「${x.btn}」・帯「${x.act}」`);
   ok("done", x.said.includes(line(title)) && !x.said.some((t) => /撮れます/.test(t)), `${who}: 終えた知らせ「${x.said.join("」「")}」`);
 }
 const y = await read(lv1, near, "撮れる人");
 if (y) {
   ok("act", /撮れるようにする$/.test(y.act) && y.soon === "つぎで撮れる", `撮れる人: 「${y.act}」・札「${y.soon}」`);
+  ok("btn", y.btn === "名所を撮れるようにする", `撮れる人: 決めるボタン「${y.btn}」`);
   ok("done", y.said.some((t) => /展望の塔から撮れます/.test(t)), `撮れる人: 終えた知らせ「${y.said.join("」「")}」`);
 }
 
+/* 台本に在る全部の名所で（建っていない名所も） */
+for (const step of Object.keys(script.STEPS).filter((k) => k.startsWith("reward:landmark:"))) {
+  for (const st of [{ step }, { step, later: "start" }]) {
+    const t = aim.wantLabel({ kind: "step", st });
+    ok("btn", t.startsWith("名所") && t.length <= 16, `${step} の決めるボタン「${t}」`);
+  }
+}
+
 let red = false;
-for (const leg of ["open", "act", "done"]) {
+for (const leg of ["open", "act", "btn", "done"]) {
   if (bad[leg]) red = true;
   console.log(bad[leg] ? `落ちた ${leg}（${bad[leg].length}）: ${bad[leg].slice(0, 3).join(" / ")}` : `ok     ${leg}`);
 }

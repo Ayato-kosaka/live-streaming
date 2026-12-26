@@ -707,6 +707,9 @@ export function wantOf(story: StoryNow, here: Here, now: number = now4()): Want 
 
 /**
  * 借りるボタンの字。
+ *
+ * 名所の物語の最後の手順は、名所の名前を言わない（「名所のお話を聞き終える」「名所を撮れるようにする」）。名前は帯が言う。
+ * 名前ごと出すと2行に入りきらず、「ピラミッドの白い大階段のお話を…」と、何をするかの字が切れた（VU-66-2）
  * @param w 借りるもの
  * @return 字
  */
@@ -714,7 +717,8 @@ export function wantLabel(w: Want): string {
   if (w.kind === "talk" || w.kind === "recall") return talkAct(w.who);
   const s = stepOf(w.st.step)!;
   if (s.kind === "wear") return ISLE_WORDS.wear;
-  return actOf(w.st) ?? "";
+  const act = actOf(w.st) ?? "";
+  return s.kind === "reward" && w.st.step.startsWith("reward:landmark:") ? act.replace(s.recipe, "名所") : act;
 }
 
 /**
