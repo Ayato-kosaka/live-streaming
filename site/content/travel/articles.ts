@@ -35,6 +35,7 @@ import { ARTICLE as SHKODER_ONION } from "./albania/shkoder-onion";
 import { ARTICLE as SHKODER_BANKNOTE } from "./albania/shkoder-banknote";
 import { ARTICLE as DUBROVNIK_POUCH } from "./croatia/dubrovnik-pouch";
 import { ARTICLE as DUBROVNIK_STAIRS } from "./croatia/dubrovnik-stairs";
+import { ARTICLE as DUBROVNIK_BORDER_BUS } from "./croatia/dubrovnik-border-bus";
 import { ARTICLE as BUCHAREST_SARMALE } from "./romania/bucharest-sarmale";
 import { ARTICLE as BUCHAREST_STARBUCKS } from "./romania/bucharest-starbucks";
 import { ARTICLE as BUCHAREST_CURRY } from "./romania/bucharest-curry";
@@ -182,6 +183,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "albania/shkoder/banknote": SHKODER_BANKNOTE,
   "croatia/dubrovnik/pouch": DUBROVNIK_POUCH,
   "croatia/dubrovnik/stairs": DUBROVNIK_STAIRS,
+  "croatia/dubrovnik/border-bus": DUBROVNIK_BORDER_BUS,
   "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
   "romania/bucharest/xmas-market": BUCHAREST_XMAS_MARKET,
   "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,
