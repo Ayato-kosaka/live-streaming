@@ -3266,8 +3266,9 @@ async function touchReal(t, what = "play") {
       let smell = false;
       for (const key of ["ArrowLeft", "ArrowRight"]) {
         await near(shop);
-        await page.keyboard.down(key);
-        smell = await until(async () => !!(await mid(".ge-smell")), 3500);
+        /* 押し続けた矢印は、本物のキーボードと同じに、くり返し届ける。降りた直後の歩けない一瞬に1度だけ押すと読まれず、
+           歩かないまま「帯が出ない」と言った（2026-12-27。店の時刻しだいで赤くなった） */
+        smell = await until(async () => { await page.keyboard.down(key); return !!(await mid(".ge-smell")); }, 3500);
         await page.keyboard.up(key);
         await sleep(500);
         if ((smell = smell && !!(await mid(".ge-smell")))) break;
