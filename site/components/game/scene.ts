@@ -64,7 +64,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, MD_SLACK, baseOf, loOf, mdOf, plotArt, plotKitArt, plotSize, rideArt, sceneDish, spriteArt, stoveArt, town4Art, townArt, unplaced, type Art } from "./art";
+import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, MD_SLACK, baseOf, loOf, mdOf, plotArt, plotKitArt, plotSize, rideArt, sceneDish, spriteArt, stoveArt, tallOf, town4Art, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { STORE_AT, STORE_LABEL, keeperOf, keepersOn } from "./keepers";
 import { rideOf } from "./rides";
@@ -133,7 +133,7 @@ const FACE_FLIP_MIN = 0.15;
 /** 見わたし（G-144）でジョイスティックを倒しきったときのカメラの速さ（見えている横幅の何倍/秒） */
 const LOOK_PAN = 1.1;
 const STICK_DZ = 0.14;
-/** 印の絵（矢印・足あと）を描く細かさ（1 倍の何倍か。寄りの倍率 × 画素比で、にじまない大きさ） */
+/** 印の絵（矢印・足あと）を描く細かさの上限（1 倍の何倍か。寄りの倍率 × 画素比で、にじまない大きさ。画素比の低い端末はその細かさまで） */
 const MARK_PX = 6;
 /** 足あとの縦の縮み（地面は奥行きが縮んで見える） */
 const ROUTE_SQUASH = 0.72;
@@ -560,6 +560,41 @@ async function openOnce(url: string, had?: Promise<Blob | null>): Promise<HTMLIm
   }
   return loadImage(url);
 }
+/**
+ * 島ぜんぶの地面の、0.3px を越える細かさの1枚（`groundbake.mjs`）。引きで1単位が 0.4px までの端末（画素比 2 のスマホとタブレット）は
+ * 0.4px の1枚で足りる（0.5px の1枚は開くと 22MB で、映る細かさより多い分は見えない）。表紙の1枚を焼くときは、いつも細かいほう
+ */
+const farFile = (ppu: number, poster: boolean) => (!poster && ppu <= 0.405 ? "far-md" : "far");
+
+/**
+ * 縮めて使う絵を、一度に3枚まで開く。縮めた写しができたら元の画素はすぐ閉じる（`closeImg`）ので、はじめの百枚あまりを同時に
+ * 開いて積み上げない。取りにいくのは待たない（開く順だけ待つ）
+ */
+const OPEN_MAX = 3;
+let opening = 0;
+const openWait: (() => void)[] = [];
+async function openInTurn(url: string): Promise<{ img: HTMLImageElement | ImageBitmap | null; done: (keep?: boolean) => void }> {
+  const got = fetch(url)
+    .then((r) => (r.ok ? r.blob() : null))
+    .catch(() => null);
+  await got;
+  if (opening >= OPEN_MAX) await new Promise<void>((ok) => openWait.push(ok));
+  else opening++;
+  const img = await openOnce(url, got);
+  let over = false;
+  return {
+    img,
+    done: (keep = false) => {
+      if (over) return;
+      over = true;
+      if (!keep) closeImg(img);
+      /* 次に待っている人へ、番をそのまま渡す */
+      const next = openWait.shift();
+      if (next) next();
+      else opening--;
+    },
+  };
+}
 const closeImg = (r: unknown) => {
   if (typeof ImageBitmap !== "undefined" && r instanceof ImageBitmap) r.close();
 };
@@ -753,6 +788,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /** いちばん大きく描くとき、ワールド1単位が画面の何画素になるか（絵を縮める上限。近景の倍率） */
   const pxMax = poster ? poster.res : sN() * 1.1 * res;
+  /** 印の絵（矢印・足あと）を描く細かさ。画面に出る大きさより細かく描いても見えないので、画素比の低い端末は下げる */
+  const mpx = Math.min(MARK_PX, Math.max(3, Math.ceil(pxMax)));
   /** 絵を縮めるときの余裕。画面に描くときは `pxMax` がもう1割の余裕を持っているので、重ねない（重ねた分の画素は見えず、置き場だけが増えた） */
   const SPARE = poster ? 1.1 : 1;
 
@@ -854,25 +891,47 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const wait = loading.get(url);
     if (wait) return wait;
     /* 最初の1枚を作るとき（`poster`）は差し替えが無いので、いつも小さい写し */
-    const lo = poster ? loOf(url) : baseOf(url, pxMax);
-    const md = lo || poster ? null : mdOf(url);
+    /** 引き専用の小さい写し（`farArt`）は、道のうしろに印が付いている。元の絵の表は、印を外した道で引く */
+    const raw = url.split("#")[0];
+    const lo = poster ? loOf(raw) : baseOf(raw, pxMax);
+    const md = lo || poster ? null : mdOf(raw);
     /* 高さから縮尺を出す絵（採集の粉ひき・香草）も、元の高さは目録に在るので、読む前に足りるか分かる */
     const from = lo ?? (md && (typeof k === "number" ? k : k(md.full)) * pxMax <= md.f * MD_SLACK ? md : null);
-    const p = (from ? loadImage(from.src) : Promise.resolve(null)).then(async (small) => {
-      const img = small ?? (await loadImage(url));
-      if (!img) {
+    /* 縮めて使うと読む前に分かる絵は、縮めた写しができたら開いた画素をその場で返す（`Image` は、いつ返すかを端末が決めるので、
+       縮めた写しと元の画素の両方が残る） */
+    const tall = from ? null : tallOf(raw);
+    const k0 = typeof k === "number" ? k : from && md ? k(md.full) : tall ? k(tall) : null;
+    const thin = !poster && k0 !== null && (k0 * pxMax * SPARE) / (from?.f ?? 1) < asIs();
+    let done: (keep?: boolean) => void = () => {};
+    const open = async (src: string): Promise<HTMLImageElement | ImageBitmap | null> => {
+      if (!thin) return loadImage(src);
+      const o = await openInTurn(src);
+      done = o.done;
+      if (!o.img) done();
+      return o.img;
+    };
+    const p = (from ? open(from.src) : Promise.resolve(null)).then(async (small) => {
+      const img = small ?? (await open(raw));
+      if (!img || gone) {
+        done();
         loading.delete(url);
-        late.missed(url, () => void need0(url, k));
+        if (!gone) late.missed(url, () => void need0(url, k));
         return null;
       }
       const base = small ? from!.f : 1;
-      const kk = typeof k === "number" ? k : k(img.naturalHeight / base);
-      const got = texOf(img, Math.min(1, (kk * pxMax * SPARE) / base));
+      const kk = typeof k === "number" ? k : k((img instanceof HTMLImageElement ? img.naturalHeight : img.height) / base);
+      let got: { t: Texture; f: number } | null = null;
+      try {
+        got = texOf(img, Math.min(1, (kk * pxMax * SPARE) / base));
+      } finally {
+        /* 縮めた写しに写し終えた。縮めなかった絵は、画素をそのまま使うので閉じない */
+        done(!!got && got.t.source.resource === (img as unknown));
+      }
       owned.push(got.t);
       upload(got.t);
       tex.set(url, got.t);
       shrink.set(url, base * got.f);
-      if (small && lo) {
+      if (small && lo && raw === url) {
         kOf.set(url, kk);
         loTex.set(url, { t: got.t, f: base * got.f });
         srcUrl.set(got.t.source, url);
@@ -907,7 +966,30 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       f(ts);
     });
   }
-  const needArt = (a: Art) => need(a.src, a.k);
+  const needArt = (a: Art) => need(a.src, a.src.endsWith(FAR_TAG) ? a.k * FAR_K : a.k);
+  /**
+   * 引きでだけ見せる絵（建てている途中の足場・水の上の名所の姿）を、引きで足りる細かさで持つ形。近景の細かさで持つと、
+   * 引きでは数十 px にしか映らない1枚が、絵の置き場を 2〜4MB ずつ使う。同じ絵の近景の細かさとは別の1枚として覚える
+   */
+  const FAR_TAG = "#far";
+  const FAR_K = Math.min(1, (0.5 * res) / pxMax);
+  const farArt = (a: Art): Art => (poster ? a : { ...a, src: a.src + FAR_TAG });
+  /** 読んだ絵を手放す（使っている置き物が無くなってから呼ぶ）。次に要るときは、また読む */
+  function forget(url: string) {
+    const t = tex.get(url);
+    if (!t) return;
+    blunt(url);
+    const cur = tex.get(url) ?? t;
+    tex.delete(url);
+    shrink.delete(url);
+    loading.delete(url);
+    kOf.delete(url);
+    loTex.delete(url);
+    srcUrl.delete(cur.source);
+    const i = owned.indexOf(cur);
+    if (i >= 0) owned.splice(i, 1);
+    cur.destroy(true);
+  }
 
   /** 街の家（9つの入口）とレシピ屋・着せ替えの家。名前は `PLACES` が持つ */
   type HouseIn = { id: string; spot: string; h: HouseDef; label: string };
@@ -973,12 +1055,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return new Texture({ source: src });
   };
+  /**
+   * 描いた1枚を、いま GPU へ送ってキャンバスの画素を返す（描き直しがすぐ済む絵だけ。描く置き場が戻ったときは、呼び手が捨てて作り直す）。
+   * キャンバスに描く段は、描くたびに要るので返さない
+   */
+  const sendOnly = (t: Texture, cv: HTMLCanvasElement) => {
+    const gl = (renderer as unknown as { gl?: WebGLRenderingContext }).gl;
+    if (!gl || gl.isContextLost()) return;
+    t.source.autoGarbageCollect = false;
+    sendNow(t);
+    cv.width = cv.height = 0;
+  };
   let farName = "far-lo";
   if (baked) {
-    /* 島ぜんぶの1枚。引きの倍率で足りる小さいほうを選ぶ（スマホはいつも小さいほう） */
+    /* 島ぜんぶの1枚（1単位 0.25・0.4・0.5px）。引きの倍率で足りる、いちばん小さいものを選ぶ（画素比 2 のスマホとタブレットは 0.4） */
     const gl = (renderer as unknown as { gl?: WebGLRenderingContext }).gl;
-    const big = !!gl && spec.ground === "hi" && (poster ? poster.res : farLayout(farIn(def), vw(), vh()).s * res) > 0.3 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
-    if (big) farName = "far";
+    const ppu = poster ? poster.res : farLayout(farIn(def), vw(), vh()).s * res;
+    const big = !!gl && spec.ground === "hi" && ppu > 0.3 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
+    if (big) farName = farFile(ppu, !!poster);
     const img = await openOnce(bakedUrl(farName));
     if (img) {
       const [iw, ih] = [img.width, img.height];
@@ -1240,7 +1334,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         }
     }
     miss.sort((a, b) => a.d - b.d);
-    for (const { i, j } of miss.slice(0, Math.max(0, 4 - tileBusy.size))) {
+    const asks = miss.slice(0, Math.max(0, 4 - tileBusy.size));
+    /* 読む前に、届く分の場所を空ける。届いてから捨てると、上限のうえに読んだ枚数がしばらく重なった（細かい板で 1枚 2.4MB） */
+    if (asks.length) {
+      let over = bytes + (tileBusy.size + asks.length) * one - spec.groundBytes;
+      if (over > 0)
+        for (const [k, f] of [...fineTiles.entries()].sort((a, b) => a[1].used - b[1].used)) {
+          /* 先読みで持っている先の板（1つ前の時刻）と、いま要る板は捨てない */
+          if (over <= 0 || f.used >= now - 1) break;
+          over -= f.bytes ?? 0;
+          fineDrop(k);
+        }
+    }
+    for (const { i, j } of asks) {
       const key = `${lv}:${i}:${j}`;
       tileBusy.add(key);
       void openOnce(bakedUrl(`${lv}/${i}-${j}`), tileWarm.get(key)).then((img) => {
@@ -1453,10 +1559,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    */
   const markTex = (w: number, h: number, ox: number, oy: number, draw: (c: CanvasRenderingContext2D) => void): Texture => {
     const cv = document.createElement("canvas");
-    cv.width = Math.ceil(w * MARK_PX);
-    cv.height = Math.ceil(h * MARK_PX);
+    cv.width = Math.ceil(w * mpx);
+    cv.height = Math.ceil(h * mpx);
     const c = cv.getContext("2d")!;
-    c.scale(MARK_PX, MARK_PX);
+    c.scale(mpx, mpx);
     c.translate(ox, oy);
     c.lineJoin = "round";
     draw(c);
@@ -2708,6 +2814,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     onWater: boolean;
     /** 岸に置いた置き物の当たり（水の上の予定地だけ） */
     kitOb: Ob | null;
+    /** 建つ前の姿（`s`）に、近景の細かさの絵が入っているか（入っていなければ、引き用の小さい写しか空） */
+    fine: boolean;
+    /** 布で包む名所か。布の絵を読んでいる数コマのあいだ（`wrap` がまだ空）も真で、そのあいだに淡い姿を出さない・読まない */
+    veil: boolean;
   };
   await cut(1655);
   const plots = new Map<string, PlotV>();
@@ -2843,6 +2953,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       lot,
       onWater,
       kitOb,
+      fine: false,
+      veil: false,
     });
   }
   await cut(1717);
@@ -2855,12 +2967,68 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const planFar = (pl: { stage: string | null; onWater: boolean }) => pl.stage === "plan" && !pl.onWater && (poster || (mode === "far" && !tr));
   /** 全景と近景で、途中の名所の見せ方（足場だけ・淡い姿）を替える */
   function stepPlans() {
-    for (const pl of plots.values()) {
-      if (pl.stage !== "plan" || pl.onWater || pl.anim >= 0 || pl.wrap.length) continue;
-      const far = planFar(pl) && pl.kit.texture !== Texture.EMPTY;
+    stepPlanArt();
+    for (const [id, pl] of plots) {
+      if (pl.onWater || pl.veil || pl.wrap.length) continue;
+      /* 建ったのに、まだ見ていない名所（見えたら工事の動きが始まる）も、それまでは途中の姿のまま。離れているあいだに建つと
+         淡い姿も足場も隠したままで、近づいても空き地に見えた */
+      const waiting = pl.stage === "built" && pl.anim === 0 && show?.id !== id;
+      if (!waiting && (pl.stage !== "plan" || pl.anim >= 0)) continue;
+      /* 近づいて読んでいる途中は、淡い姿が届くまで足場のまま（何も無い区画を見せない） */
+      const far = (planFar(pl) || pl.s.texture === Texture.EMPTY) && pl.kit.texture !== Texture.EMPTY;
       pl.kit.visible = far;
       pl.s.visible = !far && pl.s.texture !== Texture.EMPTY;
     }
+  }
+  /**
+   * 建てている途中の淡い姿は、近景でだけ見せる。引きのあいだと、遠くにあるあいだは近景の細かさの絵を持たない
+   * （1枚 2MB 前後が、島じゅうの途中の名所の数だけ絵の置き場に積まれていた）。画面の外の1画面ぶんまで近づいたら入れ、
+   * 2画面ぶんより離れたら手放す。取りにいくのは島を描くときに済ませてあるので、近づいたときは開くだけ
+   */
+  const PLAN_IN = 1;
+  const PLAN_OUT = 2;
+  let planAt = -1e9;
+  function stepPlanArt() {
+    const now = performance.now();
+    if (poster || now - planAt < 200) return;
+    planAt = now;
+    const near = mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near";
+    const v = nearView();
+    for (const [id, pl] of plots) {
+      if (pl.stage !== "plan" || pl.built !== false || pl.veil || pl.wrap.length) continue;
+      const o = outline(pl);
+      const dx = Math.max(v.x0 - (o.x + o.w), o.x - (v.x0 + v.w), 0) / v.w;
+      const dy = Math.max(v.y0 - (o.y + o.h), o.y - (v.y0 + v.h), 0) / v.h;
+      const d = near ? Math.max(dx, dy) : Infinity;
+      const art = plotArt(id, false, pl.site.h);
+      if (!pl.fine && d <= PLAN_IN) {
+        pl.fine = true;
+        void needArt(art).then((t) => {
+          if (!pl.fine || pl.stage !== "plan" || pl.built !== false) return;
+          /* 読めなかったら `late` が読み直し、届いたときにここをもう一度通る */
+          if (!t) return;
+          pl.s.texture = t;
+          fit(pl.s, art);
+          if (pl.onWater && !pl.veil) pl.s.visible = true;
+        });
+      } else if (pl.fine && d > PLAN_OUT && tex.has(art.src) && !tr) {
+        pl.fine = false;
+        const far = pl.onWater ? farArt(art) : null;
+        pl.s.texture = (far && tex.get(far.src)) || Texture.EMPTY;
+        if (far) fit(pl.s, far);
+        else pl.s.visible = false;
+        forget(art.src);
+      }
+    }
+  }
+  /** 途中の名所の淡い姿を、取りにいくだけ先に済ませる（開かない。近づいたときに開く） */
+  const planWarm = new Map<string, HTMLImageElement>();
+  function warmPlan(art: Art) {
+    if (planWarm.has(art.src)) return;
+    const img = new Image();
+    img.decoding = "async";
+    img.src = baseOf(art.src, pxMax)?.src ?? art.src;
+    planWarm.set(art.src, img);
   }
   /** Ver.4 の島では、置かれていない予定地を何も描かない（`CreateOpts.v4`。Q1-2: 工事まえの置き物が島に20近く並んでいた） */
   const bareYet = !!opts.v4;
@@ -3780,7 +3948,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           late.missed(key, () => void needPhoto(url));
           return null;
         }
-        const n = 256;
+        /* 手に持つ写真は、主人公の背より大きくは映らない。画素比の低い端末は、映る大きさまで */
+        const n = Math.min(256, Math.ceil(AVATAR_H * pxMax));
         const cv = document.createElement("canvas");
         cv.width = n;
         cv.height = n;
@@ -3789,7 +3958,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const eb = n * PHOTO_EDGE_BOTTOM;
         c.fillStyle = "#fffdf8";
         c.strokeStyle = "rgba(60, 40, 20, 0.22)";
-        c.lineWidth = 2;
+        c.lineWidth = n / 128;
         c.beginPath();
         if (typeof c.roundRect === "function") c.roundRect(1, 1, n - 2, n - 2, n * 0.03);
         else c.rect(1, 1, n - 2, n - 2);
@@ -3942,18 +4111,52 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(2434);
   shadow.visible = !poster;
 
-  /** あやとの「遊びの姿」（鍋を振る・掲げる・がっかり・食べる。`v4/world/pose4.ts`）。Ver.4 の島で、あやとの姿のときだけ読む */
+  /**
+   * あやとの「遊びの姿」（鍋を振る・掲げる・がっかり・食べる。`v4/world/pose4.ts`）。Ver.4 の島で、あやとの姿のときだけ読む。
+   * 台紙は 1120×1200 あり、開くと絵の置き場と手元で 5〜7MB ずつ使う。歩いているだけの人には持たせず、遊びの場（台の前・選び口・
+   * 見せ場）に入ったら入れ、離れてしばらくしたら手放す。取りにいくのは島を描くときに済ませておく（開くだけなら1コマ2コマで届く）
+   */
   let poses: Texture[] | null = null;
   let askedPoses = false;
+  let poseWarm: HTMLImageElement | null = null;
+  /** 遊びの場を離れてから、姿を手放すまで（ミリ秒）。続けて遊ぶあいだは読み直さない */
+  const POSE_KEEP_MS = 20_000;
+  let poseAt = 0;
   async function needPoses() {
     if (!opts.v4 || poster || askedPoses) return;
     askedPoses = true;
-    const t = await need(POSE_SRC4, () => AVATAR_H / POSE_CELL4.tall);
-    if (gone || !t) return void (askedPoses = false);
+    const t = await need(POSE_SRC4, AVATAR_H / POSE_CELL4.tall);
+    /* 読めなかったら `late` が読み直す。届いたら、もう一度ここから入る */
+    if (gone || !t) return late.when(POSE_SRC4, () => (askedPoses = false));
     /* 端末に合わせて縮めて届くことがあるので、寸法は比で切る */
     const k = t.width / (POSE_CELL4.w * POSE_CELL4.cols);
     const { w, h, cols, foot } = POSE_CELL4;
     poses = POSES4.map((_, i) => new Texture({ source: t.source, frame: new Rectangle(t.frame.x + (i % cols) * w * k, t.frame.y + Math.floor(i / cols) * h * k, w * k, (h - foot) * k) }));
+  }
+  function warmPoses() {
+    if (!opts.v4 || poster || poseWarm) return;
+    poseWarm = new Image();
+    poseWarm.decoding = "async";
+    poseWarm.src = POSE_SRC4;
+  }
+  /** 遊びの場にいるあいだだけ、遊びの姿を持つ（`acting` は、体の動きの途中か。気づく・見るの動きから、つぎの動きの分を開いておく） */
+  function stepPoses(acting: boolean) {
+    if (!opts.v4) return;
+    const now = performance.now();
+    if (isAyato && (acting || core?.playing())) {
+      poseAt = now;
+      if (!poses) void needPoses();
+      return;
+    }
+    if (!poses || now - poseAt < POSE_KEEP_MS || core?.shooting()) return;
+    const src = poses[0].source;
+    /* 写しと本体が、手放す絵を指したまま描かれないように */
+    if (fig.texture.source === src || xfig.texture.source === src) return;
+    dropRims(src);
+    for (const p of poses) p.destroy(false);
+    poses = null;
+    askedPoses = false;
+    forget(POSE_SRC4);
   }
 
   /** あやとの姿にする（頼まれたときと、描いた姿が届くまでの代わり） */
@@ -3976,7 +4179,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   function setLook(f: Figure) {
     asked = f;
-    if (f.kind === "ayato") return void (asAyato(), void needPoses());
+    if (f.kind === "ayato") return void (asAyato(), warmPoses());
     lookSrc = f.src;
     void need(f.src, (px) => f.h / px).then((t) => {
       if (gone || asked !== f) return;
@@ -3998,7 +4201,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 案内の矢印・押した印 */
   await cut(2474);
-  const MARK_K = 1 / MARK_PX;
+  const MARK_K = 1 / mpx;
   const poly = (c: CanvasRenderingContext2D, p: number[]) => {
     c.beginPath();
     for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
@@ -4029,8 +4232,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      どの角が先か読めなかった（レビュー 2026-12-22）。白い地は1つの形で塗る（重ねて塗ると、合わせ目に濃い筋が出た） */
   const routeArrow = markSprite(60, 48, 24, 24, (c) => {
     c.shadowColor = "rgba(60,40,20,0.28)";
-    c.shadowBlur = 2.5 * MARK_PX;
-    c.shadowOffsetY = 1 * MARK_PX;
+    c.shadowBlur = 2.5 * mpx;
+    c.shadowOffsetY = 1 * mpx;
     c.fillStyle = "#fff";
     c.beginPath();
     c.arc(0, 0, 19, 0.92, Math.PI * 2 - 0.92);
@@ -4053,8 +4256,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    */
   const routeMark = markSprite(44, 40, 22, 36, (c) => {
     c.shadowColor = "rgba(60,40,20,0.28)";
-    c.shadowBlur = 2.5 * MARK_PX;
-    c.shadowOffsetY = 1 * MARK_PX;
+    c.shadowBlur = 2.5 * mpx;
+    c.shadowOffsetY = 1 * mpx;
     c.fillStyle = "#fff";
     c.strokeStyle = "#fff";
     c.lineWidth = 3;
@@ -4115,7 +4318,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!f) {
       const n = new Sprite(footTex);
       n.anchor.set(0.5);
-      n.scale.set(1 / MARK_PX);
+      n.scale.set(1 / mpx);
       f = routeDots.addChild(n);
     }
     f.visible = true;
@@ -4363,6 +4566,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       things.addChild(s);
       pl.wrap.push(s);
     }
+    /* 包んだら、途中の姿と足場は隠す（布の後ろに残ると、布の上から先に見える。記録 #425） */
+    pl.s.visible = false;
+    pl.kit.visible = false;
   }
   function undress(pl: PlotV) {
     for (const s of pl.wrap) {
@@ -4387,6 +4593,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     pl.s.position.set(pl.site.x, pl.site.y);
     pl.s.zIndex = pl.site.y;
     pl.s.visible = true;
+    pl.kit.visible = false;
     if (pl.site.bridge && !pl.front) pl.front = splitBridge(pl.s, art, pl.site.d, `plot:${pl.site.id}`);
   }
 
@@ -4469,6 +4676,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const here = b || (v.placed?.[id] ?? true);
       /* Ver.4 の島の置かれていない予定地は、何も置かない（雪のまま）。置き物の当たりも、区画の足元の歩けない矩形も外す */
       const bare = !here && bareYet;
+      const wasPlan = pl.stage === "plan";
+      pl.veil = here && !b && !!v.veiled?.[id];
       /* 空き区画の飾りは、何も置いていない予定地のあいだだけ */
       for (const o of lotDecor.get(id) ?? []) o.visible = bare;
       for (const o of lotObs.get(id) ?? []) {
@@ -4510,7 +4719,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (pl.yard) pl.yard.visible = false;
         if (pl.sign) pl.sign.want = false;
         if (pl.lot) pl.lot.visible = true;
-        if (pl.kit.texture === Texture.EMPTY) {
+        /* 引き用の小さい写しが入っていたら（途中から置き直した名所）、近景の細かさに替える */
+        if (pl.kit.texture !== (tex.get(pl.kitArt.src) ?? null)) {
           const kit = pl.kit;
           waits.push(
             needArt(pl.kitArt).then((t) => {
@@ -4524,19 +4734,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         continue;
       }
       pl.stage = b ? "built" : "plan";
-      pl.kit.visible = false;
+      /* 布・建った姿に替わるときの足場は、替わりの絵が届くまで残す（`dressPlot`・`showBuilt`・`stepBuild` が隠す） */
+      if (pl.onWater || !wasPlan || (!b && !pl.veil)) pl.kit.visible = false;
       /* 布をかぶった名所: 建つ姿は出さず、布で包む。外す見せ場（`stepShow`）が布を落とし切るまで包んだまま */
-      if (!b && v.veiled?.[id]) {
+      if (pl.veil) {
         pl.built = b;
         pl.anim = -1;
-        pl.s.visible = false;
+        /* 途中の姿を見せていたら、布の絵が届くまではそのまま（足場の絵は小さい写しでしか持たないので、布はすぐには巻けない） */
+        if (!wasPlan) pl.s.visible = false;
         pl.hit.visible = true;
         if (pl.lot) pl.lot.visible = false;
         if (pl.yard) pl.yard.visible = true;
         if (pl.sign) pl.sign.want = false;
         waits.push(
           needArt(pl.kitArt).then((t) => {
-            if (t && pl.stage === "plan" && !pl.wrap.length) dressPlot(pl, t);
+            if (t && pl.veil && !pl.wrap.length) dressPlot(pl, t);
           }),
         );
         continue;
@@ -4546,12 +4758,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
          建ったら `showBuilt` が元の並びに戻す */
       pl.s.zIndex = pl.site.y - (b ? 0 : PLAN_BACK);
       if (!b && !pl.onWater) {
+        /* 途中の名所の足場は、引きでだけ見せる（`planFar`） */
         const kit = pl.kit;
+        const art = farArt(pl.kitArt);
         waits.push(
-          needArt(pl.kitArt).then((t) => {
+          needArt(art).then((t) => {
             if (!t || pl.stage !== "plan") return;
             kit.texture = t;
-            fit(kit, pl.kitArt, pl.kitFlip);
+            fit(kit, art, pl.kitFlip);
           }),
         );
       }
@@ -4563,14 +4777,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (pl.sign) pl.sign.want = !b;
       if (!b) {
         /* 建つ前の姿（名所ごと。切り石・足場・縄の渡し板）。いまの杭と縄の格子はやめた（interaction.md 6.4） */
-        const art = plotArt(id, false, pl.site.h);
+        const real = plotArt(id, false, pl.site.h);
         pl.anim = -1;
+        pl.fine = false;
+        if (!poster) warmPlan(real);
+        /* 近景の細かさの絵は、近づいたら入れる（`stepPlanArt`）。陸の名所は、引きでは足場を見せるので、ここでは読まない */
+        if (!poster && !pl.onWater) {
+          pl.s.texture = Texture.EMPTY;
+          continue;
+        }
+        const art = farArt(real);
         waits.push(
           needArt(art).then((t) => {
-            if (!t || pl.built !== false) return;
+            if (!t || pl.built !== false || pl.fine) return;
             pl.s.texture = t;
             fit(pl.s, art);
-            pl.s.visible = !planFar(pl);
+            pl.s.visible = !planFar(pl) && !pl.veil;
           }),
         );
         continue;
@@ -4583,7 +4805,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const before = plotArt(id, false, pl.site.h);
         /* 布で包んでいた名所は、包みがそのまま「まえ」の姿（淡い完成図は見せない） */
         if (!pl.wrap.length) void needArt(before).then((t) => {
-          if (t && pl.anim === 0 && pl.s.texture === Texture.EMPTY) {
+          if (t && pl.anim === 0) {
+            pl.fine = true;
             pl.s.texture = t;
             fit(pl.s, before);
           }
@@ -5628,6 +5851,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (pose.dip) body.rotation = me.dir === "side" ? (me.left ? -0.13 : 0.13) * pose.dip : 0;
     /* 島の中の遊びの体の動き（`v4/world/motion.ts`）。使っていなければ何も足さない */
     const act = core?.body(dt, moving) ?? null;
+    stepPoses(!!act);
     body.x = act ? act.x * act.side : 0;
     if (act) {
       body.y += act.y;
@@ -6031,6 +6255,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     core?.cut();
     /* 見せ場のあいだは、帯・元気・メニュー・決めるボタンを引っ込める（`gameisle.css`）。名所を隠して、次の手順が先に読めた */
     host.dataset.show = id;
+    /* 足場の絵は、引きでは小さい写ししか持たない。まだ包んでいなければ、ここで読む */
+    void needArt(pl.kitArt);
     show = { id, pl, k: 0, t: 0, d: 0, peek: null, front: coversOf(pl), done };
   }
   /** 見せ場のあいだ薄くする、名所の手前の家と木（`v4/unveil4.ts`） */
@@ -6165,6 +6391,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (pl.anim === 0) {
         if (!scaffold) continue;
         pl.anim = 1e-6;
+        pl.kit.visible = false;
       }
       pl.anim += dt;
       const a = pl.anim;
@@ -6336,7 +6563,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       owned.push(hi.t);
       srcUrl.set(hi.t.source, url);
       hiTex.set(url, hi);
+      const low = tex.get(url);
       swapTex(url, hi);
+      /* 差し替えたあいだ、写しは描かない。絵の置き場からだけ降ろす（画素は手元に在り、写しに戻すときに送り直す） */
+      if (low && low !== hi.t && !spec.canvas) low.source.unload();
     });
   }
   /** 小さい写しに戻して、細かい絵の画素を捨てる */
@@ -6420,17 +6650,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 隠れているときに姿のまわりへ出す、明るい輪郭の濃さと太さ（ワールド単位） */
   const RIM_A = 0.9;
   const RIM_W = 1.7;
-  /** 姿の絵の画素の置き場 → 輪郭だけの絵（姿の外へ `RIM_W` ふくらませて、姿の形を抜いた白） */
-  const rims = new Map<unknown, Texture["source"] | null>();
-  const rimCut = new Map<Texture, Texture>();
+  /**
+   * 姿の絵の1コマ → 輪郭だけの絵（姿の外へ `RIM_W` ふくらませて、姿の形を抜いた白）。隠れた時に要るコマだけ作る。前は歩く絵・
+   * 遊びの姿の台紙1枚ぶんをまとめて作り、キャンバスと絵の置き場を台紙と同じだけ（遊びの姿で 5〜7MB）もう1つ使っていた
+   */
+  const rims = new Map<Texture, Texture | null>();
   function rimOf(t: Texture, k: number): Texture | null {
-    const src = t.source;
-    let rim = rims.get(src);
+    let rim = rims.get(t);
     if (rim === undefined) {
       rim = null;
+      const src = t.source;
       const img = src.resource as CanvasImageSource | undefined;
-      const w = src.pixelWidth;
-      const h = src.pixelHeight;
+      const r = src.resolution;
+      const w = Math.round(t.frame.width * r);
+      const h = Math.round(t.frame.height * r);
       if (img && w && h) {
         try {
           const cv = document.createElement("canvas");
@@ -6438,24 +6671,36 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           cv.height = h;
           const c = cv.getContext("2d")!;
           const d = Math.max(1, RIM_W / k);
-          for (let i = 0; i < 12; i++) c.drawImage(img, Math.cos((i / 6) * Math.PI) * d, Math.sin((i / 6) * Math.PI) * d);
+          const put = (x: number, y: number) => c.drawImage(img, t.frame.x * r, t.frame.y * r, w, h, x, y, w, h);
+          for (let i = 0; i < 12; i++) put(Math.cos((i / 6) * Math.PI) * d, Math.sin((i / 6) * Math.PI) * d);
           c.globalCompositeOperation = "source-in";
           c.fillStyle = "#fff6e0";
           c.fillRect(0, 0, w, h);
           c.globalCompositeOperation = "destination-out";
-          c.drawImage(img, 0, 0);
-          rim = new CanvasSource({ resource: cv, autoGenerateMipmaps: true });
-          owned.push(new Texture({ source: rim }));
+          put(0, 0);
+          /* 近景でだけ、姿の絵とほぼ同じ大きさか大きく映す。縮めた段は要らない */
+          rim = new Texture({ source: new CanvasSource({ resource: cv, resolution: r }) });
+          sendOnly(rim, cv);
         } catch {
           /* 描けない絵（画素を手放したもの）は、輪郭なしで透けた写しだけ */
         }
       }
-      rims.set(src, rim);
+      rims.set(t, rim);
     }
-    if (!rim) return null;
-    let cut = rimCut.get(t);
-    if (!cut) rimCut.set(t, (cut = new Texture({ source: rim, frame: t.frame })));
-    return cut;
+    return rim;
+  }
+  /** 輪郭の絵を手放す（`src` を渡せば、その台紙のコマの分だけ）。次に隠れたときに作り直す */
+  function dropRims(src?: Texture["source"]) {
+    for (const [t, rim] of [...rims]) {
+      if (src && t.source !== src) continue;
+      if (rim && xrim.texture === rim) {
+        xrim.texture = Texture.EMPTY;
+        xrim.visible = false;
+        rimFor = null;
+      }
+      rims.delete(t);
+      rim?.destroy(true);
+    }
   }
   /** 主人公の体のまん中の高さ（足元から） */
   const BODY_MID = 32;
@@ -6537,6 +6782,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   xfig.alpha = xheld.alpha = XRAY_A;
   xrim.alpha = RIM_A;
+  const RIM_KEEP_MS = 3000;
+  let xrayAt = 0;
   function stepXray(dt: number) {
     const k = Math.min(1, dt * 10);
     /* 写しは体だけなので、手に物を持つ・腰かけているあいだは重ねない（手元の皿が、写しの体に覆われて見えなかった。立つ所は、体の見える
@@ -6545,7 +6792,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     xray.alpha += (want - xray.alpha) * k;
     if (want === 0 && (xray.alpha < 0.02 || core?.laden())) xray.alpha = 0;
     xray.visible = xray.alpha > 0;
-    if (!xray.visible) return;
+    if (!xray.visible) {
+      /* 物かげから出てしばらくたったら、輪郭の絵を手放す（次に隠れたとき、要るコマだけ作り直す） */
+      if (rims.size && performance.now() - xrayAt > RIM_KEEP_MS) dropRims();
+      return;
+    }
+    xrayAt = performance.now();
     xray.position.copyFrom(avatar.position);
     xbody.position.copyFrom(body.position);
     xbody.rotation = body.rotation;
@@ -6591,6 +6843,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     glDown = false;
     /* 送ったあとに閉じた絵は、中身が無い。地面は読み直し、細かい建物は小さい写しへ戻す（`stepSharp` がまた読む） */
     for (const u of [...hiTex.keys()]) blunt(u);
+    dropRims();
     groundBack();
   };
   canvas.addEventListener("webglcontextlost", glLost);
@@ -7092,7 +7345,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (probe) delete (window as unknown as { __gameCam?: unknown }).__gameCam;
       /* 失った置き場の片づけは投げることがある。何が投げても、画布は外し、記憶は返す */
       canvas.remove();
-      for (const f of [() => stage.destroy({ children: true }), ...[...fineTiles.values()].map((f) => () => f.t.destroy(true)), ...owned.map((t) => () => t.destroy(true)), () => renderer.destroy()]) {
+      for (const f of [() => stage.destroy({ children: true }), ...[...fineTiles.values()].map((f) => () => f.t.destroy(true)), ...owned.map((t) => () => t.destroy(true)), () => dropRims(), () => renderer.destroy()]) {
         try {
           f();
         } catch {
