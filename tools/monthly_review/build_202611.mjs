@@ -323,7 +323,8 @@ function art() {
     castleBase: png("bank-base-0.png"),
     castleFill: png("bank-fill-0.png"),
     flag: png(def.flag.file),
-    coin: png(def.coin.file),
+    // 投げ銭のコインは、12月にアラートがおやつへ変わったとき castle.json から外れた。無ければ出さない（雛形の側も見る）
+    coin: def.coin ? png(def.coin.file) : null,
     ribbon: png(def.ribbon.file),
     pipo,
   };

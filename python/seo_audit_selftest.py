@@ -524,7 +524,7 @@ LEFT_OPEN = {
 }
 MUST = ["/alertbox", "/daily_user_stats", "/ve-comment", "/ve-postit", "/expo-app",
         "/202601_donation_ceremony", "/202610_monthly_review", "/202610_monthly_review_v2",
-        "/alert/probe", "/alert/perf", "/donut-progress", "/nordic/review"]
+        "/alert/probe", "/alert/perf", "/donut-progress", "/nordic/review", "/2026_year_review"]
 conf = json.loads((SA.ROOT / "firebase.json").read_text(encoding="utf-8"))
 try:
     rules = SA.noindex_rules(conf)
