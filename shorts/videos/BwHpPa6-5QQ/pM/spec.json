@@ -1,0 +1,373 @@
+{
+ "id": "pM",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "_note": "あやと 2026-12-27（#2001）「B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」。12/18 の回から、B の作り方で1本。画は、あやとが同じ日に同じ街で撮った動画と写真",
+ "title_card": "脱サラ海外旅ライバーが\n🇭🇷クロアチアのクリスマス見に行ったら\nツリーが道で寝てた！",
+ "title": "脱サラ海外旅ライバーが🇭🇷クロアチアのクリスマス見に行ったらツリーが道で寝てた！",
+ "persona": "海外のクリスマスの街の空気を知りたい人。持って帰るもの: スプリトのクリスマスマーケットは、ヤシの並木道に電飾とツリーが並ぶ",
+ "baseline": [
+  "道端のもみの木",
+  "ヤシの並木道とツリー",
+  "プレゼント箱の電飾",
+  "巨大なツリー",
+  "野外ステージ",
+  "光るクマ"
+ ],
+ "story": {
+  "answer": "物",
+  "answer_line": 16,
+  "fails": 2
+ },
+ "videos": {
+  "BwHpPa6-5QQ": "2026-12-18 クロアチアのスプリトで、クリスマスマーケットを歩いた回"
+ },
+ "titles": [
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、クロアチアのクリスマス見に行ったら、ツリーが道で寝てた！",
+   "why": "主役のツリーが寝ている、という食い違いで続きを見たくなる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、クロアチアのクリスマス見に行ったら、クマだけ起きてた！",
+   "why": "オチの言い換え。先に答えが出る"
+  },
+  {
+   "type": "問い",
+   "title": "脱サラ海外旅ライバーが、クロアチアで、冬眠せえへんクマに会った！",
+   "why": "クマが先に出て、ツリーの話が弱くなる"
+  }
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、クロアチアのクリスマス見に行ったら、ツリーが道で寝てた！",
+   "tts_text": "脱サラ海外旅ライバーが、クロアチアのクリスマス見にいったら、ツリーが道で寝てた！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "道端に寝かされた、切り出したもみの木の寄り（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardSpl1218 0:00:00.0",
+    "fe4ac26c20 2.2",
+    "cardSpl1218 0:00:03.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "売り物が、みんなで雑魚寝や。",
+   "tts_text": "売り物が、みんなでざこねや。",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "道端に、もみの木が奥まで並んで寝かされている（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardSpl1218 0:00:04.5"
+   ]
+  },
+  {
+   "line": "今日、台風みたいな風やぞ。誰か、布団かけたって！",
+   "tts_text": "今日、台風みたいな風やぞ。だれか、布団かけたって！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "くもり空の下のヤシの木と電飾の寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f4f755b8b0 0.3",
+    "artSpl12180 0:00:00.0"
+   ]
+  },
+  {
+   "line": "あ、こっちは立ってる！…隣、ヤシの木？",
+   "tts_text": "あ、こっちは立ってる！…隣、ヤシの木？",
+   "emotion": "confused",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "星とリボンを付けて立っているツリーの寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f661a3f252 0.0",
+    "f661a3f252 1.4"
+   ]
+  },
+  {
+   "line": "サンタ、短パンで来るやつや。",
+   "tts_text": "サンタ、短パンで来るやつや。",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "短パンのサンタが、ヤシの木の下で寒そうに立っている絵",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl12181 0:00:00.0"
+   ]
+  },
+  {
+   "line": "お、屋台が並んでる！",
+   "tts_text": "お、屋台が並んでる！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "並木道の左に、屋台が並んでいる（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f4f755b8b0 0.0"
+   ]
+  },
+  {
+   "line": "閉まってるやん！",
+   "tts_text": "閉まってるやん！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "扉の閉まった、白い小屋が2軒（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardSpl1218 0:02:00.0"
+   ]
+  },
+  {
+   "line": "夕方やぞ。起きてるやつ、おらんのか。",
+   "tts_text": "夕方やぞ。起きてるやつ、おらんのか。",
+   "emotion": "confused",
+   "why": "",
+   "kind": "反応",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "人の居ない、並木道の右側の植え込みと電飾（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f4f755b8b0 1.6"
+   ]
+  },
+  {
+   "line": "でっか！…寝る子は育つって、ほんまや。",
+   "tts_text": "でっか！…寝る子は育つって、ほんまや。",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "花の電飾が付いた、巨大なツリーの寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fe4ac26c20 0.0",
+    "fe4ac26c20 2.4"
+   ]
+  },
+  {
+   "line": "お、でっかいプレゼント！",
+   "tts_text": "お、でっかいプレゼント！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "人がくぐれるほど大きな、プレゼント箱の電飾（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f394531fc6 0.0"
+   ]
+  },
+  {
+   "line": "…中身、空っぽやん。",
+   "tts_text": "中身、からっぽやん。",
+   "emotion": "disappointed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "プレゼント箱の真ん中は、向こうが見える空っぽ（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f394531fc6 1.5"
+   ]
+  },
+  {
+   "line": "サンタ、脱サラは対象外か！",
+   "tts_text": "サンタ、脱サラは対象外か！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "店に飾られた、サンタの人形（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f0ab205762 1.0"
+   ]
+  },
+  {
+   "line": "ステージ、誰もおらん！",
+   "tts_text": "ステージ、だれもおらん！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "誰も居ない、野外ステージ（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fa92144d81 0.0"
+   ]
+  },
+  {
+   "line": "今なら、大トリいける！",
+   "tts_text": "今なら、おおとりいける！",
+   "emotion": "determined",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "誰も居ないステージの真ん中へ寄る（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fa92144d81 0.9"
+   ]
+  },
+  {
+   "line": "寒すぎて、みんな冬眠してるんちゃう？",
+   "tts_text": "寒すぎて、みんな冬眠してるんちゃう？",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "人の居ない、日の暮れた広場（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f394531fc6 3.6"
+   ]
+  },
+  {
+   "line": "奥に、光るクマ！",
+   "tts_text": "おくに、光るクマ！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "光の通路の奥に、光る大きなクマ（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f56d6f346f 0.0"
+   ]
+  },
+  {
+   "line": "君は起きてるんかい！",
+   "tts_text": "君は、起きてるんかい！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "光るクマの電飾へ寄る（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f56d6f346f 1.7",
+    "f56d6f346f 2.5"
+   ]
+  },
+  {
+   "line": "道のツリー、今が出番やで。",
+   "tts_text": "道のツリー、今が出番やで。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "布団をかぶって道端で寝ている、もみの木の絵",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl12180 0:00:04.0"
+   ]
+  },
+  {
+   "line": "冬眠するん、クマのほうやろ！",
+   "tts_text": "冬眠するん、クマのほうやろ！",
+   "emotion": "confused",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "光るクマの全身（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f56d6f346f 3.6"
+   ]
+  },
+  {
+   "line": "シフト、逆に組んだん誰や！",
+   "tts_text": "シフト、逆に組んだんだれや！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "道端で寝ている、もみの木の根元の寄り（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardSpl1218 0:00:05.5"
+   ]
+  },
+  {
+   "line": "布団、クマにかけたって！…次、僕な。",
+   "tts_text": "布団、クマにかけたって！…次、僕な。",
+   "emotion": "envious",
+   "why": "",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "光の通路の奥の、光るクマへ近づく（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f56d6f346f 0.0"
+   ]
+  }
+ ]
+}

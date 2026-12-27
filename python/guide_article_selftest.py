@@ -249,6 +249,10 @@ got = fetched_into(KEY)
 ok("記事の鍵で取った写真が、面の読む街の置き場に落ちる", got,
    [f"site/public/travel/north-macedonia/skopje/pic-{w}.webp" for w in sorted(ga.gb.WIDTHS)])
 
+# 本人の一言は、台本に在る記事だけに求める（録音の無い街歩きの回は、台本に1つも持たない）
+ok("一言を持つ台本は、一言を求める", ga.has_quote({"sections": [{"blocks": [{"quote": {"at": "12-14 1:46:30"}}]}]}), True)
+ok("一言の無い台本は、求めない", ga.has_quote({"sections": [{"blocks": [{"p": "本文"}, {"quote": None}]}]}), False)
+
 print(f"見た {seen} 通り・落ちた {bad}")
 if not seen:
     sys.exit(2)

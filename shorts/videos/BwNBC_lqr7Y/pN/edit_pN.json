@@ -1,0 +1,836 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pN",
+ "style": "/home/user/live-streaming/shorts/videos/BwNBC_lqr7Y/pN/style_p1.json",
+ "sources": {
+  "f_fb05a8dbe8": {
+   "footage": "fb05a8dbe8"
+  },
+  "c4_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1219/02_bus2crop.mp4",
+   "t0": 60.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/clips_a/BwNBC_lqr7Y/clips/01_0-49-30_0-54-30.mp4",
+   "watermark": "prism_live",
+   "t0": 2970.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/slow1219/01_table.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "f_f7460597ce": {
+   "footage": "f7460597ce"
+  },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/slow1219/03_full.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/slow1219/05_arm.mp4",
+   "watermark": "prism_live",
+   "t0": 240.0
+  },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/slow1219/04_rejibag.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c3_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1219/01_1tail.mp4",
+   "t0": 0.0
+  },
+  "c3_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1219/02_2dragon.mp4",
+   "t0": 60.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_fb05a8dbe8",
+   "in": 0,
+   "out": 48,
+   "row": 0,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.5,
+    "x": 0.3,
+    "y": 0.5
+   },
+   "note": "写っている物: 乗り場に停まった、白い2階建てバス（あやとが撮った動画）",
+   "shows": "乗り場に停まった、白い2階建てバス（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c4_02",
+   "in": 0,
+   "out": 46,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.45,
+    "y": 0.3
+   },
+   "note": "写っている物: 乗り場の、白い2階建てバスの寄り（あやとが撮った写真）",
+   "shows": "乗り場の、白い2階建てバスの寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c01",
+   "in": 5892,
+   "out": 5940,
+   "row": 0,
+   "zoom": {
+    "from": 1.6,
+    "to": 1.85,
+    "x": 1.0,
+    "y": 0.9
+   },
+   "note": "写っている物: 座席の横に置いた、緑の買い物バッグの寄り",
+   "shows": "座席の横に置いた、緑の買い物バッグの寄り"
+  },
+  {
+   "src": "c4_02",
+   "in": 90,
+   "out": 132,
+   "row": 1,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.6,
+    "x": 0.42,
+    "y": 0.18
+   },
+   "note": "写っている物: 白い2階建てバスの、2階の窓の寄り（あやとが撮った写真）",
+   "shows": "白い2階建てバスの、2階の窓の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c01",
+   "in": 3723,
+   "out": 3780,
+   "row": 1,
+   "note": "写っている物: 2階の席に座って、こちらを見る本人",
+   "shows": "2階の席に座って、こちらを見る本人"
+  },
+  {
+   "src": "f_fb05a8dbe8",
+   "in": 51,
+   "out": 76,
+   "row": 2,
+   "zoom": {
+    "from": 1.9,
+    "to": 2.1,
+    "x": 0.3,
+    "y": 0.6
+   },
+   "note": "写っている物: 2階建てバスの、1階の側の寄り（あやとが撮った動画）",
+   "shows": "2階建てバスの、1階の側の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_01",
+   "in": 54,
+   "out": 120,
+   "row": 2,
+   "note": "写っている物: 1階の、カップの穴が付いたテーブル席の引き",
+   "shows": "1階の、カップの穴が付いたテーブル席の引き"
+  },
+  {
+   "src": "c01",
+   "in": 1125,
+   "out": 1161,
+   "row": 3,
+   "note": "写っている物: 2階へ上がる、バスの中の階段",
+   "shows": "2階へ上がる、バスの中の階段"
+  },
+  {
+   "src": "c01",
+   "in": 1548,
+   "out": 1597,
+   "row": 3,
+   "note": "写っている物: 誰も座っていない、2階の緑の座席",
+   "shows": "誰も座っていない、2階の緑の座席"
+  },
+  {
+   "src": "f_f7460597ce",
+   "in": 0,
+   "out": 80,
+   "row": 4,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.25,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "写っている物: 道路の向こうに停まる、大きな客船（あやとが撮った動画）",
+   "shows": "道路の向こうに停まる、大きな客船（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 5796,
+   "out": 5842,
+   "row": 5,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.6,
+    "y": 0.7
+   },
+   "note": "写っている物: 座席の横。音のするほうをのぞく",
+   "shows": "座席の横。音のするほうをのぞく"
+  },
+  {
+   "src": "c01",
+   "in": 5964,
+   "out": 5998,
+   "row": 6,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.45,
+    "x": 0.9,
+    "y": 0.85
+   },
+   "note": "写っている物: 座席の横の、緑の買い物バッグへぐっと寄る",
+   "shows": "座席の横の、緑の買い物バッグへぐっと寄る"
+  },
+  {
+   "src": "c2_03",
+   "in": 0,
+   "out": 35,
+   "row": 7,
+   "note": "写っている物: 口を開けたバッグ。容器やレジ袋がぎっしり詰まっている",
+   "shows": "口を開けたバッグ。容器やレジ袋がぎっしり詰まっている"
+  },
+  {
+   "src": "c2_05",
+   "in": 0,
+   "out": 45,
+   "row": 8,
+   "note": "写っている物: バッグの奥まで腕を突っ込んで、探している所",
+   "shows": "バッグの奥まで腕を突っ込んで、探している所"
+  },
+  {
+   "src": "c2_04",
+   "in": 18,
+   "out": 79,
+   "row": 9,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.4,
+    "x": 0.45,
+    "y": 0.75
+   },
+   "note": "写っている物: 開いたバッグの底と、大きなレジ袋の寄り",
+   "shows": "開いたバッグの底と、大きなレジ袋の寄り"
+  },
+  {
+   "src": "c01",
+   "in": 5919,
+   "out": 5991,
+   "row": 10,
+   "zoom": {
+    "from": 1.9,
+    "to": 2.3,
+    "x": 1.0,
+    "y": 0.92
+   },
+   "note": "写っている物: 座席の横の、緑の買い物バッグの大きな寄り",
+   "shows": "座席の横の、緑の買い物バッグの大きな寄り"
+  },
+  {
+   "src": "c3_01",
+   "in": 0,
+   "out": 42,
+   "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.55,
+    "y": 0.45
+   },
+   "note": "写っている物: バスの席のバッグから、ドラゴンの尻尾が出ている絵",
+   "shows": "バスの席のバッグから、ドラゴンの尻尾が出ている絵",
+   "kind": "art"
+  },
+  {
+   "src": "c3_02",
+   "in": 0,
+   "out": 35,
+   "row": 12,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.25,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: バッグから、小さなドラゴンが顔を出してうなる絵",
+   "shows": "バッグから、小さなドラゴンが顔を出してうなる絵",
+   "kind": "art"
+  },
+  {
+   "src": "c01",
+   "in": 2718,
+   "out": 2752,
+   "row": 13,
+   "note": "写っている物: 2階の席で、まっすぐこちらを見る本人の真顔",
+   "event": true,
+   "shows": "2階の席で、まっすぐこちらを見る本人の真顔",
+   "order_ok": "質問に答えた顔として見せる。画は同じ席の、うなる前の真顔"
+  },
+  {
+   "src": "c01",
+   "in": 2754,
+   "out": 2788,
+   "row": 13,
+   "zoom": {
+    "from": 1.15,
+    "to": 1.3,
+    "x": 0.5,
+    "y": 0.38
+   },
+   "note": "写っている物: 真顔の寄り",
+   "event": true,
+   "shows": "真顔の寄り",
+   "order_ok": "上と同じ"
+  },
+  {
+   "src": "c01",
+   "in": 2022,
+   "out": 2067,
+   "row": 14,
+   "note": "写っている物: 誰も座っていない、緑の座席と窓",
+   "shows": "誰も座っていない、緑の座席と窓"
+  },
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 45,
+   "row": 14,
+   "note": "写っている物: 誰も座っていない、1階のテーブル席",
+   "shows": "誰も座っていない、1階のテーブル席",
+   "order_ok": "席の様子は、うなる前も後も同じ"
+  },
+  {
+   "src": "c01",
+   "in": 4030,
+   "out": 4077,
+   "row": 15,
+   "note": "写っている物: こちらを見て笑う本人",
+   "shows": "こちらを見て笑う本人"
+  },
+  {
+   "src": "c01",
+   "in": 3888,
+   "out": 3963,
+   "row": 16,
+   "note": "写っている物: 席で、顔を手でこする本人",
+   "shows": "席で、顔を手でこする本人"
+  },
+  {
+   "src": "c01",
+   "in": 7335,
+   "out": 7378,
+   "row": 17,
+   "note": "写っている物: 窓の外の同じ場所に、さっきの大きな船",
+   "shows": "窓の外の同じ場所に、さっきの大きな船"
+  },
+  {
+   "src": "c4_02",
+   "in": 165,
+   "out": 211,
+   "row": 18,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.0,
+    "x": 0.42,
+    "y": 0.3
+   },
+   "note": "写っている物: 乗り場に停まったままの、白い2階建てバス（あやとが撮った写真）",
+   "shows": "乗り場に停まったままの、白い2階建てバス（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c01",
+   "in": 8560,
+   "out": 8589,
+   "row": 19,
+   "note": "写っている物: 窓の左から、大きなバスが滑り込んでくる",
+   "shows": "窓の左から、大きなバスが滑り込んでくる"
+  },
+  {
+   "src": "c01",
+   "in": 8632,
+   "out": 8669,
+   "row": 20,
+   "note": "写っている物: よそのバスが、右へ走り去る",
+   "shows": "よそのバスが、右へ走り去る"
+  },
+  {
+   "src": "f_f7460597ce",
+   "in": 75,
+   "out": 123,
+   "row": 21,
+   "zoom": {
+    "from": 1.1,
+    "to": 1.25,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "写っている物: 同じ場所に停まったままの、大きな客船（あやとが撮った動画）",
+   "shows": "同じ場所に停まったままの、大きな客船（あやとが撮った動画）",
+   "kind": "footage"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアで2階建てバス乗ったら\n荷物がうなり出した！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、クロアチアで2階建てバス乗ったら、荷物がうなり出した！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアでにかいだてバス乗ったら、荷物が、うなり出した！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "次の街まで4時間。今日は、座ってるだけ…のはず。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/02.wav",
+    "tts_text": "[relaxed]次の街まで、よじかん。今日は、座ってるだけ、のはず。",
+    "at": 142,
+    "highlight": [
+     "4時間"
+    ]
+   },
+   {
+    "text": "1階は、修学旅行で一軍がトランプする席や。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1219d/pN/80.wav",
+    "tts_text": "[envious]いっかいは、修学旅行でいちぐんがトランプする席や。",
+    "at": 241
+   },
+   {
+    "text": "僕の席は2階。トランプの相手、ゼロ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/06.wav",
+    "tts_text": "[sarcastic]僕の席は、にかい。トランプの相手、ゼロ。",
+    "at": 332
+   },
+   {
+    "text": "でも、眺めは一軍や！でっかい船！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/07.wav",
+    "tts_text": "[delighted]でも、眺めはいちぐんや！でっかい船！",
+    "at": 417
+   },
+   {
+    "text": "…ん？なんか、うなってる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/08.wav",
+    "tts_text": "[confused]ん？なんか、うなってる。",
+    "at": 497
+   },
+   {
+    "text": "僕の荷物や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/09.wav",
+    "tts_text": "[surprised]僕の荷物や！",
+    "at": 543
+   },
+   {
+    "text": "開けたら、ぱんぱん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1219c/pN/70.wav",
+    "tts_text": "[surprised]あけたら、ぱんぱん。",
+    "at": 577
+   },
+   {
+    "text": "で、犯人どこや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/12.wav",
+    "tts_text": "[shouting]で、犯人、どこや！",
+    "at": 612
+   },
+   {
+    "text": "「やばいやばい…恥ずかしい！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1219/yabai.wav",
+    "tts_text": "「やばいやばい…恥ずかしい！」",
+    "at": 657,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "犯人は、この中の電動ヒゲ剃り。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1219c/pN/71.wav",
+    "tts_text": "[resigned]犯人は、この中の、電動ひげそり。",
+    "at": 718,
+    "highlight": [
+     "電動ヒゲ剃り"
+    ]
+   },
+   {
+    "text": "しかも、ドラゴン柄。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218b/pN/15.wav",
+    "tts_text": "[sarcastic]しかも、ドラゴンがら。",
+    "at": 790
+   },
+   {
+    "text": "そら、うなるわ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/16.wav",
+    "tts_text": "[sarcastic]そら、うなるわ。",
+    "at": 832
+   },
+   {
+    "text": "「何の音？」って聞かれたら…「あ、ドラゴンです」。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/17.wav",
+    "tts_text": "[calm]なんの音？って聞かれたら。あ、ドラゴンです。",
+    "at": 867,
+    "parts": [
+     {
+      "text": "「何の音？」って聞かれたら…"
+     },
+     {
+      "text": "「あ、ドラゴンです」。"
+     }
+    ]
+   },
+   {
+    "text": "ふぅ、静かになった。今日のバスは、平和やなぁ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/19.wav",
+    "tts_text": "[relaxed]ふぅ、静かになった。今日のバスは、平和やなぁ。",
+    "at": 935
+   },
+   {
+    "text": "うるさかったん、僕だけや。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/20.wav",
+    "tts_text": "[resigned]うるさかったん、僕だけや。",
+    "at": 1025
+   },
+   {
+    "text": "座ってるだけやのに、もう疲れた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218b/pN/21.wav",
+    "tts_text": "[resigned]座ってるだけやのに、もう疲れた。",
+    "at": 1072
+   },
+   {
+    "text": "…さっきの船、まだおる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/22.wav",
+    "tts_text": "[confused]さっきの船、まだおる。",
+    "at": 1147
+   },
+   {
+    "text": "まだ出発してへんやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/23.wav",
+    "tts_text": "[surprised]まだ、出発してへんやん！",
+    "at": 1190
+   },
+   {
+    "text": "お、動いた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/24.wav",
+    "tts_text": "[delighted]お、動いた！",
+    "at": 1236
+   },
+   {
+    "text": "…よそのバスや。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/25.wav",
+    "tts_text": "[disappointed]よその、バスや。",
+    "at": 1265
+   },
+   {
+    "text": "残り、4時間。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pN/26.wav",
+    "tts_text": "[resigned]残り、よじかん。",
+    "at": 1302,
+    "highlight": [
+     "4時間"
+    ]
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/BwNBC_lqr7Y/pN/spec.json",
+  "fps": 30,
+  "frames": 1350,
+  "seconds": 45.0,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 142,
+    "voice_frames": 139,
+    "cuts": [
+     "fb05a8dbe8 0.00+1.60s",
+     "cardSpl1219 0:01:00.0+1.53s",
+     "BwNBC_lqr7Y 0:52:46.4+1.60s"
+    ],
+    "line": "脱サラ海外旅ライバーが、クロアチアで2階建てバス乗ったら、荷物がうなり出した！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 142,
+    "frames": 99,
+    "voice_frames": 96,
+    "cuts": [
+     "cardSpl1219 0:01:03.0+1.40s",
+     "BwNBC_lqr7Y 0:51:34.1+1.90s"
+    ],
+    "line": "次の街まで4時間。今日は、座ってるだけ…のはず。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 241,
+    "frames": 91,
+    "voice_frames": 88,
+    "cuts": [
+     "fb05a8dbe8 1.70+0.83s",
+     "slSplit1219 0:00:01.8+2.20s"
+    ],
+    "line": "1階は、修学旅行で一軍がトランプする席や。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 332,
+    "frames": 85,
+    "voice_frames": 82,
+    "cuts": [
+     "BwNBC_lqr7Y 0:50:07.5+1.20s",
+     "BwNBC_lqr7Y 0:50:21.6+1.63s"
+    ],
+    "line": "僕の席は2階。トランプの相手、ゼロ。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 417,
+    "frames": 80,
+    "voice_frames": 77,
+    "cuts": [
+     "f7460597ce 0.00+2.67s"
+    ],
+    "line": "でも、眺めは一軍や！でっかい船！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 497,
+    "frames": 46,
+    "voice_frames": 43,
+    "cuts": [
+     "BwNBC_lqr7Y 0:52:43.2+1.53s"
+    ],
+    "line": "…ん？なんか、うなってる。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 543,
+    "frames": 34,
+    "voice_frames": 31,
+    "cuts": [
+     "BwNBC_lqr7Y 0:52:48.8+1.13s"
+    ],
+    "line": "僕の荷物や！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 577,
+    "frames": 35,
+    "voice_frames": 32,
+    "cuts": [
+     "slSplit1219 0:02:00.0+1.17s"
+    ],
+    "line": "開けたら、ぱんぱん。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 612,
+    "frames": 45,
+    "voice_frames": 42,
+    "cuts": [
+     "slSplit1219 0:04:00.0+1.50s"
+    ],
+    "line": "で、犯人どこや！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 657,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "slSplit1219 0:03:00.6+2.03s"
+    ],
+    "line": "「やばいやばい…恥ずかしい！」",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 718,
+    "frames": 72,
+    "voice_frames": 69,
+    "cuts": [
+     "BwNBC_lqr7Y 0:52:47.3+2.40s"
+    ],
+    "line": "犯人は、この中の電動ヒゲ剃り。",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 790,
+    "frames": 42,
+    "voice_frames": 39,
+    "cuts": [
+     "artSpl12189 0:00:00.0+1.40s"
+    ],
+    "line": "しかも、ドラゴン柄。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 832,
+    "frames": 35,
+    "voice_frames": 32,
+    "cuts": [
+     "artSpl12189 0:01:00.0+1.17s"
+    ],
+    "line": "そら、うなるわ。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 867,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "BwNBC_lqr7Y 0:51:00.6+1.13s",
+     "BwNBC_lqr7Y 0:51:01.8+1.13s"
+    ],
+    "line": "「何の音？」って聞かれたら…「あ、ドラゴンです」。",
+    "telop": null,
+    "parts": [
+     {
+      "text": "「何の音？」って聞かれたら…"
+     },
+     {
+      "text": "「あ、ドラゴンです」。"
+     }
+    ]
+   },
+   {
+    "row": 14,
+    "from": 935,
+    "frames": 90,
+    "voice_frames": 87,
+    "cuts": [
+     "BwNBC_lqr7Y 0:50:37.4+1.50s",
+     "slSplit1219 0:00:00.0+1.50s"
+    ],
+    "line": "ふぅ、静かになった。今日のバスは、平和やなぁ。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1025,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "BwNBC_lqr7Y 0:51:44.3+1.57s"
+    ],
+    "line": "うるさかったん、僕だけや。",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1072,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "BwNBC_lqr7Y 0:51:39.6+2.50s"
+    ],
+    "line": "座ってるだけやのに、もう疲れた。",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1147,
+    "frames": 43,
+    "voice_frames": 40,
+    "cuts": [
+     "BwNBC_lqr7Y 0:53:34.5+1.43s"
+    ],
+    "line": "…さっきの船、まだおる。",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1190,
+    "frames": 46,
+    "voice_frames": 43,
+    "cuts": [
+     "cardSpl1219 0:01:05.5+1.53s"
+    ],
+    "line": "まだ出発してへんやん！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1236,
+    "frames": 29,
+    "voice_frames": 26,
+    "cuts": [
+     "BwNBC_lqr7Y 0:54:15.3+0.97s"
+    ],
+    "line": "お、動いた！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1265,
+    "frames": 37,
+    "voice_frames": 34,
+    "cuts": [
+     "BwNBC_lqr7Y 0:54:17.8+1.23s"
+    ],
+    "line": "…よそのバスや。",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1302,
+    "frames": 48,
+    "voice_frames": 36,
+    "cuts": [
+     "f7460597ce 2.50+1.60s"
+    ],
+    "line": "残り、4時間。",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 253,
+   "raw_voice_s": 63.3,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 40.57,
+   "cps_voiced": 6.24,
+   "video_s": 45.0,
+   "cps_video": 5.62
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

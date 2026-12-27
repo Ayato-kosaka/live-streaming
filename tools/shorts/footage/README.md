@@ -109,6 +109,7 @@ python3 tools/shorts/footage/footage.py take --batch 2026-12-02-nightlife-club [
 python3 tools/shorts/footage/footage.py table <配信の id>
 python3 tools/shorts/footage/footage.py look  <配信の id> --key <秘密鍵.pem> --out <リポジトリの外>
 #   → <out>/footage/stream_<配信の id>.jpg（1本1行・1秒ごとのコマ）。--videos で作業用の動画も落とす（7日の URL）
+python3 tools/shorts/footage/footage.py look --ids f4f755b8b0 … --key <秘密鍵.pem> --out <リポジトリの外>   # `library.py need` で載せた素材は配信に付いていないので、ID で落とす
 ```
 
 `table` は、その配信の時間帯に撮ったもの（配信の何分目か）と、配信の前後12時間に配信の外で撮ったものを分けて出す。
