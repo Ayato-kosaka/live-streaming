@@ -2816,6 +2816,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     kitOb: Ob | null;
     /** 建つ前の姿（`s`）に、近景の細かさの絵が入っているか（入っていなければ、引き用の小さい写しか空） */
     fine: boolean;
+    /** 布で包む名所か。布の絵を読んでいる数コマのあいだ（`wrap` がまだ空）も真で、そのあいだに淡い姿を出さない・読まない */
+    veil: boolean;
   };
   await cut(1655);
   const plots = new Map<string, PlotV>();
@@ -2952,6 +2954,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       onWater,
       kitOb,
       fine: false,
+      veil: false,
     });
   }
   await cut(1717);
@@ -2965,8 +2968,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 全景と近景で、途中の名所の見せ方（足場だけ・淡い姿）を替える */
   function stepPlans() {
     stepPlanArt();
-    for (const pl of plots.values()) {
-      if (pl.stage !== "plan" || pl.onWater || pl.anim >= 0 || pl.wrap.length) continue;
+    for (const [id, pl] of plots) {
+      if (pl.onWater || pl.veil || pl.wrap.length) continue;
+      /* 建ったのに、まだ見ていない名所（見えたら工事の動きが始まる）も、それまでは途中の姿のまま。離れているあいだに建つと
+         淡い姿も足場も隠したままで、近づいても空き地に見えた */
+      const waiting = pl.stage === "built" && pl.anim === 0 && show?.id !== id;
+      if (!waiting && (pl.stage !== "plan" || pl.anim >= 0)) continue;
       /* 近づいて読んでいる途中は、淡い姿が届くまで足場のまま（何も無い区画を見せない） */
       const far = (planFar(pl) || pl.s.texture === Texture.EMPTY) && pl.kit.texture !== Texture.EMPTY;
       pl.kit.visible = far;
@@ -2988,7 +2995,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const near = mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near";
     const v = nearView();
     for (const [id, pl] of plots) {
-      if (pl.stage !== "plan" || pl.built !== false || pl.wrap.length) continue;
+      if (pl.stage !== "plan" || pl.built !== false || pl.veil || pl.wrap.length) continue;
       const o = outline(pl);
       const dx = Math.max(v.x0 - (o.x + o.w), o.x - (v.x0 + v.w), 0) / v.w;
       const dy = Math.max(v.y0 - (o.y + o.h), o.y - (v.y0 + v.h), 0) / v.h;
@@ -3002,7 +3009,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           if (!t) return;
           pl.s.texture = t;
           fit(pl.s, art);
-          if (pl.onWater) pl.s.visible = true;
+          if (pl.onWater && !pl.veil) pl.s.visible = true;
         });
       } else if (pl.fine && d > PLAN_OUT && tex.has(art.src) && !tr) {
         pl.fine = false;
@@ -4559,6 +4566,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       things.addChild(s);
       pl.wrap.push(s);
     }
+    /* 包んだら、途中の姿と足場は隠す（布の後ろに残ると、布の上から先に見える。記録 #425） */
+    pl.s.visible = false;
+    pl.kit.visible = false;
   }
   function undress(pl: PlotV) {
     for (const s of pl.wrap) {
@@ -4583,6 +4593,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     pl.s.position.set(pl.site.x, pl.site.y);
     pl.s.zIndex = pl.site.y;
     pl.s.visible = true;
+    pl.kit.visible = false;
     if (pl.site.bridge && !pl.front) pl.front = splitBridge(pl.s, art, pl.site.d, `plot:${pl.site.id}`);
   }
 
@@ -4665,6 +4676,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const here = b || (v.placed?.[id] ?? true);
       /* Ver.4 の島の置かれていない予定地は、何も置かない（雪のまま）。置き物の当たりも、区画の足元の歩けない矩形も外す */
       const bare = !here && bareYet;
+      const wasPlan = pl.stage === "plan";
+      pl.veil = here && !b && !!v.veiled?.[id];
       /* 空き区画の飾りは、何も置いていない予定地のあいだだけ */
       for (const o of lotDecor.get(id) ?? []) o.visible = bare;
       for (const o of lotObs.get(id) ?? []) {
@@ -4721,19 +4734,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         continue;
       }
       pl.stage = b ? "built" : "plan";
-      pl.kit.visible = false;
+      /* 布・建った姿に替わるときの足場は、替わりの絵が届くまで残す（`dressPlot`・`showBuilt`・`stepBuild` が隠す） */
+      if (pl.onWater || !wasPlan || (!b && !pl.veil)) pl.kit.visible = false;
       /* 布をかぶった名所: 建つ姿は出さず、布で包む。外す見せ場（`stepShow`）が布を落とし切るまで包んだまま */
-      if (!b && v.veiled?.[id]) {
+      if (pl.veil) {
         pl.built = b;
         pl.anim = -1;
-        pl.s.visible = false;
+        /* 途中の姿を見せていたら、布の絵が届くまではそのまま（足場の絵は小さい写しでしか持たないので、布はすぐには巻けない） */
+        if (!wasPlan) pl.s.visible = false;
         pl.hit.visible = true;
         if (pl.lot) pl.lot.visible = false;
         if (pl.yard) pl.yard.visible = true;
         if (pl.sign) pl.sign.want = false;
         waits.push(
           needArt(pl.kitArt).then((t) => {
-            if (t && pl.stage === "plan" && !pl.wrap.length) dressPlot(pl, t);
+            if (t && pl.veil && !pl.wrap.length) dressPlot(pl, t);
           }),
         );
         continue;
@@ -4777,7 +4792,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
             if (!t || pl.built !== false || pl.fine) return;
             pl.s.texture = t;
             fit(pl.s, art);
-            pl.s.visible = !planFar(pl);
+            pl.s.visible = !planFar(pl) && !pl.veil;
           }),
         );
         continue;
@@ -4790,7 +4805,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const before = plotArt(id, false, pl.site.h);
         /* 布で包んでいた名所は、包みがそのまま「まえ」の姿（淡い完成図は見せない） */
         if (!pl.wrap.length) void needArt(before).then((t) => {
-          if (t && pl.anim === 0 && !pl.fine) {
+          if (t && pl.anim === 0) {
             pl.fine = true;
             pl.s.texture = t;
             fit(pl.s, before);
@@ -6376,6 +6391,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (pl.anim === 0) {
         if (!scaffold) continue;
         pl.anim = 1e-6;
+        pl.kit.visible = false;
       }
       pl.anim += dt;
       const a = pl.anim;
