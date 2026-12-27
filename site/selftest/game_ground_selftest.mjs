@@ -9,7 +9,7 @@
  *
  * ## 足（2本）
  *  1. print  焼いたときの指紋（描き方の字と、島の定義のうち地面が読む欄）が、いまのものと同じ
- *  2. files  一覧（`ground4.gen.ts`）に在る板が、細かい・軽いの両方そろい、余分も無い。島ぜんぶの2枚も在る
+ *  2. files  一覧（`ground4.gen.ts`）に在る板が、細かい・軽いの両方そろい、余分も無い。島ぜんぶの3枚も在る
  *
  * 赤くなったら `node tools/sprites/groundbake.mjs` で焼き直す（手元で1〜2分。ネットは要らない）。
  */
@@ -36,7 +36,7 @@ function legs(def, tiles) {
     const more = has.filter((f) => !want.includes(f));
     if (miss.length || more.length) files ||= `${k}: 足りない ${miss.length}（${miss[0] ?? ""}）・余分 ${more.length}（${more[0] ?? ""}）`;
   }
-  for (const f of ["far.webp", "far-lo.webp"]) if (!existsSync(join(DIR, f))) files ||= `${f} が無い`;
+  for (const f of ["far.webp", "far-md.webp", "far-lo.webp"]) if (!existsSync(join(DIR, f))) files ||= `${f} が無い`;
   return { print, files };
 }
 const moved = { ...ISLAND4, paths: ISLAND4.paths.map((p, i) => (i ? p : { ...p, w: p.w + 2 })) };

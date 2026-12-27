@@ -94,6 +94,10 @@ export const picSrc = (key: string): string | null => {
   const src = GAME[key]?.src;
   return src ? smallSrc(src) : null;
 };
+/** 絵の道 → 元の絵の高さ（px）。寸法で縮尺が決まる絵を、開く前に縮めるかどうか決めるのに使う（`scene.ts` の `need0`） */
+const TALL = new Map<string, number>();
+for (const e of Object.values(GAME)) if (e.src && !TALL.has(e.src)) TALL.set(e.src, e.h);
+export const tallOf = (src: string) => TALL.get(src) ?? null;
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;
 
 /** 目録の1枚。縮尺は `k`（1px あたりのワールド単位）で渡す */
