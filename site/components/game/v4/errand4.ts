@@ -134,6 +134,17 @@ export function errandBand4(job: ErrandNow4 | null, view: View4 | null, aimed: A
   return { ...job, text: leadBand(lead, name), n: null, hint: leadHint(lead, { short: [[food, n]] }, name) };
 }
 
+/**
+ * **着いた通りの店が、まだ開いていないか。** 開いていない店の前には使うもの（決めるボタン）が無く、「着いて使うか、離れたら終わる」の
+ * どちらも起きないので、着いたのに「ティラナの通りへ行く」と言い続けた。そこで、着いたら終わりにする（店は、歩いて見つける。V-C04-15）。
+ * 依頼の用事（「ティラナの通りで食べる」）は、食べるまで続ける。
+ * @param e 用事
+ * @param spot 着いた遊び場（着いていなければ null）
+ * @param usable そこに決めるボタンが出るか
+ * @return 用事を終えてよいか
+ */
+export const shutDoor4 = (e: Errand4 | null, spot: string | null, usable: boolean): boolean => !!e && !e.ask && !!spot?.startsWith("eat:") && !usable;
+
 /** いま引いている的（採集なら、そのポイントの遊び場の鍵） */
 export type Aimed4 = { place: string; spot: string | null; at: readonly [number, number] };
 
