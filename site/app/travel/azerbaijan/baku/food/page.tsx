@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, photosOf, Streams, Toc, Writer } from "@/components/travel/article/Article";
+import { Body, Head, NextRead, Points, PriceTable, SceneButton, Sec, Sources, photosOf, Streams, Toc, Writer } from "@/components/travel/article/Article";
 import { jpRange } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
@@ -89,6 +89,7 @@ export default function BakuFoodPage() {
 
         {A.sections.map((s, i) => (
           <Sec key={s.id} id={s.id} n={i + 2} icon={s.icon} h={s.h} answer={s.answer}>
+            {s.table && <PriceTable caption={s.table.caption} rows={s.table.rows} />}
             <Body blocks={s.body} sizes="(min-width: 720px) 520px, 92vw" />
             {s.scene && <SceneButton at={s.scene} />}
           </Sec>

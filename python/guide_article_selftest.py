@@ -20,6 +20,7 @@
 | `sum` | 足し算の合計の字を、部品の和と違う額にする | 見るとき |
 | `rowlink` | 表の行から場面のリンクを外す（額の無い行） | 見るとき |
 | 確かめが要る額 | 本文に、`verify` の行にしか無い額 | 見るとき（`guide_watch` の足） |
+| 値段の表 | 面から表を抜く（材料の写しにだけ残す）・page.tsx に PriceTable が無い | 見るとき・この検査 |
 | 写真の置き場 | 記事の鍵（`<国>/<街>/<話>`）で `--photos` を回す | 置いた先が、面の読む `/travel/<国>/<街>/` でない |
 
 `BREAK` の名前が付いている足は、**その守りを抜くと同じ崩しが通ってしまう**ことまで見る
@@ -154,7 +155,11 @@ print("[3] 見る: こしらえた面")
 SUM_OK = 'data-sum="2400" data-parts="UQdkUSro9Ck:5910,CKJvprUMOgA:7680"'
 
 
-def page(*, sum_attr: str = SUM_OK, sum_text: str = "約2,400円", extra: str = "", link: bool = True) -> str:
+CAPTIONS = [x["table"]["caption"] for x in BASE["sections"] if x.get("table")]
+
+
+def page(*, sum_attr: str = SUM_OK, sum_text: str = "約2,400円", extra: str = "", link: bool = True, caps: list[str] = CAPTIONS) -> str:
+    captions = "".join(f"<table><caption>{c}</caption></table>" for c in caps)
     row_link = '<a href="https://www.youtube.com/watch?v=NY9pzYrA-5o&amp;t=1260s">10/12</a>' if link else ""
     return (
         "<html><head><title>スコピエの物価</title></head><body>"
@@ -166,7 +171,7 @@ def page(*, sum_attr: str = SUM_OK, sum_text: str = "約2,400円", extra: str = 
         f"<tr><th>城塞</th><td>無料</td><td>{row_link}</td></tr>"
         "</tbody></table>"
         '<a href="https://www.youtube.com/watch?v=NY9pzYrA-5o&amp;t=1290s">「<span data-quote="ayato">ディスカウントスーパーがある国が安いね</span>」</a>'
-        f"{extra}</section></article></body></html>"
+        f"{captions}{extra}</section></article></body></html>"
     )
 
 
@@ -187,6 +192,9 @@ code, out = look(page())
 ok("素の面", code, 0)
 if code != 0:
     print(out)
+
+code, out = look(page(caps=CAPTIONS[1:]))
+ok("値段の表が1つ、面に出ていない", (code, out.count("  - [表]")), (1, 1))
 
 code, out = look(page(sum_attr='data-sum="2500" data-parts="UQdkUSro9Ck:5910,CKJvprUMOgA:7680"', sum_text="約2,500円"))
 ok("部品の和と違う合計", (code, "足し直した" in out), (1, True))
@@ -252,6 +260,19 @@ ok("記事の鍵で取った写真が、面の読む街の置き場に落ちる"
 # 本人の一言は、台本に在る記事だけに求める（録音の無い街歩きの回は、台本に1つも持たない）
 ok("一言を持つ台本は、一言を求める", ga.has_quote({"sections": [{"blocks": [{"quote": {"at": "12-14 1:46:30"}}]}]}), True)
 ok("一言の無い台本は、求めない", ga.has_quote({"sections": [{"blocks": [{"p": "本文"}, {"quote": None}]}]}), False)
+
+# 値段の表は、page.tsx が PriceTable を並べて初めて面に出る（2026-12-27 トビリシの日本食・バクーの食べものの記事で欠けていた）
+T = {"sections": [{"h": "話"}, {"table": {"caption": "見た値段（9月）", "rows": []}}]}
+ok("表の見出しが面に在る", ga.missing_tables(T, "<table><caption>見た値段（9月）</caption></table>"), [])
+ok("表が材料の写し（script）にしか無い", len(ga.missing_tables(T, '<p>本文</p><script>{"caption":"見た値段（9月）"}</script>')), 1)
+ok("表の無い台本は求めない", ga.missing_tables({"sections": [{"h": "話"}]}, "<p>本文</p>"), [])
+# 書き出しを待たずに、台本に表が在る記事の page.tsx を全部見る
+tabled = [p for p in sorted((ROOT / "python/data/guide").glob("*/*/*.json"))
+          if '"table"' in (t := p.read_text(encoding="utf-8")) and any("table" in x for x in json.loads(t).get("sections", []) if isinstance(x, dict))]
+pages = [(p, ROOT / "site/app/travel" / p.relative_to(ROOT / "python/data/guide").with_suffix("") / "page.tsx") for p in tabled]
+ok("表を持つ記事が1本は在る", bool(pages), True)
+ok("表を持つ記事の page.tsx は、全部 PriceTable を並べている",
+   [str(p.relative_to(ROOT)) for p, q in pages if q.exists() and "<PriceTable" not in q.read_text(encoding="utf-8")], [])
 
 print(f"見た {seen} 通り・落ちた {bad}")
 if not seen:
