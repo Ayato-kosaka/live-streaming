@@ -1,0 +1,954 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pR",
+ "style": "/home/user/live-streaming/shorts/videos/FA-JvBJgVIQ/pR/style_p1.json",
+ "sources": {
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/28_kneeT.mp4",
+   "t0": 1620.0
+  },
+  "f_f0dcd57f3e": {
+   "footage": "f0dcd57f3e"
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/19_front.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/20_knee3.mp4",
+   "t0": 1140.0
+  },
+  "f_f7b1561175": {
+   "footage": "f7b1561175"
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/04_term.mp4",
+   "t0": 180.0
+  },
+  "f_f8824fece1": {
+   "footage": "f8824fece1"
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/05_bow.mp4",
+   "t0": 240.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/07_side.mp4",
+   "t0": 360.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/09_door.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/10_seats.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/11_smile.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/12_knee2.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/13_net.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/14_knees.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/15_diag.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/16_look.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/17_bag.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/18_bag2.mp4",
+   "t0": 1020.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/02_empty.mp4",
+   "t0": 60.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/06_bow2.mp4",
+   "t0": 300.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/21_sad.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/22_eyes.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/23_two.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/24_boss.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/25_ease.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/26_win.mp4",
+   "t0": 1500.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1222/01_0_border.mp4",
+   "t0": 0.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prR/27_pout.mp4",
+   "t0": 1560.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 47,
+   "row": 0,
+   "zoom": {
+    "from": 1.32,
+    "to": 1.45,
+    "x": 0.52,
+    "y": 0.5,
+    "sx": 0.5,
+    "sy": 0.64
+   },
+   "note": "写っている物: 両膝が、前の座席の網につかえている",
+   "shows": "両膝が、前の座席の網につかえている"
+  },
+  {
+   "src": "f_f0dcd57f3e",
+   "in": 3,
+   "out": 35,
+   "row": 0,
+   "zoom": {
+    "from": 1.6,
+    "to": 1.75,
+    "x": 0.6,
+    "y": 0.43,
+    "sx": 0.5,
+    "sy": 0.64
+   },
+   "note": "写っている物: 夜明けのバスターミナルに停まる、白いミニバス（あやとが撮った動画）",
+   "shows": "夜明けのバスターミナルに停まる、白いミニバス（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c19",
+   "in": 15,
+   "out": 41,
+   "row": 0,
+   "note": "写っている物: 誰もいない、前の座席",
+   "shows": "誰もいない、前の座席"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 41,
+   "row": 0,
+   "zoom": {
+    "from": 1.55,
+    "to": 1.65,
+    "x": 0.55,
+    "y": 0.42,
+    "sx": 0.5,
+    "sy": 0.64
+   },
+   "note": "写っている物: 前の座席につかえた両膝を、手で押さえる",
+   "shows": "前の座席につかえた両膝を、手で押さえる"
+  },
+  {
+   "src": "f_f7b1561175",
+   "in": 57,
+   "out": 109,
+   "row": 1,
+   "note": "写っている物: 夜明け前の港と、灯りのともる対岸の街（あやとが撮った動画）",
+   "shows": "夜明け前の港と、灯りのともる対岸の街（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c04",
+   "in": 9,
+   "out": 61,
+   "row": 1,
+   "note": "写っている物: 灯りのともるバス乗り場",
+   "shows": "灯りのともるバス乗り場"
+  },
+  {
+   "src": "f_f8824fece1",
+   "in": 0,
+   "out": 58,
+   "row": 2,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.6,
+    "x": [
+     0.62,
+     0.8
+    ],
+    "y": 0.5,
+    "sx": 0.5,
+    "sy": 0.5
+   },
+   "note": "写っている物: 両腕を上げた、光る雪だるま（あやとが撮った動画）",
+   "shows": "両腕を上げた、光る雪だるま（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 3,
+   "out": 51,
+   "row": 3,
+   "note": "写っている物: 船の前から、水の上へ長く突き出た所",
+   "shows": "船の前から、水の上へ長く突き出た所"
+  },
+  {
+   "src": "f_f0dcd57f3e",
+   "in": 45,
+   "out": 88,
+   "row": 4,
+   "zoom": {
+    "from": 2.4,
+    "to": 2.7,
+    "x": 0.68,
+    "y": 0.43,
+    "sx": 0.5,
+    "sy": 0.37
+   },
+   "note": "写っている物: ターミナルの前に停まる、白いミニバスの寄り（あやとが撮った動画）",
+   "shows": "ターミナルの前に停まる、白いミニバスの寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0dcd57f3e",
+   "in": 61,
+   "out": 103,
+   "row": 5,
+   "zoom": {
+    "from": 3.3,
+    "to": 3.7,
+    "x": [
+     0.74,
+     0.8
+    ],
+    "y": 0.435,
+    "sx": 0.5,
+    "sy": 0.36
+   },
+   "note": "写っている物: 停まっている白いミニバスの、大きな寄り（あやとが撮った動画）",
+   "shows": "停まっている白いミニバスの、大きな寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c07",
+   "in": 9,
+   "out": 39,
+   "row": 5,
+   "note": "写っている物: 小さい白いバスの、車輪と車体の横",
+   "shows": "小さい白いバスの、車輪と車体の横"
+  },
+  {
+   "src": "c09",
+   "in": 3,
+   "out": 23,
+   "row": 6,
+   "note": "写っている物: 開いたバスの乗り口",
+   "shows": "開いたバスの乗り口"
+  },
+  {
+   "src": "c10",
+   "in": 3,
+   "out": 45,
+   "row": 6,
+   "note": "写っている物: 本人のうしろに、空いた座席の列",
+   "event": "空いた車内を見せる",
+   "shows": "本人のうしろに、空いた座席の列"
+  },
+  {
+   "src": "c11",
+   "in": 3,
+   "out": 24,
+   "row": 7,
+   "note": "写っている物: 満面の笑みの本人",
+   "event": "脚を伸ばせると思って喜ぶ顔",
+   "shows": "満面の笑みの本人"
+  },
+  {
+   "src": "c12",
+   "in": 3,
+   "out": 24,
+   "row": 7,
+   "note": "写っている物: 前の座席に当たっている膝",
+   "shows": "前の座席に当たっている膝"
+  },
+  {
+   "src": "c13",
+   "in": 3,
+   "out": 63,
+   "row": 8,
+   "note": "写っている物: 前の座席の、背もたれの網の寄り",
+   "shows": "前の座席の、背もたれの網の寄り"
+  },
+  {
+   "src": "c14",
+   "in": 3,
+   "out": 51,
+   "row": 9,
+   "note": "写っている物: 網のふちに、両膝が押し付いている",
+   "shows": "網のふちに、両膝が押し付いている"
+  },
+  {
+   "src": "c15",
+   "in": 3,
+   "out": 55,
+   "row": 10,
+   "note": "写っている物: 斜めにした膝が、まだ網に当たる",
+   "shows": "斜めにした膝が、まだ網に当たる"
+  },
+  {
+   "src": "c16",
+   "in": 3,
+   "out": 26,
+   "row": 11,
+   "note": "写っている物: 隣の席へ顔を向ける本人",
+   "event": "隣の席に目をやる",
+   "shows": "隣の席へ顔を向ける本人"
+  },
+  {
+   "src": "c17",
+   "in": 9,
+   "out": 47,
+   "row": 11,
+   "note": "写っている物: 隣の席に収まる、緑のバッグ",
+   "shows": "隣の席に収まる、緑のバッグ"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 51,
+   "row": 12,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 席にどっしり収まった、緑のバッグの寄り",
+   "shows": "席にどっしり収まった、緑のバッグの寄り"
+  },
+  {
+   "src": "c02",
+   "in": 3,
+   "out": 35,
+   "row": 13,
+   "note": "写っている物: 本人のうしろに、空いた座席が並ぶ",
+   "event": "空いた車内を見せる",
+   "shows": "本人のうしろに、空いた座席が並ぶ"
+  },
+  {
+   "src": "c20",
+   "in": 3,
+   "out": 43,
+   "row": 13,
+   "note": "写っている物: 前の座席につかえた両膝",
+   "shows": "前の座席につかえた両膝"
+  },
+  {
+   "src": "f_f8824fece1",
+   "in": 6,
+   "out": 48,
+   "row": 14,
+   "zoom": {
+    "from": 1.9,
+    "to": 2.0,
+    "x": [
+     0.66,
+     0.78
+    ],
+    "y": 0.44,
+    "sx": 0.5,
+    "sy": 0.5
+   },
+   "note": "写っている物: 雪だるまの、上げた両腕の寄り（あやとが撮った動画）",
+   "shows": "雪だるまの、上げた両腕の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c06",
+   "in": 3,
+   "out": 46,
+   "row": 14,
+   "note": "写っている物: 船の前へ突き出た所の寄り",
+   "shows": "船の前へ突き出た所の寄り"
+  },
+  {
+   "src": "c21",
+   "in": 3,
+   "out": 52,
+   "row": 15,
+   "note": "写っている物: 眉を寄せて、うつむく本人の困り顔",
+   "event": "脚を伸ばせず困る顔",
+   "shows": "眉を寄せて、うつむく本人の困り顔"
+  },
+  {
+   "src": "c22",
+   "in": 3,
+   "out": 29,
+   "row": 16,
+   "note": "写っている物: 歯を見せて、目を横へ向ける本人",
+   "event": "隣の席を見て思いつく顔",
+   "shows": "歯を見せて、目を横へ向ける本人"
+  },
+  {
+   "src": "c23",
+   "in": 3,
+   "out": 34,
+   "row": 16,
+   "note": "写っている物: 体を斜めに倒して、隣の席まで使う本人",
+   "event": "2席を使って座る",
+   "shows": "体を斜めに倒して、隣の席まで使う本人"
+  },
+  {
+   "src": "c24",
+   "in": 3,
+   "out": 70,
+   "row": 17,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "写っている物: 背もたれに沈み、あごを上げて見下ろす本人",
+   "event": "ふんぞり返って座る",
+   "shows": "背もたれに沈み、あごを上げて見下ろす本人"
+  },
+  {
+   "src": "c25",
+   "in": 3,
+   "out": 43,
+   "row": 18,
+   "note": "写っている物: ふんぞり返って、目を細める本人",
+   "event": "やっと楽になった顔",
+   "shows": "ふんぞり返って、目を細める本人"
+  },
+  {
+   "src": "c26",
+   "in": 3,
+   "out": 35,
+   "row": 19,
+   "note": "写っている物: 走るバスの窓から見える、道路と岩山",
+   "shows": "走るバスの窓から見える、道路と岩山"
+  },
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 49,
+   "row": 19,
+   "zoom": {
+    "from": 2.0,
+    "to": 2.5,
+    "x": 0.5,
+    "y": 0.32,
+    "sx": 0.5,
+    "sy": 0.5
+   },
+   "note": "写っている物: 国境の検問所。緑の矢印と青い窓口（あやとが撮った写真）",
+   "shows": "国境の検問所。緑の矢印と青い窓口（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_01",
+   "in": 90,
+   "out": 144,
+   "row": 20,
+   "zoom": {
+    "from": 1.9,
+    "to": 2.3,
+    "x": 0.16,
+    "y": 0.48,
+    "sx": 0.5,
+    "sy": 0.5,
+    "ease": "out"
+   },
+   "note": "写っている物: 車と並んで停まったような、車輪つきの黒いゴミ箱（あやとが撮った写真）",
+   "shows": "車と並んで停まったような、車輪つきの黒いゴミ箱（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_01",
+   "in": 165,
+   "out": 198,
+   "row": 21,
+   "zoom": {
+    "from": 1.7,
+    "to": 1.2,
+    "x": 0.16,
+    "y": 0.5,
+    "sx": 0.5,
+    "sy": 0.5,
+    "ease": "out"
+   },
+   "note": "写っている物: 黒いゴミ箱と、その前に広がる空いた路面（あやとが撮った写真）",
+   "shows": "黒いゴミ箱と、その前に広がる空いた路面（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c27",
+   "in": 3,
+   "out": 49,
+   "row": 21,
+   "note": "写っている物: 口をへの字にしたあと、こらえきれずに笑う本人",
+   "event": "悔しがって、最後に笑う顔",
+   "shows": "口をへの字にしたあと、こらえきれずに笑う本人"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷ガラ空きのバスで国境越えようとしたら\n脚だけ満席だった！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、ガラ空きのバスで国境越えようとしたら、脚だけ満席だった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/01.wav",
+    "tts_text": "[excited]脱サラかいがいたびライバーが、ガラあきのバスで国境こえようとしたら、あしだけ満席だった！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "朝7時前のクロアチア。バス乗り場まで、港を歩く！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/02.wav",
+    "tts_text": "[hopeful]朝しちじまえのクロアチア。バスのりばまで、みなとを歩く！",
+    "at": 146
+   },
+   {
+    "text": "お、雪だるま。腕、全開！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/03.wav",
+    "tts_text": "[delighted]お、雪だるま。うで、全開！",
+    "at": 250
+   },
+   {
+    "text": "船は、鼻伸ばしすぎやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/04.wav",
+    "tts_text": "[surprised]船は、はなのばしすぎやろ！",
+    "at": 308
+   },
+   {
+    "text": "うわ、ミニバスや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/05.wav",
+    "tts_text": "[surprised]うわ、ミニバスや！",
+    "at": 356
+   },
+   {
+    "text": "これ、温泉宿の送迎で来るやつやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/06.wav",
+    "tts_text": "[sarcastic]これ、おんせんやどの送迎でくるやつやん！",
+    "at": 399
+   },
+   {
+    "text": "乗ったら、ガラ空き！選び放題！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/07.wav",
+    "tts_text": "[delighted]乗ったら、ガラあき！えらびほうだい！",
+    "at": 471
+   },
+   {
+    "text": "ほな、脚伸ばして…入らん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/08.wav",
+    "tts_text": "[nervous]ほな、あしのばして…はいらん！",
+    "at": 533
+   },
+   {
+    "text": "前の網、雑誌を入れるとこやろ？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/09.wav",
+    "tts_text": "[confused]まえのあみ、ざっしをいれるとこやろ？",
+    "at": 575
+   },
+   {
+    "text": "膝が、入ろうとしてるやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/10.wav",
+    "tts_text": "[surprised]ひざが、はいろうとしてるやん！",
+    "at": 635
+   },
+   {
+    "text": "斜めにしても、当たるんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/11.wav",
+    "tts_text": "[shouting]ななめにしても、あたるんかい！",
+    "at": 683
+   },
+   {
+    "text": "僕のバッグは、ゆったり1席。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/12.wav",
+    "tts_text": "[resigned]ぼくのバッグは、ゆったりいっせき。",
+    "at": 735
+   },
+   {
+    "text": "…脚、無いのに！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/13.wav",
+    "tts_text": "[sarcastic]…あし、ないのに！",
+    "at": 796
+   },
+   {
+    "text": "席は余ってるのに、脚だけ満席！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/14.wav",
+    "tts_text": "[shouting]席はあまってるのに、あしだけ満席！",
+    "at": 847
+   },
+   {
+    "text": "雪だるまは腕、船は鼻、伸ばしてたな。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/15.wav",
+    "tts_text": "[resigned]雪だるまはうで、船ははな、のばしてたな。",
+    "at": 919
+   },
+   {
+    "text": "僕だけ、折りたたみや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/16.wav",
+    "tts_text": "[shouting]ぼくだけ、おりたたみや！",
+    "at": 1004
+   },
+   {
+    "text": "こうなったら、2席使うたる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/17.wav",
+    "tts_text": "[confident]こうなったら、にせきつこうたる！",
+    "at": 1053
+   },
+   {
+    "text": "脚は通路に出して、態度だけ社長。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/18.wav",
+    "tts_text": "[confident]あしはつうろに出して、たいどだけ社長。",
+    "at": 1110,
+    "highlight": [
+     "社長"
+    ]
+   },
+   {
+    "text": "これは、めっちゃ楽！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/19.wav",
+    "tts_text": "[satisfied]これは、めっちゃらく！",
+    "at": 1177
+   },
+   {
+    "text": "と思ったら、1時間ほどで、もう国境や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/20.wav",
+    "tts_text": "[surprised]とおもったら、1時間ほどで、もう国境や！",
+    "at": 1217
+   },
+   {
+    "text": "ん？ゴミ箱が、駐車してる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/21.wav",
+    "tts_text": "[confused]ん？ゴミばこが、ちゅうしゃしてる！",
+    "at": 1298
+   },
+   {
+    "text": "僕の脚より、ええ席もろてるやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1222a/pR/22.wav",
+    "tts_text": "[shouting]ぼくのあしより、ええ席もろてるやん！",
+    "at": 1352
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/FA-JvBJgVIQ/pR/spec.json",
+  "fps": 30,
+  "frames": 1431,
+  "seconds": 47.7,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 146,
+    "voice_frames": 143,
+    "cuts": [
+     "prepR122201 0:27:00.0+1.57s",
+     "f0dcd57f3e 0.10+1.07s",
+     "prepR122201 0:18:00.5+0.87s",
+     "prepR122201 0:19:00.0+1.37s"
+    ],
+    "line": "脱サラ海外旅ライバーが、ガラ空きのバスで国境越えようとしたら、脚だけ満席だった！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 146,
+    "frames": 104,
+    "voice_frames": 101,
+    "cuts": [
+     "f7b1561175 1.90+1.73s",
+     "prepR122201 0:03:00.3+1.73s"
+    ],
+    "line": "朝7時前のクロアチア。バス乗り場まで、港を歩く！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 250,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "f8824fece1 0.00+1.93s"
+    ],
+    "line": "お、雪だるま。腕、全開！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 308,
+    "frames": 48,
+    "voice_frames": 45,
+    "cuts": [
+     "prepR122201 0:04:00.1+1.60s"
+    ],
+    "line": "船は、鼻伸ばしすぎやろ！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 356,
+    "frames": 43,
+    "voice_frames": 40,
+    "cuts": [
+     "f0dcd57f3e 1.50+1.43s"
+    ],
+    "line": "うわ、ミニバスや！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 399,
+    "frames": 72,
+    "voice_frames": 69,
+    "cuts": [
+     "f0dcd57f3e 2.03+1.40s",
+     "prepR122201 0:06:00.3+1.00s"
+    ],
+    "line": "これ、温泉宿の送迎で来るやつやん！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 471,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "prepR122201 0:08:00.1+0.67s",
+     "prepR122201 0:09:00.1+1.40s"
+    ],
+    "line": "乗ったら、ガラ空き！選び放題！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 533,
+    "frames": 42,
+    "voice_frames": 39,
+    "cuts": [
+     "prepR122201 0:10:00.1+0.70s",
+     "prepR122201 0:11:00.1+0.70s"
+    ],
+    "line": "ほな、脚伸ばして…入らん！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 575,
+    "frames": 60,
+    "voice_frames": 57,
+    "cuts": [
+     "prepR122201 0:12:00.1+2.00s"
+    ],
+    "line": "前の網、雑誌を入れるとこやろ？",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 635,
+    "frames": 48,
+    "voice_frames": 45,
+    "cuts": [
+     "prepR122201 0:13:00.1+1.60s"
+    ],
+    "line": "膝が、入ろうとしてるやん！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 683,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "prepR122201 0:14:00.1+1.73s"
+    ],
+    "line": "斜めにしても、当たるんかい！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 735,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "prepR122201 0:15:00.1+0.77s",
+     "prepR122201 0:16:00.3+1.27s"
+    ],
+    "line": "僕のバッグは、ゆったり1席。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 796,
+    "frames": 51,
+    "voice_frames": 48,
+    "cuts": [
+     "prepR122201 0:17:00.0+1.70s"
+    ],
+    "line": "…脚、無いのに！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 847,
+    "frames": 72,
+    "voice_frames": 69,
+    "cuts": [
+     "prepR122201 0:01:00.1+1.07s",
+     "prepR122201 0:19:00.1+1.33s"
+    ],
+    "line": "席は余ってるのに、脚だけ満席！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 919,
+    "frames": 85,
+    "voice_frames": 82,
+    "cuts": [
+     "f8824fece1 0.20+1.40s",
+     "prepR122201 0:05:00.1+1.43s"
+    ],
+    "line": "雪だるまは腕、船は鼻、伸ばしてたな。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1004,
+    "frames": 49,
+    "voice_frames": 46,
+    "cuts": [
+     "prepR122201 0:20:00.1+1.63s"
+    ],
+    "line": "僕だけ、折りたたみや！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1053,
+    "frames": 57,
+    "voice_frames": 54,
+    "cuts": [
+     "prepR122201 0:21:00.1+0.87s",
+     "prepR122201 0:22:00.1+1.03s"
+    ],
+    "line": "こうなったら、2席使うたる！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1110,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "prepR122201 0:23:00.1+2.23s"
+    ],
+    "line": "脚は通路に出して、態度だけ社長。",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1177,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "prepR122201 0:24:00.1+1.33s"
+    ],
+    "line": "これは、めっちゃ楽！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1217,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "prepR122201 0:25:00.1+1.07s",
+     "cardBor1222 0:00:00.0+1.63s"
+    ],
+    "line": "と思ったら、1時間ほどで、もう国境や！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1298,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "cardBor1222 0:00:03.0+1.80s"
+    ],
+    "line": "ん？ゴミ箱が、駐車してる！",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1352,
+    "frames": 79,
+    "voice_frames": 67,
+    "cuts": [
+     "cardBor1222 0:00:05.5+1.10s",
+     "prepR122201 0:26:00.1+1.53s"
+    ],
+    "line": "僕の脚より、ええ席もろてるやん！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 284,
+   "raw_voice_s": 68.57,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 45.2,
+   "cps_voiced": 6.28,
+   "video_s": 47.7,
+   "cps_video": 5.95
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

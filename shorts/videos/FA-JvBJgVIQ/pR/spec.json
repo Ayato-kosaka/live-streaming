@@ -1,0 +1,395 @@
+{
+ "id": "pR",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "_note": "あやと 2026-12-27（#2001）「B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」。12/22 の回から、B の作り方で1本。画は全部、その日に本人が撮った動画と写真と配信の映像",
+ "title_card": "脱サラ海外旅ライバーが\n🇭🇷ガラ空きのバスで国境越えようとしたら\n脚だけ満席だった！",
+ "title": "脱サラ海外旅ライバーが🇭🇷ガラ空きのバスで国境越えようとしたら脚だけ満席だった！",
+ "persona": "クロアチアから隣の国へバスで行きたい人。持って帰るもの: 来るのはミニバスで、前の席との間がせまい",
+ "baseline": [
+  "港からバス乗り場へ（0:06:55〜0:19:52）",
+  "ミニバス（0:21:30）",
+  "空いた車内（0:23:33）",
+  "膝が前の席に当たる（0:25:45）",
+  "2席使う（0:29:17）",
+  "国境"
+ ],
+ "story": {
+  "answer": "出来事",
+  "answer_line": 8,
+  "fails": 3
+ },
+ "videos": {
+  "FA-JvBJgVIQ": "2026-12-22 クロアチアのドゥブロヴニクから、バスで国境を越えた回"
+ },
+ "titles": [
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、ガラ空きのバスで国境越えようとしたら、脚だけ満席だった！",
+   "why": "ガラ空きと満席の矛盾で、脚に何が起きたか見たくなる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、海外の国際バスに乗ったら、温泉宿の送迎車やった！",
+   "why": "見立ては分かるが、困りごとが無い"
+  },
+  {
+   "type": "落ち",
+   "title": "脱サラ海外旅ライバーより、国境のゴミ箱のほうがええ席やった！",
+   "why": "締めの落ちを題にする"
+  }
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、ガラ空きのバスで国境越えようとしたら、脚だけ満席だった！",
+   "tts_text": "脱サラかいがいたびライバーが、ガラあきのバスで国境こえようとしたら、あしだけ満席だった！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "両膝が、前の座席の網につかえている",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:27:00.0",
+    "f0dcd57f3e 0.1",
+    "prepR122201 0:18:00.5",
+    "prepR122201 0:19:00.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "朝7時前のクロアチア。バス乗り場まで、港を歩く！",
+   "tts_text": "朝しちじまえのクロアチア。バスのりばまで、みなとを歩く！",
+   "emotion": "hopeful",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "夜明け前の港と、灯りのともる対岸の街（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f7b1561175 1.9",
+    "prepR122201 0:03:00.3"
+   ]
+  },
+  {
+   "line": "お、雪だるま。腕、全開！",
+   "tts_text": "お、雪だるま。うで、全開！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "両腕を上げた、光る雪だるま（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f8824fece1 0.0"
+   ]
+  },
+  {
+   "line": "船は、鼻伸ばしすぎやろ！",
+   "tts_text": "船は、はなのばしすぎやろ！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "船の前から、水の上へ長く突き出た所",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:04:00.1"
+   ]
+  },
+  {
+   "line": "うわ、ミニバスや！",
+   "tts_text": "うわ、ミニバスや！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ターミナルの前に停まる、白いミニバスの寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f0dcd57f3e 1.5"
+   ]
+  },
+  {
+   "line": "これ、温泉宿の送迎で来るやつやん！",
+   "tts_text": "これ、おんせんやどの送迎でくるやつやん！",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "停まっている白いミニバスの、大きな寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f0dcd57f3e 2.2",
+    "prepR122201 0:06:00.3"
+   ]
+  },
+  {
+   "line": "乗ったら、ガラ空き！選び放題！",
+   "tts_text": "乗ったら、ガラあき！えらびほうだい！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "開いたバスの乗り口",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:08:00.1",
+    "prepR122201 0:09:00.1"
+   ]
+  },
+  {
+   "line": "ほな、脚伸ばして…入らん！",
+   "tts_text": "ほな、あしのばして…はいらん！",
+   "emotion": "nervous",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "満面の笑みの本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:10:00.1",
+    "prepR122201 0:11:00.1"
+   ]
+  },
+  {
+   "line": "前の網、雑誌を入れるとこやろ？",
+   "tts_text": "まえのあみ、ざっしをいれるとこやろ？",
+   "emotion": "confused",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "前の座席の、背もたれの網の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:12:00.1"
+   ]
+  },
+  {
+   "line": "膝が、入ろうとしてるやん！",
+   "tts_text": "ひざが、はいろうとしてるやん！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "網のふちに、両膝が押し付いている",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:13:00.1"
+   ]
+  },
+  {
+   "line": "斜めにしても、当たるんかい！",
+   "tts_text": "ななめにしても、あたるんかい！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "斜めにした膝が、まだ網に当たる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:14:00.1"
+   ]
+  },
+  {
+   "line": "僕のバッグは、ゆったり1席。",
+   "tts_text": "ぼくのバッグは、ゆったりいっせき。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "隣の席へ顔を向ける本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:15:00.1",
+    "prepR122201 0:16:00.3"
+   ]
+  },
+  {
+   "line": "…脚、無いのに！",
+   "tts_text": "…あし、ないのに！",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "席にどっしり収まった、緑のバッグの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:17:00.0"
+   ]
+  },
+  {
+   "line": "席は余ってるのに、脚だけ満席！",
+   "tts_text": "席はあまってるのに、あしだけ満席！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "本人のうしろに、空いた座席が並ぶ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:01:00.1",
+    "prepR122201 0:19:00.1"
+   ]
+  },
+  {
+   "line": "雪だるまは腕、船は鼻、伸ばしてたな。",
+   "tts_text": "雪だるまはうで、船ははな、のばしてたな。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "雪だるまの、上げた両腕の寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f8824fece1 0.2",
+    "prepR122201 0:05:00.1"
+   ]
+  },
+  {
+   "line": "僕だけ、折りたたみや！",
+   "tts_text": "ぼくだけ、おりたたみや！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "眉を寄せて、うつむく本人の困り顔",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:20:00.1"
+   ]
+  },
+  {
+   "line": "こうなったら、2席使うたる！",
+   "tts_text": "こうなったら、にせきつこうたる！",
+   "emotion": "confident",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "歯を見せて、目を横へ向ける本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:21:00.1",
+    "prepR122201 0:22:00.1"
+   ]
+  },
+  {
+   "line": "脚は通路に出して、態度だけ社長。",
+   "tts_text": "あしはつうろに出して、たいどだけ社長。",
+   "emotion": "confident",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "背もたれに沈み、あごを上げて見下ろす本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:23:00.1"
+   ]
+  },
+  {
+   "line": "これは、めっちゃ楽！",
+   "tts_text": "これは、めっちゃらく！",
+   "emotion": "satisfied",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ふんぞり返って、目を細める本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:24:00.1"
+   ]
+  },
+  {
+   "line": "と思ったら、1時間ほどで、もう国境や！",
+   "tts_text": "とおもったら、1時間ほどで、もう国境や！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "走るバスの窓から見える、道路と岩山",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepR122201 0:25:00.1",
+    "cardBor1222 0:00:00.0"
+   ]
+  },
+  {
+   "line": "ん？ゴミ箱が、駐車してる！",
+   "tts_text": "ん？ゴミばこが、ちゅうしゃしてる！",
+   "emotion": "confused",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "車と並んで停まったような、車輪つきの黒いゴミ箱（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardBor1222 0:00:03.0"
+   ]
+  },
+  {
+   "line": "僕の脚より、ええ席もろてるやん！",
+   "tts_text": "ぼくのあしより、ええ席もろてるやん！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "黒いゴミ箱と、その前に広がる空いた路面（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardBor1222 0:00:05.5",
+    "prepR122201 0:26:00.1"
+   ]
+  }
+ ]
+}
