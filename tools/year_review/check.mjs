@@ -19,7 +19,9 @@ const words = html.replace(/data:[a-z]+\/[a-z0-9+-]+;base64,[A-Za-z0-9+/=]+/g, "
 for (const w of [/claude/i, /anthropic/i, /chatgpt/i, /生成AI|\bAI\b/, /インド/, /¥|スパチャ|投げ銭|貢献/, /\d+コメント|(?<!ストアの)ランキング|第?\d+位の/, /text-overflow/])
   if (w.test(words)) ng("出してはいけない字", w, words.match(new RegExp(".{12}" + w.source + ".{12}", w.flags))?.[0]);
 if (!/<meta name="robots" content="noindex"/.test(html)) ng("noindex の札が無い");
-if (!/"source": "\/\*?2026_year_review\*"[\s\S]{0,160}noindex/.test(readFileSync(join(ROOT, "firebase.json"), "utf8"))) ng("firebase.json に noindex の行が無い");
+const hosting = [JSON.parse(readFileSync(join(ROOT, "firebase.json"), "utf8")).hosting].flat();
+const hidden = hosting.some((s) => (s.headers || []).some((h) => h.source.includes("2026_year_review") && h.headers.some((x) => x.key === "X-Robots-Tag" && x.value.includes("noindex"))));
+if (!hidden) ng("firebase.json に noindex の行が無い");
 const walk = (d) => readdirSync(d).flatMap((f) => (["node_modules", ".next", "out"].includes(f) ? [] : statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 for (const f of [...walk(join(ROOT, "site")), ...walk(join(ROOT, "public"))])
   if (/\.(tsx?|mjs|html|xml|txt|json)$/.test(f) && f !== FILE && statSync(f).size < 3e6 && /2026_year_review/.test(readFileSync(f, "utf8"))) ng("ほかの面から道が出ている", f);
