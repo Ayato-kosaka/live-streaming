@@ -92,7 +92,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "body": [
     {
      "quote": {
-      "q": "ザクリスマスツリーって感じだよね。",
+      "q": "色も一色でシンプルで綺麗。",
       "at": {
        "v": "G31iETcs5Fo",
        "t": 700,
@@ -166,7 +166,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-18",
- "updated": "2026-12-20",
- "hash": "b6d4a4f12276c06e"
+ "updated": "2026-12-27",
+ "hash": "724aaabc58b99006"
 }
 /* END GUIDE */;
