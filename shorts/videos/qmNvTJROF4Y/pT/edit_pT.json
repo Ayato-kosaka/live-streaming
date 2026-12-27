@@ -1,0 +1,879 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pT",
+ "style": "/home/user/live-streaming/shorts/videos/qmNvTJROF4Y/pT/style_p1.json",
+ "sources": {
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/26_seat.mp4",
+   "t0": 1500.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/19_fee1.mp4",
+   "t0": 1080.0
+  },
+  "c31": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/31_hook.mp4",
+   "t0": 1800.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/01_roof.mp4",
+   "t0": 0.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/03_karts.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/04_wheel.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/05_booth.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/06_pay.mp4",
+   "t0": 300.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/08_arrow.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/09_atmP.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/10_atmL.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/11_oos.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/12_deco.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/13_cross.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/14_walk.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/15_shadow.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/16_atm2.mp4",
+   "t0": 900.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/18_scr.mp4",
+   "t0": 1020.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/21_fee2.mp4",
+   "t0": 1200.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/07_hall.mp4",
+   "t0": 360.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/22_note.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/23_sign.mp4",
+   "t0": 1320.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/25_rows.mp4",
+   "t0": 1440.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/24_coin.mp4",
+   "t0": 1380.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/27_hit.mp4",
+   "t0": 1560.0
+  },
+  "c29": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/29_chase.mp4",
+   "t0": 1680.0
+  },
+  "c30": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/30_punch.mp4",
+   "t0": 1740.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/28_alone.mp4",
+   "t0": 1620.0
+  },
+  "c32": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/32_yasui.mp4",
+   "t0": 1860.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/20_feeX.mp4",
+   "t0": 1140.0
+  },
+  "c33": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/33_end.mp4",
+   "t0": 1920.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prT/17_atm3.mp4",
+   "t0": 960.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 60,
+   "row": 0,
+   "note": "写っている物: 空いたゴーカートの寄りと、奥に並ぶ車体",
+   "shows": "空いたゴーカートの寄りと、奥に並ぶ車体"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 64,
+   "row": 0,
+   "note": "写っている物: ATMの画面。手数料600レクの知らせ",
+   "shows": "ATMの画面。手数料600レクの知らせ"
+  },
+  {
+   "src": "c31",
+   "in": 0,
+   "out": 43,
+   "row": 0,
+   "note": "写っている物: 額を押さえて、目をつぶって笑う本人",
+   "shows": "額を押さえて、目をつぶって笑う本人"
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 42,
+   "row": 1,
+   "note": "写っている物: 遊園地の飾り屋根と、奥の観覧車",
+   "shows": "遊園地の飾り屋根と、奥の観覧車"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 43,
+   "row": 1,
+   "note": "写っている物: 場内を走る、ゴーカート",
+   "shows": "場内を走る、ゴーカート"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 78,
+   "row": 2,
+   "note": "写っている物: 遊園地の、小さな観覧車",
+   "shows": "遊園地の、小さな観覧車"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 23,
+   "row": 2,
+   "note": "写っている物: 料金の小屋。PAY HERE の字",
+   "shows": "料金の小屋。PAY HERE の字"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 34,
+   "row": 3,
+   "note": "写っている物: 料金の小屋の、PAY HERE の字の寄り",
+   "shows": "料金の小屋の、PAY HERE の字の寄り"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 41,
+   "row": 3,
+   "note": "写っている物: 小屋の壁の、桃色の矢印",
+   "shows": "小屋の壁の、桃色の矢印"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 56,
+   "row": 4,
+   "note": "写っている物: 紫のATMへ、近づいていく",
+   "shows": "紫のATMへ、近づいていく"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 45,
+   "row": 4,
+   "note": "写っている物: 紫のATMの、お札の出口の寄り",
+   "shows": "紫のATMの、お札の出口の寄り"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 47,
+   "row": 5,
+   "note": "写っている物: ATMの画面に、OUT OF SERVICE の字",
+   "shows": "ATMの画面に、OUT OF SERVICE の字"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 64,
+   "row": 6,
+   "note": "写っている物: 銀行の入口の、クリスマスの飾り",
+   "shows": "銀行の入口の、クリスマスの飾り"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 49,
+   "row": 7,
+   "note": "写っている物: 赤と白の横断歩道を、渡りはじめる",
+   "shows": "赤と白の横断歩道を、渡りはじめる"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 40,
+   "row": 7,
+   "note": "写っている物: 木の並ぶ広場を、歩いていく",
+   "shows": "木の並ぶ広場を、歩いていく"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 50,
+   "row": 8,
+   "note": "写っている物: 夕日の歩道に、脚の長い影",
+   "shows": "夕日の歩道に、脚の長い影"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 37,
+   "row": 9,
+   "note": "写っている物: 2台目の、紫のATM",
+   "shows": "2台目の、紫のATM"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 45,
+   "row": 9,
+   "note": "写っている物: 画面に、1000 ALL の字",
+   "shows": "画面に、1000 ALL の字"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 45,
+   "row": 10,
+   "note": "写っている物: 手数料600レクの知らせを、指でなぞる",
+   "shows": "手数料600レクの知らせを、指でなぞる"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 55,
+   "row": 11,
+   "note": "写っている物: ゴーカート場の、赤と青の飾り屋根",
+   "shows": "ゴーカート場の、赤と青の飾り屋根"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 89,
+   "row": 12,
+   "note": "写っている物: 出てきた1000レクのお札を、1枚持つ手",
+   "shows": "出てきた1000レクのお札を、1枚持つ手"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 68,
+   "row": 13,
+   "note": "写っている物: 受付のガラスの、赤い注意書き",
+   "shows": "受付のガラスの、赤い注意書き"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 45,
+   "row": 13,
+   "note": "写っている物: 場内に、空いたゴーカートが並ぶ",
+   "shows": "場内に、空いたゴーカートが並ぶ"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 61,
+   "row": 14,
+   "note": "写っている物: 受付の台に、お札と桃色のコイン",
+   "shows": "受付の台に、お札と桃色のコイン"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 46,
+   "row": 15,
+   "note": "写っている物: 画が大きくぶれて、右から赤いゴーカートが当たる",
+   "shows": "画が大きくぶれて、右から赤いゴーカートが当たる"
+  },
+  {
+   "src": "c29",
+   "in": 0,
+   "out": 32,
+   "row": 16,
+   "note": "写っている物: ハンドルの向こうに、逃げる赤いゴーカート",
+   "shows": "ハンドルの向こうに、逃げる赤いゴーカート"
+  },
+  {
+   "src": "c30",
+   "in": 0,
+   "out": 52,
+   "row": 17,
+   "note": "写っている物: 右から赤いゴーカートに、また当てられる",
+   "shows": "右から赤いゴーカートに、また当てられる"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 52,
+   "row": 18,
+   "note": "写っている物: 誰もいない広い床と、奥の観覧車",
+   "shows": "誰もいない広い床と、奥の観覧車"
+  },
+  {
+   "src": "c32",
+   "in": 0,
+   "out": 50,
+   "row": 19,
+   "note": "写っている物: 笑いながら話す本人の顔",
+   "shows": "笑いながら話す本人の顔"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 42,
+   "row": 20,
+   "note": "写っている物: 手数料の画面の、600 ALL の字の寄り",
+   "shows": "手数料の画面の、600 ALL の字の寄り"
+  },
+  {
+   "src": "c33",
+   "in": 0,
+   "out": 31,
+   "row": 20,
+   "note": "写っている物: 肩に手を置いて、目を細めて笑う本人",
+   "shows": "肩に手を置いて、目を細めて笑う本人"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 73,
+   "row": 21,
+   "note": "写っている物: 手数料を取られた、紫のATM",
+   "shows": "手数料を取られた、紫のATM"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇦🇱400円のゴーカート乗ろうとしたら\n手数料1200円だった！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [
+  {
+   "from": 330,
+   "to": 353,
+   "text": "200レク＝約400円"
+  },
+  {
+   "from": 779,
+   "to": 861,
+   "text": "1000レク＝約2000円"
+  },
+  {
+   "from": 861,
+   "to": 906,
+   "text": "手数料600レク"
+  },
+  {
+   "from": 1456,
+   "to": 1498,
+   "text": "400円＋1200円＝1600円"
+  }
+ ],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、400円のゴーカート乗ろうとしたら、手数料1200円だった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、よんひゃくえんのゴーカート乗ろうとしたら、手数料、せんにひゃくえんだった！",
+    "caption": "",
+    "at": 0,
+    "highlight": [
+     "1200円"
+    ]
+   },
+   {
+    "text": "クリスマスのアルバニア。大人ひとりで、ゴーカート！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/02.wav",
+    "tts_text": "[excited]クリスマスのアルバニア。おとなひとりで、ゴーカート！",
+    "at": 167
+   },
+   {
+    "text": "よその遊園地、1500円とかやで？ここ、最安！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/03.wav",
+    "tts_text": "[delighted]よその遊園地、せんごひゃくえんとかやで？ここ、さいやす！",
+    "at": 252
+   },
+   {
+    "text": "え、現金だけ？僕、1円も無い！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/04.wav",
+    "tts_text": "[surprised]え、現金だけ？僕、いちえんもない！",
+    "at": 353
+   },
+   {
+    "text": "紫のATM！前に使った時、手数料タダ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224b/pT/05.wav",
+    "tts_text": "[hopeful]むらさきのエーティーエム！前に使った時、手数料、タダ！",
+    "at": 428
+   },
+   {
+    "text": "よっしゃ！…故障中かい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224b/pT/06.wav",
+    "tts_text": "[shouting]よっしゃ！故障中かい！",
+    "at": 529,
+    "parts": [
+     {
+      "text": "よっしゃ！"
+     },
+     {
+      "text": "…故障中かい！"
+     }
+    ]
+   },
+   {
+    "text": "ATMも、クリスマス休みか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/07.wav",
+    "tts_text": "[sarcastic]エーティーエムも、クリスマス休みか！",
+    "at": 576
+   },
+   {
+    "text": "次のATM、徒歩4分。400円のために！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/08.wav",
+    "tts_text": "[determined]次のエーティーエム、とほよんぷん。よんひゃくえんのために！",
+    "at": 640
+   },
+   {
+    "text": "影だけ、モデル体型やん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/09.wav",
+    "tts_text": "[proud]影だけ、モデル体型やん！",
+    "at": 729
+   },
+   {
+    "text": "また紫！ケチって、2000円だけ下ろす！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/10.wav",
+    "tts_text": "[confident]またむらさき！ケチって、にせんえんだけおろす！",
+    "at": 779
+   },
+   {
+    "text": "「おい、1200円かかるやんけ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1224/fee.wav",
+    "tts_text": "「おい、1200円かかるやんけ！」",
+    "at": 861,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "ゴーカート、3回乗れるやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/12.wav",
+    "tts_text": "[shouting]ゴーカート、さんかい乗れるやん！",
+    "at": 906
+   },
+   {
+    "text": "2000円を、3200円で買うてもうた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/13.wav",
+    "tts_text": "[regretful]にせんえんを、さんぜんにひゃくえんで、こうてもうた！",
+    "at": 961
+   },
+   {
+    "text": "受付に「8歳未満は、付き添い必要」。僕は大人。余裕！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/14.wav",
+    "tts_text": "[confident]受付に、はっさいみまんは、つきそい必要。僕はおとな。余裕！",
+    "at": 1050
+   },
+   {
+    "text": "1回、3分。カップ麺か！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/15.wav",
+    "tts_text": "[sarcastic]いっかい、さんぷん。カップめんか！",
+    "at": 1163
+   },
+   {
+    "text": "痛っ！ぶつけられた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/16.wav",
+    "tts_text": "[shouting]いたっ！ぶつけられた！",
+    "at": 1224
+   },
+   {
+    "text": "「絶対やり返す！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1224/kaesu.wav",
+    "tts_text": "「絶対やり返す！」",
+    "at": 1270,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "…子どもに、返り討ちや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/18.wav",
+    "tts_text": "[regretful]こどもに、かえりうちや！",
+    "at": 1302
+   },
+   {
+    "text": "誰か、僕に付き添って！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/19.wav",
+    "tts_text": "[scared]だれか、僕に、つきそって！",
+    "at": 1354
+   },
+   {
+    "text": "「400円で、これは安いよ！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1224/yasui.wav",
+    "tts_text": "「400円で、これは安いよ！」",
+    "at": 1406,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "…手数料足したら、よそより高いやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/21.wav",
+    "tts_text": "[shouting]手数料たしたら、よそより高いやん！",
+    "at": 1456
+   },
+   {
+    "text": "誰か、ATMにも付き添って！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1224a/pT/22.wav",
+    "tts_text": "[shouting]だれか、エーティーエムにも、つきそって！",
+    "at": 1529
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/qmNvTJROF4Y/pT/spec.json",
+  "fps": 30,
+  "frames": 1602,
+  "seconds": 53.4,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 167,
+    "voice_frames": 164,
+    "cuts": [
+     "prepT122401 0:25:00.0+2.00s",
+     "prepT122401 0:18:00.0+2.13s",
+     "prepT122401 0:30:00.0+1.43s"
+    ],
+    "line": "脱サラ海外旅ライバーが、400円のゴーカート乗ろうとしたら、手数料1200円だった！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 167,
+    "frames": 85,
+    "voice_frames": 82,
+    "cuts": [
+     "prepT122401 0:00:00.0+1.40s",
+     "prepT122401 0:02:00.0+1.43s"
+    ],
+    "line": "クリスマスのアルバニア。大人ひとりで、ゴーカート！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 252,
+    "frames": 101,
+    "voice_frames": 98,
+    "cuts": [
+     "prepT122401 0:03:00.0+2.60s",
+     "prepT122401 0:04:00.0+0.77s"
+    ],
+    "line": "よその遊園地、1500円とかやで？ここ、最安！",
+    "telop": {
+     "text": "200レク＝約400円",
+     "coverage": 0.78,
+     "shown": true
+    }
+   },
+   {
+    "row": 3,
+    "from": 353,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "prepT122401 0:05:00.0+1.13s",
+     "prepT122401 0:07:00.0+1.37s"
+    ],
+    "line": "え、現金だけ？僕、1円も無い！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 428,
+    "frames": 101,
+    "voice_frames": 98,
+    "cuts": [
+     "prepT122401 0:08:00.0+1.87s",
+     "prepT122401 0:09:00.0+1.50s"
+    ],
+    "line": "紫のATM！前に使った時、手数料タダ！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 529,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "prepT122401 0:10:00.0+1.57s"
+    ],
+    "line": "よっしゃ！…故障中かい！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "よっしゃ！"
+     },
+     {
+      "text": "…故障中かい！"
+     }
+    ]
+   },
+   {
+    "row": 6,
+    "from": 576,
+    "frames": 64,
+    "voice_frames": 61,
+    "cuts": [
+     "prepT122401 0:11:00.0+2.13s"
+    ],
+    "line": "ATMも、クリスマス休みか！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 640,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepT122401 0:12:00.0+1.63s",
+     "prepT122401 0:13:00.0+1.33s"
+    ],
+    "line": "次のATM、徒歩4分。400円のために！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 729,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "prepT122401 0:14:00.0+1.67s"
+    ],
+    "line": "影だけ、モデル体型やん！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 779,
+    "frames": 82,
+    "voice_frames": 79,
+    "cuts": [
+     "prepT122401 0:15:00.0+1.23s",
+     "prepT122401 0:17:00.0+1.50s"
+    ],
+    "line": "また紫！ケチって、2000円だけ下ろす！",
+    "telop": {
+     "text": "1000レク＝約2000円",
+     "coverage": 0.73,
+     "shown": true
+    }
+   },
+   {
+    "row": 10,
+    "from": 861,
+    "frames": 45,
+    "voice_frames": 42,
+    "cuts": [
+     "prepT122401 0:20:00.0+1.50s"
+    ],
+    "line": "「おい、1200円かかるやんけ！」",
+    "telop": {
+     "text": "手数料600レク",
+     "coverage": 0.38,
+     "shown": true
+    }
+   },
+   {
+    "row": 11,
+    "from": 906,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "prepT122401 0:06:00.0+1.83s"
+    ],
+    "line": "ゴーカート、3回乗れるやん！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 961,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepT122401 0:21:00.0+2.97s"
+    ],
+    "line": "2000円を、3200円で買うてもうた！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1050,
+    "frames": 113,
+    "voice_frames": 110,
+    "cuts": [
+     "prepT122401 0:22:00.0+2.27s",
+     "prepT122401 0:24:00.0+1.50s"
+    ],
+    "line": "受付に「8歳未満は、付き添い必要」。僕は大人。余裕！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1163,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "prepT122401 0:23:00.0+2.03s"
+    ],
+    "line": "1回、3分。カップ麺か！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1224,
+    "frames": 46,
+    "voice_frames": 43,
+    "cuts": [
+     "prepT122401 0:26:00.0+1.53s"
+    ],
+    "line": "痛っ！ぶつけられた！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1270,
+    "frames": 32,
+    "voice_frames": 29,
+    "cuts": [
+     "prepT122401 0:28:00.0+1.07s"
+    ],
+    "line": "「絶対やり返す！」",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1302,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "prepT122401 0:29:00.0+1.73s"
+    ],
+    "line": "…子どもに、返り討ちや！",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1354,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "prepT122401 0:27:00.0+1.73s"
+    ],
+    "line": "誰か、僕に付き添って！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1406,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "prepT122401 0:31:00.0+1.67s"
+    ],
+    "line": "「400円で、これは安いよ！」",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1456,
+    "frames": 73,
+    "voice_frames": 70,
+    "cuts": [
+     "prepT122401 0:19:00.0+1.40s",
+     "prepT122401 0:32:00.0+1.03s"
+    ],
+    "line": "…手数料足したら、よそより高いやん！",
+    "telop": {
+     "text": "400円＋1200円＝1600円",
+     "coverage": 0.86,
+     "shown": true
+    }
+   },
+   {
+    "row": 21,
+    "from": 1529,
+    "frames": 73,
+    "voice_frames": 61,
+    "cuts": [
+     "prepT122401 0:16:00.0+2.43s"
+    ],
+    "line": "誰か、ATMにも付き添って！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 284,
+   "raw_voice_s": 72.87,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 46.97,
+   "cps_voiced": 6.05,
+   "video_s": 53.4,
+   "cps_video": 5.32
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
