@@ -297,6 +297,22 @@ def main() -> int:
     ok("/handoff に X-Robots-Tag: noindex", any(L.glob_to_regex(s).match("/handoff") for s in noidx))
     ok("handoff.html に robots noindex", 'name="robots" content="noindex"' in html)
 
+    # 7. 配った直後に前の版が返っても、切り替わりを待って数える。本当に無い道は待っても外れのまま
+    real_fetch, hits = L.fetch, {}
+
+    def late(url: str) -> tuple[int, str]:
+        hits[url] = hits.get(url, 0) + 1
+        return (200, "") if url == "b/old" or (url == "b/new" and hits[url] >= 3) else (404, "")
+
+    L.fetch = late
+    try:
+        got = L.fetch_settled("b", ["/old", "/new", "/none"], lambda p, r: r[0] == 200, tries=4, wait=0)
+    finally:
+        L.fetch = real_fetch
+    ok("前の版が2回返っても、切り替わったあとの答えを数える", got["/new"][0] == 200, f"{hits['b/new']}回見た")
+    ok("着いている道は見直さない", hits["b/old"] == 1)
+    ok("本当に無い道は、待っても外れのまま", got["/none"][0] == 404 and hits["b/none"] == 4)
+
     print("通った" if not bad else f"落ちた {bad}件")
     return 1 if bad else 0
 
