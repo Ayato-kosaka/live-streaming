@@ -2,6 +2,7 @@
 """手元のファイル（動画・投稿文・絵）を EC2 へ送り、EC2 の上で sha256 を照合する。
 
     python3 tools/shorts/post/send.py put <手元> <EC2> [<手元> <EC2> ...]
+    python3 tools/shorts/post/send.py get <手元のディレクトリ> <EC2> [...]   # EC2 の動画を持ち帰る（同じ受け渡しを逆向きに）
     python3 tools/shorts/post/send.py clean <EC2のディレクトリ> [...]   # 送った動画を消す
 
 ## 中身を SSM のコマンドに載せない
@@ -214,6 +215,41 @@ def put(pairs_in: list[tuple[str, str]]) -> bool:
         print(f"{'送れた' if ok_all else '!! 送れなかった'}（{time.time() - t0:.0f}秒）", flush=True)
 
 
+def get(out: str, remotes: list[str]) -> bool:
+    """EC2 の動画を手元へ。EC2 に GCS へ上げさせ、手元で落として sha256 を照らし、GCS のものをすぐ消す。"""
+    import requests
+
+    dest = Path(out).absolute()
+    if decrypt.inside_git(dest):
+        sys.exit(f"!! 置き場 {dest} がリポジトリの中。動画を入れないので断る")
+    dest.mkdir(parents=True, exist_ok=True)
+    rows = [ln.split() for ln in remote("\n".join(
+        f"echo $(stat -c %s {shlex.quote(r)}) $(sha256sum < {shlex.quote(r)} | cut -c1-64)" for r in remotes)).splitlines()]
+    if len(rows) != len(remotes) or any(len(x) != 2 for x in rows):
+        sys.exit("!! EC2 に無いファイルがある")
+    ents = [{"name": f"{i:02d}{Path(r).suffix.lower() or '.bin'}", "bytes": int(n), "sha256": h}
+            for i, (r, (n, h)) in enumerate(zip(remotes, rows))]
+    work, body, ok = Path(tempfile.mkdtemp(prefix="send-")), None, True
+    try:
+        body = ask_urls(work, f"xfer-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}", ents)
+        by = {f["name"]: f for f in body["files"]}
+        remote("".join(f"curl -fsS --retry 3 -o /dev/null -H {shlex.quote('Content-Type: ' + by[e['name']]['content_type'])} "
+                       f"-T {shlex.quote(r)} {shlex.quote(by[e['name']]['put'])}\n" for e, r in zip(ents, remotes)), 600)
+        for e, r in zip(ents, remotes):
+            p = dest / Path(r).name
+            res = requests.get(by[e["name"]]["get"], timeout=(30, 1800))
+            same = res.status_code == 200 and hashlib.sha256(res.content).hexdigest() == e["sha256"]
+            if same:
+                p.write_bytes(res.content)
+            ok &= same
+            print(f"  {p.name}: {'sha256 一致' if same else f'!! 取れなかった（HTTP {res.status_code}）'}", flush=True)
+        return ok
+    finally:
+        for f in (body or {}).get("files") or []:
+            requests.delete(f["delete"], timeout=30)
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def clean(dirs):
     """送った動画を EC2 から消す。**消すのは自分たちが置いたものだけ。SSM のログには触らない**
     （中身はもうログに載らない。上の「中身を SSM のコマンドに載せない」）"""
@@ -233,6 +269,11 @@ if __name__ == "__main__":
     if cmd == "put" and len(sys.argv) >= 4 and len(sys.argv) % 2 == 0:
         try:
             sys.exit(0 if put(list(zip(sys.argv[2::2], sys.argv[3::2]))) else 1)
+        except RuntimeError as e:
+            sys.exit(f"!! {e}")
+    elif cmd == "get" and len(sys.argv) >= 4:
+        try:
+            sys.exit(0 if get(sys.argv[2], sys.argv[3:]) else 1)
         except RuntimeError as e:
             sys.exit(f"!! {e}")
     elif cmd == "clean" and len(sys.argv) >= 3:
