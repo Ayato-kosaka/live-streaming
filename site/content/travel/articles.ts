@@ -33,6 +33,7 @@ import { ARTICLE as SPLIT_CHRISTMAS } from "./croatia/split-christmas";
 import { ARTICLE as SPLIT_BUS } from "./croatia/split-bus";
 import { ARTICLE as SHKODER_ONION } from "./albania/shkoder-onion";
 import { ARTICLE as SHKODER_BANKNOTE } from "./albania/shkoder-banknote";
+import { ARTICLE as SHKODER_ATM } from "./albania/shkoder-atm";
 import { ARTICLE as DUBROVNIK_POUCH } from "./croatia/dubrovnik-pouch";
 import { ARTICLE as DUBROVNIK_STAIRS } from "./croatia/dubrovnik-stairs";
 import { ARTICLE as DUBROVNIK_BORDER_BUS } from "./croatia/dubrovnik-border-bus";
@@ -181,6 +182,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "croatia/split/bus": SPLIT_BUS,
   "albania/shkoder/onion": SHKODER_ONION,
   "albania/shkoder/banknote": SHKODER_BANKNOTE,
+  "albania/shkoder/atm": SHKODER_ATM,
   "croatia/dubrovnik/pouch": DUBROVNIK_POUCH,
   "croatia/dubrovnik/stairs": DUBROVNIK_STAIRS,
   "croatia/dubrovnik/border-bus": DUBROVNIK_BORDER_BUS,

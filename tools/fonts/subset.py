@@ -354,6 +354,7 @@ SOLO = [
     "travel/croatia/split/bus",
     "travel/albania/shkoder/onion",
     "travel/albania/shkoder/banknote",
+    "travel/albania/shkoder/atm",
     "travel/croatia/dubrovnik/pouch",
     "travel/croatia/dubrovnik/stairs",
     "travel/croatia/dubrovnik/border-bus",
