@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import html
 import json
 import re
 import sys
@@ -548,6 +549,22 @@ def has_quote(node) -> bool:
     return False
 
 
+def missing_tables(script: dict | None, page: str) -> list[str]:
+    """台本に在るのに、面に出ていない値段の表。
+
+    表は `page.tsx` が `<PriceTable>` を並べて初めて出る。字は焼けていても並べ忘れると黙って消える
+    （2026-12-27 トビリシの日本食スーパーの記事で見つけ、公開中のバクーの食べものの記事も同じ理由で欠けていた。
+    本文は「上の表が目安」と言っていた）。`<script>` の中（面の材料の写し）には見出しが在るので、外してから見る
+    """
+    seen = html.unescape(re.sub(r"<script\b.*?</script>", "", page, flags=re.S))
+    out = []
+    for i, sec in enumerate((script or {}).get("sections", [])):
+        cap = (sec.get("table") or {}).get("caption")
+        if cap and cap not in seen:
+            out.append(f"[表] {i + 1}つ目の節の値段の表「{cap}」が面に出ていない（page.tsx に PriceTable が無い）")
+    return out
+
+
 def watch(key: str, dist: Path, streams: Path) -> int:
     country, city, _ = key.split("/")
     p = page_path(dist, key)
@@ -578,6 +595,7 @@ def watch(key: str, dist: Path, streams: Path) -> int:
     sum_ok = {f"[額] {v}円 が facts のどの行にも無い" for v in good}
     # 「1節に一言1つ」は `guide_watch` も見るようになった（#323。街の面の節の一言）。記事はここの
     # `check_sections` が同じことを見ているので、2回数えない（対照 `BREAK=quotes` が効くように）
+    errs += missing_tables(script, page)
     errs += sec_errs + [e for e in r.errors if e not in sum_ok and not e.startswith("[節の一言]")]
     seen = "・".join(f"{n}{c}" for n, c in r.seen.items()) + f"・節{secs}・足し算{sums}"
     if errs:

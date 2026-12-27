@@ -1,0 +1,818 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pX",
+ "style": "/home/user/live-streaming/shorts/videos/winter-4/pX/style_p1.json",
+ "sources": {
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/07_r01a.mp4",
+   "t0": 360.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/05_r01b.mp4",
+   "t0": 240.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/17_r01c.mp4",
+   "t0": 960.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/01_r03a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/02_r04a.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/03_r05a.mp4",
+   "t0": 120.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/06_r06a.mp4",
+   "t0": 300.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/04_r07a.mp4",
+   "t0": 180.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/08_r09a.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/09_r09b.mp4",
+   "t0": 480.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/11_r10a.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/12_r11a.mp4",
+   "t0": 660.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/14_r12a.mp4",
+   "t0": 780.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/13_r13a.mp4",
+   "t0": 720.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/15_r14a.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/16_r14b.mp4",
+   "t0": 900.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/18_r15a.mp4",
+   "t0": 1020.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/21_r16a.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/22_r17a.mp4",
+   "t0": 1260.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/19_r18a.mp4",
+   "t0": 1080.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/10_r19a.mp4",
+   "t0": 540.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/24_r19b.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/25_r20a.mp4",
+   "t0": 1440.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/27_r20b.mp4",
+   "t0": 1560.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/28_r21a.mp4",
+   "t0": 1620.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/26_r22a.mp4",
+   "t0": 1500.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/20_r22b.mp4",
+   "t0": 1140.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpX/23_r23a.mp4",
+   "t0": 1320.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 33,
+   "row": 0,
+   "note": "写っている物: 1コマ目。真っ赤な値札が大きく出て止まる。黒いコートの本人",
+   "shows": "1コマ目。真っ赤な値札が大きく出て止まる。黒いコートの本人"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 88,
+   "row": 0,
+   "note": "写っている物: 鏡に映った本人の全身。コート・マフラー・ズボン・靴まで真っ黒",
+   "shows": "鏡に映った本人の全身。コート・マフラー・ズボン・靴まで真っ黒"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 62,
+   "row": 0,
+   "note": "写っている物: 黒いフード・ダウン・コートで、顔だけが出ている本人",
+   "shows": "黒いフード・ダウン・コートで、顔だけが出ている本人"
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 81,
+   "row": 1,
+   "note": "写っている物: 売り場で持ち上げた黒いコート。大きい襟と金ボタンが3〜5個見え、コートと分かる",
+   "shows": "売り場で持ち上げた黒いコート。大きい襟と金ボタンが3〜5個見え、コートと分かる",
+   "order_ok": "買った順に並べる"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 54,
+   "row": 2,
+   "note": "写っている物: 店の中でコートを着て、腕を動かして着心地を確かめる本人の立ち姿。顔も金ボタンも入る",
+   "shows": "店の中でコートを着て、腕を動かして着心地を確かめる本人の立ち姿。顔も金ボタンも入る"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 45,
+   "row": 3,
+   "note": "写っている物: 外で、買ったコートを着て胸を張り、片手を少し広げて立つ姿（口元から下）。金ボタンがはっきり見える",
+   "shows": "外で、買ったコートを着て胸を張り、片手を少し広げて立つ姿（口元から下）。金ボタンがはっきり見える"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 80,
+   "row": 4,
+   "note": "写っている物: 鏡の前で、房のついた長い黒いマフラーを高く垂らして見せる本人",
+   "shows": "鏡の前で、房のついた長い黒いマフラーを高く垂らして見せる本人",
+   "order_ok": "買ったマフラーの形が分かる画。値札の寄りより先に見せる"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 66,
+   "row": 5,
+   "note": "写っている物: 真っ黒な布の上に、赤い値札の 99 MKD だけが目立つ",
+   "shows": "真っ黒な布の上に、赤い値札の 99 MKD だけが目立つ"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 78,
+   "row": 6,
+   "note": "写っている物: 買った黒い革手袋の大写し",
+   "shows": "買った黒い革手袋の大写し"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 22,
+   "row": 6,
+   "note": "写っている物: 黒い革手袋をはめて、指を広げる",
+   "shows": "黒い革手袋をはめて、指を広げる"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 68,
+   "row": 7,
+   "note": "写っている物: 口をぎゅっと結んで真剣に悩む本人の顔",
+   "event": "手袋1200円で本気で悩んでいる顔そのものが、この行の話",
+   "shows": "口をぎゅっと結んで真剣に悩む本人の顔",
+   "order_ok": "悩んでいる顔"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 83,
+   "row": 8,
+   "note": "写っている物: 袖なしの黒いダウンをハンガーごと持ち上げる。全体が入り、襟の札の字は読めない",
+   "shows": "袖なしの黒いダウンをハンガーごと持ち上げる。全体が入り、襟の札の字は読めない"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 34,
+   "row": 9,
+   "note": "写っている物: 並んだダウンから、白い値札をつまみ出す手",
+   "shows": "並んだダウンから、白い値札をつまみ出す手"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 70,
+   "row": 10,
+   "note": "写っている物: 手に持ったダウンを、売り場の列へ戻していく手",
+   "shows": "手に持ったダウンを、売り場の列へ戻していく手",
+   "order_ok": "値札を見たあと、列へ戻す画"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 49,
+   "row": 11,
+   "note": "写っている物: 別の店の、フードつきの黒い袖なしダウンの全体",
+   "shows": "別の店の、フードつきの黒い袖なしダウンの全体"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 37,
+   "row": 11,
+   "note": "写っている物: そのダウンを手に取って、着ようとする本人",
+   "shows": "そのダウンを手に取って、着ようとする本人"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 58,
+   "row": 12,
+   "note": "写っている物: コートをめくって、体に合ったダウンを見せ、歯を見せて笑う本人",
+   "shows": "コートをめくって、体に合ったダウンを見せ、歯を見せて笑う本人"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 79,
+   "row": 13,
+   "note": "写っている物: 夜の市場。コート・マフラー・手袋を全部着けた本人が、ホットドッグを持つ",
+   "shows": "夜の市場。コート・マフラー・手袋を全部着けた本人が、ホットドッグを持つ",
+   "order_ok": "全部着た姿"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 39,
+   "row": 14,
+   "note": "写っている物: 黒い夜空と黒い服の中で、寄った顔だけが明るい",
+   "shows": "黒い夜空と黒い服の中で、寄った顔だけが明るい"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 62,
+   "row": 15,
+   "note": "写っている物: ソースがたっぷりかかった大きいホットドッグの大写し。右に黒い手袋の指先。奥の机と人の足は小さく、顔は写らない",
+   "shows": "ソースがたっぷりかかった大きいホットドッグの大写し。右に黒い手袋の指先。奥の机と人の足は小さく、顔は写らない",
+   "order_ok": "買った時の、ホットドッグの画"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 40,
+   "row": 16,
+   "note": "写っている物: 手袋で悩んでいた時の、口をとがらせた真剣な顔（前の月の振り返り）",
+   "shows": "手袋で悩んでいた時の、口をとがらせた真剣な顔（前の月の振り返り）",
+   "order_ok": "前の月に悩んでいた顔を振り返る"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 44,
+   "row": 16,
+   "note": "写っている物: 大きなホットドッグに、うれしそうに見入る本人",
+   "shows": "大きなホットドッグに、うれしそうに見入る本人",
+   "order_ok": "前の月に悩んでいた顔を振り返る"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 28,
+   "row": 17,
+   "note": "写っている物: 黒い革手袋で、ソースのたれるホットドッグの箱を持つ本人",
+   "shows": "黒い革手袋で、ソースのたれるホットドッグの箱を持つ本人"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 29,
+   "row": 17,
+   "note": "写っている物: 声と同じ場面。歯を見せて笑う本人とホットドッグ",
+   "shows": "声と同じ場面。歯を見せて笑う本人とホットドッグ"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 84,
+   "row": 18,
+   "note": "写っている物: 声と同じ場面。ホットドッグを顔の横に持つ、黒いマフラーの本人。口が動いている",
+   "shows": "声と同じ場面。ホットドッグを顔の横に持つ、黒いマフラーの本人。口が動いている"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 43,
+   "row": 19,
+   "note": "写っている物: 黒い革手袋が、ホットドッグの箱を支える寄り",
+   "shows": "黒い革手袋が、ホットドッグの箱を支える寄り",
+   "order_ok": "汚した手袋と、守ったマフラーを見せ直す"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 52,
+   "row": 19,
+   "note": "写っている物: 黒いマフラーの大写し",
+   "shows": "黒いマフラーの大写し",
+   "order_ok": "汚した手袋と、守ったマフラーを見せ直す"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 76,
+   "row": 20,
+   "note": "写っている物: 手前の黒い革手袋の大写しとホットドッグの箱。後ろほど手袋が大きくなる。汚れは見えない。終わりの札の位置は黒いコートの腕と布かばんの持ち手で、顔（口元だけ）は札より上の右。0.73倍で約2.6秒",
+   "shows": "手前の黒い革手袋の大写しとホットドッグの箱。後ろほど手袋が大きくなる。汚れは見えない。終わりの札の位置は黒いコートの腕と布かばんの持ち手で、顔（口元だけ）は札より上の右。0.73倍で約2.6秒",
+   "order_ok": "汚した手袋に戻る"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n東ヨーロッパで冬服4つ6900円で買ったら\n全身真っ黒！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [
+  {
+   "from": 363,
+   "to": 443,
+   "text": "合計 約2700円"
+  },
+  {
+   "from": 509,
+   "to": 609,
+   "text": "合計 約3900円"
+  },
+  {
+   "from": 950,
+   "to": 1008,
+   "text": "合計 約6900円"
+  }
+ ],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、東ヨーロッパで冬服4つ、6900円で買ったら、全身真っ黒！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、ひがしヨーロッパで、ふゆふくよっつ、ろくせんきゅうひゃくえんで買ったら、ぜんしん、まっくろ！",
+    "caption": "",
+    "at": 0,
+    "highlight": [
+     "6900円"
+    ]
+   },
+   {
+    "text": "9月、ポーランド。コート、2400円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/03.wav",
+    "tts_text": "[excited]くがつ、ポーランド。コート、にせんよんひゃくえん！",
+    "at": 183,
+    "highlight": [
+     "2400円"
+    ]
+   },
+   {
+    "text": "かっこええ！…女性用やん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/04.wav",
+    "tts_text": "[surprised]かっこええ！じょせいようやん！",
+    "at": 264
+   },
+   {
+    "text": "今日から僕、マダムや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/05.wav",
+    "tts_text": "[proud]きょうからぼく、マダムや！",
+    "at": 318
+   },
+   {
+    "text": "10月、北マケドニア。マフラー、300円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/06.wav",
+    "tts_text": "[excited]じゅうがつ、きたマケドニア。マフラー、さんびゃくえん！",
+    "at": 363
+   },
+   {
+    "text": "黒すぎて、値札しか見えへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/07.wav",
+    "tts_text": "[sarcastic]くろすぎて、ねふだしか、みえへん！",
+    "at": 443
+   },
+   {
+    "text": "手袋、1200円。300円のあとやと、高い！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/09.wav",
+    "tts_text": "[frustrated]てぶくろ、せんにひゃくえん。さんびゃくえんのあとやと、たかい！",
+    "at": 509
+   },
+   {
+    "text": "1200円で、家買う顔や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/10.wav",
+    "tts_text": "[sarcastic]せんにひゃくえんで、いえ買う顔や！",
+    "at": 609
+   },
+   {
+    "text": "11月、ブルガリア。ダウン、8000円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/11.wav",
+    "tts_text": "[surprised]じゅういちがつ、ブルガリア。ダウン、はっせんえん！",
+    "at": 677,
+    "highlight": [
+     "8000円"
+    ]
+   },
+   {
+    "text": "たけえよ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownp/takee.wav",
+    "tts_text": "たけえよ！",
+    "at": 760,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "それなら日本からダウン送れるわ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3c/pX/13.wav",
+    "tts_text": "[shouting]それなら、にほんから、ダウンおくれるわ！",
+    "at": 794
+   },
+   {
+    "text": "別の店、3000円！…でも、Sサイズやん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3c/pX/14.wav",
+    "tts_text": "[hopeful]べつのみせ、さんぜんえん！でも、エスサイズやん。",
+    "at": 864,
+    "highlight": [
+     "3000円"
+    ]
+   },
+   {
+    "text": "…ぴったり！僕、細すぎるやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/15.wav",
+    "tts_text": "[surprised]ぴったり！ぼく、ほそすぎるやろ！",
+    "at": 950,
+    "caption": "…ぴったり！\n僕、細すぎるやろ！"
+   },
+   {
+    "text": "ルーマニアで全部着て、6900円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3c/pX/16.wav",
+    "tts_text": "[proud]ルーマニアで、ぜんぶ着て、ろくせんきゅうひゃくえん！",
+    "at": 1008,
+    "highlight": [
+     "6900円"
+    ]
+   },
+   {
+    "text": "…顔しか見えへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/17.wav",
+    "tts_text": "[shouting]かおしか、みえへん！",
+    "at": 1087
+   },
+   {
+    "text": "…顔と、2000円のホットドッグ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/18.wav",
+    "tts_text": "[excited]かおと、にせんえんのホットドッグ！",
+    "at": 1126,
+    "highlight": [
+     "2000円"
+    ]
+   },
+   {
+    "text": "1200円で悩んでた僕、どこ行ってん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/19.wav",
+    "tts_text": "[shouting]せんにひゃくえんで、なやんでたぼく、どこいってん！",
+    "at": 1188
+   },
+   {
+    "text": "手袋めっちゃ汚した。やばい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownp/tebu.wav",
+    "tts_text": "手袋めっちゃ汚した。やばい！",
+    "at": 1272,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "これ食べたら、マフラーがベットベトなりそう。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownp/mafu.wav",
+    "tts_text": "これ食べたら、マフラーがベットベトなりそう。",
+    "at": 1329,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "1200円は汚して、300円を守るんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/22.wav",
+    "tts_text": "[shouting]せんにひゃくえんはよごして、さんびゃくえんを、まもるんかい！",
+    "at": 1413,
+    "highlight": [
+     "1200円",
+     "300円"
+    ]
+   },
+   {
+    "text": "…真っ黒やし、汚れも見えへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pX/23.wav",
+    "tts_text": "[proud]まっくろやし、よごれも、みえへん！",
+    "at": 1508
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/winter-4/pX/spec.json",
+  "fps": 30,
+  "frames": 1584,
+  "seconds": 52.8,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 183,
+    "voice_frames": 180,
+    "cuts": [
+     "prepX000001 0:06:00.0+1.10s",
+     "prepX000001 0:04:00.0+2.93s",
+     "prepX000001 0:16:00.0+2.07s"
+    ],
+    "line": "脱サラ海外旅ライバーが、東ヨーロッパで冬服4つ、6900円で買ったら、全身真っ黒！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 183,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "prepX000001 0:00:00.0+2.70s"
+    ],
+    "line": "9月、ポーランド。コート、2400円！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 264,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "prepX000001 0:01:00.0+1.80s"
+    ],
+    "line": "かっこええ！…女性用やん！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 318,
+    "frames": 45,
+    "voice_frames": 42,
+    "cuts": [
+     "prepX000001 0:02:00.0+1.50s"
+    ],
+    "line": "今日から僕、マダムや！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 363,
+    "frames": 80,
+    "voice_frames": 77,
+    "cuts": [
+     "prepX000001 0:05:00.0+2.67s"
+    ],
+    "line": "10月、北マケドニア。マフラー、300円！",
+    "telop": {
+     "text": "合計 約2700円",
+     "coverage": 0.43,
+     "shown": true
+    }
+   },
+   {
+    "row": 5,
+    "from": 443,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "prepX000001 0:03:00.0+2.20s"
+    ],
+    "line": "黒すぎて、値札しか見えへん！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 509,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "prepX000001 0:07:00.0+2.60s",
+     "prepX000001 0:08:00.0+0.73s"
+    ],
+    "line": "手袋、1200円。300円のあとやと、高い！",
+    "telop": {
+     "text": "合計 約3900円",
+     "coverage": 0.57,
+     "shown": true
+    }
+   },
+   {
+    "row": 7,
+    "from": 609,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "prepX000001 0:10:00.0+2.27s"
+    ],
+    "line": "1200円で、家買う顔や！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 677,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "prepX000001 0:11:00.0+2.77s"
+    ],
+    "line": "11月、ブルガリア。ダウン、8000円！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 760,
+    "frames": 34,
+    "voice_frames": 31,
+    "cuts": [
+     "prepX000001 0:13:00.0+1.13s"
+    ],
+    "line": "たけえよ！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 794,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepX000001 0:12:00.0+2.33s"
+    ],
+    "line": "それなら日本からダウン送れるわ！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 864,
+    "frames": 86,
+    "voice_frames": 83,
+    "cuts": [
+     "prepX000001 0:14:00.0+1.63s",
+     "prepX000001 0:15:00.0+1.23s"
+    ],
+    "line": "別の店、3000円！…でも、Sサイズやん。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 950,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "prepX000001 0:17:00.0+1.93s"
+    ],
+    "line": "…ぴったり！僕、細すぎるやろ！",
+    "telop": {
+     "text": "合計 約6900円",
+     "coverage": 0.71,
+     "shown": true
+    }
+   },
+   {
+    "row": 13,
+    "from": 1008,
+    "frames": 79,
+    "voice_frames": 76,
+    "cuts": [
+     "prepX000001 0:20:00.0+2.63s"
+    ],
+    "line": "ルーマニアで全部着て、6900円！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1087,
+    "frames": 39,
+    "voice_frames": 36,
+    "cuts": [
+     "prepX000001 0:21:00.0+1.30s"
+    ],
+    "line": "…顔しか見えへん！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1126,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "prepX000001 0:18:00.0+2.07s"
+    ],
+    "line": "…顔と、2000円のホットドッグ！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1188,
+    "frames": 84,
+    "voice_frames": 81,
+    "cuts": [
+     "prepX000001 0:09:00.0+1.33s",
+     "prepX000001 0:23:00.0+1.47s"
+    ],
+    "line": "1200円で悩んでた僕、どこ行ってん！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1272,
+    "frames": 57,
+    "voice_frames": 54,
+    "cuts": [
+     "prepX000001 0:24:00.0+0.93s",
+     "prepX000001 0:26:00.0+0.97s"
+    ],
+    "line": "手袋めっちゃ汚した。やばい！",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1329,
+    "frames": 84,
+    "voice_frames": 81,
+    "cuts": [
+     "prepX000001 0:27:00.0+2.80s"
+    ],
+    "line": "これ食べたら、マフラーがベットベトなりそう。",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1413,
+    "frames": 95,
+    "voice_frames": 92,
+    "cuts": [
+     "prepX000001 0:25:00.0+1.43s",
+     "prepX000001 0:19:00.0+1.73s"
+    ],
+    "line": "1200円は汚して、300円を守るんかい！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1508,
+    "frames": 76,
+    "voice_frames": 64,
+    "cuts": [
+     "prepX000001 0:22:00.0+2.53s"
+    ],
+    "line": "…真っ黒やし、汚れも見えへん！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 271,
+   "raw_voice_s": 70.37,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 44.87,
+   "cps_voiced": 6.04,
+   "video_s": 52.8,
+   "cps_video": 5.13
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

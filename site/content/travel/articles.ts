@@ -132,6 +132,7 @@ import { ARTICLE as MESTIA_FIRST_DAYS } from "./georgia/mestia-first-days";
 import { ARTICLE as TBILISI_ROPEWAY } from "./georgia/tbilisi-ropeway";
 import { ARTICLE as TBILISI_BOTANICAL } from "./georgia/tbilisi-botanical";
 import { ARTICLE as TBILISI_HILL } from "./georgia/tbilisi-hill";
+import { ARTICLE as TBILISI_JAPANESE_FOOD } from "./georgia/tbilisi-japanese-food";
 import { ARTICLE as BATUMI_SUNSET } from "./georgia/batumi-sunset";
 import { ARTICLE as BATUMI_NIGHT } from "./georgia/batumi-night";
 import { ARTICLE as KAZBEGI_BUS } from "./georgia/kazbegi-bus";
@@ -276,6 +277,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "georgia/tbilisi/ropeway": TBILISI_ROPEWAY,
   "georgia/tbilisi/botanical": TBILISI_BOTANICAL,
   "georgia/tbilisi/hill": TBILISI_HILL,
+  "georgia/tbilisi/japanese-food": TBILISI_JAPANESE_FOOD,
   "georgia/batumi/sunset": BATUMI_SUNSET,
   "georgia/batumi/night": BATUMI_NIGHT,
   "georgia/kazbegi/bus": KAZBEGI_BUS,

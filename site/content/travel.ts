@@ -521,6 +521,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "georgia", city: "tbilisi", slug: "ropeway", crumb: "ロープウェイで上まで" },
   { country: "georgia", city: "tbilisi", slug: "botanical", crumb: "国立植物園" },
   { country: "georgia", city: "tbilisi", slug: "hill", crumb: "山頂の遊園地と夜景" },
+  /* トビリシの日本食スーパーの値段【2026年9月】（F-097。2026-09-01 の配信のショートの行き先。シュコドラのATMと同じ型） */
+  { country: "georgia", city: "tbilisi", slug: "japanese-food", crumb: "日本食スーパーの値段" },
   /* バトゥミの行った記事（#1536） */
   { country: "georgia", city: "batumi", slug: "sunset", crumb: "黒海の夕日" },
   { country: "georgia", city: "batumi", slug: "night", crumb: "夜の広場と噴水" },

@@ -1,0 +1,899 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pW",
+ "style": "/home/user/live-streaming/shorts/videos/kebab-4/pW/style_p1.json",
+ "sources": {
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/26_r01a.mp4",
+   "t0": 1500.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/18_r01b.mp4",
+   "t0": 1020.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/11_r01c.mp4",
+   "t0": 600.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/02_r01d.mp4",
+   "t0": 60.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/19_r02a.mp4",
+   "t0": 1080.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/01_r03a.mp4",
+   "t0": 0.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/03_r04a.mp4",
+   "t0": 120.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/05_r05a.mp4",
+   "t0": 240.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/04_r06a.mp4",
+   "t0": 180.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/06_r07a.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/07_r08a.mp4",
+   "t0": 360.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/10_r09a.mp4",
+   "t0": 540.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/09_r10a.mp4",
+   "t0": 480.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/12_r11a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/13_r11b.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/14_r12a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/15_r13a.mp4",
+   "t0": 840.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/17_r15a.mp4",
+   "t0": 960.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/16_r15b.mp4",
+   "t0": 900.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/21_r16a.mp4",
+   "t0": 1200.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/27_r16b.mp4",
+   "t0": 1560.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/25_r17a.mp4",
+   "t0": 1440.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/22_r18a.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/23_r20a.mp4",
+   "t0": 1320.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/08_r19a.mp4",
+   "t0": 420.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/28_r21a.mp4",
+   "t0": 1620.0
+  },
+  "c29": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/29_r22a.mp4",
+   "t0": 1680.0
+  },
+  "c30": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/30_r22b.mp4",
+   "t0": 1740.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/20_r23a.mp4",
+   "t0": 1140.0
+  },
+  "c31": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/31_r24a.mp4",
+   "t0": 1800.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpW/24_r24b.mp4",
+   "t0": 1380.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 42,
+   "row": 0,
+   "note": "写っている物: 1コマ目から、横長のピタパンが画面の幅いっぱいに出る（アルバニア）",
+   "shows": "1コマ目から、横長のピタパンが画面の幅いっぱいに出る（アルバニア）"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 41,
+   "row": 0,
+   "note": "写っている物: 紙をむいた、焼き目つきの長い筒形ケバブを斜めに構える（アルメニア）",
+   "shows": "紙をむいた、焼き目つきの長い筒形ケバブを斜めに構える（アルメニア）"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 27,
+   "row": 0,
+   "note": "写っている物: ゴマつきの丸いパンの大写し（ジョージア）",
+   "shows": "ゴマつきの丸いパンの大写し（ジョージア）"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 48,
+   "row": 0,
+   "note": "写っている物: 黒い弁当箱に山盛りのポテトと、切った巻きケバブ（ヨルダン）",
+   "shows": "黒い弁当箱に山盛りのポテトと、切った巻きケバブ（ヨルダン）"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 62,
+   "row": 1,
+   "note": "写っている物: 縦の棒に刺さった肉の塊が2本、奥に赤い火。手前に白い皿の山。人も値段表の字も写らない。0.55倍に落として約2.2秒で見せる。字は下半分の皿の上に置く",
+   "shows": "縦の棒に刺さった肉の塊が2本、奥に赤い火。手前に白い皿の山。人も値段表の字も写らない。0.55倍に落として約2.2秒で見せる。字は下半分の皿の上に置く",
+   "order_ok": "ケバブの説明に、別の日の肉の塊を使う"
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 60,
+   "row": 2,
+   "note": "写っている物: ふたの開いた黒い弁当箱と赤い袋とポテトだけ。巻きケバブは写らない。0.6倍に落として約2.3秒。42.0秒から親指が入るので41.9秒で切る",
+   "shows": "ふたの開いた黒い弁当箱と赤い袋とポテトだけ。巻きケバブは写らない。0.6倍に落として約2.3秒。42.0秒から親指が入るので41.9秒で切る",
+   "order_ok": "国を、行った順に並べる"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 55,
+   "row": 3,
+   "note": "写っている物: 画面いっぱいのポテト。肉は見えず、店の字の入った紙も写らない。幅360だが寄りの画なので荒れは目立たない",
+   "shows": "画面いっぱいのポテト。肉は見えず、店の字の入った紙も写らない。幅360だが寄りの画なので荒れは目立たない"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 56,
+   "row": 4,
+   "note": "写っている物: 箱の手前の端に、ひと口大に切った巻きケバブ。切り口に肉が見え、だんだん寄る",
+   "shows": "箱の手前の端に、ひと口大に切った巻きケバブ。切り口に肉が見え、だんだん寄る"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 64,
+   "row": 5,
+   "note": "写っている物: 石の壁の前で、本人がフォークのポテトを口に入れ、横を向いてかむ",
+   "shows": "石の壁の前で、本人がフォークのポテトを口に入れ、横を向いてかむ",
+   "order_ok": "同じ弁当を食べている所。言葉はポテトの多さのまま"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 71,
+   "row": 6,
+   "note": "写っている物: 白い箱の中の丸い銀紙の包み。途中で寄る。箱の印は入らない",
+   "shows": "白い箱の中の丸い銀紙の包み。途中で寄る。箱の印は入らない"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 31,
+   "row": 7,
+   "note": "写っている物: 銀紙から出た丸いパンとトマト。どう見てもハンバーガー",
+   "shows": "銀紙から出た丸いパンとトマト。どう見てもハンバーガー"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 60,
+   "row": 8,
+   "note": "写っている物: 上のパンを持ち上げた中身の寄り。トマトの奥、左寄りに刻んだ焼き肉、上に野菜。画は止まっていて見やすい",
+   "shows": "上のパンを持ち上げた中身の寄り。トマトの奥、左寄りに刻んだ焼き肉、上に野菜。画は止まっていて見やすい"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 54,
+   "row": 9,
+   "note": "写っている物: 横から見た丸いパンとトマトの大写しから、少し引いて全体が見える。ハンバーガーの見た目。176.9秒で必ず切る（177秒から箱の印が入る）",
+   "shows": "横から見た丸いパンとトマトの大写しから、少し引いて全体が見える。ハンバーガーの見た目。176.9秒で必ず切る（177秒から箱の印が入る）"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 22,
+   "row": 10,
+   "note": "写っている物: 黒い手袋の手が、広げた薄いパンの上にポテトを落とす。店の人の顔は入らない",
+   "shows": "黒い手袋の手が、広げた薄いパンの上にポテトを落とす。店の人の顔は入らない"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 60,
+   "row": 10,
+   "note": "写っている物: 薄いパンの上に山になったポテトと緑の野菜の寄り。「ポテトも」の所で出す",
+   "shows": "薄いパンの上に山になったポテトと緑の野菜の寄り。「ポテトも」の所で出す"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 79,
+   "row": 11,
+   "note": "写っている物: 焼いた筒を白い紙に置き、転がして包む手元。肉はどこにも見えない",
+   "shows": "焼いた筒を白い紙に置き、転がして包む手元。肉はどこにも見えない"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 56,
+   "row": 12,
+   "note": "写っている物: 白い紙の長い筒を両手で斜めに抱え、まじめな顔で見下ろす。証書を受け取ったような持ち方",
+   "shows": "白い紙の長い筒を両手で斜めに抱え、まじめな顔で見下ろす。証書を受け取ったような持ち方"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 34,
+   "row": 13,
+   "note": "写っている物: 紙をむいて、焼き目のついたケバブが、顔の下から画面の中央に出る寄り",
+   "shows": "紙をむいて、焼き目のついたケバブが、顔の下から画面の中央に出る寄り"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 36,
+   "row": 13,
+   "note": "写っている物: 筒を顔の真ん前に立てて、顔が隠れる",
+   "shows": "筒を顔の真ん前に立てて、顔が隠れる"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 34,
+   "row": 14,
+   "note": "写っている物: 皿の上のピタパン。口からポテトが山盛り。人は写らない",
+   "shows": "皿の上のピタパン。口からポテトが山盛り。人は写らない"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 35,
+   "row": 14,
+   "note": "写っている物: 大きなピタパンを両手で上下からはさんで持つ。枕に見える。「枕」の所で出す。後ろに他人の顔は無い（158.4〜159.8秒は使わない）",
+   "shows": "大きなピタパンを両手で上下からはさんで持つ。枕に見える。「枕」の所で出す。後ろに他人の顔は無い（158.4〜159.8秒は使わない）"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 47,
+   "row": 15,
+   "note": "写っている物: 皿のピタパンを、胸の前からあごのすぐ下まで持ち上げ、顔と並べる",
+   "shows": "皿のピタパンを、胸の前からあごのすぐ下まで持ち上げ、顔と並べる",
+   "order_ok": "同じ皿を顔と並べる"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 40,
+   "row": 16,
+   "note": "写っている物: ピタパンの口に詰まったポテトの寄り",
+   "shows": "ピタパンの口に詰まったポテトの寄り"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 64,
+   "row": 17,
+   "note": "写っている物: 指でパンを持ち上げると、ポテトの奥に焼いた肉が見える",
+   "shows": "指でパンを持ち上げると、ポテトの奥に焼いた肉が見える",
+   "order_ok": "最後の国の画に戻る"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 77,
+   "row": 18,
+   "note": "写っている物: ジョージアのハンバーガー形ケバブに戻る。銀紙の中にも盆の上にもポテトは無い。題では使っていない画",
+   "shows": "ジョージアのハンバーガー形ケバブに戻る。銀紙の中にも盆の上にもポテトは無い。題では使っていない画",
+   "order_ok": "前に出したハンバーガーの形に戻る"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 44,
+   "row": 19,
+   "note": "写っている物: 片手でピタパンを持ち、もう片方の手のフォークで上をつつきながら見つめる",
+   "shows": "片手でピタパンを持ち、もう片方の手のフォークで上をつつきながら見つめる"
+  },
+  {
+   "src": "c29",
+   "in": 0,
+   "out": 29,
+   "row": 20,
+   "note": "写っている物: ピタパンの端に大きくかぶりつく",
+   "shows": "ピタパンの端に大きくかぶりつく"
+  },
+  {
+   "src": "c30",
+   "in": 0,
+   "out": 29,
+   "row": 20,
+   "note": "写っている物: 口を離す。かじり跡に白いソースだけで、肉は見えない。左の端の通行人は脚だけで、ほぼ切れている",
+   "shows": "口を離す。かじり跡に白いソースだけで、肉は見えない。左の端の通行人は脚だけで、ほぼ切れている"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 70,
+   "row": 21,
+   "note": "写っている物: 2行目の肉の塊に戻る。大きい塊1本が画面の中央に来る切り抜き。0.5倍に落として約2.2秒で見せる",
+   "shows": "2行目の肉の塊に戻る。大きい塊1本が画面の中央に来る切り抜き。0.5倍に落として約2.2秒で見せる",
+   "order_ok": "2行目の肉の塊に戻る"
+  },
+  {
+   "src": "c31",
+   "in": 0,
+   "out": 53,
+   "row": 22,
+   "note": "写っている物: 目をつぶって眉を寄せてかむ顔と、大きいピタパン",
+   "shows": "目をつぶって眉を寄せてかむ顔と、大きいピタパン",
+   "order_ok": "最後の国の画に戻る"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 50,
+   "row": 22,
+   "note": "写っている物: パンの奥の、ポテトの後ろに隠れた焼いた肉",
+   "shows": "パンの奥の、ポテトの後ろに隠れた焼いた肉",
+   "order_ok": "最後の国の画に戻る"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n海外4カ国のケバブ並べたら\n1個も同じ形が無かった！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [
+  {
+   "from": 888,
+   "to": 922,
+   "text": "約700円"
+  },
+  {
+   "from": 1074,
+   "to": 1114,
+   "text": "約800円"
+  }
+ ],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、海外4カ国のケバブ並べたら、1個も同じ形が無かった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、海外よんかこくのケバブ並べたら、いっこも同じ形がなかった！",
+    "caption": "",
+    "at": 0,
+    "highlight": [
+     "4カ国"
+    ]
+   },
+   {
+    "text": "ケバブいうたら、この回る肉やろ？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/02.wav",
+    "tts_text": "[confident]ケバブいうたら、このまわる肉やろ？",
+    "at": 158
+   },
+   {
+    "text": "1カ国目、ヨルダン。…弁当や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/03.wav",
+    "tts_text": "[surprised]いっかこくめ、ヨルダン。べんとうや！",
+    "at": 220,
+    "highlight": [
+     "ヨルダン"
+    ]
+   },
+   {
+    "text": "ポテト、多すぎ！…肉は？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3b/pW/04.wav",
+    "tts_text": "[surprised]ポテト、おおすぎ！にくは？",
+    "at": 280
+   },
+   {
+    "text": "端っこで、巻き寿司になっとる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/05.wav",
+    "tts_text": "[delighted]はしっこで、まきずしになっとる！",
+    "at": 335
+   },
+   {
+    "text": "ポテトが米で、ケバブがおかずか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/06.wav",
+    "tts_text": "[sarcastic]ポテトがこめで、ケバブがおかずか！",
+    "at": 391
+   },
+   {
+    "text": "2カ国目、ジョージア。銀紙、めくったら…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/07.wav",
+    "tts_text": "[curious]にかこくめ、ジョージア。ぎんがみ、めくったら。",
+    "at": 455,
+    "highlight": [
+     "ジョージア"
+    ]
+   },
+   {
+    "text": "ハンバーガーやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/08.wav",
+    "tts_text": "[shouting]ハンバーガーやん！",
+    "at": 526
+   },
+   {
+    "text": "でも、中身はケバブの肉！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/09.wav",
+    "tts_text": "[surprised]でも、なかみは、ケバブのにく！",
+    "at": 557
+   },
+   {
+    "text": "変装、うますぎるやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/10.wav",
+    "tts_text": "[shouting]へんそう、うますぎるやろ！",
+    "at": 617
+   },
+   {
+    "text": "3カ国目、アルメニア。ポテトも、巻くんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/11.wav",
+    "tts_text": "[excited]さんかこくめ、アルメニア。ポテトも、まくんかい！",
+    "at": 671,
+    "highlight": [
+     "アルメニア"
+    ]
+   },
+   {
+    "text": "巻いて、包んで…肉、どこ行ったん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/12.wav",
+    "tts_text": "[confused]まいて、つつんで。にく、どこいったん！",
+    "at": 753,
+    "caption": "巻いて、包んで…\n肉、どこ行ったん！"
+   },
+   {
+    "text": "卒業証書やん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/13.wav",
+    "tts_text": "[shouting]そつぎょうしょうしょやん！",
+    "at": 832
+   },
+   {
+    "text": "顔より長い！…僕、おらんやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/15.wav",
+    "tts_text": "[shouting]かおよりながい！ぼく、おらんやん！",
+    "at": 888,
+    "parts": [
+     {
+      "text": "顔より長い！"
+     },
+     {
+      "text": "…僕、おらんやん！"
+     }
+    ]
+   },
+   {
+    "text": "4カ国目、アルバニア。…枕、来た！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/16.wav",
+    "tts_text": "[surprised]よんかこくめ、アルバニア。まくら、きた！",
+    "at": 958,
+    "highlight": [
+     "アルバニア"
+    ]
+   },
+   {
+    "text": "今度は、顔の2倍！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/17.wav",
+    "tts_text": "[excited]こんどは、かおの、にばい！",
+    "at": 1027,
+    "highlight": [
+     "2倍"
+    ]
+   },
+   {
+    "text": "またポテト！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/18.wav",
+    "tts_text": "[sarcastic]また、ポテト！",
+    "at": 1074
+   },
+   {
+    "text": "肉は…また、ポテトの奥！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/20.wav",
+    "tts_text": "[frustrated]にくは。また、ポテトのおく！",
+    "at": 1114
+   },
+   {
+    "text": "ハンバーガーの時だけ、ポテトおらんやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/19.wav",
+    "tts_text": "[shouting]ハンバーガーのときだけ、ポテト、おらんやん！",
+    "at": 1178
+   },
+   {
+    "text": "これ、どこから食べるん？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/21.wav",
+    "tts_text": "[confused]これ、どこからたべるん？",
+    "at": 1255
+   },
+   {
+    "text": "端っこから、ガブッ！…パンや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/22.wav",
+    "tts_text": "[disappointed]はしっこから、ガブッ！パンや！",
+    "at": 1299
+   },
+   {
+    "text": "最初の肉は、堂々と出てたやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/23.wav",
+    "tts_text": "[shouting]さいしょのにくは、どうどうと、でてたやん！",
+    "at": 1357
+   },
+   {
+    "text": "4カ国とも、肉だけ隠れるって…人見知りか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pW/24.wav",
+    "tts_text": "[shouting]よんかこくとも、にくだけ、かくれるって。ひとみしりか！",
+    "at": 1427,
+    "parts": [
+     {
+      "text": "4カ国とも、肉だけ隠れるって…"
+     },
+     {
+      "text": "人見知りか！"
+     }
+    ]
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/kebab-4/pW/spec.json",
+  "fps": 30,
+  "frames": 1530,
+  "seconds": 51.0,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 158,
+    "voice_frames": 155,
+    "cuts": [
+     "prepW000001 0:25:00.0+1.40s",
+     "prepW000001 0:17:00.0+1.37s",
+     "prepW000001 0:10:00.0+0.90s",
+     "prepW000001 0:01:00.0+1.60s"
+    ],
+    "line": "脱サラ海外旅ライバーが、海外4カ国のケバブ並べたら、1個も同じ形が無かった！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 158,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "prepW000001 0:18:00.0+2.07s"
+    ],
+    "line": "ケバブいうたら、この回る肉やろ？",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 220,
+    "frames": 60,
+    "voice_frames": 57,
+    "cuts": [
+     "prepW000001 0:00:00.0+2.00s"
+    ],
+    "line": "1カ国目、ヨルダン。…弁当や！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 280,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "prepW000001 0:02:00.0+1.83s"
+    ],
+    "line": "ポテト、多すぎ！…肉は？",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 335,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "prepW000001 0:04:00.0+1.87s"
+    ],
+    "line": "端っこで、巻き寿司になっとる！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 391,
+    "frames": 64,
+    "voice_frames": 61,
+    "cuts": [
+     "prepW000001 0:03:00.0+2.13s"
+    ],
+    "line": "ポテトが米で、ケバブがおかずか！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 455,
+    "frames": 71,
+    "voice_frames": 68,
+    "cuts": [
+     "prepW000001 0:05:00.0+2.37s"
+    ],
+    "line": "2カ国目、ジョージア。銀紙、めくったら…",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 526,
+    "frames": 31,
+    "voice_frames": 28,
+    "cuts": [
+     "prepW000001 0:06:00.0+1.03s"
+    ],
+    "line": "ハンバーガーやん！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 557,
+    "frames": 60,
+    "voice_frames": 57,
+    "cuts": [
+     "prepW000001 0:09:00.0+2.00s"
+    ],
+    "line": "でも、中身はケバブの肉！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 617,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "prepW000001 0:08:00.0+1.80s"
+    ],
+    "line": "変装、うますぎるやろ！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 671,
+    "frames": 82,
+    "voice_frames": 79,
+    "cuts": [
+     "prepW000001 0:11:00.0+0.73s",
+     "prepW000001 0:12:00.0+2.00s"
+    ],
+    "line": "3カ国目、アルメニア。ポテトも、巻くんかい！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 753,
+    "frames": 79,
+    "voice_frames": 76,
+    "cuts": [
+     "prepW000001 0:13:00.0+2.63s"
+    ],
+    "line": "巻いて、包んで…肉、どこ行ったん！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 832,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "prepW000001 0:14:00.0+1.87s"
+    ],
+    "line": "卒業証書やん！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 888,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepW000001 0:16:00.0+1.13s",
+     "prepW000001 0:15:00.0+1.20s"
+    ],
+    "line": "顔より長い！…僕、おらんやん！",
+    "telop": {
+     "text": "約700円",
+     "coverage": 0.0,
+     "shown": true
+    },
+    "parts": [
+     {
+      "text": "顔より長い！"
+     },
+     {
+      "text": "…僕、おらんやん！"
+     }
+    ]
+   },
+   {
+    "row": 14,
+    "from": 958,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepW000001 0:20:00.0+1.13s",
+     "prepW000001 0:26:00.0+1.17s"
+    ],
+    "line": "4カ国目、アルバニア。…枕、来た！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1027,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "prepW000001 0:24:00.0+1.57s"
+    ],
+    "line": "今度は、顔の2倍！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1074,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "prepW000001 0:21:00.0+1.33s"
+    ],
+    "line": "またポテト！",
+    "telop": {
+     "text": "約800円",
+     "coverage": 0.0,
+     "shown": true
+    }
+   },
+   {
+    "row": 17,
+    "from": 1114,
+    "frames": 64,
+    "voice_frames": 61,
+    "cuts": [
+     "prepW000001 0:22:00.0+2.13s"
+    ],
+    "line": "肉は…また、ポテトの奥！",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1178,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "prepW000001 0:07:00.0+2.57s"
+    ],
+    "line": "ハンバーガーの時だけ、ポテトおらんやん！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1255,
+    "frames": 44,
+    "voice_frames": 41,
+    "cuts": [
+     "prepW000001 0:27:00.0+1.47s"
+    ],
+    "line": "これ、どこから食べるん？",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1299,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "prepW000001 0:28:00.0+0.97s",
+     "prepW000001 0:29:00.0+0.97s"
+    ],
+    "line": "端っこから、ガブッ！…パンや！",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1357,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepW000001 0:19:00.0+2.33s"
+    ],
+    "line": "最初の肉は、堂々と出てたやん！",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1427,
+    "frames": 103,
+    "voice_frames": 91,
+    "cuts": [
+     "prepW000001 0:30:00.0+1.77s",
+     "prepW000001 0:23:00.0+1.67s"
+    ],
+    "line": "4カ国とも、肉だけ隠れるって…人見知りか！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "4カ国とも、肉だけ隠れるって…"
+     },
+     {
+      "text": "人見知りか！"
+     }
+    ]
+   }
+  ],
+  "speech": {
+   "chars": 289,
+   "raw_voice_s": 74.6,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 48.4,
+   "cps_voiced": 5.97,
+   "video_s": 51.0,
+   "cps_video": 5.67
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

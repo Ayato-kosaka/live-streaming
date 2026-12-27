@@ -1,0 +1,887 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pV",
+ "style": "/home/user/live-streaming/shorts/videos/IGZMcJAIkyE/pV/style_p1.json",
+ "sources": {
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/07_r01a.mp4",
+   "t0": 360.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/01_r01b.mp4",
+   "t0": 0.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/10_r01c.mp4",
+   "t0": 540.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/04_r02a.mp4",
+   "t0": 180.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/20_r03a.mp4",
+   "t0": 1140.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/22_r04a.mp4",
+   "t0": 1260.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/21_r05a.mp4",
+   "t0": 1200.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/05_r06a.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/06_r06b.mp4",
+   "t0": 300.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/11_r24a.mp4",
+   "t0": 600.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/08_r07a.mp4",
+   "t0": 420.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/14_r08a.mp4",
+   "t0": 780.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/16_r09a.mp4",
+   "t0": 900.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/15_r10a.mp4",
+   "t0": 840.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/13_r11a.mp4",
+   "t0": 720.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/12_r12a.mp4",
+   "t0": 660.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/02_r13a.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/03_r14a.mp4",
+   "t0": 120.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/17_r15a.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/18_r16a.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/19_r17a.mp4",
+   "t0": 1080.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/23_r18a.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/24_r19a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/25_r19b.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/26_r20a.mp4",
+   "t0": 1500.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/28_r21a.mp4",
+   "t0": 1620.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/27_r22a.mp4",
+   "t0": 1560.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prpV/09_r23a.mp4",
+   "t0": 480.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 60,
+   "row": 0,
+   "note": "写っている物: 手に持ったとんがりコーンの箱が画面いっぱい",
+   "shows": "手に持ったとんがりコーンの箱が画面いっぱい"
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 57,
+   "row": 0,
+   "note": "写っている物: 日本のグミがぎっしり並ぶ台から、1つを手に取る",
+   "shows": "日本のグミがぎっしり並ぶ台から、1つを手に取る"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 43,
+   "row": 0,
+   "note": "写っている物: 棚のとんがりコーンの下の値札を指さす手",
+   "shows": "棚のとんがりコーンの下の値札を指さす手"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 84,
+   "row": 1,
+   "note": "写っている物: 食品の袋が並ぶ長い棚に沿って、店の奥へ進む",
+   "shows": "食品の袋が並ぶ長い棚に沿って、店の奥へ進む",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 73,
+   "row": 2,
+   "note": "写っている物: 棚の青い袋を取って顔の前へ持ってくる。終わりで商品名が大きく読める。1カット",
+   "shows": "棚の青い袋を取って顔の前へ持ってくる。終わりで商品名が大きく読める。1カット",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 70,
+   "row": 3,
+   "note": "写っている物: 棚に並んだねるねるねるねの、値札のあたり",
+   "shows": "棚に並んだねるねるねるねの、値札のあたり",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 38,
+   "row": 4,
+   "note": "写っている物: ねるねるねるねの袋を親指で押さえた寄り（3行目のあとの続きのコマ。重なりなし）",
+   "shows": "ねるねるねるねの袋を親指で押さえた寄り（3行目のあとの続きのコマ。重なりなし）",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 47,
+   "row": 5,
+   "note": "写っている物: 棚からとんがりコーンを1箱取り出す手",
+   "shows": "棚からとんがりコーンを1箱取り出す手",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 41,
+   "row": 5,
+   "note": "写っている物: 箱に描かれた、三角のとんがりコーンの絵に寄る（指にはめる形が見える）",
+   "shows": "箱に描かれた、三角のとんがりコーンの絵に寄る（指にはめる形が見える）",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 26,
+   "row": 6,
+   "note": "写っている物: とんがりコーンの下の値札を指さす手（声と同じ場面）",
+   "shows": "とんがりコーンの下の値札を指さす手（声と同じ場面）",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 41,
+   "row": 7,
+   "note": "写っている物: 指でつまんだ箱を、棚へ戻しにいく",
+   "shows": "指でつまんだ箱を、棚へ戻しにいく",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 69,
+   "row": 8,
+   "note": "写っている物: 白いふたのソースの瓶を棚から取って、手元へ持ってくる",
+   "shows": "白いふたのソースの瓶を棚から取って、手元へ持ってくる",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 39,
+   "row": 9,
+   "note": "写っている物: ソースの真下の値札を指さす手",
+   "shows": "ソースの真下の値札を指さす手",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 62,
+   "row": 10,
+   "note": "写っている物: ソースの瓶を手に持った寄り。橙のラベルが大きく見え、瓶は最後まで画の中",
+   "shows": "ソースの瓶を手に持った寄り。橙のラベルが大きく見え、瓶は最後まで画の中",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 54,
+   "row": 11,
+   "note": "写っている物: 絹しょうゆが並ぶ棚と、値札を指さす手。だんだん寄る",
+   "shows": "絹しょうゆが並ぶ棚と、値札を指さす手。だんだん寄る",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 61,
+   "row": 12,
+   "note": "写っている物: 乳白色の瓶に「絹」の字。画面いっぱいに寄ってくる",
+   "shows": "乳白色の瓶に「絹」の字。画面いっぱいに寄ってくる",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 83,
+   "row": 13,
+   "note": "写っている物: 日本の菓子が並ぶ棚の全体を引きで見る。奥に赤い幕。人なし",
+   "shows": "日本の菓子が並ぶ棚の全体を引きで見る。奥に赤い幕。人なし",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 66,
+   "row": 14,
+   "note": "写っている物: きっちり並んだチョコの箱から、1箱をていねいに持ち上げる手",
+   "shows": "きっちり並んだチョコの箱から、1箱をていねいに持ち上げる手",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 64,
+   "row": 15,
+   "note": "写っている物: 赤い袋の山が現れ、寄っていって、袋をつかむ手。1カット",
+   "shows": "赤い袋の山が現れ、寄っていって、袋をつかむ手。1カット",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 64,
+   "row": 16,
+   "note": "写っている物: ホットケーキの袋の下の値札を指さす手",
+   "shows": "ホットケーキの袋の下の値札を指さす手",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 58,
+   "row": 17,
+   "note": "写っている物: 袋の、焼き上がったホットケーキの写真の大写し",
+   "shows": "袋の、焼き上がったホットケーキの写真の大写し",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 47,
+   "row": 18,
+   "note": "写っている物: 醤油を1本持って、店の出口へ歩き出す。次の行の1カット目と同じ切り抜きなので、つなぎ目が跳ねない",
+   "shows": "醤油を1本持って、店の出口へ歩き出す。次の行の1カット目と同じ切り抜きなので、つなぎ目が跳ねない",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 31,
+   "row": 19,
+   "note": "写っている物: 醤油を前に掲げて、のれんのある明るい出口へ進む",
+   "shows": "醤油を前に掲げて、のれんのある明るい出口へ進む",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 25,
+   "row": 19,
+   "note": "写っている物: 醤油を持ったまま、緑の木と車の見える外へ出る。人の顔なし。声の元の場面と同じ所",
+   "shows": "醤油を持ったまま、緑の木と車の見える外へ出る。人の顔なし。声の元の場面と同じ所",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 84,
+   "row": 20,
+   "note": "写っている物: ジョージアの通りで、醤油の瓶を正面に突き出し、だんだん高く上げる。通行人は遠くに小さく、顔は見えない",
+   "shows": "ジョージアの通りで、醤油の瓶を正面に突き出し、だんだん高く上げる。通行人は遠くに小さく、顔は見えない",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 61,
+   "row": 21,
+   "note": "写っている物: 本人の顔の寄り。目をぎゅっと閉じて歯を見せる",
+   "shows": "本人の顔の寄り。目をぎゅっと閉じて歯を見せる",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 70,
+   "row": 22,
+   "note": "写っている物: 通りで醤油の瓶を手前に大きく持つ。左上は空・木・建物の端だけ（終わりの札の場所が空いている）",
+   "shows": "通りで醤油の瓶を手前に大きく持つ。左上は空・木・建物の端だけ（終わりの札の場所が空いている）",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 73,
+   "row": 23,
+   "note": "写っている物: とんがりコーンの箱を棚に置いて、手が離れる。箱は画の右側に大きく残り、終わりの札の場所は左の菓子の袋の上。7行目の続きのコマで、重なりなし",
+   "shows": "とんがりコーンの箱を棚に置いて、手が離れる。箱は画の右側に大きく残り、終わりの札の場所は左の菓子の袋の上。7行目の続きのコマで、重なりなし",
+   "order_ok": "震えた順のランキングなので、店の中で見つけた順とは変える"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇬🇪ジョージアの日本食スーパー行ったら\nとんがりコーン660円！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [
+  {
+   "from": 317,
+   "to": 387,
+   "text": "5位 480円"
+  },
+  {
+   "from": 425,
+   "to": 513,
+   "text": "4位 660円"
+  },
+  {
+   "from": 649,
+   "to": 688,
+   "text": "3位 720円"
+  },
+  {
+   "from": 804,
+   "to": 865,
+   "text": "2位 900円"
+  },
+  {
+   "from": 1078,
+   "to": 1142,
+   "text": "1位 1000円"
+  }
+ ],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、ジョージアの日本食スーパー行ったら、とんがりコーン660円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、ジョージアのにほんしょくスーパー行ったら、とんがりコーン、ろっぴゃくろくじゅうえん！",
+    "caption": "",
+    "at": 0,
+    "highlight": [
+     "660円"
+    ]
+   },
+   {
+    "text": "これで、まだ4位！震えた値段ランキング！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/02.wav",
+    "tts_text": "[surprised]これで、まだよんい！ふるえた値段ランキング！",
+    "at": 160
+   },
+   {
+    "text": "5位。ねるねるねるね、480円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/03.wav",
+    "tts_text": "[excited]ごい。ねるねるねるね、よんひゃくはちじゅうえん！",
+    "at": 244,
+    "highlight": [
+     "480円"
+    ]
+   },
+   {
+    "text": "練れば練るほど、値段も上がるんか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/04.wav",
+    "tts_text": "[sarcastic]ねればねるほど、ねだんもあがるんか！",
+    "at": 317
+   },
+   {
+    "text": "…作るん、僕やで？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/05.wav",
+    "tts_text": "[doubtful]つくるん、僕やで？",
+    "at": 387
+   },
+   {
+    "text": "4位、とんがりコーン。指にはめたら、宝石や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/06.wav",
+    "tts_text": "[delighted]よんい、とんがりコーン。ゆびにはめたら、宝石や！",
+    "at": 425
+   },
+   {
+    "text": "たっけえ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownp/takke.wav",
+    "tts_text": "たっけえ！",
+    "at": 513,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "…そっと、戻しとこ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/07.wav",
+    "tts_text": "[embarrassed]そーっと、もどしとこ。",
+    "at": 539
+   },
+   {
+    "text": "3位。とんかつソース、720円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/08.wav",
+    "tts_text": "[excited]さんい。とんかつソース、ななひゃくにじゅうえん！",
+    "at": 580,
+    "highlight": [
+     "720円"
+    ]
+   },
+   {
+    "text": "カツ込みの値段やろ？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/09.wav",
+    "tts_text": "[doubtful]カツこみの値段やろ？",
+    "at": 649
+   },
+   {
+    "text": "ソースだけ、何にかけんねん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/10.wav",
+    "tts_text": "[shouting]ソースだけ、なんに、かけんねん！",
+    "at": 688
+   },
+   {
+    "text": "2位。醤油、900円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/11.wav",
+    "tts_text": "[surprised]にい。しょうゆ、きゅうひゃくえん！",
+    "at": 750,
+    "highlight": [
+     "900円"
+    ]
+   },
+   {
+    "text": "見た目も値段も、化粧水やん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/12.wav",
+    "tts_text": "[shouting]見た目も値段も、けしょうすいやん！",
+    "at": 804
+   },
+   {
+    "text": "でも、みんな日本から長旅やもんな。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/13.wav",
+    "tts_text": "[empathetic]でも、みんな、にほんから、ながたびやもんな。",
+    "at": 865
+   },
+   {
+    "text": "僕より、大事に運ばれてるわ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/14.wav",
+    "tts_text": "[sarcastic]ぼくより、だいじに、はこばれてるわ！",
+    "at": 948
+   },
+   {
+    "text": "1位。ホットケーキミックス、1000円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/15.wav",
+    "tts_text": "[excited]いちい。ホットケーキミックス、せんえん！",
+    "at": 1014,
+    "highlight": [
+     "1000円"
+    ]
+   },
+   {
+    "text": "この値段やったら、焼いて出してや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3c/pV/16.wav",
+    "tts_text": "[shouting]このねだんやったら、やいて、だしてや！",
+    "at": 1078
+   },
+   {
+    "text": "また、僕が作るんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/17.wav",
+    "tts_text": "[shouting]また、ぼくが、つくるんかい！",
+    "at": 1142
+   },
+   {
+    "text": "買うたんは、醤油1本！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/18.wav",
+    "tts_text": "[proud]こうたんは、しょうゆ、いっぽん！",
+    "at": 1200
+   },
+   {
+    "text": "これ持ってるだけで、なんかテンション上がるよ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownp/shoyu.wav",
+    "tts_text": "これ持ってるだけで、なんかテンション上がるよ！",
+    "at": 1247,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "控えおろう！この醤油が、目に入らぬか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/20.wav",
+    "tts_text": "[confident]ひかえおろう！このしょうゆが、めにはいらぬか！",
+    "at": 1303
+   },
+   {
+    "text": "…入ったら、しみるわ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/21.wav",
+    "tts_text": "[shouting]はいったら、しみるわ！",
+    "at": 1387
+   },
+   {
+    "text": "待って。醤油だけ、何にかけんねん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/22.wav",
+    "tts_text": "[shouting]まって。しょうゆだけ、なんに、かけんねん！",
+    "at": 1448
+   },
+   {
+    "text": "…とんがりコーン、買うとくんやった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/spast3a/pV/23.wav",
+    "tts_text": "[regretful]とんがりコーン、こうとくんやった！",
+    "at": 1518
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/IGZMcJAIkyE/pV/spec.json",
+  "fps": 30,
+  "frames": 1591,
+  "seconds": 53.033,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 160,
+    "voice_frames": 157,
+    "cuts": [
+     "prepV090101 0:06:00.0+2.00s",
+     "prepV090101 0:00:00.0+1.90s",
+     "prepV090101 0:09:00.0+1.43s"
+    ],
+    "line": "脱サラ海外旅ライバーが、ジョージアの日本食スーパー行ったら、とんがりコーン660円！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 160,
+    "frames": 84,
+    "voice_frames": 81,
+    "cuts": [
+     "prepV090101 0:03:00.0+2.80s"
+    ],
+    "line": "これで、まだ4位！震えた値段ランキング！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 244,
+    "frames": 73,
+    "voice_frames": 70,
+    "cuts": [
+     "prepV090101 0:19:00.0+2.43s"
+    ],
+    "line": "5位。ねるねるねるね、480円！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 317,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepV090101 0:21:00.0+2.33s"
+    ],
+    "line": "練れば練るほど、値段も上がるんか！",
+    "telop": {
+     "text": "5位 480円",
+     "coverage": 0.0,
+     "shown": true
+    }
+   },
+   {
+    "row": 4,
+    "from": 387,
+    "frames": 38,
+    "voice_frames": 35,
+    "cuts": [
+     "prepV090101 0:20:00.0+1.27s"
+    ],
+    "line": "…作るん、僕やで？",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 425,
+    "frames": 88,
+    "voice_frames": 85,
+    "cuts": [
+     "prepV090101 0:04:00.0+1.57s",
+     "prepV090101 0:05:00.0+1.37s"
+    ],
+    "line": "4位、とんがりコーン。指にはめたら、宝石や！",
+    "telop": {
+     "text": "4位 660円",
+     "coverage": 1.0,
+     "shown": true
+    }
+   },
+   {
+    "row": 6,
+    "from": 513,
+    "frames": 26,
+    "voice_frames": 23,
+    "cuts": [
+     "prepV090101 0:10:00.0+0.87s"
+    ],
+    "line": "たっけえ！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 539,
+    "frames": 41,
+    "voice_frames": 38,
+    "cuts": [
+     "prepV090101 0:07:00.0+1.37s"
+    ],
+    "line": "…そっと、戻しとこ。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 580,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepV090101 0:13:00.0+2.30s"
+    ],
+    "line": "3位。とんかつソース、720円！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 649,
+    "frames": 39,
+    "voice_frames": 36,
+    "cuts": [
+     "prepV090101 0:15:00.0+1.30s"
+    ],
+    "line": "カツ込みの値段やろ？",
+    "telop": {
+     "text": "3位 720円",
+     "coverage": 0.0,
+     "shown": true
+    }
+   },
+   {
+    "row": 10,
+    "from": 688,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "prepV090101 0:14:00.0+2.07s"
+    ],
+    "line": "ソースだけ、何にかけんねん！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 750,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "prepV090101 0:12:00.0+1.80s"
+    ],
+    "line": "2位。醤油、900円！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 804,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "prepV090101 0:11:00.0+2.03s"
+    ],
+    "line": "見た目も値段も、化粧水やん！",
+    "telop": {
+     "text": "2位 900円",
+     "coverage": 0.0,
+     "shown": true
+    }
+   },
+   {
+    "row": 13,
+    "from": 865,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "prepV090101 0:01:00.0+2.77s"
+    ],
+    "line": "でも、みんな日本から長旅やもんな。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 948,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "prepV090101 0:02:00.0+2.20s"
+    ],
+    "line": "僕より、大事に運ばれてるわ！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1014,
+    "frames": 64,
+    "voice_frames": 61,
+    "cuts": [
+     "prepV090101 0:16:00.0+2.13s"
+    ],
+    "line": "1位。ホットケーキミックス、1000円！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1078,
+    "frames": 64,
+    "voice_frames": 61,
+    "cuts": [
+     "prepV090101 0:17:00.0+2.13s"
+    ],
+    "line": "この値段やったら、焼いて出してや！",
+    "telop": {
+     "text": "1位 1000円",
+     "coverage": 0.0,
+     "shown": true
+    }
+   },
+   {
+    "row": 17,
+    "from": 1142,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "prepV090101 0:18:00.0+1.93s"
+    ],
+    "line": "また、僕が作るんかい！",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1200,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "prepV090101 0:22:00.0+1.57s"
+    ],
+    "line": "買うたんは、醤油1本！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1247,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "prepV090101 0:23:00.0+1.03s",
+     "prepV090101 0:24:00.0+0.83s"
+    ],
+    "line": "これ持ってるだけで、なんかテンション上がるよ！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1303,
+    "frames": 84,
+    "voice_frames": 81,
+    "cuts": [
+     "prepV090101 0:25:00.0+2.80s"
+    ],
+    "line": "控えおろう！この醤油が、目に入らぬか！",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1387,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "prepV090101 0:27:00.0+2.03s"
+    ],
+    "line": "…入ったら、しみるわ！",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1448,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepV090101 0:26:00.0+2.33s"
+    ],
+    "line": "待って。醤油だけ、何にかけんねん！",
+    "telop": null
+   },
+   {
+    "row": 23,
+    "from": 1518,
+    "frames": 73,
+    "voice_frames": 61,
+    "cuts": [
+     "prepV090101 0:08:00.0+2.43s"
+    ],
+    "line": "…とんがりコーン、買うとくんやった！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 299,
+   "raw_voice_s": 72.77,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 47.8,
+   "cps_voiced": 6.26,
+   "video_s": 53.03,
+   "cps_video": 5.64
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
