@@ -65,6 +65,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -311,13 +312,32 @@ def fetch(url: str) -> tuple[int, str]:
         return -1, f"{type(e).__name__}: {e}"
 
 
+def fetch_settled(base: str, paths: list[str], good, tries: int = 7, wait: float = 10.0) -> dict:
+    """`paths` を全部見る。`good` でない道だけを、最大 `tries` 回・`wait` 秒おきに見直す。
+
+    プレビューは、配り終わってもしばらく前の版を返す。前の版に無い道（足したばかりの面）は、
+    そのあいだだけ 404 になる（2026-12-27 に、配った同じ秒に数えて8本が外れ、数分後には全部正しかった）。
+    本当に無い道は、待っても直らないので外れのまま残る。
+    """
+    got: dict = {}
+    todo = list(paths)
+    for i in range(tries):
+        with cf.ThreadPoolExecutor(8) as ex:
+            got.update(zip(todo, ex.map(lambda p: fetch(base + p), todo)))
+        todo = [p for p in todo if not good(p, got[p])]
+        if not todo or all(got[p][0] == -1 for p in paths):
+            break
+        if i < tries - 1:
+            time.sleep(wait)
+    return got
+
+
 def check(base: str, sitemap: list[str], new_origin: str, island_hosting: dict) -> int:
     base = base.rstrip("/")
     rows: list[str] = []
     bad = 0
 
-    with cf.ThreadPoolExecutor(8) as ex:
-        got = dict(zip(sitemap, ex.map(lambda p: fetch(base + p), sitemap)))
+    got = fetch_settled(base, sitemap, lambda p, r: r == (301, new_origin + p + MARK))
     unreachable = [p for p, (s, _) in got.items() if s == -1]
     if len(unreachable) == len(sitemap):
         print(f"届きませんでした: {got[sitemap[0]][1]}")
@@ -330,8 +350,7 @@ def check(base: str, sitemap: list[str], new_origin: str, island_hosting: dict) 
         rows.append(f"| 　外れ `{p}` | {got[p][0]} `{got[p][1]}` |")
 
     keeps = keep_paths(island_hosting)
-    with cf.ThreadPoolExecutor(8) as ex:
-        kept = dict(zip(keeps, ex.map(lambda p: fetch(base + p), keeps)))
+    kept = fetch_settled(base, keeps, lambda p, r: r[0] == 200)
     k_ok = [p for p, (s, _) in kept.items() if s == 200]
     bad += len(keeps) - len(k_ok)
     rows.append(f"| 古いドメインのまま 200（OBS・口・ログインの戻り先・受け渡し） | **{len(k_ok)} / {len(keeps)}** |")

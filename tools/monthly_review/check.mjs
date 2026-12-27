@@ -2,8 +2,8 @@
 /**
  * 授賞式の面を、docs/spec/monthly-review.md 6章（MR-22〜27）の線で測る。
  *
- *   node tools/monthly_review/check.mjs                                   # public/202611_monthly_review.html
- *   node tools/monthly_review/check.mjs tools/monthly_review/.out/202611_sample.html --shots <dir>
+ *   node tools/monthly_review/check.mjs                                   # public/202612_monthly_review.html
+ *   node tools/monthly_review/check.mjs tools/monthly_review/.out/202612_preview.html --shots <dir>
  *   --shots <dir>   面ごとに撮る（1080x1080 と、横 540px に縮めた絵）。代表6面の contact.png と、全面の sheet-N.png も
  *   --no-nav        Enter/Backspace・ctrl・大写しの動き・OBS の枠の確かめを飛ばす
  *
@@ -37,7 +37,7 @@ const opt = (n) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : null;
 };
-const file = resolve(args.find((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1] === "--shots")) || join(ROOT, "public/202611_monthly_review.html"));
+const file = resolve(args.find((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1] === "--shots")) || join(ROOT, "public/202612_monthly_review.html"));
 const SHOTS = opt("--shots") ? resolve(opt("--shots")) : null;
 const NAV = !args.includes("--no-nav");
 if (!existsSync(file)) {
@@ -102,8 +102,16 @@ function measure(LINE) {
   for (const el of stage.querySelectorAll("*")) {
     if (el.closest(".deco") || el.closest("svg") || el.tagName === "IMG") continue;
     if (!vis(el)) continue;
-    if (el.scrollWidth - el.clientWidth > 4) cut.push(label(el));
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    /* 字の入れ物でないものは、飾りの絵（.deco・傾けた写真）が外へ出ているだけのことがある。中の字が右へ出ているときだけ数える */
+    if (el.scrollWidth - el.clientWidth > 4) {
+      const right = el.getBoundingClientRect().right + 4;
+      const textOut = () =>
+        [...el.querySelectorAll("*")].some(
+          (c) => !c.closest(".deco") && !c.closest("svg") && vis(c) && [...c.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && c.getBoundingClientRect().right > right
+        );
+      if (own || textOut()) cut.push(label(el));
+    }
     if (!own) continue;
     const fs = parseFloat(getComputedStyle(el).fontSize);
     const inBig = !!el.closest(".big-card");

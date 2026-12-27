@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1440" />
+    <title>12月のふりかえり授賞式</title>
+    <!--
+      **このファイルは書き出したもの。手で直さない。**
+      元は tools/monthly_review/202612.template.html（見た目と仕掛け）と
+      tools/monthly_review/2026-12.*.json（中身・出席・投げ銭）。
+        node tools/monthly_review/build_202612.mjs     # 書き出す
+        node tools/monthly_review/check.mjs            # 測る（docs/spec/monthly-review.md 6章）
+    -->
+    <style>
+      /*@@FONT_FACE@@*/
+      /* =========================================
+         202612 月末配信「1ヶ月ふりかえり授賞式」（年越し配信の 22:10 から）
+         テーマ: 12月の投げ銭アラート（クリスマスマーケットのスノードームと、赤いケープのピポ。#1034）
+         決まりは docs/spec/monthly-review.md（MR-1〜）。ここはその形にしたもの。
+
+         見せかたの芯は「町に灯りがともっていく夜」:
+         - 地はアラートの4つの場所（雪の村・観覧車の広場・オーロラの丘・じゅうたんの夜明け）と、暖炉の部屋。
+           コーナーごとに場所が替わり、扉では空を見上げ、中身に入ると町まで視線が下りる（動かすのは transform だけ）
+         - コーナーの頭に扉（題字だけの面）を1枚。題字は絵の上にそのまま置く
+         - 6分割はアドベントカレンダーの扉、引用と付箋は贈り物の箱。1押しごとに1つ開く（MR-22 の大写しがそれ）
+         - 順位の付く一覧は、まだ読んでいない名前を伏せておく（先に見えると、発表にならない）
+         - 進み具合は、上の灯りの紐。済んだコーナーの電球に灯りがともる
+
+         - **1080×1080 の正方形**（MR-6）。寸法は px（vw で決めない。#308）
+         - クリック / Enter / → で進行、← / Backspace で戻る
+         - 外部依存なし（例外は Firestore 同期の gstatic SDK）。字も絵も写真も焼き込み
+         - 色と絵はアラートから借りる（public/alert/themes/christmas/ と、その元絵 tools/alert-theme/fx_art/christmas/）
+         - UI の印に絵文字を使わない（MR-8）。視聴者さんの字の中はそのまま
+         受け入れの線（MR-22〜27）は tools/monthly_review/check.mjs が全面・全ステップで測る
+         ========================================= */
+      :root {
+        --night-1: #0c1440;
+        --night-2: #1b2566;
+        --night-3: #2d2f7c;
+        --night-4: #4a3c86;
+        /* 島の紙（tokens.css の --paper / --paper-2 と墨） */
+        --paper: #fffcf0;
+        --paper-2: #fdf1d6;
+        --paper-3: #f8e5bf;
+        --paper-edge: #d8b47c;
+        --slip-edge: #e6cd9b;
+        --ink: #54300f;
+        --ink-2: #6d481b;
+        --ink-3: #8f6a2c;
+        /* アラートの字の色（themes.ts の christmas） */
+        --cream: #fff4dc;
+        --lamp: #ffd54a;
+        --cocoa: #2a0a0c;
+        /* 帯（band.png）と、箱・ケープの赤 */
+        --ribbon: #a3131f;
+        --ribbon-deep: #4a0610;
+        --gold: #ffcf4d;
+        --gold-deep: #c98a12;
+        --berry-ink: #b01228;
+        --fir: #14603c;
+        --fir-deep: #0b3f27;
+        --ice: #2f7fc4;
+        --mint: #c4f2d9;
+        --mint-ink: #14553a;
+        --note: #fff3a6;
+        --note-2: #ffe97a;
+        --note-edge: #d9bb3c;
+        --font: "Maru Review", "Hiragino Maru Gothic ProN", ui-rounded, "Hiragino Sans", "Noto Sans JP",
+          "Yu Gothic", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+        --cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='44'%3E%3Cpath d='M0 0H250V18C236 34 222 33 212 23 202 40 176 43 162 25 148 34 134 31 126 21 112 41 84 42 70 24 56 33 42 32 34 21 24 32 10 31 0 18Z' fill='%23c9d6f3'/%3E%3Cpath d='M0 0H250V12C236 27 222 26 212 17 202 33 176 36 162 19 148 27 134 24 126 15 112 34 84 35 70 18 56 26 42 25 34 15 24 25 10 24 0 12Z' fill='%23ffffff'/%3E%3C/svg%3E");
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        font-family: var(--font);
+        font-weight: 700;
+        color: var(--ink);
+        overflow: hidden;
+        /* 正方形の外も夜空（OBS の枠が縦長でも、透明にしない） */
+        background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 45%, var(--night-3) 80%, var(--night-4) 100%);
+        background-color: var(--night-1);
+        user-select: none;
+        cursor: pointer;
+        -webkit-font-smoothing: antialiased;
+      }
+      #world {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 1080px;
+        height: 1080px;
+        transform: translate(-50%, -50%) scale(var(--k, 1));
+        transform-origin: 50% 50%;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 42%, var(--night-3) 78%, var(--night-4) 100%);
+      }
+
+      /* ============ 場所（アラートの4枚の板と、暖炉の部屋） ============ */
+      #bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+      #bg .place { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; overflow: hidden; }
+      #bg .place.on { opacity: 1; }
+      #bg .place > img.plate { position: absolute; left: 0; top: 0; width: 1080px; display: block; transform: translate3d(0, var(--pan, 0), 0); transition: transform 1.6s cubic-bezier(0.3, 0.1, 0.2, 1); }
+      /* 中身の面では、板を少し沈めて紙を立てる。扉と発表の面では沈めない */
+      #bg .shade { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; background: linear-gradient(180deg, rgba(8, 8, 44, 0.62) 0%, rgba(8, 8, 44, 0.34) 50%, rgba(8, 8, 44, 0.12) 100%); }
+      #bg.dim .shade { opacity: 1; }
+      .room-wall {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(60% 46% at 50% 82%, rgba(255, 166, 66, 0.55), rgba(255, 140, 50, 0) 72%),
+          repeating-linear-gradient(90deg, rgba(255, 214, 150, 0.06) 0 30px, rgba(0, 0, 0, 0.07) 30px 60px),
+          linear-gradient(180deg, #4c1220 0%, #6d1d24 58%, #7d2a24 100%);
+      }
+      .room-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, #7b4423, #532a15); box-shadow: 0 -10px 0 #9c5d31, 0 -16px 0 #5e3119; }
+      .room-window { position: absolute; top: 74px; width: 250px; height: 330px; border-radius: 125px 125px 14px 14px; overflow: hidden; background: #14215f; box-shadow: 0 0 0 14px #9c5d31, 0 0 0 20px #5e3119; }
+      .room-window img { position: absolute; width: 620px; }
+      .room-window::before, .room-window::after { content: ""; position: absolute; background: #9c5d31; z-index: 1; }
+      .room-window::before { left: 119px; width: 12px; top: 0; bottom: 0; }
+      .room-window::after { top: 168px; height: 12px; left: 0; right: 0; }
+      .room-window.l { left: 74px; }
+      .room-window.r { right: 74px; }
+      .room-window.r img { left: -330px; }
+
+      #snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+      #snow i {
+        position: absolute;
+        top: -24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #ffffff, #dfe8ff);
+        opacity: 0.85;
+        will-change: transform;
+        animation: snow linear infinite;
+      }
+      #world.indoor #snow { opacity: 0; }
+      @keyframes snow {
+        0% { transform: translate3d(0, 0, 0); }
+        50% { transform: translate3d(-34px, 560px, 0); }
+        100% { transform: translate3d(-10px, 1130px, 0); }
+      }
+
+      /* 灯りの紐（上の端）。コーナーの数だけ電球があり、済んだところまで灯る */
+      #garland { position: absolute; left: 0; top: 0; width: 1080px; height: 66px; overflow: visible; z-index: 30; pointer-events: none; }
+      #garland .b-off { fill: #5d6aa6; }
+      #garland .b-on, #garland .b-halo { opacity: 0; transition: opacity 0.8s ease; }
+      #garland .bulb.lit .b-on { opacity: 1; }
+      #garland .bulb.lit .b-halo { opacity: 0.55; }
+      #garland .bulb.act .b-halo { opacity: 1; animation: twinkle 2.4s ease-in-out infinite; }
+      /* いまのコーナーの電球だけ大きい。根もと（紐）を支点に下へ伸ばす */
+      #garland .b-in { transition: transform 0.5s ease; }
+      #garland .bulb.act .b-in { transform: scale(1.55); }
+      @keyframes twinkle { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.4; } }
+
+      /* ============ 舞台の骨組み ============ */
+      #stage {
+        position: absolute;
+        inset: 0;
+        padding: 44px 40px 46px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: opacity 0.3s ease;
+        /* 紙吹雪（z-index: 2）より前。紙吹雪は札のうしろ＝夜空にだけ降る */
+        z-index: 3;
+      }
+      #stage.fading { opacity: 0; }
+
+      .head { flex: none; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; transition: opacity 0.3s ease; }
+      .ribbon {
+        min-width: 560px;
+        max-width: 1000px;
+        height: 104px;
+        border-style: solid;
+        border-width: 0 88px;
+        border-image-source: var(--ribbon-img);
+        border-image-slice: 0 130 0 130 fill;
+        border-image-width: 0 88px;
+        border-image-repeat: stretch;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 0 6px 12px;
+      }
+      .ribbon .title { margin: 0; font-size: 42px; font-weight: 900; line-height: 1.15; color: var(--cream); white-space: nowrap; text-shadow: 0 3px 0 var(--ribbon-deep); letter-spacing: 0.02em; }
+      .ribbon .tag { order: 2; font-size: 28px; font-weight: 900; line-height: 1.1; color: var(--lamp); white-space: nowrap; }
+
+      .body { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.35s ease; }
+      /* 大写しが板の上に直に立つ面（写真・流行語・投げ銭）は、うしろの一覧を引っこめる */
+      #stage.solo .body, #stage.solo .head { opacity: 0; }
+
+      /* 島の紙の札。輪郭線なし。上の辺に雪が積もる */
+      .panel {
+        position: relative;
+        width: 100%;
+        max-width: 1000px;
+        background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+        border-radius: 30px;
+        box-shadow: 0 9px 0 var(--paper-edge), 0 24px 40px rgba(4, 4, 30, 0.5);
+        padding: 46px 32px 32px;
+        color: var(--ink);
+      }
+      .panel::before, .capped::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -8px;
+        height: 44px;
+        border-radius: 22px 22px 0 0;
+        background: var(--cap) repeat-x 0 0 / 250px 44px;
+        pointer-events: none;
+      }
+      .pipo-on { position: absolute; right: 16px; bottom: calc(100% - 18px); height: 134px; z-index: -1; pointer-events: none; }
+      .pipo-on.peek { bottom: calc(100% - 2px); height: 108px; }
+
+      [data-step] { opacity: 0; transform: translateY(16px); transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1); }
+      [data-step].on { opacity: 1; transform: none; }
+      [data-step][data-hold]:not(.on) { display: none; }
+      .hide { display: none !important; }
+      /* 見出し・問い・題は、ことばの途中で折らない（古いブラウザでは、ふつうの折り返しに落ちるだけ） */
+      .rc h3, .oc h3, .b-title, .sc .msg, .quiz-q .qt, .lead, .orn .l, .op-sub .plaque, .print .cap, .choice .tx, .win .msg, .end .thanks { word-break: auto-phrase; text-wrap: balance; }
+      .b-quote { word-break: auto-phrase; text-wrap: balance; }
+      /* 読み上げる文は、小さい「っ」「ァ」や「ー」が行の頭に来ない・ことばの途中で折れない */
+      .b-body:not(.b-quote), .answer, .win .note, .letter p, .end .sub { word-break: auto-phrase; text-wrap: pretty; }
+      #stage { line-break: strict; }
+
+      .lead { font-size: 34px; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.45; margin: 0 0 18px; }
+      .lead.on-sky, .on-sky { color: var(--cream); text-shadow: 0 3px 0 rgba(20, 6, 30, 0.75), 0 0 14px rgba(20, 6, 30, 0.6); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 2px 16px;
+        font-size: 26px;
+        font-weight: 900;
+        line-height: 1.4;
+        white-space: nowrap;
+        background: var(--paper-3);
+        color: var(--ink-2);
+      }
+      .pill.red { background: var(--ribbon); color: #fff; }
+      .pill.gold { background: linear-gradient(180deg, #ffe998, var(--gold)); color: var(--cocoa); }
+      .pill.mint { background: var(--mint); color: var(--mint-ink); }
+      .pill.fir { background: var(--fir); color: #fff; }
+      .heart { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .heart svg { width: 0.9em; height: 0.9em; flex: none; }
+
+      /* 題字。アラートの字と同じく、金の地に濃いワイン色の縁。1字ずつ跳ねて出る */
+      .logo { position: relative; display: block; margin: 0; text-align: center; font-weight: 900; line-height: 1.1; letter-spacing: 0.02em; white-space: nowrap; }
+      .logo .ln { display: block; }
+      .logo .c { display: inline-block; }
+      .logo .bk { position: absolute; left: 0; right: 0; top: 0; color: var(--ribbon-deep); -webkit-text-stroke: 0.2em var(--ribbon-deep); text-shadow: 0 0.07em 0 var(--ribbon-deep), 0 0.12em 0.12em rgba(4, 4, 30, 0.7); }
+      .logo .fr { position: relative; display: block; }
+      .logo .fr .c { background: linear-gradient(180deg, #ffffff 10%, #fff1b0 40%, #ffcf3f 66%, #f7a51c 96%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .logo.pop .c { animation: pop 0.62s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(var(--i) * 45ms + 0.15s); }
+      @keyframes pop { 0% { transform: translateY(60px) scale(0.3); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+      /* ============ 絵（板の上に置く） ============ */
+      .pic { position: absolute; display: block; pointer-events: none; }
+      .bob { animation: bob 2.6s ease-in-out infinite; }
+      .bob.d1 { animation-delay: -0.8s; }
+      .bob.d2 { animation-delay: -1.6s; }
+      @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+      .sway { animation: sway 3.4s ease-in-out infinite; transform-origin: 50% 0; }
+      @keyframes sway { 0%, 100% { rotate: -2.4deg; } 50% { rotate: 2.4deg; } }
+      .two { animation: two 0.9s steps(1) infinite; }
+      @keyframes two { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      .rush { animation: rush 9s linear infinite; }
+      @keyframes rush { 0% { translate: -1100px 60px; } 45%, 100% { translate: 1150px -120px; } }
+
+      .door { position: absolute; inset: 0; }
+      .door .band, .hello .band { position: absolute; left: 50%; transform: translateX(-50%); width: 560px; height: 135px; background: var(--ribbon-img) center / 100% 100% no-repeat; display: grid; place-items: center; padding-bottom: 20px; }
+      .hello .band { width: 700px; height: 150px; }
+      .door .band span, .hello .band span { font-size: 40px; font-weight: 900; color: var(--cream); text-shadow: 0 3px 0 var(--ribbon-deep); white-space: nowrap; }
+      .door .logo { position: absolute; left: 0; right: 0; z-index: 2; }
+
+      /* ============ 顔と、島のキャラクターの絵 ============ */
+      .av { flex: none; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; background: linear-gradient(180deg, #ffe7a3, #f3c35e); color: var(--cocoa); font-size: 26px; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 rgba(91, 63, 21, 0.25); }
+      .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .av-sm { width: 48px; height: 48px; font-size: 24px; }
+      .av-md { width: 124px; height: 124px; font-size: 46px; box-shadow: 0 5px 0 rgba(91, 63, 21, 0.25); }
+      .av-lg { width: 156px; height: 156px; font-size: 56px; box-shadow: 0 0 0 7px var(--gold), 0 6px 0 7px var(--gold-deep); }
+      .av-xl { width: 270px; height: 270px; font-size: 96px; box-shadow: 0 0 0 10px var(--gold), 0 8px 0 10px var(--gold-deep); }
+      /* 島のキャラクターは全身の絵。**丸く切らない** */
+      .ch { flex: none; width: 64px; height: 64px; display: inline-grid; place-items: center; }
+      .ch img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 5px 3px rgba(10, 6, 40, 0.35)); }
+      .ch-none { border-radius: 50%; background: linear-gradient(180deg, #ffe7a3, #f3c35e); color: var(--cocoa); font-size: 28px; font-weight: 900; }
+      .ch-lg { width: 340px; height: 340px; }
+      .ch-lg.ch-none { font-size: 120px; border-radius: 50%; }
+      .ch-end { width: 156px; height: 156px; }
+      .ch-end.ch-none { font-size: 60px; border-radius: 50%; }
+      .ch-big { width: 500px; height: 500px; }
+      .ch-big.ch-none { box-shadow: inset 0 0 0 10px #fffdf6, 0 0 60px rgba(255, 226, 150, 0.5); margin-bottom: 14px; width: 360px; height: 360px; font-size: 160px; border-radius: 50%; }
+
+      /* ============ 一覧（出席・流行語・投げ銭の4位以下） ============ */
+      .list { display: flex; flex-direction: column; gap: 12px; }
+      .row { display: flex; align-items: center; gap: 16px; min-height: 74px; padding: 5px 30px 5px 10px; border-radius: 999px; background: linear-gradient(180deg, #fffefa 0%, var(--paper-3) 100%); box-shadow: 0 4px 0 var(--slip-edge); }
+      .row .nm { flex: 1 1 auto; min-width: 0; font-size: 38px; font-weight: 900; color: var(--ink); white-space: nowrap; line-height: 1.2; }
+      .row .st { flex: none; font-size: 38px; font-weight: 900; color: var(--berry-ink); white-space: nowrap; }
+      .row .st small { font-size: 28px; color: var(--ink-3); margin-left: 2px; }
+      .row .rk { flex: none; min-width: 104px; text-align: center; font-size: 32px; font-weight: 900; color: #fff; background: var(--ribbon); border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
+      .row .yen { flex: none; font-size: 38px; font-weight: 900; color: var(--berry-ink); white-space: nowrap; }
+      .spot-item:nth-child(2n) .row .rk { background: var(--fir); }
+      .list.tall { gap: 18px; }
+      .list.tall .row { min-height: 104px; padding: 8px 40px 8px 16px; }
+      .list.tall .rk { font-size: 40px; min-width: 130px; }
+      .list.tall .nm { font-size: 54px; }
+      .list.tall .yen { font-size: 50px; }
+      /* まだ読んでいない順位は、名前を伏せておく */
+      .cover { display: none; flex: 1 1 auto; gap: 14px; align-items: center; }
+      .cover i { width: 22px; height: 22px; border-radius: 50%; background: var(--paper-edge); opacity: 0.65; }
+      .spot-item.shut .cover { display: flex; }
+      .spot-item.shut .real { display: none; }
+
+      .g1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 20px; align-items: stretch; }
+      .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+      .sc { position: relative; background: linear-gradient(180deg, #fffefa, var(--paper-3)); border-radius: 24px; box-shadow: 0 5px 0 var(--slip-edge); padding: 16px 22px 18px; min-width: 0; height: 100%; }
+      .sc .who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .sc .nm { font-size: 30px; font-weight: 900; color: var(--ink); line-height: 1.25; min-width: 0; }
+      .sc .msg { font-size: 30px; font-weight: 900; color: var(--ink); line-height: 1.45; margin-top: 8px; }
+      .g1 > .spot-item .sc .msg { font-size: 34px; }
+      .spot-item { min-width: 0; position: relative; }
+      .spot-item.lifted > * { visibility: hidden; }
+
+      /* 贈り物の箱。1押しごとに1つ開く。閉じているあいだは、中の札の場所だけ取っておく */
+      .gift { position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center; gap: 22px; border-radius: 24px; background: rgba(163, 19, 31, 0.09); }
+      .gift img { height: min(190px, 86%); display: block; filter: drop-shadow(0 8px 6px rgba(60, 20, 10, 0.28)); }
+      .gift .pill { font-size: 34px; padding: 5px 24px; }
+      .g2 .gift { flex-direction: column; gap: 6px; }
+      .g2 .gift img { height: 66%; }
+      .g2 .gift .pill { font-size: 28px; }
+      .spot-item.shut .gift { display: flex; }
+      .spot-item.shut .boxed { visibility: hidden; }
+
+      /* ============ 大写し（MR-22・23） ============ */
+      .spot-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+      .spot-dim { position: absolute; inset: 0; background: rgba(10, 8, 44, 0.66); opacity: 0; transition: opacity 0.35s ease; }
+      .spot-layer.on .spot-dim { opacity: 1; }
+      #stage.solo .spot-dim { opacity: 0; }
+      .spot-layer .big-card { position: absolute; inset: 64px 36px 52px; margin: auto; height: fit-content; }
+      .big-card {
+        --bs: 1;
+        width: 984px;
+        max-height: 960px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+        border-radius: 34px;
+        box-shadow: 0 11px 0 var(--paper-edge), 0 30px 50px rgba(4, 4, 30, 0.6);
+        padding: 52px 46px 40px;
+        color: var(--ink);
+        transform-origin: 50% 50%;
+      }
+      .big-card > * { flex: none; }
+      .big-card .pill { font-size: 36px; padding: 4px 24px; }
+      .b-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+      .b-who { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 14px; }
+      .b-who.one { flex-wrap: nowrap; }
+      .b-who.one .b-name { white-space: nowrap; }
+      .b-who.one .heart { flex: none; }
+      .b-title { font-size: calc(58px * var(--bs)); font-weight: 900; line-height: 1.3; color: var(--ink); }
+      .b-name { font-size: calc(58px * var(--bs)); font-weight: 900; line-height: 1.25; color: var(--ink); min-width: 0; }
+      .b-body { font-size: calc(52px * var(--bs)); font-weight: 900; line-height: var(--lh, 1.5); color: var(--ink); margin-top: 18px; }
+      .b-body.sub { font-size: calc(46px * var(--bs)); font-weight: 700; color: var(--ink-2); margin-top: 16px; }
+      /* 引用は、金の線のついた言葉の札 */
+      .b-quote { border-left: 12px solid var(--gold); padding-left: 26px; margin-top: 26px; }
+      .big-card.center { text-align: center; }
+      .big-card.center .b-top, .big-card.center .b-who { justify-content: center; }
+      /* 紙を敷かず、板の上に直に立つ大写し */
+      .big-card.bare { background: none; box-shadow: none; padding: 0; align-items: center; border-radius: 0; }
+      .plaque { position: relative; background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%); border-radius: 30px; box-shadow: 0 9px 0 var(--paper-edge), 0 24px 40px rgba(4, 4, 30, 0.5); padding: 46px 42px 32px; width: 100%; }
+
+      /* 6分割: 閉じた扉（アドベントカレンダー）→ 写真3枚 → 話 */
+      .rc { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; min-height: 384px; }
+      .rc .thumb { width: 100%; height: 236px; border-radius: 16px; overflow: hidden; background: var(--paper-3); }
+      .rc .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .rc .pill { align-self: flex-start; }
+      .rc h3 { margin: 0; padding: 0 4px; font-size: 30px; font-weight: 900; line-height: 1.32; color: var(--ink); }
+      .rc .thumb { position: relative; }
+      .rc .thumb .pill { position: absolute; left: 8px; top: 8px; }
+      .adv { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: 24px; background: linear-gradient(180deg, #c52231, #8f0f1b); box-shadow: 0 6px 0 var(--ribbon-deep), inset 0 0 0 10px rgba(255, 213, 74, 0.92), inset 0 0 0 14px rgba(74, 6, 16, 0.35); }
+      .spot-item:nth-child(2n) .adv { background: linear-gradient(180deg, #1d7c4f, #0f5233); box-shadow: 0 6px 0 var(--fir-deep), inset 0 0 0 10px rgba(255, 213, 74, 0.92), inset 0 0 0 14px rgba(11, 63, 39, 0.35); }
+      .adv .n { font-size: 150px; font-weight: 900; line-height: 1; color: var(--lamp); text-shadow: 0 7px 0 rgba(42, 10, 12, 0.55); }
+      .adv .pill { font-size: 30px; background: var(--cream); color: var(--ink); }
+      .adv .knob { position: absolute; right: 30px; top: 50%; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b8, var(--gold) 60%, var(--gold-deep)); box-shadow: 0 4px 0 rgba(42, 10, 12, 0.4); }
+      .spot-item.shut .adv { display: flex; }
+      .prints { width: 100%; display: flex; align-items: center; justify-content: center; margin-top: 30px; padding-bottom: 26px; }
+      .print { flex: none; background: #fffdf6; padding: 12px 12px 12px; border-radius: 10px; box-shadow: 0 16px 34px rgba(4, 4, 30, 0.55); text-align: center; }
+      .print img { display: block; width: 300px; height: 356px; object-fit: cover; border-radius: 4px; }
+      .print .cap { width: 300px; font-size: 30px; font-weight: 900; line-height: 1.3; margin-top: 12px; color: var(--ink); min-height: 81px; display: grid; place-items: center; }
+      .print:nth-child(1) { transform: rotate(-3deg); }
+      .print:nth-child(2) { transform: rotate(1.4deg) translateY(-6px); z-index: 2; }
+      .print:nth-child(3) { transform: rotate(3deg) translateY(10px); }
+      .n2 .print img { width: 400px; height: 533px; }
+      .n2 .print .cap { width: 400px; min-height: 48px; }
+      .n1 .print img { width: 440px; height: 587px; }
+      .n1 .print .cap { width: 440px; }
+      .strip { display: flex; gap: 16px; justify-content: center; }
+      .strip img { height: 188px; flex: 1 1 0; min-width: 0; object-fit: cover; border-radius: 18px; display: block; }
+      .big-card .b-p1 { display: none; }
+      .big-card.p1 .b-p1 { display: block; }
+      .big-card.p1 .b-p1.strip { display: flex; }
+      .big-card.p1 .b-p1.plaque { animation: rise 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+      .big-card.p1 .b-p0 { display: none; }
+      @keyframes rise { 0% { transform: translateY(40px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+      /* 番号と題の帯（写真の上） */
+      .sash { align-self: center; max-width: 984px; background: linear-gradient(180deg, var(--paper), var(--paper-2)); border-radius: 26px; box-shadow: 0 8px 0 var(--paper-edge), 0 16px 26px rgba(4, 4, 30, 0.45); padding: 16px 34px 18px; text-align: center; }
+      .sash .b-title { font-size: calc(54px * var(--bs)); margin-top: 6px; }
+
+      /* ============ オープニング ============ */
+      .full { position: absolute; inset: 0; }
+      .op-stats { position: absolute; left: 0; right: 0; top: 52px; display: flex; justify-content: center; gap: 6px; }
+      .orn { position: relative; width: 254px; text-align: center; padding-top: 70px; }
+      .orn::before { content: ""; position: absolute; left: 50%; top: -130px; width: 4px; height: 182px; margin-left: -2px; background: rgba(255, 226, 150, 0.85); }
+      .orn .ball { position: relative; width: 236px; height: 236px; margin: 0 auto; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; background: radial-gradient(circle at 34% 26%, #ff8f8a 0%, #d3222f 34%, #96101c 78%, #6c0912 100%); box-shadow: 0 14px 26px rgba(4, 4, 30, 0.5); }
+      .orn .ball::before { content: ""; position: absolute; left: 50%; top: -20px; width: 56px; height: 30px; margin-left: -28px; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg, #ffeaa0, var(--gold-deep)); }
+      .orn:nth-child(2n) .ball { background: radial-gradient(circle at 34% 26%, #8fe0b0 0%, #1d8a55 34%, #0f5a37 78%, #083a23 100%); }
+      .orn:nth-child(3) .ball { background: radial-gradient(circle at 34% 26%, #fff6cf 0%, #f3b92f 38%, #c47d0c 80%, #96580a 100%); }
+      .orn .n { font-size: 86px; font-weight: 900; line-height: 1; text-shadow: 0 5px 0 rgba(20, 4, 10, 0.42); }
+      .orn .n small { font-size: 38px; margin-left: 3px; }
+      .orn .l { display: inline-block; white-space: nowrap; margin-top: 16px; padding: 5px 7px 7px; border-radius: 20px; font-size: 27px; font-weight: 900; line-height: 1.3; color: var(--ink); background: linear-gradient(180deg, var(--paper), var(--paper-2)); box-shadow: 0 5px 0 var(--paper-edge); }
+      .orn:nth-child(2n) { transform: translateY(44px); }
+      .op-sub { position: absolute; left: 60px; right: 60px; bottom: 58px; margin: 0; }
+      .op-sub .plaque { white-space: pre-line; text-align: center; font-size: 38px; font-weight: 900; line-height: 1.5; padding: 44px 40px 26px; }
+
+      /* ============ スノードーム（アラートの貯金箱）。町の灯りは下から ============ */
+      .globe { position: relative; flex: none; }
+      .globe > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+      .globe .c-lit { transition: clip-path 1.8s ease; }
+      .globe .c-glow { position: absolute; inset: -16% -14% -10%; background: radial-gradient(closest-side, rgba(255, 221, 120, 0.62), rgba(255, 180, 70, 0.24) 55%, rgba(255, 170, 60, 0) 100%); opacity: 0; transition: opacity 1.8s ease; }
+      .globe .c-star { position: absolute; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 246, 190, 0.95), rgba(255, 220, 90, 0.35) 45%, rgba(255, 220, 90, 0) 100%); opacity: 0; transition: opacity 0.9s ease 1.1s; }
+      .globe.full .c-star { opacity: 1; }
+
+      /* ============ 皆勤賞 ============ */
+      .kk-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; }
+      .kc { position: relative; background: linear-gradient(180deg, #fffefa, var(--paper-3)); border-radius: 30px; box-shadow: 0 8px 0 var(--gold-deep), 0 0 0 7px var(--gold), 0 24px 40px rgba(4, 4, 30, 0.45); padding: 28px 16px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; height: 100%; }
+      .kc .nm { font-size: 40px; font-weight: 900; color: var(--ink); line-height: 1.25; max-width: 100%; white-space: nowrap; overflow-wrap: anywhere; }
+      .kc .d { font-size: 30px; font-weight: 900; color: var(--ink-2); }
+      .kc .pill { font-size: 30px; }
+      .kk-cards { width: 100%; }
+      /* 2段になる人数のときは、札を低くする */
+      .kk-cards.many .kc { padding: 16px 14px 16px; gap: 7px; }
+      .kk-cards.many .av-lg { width: 116px; height: 116px; font-size: 44px; }
+      .kk-low { position: relative; width: 1000px; height: 282px; }
+
+      /* ============ はじめまして ============ */
+      .hello { position: absolute; inset: 0; }
+      .hello .num { position: absolute; left: 0; right: 0; top: 300px; text-align: center; }
+      .hello .cap { position: absolute; left: 0; right: 0; top: 92px; text-align: center; font-size: 46px; font-weight: 900; line-height: 1.4; color: var(--ink); }
+      .hello .cap .plaque { display: inline-block; width: auto; padding: 48px 46px 22px; }
+
+      /* ============ クイズ ============ */
+      .quiz { padding-top: 48px; }
+      .quiz-q { display: flex; align-items: flex-start; gap: 20px; }
+      .quiz-q .qn { flex: none; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: var(--ribbon); box-shadow: 0 5px 0 var(--ribbon-deep); color: var(--lamp); font-size: 42px; font-weight: 900; }
+      .quiz-q .qt { font-size: calc(44px * var(--qs, 1)); font-weight: 900; line-height: 1.42; color: var(--ink); }
+      .qphoto { display: flex; justify-content: center; margin-top: 20px; height: 470px; }
+      .qphoto img { height: 100%; max-width: 100%; object-fit: contain; border-radius: 20px; }
+      .qphoto.box { height: 330px; align-items: center; }
+      .qphoto.box img { height: 300px; }
+      .quiz.after .qphoto { display: none; }
+      /* 3段目（答えの写真があるときだけ）: 正解の1行を残して、写真を大きく見せる */
+      .quiz .qphoto.ans { display: none; margin-top: 26px; height: calc(440px * var(--qs, 1)); }
+      .quiz.shown .qphoto.ans { display: flex; animation: rise 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+      .quiz.shown .choice:not(.right), .quiz.shown .answer { display: none; }
+      .choices { display: flex; flex-direction: column; gap: calc(18px * var(--qs, 1)); margin-top: calc(28px * var(--qs, 1)); }
+      .choice { display: flex; align-items: center; gap: 20px; min-height: calc(96px * var(--qs, 1)); padding: calc(9px * var(--qs, 1)) 28px calc(9px * var(--qs, 1)) 12px; border-radius: 50px; background: linear-gradient(180deg, #fffefa, var(--paper-3)); box-shadow: 0 6px 0 var(--slip-edge); font-size: calc(42px * var(--qs, 1)); font-weight: 900; line-height: 1.3; transition: background 0.4s ease, opacity 0.4s ease; }
+      .choice .abc { flex: none; width: calc(76px * var(--qs, 1)); height: calc(76px * var(--qs, 1)); border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 44px; background: radial-gradient(circle at 34% 26%, #ff8f8a, #cf2130 45%, #96101c); }
+      .choice:nth-child(2) .abc { background: radial-gradient(circle at 34% 26%, #8fe0b0, #1d8a55 45%, #0f5a37); }
+      .choice:nth-child(3) .abc { background: radial-gradient(circle at 34% 26%, #a9d8ff, #2f7fc4 45%, #1a4f88); }
+      .choice .tx { flex: 1 1 auto; min-width: 0; }
+      .choice .ok { flex: none; visibility: hidden; font-size: 34px; }
+      .choices.done .choice { opacity: 0.42; }
+      .choices.done .choice.right { opacity: 1; background: linear-gradient(180deg, #fff6c9, var(--gold)); box-shadow: 0 6px 0 var(--gold-deep), 0 0 0 6px rgba(255, 213, 74, 0.45); }
+      .choices.done .choice.right .ok { visibility: visible; }
+      .answer { margin-top: calc(26px * var(--qs, 1)); font-size: calc(38px * var(--qs, 1)); line-height: 1.55; color: var(--ink-2); text-align: left; }
+
+      /* ============ 発表（箱・観覧車・じゅうたん → 大賞） ============ */
+      .stagey { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; }
+      .stagey .win { margin-top: auto; margin-bottom: 62px; width: 984px; }
+      .drum { position: absolute; left: 0; right: 0; text-align: center; }
+      .win { position: relative; display: flex; flex-direction: column; align-items: center; }
+      .win .word { margin: 26px 0 30px; }
+      .win .row1 { display: flex; gap: 16px; justify-content: center; }
+      .win .row1 .pill { font-size: 40px; padding: 5px 28px; }
+      .win .msg { font-size: calc(58px * var(--sh, 1)); font-weight: 900; color: var(--ink); line-height: 1.5; }
+      .win .note { font-size: calc(42px * var(--sh, 1)); color: var(--ink-2); line-height: 1.55; text-align: left; }
+      .win .who { display: flex; align-items: center; gap: 22px; font-size: 56px; font-weight: 900; margin: 22px 0 14px; justify-content: center; }
+      .win .who .fit { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+      .win .msg { white-space: pre-line; }
+      .shake { animation: shake 0.7s ease-in-out infinite; transform-origin: 50% 90%; }
+      @keyframes shake { 0%, 100% { rotate: -3.5deg; } 50% { rotate: 3.5deg; } }
+
+      /* ============ 付箋 ============ */
+      .fs { position: relative; background: linear-gradient(180deg, var(--note) 0%, var(--note-2) 100%); border-radius: 8px 8px 22px 8px; box-shadow: 0 5px 0 var(--note-edge); padding: 22px 28px 20px; height: 100%; min-height: 190px; display: flex; align-items: center; align-content: center; gap: 14px 22px; flex-wrap: wrap; }
+      .fs .flabel { font-size: 36px; padding: 4px 24px; }
+      .fs .fby.became { width: 100%; font-size: 42px; color: var(--berry-ink); }
+      .fs .fby { font-size: 36px; font-weight: 900; color: var(--ink); display: flex; gap: 16px; align-items: center; white-space: nowrap; }
+      .big-card.fusen { background: linear-gradient(180deg, var(--note) 0%, var(--note-2) 100%); border-radius: 12px 12px 38px 12px; box-shadow: 0 11px 0 var(--note-edge), 0 30px 50px rgba(4, 4, 30, 0.6); }
+      .big-card.fusen::before { content: ""; position: absolute; left: 50%; top: -20px; width: 220px; height: 44px; transform: translateX(-50%) rotate(-2deg); background: rgba(255, 250, 228, 0.82); box-shadow: 0 2px 3px rgba(91, 63, 21, 0.2); }
+      .big-card.fusen .txt { white-space: pre-line; }
+      .b-after { border-top: 4px dashed rgba(149, 113, 40, 0.45); padding-top: 20px; margin-top: 22px; }
+
+      /* ============ おまけ ============ */
+      .oc { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 20px; padding: 26px 22px; }
+      .oc .stamp { height: 330px; max-width: 100%; object-fit: contain; }
+      .oc h3 { margin: 0; font-size: 40px; font-weight: 900; color: var(--ink); line-height: 1.4; }
+      .b-stamp { height: 330px; align-self: center; }
+
+      /* ============ 投げ銭 ============ */
+      .hero-ch { position: relative; display: grid; place-items: center; }
+      .hero-ch::before { content: ""; position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 180, 0.6), rgba(255, 214, 110, 0.24) 52%, rgba(255, 214, 110, 0) 100%); }
+      .hero-ch::after { content: ""; position: absolute; bottom: 4px; width: 330px; height: 40px; border-radius: 50%; background: rgba(10, 8, 44, 0.42); }
+      .hero-ch .ch { position: relative; z-index: 1; }
+      .b-tip .b-yen { font-size: calc(92px * var(--bs)); font-weight: 900; color: var(--berry-ink); line-height: 1.15; }
+      .b-tip .plaque { width: auto; min-width: 640px; max-width: 984px; text-align: center; margin-top: -14px; padding: 48px 48px 22px; z-index: 2; }
+      .b-tip .rank { position: relative; z-index: 3; }
+      .duo { display: flex; gap: 24px; justify-content: center; align-items: flex-end; width: 100%; }
+      .tier { flex: 1 1 0; min-width: 0; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .tier .slab { position: relative; width: 100%; background: linear-gradient(180deg, var(--paper), var(--paper-2)); border-radius: 26px; box-shadow: 0 9px 0 var(--paper-edge), 0 24px 40px rgba(4, 4, 30, 0.5); padding: 48px 20px 22px; margin-top: -10px; }
+      .tier .nm { font-size: 52px; font-weight: 900; color: var(--ink); line-height: 1.25; white-space: nowrap; }
+      .tier .yen { font-size: 72px; font-weight: 900; color: var(--berry-ink); white-space: nowrap; line-height: 1.2; }
+      .medal { flex: none; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font-size: 60px; font-weight: 900; color: var(--cocoa); box-shadow: 0 6px 0 rgba(42, 10, 12, 0.45); position: relative; z-index: 3; margin-bottom: -22px; }
+      .medal::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.6); }
+      .medal.star1::after { display: none; }
+      .medal.star1 { width: 220px; height: 214px; padding-top: 22px; font-size: 92px; border-radius: 0; background: center / 100% 100% no-repeat; box-shadow: none; margin-bottom: -44px; }
+      .medal.m1 { background: radial-gradient(circle at 35% 30%, #fff8d0, #ffd54a 55%, #d79a17); }
+      .medal.m2 { background: radial-gradient(circle at 35% 30%, #ffffff, #dfe4ec 55%, #9aa6b8); }
+      .medal.m3 { background: radial-gradient(circle at 35% 30%, #ffe0c4, #eaa874 55%, #b96f38); }
+      .tips-full { position: absolute; inset: 0; }
+      .total { position: absolute; left: 0; right: 0; bottom: 54px; text-align: center; }
+      .total .plaque { display: inline-flex; width: auto; align-items: center; gap: 22px; padding: 44px 44px 22px; }
+      .total .t { font-size: 58px; font-weight: 900; color: var(--berry-ink); white-space: nowrap; }
+      .total .th { font-size: 38px; font-weight: 900; color: var(--ink); white-space: nowrap; }
+
+      /* ============ 手紙 ============ */
+      .letter {
+        max-width: 940px;
+        background:
+          repeating-linear-gradient(180deg, rgba(91, 63, 21, 0) 0 69px, rgba(201, 150, 90, 0.26) 69px 71px),
+          linear-gradient(180deg, #fffdf4, #fbeed3);
+        padding: 58px 58px 40px;
+        border-radius: 14px;
+      }
+      .letter p { margin: 0 0 18px; font-size: 43px; line-height: 1.65; color: var(--ink); text-indent: 1em; }
+      .letter.dense p { font-size: 40px; }
+      .letter .keep { display: flex; justify-content: center; margin: 14px 0 10px; }
+      .letter .keep img { height: 490px; border: 16px solid #fffdf6; border-bottom-width: 44px; border-radius: 8px; box-shadow: 0 12px 26px rgba(60, 30, 10, 0.35); transform: rotate(-2deg); }
+      .letter .sig { text-align: right; font-size: 42px; font-weight: 900; color: var(--berry-ink); margin-top: 8px; }
+
+      /* ============ エンディング ============ */
+      .end .logo { position: absolute; left: 0; right: 0; }
+      .until { position: absolute; left: 0; right: 0; text-align: center; }
+      .until .plaque { display: inline-flex; width: auto; align-items: baseline; gap: 14px; padding: 44px 46px 20px; font-size: 44px; font-weight: 900; white-space: nowrap; }
+      .until b { font-size: 92px; line-height: 1; color: var(--berry-ink); font-weight: 900; }
+      .end .thanks { font-size: 42px; line-height: 1.5; font-weight: 900; color: var(--ink); text-align: center; }
+      .end .sub { font-size: 36px; line-height: 1.5; color: var(--ink-2); margin: 14px 0 0; text-align: center; }
+      .end .ps { margin-top: 18px; }
+      .end .ps .logo { position: relative; }
+      .end .ch-none { border-radius: 50%; box-shadow: inset 0 0 0 5px #fffdf6; }
+      .hill { position: absolute; left: -90px; right: -90px; bottom: -60px; height: 400px; border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: linear-gradient(180deg, #ffffff 0%, #dbe5ff 38%, #a9b9ea 100%); box-shadow: 0 -10px 40px rgba(255, 226, 150, 0.35); }
+      .faces { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-end; }
+
+      #hint { position: absolute; right: 22px; bottom: 12px; color: var(--cream); font-size: 20px; font-weight: 900; z-index: 30; transition: opacity 1s ease; text-shadow: 0 2px 0 rgba(20, 6, 30, 0.8); }
+      #hint.gone { opacity: 0; }
+      /* 下見（--preview）だけに出る印。本番の書き出しには入らない */
+      #sample { position: absolute; left: 14px; bottom: 10px; z-index: 40; font-size: 22px; font-weight: 900; color: #fff; background: #1a4f88; border-radius: 8px; padding: 2px 12px; }
+
+      #confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+      .confetti { position: absolute; top: -40px; width: 14px; height: 22px; border-radius: 4px; opacity: 0.95; animation: fall linear forwards; }
+      .confetti.star { background: none !important; }
+      @keyframes fall {
+        0% { transform: translateY(-60px) rotate(0deg); }
+        100% { transform: translateY(1200px) rotate(720deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        .two { opacity: 0; }
+      }
+
+      /* ============ コントローラ（?role=ctrl。あやとの手元のスマホ） ============ */
+      body.ctrl { cursor: default; overflow: hidden; background: linear-gradient(180deg, var(--night-1), var(--night-3)); }
+      body.ctrl #world { display: none; }
+      #ctrl-ui {
+        position: fixed;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+        color: var(--cream);
+      }
+      body.ctrl #ctrl-ui { display: flex; }
+      #ctrl-ui .c-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 14px; }
+      #ctrl-ui .c-status { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+      #ctrl-ui .c-dot { width: 10px; height: 10px; border-radius: 999px; background: #8a7a68; }
+      #ctrl-ui .c-dot.ok { background: #52d3ab; }
+      #ctrl-ui .c-dot.ng { background: #f08aa0; }
+      #ctrl-ui .c-now { background: var(--paper); color: var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--paper-edge); padding: 14px 18px; text-align: center; }
+      #ctrl-ui .c-corner { font-weight: 900; font-size: clamp(20px, 6vw, 30px); }
+      #ctrl-ui .c-step { color: var(--ink-2); font-weight: 700; font-size: 14px; margin-top: 2px; }
+      #ctrl-ui .c-main { display: flex; gap: 12px; flex: none; }
+      #ctrl-ui button {
+        font-family: inherit;
+        border: 0;
+        border-radius: 22px;
+        font-weight: 900;
+        cursor: pointer;
+        color: var(--ink);
+        background: var(--paper-2);
+        box-shadow: 0 5px 0 var(--paper-edge);
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation; /* ダブルタップズーム由来の余計な発火を防ぐ */
+        user-select: none;
+      }
+      #ctrl-ui button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--paper-edge); }
+      #ctrl-ui .c-back { flex: 1; height: 26vh; font-size: clamp(18px, 5vw, 26px); color: var(--ink-2); }
+      #ctrl-ui .c-next { flex: 2.4; height: 26vh; font-size: clamp(26px, 8vw, 40px); color: var(--cream); background: var(--ribbon); box-shadow: 0 6px 0 var(--ribbon-deep); }
+      #ctrl-ui .c-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-y: auto; padding-bottom: 6px; }
+      #ctrl-ui .c-grid button { padding: 12px 10px; font-size: clamp(13px, 3.6vw, 17px); text-align: left; }
+      #ctrl-ui .c-grid button.act { background: linear-gradient(180deg, #fff3b8, var(--gold)); box-shadow: 0 5px 0 var(--gold-deep); }
+      #ctrl-ui .c-extra { display: flex; gap: 8px; }
+      #ctrl-ui .c-extra button { flex: 1; padding: 12px; font-size: 15px; }
+      #ctrl-ui .c-banner { background: var(--paper); color: var(--ink); border-radius: 14px; font-size: 13px; font-weight: 700; line-height: 1.6; padding: 10px 14px; display: none; }
+      #ctrl-ui .c-banner.show { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="world">
+      <div id="bg" aria-hidden="true"></div>
+      <div id="snow" aria-hidden="true"></div>
+      <svg id="garland" viewBox="0 0 1080 66" aria-hidden="true"></svg>
+      <main id="stage" role="main" aria-live="polite"></main>
+      <div id="hint">Enter で進む ・ ← で戻る</div>
+      <div id="confetti-layer" aria-hidden="true"></div>
+    </div>
+
+    <div id="ctrl-ui">
+      <div class="c-head">
+        <span>ふりかえり授賞式 コントローラ</span>
+        <span class="c-status"><span class="c-dot" id="c-dot"></span><span id="c-status-text">接続中…</span></span>
+      </div>
+      <div class="c-banner" id="c-banner"></div>
+      <div class="c-now">
+        <div class="c-corner" id="c-corner">—</div>
+        <div class="c-step" id="c-step"></div>
+      </div>
+      <div class="c-main">
+        <button class="c-back" id="c-back">← もどる</button>
+        <button class="c-next" id="c-next">つぎへ →</button>
+      </div>
+      <div class="c-extra">
+        <button id="c-confetti">紙吹雪もう一回</button>
+        <button id="c-top">最初から</button>
+      </div>
+      <div class="c-grid" id="c-grid"></div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* =========================================================
+         12月のふりかえり授賞式
+         中身は書き出しの道具が下の6つに差し込む（手で書かない）:
+           REVIEW_DATA … 2026-12.content.json ＋ 2026-12.kinkin.json ＋ 2026-12.tips.json
+           AVATARS     … YouTube のチャンネルの og:image（=s176-c-rj）。取れない人はイニシャルの丸
+           CHARS       … 投げ銭の絵（図鑑のキャラクター。tips の icon が鍵）
+           IMAGES      … あやと島カードの写真・付箋の絵（中身の `img` の字がそのまま鍵。無い写真は出さない）
+           ART         … 12月の投げ銭アラートの絵（スノードーム・ピポ・帯・4枚の板・小物）と globe.json
+           SAMPLE      … 下見のとき、見本の値が入っているコーナーの鍵。本番の書き出しでは空
+
+         決めごと:
+         ・引用は原文のまま。`escapeHtml` を必ず通す
+         ・**個人別のコメント数は1つも出さない**（欄も作らない。MR-5）
+         ・投げ銭は貢献額をそのまま出す。**画面で式を説明しない**（MR-10）
+         ・見せる名前は「あやと島案内鳥」（MR-9）
+         ========================================================= */
+      const REVIEW_DATA = /*@@REVIEW_DATA@@*/ null;
+      const AVATARS = /*@@AVATARS@@*/ {};
+      const CHARS = /*@@CHARS@@*/ {};
+      const IMAGES = /*@@IMAGES@@*/ {};
+      const ART = /*@@ART@@*/ {};
+      const SAMPLE = /*@@SAMPLE@@*/ {};
+      const AVATAR_ALIAS = {};
+
+      /* ============================ 基盤 ============================ */
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+      const e = escapeHtml;
+      const clamp01 = (v) => Math.max(0, Math.min(1, Number(v) || 0));
+      const yen = (n) => Number(n).toLocaleString("ja-JP");
+      const W = 1080; // 舞台の一辺
+
+      function initials(name) {
+        const s = String(name).trim().replace(/^@/, "").replace(/ さん$/, "");
+        return Array.from(s).slice(0, 1).join("") || "？";
+      }
+      function avatarKey(name) {
+        const n = String(name).replace(/^@/, "").replace(/ さん$/, "").trim();
+        return AVATAR_ALIAS[n] || n;
+      }
+      function avatarHtml(name, size) {
+        const key = avatarKey(name);
+        const src = AVATARS[key];
+        const cls = `av ${size || ""}`;
+        if (src) return `<span class="${cls}"><img src="${src}" alt="" decoding="async" /></span>`;
+        return `<span class="${cls}">${e(initials(dispName(name)))}</span>`;
+      }
+
+      /* 画面に出す呼び名。**YouTube の生ハンドルを出さない。**（10月版と同じ決め）
+         `-k1n` `-z3i` は YouTube が重複を避けるために勝手に付けた記号で、本人の名前ではない。
+         `@` と、その記号と、末尾の数字を落として「さん」を付ける。
+         **`AVATARS` を引く鍵は生のままにする**（辞書の鍵が生ハンドル）。 */
+      const DISP_KEEP = new Set(["user"]);
+      function dispName(raw) {
+        let s = String(raw || "").replace(/^@/, "");
+        const cut = s.replace(/-[A-Za-z0-9]{1,6}$/, "");
+        if (cut !== s && cut.length >= 2 && !DISP_KEEP.has(cut.toLowerCase())) s = cut;
+        const d = s.replace(/(\D)\d{3,}$/, "$1");
+        if (d.length >= 2) s = d;
+        return /(さん|ちゃん|くん)$/.test(s) ? s : s + " さん";
+      }
+      /* 文の中の「@名前 さん」も、札と同じ呼び名にそろえる */
+      const prose = (text) => e(String(text ?? "").replace(/@(\S+?) ?さん(?=[のかはがもと、。「])/g, (_, h) => dispName(h).replace(/ さん$/, "さん")));
+
+      /* 投げ銭の絵は島のキャラクター。**丸く切らない。** 絵が無い人は、本人のアイコンの丸（それも無ければ頭文字） */
+      function charHtml(row, size) {
+        const src = row.icon ? CHARS[row.icon] : null;
+        if (src) return `<span class="ch ${size || ""}"><img src="${src}" alt="" decoding="async" /></span>`;
+        const face = AVATARS[avatarKey(row.display)];
+        if (face) return `<span class="ch ch-none ${size || ""}"><img src="${face}" alt="" decoding="async" style="width:100%;height:100%;border-radius:50%;object-fit:cover" /></span>`;
+        return `<span class="ch ch-none ${size || ""}">${e(initials(dispName(row.display)))}</span>`;
+      }
+      /* 写真（あやと島カード・付箋の絵）。焼き込めなかったものは出さない */
+      const imgOf = (p) => (p && IMAGES[p]) || null;
+      const photosOf = (list) => (list || []).filter((c) => c && imgOf(c.img)).slice(0, 3);
+      /* ハートは字の絵文字にしない（端末で色の絵に化ける）。線の絵で描く */
+      const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d2335a" d="M12 21s-7.6-4.6-9.6-9.3C1 8.3 3 5 6.3 5c2.1 0 3.4 1.2 4.2 2.4h3C14.3 6.2 15.6 5 17.7 5 21 5 23 8.3 21.6 11.7 19.6 16.4 12 21 12 21z"/></svg>`;
+      const heartHtml = (n) => (n != null && n !== "" ? `<span class="heart">${HEART}<span>${e(n)}</span></span>` : "");
+
+      /* ---------- 絵（アラートの絵そのまま。`ART.pics` の名前で引く） ---------- */
+      const pic = (name) => (ART.pics && ART.pics[name]) || (ART.pipo && ART.pipo[name]) || "";
+      /** 板の上に1枚置く。x・y は左上、w か h のどちらかを渡す */
+      function put(name, x, y, o) {
+        const p = o || {};
+        const src = pic(name);
+        if (!src) return "";
+        const st = [`left:${x}px`, `top:${y}px`, p.w ? `width:${p.w}px` : "", p.h ? `height:${p.h}px` : "", p.z != null ? `z-index:${p.z}` : "", p.rot ? `rotate:${p.rot}deg` : "", p.flip ? "scale:-1 1" : ""].filter(Boolean).join(";");
+        const at = `${p.from != null ? ` data-from="${p.from}"` : ""}${p.until != null ? ` data-until="${p.until}"` : ""}`;
+        return `<img class="pic deco ${p.c || ""}" src="${src}" alt="" style="${st}"${at} />`;
+      }
+      /** 手を振る絵（2枚を交互に出す） */
+      const put2 = (a, b, x, y, o) => put(a, x, y, o) + put(b, x, y, { ...(o || {}), c: `${(o && o.c) || ""} two` });
+
+      /** 題字。`\n` で行を分ける。長い行は横幅に入るまで縮める */
+      const emOf = (s) => Array.from(s).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.62 : 1.02), 0);
+      function logo(text, size, o) {
+        const p = o || {};
+        const lines = String(text).split("\n");
+        const fs = Math.min(size, Math.floor((p.max || 980) / Math.max(...lines.map(emOf))));
+        let i = 0;
+        const row = () => lines.map((l) => `<span class="ln">${Array.from(l).map((c) => `<span class="c" style="--i:${i++}">${c === " " ? "&nbsp;" : e(c)}</span>`).join("")}</span>`).join("");
+        const back = row();
+        i = 0;
+        const front = row();
+        return `<div class="logo${p.pop === false ? "" : " pop"} ${p.c || ""}" style="font-size:${fs}px${p.top != null ? `;top:${p.top}px` : ""}"${p.attr ? ` ${p.attr}` : ""}><span class="bk deco" aria-hidden="true">${back}</span><span class="fr">${front}</span></div>`;
+      }
+
+      /* ---------- 札の上に座るピポ ---------- */
+      function pipoOn(pose) {
+        const src = ART.pipo && ART.pipo[pose];
+        if (!src) return "";
+        return `<img class="pipo-on deco${/^peek/.test(pose) ? " peek" : ""}" src="${src}" alt="" />`;
+      }
+
+      /* ---------- スノードーム。灯りは下から（アラートの貯金箱と同じ見せかた） ----------
+         `steps` は [ステップ, 灯り0〜1] の並び。そのステップまで来たら、その値へ動く */
+      function lightClip(lv) {
+        const [bottom, top] = ART.def.globe.light;
+        const y = clamp01(lv) >= 1 ? 0 : bottom + (top - bottom) * clamp01(lv);
+        return `inset(${(y * 100).toFixed(2)}% 0 0 0)`;
+      }
+      function globeHtml(w, o) {
+        const p = o || {};
+        const g = ART.def.globe;
+        const h = Math.round((w * g.rect[3]) / g.rect[2]);
+        const lv = p.lv ?? 1;
+        return `
+          <div class="globe deco${lv >= 1 ? " full" : ""} ${p.c || ""}" style="width:${w}px;height:${h}px;${p.style || ""}" data-lv0="${lv}" data-levels='${JSON.stringify(p.steps || [])}'>
+            <div class="c-glow" style="opacity:${clamp01(lv)}"></div>
+            <img src="${ART.globeBase}" alt="" />
+            <img class="c-lit" src="${ART.globeLit}" alt="" style="clip-path:${lightClip(lv)}" />
+            <div class="c-star" style="left:${g.star[0] * 100}%;top:${g.star[1] * 100}%"></div>
+          </div>`;
+      }
+
+      /* ---------- 面の割りかた ----------
+         **1画面の行は 12 まで**（MR-24）。超えたら面を割る。列を増やして詰めない */
+      const PER_SCREEN = 12;
+      function split(rows, per) {
+        const n = Math.max(1, Math.ceil(rows.length / per));
+        const size = Math.ceil(rows.length / n);
+        return Array.from({ length: n }, (_, i) => rows.slice(i * size, (i + 1) * size));
+      }
+      /* 字の量から、札が何 px になるかの見積もり（面を割るときだけ使う。描く寸法は CSS） */
+      function linesOf(text, fontPx, widthPx) {
+        const per = Math.max(1, Math.floor(widthPx / fontPx));
+        return String(text || "")
+          .split("\n")
+          .reduce((n, part) => n + Math.max(1, Math.ceil(Array.from(part).length / per)), 0);
+      }
+      /* 札を、1面の高さ `budget` に入るぶんずつ前から詰める。1面 `maxPer` 枚まで */
+      function pack(items, cost, budget, maxPer) {
+        const out = [];
+        let cur = [];
+        let used = 0;
+        for (const it of items) {
+          const c = cost(it);
+          if (cur.length && (used + c > budget || cur.length >= maxPer)) {
+            out.push(cur);
+            cur = [];
+            used = 0;
+          }
+          cur.push(it);
+          used += c;
+        }
+        if (cur.length || !out.length) out.push(cur);
+        return out;
+      }
+      function head(tag, title) {
+        return `<header class="head"><div class="ribbon">${tag ? `<div class="tag">${e(tag)}</div>` : ""}<h2 class="title">${e(title)}</h2></div></header>`;
+      }
+
+      /* ======================== コーナー ========================
+         並びは MR-11。番号は**中身にあるコーナーから数える**（付箋が無い月は詰まる）。手で振らない */
+      const D = REVIEW_DATA;
+      const YEAR = 2026;
+      const PERIOD_FROM = String(D.period).split("〜")[0].trim();
+      const HAS_FUSEN = !!(D.fusen && ((D.fusen.categories || []).length || D.fusen.grandPrix));
+      const CORNERS = [
+        { key: "open", label: "オープニング" },
+        { key: "recap", label: "今月の6分割ふりかえり", short: "6分割ふりかえり" },
+        { key: "attend", label: "今月の出席日数", short: "出席日数" },
+        D.kinkin.best ? { key: "kinkin", label: "いちばん来てくれた人", short: "いちばん" } : { key: "kinkin", label: "皆勤賞" },
+        { key: "new", label: "はじめまして" },
+        { key: "quiz", label: "おぼえてるかなクイズ", short: "クイズ" },
+        { key: "buzz", label: "流行語大賞" },
+        { key: "meigen", label: "名言・いい話アワード", short: "名言" },
+        { key: "funny", label: "おもしろコメント大賞", short: "おもしろ" },
+        HAS_FUSEN ? { key: "fusen", label: "付箋大賞" } : null,
+        { key: "guides", label: "調べもの大賞", short: "調べもの" },
+        D.omake && D.omake.length ? { key: "omake", label: `${D.month}のおまけ`, short: "おまけ" } : null,
+        { key: "tips", label: "投げ銭ありがとう", short: "投げ銭" },
+        { key: "letter", label: "あやと島案内鳥 からの手紙", short: "手紙" },
+        { key: "end", label: "エンディング" },
+      ].filter(Boolean);
+      const NO = Object.fromEntries(CORNERS.map((c, i) => [c.key, i]));
+      const DOT_LABELS = CORNERS.map((c) => c.label);
+
+      /* ======================== 大写し（MR-22） ========================
+         一覧の面を作る。`items` を一覧に並べ、1押しごとに1件ずつ `big` を真ん中に出す。
+         `phases(it)` が 2 の札は、同じ1件で2押しぶん（2押し目で続きが出る）。
+         `covered` … まだ読んでいない1件を、閉じた扉・箱・伏せた名前で出す（先に見えると発表にならない）
+         `solo`    … 大写しのあいだ、うしろの一覧を引っこめて、板の上に直に立たせる
+         ステップ: 0〜from-1 … 一覧 / from〜 … 1件ずつ大写し / 最後 … 全部が一覧に戻る */
+      function spotScene(o) {
+        const from = o.from ?? 1;
+        // 大写しにする順（一覧の並びとは別に決められる）。既定は一覧の上から
+        const order = o.order || o.items.map((_, j) => j);
+        const phases = order.map((j) => (o.phases ? o.phases(o.items[j]) : 1));
+        const starts = [];
+        let s = from;
+        for (const n of phases) {
+          starts.push(s);
+          s += n;
+        }
+        const total = s; // 最後の1押しで全部が一覧に戻る
+        return {
+          total,
+          place: o.place,
+          spotFrom: from,
+          spotCount: o.items.length,
+          confettiAt: o.confettiAt,
+          confettiBig: o.confettiBig,
+          covered: !!o.covered,
+          solo: !!o.solo,
+          spotAt(step) {
+            for (let k = 0; k < starts.length; k++) if (step >= starts[k] && step < starts[k] + phases[k]) return { j: order[k], phase: step - starts[k] };
+            return null;
+          },
+          isSeen(step, j) {
+            const k = order.indexOf(j);
+            return k >= 0 && step >= starts[k] + phases[k];
+          },
+          render() {
+            const smalls = o.items.map((it, j) => `<div class="spot-item${o.covered ? " shut" : ""}" data-spot="${j}">${o.small(it, j)}</div>`);
+            const tpls = o.items.map((it, j) => `<template data-tpl="${j}">${o.big(it, j)}</template>`).join("");
+            return o.wrap(smalls.join("")) + tpls + `<div class="spot-layer" aria-hidden="true"><div class="spot-dim"></div></div>`;
+          },
+        };
+      }
+      const COVER = `<span class="cover" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`;
+      const GIFTS = ["giftRed", "giftGold", "giftBlue"];
+      const giftHtml = (j, label) => `<div class="gift" aria-hidden="true"><img src="${pic(GIFTS[j % 3])}" alt="" />${label ? `<span class="pill ${["red", "fir", "gold"][j % 3]}">${e(label)}</span>` : ""}</div>`;
+
+      /* ======================== 場所 ========================
+         `place` は [板の名前, 板の上端の位置（px。0 で空のいちばん上、-540 で町の足もと）, 沈めるか] */
+      const AT = {
+        townSky: ["town", 0, false],
+        town: ["town", -540, true],
+        townOpen: ["town", -540, false],
+        wheelTop: ["wheel", 0, false],
+        market: ["wheel", -540, true],
+        marketOpen: ["wheel", -540, false],
+        auroraSky: ["aurora", -300, false],
+        aurora: ["aurora", -540, true],
+        auroraOpen: ["aurora", -540, false],
+        royal: ["royal", -330, false],
+        royalDim: ["royal", -330, true],
+        room: ["room", 0, false],
+        roomDim: ["room", 0, true],
+      };
+
+      /* ======================== 扉（コーナーの頭に1枚） ======================== */
+      function door(o) {
+        return {
+          total: 0,
+          place: o.place,
+          render: () => `<div class="door">${o.art || ""}${logo(o.title, o.size || 170, { top: o.top })}${o.band ? `<div class="band deco" style="top:${o.bandTop}px"><span>${e(o.band)}</span></div>` : ""}</div>`,
+        };
+      }
+      /* 扉と一覧に出す1枚。`cover` があればその番号の写真、無ければ1枚目 */
+      const firstPhoto = (r) => (Number.isInteger(r.cover) && r.cards && imgOf(r.cards[r.cover]?.img) ? r.cards[r.cover] : photosOf(r.cards)[0]);
+      /* 6分割の扉: それぞれの1枚目の写真を、灯りの紐に留めて見せる */
+      function recapDoorArt() {
+        const ps = D.recap.map(firstPhoto).filter(Boolean).slice(0, 6);
+        const cell = 172;
+        const x0 = (1080 - ps.length * cell) / 2;
+        const curve = (x) => 408 + 58 * Math.sin((Math.PI * x) / 1080);
+        const line = `<svg class="pic deco" style="left:0;top:0" width="1080" height="620" viewBox="0 0 1080 620" aria-hidden="true"><path d="M0 408 Q 540 524 1080 408" fill="none" stroke="#ffe29a" stroke-width="5"/></svg>`;
+        return (
+          line +
+          ps
+            .map((c, i) => {
+              const x = x0 + i * cell;
+              const y = curve(x + cell / 2) - 8;
+              return `<div class="pic deco sway" style="left:${x + 5}px;top:${y.toFixed(0)}px;width:162px;padding:10px 10px 22px;background:#fffdf6;border-radius:6px;box-shadow:0 12px 22px rgba(4,4,30,.5);animation-delay:${-i * 0.6}s"><img src="${imgOf(c.img)}" alt="" style="display:block;width:142px;height:176px;object-fit:cover;border-radius:3px" /><span style="position:absolute;left:68px;top:-14px;width:26px;height:34px;border-radius:6px;background:${i % 2 ? "#1d8a55" : "#c52231"}"></span></div>`;
+            })
+            .join("")
+        );
+      }
+
+      /* ======================== 各シーン描画 ======================== */
+
+      /* ⓪ オープニング。暗いスノードームの町に、下から灯りがともる → 今月の数（オーナメント） */
+      function renderOpening() {
+        const title = D.opening.title.replace(/の(?=ふりかえり)/, "の\n").replace(/(ふりかえり)(?=授賞式)/, "$1\n");
+        return `
+          <div class="full">
+            <div data-from="0" data-until="1" class="full">
+              ${globeHtml(640, { lv: 0, steps: [[1, 1]], style: "position:absolute;left:220px;top:432px" })}
+              ${put("wait", 100, 750, { h: 280, until: 0 })}
+              ${put("cheer", 92, 716, { h: 312, from: 1, c: "bob" })}
+              ${put("gift-0", 846, 902, { h: 130 })}
+              ${put("gift-2", 940, 850, { h: 184, c: "" })}
+              ${logo(title, 126, { c: "pic", top: 74 }).replace("style=\"", 'style="left:0;right:0;')}
+            </div>
+            <div class="full" data-from="2" style="z-index:2">
+              ${globeHtml(420, { lv: 1, style: "position:absolute;left:330px;top:492px" })}
+              ${put("cheer", 176, 626, { h: 236, c: "bob" })}
+              ${put("flag", 762, 636, { h: 226, c: "bob d1" })}
+            </div>
+            <div class="op-stats" data-step="2" style="z-index:3">
+              ${D.opening.stats.map((s) => `<div class="orn"><div class="ball"><div class="n">${e(s.n)}<small>${e(s.unit)}</small></div></div><div class="l">${e(s.label)}</div></div>`).join("")}
+            </div>
+            <div class="op-sub" data-step="2" style="z-index:3"><div class="plaque capped"><span style="position:relative">${e(D.opening.sub)}</span></div></div>
+            <div class="pic" data-from="0" data-until="1" style="left:0;right:0;bottom:40px;text-align:center;z-index:4"><span class="pill gold" style="font-size:40px;padding:6px 34px;box-shadow:0 6px 0 var(--gold-deep)">${e(D.period)}</span></div>
+          </div>`;
+      }
+
+      /* ① 6分割ふりかえり: アドベントカレンダーの扉が6枚。1押し目で写真3枚、2押し目で話 */
+      const RECAP_PAGES = split(D.recap, 6);
+      function recapScene(i) {
+        const rows = RECAP_PAGES[i];
+        const base = RECAP_PAGES.slice(0, i).reduce((n, p) => n + p.length, 0);
+        return spotScene({
+          items: rows,
+          place: AT.town,
+          covered: true,
+          solo: true,
+          phases: (r) => (photosOf(r.cards).length ? 2 : 1),
+          small: (r, j) => {
+            const ph = photosOf(r.cards);
+            return `
+              <div class="adv" aria-hidden="true"><span class="n">${base + j + 1}</span><span class="pill">${e(r.when)}</span><i class="knob"></i></div>
+              <div class="sc rc boxed">
+                ${ph.length ? `<div class="thumb"><img src="${imgOf(firstPhoto(r).img)}" alt="" decoding="async" /><span class="pill">${e(r.when)}</span></div>` : `<span class="pill">${e(r.when)}</span>`}
+                <h3>${e(r.title)}</h3>
+              </div>`;
+          },
+          big: (r, j) => {
+            const ph = photosOf(r.cards);
+            const top = `<span class="pill ${(base + j) % 2 ? "fir" : "red"}">${e(r.when)}</span>`;
+            return `
+              <div class="big-card bare">
+                <div class="sash">${top}<div class="b-title">${e(r.title)}</div></div>
+                ${ph.length ? `<div class="prints b-p0 n${ph.length}">${ph.map((c) => `<div class="print"><img src="${imgOf(c.img)}" alt="" decoding="async" /><div class="cap">${e(c.caption || "")}</div></div>`).join("")}</div>` : ""}
+                <div class="plaque capped${ph.length ? " b-p1" : ""}" style="margin-top:26px">
+                  ${ph.length ? `<div class="strip" style="position:relative">${ph.map((c) => `<img src="${imgOf(c.img)}" alt="" decoding="async" />`).join("")}</div>` : ""}
+                  <div class="b-body">${prose(r.body)}</div>
+                </div>
+              </div>`;
+          },
+          wrap: (items) => `
+            ${head(RECAP_PAGES.length > 1 ? `${i + 1} / ${RECAP_PAGES.length}` : "", "今月の6分割ふりかえり")}
+            <div class="body"><div class="panel">
+              ${pipoOn("walk0")}
+              <div class="g3" data-step="0">${items}</div>
+            </div></div>`,
+        });
+      }
+
+      /* ② 出席日数。**皆勤賞より先**（MR-11）。皆勤から −1・−2・−3 日の人だけ。1列・1面 8 行まで */
+      /* 皆勤が居ない月は、いちばん多く来た日数（best）から数える（MR-3a） */
+      const TOP_DAYS = D.kinkin.best || D.kinkin.denom;
+      const ATTEND = D.kinkin.others.filter((p) => TOP_DAYS - p.d <= 3);
+      const ATTEND_PAGES = split(ATTEND, 8);
+      function renderAttend(i) {
+        const K = D.kinkin;
+        const rows = ATTEND_PAGES[i];
+        return `
+          ${head(ATTEND_PAGES.length > 1 ? `${i + 1} / ${ATTEND_PAGES.length}` : "", "今月の出席日数")}
+          <div class="body"><div class="panel">
+            ${pipoOn("sit")}
+            <p class="lead" data-step="0">${K.best ? "ほとんど毎日、来てくれた人" : "あと少しで皆勤だった人"}</p>
+            <div class="list" data-step="0">
+              ${rows
+                .map(
+                  (p) => `
+                <div class="row" data-row>
+                  ${avatarHtml(p.name)}
+                  <span class="nm fit">${e(dispName(p.name))}</span>
+                  ${K.best ? "" : `<span class="pill">あと${K.denom - p.d}日</span>`}
+                  <span class="st">${p.d}<small>/${K.denom}日</small></span>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div></div>`;
+      }
+
+      /* ③ 皆勤賞: じゅうたんの上で、クッキーの兵隊が敬礼する。「N ヶ月連続」を必ず出す。
+         **1ヶ月目は「1ヶ月連続」と書かない**——別の言葉と別の色 */
+      function streakHtml(n) {
+        const v = Number(n || 0);
+        if (v >= 2 && !D.kinkin.best) return `<span class="pill gold">${v}ヶ月連続</span>`;
+        if (v === 1 && !D.kinkin.best) return `<span class="pill mint">はじめての皆勤賞</span>`;
+        return "";
+      }
+      function kinkinScene() {
+        const K = D.kinkin;
+        const ws = K.winners;
+        const cols = ws.length >= 3 ? "g3" : ws.length === 2 ? "g2" : "g1";
+        const low = Math.ceil(ws.length / 3) <= 1;
+        return spotScene({
+          items: ws,
+          place: AT.royalDim,
+          from: 2,
+          confettiAt: 1,
+          small: (p) => `
+            <div class="kc">
+              ${avatarHtml(p.name, "av-lg")}
+              <div class="nm fit" data-min="28">${e(dispName(p.name))}</div>
+              <div class="d">出席 ${TOP_DAYS}/${K.denom}日</div>
+              ${streakHtml(p.streak)}
+            </div>`,
+          big: (p) => `
+            <div class="big-card center capped">
+              <div class="b-who" style="flex-direction:column;gap:22px;margin-top:20px">${avatarHtml(p.name, "av-xl")}<span class="b-name fit" data-min="48" style="font-size:calc(72px * var(--bs))">${e(dispName(p.name))}</span></div>
+              <div class="b-top" style="margin-top:14px"><span class="pill red">出席 ${TOP_DAYS}/${K.denom}日</span>${streakHtml(p.streak)}</div>
+              ${p.word ? `<div class="b-body sub" style="text-align:left;margin-top:26px">${prose(p.word)}</div>` : ""}
+            </div>`,
+          wrap: (items) => `
+            ${head("", K.best ? "いちばん来てくれた人" : "皆勤賞")}
+            <div class="body">
+              <div class="kk-wrap">
+                ${put("castle", 260, 150, { h: 620, until: 0, z: 0 })}
+                <p class="lead on-sky" data-step="0" style="font-size:42px">${e(PERIOD_FROM)}からの${K.denom}日間、<br />${K.best ? `いちばん多く来てくれた${ws.length}人` : `ぜんぶの日に来てくれた${ws.length}人`}</p>
+                <div class="kk-cards ${cols}${low ? "" : " many"}" data-step="1">${items}</div>
+                ${
+                  low
+                    ? `<div class="kk-low deco">${put("soldier", 40, 0, { h: 280, until: 0 })}${put("salute", 40, 0, { h: 280, from: 1 })}${put("soldier", 824, 0, { h: 280, until: 0, flip: 1 })}${put("salute", 824, 0, { h: 280, from: 1, flip: 1 })}${put("oreoYay", 330, 30, { h: 266, from: 1, c: "bob" })}${put("jimomoYay", 510, 30, { h: 266, from: 1, c: "bob d1" })}</div>`
+                    : ""
+                }
+              </div>
+            </div>`,
+        });
+      }
+
+      /* 引用の札（はじめまして・名言・おもしろ）。一覧の札は、開くまで贈り物の箱 */
+      function quoteSmall(o, j, x) {
+        const opt = x || {};
+        return `
+          ${giftHtml(j, opt.label || o.date)}
+          <div class="sc boxed">
+            <div class="who">
+              ${opt.label ? `<span class="pill red">${e(opt.label)}</span>` : ""}
+              ${avatarHtml(o.name, "av-sm")}
+              <span class="nm">${e(dispName(o.name))}</span>
+              ${o.date ? `<span class="pill">${e(o.date)}</span>` : ""}
+            </div>
+            <div class="msg">「${e(o.msg)}」</div>
+          </div>`;
+      }
+      function quoteBig(o, x) {
+        const opt = x || {};
+        return `
+          <div class="big-card capped">
+            <div class="b-top">${opt.label ? `<span class="pill red">${e(opt.label)}</span>` : ""}${opt.extra ? `<span class="pill gold">${e(opt.extra)}</span>` : ""}${o.date ? `<span class="pill">${e(o.date)}</span>` : ""}</div>
+            <div class="b-who one">
+              ${avatarHtml(o.name, "av-md")}
+              <span class="b-name fit" data-min="48">${e(dispName(o.name))}</span>
+            </div>
+            <div class="b-body b-quote" style="font-size:calc(60px * var(--bs))">「${e(o.msg)}」</div>
+            ${o.note ? `<div class="b-body sub">${prose(o.note)}</div>` : ""}
+          </div>`;
+      }
+
+      /* ④ はじめまして: 総数は大きく出す。札にするのは厳選した人だけ（いない月は、数の面だけ） */
+      const NEW_FEAT = D.newcomers.featured || [];
+      const NEW_PAGES = NEW_FEAT.length ? split(NEW_FEAT, 4) : [];
+      function renderNewCount() {
+        return `
+          <div class="hello">
+            ${put("fireplace", 210, 560, { w: 660 })}
+            ${put("stocking", 96, 470, { h: 270, c: "sway" })}
+            ${put("stocking", 866, 470, { h: 270, c: "sway d1" })}
+            <div class="cap" data-step="0"><div class="plaque capped"><span>${e(D.month)}、はじめて<br />コメントしてくれたのは</span></div></div>
+            <div class="num" data-step="1" data-hold>${logo(`${D.newcomers.count}人`, 250)}</div>
+            ${put2("bigPeek", "bigWave", 375, 666, { h: 356, z: 3 })}
+            <div class="band" data-from="1" style="top:890px;z-index:4"><span>あやと島へ、ようこそ</span></div>
+          </div>`;
+      }
+      function newcomersScene(i) {
+        return spotScene({
+          items: NEW_PAGES[i],
+          place: AT.roomDim,
+          covered: true,
+          small: (o, j) => quoteSmall(o, j),
+          big: (o) => quoteBig(o, { extra: "初コメント" }),
+          wrap: (items) => `
+            ${head(NEW_PAGES.length > 1 ? `${i + 1} / ${NEW_PAGES.length}` : "", "はじめまして")}
+            <div class="body"><div class="panel">${pipoOn("peek-wave")}<div class="g1" data-step="0">${items}</div></div></div>`,
+        });
+      }
+
+      /* ⑤ おぼえてるかなクイズ（MR-15）: 1問1面。step0 問題（写真か、箱）/ step1 選択肢 / step2 正解 / step3 答えの写真（在るときだけ） */
+      const answerPhoto = (q) => (q.answerCard && imgOf(q.answerCard.img)) || null;
+      function renderQuiz(qi) {
+        const q = D.quiz[qi];
+        const abc = ["A", "B", "C"];
+        const photo = q.card && imgOf(q.card.img);
+        const ans = answerPhoto(q);
+        return `
+          ${head(`${qi + 1} / ${D.quiz.length}`, "おぼえてるかなクイズ")}
+          <div class="body"><div class="panel quiz" data-at="1:after 3:shown">
+            <span class="deco" data-until="1">${pipoOn("peek")}</span><span class="deco" data-from="2">${pipoOn("cheer")}</span>
+            <div class="quiz-q" data-step="0"><span class="qn">Q${qi + 1}</span><div class="qt">${e(q.q)}</div></div>
+            ${photo ? `<div class="qphoto" data-step="0"><img src="${photo}" alt="" decoding="async" /></div>` : `<div class="qphoto box deco" data-step="0"><img class="shake" src="${pic(GIFTS[qi % 3])}" alt="" /></div>`}
+            <div class="choices" data-step="1" data-done-at="2" data-hold>
+              ${q.choices
+                .map(
+                  (c, i) => `
+                <div class="choice${i === q.answer ? " right" : ""}">
+                  <span class="abc">${abc[i]}</span><span class="tx">${e(c)}</span>
+                  <span class="ok pill red">正解</span>
+                </div>`
+                )
+                .join("")}
+            </div>
+            <div class="answer" data-step="2" data-hold>${prose(q.note)}</div>
+            ${ans ? `<div class="qphoto ans"><img src="${ans}" alt="" decoding="async" /></div>` : ""}
+          </div></div>`;
+      }
+
+      /* ⑥ 流行語大賞（MR-18）: 件数の多い順のランキング。1位が大賞。
+         中身は `nominees`（と、あれば `grandPrix`）を**合わせて件数で並べる**。同じ件数は同じ順位。
+         一覧は言葉を伏せておき、下の順位から1つずつ開ける → 1位を大賞（紙吹雪）。
+         `first` は道具の「初出の日」。**期間より前から在る語は null** で、そのときは件数だけ出す */
+      function buzzWhen(n) {
+        const parts = [];
+        if (n.count != null) parts.push(`<span class="pill gold">今月 ${e(n.count)}件</span>`);
+        if (n.first) parts.push(`<span class="pill">${e(n.first)} から</span>`);
+        return parts.join("");
+      }
+      const BUZZ_ALL = (() => {
+        const B = D.buzzwords || {};
+        const list = [...(B.nominees || [])];
+        if (B.grandPrix && B.grandPrix.word && !list.some((n) => n.word === B.grandPrix.word)) list.push({ ...B.grandPrix, gp: true });
+        const cnt = (n) => (Number.isFinite(Number(n.count)) && n.count != null ? Number(n.count) : -1);
+        // 件数の多い順。同じ件数なら、中身で大賞と書かれた語を上に、そのあとは中身の並びのまま
+        const rows = list.map((n, i) => ({ n, i })).sort((a, b) => cnt(b.n) - cnt(a.n) || (b.n.gp ? 1 : 0) - (a.n.gp ? 1 : 0) || a.i - b.i).map(({ n }) => n);
+        return rows.map((n, k) => ({ ...n, rank: 1 + rows.filter((m) => cnt(m) > cnt(n)).length, top: k === 0 }));
+      })();
+      const BUZZ_WIN = BUZZ_ALL.filter((n) => n.rank === 1);
+      const BUZZ_LOW = BUZZ_ALL.filter((n) => n.rank !== 1);
+      const BUZZ_PAGES = BUZZ_LOW.length ? split(BUZZ_LOW, 6) : [];
+      function buzzScene(i) {
+        const rows = BUZZ_PAGES[i];
+        return spotScene({
+          items: rows,
+          place: AT.market,
+          covered: true,
+          solo: true,
+          // 一覧は上の順位から並べ、大写しは下の順位から上がっていく（投げ銭の4位以下と同じ）
+          order: rows.map((_, j) => rows.length - 1 - j),
+          small: (n) => `
+            <div class="row" data-row>
+              <span class="rk">${n.rank}位</span>
+              ${COVER}
+              <span class="nm fit real">${e(n.word)}</span>
+              ${n.count != null ? `<span class="yen real">${e(n.count)}件</span>` : ""}
+            </div>`,
+          big: (n) => `
+            <div class="big-card bare">
+              <div class="b-top" style="justify-content:center"><span class="pill red" style="font-size:52px;padding:4px 40px">第${n.rank}位</span></div>
+              <div style="margin:34px 0 40px">${logo(n.word, 176)}</div>
+              <div class="b-top" style="justify-content:center;position:relative;z-index:2;margin-bottom:-24px">${buzzWhen(n)}</div>
+              ${n.note ? `<div class="plaque capped" style="padding-top:60px"><div class="b-body sub" style="margin-top:0">${prose(n.note)}</div></div>` : ""}
+            </div>`,
+          wrap: (items) => `
+            ${head("ランキング", "今月の流行語大賞")}
+            <div class="body"><div class="panel">
+              ${pipoOn("sit")}
+              <p class="lead" data-step="0">12月よく出たことば（第${rows[0].rank}位〜第${rows[rows.length - 1].rank}位）</p>
+              <div class="list tall" data-step="0">${items}</div>
+            </div></div>`.replace("12月", e(D.month)),
+        });
+      }
+      function renderBuzzWinner() {
+        return `
+          <div class="stagey">
+            <div class="drum" data-until="0" style="top:560px">${logo("第1位は", 190)}</div>
+            <div class="pic" data-until="0" style="left:0;right:0;top:800px;text-align:center">${["giftRed", "giftGold", "giftBlue"].map((g) => `<img class="shake deco" src="${pic(g)}" alt="" style="height:190px;margin:0 14px" />`).join("")}</div>
+            <div class="win" data-step="1" data-hold>
+              <span class="pill red prize" style="font-size:42px;padding:6px 40px">${YEAR}年${e(D.month)} 流行語大賞</span>
+              ${BUZZ_WIN.map(
+                (w) => `
+              <div class="word">${logo(w.word, BUZZ_WIN.length > 1 ? 120 : 200)}</div>
+              <div class="row1" style="position:relative;z-index:2;margin-bottom:-26px">${buzzWhen(w)}</div>
+              ${w.note ? `<div class="plaque capped" style="padding-top:62px"><div class="note">${prose(w.note)}</div></div>` : ""}`
+              ).join("")}
+            </div>
+          </div>`;
+      }
+
+      /* ⑦ 名言・いい話 / ⑧ おもしろ部門賞: 箱の一覧 → 1つずつ開ける */
+      function quoteListScenes(key, title, list, pipo, labelOf, place) {
+        // 1列で大きく。4件までは1面、5件からは1面3件までに等分する（最後の面に1件だけ残さない）
+        const pages = split(list, list.length <= 4 ? 4 : 3);
+        return pages.map((rows, i) =>
+          spotScene({
+            items: rows,
+            place,
+            covered: true,
+            small: (o, j) => quoteSmall(o, j, { label: labelOf(o) }),
+            big: (o) => quoteBig(o, { label: labelOf(o) }),
+            wrap: (items) => `
+              ${head(pages.length > 1 ? `${i + 1} / ${pages.length}` : "", title)}
+              <div class="body"><div class="panel">
+                ${pipoOn(pipo)}
+                <div class="g1" data-step="0">${items}</div>
+              </div></div>`,
+          })
+        );
+      }
+      function renderFunnyGP() {
+        const gp = D.funny.grandPrix;
+        return `
+          <div class="stagey">
+            <div class="drum" data-until="0" style="top:90px">${logo("グランプリは", 150)}</div>
+            <img class="pic deco shake" data-until="0" src="${pic("box")}" alt="" style="left:290px;top:470px;width:500px" />
+            <img class="pic deco shake" data-until="0" src="${pic("lid")}" alt="" style="left:268px;top:330px;width:545px" />
+            <div class="full deco" data-from="1">
+              ${put("caketree", -40, 40, { h: 480 })}${put("oreoYay", 250, 90, { h: 400, c: "bob" })}${put("jimomoYay", 560, 90, { h: 400, c: "bob d1" })}${put("lolli", 890, 120, { h: 380, rot: 10 })}
+            </div>
+            <div class="win" data-step="1" data-hold>
+              <span class="pill red prize" style="font-size:38px;padding:6px 36px;position:relative;z-index:2;margin-bottom:-26px">${YEAR}年${e(D.month)} おもしろコメント大賞</span>
+              <div class="plaque capped" style="padding-top:58px">
+                <div class="msg">「${e((gp.winner.lines || [gp.winner.msg]).join("\n"))}」</div>
+                <div class="who">${avatarHtml(gp.winner.name, "av-md")}<span class="fit" data-min="44">${e(dispName(gp.winner.name))}</span>${gp.winner.date ? `<span class="pill" style="font-size:34px">${e(gp.winner.date)}</span>` : ""}</div>
+                ${gp.note ? `<div class="note" style="font-size:calc(38px * var(--sh, 1))">${prose(gp.note)}</div>` : ""}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      /* ⑨ 付箋大賞（MR-19）: 部門賞だけ。1件ごとに 本文（原文）・貼った人・ハート → 2押し目で「そのあと」 */
+      const FUSEN = D.fusen || { categories: [] };
+      const FUSEN_CATS = FUSEN.categories || [];
+      const fusenBy = (f) => (f.by ? dispName(f.by) : "名乗らずに貼ってくれた人");
+      const FUSEN_PAGES = FUSEN_CATS.length ? split(FUSEN_CATS, FUSEN_CATS.length <= 3 ? 3 : 6) : [];
+      function fusenScene(i) {
+        return spotScene({
+          items: FUSEN_PAGES[i],
+          place: AT.roomDim,
+          covered: true,
+          phases: (f) => (f.after ? 2 : 1),
+          small: (f, j) => `
+            ${giftHtml(j, f.label)}
+            <div class="fs boxed">
+              <span class="pill red flabel">${e(f.label)}</span>
+              <div class="fby"><span>${e(fusenBy(f))}</span>${heartHtml(f.hearts)}</div>
+              ${f.became ? `<div class="fby became">${e(f.became)}</div>` : ""}
+            </div>`,
+          big: (f) => `
+            <div class="big-card fusen">
+              <div class="b-top"><span class="pill red">${e(f.label)}</span>${f.date ? `<span class="pill">${e(f.date)}</span>` : ""}</div>
+              <div class="b-body txt">${e(f.text)}</div>
+              <div class="b-who one" style="margin-top:16px"><span class="b-name fit" data-min="48">${e(fusenBy(f))}</span><span class="b-name heart">${HEART}<span>${e(f.hearts ?? 0)}</span></span></div>
+              ${f.after ? `<div class="b-after b-p1"><span class="pill gold">そのあと</span><div class="b-body sub" style="margin-top:10px">${prose(f.after)}</div></div>` : ""}
+            </div>`,
+          wrap: (items) => `
+            ${head(FUSEN_PAGES.length > 1 ? `${i + 1} / ${FUSEN_PAGES.length}` : "", "付箋大賞")}
+            <div class="body"><div class="panel">
+              ${pipoOn("flag")}
+              ${i === 0 && FUSEN.lead ? `<p class="lead" data-step="0">${e(FUSEN.lead)}</p>` : ""}
+              <div class="${FUSEN_CATS.length <= 3 ? "g1" : "g2"}" data-step="0">${items}</div>
+            </div></div>`,
+        });
+      }
+
+      /* ⑩ 調べもの大賞: **1面に収める**（MR-20）。大賞は最後に開ける */
+      function guidesScene() {
+        const G = D.guides;
+        const rows = G.rows;
+        const hero = rows.findIndex((r) => r.hero);
+        const order = rows.map((_, j) => j).filter((j) => j !== hero);
+        if (hero >= 0) order.push(hero);
+        return spotScene({
+          items: rows,
+          place: AT.aurora,
+          covered: true,
+          order,
+          small: (r, j) => `
+            ${giftHtml(j, r.hero ? "大賞" : r.date)}
+            <div class="sc boxed">
+              <div class="who">${r.hero ? `<span class="pill gold">大賞</span>` : ""}${avatarHtml(r.name, "av-sm")}<span class="nm">${e(dispName(r.name))}</span>${r.date ? `<span class="pill">${e(r.date)}</span>` : ""}</div>
+              <div class="msg">「${e(r.msg)}」</div>
+            </div>`,
+          big: (r) => `
+            <div class="big-card capped">
+              <div class="b-top">${r.hero ? `<span class="pill gold">調べもの大賞</span>` : ""}${r.date ? `<span class="pill">${e(r.date)}</span>` : ""}</div>
+              <div class="b-who one">${avatarHtml(r.name, "av-md")}<span class="b-name fit" data-min="48">${e(dispName(r.name))}</span></div>
+              <div class="b-body b-quote">「${e(r.msg)}」</div>
+              ${r.what ? `<div class="b-body sub">${prose(r.what)}</div>` : ""}
+            </div>`,
+          wrap: (items) => `
+            ${head("", "調べもの大賞")}
+            <div class="body"><div class="panel">
+              ${pipoOn("catch")}
+              ${G.lead ? `<p class="lead" data-step="0">${e(G.lead)}</p>` : ""}
+              <div class="${rows.length <= 4 ? "g1" : "g2"}" data-step="0">${items}</div>
+            </div></div>`,
+        });
+      }
+
+      /* ⑪ その月のおまけ。`emoji` 欄は画面に出さない（MR-8）。印はアラートの絵 */
+      const OMAKE_PICS = ["globe", "carousel", "tree"];
+      const stampOf = (i) => (OMAKE_PICS[i % 3] === "globe" ? ART.globeLit : pic(OMAKE_PICS[i % 3]));
+      function omakeScene() {
+        const list = D.omake;
+        return spotScene({
+          items: list,
+          place: AT.market,
+          small: (o, i) => `<div class="sc oc"><img class="stamp" src="${stampOf(i)}" alt="" /><h3>${e(o.title)}</h3></div>`,
+          big: (o, i) => `
+            <div class="big-card capped">
+              <img class="b-stamp" src="${stampOf(i)}" alt="" />
+              <div class="b-title" style="text-align:center;margin-top:18px">${e(o.title)}</div>
+              <div class="b-body sub">${prose(o.body)}</div>
+            </div>`,
+          wrap: (items) => `
+            ${head("", `${D.month}のおまけ`)}
+            <div class="body"><div class="panel">${pipoOn("yawn")}<div class="${list.length >= 3 ? "g3" : list.length === 2 ? "g2" : "g1"}" data-step="0">${items}</div></div></div>`,
+        });
+      }
+
+      /* ⑫ 投げ銭: 4位以下は名前を伏せた一覧から、下の順位を1人ずつ開ける → 3位・2位 → 1位＋紙吹雪 → 合計。
+         大写しは、島のキャラクターをオーロラの丘に直に立たせる */
+      const TIPS_ROWS = D.tips.rows.slice().sort((a, b) => a.rank - b.rank || b.yen - a.yen);
+      const TIPS_LOW = TIPS_ROWS.filter((p) => p.rank >= 4);
+      const TIPS_PAGES = TIPS_LOW.length ? split(TIPS_LOW, 8) : [];
+      const tipsAt = (r) => TIPS_ROWS.filter((p) => p.rank === r);
+      function tipsListScene(i) {
+        const rows = TIPS_PAGES[i];
+        return spotScene({
+          items: rows,
+          place: AT.aurora,
+          covered: true,
+          solo: true,
+          // 一覧は 4位から並べ、大写しは下の順位から上がっていく（あやと 2026-11-27「昇順にフォーカス」）
+          order: rows.map((_, j) => rows.length - 1 - j),
+          small: (p) => `
+            <div class="row" data-row>
+              <span class="rk">${p.rank}位</span>
+              ${COVER}
+              <span class="real">${charHtml(p)}</span>
+              <span class="nm fit real">${e(dispName(p.display))}</span>
+              <span class="yen real">${yen(p.yen)}円</span>
+            </div>`,
+          big: (p) => `
+            <div class="big-card bare b-tip">
+              <span class="pill gold rank" style="font-size:50px;padding:4px 40px;box-shadow:0 6px 0 var(--gold-deep)">第${p.rank}位</span>
+              <div class="hero-ch">${charHtml(p, "ch-big")}</div>
+              <div class="plaque capped"><div class="b-name fit" data-min="48" style="font-size:calc(68px * var(--bs));white-space:nowrap">${e(dispName(p.display))}</div><div class="b-yen">${yen(p.yen)}円</div></div>
+            </div>`,
+          wrap: (items) => `
+            ${head(TIPS_PAGES.length > 1 ? `${TIPS_PAGES.length - i} / ${TIPS_PAGES.length}` : "", "投げ銭ありがとう")}
+            <div class="body"><div class="panel">
+              ${pipoOn("catch")}
+              <p class="lead" data-step="0">応援してくれたみなさん（第${rows[0].rank}位〜第${rows[rows.length - 1].rank}位）</p>
+              <div class="list" data-step="0">${items}</div>
+            </div></div>`,
+        });
+      }
+      function tierCard(p, rank, step, n) {
+        const size = n >= 3 ? 280 : 400;
+        return `
+          <div class="tier" data-step="${step}">
+            <span class="medal m${rank}">${rank}</span>
+            <div class="hero-ch">${charHtml(p, "ch-lg").replace('class="ch', `style="width:${size}px;height:${size}px" class="ch`)}</div>
+            <div class="slab capped"><div class="nm fit" data-min="32">${e(dispName(p.display))}</div><div class="yen">${yen(p.yen)}円</div></div>
+          </div>`;
+      }
+      function renderTipsTop23() {
+        const r3 = tipsAt(3);
+        const r2 = tipsAt(2);
+        const n = r3.length + r2.length;
+        return `
+          ${head("第3位・第2位", "投げ銭ありがとう")}
+          <div class="body" style="justify-content:flex-end;padding-bottom:40px">
+            ${put("sleighToss", 90, 400, { w: 900, until: 0, c: "bob" })}
+            <div class="duo">${r2.map((p) => tierCard(p, 2, 2, n)).join("")}${r3.map((p) => tierCard(p, 3, 1, n)).join("")}</div>
+          </div>`;
+      }
+      function renderTipsTop1() {
+        const r1 = tipsAt(1);
+        const size = r1.length > 1 ? 340 : 500;
+        return `
+          <div class="tips-full">
+            ${put("castle", 260, 60, { h: 700, z: 0 })}
+            <div class="pic deco" style="left:-40px;top:810px;width:1160px;height:300px;overflow:hidden;perspective:520px"><img src="${pic("carpet")}" alt="" style="position:absolute;left:330px;top:-40px;width:500px;height:480px;object-fit:fill;transform:rotateX(52deg)" /></div>
+            ${put("soldier", 30, 620, { h: 400, until: 0 })}${put("soldier", 855, 620, { h: 400, until: 0, flip: 1 })}
+            ${r1.length > 1 ? "" : put("salute", 30, 620, { h: 400, from: 1 }) + put("salute", 855, 620, { h: 400, from: 1, flip: 1 })}
+            ${put("princeUp", 270, 390, { h: 640, until: 0, c: "bob" })}
+            <div class="drum" data-until="0" style="top:92px;z-index:4">${logo("第1位は", 190)}</div>
+            <div class="stagey" data-step="1" data-hold style="z-index:3;justify-content:flex-end;padding-bottom:${46}px">
+              <span class="medal star1" style="background-image:url(${pic("star")})">1</span>
+              <div class="duo" style="align-items:flex-end">
+                ${r1
+                  .map(
+                    (p) => `<div class="tier" style="max-width:none">
+                  <div class="hero-ch">${charHtml(p, "ch-big").replace('class="ch', `style="width:${size}px;height:${size}px" class="ch`)}</div>
+                  <div class="slab capped" style="width:auto;min-width:${r1.length > 1 ? 0 : 640}px;max-width:760px"><div class="nm fit" data-min="44" style="font-size:${r1.length > 1 ? 52 : 74}px">${e(dispName(p.display))}</div><div class="yen" style="font-size:${r1.length > 1 ? 72 : 108}px;line-height:1.1">${yen(p.yen)}円</div></div>
+                </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>`;
+      }
+      /* 合計。みんなの投げ銭で、ドームの町がぜんぶ灯る */
+      function renderTipsTotal() {
+        return `
+          <div class="tips-full">
+            ${globeHtml(760, { lv: 0.12, steps: [[1, 1]], style: "position:absolute;left:160px;top:86px" })}
+            ${put("wait", 60, 560, { h: 250, until: 0 })}${put("cheer", 56, 540, { h: 280, from: 1, c: "bob" })}
+            ${put("giftRed", 850, 640, { h: 170 })}${put("giftGold", 936, 560, { h: 140 })}
+            <div class="total" data-step="1" style="bottom:44px"><div class="plaque capped"><span class="t" style="font-size:78px">合計 ${yen(D.tips.total)}円</span></div></div>
+            <div class="total" data-until="0" style="bottom:52px"><div class="plaque capped"><span class="t" style="font-size:48px;color:var(--ink)">${TIPS_ROWS.length}人の投げ銭を、ぜんぶ合わせると</span></div></div>
+          </div>`;
+      }
+
+      /* ⑬ 手紙: 段落の字数で面を割る（読み上げるので字は大きく） */
+      const LETTER_LINES = 10;
+      const LETTER_W = 824;
+      const LETTER_PAGES = pack(D.letter.paragraphs, (p) => linesOf(p, 43, LETTER_W) + 0.3, LETTER_LINES, 3);
+      function renderLetter(i) {
+        const rows = LETTER_PAGES[i];
+        const last = i === LETTER_PAGES.length - 1;
+        const used = rows.reduce((n, p) => n + linesOf(p, 43, LETTER_W), 0);
+        // 書き出しの短い面には、手紙の中で話す1枚を置く
+        const photo = i === 0 && !last && used <= 5 && D.letter.photo && imgOf(D.letter.photo);
+        const dense = rows.reduce((n, p) => n + linesOf(p, 43, LETTER_W), 0) + (last ? 1 : 0) > LETTER_LINES;
+        return `
+          ${head("", "あやと島案内鳥 からの手紙")}
+          <div class="body"><div class="panel letter ${dense ? " dense" : ""}">
+            ${pipoOn("sleep")}
+            ${rows.map((x, j) => `<p data-step="${j}">${e(x)}</p>`).join("")}
+            ${photo ? `<div class="keep" data-step="0"><img src="${photo}" alt="" decoding="async" /></div>` : ""}
+            ${last ? `<div class="sig" data-step="${rows.length}">${e(D.letter.sign)}</div>` : ""}
+          </div></div>`;
+      }
+
+      /* ⑭ エンディング。**投げ銭してくれた人が主役**（MR-11）。雪の村に、投げ銭してくれた人が全員そろう。
+         大みそかの夜のあいだだけ、日本の年越しまでの残りを出す（分まで。配信の遅れで秒は合わない） */
+      function untilHtml() {
+        const now = params.get("now") ? Date.parse(params.get("now")) : Date.now();
+        const left = Math.ceil((Date.parse("2027-01-01T00:00:00+09:00") - now) / 60000);
+        if (!(left > 0 && left <= 300)) return "";
+        const h = Math.floor(left / 60);
+        return `<div class="plaque capped"><span>日本の年越しまで</span>${h ? `<span><b>${h}</b>時間</span>` : ""}<span><b>${left % 60}</b>分</span></div>`;
+      }
+      /* 全員を1〜3列に並べる。うしろの列ほど小さく、上に。1位は前の列の真ん中 */
+      function crowdHtml() {
+        const all = TIPS_ROWS.slice(0, 24);
+        const n = all.length;
+        const per = n <= 6 ? [n] : n <= 14 ? [Math.floor(n / 2), n - Math.floor(n / 2)] : [5, Math.floor((n - 5) / 2), n - 5 - Math.floor((n - 5) / 2)];
+        if (n > 6 && n <= 14) per.sort((a, b) => a - b);
+        const size = per.length === 1 ? [210] : per.length === 2 ? [176, 140] : [178, 138, 112];
+        const bottom = per.length === 1 ? [40] : per.length === 2 ? [34, 186] : [30, 176, 288];
+        let at = 0;
+        return per
+          .map((k, line) => {
+            const rows = all.slice(at, at + k);
+            at += k;
+            // 真ん中から外へ、順位の順に
+            const seats = [];
+            rows.forEach((p, i) => (i % 2 ? seats.push(p) : seats.unshift(p)));
+            const w = Math.min(size[line] + 14, 1020 / k);
+            return `<div class="faces" style="bottom:${bottom[line]}px;z-index:${9 - line}">${seats.map((p, i) => `<span class="bob d${(i + line) % 3}" style="width:${w.toFixed(0)}px;display:flex;justify-content:center">${charHtml(p, "ch-end").replace('class="ch', `style="width:${size[line]}px;height:${size[line]}px;flex:none" class="ch`)}</span>`).join("")}</div>`;
+          })
+          .join("");
+      }
+      function renderEnding() {
+        const talkers = (D.opening.stats || []).find((s) => /しゃべ|コメントしてくれた|話してくれた/.test(s.label || ""));
+        const u = untilHtml();
+        return `
+          <div class="full end">
+            <div data-until="0">${logo(D.ending.title.replace("、", "、\n"), 150, { c: "pic", top: 78 }).replace('style="', 'style="left:0;right:0;')}</div>
+            <div class="until" data-until="0" style="top:470px" id="until">${u}</div>
+            <div class="full" data-until="0">${globeHtml(u ? 380 : 560, { lv: 1, style: `position:absolute;left:${u ? 350 : 260}px;top:${u ? 676 : 480}px` })}${put("cheer", 180, 770, { h: 250, c: "bob" })}${put("flag", 740, 780, { h: 240, c: "bob d1" })}</div>
+            <div class="pic" data-step="1" style="left:48px;right:48px;top:92px">
+              <div class="plaque capped">
+                <div class="thanks">${TIPS_ROWS.length ? `投げ銭してくれた${TIPS_ROWS.length}人のみなさん、<br />` : ""}${talkers ? `しゃべってくれた${e(talkers.n)}人のみなさん、` : "コメントしてくれたみなさん、"}<br />ありがとうございました。</div>
+                <div class="sub">${prose(D.ending.sub)}</div>
+              </div>
+              ${D.ending.ps ? `<div class="ps">${logo(D.ending.ps, 70, { pop: false })}</div>` : ""}
+            </div>
+            <div class="deco" data-step="1"><i class="hill"></i>${crowdHtml()}</div>
+          </div>`;
+      }
+
+      /* ======================== シーン定義 ========================
+         何面に割るかは**行数と字数から数える**。手で「2面」と書くと、人数が変わって黙って溢れる */
+      const SCENES = [];
+      const CORNER_OF = []; // シーンごとの「どのコーナーか」（電球の番号）。手で数えない
+      const push = (key, scene, place) => {
+        if (place) scene.place = place;
+        SCENES.push(scene);
+        CORNER_OF.push(NO[key]);
+      };
+
+      push("open", { total: 2, render: renderOpening, confettiAt: 1 }, AT.townOpen);
+
+      push("recap", door({ place: AT.townSky, title: "今月の6分割\nふりかえり", size: 160, top: 74, band: D.period, bandTop: 760, art: recapDoorArt() + put2("santa0", "santa1", 720, 660, { h: 380 }) + put("sleigh", 0, 700, { w: 460, c: "rush" }) }));
+      RECAP_PAGES.forEach((_, i) => push("recap", recapScene(i)));
+
+      push("attend", door({ place: AT.marketOpen, title: "今月の\n出席日数", size: 200, top: 120, art: put("oreoWalk", 40, 610, { h: 400, c: "bob" }) + put("lovebuCarry", 360, 540, { h: 480, c: "bob d1" }) + put("jimomoWalk", 750, 610, { h: 400, c: "bob d2" }) }));
+      ATTEND_PAGES.forEach((rows, i) => rows.length && push("attend", { total: 0, render: () => renderAttend(i) }, AT.market));
+
+      push("kinkin", door({ place: AT.royal, ...(D.kinkin.best ? { title: "いちばん\n来てくれた人", size: 170, top: 90 } : { title: "皆勤賞", size: 290, top: 110 }), art: (D.kinkin.best ? put("castle", 285, 480, { h: 590 }) : put("castle", 240, 340, { h: 700 })) + put("salute", 40, 480, { h: 540 }) + put("salute", 770, 480, { h: 540, flip: 1 }) }));
+      push("kinkin", kinkinScene());
+
+      push("new", door({ place: AT.room, title: "はじめまして", size: 166, top: 170, art: put("fireplace", 170, 480, { w: 740 }) + put("stocking", 60, 400, { h: 330, c: "sway" }) + put("stocking", 860, 400, { h: 330, c: "sway d1" }) + put2("bigPeek", "bigWave", 345, 600, { h: 430, z: 3 }) }));
+      push("new", { total: 1, render: renderNewCount, confettiAt: 1 }, AT.room);
+      NEW_PAGES.forEach((_, i) => push("new", newcomersScene(i)));
+
+      push("quiz", door({ place: AT.townOpen, title: "おぼえてるかな\nクイズ", size: 190, top: 84, band: `全${D.quiz.length}問`, bandTop: 890, art: put("jimomoUp", 110, 470, { h: 420, c: "bob" }) + put("oreoUp", 740, 470, { h: 420, c: "bob d1" }) + `<img class="pic deco shake" src="${pic("box")}" alt="" style="left:350px;top:560px;width:380px" /><img class="pic deco shake" src="${pic("lid")}" alt="" style="left:334px;top:452px;width:412px" />` }));
+      D.quiz.forEach((_, i) => push("quiz", { total: answerPhoto(D.quiz[i]) ? 3 : 2, render: () => renderQuiz(i), confettiAt: 2, confettiN: 50 }, AT.town));
+
+      push("buzz", door({ place: AT.wheelTop, title: "流行語\n大賞", size: 270, top: 150, art: put2("mug", "mugWave", 340, 610, { h: 440, c: "sway" }) + put("carousel", 740, 680, { h: 350 }) + put("tree", 20, 660, { h: 370 }) }));
+      // 面が2枚以上になっても、下の順位の面から出す（最後に1位）
+      BUZZ_PAGES.map((_, i) => i).reverse().forEach((i) => push("buzz", buzzScene(i)));
+      if (BUZZ_WIN.length) push("buzz", { total: 1, render: renderBuzzWinner, confettiAt: 1, confettiBig: true }, AT.wheelTop);
+
+      push("meigen", door({ place: AT.townSky, title: "名言・いい話\nアワード", size: 190, top: 330, art: put("roof", 200, 790, { w: 680 }) + put("bigPeek", 420, 610, { h: 250 }) }));
+      quoteListScenes("meigen", "名言・いい話アワード", D.meigen, "wait", () => null, AT.town).forEach((s) => push("meigen", s));
+
+      push("funny", door({ place: AT.royal, title: "おもしろ\nコメント大賞", size: 210, top: 110, art: put("caketree", 330, 480, { h: 560 }) + put("oreoYay", 40, 590, { h: 430, c: "bob" }) + put("jimomoYay", 740, 590, { h: 430, c: "bob d1" }) + put("lolli", -30, 470, { h: 230, rot: -14 }) + put("cane", 985, 470, { h: 210, rot: 12 }) }));
+      quoteListScenes("funny", "おもしろコメント大賞", D.funny.categories, "jump", (o) => o.label, AT.royalDim).forEach((s) => push("funny", s));
+      push("funny", { total: 1, render: renderFunnyGP, confettiAt: 1, confettiBig: true }, AT.royal);
+
+      if (HAS_FUSEN) {
+        push("fusen", door({ place: AT.room, title: "付箋大賞", size: 236, top: 120, art: put("tree", 270, 400, { h: 640 }) + put("lovebuLift", 660, 420, { h: 600 }) + put("oreoJump", 50, 590, { h: 430, c: "bob" }) + [[395, 640, -6], [520, 760, 5], [390, 880, 4], [560, 900, -4]].map(([x, y, r]) => `<span class="pic deco" style="left:${x}px;top:${y}px;width:92px;height:84px;rotate:${r}deg;background:linear-gradient(180deg,#fff3a6,#ffe97a);border-radius:3px 3px 14px 3px;box-shadow:0 4px 0 #d9bb3c,0 8px 10px rgba(4,4,30,.3)"></span>`).join("") }));
+        FUSEN_PAGES.forEach((_, i) => push("fusen", fusenScene(i)));
+      }
+
+      push("guides", door({ place: AT.auroraSky, title: "調べもの\n大賞", size: 230, top: 130, art: put("wait", 380, 690, { h: 330 }) + put("star", 640, 600, { h: 250, c: "bob" }) + put("star", 250, 660, { h: 96, c: "bob d1" }) + put("star", 910, 830, { h: 80, c: "bob d2" }) }));
+      push("guides", guidesScene());
+
+      if (NO.omake != null) {
+        push("omake", door({ place: AT.marketOpen, title: `${D.month}の\nおまけ`, size: 230, top: 96, art: put("carousel", 90, 560, { h: 480 }) + `<img class="pic deco" src="${ART.globeLit}" alt="" style="left:530px;top:590px;width:490px" />` }));
+        push("omake", omakeScene());
+      }
+
+      push("tips", door({ place: AT.auroraSky, title: "投げ銭\nありがとう", size: 200, top: 84, art: put("sleighToss", 20, 520, { w: 1040, c: "bob" }) + put("giftRed", 120, 880, { h: 140, rot: -10 }) + put("giftGold", 470, 900, { h: 130, rot: 6 }) + put("giftBlue", 820, 880, { h: 140, rot: 10 }) }));
+      // 面が2枚以上になっても、下の順位の面から出す（昇順。3位→2位→1位へつながる）
+      TIPS_PAGES.map((_, i) => i).reverse().forEach((i) => push("tips", tipsListScene(i)));
+      if (tipsAt(3).length + tipsAt(2).length) push("tips", { total: 2, render: renderTipsTop23 }, AT.auroraOpen);
+      push("tips", { total: 1, render: renderTipsTop1, confettiAt: 1, confettiBig: true }, AT.royal);
+      push("tips", { total: 1, render: renderTipsTotal, confettiAt: 1 }, AT.auroraOpen);
+
+      push("letter", door({ place: AT.room, title: "あやと島案内鳥\nからの手紙", size: 150, top: 130, art: put("fireplace", 170, 470, { w: 740 }) + put("sleep", 330, 800, { h: 230 }) }));
+      LETTER_PAGES.forEach((rows, i) => push("letter", { total: rows.length - 1 + (i === LETTER_PAGES.length - 1 ? 1 : 0), render: () => renderLetter(i) }, AT.roomDim));
+
+      push("end", { total: 1, render: renderEnding, confettiAt: 1, confettiBig: true }, AT.townOpen);
+
+      const DOT_OF_SCENE = CORNER_OF;
+      const DOT_COUNT = DOT_LABELS.length;
+      if (Math.max(...CORNER_OF) !== DOT_LABELS.length - 1) {
+        // ドットの札とコーナー番号がずれると、進行ドットが別の名前を指す。黙って外れる
+        console.error("DOT_LABELS とコーナー番号が合わない", Math.max(...CORNER_OF), DOT_LABELS.length);
+      }
+
+      /* ======================== ステート機械 ======================== */
+      const world = document.getElementById("world");
+      const stage = document.getElementById("stage");
+      const progress = document.getElementById("garland");
+      const hint = document.getElementById("hint");
+      let sceneIdx = 0;
+      let stepIdx = 0;
+      let interacted = false;
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* 1080x1080 でない窓では、真ん中に置いて収まるまで縮める（外は body の夜空）。OBS の 1080 幅では 1 倍 */
+      function fitWorld() {
+        const k = Math.min(window.innerWidth / W, window.innerHeight / W);
+        world.style.setProperty("--k", String(k));
+      }
+      window.addEventListener("resize", fitWorld);
+      fitWorld();
+      document.documentElement.style.setProperty("--ribbon-img", `url("${ART.band}")`);
+
+      /* 場所（板）と、雪。雪の粒は transform だけで動かす */
+      const PLACES = ["town", "wheel", "aurora", "royal"];
+      const bg = document.getElementById("bg");
+      (function buildPlaces() {
+        const win = (side) => `<div class="room-window ${side}"><img src="${pic("town")}" alt="" style="top:-560px" /></div>`;
+        bg.innerHTML =
+          PLACES.map((n) => `<div class="place" data-place="${n}"><img class="plate" src="${pic(n)}" alt="" /></div>`).join("") +
+          `<div class="place" data-place="room"><div class="room-wall"></div>${win("l")}${win("r")}<div class="room-floor"></div></div><div class="shade"></div>`;
+        let h = "";
+        for (let i = 0; i < 26; i++) {
+          const x = (i * 61.8 + 4) % 104;
+          const size = [7, 9, 12, 16][i % 4];
+          const dur = 21 - size * 0.7 + ((i * 5) % 6);
+          h += `<i style="left:${x.toFixed(1)}%;width:${size}px;height:${size}px;animation-duration:${dur.toFixed(1)}s;animation-delay:${(-(i * 3.7) % dur).toFixed(1)}s"></i>`;
+        }
+        document.getElementById("snow").innerHTML = h;
+      })();
+      function setPlace() {
+        const [name, top, dim] = SCENES[sceneIdx].place || AT.town;
+        [...bg.querySelectorAll(".place")].forEach((el) => {
+          const on = el.dataset.place === name;
+          el.classList.toggle("on", on);
+          if (on) el.style.setProperty("--pan", `${top}px`);
+        });
+        bg.classList.toggle("dim", dim);
+        world.classList.toggle("indoor", name === "room");
+      }
+
+      /* 灯りの紐。電球はコーナーの数だけ。済んだところまで灯り、いまのコーナーは大きく光る */
+      function buildDots() {
+        const n = DOT_COUNT;
+        const colors = ["#ffd54a", "#ff6b5e", "#7fe0a6", "#8cc8ff"];
+        const seg = [[0, 540], [540, 1080]];
+        const yAt = (x) => {
+          const [a, b] = x < 540 ? seg[0] : seg[1];
+          const t = (x - a) / (b - a);
+          return 3 + 4 * t * (1 - t) * 17;
+        };
+        let bulbs = "";
+        for (let i = 0; i < n; i++) {
+          const x = 36 + (i * (1080 - 72)) / (n - 1);
+          const y = yAt(x);
+          const c = colors[i % colors.length];
+          bulbs += `<g class="bulb" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="b-in"><circle class="b-halo" cx="0" cy="16" r="30" fill="url(#halo${i % colors.length})"/><path class="b-off" d="M-9 14a9 9 0 0 1 18 0c0 6-5 9-9 14c-4-5-9-8-9-14z"/><path class="b-on" fill="${c}" d="M-10 14a10 10 0 0 1 20 0c0 7-6 10-10 16c-4-6-10-9-10-16z"/><ellipse class="b-on" cx="-3.4" cy="12" rx="2.4" ry="3.6" fill="#fff" fill-opacity=".85"/><rect x="-5" y="-1" width="10" height="8" rx="2" fill="#3a4680"/></g></g>`;
+        }
+        const halos = colors.map((c, i) => `<radialGradient id="halo${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".45" stop-color="${c}" stop-opacity=".4"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("");
+        progress.innerHTML = `<defs>${halos}</defs>` + seg.map(([a, b]) => `<path d="M${a} 3 Q ${(a + b) / 2} 37 ${b} 3" fill="none" stroke="#4a568f" stroke-width="4"/>`).join("") + bulbs;
+      }
+      function updateDots() {
+        const cur = DOT_OF_SCENE[sceneIdx];
+        progress.querySelectorAll(".bulb").forEach((d, i) => {
+          d.classList.toggle("lit", i <= cur);
+          d.classList.toggle("act", i === cur);
+        });
+        const key = CORNERS[cur].key;
+        let mark = document.getElementById("sample");
+        if (SAMPLE[key] && !mark) {
+          mark = document.createElement("div");
+          mark.id = "sample";
+          world.appendChild(mark);
+        }
+        if (mark) {
+          mark.textContent = SAMPLE[key] || "";
+          mark.style.display = SAMPLE[key] ? "" : "none";
+        }
+      }
+
+      /* 名前が札に入らないときは、字を少しだけ縮める（「…」で切らない。#308）。下限は data-min（既定 24px） */
+      function fitTexts(root) {
+        (root || stage).querySelectorAll(".fit").forEach((el) => {
+          el.style.fontSize = "";
+          const min = Number(el.dataset.min) || 24;
+          let fs = parseFloat(getComputedStyle(el).fontSize);
+          let guard = 0;
+          el.style.whiteSpace = "";
+          while (el.scrollWidth - el.clientWidth > 1 && fs > min && guard++ < 60) {
+            fs -= 1;
+            el.style.fontSize = fs + "px";
+          }
+          // 下限まで縮めても入らない名前は、切らずに折り返す
+          if (el.scrollWidth - el.clientWidth > 1) el.style.whiteSpace = "normal";
+        });
+      }
+
+      /* 発表の札（.win）が面に入らないときは、字を少しずつ縮める（下限 0.8 倍） */
+      function shrinkToFit() {
+        stage.querySelectorAll(".win").forEach((win) => {
+          const body = win.closest(".body");
+          const panel = win.closest(".panel");
+          if (!body || !panel) return;
+          let sh = 1;
+          win.style.setProperty("--sh", "1");
+          let guard = 0;
+          while (panel.getBoundingClientRect().height > body.getBoundingClientRect().height + 1 && sh > 0.8 && guard++ < 12) {
+            sh = Math.max(0.8, sh - 0.04);
+            win.style.setProperty("--sh", sh.toFixed(2));
+          }
+        });
+      }
+
+      /* クイズは、答えの文まで出したときに入る大きさを先に決め、3段とも同じ大きさで出す（途中で字が縮まない） */
+      function fitQuiz() {
+        const panel = stage.querySelector(".panel.quiz");
+        if (!panel) return;
+        const probe = panel.cloneNode(true);
+        probe.classList.add("after");
+        probe.classList.remove("shown");
+        probe.style.marginTop = "0";
+        probe.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;width:" + panel.offsetWidth + "px";
+        probe.querySelectorAll("[data-step]").forEach((el) => el.classList.add("on"));
+        panel.parentElement.appendChild(probe);
+        const room = panel.parentElement.clientHeight - 8;
+        let qs = 1;
+        while (probe.offsetHeight > room && qs > 0.76) {
+          qs -= 0.02;
+          probe.style.setProperty("--qs", qs.toFixed(2));
+        }
+        /* 紙の上の辺は、いちばん背の高い段で真ん中に来る所に留める。押すたびに問いの字が上下に動かない */
+        let tall = probe.offsetHeight;
+        for (const cls of [["after"], ["after", "shown"]]) {
+          probe.classList.remove("after", "shown");
+          if (cls[1]) {
+            if (!probe.querySelector(".ans")) continue;
+            probe.classList.add(...cls);
+            tall = Math.max(tall, probe.offsetHeight);
+          } else {
+            probe.querySelectorAll(".choices, .answer").forEach((el) => (el.style.display = "none"));
+            tall = Math.max(tall, probe.offsetHeight);
+            probe.querySelectorAll(".choices, .answer").forEach((el) => (el.style.display = ""));
+          }
+        }
+        probe.remove();
+        panel.style.setProperty("--qs", qs.toFixed(2));
+        panel.style.marginBottom = "auto";
+        panel.style.marginTop = Math.max(0, (room - tall) / 2).toFixed(0) + "px";
+      }
+
+      /* ---------- 大写し ---------- */
+      const canAnimate = (el) => !reduceMotion && ROLE !== "ctrl" && typeof el.animate === "function";
+      /* 札が枠に入らないときは、本文と名前を少しずつ縮める。下限は本文 40px・名前 48px（MR-23） */
+      const BS_MIN = 40 / 46;
+      /* 札が高さの上限まで来ているとき、最後の行が下の余白へ食い込んでいないかも見る（余白は scrollHeight に入らない） */
+      function spills(card) {
+        if (card.scrollHeight - card.clientHeight > 1) return true;
+        const kids = [...card.children].filter((c) => c.offsetHeight);
+        const lastKid = kids[kids.length - 1];
+        return !!lastKid && lastKid.offsetTop + lastKid.offsetHeight > card.clientHeight - parseFloat(getComputedStyle(card).paddingBottom) + 2;
+      }
+      function fitBig(card) {
+        let bs = 1;
+        card.style.setProperty("--bs", "1");
+        card.style.removeProperty("--lh");
+        fitTexts(card);
+        let guard = 0;
+        while (spills(card) && bs > BS_MIN && guard++ < 30) {
+          bs = Math.max(BS_MIN, bs - 0.02);
+          card.style.setProperty("--bs", bs.toFixed(3));
+        }
+        // 字の下限まで縮めても入らないときは、行の間を詰める
+        for (let lh = 1.46; spills(card) && lh > 1.33; lh -= 0.03) card.style.setProperty("--lh", lh.toFixed(2));
+        fitTexts(card);
+      }
+      function setPhase(card, phase) {
+        card.classList.toggle("p1", phase >= 1);
+        fitBig(card);
+      }
+      /* 舞台の中の座標（#world の 1080 四方。縮めて見ている窓でも同じ数になる） */
+      function worldRect(el) {
+        const w = world.getBoundingClientRect();
+        const k = w.width / W || 1;
+        const r = el.getBoundingClientRect();
+        return { x: (r.left - w.left) / k, y: (r.top - w.top) / k, w: r.width / k, h: r.height / k };
+      }
+      function flipTo(card, item) {
+        const a = worldRect(item);
+        const b = worldRect(card);
+        const s = Math.max(0.04, Math.min(a.w / b.w, a.h / b.h));
+        return `translate(${(a.x + a.w / 2 - (b.x + b.w / 2)).toFixed(1)}px, ${(a.y + a.h / 2 - (b.y + b.h / 2)).toFixed(1)}px) scale(${s.toFixed(3)})`;
+      }
+      const itemOf = (j) => stage.querySelector(`.spot-item[data-spot="${j}"]`);
+      function spotEnter(layer, cur, animate) {
+        const tpl = stage.querySelector(`template[data-tpl="${cur.j}"]`);
+        if (!tpl) return;
+        const card = tpl.content.firstElementChild.cloneNode(true);
+        card.dataset.j = String(cur.j);
+        layer.appendChild(card);
+        setPhase(card, cur.phase);
+        const item = itemOf(cur.j);
+        if (item) item.classList.add("lifted");
+        if (animate && item && canAnimate(card)) {
+          card.animate(
+            [
+              { transform: flipTo(card, item), opacity: 0.35 },
+              { opacity: 1, offset: 0.3 },
+              { transform: "none", opacity: 1 },
+            ],
+            { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" }
+          );
+        }
+      }
+      function spotLeave(card, animate) {
+        card.classList.add("leaving");
+        card.getAnimations().forEach((a) => a.cancel());
+        const item = itemOf(card.dataset.j);
+        // 元の場所はすぐ空ける（縮んで戻ってきた札と重なって消える）
+        if (item) item.classList.remove("lifted");
+        if (animate && item && canAnimate(card)) {
+          const a = card.animate(
+            [
+              { transform: "none", opacity: 1 },
+              { opacity: 1, offset: 0.6 },
+              { transform: flipTo(card, item), opacity: 0 },
+            ],
+            { duration: 440, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
+          );
+          const done = () => card.remove();
+          a.onfinish = done;
+          a.oncancel = done;
+        } else card.remove();
+      }
+      function applySpot(animate) {
+        const s = SCENES[sceneIdx];
+        const layer = stage.querySelector(".spot-layer");
+        if (!layer || !s.spotAt) return;
+        const cur = s.spotAt(stepIdx);
+        layer.classList.toggle("on", !!cur);
+        stage.classList.toggle("solo", !!cur && s.solo);
+        // まだ読んでいない1件は、扉・箱・伏せた名前のまま。読んだものだけ中身を見せる
+        if (s.covered)
+          stage.querySelectorAll(".spot-item").forEach((el) => {
+            const j = Number(el.dataset.spot);
+            el.classList.toggle("shut", !s.isSeen(stepIdx, j) && !(cur && cur.j === j));
+          });
+        fitTexts();
+        const live = layer.querySelector(".big-card:not(.leaving)");
+        if (live && cur && Number(live.dataset.j) === cur.j) {
+          setPhase(live, cur.phase);
+          return;
+        }
+        if (live) spotLeave(live, animate);
+        if (cur) spotEnter(layer, cur, animate);
+      }
+
+      function applySteps(animate) {
+        stage.querySelectorAll("[data-step]").forEach((el) => {
+          el.classList.toggle("on", Number(el.dataset.step) <= stepIdx);
+        });
+        stage.querySelectorAll("[data-from],[data-until]").forEach((el) => {
+          const from = el.dataset.from != null ? Number(el.dataset.from) : -Infinity;
+          const until = el.dataset.until != null ? Number(el.dataset.until) : Infinity;
+          el.classList.toggle("hide", !(stepIdx >= from && stepIdx <= until));
+        });
+        stage.querySelectorAll("[data-done-at]").forEach((el) => {
+          el.classList.toggle("done", Number(el.dataset.doneAt) <= stepIdx);
+        });
+        /* `data-at="1:after"` … そのステップから、その class を付ける */
+        stage.querySelectorAll("[data-at]").forEach((el) => {
+          for (const part of el.dataset.at.split(/\s+/)) {
+            const [st, cls] = part.split(":");
+            el.classList.toggle(cls, Number(st) <= stepIdx);
+          }
+        });
+        stage.querySelectorAll(".globe").forEach((c) => {
+          let lv = Number(c.dataset.lv0);
+          for (const [st, l] of JSON.parse(c.dataset.levels || "[]")) if (st <= stepIdx) lv = l;
+          c.querySelector(".c-lit").style.clipPath = lightClip(lv);
+          c.querySelector(".c-glow").style.opacity = String(clamp01(lv));
+          c.classList.toggle("full", lv >= 1);
+        });
+        fitTexts();
+        shrinkToFit();
+        applySpot(animate !== false);
+        const s = SCENES[sceneIdx];
+        if (s.confettiAt != null && stepIdx === s.confettiAt && animate !== false) {
+          spawnConfetti(s.confettiN || (s.confettiBig ? 170 : 90));
+        }
+      }
+
+      function renderScene() {
+        stage.classList.remove("solo");
+        stage.innerHTML = SCENES[sceneIdx].render();
+        setPlace();
+        updateDots();
+        fitTexts();
+        fitQuiz();
+        // 入った面のステップを、動かさずに出す（大写しも、その場に出す）
+        requestAnimationFrame(() => requestAnimationFrame(() => applySteps(false)));
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (fitTexts(), fitQuiz()));
+
+      function gotoScene(i, step) {
+        sceneIdx = Math.max(0, Math.min(SCENES.length - 1, i));
+        stepIdx = Math.max(0, Math.min(SCENES[sceneIdx].total, step ?? 0));
+        stage.classList.add("fading");
+        setTimeout(() => {
+          renderScene();
+          stage.classList.remove("fading");
+        }, reduceMotion ? 0 : 280);
+        onStateChanged();
+      }
+
+      function advance() {
+        dismissHint();
+        if (stepIdx < SCENES[sceneIdx].total) {
+          stepIdx++;
+          applySteps();
+          onStateChanged();
+        } else if (sceneIdx < SCENES.length - 1) {
+          gotoScene(sceneIdx + 1, 0);
+        }
+      }
+      function back() {
+        dismissHint();
+        if (stepIdx > 0) {
+          stepIdx--;
+          applySteps();
+          onStateChanged();
+        } else if (sceneIdx > 0) {
+          const prev = sceneIdx - 1;
+          gotoScene(prev, SCENES[prev].total);
+        }
+      }
+      function dismissHint() {
+        if (!interacted) {
+          interacted = true;
+          setTimeout(() => hint.classList.add("gone"), 4000);
+        }
+      }
+
+      /* ======================== 紙吹雪（クリスマスの色） ======================== */
+      const COLORS = ["#ffd54a", "#ffffff", "#e23b48", "#1d8a55", "#ffcf4d", "#8cc8ff", "#ffb3bd"];
+      function spawnConfetti(count) {
+        if (reduceMotion || ROLE === "ctrl") return;
+        const layer = document.getElementById("confetti-layer");
+        for (let i = 0; i < count; i++) {
+          const c = document.createElement("div");
+          c.className = "confetti";
+          c.style.left = Math.random() * W + "px";
+          c.style.background = COLORS[(Math.random() * COLORS.length) | 0];
+          c.style.width = 10 + Math.random() * 10 + "px";
+          c.style.height = 16 + Math.random() * 12 + "px";
+          c.style.animationDuration = 3.6 + Math.random() * 2.6 + "s";
+          c.style.animationDelay = Math.random() * 0.9 + "s";
+          layer.appendChild(c);
+          setTimeout(() => c.remove(), 7500);
+        }
+      }
+
+      /* ======================== 入力 ======================== */
+      // 注意: ctrl モードではグローバル入力を登録しない。
+      // (登録するとボタンの click と pointerdown が二重発火し、1タップで2つ以上進むバグになる)
+      const IS_CTRL = new URLSearchParams(location.search).get("role") === "ctrl";
+      if (!IS_CTRL) {
+        window.addEventListener("pointerdown", (ev) => {
+          if (ev.button === 2) return;
+          advance();
+        });
+        window.addEventListener("contextmenu", (ev) => {
+          ev.preventDefault();
+          back();
+        });
+      }
+      window.addEventListener("keydown", (ev) => {
+        const k = ev.key;
+        if (k === "Enter" || k === " " || k === "ArrowRight" || k === "ArrowDown") {
+          ev.preventDefault();
+          advance();
+        } else if (k === "Backspace" || k === "ArrowLeft" || k === "ArrowUp") {
+          ev.preventDefault();
+          back();
+        } else if (/^[0-9]$/.test(k)) {
+          // 数字キー: コーナー頭出し(リハーサル用)
+          const dot = Number(k);
+          const target = DOT_OF_SCENE.indexOf(dot);
+          if (target >= 0) gotoScene(target, 0);
+        }
+      });
+
+      // 検証・リハーサル用フック（tools/monthly_review/check.mjs が使う）
+      window.__jump = (i, step) => gotoScene(i, step ?? 0);
+      window.__sceneCount = SCENES.length;
+      window.__state = () => ({ scene: sceneIdx, step: stepIdx, total: SCENES[sceneIdx].total, corner: CORNER_OF[sceneIdx] });
+      window.__totals = SCENES.map((s) => s.total);
+      window.__cornerOf = CORNER_OF.slice();
+      window.__cornerKeys = CORNER_OF.map((n) => CORNERS[n].key);
+      window.__spotInfo = SCENES.map((s) => (s.spotAt ? { from: s.spotFrom, count: s.spotCount, steps: Array.from({ length: s.total + 1 }, (_, t) => s.spotAt(t)) } : null));
+
+      /* =========================================================
+         リモート同期(Firestore)
+         - 無指定: 従来どおりローカル操作のみ(SDKは読み込まない)
+         - ?role=view : Firestoreの状態に追従(スマホOBSオーバーレイ用)
+         - ?role=ctrl : スマホ用コントローラ(進行操作を配信画面へ送る)
+         - ?auto=秒数 : 自動進行(同期なしのフォールバック)
+
+         ▼▼ 書けるのはあやとだけ ▼▼
+         `firestore.rules` の monthlyReview は
+           読む   … 誰でも(OBS はログインできないので、ここは開けてある)
+           書く   … `islandUsers/{uid}.admin` が立っている人だけ
+         になっている。だから **ctrl はログインしてからでないと進行を送れない。**
+
+         同じ端末で島(`/`)にログインしてあれば、ここは何も押さずに繋がる
+         (下の SDK の版と apiKey を島に合わせてあるのはそのため)。
+         繋がらないときだけ、コントローラーに「Google でログイン」が出る。
+         ========================================================= */
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDts2gpO2fepPYOdiMyiz5ydTIQHNtY5kM",
+        authDomain: "live-streaming-d3cac.firebaseapp.com",
+        projectId: "live-streaming-d3cac",
+        storageBucket: "live-streaming-d3cac.firebasestorage.app",
+        messagingSenderId: "291182823114",
+        appId: "1:291182823114:web:84e7d7c52c8d3ca7d39633",
+      };
+      const SYNC_COLLECTION = "monthlyReview";
+      const SYNC_DOC = "202612-7c41f2"; // 月ごとに新しく発行する。簡易ガード用トークン入り
+
+      const params = new URLSearchParams(location.search);
+      const ROLE = params.get("role"); // "ctrl" | "view" | null
+      const AUTO_SEC = Math.max(0, Number(params.get("auto")) || 0);
+
+      /* Firebase の SDK。**版を島(`site/package.json` の firebase ^12)に揃えてある。**
+         ログインは localStorage に `firebase:authUser:<apiKey>:[DEFAULT]` の形で
+         残るので、同じ apiKey・同じ既定アプリ名・同じ大版なら、島でログイン済みの
+         端末はここでも押さずにログイン済みになる。配信の当日に押させない。 */
+      const SDK = "https://www.gstatic.com/firebasejs/12.18.0";
+
+      let publishFn = null; // ctrl時のみセット。**ログインするまで null**
+      let signInFn = null; // ctrl時のみセット。「Google でログイン」の中身
+
+      /* コントローラーの札。**「いま押せば OBS が動く」ときだけ緑にする。**
+         Firestore に繋がっただけでも、ログインしただけでも足りない。
+         別々の場所から `setCtrlStatus` を呼んでいると、あとから来たほうが
+         上書きして「同期中と出ているのに押しても動かない」が起きる
+         （実際に起きた。配信の最中にこれをやられると原因が分からない）。 */
+      let linkOk = false; // Firestore からスナップショットが来ている
+      let authOk = false; // ログインしている
+      let sendErr = ""; // 直前の送信が落ちた理由。空なら落ちていない
+      function refreshCtrlStatus() {
+        if (ROLE !== "ctrl") return;
+        if (!linkOk) setCtrlStatus(false, "つながっていません");
+        else if (!authOk) setCtrlStatus(false, "ログインが要ります");
+        else if (sendErr) setCtrlStatus(false, sendErr);
+        else setCtrlStatus(true, "同期中");
+      }
+      let applyingRemote = false;
+      let lastConfetti = 0;
+      let lastSeenTs = 0; // これより古いスナップショットは無視(連打時の巻き戻り防止)
+      let seenFirstSnap = false; // 1枚目のスナップショットを受けたか(紙吹雪の空撃ち防止)
+
+      function onStateChanged() {
+        updateCtrlLabels();
+        if (publishFn && !applyingRemote) {
+          const ts = Date.now();
+          lastSeenTs = Math.max(lastSeenTs, ts);
+          /* **落ちた理由を出す。** 「送信失敗」だけだと、配信の最中に
+             ログインの問題なのか電波なのかが分からない。 */
+          publishFn({ scene: sceneIdx, step: stepIdx, ts, confetti: lastConfetti })
+            .then(() => {
+              if (!sendErr) return;
+              sendErr = "";
+              cEls.banner.classList.remove("show");
+              refreshCtrlStatus();
+            })
+            .catch((e) => {
+              const denied = e && (e.code === "permission-denied" || /permission/i.test(String(e)));
+              sendErr = denied ? "このアカウントでは操作できません" : "送信失敗";
+              refreshCtrlStatus();
+              if (denied) showSignIn("進行を動かせるのは、島の管理者のアカウントだけです。入り直してください。");
+            });
+        }
+      }
+
+      /** Firebase のアプリ。ログインと Firestore で**同じものを使う**(そうしないと別のログインになる)。 */
+      async function firebaseApp() {
+        const { initializeApp, getApps } = await import(`${SDK}/firebase-app.js`);
+        return getApps()[0] ?? initializeApp(FIREBASE_CONFIG);
+      }
+
+      async function initSync(onRemote) {
+        if (!FIREBASE_CONFIG) throw new Error("FIREBASE_CONFIG未設定");
+        const fsm = await import(`${SDK}/firebase-firestore.js`);
+        const db = fsm.getFirestore(await firebaseApp());
+        const ref = fsm.doc(db, SYNC_COLLECTION, SYNC_DOC);
+        fsm.onSnapshot(
+          ref,
+          (snap) => {
+            if (snap.exists()) onRemote(snap.data(), snap.metadata.hasPendingWrites);
+            /* ここは「繋がった」だけを伝える。**緑にするかは
+               `refreshCtrlStatus` が決める**（ログインと送信の成否も見る）。 */
+            linkOk = true;
+            refreshCtrlStatus();
+          },
+          () => {
+            linkOk = false;
+            refreshCtrlStatus();
+          }
+        );
+        return (data) => fsm.setDoc(ref, data);
+      }
+
+      /* ---------- ログイン(ctrl だけ) ----------
+         進行を書けるのはあやとだけ(`firestore.rules` の monthlyReview)。
+         OBS(view)は読むだけなので、**そちらでは firebase-auth を落とさない。**
+         配信に映っている側に、押せもしないログインの札を出さないため。 */
+      async function initAuth(onUser) {
+        const am = await import(`${SDK}/firebase-auth.js`);
+        const auth = am.getAuth(await firebaseApp());
+        /* 島でログイン済みの端末なら、ここが最初から user 付きで呼ばれる。
+           そのときは何も押さずに「同期中」まで行く。 */
+        am.onAuthStateChanged(auth, onUser);
+        return () => am.signInWithPopup(auth, new am.GoogleAuthProvider());
+      }
+
+      /** コントローラーに「Google でログイン」を出す。押せる札にする(文だけ出さない)。 */
+      function showSignIn(msg) {
+        if (ROLE !== "ctrl") return;
+        cEls.banner.textContent = "";
+        const p = document.createElement("div");
+        p.textContent = msg;
+        const b = document.createElement("button");
+        b.textContent = "Google でログイン";
+        b.style.cssText = "margin-top:8px;padding:10px 14px;font-size:15px;touch-action:manipulation";
+        b.addEventListener("click", async () => {
+          b.disabled = true;
+          try {
+            if (signInFn) await signInFn();
+          } catch (e) {
+            /* 落ちた符丁（`auth/popup-blocked` など）は画面に出さない。
+               読むのはあやとで、できることは「もう一度押す」だけ。
+               符丁は console にだけ残す。 */
+            console.error("ふりかえり授賞式: ログインできなかった —", e);
+            p.textContent = "ログインできませんでした。もう一度押してください。";
+          } finally {
+            b.disabled = false;
+          }
+        });
+        cEls.banner.append(p, b);
+        cEls.banner.classList.add("show");
+      }
+
+      /* ---------- コントローラUI ---------- */
+      const cEls = {
+        dot: document.getElementById("c-dot"),
+        statusText: document.getElementById("c-status-text"),
+        banner: document.getElementById("c-banner"),
+        corner: document.getElementById("c-corner"),
+        step: document.getElementById("c-step"),
+        next: document.getElementById("c-next"),
+        back: document.getElementById("c-back"),
+        grid: document.getElementById("c-grid"),
+        confetti: document.getElementById("c-confetti"),
+        top: document.getElementById("c-top"),
+      };
+      function setCtrlStatus(ok, text) {
+        if (ROLE !== "ctrl") return;
+        cEls.dot.className = "c-dot " + (ok ? "ok" : "ng");
+        cEls.statusText.textContent = text || (ok ? "同期中" : "未接続");
+      }
+      function updateCtrlLabels() {
+        if (ROLE !== "ctrl") return;
+        const dot = DOT_OF_SCENE[sceneIdx];
+        cEls.corner.textContent = DOT_LABELS[dot];
+        const local = SCENES.map((s, i) => (DOT_OF_SCENE[i] === dot ? i : null)).filter((v) => v != null);
+        const pagePos = local.indexOf(sceneIdx) + 1;
+        cEls.step.textContent = `画面 ${pagePos}/${local.length} ・ ステップ ${stepIdx}/${SCENES[sceneIdx].total} ・ 全体 ${sceneIdx + 1}/${SCENES.length}`;
+        [...cEls.grid.children].forEach((b, i) => b.classList.toggle("act", i === dot));
+      }
+      function initCtrlUi() {
+        document.body.classList.add("ctrl");
+        cEls.next.addEventListener("click", advance);
+        cEls.back.addEventListener("click", back);
+        cEls.top.addEventListener("click", () => gotoScene(0, 0));
+        cEls.confetti.addEventListener("click", () => {
+          lastConfetti = Date.now();
+          onStateChanged();
+        });
+        DOT_LABELS.forEach((label, dot) => {
+          const b = document.createElement("button");
+          b.textContent = `${dot}. ${label}`;
+          b.addEventListener("click", () => gotoScene(DOT_OF_SCENE.indexOf(dot), 0));
+          cEls.grid.appendChild(b);
+        });
+        updateCtrlLabels();
+      }
+
+      /* ---------- 起動 ---------- */
+      buildDots();
+      renderScene();
+
+      if (ROLE === "ctrl") {
+        initCtrlUi();
+        initSync((data, isLocalEcho) => {
+          // 自分の書き込みエコーと古いスナップショットは無視(多重進行・巻き戻り防止)
+          if (isLocalEcho) return;
+          if (typeof data.ts === "number") {
+            if (data.ts <= lastSeenTs) return;
+            lastSeenTs = data.ts;
+          }
+          // 他の操作元(PC等)の状態も反映してコントローラ表示を同期
+          if (data.scene === sceneIdx && data.step === stepIdx) return;
+          applyingRemote = true;
+          sceneIdx = Math.max(0, Math.min(SCENES.length - 1, data.scene ?? 0));
+          stepIdx = Math.max(0, Math.min(SCENES[sceneIdx].total, data.step ?? 0));
+          lastConfetti = data.confetti || lastConfetti;
+          updateCtrlLabels();
+          applyingRemote = false;
+        })
+          .then(async (pub) => {
+            setCtrlStatus(false, "ログインを確かめています…");
+            /* **ログインが確かめられるまで publishFn を入れない。**
+               入れてしまうと、押した瞬間に静かに 403 で落ちる。
+               配信の最中にそれが起きると、何が悪いのか分からない。 */
+            signInFn = await initAuth((user) => {
+              authOk = !!user;
+              sendErr = "";
+              publishFn = user ? pub : null;
+              if (user) {
+                cEls.banner.classList.remove("show");
+                refreshCtrlStatus();
+                onStateChanged();
+              } else {
+                refreshCtrlStatus();
+                showSignIn("進行を動かすにはログインが要ります。島と同じアカウントで入ってください。");
+              }
+            });
+          })
+          .catch((e) => {
+            linkOk = false;
+            setCtrlStatus(false, "つながりません");
+            /* ここはコントローラ（あやとの手元）なので字を出してよいが、
+               書いてよいのは**これから何をするか**だけ。
+               前は `Firestore につながりませんでした(<符丁>)` と、置き場の
+               名前と落ちた符丁をそのまま出していた。手元でそれを読んでも
+               打つ手は変わらないし、コントローラを画面共有した日には
+               置き場の名前ごと映る。詳しいことは console にだけ残す。 */
+            console.error("ふりかえり授賞式: 進行のつなぎに入れなかった —", e);
+            cEls.banner.textContent = "進行がつながりません。電波を確かめて、開き直してください。";
+            cEls.banner.classList.add("show");
+          });
+      } else if (ROLE === "view") {
+        hint.classList.add("gone");
+        initSync((data) => {
+          // 古いスナップショットは無視(順序入れ替わりによる巻き戻り防止)
+          if (typeof data.ts === "number") {
+            if (data.ts <= lastSeenTs) return;
+            lastSeenTs = data.ts;
+          }
+          /* **1枚目のスナップショットでは飛ばさない。** OBS を開いた瞬間に
+             前の紙吹雪が飛ぶのを止めるため。
+             前は「lastConfetti が 0 でなければ」で見ていたが、月ごとの書類は
+             `confetti: 0` から始まるので、**その月の1回目がいつも飲まれていた**
+             （エミュレータに2枚のブラウザを繋いで確かめた）。
+             「開いた直後か」と「まだ一度も飛ばしていないか」は別のこと。 */
+          if (typeof data.confetti === "number" && data.confetti > lastConfetti) {
+            if (seenFirstSnap) spawnConfetti(140);
+            lastConfetti = data.confetti;
+          }
+          seenFirstSnap = true;
+          if (data.scene === sceneIdx && data.step === stepIdx) return;
+          applyingRemote = true;
+          if (data.scene !== sceneIdx) {
+            gotoScene(data.scene ?? 0, data.step ?? 0);
+          } else {
+            stepIdx = Math.max(0, Math.min(SCENES[sceneIdx].total, data.step ?? 0));
+            applySteps();
+          }
+          applyingRemote = false;
+        }).catch(() => {
+          /* 未設定・接続不可: ローカル操作のまま */
+        });
+      }
+
+      /* エンディングの「年越しまで」は、出しているあいだも減っていく */
+      setInterval(() => {
+        const el = document.getElementById("until");
+        if (el) el.innerHTML = untilHtml();
+      }, 5000);
+
+      if (AUTO_SEC > 0) setInterval(advance, AUTO_SEC * 1000);
+    </script>
+  </body>
+</html>

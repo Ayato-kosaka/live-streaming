@@ -125,3 +125,7 @@ deno.lock
 
 # 書き出しの声の作業置き場（build_edit.py の --work を渡さないと、リポジトリの中の edit_*.narr にできる。声の素材を入れない）
 shorts/videos/**/*.narr/
+
+# 1年の振り返りの、差し替え用の写真と映像（正は public/2026_year_review/）と、公開しない控え
+tools/year_review/2026/media/
+*.alias.local.json

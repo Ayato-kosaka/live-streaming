@@ -198,6 +198,15 @@ LEDGER = {
         (4, "試しの利用者を作って（表示名は決まった札）・在るか確かめて・"
             "札で入る。`/tip` の担当の持ち物",
          f"{FS}・Firebase Auth（試しの人だけ。終わると消す）", "漏れない"),
+    ("tools/monthly_review/202612.template.html", "authRecord"):
+        (2, "月末配信のコントローラーでログインしているかだけ見る",
+         f"{NONE}（入っているか・いないか）", "漏れない"),
+    ("tools/year_review/2026.template.html", "authRecord"):
+        (2, "年越し配信の1年の振り返りのコントローラーで、ログインしているかだけ見る（月末配信と同じ形）",
+         f"{NONE}（入っているか・いないか）", "漏れない"),
+    ("tools/year_review/check.mjs", "authRecord"):
+        (2, "検査のために、ログインの口を偽物（`{uid:'t'}` を返すだけ）に差し替える",
+         f"{NONE}（この箱の中の検査）", "漏れない"),
     ("tools/monthly_review/202611.template.html", "authRecord"):
         (2, "月末配信のコントローラーでログインしているかだけ見る",
          f"{NONE}（入っているか・いないか）", "漏れない"),

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""授賞式の出席（`2026-11.kinkin.json`）を、島の `/months` と同じ値から作る。
+"""授賞式の出席（`<月>.kinkin.json`）を、島の `/months` と同じ値から作る。
 
-    python3 tools/monthly_review/kinkin_from_months.py 2026-11
+    python3 tools/monthly_review/kinkin_from_months.py 2026-12
 
 **数え直さない。** 出席の日数・分母は `python/build_monthly.py` が焼いた
 `site/content/months.ts` をそのまま読む（`/monthly-review` 3章「ここで数え直さない」）。
 ここでやるのは並べ替えと、皆勤が何ヶ月続いているかを数えることだけ。
 
 - 皆勤 = その月の分母と同じ日数来た人
+- **皆勤が1人もいない月**は、いちばん多く来た人（同じ日数なら全員）を winners に入れ、`best` にその日数を書く。
+  一覧はそこから −1・−2・−3 日。画面は「いちばん来てくれた人」になる（MR-3a・決定の記録 0153）
 - 連続 = 当月から遡って、皆勤が途切れずに続いている月の数（1 は画面で「はじめての皆勤賞」）
 - 一覧（others）= 皆勤から −1・−2・−3 日の人だけ（`docs/spec/monthly-review.md` MR-11。
   あやと 2026-11-27「皆勤を −0 とすると −1・−2・−3 日まで」）
@@ -53,14 +55,15 @@ def months() -> list[dict]:
 
 
 def main() -> None:
-    key = sys.argv[1] if len(sys.argv) > 1 else "2026-11"
+    key = sys.argv[1] if len(sys.argv) > 1 else "2026-12"
     ms = {m["key"]: m for m in months()}
     order = sorted(ms, reverse=True)
     if key not in ms:
         sys.exit(f"{key} が months.ts に無い（FINALS と焼き直しを先に）")
     cur = ms[key]
     denom = cur["denom"]
-    full = [p["name"] for p in cur["attend"] if p["d"] == denom]
+    top = max(p["d"] for p in cur["attend"])  # 皆勤が居れば分母と同じ
+    full = [p["name"] for p in cur["attend"] if p["d"] == top]
 
     def streak(name: str) -> int:
         n = 0
@@ -79,31 +82,41 @@ def main() -> None:
     if missing:
         sys.exit(f"皆勤の人のひとことが無い: {missing}（content.json の kinkinWords に足す）")
 
-    floor = max(1, denom - 3)
+    floor = max(1, top - 3)
     winners = sorted(
         ({"name": n, "streak": streak(n), "word": words[n]} for n in full),
         key=lambda w: -w["streak"],
     )
-    others = [{"name": p["name"], "d": p["d"]} for p in cur["attend"] if floor <= p["d"] < denom]
+    others = [{"name": p["name"], "d": p["d"]} for p in cur["attend"] if floor <= p["d"] < top]
     others.sort(key=lambda p: -p["d"])
     md = lambda s: f"{int(s[5:7])}/{int(s[8:10])}"  # noqa: E731  "2026-10-31" → "10/31"
     out = {
         "denom": denom,
+        **({"best": top} if top < denom else {}),
         "winners": winners,
         "others": others,
         "note": f"{md(cur['from'])}〜{md(cur['to'])} に配信のあった{denom}日が分母。同じ日に何枠あっても1日で、朝6時より前に始まった続きの枠は前の日に数えています。",
     }
     people, newcomers, frames = cur["people"], cur["newcomers"], cur["frames"]
+    # 数だけを入れる。札の下の文は月ごとに人が書くので、書いてあれば残す
+    old = c["opening"].get("stats") or []
     c["opening"]["stats"] = [
-        {"n": str(denom), "unit": "日", "label": "配信のあった日"},
-        {"n": str(frames), "unit": "枠", "label": "朝4時の到着も入れて"},
-        {"n": str(newcomers), "unit": "人", "label": "はじめましての人"},
-        {"n": str(people), "unit": "人", "label": "しゃべってくれた人"},
+        {"n": str(n), "unit": unit, "label": (old[i].get("label") if i < len(old) else None) or label}
+        for i, (n, unit, label) in enumerate(
+            [
+                (denom, "日", "配信のあった日"),
+                (frames, "枠", "朝までの続きも入れて"),
+                (newcomers, "人", "はじめましての人"),
+                (people, "人", "しゃべってくれた人"),
+            ]
+        )
     ]
     c["newcomers"]["count"] = newcomers
     c["newcomers"]["note"] = f"今月はじめてコメントしてくれたのは{newcomers}人でした。"
-    head = c["ending"]["sub"].split("\u3000")[0]
-    c["ending"]["sub"] = f"{head}\u3000{denom}日・{frames}枠・{people}人"
+    # エンディングの1行に数を添える形（11月まで。全角の空白のうしろが数）のときだけ、数を直す
+    if "\u3000" in c["ending"]["sub"]:
+        head = c["ending"]["sub"].split("\u3000")[0]
+        c["ending"]["sub"] = f"{head}\u3000{denom}日・{frames}枠・{people}人"
     cpath.write_text(json.dumps(c, ensure_ascii=False, indent=1) + "\n")
     print(f"content.json: 日 {denom} / 枠 {frames} / はじめまして {newcomers} / しゃべった人 {people}")
 

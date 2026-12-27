@@ -92,4 +92,4 @@ python3 tools/youtube_taps.py --missing            # python/data/monthly_taps.js
 - `site/content/*.ts` を正規表現で読まない。`python/ts_read.py` を通す（`ts_readers_selftest`）
 - Firestore の書きは apiKey では通らない。書類の作成・初期化は `run_admin_script.yml` から
 - 撮るときは Playwright（`require('playwright')`）と `python3 -m http.server`。`window.__jump(面, 99)` で、その面を最後まで出した状態にする
-- 次の月は `202611.template.html` と `build_202611.mjs` を写して月を替える
+- 次の月は `202612.template.html` と `build_202612.mjs` を写して月を替える

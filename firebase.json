@@ -337,6 +337,15 @@
         ]
       },
       {
+        "source": "/2026_year_review*",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "/*_monthly_review*",
         "headers": [
           {
