@@ -241,9 +241,11 @@ def wizard(t, post, want=None):
     time.sleep(2)
     names = radio_names(t, DLG)
     log("radios", names)
-    alt_name = next((n for n, _, _ in names if n and "ALTERED" in n and n.endswith("NO")), None)
+    # ふだんは「いいえ」。本物に見える AI の画が入る回だけ「はい」（投稿文の ai_visuals。README 3）
+    want_alt = "YES" if post.get("ai_visuals") else "NO"
+    alt_name = next((n for n, _, _ in names if n and "ALTERED" in n and n.endswith(want_alt)), None)
     altered = radio(t, DLG, alt_name) if alt_name else False
-    log("altered content = no", alt_name, altered)
+    log("altered content =", want_alt, alt_name, altered)
     log("related video field:", json.dumps(near(t, "関連動画", DLG), ensure_ascii=False))
     shot(t, "yt_1_details")
     if not (got_t == title and got_d.rstrip("\n") == desc and kids and altered and vid):

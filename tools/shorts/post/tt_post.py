@@ -19,7 +19,7 @@
 
 - キャプションの字が、渡した字と1字も違わない（編集欄の innerText で読む）
 - `@` の後ろがメンション（TikTok の人への札）に化けていない
-- 公開範囲が Everyone、AI 生成の印がオフ、「いつ投稿」が Now（予約なら Schedule）
+- 公開範囲が Everyone、AI 生成の印がオフ（本物に見える AI の画が入る回だけ --ai でオン）、「いつ投稿」が Now（予約なら Schedule）
 
 ## キャプションは貼り付けで入れる
 
@@ -128,6 +128,28 @@ def settings(t):
         return [(p ? p.innerText : '').trim().replace(/\s+/g, ' ').slice(0, 50), s.getAttribute('aria-checked') ?? String(s.checked)]; });
       return {visibility: [...new Set(vis)], radios, switches: sw};
     })()""")
+
+
+AI_SWITCH = r"""[...document.querySelectorAll('[role=switch], input[type=checkbox]')].find(s => {
+  let p = s; for (let i = 0; i < 5 && p && (p.innerText || '').trim().length < 4; i++) p = p.parentElement;
+  return /AI-generated|AI生成|AI で生成/.test(p ? p.innerText : ''); })"""
+
+
+def turn_on_ai(t):
+    """AI 生成の印をオンにする。本物に見える AI の画が入る回だけ（TikTok の Community Guidelines が印を求める）。
+    オンになったかは、このあと settings() が読んで、なっていなければ投稿を押さない"""
+    on = f"(() => {{ const s = {AI_SWITCH}; return s ? (s.getAttribute('aria-checked') ?? String(s.checked)) : null; }})()"
+    if t.js(on) == "false":
+        t.js(f"(() => {{ const s = {AI_SWITCH}; s.scrollIntoView({{block: 'center'}}); }})()")
+        time.sleep(1)
+        t.click(AI_SWITCH)
+        time.sleep(2)
+        for label in ("Turn on", "Got it", "オンにする", "OK"):   # 初めてのとき、確かめの窓が出ることがある
+            if t.js(on) != "true" and has_text(t, label, "button"):
+                click_text(t, label)
+                time.sleep(1.5)
+    log("ai label", t.js(on))
+    shot(t, "tt_ai_label")
 
 
 SCHED_INPUTS = r"""(() => { const ins = [...document.querySelectorAll('input[type=text]')].filter(i => i.getBoundingClientRect().width > 0);
@@ -537,7 +559,7 @@ def save_draft(t):
     return {"ok": True, "at": where(t.url()), "toast": bool(re.search(r"Saved to drafts|下書きに保存|Draft saved", body(t)))}
 
 
-def post(t, mp4, caption, dry=False, at=None, cover=None, probe=False, sound=None, draft=False):
+def post(t, mp4, caption, dry=False, at=None, cover=None, probe=False, sound=None, draft=False, ai=False):
     if not os.path.exists(mp4):
         raise RuntimeError(f"no file: {mp4}")
     first = caption.split("\n")[0]
@@ -666,6 +688,8 @@ def post(t, mp4, caption, dry=False, at=None, cover=None, probe=False, sound=Non
     if has_text(t, "Show more"):
         click_text(t, "Show more")
         time.sleep(1.5)
+    if ai:
+        turn_on_ai(t)
     st = settings(t)
     log("settings", json.dumps(st, ensure_ascii=False))
     ai_on = [s for s in st["switches"] if re.search(r"AI-generated|AI生成|AI で生成", s[0]) and s[1] == "true"]
@@ -682,7 +706,7 @@ def post(t, mp4, caption, dry=False, at=None, cover=None, probe=False, sound=Non
     # 予約なら「Schedule」が選ばれて日時が合っていること（set_schedule が欄から読み直した値）。予約でなければ Now
     now_ok = bool(sc["ok"]) if at else (bool(st["radios"]) and st["radios"][0][1] is True)
     shot(t, "tt_2_ready")
-    ok = norm == caption and not mention and not ai_on and not disc_on and everyone and now_ok and up_ok
+    ok = norm == caption and not mention and bool(ai_on) == bool(ai) and not disc_on and everyone and now_ok and up_ok
     info = {"caption_match": norm == caption, "entities": mention, "ai_on": ai_on, "disclose_on": disc_on,
             "everyone": everyone, ("schedule" if at else "now"): now_ok, "uploaded": up_ok}
     if at:
@@ -879,6 +903,6 @@ if __name__ == "__main__":
         # --sound "<曲名>" "<歌い手>": TikTok の音源を敷く ／ --draft: 投稿せず下書きで保存
         sound = (args[args.index("--sound") + 1], args[args.index("--sound") + 2]) if "--sound" in args else None
         post(t, args[0], open(args[1], encoding="utf-8").read(), dry="--dry" in args, at=at, cover=cover,
-             probe="--probe" in args, sound=sound, draft="--draft" in args)
+             probe="--probe" in args, sound=sound, draft="--draft" in args, ai="--ai" in args)
     else:
         sys.exit(__doc__)

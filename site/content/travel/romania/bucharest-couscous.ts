@@ -162,7 +162,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      }
     },
     {
-     "text": "硬さは、10分茹でるパスタの5分目ぐらい。お湯が冷たかったのが原因だと思いました。"
+     "text": "硬さは、パスタでいえば5分目ぐらい。お湯が冷たかったのが原因だと思いました。"
     },
     {
      "text": "ラップが無いのでそのまま電子レンジで温めたら、ネチャネチャになって全体が固まってしまいました。"
@@ -250,7 +250,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-03",
- "updated": "2026-12-03",
- "hash": "1d095b2328484997"
+ "updated": "2026-12-27",
+ "hash": "9f703c583ab723db"
 }
 /* END GUIDE */;

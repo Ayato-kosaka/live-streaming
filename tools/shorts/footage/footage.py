@@ -591,11 +591,18 @@ def cmd_stash(a) -> int:
 def cmd_look(a) -> int:
     R = _remote()
     d = load_ledger()
-    s = d["streams"].get(a.video)
-    if not s or not s.get("sheet"):
+    if a.ids:                                      # 配信の時間帯の外で載せた素材（`library.py need`）は、ID で落とす
+        want, s = [r["sha256"] for r in d["items"] if r["id"] in a.ids], {"sheet": ""}
+        miss = set(a.ids) - {r["id"] for r in d["items"]}
+        if miss:
+            print(f"!! 台帳に無い（先に library.py need）: {' '.join(sorted(miss))}")
+        if not want:
+            return 1
+    elif not (s := d["streams"].get(a.video)) or not s.get("sheet"):
         print(f"{a.video} の時間帯に撮った素材は無い")
         return 0
-    want = [s["sheet"]] + ([r["sha256"] for r in d["items"] if r["id"] in s["ids"]] if a.videos else [])
+    else:
+        want = [s["sheet"]] + ([r["sha256"] for r in d["items"] if r["id"] in s["ids"]] if a.videos else [])
     got, out = footage_request(R, a, None, want)
     gets = got.get("gets", {})
     dest = out / "footage"
@@ -728,8 +735,9 @@ def main() -> int:
     for n in ("stash", "look"):
         p = sub.add_parser(n)
         if n == "look":
-            p.add_argument("video")
+            p.add_argument("video", nargs="?", default="")
             p.add_argument("--videos", action="store_true", help="一覧の絵だけでなく作業用の動画も落とす")
+            p.add_argument("--ids", nargs="+", default=[], help="配信の代わりに、台帳の ID で作業用の動画を落とす")
         p.add_argument("--key", required=True)
         p.add_argument("--out", required=True)
         p.add_argument("--dir", default=str(default_dir()))

@@ -166,6 +166,16 @@ def number_units(s: str) -> set[tuple[str, str]]:
     return {(numval(m.group(1)), m.group(2)) for m in NUM_UNIT.finditer(norm(s))}
 
 
+def said_before(parts: list[tuple[int | None, str]], want: set[tuple[str, str]], t: int) -> bool:
+    """チャットが付いた秒 t より前に、本人がその数字を**言い終えて**いるか。
+
+    parts は、その行の（言い始めの秒, 字）。次の区切りの秒が t 以前なら言い終えている。
+    いちばん後ろの区切りは終わりの秒が分からないので、数えない。言った秒の印の無い古い行は1区切りなので、いつも False。
+    """
+    return any(end is not None and end <= t and want & number_units(s)
+               for (_, s), (end, _) in zip(parts, parts[1:]))
+
+
 def as_num(v) -> str | None:
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return None
@@ -231,6 +241,16 @@ def read_transcript(p: Path) -> tuple[str, list[tuple[int, str]]]:
     return title, lines
 
 
+def read_said(p: Path) -> dict[int, list[tuple[int | None, str]]]:
+    """{行の頭の秒: [(言い始めの秒, 字)]}。`read_transcript` が外した「言った秒の印」のほう。"""
+    out = {}
+    for raw in p.read_text(encoding="utf-8").splitlines():
+        m = sn.LINE_TIME_RE.match(raw)
+        if m:
+            out[sn.sec(*m.groups())] = st.said_at(raw[m.end():])
+    return out
+
+
 def read_chat(p: Path) -> list[dict]:
     """[{t, paid, name, body}]。行の形は `python/stream_text.py` の chat_line。"""
     out = []
@@ -248,6 +268,8 @@ def read_chat(p: Path) -> list[dict]:
             name, body = rest.rstrip(":"), ""
         # 配信者の側が自動で流す定期の告知（アプリの宣伝に額が入っている）。視聴者さんの文ではない
         auto = body.startswith("【") and "定期】" in body[:40]   # 頭に絵文字の名前（:hammer_and_wrench:）が挟まる
+        # 本人のアカウントの書き込み（レシピを貼った・告知した）も、視聴者さんの文ではない
+        auto = auto or re.sub(r"-[a-z0-9]{2,6}$", "", norm(name).strip().lstrip("@")).casefold() in OWN
         out.append({"t": sn.sec(*m.groups()), "paid": paid, "name": name.strip(), "body": body, "auto": auto})
     return out
 
@@ -588,7 +610,7 @@ def check_item(i: int, it, ctx: dict, r: Result, spans: list) -> None:
             qa, qb = line_at(offs, pos[0]), line_at(offs, pos[1])
             q = squash(SUPPL.sub("", norm(quote)))
             for c in ctx["chat"]:
-                if not (qa - CHAT_BEFORE <= c["t"] <= qb + CHAT_AFTER):
+                if c["auto"] or not (qa - CHAT_BEFORE <= c["t"] <= qb + CHAT_AFTER):
                     continue
                 if same_sentence(q, squash(c["body"])):
                     # 重なった字は出さない（視聴者さんの文なので。この出力は公開のログに残りうる）
@@ -643,16 +665,20 @@ def check_item(i: int, it, ctx: dict, r: Result, spans: list) -> None:
     # --- チャットが先（数字の出どころが、読み上げたチャットかもしれない）
     # 根拠の行のうち1行でも、チャットより先に本人がその数字を言っていれば、本人の数字と見る
     said_money = {(as_num(a["value"]), a["unit"]) for a in said if a["unit"] is not None}
+    # 本文と額が名乗っている単位。行に「1月」と「1泊」が在り、本文が「1泊」なら、チャットの「1月」は別の話
+    named = number_units(text) | {u for a in said for u in number_units(f"{as_num(a['value'])}{a['unit'] or ''}")}
     late: dict[str, int] = {}
     for n in sorted(claimed):
         own, lead = False, None
         for lt in sorted(set(ts)):
             mine = {x for x in number_units(by_t[lt]) if x[0] == n}
+            mine = (mine & named) or mine
             cash = {x for x in money_in(by_t[lt], ctx["units"]) if x in said_money and x[0] == n}
             if not mine and not cash:
                 continue
             hit = [c["t"] for c in ctx["chat"] if not c["auto"] and lt - CHAT_BEFORE <= c["t"] <= lt + CHAT_LEAD
-                   and (mine & number_units(c["body"]) or cash & set(money_in(c["body"], ctx["units"])))]
+                   and (mine & number_units(c["body"]) or cash & set(money_in(c["body"], ctx["units"])))
+                   and not said_before(ctx["said"].get(lt, []), mine, c["t"])]
             if hit:
                 lead = hit[0] if lead is None else lead
             else:
@@ -716,6 +742,7 @@ def check_file(path: Path, table: dict) -> Result:
     units = money_units(table, want["country"])
     ctx = {
         "lines": lines, "last": lines[-1][0], "title": title, "chat": chat, "notes": notes,
+        "said": read_said(mats["transcript.txt"]),
         "names": name_forms({c["name"] for c in chat} | notes["names"]),
         "units": units, "canon_units": set(units.values()),
         # 正の名前と、その別の書きかた（`city` は別の書きかたを正の名前に寄せて束ねる）。

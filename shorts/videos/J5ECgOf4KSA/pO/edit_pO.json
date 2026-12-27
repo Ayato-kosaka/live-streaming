@@ -1,0 +1,965 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pO",
+ "style": "/home/user/live-streaming/shorts/videos/J5ECgOf4KSA/pO/style_p1.json",
+ "sources": {
+  "f_f5e503304f": {
+   "footage": "f5e503304f"
+  },
+  "f_f7925dd112": {
+   "footage": "f7925dd112"
+  },
+  "f_f37cad1ce3": {
+   "footage": "f37cad1ce3"
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1220/01_1pearl.mp4",
+   "t0": 0.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/01_1nG4JcIFeJDS.mp4",
+   "t0": 0.0
+  },
+  "c3_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/slow1220/01_steps.mp4",
+   "t0": 0.0
+  },
+  "f_f33433541d": {
+   "footage": "f33433541d"
+  },
+  "f_f452e3bc3b": {
+   "footage": "f452e3bc3b"
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/03_HGupxvhd9Fhm.mp4",
+   "t0": 120.0
+  },
+  "f_fa457d2c62": {
+   "footage": "fa457d2c62"
+  },
+  "f_f2d2c2e68c": {
+   "footage": "f2d2c2e68c"
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/08_VFzfoNP1nlV8.mp4",
+   "t0": 420.0
+  },
+  "f_ffeb196619": {
+   "footage": "ffeb196619"
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/04_wpSNPkZevcKO.mp4",
+   "t0": 180.0
+  },
+  "f_fec7439e44": {
+   "footage": "fec7439e44"
+  },
+  "f_f172255d24": {
+   "footage": "f172255d24"
+  },
+  "f_fc90920bb7": {
+   "footage": "fc90920bb7"
+  },
+  "f_fb1a5b3434": {
+   "footage": "fb1a5b3434"
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/07_T4k3oWVRxpuE.mp4",
+   "t0": 360.0
+  },
+  "f_f534b6abab": {
+   "footage": "f534b6abab"
+  },
+  "f_f852147363": {
+   "footage": "f852147363"
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/10_ItSPRLMhiCfq.mp4",
+   "t0": 540.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/09_a9j2XC7KU2MZ.mp4",
+   "t0": 480.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f5e503304f",
+   "in": 75,
+   "out": 119,
+   "row": 0,
+   "note": "写っている物: 建物の間を、まっすぐ下る石の階段（あやとが撮った動画）",
+   "shows": "建物の間を、まっすぐ下る石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f7925dd112",
+   "in": 18,
+   "out": 61,
+   "row": 0,
+   "note": "写っている物: 緑に覆われた、細い石の階段（あやとが撮った動画）",
+   "shows": "緑に覆われた、細い石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f37cad1ce3",
+   "in": 30,
+   "out": 73,
+   "row": 0,
+   "note": "写っている物: 石壁の間を下っていく、長い石の階段（あやとが撮った動画）",
+   "shows": "石壁の間を下っていく、長い石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 40,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 海の底で貝が開いて、真っ白な真珠が光る絵",
+   "shows": "海の底で貝が開いて、真っ白な真珠が光る絵",
+   "kind": "art"
+  },
+  {
+   "src": "c2_01",
+   "in": 90,
+   "out": 131,
+   "row": 1,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.75,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 真っ白な真珠の寄り",
+   "shows": "真っ白な真珠の寄り",
+   "kind": "art"
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 50,
+   "row": 2,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.18,
+    "x": 0.2,
+    "y": 0.7
+   },
+   "note": "写っている物: 坂の車道と、斜面に並ぶ赤い屋根の家（あやとが撮った写真）",
+   "shows": "坂の車道と、斜面に並ぶ赤い屋根の家（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c3_01",
+   "in": 0,
+   "out": 66,
+   "row": 3,
+   "note": "写っている物: 丸い石の石垣に沿って上る、石の階段（あやとが撮った動画）",
+   "shows": "丸い石の石垣に沿って上る、石の階段（あやとが撮った動画）"
+  },
+  {
+   "src": "f_f33433541d",
+   "in": 6,
+   "out": 67,
+   "row": 4,
+   "note": "写っている物: 大きな石を積んだ石垣と、その上の白い家（あやとが撮った動画）",
+   "shows": "大きな石を積んだ石垣と、その上の白い家（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f452e3bc3b",
+   "in": 6,
+   "out": 43,
+   "row": 5,
+   "note": "写っている物: 石垣に挟まれて下る、幅の広い石の階段（あやとが撮った動画）",
+   "shows": "石垣に挟まれて下る、幅の広い石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 37,
+   "row": 5,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.9,
+    "x": 0.72,
+    "y": 0.4
+   },
+   "note": "写っている物: 階段の途中の、石垣に付いた黒いドアの寄り（あやとが撮った写真）",
+   "shows": "階段の途中の、石垣に付いた黒いドアの寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f37cad1ce3",
+   "in": 52,
+   "out": 133,
+   "row": 6,
+   "note": "写っている物: 下まで続く、長い石の階段（あやとが撮った動画）",
+   "shows": "下まで続く、長い石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fa457d2c62",
+   "in": 6,
+   "out": 33,
+   "row": 7,
+   "note": "写っている物: 屋根の向こうに、海と旧市街が見える（あやとが撮った動画）",
+   "shows": "屋根の向こうに、海と旧市街が見える（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fa457d2c62",
+   "in": 66,
+   "out": 98,
+   "row": 7,
+   "zoom": {
+    "from": 1.7,
+    "to": 2.0,
+    "x": 0.5,
+    "y": 0.42
+   },
+   "note": "写っている物: 赤い屋根がびっしり並ぶ、旧市街の寄り（あやとが撮った動画）",
+   "shows": "赤い屋根がびっしり並ぶ、旧市街の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2d2c2e68c",
+   "in": 78,
+   "out": 141,
+   "row": 8,
+   "note": "写っている物: 巨大な城壁と、丸い塔を見渡す（あやとが撮った動画）",
+   "shows": "巨大な城壁と、丸い塔を見渡す（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f33433541d",
+   "in": 30,
+   "out": 64,
+   "row": 9,
+   "note": "写っている物: さっき見た、家の石垣（あやとが撮った動画）",
+   "shows": "さっき見た、家の石垣（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2d2c2e68c",
+   "in": 141,
+   "out": 176,
+   "row": 9,
+   "note": "写っている物: 見上げるほど高い、丸い塔の城壁（あやとが撮った動画）",
+   "shows": "見上げるほど高い、丸い塔の城壁（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 60,
+   "row": 10,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.7,
+    "x": 0.48,
+    "y": 0.58
+   },
+   "note": "写っている物: 路地の金色の机に置かれた、醤油の瓶（あやとが撮った写真）",
+   "shows": "路地の金色の机に置かれた、醤油の瓶（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_ffeb196619",
+   "in": 9,
+   "out": 51,
+   "row": 11,
+   "note": "写っている物: 石の路地に並ぶ、金色の机と青い小皿（あやとが撮った動画）",
+   "shows": "石の路地に並ぶ、金色の机と青い小皿（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 90,
+   "out": 133,
+   "row": 11,
+   "zoom": {
+    "from": 2.3,
+    "to": 2.7,
+    "x": 0.48,
+    "y": 0.5
+   },
+   "note": "写っている物: 赤と緑のふたの、醤油の瓶の寄り（あやとが撮った写真）",
+   "shows": "赤と緑のふたの、醤油の瓶の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 69,
+   "row": 12,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.8,
+    "x": 0.35,
+    "y": 0.53
+   },
+   "note": "写っている物: 上ってくる子どもと大人の寄り（あやとが撮った写真）",
+   "shows": "上ってくる子どもと大人の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f5e503304f",
+   "in": 9,
+   "out": 56,
+   "row": 13,
+   "note": "写っている物: 同じ石の階段を、下から上ってくる人（あやとが撮った動画）",
+   "shows": "同じ石の階段を、下から上ってくる人（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fec7439e44",
+   "in": 57,
+   "out": 106,
+   "row": 14,
+   "note": "写っている物: 柱と飾りの多い、石造りの教会の正面（あやとが撮った動画）",
+   "shows": "柱と飾りの多い、石造りの教会の正面（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f172255d24",
+   "in": 24,
+   "out": 59,
+   "row": 14,
+   "note": "写っている物: もみの木が並ぶ、幅の広い石の大階段（あやとが撮った動画）",
+   "shows": "もみの木が並ぶ、幅の広い石の大階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f172255d24",
+   "in": 61,
+   "out": 113,
+   "row": 15,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.5,
+    "x": 0.45,
+    "y": 0.45
+   },
+   "note": "写っている物: 下から見上げた、石の大階段の寄り（あやとが撮った動画）",
+   "shows": "下から見上げた、石の大階段の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f7925dd112",
+   "in": 168,
+   "out": 199,
+   "row": 16,
+   "note": "写っている物: 緑に覆われた、細い石の階段（あやとが撮った動画）",
+   "shows": "緑に覆われた、細い石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc90920bb7",
+   "in": 15,
+   "out": 86,
+   "row": 16,
+   "zoom": {
+    "from": 1.2,
+    "to": 2.4,
+    "x": 0.68,
+    "y": 0.4
+   },
+   "note": "写っている物: 石の階段の上のテラスで、丸くなって休む黒猫へ寄る（あやとが撮った動画）",
+   "shows": "石の階段の上のテラスで、丸くなって休む黒猫へ寄る（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fb1a5b3434",
+   "in": 48,
+   "out": 103,
+   "row": 17,
+   "note": "写っている物: パンが何列も並ぶ、パン屋のガラスケース（あやとが撮った動画）",
+   "shows": "パンが何列も並ぶ、パン屋のガラスケース（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 51,
+   "row": 18,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.55,
+    "x": 0.65,
+    "y": 0.38
+   },
+   "note": "写っている物: 粉砂糖の丸いパンとクロワッサンの寄り（あやとが撮った写真）",
+   "shows": "粉砂糖の丸いパンとクロワッサンの寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f534b6abab",
+   "in": 9,
+   "out": 41,
+   "row": 19,
+   "note": "写っている物: オレンジの木の下に、空いたベンチがある庭（あやとが撮った動画）",
+   "shows": "オレンジの木の下に、空いたベンチがある庭（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f534b6abab",
+   "in": 48,
+   "out": 86,
+   "row": 19,
+   "zoom": {
+    "from": 1.9,
+    "to": 2.3,
+    "x": 0.42,
+    "y": 0.58
+   },
+   "note": "写っている物: 空いたベンチの寄り（あやとが撮った動画）",
+   "shows": "空いたベンチの寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f852147363",
+   "in": 21,
+   "out": 83,
+   "row": 20,
+   "note": "写っている物: ベンチの上で、紙の箱を開けるとブルーベリーのパン（あやとが撮った動画）",
+   "shows": "ベンチの上で、紙の箱を開けるとブルーベリーのパン（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 50,
+   "row": 21,
+   "zoom": {
+    "from": 1.4,
+    "to": 1.8,
+    "x": 0.55,
+    "y": 0.8
+   },
+   "note": "写っている物: ブルーベリーとクリームのパンの寄り（あやとが撮った写真）",
+   "shows": "ブルーベリーとクリームのパンの寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f852147363",
+   "in": 78,
+   "out": 94,
+   "row": 22,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.45,
+    "x": 0.5,
+    "y": 0.6
+   },
+   "note": "写っている物: 箱の中の、ブルーベリーのパン（あやとが撮った動画）",
+   "shows": "箱の中の、ブルーベリーのパン（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f5e503304f",
+   "in": 18,
+   "out": 56,
+   "row": 22,
+   "note": "写っている物: さっき下りてきた、建物の間の長い石の階段（あやとが撮った動画）",
+   "shows": "さっき下りてきた、建物の間の長い石の階段（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c09",
+   "in": 90,
+   "out": 163,
+   "row": 23,
+   "zoom": {
+    "from": 2.3,
+    "to": 2.7,
+    "x": 0.53,
+    "y": 0.4
+   },
+   "note": "写っている物: 知らん顔で丸くなる、黒猫の寄り（あやとが撮った写真）",
+   "shows": "知らん顔で丸くなる、黒猫の寄り（あやとが撮った写真）",
+   "kind": "card"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアの真珠を見に行ったら\n階段ばっかり出てきた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、クロアチアの真珠を見に行ったら、階段ばっかり出てきた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアの真珠を見に行ったら、階段ばっかり出てきた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "「アドリア海の真珠」って呼ばれる街、ドゥブロブニク。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/02.wav",
+    "tts_text": "[curious]アドリア海の真珠って呼ばれる街、ドゥブロブニク。",
+    "at": 130,
+    "highlight": [
+     "アドリア海の真珠"
+    ]
+   },
+   {
+    "text": "歩いて行く。歩きは、タダ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/03.wav",
+    "tts_text": "[confident]歩いていく。歩きは、タダ！",
+    "at": 211
+   },
+   {
+    "text": "さっそく、階段。…脚で払うんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/04.wav",
+    "tts_text": "[shouting]さっそく、階段。脚で払うんかい！",
+    "at": 261
+   },
+   {
+    "text": "家の石垣が、もう城やん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/05.wav",
+    "tts_text": "[surprised]家のいしがきが、もう、城やん。",
+    "at": 327
+   },
+   {
+    "text": "また階段。…途中に、ドアあるやん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/06.wav",
+    "tts_text": "[confused]また階段。途中に、ドアあるやん。",
+    "at": 388
+   },
+   {
+    "text": "ここの配達の人、脚だけ競輪選手やろ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/07.wav",
+    "tts_text": "[sarcastic]ここの配達の人、脚だけ競輪選手やろ。",
+    "at": 462
+   },
+   {
+    "text": "お、見えた。…真珠、赤いんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/08.wav",
+    "tts_text": "[surprised]お、見えた。真珠、赤いんかい！",
+    "at": 543,
+    "highlight": [
+     "赤い"
+    ]
+   },
+   {
+    "text": "着いた。城壁、でっか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/09.wav",
+    "tts_text": "[excited]着いた。城壁、でっか！",
+    "at": 602
+   },
+   {
+    "text": "さっきの石垣、ただの石垣やったわ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/10.wav",
+    "tts_text": "[resigned]さっきのいしがき、ただのいしがきやったわ。",
+    "at": 665
+   },
+   {
+    "text": "路地に入ったら、急に、醤油。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/11.wav",
+    "tts_text": "[confused]路地に入ったら、急に、醤油。",
+    "at": 734,
+    "highlight": [
+     "醤油"
+    ]
+   },
+   {
+    "text": "机は金ピカやのに、醤油は実家のやつ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/12.wav",
+    "tts_text": "[sarcastic]机は、きんピカやのに、醤油は、実家のやつ。",
+    "at": 794
+   },
+   {
+    "text": "また階段。子どもが、上ってきた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/13.wav",
+    "tts_text": "[surprised]また階段。子どもが、のぼってきた。",
+    "at": 879
+   },
+   {
+    "text": "僕、下りで良かったわ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/14.wav",
+    "tts_text": "[relaxed]僕、くだりで良かったわ。",
+    "at": 948
+   },
+   {
+    "text": "教会の前に、いちばん豪華な…階段。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/15.wav",
+    "tts_text": "[surprised]教会の前に、いちばん豪華な、階段。",
+    "at": 995
+   },
+   {
+    "text": "しかも、のぼりかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/16.wav",
+    "tts_text": "[shouting]しかも、のぼりかい！",
+    "at": 1079
+   },
+   {
+    "text": "また階段。…猫が、先に休んでる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/17.wav",
+    "tts_text": "[resigned]また階段。猫が、先に休んでる。",
+    "at": 1131
+   },
+   {
+    "text": "僕も休む。パン屋、あった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/18.wav",
+    "tts_text": "[delighted]僕も休む。パン屋、あった！",
+    "at": 1233
+   },
+   {
+    "text": "階段の分、食べてええよな。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/19.wav",
+    "tts_text": "[hopeful]階段のぶん、食べてええよな。",
+    "at": 1288
+   },
+   {
+    "text": "お、ベンチ。これは、ほんまにタダ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/20.wav",
+    "tts_text": "[delighted]お、ベンチ。これは、ほんまにタダ！",
+    "at": 1339,
+    "highlight": [
+     "タダ"
+    ]
+   },
+   {
+    "text": "箱開けたら、ブルーベリーまみれ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/21.wav",
+    "tts_text": "[delighted]箱あけたら、ブルーベリーまみれ。",
+    "at": 1409
+   },
+   {
+    "text": "…階段の疲れ、チャラや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220b/pO/22.wav",
+    "tts_text": "[satisfied]かいだんの疲れ、チャラや！",
+    "at": 1471
+   },
+   {
+    "text": "待って。…帰り、のぼりやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/23.wav",
+    "tts_text": "[nervous]待って。帰り、のぼりやん！",
+    "at": 1521,
+    "highlight": [
+     "のぼり"
+    ]
+   },
+   {
+    "text": "猫、知ってて休んでたんか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/24.wav",
+    "tts_text": "[shouting]猫、知ってて休んでたんか！",
+    "at": 1575
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/J5ECgOf4KSA/pO/spec.json",
+  "fps": 30,
+  "frames": 1648,
+  "seconds": 54.933,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 130,
+    "voice_frames": 127,
+    "cuts": [
+     "f5e503304f 2.50+1.47s",
+     "f7925dd112 0.60+1.43s",
+     "f37cad1ce3 1.00+1.43s"
+    ],
+    "line": "脱サラ海外旅ライバーが、クロアチアの真珠を見に行ったら、階段ばっかり出てきた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 130,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "artDub12208 0:00:00.0+1.33s",
+     "artDub12208 0:00:03.0+1.37s"
+    ],
+    "line": "「アドリア海の真珠」って呼ばれる街、ドゥブロブニク。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 211,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "cardDub1220 0:00:00.0+1.67s"
+    ],
+    "line": "歩いて行く。歩きは、タダ！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 261,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "slDub122004 0:00:00.0+2.20s"
+    ],
+    "line": "さっそく、階段。…脚で払うんかい！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 327,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "f33433541d 0.20+2.03s"
+    ],
+    "line": "家の石垣が、もう城やん。",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 388,
+    "frames": 74,
+    "voice_frames": 71,
+    "cuts": [
+     "f452e3bc3b 0.20+1.23s",
+     "cardDub1220 0:02:00.0+1.23s"
+    ],
+    "line": "また階段。…途中に、ドアあるやん。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 462,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "f37cad1ce3 1.73+2.70s"
+    ],
+    "line": "ここの配達の人、脚だけ競輪選手やろ。",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 543,
+    "frames": 59,
+    "voice_frames": 56,
+    "cuts": [
+     "fa457d2c62 0.20+0.90s",
+     "fa457d2c62 2.20+1.07s"
+    ],
+    "line": "お、見えた。…真珠、赤いんかい！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 602,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "f2d2c2e68c 2.60+2.10s"
+    ],
+    "line": "着いた。城壁、でっか！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 665,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "f33433541d 1.00+1.13s",
+     "f2d2c2e68c 4.70+1.17s"
+    ],
+    "line": "さっきの石垣、ただの石垣やったわ。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 734,
+    "frames": 60,
+    "voice_frames": 57,
+    "cuts": [
+     "cardDub1220 0:07:00.0+2.00s"
+    ],
+    "line": "路地に入ったら、急に、醤油。",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 794,
+    "frames": 85,
+    "voice_frames": 82,
+    "cuts": [
+     "ffeb196619 0.30+1.40s",
+     "cardDub1220 0:07:03.0+1.43s"
+    ],
+    "line": "机は金ピカやのに、醤油は実家のやつ。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 879,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "cardDub1220 0:03:00.0+2.30s"
+    ],
+    "line": "また階段。子どもが、上ってきた。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 948,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "f5e503304f 0.30+1.57s"
+    ],
+    "line": "僕、下りで良かったわ。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 995,
+    "frames": 84,
+    "voice_frames": 81,
+    "cuts": [
+     "fec7439e44 1.90+1.63s",
+     "f172255d24 0.80+1.17s"
+    ],
+    "line": "教会の前に、いちばん豪華な…階段。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1079,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "f172255d24 2.03+1.73s"
+    ],
+    "line": "しかも、のぼりかい！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1131,
+    "frames": 102,
+    "voice_frames": 99,
+    "cuts": [
+     "f7925dd112 5.60+1.03s",
+     "fc90920bb7 0.50+2.37s"
+    ],
+    "line": "また階段。…猫が、先に休んでる。",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1233,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "fb1a5b3434 1.60+1.83s"
+    ],
+    "line": "僕も休む。パン屋、あった！",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1288,
+    "frames": 51,
+    "voice_frames": 48,
+    "cuts": [
+     "cardDub1220 0:06:00.0+1.70s"
+    ],
+    "line": "階段の分、食べてええよな。",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1339,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "f534b6abab 0.30+1.07s",
+     "f534b6abab 1.60+1.27s"
+    ],
+    "line": "お、ベンチ。これは、ほんまにタダ！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1409,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "f852147363 0.70+2.07s"
+    ],
+    "line": "箱開けたら、ブルーベリーまみれ。",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1471,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "cardDub1220 0:09:00.0+1.67s"
+    ],
+    "line": "…階段の疲れ、チャラや！",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1521,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "f852147363 2.60+0.53s",
+     "f5e503304f 0.60+1.27s"
+    ],
+    "line": "待って。…帰り、のぼりやん！",
+    "telop": null
+   },
+   {
+    "row": 23,
+    "from": 1575,
+    "frames": 73,
+    "voice_frames": 61,
+    "cuts": [
+     "cardDub1220 0:08:03.0+2.43s"
+    ],
+    "line": "猫、知ってて休んでたんか！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 315,
+   "raw_voice_s": 81.23,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 52.23,
+   "cps_voiced": 6.03,
+   "video_s": 54.93,
+   "cps_video": 5.73
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

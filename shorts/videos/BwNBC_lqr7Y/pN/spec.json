@@ -1,0 +1,399 @@
+{
+ "id": "pN",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "_note": "あやと 2026-12-27（#2001）「B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」。12/19 の回から、B の作り方で1本",
+ "title_card": "脱サラ海外旅ライバーが\n🇭🇷クロアチアで2階建てバス乗ったら\n荷物がうなり出した！",
+ "title": "脱サラ海外旅ライバーが🇭🇷クロアチアで2階建てバス乗ったら荷物がうなり出した！",
+ "persona": "海外のバス移動の空気を知りたい人。持って帰るもの: スプリトからドゥブロヴニクは約4時間・2階建てバスの1階にはテーブル席がある",
+ "baseline": [
+  "1階のテーブル席（0:49:59）",
+  "2階の眺めと船（0:51:55）",
+  "ヒゲ剃りが鳴り出す（0:52:02）",
+  "バッグを探す（0:52:05〜0:52:14）",
+  "ドラゴンが鳴っていた（0:52:41）",
+  "まだ出発していない（0:54:06）",
+  "よそのバス（0:54:15）"
+ ],
+ "story": {
+  "answer": "物",
+  "answer_line": 11,
+  "fails": 2
+ },
+ "videos": {
+  "BwNBC_lqr7Y": "2026-12-19 クロアチアのスプリトから、2階建てバスでドゥブロヴニクへ移動した回"
+ },
+ "titles": [
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、クロアチアで2階建てバス乗ったら、荷物がうなり出した！",
+   "why": "答えを言わずに、何が鳴ったかを見たくなる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、クロアチアのバスで、ドラゴン連れて旅してた！",
+   "why": "オチの言い換え。先に答えが出る"
+  },
+  {
+   "type": "数",
+   "title": "脱サラ海外旅ライバーが、4時間バス乗るはずが、出発前に疲れ切った！",
+   "why": "締めの落ちを題にする"
+  }
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、クロアチアで2階建てバス乗ったら、荷物がうなり出した！",
+   "tts_text": "脱サラ海外旅ライバーが、クロアチアでにかいだてバス乗ったら、荷物が、うなり出した！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "乗り場に停まった、白い2階建てバス（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fb05a8dbe8 0.0",
+    "cardSpl1219 0:01:00.0",
+    "0:52:46.4"
+   ],
+   "card": true
+  },
+  {
+   "line": "次の街まで4時間。今日は、座ってるだけ…のはず。",
+   "tts_text": "次の街まで、よじかん。今日は、座ってるだけ、のはず。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "白い2階建てバスの、2階の窓の寄り（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardSpl1219 0:01:03.0",
+    "0:51:34.1"
+   ]
+  },
+  {
+   "line": "1階は、修学旅行で一軍がトランプする席や。",
+   "tts_text": "いっかいは、修学旅行でいちぐんがトランプする席や。",
+   "emotion": "envious",
+   "why": "",
+   "kind": "反応",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "2階建てバスの、1階の側の寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fb05a8dbe8 1.7",
+    "slSplit1219 0:00:01.8"
+   ]
+  },
+  {
+   "line": "僕の席は2階。トランプの相手、ゼロ。",
+   "tts_text": "僕の席は、にかい。トランプの相手、ゼロ。",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "2階へ上がる、バスの中の階段",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:50:07.5",
+    "0:50:21.6"
+   ]
+  },
+  {
+   "line": "でも、眺めは一軍や！でっかい船！",
+   "tts_text": "でも、眺めはいちぐんや！でっかい船！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "道路の向こうに停まる、大きな客船（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f7460597ce 0.0"
+   ]
+  },
+  {
+   "line": "…ん？なんか、うなってる。",
+   "tts_text": "ん？なんか、うなってる。",
+   "emotion": "confused",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "座席の横。音のするほうをのぞく",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:52:43.2"
+   ]
+  },
+  {
+   "line": "僕の荷物や！",
+   "tts_text": "僕の荷物や！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "座席の横の、緑の買い物バッグへぐっと寄る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:52:48.8"
+   ]
+  },
+  {
+   "line": "開けたら、ぱんぱん。",
+   "tts_text": "あけたら、ぱんぱん。",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "口を開けたバッグ。容器やレジ袋がぎっしり詰まっている",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "slSplit1219 0:02:00.0"
+   ]
+  },
+  {
+   "line": "で、犯人どこや！",
+   "tts_text": "で、犯人、どこや！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "バッグの奥まで腕を突っ込んで、探している所",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "slSplit1219 0:04:00.0"
+   ]
+  },
+  {
+   "line": "「やばいやばい…恥ずかしい！」",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "開いたバッグの底と、大きなレジ袋の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "slSplit1219 0:03:00.6"
+   ],
+   "voice_src": "0:52:15.05–0:52:16.02 ＋ 0:52:18.15–0:52:19.05"
+  },
+  {
+   "line": "犯人は、この中の電動ヒゲ剃り。",
+   "tts_text": "犯人は、この中の、電動ひげそり。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "座席の横の、緑の買い物バッグの大きな寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:52:47.3"
+   ]
+  },
+  {
+   "line": "しかも、ドラゴン柄。",
+   "tts_text": "しかも、ドラゴンがら。",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "バスの席のバッグから、ドラゴンの尻尾が出ている絵",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl12189 0:00:00.0"
+   ]
+  },
+  {
+   "line": "そら、うなるわ。",
+   "tts_text": "そら、うなるわ。",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "バッグから、小さなドラゴンが顔を出してうなる絵",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "artSpl12189 0:01:00.0"
+   ]
+  },
+  {
+   "line": "「何の音？」って聞かれたら…「あ、ドラゴンです」。",
+   "tts_text": "なんの音？って聞かれたら。あ、ドラゴンです。",
+   "emotion": "calm",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "2階の席で、まっすぐこちらを見る本人の真顔",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:51:00.6",
+    "0:51:01.8"
+   ],
+   "caption_parts": [
+    {
+     "text": "「何の音？」って聞かれたら…"
+    },
+    {
+     "text": "「あ、ドラゴンです」。"
+    }
+   ]
+  },
+  {
+   "line": "ふぅ、静かになった。今日のバスは、平和やなぁ。",
+   "tts_text": "ふぅ、静かになった。今日のバスは、平和やなぁ。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "誰も座っていない、緑の座席と窓",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:50:37.4",
+    "slSplit1219 0:00:00.0"
+   ]
+  },
+  {
+   "line": "うるさかったん、僕だけや。",
+   "tts_text": "うるさかったん、僕だけや。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "こちらを見て笑う本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:51:44.35"
+   ]
+  },
+  {
+   "line": "座ってるだけやのに、もう疲れた。",
+   "tts_text": "座ってるだけやのに、もう疲れた。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "席で、顔を手でこする本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:51:39.6"
+   ]
+  },
+  {
+   "line": "…さっきの船、まだおる。",
+   "tts_text": "さっきの船、まだおる。",
+   "emotion": "confused",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "窓の外の同じ場所に、さっきの大きな船",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:53:34.5"
+   ]
+  },
+  {
+   "line": "まだ出発してへんやん！",
+   "tts_text": "まだ、出発してへんやん！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "乗り場に停まったままの、白い2階建てバス（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardSpl1219 0:01:05.5"
+   ]
+  },
+  {
+   "line": "お、動いた！",
+   "tts_text": "お、動いた！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "窓の左から、大きなバスが滑り込んでくる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:54:15.35"
+   ]
+  },
+  {
+   "line": "…よそのバスや。",
+   "tts_text": "よその、バスや。",
+   "emotion": "disappointed",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "よそのバスが、右へ走り去る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "0:54:17.75"
+   ]
+  },
+  {
+   "line": "残り、4時間。",
+   "tts_text": "残り、よじかん。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "同じ場所に停まったままの、大きな客船（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f7460597ce 2.5"
+   ]
+  }
+ ]
+}

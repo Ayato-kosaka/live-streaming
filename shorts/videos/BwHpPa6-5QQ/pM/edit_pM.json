@@ -1,0 +1,824 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pM",
+ "style": "/home/user/live-streaming/shorts/videos/BwHpPa6-5QQ/pM/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1218/w/01_79xZE5QjAolP.mp4",
+   "t0": 0.0
+  },
+  "f_fe4ac26c20": {
+   "footage": "fe4ac26c20"
+  },
+  "f_f4f755b8b0": {
+   "footage": "f4f755b8b0"
+  },
+  "c3_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1218t/01_a.mp4",
+   "t0": 0.0
+  },
+  "f_f661a3f252": {
+   "footage": "f661a3f252"
+  },
+  "c4_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1218v/01_a.mp4",
+   "t0": 0.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1218/w/03_hutcrop.mp4",
+   "t0": 120.0
+  },
+  "f_f394531fc6": {
+   "footage": "f394531fc6"
+  },
+  "f_f0ab205762": {
+   "footage": "f0ab205762"
+  },
+  "f_fa92144d81": {
+   "footage": "fa92144d81"
+  },
+  "f_f56d6f346f": {
+   "footage": "f56d6f346f"
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 43,
+   "row": 0,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.7,
+    "x": 0.42,
+    "y": 0.72
+   },
+   "note": "写っている物: 道端に寝かされた、切り出したもみの木の寄り（あやとが撮った写真）",
+   "shows": "道端に寝かされた、切り出したもみの木の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_fe4ac26c20",
+   "in": 66,
+   "out": 133,
+   "row": 0,
+   "note": "写っている物: てっぺんに星が光る、巨大なツリー（あやとが撮った動画）",
+   "shows": "てっぺんに星が光る、巨大なツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 90,
+   "out": 119,
+   "row": 0,
+   "zoom": {
+    "from": 1.6,
+    "to": 1.45,
+    "x": 0.42,
+    "y": 0.7
+   },
+   "note": "写っている物: 道端に寝かされた、もみの木。手前の木から引く（あやとが撮った写真）",
+   "shows": "道端に寝かされた、もみの木。手前の木から引く（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c01",
+   "in": 135,
+   "out": 186,
+   "row": 1,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.0,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "写っている物: 道端に、もみの木が奥まで並んで寝かされている（あやとが撮った写真）",
+   "shows": "道端に、もみの木が奥まで並んで寝かされている（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f4f755b8b0",
+   "in": 9,
+   "out": 53,
+   "row": 2,
+   "zoom": {
+    "from": 2.4,
+    "to": 2.65,
+    "x": 1.0,
+    "y": 0.27
+   },
+   "note": "写っている物: くもり空の下のヤシの木と電飾の寄り（あやとが撮った動画）",
+   "shows": "くもり空の下のヤシの木と電飾の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c3_01",
+   "in": 0,
+   "out": 60,
+   "row": 2,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.18,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 道端で、もみの木が赤いチェックの布団をかぶって寝ている絵",
+   "shows": "道端で、もみの木が赤いチェックの布団をかぶって寝ている絵",
+   "kind": "art"
+  },
+  {
+   "src": "f_f661a3f252",
+   "in": 0,
+   "out": 32,
+   "row": 3,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.35,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: 星とリボンを付けて立っているツリーの寄り（あやとが撮った動画）",
+   "shows": "星とリボンを付けて立っているツリーの寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f661a3f252",
+   "in": 42,
+   "out": 75,
+   "row": 3,
+   "zoom": {
+    "from": 1.1,
+    "to": 1.0,
+    "x": 0.2,
+    "y": 0.45
+   },
+   "note": "写っている物: ツリーの左右に立つ、ヤシの木（あやとが撮った動画）",
+   "shows": "ツリーの左右に立つ、ヤシの木（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c4_01",
+   "in": 0,
+   "out": 54,
+   "row": 4,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: 短パンのサンタが、ヤシの木の下で寒そうに立っている絵",
+   "shows": "短パンのサンタが、ヤシの木の下で寒そうに立っている絵",
+   "kind": "art"
+  },
+  {
+   "src": "f_f4f755b8b0",
+   "in": 0,
+   "out": 43,
+   "row": 5,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.7,
+    "x": 0.0,
+    "y": 0.68
+   },
+   "note": "写っている物: 並木道の左に、屋台が並んでいる（あやとが撮った動画）",
+   "shows": "並木道の左に、屋台が並んでいる（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 30,
+   "row": 6,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.45,
+    "y": 0.6
+   },
+   "note": "写っている物: 扉の閉まった、白い小屋が2軒（あやとが撮った写真）",
+   "shows": "扉の閉まった、白い小屋が2軒（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f4f755b8b0",
+   "in": 48,
+   "out": 113,
+   "row": 7,
+   "zoom": {
+    "from": 2.1,
+    "to": 2.3,
+    "x": 1.0,
+    "y": 0.7
+   },
+   "note": "写っている物: 人の居ない、並木道の右側の植え込みと電飾（あやとが撮った動画）",
+   "shows": "人の居ない、並木道の右側の植え込みと電飾（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fe4ac26c20",
+   "in": 0,
+   "out": 31,
+   "row": 8,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.35,
+    "x": 0.6,
+    "y": 0.6
+   },
+   "note": "写っている物: 花の電飾が付いた、巨大なツリーの寄り（あやとが撮った動画）",
+   "shows": "花の電飾が付いた、巨大なツリーの寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fe4ac26c20",
+   "in": 72,
+   "out": 118,
+   "row": 8,
+   "note": "写っている物: 見上げるほど大きな、星の付いたツリー（あやとが撮った動画）",
+   "shows": "見上げるほど大きな、星の付いたツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f394531fc6",
+   "in": 0,
+   "out": 46,
+   "row": 9,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.2,
+    "x": 0.35,
+    "y": 0.5
+   },
+   "note": "写っている物: 人がくぐれるほど大きな、プレゼント箱の電飾（あやとが撮った動画）",
+   "shows": "人がくぐれるほど大きな、プレゼント箱の電飾（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f394531fc6",
+   "in": 45,
+   "out": 84,
+   "row": 10,
+   "zoom": {
+    "from": 1.7,
+    "to": 2.1,
+    "x": 0.4,
+    "y": 0.55
+   },
+   "note": "写っている物: プレゼント箱の真ん中は、向こうが見える空っぽ（あやとが撮った動画）",
+   "shows": "プレゼント箱の真ん中は、向こうが見える空っぽ（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0ab205762",
+   "in": 30,
+   "out": 99,
+   "row": 11,
+   "zoom": {
+    "from": 2.0,
+    "to": 2.15,
+    "x": 0.12,
+    "y": 0.05
+   },
+   "note": "写っている物: 店に飾られた、サンタの人形（あやとが撮った動画）",
+   "shows": "店に飾られた、サンタの人形（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fa92144d81",
+   "in": 0,
+   "out": 41,
+   "row": 12,
+   "note": "写っている物: 誰も居ない、野外ステージ（あやとが撮った動画）",
+   "shows": "誰も居ない、野外ステージ（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fa92144d81",
+   "in": 27,
+   "out": 72,
+   "row": 13,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.8,
+    "x": 0.4,
+    "y": 0.55
+   },
+   "note": "写っている物: 誰も居ないステージの真ん中へ寄る（あやとが撮った動画）",
+   "shows": "誰も居ないステージの真ん中へ寄る（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f394531fc6",
+   "in": 100,
+   "out": 169,
+   "row": 14,
+   "zoom": {
+    "from": 1.15,
+    "to": 1.3,
+    "x": 1.0,
+    "y": 0.8
+   },
+   "note": "写っている物: 人の居ない、日の暮れた広場（あやとが撮った動画）",
+   "shows": "人の居ない、日の暮れた広場（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f56d6f346f",
+   "in": 0,
+   "out": 41,
+   "row": 15,
+   "note": "写っている物: 光の通路の奥に、光る大きなクマ（あやとが撮った動画）",
+   "shows": "光の通路の奥に、光る大きなクマ（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f56d6f346f",
+   "in": 51,
+   "out": 72,
+   "row": 16,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.4,
+    "x": 0.5,
+    "y": 0.38
+   },
+   "note": "写っている物: 光るクマの電飾へ寄る（あやとが撮った動画）",
+   "shows": "光るクマの電飾へ寄る（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f56d6f346f",
+   "in": 75,
+   "out": 101,
+   "row": 16,
+   "zoom": {
+    "from": 2.1,
+    "to": 2.3,
+    "x": 0.5,
+    "y": 0.33
+   },
+   "note": "写っている物: 光るクマの顔の寄り（あやとが撮った動画）",
+   "shows": "光るクマの顔の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c3_01",
+   "in": 120,
+   "out": 179,
+   "row": 17,
+   "zoom": {
+    "from": 1.45,
+    "to": 1.2,
+    "x": 0.75,
+    "y": 0.35
+   },
+   "note": "写っている物: 布団をかぶって道端で寝ている、もみの木の絵",
+   "shows": "布団をかぶって道端で寝ている、もみの木の絵",
+   "kind": "art"
+  },
+  {
+   "src": "f_f56d6f346f",
+   "in": 108,
+   "out": 158,
+   "row": 18,
+   "note": "写っている物: 光るクマの全身（あやとが撮った動画）",
+   "shows": "光るクマの全身（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 165,
+   "out": 220,
+   "row": 19,
+   "zoom": {
+    "from": 1.7,
+    "to": 2.0,
+    "x": 0.3,
+    "y": 0.8
+   },
+   "note": "写っている物: 道端で寝ている、もみの木の根元の寄り（あやとが撮った写真）",
+   "shows": "道端で寝ている、もみの木の根元の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f56d6f346f",
+   "in": 0,
+   "out": 87,
+   "row": 20,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.3,
+    "x": 0.45,
+    "y": 0.0
+   },
+   "note": "写っている物: 光の通路の奥の、光るクマへ近づく（あやとが撮った動画）",
+   "shows": "光の通路の奥の、光るクマへ近づく（あやとが撮った動画）",
+   "kind": "footage"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアのクリスマス見に行ったら\nツリーが道で寝てた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、クロアチアのクリスマス見に行ったら、ツリーが道で寝てた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218v/pM/301.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアのクリスマス見にいったら、ツリーが道で寝てた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "売り物が、みんなで雑魚寝や。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/102.wav",
+    "tts_text": "[surprised]売り物が、みんなでざこねや。",
+    "at": 139
+   },
+   {
+    "text": "今日、台風みたいな風やぞ。誰か、布団かけたって！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218w/pM/403.wav",
+    "tts_text": "[shouting]今日、台風みたいな風やぞ。だれか、布団かけたって！",
+    "at": 190
+   },
+   {
+    "text": "あ、こっちは立ってる！…隣、ヤシの木？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/104.wav",
+    "tts_text": "[confused]あ、こっちは立ってる！…隣、ヤシの木？",
+    "at": 294
+   },
+   {
+    "text": "サンタ、短パンで来るやつや。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/105.wav",
+    "tts_text": "[sarcastic]サンタ、短パンで来るやつや。",
+    "at": 359
+   },
+   {
+    "text": "お、屋台が並んでる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pM/03.wav",
+    "tts_text": "[delighted]お、屋台が並んでる！",
+    "at": 413
+   },
+   {
+    "text": "閉まってるやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pM/04.wav",
+    "tts_text": "[surprised]閉まってるやん！",
+    "at": 456
+   },
+   {
+    "text": "夕方やぞ。起きてるやつ、おらんのか。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218w/pM/408.wav",
+    "tts_text": "[confused]夕方やぞ。起きてるやつ、おらんのか。",
+    "at": 486
+   },
+   {
+    "text": "でっか！…寝る子は育つって、ほんまや。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/113.wav",
+    "tts_text": "[surprised]でっか！…寝る子は育つって、ほんまや。",
+    "at": 551
+   },
+   {
+    "text": "お、でっかいプレゼント！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pM/15.wav",
+    "tts_text": "[delighted]お、でっかいプレゼント！",
+    "at": 628
+   },
+   {
+    "text": "…中身、空っぽやん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218w/pM/411.wav",
+    "tts_text": "[disappointed]中身、からっぽやん。",
+    "at": 674
+   },
+   {
+    "text": "サンタ、脱サラは対象外か！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/112.wav",
+    "tts_text": "[shouting]サンタ、脱サラは対象外か！",
+    "at": 713
+   },
+   {
+    "text": "ステージ、誰もおらん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/114.wav",
+    "tts_text": "[surprised]ステージ、だれもおらん！",
+    "at": 782
+   },
+   {
+    "text": "今なら、大トリいける！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218v/pM/315.wav",
+    "tts_text": "[determined]今なら、おおとりいける！",
+    "at": 823
+   },
+   {
+    "text": "寒すぎて、みんな冬眠してるんちゃう？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218u/pM/218.wav",
+    "tts_text": "[surprised]寒すぎて、みんな冬眠してるんちゃう？",
+    "at": 868
+   },
+   {
+    "text": "奥に、光るクマ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218a/pM/20.wav",
+    "tts_text": "[excited]おくに、光るクマ！",
+    "at": 937
+   },
+   {
+    "text": "君は起きてるんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218v/pM/318.wav",
+    "tts_text": "[shouting]君は、起きてるんかい！",
+    "at": 978
+   },
+   {
+    "text": "道のツリー、今が出番やで。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218w/pM/419.wav",
+    "tts_text": "[resigned]道のツリー、今が出番やで。",
+    "at": 1025
+   },
+   {
+    "text": "冬眠するん、クマのほうやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/120.wav",
+    "tts_text": "[confused]冬眠するん、クマのほうやろ！",
+    "at": 1084
+   },
+   {
+    "text": "シフト、逆に組んだん誰や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/121.wav",
+    "tts_text": "[shouting]シフト、逆に組んだんだれや！",
+    "at": 1134
+   },
+   {
+    "text": "布団、クマにかけたって！…次、僕な。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1218t/pM/122.wav",
+    "tts_text": "[envious]布団、クマにかけたって！…次、僕な。",
+    "at": 1189
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/BwHpPa6-5QQ/pM/spec.json",
+  "fps": 30,
+  "frames": 1276,
+  "seconds": 42.533,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 139,
+    "voice_frames": 136,
+    "cuts": [
+     "cardSpl1218 0:00:00.0+1.43s",
+     "fe4ac26c20 2.20+2.23s",
+     "cardSpl1218 0:00:03.0+0.97s"
+    ],
+    "line": "脱サラ海外旅ライバーが、クロアチアのクリスマス見に行ったら、ツリーが道で寝てた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 139,
+    "frames": 51,
+    "voice_frames": 48,
+    "cuts": [
+     "cardSpl1218 0:00:04.5+1.70s"
+    ],
+    "line": "売り物が、みんなで雑魚寝や。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 190,
+    "frames": 104,
+    "voice_frames": 101,
+    "cuts": [
+     "f4f755b8b0 0.30+1.47s",
+     "artSpl12180 0:00:00.0+2.00s"
+    ],
+    "line": "今日、台風みたいな風やぞ。誰か、布団かけたって！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 294,
+    "frames": 65,
+    "voice_frames": 62,
+    "cuts": [
+     "f661a3f252 0.00+1.07s",
+     "f661a3f252 1.40+1.10s"
+    ],
+    "line": "あ、こっちは立ってる！…隣、ヤシの木？",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 359,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "artSpl12181 0:00:00.0+1.80s"
+    ],
+    "line": "サンタ、短パンで来るやつや。",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 413,
+    "frames": 43,
+    "voice_frames": 40,
+    "cuts": [
+     "f4f755b8b0 0.00+1.43s"
+    ],
+    "line": "お、屋台が並んでる！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 456,
+    "frames": 30,
+    "voice_frames": 27,
+    "cuts": [
+     "cardSpl1218 0:02:00.0+1.00s"
+    ],
+    "line": "閉まってるやん！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 486,
+    "frames": 65,
+    "voice_frames": 62,
+    "cuts": [
+     "f4f755b8b0 1.60+2.17s"
+    ],
+    "line": "夕方やぞ。起きてるやつ、おらんのか。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 551,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "fe4ac26c20 0.00+1.03s",
+     "fe4ac26c20 2.40+1.53s"
+    ],
+    "line": "でっか！…寝る子は育つって、ほんまや。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 628,
+    "frames": 46,
+    "voice_frames": 43,
+    "cuts": [
+     "f394531fc6 0.00+1.53s"
+    ],
+    "line": "お、でっかいプレゼント！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 674,
+    "frames": 39,
+    "voice_frames": 36,
+    "cuts": [
+     "f394531fc6 1.50+1.30s"
+    ],
+    "line": "…中身、空っぽやん。",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 713,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "f0ab205762 1.00+2.30s"
+    ],
+    "line": "サンタ、脱サラは対象外か！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 782,
+    "frames": 41,
+    "voice_frames": 38,
+    "cuts": [
+     "fa92144d81 0.00+1.37s"
+    ],
+    "line": "ステージ、誰もおらん！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 823,
+    "frames": 45,
+    "voice_frames": 42,
+    "cuts": [
+     "fa92144d81 0.90+1.50s"
+    ],
+    "line": "今なら、大トリいける！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 868,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "f394531fc6 3.33+2.30s"
+    ],
+    "line": "寒すぎて、みんな冬眠してるんちゃう？",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 937,
+    "frames": 41,
+    "voice_frames": 38,
+    "cuts": [
+     "f56d6f346f 0.00+1.37s"
+    ],
+    "line": "奥に、光るクマ！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 978,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "f56d6f346f 1.70+0.70s",
+     "f56d6f346f 2.50+0.87s"
+    ],
+    "line": "君は起きてるんかい！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1025,
+    "frames": 59,
+    "voice_frames": 56,
+    "cuts": [
+     "artSpl12180 0:00:04.0+1.97s"
+    ],
+    "line": "道のツリー、今が出番やで。",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1084,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "f56d6f346f 3.60+1.67s"
+    ],
+    "line": "冬眠するん、クマのほうやろ！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1134,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "cardSpl1218 0:00:05.5+1.83s"
+    ],
+    "line": "シフト、逆に組んだん誰や！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1189,
+    "frames": 87,
+    "voice_frames": 75,
+    "cuts": [
+     "f56d6f346f 0.00+2.90s"
+    ],
+    "line": "布団、クマにかけたって！…次、僕な。",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 264,
+   "raw_voice_s": 62.53,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 40.13,
+   "cps_voiced": 6.58,
+   "video_s": 42.53,
+   "cps_video": 6.21
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

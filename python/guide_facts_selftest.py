@@ -403,6 +403,25 @@ def check_guards(root: Path, table: Path) -> None:
     c.write_text(CHAT + "[0:00:55] @はなこ: 60分かかる\n", encoding="utf-8")
     rc, got = codes(root, table, edit(0, t=60, src=late))
     check("chatfirst: 同じ数字でも、あとの字が違えば別の話（60分）", (rc, got), (0, set()))
+    c.write_text(CHAT + "[0:00:55] @あやとグルメアプリ: 60番に乗ります\n", encoding="utf-8")
+    rc, got = codes(root, table, edit(0, t=60, src=late))
+    check("chatfirst: 本人のアカウントの書き込みは、視聴者さんの文に数えない", (rc, got), (0, set()))
+    # 行に「言った秒の印」が在れば、チャットの前に言い終えたかを秒で見る
+    tr = root / "2026" / "10" / f"{STEM}.transcript.txt"
+    line = "[0:01:00] めっちゃ綺麗やんか。[笑い]いや、ほんまに来てよかったわ。バスは60番やったな。"
+    c.write_text(CHAT + "[0:01:08] @はなこ: 60番って言ってた\n", encoding="utf-8")
+    tr.write_text(TRANSCRIPT.replace(line, "[0:01:00] ‹0:01:00›バスは60番やったな。‹0:01:04›めっちゃ綺麗やんか。いや、ほんまに来てよかったわ。"), encoding="utf-8")
+    rc, got = codes(root, table, edit(0, t=60, src=late))
+    check("chatfirst: 秒の印で、チャットの前に言い終えていれば通す", (rc, got), (0, set()))
+    tr.write_text(TRANSCRIPT.replace(line, "[0:01:00] ‹0:01:00›めっちゃ綺麗やんか。いや、ほんまに来てよかったわ。‹0:01:12›バスは60番やったな。‹0:01:15›うん。"), encoding="utf-8")
+    rc, got = codes(root, table, edit(0, t=60, src=late))
+    check("chatfirst: 秒の印で、チャットのあとに言っていれば落とす", (rc, got), (1, {"chatfirst"}))
+    # 行にもチャットにも「1月」が在り、本文は「1泊」
+    c.write_text(CHAT + "[0:00:55] @はなこ: 1月は冷たい雨\n", encoding="utf-8")
+    tr.write_text(TRANSCRIPT.replace(line, "[0:01:00] 1月は安い。1泊だけした。"), encoding="utf-8")
+    rc, got = codes(root, table, edit(0, t=60, src=late, text="1泊だけした。", amounts=[], what=None))
+    check("chatfirst: 本文の単位と違う数字（1月と1泊）は別の話", "chatfirst" in got, False)
+    tr.write_text(TRANSCRIPT, encoding="utf-8")
     c.write_text(CHAT, encoding="utf-8")
 
 
