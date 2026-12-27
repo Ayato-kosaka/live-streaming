@@ -124,7 +124,21 @@ python3 $E run <(echo 'python3 /home/ubuntu/cdp/yt_cookie_ec2.py status') 60   #
 `python3 python/stream_panel.py write <置き場>` → `python3 .claude/skills/ec2-chrome/ec2.py stop`）。形は yt-dlp の字幕から作ったものと同じで、ヘッダの `# 字幕:` に
 出どころを書く。EC2 の IP も Cookie なしでは断られ（ログインしていない Chrome でも `LOGIN_REQUIRED`）、
 ログイン済みの Chrome でも字幕の口（`/api/timedtext`）の返事は中身が空だった。字があったのは欄（`get_panel`）だけ。
-**映像（clips・zoom・archive）にはまだ別の道が無い。** Cookie が戻るまで、ショートの材料の取り込みは止まる。
+
+**取り直すまでの別の道（映像）。** 持ち主が自分の配信を保存する、YouTube Studio の公式の「ダウンロード」を使う（2026-12-27）。
+EC2 のログイン済み Chrome（列 `ytstudio`）で動き、720×1280・音つきの区間が1本10秒〜3分で取れる（配信の始まりに近いほど早い）。
+
+```bash
+E=.claude/skills/ec2-chrome/ec2.py
+python3 $E put .claude/skills/youtube-studio/yt_download.py /home/ubuntu/cdp/yt_download.py
+python3 $E put <区間の表.json> /home/ubuntu/jobs.json     # {"動画ID": [[始めの秒, 終わりの秒], …]}
+python3 $E run <(echo 'cd /home/ubuntu/cdp && nohup python3 yt_download.py /home/ubuntu/jobs.json > /home/ubuntu/yt_download.log 2>&1 &') 30
+python3 tools/shorts/post/send.py get <リポジトリの外の置き場> /home/ubuntu/yt_download/<動画ID>_0.mp4 …
+```
+
+`send.py get` は作業枝に一時の依頼を積む。**検査中の PR の枝で回すと、検査が最初からやり直しになる**ので、マージのあとに回す。
+止めるときは `kill`（`kill -9` は保存が残る）。自分のチャンネルの動画だけ（競合の `reference` は取れない）。書き起こし・シートは付かないので、手元で作る。
+**印が 10/10 でも全部の口が断られることがある**（2026-12-26 21:54 UTC から。前の日は同じ Cookie で通っていた）。
 
 ## 6. 週の動きと、4週に1回の判定（2026-12-28 から。決定の記録 0147・#2017）
 
