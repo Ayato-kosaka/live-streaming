@@ -1,0 +1,964 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pS",
+ "style": "/home/user/live-streaming/shorts/videos/l6gYCmWA9ck/pS/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/01_cuke1.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/02_cuke2.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/03_sad.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/04_down.mp4",
+   "t0": 180.0
+  },
+  "f_faedb442b4": {
+   "footage": "faedb442b4"
+  },
+  "f_ff6f7c18f5": {
+   "footage": "ff6f7c18f5"
+  },
+  "f_f954befca7": {
+   "footage": "f954befca7"
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/05_wallet.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/06_note.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/07_walk.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/08_wow.mp4",
+   "t0": 420.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/10_veg.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/11_inside.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/12_mikan.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/13_kuri.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/14_kaki.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/15_kcuke.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/16_onion.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/17_red.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/18_big.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/19_block.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/20_near.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/21_who.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/22_me.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/23_grab.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/24_giant.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/25_reji.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/26_left.mp4",
+   "t0": 1500.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/27_card.mp4",
+   "t0": 1560.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/28_bag.mp4",
+   "t0": 1620.0
+  },
+  "f_f3ab975824": {
+   "footage": "f3ab975824"
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1223/01_0_oyako.mp4",
+   "t0": 0.0
+  },
+  "c29": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prS/29_boku.mp4",
+   "t0": 1680.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 51,
+   "row": 0,
+   "note": "写っている物: 玉ねぎの山の前を、大きなきゅうりがふさぐ",
+   "shows": "玉ねぎの山の前を、大きなきゅうりがふさぐ"
+  },
+  {
+   "src": "c02",
+   "in": 6,
+   "out": 48,
+   "row": 0,
+   "note": "写っている物: 玉ねぎの前で、きゅうりが動く",
+   "shows": "玉ねぎの前で、きゅうりが動く"
+  },
+  {
+   "src": "c01",
+   "in": 39,
+   "out": 79,
+   "row": 0,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.5,
+    "x": 0.25,
+    "y": 0.6
+   },
+   "note": "写っている物: きゅうりのへたの寄り",
+   "shows": "きゅうりのへたの寄り"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 48,
+   "row": 1,
+   "note": "写っている物: 窓ぎわで、目を伏せる本人",
+   "shows": "窓ぎわで、目を伏せる本人"
+  },
+  {
+   "src": "c04",
+   "in": 3,
+   "out": 50,
+   "row": 1,
+   "note": "写っている物: うつむいて、しょんぼりする本人の寄り",
+   "event": "玉ねぎの無い親子丼を思い出して、しょんぼりする顔",
+   "shows": "うつむいて、しょんぼりする本人の寄り"
+  },
+  {
+   "src": "f_faedb442b4",
+   "in": 44,
+   "out": 89,
+   "row": 2,
+   "zoom": {
+    "from": 1.6,
+    "to": 1.75,
+    "x": 0.15,
+    "y": 0.5
+   },
+   "note": "写っている物: 夕方の、町のロータリー（あやとが撮った動画）",
+   "shows": "夕方の、町のロータリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_ff6f7c18f5",
+   "in": 24,
+   "out": 69,
+   "row": 2,
+   "note": "写っている物: 石畳の通りを、人が歩いていく（あやとが撮った動画）",
+   "shows": "石畳の通りを、人が歩いていく（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f954befca7",
+   "in": 9,
+   "out": 48,
+   "row": 3,
+   "note": "写っている物: 集合住宅の下に、店が並ぶ通り（あやとが撮った動画）",
+   "shows": "集合住宅の下に、店が並ぶ通り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 3,
+   "out": 42,
+   "row": 3,
+   "note": "写っている物: うつむいて、財布の中を探す本人",
+   "shows": "うつむいて、財布の中を探す本人"
+  },
+  {
+   "src": "c06",
+   "in": 6,
+   "out": 81,
+   "row": 4,
+   "note": "写っている物: 緑色の20のお札を、広げて見せる本人",
+   "shows": "緑色の20のお札を、広げて見せる本人"
+  },
+  {
+   "src": "c07",
+   "in": 2,
+   "out": 63,
+   "row": 5,
+   "note": "写っている物: 夕方の歩道を、歩いていく",
+   "shows": "夕方の歩道を、歩いていく"
+  },
+  {
+   "src": "c08",
+   "in": 12,
+   "out": 66,
+   "row": 6,
+   "note": "写っている物: 歩道からカメラが振れて、明るいスーパーが現れる",
+   "shows": "歩道からカメラが振れて、明るいスーパーが現れる"
+  },
+  {
+   "src": "c10",
+   "in": 12,
+   "out": 50,
+   "row": 7,
+   "note": "写っている物: スーパーの横に並ぶ、野菜の棚",
+   "shows": "スーパーの横に並ぶ、野菜の棚"
+  },
+  {
+   "src": "c11",
+   "in": 15,
+   "out": 46,
+   "row": 7,
+   "note": "写っている物: 明るい店内と、果物の棚",
+   "shows": "明るい店内と、果物の棚"
+  },
+  {
+   "src": "c12",
+   "in": 6,
+   "out": 25,
+   "row": 8,
+   "note": "写っている物: 山積みのみかん",
+   "shows": "山積みのみかん"
+  },
+  {
+   "src": "c13",
+   "in": 3,
+   "out": 25,
+   "row": 8,
+   "note": "写っている物: 箱いっぱいの栗",
+   "shows": "箱いっぱいの栗"
+  },
+  {
+   "src": "c14",
+   "in": 3,
+   "out": 31,
+   "row": 8,
+   "note": "写っている物: 箱いっぱいの柿",
+   "shows": "箱いっぱいの柿"
+  },
+  {
+   "src": "c15",
+   "in": 4,
+   "out": 59,
+   "row": 9,
+   "note": "写っている物: 箱いっぱいの、きゅうり",
+   "shows": "箱いっぱいの、きゅうり"
+  },
+  {
+   "src": "c16",
+   "in": 3,
+   "out": 55,
+   "row": 10,
+   "note": "写っている物: 箱に山盛りの、茶色い玉ねぎ",
+   "shows": "箱に山盛りの、茶色い玉ねぎ"
+  },
+  {
+   "src": "c17",
+   "in": 12,
+   "out": 63,
+   "row": 11,
+   "note": "写っている物: 箱いっぱいの、赤い玉ねぎ",
+   "shows": "箱いっぱいの、赤い玉ねぎ"
+  },
+  {
+   "src": "c18",
+   "in": 12,
+   "out": 38,
+   "row": 12,
+   "note": "写っている物: 大きな玉ねぎの山",
+   "shows": "大きな玉ねぎの山"
+  },
+  {
+   "src": "c19",
+   "in": 3,
+   "out": 35,
+   "row": 12,
+   "note": "写っている物: きゅうりが前をふさいで、玉ねぎが見えない",
+   "shows": "きゅうりが前をふさいで、玉ねぎが見えない"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 41,
+   "row": 13,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.25,
+    "x": 0.3,
+    "y": 0.6
+   },
+   "note": "写っている物: きゅうりの、大きな寄り",
+   "shows": "きゅうりの、大きな寄り"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 42,
+   "row": 14,
+   "note": "写っている物: 手前にきゅうり、奥にトマトを持った手",
+   "shows": "手前にきゅうり、奥にトマトを持った手"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 68,
+   "row": 15,
+   "note": "写っている物: きゅうりとトマトを持つ、自分の手",
+   "shows": "きゅうりとトマトを持つ、自分の手"
+  },
+  {
+   "src": "c23",
+   "in": 6,
+   "out": 40,
+   "row": 16,
+   "note": "写っている物: 大きな玉ねぎを、手に取る",
+   "shows": "大きな玉ねぎを、手に取る"
+  },
+  {
+   "src": "c24",
+   "in": 3,
+   "out": 38,
+   "row": 16,
+   "note": "写っている物: 手に持った、大きな玉ねぎとトマト",
+   "shows": "手に持った、大きな玉ねぎとトマト"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 58,
+   "row": 17,
+   "note": "写っている物: レジの台の玉ねぎが、先に持っていかれる",
+   "shows": "レジの台の玉ねぎが、先に持っていかれる"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 47,
+   "row": 18,
+   "note": "写っている物: レジの台に、きゅうりが1本だけ残っている",
+   "shows": "レジの台に、きゅうりが1本だけ残っている"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 36,
+   "row": 19,
+   "note": "写っている物: レジの、カードの機械",
+   "shows": "レジの、カードの機械"
+  },
+  {
+   "src": "c28",
+   "in": 3,
+   "out": 58,
+   "row": 19,
+   "note": "写っている物: 買った野菜。トマト、玉ねぎ、きゅうり",
+   "shows": "買った野菜。トマト、玉ねぎ、きゅうり"
+  },
+  {
+   "src": "f_f3ab975824",
+   "in": 9,
+   "out": 61,
+   "row": 20,
+   "note": "写っている物: コンロで、親子丼の具が煮える（あやとが撮った動画）",
+   "shows": "コンロで、親子丼の具が煮える（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 38,
+   "row": 20,
+   "zoom": {
+    "from": 1.75,
+    "to": 1.95,
+    "x": 0.62,
+    "y": 0.8
+   },
+   "note": "写っている物: 手作りの、玉ねぎ入り親子丼（あやとが撮った写真）",
+   "shows": "手作りの、玉ねぎ入り親子丼（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_01",
+   "in": 150,
+   "out": 191,
+   "row": 21,
+   "zoom": {
+    "from": 2.3,
+    "to": 2.7,
+    "x": 0.02,
+    "y": 0.75
+   },
+   "note": "写っている物: 丼に乗った、きゅうりの寄り（あやとが撮った写真）",
+   "shows": "丼に乗った、きゅうりの寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c20",
+   "in": 9,
+   "out": 36,
+   "row": 21,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.2,
+    "x": 0.3,
+    "y": 0.6
+   },
+   "note": "写っている物: きゅうりの、大きな寄り",
+   "shows": "きゅうりの、大きな寄り"
+  },
+  {
+   "src": "c26",
+   "in": 15,
+   "out": 55,
+   "row": 22,
+   "zoom": {
+    "from": 1.8,
+    "to": 2.1,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "写っている物: さっきの、きゅうりの寄り",
+   "shows": "さっきの、きゅうりの寄り"
+  },
+  {
+   "src": "c29",
+   "in": 12,
+   "out": 44,
+   "row": 23,
+   "note": "写っている物: 手のひらを見せて、カメラを見る本人",
+   "shows": "手のひらを見せて、カメラを見る本人"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇦🇱アルバニアで玉ねぎ買おうとしたら\nきゅうりに邪魔された！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、アルバニアで玉ねぎ買おうとしたら、きゅうりに邪魔された！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、アルバニアで玉ねぎ買おうとしたら、きゅうりに邪魔された！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "昨日の親子丼、玉ねぎ抜きで、ただの鶏煮込み。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/02.wav",
+    "tts_text": "[resigned]きのうのおやこどん、玉ねぎ抜きで、ただの、とりにこみ。",
+    "at": 133,
+    "parts": [
+     {
+      "text": "昨日の親子丼、"
+     },
+     {
+      "text": "玉ねぎ抜きで、ただの鶏煮込み。"
+     }
+    ]
+   },
+   {
+    "text": "玉ねぎ探して1時間、ゼロ個。散歩か！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/03.wav",
+    "tts_text": "[sarcastic]玉ねぎ探して1時間、ゼロこ。散歩か！",
+    "at": 228
+   },
+   {
+    "text": "ここの野菜は市場で、現金だけらしい。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/04.wav",
+    "tts_text": "[nervous]ここの野菜は、いちばで、現金だけらしい。",
+    "at": 318
+   },
+   {
+    "text": "僕の現金は…\nよその国のお札！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/05.wav",
+    "tts_text": "[shouting]僕の現金は、よその国のおさつ！",
+    "at": 396
+   },
+   {
+    "text": "今夜こそ、親子丼リベンジや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/06.wav",
+    "tts_text": "[confident]こんやこそ、おやこどん、リベンジや！",
+    "at": 471
+   },
+   {
+    "text": "「え、待って\n待って待って！」",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/own1223/matte.wav",
+    "tts_text": "「え、待って待って待って！」",
+    "at": 532,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "八百屋つきのスーパー！カード、いけるか？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/08.wav",
+    "tts_text": "[hopeful]八百屋つきのスーパー！カード、いけるか？",
+    "at": 586
+   },
+   {
+    "text": "みかん、栗、柿！…ばあちゃん家か！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/09.wav",
+    "tts_text": "[surprised]みかん、くり、かき！ばあちゃんちか！",
+    "at": 655
+   },
+   {
+    "text": "お、きゅうり！…君ちゃうねん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/10.wav",
+    "tts_text": "[sarcastic]お、きゅうり！きみ、ちゃうねん。",
+    "at": 724
+   },
+   {
+    "text": "おった、玉ねぎ！山盛りや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/11.wav",
+    "tts_text": "[delighted]おった、玉ねぎ！やまもりや！",
+    "at": 779
+   },
+   {
+    "text": "昨日の僕に、教えたって！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/12.wav",
+    "tts_text": "[shouting]きのうの僕に、教えたって！",
+    "at": 831
+   },
+   {
+    "text": "でかいの選ぼ。…なんか、見えへん。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/13.wav",
+    "tts_text": "[confused]でかいの選ぼ。なんか、見えへん。",
+    "at": 882
+   },
+   {
+    "text": "きゅうり！近い、近い！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/14.wav",
+    "tts_text": "[nervous]きゅうり！ちかい、ちかい！",
+    "at": 940
+   },
+   {
+    "text": "誰や、持ってるやつ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/15.wav",
+    "tts_text": "[shouting]だれや、持ってるやつ！",
+    "at": 981
+   },
+   {
+    "text": "…僕や。\nサラダ用に、もう取ってた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/16.wav",
+    "tts_text": "[resigned]僕や。サラダ用に、もう取ってた。",
+    "at": 1023
+   },
+   {
+    "text": "玉ねぎ、君や！ずっと探しててん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/17.wav",
+    "tts_text": "[delighted]玉ねぎ、君や！ずっと探しててん！",
+    "at": 1091
+   },
+   {
+    "text": "レジや。\n玉ねぎ、お先にどうぞ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/18.wav",
+    "tts_text": "[relaxed]レジや。玉ねぎ、おさきにどうぞ。",
+    "at": 1160
+   },
+   {
+    "text": "…きゅうり、まだおるんかい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/19.wav",
+    "tts_text": "[shouting]きゅうり、まだおるんかい！",
+    "at": 1218
+   },
+   {
+    "text": "カード、使えた！野菜5つで、400円！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/20.wav",
+    "tts_text": "[excited]カード、使えた！野菜いつつで、400円！",
+    "at": 1265,
+    "highlight": [
+     "400円"
+    ]
+   },
+   {
+    "text": "夜。玉ねぎ入り親子丼。昨日と、別もんや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/21.wav",
+    "tts_text": "[satisfied]よる。玉ねぎ入り、おやこどん。きのうと、べつもんや！",
+    "at": 1356
+   },
+   {
+    "text": "きゅうり！\n君、親子ちゃうやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/22.wav",
+    "tts_text": "[surprised]きゅうり！君、おやこ、ちゃうやろ！",
+    "at": 1446
+   },
+   {
+    "text": "誰や、乗せたん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/23.wav",
+    "tts_text": "[shouting]だれや、のせたん！",
+    "at": 1514
+   },
+   {
+    "text": "…僕や。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pS/24.wav",
+    "tts_text": "[resigned]僕や。",
+    "at": 1554
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/l6gYCmWA9ck/pS/spec.json",
+  "fps": 30,
+  "frames": 1586,
+  "seconds": 52.867,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 133,
+    "voice_frames": 130,
+    "cuts": [
+     "prepS122301 0:00:00.0+1.70s",
+     "prepS122301 0:01:00.2+1.40s",
+     "prepS122301 0:00:01.3+1.33s"
+    ],
+    "line": "脱サラ海外旅ライバーが、アルバニアで玉ねぎ買おうとしたら、きゅうりに邪魔された！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 133,
+    "frames": 95,
+    "voice_frames": 92,
+    "cuts": [
+     "prepS122301 0:02:00.0+1.60s",
+     "prepS122301 0:03:00.1+1.57s"
+    ],
+    "line": "昨日の親子丼、玉ねぎ抜きで、ただの鶏煮込み。",
+    "telop": null,
+    "parts": [
+     {
+      "text": "昨日の親子丼、"
+     },
+     {
+      "text": "玉ねぎ抜きで、ただの鶏煮込み。"
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "from": 228,
+    "frames": 90,
+    "voice_frames": 87,
+    "cuts": [
+     "faedb442b4 1.47+1.50s",
+     "ff6f7c18f5 0.80+1.50s"
+    ],
+    "line": "玉ねぎ探して1時間、ゼロ個。散歩か！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 318,
+    "frames": 78,
+    "voice_frames": 75,
+    "cuts": [
+     "f954befca7 0.30+1.30s",
+     "prepS122301 0:04:00.1+1.30s"
+    ],
+    "line": "ここの野菜は市場で、現金だけらしい。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 396,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "prepS122301 0:05:00.2+2.50s"
+    ],
+    "line": "僕の現金は…よその国のお札！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 471,
+    "frames": 61,
+    "voice_frames": 58,
+    "cuts": [
+     "prepS122301 0:06:00.1+2.03s"
+    ],
+    "line": "今夜こそ、親子丼リベンジや！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 532,
+    "frames": 54,
+    "voice_frames": 51,
+    "cuts": [
+     "prepS122301 0:07:00.4+1.80s"
+    ],
+    "line": "「え、待って待って待って！」",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 586,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepS122301 0:09:00.4+1.27s",
+     "prepS122301 0:10:00.5+1.03s"
+    ],
+    "line": "八百屋つきのスーパー！カード、いけるか？",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 655,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepS122301 0:11:00.2+0.63s",
+     "prepS122301 0:12:00.1+0.73s",
+     "prepS122301 0:13:00.1+0.93s"
+    ],
+    "line": "みかん、栗、柿！…ばあちゃん家か！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 724,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "prepS122301 0:14:00.1+1.83s"
+    ],
+    "line": "お、きゅうり！…君ちゃうねん。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 779,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "prepS122301 0:15:00.1+1.73s"
+    ],
+    "line": "おった、玉ねぎ！山盛りや！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 831,
+    "frames": 51,
+    "voice_frames": 48,
+    "cuts": [
+     "prepS122301 0:16:00.4+1.70s"
+    ],
+    "line": "昨日の僕に、教えたって！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 882,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "prepS122301 0:17:00.4+0.87s",
+     "prepS122301 0:18:00.1+1.07s"
+    ],
+    "line": "でかいの選ぼ。…なんか、見えへん。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 940,
+    "frames": 41,
+    "voice_frames": 38,
+    "cuts": [
+     "prepS122301 0:19:00.0+1.37s"
+    ],
+    "line": "きゅうり！近い、近い！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 981,
+    "frames": 42,
+    "voice_frames": 39,
+    "cuts": [
+     "prepS122301 0:20:00.0+1.40s"
+    ],
+    "line": "誰や、持ってるやつ！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1023,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "prepS122301 0:21:00.0+2.27s"
+    ],
+    "line": "…僕や。サラダ用に、もう取ってた。",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1091,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepS122301 0:22:00.2+1.13s",
+     "prepS122301 0:23:00.1+1.17s"
+    ],
+    "line": "玉ねぎ、君や！ずっと探しててん！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1160,
+    "frames": 58,
+    "voice_frames": 55,
+    "cuts": [
+     "prepS122301 0:24:00.0+1.93s"
+    ],
+    "line": "レジや。玉ねぎ、お先にどうぞ。",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1218,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "prepS122301 0:25:00.0+1.57s"
+    ],
+    "line": "…きゅうり、まだおるんかい！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1265,
+    "frames": 91,
+    "voice_frames": 88,
+    "cuts": [
+     "prepS122301 0:26:00.0+1.20s",
+     "prepS122301 0:27:00.1+1.83s"
+    ],
+    "line": "カード、使えた！野菜5つで、400円！",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1356,
+    "frames": 90,
+    "voice_frames": 87,
+    "cuts": [
+     "f3ab975824 0.30+1.73s",
+     "cardShk1223 0:00:00.0+1.27s"
+    ],
+    "line": "夜。玉ねぎ入り親子丼。昨日と、別もんや！",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1446,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "cardShk1223 0:00:05.0+1.37s",
+     "prepS122301 0:19:00.3+0.90s"
+    ],
+    "line": "きゅうり！君、親子ちゃうやろ！",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1514,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "prepS122301 0:25:00.5+1.33s"
+    ],
+    "line": "誰や、乗せたん！",
+    "telop": null
+   },
+   {
+    "row": 23,
+    "from": 1554,
+    "frames": 32,
+    "voice_frames": 20,
+    "cuts": [
+     "prepS122301 0:28:00.4+1.07s"
+    ],
+    "line": "…僕や。",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 300,
+   "raw_voice_s": 77.77,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 48.47,
+   "cps_voiced": 6.19,
+   "video_s": 52.87,
+   "cps_video": 5.67
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

@@ -1,0 +1,435 @@
+{
+ "id": "pS",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "_note": "あやと 2026-12-27（#2001）「B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」。12/23 の回から、B の作り方で1本。画は全部、その日に本人が撮った動画と写真と配信の映像",
+ "title_card": "脱サラ海外旅ライバーが\n🇦🇱アルバニアで玉ねぎ買おうとしたら\nきゅうりに邪魔された！",
+ "title": "🇦🇱脱サラ海外旅ライバーがアルバニアで玉ねぎ買おうとしたらきゅうりに邪魔された！",
+ "persona": "海外で自炊してみたい人。持って帰るもの: シュコドラでは、八百屋つきのスーパーならカードで野菜が買える",
+ "baseline": [
+  "昨日の親子丼（0:15:00）",
+  "現金が使えない（0:18:11〜0:19:52）",
+  "スーパーを見つける（1:51:05）",
+  "玉ねぎの箱（1:52:57）",
+  "きゅうりが前をふさぐ（1:53:17）",
+  "レジ（1:54:04）",
+  "カードで払えた（1:54:21）"
+ ],
+ "story": {
+  "answer": "物",
+  "answer_line": 16,
+  "fails": 3
+ },
+ "videos": {
+  "l6gYCmWA9ck": "2026-12-23 アルバニアのシュコドラで、親子丼の玉ねぎを探した回"
+ },
+ "titles": [
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、アルバニアで玉ねぎ買おうとしたら、きゅうりに邪魔された！",
+   "why": "きゅうりが邪魔する、の意味が分からず見たくなる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、アルバニアで玉ねぎを1時間探した！",
+   "why": "状況だけで、答えが弱い"
+  },
+  {
+   "type": "数",
+   "title": "脱サラ海外旅ライバー、アルバニアの野菜5つで400円！",
+   "why": "値段。話の芯ではない"
+  }
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、アルバニアで玉ねぎ買おうとしたら、きゅうりに邪魔された！",
+   "tts_text": "脱サラ海外旅ライバーが、アルバニアで玉ねぎ買おうとしたら、きゅうりに邪魔された！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "玉ねぎの山の前を、大きなきゅうりがふさぐ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:00:00.0",
+    "prepS122301 0:01:00.2",
+    "prepS122301 0:00:01.3"
+   ],
+   "card": true
+  },
+  {
+   "line": "昨日の親子丼、玉ねぎ抜きで、ただの鶏煮込み。",
+   "tts_text": "きのうのおやこどん、玉ねぎ抜きで、ただの、とりにこみ。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "窓ぎわで、目を伏せる本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:02:00.0",
+    "prepS122301 0:03:00.1"
+   ],
+   "caption_parts": [
+    {
+     "text": "昨日の親子丼、"
+    },
+    {
+     "text": "玉ねぎ抜きで、ただの鶏煮込み。"
+    }
+   ]
+  },
+  {
+   "line": "玉ねぎ探して1時間、ゼロ個。散歩か！",
+   "tts_text": "玉ねぎ探して1時間、ゼロこ。散歩か！",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "夕方の、町のロータリー（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "faedb442b4 1.7",
+    "ff6f7c18f5 0.8"
+   ]
+  },
+  {
+   "line": "ここの野菜は市場で、現金だけらしい。",
+   "tts_text": "ここの野菜は、いちばで、現金だけらしい。",
+   "emotion": "nervous",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "集合住宅の下に、店が並ぶ通り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f954befca7 0.3",
+    "prepS122301 0:04:00.1"
+   ]
+  },
+  {
+   "line": "僕の現金は…よその国のお札！",
+   "tts_text": "僕の現金は、よその国のおさつ！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "緑色の20のお札を、広げて見せる本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:05:00.2"
+   ]
+  },
+  {
+   "line": "今夜こそ、親子丼リベンジや！",
+   "tts_text": "こんやこそ、おやこどん、リベンジや！",
+   "emotion": "confident",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "夕方の歩道を、歩いていく",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:06:00.3"
+   ]
+  },
+  {
+   "line": "「え、待って待って待って！」",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "歩道からカメラが振れて、明るいスーパーが現れる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:07:00.4"
+   ],
+   "voice_src": "1:51:07.95–1:51:09.55"
+  },
+  {
+   "line": "八百屋つきのスーパー！カード、いけるか？",
+   "tts_text": "八百屋つきのスーパー！カード、いけるか？",
+   "emotion": "hopeful",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "スーパーの横に並ぶ、野菜の棚",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:09:00.4",
+    "prepS122301 0:10:00.5"
+   ]
+  },
+  {
+   "line": "みかん、栗、柿！…ばあちゃん家か！",
+   "tts_text": "みかん、くり、かき！ばあちゃんちか！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "山積みのみかん",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:11:00.2",
+    "prepS122301 0:12:00.1",
+    "prepS122301 0:13:00.1"
+   ]
+  },
+  {
+   "line": "お、きゅうり！…君ちゃうねん。",
+   "tts_text": "お、きゅうり！きみ、ちゃうねん。",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "箱いっぱいの、きゅうり",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:14:00.2"
+   ]
+  },
+  {
+   "line": "おった、玉ねぎ！山盛りや！",
+   "tts_text": "おった、玉ねぎ！やまもりや！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "箱に山盛りの、茶色い玉ねぎ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:15:00.1"
+   ]
+  },
+  {
+   "line": "昨日の僕に、教えたって！",
+   "tts_text": "きのうの僕に、教えたって！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "箱いっぱいの、赤い玉ねぎ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:16:00.4"
+   ]
+  },
+  {
+   "line": "でかいの選ぼ。…なんか、見えへん。",
+   "tts_text": "でかいの選ぼ。なんか、見えへん。",
+   "emotion": "confused",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "大きな玉ねぎの山",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:17:00.4",
+    "prepS122301 0:18:00.1"
+   ]
+  },
+  {
+   "line": "きゅうり！近い、近い！",
+   "tts_text": "きゅうり！ちかい、ちかい！",
+   "emotion": "nervous",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "きゅうりの、大きな寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:19:00.0"
+   ]
+  },
+  {
+   "line": "誰や、持ってるやつ！",
+   "tts_text": "だれや、持ってるやつ！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "手前にきゅうり、奥にトマトを持った手",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:20:00.0"
+   ]
+  },
+  {
+   "line": "…僕や。サラダ用に、もう取ってた。",
+   "tts_text": "僕や。サラダ用に、もう取ってた。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "きゅうりとトマトを持つ、自分の手",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:21:00.0"
+   ]
+  },
+  {
+   "line": "玉ねぎ、君や！ずっと探しててん！",
+   "tts_text": "玉ねぎ、君や！ずっと探しててん！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "大きな玉ねぎを、手に取る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:22:00.2",
+    "prepS122301 0:23:00.1"
+   ]
+  },
+  {
+   "line": "レジや。玉ねぎ、お先にどうぞ。",
+   "tts_text": "レジや。玉ねぎ、おさきにどうぞ。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "レジの台の玉ねぎが、先に持っていかれる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:24:00.0"
+   ]
+  },
+  {
+   "line": "…きゅうり、まだおるんかい！",
+   "tts_text": "きゅうり、まだおるんかい！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "レジの台に、きゅうりが1本だけ残っている",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:25:00.0"
+   ]
+  },
+  {
+   "line": "カード、使えた！野菜5つで、400円！",
+   "tts_text": "カード、使えた！野菜いつつで、400円！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "レジの、カードの機械",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:26:00.0",
+    "prepS122301 0:27:00.1"
+   ]
+  },
+  {
+   "line": "夜。玉ねぎ入り親子丼。昨日と、別もんや！",
+   "tts_text": "よる。玉ねぎ入り、おやこどん。きのうと、べつもんや！",
+   "emotion": "satisfied",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "コンロで、親子丼の具が煮える（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f3ab975824 0.3",
+    "cardShk1223 0:00:00.0"
+   ]
+  },
+  {
+   "line": "きゅうり！君、親子ちゃうやろ！",
+   "tts_text": "きゅうり！君、おやこ、ちゃうやろ！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "丼に乗った、きゅうりの寄り（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardShk1223 0:00:05.0",
+    "prepS122301 0:19:00.3"
+   ]
+  },
+  {
+   "line": "誰や、乗せたん！",
+   "tts_text": "だれや、のせたん！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "さっきの、きゅうりの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:25:00.5"
+   ]
+  },
+  {
+   "line": "…僕や。",
+   "tts_text": "僕や。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "手のひらを見せて、カメラを見る本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepS122301 0:28:00.4"
+   ]
+  }
+ ]
+}

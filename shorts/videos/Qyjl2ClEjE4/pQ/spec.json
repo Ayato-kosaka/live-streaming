@@ -1,0 +1,409 @@
+{
+ "id": "pQ",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "_note": "あやと 2026-12-27（#2001）「B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」。12/21 の回から、B の作り方で1本。画は全部、その日に本人が撮った動画と写真と配信の映像",
+ "title_card": "脱サラ海外旅ライバーが\n🇭🇷クロアチアで街をまるごと買ったら\n片手で持てた！",
+ "title": "脱サラ海外旅ライバーが🇭🇷クロアチアで街をまるごと買ったら片手で持てた！",
+ "persona": "ドゥブロヴニクの土産を知りたい人。持って帰るもの: 旧市街の街の絵が入ったポーチが、土産屋で買える",
+ "baseline": [
+  "旧市街行きのバス（0:06:42）",
+  "雨の大通り（0:20:21）",
+  "城壁と海（0:44:17）",
+  "旧港（0:48:38）",
+  "ツリー（1:24:45）",
+  "刺繍の店（1:31:25）",
+  "街の絵のポーチを買う（1:45:42〜1:45:50）",
+  "ヒゲ剃りを入れる（1:48:34〜1:49:05）"
+ ],
+ "story": {
+  "answer": "物",
+  "answer_line": 15,
+  "fails": 2
+ },
+ "videos": {
+  "Qyjl2ClEjE4": "2026-12-21 クロアチアのドゥブロヴニクの旧市街を歩いて、土産を買った回"
+ },
+ "titles": [
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、クロアチアで街をまるごと買ったら、片手で持てた！",
+   "why": "街を買うと片手で持てたの矛盾で、何を買ったか見たくなる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、世界遺産を内見したら、壁紙が全部刺繍やった！",
+   "why": "内見の見立て。答えが弱い"
+  },
+  {
+   "type": "数",
+   "title": "脱サラ海外旅ライバーより先に、ヒゲ剃りが家を買った！",
+   "why": "締めの落ちを題にする"
+  }
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、クロアチアで街をまるごと買ったら、片手で持てた！",
+   "tts_text": "脱サラ海外旅ライバーが、クロアチアで街をまるごと買ったら、かたてで持てた！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "海に面した石の街と、赤い屋根の家（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f49b43d9dd 2.6",
+    "f49b43d9dd 5.0",
+    "prepQ122101 0:07:00.6"
+   ],
+   "card": true
+  },
+  {
+   "line": "旅暮らしで家がないから、世界遺産ドゥブロブニクを、内見や！",
+   "tts_text": "旅ぐらしで、いえがないから、世界遺産、ドゥブロブニクを、ないけんや！",
+   "emotion": "confident",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "海の向こうに広がる、赤い屋根の街（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardDub1221 0:02:00.0",
+    "f0e49e88d0 2.2"
+   ]
+  },
+  {
+   "line": "バスに人だかり。内見のライバル、多すぎるやろ！",
+   "tts_text": "バスに、ひとだかり。ないけんのライバル、多すぎるやろ！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "旧市街行きのバスの扉に集まる人の背中（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f0ee3d3df2 0.0",
+    "f0ee3d3df2 1.4"
+   ]
+  },
+  {
+   "line": "玄関の床、ピッカピカ！",
+   "tts_text": "玄関のゆか、ピッカピカ！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "雨で鏡のように光る石畳の大通り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f158692b13 1.3"
+   ]
+  },
+  {
+   "line": "磨いたん、雨やけど。",
+   "tts_text": "みがいたん、雨やけど。",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ぬれた石畳と、青い傘の人（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardDub1221 0:01:00.0"
+   ]
+  },
+  {
+   "line": "壁も、りっぱ！…コンセント、どこや。",
+   "tts_text": "かべも、りっぱ！コンセント、どこや。",
+   "emotion": "confused",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "そびえる石の壁と石畳（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardDub1221 0:00:00.0",
+    "cardDub1221 0:00:03.0"
+   ]
+  },
+  {
+   "line": "駐車場は…全部、船！",
+   "tts_text": "駐車場は、ぜんぶ、ふね！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "旧港に並ぶ小舟（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fe18e46aaa 2.2"
+   ]
+  },
+  {
+   "line": "船で、会社に通えるやん！",
+   "tts_text": "ふねで、会社にかよえるやん！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "青緑の海に浮かぶ、青い船（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f49b43d9dd 0.2"
+   ]
+  },
+  {
+   "line": "…会社、辞めてたわ。",
+   "tts_text": "会社、やめてたわ。",
+   "emotion": "resigned",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "誰もいない、石の岸壁と海（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fe18e46aaa 5.0"
+   ]
+  },
+  {
+   "line": "お隣さんは、要塞。…あいさつ、緊張するわ。",
+   "tts_text": "おとなりさんは、ようさい。あいさつ、緊張するわ。",
+   "emotion": "nervous",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "小舟の後ろに立つ、石の要塞（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fe18e46aaa 0.1",
+    "cardDub1221 0:03:00.0"
+   ]
+  },
+  {
+   "line": "ツリーつき！…片づけるん、僕の仕事か！",
+   "tts_text": "ツリーつき！片づけるん、僕の仕事か！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "石畳の広場に立つ、金色の電飾の大きなツリー（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fc85183ad6 0.2",
+    "fc85183ad6 1.6"
+   ]
+  },
+  {
+   "line": "壁紙、全部、刺繍！",
+   "tts_text": "かべがみ、ぜんぶ、刺繍！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "壁いっぱいに掛かる刺繍の布（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f2b953825e 0.1"
+   ]
+  },
+  {
+   "line": "はがしたら、敷金返ってけえへんやつや！",
+   "tts_text": "はがしたら、しききん、返ってけえへんやつや！",
+   "emotion": "nervous",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "壁に掛かる刺繍の布の寄り（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardDub1221 0:05:00.0"
+   ]
+  },
+  {
+   "line": "待って。この物件、売りもんなん？",
+   "tts_text": "待って。この物件、うりもんなん？",
+   "emotion": "curious",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "人の少ない大通りが、時計塔までまっすぐ続く（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "f158692b13 2.7"
+   ]
+  },
+  {
+   "line": "…街ごと、土産屋で売ってる！",
+   "tts_text": "街ごと、みやげやで売ってる！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "土産屋の棚に積まれた、街の絵のポーチ。いちばん上に Dubrovnik の字",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:00:00.3"
+   ]
+  },
+  {
+   "line": "街の値札、初めて見た。ください！",
+   "tts_text": "街のねふだ、初めて見た。ください！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "街の絵のポーチと、ひもで下がる赤い値札",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:01:00.1",
+    "prepQ122101 0:02:00.1"
+   ]
+  },
+  {
+   "line": "はい、片手で持てた！",
+   "tts_text": "はい、かたてで持てた！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "街の絵のポーチを、片手で持って差し出す",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:03:00.5"
+   ]
+  },
+  {
+   "line": "ポーチやのに…要塞、ある！港も、ある！",
+   "tts_text": "ポーチやのに、ようさい、ある！みなとも、ある！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ポーチの絵の左端の、要塞（あやとが撮った写真）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "cardDub1221 0:06:00.0",
+    "cardDub1221 0:06:03.0"
+   ]
+  },
+  {
+   "line": "船は、別売りか！",
+   "tts_text": "ふねは、べつうりか！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ポーチの絵の、船のいない海の帯の寄り（あやとが撮った動画）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "fd7de3a8bf 2.2"
+   ]
+  },
+  {
+   "line": "で、ここに住むんは…僕の、ヒゲ剃り。",
+   "tts_text": "で、ここに住むんは、僕の、ひげそり。",
+   "emotion": "confident",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "石畳の前で手に持った、白いヒゲ剃り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:04:00.3"
+   ]
+  },
+  {
+   "line": "コンセント探してたん、君のためや！",
+   "tts_text": "コンセント探してたん、君のためや！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "口を開けたポーチの中に収まる、ヒゲ剃り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:05:00.4"
+   ]
+  },
+  {
+   "line": "戸締まり、よし！",
+   "tts_text": "とじまり、よし！",
+   "emotion": "satisfied",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "閉まったポーチの、ファスナーの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:06:00.3"
+   ]
+  },
+  {
+   "line": "…あれ？家ないん、僕だけやん！",
+   "tts_text": "あれ？いえないん、僕だけやん！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "誰もいない、石の壁沿いの道",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepQ122101 0:08:00.1",
+    "prepQ122101 0:09:00.1"
+   ]
+  }
+ ]
+}

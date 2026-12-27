@@ -1,0 +1,945 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "pQ",
+ "style": "/home/user/live-streaming/shorts/videos/Qyjl2ClEjE4/pQ/style_p1.json",
+ "sources": {
+  "f_f49b43d9dd": {
+   "footage": "f49b43d9dd"
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/08_grip.mp4",
+   "t0": 420.0
+  },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1221/03_2_mp4c.mp4",
+   "t0": 120.0
+  },
+  "f_f0e49e88d0": {
+   "footage": "f0e49e88d0"
+  },
+  "f_f0ee3d3df2": {
+   "footage": "f0ee3d3df2"
+  },
+  "f_f158692b13": {
+   "footage": "f158692b13"
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1221/02_1_Ry9O.mp4",
+   "t0": 60.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1221/01_0_C0Vkk.mp4",
+   "t0": 0.0
+  },
+  "f_fe18e46aaa": {
+   "footage": "fe18e46aaa"
+  },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1221/04_3_MfwiN.mp4",
+   "t0": 180.0
+  },
+  "f_fc85183ad6": {
+   "footage": "fc85183ad6"
+  },
+  "f_f2b953825e": {
+   "footage": "f2b953825e"
+  },
+  "c2_06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1221/06_5_vZLy.mp4",
+   "t0": 300.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/01_shelf.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/02_price.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/03_tag.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/04_offer.mp4",
+   "t0": 180.0
+  },
+  "c2_07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1221/07_6_1xlA.mp4",
+   "t0": 360.0
+  },
+  "f_fd7de3a8bf": {
+   "footage": "fd7de3a8bf"
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/05_shaver.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/06_fit.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/07_zip.mp4",
+   "t0": 360.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/09_path.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/prQ/10_house.mp4",
+   "t0": 540.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f49b43d9dd",
+   "in": 78,
+   "out": 123,
+   "row": 0,
+   "zoom": {
+    "from": 1.25,
+    "to": 1.45,
+    "x": 0.45,
+    "y": 0.15
+   },
+   "note": "写っている物: 海に面した石の街と、赤い屋根の家（あやとが撮った動画）",
+   "shows": "海に面した石の街と、赤い屋根の家（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f49b43d9dd",
+   "in": 140,
+   "out": 181,
+   "row": 0,
+   "zoom": {
+    "from": 1.15,
+    "to": 1.3,
+    "x": 0.4,
+    "y": 0.25
+   },
+   "note": "写っている物: 3つのアーチと小舟の並ぶ、石の街（あやとが撮った動画）",
+   "shows": "3つのアーチと小舟の並ぶ、石の街（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 18,
+   "out": 58,
+   "row": 0,
+   "note": "写っている物: Dubrovnik の字と街の絵が入ったポーチを、片手で握る",
+   "shows": "Dubrovnik の字と街の絵が入ったポーチを、片手で握る"
+  },
+  {
+   "src": "c2_03",
+   "in": 0,
+   "out": 58,
+   "row": 1,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.8,
+    "x": 0.6,
+    "y": 0.15
+   },
+   "note": "写っている物: 海の向こうに広がる、赤い屋根の街（あやとが撮った写真）",
+   "shows": "海の向こうに広がる、赤い屋根の街（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f0e49e88d0",
+   "in": 66,
+   "out": 123,
+   "row": 1,
+   "note": "写っている物: 鐘楼のある、石の街の広場（あやとが撮った動画）",
+   "shows": "鐘楼のある、石の街の広場（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0ee3d3df2",
+   "in": 0,
+   "out": 42,
+   "row": 2,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.6,
+    "y": 0.6
+   },
+   "note": "写っている物: 旧市街行きのバスの扉に集まる人の背中（あやとが撮った動画）",
+   "shows": "旧市街行きのバスの扉に集まる人の背中（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f0ee3d3df2",
+   "in": 42,
+   "out": 83,
+   "row": 2,
+   "zoom": {
+    "from": 1.55,
+    "to": 1.75,
+    "x": 0.8,
+    "y": 0.7
+   },
+   "note": "写っている物: バスに乗り込もうとする人の背中の寄り（あやとが撮った動画）",
+   "shows": "バスに乗り込もうとする人の背中の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f158692b13",
+   "in": 39,
+   "out": 91,
+   "row": 3,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.25,
+    "x": 0.5,
+    "y": 0.85
+   },
+   "note": "写っている物: 雨で鏡のように光る石畳の大通り（あやとが撮った動画）",
+   "shows": "雨で鏡のように光る石畳の大通り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_02",
+   "in": 0,
+   "out": 47,
+   "row": 4,
+   "zoom": {
+    "from": 1.7,
+    "to": 2.0,
+    "x": 0.05,
+    "y": 0.6
+   },
+   "note": "写っている物: ぬれた石畳と、青い傘の人（あやとが撮った写真）",
+   "shows": "ぬれた石畳と、青い傘の人（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 32,
+   "row": 5,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.3,
+    "y": 0.6
+   },
+   "note": "写っている物: そびえる石の壁と石畳（あやとが撮った写真）",
+   "shows": "そびえる石の壁と石畳（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_01",
+   "in": 90,
+   "out": 121,
+   "row": 5,
+   "zoom": {
+    "from": 1.7,
+    "to": 2.0,
+    "x": 0.15,
+    "y": 0.2
+   },
+   "note": "写っている物: 何も付いていない、石の壁の寄り（あやとが撮った写真）",
+   "shows": "何も付いていない、石の壁の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_fe18e46aaa",
+   "in": 66,
+   "out": 122,
+   "row": 6,
+   "note": "写っている物: 旧港に並ぶ小舟（あやとが撮った動画）",
+   "shows": "旧港に並ぶ小舟（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f49b43d9dd",
+   "in": 6,
+   "out": 59,
+   "row": 7,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.4,
+    "x": 0.2,
+    "y": 0.3
+   },
+   "note": "写っている物: 青緑の海に浮かぶ、青い船（あやとが撮った動画）",
+   "shows": "青緑の海に浮かぶ、青い船（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fe18e46aaa",
+   "in": 134,
+   "out": 179,
+   "row": 8,
+   "zoom": {
+    "from": 1.4,
+    "to": 1.55,
+    "x": 0.8,
+    "y": 0.95
+   },
+   "note": "写っている物: 誰もいない、石の岸壁と海（あやとが撮った動画）",
+   "shows": "誰もいない、石の岸壁と海（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fe18e46aaa",
+   "in": 3,
+   "out": 42,
+   "row": 9,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.7,
+    "y": 0.1
+   },
+   "note": "写っている物: 小舟の後ろに立つ、石の要塞（あやとが撮った動画）",
+   "shows": "小舟の後ろに立つ、石の要塞（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_04",
+   "in": 0,
+   "out": 47,
+   "row": 9,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.9,
+    "x": 0.45,
+    "y": 0.33
+   },
+   "note": "写っている物: 石の要塞の寄り（あやとが撮った写真）",
+   "shows": "石の要塞の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_fc85183ad6",
+   "in": 6,
+   "out": 40,
+   "row": 10,
+   "note": "写っている物: 石畳の広場に立つ、金色の電飾の大きなツリー（あやとが撮った動画）",
+   "shows": "石畳の広場に立つ、金色の電飾の大きなツリー（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc85183ad6",
+   "in": 47,
+   "out": 89,
+   "row": 10,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.75,
+    "x": 0.5,
+    "y": 0.35
+   },
+   "note": "写っている物: ツリーの電飾の寄り（あやとが撮った動画）",
+   "shows": "ツリーの電飾の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2b953825e",
+   "in": 3,
+   "out": 56,
+   "row": 11,
+   "note": "写っている物: 壁いっぱいに掛かる刺繍の布（あやとが撮った動画）",
+   "shows": "壁いっぱいに掛かる刺繍の布（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_06",
+   "in": 0,
+   "out": 77,
+   "row": 12,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.8,
+    "x": 0.2,
+    "y": 0.12
+   },
+   "note": "写っている物: 壁に掛かる刺繍の布の寄り（あやとが撮った写真）",
+   "shows": "壁に掛かる刺繍の布の寄り（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_f158692b13",
+   "in": 81,
+   "out": 136,
+   "row": 13,
+   "note": "写っている物: 人の少ない大通りが、時計塔までまっすぐ続く（あやとが撮った動画）",
+   "shows": "人の少ない大通りが、時計塔までまっすぐ続く（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 9,
+   "out": 66,
+   "row": 14,
+   "note": "写っている物: 土産屋の棚に積まれた、街の絵のポーチ。いちばん上に Dubrovnik の字",
+   "shows": "土産屋の棚に積まれた、街の絵のポーチ。いちばん上に Dubrovnik の字"
+  },
+  {
+   "src": "c02",
+   "in": 3,
+   "out": 37,
+   "row": 15,
+   "note": "写っている物: 街の絵のポーチと、ひもで下がる赤い値札",
+   "shows": "街の絵のポーチと、ひもで下がる赤い値札"
+  },
+  {
+   "src": "c03",
+   "in": 3,
+   "out": 40,
+   "row": 15,
+   "note": "写っている物: 街の絵のポーチを指さす手",
+   "shows": "街の絵のポーチを指さす手"
+  },
+  {
+   "src": "c04",
+   "in": 15,
+   "out": 55,
+   "row": 16,
+   "note": "写っている物: 街の絵のポーチを、片手で持って差し出す",
+   "shows": "街の絵のポーチを、片手で持って差し出す"
+  },
+  {
+   "src": "c2_07",
+   "in": 0,
+   "out": 48,
+   "row": 17,
+   "zoom": {
+    "from": 2.0,
+    "to": 2.15,
+    "x": 0.05,
+    "y": 0.38
+   },
+   "note": "写っている物: ポーチの絵の左端の、要塞（あやとが撮った写真）",
+   "shows": "ポーチの絵の左端の、要塞（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_07",
+   "in": 90,
+   "out": 130,
+   "row": 17,
+   "zoom": {
+    "from": 2.1,
+    "to": 2.25,
+    "x": 0.42,
+    "y": 0.39
+   },
+   "note": "写っている物: ポーチの絵の真ん中の、港のアーチ（あやとが撮った写真）",
+   "shows": "ポーチの絵の真ん中の、港のアーチ（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_fd7de3a8bf",
+   "in": 66,
+   "out": 110,
+   "row": 18,
+   "zoom": {
+    "from": 1.5,
+    "to": 1.7,
+    "x": 0.55,
+    "y": 0.2
+   },
+   "note": "写っている物: ポーチの絵の、船のいない海の帯の寄り（あやとが撮った動画）",
+   "shows": "ポーチの絵の、船のいない海の帯の寄り（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 9,
+   "out": 74,
+   "row": 19,
+   "note": "写っている物: 石畳の前で手に持った、白いヒゲ剃り",
+   "shows": "石畳の前で手に持った、白いヒゲ剃り"
+  },
+  {
+   "src": "c06",
+   "in": 12,
+   "out": 79,
+   "row": 20,
+   "note": "写っている物: 口を開けたポーチの中に収まる、ヒゲ剃り",
+   "shows": "口を開けたポーチの中に収まる、ヒゲ剃り"
+  },
+  {
+   "src": "c07",
+   "in": 9,
+   "out": 43,
+   "row": 21,
+   "note": "写っている物: 閉まったポーチの、ファスナーの寄り",
+   "shows": "閉まったポーチの、ファスナーの寄り"
+  },
+  {
+   "src": "c09",
+   "in": 3,
+   "out": 33,
+   "row": 22,
+   "note": "写っている物: 誰もいない、石の壁沿いの道",
+   "shows": "誰もいない、石の壁沿いの道"
+  },
+  {
+   "src": "c10",
+   "in": 3,
+   "out": 47,
+   "row": 22,
+   "zoom": {
+    "from": 1.35,
+    "to": 1.6,
+    "x": 0.8,
+    "y": 0.12
+   },
+   "note": "写っている物: 石の壁の上に見える、よその家",
+   "shows": "石の壁の上に見える、よその家"
+  }
+ ],
+ "title": {
+  "text": "脱サラ海外旅ライバーが\n🇭🇷クロアチアで街をまるごと買ったら\n片手で持てた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "脱サラ海外旅ライバーが、クロアチアで街をまるごと買ったら、片手で持てた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/01.wav",
+    "tts_text": "[excited]脱サラ海外旅ライバーが、クロアチアで街をまるごと買ったら、かたてで持てた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "旅暮らしで家がないから、世界遺産ドゥブロブニクを、内見や！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/02.wav",
+    "tts_text": "[confident]旅ぐらしで、いえがないから、世界遺産、ドゥブロブニクを、ないけんや！",
+    "at": 126,
+    "highlight": [
+     "ドゥブロブニク"
+    ]
+   },
+   {
+    "text": "バスに人だかり。内見のライバル、多すぎるやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/03.wav",
+    "tts_text": "[surprised]バスに、ひとだかり。ないけんのライバル、多すぎるやろ！",
+    "at": 241
+   },
+   {
+    "text": "玄関の床、ピッカピカ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/04.wav",
+    "tts_text": "[delighted]玄関のゆか、ピッカピカ！",
+    "at": 324
+   },
+   {
+    "text": "磨いたん、雨やけど。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/05.wav",
+    "tts_text": "[sarcastic]みがいたん、雨やけど。",
+    "at": 376
+   },
+   {
+    "text": "壁も、りっぱ！…コンセント、どこや。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/06.wav",
+    "tts_text": "[confused]かべも、りっぱ！コンセント、どこや。",
+    "at": 423
+   },
+   {
+    "text": "駐車場は…全部、船！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/07.wav",
+    "tts_text": "[surprised]駐車場は、ぜんぶ、ふね！",
+    "at": 486
+   },
+   {
+    "text": "船で、会社に通えるやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/08.wav",
+    "tts_text": "[delighted]ふねで、会社にかよえるやん！",
+    "at": 542
+   },
+   {
+    "text": "…会社、辞めてたわ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/09.wav",
+    "tts_text": "[resigned]会社、やめてたわ。",
+    "at": 595
+   },
+   {
+    "text": "お隣さんは、要塞。…あいさつ、緊張するわ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/10.wav",
+    "tts_text": "[nervous]おとなりさんは、ようさい。あいさつ、緊張するわ。",
+    "at": 640
+   },
+   {
+    "text": "ツリーつき！…片づけるん、僕の仕事か！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/11.wav",
+    "tts_text": "[shouting]ツリーつき！片づけるん、僕の仕事か！",
+    "at": 726
+   },
+   {
+    "text": "壁紙、全部、刺繍！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/12.wav",
+    "tts_text": "[surprised]かべがみ、ぜんぶ、刺繍！",
+    "at": 802
+   },
+   {
+    "text": "はがしたら、敷金返ってけえへんやつや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/13.wav",
+    "tts_text": "[nervous]はがしたら、しききん、返ってけえへんやつや！",
+    "at": 855
+   },
+   {
+    "text": "待って。この物件、売りもんなん？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/14.wav",
+    "tts_text": "[curious]待って。この物件、うりもんなん？",
+    "at": 932
+   },
+   {
+    "text": "…街ごと、土産屋で売ってる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/15.wav",
+    "tts_text": "[surprised]街ごと、みやげやで売ってる！",
+    "at": 987
+   },
+   {
+    "text": "街の値札、初めて見た。ください！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/16.wav",
+    "tts_text": "[excited]街のねふだ、初めて見た。ください！",
+    "at": 1044
+   },
+   {
+    "text": "はい、片手で持てた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/17.wav",
+    "tts_text": "[delighted]はい、かたてで持てた！",
+    "at": 1115
+   },
+   {
+    "text": "ポーチやのに…\n要塞、ある！港も、ある！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/18.wav",
+    "tts_text": "[surprised]ポーチやのに、ようさい、ある！みなとも、ある！",
+    "at": 1155
+   },
+   {
+    "text": "船は、別売りか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/19.wav",
+    "tts_text": "[shouting]ふねは、べつうりか！",
+    "at": 1243
+   },
+   {
+    "text": "で、ここに住むんは…僕の、ヒゲ剃り。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/20.wav",
+    "tts_text": "[confident]で、ここに住むんは、僕の、ひげそり。",
+    "at": 1287,
+    "highlight": [
+     "ヒゲ剃り"
+    ]
+   },
+   {
+    "text": "コンセント探してたん、君のためや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/21.wav",
+    "tts_text": "[delighted]コンセント探してたん、君のためや！",
+    "at": 1352
+   },
+   {
+    "text": "戸締まり、よし！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/22.wav",
+    "tts_text": "[satisfied]とじまり、よし！",
+    "at": 1419
+   },
+   {
+    "text": "…あれ？家ないん、僕だけやん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1221a/pQ/23.wav",
+    "tts_text": "[shouting]あれ？いえないん、僕だけやん！",
+    "at": 1453
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/Qyjl2ClEjE4/pQ/spec.json",
+  "fps": 30,
+  "frames": 1527,
+  "seconds": 50.9,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 126,
+    "voice_frames": 123,
+    "cuts": [
+     "f49b43d9dd 2.60+1.50s",
+     "f49b43d9dd 4.67+1.37s",
+     "prepQ122101 0:07:00.6+1.33s"
+    ],
+    "line": "脱サラ海外旅ライバーが、クロアチアで街をまるごと買ったら、片手で持てた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 126,
+    "frames": 115,
+    "voice_frames": 112,
+    "cuts": [
+     "cardDub1221 0:02:00.0+1.93s",
+     "f0e49e88d0 2.20+1.90s"
+    ],
+    "line": "旅暮らしで家がないから、世界遺産ドゥブロブニクを、内見や！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 241,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "f0ee3d3df2 0.00+1.40s",
+     "f0ee3d3df2 1.40+1.37s"
+    ],
+    "line": "バスに人だかり。内見のライバル、多すぎるやろ！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 324,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "f158692b13 1.30+1.73s"
+    ],
+    "line": "玄関の床、ピッカピカ！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 376,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "cardDub1221 0:01:00.0+1.57s"
+    ],
+    "line": "磨いたん、雨やけど。",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 423,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "cardDub1221 0:00:00.0+1.07s",
+     "cardDub1221 0:00:03.0+1.03s"
+    ],
+    "line": "壁も、りっぱ！…コンセント、どこや。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 486,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "fe18e46aaa 2.20+1.87s"
+    ],
+    "line": "駐車場は…全部、船！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 542,
+    "frames": 53,
+    "voice_frames": 50,
+    "cuts": [
+     "f49b43d9dd 0.20+1.77s"
+    ],
+    "line": "船で、会社に通えるやん！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 595,
+    "frames": 45,
+    "voice_frames": 42,
+    "cuts": [
+     "fe18e46aaa 4.47+1.50s"
+    ],
+    "line": "…会社、辞めてたわ。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 640,
+    "frames": 86,
+    "voice_frames": 83,
+    "cuts": [
+     "fe18e46aaa 0.10+1.30s",
+     "cardDub1221 0:03:00.0+1.57s"
+    ],
+    "line": "お隣さんは、要塞。…あいさつ、緊張するわ。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 726,
+    "frames": 76,
+    "voice_frames": 73,
+    "cuts": [
+     "fc85183ad6 0.20+1.13s",
+     "fc85183ad6 1.57+1.40s"
+    ],
+    "line": "ツリーつき！…片づけるん、僕の仕事か！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 802,
+    "frames": 53,
+    "voice_frames": 50,
+    "cuts": [
+     "f2b953825e 0.10+1.77s"
+    ],
+    "line": "壁紙、全部、刺繍！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 855,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "cardDub1221 0:05:00.0+2.57s"
+    ],
+    "line": "はがしたら、敷金返ってけえへんやつや！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 932,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "f158692b13 2.70+1.83s"
+    ],
+    "line": "待って。この物件、売りもんなん？",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 987,
+    "frames": 57,
+    "voice_frames": 54,
+    "cuts": [
+     "prepQ122101 0:00:00.3+1.90s"
+    ],
+    "line": "…街ごと、土産屋で売ってる！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1044,
+    "frames": 71,
+    "voice_frames": 68,
+    "cuts": [
+     "prepQ122101 0:01:00.1+1.13s",
+     "prepQ122101 0:02:00.1+1.23s"
+    ],
+    "line": "街の値札、初めて見た。ください！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1115,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "prepQ122101 0:03:00.5+1.33s"
+    ],
+    "line": "はい、片手で持てた！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1155,
+    "frames": 88,
+    "voice_frames": 85,
+    "cuts": [
+     "cardDub1221 0:06:00.0+1.60s",
+     "cardDub1221 0:06:03.0+1.33s"
+    ],
+    "line": "ポーチやのに…要塞、ある！港も、ある！",
+    "telop": null
+   },
+   {
+    "row": 18,
+    "from": 1243,
+    "frames": 44,
+    "voice_frames": 41,
+    "cuts": [
+     "fd7de3a8bf 2.20+1.47s"
+    ],
+    "line": "船は、別売りか！",
+    "telop": null
+   },
+   {
+    "row": 19,
+    "from": 1287,
+    "frames": 65,
+    "voice_frames": 62,
+    "cuts": [
+     "prepQ122101 0:04:00.3+2.17s"
+    ],
+    "line": "で、ここに住むんは…僕の、ヒゲ剃り。",
+    "telop": null
+   },
+   {
+    "row": 20,
+    "from": 1352,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "prepQ122101 0:05:00.4+2.23s"
+    ],
+    "line": "コンセント探してたん、君のためや！",
+    "telop": null
+   },
+   {
+    "row": 21,
+    "from": 1419,
+    "frames": 34,
+    "voice_frames": 31,
+    "cuts": [
+     "prepQ122101 0:06:00.3+1.13s"
+    ],
+    "line": "戸締まり、よし！",
+    "telop": null
+   },
+   {
+    "row": 22,
+    "from": 1453,
+    "frames": 74,
+    "voice_frames": 62,
+    "cuts": [
+     "prepQ122101 0:08:00.1+1.00s",
+     "prepQ122101 0:09:00.1+1.47s"
+    ],
+    "line": "…あれ？家ないん、僕だけやん！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 298,
+   "raw_voice_s": 75.6,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 48.3,
+   "cps_voiced": 6.17,
+   "video_s": 50.9,
+   "cps_video": 5.85
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
