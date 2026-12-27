@@ -145,7 +145,7 @@ import { useIsleSound } from "./sound/useIsleSound";
 import { landWords4, words4 } from "./words/later4";
 import { goalWay4, SPOT4, wayOf4, type Goal4 } from "./goal4";
 import { builtLine4, builtNews4, readBuilt4, veiledOf4, writeBuilt4 } from "./built4";
-import { errandBand4, errandNow4, holds4, type Aimed4, type Errand4 } from "./errand4";
+import { errandBand4, errandNow4, holds4, shutDoor4, type Aimed4, type Errand4 } from "./errand4";
 import { GOAL4, plot4, routeAfterSpots4, routing4, storyOp4 } from "./host4";
 import Quiet from "./Quiet";
 import dynamic from "next/dynamic";
@@ -1563,6 +1563,12 @@ export default function Isle4(props: PlayProps & { first: unknown; mock: boolean
     /* 施設の決めるボタンの字は、行き方の行き先の名前と同じ表から（`screens/place/signs4.ts`。島の看板の字） */
     return SPOT_ACT4[id] ? { label: SPOT_ACT4[id], run, tone: "main" } : null;
   };
+  /* 通りに着いたが、店がまだ開いていない: 行き先だけの用事は、ここで終わり（帯は物語に戻る） */
+  const jobSpot = jobHere ? (aimed?.spot ?? null) : null;
+  const jobShut = shutDoor4(errand, jobSpot, !!jobSpot && !!spotAction(jobSpot));
+  useEffect(() => {
+    if (jobShut) endErrand();
+  }, [jobShut, endErrand]);
   /**
    * **物語の手順が求める島の操作のうち、いま届くもの**（`aim.ts` の `storyAsks`。揺する・拾う・行動の場所の施設に入る）。
    * 描き手は遊び場と住人の近いほうの1つだけを向くので（`scene.ts` の `setFocus`）、住人が遊び場より近いと遊び場の決めるボタンが

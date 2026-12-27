@@ -38,6 +38,8 @@ const CONTROLS = [
   ["stay-mid", "stay", "errand", '? !!cookOf4(view)?.row', "? false && !!cookOf4(view)?.row"],
   ["stay-seat", "stay", "errand", 't.type === "dine" && !!t.on', "false && !!t.on"],
   ["stay-veil", "stay", "errand", 'if (view && e.goal.place.startsWith("plot:")', "if (false"],
+  ["stay-shut", "stay", "errand", '!!spot?.startsWith("eat:") && !usable', "false && !usable"],
+  ["stay-shut-ask", "stay", "errand", "!!e && !e.ask && !!spot", "!!e && !!spot"],
   ["hold-any", "hold", "errand", "if (!p) return false;", "if (!p) return true;"],
   ["text-band", "text", "errand", "text: look.what,", 'text: "行き方",'],
   ["text-plot", "text", "errand", 'if (goal.place.startsWith("plot:"))', "if (false)"],
@@ -54,6 +56,7 @@ const CONTROLS = [
   ["isle-side", "isle", "isle", "if (mine && claimed?.here && claimed.who)", "if (false && claimed.who)"],
   ["isle-band", "isle", "isle", "errand: jobBand,", "errand: job,"],
   ["isle-seat", "isle", "isle", "go: { place: seat.spot } });", "});"],
+  ["isle-shut", "isle", "isle", "if (jobShut) endErrand();", ""],
   ["isle-built", "isle", "isle", "go: { place: `plot:${say.ids[0]}` }", ""],
 ];
 const LEGS = ["stay", "hold", "text", "order", "wait", "built", "isle"];
@@ -115,6 +118,12 @@ function check(m, isle) {
   const cloth = (state) => m.errandNow4({ goal: { place: `plot:${veil}` } }, { photo: { veils: [{ id: veil, state }] } });
   ok("stay", cloth("veil") !== null && cloth("story") === null, "布を外したあとも、名所への案内が残る");
 
+  /* 着いた通りの店が、まだ開いていない（着いて立っているあいだ「ティラナの通りへ行く」と言い続けた。毎晩の長い回 2026-12-27） */
+  const street = { goal: { place: m.SHOPS4[0].spot } };
+  ok("stay", m.shutDoor4(street, m.SHOPS4[0].spot, false), "閉まった店の前に着いても、行き方の案内が残る");
+  ok("stay", !m.shutDoor4(street, m.SHOPS4[0].spot, true) && !m.shutDoor4(street, null, false) && !m.shutDoor4({ goal: { place: "recipe" } }, "recipe", false), "入れる店・着く前・ほかの施設で、案内が先に消える");
+  ok("stay", !m.shutDoor4({ ...street, ask: "e" }, m.SHOPS4[0].spot, false), "食べる依頼の案内が、食べる前に消える");
+
   const aimed = { place: "gather", spot: "g:p1", at: [0, 0] };
   const goal = { place: "gather", foods: ["tomato"] };
   ok("hold", m.holds4(aimed, goal, [{ id: "p1", food: "tomato" }, { id: "p2", food: "tomato" }]), "歩いている途中で、行き先の実を替える");
@@ -173,6 +182,7 @@ function check(m, isle) {
   ok("isle", has("&& !job?.stay && !job?.mid) endErrand();") && has("errand: jobHere && aimed?.spot ? spotAction(aimed.spot) : null,"), "着いた施設のボタンを先に出さない");
   ok("isle", has("if (mine && claimed?.here && claimed.who) return") && has("if (door && place && go && !go.lock) return"), "施設と「話す」の片ほうが、出ないままになる");
   ok("isle", has("if (!clear || !view0 || toast || news.length) return;") && has("go: { place: `plot:${say.ids[0]}` }") && has("goRoute(toast.go);") && has("toast.go ? SAY_GO_MS :") && +/SAY_GO_MS = (\d+)/.exec(s)?.[1] >= 8000, "名所の完成を、行き方つきで知らせない");
+  ok("isle", has("shutDoor4(errand, jobSpot, !!jobSpot && !!spotAction(jobSpot))") && has("if (jobShut) endErrand();"), "閉まった店の前に着いても、島の画面が案内を終えない");
   const seat = /const kept = keptSeat4\(view0\);[\s\S]*?if \(!clear \|\| !view0/.exec(s)?.[0] ?? "";
   ok("isle", seat.includes("seatWas.current === undefined) seatWas.current = kept?.spot ?? null;") && has("go: { place: seat.spot } });"), "食べかけの席があるまま島を閉じた人に、席へ戻る道を出さない");
   return bad;
