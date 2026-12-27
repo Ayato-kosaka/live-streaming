@@ -393,6 +393,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "albania", city: "shkoder", slug: "onion", crumb: "玉ねぎ探し" },
   /* シュコドラの宿で「20ユーロ」を出したら、セルビアのお札だった【2026年12月】（F-097。2026年第52週のショート の行き先。ステーキと同じ型）。街の面はもう公開 */
   { country: "albania", city: "shkoder", slug: "banknote", crumb: "宿代と別の国のお札" },
+  /* アルバニア・シュコドラのATMで手数料1200円【2026年12月】（F-097。2026-12-24 の配信のショートの行き先。玉ねぎと同じ型）。街の面はもう公開 */
+  { country: "albania", city: "shkoder", slug: "atm", crumb: "ATMの手数料" },
   /* ドゥブロヴニクで髭剃りのケースを探して、コルクのポーチを買った【2026年12月】（F-097。2026年第52週のショート の行き先。ステーキと同じ型）。街の面はもう公開 */
   { country: "croatia", city: "dubrovnik", slug: "pouch", crumb: "コルクのポーチ" },
   /* ドゥブロヴニクの高台から旧市街まで歩いた【2026年12月】（F-097。2026-12-20 の配信のショートの行き先。スプリトのバスと同じ型）。街の面はもう公開 */
