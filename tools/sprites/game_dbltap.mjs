@@ -95,7 +95,8 @@ async function tapView(browser, { G, makeServer, states, origin }, view) {
       } catch {
         /* 字の送りでない */
       }
-      if (typeof type === "string" && !type.startsWith("story")) sent.push(type);
+      /* 休む・立つ（`rest.*`）は、ベンチのそばに立っていると画面がひとりでに送る。押した指が送ったものではないので数えない */
+      if (typeof type === "string" && !/^(story|rest\.)/.test(type)) sent.push(type);
     });
     /* 守りを外した対照: 島の画面が window に掛ける、つかまえる向きの聞き手（`tap4.ts` だけ）を掛けさせない */
     if (process.env.BREAK === "tap")
