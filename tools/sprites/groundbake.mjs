@@ -15,7 +15,8 @@
  *
  * - `hi/<i>-<j>.webp` … 256 単位ごとの板（1単位 3px。768×768）
  * - `lo/<i>-<j>.webp` … 同じ板の軽い写し（1単位 1.5px。384×384。軽い段の端末が読む）
- * - `far.webp`・`far-lo.webp` … 島ぜんぶ（1単位 0.5px・0.25px。引きと、板が届くまでの下）
+ * - `far.webp`・`far-md.webp`・`far-lo.webp` … 島ぜんぶ（1単位 0.5px・0.4px・0.25px。引きと、板が届くまでの下。描き手は引きの
+ *   倍率で足りるいちばん小さいものを読む。画素比 2 のスマホとタブレットの引きは 1単位 0.4px まで）
  * - `../../../../components/game/v4/ground4.gen.ts` … 在る板の一覧（海だけの板は焼かない）と指紋
  *
  * ## 焼き直すとき
@@ -43,6 +44,7 @@ export const HI = 3;
 export const LO = 1.5;
 /** 島ぜんぶの1枚の細かさ */
 const FAR = 0.5;
+const FAR_MD = 0.4;
 const FAR_LO = 0.25;
 /** webp の質 */
 const Q = 0.8;
@@ -133,7 +135,7 @@ async function main() {
   });
   await page.goto("http://bake.local/");
   const size = await page.evaluate(
-    async ([TILE_, HI_, LO_, FAR_, FAR_LO_, Q_]) => {
+    async ([TILE_, HI_, LO_, FAR_, FAR_MD_, FAR_LO_, Q_]) => {
       const [{ ISLAND4: def }, { makeGeo }, { paintGround }] = await Promise.all([import("/components/game/v4/district.ts"), import("/components/game/layout.ts"), import("/components/game/ground.ts")]);
       const geo = makeGeo(def);
       const url = async (cv, q = Q_) => {
@@ -176,11 +178,11 @@ async function main() {
             const h = Math.min(S, def.world.h - y);
             c.drawImage(paintGround(geo, { x, y, w, h, res: 1 }), x * FAR_, y * FAR_, w * FAR_, h * FAR_);
           }
-        return { hi: await url(full, 0.85), lo: await url(half(full, FAR_LO_ / FAR_), 0.85) };
+        return { hi: await url(full, 0.85), md: await url(half(full, FAR_MD_ / FAR_), 0.85), lo: await url(half(full, FAR_LO_ / FAR_), 0.85) };
       };
       return { w: def.world.w, h: def.world.h };
     },
-    [TILE, HI, LO, FAR, FAR_LO, Q],
+    [TILE, HI, LO, FAR, FAR_MD, FAR_LO, Q],
   );
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, "hi"), { recursive: true });
@@ -208,6 +210,7 @@ async function main() {
   }
   const far = await page.evaluate(() => window.__far());
   writeFileSync(join(OUT, "far.webp"), Buffer.from(far.hi, "base64"));
+  writeFileSync(join(OUT, "far-md.webp"), Buffer.from(far.md, "base64"));
   writeFileSync(join(OUT, "far-lo.webp"), Buffer.from(far.lo, "base64"));
   await b.close();
   writeFileSync(
@@ -221,7 +224,7 @@ ${rows.map((r) => `  "${r}",`).join("\n")}
 ];
 `,
   );
-  console.log(`焼いた: 板 ${made} 枚 × 2（細かい ${(bytes[0] / 1e6).toFixed(1)}MB・軽い ${(bytes[1] / 1e6).toFixed(1)}MB）・島ぜんぶ ${(statSync(join(OUT, "far.webp")).size / 1e3).toFixed(0)}KB / ${(statSync(join(OUT, "far-lo.webp")).size / 1e3).toFixed(0)}KB`);
+  console.log(`焼いた: 板 ${made} 枚 × 2（細かい ${(bytes[0] / 1e6).toFixed(1)}MB・軽い ${(bytes[1] / 1e6).toFixed(1)}MB）・島ぜんぶ ${(statSync(join(OUT, "far.webp")).size / 1e3).toFixed(0)}KB / ${(statSync(join(OUT, "far-md.webp")).size / 1e3).toFixed(0)}KB / ${(statSync(join(OUT, "far-lo.webp")).size / 1e3).toFixed(0)}KB`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

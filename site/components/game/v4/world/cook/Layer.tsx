@@ -635,7 +635,6 @@ function Bubbles({
       }
       if (to !== idleRef.current) setIdle((idleRef.current = to));
       const k = 1 / stage.scale();
-      const f = stage.safe();
       /* 主人公の顔には重ねない（横にしたスマホは、上のふちが顔の高さに来る） */
       const head = stage.toScreen({ x: m.x, y: m.y - 44 });
       const kept: { x: number; y: number; r: number }[] = [{ x: head.x, y: head.y, r: 15 * stage.scale() }];
@@ -648,8 +647,10 @@ function Bubbles({
           /* 空いた台の泡は画面の外では出さないので、重なりを避けて外へ逃がすと、押せる泡が消える */
           if (e.out && x.kind === "empty" && x.no !== idleRef.current) continue;
           const r = x.no === live.current.top ? 35 : e.out ? 24 : x.no === frontRef.current && !live.current.top ? 33 : 19;
+          /* 泡が実際に出る所（`Bubble4`）と同じ式。左右の丸いボタンの列では上のふちが下がるので、横の位置を渡して聞く */
+          const f = stage.safe(e.x);
           const px = e.out ? e.x : Math.max(f.x0, Math.min(f.x1, e.x));
-          const py = e.out ? e.y : Math.max(f.y0, Math.min(f.y1, e.y));
+          const py = Math.max(f.y0, e.out ? e.y : Math.min(f.y1, e.y));
           const hit = kept.reduce((m, q) => Math.max(m, q.r + r + 2 - Math.hypot(q.x - px, q.y - py)), 0);
           if (!best || hit < best.hit) best = { dx: ox * k, dy: oy * k, x: px, y: py, r, hit };
           if (hit <= 0) break;

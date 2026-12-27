@@ -3207,7 +3207,9 @@ async function touchReal(t, what = "play") {
   /* 画面に出ているいちばん手前のものが、その絵を押す所そのものである点（まん中。上の道具の裏なら、すぐ下へずらす） */
   const mid = (sel) =>
     page.evaluate((q) => {
-      for (const b of document.querySelectorAll(q)) {
+      /* 画のまん中（主人公の立つ所）に近い順。広い画に店が2軒入ると、書かれた順では隣の店を押した（2026-12-27） */
+      const off = (e) => Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - innerWidth / 2);
+      for (const b of [...document.querySelectorAll(q)].sort((x, y) => off(x) - off(y))) {
         const r = b.getBoundingClientRect();
         for (const k of [0.5, 0.65, 0.8]) {
           const [x, y] = [r.left + r.width / 2, r.top + r.height * k];
@@ -3266,8 +3268,9 @@ async function touchReal(t, what = "play") {
       let smell = false;
       for (const key of ["ArrowLeft", "ArrowRight"]) {
         await near(shop);
-        await page.keyboard.down(key);
-        smell = await until(async () => !!(await mid(".ge-smell")), 3500);
+        /* 押し続けた矢印は、本物のキーボードと同じに、くり返し届ける。降りた直後の歩けない一瞬に1度だけ押すと読まれず、
+           歩かないまま「帯が出ない」と言った（2026-12-27。店の時刻しだいで赤くなった） */
+        smell = await until(async () => { await page.keyboard.down(key); return !!(await mid(".ge-smell")); }, 3500);
         await page.keyboard.up(key);
         await sleep(500);
         if ((smell = smell && !!(await mid(".ge-smell")))) break;
