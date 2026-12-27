@@ -539,6 +539,15 @@ def page_path(dist: Path, key: str) -> Path | None:
     return None
 
 
+def has_quote(node) -> bool:
+    """台本のどこかに本人の一言（中身の在る quote）が在るか"""
+    if isinstance(node, dict):
+        return bool(node.get("quote")) or any(has_quote(v) for v in node.values())
+    if isinstance(node, list):
+        return any(has_quote(v) for v in node)
+    return False
+
+
 def watch(key: str, dist: Path, streams: Path) -> int:
     country, city, _ = key.split("/")
     p = page_path(dist, key)
@@ -557,8 +566,12 @@ def watch(key: str, dist: Path, streams: Path) -> int:
     r = gw.check_page(key, page, rows, units)
     # 足し算は「1日いくら」を答える記事（物価）だけが持つ。行った日の話の記事（マトカ渓谷。台本の answer.days が空）は
     # 足し算を持たないので、0 を「見るものが無い」にしない。台本に days が在るのに面で 0 なら、これまでどおり 2
-    want_sums = bool(json.loads(script_path(key).read_text(encoding="utf-8"))["answer"].get("days")) if script_path(key).exists() else True
-    if r is None or not r.seen["一言"] or not r.seen["字"] or not secs or (want_sums and not sums):
+    script = json.loads(script_path(key).read_text(encoding="utf-8")) if script_path(key).exists() else None
+    want_sums = bool(script["answer"].get("days")) if script else True
+    # 本人の一言も同じ。録音の無い街歩きの回（スプリトのクリスマスの灯り）は台本に quote を1つも持たない。
+    # 台本に quote が在るのに面で 0 なら 2。台本が無ければ、求める側に倒す
+    want_quotes = has_quote(script) if script else True
+    if r is None or (want_quotes and not r.seen["一言"]) or not r.seen["字"] or not secs or (want_sums and not sums):
         print(f"::error::{key}: 面の本文（article.tg）・節・一言・足し算のどれかが読めない。見るものが無い")
         return 2
     # `guide_watch` の「facts に無い額」のうち、足し直して合った額だけを外す（文言は `check_money` の1つ目の足）

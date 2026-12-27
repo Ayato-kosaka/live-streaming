@@ -276,7 +276,10 @@ def cmd_tt_post(a):
     d = f"{REMOTE}/{a.video}"
     extra = (" --dry" if a.dry else "") + (f" --at {a.at}" if a.at else "") + (f" --cover {d}/{a.option}_cover.jpg" if getattr(a, "cover", None) else "")
     # 曲を動画に入れられない回は、投稿文の tiktok.sound（[曲名, 歌い手]）で TikTok の音源を敷く
-    snd = json.load(open(a.post_json)).get("tiktok", {}).get("sound") if getattr(a, "post_json", None) else None
+    pj = json.load(open(a.post_json)) if getattr(a, "post_json", None) else {}
+    snd = pj.get("tiktok", {}).get("sound")
+    if pj.get("ai_visuals"):   # 本物に見える AI の画が入る回だけ、AI 生成の印をオンにする
+        extra += " --ai"
     if snd:
         extra += " --sound " + " ".join(shlex.quote(x) for x in snd)
     if getattr(a, "draft", False):

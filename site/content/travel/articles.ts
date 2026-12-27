@@ -29,9 +29,12 @@ import { ARTICLE as SPLIT_SHOES } from "./croatia/split-shoes";
 import { ARTICLE as SPLIT_PALACE } from "./croatia/split-palace";
 import { ARTICLE as SPLIT_MARJAN } from "./croatia/split-marjan";
 import { ARTICLE as SPLIT_SOUVENIR } from "./croatia/split-souvenir";
+import { ARTICLE as SPLIT_CHRISTMAS } from "./croatia/split-christmas";
+import { ARTICLE as SPLIT_BUS } from "./croatia/split-bus";
 import { ARTICLE as SHKODER_ONION } from "./albania/shkoder-onion";
 import { ARTICLE as SHKODER_BANKNOTE } from "./albania/shkoder-banknote";
 import { ARTICLE as DUBROVNIK_POUCH } from "./croatia/dubrovnik-pouch";
+import { ARTICLE as DUBROVNIK_STAIRS } from "./croatia/dubrovnik-stairs";
 import { ARTICLE as BUCHAREST_SARMALE } from "./romania/bucharest-sarmale";
 import { ARTICLE as BUCHAREST_STARBUCKS } from "./romania/bucharest-starbucks";
 import { ARTICLE as BUCHAREST_CURRY } from "./romania/bucharest-curry";
@@ -173,9 +176,12 @@ const ARTICLES: Record<string, GuideArticle> = {
   "croatia/split/palace": SPLIT_PALACE,
   "croatia/split/marjan": SPLIT_MARJAN,
   "croatia/split/souvenir": SPLIT_SOUVENIR,
+  "croatia/split/christmas": SPLIT_CHRISTMAS,
+  "croatia/split/bus": SPLIT_BUS,
   "albania/shkoder/onion": SHKODER_ONION,
   "albania/shkoder/banknote": SHKODER_BANKNOTE,
   "croatia/dubrovnik/pouch": DUBROVNIK_POUCH,
+  "croatia/dubrovnik/stairs": DUBROVNIK_STAIRS,
   "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
   "romania/bucharest/xmas-market": BUCHAREST_XMAS_MARKET,
   "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,
