@@ -1,22 +1,23 @@
 {
- "schema": 1,
- "video": "BwHpPa6-5QQ",
- "option": "pM",
- "version": "spl1218-m-v1",
- "_source": "2026-12-18 の配信。あやと（#2001 の返事 2026-12-27）「じゃあ B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」",
- "youtube": {
+  "schema": 1,
+  "video": "BwHpPa6-5QQ",
+  "option": "pM",
+  "version": "spl1218-m-v2",
+  "_source": "2026-12-18 の配信。あやと（#2001 の返事 2026-12-27）「じゃあ B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」",
+  "youtube": {
+    "file": "pM.mp4",
+    "title": "🇭🇷脱サラ海外旅ライバーがクロアチアのクリスマス見に行ったら、ツリーが道で寝てた！",
+    "description": "スプリットのクリスマスマーケットへ。道ばたに寝かされた売り物のツリー、ヤシの並木道の電飾、くぐれるほど大きなプレゼントの箱、そして光るクマ。はじめに見た小屋は閉まっていましたが、開いているお店もありました。\n今年のクリスマス、みんなは何してた？コメントで教えてね。\n\n配信のアーカイブ:\nhttps://www.youtube.com/watch?v=BwHpPa6-5QQ\nくわしい記事（あやと島）: https://ayato-arigato.com/travel/croatia/split/christmas\n\nナレーションは AI 音声を使用しています。説明用の画の一部は AI で作成しています。\nBGM：ポケットサウンド – https://pocket-se.info/\n#クロアチア #スプリット #クリスマスマーケット #クリスマス #海外旅行 #一人旅 #旅行vlog",
+    "visibility": "public",
+    "music": "動画に入れた「クシコス・ポスト」（ポケットサウンド、https://pocket-se.info/）。媒体の音源は付けない",
+    "related_video": "https://www.youtube.com/watch?v=BwHpPa6-5QQ"
+  },
+  "tiktok": {
+    "file": "pM.mp4",
+    "caption": "🇭🇷脱サラ海外旅ライバーがクロアチアのクリスマス見に行ったら、ツリーが道で寝てた！\nYouTube「@あやとグルメアプリ」の生配信から\nスプリットのクリスマスマーケットへ。道ばたに寝かされた売り物のツリー、ヤシの並木道の電飾、くぐれるほど大きなプレゼントの箱、そして光るクマ。はじめに見た小屋は閉まっていましたが、開いているお店もありました。\n今年のクリスマス、みんなは何してた？コメントで教えてね。\nくわしい記事（あやと島）: https://ayato-arigato.com/travel/croatia/split/christmas\nナレーションは AI 音声を使用しています。説明用の画の一部は AI で作成しています。\nBGM：ポケットサウンド – https://pocket-se.info/\n#クロアチア #スプリット #クリスマスマーケット #クリスマス #海外旅行 #一人旅 #旅行vlog #ポケットサウンド",
+    "music": "動画に入れた「クシコス・ポスト」（ポケットサウンド）。媒体の音源は付けない"
+  },
+  "cover_at_s": 0.5,
   "file": "pM.mp4",
-  "title": "🇭🇷脱サラ海外旅ライバーがクロアチアのクリスマス見に行ったら、ツリーが道で寝てた！",
-  "description": "スプリットのクリスマスマーケットへ。道ばたに寝かされた売り物のツリー、ヤシの並木道の電飾、くぐれるほど大きなプレゼントの箱、そして光るクマ。\n今年のクリスマス、みんなは何してた？コメントで教えてね。\n\n配信のアーカイブ:\nhttps://www.youtube.com/watch?v=BwHpPa6-5QQ\nくわしい記事（あやと島）: https://ayato-arigato.com/travel/croatia/split/christmas\n\nナレーションは AI 音声を使用しています。布団のツリーと短パンのサンタの絵は AI で描いたイラストです。\nBGM：ポケットサウンド – https://pocket-se.info/\n#クロアチア #スプリット #クリスマスマーケット #クリスマス #海外旅行 #一人旅 #旅行vlog",
-  "visibility": "public",
-  "music": "動画に入れた「クシコス・ポスト」（ポケットサウンド、https://pocket-se.info/）。媒体の音源は付けない",
-  "related_video": "https://www.youtube.com/watch?v=BwHpPa6-5QQ"
- },
- "tiktok": {
-  "file": "pM.mp4",
-  "caption": "🇭🇷脱サラ海外旅ライバーがクロアチアのクリスマス見に行ったら、ツリーが道で寝てた！\nYouTube「@あやとグルメアプリ」の生配信から\nスプリットのクリスマスマーケットへ。道ばたに寝かされた売り物のツリー、ヤシの並木道の電飾、くぐれるほど大きなプレゼントの箱、そして光るクマ。\n今年のクリスマス、みんなは何してた？コメントで教えてね。\nくわしい記事（あやと島）: https://ayato-arigato.com/travel/croatia/split/christmas\nナレーションは AI 音声を使用しています。布団のツリーと短パンのサンタの絵は AI で描いたイラストです。\nBGM：ポケットサウンド – https://pocket-se.info/\n#クロアチア #スプリット #クリスマスマーケット #クリスマス #海外旅行 #一人旅 #旅行vlog #ポケットサウンド",
-  "music": "動画に入れた「クシコス・ポスト」（ポケットサウンド）。媒体の音源は付けない"
- },
- "cover_at_s": 0.5,
- "file": "pM.mp4"
+  "ai_visuals": true
 }

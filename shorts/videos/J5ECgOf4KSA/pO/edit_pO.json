@@ -13,15 +13,15 @@
   "f_f37cad1ce3": {
    "footage": "f37cad1ce3"
   },
-  "c2_01": {
-   "path": "/tmp/claude-0/s/692617345551/scratchpad/art1220/01_1pearl.mp4",
+  "c3_01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/po/01_pearl.mp4",
    "t0": 0.0
   },
   "c01": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/cards1220/01_1nG4JcIFeJDS.mp4",
    "t0": 0.0
   },
-  "c3_01": {
+  "c2_01": {
    "path": "/tmp/claude-0/s/692617345551/scratchpad/slow1220/01_steps.mp4",
    "t0": 0.0
   },
@@ -112,7 +112,7 @@
    "kind": "footage"
   },
   {
-   "src": "c2_01",
+   "src": "c3_01",
    "in": 0,
    "out": 40,
    "row": 1,
@@ -122,12 +122,12 @@
     "x": 0.5,
     "y": 0.5
    },
-   "note": "写っている物: 海の底で貝が開いて、真っ白な真珠が光る絵",
-   "shows": "海の底で貝が開いて、真っ白な真珠が光る絵",
+   "note": "写っている物: 海の底で貝が開いて、真っ白な真珠が光る（説明の画）",
+   "shows": "海の底で貝が開いて、真っ白な真珠が光る（説明の画）",
    "kind": "art"
   },
   {
-   "src": "c2_01",
+   "src": "c3_01",
    "in": 90,
    "out": 131,
    "row": 1,
@@ -137,8 +137,8 @@
     "x": 0.5,
     "y": 0.5
    },
-   "note": "写っている物: 真っ白な真珠の寄り",
-   "shows": "真っ白な真珠の寄り",
+   "note": "写っている物: 真っ白な真珠の寄り（説明の画）",
+   "shows": "真っ白な真珠の寄り（説明の画）",
    "kind": "art"
   },
   {
@@ -157,7 +157,7 @@
    "kind": "card"
   },
   {
-   "src": "c3_01",
+   "src": "c2_01",
    "in": 0,
    "out": 66,
    "row": 3,
@@ -297,28 +297,34 @@
    "kind": "card"
   },
   {
-   "src": "c04",
-   "in": 0,
-   "out": 69,
+   "src": "f_f5e503304f",
+   "in": 9,
+   "out": 78,
    "row": 12,
    "zoom": {
+    "from": 1.5,
+    "to": 2.3,
+    "x": 0.55,
+    "y": 0.43
+   },
+   "note": "写っている物: 石の階段を、下から上ってくる子どもと大人へ寄る（あやとが撮った動画）",
+   "shows": "石の階段を、下から上ってくる子どもと大人へ寄る（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 47,
+   "row": 13,
+   "zoom": {
     "from": 1.45,
-    "to": 1.8,
+    "to": 1.7,
     "x": 0.35,
     "y": 0.53
    },
-   "note": "写っている物: 上ってくる子どもと大人の寄り（あやとが撮った写真）",
-   "shows": "上ってくる子どもと大人の寄り（あやとが撮った写真）",
+   "note": "写っている物: 目の前まで上ってきた、子どもと大人の寄り（あやとが撮った写真）",
+   "shows": "目の前まで上ってきた、子どもと大人の寄り（あやとが撮った写真）",
    "kind": "card"
-  },
-  {
-   "src": "f_f5e503304f",
-   "in": 9,
-   "out": 56,
-   "row": 13,
-   "note": "写っている物: 同じ石の階段を、下から上ってくる人（あやとが撮った動画）",
-   "shows": "同じ石の階段を、下から上ってくる人（あやとが撮った動画）",
-   "kind": "footage"
   },
   {
    "src": "f_fec7439e44",
@@ -354,24 +360,15 @@
    "kind": "footage"
   },
   {
-   "src": "f_f7925dd112",
-   "in": 168,
-   "out": 199,
-   "row": 16,
-   "note": "写っている物: 緑に覆われた、細い石の階段（あやとが撮った動画）",
-   "shows": "緑に覆われた、細い石の階段（あやとが撮った動画）",
-   "kind": "footage"
-  },
-  {
    "src": "f_fc90920bb7",
-   "in": 15,
-   "out": 86,
+   "in": 9,
+   "out": 98,
    "row": 16,
    "zoom": {
-    "from": 1.2,
-    "to": 2.4,
+    "from": 1.0,
+    "to": 2.2,
     "x": 0.68,
-    "y": 0.4
+    "y": 0.46
    },
    "note": "写っている物: 石の階段の上のテラスで、丸くなって休む黒猫へ寄る（あやとが撮った動画）",
    "shows": "石の階段の上のテラスで、丸くなって休む黒猫へ寄る（あやとが撮った動画）",
@@ -610,7 +607,7 @@
    },
    {
     "text": "また階段。…猫が、先に休んでる。",
-    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/17.wav",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/17s.wav",
     "tts_text": "[resigned]また階段。猫が、先に休んでる。",
     "at": 1131
    },
@@ -618,19 +615,19 @@
     "text": "僕も休む。パン屋、あった！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/18.wav",
     "tts_text": "[delighted]僕も休む。パン屋、あった！",
-    "at": 1233
+    "at": 1220
    },
    {
     "text": "階段の分、食べてええよな。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/19.wav",
     "tts_text": "[hopeful]階段のぶん、食べてええよな。",
-    "at": 1288
+    "at": 1275
    },
    {
     "text": "お、ベンチ。これは、ほんまにタダ！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/20.wav",
     "tts_text": "[delighted]お、ベンチ。これは、ほんまにタダ！",
-    "at": 1339,
+    "at": 1326,
     "highlight": [
      "タダ"
     ]
@@ -639,19 +636,19 @@
     "text": "箱開けたら、ブルーベリーまみれ。",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/21.wav",
     "tts_text": "[delighted]箱あけたら、ブルーベリーまみれ。",
-    "at": 1409
+    "at": 1396
    },
    {
     "text": "…階段の疲れ、チャラや！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220b/pO/22.wav",
     "tts_text": "[satisfied]かいだんの疲れ、チャラや！",
-    "at": 1471
+    "at": 1458
    },
    {
     "text": "待って。…帰り、のぼりやん！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/23.wav",
     "tts_text": "[nervous]待って。帰り、のぼりやん！",
-    "at": 1521,
+    "at": 1508,
     "highlight": [
      "のぼり"
     ]
@@ -660,15 +657,15 @@
     "text": "猫、知ってて休んでたんか！",
     "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/s1220a/pO/24.wav",
     "tts_text": "[shouting]猫、知ってて休んでたんか！",
-    "at": 1575
+    "at": 1562
    }
   ]
  },
  "meta": {
   "spec": "/home/user/live-streaming/shorts/videos/J5ECgOf4KSA/pO/spec.json",
   "fps": 30,
-  "frames": 1648,
-  "seconds": 54.933,
+  "frames": 1635,
+  "seconds": 54.5,
   "rows": [
    {
     "row": 0,
@@ -815,7 +812,7 @@
     "frames": 69,
     "voice_frames": 66,
     "cuts": [
-     "cardDub1220 0:03:00.0+2.30s"
+     "f5e503304f 0.30+2.30s"
     ],
     "line": "また階段。子どもが、上ってきた。",
     "telop": null
@@ -826,7 +823,7 @@
     "frames": 47,
     "voice_frames": 44,
     "cuts": [
-     "f5e503304f 0.30+1.57s"
+     "cardDub1220 0:03:00.0+1.57s"
     ],
     "line": "僕、下りで良かったわ。",
     "telop": null
@@ -857,18 +854,17 @@
    {
     "row": 16,
     "from": 1131,
-    "frames": 102,
-    "voice_frames": 99,
+    "frames": 89,
+    "voice_frames": 86,
     "cuts": [
-     "f7925dd112 5.60+1.03s",
-     "fc90920bb7 0.50+2.37s"
+     "fc90920bb7 0.30+2.97s"
     ],
     "line": "また階段。…猫が、先に休んでる。",
     "telop": null
    },
    {
     "row": 17,
-    "from": 1233,
+    "from": 1220,
     "frames": 55,
     "voice_frames": 52,
     "cuts": [
@@ -879,7 +875,7 @@
    },
    {
     "row": 18,
-    "from": 1288,
+    "from": 1275,
     "frames": 51,
     "voice_frames": 48,
     "cuts": [
@@ -890,7 +886,7 @@
    },
    {
     "row": 19,
-    "from": 1339,
+    "from": 1326,
     "frames": 70,
     "voice_frames": 67,
     "cuts": [
@@ -902,7 +898,7 @@
    },
    {
     "row": 20,
-    "from": 1409,
+    "from": 1396,
     "frames": 62,
     "voice_frames": 59,
     "cuts": [
@@ -913,7 +909,7 @@
    },
    {
     "row": 21,
-    "from": 1471,
+    "from": 1458,
     "frames": 50,
     "voice_frames": 47,
     "cuts": [
@@ -924,7 +920,7 @@
    },
    {
     "row": 22,
-    "from": 1521,
+    "from": 1508,
     "frames": 54,
     "voice_frames": 51,
     "cuts": [
@@ -936,7 +932,7 @@
    },
    {
     "row": 23,
-    "from": 1575,
+    "from": 1562,
     "frames": 73,
     "voice_frames": 61,
     "cuts": [
@@ -948,13 +944,13 @@
   ],
   "speech": {
    "chars": 315,
-   "raw_voice_s": 81.23,
+   "raw_voice_s": 80.07,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 52.23,
-   "cps_voiced": 6.03,
-   "video_s": 54.93,
-   "cps_video": 5.73
+   "voiced_s": 51.8,
+   "cps_voiced": 6.08,
+   "video_s": 54.5,
+   "cps_video": 5.78
   }
  },
  "tour": false,
