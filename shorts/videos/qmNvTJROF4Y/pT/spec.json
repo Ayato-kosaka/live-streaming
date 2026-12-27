@@ -1,0 +1,405 @@
+{
+ "id": "pT",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "liver",
+ "_note": "あやと 2026-12-27（#2001）「B で行きますか じゃあ 順次出して行ってもらっていいですよ アーカイブと同じ時系列になるように」。12/24 の回から、B の作り方で1本。画は全部、その日の配信の映像",
+ "title_card": "脱サラ海外旅ライバーが\n🇦🇱400円のゴーカート乗ろうとしたら\n手数料1200円だった！",
+ "title": "🇦🇱脱サラ海外旅ライバーが400円のゴーカート乗ろうとしたら手数料1200円だった！",
+ "persona": "海外のATMで現金を下ろす人。持って帰るもの: アルバニアのATMは、少しだけ下ろすと手数料のほうが高くつく",
+ "baseline": [
+  "ゴーカートを見つける（0:50:44）",
+  "現金だけと言われる（0:54:14）",
+  "ATMが故障中（1:08:32）",
+  "2台目へ歩く（1:11:41）",
+  "手数料の知らせ（1:17:26）",
+  "お札が出る（1:18:03）",
+  "ぶつけられる（1:24:51）",
+  "やり返して負ける（1:27:20）"
+ ],
+ "story": {
+  "answer": "物",
+  "answer_line": 11,
+  "fails": 3
+ },
+ "videos": {
+  "qmNvTJROF4Y": "2026-12-24 アルバニアのシュコドラで、ゴーカートに乗った回"
+ },
+ "titles": [
+  {
+   "type": "起きた状態",
+   "title": "脱サラ海外旅ライバーが、400円のゴーカート乗ろうとしたら、手数料1200円だった！",
+   "why": "400円に手数料1200円。逆転が数字だけで分かる"
+  },
+  {
+   "type": "体験",
+   "title": "脱サラ海外旅ライバーが、アルバニアで大人ひとりゴーカート乗ったら、子どもに負けた！",
+   "why": "笑えるが、持って帰るものが無い"
+  },
+  {
+   "type": "数",
+   "title": "脱サラ海外旅ライバー、2000円を3200円で買った！",
+   "why": "何の話かが、ひと目で分からない"
+  }
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "ending": "問い",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "脱サラ海外旅ライバーが、400円のゴーカート乗ろうとしたら、手数料1200円だった！",
+   "tts_text": "脱サラ海外旅ライバーが、よんひゃくえんのゴーカート乗ろうとしたら、手数料、せんにひゃくえんだった！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "空いたゴーカートの寄りと、奥に並ぶ車体",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:25:00.0",
+    "prepT122401 0:18:00.0",
+    "prepT122401 0:30:00.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "クリスマスのアルバニア。大人ひとりで、ゴーカート！",
+   "tts_text": "クリスマスのアルバニア。おとなひとりで、ゴーカート！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "遊園地の飾り屋根と、奥の観覧車",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:00:00.0",
+    "prepT122401 0:02:00.0"
+   ]
+  },
+  {
+   "line": "よその遊園地、1500円とかやで？ここ、最安！",
+   "tts_text": "よその遊園地、せんごひゃくえんとかやで？ここ、さいやす！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "遊園地の、小さな観覧車",
+   "telop": "中央: 200レク＝約400円",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:03:00.0",
+    "prepT122401 0:04:00.0"
+   ]
+  },
+  {
+   "line": "え、現金だけ？僕、1円も無い！",
+   "tts_text": "え、現金だけ？僕、いちえんもない！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "料金の小屋の、PAY HERE の字の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:05:00.0",
+    "prepT122401 0:07:00.0"
+   ]
+  },
+  {
+   "line": "紫のATM！前に使った時、手数料タダ！",
+   "tts_text": "むらさきのエーティーエム！前に使った時、手数料、タダ！",
+   "emotion": "hopeful",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "紫のATMへ、近づいていく",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:08:00.0",
+    "prepT122401 0:09:00.0"
+   ]
+  },
+  {
+   "line": "よっしゃ！…故障中かい！",
+   "tts_text": "よっしゃ！故障中かい！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ATMの画面に、OUT OF SERVICE の字",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:10:00.0"
+   ],
+   "caption_parts": [
+    {
+     "text": "よっしゃ！"
+    },
+    {
+     "text": "…故障中かい！"
+    }
+   ]
+  },
+  {
+   "line": "ATMも、クリスマス休みか！",
+   "tts_text": "エーティーエムも、クリスマス休みか！",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "銀行の入口の、クリスマスの飾り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:11:00.0"
+   ]
+  },
+  {
+   "line": "次のATM、徒歩4分。400円のために！",
+   "tts_text": "次のエーティーエム、とほよんぷん。よんひゃくえんのために！",
+   "emotion": "determined",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "赤と白の横断歩道を、渡りはじめる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:12:00.0",
+    "prepT122401 0:13:00.0"
+   ]
+  },
+  {
+   "line": "影だけ、モデル体型やん！",
+   "tts_text": "影だけ、モデル体型やん！",
+   "emotion": "proud",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "夕日の歩道に、脚の長い影",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:14:00.0"
+   ]
+  },
+  {
+   "line": "また紫！ケチって、2000円だけ下ろす！",
+   "tts_text": "またむらさき！ケチって、にせんえんだけおろす！",
+   "emotion": "confident",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "2台目の、紫のATM",
+   "telop": "中央: 1000レク＝約2000円",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:15:00.0",
+    "prepT122401 0:17:00.0"
+   ]
+  },
+  {
+   "line": "「おい、1200円かかるやんけ！」",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "手数料600レクの知らせを、指でなぞる",
+   "telop": "中央: 手数料600レク",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:20:00.0"
+   ],
+   "voice_src": "1:17:40.4–1:17:41.9"
+  },
+  {
+   "line": "ゴーカート、3回乗れるやん！",
+   "tts_text": "ゴーカート、さんかい乗れるやん！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ゴーカート場の、赤と青の飾り屋根",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:06:00.0"
+   ]
+  },
+  {
+   "line": "2000円を、3200円で買うてもうた！",
+   "tts_text": "にせんえんを、さんぜんにひゃくえんで、こうてもうた！",
+   "emotion": "regretful",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "出てきた1000レクのお札を、1枚持つ手",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:21:00.0"
+   ]
+  },
+  {
+   "line": "受付に「8歳未満は、付き添い必要」。僕は大人。余裕！",
+   "tts_text": "受付に、はっさいみまんは、つきそい必要。僕はおとな。余裕！",
+   "emotion": "confident",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "受付のガラスの、赤い注意書き",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:22:00.0",
+    "prepT122401 0:24:00.0"
+   ]
+  },
+  {
+   "line": "1回、3分。カップ麺か！",
+   "tts_text": "いっかい、さんぷん。カップめんか！",
+   "emotion": "sarcastic",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "受付の台に、お札と桃色のコイン",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:23:00.0"
+   ]
+  },
+  {
+   "line": "痛っ！ぶつけられた！",
+   "tts_text": "いたっ！ぶつけられた！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "画が大きくぶれて、右から赤いゴーカートが当たる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:26:00.0"
+   ]
+  },
+  {
+   "line": "「絶対やり返す！」",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ハンドルの向こうに、逃げる赤いゴーカート",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:28:00.0"
+   ],
+   "voice_src": "1:26:14.2–1:26:15.2"
+  },
+  {
+   "line": "…子どもに、返り討ちや！",
+   "tts_text": "こどもに、かえりうちや！",
+   "emotion": "regretful",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "右から赤いゴーカートに、また当てられる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:29:00.0"
+   ]
+  },
+  {
+   "line": "誰か、僕に付き添って！",
+   "tts_text": "だれか、僕に、つきそって！",
+   "emotion": "scared",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "誰もいない広い床と、奥の観覧車",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:27:00.0"
+   ]
+  },
+  {
+   "line": "「400円で、これは安いよ！」",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "笑いながら話す本人の顔",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:31:00.0"
+   ],
+   "voice_src": "1:28:04.9–1:28:06.4"
+  },
+  {
+   "line": "…手数料足したら、よそより高いやん！",
+   "tts_text": "手数料たしたら、よそより高いやん！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "手数料の画面の、600 ALL の字の寄り",
+   "telop": "中央: 400円＋1200円＝1600円",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:19:00.0",
+    "prepT122401 0:32:00.0"
+   ]
+  },
+  {
+   "line": "誰か、ATMにも付き添って！",
+   "tts_text": "だれか、エーティーエムにも、つきそって！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "締め",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "手数料を取られた、紫のATM",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepT122401 0:16:00.0"
+   ]
+  }
+ ]
+}
