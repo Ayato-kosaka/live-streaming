@@ -3514,6 +3514,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "zyPrR-e1yRI",
         "title": "🇦🇱アルバニアでお城見に行こ",
         "date": "2026-12-26"
+      },
+      {
+        "videoId": "DendvHn2esw",
+        "title": "🇦🇱アルバニアで飯食います",
+        "date": "2026-12-28"
       }
     ]
   },
@@ -3954,6 +3959,20 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "zyPrR-e1yRI",
         "title": "🇦🇱アルバニアでお城見に行こ",
         "date": "2026-12-26"
+      },
+      {
+        "videoId": "INH9pXUt5S4",
+        "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+        "date": "2026-12-27"
+      }
+    ]
+  },
+  "greece": {
+    "ギリシャ": [
+      {
+        "videoId": "DendvHn2esw",
+        "title": "🇦🇱アルバニアで飯食います",
+        "date": "2026-12-28"
       }
     ]
   }

@@ -267,7 +267,7 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
   // バルカン諸国周遊
   "balkans": {
     people: 338,
-    streams: 101,
+    streams: 103,
     residents: [
       { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 89 },
       { icon: "f203e9529b7941c89940a568e03b83b00", days: 88 },
