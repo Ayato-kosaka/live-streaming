@@ -12,11 +12,13 @@ import {
   PriceTable,
   SceneButton,
   Sec,
+  Shorts,
   Sources,
   photosOf,
   Streams,
   Toc,
   Writer,
+  shownShorts,
 } from "@/components/travel/article/Article";
 import { jpRange } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
@@ -89,6 +91,8 @@ export default function SkopjePricesPage() {
     return s;
   });
   const ext = [...(A.before?.ext ?? []), ...A.sections.flatMap((s) => s.keyword?.ext ?? [])];
+  /** この記事のショート（#1453）。名簿に在る（公開された）ものだけ。空の間は欄も目次の行も出さない */
+  const shorts = shownShorts(A.shorts ?? []);
   const n = A.sections.length + 2;
 
   return (
@@ -125,6 +129,7 @@ export default function SkopjePricesPage() {
           items={[
             { id: A.answer.id, label: A.answer.toc, icon: A.answer.icon },
             ...A.sections.map((s) => ({ id: s.id, label: s.toc, icon: s.icon })),
+            ...(shorts.length ? [{ id: "shorts", label: "この記事のショート", icon: "film" as const }] : []),
             { id: "streams", label: "この記事の配信", icon: "youtube" as const },
           ]}
         />
@@ -140,7 +145,13 @@ export default function SkopjePricesPage() {
           </Sec>
         ))}
 
-        <Sec id="streams" n={n} icon="youtube" h="この記事の配信">
+        {shorts.length > 0 && (
+          <Sec id="shorts" n={n} icon="film" h="この記事のショート">
+            <Shorts shorts={shorts} />
+          </Sec>
+        )}
+
+        <Sec id="streams" n={shorts.length ? n + 1 : n} icon="youtube" h="この記事の配信">
           <Streams open={cited.slice(0, STREAMS_OPEN)} rest={cited.slice(STREAMS_OPEN)} />
         </Sec>
 

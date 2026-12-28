@@ -258,6 +258,10 @@ def cmd_yt_unschedule(a):
 
 
 def cmd_yt_related(a):
+    if not re.fullmatch(r"[\w-]{11}", a.video or ""):
+        # 複数の配信をまとめたショートの置き場の名前（kebab-4 など）は動画 ID ではない。Studio で探しても出てこない
+        print(f"止めた: --video が動画 ID の形ではない: {a.video}。投稿文の youtube.related_video の動画 ID を渡す")
+        return 1
     r = remote_run(f"cd {CDP} && timeout 300 python3 yt_post.py related {a.id} {a.video}\n", 350, LANES["youtube"])
     return 0 if r.get("ok") else 1
 
