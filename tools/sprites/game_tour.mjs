@@ -4418,7 +4418,9 @@ async function tutorial(t, goal = "end", floor = undefined) {
     /* 中庭のコンロ（板は無い）: 出ている合図・できた皿は、いつでも先に。料理の手順かデイリーのときだけ、空いた台に火を入れる */
     if (!s.sheet && !s.story && !s.folk && s.stoves?.length) {
       /* 帯が足りない食材を指しているあいだは、台に戻らない（泡が見えるたびに引き返して、拾いに行けない） */
-      const lab = await cookMove(t, s.stoves, !GATHER_BAND.test(s.band ?? "") && (/^k77:(cook|cook2|n:cook:\d+)$/.test(String(now)) || t.dailyNow?.type === "cook"));
+      /* デイリーは章の待ちのあいだだけ（`daily`）。覚えた依頼（`t.dailyNow`）をそのまま見ると、料理で島民レベルが上がって物語が
+         話す手順へ進んだあとも、目の前の「話す」より先に台を押し、食材を拾いに行っては戻って止まった（長い回 2026-12-28） */
+      const lab = await cookMove(t, s.stoves, !GATHER_BAND.test(s.band ?? "") && (/^k77:(cook|cook2|n:cook:\d+)$/.test(String(now)) || daily?.type === "cook"));
       if (lab) {
         dbg(`${sec()}秒 コンロ`, s.stoves.join(" / "), `→ ${lab}`);
         continue;
