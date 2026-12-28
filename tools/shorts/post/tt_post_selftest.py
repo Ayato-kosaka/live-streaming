@@ -259,7 +259,9 @@ def leg_label(m):
     f = m.schedule_label
     return [("10:00 → Oct 22, 10:00 AM", _safe(f, "2026-10-22T10:00:00Z") == "Oct 22, 10:00 AM"),
             ("13:05 → 1:05 PM", _safe(f, "2026-10-22T13:05:00Z") == "Oct 22, 1:05 PM"),
-            ("0:00 → 12:00 AM", _safe(f, "2026-10-23T00:00:00Z") == "Oct 23, 12:00 AM")]
+            ("0:00 → 12:00 AM", _safe(f, "2026-10-23T00:00:00Z") == "Oct 23, 12:00 AM"),
+            ("年をまたぐ予約は、年つきの札でも探す",
+             _safe(m.schedule_labels, "2027-01-07T12:30:00Z") == ["Jan 7, 12:30 PM", "Jan 7, 2027, 12:30 PM"])]
 
 
 def _wired(m, now, at, close="escape"):

@@ -181,8 +181,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    }
   }
  ],
+ "shorts": [
+  {
+   "youtube": "VNCbilgcuMk",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7724487784915799302",
+   "at": "2027-01-06T21:30:00+09:00"
+  }
+ ],
  "published": "2026-11-23",
- "updated": "2026-12-05",
- "hash": "e0106819a8f813dd"
+ "updated": "2026-12-29",
+ "hash": "d770c9513b75aa99"
 }
 /* END GUIDE */;

@@ -389,15 +389,23 @@ def schedule_label(at_utc):
     return f"{w.strftime('%b')} {w.day}, {h12}:{w.minute:02d} {'AM' if w.hour < 12 else 'PM'}"
 
 
+def schedule_labels(at_utc):
+    """一覧の札の、あり得る2つの書きかた。今年の予約は「Oct 21, 10:00 AM」、年をまたぐ予約は年が付いて
+    「Jan 7, 2027, 12:30 PM」（2026-12-28 に見た。年なしだけで探していて、入っている予約を見落とした）"""
+    short = schedule_label(at_utc)
+    day, clock = short.split(", ", 1)
+    return [short, f"{day}, {at_utc[:4]}, {clock}"]
+
+
 def scheduled_row(t, needle, at_utc):
     """投稿の一覧（find_posts で開いた画面）で、needle を含む行に、予約の時刻の札（未来の時刻）が出ているか。
     予約の行は公開範囲の札が灰色で、作った日の代わりに時計の印と予約の時刻が出る（2026-10-21 に見た）。
     出した行にも「Oct 18, 7:59 PM」のような時刻が出るが、それは過去なので、未来の予約の時刻と一致するかで見分ける"""
-    label = schedule_label(at_utc)
+    labels = schedule_labels(at_utc)
     # 時刻と AM のあいだは細い空白（U+202F）のことがあるので、空白をそろえてから比べる
     row = t.js(f"""(() => {{ const norm = s => (s || '').replace(/[\\s\\u00a0\\u202f]+/g, ' ');
       const els = [...document.querySelectorAll('div,tr,li')].filter(e => e.getBoundingClientRect().width > 0
-        && norm(e.innerText).includes({json.dumps(needle)}) && norm(e.innerText).includes({json.dumps(label)}));
+        && norm(e.innerText).includes({json.dumps(needle)}) && {json.dumps(labels)}.some(l => norm(e.innerText).includes(l)));
       els.sort((a, b) => a.innerText.length - b.innerText.length);
       return els[0] ? norm(els[0].innerText).trim().slice(0, 300) : null; }})()""")
     if not row:
@@ -406,8 +414,8 @@ def scheduled_row(t, needle, at_utc):
             && (e.innerText || '').includes({json.dumps(needle)}) && /\\d{{1,2}}:\\d{{2}}/.test(e.innerText || ''));
           els.sort((a, b) => a.innerText.length - b.innerText.length);
           return els[0] ? JSON.stringify(els[0].innerText.trim().slice(0, 300)) : null; }})()""")
-        log("schedule row not matched; nearest row:", seen, "| want label:", label)
-    return {"label": label, "row": row} if row else None
+        log("schedule row not matched; nearest row:", seen, "| want label:", labels)
+    return {"label": next((x for x in labels if x in row), labels[0]), "row": row} if row else None
 
 
 def picker_dump(t):
@@ -752,6 +760,13 @@ def post(t, mp4, caption, dry=False, at=None, cover=None, probe=False, sound=Non
     shot(t, "tt_3_after")
     time.sleep(8)
     hits, n, any_hit = find_posts(t, caption.split("\n")[0])
+    for _ in range(3):
+        # 押した直後の一覧には、まだ載っていないことがある（2026-12-28。約1分後には載っていた）。見つけられないまま
+        # 終わると台帳が pending で残り、出し直すと2本になるので、開き直して待つ
+        if hits:
+            break
+        time.sleep(15)
+        hits, n, any_hit = find_posts(t, caption.split("\n")[0])
     shot(t, "tt_4_content")
     sched_row = scheduled_row(t, caption.split("\n")[0], sc.get("utc")) if at else None
     result(dict(info, ok=bool(hits) or bool(at and sched_row), posted=not at, scheduled=bool(at and sched_row),
@@ -801,14 +816,14 @@ def delete(t, vid, needle, at_utc, probe=False, dry=False):
         gone = not any(f"/video/{vid}" in h for h in hits)
         result({"ok": gone and not probe, "error": None if gone else "row_not_found", "already_gone": gone, "hits": hits, "rows": n})
         return
-    label = schedule_label(at_utc)
+    labels = schedule_labels(at_utc)
     # 行の字は丸ごと見る。キャプションが長いと、予約の時刻の札は300字より後ろに出る（2026-11-01 エディンバラ A で、
     # 予約中の行を300字で切って見て row_not_scheduled で止まった）。書き出すのは頭と尻だけ
     full = t.js(f"(() => {{ const r = {row}; return r ? r.innerText.replace(/[\\s\\u00a0\\u202f]+/g, ' ').trim() : null; }})()") or ""
     text = full if len(full) <= 300 else full[:240] + " … " + full[-60:]
     log("row:", text)
-    if needle not in full or label not in full:
-        result({"ok": False, "error": "row_not_scheduled", "row": text, "want_label": label})
+    if needle not in full or not any(x in full for x in labels):
+        result({"ok": False, "error": "row_not_scheduled", "row": text, "want_label": labels})
         return
     c = t.center(row)
     t.call("Input.dispatchMouseEvent", type="mouseMoved", x=c[0], y=c[1])
