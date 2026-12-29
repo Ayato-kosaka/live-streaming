@@ -3617,6 +3617,25 @@ async function seatStep(t) {
   return { p, kind: m.kind };
 }
 
+/** 物語が進まないまま、塔の撮影・店の席をやり直してよい回数（撮影は腕で外れる。外れ続けるのは、進めない形の疑い） */
+const SEAT_TRIES = 6;
+
+/**
+ * **塔の上・店の席で、止まりの時計を戻すか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。段か問いが替わったら
+ * 進んでいる（`tutorial` と同じ決まり）。撮影は外れることがあり、登り直して撮っている途中を「物語が進まない」と数えた（夜の字だけの
+ * 長い回 2026-12-29、名所写真家の第8話）。物語が同じ進みのまま `SEAT_TRIES` 回やり直したら、もう戻さない
+ * @param {{ g: string, sig: string, n: number } | null} was 前の控え
+ * @param {{ p: object, kind: string }} seat いまの1手（`seatStep`）
+ * @param {string} g 物語の進み
+ * @return {{ g: string, sig: string, n: number, fresh: boolean }} 次の控えと、時計を戻すか
+ */
+export function seatClock(was, seat, g) {
+  const st = was?.g === g ? was : { g, sig: "", n: 0 };
+  const now = JSON.stringify([seat.p.place, seat.p.phase ?? null, seat.p.q ?? null, seat.p.shutter ?? null]);
+  const n = st.n + (seat.kind === "close" || seat.kind === "leave" ? 1 : 0);
+  return { g, sig: now, n, fresh: now !== st.sig && n < SEAT_TRIES };
+}
+
 /** 島の上のスタミナ（HUD の `aria-label`「スタミナ 8 / 110。…」。画面の字だけ） */
 async function hudStamina(page) {
   return page
@@ -5547,6 +5566,8 @@ async function textPlay(t, route) {
   let waitMs = 0;
   let lastTick = Date.now();
   let anchor = null;
+  /** 塔の上・店の席の時計の控え（`seatClock`） */
+  let seatAt = null;
   /* 回数の手順（第4話の料理 10 回）の数も入れる。入れないと、1回ごとに同じ帯に戻るたびに「1回だけ試す」を使い切り、
      3回目の料理で台所へ行けなくなった（字だけのプレイ 2026-12-21 #1934） */
   const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.step?.progress?.n ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
@@ -5814,6 +5835,8 @@ async function textPlay(t, route) {
         did(`料理通りで「${want.name}」を食べ終える`);
       }
       if (seat.kind === "rest") tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
+      seatAt = seatClock(seatAt, seat, g);
+      if (seatAt.fresh) idleFrom = Date.now();
       did(seat.kind === "rest" ? "スタミナが足りないので休む場所で休む（例外）" : `${seat.p.place === "tower" ? "塔の上" : "料理通りの席"}: ${seat.kind}`);
       continue;
     }

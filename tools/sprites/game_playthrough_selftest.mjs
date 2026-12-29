@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, wrongDish, stoveWaits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, wrongDish, stoveWaits, seatClock, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -250,6 +250,23 @@ const siteHooks = () =>
   ok(stoveWaits(null, ["料理する"], false, true) && stoveWaits(null, ["火にかける"], true, true) && stoveWaits(null, ["小麦を拾う"], true, false), "できた料理を掲げて帯が隠れているあいだは、覚えた字で「料理する」を押さず、選び口とも比べない（2026-12-29）");
   ok(!stoveWaits(band, ["料理する"], false, true) && !stoveWaits(band, ["火にかける"], true, true), "対照: 帯が見えていれば待たない（食い違いは、その場で止まりにする）");
   ok(!stoveWaits(null, ["火を見る"], false, true) && !stoveWaits(null, ["料理する", "料理を受け取る"], false, true) && !stoveWaits(null, ["料理する"], false, false), "対照: 帯が隠れていても、火を見る・受け取るは待たない");
+}
+
+/* ---------------------------------------------------------------- 撮影を外して撮り直すあいだの時計（2026-12-29 の名所写真家の第8話） */
+{
+  const seat = (kind, shutter) => ({ p: { place: "tower", shutter }, kind });
+  const once = [seat("wait", "off"), seat("shoot", "on"), seat("wait", "off"), seat("close", null)];
+  const run = (times, g) => {
+    let st = null;
+    const fresh = [];
+    for (let i = 0; i < times; i++) for (const x of once) fresh.push((st = seatClock(st, x, g(i))).fresh);
+    return fresh;
+  };
+  ok(run(2, () => "a").every(Boolean), "撮影を1回外して登り直し、もう一度撮っているあいだは、段が替わるたびに時計を戻す");
+  ok(run(12, () => "a").slice(-20).every((x) => !x), "対照: 物語が進まないまま撮り直しが6回を超えたら、時計を戻さず止まりにする");
+  ok(run(12, (i) => String(i)).every(Boolean), "物語が進めば、撮り直しの回数は数え直す");
+  const st = seatClock(null, seat("wait", "off"), "a");
+  ok(!seatClock(st, seat("wait", "off"), "a").fresh, "対照: 同じ段で動かなければ、時計を戻さない");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */
