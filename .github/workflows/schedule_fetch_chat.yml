@@ -120,7 +120,7 @@ jobs:
       - name: 書き戻してよい Cookie か数える
         id: cookie_ok
         run: |
-          if python3 tools/shorts/ingest/cookie_check.py --strict ~/.cache/yt-dlp/youtube/cookies.txt; then
+          if python3 tools/shorts/ingest/cookie_check.py --strict --live ~/.cache/yt-dlp/youtube/cookies.txt; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"

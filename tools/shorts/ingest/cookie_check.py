@@ -21,11 +21,20 @@ Secret を書き戻す（`schedule_fetch_chat.yml` の `cookies/update@v3`）の
 **`--strict` のときだけ、印が欠けていれば終了コード 1。** 毎晩の取り込みが Secret を書き戻す前の関所
 （`schedule_fetch_chat.yml`）。欠けた Cookie を書き戻すと、取り直した Secret まで壊れて、以後は全部の口が
 ボット確認になる（2026-12-10 がそれ）。欠けていれば書き戻さず、Secret は前のまま残す。
+
+    python3 tools/shorts/ingest/cookie_check.py --live /tmp/clip_cookies.txt
+
+**`--live` を付けると、その Cookie で YouTube のトップを1回だけ開き、ログイン中と扱われるかを見る。**
+印の数だけでは、YouTube の側で無効にされた Cookie を見分けられない（2026-12-26 から4日間、印は 10/10 のまま
+全部の口が断られ、「生きている」と読んでいた）。Cookie の写しは書き換えない。見に行けなかったときは「不明」と言う。
 """
 from __future__ import annotations
 
+import http.cookiejar
+import re
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 # YouTube にログインしている Cookie が持つ名前（Google のアカウントの印）。値は読まない
@@ -85,9 +94,45 @@ def report(path: Path, now: float | None = None) -> tuple[str, bool]:
     return f"{head}。いちばん早い期限 {when}{stale}", True
 
 
+LIVE_URL = "https://www.youtube.com/?hl=en"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/140.0.0.0 Safari/537.36")
+
+
+def logged_in(html: str) -> bool | None:
+    """YouTube のページの字から、ログイン中と扱われているか。印が無ければ None（不明）。"""
+    m = re.search(r'"LOGGED_IN"\s*:\s*(true|false)', html)
+    return None if m is None else m.group(1) == "true"
+
+
+def fetch_home(path: Path) -> str:
+    """その Cookie で YouTube のトップを1回開く。受け取った Cookie は手元の写しに書かない。"""
+    jar = http.cookiejar.MozillaCookieJar(str(path))
+    jar.load(ignore_discard=True, ignore_expires=True)
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    op.addheaders = [("User-Agent", UA), ("Accept-Language", "en-US,en;q=0.9")]
+    with op.open(LIVE_URL, timeout=30) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def live_report(path: Path, fetch=None) -> tuple[str, bool | None]:
+    """(ログに出す1行, ログイン中か。見られなければ None)。例外の中身は出さない（種類だけ）。"""
+    try:
+        got = logged_in((fetch or fetch_home)(path))
+    except Exception as e:  # noqa: BLE001 — 見られなかっただけで、取り込みは止めない
+        return f"YouTube での扱い: 不明（{type(e).__name__}）", None
+    if got is None:
+        return "YouTube での扱い: 不明（ページに印が無い）", None
+    if got:
+        return "YouTube での扱い: ログイン中", True
+    return ("YouTube での扱い: ログアウト——印は残っていても YouTube が無効にしている。"
+            "取り直しが要る（docs/shorts.md 5章）"), False
+
+
 def main(argv: list[str]) -> int:
     strict = "--strict" in argv
-    args = [a for a in argv[1:] if a != "--strict"]
+    live = "--live" in argv
+    args = [a for a in argv[1:] if a not in ("--strict", "--live")]
     if len(args) != 1:
         print(__doc__.splitlines()[0])
         return 2
@@ -95,6 +140,12 @@ def main(argv: list[str]) -> int:
     print(line)
     if not ok:
         print(f"::warning title=YouTube の Cookie::{line}")
+    if live and Path(args[0]).exists():
+        line, alive = live_report(Path(args[0]))
+        print(line)
+        if alive is False:
+            print(f"::warning title=YouTube の Cookie::{line}")
+            ok = False
     return 1 if strict and not ok else 0
 
 
