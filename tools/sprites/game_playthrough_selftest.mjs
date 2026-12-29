@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
-const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, wrongDish, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
+const { goalReached, floorPassed, shopPick, stepNow, stallOf, bandCovered, freshLine, moveClock, judgePlay, videosFor, bandFits, leadTalk, waitAsks, dailyAim, dailyFits, wrongDish, stoveWaits, dailyStray, dailyWalk, bandWaits, levelWaits, loadGame, quizPicks, placeMove, VIDEOS, TUTORIAL, SCENES, STATES, scenesFor, SIDE, summarize, prBody, SEL } = await import("./game_tour.mjs");
 
 let fail = 0;
 let n = 0;
@@ -246,6 +246,10 @@ const siteHooks = () =>
   ok(bands.every((b) => wrongDish(b, bread) !== null), "帯の名指す料理と違う料理を選んで開いた選び口を、その場で止まりにする");
   ok(bands.every((b) => wrongDish(b, pasta) === null), "対照: 帯の名指す料理で開いていれば、何も言わない");
   ok(wrongDish("チキンのクリームシチューを作る", bread) === null && wrongDish("トマトを拾う", bread) === null && wrongDish(null, bread) === null && wrongDish(bands[0], []) === null, "名指しの料理が並んでいない・帯が料理を名指さない・選び口が開いていないときは見ない");
+  const band = { text: "島民レベル4で、第6話へ", hint: "ほったらかしパンを作る・あと720" };
+  ok(stoveWaits(null, ["料理する"], false, true) && stoveWaits(null, ["火にかける"], true, true) && stoveWaits(null, ["小麦を拾う"], true, false), "できた料理を掲げて帯が隠れているあいだは、覚えた字で「料理する」を押さず、選び口とも比べない（2026-12-29）");
+  ok(!stoveWaits(band, ["料理する"], false, true) && !stoveWaits(band, ["火にかける"], true, true), "対照: 帯が見えていれば待たない（食い違いは、その場で止まりにする）");
+  ok(!stoveWaits(null, ["火を見る"], false, true) && !stoveWaits(null, ["料理する", "料理を受け取る"], false, true) && !stoveWaits(null, ["料理する"], false, false), "対照: 帯が隠れていても、火を見る・受け取るは待たない");
 }
 
 /* ---------------------------------------------------------------- 動いたかの時計（#1852 の第4話「あまいものを拾う」） */

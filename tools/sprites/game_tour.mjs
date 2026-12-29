@@ -3400,6 +3400,19 @@ export function wrongDish(text, rows) {
   return want && on && on !== want && rows.some((r) => r.name === want) ? `帯は「${want}」を作ると言うのに、選び口は「${on}」を選んで開いた` : null;
 }
 
+/**
+ * **帯が隠れているあいだ、コンロの前で待つか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。できた料理を掲げる演出の
+ * あいだ帯は隠れ、出てくると次にすることへ替わっている。覚えておいた前の字のまま「料理する」を押して選び口と比べ、済んだ依頼の料理を
+ * 「選んでいない」と止まりにした（夜の字だけの長い回 2026-12-29。帯は2秒あとに「1皿食べる」へ替わっていた）。火を見る・受け取る・
+ * 片づけるは待たない。帯が戻らなければ、呼ぶ側の「物語が進まない」の時計が止まりにする
+ * @param {object | null | undefined} band いま見えている帯（隠れていれば null）
+ * @param {string[]} stoves いま見えているコンロの字
+ * @param {boolean} open 選び口が開いているか
+ * @param {boolean} ask 料理を求められているか（覚えておいた字で読む）
+ * @return {boolean} 待つなら true
+ */
+export const stoveWaits = (band, stoves, open, ask) => !band && (open || (ask && stoves.every((l) => STOVE_ORDER.at(-1).test(l))));
+
 /** コンロの前の選び口に並ぶ料理（開いていなければ空） */
 const dishRows = (page) => page.$$eval('.w4-pick[aria-label="作る料理をえらぶ"]:not([data-out]) .w4-pick-it', (l) => l.map((b) => ({ name: b.getAttribute("aria-label") ?? "", on: b.hasAttribute("data-on") }))).catch(() => []);
 
@@ -5766,13 +5779,19 @@ async function textPlay(t, route) {
     doHere = hint0 ?? "";
     /* 中庭のコンロ（板は無い）: 火を見る・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
     if (!s.sheet && !s.story && !s.folk && w.stoves?.length) {
-      const off = wrongDish(levelWaits(bandText) ? doHere : bandText, await dishRows(page));
+      const rows = await dishRows(page);
+      const ask = /コンロ|料理|作る|焼|煮|ふるまう/.test(text);
+      if (stoveWaits(s.band, w.stoves, rows.length > 0, ask)) {
+        await sleep(500);
+        continue;
+      }
+      const off = wrongDish(levelWaits(bandText) ? doHere : bandText, rows);
       if (off) {
         await shot(t, "stall-1").catch(() => {});
         tp.stalls.push({ sec: sec(), why: off, band: rb?.text ?? null, hint: rb?.hint ?? null, title: rb?.title ?? null, act: s.act, sheet: null, file: `${t.name}-stall-1.png` });
         break;
       }
-      const lab = await cookMove(t, w.stoves, /コンロ|料理|作る|焼|煮|ふるまう/.test(text));
+      const lab = await cookMove(t, w.stoves, ask);
       if (lab) {
         did(`コンロ「${lab}」`);
         continue;
