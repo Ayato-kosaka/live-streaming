@@ -3973,6 +3973,16 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "DendvHn2esw",
         "title": "🇦🇱アルバニアで飯食います",
         "date": "2026-12-28"
+      },
+      {
+        "videoId": "bAbkWyphuOQ",
+        "title": "ギリシャへ長距離バスで到着。疲労困憊。",
+        "date": "2026-12-28"
+      },
+      {
+        "videoId": "g4xi9t_sZdA",
+        "title": "🇬🇷ギリシャにつきました！！！",
+        "date": "2026-12-28"
       }
     ]
   }
