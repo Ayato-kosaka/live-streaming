@@ -3400,6 +3400,19 @@ export function wrongDish(text, rows) {
   return want && on && on !== want && rows.some((r) => r.name === want) ? `帯は「${want}」を作ると言うのに、選び口は「${on}」を選んで開いた` : null;
 }
 
+/**
+ * **帯が隠れているあいだ、コンロの前で待つか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。できた料理を掲げる演出の
+ * あいだ帯は隠れ、出てくると次にすることへ替わっている。覚えておいた前の字のまま「料理する」を押して選び口と比べ、済んだ依頼の料理を
+ * 「選んでいない」と止まりにした（夜の字だけの長い回 2026-12-29。帯は2秒あとに「1皿食べる」へ替わっていた）。火を見る・受け取る・
+ * 片づけるは待たない。帯が戻らなければ、呼ぶ側の「物語が進まない」の時計が止まりにする
+ * @param {object | null | undefined} band いま見えている帯（隠れていれば null）
+ * @param {string[]} stoves いま見えているコンロの字
+ * @param {boolean} open 選び口が開いているか
+ * @param {boolean} ask 料理を求められているか（覚えておいた字で読む）
+ * @return {boolean} 待つなら true
+ */
+export const stoveWaits = (band, stoves, open, ask) => !band && (open || (ask && stoves.every((l) => STOVE_ORDER.at(-1).test(l))));
+
 /** コンロの前の選び口に並ぶ料理（開いていなければ空） */
 const dishRows = (page) => page.$$eval('.w4-pick[aria-label="作る料理をえらぶ"]:not([data-out]) .w4-pick-it', (l) => l.map((b) => ({ name: b.getAttribute("aria-label") ?? "", on: b.hasAttribute("data-on") }))).catch(() => []);
 
@@ -3602,6 +3615,25 @@ async function seatStep(t) {
   else await pressPlace(t.page, m);
   await sleep(m.kind === "toggle" || m.kind === "wait" ? 300 : (t.pace ?? 900));
   return { p, kind: m.kind };
+}
+
+/** 物語が進まないまま、塔の撮影・店の席をやり直してよい回数（撮影は腕で外れる。外れ続けるのは、進めない形の疑い） */
+const SEAT_TRIES = 6;
+
+/**
+ * **塔の上・店の席で、止まりの時計を戻すか**（純粋な式。自己テスト `game_playthrough_selftest.mjs` が見る）。段か問いが替わったら
+ * 進んでいる（`tutorial` と同じ決まり）。撮影は外れることがあり、登り直して撮っている途中を「物語が進まない」と数えた（夜の字だけの
+ * 長い回 2026-12-29、名所写真家の第8話）。物語が同じ進みのまま `SEAT_TRIES` 回やり直したら、もう戻さない
+ * @param {{ g: string, sig: string, n: number } | null} was 前の控え
+ * @param {{ p: object, kind: string }} seat いまの1手（`seatStep`）
+ * @param {string} g 物語の進み
+ * @return {{ g: string, sig: string, n: number, fresh: boolean }} 次の控えと、時計を戻すか
+ */
+export function seatClock(was, seat, g) {
+  const st = was?.g === g ? was : { g, sig: "", n: 0 };
+  const now = JSON.stringify([seat.p.place, seat.p.phase ?? null, seat.p.q ?? null, seat.p.shutter ?? null]);
+  const n = st.n + (seat.kind === "close" || seat.kind === "leave" ? 1 : 0);
+  return { g, sig: now, n, fresh: now !== st.sig && n < SEAT_TRIES };
 }
 
 /** 島の上のスタミナ（HUD の `aria-label`「スタミナ 8 / 110。…」。画面の字だけ） */
@@ -5534,6 +5566,8 @@ async function textPlay(t, route) {
   let waitMs = 0;
   let lastTick = Date.now();
   let anchor = null;
+  /** 塔の上・店の席の時計の控え（`seatClock`） */
+  let seatAt = null;
   /* 回数の手順（第4話の料理 10 回）の数も入れる。入れないと、1回ごとに同じ帯に戻るたびに「1回だけ試す」を使い切り、
      3回目の料理で台所へ行けなくなった（字だけのプレイ 2026-12-21 #1934） */
   const progress = (me) => JSON.stringify([me?.story?.step?.step ?? null, me?.story?.step?.progress?.n ?? null, me?.story?.done ?? [], (me?.story?.open ?? []).map((x) => x.step), me?.intro?.done ?? null, me?.coins ?? null]);
@@ -5766,13 +5800,19 @@ async function textPlay(t, route) {
     doHere = hint0 ?? "";
     /* 中庭のコンロ（板は無い）: 火を見る・受け取る・片づけるは押す。火にかけるのは、帯が料理を求めているときだけ */
     if (!s.sheet && !s.story && !s.folk && w.stoves?.length) {
-      const off = wrongDish(levelWaits(bandText) ? doHere : bandText, await dishRows(page));
+      const rows = await dishRows(page);
+      const ask = /コンロ|料理|作る|焼|煮|ふるまう/.test(text);
+      if (stoveWaits(s.band, w.stoves, rows.length > 0, ask)) {
+        await sleep(500);
+        continue;
+      }
+      const off = wrongDish(levelWaits(bandText) ? doHere : bandText, rows);
       if (off) {
         await shot(t, "stall-1").catch(() => {});
         tp.stalls.push({ sec: sec(), why: off, band: rb?.text ?? null, hint: rb?.hint ?? null, title: rb?.title ?? null, act: s.act, sheet: null, file: `${t.name}-stall-1.png` });
         break;
       }
-      const lab = await cookMove(t, w.stoves, /コンロ|料理|作る|焼|煮|ふるまう/.test(text));
+      const lab = await cookMove(t, w.stoves, ask);
       if (lab) {
         did(`コンロ「${lab}」`);
         continue;
@@ -5795,6 +5835,8 @@ async function textPlay(t, route) {
         did(`料理通りで「${want.name}」を食べ終える`);
       }
       if (seat.kind === "rest") tp.exceptions.rest = (tp.exceptions.rest ?? 0) + 1;
+      seatAt = seatClock(seatAt, seat, g);
+      if (seatAt.fresh) idleFrom = Date.now();
       did(seat.kind === "rest" ? "スタミナが足りないので休む場所で休む（例外）" : `${seat.p.place === "tower" ? "塔の上" : "料理通りの席"}: ${seat.kind}`);
       continue;
     }
