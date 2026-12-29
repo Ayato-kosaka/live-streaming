@@ -59,7 +59,7 @@ export default function AppsPage() {
         {APPS.map((a) => {
           // 増えた順。作った順に読むから「増えていった」ことが分かる。
           const grown = [...a.milestones].sort((x, y) => x.date.localeCompare(y.date));
-          const latest = grown[grown.length - 1];
+          const latest = grown.filter((m) => m.videoId).pop();
           const videos = a.milestones.filter((m) => m.videoId).length;
           return (
             <Panel key={a.slug} className="awork">
@@ -118,19 +118,21 @@ export default function AppsPage() {
 
               {/* 作業台の上に、いま何が載っているか。
                   節目は中のページで年ごとに畳んであるので、この1件だけ外に出す。 */}
-              <a
-                className="awork-now"
-                href={`https://www.youtube.com/watch?v=${latest.videoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span className="awork-now-t">いちばん新しくやったこと</span>
-                <b>{latest.title}</b>
-                <span className="awork-now-go">
-                  {fmt(latest.date)} の配信
-                  <Icon name="external" size={13} />
-                </span>
-              </a>
+              {latest && (
+                <a
+                  className="awork-now"
+                  href={`https://www.youtube.com/watch?v=${latest.videoId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="awork-now-t">いちばん新しくやったこと</span>
+                  <b>{latest.title}</b>
+                  <span className="awork-now-go">
+                    {fmt(latest.date)} の配信
+                    <Icon name="external" size={13} />
+                  </span>
+                </a>
+              )}
 
               <div className="aapp-badges">
                 {a.links.map((l) => (

@@ -1313,8 +1313,14 @@ export const TIP_HELP: readonly TipHelp[] = [
     cat: "pay",
     q: "どんな払いかたが使える？ PayPay やコンビニは？",
     cause: ["カードを持っていない・ほかの払いかたにしたい"],
-    say: "払いかたは、カード（Apple Pay・Google Pay を含む）だけ。PayPay・コンビニ払い・銀行振込は使えない。",
-    steps: { all: ["クレジットカードかデビットカードを用意する", "デビットやプリペイドのカードは、カード会社によって使えないことがある"] },
+    say: "払いかたは、カード（Apple Pay・Google Pay を含む）だけ。JCB・ダイナースのカードと、PayPay・コンビニ払い・銀行振込は、いまは使えない。",
+    steps: {
+      all: [
+        "Visa・Mastercard・American Express のクレジットカードかデビットカードを用意する",
+        "au PAY を使っている人は、アプリで出せる au PAY プリペイドカードを使う",
+        "デビットやプリペイドのカードは、カード会社によって使えないことがある",
+      ],
+    },
     ask: "public",
     at: ["check", "stripe", "enter"],
     pages: ["tokushoho"],
@@ -1517,12 +1523,31 @@ export const TIP_HELP: readonly TipHelp[] = [
     say: "払いかたは、カードだけ（Apple Pay・Google Pay もカードを使う）。デビットカードやプリペイドのカードも、カードの会社によっては使える。PayPay は使えない。",
     steps: {
       all: [
-        "Visa・Mastercard・JCB などのマークが付いたデビットカードか、プリペイドのカードがあれば、それで払う",
-        "どれも無ければ、応援所では払えない",
+        "Visa か Mastercard のマークが付いたデビットカードか、プリペイドのカードがあれば、それで払う",
+        "au PAY を使っている人は、アプリの中で au PAY プリペイドカード（Mastercard）を出せる",
+        "どれも無ければ、応援所では払えない。配信のスーパーチャットなら、Android の YouTube アプリで、電話代と一緒に払えることがある",
       ],
     },
     ask: "public",
     at: ["form", "stripe"],
+  },
+  {
+    id: "p-aupay",
+    cat: "pay",
+    q: "au PAY で払いたい（残高で払える？）",
+    cause: ["支払いの画面に、au PAY のボタンは出ない"],
+    say: "au PAY の残高は、アプリの中で「au PAY プリペイドカード」のバーチャルカード（Mastercard）にすると、カードとして使える。カード会社によって、通らないこともある。",
+    steps: {
+      all: [
+        "au PAY のアプリで、au PAY プリペイドカードのバーチャルカードを申し込む（発行の手数料と年会費は0円）",
+        "投げる額より多く、残高を入れておく",
+        "本人認証サービス（3Dセキュア）を、au のページで設定しておく",
+        "応援所の支払いの画面で、そのカードの番号・期限・裏の数字を入れて払う",
+        "はじめは100円でためすと安心",
+      ],
+    },
+    ask: "public",
+    at: ["stripe", "form", "check"],
   },
   {
     id: "p-paypay",
@@ -1530,7 +1555,13 @@ export const TIP_HELP: readonly TipHelp[] = [
     q: "PayPay で払いたい（払いかた・残高・アプリ・QR コード）",
     cause: ["応援所は PayPay を使わないので、支払いの画面に出ない"],
     say: "応援所では、PayPay は使えない。カード（Apple Pay・Google Pay を含む）で払ってね。",
-    steps: { all: ["支払いの画面で、PayPay は選べない", "カードか、Apple Pay・Google Pay で払う"] },
+    steps: {
+      all: [
+        "支払いの画面で、PayPay は選べない",
+        "カードか、Apple Pay・Google Pay で払う",
+        "PayPay のままでは使えないけれど、本人確認がすんでいる人は、アプリで出せる「PayPay残高カード」（Visa）の番号で払えることがある",
+      ],
+    },
     ask: "public",
     at: ["stripe", "form"],
   },

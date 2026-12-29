@@ -772,7 +772,7 @@ BREAK=covers-today python3 python/stale_content_watch_selftest.py   # 足を1本
 | `voices.ts` | 人 | LATEST | 60日 | 6日前 |
 | `site.ts`（`updatedAt`） | 人 | LATEST | 30日 | 13日前 |
 | `streamTypes.ts` | 人 | LATEST | 60日 | 24日前 |
-| `apps.ts` | 人 | LATEST | 120日 | 26日前 |
+| `apps.ts` | 人 | LATEST | 180日（2026-12-29 に120日から） | 26日前 |
 | `countries.ts` | 人 | LATEST | 150日 | 6日前 |
 | `chapters.ts` | 人 | LATEST | 240日 | 6日前 |
 | `projects.ts`（当時は `legends.ts`） | 人 | LATEST | 300日 | 25日前。**床だけ。**「終わった旅に1枚も無い」は `upkeep_watch` が #664 に出す（4章） |

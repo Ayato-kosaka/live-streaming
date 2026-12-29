@@ -69,6 +69,7 @@ export const APPS: AppEntry[] = [
       { date: "2026-07-17", kind: "milestone", title: "自作グルメアプリの食べログ越えなるか！？", videoId: "Hc-z52fs108" },
       { date: "2026-07-25", kind: "build", title: "チュートリアル機能と機能改善40件", videoId: "iOSWFRFuAQ4" },
       { date: "2026-08-22", kind: "build", title: "アプリの第一印象をめっちゃよくする", videoId: "rzPoxwfm5lI" },
+      { date: "2026-08-30", kind: "build", title: "SNSの投稿から「食べたい」を保存するタブを作る", note: "4割ほどで大きなバグが出て、この日は終わらなかった", videoId: "jWHxbg9IUOE" },
     ],
   },
   {
