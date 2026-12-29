@@ -53,9 +53,9 @@ export const STREAM_TYPES: StreamType[] = [
       "南蛮漬け5種やイワシ3連戦のように、1つの食材で何日も引っぱる回もある。",
     ],
     samples: [
+      { date: "2026-12-03", videoId: "PVvrm5ddR3M", title: "ルーマニアで現地民にカレー作って感動させたい" },
+      { date: "2026-11-27", videoId: "9znUNPkikBQ", title: "ルーマニアでクスクスつくります" },
       { date: "2026-10-16", videoId: "E2oGYjnVQSA", title: "北マケドニアでグラムチャウダー作ります" },
-      { date: "2026-10-09", videoId: "yGEacTlskmY", title: "アルバニアでチーズケーキつくろか！" },
-      { date: "2026-10-06", videoId: "GRd0d7d7Ngg", title: "遂に遂に…暗殺者のパスタ" },
     ],
     deeper: { label: "作ってきた料理を全部見る", to: "/kitchen" },
   },
@@ -77,9 +77,9 @@ export const STREAM_TYPES: StreamType[] = [
       "たどり着けない日や、電波が切れる日もそのまま配信になる。",
     ],
     samples: [
+      { date: "2026-12-20", videoId: "J5ECgOf4KSA", title: "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお" },
+      { date: "2026-11-08", videoId: "qAXRe3qQyvo", title: "🇲🇰北マケドニアの十字架見にくいので登山します！" },
       { date: "2026-10-24", videoId: "eHBAnQF56-E", title: "🇲🇰北マケドニアのマトカ渓谷いこー！紅葉みながら川下りや！" },
-      { date: "2026-10-18", videoId: "TDArug_te90", title: "北マケドニアで城塞みにいこ！" },
-      { date: "2026-10-03", videoId: "hK0SwIeAxg0", title: "アルバニアの首都を待ち歩きや！" },
     ],
     /* **数を手で書かない。** `17` と書いてあって、歩いた国が増えても動かなかった
        （`docs/island-misses.md` #104）。焼き込みから出す */
@@ -131,9 +131,9 @@ export const STREAM_TYPES: StreamType[] = [
       "月末配信の中身も、月末が近づくと企画会議で決めている。",
     ],
     samples: [
+      { date: "2026-11-30", videoId: "Cp7W06SyDnU", title: "ルーマニアだスタバでもいって企画会議しよか" },
+      { date: "2026-11-05", videoId: "rrGvgfbFNIc", title: "北マケドニアで企画会議やぁーー" },
       { date: "2026-10-15", videoId: "CKJvprUMOgA", title: "北マケドニアで今週の企画会議や！" },
-      { date: "2026-10-07", videoId: "3zGkoi8FuwM", title: "アルバニアで今週の企画会議や！" },
-      { date: "2026-09-29", videoId: "-XSFRIeEpSw", title: "アルバニアでルーティン立て直すぞ！今週の作戦会議や！！" },
     ],
     deeper: { label: "企画を提案する", to: "/board" },
   },
@@ -157,9 +157,9 @@ export const STREAM_TYPES: StreamType[] = [
       "翌日には「タップタップ結果発表」がセットになっていることが多い。",
     ],
     samples: [
+      { date: "2026-11-28", videoId: "Al2BOIKF7Ns", title: "ルーマニアで月末配信や！！今月も楽しすぎた！" },
+      { date: "2026-10-31", videoId: "dv6hDuR0teU", title: "北マケドニアで１０月の月末配信や！" },
       { date: "2026-09-26", videoId: "fuNbxQyO2Sw", title: "９月の月末配信や！！！えげつない1ヶ月やったな！！" },
-      { date: "2026-08-29", videoId: "F7iiCj2EXXg", title: "はいっ、8月月末配信でございます。" },
-      { date: "2026-07-26", videoId: "d8UwWnFhjwY", title: "7月の月末配信や！！アツい1ヶ月だった！朝日みるぞ！" },
     ],
     /* 授賞式そのものは配信の中で終わるが、そこで数えたものは島に残してある。
        この型だけ、中身が月ごとの面としてまるごと置いてある（#809）。 */
