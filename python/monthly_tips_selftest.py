@@ -489,10 +489,12 @@ def case_past():
     people = 0
     for _ in range(months):
         chans = [f"UC_p{i}" for i in range(rnd.randint(1, 30))] + ["UC_sky", "UC_mako", "UC_f1"]
-        sc = [{"channelId": rnd.choice(chans),
-               "handle": rnd.choice(["", "@h1", "@h2", "@スカイライン-t2w"]),
+        # 図鑑の人のハンドルは、その人のチャンネルにだけ付ける。ほかのチャンネルに付けると
+        # 「アカウントを作り直した人」になり、0161 で1人にまとまる（それは [4] で見ている）
+        sc = [{"channelId": c,
+               "handle": rnd.choice(["", "@h1", "@h2", "@スカイライン-t2w" if c == "UC_sky" else "@h3"]),
                "yen": rnd.choice([1, 99, 100, 321, 500, 1000, 1001, 5000, 10000, 50000])}
-              for _ in range(rnd.randint(0, 40))]
+              for c in (rnd.choice(chans) for _ in range(rnd.randint(0, 40)))]
         dn = [{"name": rnd.choice(names), "yen": rnd.choice([0, 1, 100, 333, 500, 1000, 3000])}
               for _ in range(rnd.randint(0, 25))]
         # 台帳には島の行が無い（スパチャと Doneru だけ）。月末の道と同じく台帳から拾う

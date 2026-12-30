@@ -47,7 +47,7 @@
  * ## 12/30 までの配信が足されたら（MR-30）
  *
  *   1. months.ts に 2026-12 が焼けたら kinkin_from_months.py 2026-12（出席と、オープニングの数が入る）
- *   2. monthly_tips_run の JSON を 2026-12.tips.json に置き、途中の順位（2026-12.tips.interim.json）を消す
+ *   2. monthly_tips_run の JSON を 2026-12.tips.json に置く
  *   3. 2026-12.content.json の `_waiting` を上から片づける
  *   4. 旗なしで書き出し、check.mjs で測る
  */
