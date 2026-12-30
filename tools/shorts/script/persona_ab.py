@@ -6,11 +6,12 @@
     python3 tools/shorts/script/persona_ab.py of "<題>"   # その題がどの言い方で始まるか
 
 あやと「脱サラして海外を旅してるとかって入れるといい」「ここはABテストで良い文言を探りたい」。
-肩書きは外さない（F-119）。YouTube Studio の題の「テストと比較」（A/B テスト）は、長い動画には題の欄の下にボタンが出るが、
+YouTube Studio の題の「テストと比較」（A/B テスト）は、長い動画には題の欄の下にボタンが出るが、
 ショートではボタンが隠れていて使えない（2026-12-21 に EC2 の Chrome で、同じチャンネルのショートとライブアーカイブの編集画面を並べて確かめた）。
 なので1本おきに替え、14本ずつ揃ったら「飛ばさずに見続けた人の割合」（公開24時間）で決める（`tools/shorts/metrics/shorts_metrics.py by-head`）。
 
-- 比べるのは一度に1つ（いまは `persona_ab.json` の `test`。題の入り方だけ）。候補は2つ。4週・14本ずつで決めるまで、足さない・替えない
+- **2026-12-30 に比べを止めた**（あやとが名乗りを外してよいと答えた。帳面 F-143）。いまは1案だけで、題は名乗りなし・シリーズ名は投稿の題の後ろ（`place` が `tail`）
+- 次に比べるときも一度に1つ・候補は2つ。4週・14本ずつで決めるまで、足さない・替えない
 - 終わった言い方は `retired`。新しい回には割り当てず、過去の題の検査だけが読む
 - `brief.py writer` が `next` の言い方を作文者の1枚に書く。3案ともその言い方で始め、spec の `head` に id を書く
 - `lint.py` の T-HEAD は、spec の `head` の言い方で始まっているかを見る
@@ -68,8 +69,20 @@ def bare(title: str) -> str:
     return NOISE.sub("", FLAG.sub("", title or "").replace("\n", ""))
 
 
+def tail(h: dict | None) -> bool:
+    """題の頭ではなく、投稿の題の後ろに「｜」で続ける案（シリーズ名。帳面 F-143）か。"""
+    return (h or {}).get("place") == "tail"
+
+
+def name_first(conf: dict | None = None) -> bool:
+    """いまの決まりが、題を名乗りで始めるものか（後ろに続ける案になったら False）。"""
+    return not any(tail(h) for h in heads(conf))
+
+
 def starts(title: str, h: dict) -> bool:
-    return bool(re.match(h["match"], bare(title)))
+    """その言い方の題か（ふつうは頭、tail の案は「｜」の後ろの終わり）。"""
+    t = bare(title)
+    return bool(re.search(rf"[｜|]\s*(?:{h['match']})\s*$", t) if tail(h) else re.match(h["match"], t))
 
 
 def of(title: str, conf: dict | None = None) -> str | None:
@@ -84,7 +97,7 @@ def wish(title: str, conf: dict | None = None) -> bool:
 
 def pattern(conf: dict | None = None) -> str:
     """知っている言い方のどれか（lint.py の名乗りの正規表現に足す）。"""
-    return "|".join(f"(?:{h['match']})" for h in known(conf))
+    return "|".join(f"(?:{h['match']})" for h in known(conf) if not tail(h))
 
 
 def ledger_rows(path: Path | None = None) -> list:
@@ -118,6 +131,9 @@ def counts(rows: list | None = None, conf: dict | None = None) -> dict:
 
 def brief_line(h: dict) -> str:
     """作文者の1枚の「題の型」の終わりに足す、この回の言い方（字は短く。題の型の節は1,000字まで）。"""
+    if tail(h):
+        return (f"**題の頭に名乗りを置かない**（{h['id']}）。3案とも、したこと・起きたことから始める。シリーズ名「{h['head']}」は投稿の題の後ろに"
+                f"「｜」で続けるだけで、3案・題の札・原稿には書かない（読み上げない）。spec の `head` は `\"{h['id']}\"`。投稿の題の例: {h['example']}")
     form = f"{h['form']}。" if h.get("form") else ""
     return (f"**この回の肩書き（A/B テスト・{h['id']}）:** 3案とも題の頭を「{h['head']}」で始める。{form}"
             f"上の型の雛形と食い違えば、こちらに合わせる。spec の `head` は `\"{h['id']}\"`。例: {h['example']}")

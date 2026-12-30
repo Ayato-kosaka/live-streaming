@@ -20,7 +20,7 @@ const BOOKS: Record<string, { book: LegendBook; eaten: Eaten[] }> = {
   "india-street-food": { book: INDIA_STREET_FOOD, eaten: INDIA_STREET_FOOD_EATEN },
 };
 
-/** **告知だけの企画**（ガイドを持たず、焼く材料も無い1枚。決定の記録 0158）。持つのは面の題・説明だけで、字は面が持つ */
+/** **告知だけの企画**（ガイドを持たず、焼く材料も無い1枚。決定の記録 0159）。持つのは面の題・説明だけで、字は面が持つ */
 const NOTICES: Record<string, Notice> = {
   "newyear-2026": NEWYEAR_2026,
 };
