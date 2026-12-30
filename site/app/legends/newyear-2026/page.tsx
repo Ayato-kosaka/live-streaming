@@ -17,7 +17,9 @@ import "@/components/legends/newyear.css";
  * > 配信で話した内容が全てなので、ここであなたが提案した詳細なスケジュールとかは不要
  *
  * 見た目は配信で見せる「2026年、こんな1年でした」（`tools/year_review/`）と同じ——夜の地に写真を1枚ずつ、
- * 大きい明朝と、黄色い章の番号。明朝は使う字だけの1枚（`public/legends/newyear-2026/serif.woff2`）。
+ * 大きい明朝と、黄色い章の番号。明朝は使う字だけの1枚（`public/legends/newyear-2026/serif.woff2`）で、
+ * 明朝で描く要素に `data-own-font` を付ける（島の書体の重さの見張りが、その字を島の書体の分として数えない）。
+ * **見出しの字を変えたら、明朝も焼き直す**（無い字は端末の明朝で出る）。
  * **ふりかえりの2つの画面へはリンクしない**（配信で初めて見せる）。
  */
 
@@ -42,11 +44,11 @@ export default function Newyear2026Page() {
             <p className="ny-when">
               <b>12月31日（木）</b>夜10時から
             </p>
-            <h1>
+            <h1 data-own-font>
               <small>日本とギリシャの</small>
               W年越し配信
             </h1>
-            <p className="ny-say">
+            <p className="ny-say" data-own-font>
               ひと晩で、年を2回越す。
             </p>
           </div>
@@ -56,7 +58,7 @@ export default function Newyear2026Page() {
           <img src={`${DIR}/japan.webp`} alt="雪の夜の、お寺の鐘の絵" width={1080} height={1080} loading="lazy" />
           <div>
             <p className="ny-no">1</p>
-            <h2>日本の年越し</h2>
+            <h2 data-own-font>日本の年越し</h2>
             <p>夜0時。まずは日本のみなさんと、いっしょに年を越します。</p>
           </div>
         </section>
@@ -65,7 +67,7 @@ export default function Newyear2026Page() {
           <img src={`${DIR}/december.webp`} alt="12月のドゥブロヴニクの、夜の港の帆船" width={1080} height={1080} loading="lazy" />
           <div>
             <p className="ny-no">2</p>
-            <h2>12月のふりかえり</h2>
+            <h2 data-own-font>12月のふりかえり</h2>
             <p>今月の月末配信は、年越しといっしょにやります。</p>
           </div>
         </section>
@@ -78,16 +80,16 @@ export default function Newyear2026Page() {
           </div>
           <div>
             <p className="ny-no">3</p>
-            <h2>1年のふりかえり</h2>
-            <blockquote>「この1年、めちゃくちゃ濃厚やったから」</blockquote>
+            <h2 data-own-font>1年のふりかえり</h2>
+            <blockquote data-own-font>「この1年、めちゃくちゃ濃厚やったから」</blockquote>
             <p>2026年を、いっしょに見返します。あやと島カードの写真で、この1年の1枚を決めるトーナメントも。</p>
           </div>
         </section>
 
         <section className="ny-greece">
           <p className="ny-no">4</p>
-          <h2>ギリシャの年越し</h2>
-          <blockquote>「そのために、わざわざギリシャ行くんよ」</blockquote>
+          <h2 data-own-font>ギリシャの年越し</h2>
+          <blockquote data-own-font>「そのために、わざわざギリシャ行くんよ」</blockquote>
           <p>日本の朝7時、アテネが0時になります。大きな広場の、音楽と花火の年越しへ。</p>
           <figure>
             <div className="ny-video">
@@ -113,7 +115,7 @@ export default function Newyear2026Page() {
         </section>
 
         <footer className="ny-end">
-          <p className="ny-say">
+          <p className="ny-say" data-own-font>
             今年の最後も、
             <br />
             来年の最初も、<br />
