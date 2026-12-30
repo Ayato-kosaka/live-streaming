@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cookie_check as cc  # noqa: E402
+import cookie_down as cd  # noqa: E402
 
 SECRET = "zz-do-not-print-zz"
 
@@ -100,6 +101,19 @@ def main() -> int:
             cc.fetch_home = real
         if p.read_text() != full:
             bad.append("--live: Cookie の写しを書き換えた")
+    # cookie_down: 同じ1本を開け閉めする。ほかの ingest-down（Doneru）と PR には触らない
+    def iss(n: int, state: str, body: str = cd.MARK, **kw) -> dict:
+        return {"number": n, "state": state, "body": body, **kw}
+    other = [iss(1, "open", "<!-- ingest-down -->"), iss(9, "open", pull_request={})]
+    for issues, what, want in (
+        (other, "down", ("create", None)), (other, "up", ("none", None)),
+        (other + [iss(2, "closed"), iss(3, "closed")], "down", ("reopen", 3)),
+        (other + [iss(2, "closed"), iss(4, "open")], "down", ("none", 4)),
+        (other + [iss(4, "open")], "up", ("close", 4)),
+        (other + [iss(4, "closed")], "up", ("none", None)),
+    ):
+        if cd.plan(issues, what) != want:
+            bad.append(f"cookie_down {what}: {cd.plan(issues, what)} でなく {want} のはず")
     for b in bad:
         print("NG", b)
     print("cookie_check: " + ("OK" if not bad else f"{len(bad)} 件落ちた"))
