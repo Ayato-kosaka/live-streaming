@@ -1717,7 +1717,9 @@ def load_tempo(path: Path | None = None) -> dict | None:
 
 def l_tempo(c: Ctx):
     """F-034 テンポを参考（生き急ぐOL西園寺さん）に寄せる。1行目（題）と本人の声の行は見ない。
-    中央値が物差しの中央値を tolerance より越えたら ✕（原稿ぜんぶが遅い）、1行が物差しの最長を越えたら △。"""
+    中央値が物差しの中央値を tolerance より越えたとき・1行が物差しの最長を越えたとき、どちらも △。
+    中央値は 2026-12-30 まで ✕ だった。いちばん見られた6本（12/11〜16）は中央値 16〜21字で全部 ✕ になり、通すために
+    短いツッコミを20行以上並べた回は見られなかったので、止めるのをやめた（帳面 F-140・決定の記録 0157）。"""
     t = c.tempo
     if not isinstance(t, dict):
         return None
@@ -1731,7 +1733,7 @@ def l_tempo(c: Ctx):
         med = statistics.median(r[pos] for r in rows)
         f = (lambda v: f"{v:g}{unit}") if pos == 1 else (lambda v: f"{v:.1f}{unit}")  # noqa: E731
         if goal.get("median") and med > goal["median"] * (1 + tol):
-            out.append(Hit("L-TEMPO", None, f"中央値 {f(med)}", f"1行の中央値が参考の {f(goal['median'])}より遅い。行を割るか削る"))
+            out.append(Hit("L-TEMPO", None, f"中央値 {f(med)}", f"1行の中央値が参考の {f(goal['median'])}より遅い。長い行だけを割る（短いツッコミで行を増やさない。F-140）", look=True))
         if goal.get("max"):
             out += [Hit("L-TEMPO", r[0], c.lines[r[0] - 1], f"{f(r[pos])}。参考の最長 {f(goal['max'])}を越える", look=True)
                     for r in rows if r[pos] > goal["max"]]
@@ -1811,7 +1813,7 @@ RULES = (
     Rule("L-STORY", ("F-121",), "2026-12-20", "話の形（spec の story）が無い（✕）・答えが物か失敗0（△）", l_story),
     # ---- 2026-12-21（#1403 の書き置き、F-122・F-034）: 題の3案・テンポを参考に ----
     Rule("T-TRIO", ("F-122",), "2026-12-21", "題の3案（spec の titles）が無い・型が重なる・名乗りが無い・札が3案の外・plan.md に無い", t_trio),
-    Rule("L-TEMPO", ("F-034",), "2026-12-21", "1行の字・秒の中央値が参考より遅い（✕）・参考の最長を越える行（△）", l_tempo),
+    Rule("L-TEMPO", ("F-034",), "2026-12-21", "1行の字・秒の中央値が参考より遅い・参考の最長を越える行（どちらも △）", l_tempo),
 )
 
 

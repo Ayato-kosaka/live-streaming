@@ -35,7 +35,7 @@ F-080・F-086〜F-089・F-096・F-104〜F-106）を、ここで数える。ど�
 | `island_scene` | F-105・F-088 | 行に「あやと島」「ガイド（サイト・ページ・で見た…。ガイドブック・ガイドさんは除く）」があるのに、その行にあやと島の画面（`island`）のカットが無い |
 | `selfie_rows` | F-058 | 自撮りのカット（`shows` に自撮り・話す本人・本人の顔。検査役が自撮りと言ったもの）が、顔が話の中身になる印（カットか行の `event`・本人の声の行・顔のほかに物を見せる＝検査役の `face_event`、無ければ `shows` に食べる・見せる・持ち上げる）の無い行に当たる |
 | `badge_text` | F-064 | 様式の `live_badge.enabled` が true／題の札・テロップ・注・札の字に「LIVE」「YouTube ライブ」「ライブ配信中」などライブの札の字がある（終わりの注 `※YouTubeで毎日22時から配信` は F-042 の決めなので数えない） |
-| `hook_still` | F-086 | 0〜3秒に、止め絵（カード・絵・画像のファイル・止め絵の印・画面の6割以上を覆う札）を1枚で 1.5秒より長く置く |
+| `hook_still` | F-086・F-139 | 0〜3秒に、止め絵（カード・絵・画像のファイル・止め絵の印・画面の6割以上を覆う札）を1コマでも置く（F-139。動きを付けても止め絵） |
 | `voice_rows` | F-087 | 本人の声の行（`orig_voice`・`voice_src`）に、配信の画（本人の映像）でないカットがある／札が2枚以上重なる |
 | `series_reuse` | F-089 | 続きものの前の回（spec の `follows`、`--follows`）と、同じ撮影の素材の同じ区間・同じ配信の同じ秒（2秒以内）・同じカード／絵のファイルを使う |
 | `time_order` | F-096 | フックの後ろで、人の様子の画（`shows` に本人・顔・店員・食べる…）が、隣の前の行で使った同じ配信の秒より 30〜600秒前に戻る。`order_ok`・本人の声の行・「」で言葉を言う瞬間の画は落とさない |
@@ -101,7 +101,7 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", 
 ART_KIND = {"card": "card", "free": "stock", "island": "island"}    # 取り込みの台帳の art の印 → 種類（ほかは art）
 
 HOOK_S = 3.0          # F-086 の「0〜3秒」
-HOOK_STILL_S = 1.5    # F-086「1.5秒より長く1枚で置かない」
+HOOK_STILL_S = 0.0    # F-139「フックは撮った動画だけ」。2026-12-30 まで F-086 の 1.5秒。1.43秒の写真に動きを付けた頭が、この線の下で出ていった
 STICKER_STILL = 0.6   # 札が画面のこれ以上を覆えば止め絵（still.py の STICKER_COVER_STILL と同じ）
 ORDER_TOL_S = 30.0    # F-096 の逆戻りの線（上の「線と例外」）
 SCENE_S = 600.0       # これより大きく戻るのは、別の場面の画（物・場所の紹介）として数えない
@@ -434,11 +434,11 @@ def check_hook_still(ctx: Ctx) -> dict:
             runs.append({"path": s.get("image") or s.get("path"), "from": s["from"], "end": s["to"],
                          "in_hook": min(s["to"], lim) - s["from"], "k": None, "why": f"札が画面の {cover:.0%} を覆う"})
     bad = [x for x in runs if x["in_hook"] / fps > HOOK_STILL_S + 1e-6]
-    probs = [f"{x['from'] / fps:.2f}秒から {x['in_hook'] / fps:.2f}秒（{x['why']}）: フックの止め絵が1枚で {HOOK_STILL_S}秒を越える"
-             f" → 配信の動く画を先に・止め絵は短く切り替える（F-086）" for x in bad]
+    probs = [f"{x['from'] / fps:.2f}秒から {x['in_hook'] / fps:.2f}秒（{x['why']}）: フックに止め絵が在る"
+             f" → 撮った動画（配信か、あやとの動画）に替える。動きを付けても直らない（F-139）" for x in bad]
     m = {"stills": [{**{k: v for k, v in x.items() if k != "path"}, "sec": round(x["in_hook"] / fps, 2)} for x in runs]}
     return result(cid, title, FAIL if bad else PASS,
-                  f"0〜{HOOK_S:g}秒の止め絵 {len(runs)}・{HOOK_STILL_S}秒を越えるもの {len(bad)}",
+                  f"0〜{HOOK_S:g}秒の止め絵 {len(runs)}（1枚も置かない）",
                   measured=m, thresholds={"hook_s": HOOK_S, "max_still_s": HOOK_STILL_S}, problems=probs)
 
 
