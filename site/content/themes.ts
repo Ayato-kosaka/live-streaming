@@ -444,6 +444,15 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     placeholder: "例）3ヶ月で帰るはずが2年。よくここまで来たなと思う",
   },
   {
+    /* 本人が配信で「年末これやってほしいみたいなのがあれば教えて」と聞いている（2026-12-26 の回 0:50） */
+    id: "newyear-2026",
+    name: "W年越し配信",
+    group: PLAN_GROUP,
+    project: "newyear-2026",
+    lead: "年越し配信でやってほしいことを書いてください。",
+    placeholder: "例）年が変わる瞬間に、みんなでジャンプしてほしい",
+  },
+  {
     id: "india-street-food",
     name: "インド屋台飯100食",
     group: PLAN_GROUP,

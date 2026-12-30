@@ -1,0 +1,106 @@
+/* W年越し配信の告知（決定の記録 0158）。配信で見せる「2026年、こんな1年でした」（tools/year_review/2026.template.html）と
+   同じ見た目: 夜の地・写真を大きく・明朝の大きい字・黄色い番号。色の値もそちらから */
+@font-face {
+  font-family: "NY Serif";
+  font-weight: 900;
+  font-display: swap;
+  src: url("/legends/newyear-2026/serif.woff2") format("woff2");
+}
+.ny {
+  --ny-night: #0b1a1f;
+  --ny-yellow: #ffd24a;
+  max-width: 640px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--ny-night);
+  color: #fff;
+  line-height: 1.75;
+}
+@media (max-width: 719px) {
+  .ny { margin-inline: calc(var(--sp-3) * -1); border-radius: 0; }
+}
+.ny h1, .ny h2, .ny-say, .ny blockquote {
+  margin: 0;
+  font-family: "NY Serif", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+.ny h1 { font-size: clamp(42px, 13vw, 78px); line-height: 1.15; }
+.ny h1 small { display: block; font-size: 0.5em; line-height: 1.4; }
+.ny h2 { font-size: clamp(32px, 9.4vw, 54px); line-height: 1.3; }
+.ny-say { font-size: clamp(25px, 7vw, 40px); line-height: 1.5; }
+.ny blockquote { padding: 0; border: 0; background: none; font-size: clamp(20px, 5.4vw, 30px); line-height: 1.6; }
+.ny p { margin: 0; font-size: 17px; }
+.ny p, .ny blockquote, .ny figcaption { word-break: auto-phrase; text-wrap: pretty; }
+.ny p.ny-say { font-size: clamp(25px, 7vw, 40px); }
+.ny a { color: var(--ny-yellow); }
+.ny img { display: block; width: 100%; height: auto; }
+
+.ny-cover, .ny-pic { position: relative; }
+.ny-cover::after, .ny-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0b1a1f00 30%, #0b1a1fcc 66%, #0b1a1f 98%);
+}
+.ny-cover > div, .ny-pic > div {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: grid;
+  gap: 8px;
+  padding: 0 24px 28px;
+  text-shadow: 0 3px 14px #000c;
+}
+.ny .ny-when { font-size: 20px; font-weight: 700; }
+.ny .ny-when b { margin-right: 10px; color: var(--ny-yellow); }
+.ny .ny-no {
+  font-size: clamp(64px, 19vw, 110px);
+  line-height: 0.95;
+  font-weight: 900;
+  color: var(--ny-yellow);
+}
+
+.ny-year > div:last-child, .ny-greece { display: grid; gap: 10px; padding: 30px 24px 36px; }
+.ny .ny-greece { padding-top: 6px; }
+.ny-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.ny-greece figure { margin: 14px 0 0; }
+.ny-video { max-width: 320px; margin: 0 auto; }
+.ny-video .gb-short-box { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 16px; background: #000; }
+.ny-video .gb-short-btn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.ny-video .gb-short-btn img, .ny-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.ny-video .gb-short-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+  border-radius: 50%;
+  background: #e4502b;
+  color: #fff;
+  box-shadow: 0 4px 14px #000a;
+}
+.ny-greece figcaption { margin-top: 12px; text-align: center; font-size: 14px; line-height: 1.7; color: #ffffffd9; }
+.ny-greece figcaption a { display: block; }
+.ny-last { padding: 22px 24px; background: #12444d; }
+.ny-last a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: 8px; font-weight: 700; }
+.ny-end { display: grid; justify-items: center; gap: 20px; padding: 54px 24px 48px; text-align: center; }
+.ny a.ny-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 34px;
+  border-radius: 99px;
+  background: var(--ny-yellow);
+  color: #54300f;
+  font-size: 19px;
+  font-weight: 900;
+  text-decoration: none;
+}
+.ny-end p a { display: inline-flex; align-items: center; min-height: 44px; }

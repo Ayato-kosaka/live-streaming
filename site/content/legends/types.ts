@@ -56,6 +56,14 @@ export type BookTip = { id: string; title: string; body: string; src: Src[] };
 
 export type BookFaq = { q: string; a: string; src: Src[] };
 
+/** **告知だけの企画の面**が持つもの（決定の記録 0158）。面の名簿・`/all`・llms.txt・貼られたときの顔が読む分だけ */
+export type Notice = {
+  slug: string;
+  /** 中身の字が変わった日（ビルドの日にしない） */
+  updated: string;
+  meta: { title: string; description: string; sub: string };
+};
+
 export type LegendBook = {
   slug: string;
   /** 下書きをやめて出した日。構造化データの `datePublished` */
