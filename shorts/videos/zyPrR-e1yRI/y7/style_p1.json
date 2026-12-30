@@ -22,8 +22,6 @@
   }
  },
  "live_badge": {
-  "enabled": true,
-  "look": "S",
-  "x": 217
+  "enabled": false
  }
 }
