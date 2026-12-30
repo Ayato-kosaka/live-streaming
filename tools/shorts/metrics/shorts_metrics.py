@@ -290,7 +290,7 @@ def week_md(rows, heads, conf, today):
     ab = by_head(rows, {v: label[x] for v, x in heads.items() if x in label},
                  list(label.values()), test["per_head"], ratio=test["ratio"], since=test["since"])
     out += [f"## 4週の途中（{test['since'][5:].replace('-', '/')}〜{test['until'][5:].replace('-', '/')}。決める日 {test['judge'][5:].replace('-', '/')}）", "",
-            f"- 比べている1つ: {test['name']} — {ab['verdict']}",
+            f"- 題の入り方の比べは止めました（{test['stopped']}）。" if test.get("stopped") else f"- 比べている1つ: {test['name']} — {ab['verdict']}",
             f"- 3,000回を超えた本数: {h['n']}本のうち {h['hits']}本 — {h['verdict']}",
             "- 案の名前: " + "・".join(f"{label[x['id']]}＝「{names[x['id']]}…」" for x in conf["heads"]), ""]
     out += from_shorts_md(rows, today)

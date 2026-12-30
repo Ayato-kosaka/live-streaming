@@ -810,6 +810,9 @@ def leg_w_titles(B):
         st2.write_text(STUDY + "\n\n## 追記\n\nみはりの追記の前書き\n\n### バズる題の型3つ（入れ替えた版）\n\nみはりの新しい型B\n\n## 後ろ\n\nみはりの後ろ\n",
                        encoding="utf-8")
         later = B.title_types(st2)
+        heads0 = B.persona_ab.heads   # 比べているとき（2案）の形で見る。いまは1案（2026-12-30・F-143）
+        one = writer(B, study=st)[0]
+        B.persona_ab.heads = lambda conf=None: [h for h in B.persona_ab.known() if h["id"] in ("shinu", "tabi")]
         hs = B.persona_ab.heads()
         rows = [{"place": "youtube", "state": "done", "head": hs[0]["id"]}, {"place": "tiktok", "state": "done", "head": hs[1]["id"]}]
         nxt = writer(B, study=st, rows=rows)[0]
@@ -820,6 +823,8 @@ def leg_w_titles(B):
             bad = ""
         except ValueError as e:
             bad = str(e)
+        finally:
+            B.persona_ab.heads = heads0
     rule = B.flat(B.ledger_mod.load().items["F-122"].fields["決まり"])
     line = lambda h: B.persona_ab.brief_line(h)  # noqa: E731
     return [("表の「バズる題の型3つ」の節が、下の見出し（### 根拠）ごと入る", "みはりの型A" in part and "みはりの数字" in part),
@@ -827,6 +832,7 @@ def leg_w_titles(B):
              "みはりの新しい型B" in later and "みはりの型A" not in later and "前書き" not in later and "みはりの後ろ" not in later),
             ("題の型の終わりに、台帳の順番で次の肩書きの言い方が1行入る（YouTube の記録だけを数える。無ければ先頭）",
              line(hs[1]) in nxt and line(hs[0]) in first and line(hs[0]) not in nxt),
+            ("いまの1案は、題の頭に名乗りを置かず、シリーズ名を投稿の題の後ろだけに付けると渡す", line(heads0()[0]) in one and "題の頭に名乗りを置かない" in one),
             ("--head で名指した言い方が入り、候補に無い id は止まる", line(hs[-1]) in named and "候補" in bad),
             ("同じ深さの次の見出し（## ほかの節）から後ろは入らない", "みはりの外" not in got),
             ("表が無いうちは、帳面 F-122 の決まりの型の3つだけ（1行ずつ。書きかたは頼む文に在るので入れない）",
