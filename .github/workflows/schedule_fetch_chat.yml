@@ -81,6 +81,9 @@ jobs:
   fetch_chat_data:
     runs-on: ubuntu-latest
     needs: discover_videos # Discovery が成功した場合のみ実行
+    permissions:
+      contents: read
+      issues: write # Cookie がログアウトした晩にチケットを開けるため
     env:
       # BigQuery 設定
       BQ_PROJECT_ID: ${{ vars.BQ_PROJECT_ID || secrets.BQ_PROJECT_ID }}
@@ -120,12 +123,18 @@ jobs:
       - name: 書き戻してよい Cookie か数える
         id: cookie_ok
         run: |
-          if python3 tools/shorts/ingest/cookie_check.py --strict ~/.cache/yt-dlp/youtube/cookies.txt; then
+          if python3 tools/shorts/ingest/cookie_check.py --strict --live ~/.cache/yt-dlp/youtube/cookies.txt; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "ログインの印が欠けているので、YOUTUBE_COOKIES は書き戻さない（前の Secret のまま）"
+            echo "YouTube がログアウトと扱っているので、YOUTUBE_COOKIES は書き戻さない（前の Secret のまま）"
           fi
+
+      # 上の判断はログの1行だけで、2026-12-26 から3晩、誰も気づかなかった。札 `ingest-down` のチケットに映す
+      - name: ログアウトならチケットを開け、直っていれば閉じる
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/shorts/ingest/cookie_down.py ${{ steps.cookie_ok.outputs.ok == 'true' && 'up' || 'down' }}
 
       - name: Update yt-dlp YouTube cookies
         if: steps.cookie_ok.outputs.ok == 'true'

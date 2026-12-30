@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cookie_check as cc  # noqa: E402
+import cookie_down as cd  # noqa: E402
 
 SECRET = "zz-do-not-print-zz"
 
@@ -74,6 +75,45 @@ def main() -> int:
             bad.append("--strict を付けないのに 0 以外を返した（取り込みの形が変わる）")
         if code("--strict", str(Path(d) / "none.txt")) != 1:
             bad.append("--strict: 写しが無いのに書き戻させる")
+        # --live: 印が揃っていても、YouTube がログアウトと扱っていれば見分ける。見られなければ「不明」で止めない
+        full = "\n".join(row(".youtube.com", n) for n in cc.LOGIN_NAMES) + "\n"
+        p.write_text(full)
+        def boom(_: Path) -> str:
+            raise OSError(SECRET)
+        cases = [('x "LOGGED_IN":true y', True), ('x "LOGGED_IN": false y', False), ("<html></html>", None)]
+        for html, want in cases:
+            line, got = cc.live_report(p, fetch=lambda _, h=html: h)
+            if got is not want:
+                bad.append(f"--live: {html!r} を {got} と読んだ")
+        line, got = cc.live_report(p, fetch=boom)
+        if got is not None or "不明" not in line or SECRET in line:
+            bad.append(f"--live: 見られなかったときの扱いが違う: {line}")
+        real = cc.fetch_home
+        try:
+            for html, want in (('"LOGGED_IN":true', 0), ('"LOGGED_IN":false', 1), ("", 0)):
+                cc.fetch_home = lambda _, h=html: h
+                if code("--strict", "--live", str(p)) != want:
+                    bad.append(f"--strict --live: {html!r} の終了コードが {want} でない")
+            cc.fetch_home = lambda _: '"LOGGED_IN":false'
+            if code("--live", str(p)) != 0:
+                bad.append("--live だけで 0 以外を返した（取り込みの形が変わる）")
+        finally:
+            cc.fetch_home = real
+        if p.read_text() != full:
+            bad.append("--live: Cookie の写しを書き換えた")
+    # cookie_down: 同じ1本を開け閉めする。ほかの ingest-down（Doneru）と PR には触らない
+    def iss(n: int, state: str, body: str = cd.MARK, **kw) -> dict:
+        return {"number": n, "state": state, "body": body, **kw}
+    other = [iss(1, "open", "<!-- ingest-down -->"), iss(9, "open", pull_request={})]
+    for issues, what, want in (
+        (other, "down", ("create", None)), (other, "up", ("none", None)),
+        (other + [iss(2, "closed"), iss(3, "closed")], "down", ("reopen", 3)),
+        (other + [iss(2, "closed"), iss(4, "open")], "down", ("none", 4)),
+        (other + [iss(4, "open")], "up", ("close", 4)),
+        (other + [iss(4, "closed")], "up", ("none", None)),
+    ):
+        if cd.plan(issues, what) != want:
+            bad.append(f"cookie_down {what}: {cd.plan(issues, what)} でなく {want} のはず")
     for b in bad:
         print("NG", b)
     print("cookie_check: " + ("OK" if not bad else f"{len(bad)} 件落ちた"))

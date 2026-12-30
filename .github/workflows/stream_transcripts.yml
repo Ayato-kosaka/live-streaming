@@ -188,7 +188,7 @@ jobs:
             echo "CLIP_COOKIES_FILE=/tmp/clip_cookies.txt" >> "$GITHUB_ENV"
             echo "Cookie あり（$(wc -l < /tmp/clip_cookies.txt) 行）"
             # ログインの印が残っているかだけを数える（値は出さない。#1811）
-            python3 tools/shorts/ingest/cookie_check.py /tmp/clip_cookies.txt
+            python3 tools/shorts/ingest/cookie_check.py --live /tmp/clip_cookies.txt
           else
             echo "Cookie なし。無いまま走る"
           fi
