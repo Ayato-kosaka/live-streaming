@@ -412,6 +412,20 @@
   text-underline-offset: 3px;
 }
 .tip-back:disabled { color: var(--ink-2); }
+/* ほかの払いかた（決定の記録 0164）。「払う」より目立たないよう、注の大きさの字だけ。押せる高さは保つ */
+.panel .tip-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--sp-2);
+  max-width: none;
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.tip-other a { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* --- 最終確認の伝票。押せないので平ら。区切りは罫 --- */
 .tip-slip {

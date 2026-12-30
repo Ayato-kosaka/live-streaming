@@ -8,7 +8,8 @@
  *
  * 困りごとを読むのは、IT に慣れていない人が多い（Doneru で、ログインの仕方・押す所・払い方が分からない人が多かった）。
  * 1件の字の誤りが、そのままお金とアカウントの事故になる: 払えたか分からない人に「もう一度払って」と言う・
- * パスワードを島に書かせる・二重の支払いを誰でも読める付箋に書かせる・使わない PayPay を使えると書く（決定の記録 0077）。
+ * パスワードを島に書かせる・二重の支払いを誰でも読める付箋に書かせる・使わない PayPay を使えると書く（決定の記録 0077）・
+ * 島に無い Amazon Pay を使えると書く（決定の記録 0164）。
  * **字の注意書きでは守れない**（`docs/island-standards.md` 29.1）ので、件を足すたびにここが数で止める。
  *
  * ## 見るもの（条は `docs/spec/tip-help.md`）
@@ -23,13 +24,14 @@
  * | `払い直し` | 「もう一度払う」と言う文には、必ず打ち消しが付く。払えたか分からない件は、打ち消しと3つの確かめる道を持つ（TH-6） |
  * | `非公開` | お金・アカウント・メールアドレス・返金・二重の支払いの件は、非公開で聞く（TH-7） |
  * | `PayPay` | PayPay と書く文には「使えない」が付き、「まだ」「審査」が付かない（TH-8。PayPay は使わない） |
+ * | `Amazon Pay` | Amazon Pay・PayPal と書く文には「使えない」か Doneru が付き、「まだ」「審査」が付かない。その件は Doneru のリンクを持つ。画面の字の行（注は除く）で Amazon Pay・PayPal と書く行には Doneru がある（TH-8。決定の記録 0164） |
  * | `断り` | 呼び名の断りの件は、特商法の表記（`app/tokushoho/page.tsx`）と同じ字（TH-9） |
- * | `リンク` | 公式のヘルプの置き場だけ・https・見た日を持つ（TH-11） |
+ * | `リンク` | 公式のヘルプの置き場だけ（Doneru は、あやとの Doneru の画面と Doneru のヘルプだけ）・https・見た日を持つ。`TIP_OTHER_WAY` の先は `content/site.ts` の `LINKS` の `doneru` と同じ（TH-11） |
  * | `画面の字` | `says` の字が、いまの画面の部品に在る（TH-12） |
  *
  * ## 対照（`docs/island-standards.md` §15）
  *
- * 本物を見る前に、本物の表を1か所ずつ崩した写しで同じ検査を回し、狙った印が出るか（と、出てはいけない所で出ないか）を見る。
+ * 本物を見る前に、本物の表（と画面の側）を1か所ずつ崩した写しで同じ検査を回し、狙った印が出るか（と、出てはいけない所で出ないか）を見る。
  * 1つでも外れたら、本物を見ずに 2 で止まる。
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -92,7 +94,7 @@ const PRIVATE_Q = /返金|二重|身に覚え|領収|明細|メールアドレ�
 const UNSURE = ["p-unsure", "p-double", "d-checking", "d-processing", "d-unknown"];
 /** そのうち、3つの確かめる道を全部持つ件 */
 const PATHS = ["p-unsure", "d-unknown"];
-const HOSTS = ["accounts.google.com", "support.google.com", "support.apple.com", "support.stripe.com", "myaccount.google.com", "stripe.com"];
+const HOSTS = ["accounts.google.com", "support.google.com", "support.apple.com", "support.stripe.com", "myaccount.google.com", "stripe.com", "support.doneru.jp"];
 const PAGES = { tokushoho: "app/tokushoho/page.tsx", privacy: "app/privacy/page.tsx", me: "app/me/page.tsx" };
 const PASSWORD_LINKS = [
   "https://accounts.google.com/signin/recovery",
@@ -103,6 +105,9 @@ const SAY_MAX = 160;
 /** PayPay と書く文に付ける打ち消し（TH-8）。「まだ」「審査」は、いつか使えると読めるので付けない */
 const NO_PAY = /使えない|使わない|選べない|出ない/;
 const SOMEDAY = /まだ|審査/;
+/** 島に無い払いかたのうち、Doneru なら払えるもの（TH-8。決定の記録 0164）。書く文には「使えない」か Doneru を付ける */
+const AMAZON = /Amazon\s*Pay|アマゾンペイ|PayPal|ペイパル/i;
+const DONERU = /Doneru|ドネル/i;
 
 /** 件の字を全部（手順は端末ごと） */
 const stepsOf = (h) => Object.values(h.steps ?? {}).flat();
@@ -113,7 +118,8 @@ const sentences = (s) => s.split(/[。！？]/).filter(Boolean);
 
 /**
  * 決まりを破ったところを全部返す。`{ rule, id, why }` の並び。
- * `ctx` は画面の側（`screen` は画面の字を継いだもの、`note` は特商法の断り、`today` は今日の日付）
+ * `ctx` は画面の側（`screen` は画面の字を継いだもの、`note` は特商法の断り、`today` は今日の日付、
+ * `lines` は画面の字の置き場の注でない行、`doneru` は `LINKS` の `doneru` の先、`other` は `TIP_OTHER_WAY` の先）
  */
 function problems(m, ctx) {
   const out = [];
@@ -183,6 +189,16 @@ function problems(m, ctx) {
         if (SOMEDAY.test(s)) bad("PayPay", id, `いつか使えると読める: ${s}`);
       }
 
+    /* Amazon Pay・PayPal（問いは読む人の問いなので文は数えないが、問いに書いた件も Doneru のリンクを持つ） */
+    for (const t of textsOf(h).slice(1))
+      for (const s of sentences(t)) {
+        if (!AMAZON.test(s)) continue;
+        if (!NO_PAY.test(s) && !DONERU.test(s)) bad("Amazon Pay", id, `島で使えると読める（使えないとも Doneru とも言っていない）: ${s}`);
+        if (SOMEDAY.test(s)) bad("Amazon Pay", id, `いつか使えると読める: ${s}`);
+      }
+    if (textsOf(h).some((t) => AMAZON.test(t)) && !(h.links ?? []).some((l) => l.href === ctx.doneru))
+      bad("Amazon Pay", id, "Amazon Pay・PayPal と書くのに、あやとの Doneru のリンクが無い");
+
     /* リンク */
     for (const l of h.links ?? []) {
       let u = null;
@@ -193,7 +209,7 @@ function problems(m, ctx) {
         continue;
       }
       if (u.protocol !== "https:") bad("リンク", id, `https でない ${l.href}`);
-      if (!HOSTS.includes(u.hostname)) bad("リンク", id, `公式のヘルプの置き場でない ${u.hostname}`);
+      if (!HOSTS.includes(u.hostname) && l.href !== ctx.doneru) bad("リンク", id, `公式のヘルプの置き場でない ${u.hostname}`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(l.seen ?? "") || l.seen > ctx.today) bad("リンク", id, `見た日 ${l.seen}`);
       if (!l.label?.trim()) bad("リンク", id, "リンクの字が空");
     }
@@ -228,6 +244,12 @@ function problems(m, ctx) {
   if (!inaba) bad("断り", "-", "呼び名の断りの件が無い");
   else if (inaba.say !== ctx.note) bad("断り", inaba.id, `特商法の表記と字が違う（表記: ${ctx.note}）`);
 
+  /* 画面の字の行で Amazon Pay・PayPal と書くなら、同じ行に Doneru（TH-8。`TIP_PAY_WAYS` に足すと、ここで止まる） */
+  for (const { f, t } of ctx.lines) if (AMAZON.test(t) && !DONERU.test(t)) bad("Amazon Pay", f, `画面の字に、Doneru を言わずに書いている: ${t.trim()}`);
+
+  /* ほかの払いかたの先（TH-11） */
+  if (ctx.other !== ctx.doneru) bad("リンク", "TIP_OTHER_WAY", `先 ${ctx.other} が content/site.ts の LINKS の doneru（${ctx.doneru}）と違う`);
+
   return out;
 }
 
@@ -255,7 +277,17 @@ const screen = openNames(
 const rawNote = tokushohoNote();
 const note = rawNote && openNames(rawNote);
 if (!note) nothing("app/tokushoho/page.tsx の断りの1行（tks-note）が読めない");
-const ctx = { screen, note, today: new Date().toISOString().slice(0, 10) };
+/* 画面の字の置き場（と字の定数の `content/tip.ts`）の、注でない行。Amazon Pay・PayPal を Doneru 抜きで書いていないかを見る */
+const lines = [...SCREEN_FILES, "content/tip.ts"]
+  .filter((f) => existsSync(join(SITE, f)))
+  .flatMap((f) => read(f).split("\n").map((t) => ({ f, t })))
+  .filter(({ t }) => !/^\s*(\*|\/\/|\/\*|\{\/\*)/.test(t));
+/* ほかの払いかたの先。島のリンクの表（`content/site.ts` の `LINKS`）と、応援所の字の定数（`TIP_OTHER_WAY`）の両方から引く */
+const doneru = read("content/site.ts").match(/id: "doneru",[^}]*?href: "([^"]+)"/)?.[1];
+if (!doneru) nothing("content/site.ts の LINKS に doneru の先が読めない");
+const other = tipTs.match(/export const TIP_OTHER_WAY = \{[^}]*?href: "([^"]+)"/)?.[1];
+if (!other) nothing("content/tip.ts の TIP_OTHER_WAY の先が読めない");
+const ctx = { screen, note, today: new Date().toISOString().slice(0, 10), lines, doneru, other };
 
 const plain = (m) => structuredClone({ TIP_HELP: m.TIP_HELP, TIP_HELP_CATS: m.TIP_HELP_CATS, TIP_HELP_SCREENS: m.TIP_HELP_SCREENS, TIP_HELP_ASK: m.TIP_HELP_ASK });
 const byId = (m, id) => {
@@ -266,7 +298,7 @@ const byId = (m, id) => {
 
 /* ---------------------------------------------------------------- 対照 */
 
-/** [名前, 崩しかた, 出てほしい印（null は「何も出ない」）] */
+/** [名前, 崩しかた, 出てほしい印（null は「何も出ない」）]。崩しかたは表の写し `m` と画面の側の写し `c` を受ける */
 const DRILLS = [
   ["鍵を重ねる", (m) => m.TIP_HELP.push({ ...m.TIP_HELP[0] }), "形"],
   ["手順に all と端末の両方", (m) => (byId(m, "o-blank").steps.all = ["x"]), "形"],
@@ -285,6 +317,14 @@ const DRILLS = [
   ["PayPay を使えると書く", (m) => (byId(m, "p-methods").say = "カードと PayPay で払える。"), "PayPay"],
   ["PayPay に「まだ」を添える", (m) => (byId(m, "p-paypay").say = "PayPay は、まだ使えない。"), "PayPay"],
   ["打ち消しが別の文にだけ在る", (m) => (byId(m, "p-methods").say = "PayPay で払える。コンビニ払いは使えない。"), "PayPay"],
+  ["Amazon Pay を使えると書く", (m) => (byId(m, "p-amazonpay").say = "Amazon Pay で払える。"), "Amazon Pay"],
+  ["Amazon Pay に「まだ」を添える", (m) => (byId(m, "p-amazonpay").say = "Amazon Pay は、まだ使えない。"), "Amazon Pay"],
+  ["Doneru を言う Amazon Pay の文は数えない", (m) => (byId(m, "p-amazonpay").say = "Amazon Pay は、あやとの Doneru で払える。"), null],
+  ["Amazon Pay の件から Doneru のリンクを外す", (m) => (byId(m, "p-amazonpay").links = byId(m, "p-amazonpay").links.filter((l) => !l.href.includes("//doneru.jp"))), "Amazon Pay"],
+  ["ほかの件に、Doneru 抜きで PayPal と書く", (m) => byId(m, "p-methods").steps.all.push("PayPal で払う"), "Amazon Pay"],
+  ["画面の字に、Doneru 抜きで Amazon Pay を足す", (m, c) => c.lines.push({ f: "content/tip.ts", t: 'export const TIP_PAY_WAYS = ["クレジットカード", "Amazon Pay"] as const;' }), "Amazon Pay"],
+  ["ほかの払いかたの先が島のリンクの表と違う", (m, c) => (c.other = "https://doneru.jp/someone"), "リンク"],
+  ["Doneru の別の先", (m) => (byId(m, "p-amazonpay").links[0] = { ...byId(m, "p-amazonpay").links[0], href: "https://doneru.jp/someone" }), "リンク"],
   ["断りの字を変える", (m) => (byId(m, "o-inaba").say = "関係ないです。"), "断り"],
   ["http のリンク", (m) => (byId(m, "a-password").links[0] = { ...byId(m, "a-password").links[0], href: "http://accounts.google.com/signin/recovery" }), "リンク"],
   ["公式でない置き場", (m) => byId(m, "p-unknown").links.push({ label: "x", href: "https://example.com/x", seen: "2026-11-28" }), "リンク"],
@@ -298,8 +338,9 @@ let off = 0;
 const base = problems(plain(real), ctx).length;
 for (const [name, breakIt, want] of DRILLS) {
   const m = plain(real);
-  breakIt(m);
-  const got = problems(m, ctx);
+  const c = { ...ctx, lines: [...ctx.lines] };
+  breakIt(m, c);
+  const got = problems(m, c);
   const fresh = got.length - base;
   const ok = want === null ? fresh === 0 : got.some((p) => p.rule === want) && fresh > 0;
   if (!ok) off++;
