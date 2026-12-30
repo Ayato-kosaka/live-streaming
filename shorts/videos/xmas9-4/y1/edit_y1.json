@@ -1,0 +1,658 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y1",
+ "style": "/home/user/live-streaming/shorts/videos/xmas9-4/y1/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/02_r01b.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/03_r02a.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/04_r03a.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/05_r04a.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/06_r04b.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/07_r05a.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/08_r05b.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/09_r06a.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/10_r06b.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/11_r07a.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/12_r08a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/13_r08b.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/14_r08c.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/15_r09a.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/16_r09b.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/17_r10a.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/18_r10b.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/19_r11a.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/20_r11b.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/21_r12a.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/22_r13a.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/23_r13b.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/24_r14a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/25_r14b.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/26_r15a.mp4",
+   "t0": 1500.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry1/27_r15b.mp4",
+   "t0": 1560.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 45,
+   "row": 0,
+   "note": "写っている物: 鉄板いっぱいのソーセージと肉から湯気",
+   "shows": "鉄板いっぱいのソーセージと肉から湯気"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 48,
+   "row": 0,
+   "note": "写っている物: 光のアーチとツリーの下に人があふれる",
+   "shows": "光のアーチとツリーの下に人があふれる"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 87,
+   "row": 1,
+   "note": "写っている物: 雨の広場に金色の大ツリーがそびえ、床に光が映る",
+   "shows": "雨の広場に金色の大ツリーがそびえ、床に光が映る"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 75,
+   "row": 2,
+   "note": "写っている物: 大きな肉の塊が炎の上で回る",
+   "shows": "大きな肉の塊が炎の上で回る"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 41,
+   "row": 3,
+   "note": "写っている物: 串で焼ける丸焼きのチキン",
+   "shows": "串で焼ける丸焼きのチキン"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 47,
+   "row": 3,
+   "note": "写っている物: 焼いたチキンの皿を掲げて笑う本人",
+   "shows": "焼いたチキンの皿を掲げて笑う本人"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 53,
+   "row": 4,
+   "note": "写っている物: 赤い炭火の上で筒形の生地を回して焼く",
+   "shows": "赤い炭火の上で筒形の生地を回して焼く"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 47,
+   "row": 4,
+   "note": "写っている物: 焼きあがった長い筒形のパンを屋台の前に掲げる",
+   "shows": "焼きあがった長い筒形のパンを屋台の前に掲げる"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 46,
+   "row": 5,
+   "note": "写っている物: クリスマスマーケットの光る看板と、飾りの並ぶ屋台",
+   "shows": "クリスマスマーケットの光る看板と、飾りの並ぶ屋台"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 40,
+   "row": 5,
+   "note": "写っている物: 頭上いっぱいの光の天井の下を人が歩く",
+   "shows": "頭上いっぱいの光の天井の下を人が歩く"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 68,
+   "row": 6,
+   "note": "写っている物: 揚げパンの台に赤いソーセージと具がのって並ぶ",
+   "shows": "揚げパンの台に赤いソーセージと具がのって並ぶ"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 29,
+   "row": 7,
+   "note": "写っている物: 雪の結晶を映した建物の前の、青い門の市（12/16）",
+   "shows": "雪の結晶を映した建物の前の、青い門の市（12/16）"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 30,
+   "row": 7,
+   "note": "写っている物: 羽根車を載せた光の塔の市（世界時計の広場 12/16）",
+   "shows": "羽根車を載せた光の塔の市（世界時計の広場 12/16）"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 29,
+   "row": 7,
+   "note": "写っている物: 光る市の門とテレビ塔（12/16）",
+   "shows": "光る市の門とテレビ塔（12/16）"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 44,
+   "row": 8,
+   "note": "写っている物: 入口のアーチの先に光る観覧車とツリー",
+   "shows": "入口のアーチの先に光る観覧車とツリー"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 41,
+   "row": 8,
+   "note": "写っている物: 観覧車と大ツリーが並ぶ会場",
+   "shows": "観覧車と大ツリーが並ぶ会場"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 40,
+   "row": 9,
+   "note": "写っている物: 観覧車の中から見下ろす、夜の会場の光",
+   "shows": "観覧車の中から見下ろす、夜の会場の光"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 49,
+   "row": 9,
+   "note": "写っている物: 観覧車の席で、両手で顔を覆う本人",
+   "shows": "観覧車の席で、両手で顔を覆う本人"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 42,
+   "row": 10,
+   "note": "写っている物: 屋台の台に置かれた、赤いホットワインの紙コップ",
+   "shows": "屋台の台に置かれた、赤いホットワインの紙コップ"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 41,
+   "row": 10,
+   "note": "写っている物: 手に持った赤いホットワインの寄り",
+   "shows": "手に持った赤いホットワインの寄り"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 71,
+   "row": 11,
+   "note": "写っている物: コップに顔を近づけてすすり、顔を上げて笑う本人",
+   "shows": "コップに顔を近づけてすすり、顔を上げて笑う本人"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 48,
+   "row": 12,
+   "note": "写っている物: 石の丸い部屋に立つツリーから、丸天井の穴の空へ見上げる",
+   "shows": "石の丸い部屋に立つツリーから、丸天井の穴の空へ見上げる"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 47,
+   "row": 12,
+   "note": "写っている物: 見上げると、丸い穴から夜空",
+   "shows": "見上げると、丸い穴から夜空"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 58,
+   "row": 13,
+   "note": "写っている物: 湯気の立つコップの前で頭を抱える本人",
+   "shows": "湯気の立つコップの前で頭を抱える本人",
+   "order_ok": true
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 51,
+   "row": 13,
+   "note": "写っている物: ワインのコップの前で笑う本人",
+   "shows": "ワインのコップの前で笑う本人"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 35,
+   "row": 14,
+   "note": "写っている物: 青い夕空に灯るツリーと屋台と時計の塔（ブラチスラバ）",
+   "shows": "青い夕空に灯るツリーと屋台と時計の塔（ブラチスラバ）"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 35,
+   "row": 14,
+   "note": "写っている物: 金の星のツリーの下に人があふれる",
+   "shows": "金の星のツリーの下に人があふれる"
+  }
+ ],
+ "title": {
+  "text": "ヨーロッパ9カ国の\nクリスマスマーケットを\n回ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "ヨーロッパ9カ国のクリスマスマーケットを回ってみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/01.wav",
+    "tts_text": "[excited]ヨーロッパきゅうかこくの、クリスマスマーケットを、まわってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "セルビアは、雨の広場に金色のツリーが立ってた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/02.wav",
+    "tts_text": "[relaxed]セルビアは、雨の広場に、きんいろのツリーが立ってた。",
+    "at": 93
+   },
+   {
+    "text": "チェコは、肉のかたまりを直火で焼いてる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/03.wav",
+    "tts_text": "[excited]チェコは、肉のかたまりを、じかびで焼いてる！",
+    "at": 180
+   },
+   {
+    "text": "丸焼きのチキンを、目の前で切ってもらって、これ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1b/y1/04.wav",
+    "tts_text": "[delighted]丸焼きのチキンを、目の前で、切ってもらって、これ！",
+    "at": 255
+   },
+   {
+    "text": "ハンガリーは、炭火でくるくる焼く、甘いパン！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/05.wav",
+    "tts_text": "[excited]ハンガリーは、すみびで、くるくる焼く、あまいパン！",
+    "at": 343
+   },
+   {
+    "text": "オーストリアは、お店が100軒ぐらい。絵本みたい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/06.wav",
+    "tts_text": "[delighted]オーストリアは、お店が、ひゃっけんぐらい。絵本みたい！",
+    "at": 443
+   },
+   {
+    "text": "スロバキアは、揚げパンに具がどっさり！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1b/y1/07.wav",
+    "tts_text": "[surprised]スロバキアは、揚げパンに、具がどっさり！",
+    "at": 529
+   },
+   {
+    "text": "ドイツは、宿から歩いて10分に、3つもあった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/08.wav",
+    "tts_text": "[surprised]ドイツは、宿から歩いてじゅっぷんに、みっつもあった！",
+    "at": 597
+   },
+   {
+    "text": "ルーマニアは、会場の中で観覧車が回ってる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/09.wav",
+    "tts_text": "[excited]ルーマニアは、会場の中で、かんらんしゃが回ってる！",
+    "at": 685,
+    "caption": "ルーマニアは、会場の中で、観覧車が回ってる！"
+   },
+   {
+    "text": "乗ってみたら怖くて、6分がめっちゃ長い！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/10.wav",
+    "tts_text": "[embarrassed]乗ってみたら、怖くて、ろっぷんが、めっちゃ長い！",
+    "at": 770
+   },
+   {
+    "text": "ブルガリアでは、お酒なしのホットワインを頼んだ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/11.wav",
+    "tts_text": "[relaxed]ブルガリアでは、お酒なしの、ホットワインを頼んだ。",
+    "at": 859
+   },
+   {
+    "text": "飲んだら、めちゃくちゃお酒やった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/12.wav",
+    "tts_text": "[shouting]飲んだら、めちゃくちゃ、お酒やった！",
+    "at": 942
+   },
+   {
+    "text": "クロアチアは、昔の宮殿の中にツリーが立ってる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/13.wav",
+    "tts_text": "[surprised]クロアチアは、昔の宮殿の中に、ツリーが立ってる！",
+    "at": 1013,
+    "parts": [
+     {
+      "text": "クロアチアは、昔の宮殿の中に"
+     },
+     {
+      "text": "ツリーが立ってる！"
+     }
+    ]
+   },
+   {
+    "text": "それにしてもあのワイン、お酒なしって何回も言うたのに！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1c/y1/14.wav",
+    "tts_text": "[delighted]それにしても、あのワイン、お酒なしって、何回も言うたのに！",
+    "at": 1108
+   },
+   {
+    "text": "みんなは、どの国に行ってみたい？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1a/y1/15.wav",
+    "tts_text": "[curious]みんなは、どの国に、行ってみたい？",
+    "at": 1217
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/xmas9-4/y1/spec.json",
+  "fps": 30,
+  "frames": 1287,
+  "seconds": 42.9,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 93,
+    "voice_frames": 90,
+    "cuts": [
+     "prepY1_____ 0:00:00.0+1.50s",
+     "prepY1_____ 0:01:00.0+1.60s"
+    ],
+    "line": "ヨーロッパ9カ国のクリスマスマーケットを回ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 93,
+    "frames": 87,
+    "voice_frames": 84,
+    "cuts": [
+     "prepY1_____ 0:02:00.0+2.90s"
+    ],
+    "line": "セルビアは、雨の広場に金色のツリーが立ってた。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 180,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "prepY1_____ 0:03:00.0+2.50s"
+    ],
+    "line": "チェコは、肉のかたまりを直火で焼いてる！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 255,
+    "frames": 88,
+    "voice_frames": 85,
+    "cuts": [
+     "prepY1_____ 0:04:00.0+1.37s",
+     "prepY1_____ 0:05:00.0+1.57s"
+    ],
+    "line": "丸焼きのチキンを、目の前で切ってもらって、これ！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 343,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "prepY1_____ 0:06:00.0+1.77s",
+     "prepY1_____ 0:07:00.0+1.57s"
+    ],
+    "line": "ハンガリーは、炭火でくるくる焼く、甘いパン！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 443,
+    "frames": 86,
+    "voice_frames": 83,
+    "cuts": [
+     "prepY1_____ 0:08:00.0+1.53s",
+     "prepY1_____ 0:09:00.0+1.33s"
+    ],
+    "line": "オーストリアは、お店が100軒ぐらい。絵本みたい！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 529,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "prepY1_____ 0:10:00.0+2.27s"
+    ],
+    "line": "スロバキアは、揚げパンに具がどっさり！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 597,
+    "frames": 88,
+    "voice_frames": 85,
+    "cuts": [
+     "prepY1_____ 0:11:00.0+0.97s",
+     "prepY1_____ 0:12:00.0+1.00s",
+     "prepY1_____ 0:13:00.0+0.97s"
+    ],
+    "line": "ドイツは、宿から歩いて10分に、3つもあった！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 685,
+    "frames": 85,
+    "voice_frames": 82,
+    "cuts": [
+     "prepY1_____ 0:14:00.0+1.47s",
+     "prepY1_____ 0:15:00.0+1.37s"
+    ],
+    "line": "ルーマニアは、会場の中で観覧車が回ってる！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 770,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY1_____ 0:16:00.0+1.33s",
+     "prepY1_____ 0:17:00.0+1.63s"
+    ],
+    "line": "乗ってみたら怖くて、6分がめっちゃ長い！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 859,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "prepY1_____ 0:18:00.0+1.40s",
+     "prepY1_____ 0:19:00.0+1.37s"
+    ],
+    "line": "ブルガリアでは、お酒なしのホットワインを頼んだ。",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 942,
+    "frames": 71,
+    "voice_frames": 68,
+    "cuts": [
+     "prepY1_____ 0:20:00.0+2.37s"
+    ],
+    "line": "飲んだら、めちゃくちゃお酒やった！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1013,
+    "frames": 95,
+    "voice_frames": 92,
+    "cuts": [
+     "prepY1_____ 0:21:00.0+1.60s",
+     "prepY1_____ 0:22:00.0+1.57s"
+    ],
+    "line": "クロアチアは、昔の宮殿の中にツリーが立ってる！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "クロアチアは、昔の宮殿の中に"
+     },
+     {
+      "text": "ツリーが立ってる！"
+     }
+    ]
+   },
+   {
+    "row": 13,
+    "from": 1108,
+    "frames": 109,
+    "voice_frames": 106,
+    "cuts": [
+     "prepY1_____ 0:23:00.0+1.93s",
+     "prepY1_____ 0:24:00.0+1.70s"
+    ],
+    "line": "それにしてもあのワイン、お酒なしって何回も言うたのに！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1217,
+    "frames": 70,
+    "voice_frames": 58,
+    "cuts": [
+     "prepY1_____ 0:25:00.0+1.17s",
+     "prepY1_____ 0:26:00.0+1.17s"
+    ],
+    "line": "みんなは、どの国に行ってみたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 297,
+   "raw_voice_s": 63.07,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 41.1,
+   "cps_voiced": 7.23,
+   "video_s": 42.9,
+   "cps_video": 6.92
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

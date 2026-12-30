@@ -1,0 +1,332 @@
+{
+ "id": "y10",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "series",
+ "_note": "あやと 2026-12-30、題とフックの一覧への返事「OK」（#1985）",
+ "title_card": "ギリシャで\n3ユーロのケバブを食べてたら\nゴキブリが出た！",
+ "title": "ギリシャで3ユーロのケバブを食べてたら、ゴキブリが出た！｜欲に忠実なアラサーの、海外でやってみたいこと",
+ "persona": "海外の屋台ごはんが気になる人。持って帰るもの: 3ユーロでポテト入りのケバブが買える",
+ "baseline": [
+  "1軒目をやめる",
+  "3ユーロのケバブ",
+  "壁にゴキブリ",
+  "足に乗る",
+  "食べ続ける"
+ ],
+ "story": {
+  "answer": "出来事",
+  "answer_line": 12,
+  "fails": 1
+ },
+ "videos": {
+  "kebab3e": "アテネで1軒目の店をやめて2軒目で3ユーロのケバブを買い、めっちゃうまいと食べていたらゴキブリが足の上に乗ったが、ケバブを持ったまま最後まで食べ続けた。"
+ },
+ "titles": [
+  {
+   "type": "体験",
+   "title": "ギリシャで3ユーロのケバブを食べてたら、ゴキブリが出た！",
+   "why": "承認済み"
+  },
+  {
+   "type": "体験",
+   "title": "アテネの3ユーロのケバブは、ポテト入り！",
+   "why": "事件が無い"
+  },
+  {
+   "type": "体験",
+   "title": "足の上にゴキブリが乗った！",
+   "why": "どこの話かが無い"
+  }
+ ],
+ "ending": "問い",
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "ギリシャで3ユーロのケバブを食べてたら、ゴキブリが出た！",
+   "tts_text": "ぎりしゃで、さんゆーろの、けばぶをたべてたら、ごきぶりがでた！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "ポテト・トマト・肉がはみ出したケバブがカメラに寄ってくる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:00:00.0",
+    "prepY10____ 0:01:00.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "1軒目は壁が真っ黒で、会計もなかなか進まず、やめた。",
+   "tts_text": "いっけんめは、かべがまっくろで、かいけいも、なかなかすすまず、やめた。",
+   "emotion": "doubtful",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "大きな鍋の油の後ろで、壁が真っ黒に焦げている",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:02:00.0",
+    "prepY10____ 0:03:00.0",
+    "prepY10____ 0:04:00.0"
+   ]
+  },
+  {
+   "line": "2軒目でやっと買えた、約500円のケバブ。",
+   "tts_text": "にけんめで、やっとかえた、やくごひゃくえんの、けばぶ。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "揚げ物が山のカウンターの奥で、回っているケバブの肉",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:05:00.0",
+    "prepY10____ 0:06:00.0"
+   ]
+  },
+  {
+   "line": "中身はチキンに野菜、ポテトまで！",
+   "tts_text": "なかみは、ちきんに、やさい、ぽてとまで！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "本人が包みを開いて、ケバブの断面をカメラに近づける",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:07:00.0"
+   ]
+  },
+  {
+   "line": "具を見せてたら、すぐ横の壁にゴキブリ！",
+   "tts_text": "ぐをみせてたら、すぐよこの、かべに、ごきぶり！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "具の横から壁へ。棚の上に小さく茶色い虫",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:08:00.0"
+   ]
+  },
+  {
+   "line": "とりあえず、いただきます！",
+   "tts_text": "とりあえず、いただきます！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "本人がケバブに大きくかぶりつく",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:09:00.0"
+   ]
+  },
+  {
+   "line": "めっちゃうまい！",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "口の横にソースを付けたまま、目を見開いて言う",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:10:00.0"
+   ],
+   "voice_src": "g4xi9t_sZdA 1:17:31（クリップ230.0秒）"
+  },
+  {
+   "line": "ちょいエスニックで、焼いたパンがパリッとしてる。",
+   "tts_text": "ちょい、えすにっくで、やいたぱんが、ぱりっとしてる。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "焼き目の付いたパンを指さす手元の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:11:00.0",
+    "prepY10____ 0:12:00.0"
+   ]
+  },
+  {
+   "line": "今まで食べたケバブの中でも、けっこうおいしい！",
+   "tts_text": "いままでたべた、けばぶのなかでも、けっこうおいしい！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "かみながら目を丸くする本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:13:00.0",
+    "prepY10____ 0:14:00.0"
+   ]
+  },
+  {
+   "line": "もうひと口、いただこうとしたら…",
+   "tts_text": "もうひとくち、いただこうと、したら、",
+   "emotion": "curious",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "ケバブを両手で持ったまま、本人の動きが止まる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:15:00.0"
+   ]
+  },
+  {
+   "line": "ゴキブリ来た！",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "本人が顔をしかめて横を見る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:16:00.0"
+   ],
+   "voice_src": "g4xi9t_sZdA 1:18:07（クリップ259.2秒）"
+  },
+  {
+   "line": "あ、僕の足の上に乗った！",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "本人が自分の足元を見下ろす",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:17:00.0"
+   ],
+   "voice_src": "g4xi9t_sZdA 1:18:07（クリップ267.3秒）"
+  },
+  {
+   "line": "立ったら、今度は椅子の上に落ちた！",
+   "tts_text": "たったら、こんどは、いすのうえに、おちた！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "本人が勢いよく立ち上がり、画面の外へ消える",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:18:00.0"
+   ]
+  },
+  {
+   "line": "でも、ケバブは手に持ったまま！",
+   "tts_text": "でも、けばぶは、てにもったまま！",
+   "emotion": "embarrassed",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "ケバブを高く持ち上げたまま、かがんで椅子の下を探す",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:19:00.0"
+   ]
+  },
+  {
+   "line": "座り直して、もうひと口。",
+   "tts_text": "すわりなおして、もうひとくち。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "座り直した本人が、またケバブにかぶりつく",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:20:00.0"
+   ]
+  },
+  {
+   "line": "スパイスが効いた複雑な味で、やっぱりうまい！",
+   "tts_text": "すぱいすがきいた、ふくざつなあじで、やっぱりうまい！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "かじった断面と焼き目のパンの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:21:00.0",
+    "prepY10____ 0:22:00.0"
+   ]
+  },
+  {
+   "line": "1年前にもっと大量に見て、もう克服してた。",
+   "tts_text": "いちねんまえに、もっとたいりょうにみて、もう、こくふくしてた。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "本人が歯を見せて笑う（右端にケバブ）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:23:00.0",
+    "prepY10____ 0:24:00.0"
+   ]
+  },
+  {
+   "line": "みんなは、ゴキブリが出ても食べ続けられる？",
+   "tts_text": "みんなは、ごきぶりがでても、たべつづけられる？",
+   "emotion": "curious",
+   "why": "",
+   "kind": "締め",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "ケバブを手に、目をぎゅっと細めて味わう本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY10____ 0:25:00.0"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,731 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y8",
+ "style": "/home/user/live-streaming/shorts/videos/bAbkWyphuOQ/y8/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/02_r01b.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/03_r01c.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/04_r02a.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/05_r02b.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/06_r03a.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/07_r03b.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/08_r04a.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/09_r04b.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/10_r05a.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/11_r06a.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/12_r07a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/13_r07b.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/14_r08a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/15_r08b.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/16_r09a.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/17_r09b.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/18_r10a.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/19_r10b.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/20_r11a.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/21_r12a.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/22_r13a.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/23_r13b.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/24_r14a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/25_r14b.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/26_r15a.mp4",
+   "t0": 1500.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/27_r16a.mp4",
+   "t0": 1560.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/28_r16b.mp4",
+   "t0": 1620.0
+  },
+  "c29": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/29_r17a.mp4",
+   "t0": 1680.0
+  },
+  "c30": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry8/30_r18a.mp4",
+   "t0": 1740.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 40,
+   "row": 0,
+   "note": "写っている物: 扉を開けて歩道の横に止まる、黄色い大型バス",
+   "shows": "扉を開けて歩道の横に止まる、黄色い大型バス"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 36,
+   "row": 0,
+   "note": "写っている物: バスの後ろの席から見た、前の座席と窓の外",
+   "shows": "バスの後ろの席から見た、前の座席と窓の外"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 33,
+   "row": 0,
+   "note": "写っている物: 出発の朝の本人。歩きながら笑う",
+   "shows": "出発の朝の本人。歩きながら笑う"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 33,
+   "row": 1,
+   "note": "写っている物: 走るバスの窓の外。暗い野原の上の空が夕焼け色",
+   "shows": "走るバスの窓の外。暗い野原の上の空が夕焼け色"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 42,
+   "row": 1,
+   "note": "写っている物: 明るい食堂に入って、カメラに話す本人",
+   "shows": "明るい食堂に入って、カメラに話す本人"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 49,
+   "row": 2,
+   "note": "写っている物: 料理の並ぶカウンターで、黄色い煮込みを指さす",
+   "shows": "料理の並ぶカウンターで、黄色い煮込みを指さす"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 36,
+   "row": 2,
+   "note": "写っている物: 出てきた黄色い肉のスープと、ごはん・かごのパン",
+   "shows": "出てきた黄色い肉のスープと、ごはん・かごのパン"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 42,
+   "row": 3,
+   "note": "写っている物: スープをすくって口に入れる",
+   "shows": "スープをすくって口に入れる"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 56,
+   "row": 3,
+   "note": "写っている物: 口いっぱいにごはんを入れて、皿を空にする",
+   "shows": "口いっぱいにごはんを入れて、皿を空にする"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 55,
+   "row": 4,
+   "note": "写っている物: 店のガラス扉の取っ手をつかんで押し開ける",
+   "shows": "店のガラス扉の取っ手をつかんで押し開ける"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 48,
+   "row": 5,
+   "note": "写っている物: 夜の駐車場に、黄色いバスがまだ止まっている",
+   "shows": "夜の駐車場に、黄色いバスがまだ止まっている"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 32,
+   "row": 6,
+   "note": "写っている物: 黄色いバスの後ろ。赤いランプが横切る",
+   "shows": "黄色いバスの後ろ。赤いランプが横切る"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 67,
+   "row": 6,
+   "note": "写っている物: バスの窓口の床に積まれた大きな荷物（12/27 シュコドラ）",
+   "shows": "バスの窓口の床に積まれた大きな荷物（12/27 シュコドラ）"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 40,
+   "row": 7,
+   "note": "写っている物: 夜の駐車場。暗い空と、電飾の光る植え込み",
+   "shows": "夜の駐車場。暗い空と、電飾の光る植え込み"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 58,
+   "row": 7,
+   "note": "写っている物: 夜の道で、ぼうぜんとする本人",
+   "shows": "夜の道で、ぼうぜんとする本人"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 51,
+   "row": 8,
+   "note": "写っている物: 夜のアテネの大きな交差点。光るビルと赤い車",
+   "shows": "夜のアテネの大きな交差点。光るビルと赤い車"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 49,
+   "row": 8,
+   "note": "写っている物: 街灯に照らされた広い通りを、車が走っていく",
+   "shows": "街灯に照らされた広い通りを、車が走っていく"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 42,
+   "row": 9,
+   "note": "写っている物: 朝4時の広場。街灯がひび割れた道を照らす",
+   "shows": "朝4時の広場。街灯がひび割れた道を照らす"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 42,
+   "row": 9,
+   "note": "写っている物: 人のいない夜の歩道を歩く",
+   "shows": "人のいない夜の歩道を歩く"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 59,
+   "row": 10,
+   "note": "写っている物: 柱の並ぶ、誰もいない夜の通路を歩く",
+   "shows": "柱の並ぶ、誰もいない夜の通路を歩く"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 56,
+   "row": 11,
+   "note": "写っている物: 夜の街を背に、手を上げて話す本人",
+   "shows": "夜の街を背に、手を上げて話す本人"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 43,
+   "row": 12,
+   "note": "写っている物: 黄色い車が目の前を走り抜ける",
+   "shows": "黄色い車が目の前を走り抜ける"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 57,
+   "row": 12,
+   "note": "写っている物: 落書きだらけの柱が並ぶ、暗い歩道を急ぐ",
+   "shows": "落書きだらけの柱が並ぶ、暗い歩道を急ぐ"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 43,
+   "row": 13,
+   "note": "写っている物: ガラスの扉を開けて、明るい宿の入口へ入る",
+   "shows": "ガラスの扉を開けて、明るい宿の入口へ入る"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 35,
+   "row": 13,
+   "note": "写っている物: クリスマスツリーの横を抜けて、奥の受付へ",
+   "shows": "クリスマスツリーの横を抜けて、奥の受付へ"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 55,
+   "row": 14,
+   "note": "写っている物: 赤い受付の台の前で立ち止まる（人は写らない）",
+   "shows": "赤い受付の台の前で立ち止まる（人は写らない）"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 53,
+   "row": 15,
+   "note": "写っている物: 受付の台の、飾りと小さな灯り（人は写らない）",
+   "shows": "受付の台の、飾りと小さな灯り（人は写らない）"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 47,
+   "row": 15,
+   "note": "写っている物: 明るい入口の床を、奥へ歩きだす",
+   "shows": "明るい入口の床を、奥へ歩きだす"
+  },
+  {
+   "src": "c29",
+   "in": 0,
+   "out": 69,
+   "row": 16,
+   "note": "写っている物: 正面で落ち着いた顔の本人",
+   "shows": "正面で落ち着いた顔の本人"
+  },
+  {
+   "src": "c30",
+   "in": 0,
+   "out": 79,
+   "row": 17,
+   "note": "写っている物: バスの座席から窓の外へ",
+   "shows": "バスの座席から窓の外へ"
+  }
+ ],
+ "title": {
+  "text": "アルバニアからギリシャまで\n18時間半のバスに\n乗ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "アルバニアからギリシャまで、18時間半のバスに乗ってみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/01.wav",
+    "tts_text": "[excited]アルバニアからギリシャまで、じゅうはちじかんはんの、バスに乗ってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "7時間たって、やっとごはん休憩。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/02.wav",
+    "tts_text": "[relaxed]ななじかんたって、やっと、ごはん休憩。",
+    "at": 109
+   },
+   {
+    "text": "でも休憩が短すぎて、注文を間違えた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/03.wav",
+    "tts_text": "[shouting]でも休憩が短すぎて、注文を間違えた！",
+    "at": 184
+   },
+   {
+    "text": "思ってたのと違うスープを、2分半でかきこむ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/04.wav",
+    "tts_text": "[embarrassed]思ってたのと違うスープを、にふんはんで、かきこむ！",
+    "at": 269
+   },
+   {
+    "text": "急いで店を出たら、バスは…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/05.wav",
+    "tts_text": "[doubtful]急いで店を出たら、バスは。",
+    "at": 367
+   },
+   {
+    "text": "セーフ、セーフ、セーフ",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y8_06.wav",
+    "tts_text": "セーフ、セーフ、セーフ",
+    "at": 422,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "ところが国境で、40人ぶんの荷物を全部検査！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/07.wav",
+    "tts_text": "[surprised]ところが国境で、よんじゅうにんぶんの荷物を、全部検査！",
+    "at": 470
+   },
+   {
+    "text": "時間がかかりすぎて、3時間しか寝られへん…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/08.wav",
+    "tts_text": "[sad]時間がかかりすぎて、さんじかんしか、寝られへん。",
+    "at": 569
+   },
+   {
+    "text": "でも、予定より1時間半も早くアテネに着いた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/09.wav",
+    "tts_text": "[delighted]でも、予定より、いちじかんはんも早く、アテネに着いた！",
+    "at": 667
+   },
+   {
+    "text": "ただ、まだ朝4時で、宿に入れるのは14時。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/10.wav",
+    "tts_text": "[doubtful]ただ、まだ朝よじで、宿に入れるのは、じゅうよじ。",
+    "at": 767
+   },
+   {
+    "text": "10時間もマクドで待つのは…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/11.wav",
+    "tts_text": "[sarcastic]じゅうじかんも、マクドで待つのは。",
+    "at": 851
+   },
+   {
+    "text": "さすがにきついぞ",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y8_12.wav",
+    "tts_text": "さすがにきついぞ",
+    "at": 910,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "しかも暗い道で、車から誰かがじろじろ見てくる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/13.wav",
+    "tts_text": "[surprised]しかも暗い道で、車から誰かが、じろじろ見てくる！",
+    "at": 966
+   },
+   {
+    "text": "宿の受付で、今から入れるか聞いてみた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/14.wav",
+    "tts_text": "[doubtful]宿の受付で、今から入れるか、聞いてみた。",
+    "at": 1066
+   },
+   {
+    "text": "返事は「早くは入れません」。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/15.wav",
+    "tts_text": "[sad]返事は、早くは、入れません。",
+    "at": 1144
+   },
+   {
+    "text": "「もう1泊払う」って言うたら、今すぐ寝てええって！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7b/y8/16.wav",
+    "tts_text": "[delighted]もう、いっぱく払う、って言うたら、いますぐ、ねて、ええって！",
+    "at": 1199
+   },
+   {
+    "text": "約2000円で、寝床を確保！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/17.wav",
+    "tts_text": "[excited]約にせんえんで、寝床を、確保！",
+    "at": 1299
+   },
+   {
+    "text": "みんなは、バスでぐっすり寝れる人？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y8/18.wav",
+    "tts_text": "[curious]みんなは、バスで、ぐっすり寝れる人？",
+    "at": 1368
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/bAbkWyphuOQ/y8/spec.json",
+  "fps": 30,
+  "frames": 1447,
+  "seconds": 48.233,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 109,
+    "voice_frames": 106,
+    "cuts": [
+     "prepY8_____ 0:00:00.0+1.33s",
+     "prepY8_____ 0:01:00.0+1.20s",
+     "prepY8_____ 0:02:00.0+1.10s"
+    ],
+    "line": "アルバニアからギリシャまで、18時間半のバスに乗ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 109,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "prepY8_____ 0:03:00.0+1.10s",
+     "prepY8_____ 0:04:00.0+1.40s"
+    ],
+    "line": "7時間たって、やっとごはん休憩。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 184,
+    "frames": 85,
+    "voice_frames": 82,
+    "cuts": [
+     "prepY8_____ 0:05:00.0+1.63s",
+     "prepY8_____ 0:06:00.0+1.20s"
+    ],
+    "line": "でも休憩が短すぎて、注文を間違えた！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 269,
+    "frames": 98,
+    "voice_frames": 95,
+    "cuts": [
+     "prepY8_____ 0:07:00.0+1.40s",
+     "prepY8_____ 0:08:00.0+1.87s"
+    ],
+    "line": "思ってたのと違うスープを、2分半でかきこむ！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 367,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "prepY8_____ 0:09:00.0+1.83s"
+    ],
+    "line": "急いで店を出たら、バスは…",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 422,
+    "frames": 48,
+    "voice_frames": 45,
+    "cuts": [
+     "prepY8_____ 0:10:00.0+1.60s"
+    ],
+    "line": "セーフ、セーフ、セーフ",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 470,
+    "frames": 99,
+    "voice_frames": 96,
+    "cuts": [
+     "prepY8_____ 0:11:00.0+1.07s",
+     "prepY8_____ 0:12:00.0+2.23s"
+    ],
+    "line": "ところが国境で、40人ぶんの荷物を全部検査！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 569,
+    "frames": 98,
+    "voice_frames": 95,
+    "cuts": [
+     "prepY8_____ 0:13:00.0+1.33s",
+     "prepY8_____ 0:14:00.0+1.93s"
+    ],
+    "line": "時間がかかりすぎて、3時間しか寝られへん…",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 667,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "prepY8_____ 0:15:00.0+1.70s",
+     "prepY8_____ 0:16:00.0+1.63s"
+    ],
+    "line": "でも、予定より1時間半も早くアテネに着いた！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 767,
+    "frames": 84,
+    "voice_frames": 81,
+    "cuts": [
+     "prepY8_____ 0:17:00.0+1.40s",
+     "prepY8_____ 0:18:00.0+1.40s"
+    ],
+    "line": "ただ、まだ朝4時で、宿に入れるのは14時。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 851,
+    "frames": 59,
+    "voice_frames": 56,
+    "cuts": [
+     "prepY8_____ 0:19:00.0+1.97s"
+    ],
+    "line": "10時間もマクドで待つのは…",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 910,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "prepY8_____ 0:20:00.0+1.87s"
+    ],
+    "line": "さすがにきついぞ",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 966,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "prepY8_____ 0:21:00.0+1.43s",
+     "prepY8_____ 0:22:00.0+1.90s"
+    ],
+    "line": "しかも暗い道で、車から誰かがじろじろ見てくる！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1066,
+    "frames": 78,
+    "voice_frames": 75,
+    "cuts": [
+     "prepY8_____ 0:23:00.0+1.43s",
+     "prepY8_____ 0:24:00.0+1.17s"
+    ],
+    "line": "宿の受付で、今から入れるか聞いてみた。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1144,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "prepY8_____ 0:25:00.0+1.83s"
+    ],
+    "line": "返事は「早くは入れません」。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1199,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "prepY8_____ 0:26:00.0+1.77s",
+     "prepY8_____ 0:27:00.0+1.57s"
+    ],
+    "line": "「もう1泊払う」って言うたら、今すぐ寝てええって！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1299,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepY8_____ 0:28:00.0+2.30s"
+    ],
+    "line": "約2000円で、寝床を確保！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1368,
+    "frames": 79,
+    "voice_frames": 67,
+    "cuts": [
+     "prepY8_____ 0:29:00.0+2.63s"
+    ],
+    "line": "みんなは、バスでぐっすり寝れる人？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 275,
+   "raw_voice_s": 63.97,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 42.87,
+   "cps_voiced": 6.42,
+   "video_s": 48.23,
+   "cps_video": 5.7
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
