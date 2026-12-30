@@ -22,6 +22,8 @@
 | selfie_shows_thing | 顔のほかに物を見せる自撮り（検査役の face_event） | どれも pass |
 | badge_telop | テロップ「● LIVE 配信中」 | `badge_text` |
 | badge_enabled | 様式の live_badge.enabled を true | `badge_text` |
+| badge_series | 札の見た目が S（シリーズ名。決定の記録 0158） | どれも pass |
+| badge_series_live | 見た目は S のまま、字だけ「配信アーカイブ」 | `badge_text` |
 | hook_still | 0〜2秒をカードの写真1枚 | `hook_still` |
 | hook_still_short | カードの写真を 1.33秒（F-139 から、短くても落とす） | `hook_still` |
 | voice_footage | 本人の声の行を撮影の動画に | `voice_rows` |
@@ -157,6 +159,9 @@ def legs(box: Path) -> list[tuple[str, str | None, str, callable]]:
         ("selfie_shows_thing", None, PASS, set_cut(4, shows="本を見せる本人の自撮り（食べ物ではない）")),
         ("badge_telop", "badge_text", FAIL, lambda p: p["telops"].append({"from": 0, "to": 60, "text": "● LIVE 配信中"})),
         ("badge_enabled", "badge_text", FAIL, lambda p: p["style"]["live_badge"].update(enabled=True)),
+        ("badge_series", None, PASS, lambda p: p["style"]["live_badge"].update(enabled=True, look="S")),
+        ("badge_series_live", "badge_text", FAIL, lambda p: p["style"]["live_badge"].update(
+            enabled=True, look="S", looks={"S": {"text": "配信アーカイブ"}})),
         ("hook_still", "hook_still", FAIL, both(set_cut(0, kind="card", shows="吹き抜けのカードの写真"),
                                                lambda p: p["cuts"][0].pop("footage", None))),
         ("hook_still_short", "hook_still", FAIL, resplit),
