@@ -1,0 +1,321 @@
+{
+ "id": "y5",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "series",
+ "_note": "あやと 2026-12-30、題とフックの一覧への返事「OK」（#1985）",
+ "title_card": "流出したKFCのレシピで\nフライドチキンを\n作ってみた！",
+ "title": "流出したKFCのレシピで、フライドチキンを作ってみた！｜欲に忠実なアラサーの、海外でやってみたいこと",
+ "persona": "海外のごはん・自炊に興味がある人。持って帰るもの: 塩・胡椒・パプリカパウダーと二度揚げ",
+ "baseline": [
+  "粉を作る",
+  "3本ずつ揚げる",
+  "6本で二度揚げ",
+  "食べる",
+  "6本は多い"
+ ],
+ "story": {
+  "answer": "出来事",
+  "answer_line": 14,
+  "fails": 2
+ },
+ "videos": {
+  "hvjUkCz34G4": "ネットに出回ったKFCのレシピを手がかりに、アルバニアの宿の台所で手羽元を6本揚げたら、2時間かかったけどKFCよりうまかった話"
+ },
+ "titles": [
+  {
+   "type": "体験",
+   "title": "流出したKFCのレシピで、フライドチキンを作ってみた！",
+   "why": "承認済み"
+  },
+  {
+   "type": "体験",
+   "title": "アルバニアの宿で揚げたチキンが、KFCよりうまかった！",
+   "why": "結果が先に出る"
+  },
+  {
+   "type": "体験",
+   "title": "手羽元6本を、二度揚げしてみた！",
+   "why": "引きが弱い"
+  }
+ ],
+ "ending": "問い",
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "流出したKFCのレシピで、フライドチキンを作ってみた！",
+   "tts_text": "りゅうしゅつした ケーエフシーの レシピで、フライドチキンを つくってみた！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "皿に盛ったフライドチキンの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:00:00.0",
+    "prepY5_____ 0:01:00.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "アルバニアの宿の台所で、手羽元を6本揚げてみた。",
+   "tts_text": "アルバニアの やどの だいどころで、てばもとを ろっぽん あげてみた。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "フライパンの油の中で手羽元を返す",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:02:00.0",
+    "prepY5_____ 0:03:00.0"
+   ]
+  },
+  {
+   "line": "味の決め手は、塩・胡椒・パプリカパウダー。",
+   "tts_text": "あじの きめては、しお、こしょう、パプリカパウダー。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "真っ赤なパプリカと香辛料の山の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:04:00.0",
+    "prepY5_____ 0:05:00.0"
+   ]
+  },
+  {
+   "line": "公式のレシピちゃうけど、再現度は高いらしい！",
+   "tts_text": "こうしきの レシピちゃうけど、さいげんどは たかいらしい！",
+   "emotion": "curious",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "台所でスマホの画面を見ている手元",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:06:00.0",
+    "prepY5_____ 0:07:00.0"
+   ]
+  },
+  {
+   "line": "足りないスパイスは、宿にあるやつで代用！",
+   "tts_text": "たりない スパイスは、やどに あるやつで だいよう！",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "宿の引き出しにぎっしり並ぶ調味料の瓶",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:08:00.0",
+    "prepY5_____ 0:09:00.0"
+   ]
+  },
+  {
+   "line": "しかも塩と胡椒は、レシピより多めに入れたった！",
+   "tts_text": "しかも しおと こしょうは、レシピより おおめに いれたった！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "塩の容器を振って、粉の山に塩を入れる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:10:00.0",
+    "prepY5_____ 0:11:00.0"
+   ]
+  },
+  {
+   "line": "まずは3本ずつ、じっくり揚げる。",
+   "tts_text": "まずは さんぼんずつ、じっくり あげる。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "油に3本目の手羽元を入れて揚げる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:12:00.0",
+    "prepY5_____ 0:13:00.0"
+   ]
+  },
+  {
+   "line": "熱々で食べたいから、最後は6本まとめて二度揚げ！",
+   "tts_text": "あつあつで たべたいから、さいごは ろっぽん まとめて にどあげ！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "6本がぎっしり入ったフライパンで油が激しく泡立つ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:14:00.0",
+    "prepY5_____ 0:15:00.0"
+   ]
+  },
+  {
+   "line": "引き上げたら…ちょっと焦げたけど、めっちゃうまそう！",
+   "tts_text": "ひきあげたら、ちょっと こげたけど、めっちゃ うまそう！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "油の滴る手羽元を引き上げて皿へ移す",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:16:00.0",
+    "prepY5_____ 0:17:00.0"
+   ]
+  },
+  {
+   "line": "作り始めて2時間、外はもう真っ暗…",
+   "tts_text": "つくりはじめて にじかん、そとは もう まっくら…",
+   "emotion": "embarrassed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "暗くなった食堂を、皿を持って歩く",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:18:00.0",
+    "prepY5_____ 0:19:00.0"
+   ]
+  },
+  {
+   "line": "いざ、かぶりつく！",
+   "tts_text": "いざ、かぶりつく！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "手羽元に大きくかぶりつく",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:20:00.0"
+   ]
+  },
+  {
+   "line": "衣がめっちゃKFCや！",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "かじった断面を見せながら話す本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:21:00.0",
+    "prepY5_____ 0:22:00.0"
+   ],
+   "voice_src": "hvjUkCz34G4 2:24:36「衣がめっちゃKFCや」"
+  },
+  {
+   "line": "肉はプリプリで、湯気が止まらへん！",
+   "tts_text": "にくは プリプリで、ゆげが とまらへん！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "かじった手羽元から湯気がもうもうと上がる",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:23:00.0"
+   ]
+  },
+  {
+   "line": "KFCよりうまい！",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "フライドチキンの皿の前で「KFCよりうまい」と言う本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:24:00.0"
+   ],
+   "voice_src": "2:27:27"
+  },
+  {
+   "line": "うますぎて、手が止まれへん！",
+   "tts_text": "うますぎて、てが とまれへん！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "皿のチキンとポテトに手を伸ばして口に運ぶ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:25:00.0"
+   ]
+  },
+  {
+   "line": "でも6本は、さすがに欲張りすぎた…",
+   "tts_text": "でも ろっぽんは、さすがに よくばりすぎた…",
+   "emotion": "embarrassed",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "1本残った皿の前で、手が止まっている本人",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:26:00.0",
+    "prepY5_____ 0:27:00.0"
+   ]
+  },
+  {
+   "line": "みんなは、フライドチキン何本いける？",
+   "tts_text": "みんなは、フライドチキン なんぼん いける？",
+   "emotion": "curious",
+   "why": "",
+   "kind": "締め",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "ポテトの上にのった揚げたての手羽元の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY5_____ 0:28:00.0",
+    "prepY5_____ 0:29:00.0"
+   ]
+  }
+ ]
+}

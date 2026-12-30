@@ -1,0 +1,665 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y7",
+ "style": "/home/user/live-streaming/shorts/videos/zyPrR-e1yRI/y7/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/02_r01b.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/03_r01c.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/04_r02a.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/05_r02b.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/06_r03a.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/07_r03b.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/08_r04a.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/09_r05a.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/10_r06a.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/11_r06b.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/12_r07a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/13_r08a.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/14_r09a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/15_r09b.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/16_r10a.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/17_r10b.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/18_r11a.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/19_r12a.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/20_r13a.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/21_r14a.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/22_r14b.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/23_r15a.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/24_r16a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/25_r16b.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry7/26_r17a.mp4",
+   "t0": 1500.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 41,
+   "row": 0,
+   "note": "写っている物: 青空の下、崩れかけた石の城壁と上に立つ赤い像の見上げ",
+   "shows": "青空の下、崩れかけた石の城壁と上に立つ赤い像の見上げ"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 44,
+   "row": 0,
+   "note": "写っている物: 夕日で金色の城壁と、のぼる石段が正面に見える",
+   "shows": "夕日で金色の城壁と、のぼる石段が正面に見える"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 43,
+   "row": 0,
+   "note": "写っている物: 城の中の石の門と階段を見下ろして歩く",
+   "shows": "城の中の石の門と階段を見下ろして歩く"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 32,
+   "row": 1,
+   "note": "写っている物: 銀紙を開いた、ポテトと肉のラップサンドの寄り",
+   "shows": "銀紙を開いた、ポテトと肉のラップサンドの寄り"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 45,
+   "row": 1,
+   "note": "写っている物: ラップサンドを手に、目を見開いて固まる顔",
+   "shows": "ラップサンドを手に、目を見開いて固まる顔"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 39,
+   "row": 2,
+   "note": "写っている物: スマホの地図。まだ徒歩34分、遠回りの点線を指で動かす",
+   "shows": "スマホの地図。まだ徒歩34分、遠回りの点線を指で動かす"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 52,
+   "row": 2,
+   "note": "写っている物: 木の柵の石段を、上へ上へと登っていく",
+   "shows": "木の柵の石段を、上へ上へと登っていく"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 63,
+   "row": 3,
+   "note": "写っている物: 石を敷いた急な坂を、柵にそって登る",
+   "shows": "石を敷いた急な坂を、柵にそって登る"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 40,
+   "row": 4,
+   "note": "写っている物: 目の前に続く、石を敷いた急な坂",
+   "shows": "目の前に続く、石を敷いた急な坂"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 42,
+   "row": 5,
+   "note": "写っている物: 石段を抜けて、広い石畳の坂道に出る",
+   "shows": "石段を抜けて、広い石畳の坂道に出る"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 60,
+   "row": 5,
+   "note": "写っている物: 岩山の下の小屋の横、赤い電光の看板「Opening Hours 09:00-20:00」の見上げ",
+   "shows": "岩山の下の小屋の横、赤い電光の看板「Opening Hours 09:00-20:00」の見上げ"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 47,
+   "row": 6,
+   "note": "写っている物: 電光の看板「Opening Hours 09:00 - 20:00」の寄り",
+   "shows": "電光の看板「Opening Hours 09:00 - 20:00」の寄り"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 73,
+   "row": 7,
+   "note": "写っている物: 案内板を指でなぞり、9:00-16:00 を読む",
+   "shows": "案内板を指でなぞり、9:00-16:00 を読む"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 43,
+   "row": 8,
+   "note": "写っている物: 窓口の台にスマホを出して払う",
+   "shows": "窓口の台にスマホを出して払う"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 55,
+   "row": 8,
+   "note": "写っている物: スマホを出すと、画面の時計が15:12",
+   "shows": "スマホを出すと、画面の時計が15:12"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 33,
+   "row": 9,
+   "note": "写っている物: 城の門の中、暗い石のトンネルを光のほうへ急ぐ",
+   "shows": "城の門の中、暗い石のトンネルを光のほうへ急ぐ"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 53,
+   "row": 9,
+   "note": "写っている物: 石段を登りきって、城壁の上に出る",
+   "shows": "石段を登りきって、城壁の上に出る"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 55,
+   "row": 10,
+   "note": "写っている物: ツタの垂れた高い城壁を、上から見下ろす",
+   "shows": "ツタの垂れた高い城壁を、上から見下ろす"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 56,
+   "row": 11,
+   "note": "写っている物: 城壁のふちから、真下の斜面をのぞき込む",
+   "shows": "城壁のふちから、真下の斜面をのぞき込む"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 72,
+   "row": 12,
+   "note": "写っている物: ふちから下がって、城壁の上の通路の真ん中へ戻る",
+   "shows": "ふちから下がって、城壁の上の通路の真ん中へ戻る"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 33,
+   "row": 13,
+   "note": "写っている物: 石の壁の穴を抜けると、川の上に夕日",
+   "shows": "石の壁の穴を抜けると、川の上に夕日"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 44,
+   "row": 13,
+   "note": "写っている物: 丘の先に、光る川と沈みかけの夕日",
+   "shows": "丘の先に、光る川と沈みかけの夕日"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 30,
+   "row": 14,
+   "note": "写っている物: 草の丘から、大きく曲がる青い川へ画を振る",
+   "shows": "草の丘から、大きく曲がる青い川へ画を振る"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 52,
+   "row": 15,
+   "note": "写っている物: 城壁の上に、まだ人が残っている",
+   "shows": "城壁の上に、まだ人が残っている"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 42,
+   "row": 15,
+   "note": "写っている物: 夕日に照らされた草の丘と、その先の街（15:52）",
+   "shows": "夕日に照らされた草の丘と、その先の街（15:52）"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 80,
+   "row": 16,
+   "note": "写っている物: 夕暮れの丘の上から、大きく曲がる川と細長い橋を見下ろす（15:55）",
+   "shows": "夕暮れの丘の上から、大きく曲がる川と細長い橋を見下ろす（15:55）"
+  }
+ ],
+ "title": {
+  "text": "16時に閉まる\nアルバニアのお城へ\n48分前に駆け込んでみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "16時に閉まるアルバニアのお城へ、48分前に駆け込んでみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/01.wav",
+    "tts_text": "[excited]じゅうろくじに閉まるアルバニアのお城へ、よんじゅうはっぷん前に、駆け込んでみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "お昼を食べてる途中で、閉まる時間を知った。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/02.wav",
+    "tts_text": "[surprised]お昼を食べてる途中で、閉まる時間を知った。",
+    "at": 128
+   },
+   {
+    "text": "道も間違えて、近道の急な坂をのぼる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7b/y7/03.wav",
+    "tts_text": "[shouting]道も間違えて、ちかみちの、急な坂をのぼる！",
+    "at": 205
+   },
+   {
+    "text": "食べたばっかりやから、息が切れる…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/04.wav",
+    "tts_text": "[embarrassed]食べたばっかりやから、息が切れる。",
+    "at": 296
+   },
+   {
+    "text": "もう無理かもしれん",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y7_05.wav",
+    "tts_text": "もう無理かもしれん",
+    "at": 359,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "なんとか登ったら、看板に「夜8時まで」って書いてる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7b/y7/06.wav",
+    "tts_text": "[surprised]なんとか登ったら、看板に、よる、はちじまで、って書いてる！",
+    "at": 399
+   },
+   {
+    "text": "え、急がんでよかったん！？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/07.wav",
+    "tts_text": "[shouting]え、急がんでよかったん！？",
+    "at": 501
+   },
+   {
+    "text": "と思ったら、冬は16時までやった…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/08.wav",
+    "tts_text": "[embarrassed]と思ったら、冬は、じゅうろくじまでやった。",
+    "at": 548
+   },
+   {
+    "text": "約800円払って、入れたのは15時12分。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/09.wav",
+    "tts_text": "[relaxed]約はっぴゃくえん払って、入れたのは、じゅうごじじゅうにふん。",
+    "at": 621
+   },
+   {
+    "text": "残り48分で、お城の壁の上までのぼる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/10.wav",
+    "tts_text": "[excited]残りよんじゅうはっぷんで、お城の壁の上までのぼる！",
+    "at": 719
+   },
+   {
+    "text": "でも、落ちたら終わりの高さ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/11.wav",
+    "tts_text": "[surprised]でも、落ちたら終わりの高さ！",
+    "at": 805
+   },
+   {
+    "text": "あ、怖い。怖すぎるよ",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y7_12.wav",
+    "tts_text": "あ、怖い。怖すぎるよ",
+    "at": 860,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "手汗がすごくて、壁のはしから離れた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/13.wav",
+    "tts_text": "[embarrassed]手汗がすごくて、壁のはしから離れた。",
+    "at": 916
+   },
+   {
+    "text": "反対側に抜けたら、川の上に夕日！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/14.wav",
+    "tts_text": "[delighted]反対側に抜けたら、川の上に、夕日！",
+    "at": 988
+   },
+   {
+    "text": "めちゃ綺麗や",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y7_15.wav",
+    "tts_text": "めちゃ綺麗や",
+    "at": 1065,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "閉まる1分前やのに、誰も帰ろうとしてへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/16.wav",
+    "tts_text": "[surprised]閉まる、いっぷんまえやのに、誰も帰ろうとしてへん！",
+    "at": 1095
+   },
+   {
+    "text": "みんなは、閉まるギリギリでも駆け込む？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y7/17.wav",
+    "tts_text": "[curious]みんなは、閉まるギリギリでも、駆け込む？",
+    "at": 1189
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/zyPrR-e1yRI/y7/spec.json",
+  "fps": 30,
+  "frames": 1269,
+  "seconds": 42.3,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 128,
+    "voice_frames": 125,
+    "cuts": [
+     "prepY7_____ 0:00:00.0+1.37s",
+     "prepY7_____ 0:01:00.0+1.47s",
+     "prepY7_____ 0:02:00.0+1.43s"
+    ],
+    "line": "16時に閉まるアルバニアのお城へ、48分前に駆け込んでみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 128,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "prepY7_____ 0:03:00.0+1.07s",
+     "prepY7_____ 0:04:00.0+1.50s"
+    ],
+    "line": "お昼を食べてる途中で、閉まる時間を知った。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 205,
+    "frames": 91,
+    "voice_frames": 88,
+    "cuts": [
+     "prepY7_____ 0:05:00.0+1.30s",
+     "prepY7_____ 0:06:00.0+1.73s"
+    ],
+    "line": "道も間違えて、近道の急な坂をのぼる！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 296,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "prepY7_____ 0:07:00.0+2.10s"
+    ],
+    "line": "食べたばっかりやから、息が切れる…",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 359,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "prepY7_____ 0:08:00.0+1.33s"
+    ],
+    "line": "もう無理かもしれん",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 399,
+    "frames": 102,
+    "voice_frames": 99,
+    "cuts": [
+     "prepY7_____ 0:09:00.0+1.40s",
+     "prepY7_____ 0:10:00.0+2.00s"
+    ],
+    "line": "なんとか登ったら、看板に「夜8時まで」って書いてる！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 501,
+    "frames": 47,
+    "voice_frames": 44,
+    "cuts": [
+     "prepY7_____ 0:11:00.0+1.57s"
+    ],
+    "line": "え、急がんでよかったん！？",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 548,
+    "frames": 73,
+    "voice_frames": 70,
+    "cuts": [
+     "prepY7_____ 0:12:00.0+2.43s"
+    ],
+    "line": "と思ったら、冬は16時までやった…",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 621,
+    "frames": 98,
+    "voice_frames": 95,
+    "cuts": [
+     "prepY7_____ 0:13:00.0+1.43s",
+     "prepY7_____ 0:14:00.0+1.83s"
+    ],
+    "line": "約800円払って、入れたのは15時12分。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 719,
+    "frames": 86,
+    "voice_frames": 83,
+    "cuts": [
+     "prepY7_____ 0:15:00.0+1.10s",
+     "prepY7_____ 0:16:00.0+1.77s"
+    ],
+    "line": "残り48分で、お城の壁の上までのぼる！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 805,
+    "frames": 55,
+    "voice_frames": 52,
+    "cuts": [
+     "prepY7_____ 0:17:00.0+1.83s"
+    ],
+    "line": "でも、落ちたら終わりの高さ！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 860,
+    "frames": 56,
+    "voice_frames": 53,
+    "cuts": [
+     "prepY7_____ 0:18:00.0+1.87s"
+    ],
+    "line": "あ、怖い。怖すぎるよ",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 916,
+    "frames": 72,
+    "voice_frames": 69,
+    "cuts": [
+     "prepY7_____ 0:19:00.0+2.40s"
+    ],
+    "line": "手汗がすごくて、壁のはしから離れた。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 988,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "prepY7_____ 0:20:00.0+1.10s",
+     "prepY7_____ 0:21:00.0+1.47s"
+    ],
+    "line": "反対側に抜けたら、川の上に夕日！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1065,
+    "frames": 30,
+    "voice_frames": 27,
+    "cuts": [
+     "prepY7_____ 0:22:00.0+1.00s"
+    ],
+    "line": "めちゃ綺麗や",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1095,
+    "frames": 94,
+    "voice_frames": 91,
+    "cuts": [
+     "prepY7_____ 0:23:00.0+1.73s",
+     "prepY7_____ 0:24:00.0+1.40s"
+    ],
+    "line": "閉まる1分前やのに、誰も帰ろうとしてへん！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1189,
+    "frames": 80,
+    "voice_frames": 68,
+    "cuts": [
+     "prepY7_____ 0:25:00.0+2.67s"
+    ],
+    "line": "みんなは、閉まるギリギリでも駆け込む？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 239,
+   "raw_voice_s": 55.17,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 36.4,
+   "cps_voiced": 6.57,
+   "video_s": 42.3,
+   "cps_video": 5.65
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

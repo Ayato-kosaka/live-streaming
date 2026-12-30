@@ -1,0 +1,675 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y9",
+ "style": "/home/user/live-streaming/shorts/videos/g4xi9t_sZdA/y9/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/02_r01b.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/03_r02a.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/04_r02b.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/05_r03a.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/06_r03b.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/07_r04a.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/08_r04b.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/09_r05a.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/10_r06a.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/11_r06b.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/12_r07a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/13_r07b.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/14_r08a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/15_r08b.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/16_r09a.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/17_r10a.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/18_r10b.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/19_r10c.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/20_r11a.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/21_r12a.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/22_r12b.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/23_r13a.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/24_r14a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/25_r15a.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/26_r15b.mp4",
+   "t0": 1500.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/27_r16a.mp4",
+   "t0": 1560.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry9/28_r16b.mp4",
+   "t0": 1620.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 52,
+   "row": 0,
+   "note": "写っている物: 通りの上に渡した巨大な赤いリボンとあめの飾り。大勢が背中を向けて見上げている",
+   "shows": "通りの上に渡した巨大な赤いリボンとあめの飾り。大勢が背中を向けて見上げている"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 49,
+   "row": 0,
+   "note": "写っている物: 菓子の人形・赤白の飾り・大きな鈴で頭の上まで埋まった通り（下側の通行人の顔を外して上だけ切る）",
+   "shows": "菓子の人形・赤白の飾り・大きな鈴で頭の上まで埋まった通り（下側の通行人の顔を外して上だけ切る）"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 39,
+   "row": 1,
+   "note": "写っている物: 後ろ一面に青と黒の落書きをされた白いバンが、路地に停まっている",
+   "shows": "後ろ一面に青と黒の落書きをされた白いバンが、路地に停まっている"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 44,
+   "row": 1,
+   "note": "写っている物: 柱もシャッターも落書きで埋まった歩道を、奥へ歩いていく",
+   "shows": "柱もシャッターも落書きで埋まった歩道を、奥へ歩いていく"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 49,
+   "row": 2,
+   "note": "写っている物: 青空の下、屋根のふちに「2027」の赤い字と金の飾り",
+   "shows": "青空の下、屋根のふちに「2027」の赤い字と金の飾り"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 59,
+   "row": 2,
+   "note": "写っている物: 屋根の上の金色に光るトナカイの寄り",
+   "shows": "屋根の上の金色に光るトナカイの寄り"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 48,
+   "row": 3,
+   "note": "写っている物: 本人の指が、壁に付いた時計塔の飾りを指さす",
+   "shows": "本人の指が、壁に付いた時計塔の飾りを指さす"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 41,
+   "row": 3,
+   "note": "写っている物: 時計塔・金の踊り子・音符がびっしり付いた壁の寄り",
+   "shows": "時計塔・金の踊り子・音符がびっしり付いた壁の寄り"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 74,
+   "row": 4,
+   "note": "写っている物: 窓も入口も、赤い兵隊と金の輪で埋まった店",
+   "shows": "窓も入口も、赤い兵隊と金の輪で埋まった店"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 40,
+   "row": 5,
+   "note": "写っている物: 赤い兵隊の人形の寄り",
+   "shows": "赤い兵隊の人形の寄り"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 46,
+   "row": 5,
+   "note": "写っている物: ネオンの「Wine bar」の字と入口",
+   "shows": "ネオンの「Wine bar」の字と入口"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 51,
+   "row": 6,
+   "note": "写っている物: 角の先に、壁も天井もお菓子の飾りで埋まった店",
+   "shows": "角の先に、壁も天井もお菓子の飾りで埋まった店"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 51,
+   "row": 6,
+   "note": "写っている物: 頭の上に、クッキーの人形とあめの飾りがぎっしり",
+   "shows": "頭の上に、クッキーの人形とあめの飾りがぎっしり"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 35,
+   "row": 7,
+   "note": "写っている物: 本人の指が、入口に並ぶクッキーの人形を指さす",
+   "shows": "本人の指が、入口に並ぶクッキーの人形を指さす"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 42,
+   "row": 7,
+   "note": "写っている物: クッキーの人形と赤白の玉の寄り",
+   "shows": "クッキーの人形と赤白の玉の寄り"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 42,
+   "row": 8,
+   "note": "写っている物: 白い帽子と緑のマフラーのクッキーの人形に寄っていく",
+   "shows": "白い帽子と緑のマフラーのクッキーの人形に寄っていく"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 35,
+   "row": 9,
+   "note": "写っている物: 両側も頭の上も飾りの通りを、人が歩いていく",
+   "shows": "両側も頭の上も飾りの通りを、人が歩いていく"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 42,
+   "row": 9,
+   "note": "写っている物: 赤白のあめの門が通りをまたいで、先の道まで続く",
+   "shows": "赤白のあめの門が通りをまたいで、先の道まで続く"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 44,
+   "row": 9,
+   "note": "写っている物: 赤いハートを持ったクッキーの女の子の大きな人形",
+   "shows": "赤いハートを持ったクッキーの女の子の大きな人形"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 63,
+   "row": 10,
+   "note": "写っている物: 白い帽子の雪だるまの兵隊と、飾りで埋まった天井",
+   "shows": "白い帽子の雪だるまの兵隊と、飾りで埋まった天井"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 55,
+   "row": 11,
+   "note": "写っている物: 赤い柱と飾りの奥に、白いエプロンのサンタの人形が見えてくる",
+   "shows": "赤い柱と飾りの奥に、白いエプロンのサンタの人形が見えてくる"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 31,
+   "row": 11,
+   "note": "写っている物: 灯りの前に立つ、エプロン姿のサンタの寄り",
+   "shows": "灯りの前に立つ、エプロン姿のサンタの寄り"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 70,
+   "row": 12,
+   "note": "写っている物: 雪だるまの兵隊と、太鼓に乗ったケーキの人形が並ぶ通り",
+   "shows": "雪だるまの兵隊と、太鼓に乗ったケーキの人形が並ぶ通り"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 41,
+   "row": 13,
+   "note": "写っている物: おもちゃの並ぶ灯りの窓と、大きなクッキーの女の子",
+   "shows": "おもちゃの並ぶ灯りの窓と、大きなクッキーの女の子"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 58,
+   "row": 14,
+   "note": "写っている物: 飾りの消えた石畳の裏通り。左の壁の奥に落書きが見えてくる",
+   "shows": "飾りの消えた石畳の裏通り。左の壁の奥に落書きが見えてくる"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 31,
+   "row": 14,
+   "note": "写っている物: ピンクと黒の落書きで埋まった壁の前に、原付が並ぶ",
+   "shows": "ピンクと黒の落書きで埋まった壁の前に、原付が並ぶ"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 39,
+   "row": 15,
+   "note": "写っている物: 赤白の玉のツリーと、兵隊の柱が並ぶ通り",
+   "shows": "赤白の玉のツリーと、兵隊の柱が並ぶ通り"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 36,
+   "row": 15,
+   "note": "写っている物: 角の柱もシャッターも、丸い顔と字の落書きだらけ",
+   "shows": "角の柱もシャッターも、丸い顔と字の落書きだらけ"
+  }
+ ],
+ "title": {
+  "text": "ギリシャで\nクリスマスの飾りだらけの通りに\n行ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "ギリシャで、クリスマスの飾りだらけの通りに行ってみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/01.wav",
+    "tts_text": "[excited]ぎりしゃで、くりすますの、かざりだらけのとおりに、いってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "ついさっきまで、落書きだらけの街を歩いてた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/02.wav",
+    "tts_text": "[doubtful]ついさっきまで、らくがきだらけのまちを、あるいてた。",
+    "at": 101
+   },
+   {
+    "text": "首都アテネの街角で、屋根の上に金のトナカイ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/04.wav",
+    "tts_text": "[surprised]しゅとあてねの、まちかどで、やねのうえに、きんのとなかい！",
+    "at": 184
+   },
+   {
+    "text": "壁には、なぜかロンドンの時計塔までついてる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/05.wav",
+    "tts_text": "[surprised]かべには、なぜか、ろんどんの、とけいとうまで、ついてる！",
+    "at": 292
+   },
+   {
+    "text": "いやいや、外装がんばりすぎやろ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/06.wav",
+    "tts_text": "[excited]いやいや、がいそう、がんばりすぎやろ！",
+    "at": 381
+   },
+   {
+    "text": "お菓子屋さんかと思ったら、看板はワインバー！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7b/y9/07.wav",
+    "tts_text": "[surprised]お菓子屋さんかと思ったら、看板は、ワインバー！",
+    "at": 455
+   },
+   {
+    "text": "角を曲がったら、頭の上までお菓子の飾りだらけ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/03.wav",
+    "tts_text": "[surprised]かどをまがったら、あたまのうえまで、おかしのかざりだらけ！",
+    "at": 541
+   },
+   {
+    "text": "入口の横に、クッキーの人形がずらり！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/09.wav",
+    "tts_text": "[delighted]いりぐちのよこに、くっきーのにんぎょうが、ずらり！",
+    "at": 643
+   },
+   {
+    "text": "クッキーマン、可愛い！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y9_09.wav",
+    "tts_text": "クッキーマン、可愛い！",
+    "at": 720,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "飾りは店の外まで続いて、通りが丸ごとお菓子の世界！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/11.wav",
+    "tts_text": "[excited]かざりは、みせのそとまでつづいて、とおりがまるごと、おかしのせかい！",
+    "at": 762
+   },
+   {
+    "text": "すげえ、すげえ！この通り、すごい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y9_11.wav",
+    "tts_text": "すげえ、すげえ！この通り、すごい！",
+    "at": 883,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "奥には、エプロン姿のサンタまで立ってる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/13.wav",
+    "tts_text": "[surprised]おくには、えぷろんすがたの、さんたまで、たってる！",
+    "at": 946
+   },
+   {
+    "text": "ほんまに、絵本の世界やな。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/14.wav",
+    "tts_text": "[relaxed]ほんまに、えほんの、せかいやな。",
+    "at": 1032
+   },
+   {
+    "text": "おもろい街やん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y9_14.wav",
+    "tts_text": "おもろい街やん！",
+    "at": 1102,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "でも、1本裏に入ったら、また落書きだらけ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/16.wav",
+    "tts_text": "[surprised]でも、いっぽん、うらにはいったら、また、らくがきだらけ！",
+    "at": 1143
+   },
+   {
+    "text": "みんなは、どっちの通りを歩いてみたい？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y7a/y9/17.wav",
+    "tts_text": "[curious]みんなは、どっちのとおりを、あるいてみたい？",
+    "at": 1232
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/g4xi9t_sZdA/y9/spec.json",
+  "fps": 30,
+  "frames": 1307,
+  "seconds": 43.567,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 101,
+    "voice_frames": 98,
+    "cuts": [
+     "prepY9_____ 0:00:00.0+1.73s",
+     "prepY9_____ 0:01:00.0+1.63s"
+    ],
+    "line": "ギリシャで、クリスマスの飾りだらけの通りに行ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 101,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "prepY9_____ 0:02:00.0+1.30s",
+     "prepY9_____ 0:03:00.0+1.47s"
+    ],
+    "line": "ついさっきまで、落書きだらけの街を歩いてた。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 184,
+    "frames": 108,
+    "voice_frames": 105,
+    "cuts": [
+     "prepY9_____ 0:04:00.0+1.63s",
+     "prepY9_____ 0:05:00.0+1.97s"
+    ],
+    "line": "首都アテネの街角で、屋根の上に金のトナカイ！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 292,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY9_____ 0:06:00.0+1.60s",
+     "prepY9_____ 0:07:00.0+1.37s"
+    ],
+    "line": "壁には、なぜかロンドンの時計塔までついてる！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 381,
+    "frames": 74,
+    "voice_frames": 71,
+    "cuts": [
+     "prepY9_____ 0:08:00.0+2.47s"
+    ],
+    "line": "いやいや、外装がんばりすぎやろ！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 455,
+    "frames": 86,
+    "voice_frames": 83,
+    "cuts": [
+     "prepY9_____ 0:09:00.0+1.33s",
+     "prepY9_____ 0:10:00.0+1.53s"
+    ],
+    "line": "お菓子屋さんかと思ったら、看板はワインバー！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 541,
+    "frames": 102,
+    "voice_frames": 99,
+    "cuts": [
+     "prepY9_____ 0:11:00.0+1.70s",
+     "prepY9_____ 0:12:00.0+1.70s"
+    ],
+    "line": "角を曲がったら、頭の上までお菓子の飾りだらけ！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 643,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "prepY9_____ 0:13:00.0+1.17s",
+     "prepY9_____ 0:14:00.0+1.40s"
+    ],
+    "line": "入口の横に、クッキーの人形がずらり！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 720,
+    "frames": 42,
+    "voice_frames": 39,
+    "cuts": [
+     "prepY9_____ 0:15:00.0+1.40s"
+    ],
+    "line": "クッキーマン、可愛い！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 762,
+    "frames": 121,
+    "voice_frames": 118,
+    "cuts": [
+     "prepY9_____ 0:16:00.0+1.17s",
+     "prepY9_____ 0:17:00.0+1.40s",
+     "prepY9_____ 0:18:00.0+1.47s"
+    ],
+    "line": "飾りは店の外まで続いて、通りが丸ごとお菓子の世界！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 883,
+    "frames": 63,
+    "voice_frames": 60,
+    "cuts": [
+     "prepY9_____ 0:19:00.0+2.10s"
+    ],
+    "line": "すげえ、すげえ！この通り、すごい！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 946,
+    "frames": 86,
+    "voice_frames": 83,
+    "cuts": [
+     "prepY9_____ 0:20:00.0+1.83s",
+     "prepY9_____ 0:21:00.0+1.03s"
+    ],
+    "line": "奥には、エプロン姿のサンタまで立ってる！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1032,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepY9_____ 0:22:00.0+2.33s"
+    ],
+    "line": "ほんまに、絵本の世界やな。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1102,
+    "frames": 41,
+    "voice_frames": 38,
+    "cuts": [
+     "prepY9_____ 0:23:00.0+1.37s"
+    ],
+    "line": "おもろい街やん！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1143,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY9_____ 0:24:00.0+1.93s",
+     "prepY9_____ 0:25:00.0+1.03s"
+    ],
+    "line": "でも、1本裏に入ったら、また落書きだらけ！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1232,
+    "frames": 75,
+    "voice_frames": 63,
+    "cuts": [
+     "prepY9_____ 0:26:00.0+1.30s",
+     "prepY9_____ 0:27:00.0+1.20s"
+    ],
+    "line": "みんなは、どっちの通りを歩いてみたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 243,
+   "raw_voice_s": 56.57,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 37.1,
+   "cps_voiced": 6.55,
+   "video_s": 43.57,
+   "cps_video": 5.58
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

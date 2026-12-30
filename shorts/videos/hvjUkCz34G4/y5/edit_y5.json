@@ -1,0 +1,715 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y5",
+ "style": "/home/user/live-streaming/shorts/videos/hvjUkCz34G4/y5/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/02_r01b.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/03_r02a.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/04_r02b.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/05_r03a.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/06_r03b.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/07_r04a.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/08_r04b.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/09_r05a.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/10_r05b.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/11_r06a.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/12_r06b.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/13_r07a.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/14_r07b.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/15_r08a.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/16_r08b.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/17_r09a.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/18_r09b.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/19_r10a.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/20_r10b.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/21_r11a.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/22_r12a.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/23_r12b.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/24_r13a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/25_r14a.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/26_r15a.mp4",
+   "t0": 1500.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/27_r16a.mp4",
+   "t0": 1560.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/28_r16b.mp4",
+   "t0": 1620.0
+  },
+  "c29": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/29_r17a.mp4",
+   "t0": 1680.0
+  },
+  "c30": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry5/30_r17b.mp4",
+   "t0": 1740.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 44,
+   "row": 0,
+   "note": "写っている物: 皿に盛ったフライドチキンの寄り",
+   "shows": "皿に盛ったフライドチキンの寄り"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 53,
+   "row": 0,
+   "note": "写っている物: 泡立つ油から、こんがり揚がった手羽元をスプーンで持ち上げる",
+   "shows": "泡立つ油から、こんがり揚がった手羽元をスプーンで持ち上げる"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 48,
+   "row": 1,
+   "note": "写っている物: フライパンの油の中で手羽元を返す",
+   "shows": "フライパンの油の中で手羽元を返す"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 48,
+   "row": 1,
+   "note": "写っている物: 台所の台に、袋を開いた生の手羽元。奥に薄力粉とトマト",
+   "shows": "台所の台に、袋を開いた生の手羽元。奥に薄力粉とトマト"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 34,
+   "row": 2,
+   "note": "写っている物: 真っ赤なパプリカと香辛料の山の寄り",
+   "shows": "真っ赤なパプリカと香辛料の山の寄り"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 47,
+   "row": 2,
+   "note": "写っている物: 紫のふたの瓶から、赤みのある粉の山へ胡椒を振り入れる",
+   "shows": "紫のふたの瓶から、赤みのある粉の山へ胡椒を振り入れる"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 46,
+   "row": 3,
+   "note": "写っている物: 台所でスマホの画面を見ている手元",
+   "shows": "台所でスマホの画面を見ている手元"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 37,
+   "row": 3,
+   "note": "写っている物: 袋に入った生の手羽元を台に置き、結び目をほどく",
+   "shows": "袋に入った生の手羽元を台に置き、結び目をほどく"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 32,
+   "row": 4,
+   "note": "写っている物: 宿の引き出しにぎっしり並ぶ調味料の瓶",
+   "shows": "宿の引き出しにぎっしり並ぶ調味料の瓶"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 42,
+   "row": 4,
+   "note": "写っている物: 瓶のふたを回して中身を確かめる手",
+   "shows": "瓶のふたを回して中身を確かめる手"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 49,
+   "row": 5,
+   "note": "写っている物: 塩の容器を振って、粉の山に塩を入れる",
+   "shows": "塩の容器を振って、粉の山に塩を入れる"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 47,
+   "row": 5,
+   "note": "写っている物: 衣をまとった手羽元が盆に並ぶ",
+   "shows": "衣をまとった手羽元が盆に並ぶ"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 38,
+   "row": 6,
+   "note": "写っている物: 油に3本目の手羽元を入れて揚げる",
+   "shows": "油に3本目の手羽元を入れて揚げる"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 28,
+   "row": 6,
+   "note": "写っている物: 先に揚がった3本を盆に立てかけた寄り",
+   "shows": "先に揚がった3本を盆に立てかけた寄り"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 51,
+   "row": 7,
+   "note": "写っている物: 6本がぎっしり入ったフライパンで油が激しく泡立つ",
+   "shows": "6本がぎっしり入ったフライパンで油が激しく泡立つ"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 44,
+   "row": 7,
+   "note": "写っている物: 泡立つ油の中で手羽元を返す寄り",
+   "shows": "泡立つ油の中で手羽元を返す寄り"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 32,
+   "row": 8,
+   "note": "写っている物: 油の滴る手羽元を引き上げて皿へ移す",
+   "shows": "油の滴る手羽元を引き上げて皿へ移す"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 49,
+   "row": 8,
+   "note": "写っている物: 山になったチキンの皿に、もう1本のせる",
+   "shows": "山になったチキンの皿に、もう1本のせる"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 52,
+   "row": 9,
+   "note": "写っている物: 暗くなった食堂を、皿を持って歩く",
+   "shows": "暗くなった食堂を、皿を持って歩く"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 39,
+   "row": 9,
+   "note": "写っている物: 食卓で手羽元を1本つまみ上げる",
+   "shows": "食卓で手羽元を1本つまみ上げる"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 38,
+   "row": 10,
+   "note": "写っている物: 手羽元に大きくかぶりつく",
+   "shows": "手羽元に大きくかぶりつく"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 46,
+   "row": 11,
+   "note": "写っている物: かじった断面を見せながら話す本人",
+   "shows": "かじった断面を見せながら話す本人"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 49,
+   "row": 11,
+   "note": "写っている物: 手羽元を皿の上で見せながら話す（生の声の続き）",
+   "shows": "手羽元を皿の上で見せながら話す（生の声の続き）"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 72,
+   "row": 12,
+   "note": "写っている物: かじった手羽元から湯気がもうもうと上がる",
+   "shows": "かじった手羽元から湯気がもうもうと上がる"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 42,
+   "row": 13,
+   "note": "写っている物: フライドチキンの皿の前で「KFCよりうまい」と言う本人",
+   "shows": "フライドチキンの皿の前で「KFCよりうまい」と言う本人"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 51,
+   "row": 14,
+   "note": "写っている物: 皿のチキンとポテトに手を伸ばして口に運ぶ",
+   "shows": "皿のチキンとポテトに手を伸ばして口に運ぶ"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 52,
+   "row": 15,
+   "note": "写っている物: 1本残った皿の前で、手が止まっている本人",
+   "shows": "1本残った皿の前で、手が止まっている本人"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 54,
+   "row": 15,
+   "note": "写っている物: 最後のほうの1本を、まだかじっている",
+   "shows": "最後のほうの1本を、まだかじっている"
+  },
+  {
+   "src": "c29",
+   "in": 0,
+   "out": 36,
+   "row": 16,
+   "note": "写っている物: ポテトの上にのった揚げたての手羽元の寄り",
+   "shows": "ポテトの上にのった揚げたての手羽元の寄り"
+  },
+  {
+   "src": "c30",
+   "in": 0,
+   "out": 36,
+   "row": 16,
+   "note": "写っている物: 手羽元を持って笑う本人",
+   "shows": "手羽元を持って笑う本人"
+  }
+ ],
+ "title": {
+  "text": "流出したKFCのレシピで\nフライドチキンを\n作ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "流出したKFCのレシピで、フライドチキンを作ってみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/01.wav",
+    "tts_text": "[excited]りゅうしゅつした ケーエフシーの レシピで、フライドチキンを つくってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "アルバニアの宿の台所で、手羽元を6本揚げてみた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/02.wav",
+    "tts_text": "[relaxed]アルバニアの やどの だいどころで、てばもとを ろっぽん あげてみた。",
+    "at": 97
+   },
+   {
+    "text": "味の決め手は、塩・胡椒・パプリカパウダー。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/03.wav",
+    "tts_text": "[relaxed]あじの きめては、しお、こしょう、パプリカパウダー。",
+    "at": 193
+   },
+   {
+    "text": "公式のレシピちゃうけど、再現度は高いらしい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/04.wav",
+    "tts_text": "[curious]こうしきの レシピちゃうけど、さいげんどは たかいらしい！",
+    "at": 274
+   },
+   {
+    "text": "足りないスパイスは、宿にあるやつで代用！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/05.wav",
+    "tts_text": "[relaxed]たりない スパイスは、やどに あるやつで だいよう！",
+    "at": 357
+   },
+   {
+    "text": "しかも塩と胡椒は、レシピより多めに入れたった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/06.wav",
+    "tts_text": "[excited]しかも しおと こしょうは、レシピより おおめに いれたった！",
+    "at": 431
+   },
+   {
+    "text": "まずは3本ずつ、じっくり揚げる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/07.wav",
+    "tts_text": "[relaxed]まずは さんぼんずつ、じっくり あげる。",
+    "at": 527
+   },
+   {
+    "text": "熱々で食べたいから、最後は6本まとめて二度揚げ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/08.wav",
+    "tts_text": "[excited]あつあつで たべたいから、さいごは ろっぽん まとめて にどあげ！",
+    "at": 593
+   },
+   {
+    "text": "引き上げたら…ちょっと焦げたけど、めっちゃうまそう！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y5b/y5/09.wav",
+    "tts_text": "[delighted]ひきあげたら、ちょっと こげたけど、めっちゃ うまそう！",
+    "at": 688
+   },
+   {
+    "text": "作り始めて2時間、外はもう真っ暗…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/10.wav",
+    "tts_text": "[embarrassed]つくりはじめて にじかん、そとは もう まっくら…",
+    "at": 769
+   },
+   {
+    "text": "いざ、かぶりつく！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/11.wav",
+    "tts_text": "[excited]いざ、かぶりつく！",
+    "at": 860
+   },
+   {
+    "text": "衣がめっちゃKFCや！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y5_12.wav",
+    "tts_text": "衣がめっちゃKFCや！",
+    "at": 898,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "肉はプリプリで、湯気が止まらへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/13.wav",
+    "tts_text": "[delighted]にくは プリプリで、ゆげが とまらへん！",
+    "at": 993
+   },
+   {
+    "text": "KFCよりうまい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y5_14.wav",
+    "tts_text": "KFCよりうまい！",
+    "at": 1065,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "うますぎて、手が止まれへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/15.wav",
+    "tts_text": "[excited]うますぎて、てが とまれへん！",
+    "at": 1107
+   },
+   {
+    "text": "でも6本は、さすがに欲張りすぎた…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/16.wav",
+    "tts_text": "[embarrassed]でも ろっぽんは、さすがに よくばりすぎた…",
+    "at": 1158
+   },
+   {
+    "text": "みんなは、フライドチキン何本いける？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y5/17.wav",
+    "tts_text": "[curious]みんなは、フライドチキン なんぼん いける？",
+    "at": 1264
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/hvjUkCz34G4/y5/spec.json",
+  "fps": 30,
+  "frames": 1336,
+  "seconds": 44.533,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 97,
+    "voice_frames": 94,
+    "cuts": [
+     "prepY5_____ 0:00:00.0+1.47s",
+     "prepY5_____ 0:01:00.0+1.77s"
+    ],
+    "line": "流出したKFCのレシピで、フライドチキンを作ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 97,
+    "frames": 96,
+    "voice_frames": 93,
+    "cuts": [
+     "prepY5_____ 0:02:00.0+1.60s",
+     "prepY5_____ 0:03:00.0+1.60s"
+    ],
+    "line": "アルバニアの宿の台所で、手羽元を6本揚げてみた。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 193,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "prepY5_____ 0:04:00.0+1.13s",
+     "prepY5_____ 0:05:00.0+1.57s"
+    ],
+    "line": "味の決め手は、塩・胡椒・パプリカパウダー。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 274,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "prepY5_____ 0:06:00.0+1.53s",
+     "prepY5_____ 0:07:00.0+1.23s"
+    ],
+    "line": "公式のレシピちゃうけど、再現度は高いらしい！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 357,
+    "frames": 74,
+    "voice_frames": 71,
+    "cuts": [
+     "prepY5_____ 0:08:00.0+1.07s",
+     "prepY5_____ 0:09:00.0+1.40s"
+    ],
+    "line": "足りないスパイスは、宿にあるやつで代用！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 431,
+    "frames": 96,
+    "voice_frames": 93,
+    "cuts": [
+     "prepY5_____ 0:10:00.0+1.63s",
+     "prepY5_____ 0:11:00.0+1.57s"
+    ],
+    "line": "しかも塩と胡椒は、レシピより多めに入れたった！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 527,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "prepY5_____ 0:12:00.0+1.27s",
+     "prepY5_____ 0:13:00.0+0.93s"
+    ],
+    "line": "まずは3本ずつ、じっくり揚げる。",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 593,
+    "frames": 95,
+    "voice_frames": 92,
+    "cuts": [
+     "prepY5_____ 0:14:00.0+1.70s",
+     "prepY5_____ 0:15:00.0+1.47s"
+    ],
+    "line": "熱々で食べたいから、最後は6本まとめて二度揚げ！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 688,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "prepY5_____ 0:16:00.0+1.07s",
+     "prepY5_____ 0:17:00.0+1.63s"
+    ],
+    "line": "引き上げたら…ちょっと焦げたけど、めっちゃうまそう！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 769,
+    "frames": 91,
+    "voice_frames": 88,
+    "cuts": [
+     "prepY5_____ 0:18:00.0+1.73s",
+     "prepY5_____ 0:19:00.0+1.30s"
+    ],
+    "line": "作り始めて2時間、外はもう真っ暗…",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 860,
+    "frames": 38,
+    "voice_frames": 35,
+    "cuts": [
+     "prepY5_____ 0:20:00.0+1.27s"
+    ],
+    "line": "いざ、かぶりつく！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 898,
+    "frames": 95,
+    "voice_frames": 92,
+    "cuts": [
+     "prepY5_____ 0:21:00.0+1.53s",
+     "prepY5_____ 0:22:00.0+1.63s"
+    ],
+    "line": "衣がめっちゃKFCや！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 993,
+    "frames": 72,
+    "voice_frames": 69,
+    "cuts": [
+     "prepY5_____ 0:23:00.0+2.40s"
+    ],
+    "line": "肉はプリプリで、湯気が止まらへん！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1065,
+    "frames": 42,
+    "voice_frames": 39,
+    "cuts": [
+     "prepY5_____ 0:24:00.0+1.40s"
+    ],
+    "line": "KFCよりうまい！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1107,
+    "frames": 51,
+    "voice_frames": 48,
+    "cuts": [
+     "prepY5_____ 0:25:00.0+1.70s"
+    ],
+    "line": "うますぎて、手が止まれへん！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1158,
+    "frames": 106,
+    "voice_frames": 103,
+    "cuts": [
+     "prepY5_____ 0:26:00.0+1.73s",
+     "prepY5_____ 0:27:00.0+1.80s"
+    ],
+    "line": "でも6本は、さすがに欲張りすぎた…",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1264,
+    "frames": 72,
+    "voice_frames": 60,
+    "cuts": [
+     "prepY5_____ 0:28:00.0+1.20s",
+     "prepY5_____ 0:29:00.0+1.20s"
+    ],
+    "line": "みんなは、フライドチキン何本いける？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 262,
+   "raw_voice_s": 57.27,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 38.17,
+   "cps_voiced": 6.86,
+   "video_s": 44.53,
+   "cps_video": 5.88
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

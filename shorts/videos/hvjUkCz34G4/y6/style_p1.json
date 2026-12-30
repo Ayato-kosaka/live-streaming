@@ -1,0 +1,29 @@
+{
+ "_note": "先週（w1216）と同じ様式",
+ "extends": "presets/surprise.json",
+ "audio": {
+  "orig_voice": {
+   "over_ai_db": 2.95
+  }
+ },
+ "watermarks": {
+  "prism_live": {
+   "bands": [
+    [
+     90,
+     240
+    ],
+    [
+     1084,
+     1280
+    ]
+   ],
+   "margin": 5
+  }
+ },
+ "live_badge": {
+  "enabled": true,
+  "look": "S",
+  "x": 217
+ }
+}
