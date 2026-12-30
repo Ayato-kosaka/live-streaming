@@ -179,6 +179,20 @@ def case_alias():
     ok("寄らなかった人にはキャラクターが付かない",
        by["ayato arigato"]["char"], None)
 
+    # アカウントを作り直した人（決定の記録 0161）。図鑑には新しいハンドルが呼び名で足してある
+    r2 = Roster([{"id": "neko", "channelId": "UC_old", "channelName": "@ねこ-a1b",
+                  "lookupKeys": ["@ねこ-a1b", "@ねこ-c2d", "ねこ"]}])
+    got = rank(merge([
+        {"channelId": "UC_old", "handle": "@ねこ-a1b", "yen": 1000},
+        {"channelId": "UC_new", "handle": "@ねこ-c2d", "yen": 600},
+        {"channelId": "UC_mada", "handle": "@ねこ-e3f", "yen": 400},
+        {"channelId": "UC_betsu", "handle": "ねこ", "yen": 200},
+    ], [], r2, island=[]))
+    ok("呼び名に足した新しいハンドルは、前の行と1人になる",
+       [(x["display"], x["yen"]) for x in got if x["char"]], [("@ねこ-a1b", 800)])
+    ok("呼び名に無いハンドルと、@ の無い同じ字の名前は寄せない",
+       [x["display"] for x in got if not x["char"]], ["@ねこ-e3f", "ねこ"])
+
 
 def case_rank():
     """[5] 並びと同順位。"""
