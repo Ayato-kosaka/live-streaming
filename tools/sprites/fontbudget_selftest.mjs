@@ -269,10 +269,14 @@ function glyphless(all, break_) {
 /**
  * 書き出した面の、地の字。`subset.py` の `from_export()` と同じ剥がしかたに、
  * `<title>` `<noscript>` `<template>` を足す（`COLLECT` が数えないもの）。
+ *
+ * **`data-own-font` の付いた要素も剥がす。** その面だけの書体（`/legends/newyear-2026` の明朝）で描く字で、
+ * `fontweigh.mjs` は実際の書体を見て記録しない。剥がさないと「記録に無い字」と数えて、払わない1本を引くと言う。
  */
 function htmlText(html) {
   return html
     .replace(/<(script|style|title|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<([a-z0-9]+)\b[^>]*\sdata-own-font\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d));

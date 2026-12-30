@@ -5,7 +5,8 @@ import { share } from "@/lib/share";
 
 import { INDIA_STREET_FOOD } from "./india-street-food";
 import { INDIA_STREET_FOOD_EATEN } from "./india-street-food-eaten";
-import type { Eaten, LegendBook } from "./types";
+import { NEWYEAR_2026 } from "./newyear-2026";
+import type { Eaten, LegendBook, Notice } from "./types";
 
 /**
  * **面の印の付いた企画の中身**（M-8・`docs/adr/0018-upcoming-project-page.md`）。企画の slug → 焼いた中身と、食べた記録。
@@ -19,11 +20,16 @@ const BOOKS: Record<string, { book: LegendBook; eaten: Eaten[] }> = {
   "india-street-food": { book: INDIA_STREET_FOOD, eaten: INDIA_STREET_FOOD_EATEN },
 };
 
-/* 面の印の付いた企画と、焼いた中身が1対1か（M-15。名前の鍵の指す先が在る） */
+/** **告知だけの企画**（ガイドを持たず、焼く材料も無い1枚。決定の記録 0159）。持つのは面の題・説明だけで、字は面が持つ */
+const NOTICES: Record<string, Notice> = {
+  "newyear-2026": NEWYEAR_2026,
+};
+
+/* 面の印の付いた企画と、中身が1対1か（M-15。名前の鍵の指す先が在る） */
 {
   const marked = BOOK_PROJECTS.map((p) => p.slug);
-  const lost = marked.filter((s) => !BOOKS[s]);
-  const stray = Object.keys(BOOKS).filter((s) => !marked.includes(s));
+  const lost = marked.filter((s) => !BOOKS[s] && !NOTICES[s]);
+  const stray = [...Object.keys(BOOKS), ...Object.keys(NOTICES)].filter((s) => !marked.includes(s));
   if (lost.length) throw new Error(`content/legends/index.ts: 面の印の付いた企画の中身が無い（${lost.join(", ")}）。材料を焼いて足す`);
   if (stray.length) throw new Error(`content/legends/index.ts: 面の印の無い企画の中身が在る（${stray.join(", ")}）`);
   for (const [slug, { book, eaten }] of Object.entries(BOOKS)) {
@@ -46,6 +52,11 @@ export function bookOf(slug: string): { book: LegendBook; eaten: Eaten[] } {
   return b;
 }
 
+/** 面の題・説明・直した日。**ガイドを持つ企画も、告知だけの企画も同じ口**（面の名簿・`/all`・llms.txt が読む） */
+export function noticeOf(slug: string): Notice {
+  return NOTICES[slug] ?? bookOf(slug).book;
+}
+
 /**
  * 面の `robots`。**下書きの印（M-33）が付いているあいだだけ `index: false`**——面そのものは書き出す（道を知っている人は読める）。
  * 印を外せば、ここが `undefined` を返して検索に出る（街の `travelCityShare` と同じ。面は触らない）
@@ -58,11 +69,11 @@ export function bookRobots(slug: string): Metadata["robots"] {
 
 /** 面の題・説明・居場所（book.json の meta から）。検索に出すかは印から（`bookRobots`） */
 export function bookShare(slug: string): Metadata {
-  const { book } = bookOf(slug);
+  const { meta } = noticeOf(slug);
   return share({
     key: "legends",
-    title: book.meta.title,
-    description: book.meta.description,
+    title: meta.title,
+    description: meta.description,
     path: `/legends/${slug}`,
     robots: bookRobots(slug),
   });
