@@ -43,7 +43,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#0b1a1f00 30%, #0b1a1fcc 66%, #0b1a1f 98%);
+  background: linear-gradient(#0b1a1f00 48%, #0b1a1fb3 70%, #0b1a1f 98%);
 }
 .ny-cover > div, .ny-pic > div {
   position: absolute;
