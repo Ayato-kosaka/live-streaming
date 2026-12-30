@@ -70,14 +70,22 @@ def leg_of():
           "名乗りの無い題・名乗りが途中の題は None")
 
 
+def two():
+    """比べているとき（2案）の形。いまは1案なので、前の2案で順番の仕組みを見る。"""
+    c = P.load()
+    return dict(c, heads=[h for h in c["retired"] if h["id"] in ("shinu", "tabi")], retired=[h for h in c["retired"] if h["id"] == "liver"])
+
+
 def leg_next():
-    ids = [h["id"] for h in P.heads()]
-    check(P.next_head([])["id"] == ids[0], "台帳に言い方の付いた記録が無ければ先頭")
-    check(P.next_head([yt(ids[0]), yt(ids[1])])["id"] == ids[2 % len(ids)], "いちばん新しい言い方の次")
-    check(P.next_head([yt(ids[-1])])["id"] == ids[0], "最後の候補の次は先頭")
-    check(P.next_head([yt(ids[0]), yt(ids[1], place="tiktok"), yt(ids[2 % len(ids)], state="dropped"), yt(None)])["id"] == ids[1 % len(ids)],
+    c = two()
+    ids = [h["id"] for h in P.heads(c)]
+    P_next = lambda rows: P.next_head(rows, c)  # noqa: E731
+    check(P_next([])["id"] == ids[0], "台帳に言い方の付いた記録が無ければ先頭")
+    check(P_next([yt(ids[0]), yt(ids[1])])["id"] == ids[2 % len(ids)], "いちばん新しい言い方の次")
+    check(P_next([yt(ids[-1])])["id"] == ids[0], "最後の候補の次は先頭")
+    check(P_next([yt(ids[0]), yt(ids[1], place="tiktok"), yt(ids[2 % len(ids)], state="dropped"), yt(None)])["id"] == ids[1 % len(ids)],
           "TikTok・dropped・言い方の無い記録は数えない")
-    check(P.counts([yt(ids[0]), yt(ids[0]), yt(ids[1], place="tiktok")]) == {i: (2 if i == ids[0] else 0) for i in ids}, "本数は YouTube だけ")
+    check(P.counts([yt(ids[0]), yt(ids[0]), yt(ids[1], place="tiktok")], c) == {i: (2 if i == ids[0] else 0) for i in ids}, "本数は YouTube だけ")
 
 
 def leg_posted():
@@ -132,14 +140,14 @@ def leg_metrics():
 def leg_test():
     """決定の記録 0147: 比べるのは一度に1つ・2案。終わった言い方は割り当てず、過去の題の検査だけが読む。"""
     c = P.load()
-    ids = [h["id"] for h in P.heads()]
-    check(ids == ["shinu", "tabi"] and c["test"]["per_head"] == M.MIN_PER_HEAD and c["test"]["ratio"] == M.AB_RATIO,
-          "比べている2案と、14本ずつ・1.2倍が、数える道具と同じ")
+    ab = two()
+    check([h["id"] for h in c["heads"]] == ["series"] and c["test"].get("stopped") and c["test"]["per_head"] == M.MIN_PER_HEAD and c["test"]["ratio"] == M.AB_RATIO,
+          "いまは1案で、比べは止めたと書いてある。14本ずつ・1.2倍は、数える道具と同じ")
     check(M.add_days(c["test"]["since"], M.BLOCK_DAYS - 1) == c["test"]["until"] and M.BLOCK_DAYS == 2 * M.MIN_PER_HEAD, "期間は4週28本")
-    check([P.next_head([yt(h)])["id"] for h in ("liver", "shinu", "tabi")] == ["shinu", "tabi", "shinu"],
+    check([P.next_head([yt(h)], ab)["id"] for h in ("liver", "shinu", "tabi")] == ["shinu", "tabi", "shinu"],
           "終わった言い方の次は願いから、そのあとは1本おき")
-    check(P.of("脱サラ海外旅ライバーがセルビアで…") == "liver" and P.by_id("liver") and "liver" not in ids, "終わった言い方も、過去の題からは読める")
-    check(P.wish(c["heads"][0]["example"]) and not P.wish(c["heads"][1]["example"]) and not P.wish(None), "願いから入る題を見分ける")
+    check(P.of("脱サラ海外旅ライバーがセルビアで…") == "liver" and P.by_id("liver") and "liver" not in [h["id"] for h in c["heads"]], "終わった言い方も、過去の題からは読める")
+    check(P.wish(ab["heads"][0]["example"]) and not P.wish(ab["heads"][1]["example"]) and not P.wish(c["heads"][0]["example"]) and not P.wish(None), "願いから入る題を見分ける")
     with tempfile.TemporaryDirectory() as td:
         three = Path(td) / "x.json"
         three.write_text(json.dumps({"heads": c["heads"] + c["retired"]}, ensure_ascii=False), encoding="utf-8")
@@ -149,6 +157,10 @@ def leg_test():
         except ValueError:
             ok = True
     check(ok, "3案を並べた設定は読まない")
+    s = c["heads"][0]
+    check(P.tail(s) and not P.name_first() and P.name_first(ab) and P.of(s["head"] + "｜クロアチア") is None and "行ってみた！｜" in s["example"],
+          "シリーズ名は投稿の題の後ろだけ（頭に置いた題は、その案に数えない）")
+    check("題の頭に名乗りを置かない" in P.brief_line(s) and "読み上げない" in P.brief_line(s), "作文者に、名乗りを置かない・シリーズ名を読まないと渡す")
 
 
 def main() -> int:

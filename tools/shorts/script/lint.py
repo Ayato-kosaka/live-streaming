@@ -279,6 +279,8 @@ def assigned_miss(c: Ctx, t: str) -> str | None:
     h = persona_ab.by_id(c.head)
     if h is None:
         return f"spec の head「{c.head}」が言い方の候補（persona_ab.json）に無い"
+    if persona_ab.tail(h):
+        return f"題の頭に名乗りがある。外す（シリーズ名は投稿の題の後ろだけ。{h['id']}・F-143）" if title_head(t) else None
     return None if persona_ab.starts(t, h) else f"割り当てられた言い方「{h['head']}」で始まっていない（{h['id']}。A/B テスト）"
 
 
@@ -293,6 +295,8 @@ def t_head(c: Ctx):
     if miss:
         return [Hit("T-HEAD", 0, t, miss)]
     if title_head(t):
+        return []
+    if not persona_ab.name_first():   # 2026-12-30 から、名乗りは題に要らない（F-143）
         return []
     # 字は短く（作文者と批評役の1枚に、lint の出力ごと入る。手本の字は帳面 F-119 にある）
     return [Hit("T-HEAD", 0, t, "題が名乗り「脱サラ海外旅ライバー」で始まっていない。頭に足す")]
@@ -311,8 +315,9 @@ def t_metaphor(c: Ctx):
     m = METAPHOR.search(t)
     if not m:
         return []
-    if FEEL.match(m.group(0)) and (DID.search(t[:m.start()]) or persona_ab.wish(t)):
+    if FEEL.match(m.group(0)) and (DID.search(t[:m.start()]) or t[:m.start()].endswith("』") or persona_ab.wish(t)):
         # 本当にした行動（〜に行ったら）のあとの、気持ちのたとえ。作った見立てとは別（あやとの題 #1451「…本屋さんに行ったら天国みたいな世界だった！」）。
+        # 作品の名前を『』で挙げた「『魔女の宅急便』みたいな街に行ってみた」も同じ（2026-12-30 の一覧）。
         # 願いから入る題の「『魔女の宅急便』みたいな街で、…したい！」も、誰でも知っている物での言いかたなので同じ（決定の記録 0147）
         return [Hit("T-METAPHOR", 0, t, f"題のたとえ（「{m.group(0)}」）は、本人がその場で言った気持ちか。作った見立てなら、本当に起きたことで言い切る"
                     "（F-031・F-099）", look=True)]
@@ -1677,7 +1682,7 @@ def t_trio(c: Ctx):
     if len({norm_title(x["type"]) for x in ok}) != TRIO:
         out.append(Hit("T-TRIO", 0, "・".join(x["type"] for x in ok), "3案の型が重なる。型ごとに1案"))
     out += [Hit("T-TRIO", 0, x["title"], f"{k}案目が名乗りで始まらない（T-HEAD）") for k, x in enumerate(ok, 1)
-            if not title_head(x["title"])]
+            if persona_ab.name_first() and not title_head(x["title"])]
     out += [Hit("T-TRIO", 0, x["title"], f"{k}案目が{assigned_miss(c, x['title'])}") for k, x in enumerate(ok, 1)
             if title_head(x["title"]) and assigned_miss(c, x["title"])]
     keys = [norm_title(x["title"]) for x in ok]
@@ -1807,7 +1812,7 @@ RULES = (
     Rule("L-KIND", ("F-093",), "2026-11-27", "spec の行に種類（kind）・問いの開け閉め（turn）が無い・決まりの字でない", l_kind),
     Rule("L-SHAPE", ("F-052",), "2026-11-27", "spec に回の型（shape）が無い（「配信」でない型には配信の回の型の規則を当てない）", l_shape),
     # ---- 2026-12-18（#1865・#1861・#1862・#1669、F-119・F-048）: あやとが書き直した題と、大聖堂の回の「マイク」の行 ----
-    Rule("T-HEAD", ("F-119",), "2026-12-18:7825286889", "題が名乗りで始まっていない（spec の head に割り当てがあれば、その言い方で。12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
+    Rule("T-HEAD", ("F-119", "F-143"), "2026-12-18:7825286889", "題の名乗りが割り当てと違う（2026-12-30 から、頭に名乗りを置かない。それまでは名乗りで始まっていない題。spec の head に割り当てがあれば、その言い方で。12-18 16:41Z より前に決まった「無帰国二年ライバー」の題は通す）", t_head),
     Rule("L-GEAR", ("F-048",), "2026-12-18:7825286889", "題の話でない配信の道具の話（マイク・機材は ✕、充電・電波・Wi-Fi は △。題と締めは見ない）", l_gear),
     # ---- 2026-12-20（#1853 チャット、F-121）: カレー・すき焼きの形（人の一言の答え・途中の失敗）を企画の段で決めさせる ----
     Rule("L-STORY", ("F-121",), "2026-12-20", "話の形（spec の story）が無い（✕）・答えが物か失敗0（△）", l_story),
