@@ -3983,6 +3983,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "g4xi9t_sZdA",
         "title": "🇬🇷ギリシャにつきました！！！",
         "date": "2026-12-28"
+      },
+      {
+        "videoId": "hW2y5d3vAcM",
+        "title": "🇬🇷ギリシャを歩こう",
+        "date": "2026-12-29"
       }
     ]
   }
