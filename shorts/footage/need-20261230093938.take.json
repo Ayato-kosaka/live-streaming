@@ -1,0 +1,43 @@
+{
+ "format": "footage-take/1",
+ "batch": "need-20261230093938",
+ "rows": [
+  {
+   "id": "f053f205c3",
+   "kind": "video",
+   "taken_utc": "2024-12-06T16:06:10+00:00",
+   "taken_local": "2024-12-06 17:06:10",
+   "tz": "+0100",
+   "taken_jst": "2024-12-07 01:06:10",
+   "seconds": 6.067,
+   "w": 1080,
+   "h": 1920,
+   "desc": "",
+   "sha256": "b61a503304d3f22b54d195b8af839d1ff707c6cf25598553afe1c2b0c2abe09a",
+   "bytes": 5623209,
+   "ext": ".mp4",
+   "sheet": "5a18ee188ff527106b3bba41b05f01280c677e3c39246c2c5171d6cc5294a2d7",
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fb359adc43",
+   "kind": "video",
+   "taken_utc": "2024-11-19T17:27:04+00:00",
+   "taken_local": "2024-11-19 18:27:04",
+   "tz": "+0100",
+   "taken_jst": "2024-11-20 02:27:04",
+   "seconds": 6.933,
+   "w": 1080,
+   "h": 1920,
+   "desc": "",
+   "sha256": "626864c964af559249086619a433233df6f4079e8f65868a39bcd727844cac63",
+   "bytes": 7476636,
+   "ext": ".mp4",
+   "sheet": "0d615fc65490634c6ade8caf13bd2438db2ab437f52bbafae0aecc1d29254450",
+   "added": "2026-12-30"
+  }
+ ],
+ "windows": [],
+ "missing": [],
+ "nonce": "wghW8JhrvzsMVLXNdKm4_RFL"
+}
