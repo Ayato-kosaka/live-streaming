@@ -39,7 +39,7 @@ export default function Newyear2026Page() {
     <PageShell crumbs={crumbsOf(DIR)}>
       <article className="ny">
         <header className="ny-cover">
-          <img src={`${DIR}/athens.webp`} alt="花火の上がるパルテノン神殿の夜の絵" width={1080} height={1350} fetchPriority="high" />
+          <img src={`${DIR}/athens.webp`} alt="花火の上がるアテネの広場で、あやとが拳を突き上げる絵" width={1080} height={1350} fetchPriority="high" />
           <div>
             <p className="ny-when">
               <b>12月31日（木）</b>夜10時から
@@ -55,7 +55,7 @@ export default function Newyear2026Page() {
         </header>
 
         <section className="ny-pic">
-          <img src={`${DIR}/japan.webp`} alt="雪の夜の、お寺の鐘の絵" width={1080} height={1080} loading="lazy" />
+          <img src={`${DIR}/japan.webp`} alt="雪の夜のお寺で、あやとが除夜の鐘を撞く絵" width={1080} height={1080} loading="lazy" />
           <div>
             <p className="ny-no">1</p>
             <h2 data-own-font>日本の年越し</h2>
