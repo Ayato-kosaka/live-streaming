@@ -1,6 +1,7 @@
 video_id	start_jst	stem	caption	chars	chat_count	fetched_at	tries	note
-g4xi9t_sZdA	2026-12-28 21:57	2026/12/2026-12-28_2157_g4xi9t_sZdA	error	0	0	2026-12-29	2	どの口も通らなかった
-bAbkWyphuOQ	2026-12-28 10:59	2026/12/2026-12-28_1059_bAbkWyphuOQ	error	0	0	2026-12-29	2	どの口も通らなかった
+hW2y5d3vAcM	2026-12-29 21:58	2026/12/2026-12-29_2158_hW2y5d3vAcM	ok	23633	441	2026-12-30	1	ja-orig（自動・json3）
+g4xi9t_sZdA	2026-12-28 21:57	2026/12/2026-12-28_2157_g4xi9t_sZdA	ok	23370	467	2026-12-30	3	ja-orig（自動・json3）・曲の区間 2行を伏せた
+bAbkWyphuOQ	2026-12-28 10:59	2026/12/2026-12-28_1059_bAbkWyphuOQ	ok	9136	77	2026-12-30	3	ja-orig（自動・json3）
 DendvHn2esw	2026-12-28 02:11	2026/12/2026-12-28_0211_DendvHn2esw	error	0	0	2026-12-29	3	どの口も通らなかった
 INH9pXUt5S4	2026-12-27 18:31	2026/12/2026-12-27_1831_INH9pXUt5S4	error	0	0	2026-12-29	3	どの口も通らなかった
 zyPrR-e1yRI	2026-12-26 22:00	2026/12/2026-12-26_2200_zyPrR-e1yRI	error	0	0	2026-12-28	3	どの口も通らなかった
