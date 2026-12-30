@@ -261,6 +261,7 @@ python3 tools/shorts/post/post.py tt-post --video <元の動画ID> --option <案
     窓の「了解しました」にチェック →「完全に削除」。**公開済みと、題が控えと違う動画は消さない**。
     読み直しは `yt_post.py status <ID>` が `VIDEO_STATUS_DELETED`、`yt_post.py dup <題>` が0本
   - TikTok: `tt_post.py delete <投稿ID> <題の行> <予約の UTC の ISO>`（`--probe` で行の押せるものを書き出すだけ、`--dry` で念押しの窓まで）。
+    一覧は開いたとき新しい順の7件ほどしか行を作らないので、道具が下へ送って探す（2026-12-30 に、生きている予約を「もう消えている」と返した）。
     行の右の「操作」の4つの丸いボタンのいちばん右（「…」。字も aria-label も無い）→「Delete」→ 窓「Delete post?」の「Delete」。
     **予約の時刻の札が出ている行だけ消す**（札は行の字を丸ごと見て探す。キャプションが長いと300字より後ろに出る）。読み直しは `tt_post.py scheduled` が見つからない・`check` が0件・ログインなしの `embed/v2/<ID>` が 400
   - 台帳は、消した行を消さずに `note` に「消したこと・理由・読み直した値」を足す。新しい版は sha256 が違うので、別の行として入る

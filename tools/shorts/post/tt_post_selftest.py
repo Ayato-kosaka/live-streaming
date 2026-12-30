@@ -27,6 +27,8 @@
 | `pick_not_lead` | 頭の前の月の日（9/28）に valid が付いていても、10/28 は 31番を押す（字だけで探さない） |
 | `past_refused` | valid の付いていない日（昨日）は押さずに `date_not_selectable` |
 | `grid_guard` | 並びが写したときと違う（月曜はじまり）なら押さずに `calendar_grid_unexpected` |
+| `list_deep` | 一覧が7件しか行を作っていなくても、下へ送って9番目の予約を見つける（2026-12-30） |
+| `list_unsure` | 1度も下へ送れない画面では「もう消えている」と言わない |
 | `month_steps` | 見出し「October / 2026」から、同じ月は0・次の月は1・年をまたいで1・前の月は-1。読めない見出しは None |
 | `parse_at` | `--at` の読み。分が5の倍数でない・あり得ない日付・24時は None（近い時刻に化けさせない） |
 | `label` | 一覧の行の札（UTC）。10:00 は「Oct 22, 10:00 AM」、13:05 は「1:05 PM」、0:00 は「12:00 AM」 |
@@ -79,6 +81,10 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
     "close": ("    if t.js(TIME_OPEN):\n", "    if False:\n", {"picker_toggle"}, "Escape で閉じない時刻の欄を、押し直して閉じない"),
     "openok": (" and radio_on and not still_open\n", " and radio_on\n", {"picker_stuck_refused"},
                "時刻の欄が開いたままでも ok にする"),
+    "scroll": ("    hits, _ = walk_list(t, look)\n", "    hits = look()\n", {"list_deep"},
+               "一覧の先頭だけを見て、下へ送らない"),
+    "unsure": ("                return look(), moved or bool(s.get(\"boxes\"))\n", "                return look(), True\n",
+               {"list_unsure"}, "1度も送れていないのに、見きったことにする"),
 }
 
 # 2026-10-21 08:38 UTC に TikTok Studio の日付の欄を開いて写した10月の暦（[字, class]、左上から順に）。
@@ -303,7 +309,57 @@ def leg_picker_stuck_refused(m):
     return [("時刻の欄が開いたままなら ok にしない", isinstance(r, dict) and r.get("ok") is False and r.get("time_picker_open") is True)]
 
 
-LEGS = {"pick_tomorrow": leg_pick_tomorrow, "pick_not_lead": leg_pick_not_lead, "past_refused": leg_past_refused,
+class FakeList:
+    """投稿の一覧だけを真似る偽のタブ。開いたときは first 本だけ行が在り、下へ送ると step 本ずつ増える。
+    scrolls=False は、送る箱が見つからない画面（知らない作りに変わったとき）"""
+
+    def __init__(self, ids, first=7, step=3, scrolls=True):
+        self.ids, self.first, self.step, self.scrolls = ids, first, step, scrolls
+        self.n = first
+
+    def go(self, url, wait=0):
+        self.n = self.first
+
+    def url(self):
+        return "https://www.tiktok.com/tiktokstudio/content"
+
+    def js(self, code):
+        shown = self.ids[:self.n]
+        if "scrollHeight" in code:
+            if not self.scrolls:
+                return {"boxes": 0, "moved": 0}
+            was, self.n = self.n, min(len(self.ids), self.n + self.step)
+            return {"boxes": 1, "moved": int(self.n != was)}
+        if ".map(a =>" in code:
+            return [[f"https://www.tiktok.com/@x/video/{i}", json.dumps(f"題{i}") in code] for i in shown]
+        if "const a = [...document" in code:   # post_row（その ID の行が在るか）
+            return any(f"/video/{i}" in code for i in shown)
+        if code.startswith("!!document"):
+            return bool(shown)
+        return ""
+
+
+def leg_list_deep(m):
+    # 2026-12-30: 予約が8本在り、いちばん近い日の予約は9番目の行だった
+    ids = [str(100 + i) for i in range(12)]
+    hits, n, _ = m.find_posts(FakeList(ids), "題108")
+    none, n2, _ = m.find_posts(FakeList(ids), "題999")
+    return [("9番目の行を見つける", hits == ["https://www.tiktok.com/@x/video/108"]),
+            ("無い題は0本で、最後まで見ている", (none, n2) == ([], 12))]
+
+
+def leg_list_unsure(m):
+    out = []
+    m.result = out.append
+    m.signed_in = lambda t: True
+    ids = [str(100 + i) for i in range(12)]
+    m.delete(FakeList(ids, scrolls=False), "108", "題108", "2026-12-30T12:30:00Z")
+    m.delete(FakeList(ids), "999", "題999", "2026-12-30T12:30:00Z")
+    return [("送れない一覧では「もう無い」と言わない", (out[0]["ok"], out[0]["already_gone"]) == (False, False)),
+            ("最後まで見て無ければ「もう無い」", (out[1]["ok"], out[1]["already_gone"]) == (True, True))]
+
+
+LEGS = {"list_deep": leg_list_deep, "list_unsure": leg_list_unsure, "pick_tomorrow": leg_pick_tomorrow, "pick_not_lead": leg_pick_not_lead, "past_refused": leg_past_refused,
         "grid_guard": leg_grid_guard, "month_steps": leg_month_steps, "parse_at": leg_parse_at, "label": leg_label,
         "wired_tomorrow": leg_wired_tomorrow, "wired_next_month": leg_wired_next_month, "wired_today": leg_wired_today,
         "picker_toggle": leg_picker_toggle, "picker_stuck_refused": leg_picker_stuck_refused}
