@@ -104,18 +104,63 @@ def has_text(t, label, tags="button,div[role=button],span,div,label"):
         return r.width > 0 && r.height > 0 && (e.innerText || '').trim() === {json.dumps(label)}; }})""")
 
 
+# TikTok Studio の投稿の一覧は、開いたときに新しい順の7件ほどしか行を作らない。下へ送ると続きが足される。
+# 送らずに見ると、予約が8本以上あるときに近い日の予約が「無い」と読める（2026-12-30 に、生きている予約を
+# 「もう消えている」と返した）。一覧に無いと言う前に、必ずここを通す
+SCROLLS = 14
+SCROLL_JS = """(() => { let moved = 0, boxes = 0;
+  for (let e = document.querySelector('a[href*="/video/"]'); e; e = e.parentElement) {
+    if (e.scrollHeight <= e.clientHeight + 20) continue;
+    const was = e.scrollTop; e.scrollTop = was + 500;
+    if (e.scrollTop === was && e !== document.scrollingElement) { const o = getComputedStyle(e).overflowY; if (o === 'visible' || o === 'hidden') continue; }
+    boxes++; if (e.scrollTop !== was) moved++; }
+  return { boxes, moved }; })()"""
+
+
+def walk_list(t, look, tries=SCROLLS, wait=1.5):
+    """開いてある投稿の一覧を下へ送りながら look() を呼び、中身の在る答えが出たらそこで止める。
+
+    返すのは (答え, 見きったか)。見きった = 見つけた／下へ送れて、底か tries 回まで見た。
+    **1度も送れず、底かどうかも分からないときは False**（「無い」と言ってはいけない）"""
+    moved = False
+    for i in range(tries + 1):
+        got = look()
+        if got:
+            return got, True
+        if i == tries:
+            break
+        s = t.js(SCROLL_JS) or {}
+        if not s.get("moved"):
+            # 続きの読み込みを待ってもう1回だけ送る。それでも動かなければ底
+            time.sleep(wait * 2)
+            s = t.js(SCROLL_JS) or {}
+            if not s.get("moved"):
+                return look(), moved or bool(s.get("boxes"))
+        moved = True
+        time.sleep(wait)
+    return None, moved
+
+
 def find_posts(t, needle):
-    """TikTok Studio の投稿の一覧（新しい順）で needle を含む行の動画 URL を拾う"""
+    """TikTok Studio の投稿の一覧（新しい順）で needle を含む行の動画 URL を拾う。先頭に無ければ下へ送って探す"""
     t.go(CONTENT, wait=10)
-    for _ in range(3):
+    seen, body_hit = set(), [False]
+
+    def look():
         rows = t.js(f"""[...document.querySelectorAll('a[href*="/video/"]')].map(a => {{
             let r = a; for (let i = 0; i < 8 && r && !(r.innerText || '').includes({json.dumps(needle)}); i++) r = r.parentElement;
             return [a.href, !!(r && (r.innerText || '').includes({json.dumps(needle)}))]; }})""") or []
-        if rows:
+        seen.update(h for h, _ in rows)
+        body_hit[0] = body_hit[0] or needle in body(t)
+        return sorted({h for h, ok in rows if ok})
+
+    for _ in range(3):
+        look()
+        if seen:
             break
         time.sleep(4)
-    hits = sorted({h for h, ok in rows if ok})
-    return hits, len(rows), needle in body(t)
+    hits, _ = walk_list(t, look)
+    return hits or [], len(seen), body_hit[0]
 
 
 def settings(t):
@@ -403,11 +448,12 @@ def scheduled_row(t, needle, at_utc):
     出した行にも「Oct 18, 7:59 PM」のような時刻が出るが、それは過去なので、未来の予約の時刻と一致するかで見分ける"""
     labels = schedule_labels(at_utc)
     # 時刻と AM のあいだは細い空白（U+202F）のことがあるので、空白をそろえてから比べる
-    row = t.js(f"""(() => {{ const norm = s => (s || '').replace(/[\\s\\u00a0\\u202f]+/g, ' ');
+    find = lambda: t.js(f"""(() => {{ const norm = s => (s || '').replace(/[\\s\\u00a0\\u202f]+/g, ' ');
       const els = [...document.querySelectorAll('div,tr,li')].filter(e => e.getBoundingClientRect().width > 0
         && norm(e.innerText).includes({json.dumps(needle)}) && {json.dumps(labels)}.some(l => norm(e.innerText).includes(l)));
       els.sort((a, b) => a.innerText.length - b.innerText.length);
       return els[0] ? norm(els[0].innerText).trim().slice(0, 300) : null; }})()""")
+    row, _ = walk_list(t, find)
     if not row:
         # 見つからないときは、題の行の字をそのまま返して人が見られるようにする
         seen = t.js(f"""(() => {{ const els = [...document.querySelectorAll('div,tr,li')].filter(e => e.getBoundingClientRect().width > 0
@@ -808,12 +854,13 @@ def delete(t, vid, needle, at_utc, probe=False, dry=False):
         return
     row = post_row(vid)
     for _ in range(4):
-        if t.js(f"!!{row}"):
+        if t.js("!!document.querySelector('a[href*=\"/video/\"]')"):
             break
         time.sleep(4)
-    if not t.js(f"!!{row}"):
+    found, looked = walk_list(t, lambda: t.js(f"!!{row}"))
+    if not found:
         hits, n, _ = find_posts(t, needle)
-        gone = not any(f"/video/{vid}" in h for h in hits)
+        gone = looked and n > 0 and not any(f"/video/{vid}" in h for h in hits)
         result({"ok": gone and not probe, "error": None if gone else "row_not_found", "already_gone": gone, "hits": hits, "rows": n})
         return
     labels = schedule_labels(at_utc)
@@ -884,9 +931,11 @@ def delete(t, vid, needle, at_utc, probe=False, dry=False):
     for _ in range(4):
         t.go(CONTENT, wait=10)
         time.sleep(3)
-        if not t.js(f"!!document.querySelector('a[href*=\"/video/{vid}\"]')") and t.js("document.querySelectorAll('a[href*=\"/video/\"]').length > 0"):
-            gone = True
-            break
+        if t.js("document.querySelectorAll('a[href*=\"/video/\"]').length > 0"):
+            still, looked = walk_list(t, lambda: t.js(f"!!document.querySelector('a[href*=\"/video/{vid}\"]')"))
+            if looked and not still:
+                gone = True
+                break
         time.sleep(5)
     shot(t, "tt_del_3_after")
     left = scheduled_row(t, needle, at_utc)
