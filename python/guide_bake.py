@@ -118,10 +118,19 @@ class Baker:
 
     # ------------------------------------------------------------ 材料
     def _index(self) -> None:
-        files = [p for p in gf.find_files(self.streams, [], None)
-                 if gf.head_of(p).get("country") == self.country and gf.head_of(p).get("city") == self.city]
+        def of(p: Path) -> str:
+            h = gf.head_of(p)
+            return f"{h.get('country')}/{h.get('city')}"
+        files = [p for p in gf.find_files(self.streams, [], None) if of(p) == self.key]
         if not files and not self.pre_trip:
             raise Stop(f"{self.key} の .facts.json が1本も無い")
+        # 国をまたぐ移動の話は、乗った街と着いた街で facts の置き場が分かれる。台本が `also_facts`（`["<国>/<街>"]`）で
+        # 名指した街の回も読む（2026-12-30 アルバニアからアテネへのバス）。名指した街に1本も無ければ打ち間違いなので止める
+        for other in self.s.get("also_facts") or []:
+            more = [p for p in gf.find_files(self.streams, [], None) if of(p) == other]
+            if not more:
+                raise Stop(f"also_facts の {other} の .facts.json が1本も無い")
+            files += [p for p in more if p not in files]
         for p in files:
             r = gf.check_file(p, self.table)
             if r.blind or r.ng:
