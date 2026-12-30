@@ -172,10 +172,15 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "youtube": "zkGHZ62k21s",
    "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7721492805436198145",
    "at": "2026-12-24T21:30:00+09:00"
+  },
+  {
+   "youtube": "W9ykrU2mm-o",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7725147494182653191",
+   "at": "2026-12-31T21:30:00+09:00"
   }
  ],
  "published": "2026-12-21",
- "updated": "2026-12-21",
- "hash": "bbdddca313f2a4d7"
+ "updated": "2026-12-31",
+ "hash": "defa4ce37eb98ecf"
 }
 /* END GUIDE */;
