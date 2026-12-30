@@ -899,6 +899,7 @@ def reuse_legs(C, box: Path) -> list[tuple[str, bool, str]]:
     | reuse_share | 同じ区間を長く2回 | fail（割合だけ。57%・2回） |
     | reuse_none | 7場面とも別。A だけ行の境で2つに割って続けて並べる | pass（割った A は1回と数える） |
     | reuse_callback | 冒頭と終わりだけ同じ（21%・2回） | pass（呼び戻しと読む） |
+    | reuse_early | 冒頭の画が、すぐ3カット目に戻る（10%・2回） | fail（F-139。12/29 に出した回の形） |
     """
     scenes = {}
     for k, nm in enumerate("ABCDEFG"):
@@ -932,6 +933,9 @@ def reuse_legs(C, box: Path) -> list[tuple[str, bool, str]]:
         "reuse_callback": ([(A, 0, 20), (B, 0, 30), (Cs, 0, 30), (D, 0, 30), (E, 0, 30), (F, 0, 30), (A, 0, 20)],
                            "pass", lambda m: m["largest"] is not None and m["largest"]["callback"]
                            and m["largest"]["runs"] == 2),
+        "reuse_early": ([(A, 0, 10), (B, 0, 30), (A, 10, 20), (Cs, 0, 30), (D, 0, 30), (E, 0, 30), (F, 0, 30), (G, 0, 30)],
+                        "fail", lambda m: m["largest"]["runs"] == 2 and m["reused"][0]["early"]
+                        and m["largest"]["share"] <= 0.25),
     }
     out = []
     for name, (cuts, want, shape) in legs.items():

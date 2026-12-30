@@ -28,6 +28,8 @@
 
 - 割合が **25%** を越える束があれば落とす
 - 回数が **3回** を越える束があれば落とす
+- **はじめの 10秒に、同じ画が戻ってくれば、1回でも落とす**（F-139。2026-12-30）。12/29 に出した回は、3カット目（3.7秒）が
+  1カット目と同じ写真で、割合 16%・3回と線の下だったので通っていた。見る人が離れるのはこの間なので、ここだけは回数で許さない
 - 冒頭と終わりが同じ画（呼び戻し）は1本の動画に1つしか作れない。呼び戻しも回数と秒に数え、線を守っている
   ときだけ通す（呼び戻しだから多めに見る、はしない。p2 はそれで見過ごした）
 
@@ -65,6 +67,8 @@ NEAR_SEC = 10.0             # 別の素材のファイルでも、同じ配信�
 PRESENTER_FACE = 0.10       # ぼかしていない顔の高さが画面のこれ以上なら、本人が話す画
 SHARE_FAIL = 0.25           # 2回以上出る画が、動画のこれを越えたら落とす
 COUNT_FAIL = 3              # 1つの画がこれを越える回数出てきたら落とす
+EARLY_S = 10.0              # この秒までに同じ画が戻ってきたら、1回でも落とす（F-139）
+EARLY_SHARE = 0.25          # 40秒より短い下書きでは、10秒の代わりに尺のこの割合まで
 
 
 def _dct_matrix(n: int) -> np.ndarray:
@@ -237,7 +241,8 @@ def check(ctx: Ctx) -> dict:
     cid, title = "shot_reuse", "同じ画の使い回し"
     th = {"same_look_hist_ge": SAME_LOOK, "twin_phash_le": TWIN_PHASH, "same_moment_sec": MOMENT_SEC,
           "same_scene": f"同じ素材のファイルか、同じ配信の {NEAR_SEC:g}秒以内",
-          "presenter_face_ge": PRESENTER_FACE, "fail_if_share_gt": SHARE_FAIL, "fail_if_count_gt": COUNT_FAIL}
+          "presenter_face_ge": PRESENTER_FACE, "fail_if_share_gt": SHARE_FAIL, "fail_if_count_gt": COUNT_FAIL,
+          "fail_if_back_before_s": EARLY_S}
     L = looks(ctx)
     if "detector" in L:
         th["detector"] = L["detector"]
@@ -257,7 +262,10 @@ def check(ctx: Ctx) -> dict:
                      "appearances": [{"from_s": round(segs[r[0]]["from_s"], 2), "to_s": round(segs[r[-1]]["to_s"], 2),
                                       "cuts": [where(segs[i]) for i in r]} for r in rr]})
     reused = sorted([r for r in rows if r["runs"] >= 2], key=lambda r: (-r["share"], -r["runs"]))
-    bad = [r for r in reused if r["share"] > SHARE_FAIL or r["runs"] > COUNT_FAIL]
+    early_line = min(EARLY_S, total * EARLY_SHARE)
+    for r in reused:
+        r["early"] = r["appearances"][1]["from_s"] < early_line
+    bad = [r for r in reused if r["share"] > SHARE_FAIL or r["runs"] > COUNT_FAIL or r["early"]]
     m = {"frames_from": "字なしの書き出し" if use_plate else "仕上がり（字の箱を除く）", "cuts": len(segs),
          "faces_looked_cuts": len(face_h),
          "presenter_cuts": [round(segs[i]["from_s"], 2) for i in sorted(face_h) if face_h[i] >= PRESENTER_FACE],
@@ -270,6 +278,8 @@ def check(ctx: Ctx) -> dict:
             why.append(f"動画の {r['share']:.0%}（線 {SHARE_FAIL:.0%}）")
         if r["runs"] > COUNT_FAIL:
             why.append(f"{r['runs']}回（線 {COUNT_FAIL}回）")
+        if r["early"]:
+            why.append(f"はじめの {early_line:.1f}秒に戻ってくる（F-139）")
         cb = "。冒頭と終わりの呼び戻しも数えた" if r["callback"] else ""
         spans = "・".join(f"{a['from_s']:.1f}〜{a['to_s']:.1f}秒" for a in r["appearances"])
         problems.append(f"同じ画が {r['runs']}回・合わせて {r['sec']:.1f}秒: {'、'.join(why)}{cb}。出ている所 {spans}"

@@ -49,7 +49,7 @@ python3 tools/shorts/post/post.py clean      --video <元の動画ID>           
   同じ字の人の行が2行あれば `--chat-uuid <行の uuid>` で1行を指す。行を探すのは `python3 tools/shorts/post/preflight.py find --quote "<字>"`、
   確かめるだけなら `preflight.py approval-chat --quote "<字>"`。通ったら台帳の行の `approval` に `{"kind": "chat", "session", "uuid", "at", "quote"}` が残る。
   こちらが issue に書いた書き置き（「あやと（日付・チャット）: …」）は、こちらの字なので承認に数えない（書き置きは残す。帳面の出どころ）。
-  **字の中身（どの案・いつ出すか）は機械が読まない。** 読むのは投稿の担当（`SKILL.md` 5 の 8）
+  **字の中身（どの案・いつ出すか）は機械が読まない。** 読むのは投稿の担当（スキルの `references/steps.md` 5 の 8）
 - **同じ動画を同じ場所へ2回出さない**（#920）。`yt-draft` と `tt-post` は EC2 に触る前に台帳 `posted.json` を引き、
   同じ sha256 × 同じ場所が `done` なら投稿 ID を出して止まる。`pending`（前の回が途中で切れた）でも止まるので、
   投稿先で見てから、出ていれば `post.py mark --place <youtube|tiktok> --sha <sha256> --done --id <投稿ID>`、

@@ -355,6 +355,13 @@ def cmd_up(a) -> int:
     if stops:
         print("!! " + "\n!! ".join(stops))
         return 2
+    # フックの止め絵と同じ画の使い回しは、並びの字だけで分かるので、書き出す前に止める（帳面 F-139）
+    sys.path.insert(0, str(ROOT / "tools" / "shorts" / "qa"))
+    import precut  # noqa: E402
+    stops = precut.stops(a.edits)
+    if stops:
+        print("!! " + "\n!! ".join(stops))
+        return 2
     # 作り方を変えたら、見本1つによいと言われるまで2つ目を書き出さない（決定の記録 0140）。変わっていなければ素通り
     sys.path.insert(0, str(ROOT / "tools" / "sample_gate"))
     import sample_gate  # noqa: E402

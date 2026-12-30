@@ -136,7 +136,7 @@
    | `video_first` | 静止画の行を、撮影の素材か配信の動く画に替える |
    | `source_stutter` | `stutter.py` で同じ物の写る別の区間を探す。無ければそのまま使い、探した範囲を記録に書く。カクつく素材に寄せを掛けない |
    | `shows_tag`・`scene_match`・`preface_scene`・`island_scene` ほか（`scene.py`） | 言葉と関係無い配信の画を、言葉の物が写る画か配信の外の素材に替える。組んだら `python3 tools/shorts/qa/scene.py {{edit}} --stamp` |
-   | `shot_reuse` | 同じ画（同じ素材の別の時刻も）は尺の 25%・3回まで。2回目より後を別の画に |
+   | `shot_reuse`・`hook_still`・`precut.py` | **フックの3秒は撮った動画だけ（写真・作った画は動きを付けても不可）。はじめの10秒に同じ画を戻さない。写真・作った画・同じ瞬間は1回だけ**（F-139）。同じ素材の別の時刻は尺の 25%・3回まで |
    | `text_dup` | テロップを消す（`"telop": ""`）か、その語を `highlight` に |
    | `voice_vs_bgm` | overrides の `bgm_db` を下げる（話している間、声との差 9dB 以上） |
    | `faces`（人が見る） | 本人・誤検出なら記録に書いて通す。第三者の顔が大きければ、その画を使わない（大きくぼかさない） |

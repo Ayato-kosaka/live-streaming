@@ -23,7 +23,7 @@
 | badge_telop | テロップ「● LIVE 配信中」 | `badge_text` |
 | badge_enabled | 様式の live_badge.enabled を true | `badge_text` |
 | hook_still | 0〜2秒をカードの写真1枚 | `hook_still` |
-| hook_still_short | カードの写真を 1.33秒 | どれも pass |
+| hook_still_short | カードの写真を 1.33秒（F-139 から、短くても落とす） | `hook_still` |
 | voice_footage | 本人の声の行を撮影の動画に | `voice_rows` |
 | voice_stickers | 本人の声の行に札を2枚 | `voice_rows` |
 | series_same | 前の回が同じ撮影の素材の同じ区間 | `series_reuse` |
@@ -159,7 +159,7 @@ def legs(box: Path) -> list[tuple[str, str | None, str, callable]]:
         ("badge_enabled", "badge_text", FAIL, lambda p: p["style"]["live_badge"].update(enabled=True)),
         ("hook_still", "hook_still", FAIL, both(set_cut(0, kind="card", shows="吹き抜けのカードの写真"),
                                                lambda p: p["cuts"][0].pop("footage", None))),
-        ("hook_still_short", None, PASS, resplit),
+        ("hook_still_short", "hook_still", FAIL, resplit),
         ("voice_footage", "voice_rows", FAIL, set_cut(5, kind="footage", footage="ffsyn0003", video="footage:ffsyn0003",
                                                       shows="ケーキの棚", src_from=0.0, src_to=2.0)),
         ("voice_stickers", "voice_rows", FAIL, lambda p: p["stickers"].extend(
