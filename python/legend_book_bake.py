@@ -17,8 +17,8 @@
 
 - 節の名前（企画書5章の並び。`SECTIONS`）と、★の言葉（5章の6「必食／行けたら／余裕があれば」。`STARS`）
 - 地域のカードの欄の名前（6章の表の頭「主食・油・よく食べるもの」。`REGION_LABELS`）
-- 数える単位とゴール（3章「1回の食事＝1食」・題の「100食」。`GOAL`）
-- 字に組むもの: 始まる日（入る便を取るまでは「ごろ」と出す。`booked` が true なら外す。面は日付だけ言い、あと◯日は言わない）・値段（現地の額と円、換算した日）・本人の言葉の場面
+- 数える単位（3章「1回の食事＝1食」。`UNIT`）。食べる数は材料の `goal`（決定の記録 0163）で、おすすめの品の数（`DISHES`）とは別のもの
+- 字に組むもの: 始まる日と時刻（入る便を取るまでは「ごろ」と出す。`booked` が true なら外す。あと◯日は言わない）・値段（現地の額と円、換算した日）・本人の言葉の場面
 
 材料を直したら焼き直す。焼いたもの（`site/content/legends/<企画>.ts`）は**手で直さない**。
 """
@@ -31,6 +31,7 @@ import json
 import re
 import sys
 import urllib.parse
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,23 +43,46 @@ BEGIN, END = "/* 焼いた中身 */", "/* ここまで */"
 #: 節の名前と並び（企画書 #1404 本文5章。0 表紙・目次は節ではない。9 付箋と10 この企画の配信は、
 #: 動線を繋ぐ日・始まった日に足す——12章「それまでは付箋の節を出しません」）。「見ておきたい5か所」は7「回りかた」の中
 SECTIONS = {
+    "about": "なぜインドへ食べに行く？",
     "rules": "決まり",
-    "stamps": "食べた100食",
+    "stamps": "食べた{goal}食",
     "words": "インド料理の基本用語",
     "regions": "地域ごとの料理の違い",
     "compare": "街ごとの食べ比べ",
     "dishes": "食べるべき100品",
     "route": "回りかた",
-    "sights": "見ておきたい5か所",
+    "sights": "インドとスリランカの見どころ5か所",
     "tips": "屋台でお腹を壊さないコツ",
     "faq": "よくある質問",
+}
+#: 表紙と台紙の、始まる前・食べているあいだ・食べ終えたあと の字（決定の記録 0163）。
+#: 「今日」「あと◯日」のように、焼いた次の日に嘘になる字は使わない。日付は記録のものを出す
+LABELS = {
+    "watch": "YouTubeで配信を見る",
+    "ask": "食べてほしいものを書く",
+    "beforeNote": "いつもの配信は毎晩22時から。インドに着く前の回も見られます。",
+    "duringNote": "いつもの配信は毎晩22時から。はじめに次の1食を探します。",
+    "latest": "いちばん新しい1食",
+    "best": "いまのところ1位",
+    "bestDone": "{goal}食でいちばん好きな飯",
+    "ranking": "いまの順位",
+    "rankingDone": "{goal}食の順位",
+    "all": "食べた順",
+    "older": "それより前に食べた分",
+    "introDone": "旅先から毎晩配信しているあやとが、インドの屋台や食堂で{goal}食を食べた企画です。",
+    "done": "{goal}食、食べ終わりました",
+    "review": "食べた{goal}食を見る",
+    "nightTitle": "毎晩の配信の流れ",
 }
 #: ★の言葉（企画書5章の6。並びは `rank`＝1が★3。`content/guidebook/types.ts` の `Item.rank`）
 STARS = ["", "必食", "行けたら", "余裕があれば"]
 #: 地域のカードの欄（企画書6章の表の頭）
 REGION_LABELS = {"staple": "主食", "oil": "油", "dishes": "よく食べるもの"}
-#: 数える単位とゴール（企画書3章「1回の食事＝1食」・2章の題「100食」）
-GOAL = {"n": 100, "unit": "食"}
+#: 数える単位（企画書3章「1回の食事＝1食」）。いくつ食べるかは材料の `goal`
+UNIT = "食"
+#: 食べるべき品の数（おすすめの一覧。食べる数とは別）
+DISHES = 100
+WEEK = "月火水木金土日"
 
 REGIONS = ["north", "west", "east", "south", "srilanka"]
 KINDS = ["屋台", "食堂", "朝ごはん", "甘いもの", "飲みもの"]
@@ -78,6 +102,17 @@ class Bad(Exception):
 def jp_date(iso: str) -> str:
     y, m, d = (int(x) for x in iso.split("-"))
     return f"{y}年{m}月{d}日"
+
+
+def start_text(meta: dict, booked: bool) -> str:
+    """「1月14日（木）22時（日本時間）ムンバイから」。配信する街と時差があるので、どこの時刻かを言う。便を取るまでは日が見立てなので「ごろ」を付け、時刻は言わない"""
+    d = date.fromisoformat(meta["start"])
+    day = f"{d.month}月{d.day}日"
+    if not booked:
+        return f"{d.year}年{day}ごろ {meta['from']}から"
+    h, m = meta["at"].split(":")
+    at = f"{int(h)}時" + ("" if m == "00" else f"{int(m)}分")
+    return f"{d.year}年{day}（{WEEK[d.weekday()]}）{at}（日本時間）{meta['from']}から"
 
 
 def src_of(url: str) -> dict:
@@ -177,10 +212,21 @@ def build(b: dict, slug: str) -> dict:
         "h1": text(m.get("h1"), "meta.h1"),
         "sub": text(m.get("sub"), "meta.sub"),
         "start": text(m.get("start"), "meta.start"),
+        "at": text(m.get("at"), "meta.at"),
         "from": text(m.get("from"), "meta.from"),
     }
     if not DAY.match(meta["start"]):
         raise Bad("meta.start が YYYY-MM-DD でない")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", meta["at"]):
+        raise Bad("meta.at（1回目の配信が始まる時刻。日本時間）が HH:MM でない")
+    goal = b.get("goal")
+    if not isinstance(goal, int) or isinstance(goal, bool) or not 1 <= goal <= 1000:
+        raise Bad(f"goal（食べる数）が数でない（{goal!r}）")
+    # 初めて来た人が最初の1画面で読む字（何の企画か）と、なぜやるのか・毎晩の流れ（決定の記録 0163）
+    intro = text(b.get("intro"), "intro（最初の1画面の説明）", 40, 110)
+    why = [text(x, f"why[{i}]") for i, x in enumerate(count(b.get("why"), "why（なぜやるのか）", 1, 3))]
+    night = [{"title": text(x.get("title"), f"night[{i}].title", 4, 20), "note": text(x.get("note"), f"night[{i}].note", 4, 30)}
+             for i, x in enumerate(count(b.get("night"), "night（毎晩の配信の流れ）", 2, 4))]
     # 面に関係の無い引用は置かない（あやと 2026-11-29「これいらない」。#1404。`docs/guide-copy.md` 9章）
     if "quote" in b:
         raise Bad("quote は置かない（#1404 2026-11-29）")
@@ -190,9 +236,11 @@ def build(b: dict, slug: str) -> dict:
     route_draft = b.get("route_draft", False)
     if not isinstance(route_draft, bool):
         raise Bad("route_draft は true か false")
-    sections = {**SECTIONS, "route": SECTIONS["route"] + "（検討中）"} if route_draft else SECTIONS
+    sections = {k: v.format(goal=goal) for k, v in SECTIONS.items()}
+    if route_draft:
+        sections["route"] += "（検討中）"
 
-    dishes_in = count(b.get("dishes"), "dishes（食べるべき100品）", GOAL["n"])
+    dishes_in = count(b.get("dishes"), "dishes（食べるべき100品）", DISHES)
     dish_ids = ids(dishes_in, "dishes")
     dishes = []
     for d in dishes_in:
@@ -313,9 +361,13 @@ def build(b: dict, slug: str) -> dict:
         "updated": b["updated"],
         "meta": meta,
         # 入る便を取るまでは見立ての日なので「ごろ」。取ったら book.json の `booked` を true にして外す（#1618）
-        "start": f"{jp_date(meta['start'])}{'' if b.get('booked') else 'ごろ'} {meta['from']}から",
-        "goal": GOAL,
+        "start": start_text(meta, bool(b.get("booked"))),
+        "goal": {"n": goal, "unit": UNIT},
+        "intro": intro,
+        "why": why,
+        "night": night,
         "sections": sections,
+        "labels": {k: v.format(goal=goal) for k, v in LABELS.items()},
         "stars": STARS,
         "regionLabels": REGION_LABELS,
         "rules": rules,

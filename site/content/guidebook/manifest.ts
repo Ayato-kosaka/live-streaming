@@ -191,9 +191,9 @@ export function readDrawn(country: string, city: string): Drawn {
  * 街の面の、貼られたときの顔。**描いた表紙があれば、og:image をその字の無い1枚にする**（`cover.og`）。
  * 前は題を焼いた表紙を切っていた（2026-11-18 #1228）が、Google は og:image に字の多い絵を避けるよう言っている（#332 の決めごと3）。
  * 題を焼いた絵は面の表紙（画像検索に出る絵）に残す。無ければ渡された `meta`（国の1枚）のまま。
- * 題・一文・居場所・robots は `travelCityShare` のものを変えない
+ * 題・一文・居場所・robots は `travelCityShare` のものを変えない。企画の面（`app/legends/<企画>`）も同じ口を使う
  */
-export function coverShare(meta: Metadata, d: Drawn, alt: string): Metadata {
+export function coverShare(meta: Metadata, d: Pick<Drawn, "og">, alt: string): Metadata {
   if (!d.og) return meta;
   const img = { url: encodeURI(d.og.src), width: d.og.w, height: d.og.h, alt: d.og.alt ?? alt };
   return {

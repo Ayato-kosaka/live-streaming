@@ -45,8 +45,9 @@ EXPECT = {
         "dishes": 100,
         "per_region": {"west": 15, "south": 25, "east": 15, "north": 30, "srilanka": 15},
         "words": (12, 30), "regions": 5, "compare": 5, "sights": 5, "tips": (4, 6), "faq": (4, 6), "rules": (3, 5),
-        "route": ["ムンバイ", "ゴア", "コーチ", "マドゥライ", "チェンナイ", "ハイデラバード", "コルカタ", "バラナシ",
-                  "ラクナウ", "アーグラ", "デリー", "アムリトサル", "コロンボ"],
+        # 食べる数と、題・決まりに書いた数がそろっているか（決定の記録 0163）
+        "goal": 50,
+        "route": ["ムンバイ", "ゴア", "コーチ", "チェンナイ", "ハイデラバード"],
         "currency": {"srilanka": "LKR"}, "currency_default": "INR",
         "compare_sizes": {"biryani": 6},
     },
@@ -63,8 +64,8 @@ WORD_BAN = ["いまは", "いまも", "いまの", "今年", "最新", "最旬",
             "正解", "できます", "になっています", "おすすめです", "“", "”"]
 
 KEYS = {
-    "top": ["slug", "published", "updated", "meta", "rules", "empty", "notes", "words", "regions", "compare", "dishes", "route", "sights", "tips", "faq"],
-    "meta": ["title", "description", "h1", "sub", "start", "from"],
+    "top": ["slug", "published", "updated", "meta", "goal", "intro", "why", "night", "rules", "empty", "notes", "words", "regions", "compare", "dishes", "route", "sights", "tips", "faq"],
+    "meta": ["title", "description", "h1", "sub", "start", "at", "from"],
     "words": ["id", "name", "lead", "body", "src"],
     "regions": ["id", "name", "staple", "oil", "dishes", "body", "src"],
     "compare": ["id", "title", "what", "lead", "items", "src"],
@@ -161,6 +162,12 @@ def check_book(c: Check, b: dict, ex: dict):
     if not is_text(b["empty"]):
         c.no("empty", "0食のあいだの一言が無い")
 
+    # 食べる数。題・見出し・決まりに書いた「◯食」が、数と食い違わないか
+    if b["goal"] != ex["goal"]:
+        c.no("goal", f"{b['goal']!r}（企画は {ex['goal']}食）")
+    for w, s in (("meta.title", m["title"]), ("meta.description", m["description"]), ("meta.h1", m["h1"]), ("rules", " ".join(b["rules"]))):
+        if (got := {int(x) for x in re.findall(r"(\d+)食", s)} - {1}) != {b["goal"]}:
+            c.no(w, f"書いてある数が {sorted(got)}食（{b['goal']}食のはず）")
     count(c, "rules", len(b["rules"]), ex["rules"])
     for k, r in enumerate(b["rules"]):
         one_line(c, r, f"rules[{k}]", 8, 30)

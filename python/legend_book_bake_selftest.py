@@ -69,6 +69,11 @@ ok("そのままの写しは焼ける", run(lambda x: None), (0, True))
 ok("品が1つ足りない", run(lambda x: x["dishes"].pop()), (1, False))
 ok("地域の品が100品に無い", run(lambda x: x["regions"][0]["dishes"].append("no-such-dish")), (1, False))
 ok("「あと3日」の字がある", run(lambda x: x["rules"].append("あと3日で始まる")), (1, False))
+ok("食べる数が無い", run(lambda x: x.pop("goal")), (1, False))
+ok("最初の1画面の説明が無い", run(lambda x: x.pop("intro")), (1, False))
+_m = {"start": "2027-01-14", "at": "22:00", "from": "ムンバイ"}
+ok("始まる日の字（便を取ったあと）", lb.start_text(_m, True), "2027年1月14日（木）22時（日本時間）ムンバイから")
+ok("始まる日の字（便を取る前）", lb.start_text(_m, False), "2027年1月14日ごろ ムンバイから")
 ok("★が4", run(lambda x: x["dishes"][0].update(star=4)), (1, False))
 with tempfile.TemporaryDirectory() as d:
     with contextlib.redirect_stdout(io.StringIO()):

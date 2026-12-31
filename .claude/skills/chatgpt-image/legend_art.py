@@ -777,8 +777,8 @@ def city_label(c: dict, how: dict, W: int, H: int) -> dict:
     return {"label": lab, "x": round(x + how.get("dx", 0), 4), "y": round(y + how.get("dy", 0), 4)}
 
 
-def bake_route(im, cities: list[dict]):
-    """回る街の点線（順に）と、街の点を焼く。最後の飛ぶ区間（陸の上を長く渡る）は西の海へふくらむ弧にする"""
+def bake_route(im, cities: list[dict], fly_last: bool = True):
+    """回る街の点線（順に）と、街の点を焼く。最後の区間が飛行機なら（`map.fly_last`。陸の上を長く渡る）西の海へふくらむ弧にする"""
     from PIL import Image, ImageDraw, ImageFilter
     W, H = im.size
     k = W / 1200
@@ -804,14 +804,15 @@ def bake_route(im, cities: list[dict]):
             d.ellipse((x - r - 1.6 * k, y - r - 1.6 * k, x + r + 1.6 * k, y + r + 1.6 * k), fill=(255, 255, 255, 255))
             d.ellipse((x - r, y - r, x + r, y + r), fill=red)
             t += step
-    for a in range(len(pts) - 2):
+    for a in range(len(pts) - (2 if fly_last else 1)):
         dots([pts[a], pts[a + 1]], 3.4 * k, 15 * k)
-    # 最後の区間（飛行機）。西へふくらむ2次の弧
-    (ax, ay), (bx, by) = pts[-2], pts[-1]
-    cx, cy = min(ax, bx) - 0.22 * W, (ay + by) / 2
-    arc = [((1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t ** 2 * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t ** 2 * by)
-           for t in (i / 80 for i in range(81))]
-    dots(arc, 2.6 * k, 15 * k)
+    if fly_last:
+        # 最後の区間（飛行機）。西へふくらむ2次の弧
+        (ax, ay), (bx, by) = pts[-2], pts[-1]
+        cx, cy = min(ax, bx) - 0.22 * W, (ay + by) / 2
+        arc = [((1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t ** 2 * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t ** 2 * by)
+               for t in (i / 80 for i in range(81))]
+        dots(arc, 2.6 * k, 15 * k)
     for x, y in pts:
         r = 9 * k
         sd.ellipse((x - r, y - r + 2 * k, x + r, y + r + 2 * k), fill=(60, 40, 20, 110))
@@ -836,10 +837,24 @@ def map_labels(spec: dict, work: Path, W: int, H: int) -> tuple[list[dict], list
     return areas, names, g["cities"]
 
 
+def geo_from_manifest(book: dict, old: dict, work: Path) -> bool:
+    """`layout` の控えが無い作業箱で、道の街だけが変わったとき、置き場の控え（manifest の map）から街の位置を組む。
+    街が同じか、置き場に無い街が道に在れば何もしない（後ろは `layout` から回す）"""
+    m = old.get("map") or {}
+    spots = {c["city"]: c for c in m.get("cities", [])}
+    want = [c["city"] for c in book["route"]]
+    if want == list(spots) or any(c not in spots for c in want):
+        return False
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "map-geo.json").write_text(json.dumps({"centers": {r["id"]: {"x": r["x"], "y": r["y"]} for r in m["regions"]},
+                                                   "cities": [spots[c] for c in want]}, ensure_ascii=False, indent=1), encoding="utf-8")
+    return True
+
+
 def bake_map(spec: dict, work: Path, base):
     W, H = base.size
     areas, names, cities = map_labels(spec, work, W, H)
-    im = bake_route(base, cities)
+    im = bake_route(base, cities, spec["map"].get("fly_last", True))
     r = 0.012
     avoid = {**gl().area_boxes(areas, W, H), **{f"街の点「{c['city']}」": {"x": c["x"], "y": c["y"], "w": r, "h": r}
                                                for c in cities}}
@@ -885,23 +900,28 @@ def finalize(spec, order, book, root, work) -> int:
             if p is None:
                 continue
             c = spec["cover"]
-            # 面は表紙を 16:9 で出す（`BookCover` の ratio）。描けた 3:2 のまま題を焼くと、切られた上下で題が欠ける
+            # 面は表紙を 16:9 で出す（`BookCover` の ratio）。描けた 3:2 のまま題を焼くと、切られた上下で題が欠ける。
+            # **`title` の無い頼み書きは、題を焼かない**（面が絵のすぐ下に題を字で置く。同じ字を2つ並べない。`docs/adr/0163-*.md`）
             base = ga.crop(Image.open(p).convert("RGB"), 16 / 9)
             base.save(out / "cover-base.webp", "WEBP", quality=86, method=6)
-            im, box = bake_cover_title(base, c["title"])
-            im.save(out / "cover.webp", "WEBP", quality=86, method=6)
+            t = c.get("title")
+            im, box = bake_cover_title(base, t) if t else (base, None)
+            if t:
+                im.save(out / "cover.webp", "WEBP", quality=86, method=6)
             og = ga.crop(base, 1200 / 630, c.get("og_bias", 0.5)).resize((1200, 630), Image.LANCZOS)
             og.save(out / "cover-1200x630.jpg", "JPEG", quality=86, optimize=True, progressive=True)
             keep = e if e and e.get("job") == s["id"] else {}
-            title = "".join(c["title"]["lines"])
-            man["cover"] = {"src": f"{U}cover.webp", "w": im.width, "h": im.height,
-                            "alt": f"{title}。{c['alt']}", "titled": True, "title_box": box,
+            title = "".join(t["lines"]) + "。" if t else ""
+            man["cover"] = {"src": f"{U}cover.webp" if t else f"{U}cover-base.webp", "w": im.width, "h": im.height,
+                            "alt": f"{title}{c['alt']}", "titled": bool(t), **({"title_box": box} if t else {}),
                             "base": {"src": f"{U}cover-base.webp", "w": base.width, "h": base.height, "alt": c["alt"]},
                             "og": {"src": f"{U}cover-1200x630.jpg", "w": 1200, "h": 630, "alt": c["alt"]},
                             "kind": "ai", "people": [Path(x).name for x in c.get("people", [])], **ver,
                             "drawn": keep.get("drawn", today)}
             got["cover"] += 1
         else:
+            if p is None and not (work / "map-geo.json").is_file():
+                geo_from_manifest(book, old, work)
             # 地図の札は `layout` の控え（map-geo.json）から焼く。控えの無い作業箱（言葉だけ描いた日など）では前の地図のまま
             if p is None and not ((out / "map-base.webp").is_file() and (work / "map-geo.json").is_file()):
                 continue
