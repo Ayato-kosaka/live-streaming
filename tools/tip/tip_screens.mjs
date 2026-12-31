@@ -1613,6 +1613,7 @@ async function askByKeys(browser, base, v) {
  * どちらも、打っている欄が帯の上に見え、帯（金額の字と押しどころ）が板の上に収まっているかを数える。
  */
 async function softKeys(browser, base) {
+  await near(browser, base);
   const KB = 336;
   const fakeVV = () => {
     const fake = new EventTarget();
@@ -1682,6 +1683,68 @@ async function softKeys(browser, base) {
       );
       await ctx.close();
     }
+  }
+}
+
+/**
+ * **金額を選ぶ画面に、メッセージの欄が見えているか**と、小さい画面で文字の板が欄を隠さないか（決定の記録 0162）。
+ *
+ * - アプリの中のブラウザの大きさ（390×664）で、金額の欄を画面の上に置いたとき、メッセージの欄の頭 40px が帯より上に見える
+ * - 小さい画面（375×553）で板（380px）が出ても、打っている欄の頭 100px が見え、いちばん手前に在る（帯が重ならない）
+ * - 板を閉じても見えている範囲の数が戻らない端末で、帯が画面の途中に浮いたままにならない
+ */
+async function near(browser, base) {
+  const init = [
+    () => {
+      const fake = new EventTarget();
+      let kb = 0;
+      for (const [k, f] of [["height", () => innerHeight - kb], ["width", () => innerWidth], ["offsetTop", () => 0], ["offsetLeft", () => 0], ["pageTop", () => scrollY], ["pageLeft", () => 0], ["scale", () => 1]])
+        Object.defineProperty(fake, k, { get: f });
+      Object.defineProperty(window, "visualViewport", { configurable: true, get: () => fake });
+      window.__kb = (px) => {
+        kb = px;
+        fake.dispatchEvent(new Event("resize"));
+      };
+    },
+    null,
+  ];
+  const phone = (width, height) => ({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const open = async (w, h) => {
+    const r = await room(browser, base, phone(w, h), { init });
+    await r.page.goto("/tip");
+    await r.page.evaluate((k) => sessionStorage.removeItem(k), DRAFT);
+    await until(r.page, (x) => x.form);
+    return r;
+  };
+  {
+    const { ctx, page } = await open(390, 664);
+    await page.evaluate(() => scrollBy(0, document.querySelector(".tip-yen").getBoundingClientRect().top - 60));
+    await page.waitForTimeout(300);
+    const m = await page.evaluate(() => ({
+      msgTop: Math.round(document.querySelector("textarea.tip-msg").getBoundingClientRect().top),
+      barTop: Math.round(document.querySelector(".tip-bar").getBoundingClientRect().top),
+    }));
+    if (!DRILL_MODE) await page.screenshot({ path: join(OUT, "near-yen.png") });
+    check("金額を選ぶ画面（390×664）に、メッセージの欄の頭が見えている", m.msgTop + 40 <= m.barTop, JSON.stringify(m));
+    await ctx.close();
+  }
+  {
+    const KB = 380;
+    const { ctx, page } = await open(375, 553);
+    await page.locator("textarea.tip-msg").tap();
+    await page.evaluate((px) => window.__kb(px), KB);
+    await page.waitForTimeout(400);
+    const m = await page.evaluate((kb) => {
+      const r = document.querySelector("textarea.tip-msg").getBoundingClientRect();
+      const at = (y) => document.elementFromPoint(r.left + r.width / 2, y)?.matches("textarea.tip-msg") ?? false;
+      return { seen: innerHeight - kb, top: Math.round(r.top), front: at(r.top + 8) && at(r.top + 100), size: parseFloat(getComputedStyle(document.querySelector("textarea.tip-msg")).fontSize) };
+    }, KB);
+    check("小さい画面（375×553）で板が出ても、打っている欄の頭 100px が見える・字は 16px 以上", m.top >= 0 && m.top + 100 <= m.seen && m.front && m.size >= 16, JSON.stringify(m));
+    await page.evaluate(() => document.activeElement.blur());
+    await page.waitForTimeout(700);
+    const gap = await page.evaluate(() => document.querySelector(".tip-form").style.getPropertyValue("--tip-kb"));
+    check("板を閉じても数が戻らない端末で、帯が画面の途中に浮かない", gap === "0px", gap);
+    await ctx.close();
   }
 }
 

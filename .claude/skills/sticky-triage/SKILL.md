@@ -28,6 +28,14 @@ python3 python/sticky_run.py read --out /tmp/claude-0/…/scratchpad/sticky-YYYY
 
 宛先の既定は `game`（あやと島ゲーム）。読み終わると、先に見る付箋（オーナーの分・1日を越えた分）と、
 **まだの付箋が残っているほかの宛先**が端末に出る。出た宛先を `--theme shorts-idea` のように続けて読む。
+
+**`private: true` の付箋（「運営にだけ聞く」）は、届いた画面の話として調べ始める。** ほかのサービスの話だと決める前に、
+端末・開いていた画面・投げ銭の記録・そのときの足どりを読み、同じ大きさの画面で同じ所を開く（`docs/island-misses.md` #454）。
+
+```bash
+python3 python/sealed_run.py ask_trace '{"doc": "<付箋の書類ID>", "before": 1440}' --out …/scratchpad/ask-<ID>.json
+```
+
 どの宛先も0件になったら終わり（報告は「付箋 0件」の1行）。
 
 「立て札として数えなかったオーナーの付箋」の枚数が前の日より増えていたら、机で中身を見る。国や旅の宛先に

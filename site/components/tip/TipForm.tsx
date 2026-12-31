@@ -32,7 +32,9 @@ import { useKeyboardGap } from "./kb";
  * ## 並び（#1478）
  *
  * 案内鳥のひとこと（①金額 ②メッセージ ③「内容を確認する」）と同じ順に、1・2 の札を付けて並べる。
- * 配信に出る演出（`TipFxPick`）は額で選べるものが変わるので、1 の中（額のボタンのすぐ下）に置く（#1481）。
+ * 配信に出る演出（`TipFxPick`。#1481）は、**メッセージと希望のあと**に置く（決定の記録 0162）。前は額のボタンのすぐ下に
+ * 置いていて、札11枚ぶん（スマホで約640px）メッセージの欄が下へ送られ、金額を選ぶ画面には「内容を確認する」だけが見えて、
+ * メッセージの欄が在ることが分からなかった。**金額のボタンとメッセージの欄のあいだに、ほかのものを挟まない。**
  * いちばん下は**金額と「内容を確認する」の帯**（`.tip-bar`）で、紙が見えているあいだは画面の下に貼り付く。
  * スマホの文字の板が出ても、帯は板の上に出る（`kb.ts`）。金額が外れているときは、帯も何が外れているかを字で言う。
  * 帯の上には、押すと何が起きるか（まだ払われない・次の画面で確かめる）を1行で書く。
@@ -207,8 +209,6 @@ export default function TipForm({
         ))}
       </div>
 
-      <TipFxPick yen={problem === null ? picked : null} effect={effect} onPick={onEffect} />
-
       <h3 className="tip-part">
         <span className="tip-num" aria-hidden>
           2
@@ -259,6 +259,8 @@ export default function TipForm({
           </p>
         </div>
       )}
+
+      <TipFxPick yen={problem === null ? picked : null} effect={effect} onPick={onEffect} />
 
       {fail?.length ? (
         <p className="err">
