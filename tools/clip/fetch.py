@@ -158,11 +158,11 @@ def grab_postlive(url, client, start, end, height, dst):
     """
     cmd = base_args(client) + [
         "--skip-download", "-f", "bv*+ba/b", "-S", f"res:{height},vcodec:h264,acodec:m4a",
-        "--print", "%(live_status)s",
+        "--print", "%(live_status)s %(duration)s",
         "--print", "%(requested_formats.:.{format_id,url,target_duration,http_headers,vcodec,width,height})j", url]
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     out = (p.stdout or "").strip().splitlines()
-    if len(out) < 2 or out[0] != "post_live":
+    if len(out) < 2 or not out[0].startswith("post_live"):
         print("  -> 配信直後の形ではない:", out[0] if out else (p.stderr or "")[-160:], flush=True)
         return False
     parts = []
@@ -273,8 +273,10 @@ def main():
             # 差し込み先は mp4 が1本あるだけで、縦で絞ると1つも選べない。
             # **本番の選び方（CLIP_HEIGHT で絞る）はそのまま。**
             fmt = "bv*+ba/b" if local else None
-            ok = grab(src, good, s, e, height, dst, fmt) or (
-                not local and grab_postlive(src, good, s, e, height, dst))
+            # **配信直後の道を先に見る。** 区間を頼む道は、この時期に「成功」を返しながら
+            # 中身の無いファイルを置くことがある（2027-01-01、0.02秒の音だけ）
+            ok = (not local and grab_postlive(src, good, s, e, height, dst)) or \
+                grab(src, good, s, e, height, dst, fmt)
             if ok and dst.exists():
                 made.append((dst, s, e))
             else:
