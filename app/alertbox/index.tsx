@@ -64,6 +64,7 @@ import {
   getAlertboxCharacters,
   getAlertboxFund,
   getAlertboxReplay,
+  goalAfterRefresh,
   postAlertboxSuperchat,
 } from "./api.utils";
 /* 島の応援の配信エフェクト（決定の記録 0036・0038）。島の応援の通知にだけ重ねる */
@@ -101,6 +102,8 @@ const CHAR_RECOVER_WAIT_MS = 3000;
    12 秒（300回/時）に下げた。押してから出るまで、ならして 6 秒・いちばん遅くて 12 秒（と、口の往復）。
    二度押しは口が1分のあいだ印を進めないので、待ちきれずに押し直しても二度は出ない（`functions/src/fundDesk.ts`） */
 const REPLAY_POLL_MS = 12000;
+/** 貯金箱の目標が替わっていないかを見る間隔。替わった月の頭に、開いたままの画面を1分ほどで追いつかせる */
+const GOAL_REFRESH_MS = 60 * 1000;
 
 /* アラートの面を出し入れするフェード（ms）。WAAPI で面の要素の opacity だけを動かす（`fadeAlert`）。
 
@@ -798,6 +801,20 @@ export default function AlertBox() {
        差し替えない作りにしてある。 */
     const charactersTimer = setInterval(() => charRefetch.run({ timer: true }), CHARACTERS_REFRESH_MS);
     cleanupFunctions.push(() => clearInterval(charactersTimer));
+
+    /* 目標が替わったら、開いたままの画面にも出す（#1936）。
+
+       目標と額は開いたときに1回しか読んでいなかった。2027-01-01 0:00 の切り替えは
+       年越しの配信の最中で、貯金箱の絵だけがだるまに替わり、字は前の目標のまま残った。
+
+       **差し替えるのは、目標の額か名前が替わったときだけ**（`goalAfterRefresh`）。
+       こけた回は何もしない。1分後にまた聞く */
+    const goalTimer = setInterval(() => {
+      getAlertboxFund(alertboxId)
+        .then((fund) => setGoal((prev) => goalAfterRefresh(prev, fund)))
+        .catch(() => {});
+    }, GOAL_REFRESH_MS);
+    cleanupFunctions.push(() => clearInterval(goalTimer));
 
     /* あやとが机から「もう一度出して」と押したものを拾う（2026-09-25）。
 
