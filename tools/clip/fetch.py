@@ -46,6 +46,8 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # 書き出す先。**既定は今までどおりリポジトリ直下の `out/`**（ワークフローはここを渡す）。
@@ -147,6 +149,63 @@ def grab(url, client, start, end, height, dst, fmt=None):
     return p.returncode == 0
 
 
+def grab_postlive(url, client, start, end, height, dst):
+    """**配信が終わった直後**（YouTube がまだ1本の動画に作り直しているあいだ）の区間を取る。
+
+    このあいだの映像は、1本のファイルではなく数秒ずつの切れ端（`&sq=番号`）でしか置かれていない。
+    `--download-sections` は切れ端を選べず、ffmpeg が 183 で落ちる（2027-01-01、10時間の年越し配信）。
+    作り直しは長い配信ほど遅いので、待たずに、要る番号の切れ端だけを取って繋ぐ。
+    """
+    cmd = base_args(client) + [
+        "--skip-download", "-f", "bv*+ba/b", "-S", f"res:{height},vcodec:h264,acodec:m4a",
+        "--print", "%(live_status)s",
+        "--print", "%(requested_formats.:.{format_id,url,target_duration,http_headers,vcodec,width,height})j", url]
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    out = (p.stdout or "").strip().splitlines()
+    if len(out) < 2 or out[0] != "post_live":
+        print("  -> 配信直後の形ではない:", out[0] if out else (p.stderr or "")[-160:], flush=True)
+        return False
+    parts = []
+    for n, f in enumerate(json.loads(out[1])):
+        d = f.get("target_duration")
+        if not d:
+            print("  -> 切れ端の長さが分からない", f.get("format_id"), flush=True)
+            return False
+        ids = range(int(start // d), int(end // d) + 1)
+        print(f"  切れ端 {f['format_id']} {f.get('vcodec')} {f.get('width')}x{f.get('height')}"
+              f"  1つ {d}秒 × {len(ids)}", flush=True)
+
+        def one(i, f=f):
+            why = "中身が空"
+            for _ in range(4):
+                try:
+                    q = urllib.request.Request(f"{f['url']}&sq={i}", headers=f.get("http_headers") or {})
+                    b = urllib.request.urlopen(q, timeout=30).read()
+                    if b:
+                        return b
+                except OSError as ex:
+                    why = f"{type(ex).__name__} {getattr(ex, 'code', '')}"
+                    time.sleep(1)
+            raise RuntimeError(f"切れ端 {i} が取れない（{why}）")
+        raw = dst.with_suffix(f".{n}.part")
+        try:
+            with ThreadPoolExecutor(6) as ex:
+                raw.write_bytes(b"".join(ex.map(one, ids)))
+        except RuntimeError as err:
+            print("  ->", str(err)[:200], flush=True)
+            return False
+        parts.append(raw)
+    q = subprocess.run(["ffmpeg", "-v", "error", "-y", *sum((["-i", str(x)] for x in parts), []),
+                        *sum((["-map", str(i)] for i in range(len(parts))), []),
+                        "-c", "copy", "-avoid_negative_ts", "make_zero", str(dst)],
+                       capture_output=True, text=True)
+    for x in parts:
+        x.unlink()
+    if q.returncode:
+        print("  -> 繋げない:", q.stderr[-200:], flush=True)
+    return q.returncode == 0
+
+
 def ffprobe(path):
     p = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -214,7 +273,9 @@ def main():
             # 差し込み先は mp4 が1本あるだけで、縦で絞ると1つも選べない。
             # **本番の選び方（CLIP_HEIGHT で絞る）はそのまま。**
             fmt = "bv*+ba/b" if local else None
-            if grab(src, good, s, e, height, dst, fmt) and dst.exists():
+            ok = grab(src, good, s, e, height, dst, fmt) or (
+                not local and grab_postlive(src, good, s, e, height, dst))
+            if ok and dst.exists():
                 made.append((dst, s, e))
             else:
                 print(f"  NG  {s}〜{e}秒  ← ファイルが出来ていません", flush=True)
