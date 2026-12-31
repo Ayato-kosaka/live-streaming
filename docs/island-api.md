@@ -1566,6 +1566,7 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - 画面の側は、同じ出来事（`kind` と `msg` が同じもの）を1回の読み込みで1回、1回の読み込みで5件まで送る。`error`・`rejection` を拾うのは島の道（表紙 `/`〈歩く画面はここで遊ぶ〉・`/island`・`/play`・`/me/game-v4`）だけ（`site/components/clientlog/send.ts` の `onIslandPath`）。`render` は Ver.4 の板の受け止め、`gl-lost`・`lite` は歩く画面の段上げ（`guard.ts` の `onRaise`）から送る
 - **本番（`ayato-arigato.com`）を人が開いているときだけ送る。** 手元の配り・撮影の台と、機械が動かすブラウザ（`navigator.webdriver`）からは送らない（`send.ts` の `env.live`。2026-12-22、見張りの分で人の分が見えなくなっていた。決定の記録 0113）
 - ログインしている人の `gl-lost` は、読み直しより先に ID トークンが取れないと uid なしで届くことがある
+- 「運営にだけ聞く」1枚の前後に何が起きていたか（端末・投げ銭の記録・口への足どり）は `python/admin/ask_trace.py`。打ちかけの字は端末の外に出ないので、どこにも残らない
 - 読むのは `python/admin/clientlog_read.py`（`run_admin_script.yml`）。公開のログに出すのは日付・種類・道・版ごとの件数だけ。字・履歴・uid は `_seal.py` で暗号化して受け取る
 
 ## 17. 島に着いた・YouTube へ出た（`/flow`。2026-12-24・#1262・決定の記録 0125）
