@@ -11,7 +11,8 @@
 | --- | --- |
 | `note` | 貼った時刻・宛先・本文・端末の手がかり（`env`。端末・ブラウザ・画面・エラーの種類） |
 | `tips` | その人の島の投げ銭（`islandSiteTips`）。時刻・額・台帳に残ったメッセージ・演出・状態 |
-| `calls` | 同じ端末から口に来た要求。時刻・動詞・口の形・応答の番号・秒・開いていた面・UA |
+| `calls` | 同じ端末から口に来た要求。時刻・動詞・口の形・応答の番号・秒・開いていた面 |
+| `ua` | その端末の UA |
 
 **画面に打った字の記録は、どこにも無い。** 打ちかけの字はその端末のタブの中だけに置く（`site/components/tip/api.ts` の
 `DRAFT`）。残るのは「払った1件に付いてきたメッセージ」だけなので、`tips` の `message` が空なら、
@@ -19,8 +20,10 @@
 
 ## 同じ端末の拾いかた
 
-要求のログに uid は無い。付箋を貼った要求（`POST /stickies`、貼った時刻の前後30秒に**ちょうど1本**）の
-接続元と UA を、この道具の中で絞りに使う。**接続元は封の中にも出さない。** 1本に決まらなければ `calls` は出さず、訳を書く。
+要求のログに uid は無い。付箋を貼った要求（`POST /stickies`、貼った時刻の前後30秒に**ちょうど1本**）の UA と
+**一字ちがわず同じ UA** の要求を拾う。接続元は使わない（Hosting を通るので、同じ人でも要求ごとに変わる。
+2026-12-31 に接続元も合わせて絞ったら、貼った1本しか残らなかった）。**同じ機種・同じ版の別の人が混ざりうる**ので、
+足どりは目安として読む。1本に決まらなければ `calls` は出さず、訳を書く。
 
 ## 公開のログに出るもの
 
@@ -62,9 +65,9 @@ def req_filter(since: str, until: str) -> str:
     ])
 
 
-def seat_of(req: dict) -> tuple:
-    """端末を見分ける組（接続元・UA）。**この道具の外に出さない。**"""
-    return req.get("remoteIp") or "", req.get("userAgent") or ""
+def seat_of(req: dict) -> str:
+    """端末を見分ける字（UA）。"""
+    return req.get("userAgent") or ""
 
 
 def path_of(req: dict) -> str:
@@ -92,11 +95,11 @@ def calls_of(entries: list, posted: datetime) -> tuple:
     if len(posts) != 1:
         return None, f"貼った要求が1本に決まらない（{len(posts)}本）"
     seat = posts.pop()
-    if not seat[0]:
-        return None, "貼った要求に接続元が無い"
+    if not seat:
+        return None, "貼った要求に UA が無い"
     out = [{
         "ts": ts, "m": q.get("requestMethod"), "path": path_of(q), "status": q.get("status"),
-        "sec": q.get("latency"), "page": page_of(q.get("referer") or ""), "ua": q.get("userAgent") or "",
+        "sec": q.get("latency"), "page": page_of(q.get("referer") or ""),
     } for ts, q in sorted(rows, key=lambda r: r[0]) if seat_of(q) == seat]
     return out, ""
 
@@ -155,8 +158,12 @@ def main(a=None, client=None, pull=None) -> int:
     posted = datetime.fromtimestamp(v["createdAt"] / 1000, tz=timezone.utc)
     since = (posted - timedelta(minutes=before)).strftime(FMT)
     until = (posted + timedelta(minutes=after)).strftime(FMT)
-    calls, why = calls_of(list((pull or pull_logging)(req_filter(since, until))), posted)
+    got = list((pull or pull_logging)(req_filter(since, until)))
+    calls, why = calls_of(got, posted)
     body["calls"], body["why"] = calls, why
+    body["ua"] = next((seat_of(e.get("httpRequest") or {}) for e in got
+                       if path_of(e.get("httpRequest") or {}) == "/stickies"
+                       and abs((datetime.fromisoformat(str(e["timestamp"])[:19] + "+00:00") - posted).total_seconds()) <= NEAR), "")
 
     # **公開に出すのは件数だけ**
     log.info("投げ銭 %d 件・要求 %s", len(body.get("tips", [])), why or f"{len(calls)} 本")
