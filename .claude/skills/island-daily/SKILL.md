@@ -206,6 +206,17 @@ curl -s "https://ayato-arigato.com/island-api/streamevents?day=2026-09-18" \
 
 出すのは `/island-ship`。**Hosting は手で起動する**（`push` トリガーは効いていない）。
 
+### 3-2. インドの屋台飯の記録（企画のあいだだけ。1食につき1行）
+
+`site/content/legends/india-street-food-eaten.ts` に、その日に配信で食べた1食を足す。**あやとには聞かない。** 出どころは議事録と
+`*.facts.json`（`food`・`price`）。足した日から、企画の面（`/legends/india-street-food`）の表紙が「◯/50食」に変わる（決定の記録 0163）。
+
+- 必ず書く: 何食目・現地の日付・街・料理の名前・場面（配信の id と秒）。数えるのは**配信に映った食事だけ**
+- 本人が言ったときだけ書く: 払った額（円）・食べたあとの一言（`say`。言ったとおりに）・好きな順（`INDIA_STREET_FOOD_RANK`）
+- 100品に在る料理は `dish` で結ぶ。写真はその場面から切るか、あやと島カードの同じ日のもの
+- 50食にそろった日は、`site/content/projects.ts` の企画に `range` を入れる（付箋が閉じて「行ってきた企画」へ移る。
+  `node functions/tools/shutthemes.mjs --write` を回して Functions も配る）
+
 ## 4. いまどこ（滞在の表）
 
 **国を移った日だけ、`site/content/stays.ts`（滞在の表）を直す。** 表紙の「これから」の

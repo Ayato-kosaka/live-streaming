@@ -4,7 +4,7 @@ import { BOOK_PROJECTS, PROJECT_ROWS } from "@/content/projectDrafts";
 import { share } from "@/lib/share";
 
 import { INDIA_STREET_FOOD } from "./india-street-food";
-import { INDIA_STREET_FOOD_EATEN } from "./india-street-food-eaten";
+import { INDIA_STREET_FOOD_EATEN, INDIA_STREET_FOOD_RANK } from "./india-street-food-eaten";
 import { NEWYEAR_2026 } from "./newyear-2026";
 import type { Eaten, LegendBook, Notice } from "./types";
 
@@ -16,8 +16,8 @@ import type { Eaten, LegendBook, Notice } from "./types";
  *
  * 企画を足すときは、材料を焼いて（`python/legend_book_bake.py`）ここに1行。表の面の印と食い違うと書き出しを止める（下）。
  */
-const BOOKS: Record<string, { book: LegendBook; eaten: Eaten[] }> = {
-  "india-street-food": { book: INDIA_STREET_FOOD, eaten: INDIA_STREET_FOOD_EATEN },
+const BOOKS: Record<string, { book: LegendBook; eaten: Eaten[]; rank: number[] }> = {
+  "india-street-food": { book: INDIA_STREET_FOOD, eaten: INDIA_STREET_FOOD_EATEN, rank: INDIA_STREET_FOOD_RANK },
 };
 
 /** **告知だけの企画**（ガイドを持たず、焼く材料も無い1枚。決定の記録 0159）。持つのは面の題・説明だけで、字は面が持つ */
@@ -32,7 +32,7 @@ const NOTICES: Record<string, Notice> = {
   const stray = [...Object.keys(BOOKS), ...Object.keys(NOTICES)].filter((s) => !marked.includes(s));
   if (lost.length) throw new Error(`content/legends/index.ts: 面の印の付いた企画の中身が無い（${lost.join(", ")}）。材料を焼いて足す`);
   if (stray.length) throw new Error(`content/legends/index.ts: 面の印の無い企画の中身が在る（${stray.join(", ")}）`);
-  for (const [slug, { book, eaten }] of Object.entries(BOOKS)) {
+  for (const [slug, { book, eaten, rank }] of Object.entries(BOOKS)) {
     if (book.slug !== slug) throw new Error(`content/legends/index.ts: ${slug} に ${book.slug} の中身を結んでいる`);
     /* 食べた記録は1食目から抜けなく。100品に無い品を結ばない */
     eaten.forEach((e, i) => {
@@ -42,11 +42,14 @@ const NOTICES: Record<string, Notice> = {
       }
     });
     if (eaten.length > book.goal.n) throw new Error(`content/legends/${slug}-eaten.ts: ${eaten.length}行（ゴールは${book.goal.n}）`);
+    /* 順位は、食べた番号だけを1回ずつ */
+    const bad = rank.filter((n, i) => !eaten.some((e) => e.n === n) || rank.indexOf(n) !== i);
+    if (bad.length) throw new Error(`content/legends/${slug}-eaten.ts: 順位に、食べていない番号か重なりが在る（${bad.join(", ")}）`);
   }
 }
 
-/** 焼いた中身と食べた記録。**無い slug は投げる** */
-export function bookOf(slug: string): { book: LegendBook; eaten: Eaten[] } {
+/** 焼いた中身と食べた記録と好きな順。**無い slug は投げる** */
+export function bookOf(slug: string): { book: LegendBook; eaten: Eaten[]; rank: number[] } {
   const b = BOOKS[slug];
   if (!b) throw new Error(`content/legends/index.ts: 企画 "${slug}" の中身が無い（面の印の企画: ${Object.keys(BOOKS).join(", ")}）`);
   return b;

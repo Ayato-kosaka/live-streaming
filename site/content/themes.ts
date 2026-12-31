@@ -454,7 +454,7 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
   },
   {
     id: "india-street-food",
-    name: "インド屋台飯100食",
+    name: "インド屋台飯50食",
     group: PLAN_GROUP,
     project: "india-street-food",
     /* #1404。あやと「視聴者さんは百食の表を見て、付箋で意見するぐらい」（企画書）・2026-11-29「これに付箋も追加して、導線繋げてください」。
@@ -724,7 +724,7 @@ export function isOpenTheme(t: Theme, now: Date | null): boolean {
      ソフィアあては書く側、先の日に焼けば畳みの側に移り、datebake が「焼いたまま」と読む
      （2026-11-20 に master の重い見張りが赤くなった）。板の先頭も、画面が出てからの時計で決まる */
   if (t.closesOn && now && (daysUntil(t.closesOn, now) ?? 1) <= 0) return false;
-  /* 企画あても同じ。画面が出る前に焼いた日で開けると、日の来ていない企画（インド屋台飯100食、2027-01-14）が
+  /* 企画あても同じ。画面が出る前に焼いた日で開けると、日の来ていない企画（インドの屋台飯、2027-01-14）が
      先の日に焼いた HTML では書く側から消え、焼く日で焼いた HTML が変わる（2026-11-29）。**画面が出る前は書く側に置かず、
      画面が出てからの時計で開く**（終わった企画は今までどおり、どちらでも書けない） */
   if (now === null && t.group === PLAN_GROUP && lastDayOf(t)) return false;

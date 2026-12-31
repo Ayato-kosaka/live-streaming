@@ -6,8 +6,9 @@ import { Gull } from "@/components/island/Guide";
 import Sheet from "@/components/guidebook/Sheet";
 import { Credit, FlagMarks, LocalName, MapsLink, Marks, Picture, Sec, jpDate, sheetId, shortName, tsu } from "@/components/guidebook/parts";
 import type { BookDrawn } from "@/content/legends/drawn";
-import type { BookDish, BookSection, BookWord, Eaten, LegendBook } from "@/content/legends/types";
+import { bookState, type BookDish, type BookSection, type BookWord, type Eaten, type LegendBook } from "@/content/legends/types";
 import type { Src } from "@/content/guidebook/types";
+import { YOUTUBE } from "@/lib/todayNews";
 
 /**
  * **企画の面（`/legends/<企画>`）の部品。** 中身は焼いたもの（`content/legends/<企画>.ts`）で、**ここに字は書かない**——
@@ -24,6 +25,7 @@ import type { Src } from "@/content/guidebook/types";
 
 /** 節の絵。目次の札と節の見出しで同じ（街のガイドの `tocOf` と同じ決まり） */
 const ICON: Record<BookSection, IconName> = {
+  about: "talk",
   rules: "checklist",
   stamps: "stampbook",
   words: "book",
@@ -37,7 +39,7 @@ const ICON: Record<BookSection, IconName> = {
 };
 
 /** 節の並び（企画書5章）。見ておきたい5か所は回りかたの中なので、目次には出さない */
-const ORDER: BookSection[] = ["rules", "stamps", "words", "regions", "compare", "dishes", "route", "tips", "faq"];
+const ORDER: BookSection[] = ["about", "rules", "stamps", "words", "regions", "compare", "dishes", "route", "tips", "faq"];
 
 /** 節の番号（01〜）。並びは `ORDER` から */
 export const secNo = (s: BookSection) => ORDER.indexOf(s) + 1;
@@ -45,6 +47,7 @@ export const secNo = (s: BookSection) => ORDER.indexOf(s) + 1;
 /** 目次の札（`components/guidebook/Toc.tsx` に渡す）。数の後ろの字は単位だけ */
 export function bookToc(b: LegendBook, eaten: Eaten[]): { id: string; label: string; icon: IconName; note: string }[] {
   const note: Record<BookSection, string> = {
+    about: b.labels.nightTitle,
     rules: tsu(b.rules.length),
     stamps: `${eaten.length}/${b.goal.n}${b.goal.unit}`,
     words: `${b.words.length}語`,
@@ -139,44 +142,131 @@ function DishChip({ d, note }: { d: BookDish; note?: string }) {
   );
 }
 
-/**
- * 0 表紙。**見出し・見出しの下の一行・「◯/100食」・始まる日と入る街**（企画書4章の最初の1画面）。
- * 表紙の絵が来たら上に置く。来ないあいだは絵の枠を出さない（空のマスを置かない。`docs/guide-design.md` 4-1）
- */
-export function BookCover({ b, eaten, drawn }: { b: LegendBook; eaten: Eaten[]; drawn: BookDrawn }) {
+/** 配信中なら配信へ、配信していない時間なら次の枠かチャンネルへ送る口（YouTube が振り分ける） */
+const LIVE = `${YOUTUBE}/live`;
+
+/** 配信へ行く札と、食べてほしいものを書く札。書く先は既に在る付箋（面の下の「インドでこれやって」） */
+function CoverGo({ b, ask }: { b: LegendBook; ask: boolean }) {
   return (
-    <header className="lb-cover" data-gb="cover">
+    <div className="lb-go">
+      <a className="bbtn" href={LIVE} target="_blank" rel="noreferrer">
+        <Icon name="play" size={18} />
+        {b.labels.watch}
+      </a>
+      {ask && (
+        <a className="gb-maps" href="#notes">
+          <Icon name="note" size={18} />
+          {b.labels.ask}
+        </a>
+      )}
+    </div>
+  );
+}
+
+/**
+ * 0 表紙。**初めて来た人が、最初の1画面で「何の企画か・いつ見られるか・自分にできること」を分かる**ところ
+ * （決定の記録 0163）。題・副の目標・説明までは同じで、その下が状態（`bookState`。記録の行数で決まる）で変わる:
+ * 始まる前＝1回目の配信の日時／食べているあいだ＝何食目か・いちばん新しい1食・いまの1位／食べ終えた＝いちばん好きだった飯
+ */
+export function BookCover({ b, eaten, rank, drawn }: { b: LegendBook; eaten: Eaten[]; rank: number[]; drawn: BookDrawn }) {
+  const state = bookState(b, eaten);
+  const latest = eaten.at(-1);
+  const best = eaten.find((e) => e.n === rank[0]);
+  return (
+    <header className="lb-cover" data-gb="cover" data-state={state}>
       {drawn.cover && (
         <div className="lb-cover-art">
-          <Picture pic={drawn.cover} sizes="(min-width: 960px) 900px, 100vw" ratio="16 / 9" eager />
+          <Picture pic={drawn.cover} sizes="(min-width: 960px) 900px, 100vw" ratio={null} eager />
         </div>
       )}
       <h1 className="lb-h1">{b.meta.h1}</h1>
       <p className="lb-sub">{b.meta.sub}</p>
-      <p className="lb-count">
-        <b>{eaten.length}</b>
-        <span>
-          / {b.goal.n}
-          {b.goal.unit}
-        </span>
-      </p>
-      <p className="lb-start">
-        <time dateTime={b.meta.start}>{b.start}</time>
-      </p>
-      {/* 台紙の頭（企画書4章の最初の1画面）。押すと台紙の節へ */}
-      <a className="lb-cover-card" href="#stamps" aria-label={`${b.sections.stamps} ${eaten.length}/${b.goal.n}`}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className={eaten[i] ? "is-done" : undefined} />
-        ))}
-      </a>
+      <p className="lb-intro">{state === "done" ? b.labels.introDone : b.intro}</p>
+      {state === "before" && (
+        <p className="lb-start">
+          <time dateTime={`${b.meta.start}T${b.meta.at}+09:00`}>{b.start}</time>
+        </p>
+      )}
+      {state === "during" && (
+        <p className="lb-count">
+          <b>{eaten.length}</b>
+          <span>
+            / {b.goal.n}
+            {b.goal.unit}
+          </span>
+        </p>
+      )}
+      {state === "done" && <p className="lb-start">{b.labels.done}</p>}
+      {/* 食べているあいだは、配信への口を先に（今夜の配信へ行くのがこの面の役目）。食べ終えたあとは、いちばん好きだった飯を先に */}
+      {state === "done" && best && (
+        <div className="lb-now">
+          <NowOne label={b.labels.bestDone} e={best} b={b} />
+        </div>
+      )}
+      <CoverGo b={b} ask={state !== "done"} />
+      {state === "done" ? (
+        <p className="lb-note">
+          <a href="#stamps">{b.labels.review}</a>
+        </p>
+      ) : (
+        <p className="lb-note">{state === "before" ? b.labels.beforeNote : b.labels.duringNote}</p>
+      )}
+      {state === "during" && latest && (
+        <div className="lb-now">
+          <NowOne label={b.labels.latest} e={latest} b={b} />
+          {best && best !== latest && <NowOne label={b.labels.best} e={best} b={b} />}
+        </div>
+      )}
       <p className="lb-updated">
-        最終更新 <time dateTime={b.updated}>{jpDate(b.updated)}</time>
+        最終更新 <time dateTime={updatedOn(b, eaten)}>{jpDate(updatedOn(b, eaten))}</time>
       </p>
     </header>
   );
 }
 
-/** 1 決まり（面に関係の無い引用は置かない。あやと 2026-11-29「これいらない」） */
+/** 中身が変わった日。食べた記録のほうが新しければ、その日 */
+const updatedOn = (b: LegendBook, eaten: Eaten[]) => [b.updated, eaten.at(-1)?.date ?? ""].sort().at(-1) as string;
+
+/** 表紙に出す1食（いちばん新しい1食・いまの1位）。行は台紙の節と同じもの */
+function NowOne({ label, e, b }: { label: string; e: Eaten; b: LegendBook }) {
+  return (
+    <div>
+      <h2>{label}</h2>
+      <Stamp e={e} b={b} />
+    </div>
+  );
+}
+
+/** 1 なぜやるのか（初めて来た人への背景と、毎晩の配信の流れ）。食べ終えたあとは流れを出さない */
+export function About({ b, eaten }: { b: LegendBook; eaten: Eaten[] }) {
+  return (
+    <BookSec b={b} s="about">
+      {b.why.map((t) => (
+        <p key={t} className="lb-why">
+          {t}
+        </p>
+      ))}
+      {bookState(b, eaten) !== "done" && (
+        <>
+          <h3 className="gb-sub">
+            <Icon name="live" size={20} />
+            {b.labels.nightTitle}
+          </h3>
+          <ol className="lb-night">
+            {b.night.map((x) => (
+              <li key={x.title}>
+                <b>{x.title}</b>
+                <i>{x.note}</i>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </BookSec>
+  );
+}
+
+/** 2 決まり（面に関係の無い引用は置かない。あやと 2026-11-29「これいらない」） */
 export function Rules({ b }: { b: LegendBook }) {
   return (
     <BookSec b={b} s="rules">
@@ -190,10 +280,13 @@ export function Rules({ b }: { b: LegendBook }) {
 }
 
 /**
- * 2 食べた100食（スタンプラリーの台紙）。**丸がゴールの数だけ**並び、食べた順に埋まる（企画書5章の2）。
- * 旅の前は台紙だけ。払った額の合計は、食べた分だけ出す（0食のときは出さない）
+ * 3 食べた記録（スタンプラリーの台紙）。**丸がゴールの数だけ**並び、食べた順に埋まる（企画書5章の2）。
+ * 旅の前は台紙だけ。順位は、本人が配信で言ったところまで（`rank`。無ければ出さない）。払った額の合計は、食べた分だけ出す（0食のときは出さない）
  */
-export function Stamps({ b, eaten }: { b: LegendBook; eaten: Eaten[] }) {
+export function Stamps({ b, eaten, rank }: { b: LegendBook; eaten: Eaten[]; rank: number[] }) {
+  const ranked = rank.map((n) => eaten.find((e) => e.n === n) as Eaten);
+  const done = bookState(b, eaten) === "done";
+  const newest = [...eaten].reverse();
   const yen = eaten.reduce((n, e) => n + (e.yen ?? 0), 0);
   const slots = Array.from({ length: b.goal.n }, (_, i) => eaten[i]);
   return (
@@ -226,21 +319,53 @@ export function Stamps({ b, eaten }: { b: LegendBook; eaten: Eaten[] }) {
           );
         })}
       </ol>
+      {ranked.length > 0 && (
+        <>
+          <h3 className="gb-sub">
+            <Icon name="crown" size={20} />
+            {done ? b.labels.rankingDone : b.labels.ranking}
+          </h3>
+          <ol className="lb-eaten is-rank">
+            {ranked.map((e, i) => (
+              <li key={e.n}>
+                <em>{i + 1}位</em>
+                <Stamp e={e} b={b} />
+              </li>
+            ))}
+          </ol>
+          <h3 className="gb-sub">
+            <Icon name="eat" size={20} />
+            {b.labels.all}
+          </h3>
+        </>
+      )}
       {/* 食べた1食ずつ（新しい順）。行が配信の場面へのリンク。0食のときは出さない */}
-      {eaten.length > 0 && (
-        <ol className="lb-eaten" reversed>
-          {[...eaten].reverse().map((e) => (
-            <li key={e.n}>
-              <Stamp e={e} b={b} />
-            </li>
-          ))}
-        </ol>
+      {eaten.length > 0 && <EatenRows b={b} rows={newest.slice(0, SHOWN)} />}
+      {newest.length > SHOWN && (
+        <Fold title={b.labels.older} note={`${newest.length - SHOWN}${b.goal.unit}`}>
+          <EatenRows b={b} rows={newest.slice(SHOWN)} />
+        </Fold>
       )}
     </BookSec>
   );
 }
 
-/** 食べた1食の行。写真・何食目・街・料理・払った額・配信の時刻 */
+/** 台紙の下に開いたまま並べる数。残りは畳む（50行を縦に並べると、下のガイドへ届かない） */
+const SHOWN = 10;
+
+function EatenRows({ b, rows }: { b: LegendBook; rows: Eaten[] }) {
+  return (
+    <ol className="lb-eaten" reversed>
+      {rows.map((e) => (
+        <li key={e.n}>
+          <Stamp e={e} b={b} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 食べた1食の行。写真・何食目・料理・日・街・払った額・食べたあとの一言。行が配信の場面へのリンク */
 function Stamp({ e, b }: { e: Eaten; b: LegendBook }) {
   const d = e.dish ? dishOf(b, e.dish) : undefined;
   const body = (
@@ -255,6 +380,7 @@ function Stamp({ e, b }: { e: Eaten; b: LegendBook }) {
           <time dateTime={e.date}>{jpDate(e.date).slice(5)}</time>・{e.city}
           {e.yen !== undefined && `・${e.yen.toLocaleString("ja-JP")}円`}
         </i>
+        {e.say && <q>{e.say}</q>}
       </span>
     </>
   );

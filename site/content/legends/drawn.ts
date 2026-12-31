@@ -24,6 +24,8 @@ import type { LegendBook } from "./types";
 export type MapSpot = { x: number; y: number };
 export type BookDrawn = {
   cover?: Pic;
+  /** 貼られたときの顔（`og:image`。1200×630）。字の無い絵（題は og:title が持つ） */
+  og?: { src: string; w: number; h: number; alt?: string };
   map?: Pic;
   mapSpots: Record<string, MapSpot>;
   dishes: Record<string, Pic>;
@@ -82,8 +84,10 @@ export function readBookDrawn(b: LegendBook): BookDrawn {
     const y = num(c.y);
     if (city && x !== undefined && y !== undefined && x >= 0 && x <= 1 && y >= 0 && y <= 1) mapSpots[city] = { x, y };
   }
+  const ogPic = pic(isObj(raw.cover) ? raw.cover.og : undefined, "cover-1200x630.jpg", b.meta.h1);
   return {
     cover: pic(raw.cover, "cover.webp", b.meta.h1),
+    og: ogPic?.w && ogPic.h ? { src: ogPic.src, w: ogPic.w, h: ogPic.h, alt: ogPic.alt } : undefined,
     map: pic(raw.map, "map.webp", b.sections.regions),
     mapSpots,
     dishes,

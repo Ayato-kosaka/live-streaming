@@ -57,7 +57,15 @@ def comma_lead(b: dict) -> None:
     b["dishes"][0]["lead"] = "揚げたてを、駅の屋台で"
 
 
-BREAKS = [drop_dish, dup_id, drop_src, bad_compare, comma_lead]
+def old_goal(b: dict) -> None:
+    b["goal"] = 100
+
+
+def old_rule(b: dict) -> None:
+    b["rules"][1] = b["rules"][1].replace("50食目", "100食目")
+
+
+BREAKS = [drop_dish, dup_id, drop_src, bad_compare, comma_lead, old_goal, old_rule]
 
 
 def main() -> int:
