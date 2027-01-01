@@ -1,0 +1,48 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "kyMvnJGr9Bc__archive",
+ "mode": "archive",
+ "dest": "kyMvnJGr9Bc/archive",
+ "video": "kyMvnJGr9Bc",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "captions": "skipped",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "bench": "skipped",
+  "timeline10": "ok"
+ },
+ "counts": {
+  "sheets": 163,
+  "caption_segments": 0,
+  "transcript_segments": 709,
+  "cuts": 291,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 176
+ },
+ "bytes": {
+  "plain": 57571943,
+  "tar_gz": 46503626,
+  "encrypted": 46503632
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 46503632,
+   "sha256": "d8953063300062986d330a6bae539bad26cfba1bdb9ee71f77fb6f7ac2aaa177"
+  }
+ ],
+ "hmac_sha256": "fd5c383fb73d92b299ce5f3ffa456d165a82c92dbb2fef9f46681baa34d39790",
+ "pubkey_sha256": "38a31393cdb97223b514d12f38f754031a190515ba1471abce4521670c76d833",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/53095868456",
+ "created_at": "2027-01-01T08:12:20+00:00"
+}
