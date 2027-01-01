@@ -300,7 +300,7 @@ export const BOOK4: Book4 = {
     {"title":"ジョージア風お好み焼き","min":480},
   ],
   starter: {"id":"raisin-walnut-bread","name":"レーズンくるみパン"},
-  jewel: {"yen":100,"days":180,"live":false},
+  jewel: {"yen":100,"days":180,"live":true},
   ad: {"waitSec":15,"live":false},
   tip: {"letters":30,"parts":2},
 };
