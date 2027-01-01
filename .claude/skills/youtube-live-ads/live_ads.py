@@ -2,6 +2,7 @@
 """EC2 の上で動く。ライブアーカイブの申し立てに対応し、収益化を戻す見回りを1回ぶん回す。
 
     python3 /home/ubuntu/cdp/live_ads.py <台帳.json> <書き出し.json> [--dry] [--all]
+                                                 [--only <動画ID>]
 
 台帳（リポジトリの `.claude/skills/youtube-live-ads/ledger.json`）を読み、
 1. 前回見た最新の配信より新しいもの（と、その前 LOOKBACK 日ぶん）を一覧から拾う
@@ -10,6 +11,8 @@
 4. 台帳を書き出す。手元に持ち帰ってコミットするのは呼んだ側
 
 --dry は何も送らず、振り分けだけを出す。--all は前回の続きではなく全件を見る。
+--only はその1本だけを見て、ほかの動画の行と「見た最新」には触らない（送る範囲を1本に限る依頼のとき）。
+「曲を消去する」が選べない申し立ては、あやとがミュートでよいと答えた動画（MUTE_OK）だけミュートし、ほかは manual に積む。
 """
 import json, sys, time, datetime
 sys.path.insert(0, "/home/ubuntu/cdp")
@@ -19,6 +22,10 @@ from yt_studio import (studio, url_of, list_videos, get_videos, summarize, claim
 # 申し立ては配信が終わってから数日おくれて付くことがある。前回の続きだけを見ると、
 # 見たあとに付いた申し立てを取りこぼすので、少しさかのぼって見直す
 LOOKBACK = 14 * 86400
+# ミュートしてよい動画。ミュートは声も消えて元に戻せない。#757 Q4 の答え（A）は、そのとき表に挙げた
+# この9本へのもの。ほかの動画は #2118 で聞いている。答えが来るまで足さない
+MUTE_OK = {"2ij1R53ifcU", "lPCx2VMe4pc", "cIEa-dFtCZU", "B-HpGmWTtgA", "kunXt2sXnFQ", "L1YzClufXdY",
+           "8Hhmi6vk0QY", "KBlD-bDbwgA", "GZjeibPxjlQ"}
 JST = datetime.timezone(datetime.timedelta(hours=9))
 
 
@@ -49,7 +56,7 @@ def classify(s, active, hold):
         ok = [c for c in active if "ERASE_SONG" in c["options"] and c["erase_ok"] == "ELIGIBLE"]
         if ok:
             return "erase", ok[0]["claim"]
-        # 曲の消去が選べない申し立て（一致した箇所が多すぎる・作曲への申し立て）は、区間をミュートする（#757 Q4: A）
+        # 曲の消去が選べない申し立て（一致した箇所が多すぎる・作曲への申し立て）は、ミュートの候補にする（送るのは MUTE_OK だけ。main で分ける）
         mu = [c for c in active if "ERASE_SONG" in c["options"] and c["mute_ok"] == "ELIGIBLE"]
         if mu:
             return "mute", mu[0]["claim"]
@@ -62,6 +69,7 @@ def classify(s, active, hold):
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     dry, full = "--dry" in sys.argv, "--all" in sys.argv
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
     # 1回に送る対応の上限。続けて送ると Google がログインを切る（2026-10-12 に2回）
     cap = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 10
     sent = 0
@@ -71,10 +79,15 @@ def main():
     t = studio(url_of("videos/live"))
 
     floor = since - LOOKBACK if since else 0
-    seen = list_videos(t, stop=lambda v: floor and int(v.get("livestream", {}).get("actualStartTimeSeconds") or 0) <= floor)
-    known = {v["videoId"] for v in seen}
-    again = [i for i in led.get("videos", {}) if i not in known]
-    seen += get_videos(t, again)
+    if only:
+        seen = get_videos(t, [only])
+        if [v["videoId"] for v in seen] != [only]:
+            sys.exit(f"--only の動画を取れなかった: {only}")
+    else:
+        seen = list_videos(t, stop=lambda v: floor and int(v.get("livestream", {}).get("actualStartTimeSeconds") or 0) <= floor)
+        known = {v["videoId"] for v in seen}
+        again = [i for i in led.get("videos", {}) if i not in known]
+        seen += get_videos(t, again)
 
     # 前回の台帳を下敷きにして1本ずつ上書きし、毎回書き出す。途中で落ちても、
     # 見ていない動画は前回のまま残り、同じコマンドをもう一度流せば続きから進む
@@ -98,6 +111,9 @@ def main():
                 active = [claim_summary(c) for c in claims(t, s["id"])]
                 active = [c for c in active if c["status"] == "ACTIVE"]
             state, why = classify(s, active, hold)
+            if state == "mute" and s["id"] not in MUTE_OK:
+                state, why = "manual", "「曲を消去する」が選べない申し立て: " + ", ".join(
+                    f"{c['title']}（{c['erase_ok']}）" for c in active)
             row.update(state=state, claims_left=len(active))
             if state in ("erase", "mute"):
                 c = next(c for c in active if c["claim"] == why)
@@ -139,7 +155,7 @@ def main():
             videos.pop(s["id"], None)
         else:
             videos[s["id"]] = row
-        if s["stage"] == "PAST" and s["start"] > newest.get("start", 0):
+        if not only and s["stage"] == "PAST" and s["start"] > newest.get("start", 0):
             newest = {"start": s["start"], "jst": jst(s["start"]), "id": s["id"]}
         save()
 

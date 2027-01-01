@@ -1,32 +1,233 @@
 {
  "checked_through": {
-  "start": 1794920491,
-  "jst": "2026-11-17 22:01",
-  "id": "aGOz5otlEs8"
+  "start": 1798722107,
+  "jst": "2026-12-31 22:01",
+  "id": "kyMvnJGr9Bc"
  },
- "last_run": "2026-11-18",
+ "last_run": "2027-01-01",
  "hold": {},
  "videos": {
-  "aGOz5otlEs8": {
-   "title": "🇧🇬ブルガリアの聖ソフィア教会みにいこか！",
-   "start": "2026-11-17 22:01",
-   "state": "editing",
+  "kyMvnJGr9Bc": {
+   "title": "🇬🇷ギリシャで10時間W年越し配信2027や！",
+   "start": "2026-12-31 22:01",
+   "state": "error",
+   "claims_left": 4,
+   "history": [],
+   "why": "RuntimeError: REAUTH: 本人確認を求められた"
+  },
+  "87Fw3duV6T8": {
+   "title": "🇬🇷ギリシャで大晦日イブ",
+   "start": "2026-12-30 22:00",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "hW2y5d3vAcM": {
+   "title": "🇬🇷ギリシャを歩こう",
+   "start": "2026-12-29 21:58",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "g4xi9t_sZdA": {
+   "title": "🇬🇷ギリシャにつきました！！！",
+   "start": "2026-12-28 21:57",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "bAbkWyphuOQ": {
+   "title": "ギリシャへ長距離バスで到着。疲労困憊。",
+   "start": "2026-12-28 10:59",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "DendvHn2esw": {
+   "title": "🇦🇱アルバニアで飯食います",
+   "start": "2026-12-28 02:11",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "INH9pXUt5S4": {
+   "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+   "start": "2026-12-27 18:31",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "zyPrR-e1yRI": {
+   "title": "🇦🇱アルバニアでお城見に行こ",
+   "start": "2026-12-26 22:00",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "hvjUkCz34G4": {
+   "title": "🇦🇱アルバニアでメリークリスマスパーティーや！！！",
+   "start": "2026-12-25 22:00",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "qmNvTJROF4Y": {
+   "title": "🇦🇱アルバニアのクリスマスマーケットいこか！",
+   "start": "2026-12-24 22:03",
+   "state": "to-erase",
+   "claims_left": 6,
+   "history": [],
+   "why": "Mi Chico (Jason Derulo x Melody Slowed Down) / DJ Goja, Jason Derulo, Melody"
+  },
+  "l6gYCmWA9ck": {
+   "title": "🇦🇱アルバニア着いたから散策しよ！",
+   "start": "2026-12-23 22:01",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "vPRclj4cT2E": {
+   "title": "🇦🇱アルバニアに着いたので少し休憩",
+   "start": "2026-12-22 23:05",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "FA-JvBJgVIQ": {
+   "title": "🇭🇷クロアチアからバスでアルバニア行きます",
+   "start": "2026-12-22 14:45",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "Qyjl2ClEjE4": {
+   "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+   "start": "2026-12-21 21:50",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "J5ECgOf4KSA": {
+   "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+   "start": "2026-12-20 21:55",
+   "state": "to-erase",
+   "claims_left": 3,
+   "history": [],
+   "why": "2 Leptira / Ivana Kindl"
+  },
+  "BwNBC_lqr7Y": {
+   "title": "🇭🇷クロアチアのスプリットからドゥブロブニクまでのバスのります",
+   "start": "2026-12-19 17:32",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "BwHpPa6-5QQ": {
+   "title": "🇭🇷クロアチアのスプリットのクリスマスマーケットいこか！",
+   "start": "2026-12-18 23:00",
+   "state": "manual",
    "claims_left": 1,
-   "history": [
-    {
-     "date": "2026-11-18",
-     "claim": "r5TzQ2uUS1U",
-     "song": "HURT / ",
-     "action": "mute"
-    }
-   ],
-   "why": "HURT / "
+   "history": [],
+   "why": "「曲を消去する」が選べない申し立て（#2118 の答え待ち）: SVE ZA LJUBAV / "
+  },
+  "Pcvcltv_69g": {
+   "title": "🇭🇷クロアチアのスプリットの街並み拝見するか！！",
+   "start": "2026-12-17 22:00",
+   "state": "manual",
+   "claims_left": 1,
+   "history": [],
+   "why": "「曲を消去する」が選べない申し立て（#2118 の答え待ち）: SPLITSKA SERENADA / "
+  },
+  "xbo414fgCr0": {
+   "title": "🇭🇷クロアチアのスプリットの魚市場で採れたて買ってリゾット作りたい！",
+   "start": "2026-12-16 20:03",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "z7W0-qxdShQ": {
+   "title": "🇭🇷クロアチアのスプリットの丘に登って街を見下ろしたい",
+   "start": "2026-12-15 22:01",
+   "state": "enable",
+   "claims_left": 0,
+   "history": [],
+   "why": "申し立てが無いのに収益化がオフ"
+  },
+  "G31iETcs5Fo": {
+   "title": "🇷🇸セルビアでクリスマスマーケットみにいこか！",
+   "start": "2026-12-12 02:27",
+   "state": "to-erase",
+   "claims_left": 4,
+   "history": [],
+   "why": "Christmas Without You / Ava Max"
+  },
+  "4-62sUYXEIs": {
+   "title": "🇷🇸セルビアで教会とクリスマスマーケットみにいこか！",
+   "start": "2026-12-11 22:02",
+   "state": "to-erase",
+   "claims_left": 1,
+   "history": [],
+   "why": "Hypnotized / Purple Disco Machine, Sophie and the Giants"
+  },
+  "L0B8yAUmF04": {
+   "title": "🇷🇸セルビアつきました！",
+   "start": "2026-12-07 21:59",
+   "state": "to-erase",
+   "claims_left": 12,
+   "history": [],
+   "why": "Thieves like Us (2011 Total Version) / New Order"
+  },
+  "j1xXGb6KfDc": {
+   "title": "🇷🇴ルーマニアから🇷🇸セルビアまでのバースデー旅🎂ティミショアラなう",
+   "start": "2026-12-06 14:20",
+   "state": "to-erase",
+   "claims_left": 5,
+   "history": [],
+   "why": "Wonderful Christmas Time / Kelly Rowland"
+  },
+  "1wQXy-RaWN4": {
+   "title": "🇷🇴ルーマニア最終日！バパナシ食べに行こか！",
+   "start": "2026-12-05 21:59",
+   "state": "to-erase",
+   "claims_left": 3,
+   "history": [],
+   "why": "Ladron de Tu Amor / Gualberto Ibarreto"
+  },
+  "PVvrm5ddR3M": {
+   "title": "🇷🇴ルーマニアで現地民にカレー作って感動させたい",
+   "start": "2026-12-03 22:02",
+   "state": "to-erase",
+   "claims_left": 10,
+   "history": [],
+   "why": "Thunderbolt / Yuuri"
+  },
+  "Al2BOIKF7Ns": {
+   "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+   "start": "2026-11-28 20:01",
+   "state": "to-erase",
+   "claims_left": 18,
+   "history": [],
+   "why": "Instagram / Muyeez, Seyi Vibez"
   },
   "zDHHuafmP1A": {
    "title": "🇧🇬ブルガリアのクリスマスマーケットいこか！",
    "start": "2026-11-14 22:01",
-   "state": "editing",
-   "claims_left": 3,
+   "state": "manual",
+   "claims_left": 2,
    "history": [
     {
      "date": "2026-11-18",
@@ -35,28 +236,13 @@
      "action": "erase"
     }
    ],
-   "why": "Just A Girl / Justin Moon|Justin Moon|Macy Marshburn"
-  },
-  "-oDWI23uBgc": {
-   "title": "🇧🇬ブルガリアついたんやけど！！！！！",
-   "start": "2026-11-12 20:29",
-   "state": "editing",
-   "claims_left": 1,
-   "history": [
-    {
-     "date": "2026-11-18",
-     "claim": "qlHhx8yzAq0",
-     "song": "Fastlove, Pt. 1 / George Michael",
-     "action": "erase"
-    }
-   ],
-   "why": "Fastlove, Pt. 1 / George Michael"
+   "why": "「曲を消去する」が選べない申し立て（#2118 の答え待ち）: Blue Moon (Ella Fitzgerald Sings The Rodgers And Hart songbook) / Ella Fitzgerald"
   },
   "dv6hDuR0teU": {
    "title": "🇲🇰北マケドニアで１０月の月末配信や！",
    "start": "2026-10-31 19:01",
-   "state": "editing",
-   "claims_left": 30,
+   "state": "to-erase",
+   "claims_left": 27,
    "history": [
     {
      "date": "2026-11-18",
@@ -65,13 +251,13 @@
      "action": "erase"
     }
    ],
-   "why": "Sto Sviraca / Sasa Matic"
+   "why": "Srce (s tobom bilo gde) / Flamingosi"
   },
   "la_OkustLkA": {
    "title": "🇲🇰北マケドニアのショッピングモールみにいこか！防寒具買いたい！",
    "start": "2026-10-28 22:02",
-   "state": "editing",
-   "claims_left": 2,
+   "state": "to-erase",
+   "claims_left": 1,
    "history": [
     {
      "date": "2026-11-18",
@@ -80,13 +266,13 @@
      "action": "erase"
     }
    ],
-   "why": "The Best / Tina Turner"
+   "why": "Sunrise (Butch's Balearic Touch) / Shouse"
   },
   "eHBAnQF56-E": {
    "title": "🇲🇰北マケドニアのマトカ渓谷いこー！紅葉みながら川下りや！",
    "start": "2026-10-24 21:23",
-   "state": "editing",
-   "claims_left": 8,
+   "state": "to-erase",
+   "claims_left": 7,
    "history": [
     {
      "date": "2026-11-18",
@@ -95,28 +281,13 @@
      "action": "erase"
     }
    ],
-   "why": "Ku shkove naten / Dafina Zeqiri"
-  },
-  "vZ2O8pabk1g": {
-   "title": "【緊急】ホステル追い出されました",
-   "start": "2026-10-23 18:59",
-   "state": "editing",
-   "claims_left": 1,
-   "history": [
-    {
-     "date": "2026-11-18",
-     "claim": "YmjQASr_89w",
-     "song": "Fuego / Gotts Street Park",
-     "action": "erase"
-    }
-   ],
-   "why": "Fuego / Gotts Street Park"
+   "why": "Per Inati / Dafina Zeqiri, Sardi"
   },
   "C1dzddgQr30": {
    "title": "アルバニアで大型ショッピングモールいこ！スニーカー買いに行こ！",
    "start": "2026-10-01 22:26",
-   "state": "editing",
-   "claims_left": 3,
+   "state": "to-erase",
+   "claims_left": 2,
    "history": [
     {
      "date": "2026-10-12",
@@ -167,21 +338,21 @@
      "action": "erase"
     }
    ],
-   "why": "Low / DJ Spade, Dawda"
+   "why": "Mon ami / Still Fresh"
   },
   "kunXt2sXnFQ": {
    "title": "【七日目】親友に会いにスウェーデンまでヒッチハイクします、エストニア🇪🇪タリン　まで",
    "start": "2026-09-18 13:03",
-   "state": "error",
+   "state": "to-mute",
    "claims_left": 5,
    "history": [],
-   "why": "RuntimeError: timeout: !!(() => { for (const b of document.querySelectorAll('ytcp-button')) {\n        if (b.innerText.trim("
+   "why": "THAT S SO TRUE / "
   },
   "Pnbi01M0t0I": {
    "title": "土曜やしトビリシ海まで歩こか！",
    "start": "2026-07-11 21:57",
-   "state": "editing",
-   "claims_left": 5,
+   "state": "to-erase",
+   "claims_left": 4,
    "history": [
     {
      "date": "2026-10-12",
@@ -208,7 +379,7 @@
      "action": "erase"
     }
    ],
-   "why": "Fushigina Poketto / Icchy & Naru (BomBom Academy)"
+   "why": "Golden / HUNTR/X, EJAE, AUDREY NUNA, REI AMI, KPop Demon Hunters Cast"
   },
   "anL82TSPG4c": {
    "title": "６月末配信！なかなか素晴らしい1ヶ月やったんちゃう？",
@@ -762,7 +933,7 @@
   "-5Ihju_Nzgc": {
    "title": "後編【神回】ドイツのケルン街歩き！チョコ博物館から始めたら、ケルン大聖堂が想像の3倍デカかった件！ライブも見れて1日が濃",
    "start": "2025-03-29 01:53",
-   "state": "to-mute",
+   "state": "manual",
    "claims_left": 10,
    "history": [
     {
@@ -784,7 +955,7 @@
      "action": "mute"
     }
    ],
-   "why": "FAINT OF HEART / "
+   "why": "「曲を消去する」が選べない申し立て（#2118 の答え待ち）: FAINT OF HEART / "
   },
   "BTl89GOp-QU": {
    "title": "ベルギー🇧🇪リエージュからドイツ🇩🇪ケルンに移動します 21:30~",
@@ -1000,7 +1171,7 @@
   "KON8im0U6Tk": {
    "title": "遂にWi-Fiが復活したので、積もる話しをしましょう！",
    "start": "2024-12-07 23:56",
-   "state": "to-mute",
+   "state": "manual",
    "claims_left": 1,
    "history": [
     {
@@ -1022,7 +1193,7 @@
      "action": "mute"
     }
    ],
-   "why": "I Will Survive (Phil Kelsey 7\" Remix) / Gloria Gaynor"
+   "why": "「曲を消去する」が選べない申し立て（#2118 の答え待ち）: I Will Survive (Phil Kelsey 7\" Remix) / Gloria Gaynor"
   },
   "aencgvAwwn4": {
    "title": "ハンガリー最終日、別れはいつも突然に😢",
