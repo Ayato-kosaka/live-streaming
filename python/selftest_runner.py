@@ -242,6 +242,8 @@ MJS_ROOTS = (
     REPO / "tools" / "game",
     # 見本の関所（決定の記録 0140）。ショートとアラートの道具の両方が呼ぶので、どちらの置き場にも入れない
     REPO / "tools" / "sample_gate",
+    # 授賞式の中身の決まり（rules_selftest.mjs。決定の記録 0165）。依存なしの node で1秒かからない
+    REPO / "tools" / "monthly_review",
 )
 
 # 1本にかける上限。止まった見張りは「落ちた」であって「待つもの」ではない

@@ -1527,14 +1527,15 @@
         const h = Math.floor(left / 60);
         return `<div class="plaque capped"><span>日本の年越しまで</span>${h ? `<span><b>${h}</b>時間</span>` : ""}<span><b>${left % 60}</b>分</span></div>`;
       }
-      /* 全員を1〜3列に並べる。うしろの列ほど小さく、上に。1位は前の列の真ん中 */
+      /* 全員を1〜4列に並べる（MR-27a。1人も落とさない）。うしろの列ほど小さく、上に。1位は前の列の真ん中。
+         配信アプリに載せるとき端が切れても残るように、枠の端から 60px 内側に収める */
       function crowdHtml() {
-        const all = TIPS_ROWS.slice(0, 24);
+        const all = TIPS_ROWS;
         const n = all.length;
-        const per = n <= 6 ? [n] : n <= 14 ? [Math.floor(n / 2), n - Math.floor(n / 2)] : [5, Math.floor((n - 5) / 2), n - 5 - Math.floor((n - 5) / 2)];
-        if (n > 6 && n <= 14) per.sort((a, b) => a - b);
-        const size = per.length === 1 ? [210] : per.length === 2 ? [176, 140] : [178, 138, 112];
-        const bottom = per.length === 1 ? [40] : per.length === 2 ? [34, 186] : [30, 176, 288];
+        const even = (m, k) => Array.from({ length: k }, (_, i) => Math.floor((m + i) / k)); // m人を k列に等しく（うしろほど多く）
+        const per = n <= 5 ? [n] : n <= 13 ? even(n, 2) : n <= 23 ? [5, ...even(n - 5, 2)] : [6, ...even(n - 6, 3)];
+        const size = [[200], [172, 138], [168, 130, 106], [150, 116, 98, 84]][per.length - 1];
+        const bottom = [[76], [72, 214], [72, 208, 314], [72, 190, 276, 350]][per.length - 1];
         let at = 0;
         return per
           .map((k, line) => {
@@ -1543,7 +1544,7 @@
             // 真ん中から外へ、順位の順に
             const seats = [];
             rows.forEach((p, i) => (i % 2 ? seats.push(p) : seats.unshift(p)));
-            const w = Math.min(size[line] + 14, 1020 / k);
+            const w = Math.min(size[line] + 14, k > 1 ? (952 - size[line]) / (k - 1) : 952);
             return `<div class="faces" style="bottom:${bottom[line]}px;z-index:${9 - line}">${seats.map((p, i) => `<span class="bob d${(i + line) % 3}" style="width:${w.toFixed(0)}px;display:flex;justify-content:center">${charHtml(p, "ch-end").replace('class="ch', `style="width:${size[line]}px;height:${size[line]}px;flex:none" class="ch`)}</span>`).join("")}</div>`;
           })
           .join("");
@@ -2042,6 +2043,7 @@
       window.__sceneCount = SCENES.length;
       window.__state = () => ({ scene: sceneIdx, step: stepIdx, total: SCENES[sceneIdx].total, corner: CORNER_OF[sceneIdx] });
       window.__totals = SCENES.map((s) => s.total);
+      window.__crowd = TIPS_ROWS.length; // 最後の全員集合に出ているはずの人数（check.mjs が数える）
       window.__cornerOf = CORNER_OF.slice();
       window.__cornerKeys = CORNER_OF.map((n) => CORNERS[n].key);
       window.__spotInfo = SCENES.map((s) => (s.spotAt ? { from: s.spotFrom, count: s.spotCount, steps: Array.from({ length: s.total + 1 }, (_, t) => s.spotAt(t)) } : null));

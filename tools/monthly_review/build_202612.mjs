@@ -21,7 +21,9 @@
  *     11月までは `grandPrix:{同じ形}` があった。12月からは置かない）
  *   - `buzzwords: {nominees:[{word,count,first,note}], grandPrix?}` … 流行語（MR-18）。全部を合わせて
  *     件数で並べ、1位が大賞（`grandPrix` は省いてよい。在っても大賞を決めるのは件数）
- *   - `funny: {categories:[…3まで], grandPrix:{winner,note}}` … おもしろ（MR-11。4選まで）
+ *   - `quiz[i].level`                     … 難しさ 1〜5。1・1・2・2・3・4・5 の順（MR-15。2027年1月から必須）
+ *   - `funny: {categories:[…2まで], grandPrix:{winner,note}}` … おもしろ（MR-11。合わせて3つまで。12月までは4つ）
+ *     入賞させるには、別の担当の点検の控え `<年-月>.funny_review.json` が要る（MR-17a。形は rules.mjs の頭）
  *     `winner.lines` … 大きく出すときの折る所（省ける。つなぐと `msg` と同じ字）
  *   - `recap[i].cover` … 扉と一覧に出す写真の番号（0から。無ければ1枚目）
  *   - `letter.photo` … 手紙の1面目に置く1枚（手紙の中で話す場面の写真）
@@ -57,6 +59,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
+import { checkRules } from "./rules.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -203,6 +206,8 @@ function validate(D) {
   const blob = JSON.stringify(D);
   need(!/claude/i.test(blob), "中身に「Claude」がある（視聴者さんに見せる名前は「あやと島案内鳥」）");
   need(D.letter?.sign?.includes("あやと島案内鳥"), "手紙の署名は「あやと島案内鳥 より」");
+  // 2027年1月から効く決まり（クイズ7問・難しさ・数・おもしろの点検・見出し）。次の月の道具に写すときも消さない
+  errs.push(...checkRules(MONTH, D));
   if (errs.length) die("中身の形が合わない:\n  - " + errs.join("\n  - "));
 }
 

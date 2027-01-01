@@ -14,6 +14,8 @@
  *   4. 横スクロール 0・枠の外（下は進行のドットの上まで）に出た字 0・紙の札と大写しの札からのはみ出し 0
  *   5. 画面の字に `Claude` 0（書き出した HTML の字からも数える）（MR-9）
  *   6. JS エラー 0
+ *   7. 最後の全員集合に、投げ銭してくれた人が1人残らず出ていて、枠の端から 60px 内側に収まっている（MR-27a）。
+ *      OBS の枠の形を5通り変えて、どれでも全員が見えるかも見る
  * そのうえで（動きを切らない窓で）Enter 連打で最後まで → Backspace で先頭まで、
  * ctrl（?role=ctrl）で5タップ＝ちょうど5進む、大写しが真ん中に出て・戻って・次が出る（MR-22・27）、
  * OBS（?role=view）の縦長の枠で正方形が真ん中・外が夜空の地（MR-6）。
@@ -46,7 +48,7 @@ if (!existsSync(file)) {
 }
 
 const SIDE = 1080;
-const LINE = { rowH: 56, rows: 12, font: 24, bigFont: 30, body: 40, name: 48, side: SIDE, bottom: SIDE - 40 };
+const LINE = { rowH: 56, rows: 12, font: 24, bigFont: 30, body: 40, name: 48, side: SIDE, bottom: SIDE - 40, safe: 60 };
 
 function freePort() {
   return new Promise((ok) => {
@@ -274,6 +276,41 @@ try {
     jsErrors: errors.length,
   };
   if (sum.ng || sum.claude) failed = true;
+
+  /* ---- 最後の全員集合（MR-27a）。飾りの絵（.deco）なので、上の測りでは見ていない ---- */
+  const crowdAt = (pg) =>
+    pg.evaluate(async () => {
+      const last = window.__sceneCount - 1;
+      window.__jump(last, window.__totals[last]);
+      await new Promise((ok) => setTimeout(ok, 300));
+      const world = document.getElementById("world").getBoundingClientRect();
+      const k = world.width / 1080;
+      const box = [...document.querySelectorAll(".faces .ch")].map((c) => c.getBoundingClientRect());
+      return {
+        want: window.__crowd ?? null,
+        n: box.length,
+        edge: Math.round(Math.min(...box.map((b) => Math.min(b.left - world.left, world.right - b.right, world.bottom - b.bottom))) / k),
+        inWindow: box.filter((b) => b.width > 0 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight).length,
+      };
+    });
+  const crowd = await crowdAt(page);
+  const month = Number(basename(file).slice(0, 6));
+  if (crowd.want == null && !(month >= 202701)) sum.crowd = `${crowd.n}人・端から ${crowd.edge}px（2026年12月までの面なので、落とさない）`;
+  else {
+    const frames = [];
+    for (const [width, height] of [[1080, 1080], [1080, 1920], [1920, 1080], [720, 1280], [1280, 720]]) {
+      const fctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+      const fp = await fctx.newPage();
+      await fp.route(/gstatic\.com/, (r) => r.abort());
+      await fp.goto(url + "?role=view", { waitUntil: "load" });
+      const c = await crowdAt(fp);
+      if (c.inWindow !== crowd.want) frames.push(`${width}x${height} で ${c.inWindow}人`);
+      await fctx.close();
+    }
+    const ok = crowd.want > 0 && crowd.n === crowd.want && crowd.edge >= LINE.safe && !frames.length;
+    sum.crowd = `${crowd.n}/${crowd.want}人・端から ${crowd.edge}px・枠5通り ${frames.length ? frames.join("、") : "全員"} ${ok ? "ok" : "NG"}`;
+    if (!ok) failed = true;
+  }
 
   if (NAV) {
     const nctx = await browser.newContext({ viewport: { width: SIDE, height: SIDE } });
