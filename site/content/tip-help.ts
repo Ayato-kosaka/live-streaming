@@ -7,12 +7,13 @@
  *
  * 書きかたの決まりは `docs/spec/tip-help.md`。守れているかは `site/selftest/tiphelp_selftest.mjs` が数で止める
  * （パスワードを聞かない・払えたか分からない人に払い直させない・お金とアカウントの話は非公開へ・PayPay を使えると書かない（使わない。決定の記録 0077）・
+ * Amazon Pay・PayPal は島では使えないと言うか Doneru を案内する（決定の記録 0164）・
  * 呼び名の断りは特商法の表記と同じ字・専門の言葉と絵文字を使わない・名指した画面の字が画面に在る）。
  * 人が読む一覧は `node tools/tip/tip_help_md.mjs` で出す（ここを写した文書を置かない）。
  */
 import type { BackView } from "@/components/tip/back";
 import type { LinkWhy } from "@/lib/auth";
-import { TIP_NAME } from "@/content/tip";
+import { TIP_NAME, TIP_OTHER_WAY } from "@/content/tip";
 
 /** 呼び名。替えるのは `content/tip.ts` の1行 */
 const T = TIP_NAME;
@@ -79,7 +80,7 @@ export type TipHelpSteps =
   | { readonly all: readonly string[]; readonly iphone?: never; readonly android?: never; readonly pc?: never }
   | ({ readonly all?: never } & { readonly [d in TipHelpDevice]?: readonly string[] });
 
-/** 公式のヘルプ。**開いて中身を見た日**（`seen`）を持つ（TH-11） */
+/** 公式のヘルプ（と、ほかの払いかたの Doneru。決定の記録 0164）。**開いて中身を見た日**（`seen`）を持つ（TH-11） */
 export type TipHelpLink = { readonly label: string; readonly href: string; readonly seen: string };
 
 /** 島の中の面。道は面の側で組む（ここに道の字を書かない） */
@@ -175,6 +176,13 @@ const L = {
     label: "Stripe から心当たりがない請求があった場合（Stripe のサポート）",
     href: "https://support.stripe.com/questions/charge-you-dont-recognize-from-stripe?locale=ja-JP",
     seen: SEEN,
+  },
+  /* ほかの払いかた（決定の記録 0164。2026-12-30 に見た）。あやとの Doneru の画面は、最終確認の紙のリンクと同じ先 */
+  doneru: { label: "あやとの Doneru", href: TIP_OTHER_WAY.href, seen: "2026-12-30" },
+  doneruBalance: {
+    label: "どねの有効期限と払い戻し（Doneru のヘルプ）",
+    href: "https://support.doneru.jp/hc/ja/articles/360029247931",
+    seen: "2026-12-30",
   },
 } as const satisfies Record<string, TipHelpLink>;
 
@@ -1564,6 +1572,25 @@ export const TIP_HELP: readonly TipHelp[] = [
     },
     ask: "public",
     at: ["stripe", "form"],
+  },
+  {
+    id: "p-amazonpay",
+    cat: "pay",
+    q: "Amazon Pay や PayPal で払える？",
+    cause: ["支払いの画面に、Amazon Pay・PayPal のボタンが出ない"],
+    say: "応援所の払いかたはカード（Apple Pay・Google Pay を含む）だけで、Amazon Pay・PayPal は使えない。Amazon Pay・PayPal で投げたい人は、あやとの Doneru から投げられる。あやとに届く額は、応援所のカードがいちばん多い。",
+    steps: {
+      all: [
+        "下のリンクから、あやとの Doneru を開く（「これで届ける？」のいちばん下からも開ける）",
+        "Doneru の画面で Amazon Pay か PayPal を選んで、投げる額のぶん、残高（どね）をチャージする",
+        "チャージした残高から、あやとに投げる",
+        "残高の期限は180日で、払い戻しは無い。使い切れるぶんだけチャージしてね",
+      ],
+    },
+    ask: "public",
+    at: ["check", "stripe"],
+    says: ["これで届ける？"],
+    links: [L.doneru, L.doneruBalance],
   },
   {
     id: "p-applepay",

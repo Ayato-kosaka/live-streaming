@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import Icon from "@/components/ui/IconCore";
 import Phrase from "@/components/ui/Phrase";
-import { TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
+import { TIP_OTHER_WAY, TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
 
 /**
  * ④ 払う前の、いちばん最後の1枚（特定商取引法 12条の6 の「最終確認」）。
@@ -19,6 +20,9 @@ import { TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
  * **開いたら、紙の頭（道のりのピポが「確認」に立っているところ）を画面のいちばん上に出し、題に入る**（決定の記録 0050）。
  * 「内容を確認する」は入力の紙の下の帯にあるので、そのままだと最終確認の紙の途中から見えてしまう。
  * 上に貼り付く看板の背は `tip.css` の `.tip-top` の `scroll-margin-top` が持つ。
+ *
+ * いちばん下に、**ほかの払いかた**（Doneru）へのリンクを小さく1つ置く（決定の記録 0164。字は `content/tip.ts` の `TIP_OTHER_WAY`）。
+ * 「払う」のボタンが主のまま、指が先に行かないよう字だけにする。伝票の「払いかた」には入れない（島の払いかたではない）。
  */
 export default function TipCheck({
   yen,
@@ -152,6 +156,13 @@ export default function TipCheck({
       <button type="button" className="tip-back" onClick={onBack} disabled={sending}>
         なおす
       </button>
+      <p className="tip-other">
+        <span className="tip-other-head">{TIP_OTHER_WAY.head}</span>
+        <a href={TIP_OTHER_WAY.href} target="_blank" rel="noopener noreferrer">
+          {TIP_OTHER_WAY.label}
+          <Icon name="external" size={12} />
+        </a>
+      </p>
     </section>
   );
 }

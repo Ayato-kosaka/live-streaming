@@ -45,8 +45,24 @@ export const tipYen = (n: number): string => `${n.toLocaleString("ja-JP")}円`;
  * **出しているものだけを書く**（PayPay は使わないので書かない。決定の記録 0077）。
  * Link（Stripe のかんたん支払い）は出さない（決定の記録 0050。ダッシュボードで切る）。
  * 特商法の表記（`app/tokushoho/page.tsx` の「支払い方法」）にも同じ並びがある。替えるときは両方を直す。
+ * Doneru（下の `TIP_OTHER_WAY`）は島の払いかたではないので、ここにも特商法の表記にも入れない（決定の記録 0164）。
  */
 export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pay"] as const;
+
+/**
+ * **ほかの払いかた**（決定の記録 0164）。Amazon Pay は島の払いかたに無いので、Amazon Pay・PayPal で払いたい人には
+ * あやとの Doneru を案内する。最終確認の紙（`components/tip/TipCheck.tsx`）の「払う」のボタンの下に小さく1つ置き、
+ * 困りごと（`content/tip-help.ts` の `p-amazonpay`）も同じ先を指す。字はここ1か所。
+ *
+ * 先は `content/site.ts` の `LINKS` の `doneru` と同じ（同じかは `site/selftest/tiphelp_selftest.mjs` が突き合わせる。
+ * 困りごとの表を読む道具が `content/site.ts` を読めないので、ここに先を持つ）。
+ * カードをお願いする字は足さない（決定の記録 0156 の決定3）。
+ */
+export const TIP_OTHER_WAY = {
+  head: "ほかの払いかた",
+  label: "Doneru（Amazon Pay・PayPal）",
+  href: "https://doneru.jp/ayato_arigato",
+} as const;
 
 /* ---------------------------------------------------------------- 応援所の札（決定の記録 0050） */
 
