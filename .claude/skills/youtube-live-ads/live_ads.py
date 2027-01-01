@@ -2,6 +2,7 @@
 """EC2 の上で動く。ライブアーカイブの申し立てに対応し、収益化を戻す見回りを1回ぶん回す。
 
     python3 /home/ubuntu/cdp/live_ads.py <台帳.json> <書き出し.json> [--dry] [--all]
+                                                 [--only <動画ID>] [--no-mute]
 
 台帳（リポジトリの `.claude/skills/youtube-live-ads/ledger.json`）を読み、
 1. 前回見た最新の配信より新しいもの（と、その前 LOOKBACK 日ぶん）を一覧から拾う
@@ -10,6 +11,8 @@
 4. 台帳を書き出す。手元に持ち帰ってコミットするのは呼んだ側
 
 --dry は何も送らず、振り分けだけを出す。--all は前回の続きではなく全件を見る。
+--only はその1本だけを見て、ほかの動画の行と「見た最新」には触らない（送る範囲を1本に限る依頼のとき）。
+--no-mute は「曲を消去する」が選べない申し立てをミュートせず manual に積む。
 """
 import json, sys, time, datetime
 sys.path.insert(0, "/home/ubuntu/cdp")
@@ -62,6 +65,8 @@ def classify(s, active, hold):
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     dry, full = "--dry" in sys.argv, "--all" in sys.argv
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+    no_mute = "--no-mute" in sys.argv
     # 1回に送る対応の上限。続けて送ると Google がログインを切る（2026-10-12 に2回）
     cap = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 10
     sent = 0
@@ -71,10 +76,15 @@ def main():
     t = studio(url_of("videos/live"))
 
     floor = since - LOOKBACK if since else 0
-    seen = list_videos(t, stop=lambda v: floor and int(v.get("livestream", {}).get("actualStartTimeSeconds") or 0) <= floor)
-    known = {v["videoId"] for v in seen}
-    again = [i for i in led.get("videos", {}) if i not in known]
-    seen += get_videos(t, again)
+    if only:
+        seen = get_videos(t, [only])
+        if [v["videoId"] for v in seen] != [only]:
+            sys.exit(f"--only の動画を取れなかった: {only}")
+    else:
+        seen = list_videos(t, stop=lambda v: floor and int(v.get("livestream", {}).get("actualStartTimeSeconds") or 0) <= floor)
+        known = {v["videoId"] for v in seen}
+        again = [i for i in led.get("videos", {}) if i not in known]
+        seen += get_videos(t, again)
 
     # 前回の台帳を下敷きにして1本ずつ上書きし、毎回書き出す。途中で落ちても、
     # 見ていない動画は前回のまま残り、同じコマンドをもう一度流せば続きから進む
@@ -98,6 +108,9 @@ def main():
                 active = [claim_summary(c) for c in claims(t, s["id"])]
                 active = [c for c in active if c["status"] == "ACTIVE"]
             state, why = classify(s, active, hold)
+            if state == "mute" and no_mute:
+                state, why = "manual", "「曲を消去する」が選べない申し立て: " + ", ".join(
+                    f"{c['title']}（{c['erase_ok']}）" for c in active)
             row.update(state=state, claims_left=len(active))
             if state in ("erase", "mute"):
                 c = next(c for c in active if c["claim"] == why)
@@ -139,7 +152,7 @@ def main():
             videos.pop(s["id"], None)
         else:
             videos[s["id"]] = row
-        if s["stage"] == "PAST" and s["start"] > newest.get("start", 0):
+        if not only and s["stage"] == "PAST" and s["start"] > newest.get("start", 0):
             newest = {"start": s["start"], "jst": jst(s["start"]), "id": s["id"]}
         save()
 
