@@ -38,6 +38,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { HELP_TS, SITE, loadTipHelp } from "../../tools/tip/tip_help_md.mjs";
+import { must, readArray, readConst } from "../../tools/sprites/tsread.mjs";
 
 const nothing = (why) => {
   console.log(`✕ 数えるものが無い: ${why}`);
@@ -282,10 +283,15 @@ const lines = [...SCREEN_FILES, "content/tip.ts"]
   .filter((f) => existsSync(join(SITE, f)))
   .flatMap((f) => read(f).split("\n").map((t) => ({ f, t })))
   .filter(({ t }) => !/^\s*(\*|\/\/|\/\*|\{\/\*)/.test(t));
-/* ほかの払いかたの先。島のリンクの表（`content/site.ts` の `LINKS`）と、応援所の字の定数（`TIP_OTHER_WAY`）の両方から引く */
-const doneru = read("content/site.ts").match(/id: "doneru",[^}]*?href: "([^"]+)"/)?.[1];
+/*
+ * ほかの払いかたの先。島のリンクの表（`content/site.ts` の `LINKS`）と、応援所の字の定数（`TIP_OTHER_WAY`）の両方から引く。
+ * 読むのは共通の読み手（`tools/sprites/tsread.mjs`）。自前の正規表現で読むと、欄の並びが変わっただけで黙って外れる（#694）
+ */
+const links = readArray(read("content/site.ts"), "LINKS", { keys: ["id", "href"], idKey: "id" });
+must(links, "content/site.ts の LINKS");
+const doneru = links.rows.find((x) => x.id === "doneru")?.href;
 if (!doneru) nothing("content/site.ts の LINKS に doneru の先が読めない");
-const other = tipTs.match(/export const TIP_OTHER_WAY = \{[^}]*?href: "([^"]+)"/)?.[1];
+const other = readConst(tipTs, "TIP_OTHER_WAY").href;
 if (!other) nothing("content/tip.ts の TIP_OTHER_WAY の先が読めない");
 const ctx = { screen, note, today: new Date().toISOString().slice(0, 10), lines, doneru, other };
 
