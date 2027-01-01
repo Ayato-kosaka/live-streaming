@@ -12,7 +12,7 @@
 
 --dry は何も送らず、振り分けだけを出す。--all は前回の続きではなく全件を見る。
 --only はその1本だけを見て、ほかの動画の行と「見た最新」には触らない（送る範囲を1本に限る依頼のとき）。
-「曲を消去する」が選べない申し立ては、あやとがミュートでよいと答えた動画（MUTE_OK）だけミュートし、ほかは manual に積む。
+「曲を消去する」が選べない申し立ては、あやとがミュートでよいと答えた動画（MUTE_OK）と申し立て（MUTE_OK_CLAIMS）だけミュートし、ほかは manual に積む。
 """
 import json, sys, time, datetime
 sys.path.insert(0, "/home/ubuntu/cdp")
@@ -23,9 +23,14 @@ from yt_studio import (studio, url_of, list_videos, get_videos, summarize, claim
 # 見たあとに付いた申し立てを取りこぼすので、少しさかのぼって見直す
 LOOKBACK = 14 * 86400
 # ミュートしてよい動画。ミュートは声も消えて元に戻せない。#757 Q4 の答え（A）は、そのとき表に挙げた
-# この9本へのもの。ほかの動画は #2118 で聞いている。答えが来るまで足さない
+# この9本へのもの
 MUTE_OK = {"2ij1R53ifcU", "lPCx2VMe4pc", "cIEa-dFtCZU", "B-HpGmWTtgA", "kunXt2sXnFQ", "L1YzClufXdY",
            "8Hhmi6vk0QY", "KBlD-bDbwgA", "GZjeibPxjlQ"}
+# ほかの動画は、申し立て1件ごとに許す（#2118 Q2、あやと 2027-01-01）。足してよいのは、一致した区間がどれも
+# 60秒以内で、配信の見せ場に掛からないと人が場面を確かめたものだけ。外れるものは、そのつどあやとに聞く
+MUTE_OK_CLAIMS = {
+    "V-tMM29HToU",  # kyMvnJGr9Bc 5:50:43〜5:51:15（32秒）。夜の街で店を探して歩く場面（#2118 Q1）
+}
 JST = datetime.timezone(datetime.timedelta(hours=9))
 
 
@@ -111,7 +116,11 @@ def main():
                 active = [claim_summary(c) for c in claims(t, s["id"])]
                 active = [c for c in active if c["status"] == "ACTIVE"]
             state, why = classify(s, active, hold)
-            if state == "mute" and s["id"] not in MUTE_OK:
+            # 許しのある申し立てがあれば、並びの先頭でなくてもそれを送る
+            allowed = [c["claim"] for c in active if c["claim"] in MUTE_OK_CLAIMS and c["mute_ok"] == "ELIGIBLE"]
+            if state == "mute" and s["id"] not in MUTE_OK and allowed:
+                why = allowed[0]
+            elif state == "mute" and s["id"] not in MUTE_OK:
                 state, why = "manual", "「曲を消去する」が選べない申し立て: " + ", ".join(
                     f"{c['title']}（{c['erase_ok']}）" for c in active)
             row.update(state=state, claims_left=len(active))
