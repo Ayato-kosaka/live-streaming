@@ -45,6 +45,18 @@ python3 python/buzzwords.py --from <期間の頭> --to <期間の尻> # 流行�
 選び終えたら次の2つを確かめる。
 - クイズと6分割の出来事の突き合わせ（MR-13）。被りは 0 にする
 - 視聴者さんの引用を1行ずつ声に出して読む（MR-17）
+- 6分割とおまけの見出しだけを続けて読み、何の話か分かるかを見る（MR-10a）
+
+**おもしろコメント大賞は、別の担当の点検を通す（MR-17a）。自分で「笑える」と付けない。**
+1. 候補を20件以上集め（通るのは10件に1件ほど）、`tools/monthly_review/funny_ng.json` のコメントを全部混ぜ、並びを混ぜる。名前・部門名・どれを選んだか・どれが見本かは付けない
+2. エージェントを1人起こし、候補の字と、下の依頼文だけを渡す（`/hand-off`。この会話の続きの `fork` では起こさない）
+
+   > 月末の配信で読み上げる「おもしろコメント大賞」の候補です。その1行だけを読み、1件ずつ次の順に判定してください。
+   > (1) 笑わせようと狙って書いたものか。凝った例え・大げさな持ち上げ・突飛なお願い・だじゃれなど、ボケとして作った跡が見えるものは、出来がよくても「滑っている」。入賞させると、まねをして作ったボケが増えるためです。
+   > (2) 狙っていないもの（素の勘違い・聞き違い・思わず出た一言・本人は真面目な一言）のうち、1行だけで笑えるものは「笑える」、言い切れないものは「迷う」。
+   > 全部落としても構いません。ほかのファイルは読まないでください。返事は、番号・判定・理由を1行ずつ。
+3. 返事をそのまま `tools/monthly_review/<年-月>.funny_review.json` に写す（形は `tools/monthly_review/rules.mjs` の頭）。「笑える」だけを入賞させ、足りなければ候補を足して点検し直す。数は3つに満たなくてよい
+4. 見本を「滑っている」とできなかった点検は捨て、別の担当でやり直す。**点検の字を、通るように書き換えない**
 
 流行語が決まったら、大賞とノミネートのうち「もの」を1〜2品、島のゲームのレアアイテムに足す（人の名前の品は作らない。決定の記録 0112。足し方は `/island-fresh` の 2-6）。
 
@@ -52,8 +64,10 @@ python3 python/buzzwords.py --from <期間の頭> --to <期間の尻> # 流行�
 
 ```bash
 node tools/monthly_review/build_<年><月>.mjs     # JSON と画像 → public/<年><月>_monthly_review.html
-node tools/monthly_review/check.mjs             # MR-22〜27 を全面・全ステップで測る
+node tools/monthly_review/check.mjs public/<年><月>_monthly_review.html   # MR-22〜27a を全面・全ステップで測る
 ```
+
+書き出す道具は、数・難しさの順・見出し・おもしろの点検の控えが決まりに合わないと止まる（`rules.mjs`）。止まったら中身を直す。検査は外さない。
 
 撮った絵を横 540px に縮め、1面ずつ目で見る（MR-26）。
 
@@ -63,6 +77,7 @@ node tools/monthly_review/check.mjs             # MR-22〜27 を全面・全ス�
 2. PR に札 `出す` を付ける（スキル `island-ship`）
 3. 本番の道が 200 で、中身が master のファイルと同じことを確かめる
 4. あやとに次の3つの道を渡す: `https://ayato-arigato.com/<年><月>_monthly_review`（OBS は `?role=view`、操作は `?role=ctrl`）
+5. 一緒に、**配信アプリでの確かめを1つ頼む**（MR-27a）: ブラウザの画面を幅 1080・高さ 1080 で足し、操作のスマホで最後の面まで進めて、全員集合の絵が端まで映っているかを見てもらう。欠けていたら、画面の大きさを縮めて枠に収める。見たら最初の面に戻す
 
 ### 6. 前日の配信ぶんを足す（MR-30）
 
@@ -92,4 +107,5 @@ python3 tools/youtube_taps.py --missing            # python/data/monthly_taps.js
 - `site/content/*.ts` を正規表現で読まない。`python/ts_read.py` を通す（`ts_readers_selftest`）
 - Firestore の書きは apiKey では通らない。書類の作成・初期化は `run_admin_script.yml` から
 - 撮るときは Playwright（`require('playwright')`）と `python3 -m http.server`。`window.__jump(面, 99)` で、その面を最後まで出した状態にする
-- 次の月は `202612.template.html` と `build_202612.mjs` を写して月を替える
+- 次の月は `202612.template.html` と `build_202612.mjs` を写して月を替える。`checkRules` の行は消さない（`rules_selftest.mjs` が見張る）
+- 決まりの数や検査を変えるときは `rules.mjs` を直し、`node tools/monthly_review/rules_selftest.mjs` を回す
