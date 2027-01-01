@@ -712,7 +712,7 @@ export function page4(k: Readonly<Record<string, K4Row>> = K4, b: Book4 = BOOK4)
   ];
   const states: State4[] = [
     b.jewel.live ?
-      { t: "投げ銭と同時に付くジュエル", on: true, why: "島の投げ銭をすると、その場で付きます。" } :
+      { t: "投げ銭と同時に付くジュエル", on: true, why: "ログインして、配信中に島の投げ銭をすると、その場で付きます。" } :
       { t: "投げ銭と同時に付くジュエル", on: false, why: "Stripe への問い合わせの答えを待っています。それまでは、投げ銭をしてもジュエルは付きません。" },
     b.ad.live ?
       { t: "広告", on: true, why: "旅と編集の画面に出ています。" } :
