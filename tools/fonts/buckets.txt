@@ -218,7 +218,7 @@
 700	travel/croatia/dubrovnik/stairs	390字	38KB	travel/croatia/dubrovnik/stairs
 900	travel/croatia/dubrovnik/stairs	402字	39KB	travel/croatia/dubrovnik/stairs
 400	travel/croatia/dubrovnik/old-town	529字	63KB	travel/croatia/dubrovnik/old-town
-700	travel/croatia/dubrovnik/old-town	399字	40KB	travel/croatia/dubrovnik/old-town
+700	travel/croatia/dubrovnik/old-town	406字	41KB	travel/croatia/dubrovnik/old-town
 900	travel/croatia/dubrovnik/old-town	402字	40KB	travel/croatia/dubrovnik/old-town
 400	travel/croatia/dubrovnik/game-of-thrones	540字	64KB	travel/croatia/dubrovnik/game-of-thrones
 700	travel/croatia/dubrovnik/game-of-thrones	388字	38KB	travel/croatia/dubrovnik/game-of-thrones
