@@ -1,0 +1,492 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y2",
+ "style": "/home/user/live-streaming/shorts/videos/J5ECgOf4KSA/y2/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/02_r02a.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/03_r02b.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/04_r03a.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/05_r03b.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/06_r04a.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/07_r05a.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/08_r05b.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/09_r06a.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/10_r07a.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/11_r08a.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/12_r09a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/13_r10a.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/14_r11a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/15_r12a.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/16_r12b.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/17_r13a.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry2/18_r13b.mp4",
+   "t0": 1020.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 89,
+   "row": 0,
+   "note": "写っている物: 城壁の塔と赤い屋根から、海と沖の島へ",
+   "shows": "城壁の塔と赤い屋根から、海と沖の島へ"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 33,
+   "row": 1,
+   "note": "写っている物: 石垣の横の石段と手すり",
+   "shows": "石垣の横の石段と手すり"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 62,
+   "row": 1,
+   "note": "写っている物: 壁の間を下まで続く長い石段を見下ろす",
+   "shows": "壁の間を下まで続く長い石段を見下ろす"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 29,
+   "row": 2,
+   "note": "写っている物: 緑の堀の向こうに続く高い城壁の遠景",
+   "shows": "緑の堀の向こうに続く高い城壁の遠景"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 58,
+   "row": 2,
+   "note": "写っている物: 目の前にそびえる丸い塔と城壁",
+   "shows": "目の前にそびえる丸い塔と城壁"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 66,
+   "row": 3,
+   "note": "写っている物: 建物の間を急に下る石段。下から人が上ってくる",
+   "shows": "建物の間を急に下る石段。下から人が上ってくる"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 40,
+   "row": 4,
+   "note": "写っている物: 時計塔の前の、誰も歩いていない広場",
+   "shows": "時計塔の前の、誰も歩いていない広場"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 43,
+   "row": 4,
+   "note": "写っている物: たたまれた傘と、誰も座っていない外の席",
+   "shows": "たたまれた傘と、誰も座っていない外の席"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 89,
+   "row": 5,
+   "note": "写っている物: 石垣の上、植木鉢の間に茶色の猫の背中としっぽ",
+   "shows": "石垣の上、植木鉢の間に茶色の猫の背中としっぽ"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 52,
+   "row": 6,
+   "note": "写っている物: 網の向こう、鉢の上を動く白黒の猫（寄り）",
+   "shows": "網の向こう、鉢の上を動く白黒の猫（寄り）"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 50,
+   "row": 7,
+   "note": "写っている物: 画面いっぱいの黒猫の寄り（3行目とは別の瞬間・別の大きさ）",
+   "shows": "画面いっぱいの黒猫の寄り（3行目とは別の瞬間・別の大きさ）"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 76,
+   "row": 8,
+   "note": "写っている物: ガラスケースに何列も並ぶパンを手が指さす",
+   "shows": "ガラスケースに何列も並ぶパンを手が指さす"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 77,
+   "row": 9,
+   "note": "写っている物: 実のなる木とベンチのある庭を見下ろす",
+   "shows": "実のなる木とベンチのある庭を見下ろす"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 64,
+   "row": 10,
+   "note": "写っている物: 箱を開けるとブルーベリーと白いクリームのパン",
+   "shows": "箱を開けるとブルーベリーと白いクリームのパン"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 61,
+   "row": 11,
+   "note": "写っている物: 石垣の向こうの赤い屋根と海",
+   "shows": "石垣の向こうの赤い屋根と海"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 55,
+   "row": 11,
+   "note": "写っている物: 石壁に挟まれた段々の坂が海の方へ下る",
+   "shows": "石壁に挟まれた段々の坂が海の方へ下る"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 43,
+   "row": 12,
+   "note": "写っている物: 緑に覆われた石段の道",
+   "shows": "緑に覆われた石段の道"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 49,
+   "row": 12,
+   "note": "写っている物: 石壁の間の階段を下りていく",
+   "shows": "石壁の間の階段を下りていく"
+  }
+ ],
+ "title": {
+  "text": "クロアチアで\n『魔女の宅急便』\nみたいな街に\n行ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "クロアチアで、『魔女の宅急便』みたいな街に行ってみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/01.wav",
+    "tts_text": "[excited]クロアチアで、魔女のたっきゅうびんみたいな街に、行ってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "海ぞいの街ドゥブロブニクへ、まずは石段を下りる！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/04.wav",
+    "tts_text": "[excited]海ぞいの街、ドゥブロブニクへ、まずは、いしだんをおりる！",
+    "at": 89,
+    "caption": "海ぞいの街、ドゥブロブニクへ、まずは石段を下りる！"
+   },
+   {
+    "text": "20分ちょっと歩いて、やっと城壁まで来た！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/06.wav",
+    "tts_text": "[delighted]にじゅっぷんちょっと歩いて、やっと、じょうへきまで来た！",
+    "at": 184
+   },
+   {
+    "text": "城壁の中も、やっぱり石段！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/07.wav",
+    "tts_text": "[sarcastic]じょうへきの中も、やっぱり、いしだん！",
+    "at": 271
+   },
+   {
+    "text": "大通りに出たら、日曜やのにガラガラ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2b/y2/05.wav",
+    "tts_text": "[surprised]おおどおりに出たら、日曜やのに、ガラガラ！",
+    "at": 337
+   },
+   {
+    "text": "路地に猫がおる！黒猫…やなくて、茶色！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2b/y2/06.wav",
+    "tts_text": "[excited]ろじに、猫がおる！くろねこ…やなくて、ちゃいろ！",
+    "at": 420
+   },
+   {
+    "text": "隣には、白黒の猫！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/10.wav",
+    "tts_text": "[curious]となりには、しろくろの猫！",
+    "at": 509
+   },
+   {
+    "text": "その1分後、真っ黒！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/11.wav",
+    "tts_text": "[shouting]その、いっぷんご、まっくろ！",
+    "at": 561
+   },
+   {
+    "text": "キキが住んでたみたいな、パン屋さんも発見！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2b/y2/09.wav",
+    "tts_text": "[excited]キキが、住んでたみたいな、パン屋さんも発見！",
+    "at": 611
+   },
+   {
+    "text": "紙の箱に入れてもらって、庭のベンチへ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/13.wav",
+    "tts_text": "[relaxed]紙のはこに入れてもらって、庭の、ベンチへ。",
+    "at": 687
+   },
+   {
+    "text": "開けたら、ブルーベリーがどっさり！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/14.wav",
+    "tts_text": "[excited]あけたら、ブルーベリーが、どっさり！",
+    "at": 764
+   },
+   {
+    "text": "海も、黒猫も、パン屋さんもそろった。あとは、ほうきだけ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2b/y2/12.wav",
+    "tts_text": "[delighted]海も、くろねこも、パン屋さんも、そろった。あとは、ほうきだけ！",
+    "at": 828
+   },
+   {
+    "text": "みんなは、ジブリの世界に住むなら、どの作品？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y2/15.wav",
+    "tts_text": "[curious]みんなは、ジブリの世界に住むなら、どの作品？",
+    "at": 944
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/J5ECgOf4KSA/y2/spec.json",
+  "fps": 30,
+  "frames": 1036,
+  "seconds": 34.533,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY2_____ 0:00:00.0+2.97s"
+    ],
+    "line": "クロアチアで、『魔女の宅急便』みたいな街に行ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 89,
+    "frames": 95,
+    "voice_frames": 92,
+    "cuts": [
+     "prepY2_____ 0:01:00.0+1.10s",
+     "prepY2_____ 0:02:00.0+2.07s"
+    ],
+    "line": "海ぞいの街ドゥブロブニクへ、まずは石段を下りる！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 184,
+    "frames": 87,
+    "voice_frames": 84,
+    "cuts": [
+     "prepY2_____ 0:03:00.0+0.97s",
+     "prepY2_____ 0:04:00.0+1.93s"
+    ],
+    "line": "20分ちょっと歩いて、やっと城壁まで来た！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 271,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "prepY2_____ 0:05:00.0+2.20s"
+    ],
+    "line": "城壁の中も、やっぱり石段！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 337,
+    "frames": 83,
+    "voice_frames": 80,
+    "cuts": [
+     "prepY2_____ 0:06:00.0+1.33s",
+     "prepY2_____ 0:07:00.0+1.43s"
+    ],
+    "line": "大通りに出たら、日曜やのにガラガラ！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 420,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY2_____ 0:08:00.0+2.97s"
+    ],
+    "line": "路地に猫がおる！黒猫…やなくて、茶色！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 509,
+    "frames": 52,
+    "voice_frames": 49,
+    "cuts": [
+     "prepY2_____ 0:09:00.0+1.73s"
+    ],
+    "line": "隣には、白黒の猫！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 561,
+    "frames": 50,
+    "voice_frames": 47,
+    "cuts": [
+     "prepY2_____ 0:10:00.0+1.67s"
+    ],
+    "line": "その1分後、真っ黒！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 611,
+    "frames": 76,
+    "voice_frames": 73,
+    "cuts": [
+     "prepY2_____ 0:11:00.0+2.53s"
+    ],
+    "line": "キキが住んでたみたいな、パン屋さんも発見！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 687,
+    "frames": 77,
+    "voice_frames": 74,
+    "cuts": [
+     "prepY2_____ 0:12:00.0+2.57s"
+    ],
+    "line": "紙の箱に入れてもらって、庭のベンチへ。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 764,
+    "frames": 64,
+    "voice_frames": 61,
+    "cuts": [
+     "prepY2_____ 0:13:00.0+2.13s"
+    ],
+    "line": "開けたら、ブルーベリーがどっさり！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 828,
+    "frames": 116,
+    "voice_frames": 113,
+    "cuts": [
+     "prepY2_____ 0:14:00.0+2.03s",
+     "prepY2_____ 0:15:00.0+1.83s"
+    ],
+    "line": "海も、黒猫も、パン屋さんもそろった。あとは、ほうきだけ！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 944,
+    "frames": 92,
+    "voice_frames": 80,
+    "cuts": [
+     "prepY2_____ 0:16:00.0+1.43s",
+     "prepY2_____ 0:17:00.0+1.63s"
+    ],
+    "line": "みんなは、ジブリの世界に住むなら、どの作品？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 214,
+   "raw_voice_s": 50.2,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 32.93,
+   "cps_voiced": 6.5,
+   "video_s": 34.53,
+   "cps_video": 6.2
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

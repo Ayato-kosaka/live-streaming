@@ -141,6 +141,23 @@ export async function getAlertboxFund(k: string): Promise<{
   return { currentAmount, targetAmount, label: String(data?.label ?? "") };
 }
 
+type Fund = { currentAmount: number; targetAmount: number; label: string };
+
+/**
+ * 読み直した額で、画面の貯金箱を差し替えるか（#1936）。
+ *
+ * **目標の額か名前が替わったときだけ差し替える。** 同じ目標のあいだは、画面が
+ * 自分で足している額のほうが新しい。口の額は焼き直しのときの合計で、配信中の
+ * スパチャがまだ入っていないので、毎回差し替えると貯金箱が減って見える。
+ * @param {Fund | null} prev いま画面に出ているもの（まだ読めていなければ null）
+ * @param {Fund} next 読み直したもの
+ * @return {Fund | null} 出すもの（替わらないときは `prev` をそのまま返す）
+ */
+export function goalAfterRefresh(prev: Fund | null, next: Fund): Fund | null {
+  if (!prev) return prev;
+  return prev.targetAmount === next.targetAmount && prev.label === next.label ? prev : next;
+}
+
 /**
  * YouTube を読むための、寿命の短いトークンをもらう。
  *

@@ -20,7 +20,8 @@
 
 ## 名寄せは図鑑（islandCharacter）
 
-スパチャと島の投げ銭は `channelId` → `islandCharacter.channelId`、
+スパチャと島の投げ銭は `channelId` → `islandCharacter.channelId`
+（居なければ `@…` のハンドル → `lookupKeys`。アカウントを作り直した人。0161）、
 Doneru は**名乗り → `lookupKeys`**。どれもちょうど1人のときだけ寄せる。
 
 Doneru を どねID（`islandDonors`）から引かないのは、あやとの指示

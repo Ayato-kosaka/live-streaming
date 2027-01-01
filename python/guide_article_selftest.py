@@ -21,6 +21,7 @@
 | `rowlink` | 表の行から場面のリンクを外す（額の無い行） | 見るとき |
 | 確かめが要る額 | 本文に、`verify` の行にしか無い額 | 見るとき（`guide_watch` の足） |
 | 値段の表 | 面から表を抜く（材料の写しにだけ残す）・page.tsx に PriceTable が無い | 見るとき・この検査 |
+| 別の街の回 | 台本の `also_facts` を外す・無い街にする | 焼くとき |
 | 写真の置き場 | 記事の鍵（`<国>/<街>/<話>`）で `--photos` を回す | 置いた先が、面の読む `/travel/<国>/<街>/` でない |
 
 `BREAK` の名前が付いている足は、**その守りを抜くと同じ崩しが通ってしまう**ことまで見る
@@ -92,6 +93,17 @@ code, out = bake_with(BASE)
 ok("素の台本", code, 0)
 code, out = quiet(ga.bake, KEY, check=True)
 ok("焼いたものが台本・材料と同じ（違えば python3 python/guide_article.py で焼き直す）", code, 0)
+
+print("[1の2] 焼く: 別の街の回（also_facts）は、台本が名指したときだけ読む")
+BUS = ga.script_path("greece/athens/bus-from-albania")
+s = json.loads(BUS.read_text(encoding="utf-8"))
+for name, also, want in (("名指した", ["albania/shkoder"], 0), ("名指していない", [], 1), ("無い街を名指した", ["albania/nowhere"], 2)):
+    s["also_facts"] = also
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "bus.json"
+        p.write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
+        code, out = quiet(ga.bake, "greece/athens/bus-from-albania", today=TODAY, content=Path(d) / "out", script=p)
+    ok(f"別の街の回: {name}", code, want)
 
 print("[2] 焼く: 崩した台本を落とす")
 # 行く前に（`before`）: 外の出どころだけの行は通す。出どころに無い数・出どころの無い枠は落とす

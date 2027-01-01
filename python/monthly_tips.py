@@ -146,6 +146,20 @@ class Roster:
         got = self._key.get(k, [])
         return got[0] if len(got) == 1 else None
 
+    def by_viewer(self, channel_id, handle):
+        """チャンネルIDで引き、居なければハンドル（`@…`）を呼び名で引く。
+
+        アカウントを作り直した人は、チャンネルIDが変わる。図鑑には新しい
+        ハンドルが呼び名として足してあり、配信の画面はそれで同じ絵を出している。
+        ここがチャンネルIDだけだと、**画面では1人なのに、順位では別の人に割れる**
+        （決定の記録 0161）。`@` で始まるハンドルは YouTube の中で1つしか無いので、
+        同じ名乗りの別人には当たらない。`@` の無い字では引かない。
+        """
+        hit = self.by_channel(channel_id)
+        if hit or not str(handle or "").startswith("@"):
+            return hit
+        return self.by_alias(handle)
+
 
 def merge(superchats, doneru, roster, *, island):
     """スパチャと Doneru と島の投げ銭を、同じ人ごとに1行へまとめる。
@@ -183,7 +197,7 @@ def merge(superchats, doneru, roster, *, island):
     def by_channel(s):
         """チャンネルで寄せる行（スパチャと島の投げ銭）の、入れ先。"""
         handle = str(s.get("handle") or "")
-        char = roster.by_channel(s.get("channelId"))
+        char = roster.by_viewer(s.get("channelId"), handle)
         key = ("c", char) if char else ("s", str(s.get("channelId") or handle))
         name = (roster.by_id.get(char, {}).get("channelName") or handle
                 if char else handle)

@@ -1,0 +1,687 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y6",
+ "style": "/home/user/live-streaming/shorts/videos/hvjUkCz34G4/y6/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/02_r01b.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/03_r02a.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/04_r02b.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/05_r03a.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/06_r04a.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/07_r04b.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/08_r05a.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/09_r05b.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/10_r06a.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/11_r06b.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/12_r07a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/13_r07b.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/14_r08a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/15_r09a.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/16_r09b.mp4",
+   "t0": 900.0
+  },
+  "c17": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/17_r10a.mp4",
+   "t0": 960.0
+  },
+  "c18": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/18_r10b.mp4",
+   "t0": 1020.0
+  },
+  "c19": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/19_r11a.mp4",
+   "t0": 1080.0
+  },
+  "c20": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/20_r12a.mp4",
+   "t0": 1140.0
+  },
+  "c21": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/21_r12b.mp4",
+   "t0": 1200.0
+  },
+  "c22": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/22_r13a.mp4",
+   "t0": 1260.0
+  },
+  "c23": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/23_r13b.mp4",
+   "t0": 1320.0
+  },
+  "c24": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/24_r14a.mp4",
+   "t0": 1380.0
+  },
+  "c25": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/25_r15a.mp4",
+   "t0": 1440.0
+  },
+  "c26": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/26_r16a.mp4",
+   "t0": 1500.0
+  },
+  "c27": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/27_r17a.mp4",
+   "t0": 1560.0
+  },
+  "c28": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry6/28_r17b.mp4",
+   "t0": 1620.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 63,
+   "row": 0,
+   "note": "写っている物: 青いふたのチーズの容器を顔の横に出して苦笑いする",
+   "shows": "青いふたのチーズの容器を顔の横に出して苦笑いする"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 48,
+   "row": 0,
+   "note": "写っている物: 台に並ぶ食材の真ん中に、青いふたのチーズ",
+   "shows": "台に並ぶ食材の真ん中に、青いふたのチーズ"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 48,
+   "row": 1,
+   "note": "写っている物: チーズの容器を持ち上げ、回しながら確かめる手元",
+   "shows": "チーズの容器を持ち上げ、回しながら確かめる手元"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 41,
+   "row": 1,
+   "note": "写っている物: 台所でスマホの画面を確かめる",
+   "shows": "台所でスマホの画面を確かめる"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 70,
+   "row": 2,
+   "note": "写っている物: 閉じた容器を手に話す本人",
+   "shows": "閉じた容器を手に話す本人"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 40,
+   "row": 3,
+   "note": "写っている物: 並べた食材をスマホで撮っている手",
+   "shows": "並べた食材をスマホで撮っている手"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 33,
+   "row": 3,
+   "note": "写っている物: 台のチーズを手で置き直す",
+   "shows": "台のチーズを手で置き直す"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 32,
+   "row": 4,
+   "note": "写っている物: ふたを力ずくで引く手",
+   "shows": "ふたを力ずくで引く手"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 34,
+   "row": 4,
+   "note": "写っている物: 開かなくて泣き顔の本人",
+   "shows": "開かなくて泣き顔の本人"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 37,
+   "row": 5,
+   "note": "写っている物: 包丁を立てて、ふたを突いて開ける手",
+   "shows": "包丁を立てて、ふたを突いて開ける手"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 44,
+   "row": 5,
+   "note": "写っている物: まな板の上の、まん丸で真っ白なチーズに手を伸ばす",
+   "shows": "まな板の上の、まん丸で真っ白なチーズに手を伸ばす"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 48,
+   "row": 6,
+   "note": "写っている物: トマトとチーズの皿に、オリーブオイルを回しかける",
+   "shows": "トマトとチーズの皿に、オリーブオイルを回しかける"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 27,
+   "row": 6,
+   "note": "写っている物: トマトとチーズの皿にオリーブオイルがたっぷり",
+   "shows": "トマトとチーズの皿にオリーブオイルがたっぷり"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 69,
+   "row": 7,
+   "note": "写っている物: 揚げたてのフライドチキンの皿を手に持つ",
+   "shows": "揚げたてのフライドチキンの皿を手に持つ"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 40,
+   "row": 8,
+   "note": "写っている物: 山盛りのフライドチキンから、チーズの皿までが並ぶ緑の食卓",
+   "shows": "山盛りのフライドチキンから、チーズの皿までが並ぶ緑の食卓"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 49,
+   "row": 8,
+   "note": "写っている物: 手羽元に大きくかぶりつく",
+   "shows": "手羽元に大きくかぶりつく"
+  },
+  {
+   "src": "c17",
+   "in": 0,
+   "out": 29,
+   "row": 9,
+   "note": "写っている物: フォークに刺したチーズとトマトを持ち上げる",
+   "shows": "フォークに刺したチーズとトマトを持ち上げる"
+  },
+  {
+   "src": "c18",
+   "in": 0,
+   "out": 33,
+   "row": 9,
+   "note": "写っている物: チーズとトマトを口に入れる",
+   "shows": "チーズとトマトを口に入れる"
+  },
+  {
+   "src": "c19",
+   "in": 0,
+   "out": 66,
+   "row": 10,
+   "note": "写っている物: 首をかしげて考えこむ",
+   "shows": "首をかしげて考えこむ"
+  },
+  {
+   "src": "c20",
+   "in": 0,
+   "out": 38,
+   "row": 11,
+   "note": "写っている物: 骨のまわりの肉をかじり取る",
+   "shows": "骨のまわりの肉をかじり取る"
+  },
+  {
+   "src": "c21",
+   "in": 0,
+   "out": 37,
+   "row": 11,
+   "note": "写っている物: チーズの皿に塩を振り足す",
+   "shows": "チーズの皿に塩を振り足す"
+  },
+  {
+   "src": "c22",
+   "in": 0,
+   "out": 36,
+   "row": 12,
+   "note": "写っている物: 切り口の見えるチーズとトマトをフォークで持ち上げる",
+   "shows": "切り口の見えるチーズとトマトをフォークで持ち上げる"
+  },
+  {
+   "src": "c23",
+   "in": 0,
+   "out": 32,
+   "row": 12,
+   "note": "写っている物: 大きな口でぱくっと食べる",
+   "shows": "大きな口でぱくっと食べる"
+  },
+  {
+   "src": "c24",
+   "in": 0,
+   "out": 39,
+   "row": 13,
+   "note": "写っている物: 顔を寄せて3口目をほおばる",
+   "shows": "顔を寄せて3口目をほおばる"
+  },
+  {
+   "src": "c25",
+   "in": 0,
+   "out": 40,
+   "row": 14,
+   "note": "写っている物: 上を向いて味わいながら声が出る本人",
+   "shows": "上を向いて味わいながら声が出る本人"
+  },
+  {
+   "src": "c26",
+   "in": 0,
+   "out": 68,
+   "row": 15,
+   "note": "写っている物: うれしそうに笑う本人",
+   "shows": "うれしそうに笑う本人"
+  },
+  {
+   "src": "c27",
+   "in": 0,
+   "out": 37,
+   "row": 16,
+   "note": "写っている物: 皿を片手に、チーズの上から塩を振る",
+   "shows": "皿を片手に、チーズの上から塩を振る"
+  },
+  {
+   "src": "c28",
+   "in": 0,
+   "out": 49,
+   "row": 16,
+   "note": "写っている物: 皿を傾けて、トマトとチーズの盛りつけを見せる",
+   "shows": "皿を傾けて、トマトとチーズの盛りつけを見せる"
+  }
+ ],
+ "title": {
+  "text": "アルバニアで\n500円やと思って買ったチーズが\n800円だった！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "アルバニアで、500円やと思って買ったチーズが800円だった！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/01.wav",
+    "tts_text": "[surprised]アルバニアで、ごひゃくえんやと おもって かった チーズが、はっぴゃくえんだった！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "お会計が高いなと思ったら、値札を見間違えてた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/02.wav",
+    "tts_text": "[embarrassed]おかいけいが たかいなと おもったら、ねふだを みまちがえてた。",
+    "at": 111
+   },
+   {
+    "text": "中身は、水牛のミルクのモッツァレラ。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/03.wav",
+    "tts_text": "[relaxed]なかみは、すいぎゅうの ミルクの モッツァレラ。",
+    "at": 200
+   },
+   {
+    "text": "800円もしたし、今日の主役はこれ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/05.wav",
+    "tts_text": "[excited]はっぴゃくえんもしたし、きょうの主役は、これ！",
+    "at": 270
+   },
+   {
+    "text": "なのに、開けようとしたら壊れた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/06.wav",
+    "tts_text": "[surprised]なのに、あけようとしたら こわれた！",
+    "at": 343
+   },
+   {
+    "text": "包丁で開けたら、温泉卵みたいなん出てきた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/07.wav",
+    "tts_text": "[delighted]ほうちょうで あけたら、おんせんたまご みたいなん でてきた！",
+    "at": 409
+   },
+   {
+    "text": "トマトと並べて、オリーブオイルをたっぷり！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/08.wav",
+    "tts_text": "[excited]トマトと ならべて、オリーブオイルを たっぷり！",
+    "at": 490
+   },
+   {
+    "text": "クリスマスやから、フライドチキンも揚げた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y6b/y6/08.wav",
+    "tts_text": "[delighted]クリスマスやから、フライドチキンも あげた！",
+    "at": 565
+   },
+   {
+    "text": "でも先にフライドチキンを食べたら、手が止まらへん！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/09.wav",
+    "tts_text": "[delighted]でも さきに フライドチキンを たべたら、てが とまらへん！",
+    "at": 634
+   },
+   {
+    "text": "やっと、主役のチーズをひと口。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/10.wav",
+    "tts_text": "[relaxed]やっと、しゅやくの チーズを ひとくち。",
+    "at": 723
+   },
+   {
+    "text": "うまいけど、味がすっと消える…",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/11.wav",
+    "tts_text": "[doubtful]うまいけど、あじが すっと きえる…",
+    "at": 785
+   },
+   {
+    "text": "しょっぱいチキンのせいで、舌がおかしなってた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/12.wav",
+    "tts_text": "[embarrassed]しょっぱい チキンの せいで、したが おかしなってた！",
+    "at": 851
+   },
+   {
+    "text": "ふた口目で、やっとミルクの味がしてきた。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/13.wav",
+    "tts_text": "[curious]ふたくちめで、やっと ミルクの あじが してきた。",
+    "at": 926
+   },
+   {
+    "text": "そして、3口目。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/14.wav",
+    "tts_text": "[curious]そして、さんくちめ。",
+    "at": 994
+   },
+   {
+    "text": "鼻血出そうなくらいうまい！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/ownY/y6_15.wav",
+    "tts_text": "鼻血出そうなくらいうまい！",
+    "at": 1033,
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "贅沢やけど、クリスマスやし、ええか！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/16.wav",
+    "tts_text": "[delighted]ぜいたくやけど、クリスマスやし、ええか！",
+    "at": 1073
+   },
+   {
+    "text": "みんなは、値札を見間違えて買ったことある？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y6/17.wav",
+    "tts_text": "[curious]みんなは、ねふだを みまちがえて かったこと ある？",
+    "at": 1141
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/hvjUkCz34G4/y6/spec.json",
+  "fps": 30,
+  "frames": 1227,
+  "seconds": 40.9,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 111,
+    "voice_frames": 108,
+    "cuts": [
+     "prepY6_____ 0:00:00.0+2.10s",
+     "prepY6_____ 0:01:00.0+1.60s"
+    ],
+    "line": "アルバニアで、500円やと思って買ったチーズが800円だった！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 111,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY6_____ 0:02:00.0+1.60s",
+     "prepY6_____ 0:03:00.0+1.37s"
+    ],
+    "line": "お会計が高いなと思ったら、値札を見間違えてた。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 200,
+    "frames": 70,
+    "voice_frames": 67,
+    "cuts": [
+     "prepY6_____ 0:04:00.0+2.33s"
+    ],
+    "line": "中身は、水牛のミルクのモッツァレラ。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 270,
+    "frames": 73,
+    "voice_frames": 70,
+    "cuts": [
+     "prepY6_____ 0:05:00.0+1.33s",
+     "prepY6_____ 0:06:00.0+1.10s"
+    ],
+    "line": "800円もしたし、今日の主役はこれ！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 343,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "prepY6_____ 0:07:00.0+1.07s",
+     "prepY6_____ 0:08:00.0+1.13s"
+    ],
+    "line": "なのに、開けようとしたら壊れた！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 409,
+    "frames": 81,
+    "voice_frames": 78,
+    "cuts": [
+     "prepY6_____ 0:09:00.0+1.23s",
+     "prepY6_____ 0:10:00.0+1.47s"
+    ],
+    "line": "包丁で開けたら、温泉卵みたいなん出てきた！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 490,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "prepY6_____ 0:11:00.0+1.60s",
+     "prepY6_____ 0:12:00.0+0.90s"
+    ],
+    "line": "トマトと並べて、オリーブオイルをたっぷり！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 565,
+    "frames": 69,
+    "voice_frames": 66,
+    "cuts": [
+     "prepY6_____ 0:13:00.0+2.30s"
+    ],
+    "line": "クリスマスやから、フライドチキンも揚げた！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 634,
+    "frames": 89,
+    "voice_frames": 86,
+    "cuts": [
+     "prepY6_____ 0:14:00.0+1.33s",
+     "prepY6_____ 0:15:00.0+1.63s"
+    ],
+    "line": "でも先にフライドチキンを食べたら、手が止まらへん！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 723,
+    "frames": 62,
+    "voice_frames": 59,
+    "cuts": [
+     "prepY6_____ 0:16:00.0+0.97s",
+     "prepY6_____ 0:17:00.0+1.10s"
+    ],
+    "line": "やっと、主役のチーズをひと口。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 785,
+    "frames": 66,
+    "voice_frames": 63,
+    "cuts": [
+     "prepY6_____ 0:18:00.0+2.20s"
+    ],
+    "line": "うまいけど、味がすっと消える…",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 851,
+    "frames": 75,
+    "voice_frames": 72,
+    "cuts": [
+     "prepY6_____ 0:19:00.0+1.27s",
+     "prepY6_____ 0:20:00.0+1.23s"
+    ],
+    "line": "しょっぱいチキンのせいで、舌がおかしなってた！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 926,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "prepY6_____ 0:21:00.0+1.20s",
+     "prepY6_____ 0:22:00.0+1.07s"
+    ],
+    "line": "ふた口目で、やっとミルクの味がしてきた。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 994,
+    "frames": 39,
+    "voice_frames": 36,
+    "cuts": [
+     "prepY6_____ 0:23:00.0+1.30s"
+    ],
+    "line": "そして、3口目。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1033,
+    "frames": 40,
+    "voice_frames": 37,
+    "cuts": [
+     "prepY6_____ 0:24:00.0+1.33s"
+    ],
+    "line": "鼻血出そうなくらいうまい！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1073,
+    "frames": 68,
+    "voice_frames": 65,
+    "cuts": [
+     "prepY6_____ 0:25:00.0+2.27s"
+    ],
+    "line": "贅沢やけど、クリスマスやし、ええか！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1141,
+    "frames": 86,
+    "voice_frames": 74,
+    "cuts": [
+     "prepY6_____ 0:26:00.0+1.23s",
+     "prepY6_____ 0:27:00.0+1.63s"
+    ],
+    "line": "みんなは、値札を見間違えて買ったことある？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 281,
+   "raw_voice_s": 56.4,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 37.67,
+   "cps_voiced": 7.46,
+   "video_s": 40.9,
+   "cps_video": 6.87
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

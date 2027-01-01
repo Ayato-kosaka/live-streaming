@@ -1998,6 +1998,48 @@
    "added": "2026-12-24"
   },
   {
+   "id": "ff35a2017c",
+   "kind": "video",
+   "taken_utc": "2024-11-19T11:01:47+00:00",
+   "taken_local": "2024-11-19 12:01:47",
+   "tz": "+0100",
+   "taken_jst": "2024-11-19 20:01:47",
+   "seconds": 6.1,
+   "w": 1080,
+   "h": 1920,
+   "desc": "大聖堂へ続く屋台の通りを、キルトの人たちが歩く",
+   "sha256": "ff89bc6c669200e2fc3da71e8b209455d89c42bfd916d745a146289695ea1e17",
+   "bytes": 6130812,
+   "ext": ".mp4",
+   "sheet": "f220641359290de53c297e5a38ed735f3c9d927ffd0092762767fbd657443266",
+   "stream": {
+    "video": null,
+    "note": "配信の外（rwHiAPXhpwE の終わりから 12:04:47 後・uJo3u6CRyMo の始まりの 36:52:13 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "ff8748c64c",
+   "kind": "video",
+   "taken_utc": "2024-11-19T11:05:28+00:00",
+   "taken_local": "2024-11-19 12:05:28",
+   "tz": "+0100",
+   "taken_jst": "2024-11-19 20:05:28",
+   "seconds": 4.933,
+   "w": 1080,
+   "h": 1920,
+   "desc": "大きなツリーと大聖堂を下から上へ映す",
+   "sha256": "a9059c0a4d9ced73f3211c865f6cef9625656be7a01826bb3f1412aa0fc26247",
+   "bytes": 5557356,
+   "ext": ".mp4",
+   "sheet": "4d1787d600f8228d6bb2141684fa7bf49d99bcff08faf753e546952aca86eb2f",
+   "stream": {
+    "video": null,
+    "note": "配信の外（rwHiAPXhpwE の終わりから 12:08:28 後・uJo3u6CRyMo の始まりの 36:48:32 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "fc7fce1954",
    "kind": "video",
    "taken_utc": "2024-11-19T14:16:19+00:00",
@@ -2061,6 +2103,90 @@
    "added": "2026-12-24"
   },
   {
+   "id": "ffda5e9bcd",
+   "kind": "video",
+   "taken_utc": "2024-11-19T17:14:00+00:00",
+   "taken_local": "2024-11-19 18:14:00",
+   "tz": "+0100",
+   "taken_jst": "2024-11-20 02:14:00",
+   "seconds": 3.7,
+   "w": 1080,
+   "h": 1920,
+   "desc": "電飾の大きなツリーの前を人が行き交う",
+   "sha256": "18b482f504a2bf92a1db5b2f12fa39fdbdb5150f7f6e7a98488f98e79eed7c57",
+   "bytes": 3287347,
+   "ext": ".mp4",
+   "sheet": "62d163995a7468528a0868f39d868f0331aaf9f30ddfc2806f9ad8ecfe25abc5",
+   "stream": {
+    "video": null,
+    "note": "配信の外（rwHiAPXhpwE の終わりから 18:17:00 後・uJo3u6CRyMo の始まりの 30:40:00 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fb359adc43",
+   "kind": "video",
+   "taken_utc": "2024-11-19T17:27:04+00:00",
+   "taken_local": "2024-11-19 18:27:04",
+   "tz": "+0100",
+   "taken_jst": "2024-11-20 02:27:04",
+   "seconds": 6.933,
+   "w": 1080,
+   "h": 1920,
+   "desc": "丸ごとの豚が串に刺さってあぶられている",
+   "sha256": "626864c964af559249086619a433233df6f4079e8f65868a39bcd727844cac63",
+   "bytes": 7476636,
+   "ext": ".mp4",
+   "sheet": "0d615fc65490634c6ade8caf13bd2438db2ab437f52bbafae0aecc1d29254450",
+   "stream": {
+    "video": null,
+    "note": "配信の外（rwHiAPXhpwE の終わりから 18:30:04 後・uJo3u6CRyMo の始まりの 30:26:56 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f18ad4248b",
+   "kind": "video",
+   "taken_utc": "2024-11-19T18:20:40+00:00",
+   "taken_local": "2024-11-19 19:20:40",
+   "tz": "+0100",
+   "taken_jst": "2024-11-20 03:20:40",
+   "seconds": 5.633,
+   "w": 1080,
+   "h": 1920,
+   "desc": "赤い炭火の上で筒形の菓子を回して焼く",
+   "sha256": "4c8989ddca15a4f843f4df8fa67de7bb87e803f2038fc1661cdf7d94220db292",
+   "bytes": 5873763,
+   "ext": ".mp4",
+   "sheet": "adce571bf1766b8e2437b4e445a71f861be1e19c4b4ff181cf3b2f3e5a0d579b",
+   "stream": {
+    "video": null,
+    "note": "配信の外（rwHiAPXhpwE の終わりから 19:23:40 後・uJo3u6CRyMo の始まりの 29:33:20 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f276b0bf17",
+   "kind": "video",
+   "taken_utc": "2024-11-19T18:22:41+00:00",
+   "taken_local": "2024-11-19 19:22:41",
+   "tz": "+0100",
+   "taken_jst": "2024-11-20 03:22:41",
+   "seconds": 3.0,
+   "w": 1080,
+   "h": 1920,
+   "desc": "袋に入った長い筒形の菓子を屋台の前に掲げる",
+   "sha256": "ccd58eccceda6c713f4453ee5a32736934b283732c3e33908987657eb0e1bb00",
+   "bytes": 2899461,
+   "ext": ".mp4",
+   "sheet": "a33be6f66a403f51102c974a5fd794353c3caeee5613d36b29d5328aeeb804a6",
+   "stream": {
+    "video": null,
+    "note": "配信の外（rwHiAPXhpwE の終わりから 19:25:41 後・uJo3u6CRyMo の始まりの 29:31:19 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "fd5a43df34",
    "kind": "video",
    "taken_utc": "2024-11-21T09:38:34+00:00",
@@ -2101,6 +2227,27 @@
     "note": "配信の外（uJo3u6CRyMo の終わりから 10:30:35 後・p-3tglZzEiw の始まりの 3:36:25 前）"
    },
    "added": "2026-12-24"
+  },
+  {
+   "id": "f066f7c766",
+   "kind": "video",
+   "taken_utc": "2024-11-21T11:02:44+00:00",
+   "taken_local": "2024-11-21 12:02:44",
+   "tz": "+0100",
+   "taken_jst": "2024-11-21 20:02:44",
+   "seconds": 7.533,
+   "w": 1080,
+   "h": 1920,
+   "desc": "野菜とコーンを山盛りにした揚げパンから引いていく",
+   "sha256": "f8e0e6503556881c0ca66aca1a66969a1ff5f3a21dbe5cf67bb4b46072b50e0c",
+   "bytes": 5115116,
+   "ext": ".mp4",
+   "sheet": "86d385b360c41aa892e0e0d3af1de4f0da41db85ce8b4c42c1e060245b5c4cc8",
+   "stream": {
+    "video": null,
+    "note": "配信の外（uJo3u6CRyMo の終わりから 10:44:44 後・p-3tglZzEiw の始まりの 3:22:16 前）"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "f17248755d",
@@ -2313,6 +2460,90 @@
    "added": "2026-12-24"
   },
   {
+   "id": "f93ca0076b",
+   "kind": "video",
+   "taken_utc": "2024-11-26T15:25:48+00:00",
+   "taken_local": "2024-11-26 16:25:48",
+   "tz": "+0100",
+   "taken_jst": "2024-11-27 00:25:48",
+   "seconds": 3.7,
+   "w": 1080,
+   "h": 1920,
+   "desc": "市場の入口の光るアーチと市庁舎、行き交う人",
+   "sha256": "88efd765e03df68704a0c29b1e1f5f1b41dd0dd20a1a0a324cf3211c2c9e6ff6",
+   "bytes": 3322207,
+   "ext": ".mp4",
+   "sheet": "886e616250049d148fd11b6b6fd0d0ad78878bffde37bf751af0221e4c84e7fb",
+   "stream": {
+    "video": null,
+    "note": "配信の外（lTOC9aBctq0 の終わりから 23:55:18 後・koEV5cYVgfA の始まりの 7:35:12 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f3fa7f97e0",
+   "kind": "video",
+   "taken_utc": "2024-11-26T15:27:10+00:00",
+   "taken_local": "2024-11-26 16:27:10",
+   "tz": "+0100",
+   "taken_jst": "2024-11-27 00:27:10",
+   "seconds": 4.067,
+   "w": 1080,
+   "h": 1920,
+   "desc": "赤いリボンの光るアーチの前に人が集まる",
+   "sha256": "b7c793c54604f78ab793e8d7f76d18c3c3285880e7a611ba85c27bd2e505921d",
+   "bytes": 3593855,
+   "ext": ".mp4",
+   "sheet": "8b4dd2db0f48a2b44962a05835dcb45c5b4cb3b6ac6d7ce33dceceffca02fa33",
+   "stream": {
+    "video": null,
+    "note": "配信の外（lTOC9aBctq0 の終わりから 23:56:40 後・koEV5cYVgfA の始まりの 7:33:50 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f87343cd63",
+   "kind": "video",
+   "taken_utc": "2024-11-26T15:30:10+00:00",
+   "taken_local": "2024-11-26 16:30:10",
+   "tz": "+0100",
+   "taken_jst": "2024-11-27 00:30:10",
+   "seconds": 4.833,
+   "w": 1080,
+   "h": 1920,
+   "desc": "光る看板の屋台の前を買い物客が行き交う",
+   "sha256": "e89af73f397da1d247eea1551f1bc7f91457f2e4cb7eca282c606a4a17fbe81d",
+   "bytes": 4910780,
+   "ext": ".mp4",
+   "sheet": "46d29f0705e567d35e57d3e438d05c0361f8bafa8d6db36b590e48a355923032",
+   "stream": {
+    "video": null,
+    "note": "配信の外（lTOC9aBctq0 の終わりから 23:59:40 後・koEV5cYVgfA の始まりの 7:30:50 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fe4f58eaec",
+   "kind": "video",
+   "taken_utc": "2024-11-26T15:45:13+00:00",
+   "taken_local": "2024-11-26 16:45:13",
+   "tz": "+0100",
+   "taken_jst": "2024-11-27 00:45:13",
+   "seconds": 6.0,
+   "w": 1080,
+   "h": 1920,
+   "desc": "頭上いっぱいの光の天井の下を人が歩く",
+   "sha256": "2d35c92bd4b3595eb941d1eaa860ff24d83550531c29d161a90d540e02522194",
+   "bytes": 5642251,
+   "ext": ".mp4",
+   "sheet": "292eb6f3a678f1f1b4d3e9370e03bc332d2dbab45d75bcb8fd2638ed5ff2cba9",
+   "stream": {
+    "video": null,
+    "note": "配信の外（lTOC9aBctq0 の終わりから 24:14:43 後・koEV5cYVgfA の始まりの 7:15:47 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f0829ebb89",
    "kind": "video",
    "taken_utc": "2024-11-26T21:28:40+00:00",
@@ -2523,6 +2754,27 @@
    "added": "2026-12-24"
   },
   {
+   "id": "fa3a989553",
+   "kind": "video",
+   "taken_utc": "2024-11-28T16:31:24+00:00",
+   "taken_local": "2024-11-28 17:31:24",
+   "tz": "+0100",
+   "taken_jst": "2024-11-29 01:31:24",
+   "seconds": 2.667,
+   "w": 1080,
+   "h": 1920,
+   "desc": "ブーツ形の赤いマグに、生クリームをのせた飲みものと並ぶ一杯",
+   "sha256": "07695a5116b3e8fe15ca59ac9c2456bba6a541468279c6238845d7ea839fbed5",
+   "bytes": 1492554,
+   "ext": ".mp4",
+   "sheet": "2e37937d0d86009bf133a580f379745d4c5b860a2c02a16b85e832c79e0a1534",
+   "stream": {
+    "video": null,
+    "note": "配信の外（6RFpzPt0mt0 の終わりから 25:59:47 後・8WG7ilvRePs の始まりの 6:25:36 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f62aac9fa3",
    "kind": "video",
    "taken_utc": "2024-11-30T11:11:19+00:00",
@@ -2542,6 +2794,27 @@
     "note": "配信の外（PwnIyPj2tj4 の終わりから 19:40:19 後・A-5gn9cQM34 の始まりの 9:43:41 前）"
    },
    "added": "2026-12-24"
+  },
+  {
+   "id": "fbfdcc713c",
+   "kind": "video",
+   "taken_utc": "2024-11-30T16:44:02+00:00",
+   "taken_local": "2024-11-30 17:44:02",
+   "tz": "+0100",
+   "taken_jst": "2024-12-01 01:44:02",
+   "seconds": 6.533,
+   "w": 1080,
+   "h": 1920,
+   "desc": "回るメリーゴーラウンドの奥に宮殿とツリーが光る",
+   "sha256": "77b0e40ed953de1fef4311da165a0c22e126a9cdfebb575048775656cd07e70d",
+   "bytes": 6217700,
+   "ext": ".mp4",
+   "sheet": "9d5c21c3a6993fb55f8ad2db18ff9b87789289014b756f146684469d96dda26d",
+   "stream": {
+    "video": null,
+    "note": "配信の外（PwnIyPj2tj4 の終わりから 25:13:02 後・A-5gn9cQM34 の始まりの 4:10:58 前）"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "ff1b355291",
@@ -2649,6 +2922,27 @@
    "added": "2026-12-25"
   },
   {
+   "id": "f5e5e5a460",
+   "kind": "video",
+   "taken_utc": "2024-12-02T14:00:08+00:00",
+   "taken_local": "2024-12-02 15:00:08",
+   "tz": "+0100",
+   "taken_jst": "2024-12-02 23:00:08",
+   "seconds": 5.1,
+   "w": 1080,
+   "h": 1920,
+   "desc": "赤いソーセージと具をのせた揚げパンが屋台に並ぶ",
+   "sha256": "f80d5aee15d87e4a8cc0ac3026da3e4d477a7882fb6db4700d1fc9e539935c8e",
+   "bytes": 5075495,
+   "ext": ".mp4",
+   "sheet": "77db88e2cbf2d98c600d8d057175ac6fefd9cf685991c17b118322285f329975",
+   "stream": {
+    "video": null,
+    "note": "配信の外（SkOXq_X94zg の終わりから 5:32:38 後・uylUHvF_1WM の始まりの 24:52:52 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f913a61dce",
    "kind": "video",
    "taken_utc": "2024-12-02T14:10:07+00:00",
@@ -2670,6 +2964,27 @@
    "added": "2026-12-24"
   },
   {
+   "id": "f789c07110",
+   "kind": "video",
+   "taken_utc": "2024-12-02T15:11:57+00:00",
+   "taken_local": "2024-12-02 16:11:57",
+   "tz": "+0100",
+   "taken_jst": "2024-12-03 00:11:57",
+   "seconds": 3.767,
+   "w": 1080,
+   "h": 1920,
+   "desc": "灯りのついた屋台の列を高い建物の前で映す",
+   "sha256": "c097eef1d9a7b0a1055f1949eb0174b04bcead6c079d1993e5ac1367760549e1",
+   "bytes": 3438097,
+   "ext": ".mp4",
+   "sheet": "c1fe7f09d6aff99cfdc029a4c56254b125a31b8193d42adf243f7ba01158ac72",
+   "stream": {
+    "video": null,
+    "note": "配信の外（SkOXq_X94zg の終わりから 6:44:27 後・uylUHvF_1WM の始まりの 23:41:03 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "fe35ad71ce",
    "kind": "video",
    "taken_utc": "2024-12-02T15:12:40+00:00",
@@ -2689,6 +3004,27 @@
     "note": "配信の外（SkOXq_X94zg の終わりから 6:45:10 後・uylUHvF_1WM の始まりの 23:40:20 前）"
    },
    "added": "2026-12-24"
+  },
+  {
+   "id": "fc848f3533",
+   "kind": "video",
+   "taken_utc": "2024-12-02T15:17:05+00:00",
+   "taken_local": "2024-12-02 16:17:05",
+   "tz": "+0100",
+   "taken_jst": "2024-12-03 00:17:05",
+   "seconds": 6.3,
+   "w": 1080,
+   "h": 1920,
+   "desc": "青い夕空に灯るツリーと屋台と時計の塔",
+   "sha256": "6a1fc39db0f13f343055a8cb7d936cbbfcc0e37ddb443cad3113f974d00acfe2",
+   "bytes": 6100564,
+   "ext": ".mp4",
+   "sheet": "b8c658989a744391f38bac587172504a336973995468b3ed0c13c12c8f460c75",
+   "stream": {
+    "video": null,
+    "note": "配信の外（SkOXq_X94zg の終わりから 6:49:35 後・uylUHvF_1WM の始まりの 23:35:55 前）"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "fe17e7eb41",
@@ -2796,6 +3132,27 @@
    "added": "2026-12-24"
   },
   {
+   "id": "f053f205c3",
+   "kind": "video",
+   "taken_utc": "2024-12-06T16:06:10+00:00",
+   "taken_local": "2024-12-06 17:06:10",
+   "tz": "+0100",
+   "taken_jst": "2024-12-07 01:06:10",
+   "seconds": 6.067,
+   "w": 1080,
+   "h": 1920,
+   "desc": "屋台の間を進む先に金色の大きなツリー",
+   "sha256": "b61a503304d3f22b54d195b8af839d1ff707c6cf25598553afe1c2b0c2abe09a",
+   "bytes": 5623209,
+   "ext": ".mp4",
+   "sheet": "5a18ee188ff527106b3bba41b05f01280c677e3c39246c2c5171d6cc5294a2d7",
+   "stream": {
+    "video": null,
+    "note": "配信の外（OoEq3gKRcKM の終わりから 24:51:40 後・eSBp2SkzuKw の始まりの 5:53:50 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f2d8f5cdd5",
    "kind": "video",
    "taken_utc": "2024-12-06T16:06:32+00:00",
@@ -2817,6 +3174,69 @@
    "added": "2026-12-24"
   },
   {
+   "id": "fcd43830b0",
+   "kind": "video",
+   "taken_utc": "2024-12-06T16:11:55+00:00",
+   "taken_local": "2024-12-06 17:11:55",
+   "tz": "+0100",
+   "taken_jst": "2024-12-07 01:11:55",
+   "seconds": 5.2,
+   "w": 1080,
+   "h": 1920,
+   "desc": "光のアーチとツリーの下に人があふれる",
+   "sha256": "66b8815c5faf50466145b83e731280aded29884c1f5ae874bc855f695bca3ce6",
+   "bytes": 5078371,
+   "ext": ".mp4",
+   "sheet": "eb677c1b9e26f82975515346f91793161d91ad746c23dc92f4f84c653c4288aa",
+   "stream": {
+    "video": null,
+    "note": "配信の外（OoEq3gKRcKM の終わりから 24:57:25 後・eSBp2SkzuKw の始まりの 5:48:05 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f5a10b010c",
+   "kind": "video",
+   "taken_utc": "2024-12-06T16:25:27+00:00",
+   "taken_local": "2024-12-06 17:25:27",
+   "tz": "+0100",
+   "taken_jst": "2024-12-07 01:25:27",
+   "seconds": 6.833,
+   "w": 1080,
+   "h": 1920,
+   "desc": "棒に巻いた生地が炭火の上で回って焼ける",
+   "sha256": "67c695b08e59fefef5695a1508a41a0086db2769ddee693638e8a27591dc0c10",
+   "bytes": 7348360,
+   "ext": ".mp4",
+   "sheet": "b515064fa04b24161f469197e6c4ba09f1f4cfe5ebdab1ad610a0ca774629398",
+   "stream": {
+    "video": null,
+    "note": "配信の外（OoEq3gKRcKM の終わりから 25:10:57 後・eSBp2SkzuKw の始まりの 5:34:33 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f6d8ebeed4",
+   "kind": "video",
+   "taken_utc": "2024-12-06T16:33:56+00:00",
+   "taken_local": "2024-12-06 17:33:56",
+   "tz": "+0100",
+   "taken_jst": "2024-12-07 01:33:56",
+   "seconds": 6.167,
+   "w": 1080,
+   "h": 1920,
+   "desc": "光るツリーを背にチョコ入りの筒菓子を掲げる",
+   "sha256": "c080a9a31156003dbaa6f0d01c3295c1c8b96ca81ae0a988f092042099683dc1",
+   "bytes": 5940853,
+   "ext": ".mp4",
+   "sheet": "950b70e95c1778198cb6e9e392b4d1f747d86bad22b1a59bea363f0b70ecc536",
+   "stream": {
+    "video": null,
+    "note": "配信の外（OoEq3gKRcKM の終わりから 25:19:26 後・eSBp2SkzuKw の始まりの 5:26:04 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f2eba5eedd",
    "kind": "video",
    "taken_utc": "2024-12-08T15:35:31+00:00",
@@ -2836,6 +3256,69 @@
     "note": "配信の外（KON8im0U6Tk の終わりから 24:39:31 後・3zScjzMxmc4 の始まりの 6:24:29 前）"
    },
    "added": "2026-12-24"
+  },
+  {
+   "id": "f933699970",
+   "kind": "video",
+   "taken_utc": "2024-12-08T16:48:08+00:00",
+   "taken_local": "2024-12-08 17:48:08",
+   "tz": "+0100",
+   "taken_jst": "2024-12-09 01:48:08",
+   "seconds": 6.233,
+   "w": 1080,
+   "h": 1920,
+   "desc": "屋台で回る丸焼きの肉を店員がさばいている",
+   "sha256": "61f6c688d53f274543b5bb7ffb312563edcffa286c7c4ee1d89a1961430d4bd3",
+   "bytes": 5911315,
+   "ext": ".mp4",
+   "sheet": "eefce2deebd64c70142a55e26a6e88b54a1bc3341ce9dbc523e7273802b56017",
+   "stream": {
+    "video": null,
+    "note": "配信の外（KON8im0U6Tk の終わりから 25:52:08 後・3zScjzMxmc4 の始まりの 5:11:52 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f4709b5b83",
+   "kind": "video",
+   "taken_utc": "2024-12-08T16:53:04+00:00",
+   "taken_local": "2024-12-08 17:53:04",
+   "tz": "+0100",
+   "taken_jst": "2024-12-09 01:53:04",
+   "seconds": 4.367,
+   "w": 1080,
+   "h": 1920,
+   "desc": "こんがり焼けた肉の塊とピクルスの皿を屋台の前で映す",
+   "sha256": "3b96c8f299cea49b6703e51d9c365a19721ef7e8db08576fa4c6066c2957501c",
+   "bytes": 3680266,
+   "ext": ".mp4",
+   "sheet": "e6974946876475d0e2fea4e343d202855015fadabf0630de361c273db4d0d569",
+   "stream": {
+    "video": null,
+    "note": "配信の外（KON8im0U6Tk の終わりから 25:57:04 後・3zScjzMxmc4 の始まりの 5:06:56 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f88e7e2fb9",
+   "kind": "video",
+   "taken_utc": "2024-12-08T16:55:19+00:00",
+   "taken_local": "2024-12-08 17:55:19",
+   "tz": "+0100",
+   "taken_jst": "2024-12-09 01:55:19",
+   "seconds": 8.7,
+   "w": 720,
+   "h": 1280,
+   "desc": "光の下で本人が焼いた肉の皿を掲げて笑う",
+   "sha256": "a21a6d05b3f2d3d47b3ef0541d70696a6428f59ec28318f9b11a967f0cb67b59",
+   "bytes": 3968727,
+   "ext": ".mp4",
+   "sheet": "8a7288d8b192e8d4127046f8187edd67d8c24c52add62038852dc5c92549e1bf",
+   "stream": {
+    "video": null,
+    "note": "配信の外（KON8im0U6Tk の終わりから 25:59:19 後・3zScjzMxmc4 の始まりの 5:04:41 前）"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "f2106fa7db",
@@ -2943,6 +3426,27 @@
    "added": "2026-12-25"
   },
   {
+   "id": "fbab3fa927",
+   "kind": "video",
+   "taken_utc": "2024-12-13T17:14:32+00:00",
+   "taken_local": "2024-12-13 18:14:32",
+   "tz": "+0100",
+   "taken_jst": "2024-12-14 02:14:32",
+   "seconds": 4.1,
+   "w": 1080,
+   "h": 1920,
+   "desc": "赤と白の星で飾った光の大ツリーと人混み",
+   "sha256": "ea7b4314cbfeb3b7b000bafd2f2cd6b985fa7b4ea1d0b81a96322addfa05c444",
+   "bytes": 4028732,
+   "ext": ".mp4",
+   "sheet": "8292bf7601377da5b3f43070b755a49f6d301526954bf3cc57432d138657beb4",
+   "stream": {
+    "video": null,
+    "note": "配信の外（DTljNSFHQvE の終わりから 26:00:32 後・PuSFBmBq9kE の始まりの 1:41:28 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "fcce1a25d8",
    "kind": "video",
    "taken_utc": "2024-12-16T14:54:40+00:00",
@@ -2962,6 +3466,132 @@
     "note": "配信の外（tP4tSr0vEpw の終わりから 54:25:40 後・hw5qLPIV3bM の始まりの 4:03:20 前）"
    },
    "added": "2026-12-24"
+  },
+  {
+   "id": "f835951e2a",
+   "kind": "video",
+   "taken_utc": "2024-12-16T15:54:19+00:00",
+   "taken_local": "2024-12-16 16:54:19",
+   "tz": "+0100",
+   "taken_jst": "2024-12-17 00:54:19",
+   "seconds": 5.933,
+   "w": 1080,
+   "h": 1920,
+   "desc": "道路の向こうに青い門と観覧車の市、車が横切る",
+   "sha256": "b0c63a790ce2d0ca4a087a7bdf9ae19069c612a4df1a88d77e86ecd96c8e61a9",
+   "bytes": 5694075,
+   "ext": ".mp4",
+   "sheet": "419d1bbd11ec55ba799cbfa52d51c0b76ec8c68d1326e95bc0b0b6735e07222a",
+   "stream": {
+    "video": null,
+    "note": "配信の外（tP4tSr0vEpw の終わりから 55:25:19 後・hw5qLPIV3bM の始まりの 3:03:41 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fd1a2dac20",
+   "kind": "video",
+   "taken_utc": "2024-12-16T16:43:29+00:00",
+   "taken_local": "2024-12-16 17:43:29",
+   "tz": "+0100",
+   "taken_jst": "2024-12-17 01:43:29",
+   "seconds": 10.3,
+   "w": 1080,
+   "h": 1920,
+   "desc": "光る市の門の上にテレビ塔がそびえ、人が入っていく",
+   "sha256": "f65ee53fdf3cc276baed28f8a0f36acc1a4f3c331705cdb6de977c1f18ff52f1",
+   "bytes": 9841587,
+   "ext": ".mp4",
+   "sheet": "17f0d9030a9e6255de2eb62e403fdc83b36d52b5d855acb0bff06f0a1d6d6464",
+   "stream": {
+    "video": null,
+    "note": "配信の外（tP4tSr0vEpw の終わりから 56:14:29 後・hw5qLPIV3bM の始まりの 2:14:31 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f4162c7344",
+   "kind": "video",
+   "taken_utc": "2024-12-16T16:47:09+00:00",
+   "taken_local": "2024-12-16 17:47:09",
+   "tz": "+0100",
+   "taken_jst": "2024-12-17 01:47:09",
+   "seconds": 9.067,
+   "w": 1080,
+   "h": 1920,
+   "desc": "虹色の観覧車へ向かって人混みを進む",
+   "sha256": "51f861f83d35b9237891e9d7207d357c779318b76d3114648fdab95862008758",
+   "bytes": 8494864,
+   "ext": ".mp4",
+   "sheet": "c3abe9591fd1d0ba63622de74b849dcd07df8c3f0cb95b2294156c4db4820b10",
+   "stream": {
+    "video": null,
+    "note": "配信の外（tP4tSr0vEpw の終わりから 56:18:09 後・hw5qLPIV3bM の始まりの 2:10:51 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f1812e43a7",
+   "kind": "video",
+   "taken_utc": "2024-12-16T16:51:27+00:00",
+   "taken_local": "2024-12-16 17:51:27",
+   "tz": "+0100",
+   "taken_jst": "2024-12-17 01:51:27",
+   "seconds": 3.567,
+   "w": 1080,
+   "h": 1920,
+   "desc": "市の名を掲げた光の門と金色のツリー",
+   "sha256": "d9bb242b8dceb65d594a231ed0c96b501cf33bf5696564d97ef4accb614444f6",
+   "bytes": 3439809,
+   "ext": ".mp4",
+   "sheet": "c1c219cc770e5c3d15ca38d31afec220683cbc5aa387e26cfc43e072eb6b665e",
+   "stream": {
+    "video": null,
+    "note": "配信の外（tP4tSr0vEpw の終わりから 56:22:27 後・hw5qLPIV3bM の始まりの 2:06:33 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f3d73697f5",
+   "kind": "video",
+   "taken_utc": "2024-12-16T17:01:26+00:00",
+   "taken_local": "2024-12-16 18:01:26",
+   "tz": "+0100",
+   "taken_jst": "2024-12-17 02:01:26",
+   "seconds": 6.067,
+   "w": 1080,
+   "h": 1920,
+   "desc": "色が変わる照明のスケートリンクで人が滑る",
+   "sha256": "939bc31a7e97790084e7b5013ffa25e20e2e78d37832578b1003ea44c2ccd258",
+   "bytes": 5207149,
+   "ext": ".mp4",
+   "sheet": "65c2d737800d6959f1ef4d8c2e0a28b2a2045d58d7ffc7a59bd422fb821452d7",
+   "stream": {
+    "video": null,
+    "note": "配信の外（tP4tSr0vEpw の終わりから 56:32:26 後・hw5qLPIV3bM の始まりの 1:56:34 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fb2521f4f1",
+   "kind": "video",
+   "taken_utc": "2024-12-16T17:09:01+00:00",
+   "taken_local": "2024-12-16 18:09:01",
+   "tz": "+0100",
+   "taken_jst": "2024-12-17 02:09:01",
+   "seconds": 6.533,
+   "w": 1080,
+   "h": 1920,
+   "desc": "羽根車を載せた光の塔からテレビ塔へ画が移る",
+   "sha256": "ed14b336862ce50dcabe3df870e9061fcd84be704dd3b63aec4144e043b6b33d",
+   "bytes": 6126162,
+   "ext": ".mp4",
+   "sheet": "f7dcb55c2339b47d4207a708f6005590cf0f4f740413bedbf708184365ae9b46",
+   "stream": {
+    "video": null,
+    "note": "配信の外（tP4tSr0vEpw の終わりから 56:40:01 後・hw5qLPIV3bM の始まりの 1:48:59 前）"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "f423918e51",
@@ -3027,6 +3657,90 @@
    "added": "2026-12-25"
   },
   {
+   "id": "f0ae79c3b1",
+   "kind": "video",
+   "taken_utc": "2024-12-18T15:42:31+00:00",
+   "taken_local": "2024-12-18 16:42:31",
+   "tz": "+0100",
+   "taken_jst": "2024-12-19 00:42:31",
+   "seconds": 9.167,
+   "w": 1080,
+   "h": 1920,
+   "desc": "光るDRESDENの文字から金の騎馬像と観覧車へカメラが回る",
+   "sha256": "89faf393c57aad30e673c5a069148b43a26a377a6daded8f04b41dffd1adec4e",
+   "bytes": 8644344,
+   "ext": ".mp4",
+   "sheet": "26d31f1c95424e11347c539977c8826c987b6634898720286847813b2f207a82",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 23:57:31 後・ceSScIFdVuE の始まりの 143:20:29 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "ff01dddc93",
+   "kind": "video",
+   "taken_utc": "2024-12-18T16:08:22+00:00",
+   "taken_local": "2024-12-18 17:08:22",
+   "tz": "+0100",
+   "taken_jst": "2024-12-19 01:08:22",
+   "seconds": 6.033,
+   "w": 1080,
+   "h": 1920,
+   "desc": "金の星のツリーとトナカイ飾りの下に人があふれる",
+   "sha256": "e0d44c56636322b0b56ac4737db76ca13e8dfd2b34960c94e3d15c9c0a5984e2",
+   "bytes": 5682499,
+   "ext": ".mp4",
+   "sheet": "eeeaf643fc752523c59d2b09a1bcb078a5e6e43e237f3529f4a4c30ad8569322",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 24:23:22 後・ceSScIFdVuE の始まりの 142:54:38 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f2ec880fa7",
+   "kind": "video",
+   "taken_utc": "2024-12-18T16:20:23+00:00",
+   "taken_local": "2024-12-18 17:20:23",
+   "tz": "+0100",
+   "taken_jst": "2024-12-19 01:20:23",
+   "seconds": 10.133,
+   "w": 1080,
+   "h": 1920,
+   "desc": "木の人形がぎっしり並ぶ屋台を端までなめる",
+   "sha256": "b11b3f775a66e37d6a66cf3de15c1f07918f97929c7da881afff444bb8b4d7b7",
+   "bytes": 9919369,
+   "ext": ".mp4",
+   "sheet": "e3b07a04856382b81280a4e03c8b1b92ab3ddb2018b0b9ec33ff2c835be51f98",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 24:35:23 後・ceSScIFdVuE の始まりの 142:42:37 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f0406c2054",
+   "kind": "video",
+   "taken_utc": "2024-12-18T16:31:46+00:00",
+   "taken_local": "2024-12-18 17:31:46",
+   "tz": "+0100",
+   "taken_jst": "2024-12-19 01:31:46",
+   "seconds": 4.533,
+   "w": 1080,
+   "h": 1920,
+   "desc": "大きなツリーへ向かう通路を人が歩いてくる",
+   "sha256": "ce97b4c24747abd022b69a75c1a057820816573dbde456bbd8bce75cebbed690",
+   "bytes": 4656938,
+   "ext": ".mp4",
+   "sheet": "df08b39a991b9d6e23d6f9a110c1f95b755a041c6cb732496cf92b4725341d54",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 24:46:46 後・ceSScIFdVuE の始まりの 142:31:14 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f9e343e915",
    "kind": "video",
    "taken_utc": "2024-12-20T11:49:26+00:00",
@@ -3046,6 +3760,90 @@
     "note": "配信の外（e6D2cId1SSo の終わりから 68:04:26 後・ceSScIFdVuE の始まりの 99:13:34 前）"
    },
    "added": "2026-12-24"
+  },
+  {
+   "id": "fafcbc5b05",
+   "kind": "video",
+   "taken_utc": "2024-12-20T16:16:44+00:00",
+   "taken_local": "2024-12-20 17:16:44",
+   "tz": "+0100",
+   "taken_jst": "2024-12-21 01:16:44",
+   "seconds": 3.533,
+   "w": 1080,
+   "h": 1920,
+   "desc": "手袋の手がトマト山盛りのパンを掲げる",
+   "sha256": "69bbea7849aee7dae1dba036255b41b4159e73f7d0bbc474075012ca2be865c5",
+   "bytes": 2654216,
+   "ext": ".mp4",
+   "sheet": "f414843a81836a154f99b98d9e7f309ab05307c6691ed468f32d0460d4c39a42",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 72:31:44 後・ceSScIFdVuE の始まりの 94:46:16 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fd0a386ce4",
+   "kind": "video",
+   "taken_utc": "2024-12-22T10:48:17+00:00",
+   "taken_local": "2024-12-22 11:48:17",
+   "tz": "+0100",
+   "taken_jst": "2024-12-22 19:48:17",
+   "seconds": 8.267,
+   "w": 1080,
+   "h": 1920,
+   "desc": "回る肉の塊を店員が長い刃で削ぐ",
+   "sha256": "64b0021eb9a8b8a6b95132a70bbb78e2218617dcaebcbfaf0b5a3cb9c2a88a32",
+   "bytes": 7656696,
+   "ext": ".mp4",
+   "sheet": "92a990db6d65ad1e86c3cbba20fac4af3407cad8f301a7889cdeb688e6864ed0",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 115:03:17 後・ceSScIFdVuE の始まりの 52:14:43 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "ffdea1f3a2",
+   "kind": "video",
+   "taken_utc": "2024-12-22T18:11:14+00:00",
+   "taken_local": "2024-12-22 19:11:14",
+   "tz": "+0100",
+   "taken_jst": "2024-12-23 03:11:14",
+   "seconds": 4.967,
+   "w": 1080,
+   "h": 1920,
+   "desc": "市の入口の光る文字看板と金のツリーを映す",
+   "sha256": "06e11eb92d870acfe96260637519cbb35c6d0d268e0357d9c16626be4ae34f50",
+   "bytes": 4764937,
+   "ext": ".mp4",
+   "sheet": "85db0809576091126230316362f689b63bffd25cd6425e0238dec9072b8e952f",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 122:26:14 後・ceSScIFdVuE の始まりの 44:51:46 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fe64e6e2b9",
+   "kind": "video",
+   "taken_utc": "2024-12-22T18:20:40+00:00",
+   "taken_local": "2024-12-22 19:20:40",
+   "tz": "+0100",
+   "taken_jst": "2024-12-23 03:20:40",
+   "seconds": 5.5,
+   "w": 1080,
+   "h": 1920,
+   "desc": "光の天井の下、屋台の間の通路を歩く",
+   "sha256": "1b70b7ea6ca80ab9acd8acdc12cc9b92ebd00187660d45bd9e5a8e0a0d212fce",
+   "bytes": 5162503,
+   "ext": ".mp4",
+   "sheet": "a579f32826ded2f5e56a1865dc62cdc3839d4f655889fe55b60e62de8fe54c80",
+   "stream": {
+    "video": null,
+    "note": "配信の外（e6D2cId1SSo の終わりから 122:35:40 後・ceSScIFdVuE の始まりの 44:42:20 前）"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "fb0bdaf92b",
@@ -7809,6 +8607,54 @@
    "added": "2026-12-24"
   },
   {
+   "id": "f5e8f90782",
+   "kind": "video",
+   "taken_utc": "2026-12-11T17:29:04+00:00",
+   "taken_local": "2026-12-11 18:29:04",
+   "tz": "+0100",
+   "taken_jst": "2026-12-12 02:29:04",
+   "seconds": 3.733,
+   "w": 1080,
+   "h": 1920,
+   "desc": "明かりを灯した回転木馬が回る",
+   "sha256": "c9ca71e37a1211684f5db4d040ddcebebda12446d67b3818fc10f6465a616b62",
+   "bytes": 1700612,
+   "ext": ".mp4",
+   "sheet": "ff1b666cf51f46a485638164f45475ca8062cfe12b4b1c68a9da9d25ffe8153c",
+   "stream": {
+    "video": "G31iETcs5Fo",
+    "title": "🇷🇸セルビアでクリスマスマーケットみにいこか！",
+    "at": "0:02:04",
+    "at_s": 124,
+    "start_jst": "2026-12-12 02:27"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "fd1d1e9b95",
+   "kind": "video",
+   "taken_utc": "2026-12-11T17:33:18+00:00",
+   "taken_local": "2026-12-11 18:33:18",
+   "tz": "+0100",
+   "taken_jst": "2026-12-12 02:33:18",
+   "seconds": 5.867,
+   "w": 1080,
+   "h": 1920,
+   "desc": "大きな飾り玉の下の屋台の列を歩く人と一緒に写す",
+   "sha256": "8e737e72e7743e704a83e5655919e14c6deaec44aa2f9f32fbddc589106ec863",
+   "bytes": 2619123,
+   "ext": ".mp4",
+   "sheet": "5a56cd1414703790cabd57a75c7f435ec925cfa2b9d3c210ee1aebd511dcdd16",
+   "stream": {
+    "video": "G31iETcs5Fo",
+    "title": "🇷🇸セルビアでクリスマスマーケットみにいこか！",
+    "at": "0:06:18",
+    "at_s": 378,
+    "start_jst": "2026-12-12 02:27"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "ffd0dec804",
    "kind": "video",
    "taken_utc": "2026-12-11T17:41:45+00:00",
@@ -9288,6 +10134,30 @@
    "added": "2026-12-27"
   },
   {
+   "id": "fb17cf88c8",
+   "kind": "video",
+   "taken_utc": "2026-12-20T13:14:53+00:00",
+   "taken_local": "2026-12-20 14:14:53",
+   "tz": "+0100",
+   "taken_jst": "2026-12-20 22:14:53",
+   "seconds": 3.767,
+   "w": 1080,
+   "h": 1920,
+   "desc": "石垣の向こうに赤い屋根と灰色の海",
+   "sha256": "86ec8d6253ca7ba05f0a48c01f84029e3604f3e38af7e812d7b69400419398a1",
+   "bytes": 3771260,
+   "ext": ".mp4",
+   "sheet": "28af0205f4c6244ff3fa4746997554cfd7b12858deefe6d9545b7477ee94b811",
+   "stream": {
+    "video": "J5ECgOf4KSA",
+    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+    "at": "0:19:53",
+    "at_s": 1193,
+    "start_jst": "2026-12-20 21:55"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f37cad1ce3",
    "kind": "video",
    "taken_utc": "2026-12-20T13:15:25+00:00",
@@ -9336,6 +10206,30 @@
    "added": "2026-12-27"
   },
   {
+   "id": "f85a5b231f",
+   "kind": "video",
+   "taken_utc": "2026-12-20T13:17:51+00:00",
+   "taken_local": "2026-12-20 14:17:51",
+   "tz": "+0100",
+   "taken_jst": "2026-12-20 22:17:51",
+   "seconds": 4.433,
+   "w": 1080,
+   "h": 1920,
+   "desc": "緑の庭の向こうに赤い屋根と海が見える",
+   "sha256": "3f178f62d42ffb6c7cee805e17adab52a462ce952799bb6f77814d78848a6c27",
+   "bytes": 4677159,
+   "ext": ".mp4",
+   "sheet": "440e470569a8c69ff494d784361bc1cb5a92fee4e259d1fecbc865c0dfcdf4dd",
+   "stream": {
+    "video": "J5ECgOf4KSA",
+    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+    "at": "0:22:51",
+    "at_s": 1371,
+    "start_jst": "2026-12-20 21:55"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "fa457d2c62",
    "kind": "video",
    "taken_utc": "2026-12-20T13:19:51+00:00",
@@ -9358,6 +10252,54 @@
     "start_jst": "2026-12-20 21:55"
    },
    "added": "2026-12-27"
+  },
+  {
+   "id": "fb9747edf0",
+   "kind": "video",
+   "taken_utc": "2026-12-20T13:20:07+00:00",
+   "taken_local": "2026-12-20 14:20:07",
+   "tz": "+0100",
+   "taken_jst": "2026-12-20 22:20:07",
+   "seconds": 4.3,
+   "w": 1080,
+   "h": 1920,
+   "desc": "手すりの向こうに旧市街と沖の島を横に見渡す",
+   "sha256": "59423a6eb512f22c6dd874e9cb250a56e7cda81a581d62f87071b340e1956cf7",
+   "bytes": 5509251,
+   "ext": ".mp4",
+   "sheet": "5e003f0812061309f3ed31d0b889304ad91df42bb8e06951b336cff134e98630",
+   "stream": {
+    "video": "J5ECgOf4KSA",
+    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+    "at": "0:25:07",
+    "at_s": 1507,
+    "start_jst": "2026-12-20 21:55"
+   },
+   "added": "2026-12-30"
+  },
+  {
+   "id": "f0b9ee64ee",
+   "kind": "video",
+   "taken_utc": "2026-12-20T13:22:33+00:00",
+   "taken_local": "2026-12-20 14:22:33",
+   "tz": "+0100",
+   "taken_jst": "2026-12-20 22:22:33",
+   "seconds": 3.9,
+   "w": 720,
+   "h": 1280,
+   "desc": "曇り空の下の赤い屋根の町と海を手すり越しに",
+   "sha256": "1ddae6b9e10eed00cf8ce7789a059d879148001391cb13028d1e096e03fb5407",
+   "bytes": 987999,
+   "ext": ".mp4",
+   "sheet": "6c7112d7f3e5d77d29f823468a32f700d752037e5ad4d5cc50184447051b7f0c",
+   "stream": {
+    "video": "J5ECgOf4KSA",
+    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+    "at": "0:27:33",
+    "at_s": 1653,
+    "start_jst": "2026-12-20 21:55"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "f7925dd112",
@@ -9406,6 +10348,30 @@
     "start_jst": "2026-12-20 21:55"
    },
    "added": "2026-12-27"
+  },
+  {
+   "id": "fbd9c683ae",
+   "kind": "video",
+   "taken_utc": "2026-12-20T13:35:14+00:00",
+   "taken_local": "2026-12-20 14:35:14",
+   "tz": "+0100",
+   "taken_jst": "2026-12-20 22:35:14",
+   "seconds": 4.167,
+   "w": 1080,
+   "h": 1920,
+   "desc": "石の橋と城壁を上から回して映す",
+   "sha256": "6d96504b5b28f144e57aebef65eb7b315f3019c1a05ba3e4ff863b34e45ad73b",
+   "bytes": 5215823,
+   "ext": ".mp4",
+   "sheet": "baaeda07ee90b40d31c7c39c8219ba9ddd1e05f823625828c35dde6a1e96eb1b",
+   "stream": {
+    "video": "J5ECgOf4KSA",
+    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+    "at": "0:40:14",
+    "at_s": 2414,
+    "start_jst": "2026-12-20 21:55"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "ffeb196619",
@@ -9696,6 +10662,27 @@
    "added": "2026-12-24"
   },
   {
+   "id": "fa152645d7",
+   "kind": "video",
+   "taken_utc": "2026-12-20T14:55:59+00:00",
+   "taken_local": "2026-12-20 15:55:59",
+   "tz": "+0100",
+   "taken_jst": "2026-12-20 23:55:59",
+   "seconds": 3.6,
+   "w": 1080,
+   "h": 1920,
+   "desc": "赤い階段と光るそりのある飾り付けを回して映す",
+   "sha256": "fdbc4e5eafd4710a458b16caacbca78e29490c9bdf2222e49e26f6d629a82371",
+   "bytes": 3475697,
+   "ext": ".mp4",
+   "sheet": "2db2a8f4440a1d5bac390d134c7fa81c927209a2970a90e860007fb2bb41c7a8",
+   "stream": {
+    "video": null,
+    "note": "配信の外（J5ECgOf4KSA の終わりから 0:05:09 後・Qyjl2ClEjE4 の始まりの 21:54:01 前）"
+   },
+   "added": "2026-12-30"
+  },
+  {
    "id": "f0ee3d3df2",
    "kind": "video",
    "taken_utc": "2026-12-21T12:56:42+00:00",
@@ -9718,6 +10705,30 @@
     "start_jst": "2026-12-21 21:50"
    },
    "added": "2026-12-27"
+  },
+  {
+   "id": "fcca9e029c",
+   "kind": "video",
+   "taken_utc": "2026-12-21T13:03:50+00:00",
+   "taken_local": "2026-12-21 14:03:50",
+   "tz": "+0100",
+   "taken_jst": "2026-12-21 22:03:50",
+   "seconds": 3.8,
+   "w": 1080,
+   "h": 1920,
+   "desc": "雨の通りを傘の二人と車が行き交う",
+   "sha256": "24263b3217bf0f9ec3731e98c05f028d904f4d68c623b44798b278dc76522772",
+   "bytes": 3302411,
+   "ext": ".mp4",
+   "sheet": "34a359edb48bd019cff23c56bc3d530090fb54a5cefa9889c7844398cc94238e",
+   "stream": {
+    "video": "Qyjl2ClEjE4",
+    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
+    "at": "0:13:50",
+    "at_s": 830,
+    "start_jst": "2026-12-21 21:50"
+   },
+   "added": "2026-12-30"
   },
   {
    "id": "f158692b13",
@@ -11868,8 +12879,11 @@
    "ext": ".jpg",
    "sheet": "95f3b7a0190ab1b5758210ff0057d98b8ac7875a94f48f87c8839ced1a58dc57",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:06:42 後・INH9pXUt5S4 の始まりの 20:24:18 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:06:42",
+    "at_s": 402,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -11889,8 +12903,11 @@
    "ext": ".mp4",
    "sheet": "f23b3bb07f48fa6f8474de5361e0c5bee2dce6bf76c428791840ab486009ad90",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:06:44 後・INH9pXUt5S4 の始まりの 20:24:16 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:06:44",
+    "at_s": 404,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -11910,8 +12927,11 @@
    "ext": ".jpg",
    "sheet": "7c288ca5a9dd2c2027eda61c8e47c460839aedb52dda37348c1ca2bbf8bcbd06",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:09:54 後・INH9pXUt5S4 の始まりの 20:21:06 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:09:54",
+    "at_s": 594,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -11931,8 +12951,11 @@
    "ext": ".mp4",
    "sheet": "8ab4e7237f0fd7a55cf919247fa0da68dba97fa637ee1c7eb8d6ab02296fee91",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:09:56 後・INH9pXUt5S4 の始まりの 20:21:04 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:09:56",
+    "at_s": 596,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -11952,8 +12975,11 @@
    "ext": ".jpg",
    "sheet": "cda436f731d319b6a2a79ddab1e2725f3daa48f66e27b45b62c4d9c8794ec530",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:17:27 後・INH9pXUt5S4 の始まりの 20:13:33 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:17:27",
+    "at_s": 1047,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -11973,8 +12999,11 @@
    "ext": ".mp4",
    "sheet": "c03f6dc956c6a96c6576affbce40be83293c68f9191b49e69d25e72af2bdacc4",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:17:29 後・INH9pXUt5S4 の始まりの 20:13:31 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:17:29",
+    "at_s": 1049,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -11994,8 +13023,11 @@
    "ext": ".mp4",
    "sheet": "0a3375a106b739267f3e2467cd1e53b7ee3bde253f21b391d64f6916101499a3",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:17:45 後・INH9pXUt5S4 の始まりの 20:13:15 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:17:45",
+    "at_s": 1065,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12015,8 +13047,11 @@
    "ext": ".jpg",
    "sheet": "2c4e4a062f3a78593e60435a12fa968c70f2ed8a50f6e32a9659cd9bd4efb214",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:19:32 後・INH9pXUt5S4 の始まりの 20:11:28 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:19:32",
+    "at_s": 1172,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12036,8 +13071,11 @@
    "ext": ".mp4",
    "sheet": "14b8f8f2974d5bc498c092cec8756c04a26d2d6b776047bb3f1cea3f9d7b27fc",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:19:37 後・INH9pXUt5S4 の始まりの 20:11:23 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:19:37",
+    "at_s": 1177,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12057,8 +13095,11 @@
    "ext": ".jpg",
    "sheet": "eff1d0791bb7c96c3e1cfcffca98a9aa56d089182fdd7a43f6dd53090febab86",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:58:39 後・INH9pXUt5S4 の始まりの 19:32:21 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:58:39",
+    "at_s": 3519,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12078,8 +13119,11 @@
    "ext": ".mp4",
    "sheet": "b5692ff4fc87a0c80136afbbdb5956c00ac09735ee9e285aec6ce33693abafdf",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 0:58:49 後・INH9pXUt5S4 の始まりの 19:32:11 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "0:58:49",
+    "at_s": 3529,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12099,8 +13143,11 @@
    "ext": ".jpg",
    "sheet": "1d5fed73a53d28070c876e16ad9751040445caebd0501e4c0769c8abd20dbd0a",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:03:55 後・INH9pXUt5S4 の始まりの 19:27:05 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:03:55",
+    "at_s": 3835,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12120,8 +13167,11 @@
    "ext": ".mp4",
    "sheet": "ea3263cda9d4fab2f2eac8676303344f4fcc1b1e8af3b0a93756d12ecfc62b7a",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:03:56 後・INH9pXUt5S4 の始まりの 19:27:04 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:03:56",
+    "at_s": 3836,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12141,8 +13191,11 @@
    "ext": ".mp4",
    "sheet": "6bdea63781a7f441d646a895e3c4b6c1f6d4ece74234bf7256ba7ebf6192e085",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:05:05 後・INH9pXUt5S4 の始まりの 19:25:55 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:05:05",
+    "at_s": 3905,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12162,8 +13215,11 @@
    "ext": ".jpg",
    "sheet": "e252959358ce7565a26eaf6be9ad466243a7a3aa8d1550f55a0bc3d3bf1da7e7",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:07:14 後・INH9pXUt5S4 の始まりの 19:23:46 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:07:14",
+    "at_s": 4034,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12183,8 +13239,11 @@
    "ext": ".mp4",
    "sheet": "65b0a1509d06718cfc6161b92549b9815019833d3046034df86b492539aa2de3",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:07:16 後・INH9pXUt5S4 の始まりの 19:23:44 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:07:16",
+    "at_s": 4036,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12204,8 +13263,11 @@
    "ext": ".jpg",
    "sheet": "549f44565513934817103d7d6ccc22108abe6760f8e1112b0b9da9048f27523c",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:08:29 後・INH9pXUt5S4 の始まりの 19:22:31 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:08:29",
+    "at_s": 4109,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12225,8 +13287,11 @@
    "ext": ".mp4",
    "sheet": "538d20483f0b812ae72f33e8b4dae5b49135549e828a4859a18c02df127f310c",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:08:32 後・INH9pXUt5S4 の始まりの 19:22:28 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:08:32",
+    "at_s": 4112,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12246,8 +13311,11 @@
    "ext": ".mp4",
    "sheet": "4e21e325f9979120f256122d3f7189a0640084c742b9921eca593f29ec270eac",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:10:32 後・INH9pXUt5S4 の始まりの 19:20:28 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:10:32",
+    "at_s": 4232,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12267,8 +13335,11 @@
    "ext": ".mp4",
    "sheet": "f8bfa69e95f199d65fcb7b79bafcb6a1c4bb0109c6e8c47d5018acbbd0b9a25d",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:10:38 後・INH9pXUt5S4 の始まりの 19:20:22 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:10:38",
+    "at_s": 4238,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12288,8 +13359,11 @@
    "ext": ".mp4",
    "sheet": "01d7b8222eeb77034b4b21fa8f90419befbfbdd76590b3c36fe238d42b054929",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:13:46 後・INH9pXUt5S4 の始まりの 19:17:14 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:13:46",
+    "at_s": 4426,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12309,8 +13383,11 @@
    "ext": ".mp4",
    "sheet": "6e92b33665a3d093969ef59f7215595e9fbfaf2684cd66d1491500d39b19ebd8",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:13:55 後・INH9pXUt5S4 の始まりの 19:17:05 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:13:55",
+    "at_s": 4435,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12330,8 +13407,11 @@
    "ext": ".jpg",
    "sheet": "c735b0917520c1a180cc5f81748d9518e5eebacc14ca038f2a63909a557a7d8d",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:14:08 後・INH9pXUt5S4 の始まりの 19:16:52 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:14:08",
+    "at_s": 4448,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12351,8 +13431,11 @@
    "ext": ".jpg",
    "sheet": "32214af10c93c895d82eba71ca7924044a378eb8efc55fe7d414a5c550c8eaee",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:14:11 後・INH9pXUt5S4 の始まりの 19:16:49 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:14:11",
+    "at_s": 4451,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12372,8 +13455,11 @@
    "ext": ".jpg",
    "sheet": "48bc23112a2eed1e94960d3113e5634e05d55f9e6ece5ccb8a6a0eeaad9ccb79",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:16:34 後・INH9pXUt5S4 の始まりの 19:14:26 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:16:34",
+    "at_s": 4594,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12393,8 +13479,11 @@
    "ext": ".jpg",
    "sheet": "577b1841138dab2f347d2193966ab51163de0eac86bbd34da60d230117dfa9a2",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:16:37 後・INH9pXUt5S4 の始まりの 19:14:23 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:16:37",
+    "at_s": 4597,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12414,8 +13503,11 @@
    "ext": ".mp4",
    "sheet": "71cffd6b385861866bb79997bbd36628283089140cdbfa953341fcf4b527aa53",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:16:40 後・INH9pXUt5S4 の始まりの 19:14:20 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:16:40",
+    "at_s": 4600,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12435,8 +13527,11 @@
    "ext": ".mp4",
    "sheet": "476a81380bbdf6d53e5ba34b017bdb9c1d316f6c53ad11222bdca4e2415c3eaa",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:19:27 後・INH9pXUt5S4 の始まりの 19:11:33 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:19:27",
+    "at_s": 4767,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12456,8 +13551,11 @@
    "ext": ".jpg",
    "sheet": "96fc89ebc3f7b544c920baf9624e62dca35cb2ad0627904f15616a825407ff69",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:43:23 後・INH9pXUt5S4 の始まりの 18:47:37 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:43:23",
+    "at_s": 6203,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12477,8 +13575,11 @@
    "ext": ".jpg",
    "sheet": "fe98d0b986e3f4e2a0dd5845c957df6bf6043d95fea99ee9b573801095fdea3d",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:43:31 後・INH9pXUt5S4 の始まりの 18:47:29 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:43:31",
+    "at_s": 6211,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12498,8 +13599,11 @@
    "ext": ".jpg",
    "sheet": "809cc5f128b3cd0e07196ed06d74880e2024b0779668ba82799f122f75f8ff4c",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:43:41 後・INH9pXUt5S4 の始まりの 18:47:19 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:43:41",
+    "at_s": 6221,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12519,8 +13623,11 @@
    "ext": ".jpg",
    "sheet": "ea055457ecec767673e9ddef901add7d911ae5d3a8d09bd6b0c82b9d67ed8c91",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:47:53 後・INH9pXUt5S4 の始まりの 18:43:07 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:47:53",
+    "at_s": 6473,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12540,8 +13647,11 @@
    "ext": ".mp4",
    "sheet": "9091ca75017d6fe0c0eefcea2ab77717f34b4e164a5ba460fa713e3c813247c1",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:47:55 後・INH9pXUt5S4 の始まりの 18:43:05 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:47:55",
+    "at_s": 6475,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12561,8 +13671,11 @@
    "ext": ".mp4",
    "sheet": "f18c4f4b356535c1d88e2d22745bacc54dac18fa560f9386c60d566a265ee0ef",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:48:06 後・INH9pXUt5S4 の始まりの 18:42:54 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:48:06",
+    "at_s": 6486,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12582,8 +13695,11 @@
    "ext": ".jpg",
    "sheet": "ac4f4dcf4a3cef6abfba17bb4ef7c0a167ef1d759f8fd43a9d5531c65dfa06bd",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:48:21 後・INH9pXUt5S4 の始まりの 18:42:39 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:48:21",
+    "at_s": 6501,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12603,8 +13719,11 @@
    "ext": ".jpg",
    "sheet": "4cf0ecb6bf85bf496361e9e6de3a15baeb1cfd47624b784b4c180a10793cd375",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:52:53 後・INH9pXUt5S4 の始まりの 18:38:07 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:52:53",
+    "at_s": 6773,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12624,8 +13743,11 @@
    "ext": ".jpg",
    "sheet": "4e7f99f20b5bb9aa1f3e68bacf71b11734f756ed65f76e10d9c79bd0c5e01204",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:52:56 後・INH9pXUt5S4 の始まりの 18:38:04 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:52:56",
+    "at_s": 6776,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12645,8 +13767,11 @@
    "ext": ".mp4",
    "sheet": "c2838e168205ce20140e62b4a8e14f7b46ad92d8fb8d5d13b929d1be8ac7dcdd",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:52:58 後・INH9pXUt5S4 の始まりの 18:38:02 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:52:58",
+    "at_s": 6778,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12666,8 +13791,11 @@
    "ext": ".jpg",
    "sheet": "9734d12e506bfb3c0b756b447dffa73e202b58dbbb643cc4c01148805fe91f08",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:55:27 後・INH9pXUt5S4 の始まりの 18:35:33 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:55:27",
+    "at_s": 6927,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12687,8 +13815,11 @@
    "ext": ".jpg",
    "sheet": "00512d895826368caceb23572c47be20dbf5a58d8b15b170f5296ac19e3a752c",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:55:30 後・INH9pXUt5S4 の始まりの 18:35:30 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:55:30",
+    "at_s": 6930,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12708,8 +13839,11 @@
    "ext": ".mp4",
    "sheet": "c3fa5133e87ce33801ac759b0e2179a8fc68275a4b659e4a505769f2acf84947",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:55:48 後・INH9pXUt5S4 の始まりの 18:35:12 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:55:48",
+    "at_s": 6948,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12729,8 +13863,11 @@
    "ext": ".jpg",
    "sheet": "8b94fb69f04b019a0b02942fcbf6febedc0590518678bb61a9d535eac1f175dc",
    "stream": {
-    "video": null,
-    "note": "配信の外（zyPrR-e1yRI の終わりから 1:56:04 後・INH9pXUt5S4 の始まりの 18:34:56 前）"
+    "video": "zyPrR-e1yRI",
+    "title": "🇦🇱アルバニアでお城見に行こ",
+    "at": "1:56:04",
+    "at_s": 6964,
+    "start_jst": "2026-12-26 22:00"
    },
    "added": "2026-12-30"
   },
@@ -12750,8 +13887,11 @@
    "ext": ".jpg",
    "sheet": "0692488d5efc4fd249c744de4fd7db91b1d6dacca397bd1960b76f74483e02dd",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:06:18 後・DendvHn2esw の始まりの 7:33:42 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:06:18",
+    "at_s": 378,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12771,8 +13911,11 @@
    "ext": ".mp4",
    "sheet": "65d6dd0a8d1554a94c42ac8800fefff304402dedddd4caf5ebbd3cd412463249",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:06:23 後・DendvHn2esw の始まりの 7:33:37 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:06:23",
+    "at_s": 383,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12792,8 +13935,11 @@
    "ext": ".mp4",
    "sheet": "1c6ce4c49e30dadac2270dc914265f3eb7f9f835b8e70dae84422017b48b52da",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:09:30 後・DendvHn2esw の始まりの 7:30:30 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:09:30",
+    "at_s": 570,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12813,8 +13959,11 @@
    "ext": ".mp4",
    "sheet": "88a2e6af08137837406f1e222ce3c180cca91a06f265b8e1c3623097d5e2c7f4",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:09:40 後・DendvHn2esw の始まりの 7:30:20 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:09:40",
+    "at_s": 580,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12834,8 +13983,11 @@
    "ext": ".jpg",
    "sheet": "162ad340a2bb9040201c5d2aff6e589259793dbbb90ee50605b644dcf8edc17a",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:13:51 後・DendvHn2esw の始まりの 7:26:09 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:13:51",
+    "at_s": 831,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12855,8 +14007,11 @@
    "ext": ".mp4",
    "sheet": "117fdd18e831cec53c7d1b6931db336fd1162ef8f43163f0c76824e09e9264ce",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:13:53 後・DendvHn2esw の始まりの 7:26:07 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:13:53",
+    "at_s": 833,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12876,8 +14031,11 @@
    "ext": ".jpg",
    "sheet": "a9de5443f43f268bde40f875b927160eb271b15f588cf3ac2aa6ffe36944a62b",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:18:15 後・DendvHn2esw の始まりの 7:21:45 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:18:15",
+    "at_s": 1095,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12897,8 +14055,11 @@
    "ext": ".mp4",
    "sheet": "7873bcfa667fde9c2fab44bcbc6104832c86bc9bcfeaaff49bda773a02296fec",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:18:18 後・DendvHn2esw の始まりの 7:21:42 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:18:18",
+    "at_s": 1098,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12918,8 +14079,11 @@
    "ext": ".mp4",
    "sheet": "2027414fc1d6424523f73292fdaffd0a233ed6094287b29edbab6acbf7c4518b",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:18:28 後・DendvHn2esw の始まりの 7:21:32 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:18:28",
+    "at_s": 1108,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12939,8 +14103,11 @@
    "ext": ".jpg",
    "sheet": "81fad2505336cf5460acfc497c799820cf6a163944ee723e45d36bca66cf4db0",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:20:28 後・DendvHn2esw の始まりの 7:19:32 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:20:28",
+    "at_s": 1228,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12960,8 +14127,11 @@
    "ext": ".mp4",
    "sheet": "126cd7b8796e921d1bc5b5279005ee1c8c7afec82a2e36b6134e92f7343202dd",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:20:31 後・DendvHn2esw の始まりの 7:19:29 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:20:31",
+    "at_s": 1231,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -12981,8 +14151,11 @@
    "ext": ".jpg",
    "sheet": "ce1a55e0b0816215e6d4e50362b2ea030e71253c59eb2ca00580b6a9779b2fe1",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:21:36 後・DendvHn2esw の始まりの 7:18:24 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:21:36",
+    "at_s": 1296,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -13002,8 +14175,11 @@
    "ext": ".mp4",
    "sheet": "e5edb4d03c88002e2f1eebbcf25b43ba7316d8afe3c2ba1d5e6b85ed2213836a",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:21:37 後・DendvHn2esw の始まりの 7:18:23 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:21:37",
+    "at_s": 1297,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -13023,8 +14199,11 @@
    "ext": ".jpg",
    "sheet": "02a43566b3d141fccf3e5720d83a569d8db94c6714e4fff11e04db3460be6d89",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:22:41 後・DendvHn2esw の始まりの 7:17:19 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:22:41",
+    "at_s": 1361,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -13044,8 +14223,11 @@
    "ext": ".mp4",
    "sheet": "c8042a952ce90317fa8f03f1087e64b17191c4050e71b747776249e13aec0b18",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:22:44 後・DendvHn2esw の始まりの 7:17:16 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:22:44",
+    "at_s": 1364,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -13065,8 +14247,11 @@
    "ext": ".jpg",
    "sheet": "bd59e5205efe43ed7d8e4bd097fcfd021c36f0718cdb6312dfe0467499a0a04d",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:32:16 後・DendvHn2esw の始まりの 7:07:44 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:32:16",
+    "at_s": 1936,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -13086,8 +14271,11 @@
    "ext": ".mp4",
    "sheet": "a7bf00773f82d5dd5653929e6f99db1f2f1db79e20fd567a61202692c4cffc7d",
    "stream": {
-    "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 0:32:20 後・DendvHn2esw の始まりの 7:07:40 前）"
+    "video": "INH9pXUt5S4",
+    "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+    "at": "0:32:20",
+    "at_s": 1940,
+    "start_jst": "2026-12-27 18:31"
    },
    "added": "2026-12-30"
   },
@@ -13108,7 +14296,7 @@
    "sheet": "c6529c34234f57a8cb0438a95556dc183633a7d8d4c480f0cd57d6f44c9db1ae",
    "stream": {
     "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 6:20:45 後・DendvHn2esw の始まりの 1:19:15 前）"
+    "note": "配信の外（INH9pXUt5S4 の終わりから 4:22:45 後・DendvHn2esw の始まりの 1:19:15 前）"
    },
    "added": "2026-12-30"
   },
@@ -13129,7 +14317,7 @@
    "sheet": "facfe120d15f4517e68e8b37c315a96a677eaf25ec1a03b91a0550cb49d627ff",
    "stream": {
     "video": null,
-    "note": "配信の外（INH9pXUt5S4 の終わりから 6:21:02 後・DendvHn2esw の始まりの 1:18:58 前）"
+    "note": "配信の外（INH9pXUt5S4 の終わりから 4:23:02 後・DendvHn2esw の始まりの 1:18:58 前）"
    },
    "added": "2026-12-30"
   },
@@ -14457,6 +15645,8 @@
    "start_jst": "2026-12-12 02:27",
    "seconds": 2070,
    "ids": [
+    "f5e8f90782",
+    "fd1d1e9b95",
     "ffd0dec804",
     "f8687914e6"
    ]
@@ -14477,6 +15667,30 @@
     "f9ad40d3a2"
    ]
   },
+  "INH9pXUt5S4": {
+   "title": "🇦🇱アルバニアから🇬🇷ギリシャまで１８時間半のバスのります",
+   "start_jst": "2026-12-27 18:31",
+   "seconds": 7080,
+   "ids": [
+    "fbf72d9036",
+    "f04b777796",
+    "f6013d43f5",
+    "f91e29b9bf",
+    "f5e960dde3",
+    "f90d7ac51e",
+    "ffd320c5c7",
+    "f0e4bfff9b",
+    "f69de4c4a3",
+    "f8ecf0d192",
+    "f908cdb57b",
+    "ffd911f005",
+    "fb9cb120ad",
+    "f092143f6b",
+    "fea2f6f30c",
+    "fd1ee1a7e6",
+    "ffd5285c89"
+   ]
+  },
   "J5ECgOf4KSA": {
    "title": "🇭🇷クロアチアのドゥブロブニクに遂についたぞおおおおおおお",
    "start_jst": "2026-12-20 21:55",
@@ -14484,11 +15698,16 @@
    "ids": [
     "febcc51729",
     "f33433541d",
+    "fb17cf88c8",
     "f37cad1ce3",
     "f452e3bc3b",
+    "f85a5b231f",
     "fa457d2c62",
+    "fb9747edf0",
+    "f0b9ee64ee",
     "f7925dd112",
     "f2d2c2e68c",
+    "fbd9c683ae",
     "ffeb196619",
     "f5e503304f",
     "f926898830",
@@ -14579,6 +15798,7 @@
    "seconds": 6870,
    "ids": [
     "f0ee3d3df2",
+    "fcca9e029c",
     "f158692b13",
     "f1bfd7a27f",
     "f0202ecd86",
@@ -14935,6 +16155,55 @@
    "seconds": 23700,
    "ids": [
     "f6e77f5b59"
+   ]
+  },
+  "zyPrR-e1yRI": {
+   "title": "🇦🇱アルバニアでお城見に行こ",
+   "start_jst": "2026-12-26 22:00",
+   "seconds": 7419,
+   "ids": [
+    "f6d7db7f29",
+    "f31b41ddb0",
+    "f31828f741",
+    "fcc2a9934b",
+    "fbd85e8b4e",
+    "f9625b31e2",
+    "fcf64fe07e",
+    "f4384f2088",
+    "f3d44e74a1",
+    "fce40adf51",
+    "f2d67a66b1",
+    "fd178324e4",
+    "fc42fff3fd",
+    "f3f7b0e54f",
+    "f242bc53b0",
+    "f9b3bd22a3",
+    "f0fb4d1642",
+    "f373a68dd0",
+    "f9c328ef4f",
+    "f794fa4aa3",
+    "fa9a3ac46b",
+    "f3cc8bb067",
+    "f5a0463441",
+    "fd45b0cca0",
+    "fdcc453eaf",
+    "fca2000e78",
+    "f0a3aa3cc0",
+    "f54a886658",
+    "fdc25a4179",
+    "f3acb267e1",
+    "ffb8bf1c99",
+    "f32ff9a3fb",
+    "fed5594a56",
+    "fb5b85e9d5",
+    "f82f3b2a88",
+    "f7fa9452a8",
+    "f48766be0b",
+    "feef8660d9",
+    "f4e6aeccc4",
+    "f0e497920b",
+    "f9f172071a",
+    "f81cae480a"
    ]
   }
  }

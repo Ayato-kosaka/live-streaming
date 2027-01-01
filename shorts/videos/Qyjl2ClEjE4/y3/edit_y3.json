@@ -1,0 +1,434 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "y3",
+ "style": "/home/user/live-streaming/shorts/videos/Qyjl2ClEjE4/y3/style_p1.json",
+ "sources": {
+  "c01": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/01_r01a.mp4",
+   "t0": 0.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/02_r02a.mp4",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/03_r03a.mp4",
+   "t0": 120.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/04_r03b.mp4",
+   "t0": 180.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/05_r04a.mp4",
+   "t0": 240.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/06_r05a.mp4",
+   "t0": 300.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/07_r05b.mp4",
+   "t0": 360.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/08_r06a.mp4",
+   "t0": 420.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/09_r06b.mp4",
+   "t0": 480.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/10_r07a.mp4",
+   "t0": 540.0
+  },
+  "c11": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/11_r07b.mp4",
+   "t0": 600.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/12_r08a.mp4",
+   "t0": 660.0
+  },
+  "c13": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/13_r09a.mp4",
+   "t0": 720.0
+  },
+  "c14": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/14_r10a.mp4",
+   "t0": 780.0
+  },
+  "c15": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/15_r11a.mp4",
+   "t0": 840.0
+  },
+  "c16": {
+   "path": "/tmp/claude-0/s/692617345551/scratchpad/pry3/16_r11b.mp4",
+   "t0": 900.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 88,
+   "row": 0,
+   "note": "写っている物: 岩に砕ける荒波と円い塔、奥の岩の上に要塞",
+   "shows": "岩に砕ける荒波と円い塔、奥の岩の上に要塞"
+  },
+  {
+   "src": "c02",
+   "in": 0,
+   "out": 87,
+   "row": 1,
+   "note": "写っている物: 岩山の上の要塞（寄り）",
+   "shows": "岩山の上の要塞（寄り）"
+  },
+  {
+   "src": "c03",
+   "in": 0,
+   "out": 40,
+   "row": 2,
+   "note": "写っている物: 街の絵と Dubrovnik の字が入った土産のポーチを掲げる",
+   "shows": "街の絵と Dubrovnik の字が入った土産のポーチを掲げる"
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 54,
+   "row": 2,
+   "note": "写っている物: 赤い屋根の町と海を見下ろす",
+   "shows": "赤い屋根の町と海を見下ろす"
+  },
+  {
+   "src": "c05",
+   "in": 0,
+   "out": 82,
+   "row": 3,
+   "note": "写っている物: 旧港の水際に立つ要塞と、町を囲む城壁",
+   "shows": "旧港の水際に立つ要塞と、町を囲む城壁"
+  },
+  {
+   "src": "c06",
+   "in": 0,
+   "out": 49,
+   "row": 4,
+   "note": "写っている物: 石畳の先に大階段ともみの木",
+   "shows": "石畳の先に大階段ともみの木"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 51,
+   "row": 4,
+   "note": "写っている物: 誰もいない大階段の正面へ寄る",
+   "shows": "誰もいない大階段の正面へ寄る"
+  },
+  {
+   "src": "c08",
+   "in": 0,
+   "out": 43,
+   "row": 5,
+   "note": "写っている物: 磨かれた石畳の、長い大通り",
+   "shows": "磨かれた石畳の、長い大通り"
+  },
+  {
+   "src": "c09",
+   "in": 0,
+   "out": 47,
+   "row": 5,
+   "note": "写っている物: 大通りの奥、時計塔の寄り",
+   "shows": "大通りの奥、時計塔の寄り"
+  },
+  {
+   "src": "c10",
+   "in": 0,
+   "out": 57,
+   "row": 6,
+   "note": "写っている物: 旧市街の沖に島が入ってくる",
+   "shows": "旧市街の沖に島が入ってくる"
+  },
+  {
+   "src": "c11",
+   "in": 0,
+   "out": 54,
+   "row": 6,
+   "note": "写っている物: 沖の島の寄り",
+   "shows": "沖の島の寄り"
+  },
+  {
+   "src": "c12",
+   "in": 0,
+   "out": 88,
+   "row": 7,
+   "note": "写っている物: 雨で鏡のように光る石畳",
+   "shows": "雨で鏡のように光る石畳"
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 87,
+   "row": 8,
+   "note": "写っている物: 本降りの雨の通りを、傘の二人が歩く",
+   "shows": "本降りの雨の通りを、傘の二人が歩く"
+  },
+  {
+   "src": "c14",
+   "in": 0,
+   "out": 67,
+   "row": 9,
+   "note": "写っている物: ぬれて光る石の道",
+   "shows": "ぬれて光る石の道"
+  },
+  {
+   "src": "c15",
+   "in": 0,
+   "out": 42,
+   "row": 10,
+   "note": "写っている物: 青緑の旧港の舟",
+   "shows": "青緑の旧港の舟"
+  },
+  {
+   "src": "c16",
+   "in": 0,
+   "out": 44,
+   "row": 10,
+   "note": "写っている物: 石のアーチと旧市街",
+   "shows": "石のアーチと旧市街"
+  }
+ ],
+ "title": {
+  "text": "クロアチアで\n『ゲーム・オブ・スローンズ』の\nロケ地に行ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "max_pause_s": 0.08,
+  "lines": [
+   {
+    "text": "クロアチアで、『ゲーム・オブ・スローンズ』のロケ地に行ってみた！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y3/01.wav",
+    "tts_text": "[excited]クロアチアで、ゲームオブスローンズのロケちに、行ってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "岩の上が王様の城で、海は大荒れ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y3/05.wav",
+    "tts_text": "[excited]いわの上が、王様の城で、海は、おおあれ！",
+    "at": 88
+   },
+   {
+    "text": "ここドゥブロブニクは、王座を奪い合うドラマの都！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y3/04.wav",
+    "tts_text": "[curious]ここ、ドゥブロブニクは、おうざを奪い合うドラマの、みやこ！",
+    "at": 175
+   },
+   {
+    "text": "街を囲む城壁も、ドラマのまんま！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1b/y3/04.wav",
+    "tts_text": "[excited]街を囲む、じょうへきも、ドラマのまんま！",
+    "at": 269
+   },
+   {
+    "text": "この大階段は、王妃が罰で歩かされた場所！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y3/06.wav",
+    "tts_text": "[surprised]この、だいかいだんは、おうひが、ばつで歩かされた場所！",
+    "at": 351
+   },
+   {
+    "text": "しかも、この長い大通りまで歩かされてる。",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y1b/y3/06.wav",
+    "tts_text": "[surprised]しかも、この、長いおおどおりまで、歩かされてる。",
+    "at": 451
+   },
+   {
+    "text": "沖に見えるあの島も、ドラマでは海の向こうの都！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y3c/y3/07.wav",
+    "tts_text": "[surprised]おきに見える、あの島も、ドラマでは、海の向こうのみやこ！",
+    "at": 541,
+    "caption": "沖に見えるあの島も、ドラマでは、海の向こうの都！"
+   },
+   {
+    "text": "次の日は雨で、王妃の大通りがツルツル！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y3c/y3/08.wav",
+    "tts_text": "[surprised]次の日は雨で、おうひのおおどおりが、ツルツル！",
+    "at": 652
+   },
+   {
+    "text": "本降りになって、帰ったら靴がびちょびちょ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y3/12.wav",
+    "tts_text": "[embarrassed]ほんぶりになって、帰ったら、くつが、びちょびちょ！",
+    "at": 740
+   },
+   {
+    "text": "王座より先に、乾いた靴がいるわ！",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y3c/y3/10.wav",
+    "tts_text": "[delighted]おうざより先に、かわいた靴がいるわ！",
+    "at": 827
+   },
+   {
+    "text": "みんなは、どの作品のロケ地に行ってみたい？",
+    "audio": "/tmp/claude-0/s/692617345551/scratchpad/voice/y2a/y3/14.wav",
+    "tts_text": "[curious]みんなは、どの作品のロケちに、行ってみたい？",
+    "at": 894
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/Qyjl2ClEjE4/y3/spec.json",
+  "fps": 30,
+  "frames": 980,
+  "seconds": 32.667,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 88,
+    "voice_frames": 85,
+    "cuts": [
+     "prepY3_____ 0:00:00.0+2.93s"
+    ],
+    "line": "クロアチアで、『ゲーム・オブ・スローンズ』のロケ地に行ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 88,
+    "frames": 87,
+    "voice_frames": 84,
+    "cuts": [
+     "prepY3_____ 0:01:00.0+2.90s"
+    ],
+    "line": "岩の上が王様の城で、海は大荒れ！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 175,
+    "frames": 94,
+    "voice_frames": 91,
+    "cuts": [
+     "prepY3_____ 0:02:00.0+1.33s",
+     "prepY3_____ 0:03:00.0+1.80s"
+    ],
+    "line": "ここドゥブロブニクは、王座を奪い合うドラマの都！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 269,
+    "frames": 82,
+    "voice_frames": 79,
+    "cuts": [
+     "prepY3_____ 0:04:00.0+2.73s"
+    ],
+    "line": "街を囲む城壁も、ドラマのまんま！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 351,
+    "frames": 100,
+    "voice_frames": 97,
+    "cuts": [
+     "prepY3_____ 0:05:00.0+1.63s",
+     "prepY3_____ 0:06:00.0+1.70s"
+    ],
+    "line": "この大階段は、王妃が罰で歩かされた場所！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 451,
+    "frames": 90,
+    "voice_frames": 87,
+    "cuts": [
+     "prepY3_____ 0:07:00.0+1.43s",
+     "prepY3_____ 0:08:00.0+1.57s"
+    ],
+    "line": "しかも、この長い大通りまで歩かされてる。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 541,
+    "frames": 111,
+    "voice_frames": 108,
+    "cuts": [
+     "prepY3_____ 0:09:00.0+1.90s",
+     "prepY3_____ 0:10:00.0+1.80s"
+    ],
+    "line": "沖に見えるあの島も、ドラマでは海の向こうの都！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 652,
+    "frames": 88,
+    "voice_frames": 85,
+    "cuts": [
+     "prepY3_____ 0:11:00.0+2.93s"
+    ],
+    "line": "次の日は雨で、王妃の大通りがツルツル！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 740,
+    "frames": 87,
+    "voice_frames": 84,
+    "cuts": [
+     "prepY3_____ 0:12:00.0+2.90s"
+    ],
+    "line": "本降りになって、帰ったら靴がびちょびちょ！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 827,
+    "frames": 67,
+    "voice_frames": 64,
+    "cuts": [
+     "prepY3_____ 0:13:00.0+2.23s"
+    ],
+    "line": "王座より先に、乾いた靴がいるわ！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 894,
+    "frames": 86,
+    "voice_frames": 74,
+    "cuts": [
+     "prepY3_____ 0:14:00.0+1.40s",
+     "prepY3_____ 0:15:00.0+1.47s"
+    ],
+    "line": "みんなは、どの作品のロケ地に行ってみたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 202,
+   "raw_voice_s": 47.4,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 31.27,
+   "cps_voiced": 6.46,
+   "video_s": 32.67,
+   "cps_video": 6.18
+  }
+ },
+ "tour": false,
+ "bgm": {
+  "path": "/tmp/claude-0/s/692617345551/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

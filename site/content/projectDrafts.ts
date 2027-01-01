@@ -18,7 +18,7 @@ import { PROJECTS, type Project } from "./projects";
  * 結ぶ旅・滞在・お題の行も、その日に足す。見張りは `site/selftest/draftproject_selftest.mjs`（移すと出ることまで対照で見る）
  */
 export const DRAFT_PROJECTS: Project[] = [
-  /* いまは無い（インド屋台飯100食は 2026-11-29 に印を外して PROJECTS へ移した） */
+  /* いまは無い（インドの屋台飯の企画は 2026-11-29 に印を外して PROJECTS へ移した） */
 ];
 
 /** 企画の表の行ぜんぶ（**下書きも入る**）。読むのは面の名簿と、面の印の付いた企画の面だけ */

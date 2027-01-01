@@ -1,0 +1,319 @@
+{
+ "id": "y7",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "head": "series",
+ "_note": "あやと 2026-12-30、題とフックの一覧への返事「OK」（#1985）",
+ "title_card": "16時に閉まる\nアルバニアのお城へ\n48分前に駆け込んでみた！",
+ "title": "16時に閉まるアルバニアのお城へ、48分前に駆け込んでみた！｜欲に忠実なアラサーの、海外でやってみたいこと",
+ "persona": "海外のお城や絶景に行ってみたい人。持って帰るもの: 冬は閉まるのが早い。閉まる時間を先に見る",
+ "baseline": [
+  "閉まる時間を知る",
+  "近道の坂",
+  "20時の看板",
+  "冬は16時まで",
+  "城壁",
+  "夕日"
+ ],
+ "story": {
+  "answer": "出来事",
+  "answer_line": 14,
+  "fails": 4
+ },
+ "videos": {
+  "zyPrR-e1yRI": "アルバニア・シュコドラの丘の上のお城へ、閉まる時間に間に合うか走って、最後に川と夕日にたどり着いた話。"
+ },
+ "titles": [
+  {
+   "type": "体験",
+   "title": "16時に閉まるアルバニアのお城へ、48分前に駆け込んでみた！",
+   "why": "承認済み"
+  },
+  {
+   "type": "体験",
+   "title": "アルバニアのお城は、冬は16時に閉まる！",
+   "why": "体験が無い"
+  },
+  {
+   "type": "体験",
+   "title": "お城の壁の上が、怖すぎた！",
+   "why": "どこの話かが無い"
+  }
+ ],
+ "ending": "問い",
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "next_stream": "",
+ "style": "style_p1.json",
+ "tour": false,
+ "rows": [
+  {
+   "line": "16時に閉まるアルバニアのお城へ、48分前に駆け込んでみた！",
+   "tts_text": "じゅうろくじに閉まるアルバニアのお城へ、よんじゅうはっぷん前に、駆け込んでみた！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "題",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "青空の下、崩れかけた石の城壁と上に立つ赤い像の見上げ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:00:00.0",
+    "prepY7_____ 0:01:00.0",
+    "prepY7_____ 0:02:00.0"
+   ],
+   "card": true
+  },
+  {
+   "line": "お昼を食べてる途中で、閉まる時間を知った。",
+   "tts_text": "お昼を食べてる途中で、閉まる時間を知った。",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "前置き",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "銀紙を開いた、ポテトと肉のラップサンドの寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:03:00.0",
+    "prepY7_____ 0:04:00.0"
+   ]
+  },
+  {
+   "line": "道も間違えて、近道の急な坂をのぼる！",
+   "tts_text": "道も間違えて、ちかみちの、急な坂をのぼる！",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "スマホの地図。まだ徒歩34分、遠回りの点線を指で動かす",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:05:00.0",
+    "prepY7_____ 0:06:00.0"
+   ]
+  },
+  {
+   "line": "食べたばっかりやから、息が切れる…",
+   "tts_text": "食べたばっかりやから、息が切れる。",
+   "emotion": "embarrassed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "石を敷いた急な坂を、柵にそって登る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:07:00.0"
+   ]
+  },
+  {
+   "line": "もう無理かもしれん",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "目の前に続く、石を敷いた急な坂",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:08:00.0"
+   ],
+   "voice_src": "zyPrR-e1yRI 1:03:27（本人の声）"
+  },
+  {
+   "line": "なんとか登ったら、看板に「夜8時まで」って書いてる！",
+   "tts_text": "なんとか登ったら、看板に、よる、はちじまで、って書いてる！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "石段を抜けて、広い石畳の坂道に出る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:09:00.0",
+    "prepY7_____ 0:10:00.0"
+   ]
+  },
+  {
+   "line": "え、急がんでよかったん！？",
+   "tts_text": "え、急がんでよかったん！？",
+   "emotion": "shouting",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "電光の看板「Opening Hours 09:00 - 20:00」の寄り",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:11:00.0"
+   ]
+  },
+  {
+   "line": "と思ったら、冬は16時までやった…",
+   "tts_text": "と思ったら、冬は、じゅうろくじまでやった。",
+   "emotion": "embarrassed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "案内板を指でなぞり、9:00-16:00 を読む",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:12:00.0"
+   ]
+  },
+  {
+   "line": "約800円払って、入れたのは15時12分。",
+   "tts_text": "約はっぴゃくえん払って、入れたのは、じゅうごじじゅうにふん。",
+   "emotion": "relaxed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "窓口の台にスマホを出して払う",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:13:00.0",
+    "prepY7_____ 0:14:00.0"
+   ]
+  },
+  {
+   "line": "残り48分で、お城の壁の上までのぼる！",
+   "tts_text": "残りよんじゅうはっぷんで、お城の壁の上までのぼる！",
+   "emotion": "excited",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "城の門の中、暗い石のトンネルを光のほうへ急ぐ",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:15:00.0",
+    "prepY7_____ 0:16:00.0"
+   ]
+  },
+  {
+   "line": "でも、落ちたら終わりの高さ！",
+   "tts_text": "でも、落ちたら終わりの高さ！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "ツタの垂れた高い城壁を、上から見下ろす",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:17:00.0"
+   ]
+  },
+  {
+   "line": "あ、怖い。怖すぎるよ",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "城壁のふちから、真下の斜面をのぞき込む",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:18:00.0"
+   ],
+   "voice_src": "zyPrR-e1yRI 1:18:06（本人の声）"
+  },
+  {
+   "line": "手汗がすごくて、壁のはしから離れた。",
+   "tts_text": "手汗がすごくて、壁のはしから離れた。",
+   "emotion": "embarrassed",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "ふちから下がって、城壁の上の通路の真ん中へ戻る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:19:00.0"
+   ]
+  },
+  {
+   "line": "反対側に抜けたら、川の上に夕日！",
+   "tts_text": "反対側に抜けたら、川の上に、夕日！",
+   "emotion": "delighted",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "石の壁の穴を抜けると、川の上に夕日",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:20:00.0",
+    "prepY7_____ 0:21:00.0"
+   ]
+  },
+  {
+   "line": "めちゃ綺麗や",
+   "tts_text": "",
+   "emotion": "",
+   "why": "",
+   "kind": "反応",
+   "turn": "c",
+   "orig_voice": "",
+   "visual": "草の丘から、大きく曲がる青い川へ画を振る",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:22:00.0"
+   ],
+   "voice_src": "zyPrR-e1yRI 1:45:16（本人の声）"
+  },
+  {
+   "line": "閉まる1分前やのに、誰も帰ろうとしてへん！",
+   "tts_text": "閉まる、いっぷんまえやのに、誰も帰ろうとしてへん！",
+   "emotion": "surprised",
+   "why": "",
+   "kind": "出来事",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "城壁の上に、まだ人が残っている",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:23:00.0",
+    "prepY7_____ 0:24:00.0"
+   ]
+  },
+  {
+   "line": "みんなは、閉まるギリギリでも駆け込む？",
+   "tts_text": "みんなは、閉まるギリギリでも、駆け込む？",
+   "emotion": "curious",
+   "why": "",
+   "kind": "締め",
+   "turn": "o",
+   "orig_voice": "",
+   "visual": "夕暮れの丘の上から、大きく曲がる川と細長い橋を見下ろす（15:55）",
+   "telop": "",
+   "mood": "plain",
+   "src": [
+    "prepY7_____ 0:25:00.0"
+   ]
+  }
+ ]
+}

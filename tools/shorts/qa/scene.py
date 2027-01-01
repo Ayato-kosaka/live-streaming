@@ -360,8 +360,10 @@ def check_badge_text(ctx: Ctx) -> dict:
     style = ctx.style or plan.get("style") or {}
     end = str((style.get("end_note") or {}).get("text") or "※YouTubeで毎日22時から配信")
     probs, seen = [], 0
-    if (style.get("live_badge") or {}).get("enabled"):
-        probs.append("様式の live_badge.enabled が true → false に戻す（配信の切り抜きと分かる札は入れない。F-064）")
+    lb = style.get("live_badge") or {}
+    # シリーズ名の札も出さない（あやと 2026-12-31。F-144・決定の記録 0160）
+    if lb.get("enabled"):
+        probs.append("様式の live_badge.enabled が true → false に戻す（配信の切り抜きと分かる札も、シリーズ名の札も入れない。F-064・F-144）")
     for key in ("titles", "telops", "notes", "stickers"):
         for o in plan.get(key) or []:
             if not isinstance(o, dict) or o.get("end_note"):

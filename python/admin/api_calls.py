@@ -215,4 +215,5 @@ def main() -> None:
             log.info("         開いていた面 %s", json.dumps(dict(top), ensure_ascii=False))
 
 
-main()
+if __name__ == "__main__":
+    main()

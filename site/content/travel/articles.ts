@@ -34,8 +34,15 @@ import { ARTICLE as SPLIT_BUS } from "./croatia/split-bus";
 import { ARTICLE as SHKODER_ONION } from "./albania/shkoder-onion";
 import { ARTICLE as SHKODER_BANKNOTE } from "./albania/shkoder-banknote";
 import { ARTICLE as SHKODER_ATM } from "./albania/shkoder-atm";
+import { ARTICLE as SHKODER_CASTLE } from "./albania/shkoder-castle";
+import { ARTICLE as ATHENS_BUS_FROM_ALBANIA } from "./greece/athens-bus-from-albania";
+import { ARTICLE as ATHENS_CHRISTMAS_STREET } from "./greece/athens-christmas-street";
+import { ARTICLE as ATHENS_KEBAB } from "./greece/athens-kebab";
+import { ARTICLE as SHKODER_FRIED_CHICKEN } from "./albania/shkoder-fried-chicken";
 import { ARTICLE as DUBROVNIK_POUCH } from "./croatia/dubrovnik-pouch";
 import { ARTICLE as DUBROVNIK_STAIRS } from "./croatia/dubrovnik-stairs";
+import { ARTICLE as DUBROVNIK_OLD_TOWN } from "./croatia/dubrovnik-old-town";
+import { ARTICLE as DUBROVNIK_GAME_OF_THRONES } from "./croatia/dubrovnik-game-of-thrones";
 import { ARTICLE as DUBROVNIK_BORDER_BUS } from "./croatia/dubrovnik-border-bus";
 import { ARTICLE as BUCHAREST_SARMALE } from "./romania/bucharest-sarmale";
 import { ARTICLE as BUCHAREST_STARBUCKS } from "./romania/bucharest-starbucks";
@@ -184,8 +191,15 @@ const ARTICLES: Record<string, GuideArticle> = {
   "albania/shkoder/onion": SHKODER_ONION,
   "albania/shkoder/banknote": SHKODER_BANKNOTE,
   "albania/shkoder/atm": SHKODER_ATM,
+  "albania/shkoder/castle": SHKODER_CASTLE,
+  "greece/athens/bus-from-albania": ATHENS_BUS_FROM_ALBANIA,
+  "greece/athens/christmas-street": ATHENS_CHRISTMAS_STREET,
+  "greece/athens/kebab": ATHENS_KEBAB,
+  "albania/shkoder/fried-chicken": SHKODER_FRIED_CHICKEN,
   "croatia/dubrovnik/pouch": DUBROVNIK_POUCH,
   "croatia/dubrovnik/stairs": DUBROVNIK_STAIRS,
+  "croatia/dubrovnik/old-town": DUBROVNIK_OLD_TOWN,
+  "croatia/dubrovnik/game-of-thrones": DUBROVNIK_GAME_OF_THRONES,
   "croatia/dubrovnik/border-bus": DUBROVNIK_BORDER_BUS,
   "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
   "romania/bucharest/xmas-market": BUCHAREST_XMAS_MARKET,

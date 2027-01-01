@@ -68,6 +68,7 @@ L-PARTICLE・L-ATE）は、城塞 p1（ポチ・「夕日見に行ったら」�
 | `next_time` | 下書きの最後「…配信見にきてね！」（時刻なし）を ✕。添削版（22時）は通す。spec の next_stream と違う時刻・「3時間」（時刻ではない）は ✕。アーカイブの1行・問いの終わりは見ない（L-NEXT） |
 | `head` | 新しい名乗りの題（#1865 の 16:41Z「脱サラ海外旅ライバーが…」・チャットの「…による〜ランキング」）を通し、名乗りの無いランキングの題・「脱サラ」だけ・「海外旅ライバー」だけの題を ✕。✕ の言葉は新しい名乗りを勧める。16:41Z より前に決まった題（#1865・#1861・#1862「無帰国二年ライバーが…」・#1669「無帰国ライバーの…」）と前のあやとの題（#1551「海外二年無帰国ライバーの…」）も通す。国旗が頭でも名乗りの後ろでも通す。こちらの題「🇷🇸セルビアの大聖堂に入ったら…」・名乗りが途中の題を ✕。12-18 のコメントより前の決まりでは当てない（T-HEAD。F-119） |
 | `head_ab` | 帳面 F-119 の A/B（2026-12-21 #1403 の返事）: spec の head（brief.py writer が割り当てた言い方）が tabi なら「脱サラして海外を旅してる…」の札を通し、「脱サラ海外旅ライバーが…」を ✕（割り当てを名指す）。候補に無い head・題の3案の回で head が無い spec を ✕。3案のうち割り当てと違う1案を T-TRIO が名指す。割り当ての無い回は候補のどれでも名乗りに数える。build は spec の head を読む（T-HEAD・T-TRIO） |
+| `series` | 帳面 F-143（2026-12-30）: 名乗りの無い題と3案を通し、題の頭に名乗りがあれば ✕。『作品の名前』みたいな街、は △ まで |
 | `gear` | 大聖堂の回の3行目「中で小声で話せるようマイクを付けたら、つながらへん！」を ✕。題がマイクの回の「マイク」・1行目の題・締めの問いは見ない。「充電」は △ だけ（L-GEAR。F-048 の2回目、#1865） |
 | `inner` | 滝の回 p1 の8行目「配信のコメントで…」・銅像 p2 の6行目・「チャットで」・題の札の「リスナー」を ✕。締めの問い・アーカイブ・次の配信への誘いは見ない。本人が人の動画に「コメントした（ら）」は見ず、「コメントしてくれた」「コメントした人」「みんながコメントしたら」「コメントしてね」は ✕（L-INNER） |
 | `nick` | 滝の回 p1 の2・10・12行目「ポチ」を ✕。城塞 p1 の13行目は今日の決まりで ✕・承認の時点では当てない。「ポチっと」「ポチった」・直した「野良犬」は見ない。帳面に `呼び名「…」→「…」` を足すと辞書が増え、帳面に1つも無ければ「見ていない」（L-NICK） |
@@ -142,7 +143,7 @@ CUTS = {
     "real_place": ("lint.py", "    if places_in(t) or REAL_NUM.search(t) or REAL_PLACE.search(t):\n",
                    "    if places_in(t) or REAL_NUM.search(t):\n", {"title_real", "approved"}, "あやとが題の場所に使った「海外」を場所に数えない"),
     "metaphor": ("lint.py", "    m = METAPHOR.search(t)\n", "    m = None\n",
-                 {"title_metaphor", "wish"}, "題の見立てを拾わない"),
+                 {"title_metaphor", "wish", "series"}, "題の見立てを拾わない"),
     "hide": ("lint.py", '    m = HIDE.search(t.replace("\\n", ""))\n', "    m = None\n",
              {"title_hide"}, "題が結果を伏せても拾わない"),
     "hide_hard": ("lint.py", '"そうでなければ本当に起きたこと（出来事・数）で言い切る（F-031）", look=True)]',
@@ -225,6 +226,9 @@ CUTS = {
                       "「コメント」を、誰の言葉かの印に数える（前の形）"),
     # ---- 2026-10-23（#1019、F-048・F-049・F-050）に足した規則 ----
     # ---- 2026-12-18（#1865・#1861・#1862・#1669）: 題の頭の名乗り（F-119）と、話の腰を折る配信の道具の話（F-048） ----
+    "series_off": ("lint.py", "    if persona_ab.tail(h):\n", "    if False:\n", {"series"}, "後ろに続ける案の題を、頭で探す"),
+    "series_need": ("lint.py", "    if not persona_ab.name_first():   #", "    if False:   #", {"series"}, "名乗りの無い題を、いまも ✕ にする"),
+    "series_work": ("lint.py", """ or t[:m.start()].endswith("』")""", "", {"series"}, "『作品』みたいな、の題を落とす"),
     "wish_real": ("lint.py", "    if persona_ab.wish(t):\n", "    if False:\n", {"wish"}, "願いから入る題を、場所が無いだけで落とす"),
     "wish_feel": ("lint.py", " or persona_ab.wish(t)):\n", "):\n", {"wish"}, "願いから入る題のたとえを落とす"),
     "head": ("lint.py", "    if title_head(t):\n        return []\n", "    if True:\n        return []\n", {"head"},
@@ -232,7 +236,7 @@ CUTS = {
     "head_form": ("lint.py", 'NAME_OLD = r"(海外)?[二2２]?年?無帰国[二2２]?年?の?(海外)?ライバー"',
                   'NAME_OLD = r"無帰国二年ライバーが"', {"head"}, "「無帰国ライバーの」（#1669）・前のあやとの題「海外二年無帰国ライバーの」を落とす"),
     # ---- 2026-12-18 16:41Z（#1865 の 7846920206・チャットの書き置き #1853）: 名乗りが「脱サラ海外旅ライバー」に変わった ----
-    "head_new": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")', 'NAME_HEAD = re.compile(NAME_OLD)', {"head", "trio", "head_ab"},
+    "head_new": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")', 'NAME_HEAD = re.compile(NAME_OLD)', {"head", "trio", "head_ab", "series"},
                  "新しい名乗り「脱サラ海外旅ライバーが／による」の題を ✕ で落とす"),
     "head_old": ("lint.py", 'NAME_HEAD = re.compile(f"{NAME_NEW}|{NAME_OLD}|{persona_ab.pattern()}")',
                  'NAME_HEAD = re.compile(f"{NAME_NEW}|{persona_ab.pattern()}")', {"head", "sec"},
@@ -391,7 +395,7 @@ CUTS = {
     "trio_count": ("lint.py", "    if len(ts) != TRIO or len(ok) != TRIO:\n        return [Hit", "    if not ts:\n        return [Hit", {"trio"},
                    "2案でも3案に数える"),
     "trio_type": ("lint.py", '    if len({norm_title(x["type"]) for x in ok}) != TRIO:\n', "    if False:\n", {"trio"}, "型の重なる3案を通す"),
-    "trio_head": ("lint.py", '            if not title_head(x["title"])]', "            if False]", {"trio"}, "名乗りの無い案を通す"),
+    "trio_head": ("lint.py", '            if persona_ab.name_first() and not title_head(x["title"])]', "            if False]", {"trio"}, "名乗りの無い案を通す"),
     "trio_card": ("lint.py", "    if c.title_card and norm_title(c.title_card) not in keys:\n", "    if False:\n", {"trio"},
                   "題の札が3案の外でも通す"),
     "trio_plan": ("lint.py", '        if gone:\n            out.append(Hit("T-TRIO", None, "plan.md"', '        if False:\n            out.append(Hit("T-TRIO", None, "plan.md"',
@@ -406,11 +410,11 @@ CUTS = {
     "tempo_shape": ("lint.py", '    if not isinstance(d, dict) or not any(isinstance(d.get(k), dict) and d[k] for k in ("line_chars", "line_sec")):\n        return None\n',
                     "", {"tempo"}, "形の違う物差しも読む"),
     "tempo_build": ("lint.py", "               tempo=load_tempo())", "               tempo=None)", {"tempo"}, "build が物差しを読まない"),
-    "head_assigned": ("lint.py", "    miss = assigned_miss(c, t)\n", "    miss = None\n", {"head_ab"}, "題が割り当てられた言い方でなくても通す（F-119 の A/B）"),
+    "head_assigned": ("lint.py", "    miss = assigned_miss(c, t)\n", "    miss = None\n", {"head_ab", "series"}, "題が割り当てられた言い方でなくても通す（F-119 の A/B）"),
     "head_missing": ("lint.py", "    if c.has_spec and c.titles and not c.head:\n", "    if False:\n", {"head_ab"},
                      "題の3案の回で spec に head（割り当て）が無くても通す"),
     "head_build": ("lint.py", '        head = str(s.get("head") or "").strip() or None\n', "        head = None\n", {"head_ab"}, "build が spec の head を読まない"),
-    "trio_assigned": ("lint.py", '            if title_head(x["title"]) and assigned_miss(c, x["title"])]', "            if False]", {"head_ab"},
+    "trio_assigned": ("lint.py", '            if title_head(x["title"]) and assigned_miss(c, x["title"])]', "            if False]", {"head_ab", "series"},
                       "3案のうち割り当てと違う言い方の案を通す"),
     "base_trouble": ("lint.py", 'PERSONAS = ("ハプニング", "トラブル", "情報", "グルメ")', 'PERSONAS = ("ハプニング", "情報", "グルメ")', {"base"},
                      "題材の柱「海外のトラブル」の persona を ✕ にする（2026-12-21 の言いかた）"),
@@ -887,6 +891,36 @@ NEW_HEADS = ("脱サラ海外旅ライバーがセルビアの大聖堂行った
              "脱サラ海外旅ライバーが🇷🇸セルビアの大聖堂行ったら、壁一面が金ピカすぎた！")
 
 
+def with_names(leg):
+    """名乗りで始める決まり（F-119）が生きていたときの形で回す。2026-12-30 から名乗りは要らないが（F-143）、また比べるときに使う道具なので守りは残す。"""
+    def run(L):
+        saved = L.persona_ab.name_first
+        L.persona_ab.name_first = lambda conf=None: True
+        try:
+            return leg(L)
+        finally:
+            L.persona_ab.name_first = saved
+    return run
+
+
+def leg_series(L):
+    """F-143（2026-12-30）: 題の頭に名乗りを置かない。シリーズ名は投稿の題の後ろだけ。"""
+    plain = "🇭🇷クロアチアで、『魔女の宅急便』みたいな街に行ってみた！"
+    named = f"🇭🇷{NAME}クロアチアで黒猫に会ってみた！"
+    trio = [dict(x, title=t) for x, t in zip(TRIO3, (plain, "🇭🇷クロアチアで黒猫に会ってみた！", "🇭🇷クロアチアの街に行ったら、黒猫がいた！"))]
+
+    def got(card, head="series", titles=None):
+        lines = [L.FLAG_PAIR.sub("", card), "黒猫がいた！", "みんなは？"]
+        c = L.Ctx(lines=lines, title_card=card, title_from="足", rows=[{"line": ln} for ln in lines], has_spec=True, titles=titles, head=head)
+        res = L.lint(c, TODAY)["hits"]
+        return [[h.note for h in res if h.rule == r and not h.look] for r in ("T-HEAD", "T-TRIO", "T-METAPHOR")]
+    return [("名乗りの無い題・3案を通す", got(plain, titles=trio)[:2] == [[], []] and got(plain, head=None)[0] == []),
+            ("題の頭に名乗りがあれば ✕（外す）", len(got(named)[0]) == 1 and "外す" in got(named)[0][0]),
+            ("3案のうち1案だけ名乗りつきでも ✕", len(got(plain, titles=[trio[0], dict(trio[1], title=named), trio[2]])[1]) == 1),
+            ("『作品の名前』みたいな街、は △ まで。作品でない見立ては ✕ のまま",
+             got(plain)[2] == [] and bool(got("🇭🇷クロアチアで、迷路みたいな街に行ってみた！")[2]))]
+
+
 def leg_head(L):
     def th(card, as_of=TODAY):
         return [h for h in L.lint(ctx(L, ["題", "みんなは？"], title_card=card), as_of)["hits"] if h.rule == "T-HEAD"]
@@ -946,8 +980,8 @@ def leg_wish(L):
     return [("願いから入る題に場所も数字も無いのは △（2行目までに場所を渡しているかを人が見る）",
              not title_hits(L, w + "黒猫に会いたい！", "T-REAL") and bool(title_looks(L, w + "黒猫に会いたい！", "T-REAL"))),
             ("願いから入らない題に場所も数字も無ければ ✕ のまま", bool(title_hits(L, "バスに乗ったら、荷物が鳴りだした！", "T-REAL"))),
-            ("願いから入る題の「『…』みたいな街で」は △", not title_hits(L, w + "『魔女の宅急便』みたいな街で、黒猫に会いたい！", "T-METAPHOR")
-             and bool(title_looks(L, w + "『魔女の宅急便』みたいな街で、黒猫に会いたい！", "T-METAPHOR"))),
+            ("願いから入る題の「…みたいな街で」は △", not title_hits(L, w + "ジブリみたいな街で、黒猫に会いたい！", "T-METAPHOR")
+             and bool(title_looks(L, w + "ジブリみたいな街で、黒猫に会いたい！", "T-METAPHOR"))),
             ("結果から入る題の見立ては ✕ のまま", bool(title_hits(L, r + "見た駅、迷路みたいだった！", "T-METAPHOR")))]
 
 
@@ -1696,7 +1730,7 @@ LEGS = {
     "card": leg_card, "sec": leg_sec, "after": leg_after, "num": leg_num, "quote": leg_quote,
     "ask": leg_ask, "desu": leg_desu,
     "title_read": leg_title_read, "next_time": leg_next_time,
-    "head": leg_head, "head_ab": leg_head_ab, "wish": leg_wish, "gear": leg_gear,
+    "head": with_names(leg_head), "head_ab": with_names(leg_head_ab), "series": leg_series, "wish": leg_wish, "gear": leg_gear,
     "inner": leg_inner, "nick": leg_nick, "particle": leg_particle, "ate": leg_ate,
     "as_of_id": leg_as_of_id, "spec_rows": leg_spec_rows,
     "wide": leg_wide, "width_median": leg_width_median, "hypo_link": leg_hypo_link,
@@ -1704,7 +1738,7 @@ LEGS = {
     "run": leg_run, "ansnext": leg_ansnext,
     "cliff": leg_cliff, "hook": leg_hook, "num38": leg_num38, "voice0": leg_voice0, "bang": leg_bang, "new_fixtures": leg_new_fixtures,
     "base": leg_base, "voicen": leg_voicen, "kind_turn": leg_kind_turn, "shape": leg_shape, "story": leg_story,
-    "trio": leg_trio, "tempo": leg_tempo,
+    "trio": with_names(leg_trio), "tempo": leg_tempo,
     "gourmet": leg_gourmet, "town": leg_town, "easy": leg_easy, "pitch": leg_pitch, "setup": leg_setup, "buy": leg_buy,
     "four": leg_four, "mood": leg_mood, "shout": leg_shout, "passed7": leg_passed7,
 }

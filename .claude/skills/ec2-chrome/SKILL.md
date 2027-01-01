@@ -188,6 +188,7 @@ EC2 をいくつものセッションが同時に使う。10-23 23:45 UTC に片
 だから **Chrome の束（`cdp.py` の `up(名前)`）ごとに列があり、1人ずつ持つ。** 列の名前は束の名前:
 `fish`（Fish の声作りと **TikTok の投稿**。同じ Chrome）・`ytstudio`（YouTube の投稿・Studio）・`suzuri`・`chatgpt`・`doneru`・`line`・`web`。
 Chrome を触らない読むだけのコマンド（`ls`・`get`・`sha256sum`）は列を取らなくてよい。
+Stripe の管理画面は列 `stripe` でログイン済み。問い合わせの返事はメールではなく、管理画面のサポートのページで読む（2026-12-30）。
 
 **札を取る（手元から）:**
 
