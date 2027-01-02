@@ -176,14 +176,19 @@ def draft(t, mp4, post, replaces=None):
     wizard(t, post)
 
 
-def resume(t, vid, post):
+def own_draft(now_title, title, option):
+    """止まった場所で題は2通り: 題を入れる前なら上げたファイルの名（<案>.mp4 → `<案>`）、入れたあとならこの案の題。
+    案の名は p1 だけではない（2027-01-02、`y5` の下書きを「別の動画」と読んで続けられなかった）"""
+    return now_title == title.strip() or (bool(option) and now_title in (option, f"{option}.mp4"))
+
+
+def resume(t, vid, post, option):
     """途中で閉じた下書きを開き直して、続きから進める。
     動画の詳細のページに「この動画はドラフト状態です / ドラフトを編集」が出るので、それを押す。
     上げ直しの見張り（dup）を通らない道なので、**この案の下書きか**と**同じ題の別の1本が無いか**をここで見る"""
     title = post["youtube"]["title"]
     now_title = (get_videos(t, [vid], mask=READ)[0].get("title") or "").strip()
-    # 止まった場所で題は2通り: 題を入れる前ならファイル名（p1）、入れたあとならこの案の題
-    if now_title != title.strip() and not re.fullmatch(r"p\d+(\.mp4)?", now_title):
+    if not own_draft(now_title, title, option):
         result({"ok": False, "error": "resume_other_video", "video_id": None, "asked": vid, "title_now": now_title})
         return
     others = [h for h in dup(t, title)[0] if h["id"] != vid]
@@ -725,7 +730,7 @@ if __name__ == "__main__":
     elif cmd == "resume":
         t = studio(url_of("videos/short"), wait=6)
         guard_login(t)
-        resume(t, sys.argv[2], json.load(open(sys.argv[3])))
+        resume(t, sys.argv[2], json.load(open(sys.argv[3])), re.sub(r"^post_|\.json$", "", os.path.basename(sys.argv[3])))
     elif cmd == "related":
         t = studio(url_of("videos/short"), wait=6)
         guard_login(t)

@@ -111,6 +111,7 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
                   {"resume"}, "控えた ID と違う下書きを続ける"),
     "resume_say": ("post.py", '    if r.get("error") == "reauth":\n', "    if False:\n",
                    {"resume"}, "本人確認で止まっても --again を案内する"),
+    "own_draft": ("yt_post.py", "now_title in (option, f\"{option}.mp4\"))", "now_title)", {"own_draft"}, "どの題の下書きでも続ける"),
     "idform": ("posted.py",
                "    if not (isinstance(vid, str) and ID_RE[place].fullmatch(vid)):\n        raise Refused",
                "    if False:\n        raise Refused",
@@ -431,6 +432,18 @@ def leg_resume(b: Bench):
             (f"出し終えた動画は --resume でも止まる（終了コード {rc3}）", rc3 != 0 and f3.calls == [])]
 
 
+def leg_own_draft(b: Bench):
+    """続きから進めてよい下書きは、この案の題か、この案のファイル名だけ（2027-01-02、`y5` を「別の動画」と読んで止まった）"""
+    text = (Path(b.post.__file__).parent / "yt_post.py").read_text(encoding="utf-8")
+    at = text.index("def own_draft(")
+    box: dict = {}
+    exec(text[at:text.index("\n\n\n", at)], box)  # noqa: S102 - 画面の道具（cdp）を読まずに、見分けだけを当てる
+    f = box["own_draft"]
+    return [("ファイル名のままの下書きは自分のもの", f("y5", "題", "y5") and f("p1.mp4", "題", "p1")),
+            ("題を入れたあとの下書きも自分のもの", f("題", "題 ", "y5")),
+            ("ほかの案・ほかの動画は続けない", not f("y6", "題", "y5") and not f("配信", "題", "y5") and not f("", "題", ""))]
+
+
 def leg_real_ledger(b: Bench):
     path = HERE / "posted.json"
     try:
@@ -447,6 +460,7 @@ def leg_real_ledger(b: Bench):
 
 LEGS = {
     "done_stops": leg_done_stops,
+    "own_draft": leg_own_draft,
     "pending_stops": leg_pending_stops,
     "again_passes": leg_again_passes,
     "other_place_passes": leg_other_place_passes,
@@ -483,7 +497,7 @@ def run_legs(src: Path, tmp: Path, quiet: bool) -> tuple[list[str], int]:
 
 def cut_copy(name: str, dst: Path) -> None:
     """本物の post.py / posted.py を写して、守りを1つだけ外す。外す字が無ければ 2 で落ちる"""
-    for f in ("post.py", "posted.py", "preflight.py"):
+    for f in ("post.py", "posted.py", "preflight.py", "yt_post.py"):
         shutil.copy(HERE / f, dst / f)
     fname, old, new, _, _ = CUTS[name]
     text = (dst / fname).read_text(encoding="utf-8")
