@@ -1,0 +1,8 @@
+{"word": "パンを買ったらジャムだらけ", "card": {"id": "J5ECgOf4KSA", "kind": "split", "a": "パンを買ったら", "b": "ジャムだらけ", "hot": "ジャム", "face": "f10", "bg": "p3", "color": "紫", "flag": ["hr"], "at": [0.48, 0.58], "bgzoom": 1.6}, "layers": [
+ {"t": "photo", "src": "ItSPRLMhiCfqggN718GA.jpg", "crop": [201, 573, 951, 1283], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#2b1050", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "J5ECgOf4KSA_145.jpg", "crop": [0, 224, 720, 988], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.26, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "hr", "x": 18, "y": 12, "w": 226, "name": "クロアチア", "size": 50, "line": "#2b1050", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "rock", "ls": -0.05, "runs": [["ジャム", 1.1, ["#fff6c8", "#ffc93c"]], ["だらけ", 0.84, "#ffffff"]], "line": [[24, "#2b1050"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 368, "size": 104, "font": "rock", "ls": -0.05, "runs": [["パンを買ったら", 1, "#ffffff"]], "line": [[19, "#2b1050"]]}
+]}

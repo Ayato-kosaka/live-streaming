@@ -1,0 +1,9 @@
+{"word": "物価が高すぎて醤油しか買えず", "card": {"id": "IGZMcJAIkyE", "kind": "split", "a": "物価が高すぎて", "b": "醤油しか買えず", "hot": "醤油", "face": "f17", "bg": "f13", "color": "黒", "flag": ["ge"], "at": [0.6, 0.66], "bgzoom": 1.2, "pos": "上", "lift": 0.9}, "layers": [
+ {"t": "photo", "src": "IGZMcJAIkyE_4008.jpg", "crop": [120, 561, 720, 1129], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.9},
+ {"t": "shade", "dir": "t", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "IGZMcJAIkyE_119.jpg", "crop": [0, 88, 720, 851], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.13, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 24, "y": 556, "w": 200},
+ {"t": "text", "s": "ジョージア", "x": 226, "y": 590, "size": 56, "font": "maru", "line": [[11, "#0c0c0c"]]},
+ {"t": "text", "x": 22, "y": 124, "size": 141, "font": "maru", "ls": -0.05, "runs": [["醤油", 1.1, ["#fff56b", "#ffb300"]], ["しか買えず", 0.84, "#ffffff"]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 9, "size": 104, "font": "maru", "ls": -0.05, "runs": [["物価が高すぎて", 1, "#ffffff"]], "line": [[19, "#0c0c0c"]]}
+]}

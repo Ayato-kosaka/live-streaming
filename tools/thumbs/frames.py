@@ -140,10 +140,11 @@ def clip():
     s = importlib.util.spec_from_file_location("clip_fetch", ROOT / "tools/clip/fetch.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 
 
-def stream_url(C, vid, client):
+def stream_url(C, vid, client, ck=None):
     """映像の直の URL。切り抜きの道具と同じ口・同じ Cookie（読むだけ）で聞く。
     `protocol^=http` と書くと、切れ端の並び（http_dash_segments。1本の URL では読めない）まで拾う"""
-    p = subprocess.run(C.base_args(client) + ["--skip-download", "-f", "bv*[protocol=https]/bv*[protocol^=m3u8]", "-S", "res:1080,vcodec:h264", "--print", "%(url)s\t%(http_headers.User-Agent)s\t%(protocol)s %(format_id)s",
+    me = os.environ.get("CLIP_COOKIES_FILE")  # ck は、同時に聞くときの写し（yt-dlp は読んだファイルに書き戻すので、1つを分け合わない）
+    p = subprocess.run([ck if ck and a == me else a for a in C.base_args(client)] + ["--skip-download", "-f", "bv*[protocol=https]/bv*[protocol^=m3u8]", "-S", "res:1080,vcodec:h264", "--print", "%(url)s\t%(http_headers.User-Agent)s\t%(protocol)s %(format_id)s",
                                               C.source_url(vid)], capture_output=True, text=True, timeout=120)
     r = (p.stdout or "").strip().split("\t"); return r if p.returncode == 0 and r[0].startswith("http") else None
 
@@ -161,6 +162,50 @@ def moments(u, e, raw, why=None):
 
 
 WAIT = (0, 8, 12, 20)  # 読み直すまでの秒
+
+
+def one(a):
+    """並べて撮るときの1本ぶん（別のプロセス）。住所（u）は先にもらってあるので、ここで Cookie は使わない"""
+    x, u, work, side, ev, stop = a; cv2.setNumThreads(1); t1 = time.time(); first = []
+    if t1 > stop: print(f"{x['id']}: 時間なので次の回に回す", flush=True); return x["id"], 0
+    with tempfile.TemporaryDirectory() as raw:
+        for w in WAIT:
+            time.sleep(w); why = []; first = [m for m in moments(u, ev[0], Path(raw) / "0", why) if m["im"] is not None]
+            if first or not any("403" in y for y in why): break
+        if not first: print(f"{x['id']}: 読めない（{' '.join(u[2:])} {' '.join(why)}）", flush=True); return x["id"], 0
+        with ThreadPoolExecutor(side) as ex:
+            cand = first + [c for L in ex.map(lambda b: moments(u, b[1], Path(raw) / str(b[0])), enumerate(ev[1:], 1)) for c in L if c["im"] is not None]
+        got = keep(x, work, cand)
+    print(f"{x['id']}: コマ {len(cand)} → {got}（{time.time() - t1:.0f}秒）", flush=True); return x["id"], got
+
+
+def urls(items, out):
+    """映像の住所を先に全部もらって控える。**Cookie を使うのはここだけ**で、列（ランナー）どうしは `turn.py` で1台ずつにする。
+    住所は数時間もち、もらったランナーの中でしか使えない。作業箱の外（/tmp）に置き、ログにも成果物にも出さない"""
+    C = clip(); t0 = time.time(); me = os.environ.get("CLIP_COOKIES_FILE")
+
+    def ask(x):
+        ck = None
+        if me and os.path.exists(me): ck = f"{me}.{x['id']}"; Path(ck).write_bytes(Path(me).read_bytes())
+        try:
+            for c in C.CLIENTS:
+                try: u = stream_url(C, x["id"], c, ck)
+                except subprocess.TimeoutExpired: u = None
+                if u: return u
+        finally:
+            if ck: os.unlink(ck)
+    with ThreadPoolExecutor(3) as ex: U = {x["id"]: u for x, u in zip(items, ex.map(ask, items)) if u}
+    Path(out).write_text(json.dumps(U)); print(f"住所 {len(U)}／{len(items)} 本（{time.time() - t0:.0f}秒）", flush=True)
+
+
+def grab_many(items, work, shots, U, many=4, side=4, until=40 * 60):
+    """控えた住所から、many 本ずつ並べて撮る（Cookie は使わない）"""
+    from concurrent.futures import ProcessPoolExecutor
+    t0 = time.time()
+    for f in ("face_detection_yunet/face_detection_yunet_2023mar.onnx", "yunet.onnx"), ("face_recognition_sface/face_recognition_sface_2021dec.onnx", "sface.onnx"): make.fetch(ZOO + f[0], f[1])
+    L = [(x, u, work, side, scenes.aimed(shots[x["id"]]) + scenes.roam(x) if shots.get(x["id"]) else scenes.plan(x), t0 + until) for x in items for u in [U.get(x["id"])] if u]
+    with ProcessPoolExecutor(many) as ex: got = dict(ex.map(one, L))
+    return [x["id"] for x in items if got.get(x["id"], 0) < 3]
 
 
 def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60, shots=None):

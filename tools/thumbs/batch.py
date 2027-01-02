@@ -52,28 +52,28 @@ def aim(p):
     return {c["id"]: c for c in json.loads(Path(p).read_text())} if p else {}
 
 
-def dispatch(ids, W, ref, shots=None):
+def dispatch(ids, W, ref, shots=None, lane="", after=""):
     """Actions で取り、封を開ける。秘密鍵は W の外に出ない"""
     import seal_io
     key = W / "key.pem"
     if not key.exists(): seal_io.newkey(key)
-    tag = os.urandom(4).hex()
+    tag = lane or os.urandom(4).hex()
     gh("-X", "POST", f"repos/{REPO}/actions/workflows/{FLOW}/dispatches", "-f", f"ref={ref}", "-f", "inputs[stage]=frames", "-f", f"inputs[videos]={' '.join(ids)}",
-       "-f", f"inputs[pubkey]={base64.b64encode(seal_io.public(key)).decode()}", "-f", f"inputs[tag]={tag}",
+       "-f", f"inputs[pubkey]={base64.b64encode(seal_io.public(key)).decode()}", "-f", f"inputs[tag]={tag}", *(["-f", f"inputs[lane]={lane}", "-f", f"inputs[after]={after}"] if lane else []),
        # 公開のログに出るので、渡すのは時刻だけ（出来事の言葉は手元に残す）
        *(["-f", "inputs[cards]=" + base64.b64encode(json.dumps({i: [{"t": s["t"]} for s in c["shots"]] for i, c in shots.items() if i in ids and c.get("shots")}).encode()).decode()] if shots else []))
     print("起こした", tag, flush=True); run = None
-    for _ in range(240):  # 取り込みの枠が空くのを待つぶんも込みで4時間
-        time.sleep(60)
+    for _ in range(720 if lane else 240):  # 取り込みの枠が空くのを待つぶんも込みで4時間
+        time.sleep(20 if lane else 60)
         try:
-            runs = json.loads(gh(f"repos/{REPO}/actions/workflows/{FLOW}/runs?per_page=20"))["workflow_runs"]
-        except subprocess.CalledProcessError: continue
+            runs = json.loads(gh(f"repos/{REPO}/actions/workflows/{FLOW}/runs?per_page=50"))["workflow_runs"]
+        except (subprocess.CalledProcessError, ValueError, KeyError): continue  # GitHub がたまに途中で切れた返事を返す
         run = next((r for r in runs if tag in r["display_title"]), None)
         if run and run["status"] == "completed": break
     else: sys.exit("4時間待っても終わらない")
     arts = json.loads(gh(f"repos/{REPO}/actions/runs/{run['id']}/artifacts"))["artifacts"]
     if not arts: sys.exit(f"成果物が無い（{run['conclusion']} {run['html_url']}）")
-    d = W / "_pull"; shutil.rmtree(d, ignore_errors=True); zipfile.ZipFile(io.BytesIO(gh(f"repos/{REPO}/actions/artifacts/{arts[0]['id']}/zip"))).extractall(d)
+    d = W / f"_pull_{tag}"; shutil.rmtree(d, ignore_errors=True); zipfile.ZipFile(io.BytesIO(gh(f"repos/{REPO}/actions/artifacts/{arts[0]['id']}/zip"))).extractall(d)
     seal_io.unseal(d, key, W); shutil.rmtree(d); print(f"{run['conclusion']}: 開いた → {W}")
 
 
@@ -130,13 +130,14 @@ def accept(ids, O):
         if not (HERE / "before" / f"{i}.jpg").exists(): sys.exit(f"{i}: before/ が無い")
         shutil.copy(O / "out" / f"{i}.jpg", HERE / "set" / f"{i}.jpg"); shutil.copy(O / "spec" / f"{i}.json", HERE / "spec" / f"{i}.json")
     for x in q["items"]: x["done"] = x["done"] or x["id"] in ids
+    [x.pop("skip", None) for x in q["items"] if x["id"] in ids]  # 一度見送った回が、作り直しで届いたとき
     (HERE / "queue.json").write_text(listing.dump(q), encoding="utf-8"); print(f"{len(ids)} 本を set/ に置いた。残り {sum(not x['done'] and not x.get('skip') for x in q['items'])} 本")
 
 
 def main():
-    a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument("cmd", choices="queue next menu frames grab brief look compose before accept skip".split()); a.add_argument("ids", nargs="*")
+    a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument("cmd", choices="queue next menu frames urls grab brief look compose before accept skip".split()); a.add_argument("ids", nargs="*")
     a.add_argument("--work", default=str(Path(tempfile.gettempdir()) / "thumbs")); a.add_argument("--name", default="", help="担当の名前。表・一覧・出来た絵を W/<名前>/ に分ける"); a.add_argument("-n", type=int, default=15); a.add_argument("--since"); a.add_argument("--least", type=int, default=700)
-    a.add_argument("--ref", default="master"); a.add_argument("--why", default="場面が弱い"); a.add_argument("--shots", default="", help="先に決めた出来事（shots.json）"); a.add_argument("--src", help="grab の確かめ用の mp4"); a.add_argument("--mask", nargs=2, metavar=("ID", "x0,y0,x1,y1"))
+    a.add_argument("--ref", default="master"); a.add_argument("--lane", default="", help="frames を並べて起こす列の印（8字の16進。1台で4本ずつ同時に撮る）"); a.add_argument("--after", default="", help="前の列の印。その列が Cookie を使い終わるまで待つ"); a.add_argument("--why", default="場面が弱い"); a.add_argument("--shots", default="", help="先に決めた出来事（shots.json）"); a.add_argument("--src", help="grab の確かめ用の mp4"); a.add_argument("--mask", nargs=2, metavar=("ID", "x0,y0,x1,y1"))
     # 「-」で始まる動画ID を、指定と読み違えない（空白が入った語は位置の引数になる）
     o = a.parse_args([" " + v if re.fullmatch(r"-[\w-]{10}(:[fp]\d+)?", v) else v for v in sys.argv[1:]]); ids = [i for s in o.ids for i in s.split()]
     if o.cmd == "queue":
@@ -149,10 +150,11 @@ def main():
     if o.cmd == "menu":
         import frames
         I = pick(ids); s = frames.shelf(I); t = "\n\n".join(scenes.menu(x, [p["desc"] for p in s[x["id"]]]) for x in I); (O / "menu.md").write_text(t + "\n"); print(O / "menu.md", f"{len(t) // len(I)} 字／本")
-    elif o.cmd == "frames": dispatch([x["id"] for x in pick(ids)], W, o.ref, aim(o.shots))
+    elif o.cmd == "frames": dispatch([x["id"] for x in pick(ids)], W, o.ref, aim(o.shots), o.lane, o.after)
+    elif o.cmd == "urls": import frames; frames.urls(pick(ids), os.environ["URLS"])
     elif o.cmd == "grab":
         import frames
-        bad = frames.grab(pick(ids), W, src=o.src, shots=json.loads(base64.b64decode(os.environ.get("SHOTS") or "e30=")))
+        S = json.loads(base64.b64decode(os.environ.get("SHOTS") or "e30=")); bad = frames.grab_many(pick(ids), W, S, json.loads(Path(os.environ["URLS"]).read_text())) if os.environ.get("LANE") else frames.grab(pick(ids), W, src=o.src, shots=S)
         if bad: print("取り切れなかった:", " ".join(bad)); sys.exit(1 if len(bad) == len(ids) else 0)
     elif o.cmd == "brief":
         import frames
