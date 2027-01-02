@@ -3,7 +3,8 @@
 静止画は Actions でだけ取れる（この箱から YouTube の映像は取れない）。選ぶところ・写真・一覧はどこでも動く。
 顔は YuNet、本人かどうかは SFace（どちらも opencv_zoo）。本人の見本は `set/` と、渡した絵から毎回作る（特徴の数は残さない）。
 """
-import importlib.util, io, json, math, os, random, re, subprocess, sys, time, urllib.request
+import importlib.util, io, json, math, os, random, re, subprocess, sys, tempfile, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -144,11 +145,24 @@ def stream_url(C, vid, client):
     r = (p.stdout or "").strip().split("\t"); return r if p.returncode == 0 and r[0].startswith("http") else None
 
 
-def grab(items, work, rounds=3, pause=120, src=None):
-    """動画ごとに候補の時刻の前後45秒から、キーフレームだけを取り出して選ぶ。src は手元の確かめ用（mp4）"""
-    C = clip(); good = None; bad = []
+def moments(u, e, raw):
+    """候補1か所の前後45秒から、キーフレームだけを取り出す"""
+    raw.mkdir(parents=True, exist_ok=True); t = max(0, e["t"] - 6)
+    try:
+        p = subprocess.run(["ffmpeg", "-v", "info", "-nostdin", *(["-user_agent", u[1]] if u[1] else []), "-skip_frame", "nokey", "-ss", str(t), "-t", "45", "-i", u[0], "-an",
+                            "-vf", "showinfo", "-fps_mode", "passthrough", "-frames:v", "14", str(raw / "%02d.png")], capture_output=True, text=True, timeout=150)
+    except subprocess.TimeoutExpired: return []
+    at = [float(v) for v in re.findall(r"pts_time:([\d.]+)", p.stderr)]
+    return [{"ev": e, "t": t + s, "im": cv2.imread(str(q))} for q, s in zip(sorted(raw.glob("*.png")), at)]
+
+
+def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60):
+    """動画ごとに、候補の時刻を side か所ずつ同時に読んで選ぶ。src は手元の確かめ用（mp4）。
+    until 秒を過ぎたら新しい動画に入らず、取れた分だけで先へ進む（ジョブごと時間切れになると、取れた分も消える）"""
+    C = clip(); good = None; bad = []; t0 = time.time()
     for k, x in enumerate(items):
-        u = [src, ""] if src else None
+        if time.time() - t0 > until: bad.append(x["id"]); print(f"{x['id']}: 時間なので次の回に回す", flush=True); continue
+        t1 = time.time(); u = [src, ""] if src else None
         for r in range(0 if src else rounds):
             for c in dict.fromkeys(([good] if good else []) + C.CLIENTS):
                 try: u = stream_url(C, x["id"], c)
@@ -156,17 +170,10 @@ def grab(items, work, rounds=3, pause=120, src=None):
                 if u: good = c; break
             if u or k: break  # 2本目からは1周だけ（通る口は分かっている）
             time.sleep(pause)
-        if not u: bad.append(x["id"]); print(f"{x['id']}: 映像の口が通らない"); continue
-        raw = Path(work) / "_raw"; cand = []
-        for n, e in enumerate(scenes.plan(x)):
-            raw.mkdir(parents=True, exist_ok=True); [p.unlink() for p in raw.glob("*.png")]; t = max(0, e["t"] - 6)
-            try:
-                p = subprocess.run(["ffmpeg", "-v", "info", "-nostdin", *(["-user_agent", u[1]] if u[1] else []), "-skip_frame", "nokey", "-ss", str(t), "-t", "45", "-i", u[0], "-an",
-                                    "-vf", "showinfo", "-fps_mode", "passthrough", "-frames:v", "14", str(raw / "%02d.png")], capture_output=True, text=True, timeout=150)
-            except subprocess.TimeoutExpired: continue
-            at = [float(v) for v in re.findall(r"pts_time:([\d.]+)", p.stderr)]
-            for q, s in zip(sorted(raw.glob("*.png")), at): cand.append({"ev": e, "t": t + s, "im": cv2.imread(str(q))})
-        got = keep(x, work, cand) if cand else 0; print(f"{x['id']}: コマ {len(cand)} → {got}", flush=True)
+        if not u: bad.append(x["id"]); print(f"{x['id']}: 映像の口が通らない", flush=True); continue
+        with tempfile.TemporaryDirectory() as raw, ThreadPoolExecutor(side) as ex:
+            cand = [c for L in ex.map(lambda a: moments(u, a[1], Path(raw) / str(a[0])), enumerate(scenes.plan(x))) for c in L if c["im"] is not None]
+        got = keep(x, work, cand) if cand else 0; print(f"{x['id']}: コマ {len(cand)} → {got}（{time.time() - t1:.0f}秒）", flush=True)
         if got < 3: bad.append(x["id"])
         if not src and k < len(items) - 1: time.sleep(random.uniform(6, 14))
     return bad
