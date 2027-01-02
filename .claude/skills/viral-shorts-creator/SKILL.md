@@ -32,6 +32,9 @@ description: 配信アーカイブの URL から、初見の人が止まって�
 - 原稿は1人が書き、見直しは「事実の確かめ」と「初めて読む人」の1回ずつ。直しは2回まで。動かなければ、原稿ではなく題材を替える（CW-28）
 - 検査の出力は、✕ の行だけを読む。書き出しは1本に下書き3・本番2まで。書き出す前に `python3 tools/shorts/qa/precut.py <edit>` を通す
 
+- **週の7本は `python3 tools/shorts/week/week.py` で回す**（`status` `check` `voice` `draft` `final` `book`。1本=1行）。声・書き出し・予約の道具を手で繋がない
+- 担当は `maker`（原稿と画の表）・`reviewer`（見直し）・`reader`（字幕）・`look`（コマ・タグ）。**1人に1本**。頼む文は `references/week_brief.md` の頭の型を埋めるだけ
+
 ## どの段で、どこを読むか
 
 | 段 | 読むもの | 終わった印 |

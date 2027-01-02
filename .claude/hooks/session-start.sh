@@ -20,6 +20,21 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)" || exit 0
 
+# ── 出す量（2027-01-02。トークンの節約） ──
+#
+# **ここに出した字は、そのセッションの間ずっと文脈に残り、呼び出しのたびに読み直される。**
+# 札 `待ち-システム` が約110本に増え、1回で約13,000字を出していた。しかも起動・再開・要約のたびに
+# もう1回ずつ積まれ、1日に十数回になっていた（数え方は `python3 tools/shorts/cost/tally.py --short`）。
+#
+#   - 起動（startup・clear・分からないとき）: 約束3行と、動いた順の上から10本
+#   - 再開（resume）: 動いた順の上から5本だけ（返事を見落とさないため。#330）
+#   - 要約のあと（compact）: 枝と未コミットだけ。一覧は要約の前に読んでいるので引かない
+#
+# 止まっている取り込みは、何本でも全部出す
+src=""
+[ -t 0 ] || src=$(timeout 1 cat 2>/dev/null | grep -o '"source"[^,}]*' | grep -oE 'startup|resume|compact|clear')
+case "$src" in compact) top=0 ;; resume) top=5 ;; *) top=10 ;; esac
+
 # ── 止まっている取り込み（札 `ingest-down`）と、こちらの番の issue（札 `待ち-システム`）を並べる ──
 #
 # 札 `待ち-システム` は「あやとが答えて、こちらの番」の印。あやとが返事をすると
@@ -80,44 +95,35 @@ pull() {
   [ "$we" != /dev/null ] && rm -f "$we"
 }
 
-# 見出し $1・札 $2 で引いて並べる。$3 は1本以上あるときの添え書き
+# 見出し $1・札 $2 で引いて並べる。$3 は1本以上あるときの添え書き、$4 は並べる本数（無ければ全部）
 show() {
-  local name="$1" note="$3"
+  local name="$1" note="$3" max="${4:-999}" n
   pull "$2"
   if [ -n "$why" ]; then
     echo "   $name: 読めなかった（$why）"
   elif [ -z "$wo" ]; then
     echo "   $name: 0本"
   else
-    echo "   $name: $(printf '%s\n' "$wo" | wc -l)本（$note）"
-    printf '%s\n' "$wo" | sed 's/^/     /'
+    n=$(printf '%s\n' "$wo" | wc -l)
+    echo "   $name: $n本（$note）"
+    printf '%s\n' "$wo" | sed -n "1,${max}p" | sed 's/^/     /'
+    [ "$n" -gt "$max" ] && echo "     ほか$((n - max))本は、これより前に動いたもの（見るのは /board-review と棚卸しのときだけ）"
   fi
 }
 
 waits_us() {
   show "止まっている取り込み" "ingest-down" "札が何であっても先に見る。することは本文の「運営へ」"
-  show "待ち-システム" "待ち-システム" "あやとが答えて、こちらの番。動いた順"
+  show "待ち-システム" "待ち-システム" "あやとが答えて、こちらの番。動いた順" "$top"
 }
 
 echo "──────── 始める前に ────────"
-echo
-echo "0. **最初に docs/spec/management.md を読む。** 誰が何を決めるか・判断の基準・もう出さない案。"
-echo "   運営は CEO、あやとは取締役会（2026-12-25）。運営が見つけた案は /board-review で決裁に出す。"
-echo
-echo "1. **あやとの返事は issue にある。** チャットの一言で止めない。"
-echo "   開いている issue を引いて、**最後のコメントが誰のものか**を見る:"
-echo "     mcp__github__list_issues   state=open"
-echo "     mcp__github__issue_read    method=get_comments（1本ずつ）"
-echo "   「確認した」だけに見えても、**別の issue に指示が書いてある**ことがある。"
-[ -z "${CI:-}${GITHUB_ACTIONS:-}" ] && waits_us
-echo
-echo "2. **頼まれた仕事の作り方と出す判断は、預けない。** 決めて、やって、報告する（docs/island-standards.md §2）。"
-echo "   「どちらにしますか」「押してみてください」で turn を終えない。"
-echo "   仕様そのものが分からないときだけ issue で聞き、**答えを待つあいだも止まらない。**"
-echo
-echo "3. **待ち札には理由を書く。** \`待ち-あやと\` を付けるなら、"
-echo "   その issue に「何を待っているか」を1行書く。書かないと届かない。"
-echo
+if [ "$top" -eq 10 ]; then
+  echo "- 作業の前に docs/spec/management.md（誰が何を決めるか・判断の基準）。読むものは CLAUDE.md 2章の表の、その仕事の行だけ"
+  echo "- **あやとの返事は issue に在る。** チャットの一言で止めず、下の上のほうは最後のコメントまで見る"
+  echo "- 待ち札（\`待ち-あやと\`）を付けるなら、何を待っているかを1行書く"
+fi
+[ "$top" -eq 0 ] && echo "要約のあとの続き。要約の「〜待ち」は、その issue の最後のコメントを見るまで信じない（island-standards §32.8）"
+[ "$top" -gt 0 ] && [ -z "${CI:-}${GITHUB_ACTIONS:-}" ] && waits_us
 
 b=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '-')
 echo "いまの枝: $b"

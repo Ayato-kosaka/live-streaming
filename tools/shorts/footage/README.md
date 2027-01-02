@@ -88,7 +88,7 @@ python3 $P find --use 背景 --time 夜 --people なし         # 使いどこ�
 python3 $P todo                                         # 本番に在って、まだタグの無い写真の数
 ```
 
-`（使う前に人が見る）` の付いた写真は、ほかの人の顔や番号が読めないかを元の写真で見てから使う。足しかたは `/import-ayatojima-cards` の W章8。
+`（使う前に人が見る）` の付いた写真は、ほかの人の顔や番号が読めないかを元の写真で見てから使う。足しかたは `/import-ayatojima-cards` の W章。
 見張りは `card_photos_selftest.py`。
 
 ## 共有リンクの回を載せる（毎週の回・原稿に貼られたリンク。`docs/card-import.md` 7章）

@@ -409,8 +409,20 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    }
   }
  ],
+ "shorts": [
+  {
+   "youtube": "c7fo-2ublGo",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7725999397275716865",
+   "at": "2027-01-08T21:30:00+09:00"
+  },
+  {
+   "youtube": "bICNlHDUOBg",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7726010086627282177",
+   "at": "2027-01-09T21:30:00+09:00"
+  }
+ ],
  "published": "2026-12-30",
- "updated": "2026-12-30",
- "hash": "4c69445cfbb26047"
+ "updated": "2027-01-02",
+ "hash": "35afd09def3e7bca"
 }
 /* END GUIDE */;

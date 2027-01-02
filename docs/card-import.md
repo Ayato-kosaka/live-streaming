@@ -347,7 +347,8 @@ curl --fail -T batch.tar "$(python3 python/card_import_url.py --batch 2026-11-14
 
 ## 6. 回しかた
 
-`/import-ayatojima-cards`（`.claude/skills/import-ayatojima-cards/SKILL.md`）。
+`/import-ayatojima-cards`（`.claude/skills/import-ayatojima-cards/SKILL.md`）。毎週の共有リンクの回は `python/card_week.py` の3つ（`start`・`finish`・`report`）で回し、
+長くさかのぼる Takeout の回だけ `references/takeout.md` を開く。見張りは `python/card_week_selftest.py`。
 
 ## 7. ショートの素材（共有リンクの回）
 
