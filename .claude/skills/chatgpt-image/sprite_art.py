@@ -180,6 +180,15 @@ def sheet(spec: dict, work: Path, only=None) -> int:
     return 0
 
 
+def calm_grass(im):
+    """描いた芝は黄緑が強く、看板より先に目に入る。黄緑だけ、少し緑に寄せて彩度を落とす"""
+    import numpy as np
+    a = np.asarray(im.convert("HSV")).astype(float).copy()
+    m = np.clip(1 - np.abs(a[..., 0] - 62) / 22, 0, 1) ** .6
+    a[..., 0] += m * 7; a[..., 1] *= 1 - .30 * m; a[..., 2] *= 1 - .03 * m
+    return Image.fromarray(np.clip(a, 0, 255).astype("uint8"), "HSV").convert("RGB")
+
+
 def bake(spec: dict, work: Path, only=None) -> int:
     from PIL import Image, ImageOps
     n = 0
@@ -195,7 +204,7 @@ def bake(spec: dict, work: Path, only=None) -> int:
         if not p:
             continue
         if s["cover"] == "og-stage":   # 共有画像の背景。配らず、tools/sprites/ogcards.mjs が読む
-            ImageOps.fit(Image.open(p).convert("RGB"), (1200, 630), Image.LANCZOS, centering=(0.5, s.get("bias", 0.5))).save(ROOT / "tools/sprites/og-stage.jpg", quality=88)
+            calm_grass(ImageOps.fit(Image.open(p).convert("RGB"), (1200, 630), Image.LANCZOS, centering=(0.5, s.get("bias", 0.5)))).save(ROOT / "tools/sprites/og-stage.jpg", quality=92)
             n += 1
             continue
         out = ROOT / "site/public" / s["cover"]

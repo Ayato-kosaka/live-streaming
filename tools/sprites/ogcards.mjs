@@ -74,12 +74,12 @@ const CARDS = JSON.parse(readFileSync(repoPath("site/lib/ogCards.json"), "utf8")
 const CAST = {
   streams: [
     { s: "hero/tower-studio", h: 400, cx: 930, y: 70 },
-    { s: "hero/signboard", h: 230, cx: 724, y: 58 },
+    { s: "hero/signboard", h: 220, cx: 742, y: 58 },
   ],
   kitchen: [
     { s: "hero/hut-kitchen", h: 340, cx: 930, y: 140 },
     { s: "hero/dish-chicken-curry", h: 170, cx: 742, y: 58 },
-    { s: "hero/dish-olive-margherita", h: 170, cx: 1050, y: 56 },
+    { s: "hero/dish-olive-margherita", h: 160, cx: 1040, y: 56 },
   ],
   map: [
     { s: "hero/signpost-flags", h: 390, cx: 960, y: 70 },
@@ -101,16 +101,16 @@ const CAST = {
     { s: "hero/guide-bird", h: 230, cx: 746, y: 58 },
   ],
   board: [
-    { s: "hero/signboard", h: 380, cx: 960, y: 66 },
+    { s: "hero/signboard", h: 360, cx: 944, y: 66 },
     { s: "hero/mailbox", h: 270, cx: 728, y: 58 },
   ],
   cards: [
-    { s: "hero/tree-palm", h: 400, cx: 980, y: 90 },
+    { s: "hero/tree-palm", h: 390, cx: 950, y: 90 },
     { s: "hero/guide-bird", h: 240, cx: 764, y: 58 },
   ],
   nordic: [
     { s: "hero/sled", h: 250, cx: 930, y: 90 },
-    { s: "hero/signpost", h: 290, cx: 722, y: 58 },
+    { s: "hero/signpost", h: 280, cx: 744, y: 58 },
   ],
   atlas: [
     { s: "hero/hall-museum", h: 370, cx: 930, y: 84 },
@@ -126,7 +126,7 @@ const CAST = {
   ],
   updates: [
     { s: "hero/cart", h: 290, cx: 930, y: 84 },
-    { s: "hero/hut-workshop", h: 250, cx: 738, y: 66 },
+    { s: "hero/hut-workshop", h: 250, cx: 752, y: 66 },
   ],
   bulgaria: [
     { s: "hero/fountain", h: 330, cx: 940, y: 80 },
