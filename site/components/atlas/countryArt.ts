@@ -43,7 +43,7 @@ export const ART_COLORS = {
   "--am-walk": "#ff4f6d",
   "--am-hitch": "#ffcf4d",
   "--am-side": "#ffc07a",
-  "--paper-out": "#f4efcf",
+  "--paper-out": "#fdf3da",
   "--accent": "#ff7092",
 } as const;
 

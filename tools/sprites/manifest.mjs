@@ -1027,6 +1027,16 @@ const HERO_BOOKS = [
   ["streamTypes.ts", "STREAM_TYPES"],
 ];
 
+/* 画像生成で描き直した絵（決定の記録 0166）。頼み書きは `chatgpt-image/sprites/world.json` で、
+   `sprite_art.py` が基本の絵も主役の絵も焼く。キットの部品からは焼かないので、ここでは数えない。 */
+const DRAWN = (() => {
+  const w = JSON.parse(fs.readFileSync(new URL("../../.claude/skills/chatgpt-image/sprites/world.json", import.meta.url), "utf8"));
+  return new Set([
+    ...Object.values(w.sheets).flatMap((s) => Object.keys(s.cells ?? {})),
+    ...w.from_game.map((n) => `dish-${n}`),
+  ]);
+})();
+
 const heroNames = () => {
   const out = new Set();
   for (const [f, name] of HERO_BOOKS) {
@@ -1064,9 +1074,10 @@ export const SPRITES = [
       {...s, opts: {...(s.opts ?? {}), px: LIST_PX}} :
       s
   )),
-  ...heroNames().map((name) => {
+  ...heroNames().flatMap((name) => {
     const base = SPRITES_BASE.find((s) => s.name === name);
-    // 一覧に無い名前を主役に指定している。焼けないので、黙って飛ばさず止める
+    if (!base && DRAWN.has(name)) return [];
+    // どちらの一覧にも無い名前を主役に指定している。焼けないので、黙って飛ばさず止める
     if (!base) throw new Error(`主役に指定された絵が manifest に無い: ${name}`);
     return { ...base, name: `hero/${name}`, opts: { ...(base.opts ?? {}), px: HERO_PX } };
   }),
