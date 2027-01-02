@@ -12,6 +12,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { SPRITES } from "./manifest.mjs";
 
+/* 島の部品は描いた絵に替わった（決定の記録 0166）。ここで焼くと前の角ばった部品で上書きするので、止めておく */
+if (!process.env.OLD_KIT) {
+  console.error("止めてある: 島の部品は .claude/skills/chatgpt-image/sprite_art.py で描く（決定の記録 0166）");
+  process.exit(2);
+}
+
 const outDir = process.argv[2] ?? "../../site/public/sprites";
 const only = process.argv[3];
 fs.mkdirSync(outDir, { recursive: true });

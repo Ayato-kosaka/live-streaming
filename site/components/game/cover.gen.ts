@@ -1,7 +1,7 @@
 /** 自動生成（`node tools/sprites/gameposter.mjs`）。手で直さない。表紙の止まった1枚を焼いたときの控え */
 export const COVER_ART = {
   /** 焼いたときの島の定義・絵・描き方の指紋（`tools/sprites/gameposter_selftest.mjs` が、いまのものと比べる） */
-  print: "878710bda022e714",
+  print: "ed31986ed6f10c5c",
   /** 焼いた絵の中身の指紋（絵の道に付ける） */
   v: "c2c6e93489",
   /** 絵が届く前に敷く、にじんだ1枚（`GameIsland.tsx`） */

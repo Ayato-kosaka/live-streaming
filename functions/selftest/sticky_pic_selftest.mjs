@@ -102,7 +102,7 @@ function check(name, good, why = "") {
 
 const REAL = [
   ["png", join(REPO, "site/public/og.png")],
-  ["webp", join(REPO, "site/public/sprites/barrel.webp")],
+  ["webp", join(REPO, "site/public/sprites/past/barrel.webp")],
   ["jpeg", join(REPO, "tools/sprites/photo-480.jpg")],
 ];
 const pics = new Map();

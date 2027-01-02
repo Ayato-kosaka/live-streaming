@@ -1,12 +1,12 @@
 {
  "ja": "あやと島の部品の絵",
- "note": "島の部品（site/public/sprites）・宿の料理・伝説の企画の絵の頼み書き。1枚に何品かを格子で描かせ、sprite_art.py が切り分けて焼く。描き直しは sheets.<id>.v を上げる（決定の記録 0166）",
+ "note": "ページの部品（site/public/sprites。過去の島とゲームの中の部品 past/ は描き替えない）・宿の料理・伝説の企画の絵の頼み書き。1枚に何品かを格子で描かせ、sprite_art.py が切り分けて焼く。描き直しは sheets.<id>.v を上げる（決定の記録 0166）",
  "ec2_dir": "/home/ubuntu/chatgpt/sprites-world",
  "style": {
   "toy": "STYLE (must match the attached style reference exactly): soft, rounded, high-quality 3D toy render like a modelled clay-and-painted-wood diorama from a premium cozy life-sim game. Chunky friendly proportions, smooth bevelled edges, warm saturated colours, gentle hand-made texture on wood, tile and leaves, soft light from the upper left, strong ambient light, no black outlines, no low-poly facets, no flat vector look. It is a mild sunny season: NO snow, NO Christmas decorations, NO fir garlands, NO red ribbons unless described.",
   "dish": "STYLE (must match the attached style reference exactly): a detailed, warm, glossy painted 3D food illustration from a premium cozy game's cookbook; appetising, moist, home-made, believable ingredients; soft light from the upper left; no black outlines; no low-poly facets. VIEW: from the front and above at about 50 degrees, the rim of each vessel a wide ellipse, each dish whole and not cropped. Simple home-kitchen vessels. No cloth, no napkin, no table, no hands, no cutlery unless described.",
   "cover": "STYLE (must match the attached first image exactly): warm, glossy, richly detailed 3D storybook illustration from a premium cozy life-sim game, bright saturated colours, soft golden light, deep inviting background, gentle depth. CHARACTER: the young traveller is the boy in the attached images: big mop of black curly hair, closed happy eyes or bright eyes, big smile, black puffer jacket with silver zip, black trousers, black-and-white canvas sneakers. Same face, same proportions, same outfit. Wide landscape 3:2, 1536x1024. Keep everything important away from the outer 10% of the image. One clear moment that tells the story at a glance, even when shown 300px wide.",
-  "tile": "A seamless, tileable, top-down ground texture for a premium cozy life-sim game, soft hand-painted 3D look, square 1024x1024, filling the whole canvas edge to edge, even lighting with no vignette and no large light or dark areas, so the tile never shows when repeated."
+  "stage": "STYLE: match the attached images exactly: warm, glossy 3D storybook look of a premium cozy life-sim game, bright saturated colours, soft golden light from the upper left. Wide landscape 3:2, 1536x1024. This is only a BACKGROUND plate."
  },
  "notext": "Absolutely no text anywhere: no letters, no numbers, no words, no logos, no watermark, no grid lines, no frames, no labels.",
  "sheets": {
@@ -51,161 +51,55 @@
     "canoe": "a small wooden rowing boat with two oars resting inside, seen from a three-quarter view"
    }
   },
-  "p1": {
+  "b3": {
    "grid": [
-    4,
-    4
-   ],
-   "style": "toy",
-   "redraw": [
-    "barrel",
-    "bench",
-    "bridge",
-    "bridge-stone",
-    "bush",
-    "bush-large",
-    "bush-small",
-    "bush-spiky",
-    "campfire",
-    "canoe-paddle",
-    "cart",
-    "crop-corn",
-    "crop-melon",
-    "crop-pumpkin",
-    "crop-wheat",
-    "fence"
-   ],
-   "label": "小物1"
-  },
-  "p2": {
-   "grid": [
-    4,
-    4
-   ],
-   "style": "toy",
-   "redraw": [
-    "fence-gate",
-    "firewood",
-    "firewood-large",
-    "flower-purple",
-    "flower-red",
-    "flower-red-tall",
-    "flower-yellow",
-    "fountain",
-    "fountain-square",
-    "hedge",
-    "lantern",
-    "lantern-hanging",
-    "lily",
-    "log",
-    "mushroom",
-    "mushroom-tan"
-   ],
-   "label": "小物2"
-  },
-  "p3": {
-   "grid": [
-    4,
-    4
-   ],
-   "style": "toy",
-   "redraw": [
-    "crop-row",
-    "crop-row-double",
-    "path-stone",
-    "path-wood",
-    "pier",
-    "pot-plant",
-    "pot-plant-small",
-    "stump",
-    "rock-dry",
-    "rock-dry-large",
-    "rock-dry-tall",
-    "rock-flat",
-    "rock-large",
-    "rock-large-b",
-    "rock-small",
-    "rock-tall"
-   ],
-   "label": "小物3（岩）"
-  },
-  "p4": {
-   "grid": [
-    4,
-    4
-   ],
-   "style": "toy",
-   "redraw": [
-    "rock-tall-b",
-    "rock-top",
-    "rock-wide",
-    "stone-large",
-    "stone-small",
-    "stone-tall",
-    "stall",
-    "stall-bench",
-    "stall-stool",
-    "statue",
-    "statue-block",
-    "statue-column",
-    "statue-column-broken",
-    "statue-head",
-    "statue-ring",
-    "watermill"
-   ],
-   "label": "小物4（石の像）"
-  },
-  "p5": {
-   "grid": [
-    4,
-    4
-   ],
-   "style": "toy",
-   "redraw": [
-    "tree-blocks",
-    "tree-cone",
-    "tree-date",
-    "tree-date-young",
-    "tree-default",
-    "tree-fat",
-    "tree-narrow",
-    "tree-palm",
-    "tree-palm-short",
-    "tree-pine",
-    "tree-pine-round",
-    "tree-pine-round-b",
-    "tree-pine-small",
-    "tree-pine-tall",
-    "tree-plateau",
-    "tree-round"
-   ],
-   "label": "木"
-  },
-  "p6": {
-   "grid": [
-    4,
+    3,
     3
    ],
    "style": "toy",
-   "snow": true,
-   "redraw": [
-    "tree-tall",
-    "tree-thin",
-    "windmill",
-    "tree-snow",
-    "tree-snow-tall",
-    "rocks-snow",
-    "snow-pile",
-    "snowman",
-    "snowman-hat",
-    "sled",
-    "reindeer",
-    "signpost"
+   "refs": [
+    "site/public/tip/station.webp"
    ],
-   "drop": [
-    "signpost"
+   "label": "小物",
+   "cells": {
+    "stall": "a small open market stall with a wooden counter, two posts, a cream-and-orange striped awning, and baskets of fruit, bread and a folded T-shirt on the counter",
+    "tree-palm": "a friendly curved coconut palm with lush rounded fronds and two coconuts, a tiny sandy mound with a pink shell at its foot",
+    "log": "a cosy log bench made from half a tree trunk lying on two short stumps, with a small steaming mug on it and a tuft of grass",
+    "lantern": "a round warm glowing street lantern on a short carved wooden post with a little flower basket hanging from it",
+    "bench": "a wooden park bench with rounded slats and a folded blue blanket on one end, two daisies beside it",
+    "campfire": "a small campfire in a ring of smooth stones with a toasted marshmallow on a stick and a tiny kettle",
+    "cart": "a small wooden hand cart with two round wheels carrying a tool box, a roll of paper, a paint pot and a hammer",
+    "sled": "a wooden snow sled with curled runners carrying a wrapped red blanket and a hiking backpack, standing on a small patch of snow",
+    "fountain": "a small round stone fountain with two tiers and clear sparkling water, flowers around the base"
+   }
+  },
+  "g1": {
+   "grid": [
+    2,
+    1
    ],
-   "label": "雪の小物"
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp",
+    "site/public/play/art/cover.webp"
+   ],
+   "label": "案内鳥",
+   "pre": "Both items show the same mascot: the small round white-and-sky-blue bird with the yellow satchel seen in the second attached image, same face, same colours, same bag, in the same toy style.",
+   "cells": {
+    "guide-bird": "the bird standing on both feet, turned slightly to the right, one wing raised in a friendly greeting, beak a little open as if talking",
+    "guide-bird-fly": "the bird flying to the right with both wings spread upward, satchel swinging"
+   }
+  },
+  "og1": {
+   "cover": "og-stage",
+   "style": "stage",
+   "refs": [
+    "site/public/tip/station.webp",
+    "site/public/play/art/cover.webp"
+   ],
+   "label": "共有画像の背景",
+   "bias": 0.6,
+   "scene": "An EMPTY clearing on a cosy little island: bright blue sky with two soft clouds, turquoise sea with gentle foam and a strip of golden sand across the upper third, and a wide, gently curved sunlit lawn filling the lower two thirds. Little flowers, tufts and round bushes only along the far edge of the lawn and in the two bottom corners. The middle of the lawn is completely empty, clean, evenly lit grass, because objects will be placed there later. No buildings, no people, no animals, no objects, no path."
   },
   "l1": {
    "grid": [
@@ -397,33 +291,6 @@
   "c-nordic": {
    "cover": "legends/nordic",
    "scene": "On a road through a Nordic pine forest at golden hour, the boy holds up a blank cardboard sign and sticks out his thumb with a big smile, backpack on. A friendly red car with luggage on the roof has just stopped and the smiling driver waves from the window. Red wooden cottages with white window frames and a lake behind."
-  },
-  "g1": {
-   "grid": [
-    2,
-    1
-   ],
-   "style": "toy",
-   "refs": [
-    "site/public/tip/station.webp",
-    "site/public/play/art/cover.webp"
-   ],
-   "label": "案内鳥",
-   "pre": "Both items show the same mascot: the small round white-and-sky-blue bird with the yellow satchel seen in the second attached image, same face, same colours, same bag, in the same toy style.",
-   "cells": {
-    "guide-bird": "the bird standing on both feet, turned slightly to the right, one wing raised in a friendly greeting, beak a little open as if talking",
-    "guide-bird-fly": "the bird flying to the right with both wings spread upward, satchel swinging"
-   }
-  },
-  "t-grass": {
-   "tile": "grass",
-   "label": "草の地面",
-   "scene": "short soft lawn: overlapping rounded tufts and curved blades in mid green, slightly lighter tips, a few clover leaves, very small fallen petals. Uniform density. No big flowers, no stones, no paths."
-  },
-  "t-path": {
-   "tile": "path",
-   "label": "石畳の道",
-   "scene": "old European cobblestone path seen from directly above: rounded irregular cream, sand and warm grey stones of similar size packed closely, soft bevelled edges, thin sandy joints with a little moss."
   }
  },
  "from_game": [

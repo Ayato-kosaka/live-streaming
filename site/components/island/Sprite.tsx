@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import SPRITE_META from "@/content/sprites.json";
+import SPRITE_META from "@/content/spritesPast.json";
 
 type Meta = {
   /** 画像そのものの大きさ(px) */
@@ -36,7 +36,7 @@ function SpriteRaw({
   style,
   sway,
 }: {
-  /** スプライト名(site/public/sprites/ のファイル名) */
+  /** 部品の名前(site/public/sprites/past/ のファイル名。描き替えない。決定の記録 0166) */
   name: string;
   /** 足元の位置 */
   x: number;
@@ -57,7 +57,7 @@ function SpriteRaw({
   const top = y - (m.oy + m.oh) * k;
   const img = (
     <image
-      href={`/sprites/${name}.webp`}
+      href={`/sprites/past/${name}.webp`}
       x={left}
       y={top}
       width={m.w * k}

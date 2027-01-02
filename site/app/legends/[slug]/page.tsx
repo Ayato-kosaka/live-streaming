@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       legendDays(l.slug)?.msgs ? `流れたコメントは${legendDays(l.slug)!.msgs.toLocaleString("ja-JP")}件。` : "",
     ),
     path: `/legends/${slug}`,
+    image: { file: `/legends/${slug}/cover-1200x630.jpg`, alt: `${l.title}の場面の絵` },
   });
 }
 

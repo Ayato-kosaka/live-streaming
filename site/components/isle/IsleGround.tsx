@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import { blob, ring, wobble } from "@/components/island/geometry";
+import { blob, ring, rng, wobble } from "@/components/island/geometry";
 import type { DecoPaths } from "./deco";
 import type { IsleWorld } from "./world";
 
@@ -34,7 +34,7 @@ function IsleGroundRaw({ w }: { w: IsleWorld }) {
   return (
     <g>
       <defs>
-        <GroundTiles id={pat} />
+        <GrassTile id={pat} seed={w.art.seed} />
       </defs>
       {/* 海の模様。**動かさない**（島を囲む形を動かすと、画面ぜんぶを塗り直す） */}
       {w.sea.map((d, i) => (
@@ -80,7 +80,6 @@ function IsleGroundRaw({ w }: { w: IsleWorld }) {
       {/* 道。**建物と建物をつなぐ**（まん中の何も無いところに集めない） */}
       <path className="ig-trail" d={w.trail} />
       <path className="ig-trail-in" d={w.trail} />
-      <path className="ig-trail-tex" d={w.trail} style={{ stroke: `url(#${pat}-path)` }} />
       {/* 浜と草地の細かい飾り。**色ごとに1本のパスにまとまっている。**
           1つずつスプライトで置くと、密度を上げたぶんだけ画像が増える */}
       <DecoLayer p={w.sandDeco} shade={0.26} />
@@ -128,23 +127,31 @@ function DecoLayer({ p, shade }: { p: DecoPaths; shade: number }) {
 }
 
 /**
- * 草と石畳の手ざわり（決定の記録 0166）。
+ * 草の手ざわり。
  *
- * 前は線を250本引いたタイルで、地面だけ平らな塗りに見えていた。いまは描いた絵のタイルを敷く。
- * **草の絵は明暗だけを持つ**（透ける白と透ける深緑。`sprite_art.py` の `bake_tile`）ので、
- * 草の色は島ごとの変数（`--grass`）のまま変わる。石畳は色ごと。
- * パターンはブラウザが1回だけ焼いて敷き詰めるので、面積が増えても値段は増えない。
+ * 1本ずつ置くと、大きい島で数千本になる。**タイル1枚を作って敷く。**
+ * パターンはブラウザが1回だけ焼いて敷き詰めるので、中の線を増やしても
+ * 敷く面積ぶんの値段は増えない。
+ *
+ * **本数はいまの島に合わせた。** 208四方に268株のところ、はじめ 200四方に48株
+ * （5分の1）にしていたら、並べて撮ったときに**こちらだけ地面が素の芝**に見えた。
+ * 「歩ける島は5つあるので軽くしておく」と書いていたが、
+ * **見えている島はいつも1つ**なので、そこを削る理由が無かった。
  */
-function GroundTiles({ id }: { id: string }) {
+function GrassTile({ id, seed }: { id: string; seed: number }) {
+  const r = rng(seed + 7);
+  const d: string[] = [];
+  for (let i = 0; i < 250; i++) {
+    const x = r() * 200;
+    const y = r() * 200;
+    const h = 5 + r() * 6;
+    const lean = (r() - 0.5) * 4;
+    d.push(`M${x.toFixed(1)},${y.toFixed(1)}q${lean.toFixed(1)},${(-h / 2).toFixed(1)} ${(lean * 1.6).toFixed(1)},${(-h).toFixed(1)}`);
+  }
   return (
-    <>
-      <pattern id={id} width={230} height={230} patternUnits="userSpaceOnUse">
-        <image href="/sprites/ground/grass.webp" width={230} height={230} />
-      </pattern>
-      <pattern id={`${id}-path`} width={96} height={96} patternUnits="userSpaceOnUse">
-        <image href="/sprites/ground/path.webp" width={96} height={96} />
-      </pattern>
-    </>
+    <pattern id={id} width={200} height={200} patternUnits="userSpaceOnUse">
+      <path className="ig-blade" d={d.join("")} />
+    </pattern>
   );
 }
 

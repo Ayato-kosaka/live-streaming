@@ -111,7 +111,7 @@
  "/game/stove/stove-1-open.webp",
  "/game/ui/errand-bird-fly.webp",
  "/game/ui/errand-bird-perch.webp",
- "/sprites/rock-large.webp",
- "/sprites/rock-small.webp",
- "/sprites/signpost-flags.webp"
+ "/sprites/past/rock-large.webp",
+ "/sprites/past/rock-small.webp",
+ "/sprites/past/signpost-flags.webp"
 ]

@@ -1360,8 +1360,7 @@ a.chip:active, button.chip:active, .chip.link:active {
   animation: gullBob 2.8s ease-in-out infinite;
 }
 @keyframes gullBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
-.gull-wing { animation: gullFlap 0.42s ease-in-out infinite alternate; }
-@keyframes gullFlap { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+.gsay-bird img { display: block; }
 
 .gsay-bubble {
   position: relative;

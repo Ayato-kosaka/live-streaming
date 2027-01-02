@@ -53,7 +53,7 @@
 
 これは `tools/sprites/render.html` の光の設定と、`app/globals.css` の色にそのまま入っている。
 
-### スプライトの作りかた
+### スプライトの作りかた（2027-01-02 まで。いまの作りかたは決定の記録 0166）
 
 Kenney の CC0 の 3D キット（nature-kit / fantasy-town-kit / holiday-kit / food-kit / mini-characters）を
 three.js で読み込み、どうぶつの森の色に塗り替えてから、Playwright のヘッドレス WebGL で

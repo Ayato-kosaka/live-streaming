@@ -107,7 +107,7 @@ export default function IsleSheet({
     >
       <div className="isle-sheet" role="dialog" aria-modal="true" aria-label={place.label}>
         <div className="isle-sheet-head">
-          <img src={`/sprites/${place.icon}.webp`} alt="" width={44} height={44} />
+          <img src={`/sprites/past/${place.icon}.webp`} alt="" width={44} height={44} />
           <span>
             <b>{place.label}</b>
             {place.note && <i>{place.note}</i>}
