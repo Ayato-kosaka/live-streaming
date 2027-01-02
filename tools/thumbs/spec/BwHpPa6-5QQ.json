@@ -1,8 +1,0 @@
-{"word": "クリスマス市で食べ忘れた", "card": {"id": "BwHpPa6-5QQ", "kind": "split", "a": "クリスマス市で", "b": "食べ忘れた", "hot": "食べ忘れ", "face": "f7", "bg": "p3", "color": "紫", "flag": ["hr"], "at": [0.55, 0.45], "zoom": 1.35}, "layers": [
- {"t": "photo", "src": "ItWy7DV9ZTbVNW8GlqIc.jpg", "crop": [0, 152, 1200, 1288], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
- {"t": "shade", "dir": "b", "c": "#2b1050", "a": 0.86, "frm": 0, "to": 0.62},
- {"t": "photo", "src": "BwHpPa6-5QQ_6798.jpg", "crop": [250, 139, 658, 572], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.19, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
- {"t": "flag", "c": "hr", "x": 18, "y": 12, "w": 226, "name": "クロアチア", "size": 50, "line": "#2b1050", "dx": 4},
- {"t": "text", "x": 22, "y": 528, "size": 150, "font": "rock", "ls": -0.05, "runs": [["食べ忘れ", 1.1, ["#fff6c8", "#ffc93c"]], ["た", 0.84, "#ffffff"]], "line": [[24, "#2b1050"], [32, "#ffffff"]]},
- {"t": "text", "x": 22, "y": 414, "size": 104, "font": "rock", "ls": -0.05, "runs": [["クリスマス市で", 1, "#ffffff"]], "line": [[19, "#2b1050"]]}
-]}
