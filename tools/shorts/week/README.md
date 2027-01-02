@@ -8,9 +8,9 @@
 | 道 | 中身 |
 | --- | --- |
 | `<案>.json` | 原稿。下の形 |
-| `config.json` | `voice_model`（声のID。必須）・`branch`（書き出しを頼む枝）・`style`（様式の元）・`key`（書き出しの秘密鍵。無ければ作る） |
+| `config.json` | `voice_model`（声のID。必須。`init` が EC2 の `~/shorts/week_kit/` から取る）・`branch`（書き出しを頼む枝）・`style`（様式の元）・`key`（書き出しの秘密鍵。無ければ作る） |
 | `foot/footage/<ID>.mp4`・`raw…/` | 撮影動画と配信の切れ端。原稿の `file` は置き場からの道 |
-| `bgm/pocket_csikos.mp3` | 曲（`docs/shorts.md` 4） |
+| `bgm/pocket_csikos.mp3` | 曲（`docs/shorts.md` 4。これも `init` が取る） |
 | `draft/<案>_sheet.jpg`・`<案>.txt`・`<案>_1.jpg` | 一覧の画／読み手に渡す台本と画 |
 | `state/`・`voice/`・`clips/`・`render/`・`post/` | 道具が書く |
 
@@ -30,5 +30,6 @@
 - `voice`・`final`・`book` は、切れても同じコマンドで続きから始まる。頼み直しはしない。声を同じ字で作り直すときだけ `--retake`
 - `final` で中身（sha256）が変わると、見せた・承認・投稿の印は消える。見せ直す
 - `book` は全部の案の TikTok → YouTube の順。**終了コード3は YouTube の本人確認待ち**で、画面に出たコマンドをそのまま打つ。
+  残った下書きの動画ID は、Studio の全部の一覧（ショートの一覧ではない）のいちばん新しい1本。題は案の名のまま。
   承認・台帳・二重投稿は `post.py` の関所がそのまま見る。`--again` はここからは付けない
 - 予約が終わったら `tools/shorts/post/posted.json` と `shorts/videos/` をコミットする

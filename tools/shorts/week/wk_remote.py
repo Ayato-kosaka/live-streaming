@@ -31,6 +31,35 @@ tail -c 300 {V}/{T}.log
 """
 
 
+KIT = "/home/ubuntu/shorts/week_kit"   # 声のID と曲。リポジトリには置けず、手元の箱は週で消えるので、EC2 に1組だけ置く
+KIT_FILES = {"kit.json": "kit.json", "pocket_csikos.mp3": "bgm/pocket_csikos.mp3"}
+
+
+def init(w, save=False):
+    """新しい箱の置き場に、声のID と曲をそろえる。--save は、いまの置き場の1組を EC2 へ置き直す"""
+    log, have = w.log("init"), (w.d / KIT_FILES["pocket_csikos.mp3"]).is_file()
+    ok = bool(re.fullmatch(r"[0-9a-f]{32}", w.config.get("voice_model") or ""))
+    if save:
+        if not (ok and have):
+            raise Stop("置く物が揃っていない（config.json の voice_model と bgm/pocket_csikos.mp3）", code=2)
+        B.write_json(w.d / "kit.json", {"voice_model": w.config["voice_model"]})
+        must([*EC2, "start"], log, "EC2 の起動", timeout=900)
+        must(B.py(B.SHORTS / "post/send.py", "put", *[y for n, p in KIT_FILES.items() for y in (w.d / p, f"{KIT}/{n}")]), log, "EC2 へ置く段", timeout=900)
+        say("○ 声のID と曲を EC2 に置いた")
+        return 0
+    if ok and have:
+        say("○ 声のID と曲は、もう在る")
+        return 0
+    must([*EC2, "start"], log, "EC2 の起動", timeout=900)
+    got = w.d / "kit"
+    must(B.py(B.SHORTS / "post/send.py", "get", got, *[f"{KIT}/{n}" for n in KIT_FILES]), log, "EC2 から取る段", timeout=900)
+    B.write_json(w.d / "config.json", {**w.config, **B.read_json(got / "kit.json")})
+    (w.d / "bgm").mkdir(exist_ok=True)
+    shutil.copyfile(got / "pocket_csikos.mp3", w.d / KIT_FILES["pocket_csikos.mp3"])
+    say("○ 声のID と曲を取った。次は status")
+    return 0
+
+
 def wanted(w, spec):
     """`y5` か `y5:3,7` → 作る行の並び（本人の声の行は飛ばす）"""
     k, _, only = spec.partition(":")
@@ -62,7 +91,7 @@ def voice(w, specs, retake=False, budget=20000):
             if not req.exists():
                 model = os.environ.get("SHORTS_VOICE_MODEL") or w.config.get("voice_model")
                 if not re.fullmatch(r"[0-9a-f]{32}", model or ""):
-                    raise Stop(f"声のIDが無い。{w.d}/config.json に {{\"voice_model\": \"<32桁>\"}}（リポジトリには置かない）", code=2)
+                    raise Stop(f"声のIDが無い。{w.d}/config.json に {{\"voice_model\": \"<32桁>\"}}（リポジトリには置かない）。先に week.py init", code=2)
                 lin, sh = w.d / "voice" / f"{T}.lines.json", w.d / "voice" / f"{T}.sh"
                 B.write_json(lin, lines)
                 sh.write_text(GEN.format(V=VOICE, T=T, model=model, budget=budget), encoding="utf-8")

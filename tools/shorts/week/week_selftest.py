@@ -29,6 +29,7 @@ URL = "https://github.com/x/y/issues/1#issuecomment-2"
 
 # 名 → (ファイル, 本物の字, 外した字, 落ちるはずの足)
 CUTS = {
+    "init_keep": ("wk_remote.py", "{**w.config, **B.read_json(", "{**B.read_json(", {"init"}),
     "approval": ("wk_book.py", "    ap = approval_args(a)   #", "    ap = ['--approval', 'x']   #", {"book_approval", "book_order"}),
     "order": ("wk_book.py", '(("tiktok", TT), ("youtube", YT))', '(("youtube", YT), ("tiktok", TT))', {"book_order", "book_reauth", "book_resume", "book_stop"}),
     "skip": ("wk_book.py", "        if self.done(s):\n            return\n", "", {"book_resume", "book_order", "book_reauth"}),
@@ -319,6 +320,28 @@ def leg_voice_again(x):
     yield f"受け取りで切れても、声を頼むのは1回だけ（クレジットを使う）: {did}", r1[0] == 1 and did.count("ask") == 1
     yield f"合わない行だけを1行で出す: {r2[1]}", r2[0] == 1 and "a1:3" in r2[1] and len(r2[1].splitlines()) == 1
     yield "出来た声を原稿に足す", len(B.Week(x.d).load("a1")["voices"]) == 1
+
+
+def leg_init(x):
+    R, B, did = x.M["wk_remote"], x.M["B"], []
+
+    def do(cmd, log, *a, **kw):
+        cmd = [str(c) for c in cmd]
+        did.append(cmd[2])
+        if cmd[2] == "get":
+            d = Path(cmd[3])
+            d.mkdir(parents=True)
+            B.write_json(d / "kit.json", {"voice_model": "a" * 32})
+            (d / "pocket_csikos.mp3").write_bytes(b"x")
+        return 0, ""
+    R.must = do
+    (x.d / "config.json").write_text(json.dumps({"branch": "b"}))
+    r = x.run("init")
+    c = B.read_json(x.d / "config.json")
+    yield "声のID と曲をそろえ、ほかの設定は残す", r[0] == 0 and c == {"branch": "b", "voice_model": "a" * 32} and (x.d / "bgm/pocket_csikos.mp3").is_file()
+    yield "声のID を画面に出さない", "a" * 32 not in r[1]
+    n = len(did)
+    yield "揃っていれば EC2 に触らない", x.run("init")[0] == 0 and len(did) == n
 
 
 def leg_screen(x):

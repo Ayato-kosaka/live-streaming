@@ -2,6 +2,7 @@
 """ショートの週の制作を、1段=1コマンド・1本=1行で回す。**新しいセッションは `status` 1回で続きから始められる。**
 
     export SHORTS_WEEK_DIR=<リポジトリの外の置き場>        # または --dir
+    python3 tools/shorts/week/week.py init                  # 新しい箱で1回。声のIDと曲を EC2 から取る（--save で置き直す）
     python3 tools/shorts/week/week.py status                # 全部の本の1表。次に打つ段つき
     python3 tools/shorts/week/week.py check  y5 y8          # 原稿 <dir>/<案>.json の機械の目。✕だけ
     python3 tools/shorts/week/week.py voice  y5 y8:3,7      # 声（EC2。行を選べる）
@@ -59,6 +60,11 @@ def cmd_final(w, a):
 def cmd_book(w, a):
     import wk_book
     return wk_book.book(w, a.plans, a)
+
+
+def cmd_init(w, a):
+    import wk_remote
+    return wk_remote.init(w, a.save)
 
 
 def cmd_mark(w, a):
@@ -160,11 +166,12 @@ def main(argv=None):
     p.add_argument("--max-lines", type=int, default=B.MAX_LINES, help="画面に出す行の上限（全部は <dir>/log/screen.log）")
     s = p.add_subparsers(dest="cmd", required=True)
     add = {}
-    for c, fn in (("status", cmd_status), ("check", cmd_check), ("voice", cmd_voice), ("draft", cmd_draft), ("final", cmd_final),
+    for c, fn in (("init", cmd_init), ("status", cmd_status), ("check", cmd_check), ("voice", cmd_voice), ("draft", cmd_draft), ("final", cmd_final),
                   ("mark", cmd_mark), ("book", cmd_book)):
         add[c] = s.add_parser(c)
-        add[c].add_argument("plans", nargs="*" if c == "status" else "+", metavar="案")
+        add[c].add_argument("plans", nargs="*" if c in ("init", "status") else "+", metavar="案")
         add[c].set_defaults(fn=fn)
+    add["init"].add_argument("--save", action="store_true", help="いまの置き場の1組を EC2 へ置き直す")
     add["voice"].add_argument("--retake", action="store_true", help="同じ字のまま作り直す（クレジットを使う）")
     add["draft"].add_argument("--est", action="store_true", help="長さの見積りと指示書まで（書き出さない）")
     add["draft"].add_argument("--step", type=float, default=1.0, help="一覧の画のコマの間（秒）")
