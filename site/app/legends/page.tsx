@@ -78,7 +78,10 @@ export default function LegendsPage() {
           {/* 一覧のぶんは、指が乗ってから読む（prefetch={false}）。画面に入った時点では読まない */}
           <Link className="lg-top" href={`/legends/${top.slug}`} prefetch={false}>
             <span className="lg-top-pic">
-              <img src={`/legends/${top.slug}/cover.webp`} alt={`イラスト：${top.title}`} width={1440} height={960} fetchPriority="high" />
+              <picture>
+                <source media="(max-width: 560px)" srcSet={`/legends/${top.slug}/cover-720.webp`} />
+                <img src={`/legends/${top.slug}/cover.webp`} alt={`イラスト：${top.title}`} width={1440} height={960} fetchPriority="high" />
+              </picture>
               <span className="lg-hero-tag">
                 <ArtMedal size={20} />
                 いちばん語られている

@@ -79,7 +79,10 @@ export default async function LegendPage({ params }: { params: Promise<{ slug: s
         <Zone>
           <div className="lg-head">
             <span className="lg-top-pic">
-              <img src={`/legends/${l.slug}/cover.webp`} alt={`イラスト：${l.title}`} width={1440} height={960} fetchPriority="high" />
+              <picture>
+                <source media="(max-width: 560px)" srcSet={`/legends/${l.slug}/cover-720.webp`} />
+                <img src={`/legends/${l.slug}/cover.webp`} alt={`イラスト：${l.title}`} width={1440} height={960} fetchPriority="high" />
+              </picture>
             </span>
             <div className="lg-top-say">
               <span className="zk-hero-no">{l.span ?? l.date.replace(/-/g, "/")}</span>
