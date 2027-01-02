@@ -1,10 +1,11 @@
 video_id	start_jst	stem	caption	chars	chat_count	fetched_at	tries	note
+1j1EgjtsUtY	2027-01-01 22:03	2027/01/2027-01-01_2203_1j1EgjtsUtY	ok	39803	591	2027-01-02	1	ja-orig（自動・json3）
 kyMvnJGr9Bc	2026-12-31 22:01	2026/12/2026-12-31_2201_kyMvnJGr9Bc	none	0	1486	2027-01-01	3	ja の字幕が無い
 87Fw3duV6T8	2026-12-30 22:00	2026/12/2026-12-30_2200_87Fw3duV6T8	ok	23054	375	2026-12-31	1	ja-orig（自動・json3）
 hW2y5d3vAcM	2026-12-29 21:58	2026/12/2026-12-29_2158_hW2y5d3vAcM	ok	23633	441	2026-12-30	1	ja-orig（自動・json3）
 g4xi9t_sZdA	2026-12-28 21:57	2026/12/2026-12-28_2157_g4xi9t_sZdA	ok	23370	467	2026-12-30	3	ja-orig（自動・json3）・曲の区間 2行を伏せた
 bAbkWyphuOQ	2026-12-28 10:59	2026/12/2026-12-28_1059_bAbkWyphuOQ	ok	9136	77	2026-12-30	3	ja-orig（自動・json3）
-DendvHn2esw	2026-12-28 02:11	2026/12/2026-12-28_0211_DendvHn2esw	error	0	0	2026-12-29	0	どの口も通らなかった
+DendvHn2esw	2026-12-28 02:11	2026/12/2026-12-28_0211_DendvHn2esw	ok	345	4	2027-01-02	1	ja（自動・json3）
 INH9pXUt5S4	2026-12-27 18:31	2026/12/2026-12-27_1831_INH9pXUt5S4	ok	3348	259	2026-12-30	1	ja（自動・json3）・曲の区間 5行を伏せた
 zyPrR-e1yRI	2026-12-26 22:00	2026/12/2026-12-26_2200_zyPrR-e1yRI	ok	24678	424	2026-12-30	1	ja-orig（自動・json3）・曲の区間 1行を伏せた
 hvjUkCz34G4	2026-12-25 22:00	2026/12/2026-12-25_2200_hvjUkCz34G4	ok	29763	585	2026-12-26	1	ja-orig（自動・json3）
