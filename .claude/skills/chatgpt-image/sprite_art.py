@@ -124,6 +124,9 @@ def split(p: Path, grid: list[int], names: list[str]) -> dict:
     from scipy import ndimage as ndi
     im = alpha_image(p)
     A = np.asarray(im).copy()
+    al = A[..., 3].astype(float)
+    if ((al >= 10) & (al < 64)).mean() > .05:   # 地に薄いもやが残って返ることがある（2027-01-02 の d3）。もやの分を引いてから切る
+        A[..., 3] = (((al - 64) * 255 / 191).clip(0, 255)).astype(A.dtype)
     A[..., 3][A[..., 3] < 10] = 0
     A[..., 3][A[..., 3] > 247] = 255
     cols, rows = grid

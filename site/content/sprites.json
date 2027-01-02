@@ -55,6 +55,30 @@
 "oy": 1,
 "w": 320
 },
+"dish-az-curry": {
+"h": 238,
+"oh": 238,
+"ow": 320,
+"ox": 0,
+"oy": 0,
+"w": 320
+},
+"dish-az-pilaf": {
+"h": 252,
+"oh": 252,
+"ow": 319,
+"ox": 0,
+"oy": 0,
+"w": 320
+},
+"dish-az-salad": {
+"h": 268,
+"oh": 267,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
 "dish-biryani": {
 "h": 263,
 "oh": 262,
@@ -62,6 +86,22 @@
 "ox": 1,
 "oy": 1,
 "w": 320
+},
+"dish-carbonara": {
+"h": 269,
+"oh": 268,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-chawanmushi": {
+"h": 320,
+"oh": 319,
+"ow": 273,
+"ox": 1,
+"oy": 1,
+"w": 275
 },
 "dish-cheese-olive-focaccia": {
 "h": 308,
@@ -95,6 +135,14 @@
 "oy": 1,
 "w": 320
 },
+"dish-chicken-katsu-don": {
+"h": 262,
+"oh": 260,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
 "dish-chicken-sukiyaki": {
 "h": 228,
 "oh": 227,
@@ -111,11 +159,51 @@
 "oy": 1,
 "w": 320
 },
+"dish-compote": {
+"h": 277,
+"oh": 275,
+"ow": 317,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-crepe": {
+"h": 270,
+"oh": 270,
+"ow": 319,
+"ox": 0,
+"oy": 0,
+"w": 320
+},
 "dish-egg-sandwich": {
 "h": 308,
 "oh": 306,
 "ow": 318,
 "ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-french-toast": {
+"h": 266,
+"oh": 264,
+"ow": 320,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-fruit-juice": {
+"h": 320,
+"oh": 319,
+"ow": 274,
+"ox": 0,
+"oy": 1,
+"w": 274
+},
+"dish-galette": {
+"h": 270,
+"oh": 268,
+"ow": 319,
+"ox": 0,
 "oy": 1,
 "w": 320
 },
@@ -127,11 +215,115 @@
 "oy": 0,
 "w": 320
 },
+"dish-german-potato": {
+"h": 291,
+"oh": 290,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-gyoza": {
+"h": 273,
+"oh": 271,
+"ow": 319,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
 "dish-hottarakashi-bread": {
 "h": 309,
 "oh": 308,
 "ow": 319,
 "ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-iwashi-hiyashi": {
+"h": 265,
+"oh": 263,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-iwashi-paella": {
+"h": 249,
+"oh": 247,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-iwashi-shioyaki": {
+"h": 193,
+"oh": 191,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-kamatama-udon": {
+"h": 293,
+"oh": 291,
+"ow": 319,
+"ox": 0,
+"oy": 2,
+"w": 320
+},
+"dish-karaage": {
+"h": 253,
+"oh": 253,
+"ow": 320,
+"ox": 0,
+"oy": 0,
+"w": 320
+},
+"dish-karaage-teishoku": {
+"h": 227,
+"oh": 225,
+"ow": 319,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-kebab": {
+"h": 277,
+"oh": 277,
+"ow": 320,
+"ox": 0,
+"oy": 0,
+"w": 320
+},
+"dish-korokke": {
+"h": 258,
+"oh": 257,
+"ow": 319,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-margherita": {
+"h": 291,
+"oh": 290,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-nanban-5": {
+"h": 261,
+"oh": 260,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-ojakhuri": {
+"h": 251,
+"oh": 249,
+"ow": 319,
+"ox": 1,
 "oy": 1,
 "w": 320
 },
@@ -146,6 +338,30 @@
 "dish-olive-margherita": {
 "h": 273,
 "oh": 272,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-oshinko": {
+"h": 275,
+"oh": 273,
+"ow": 320,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-pepper-pot-au-feu": {
+"h": 284,
+"oh": 283,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-pot-au-feu": {
+"h": 265,
+"oh": 263,
 "ow": 318,
 "ox": 1,
 "oy": 1,
@@ -167,11 +383,59 @@
 "oy": 1,
 "w": 320
 },
+"dish-russian-soup": {
+"h": 263,
+"oh": 261,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
+"dish-shkmeruli-pasta": {
+"h": 289,
+"oh": 289,
+"ow": 318,
+"ox": 1,
+"oy": 0,
+"w": 320
+},
+"dish-takikomi-gohan": {
+"h": 320,
+"oh": 318,
+"ow": 315,
+"ox": 1,
+"oy": 1,
+"w": 317
+},
+"dish-tamagoyaki": {
+"h": 229,
+"oh": 228,
+"ow": 318,
+"ox": 1,
+"oy": 1,
+"w": 320
+},
 "dish-tavce-gravce": {
 "h": 292,
 "oh": 291,
 "ow": 318,
 "ox": 1,
+"oy": 0,
+"w": 320
+},
+"dish-tempura": {
+"h": 280,
+"oh": 277,
+"ow": 319,
+"ox": 0,
+"oy": 1,
+"w": 320
+},
+"dish-tomato-chicken-rice": {
+"h": 259,
+"oh": 259,
+"ow": 320,
+"ox": 0,
 "oy": 0,
 "w": 320
 },
@@ -226,8 +490,8 @@
 "hut-home": {
 "h": 311,
 "oh": 310,
-"ow": 318,
-"ox": 1,
+"ow": 319,
+"ox": 0,
 "oy": 0,
 "w": 320
 },
@@ -289,10 +553,10 @@
 },
 "legend-million-views": {
 "h": 292,
-"oh": 290,
+"oh": 291,
 "ow": 319,
 "ox": 1,
-"oy": 1,
+"oy": 0,
 "w": 320
 },
 "legend-newyear-24h": {
@@ -338,8 +602,8 @@
 "mailbox": {
 "h": 320,
 "oh": 318,
-"ow": 225,
-"ox": 1,
+"ow": 226,
+"ox": 0,
 "oy": 1,
 "w": 226
 },
