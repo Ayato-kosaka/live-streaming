@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { fitTitle, lead, ym } from "@/lib/seoText";
-import HeroArt from "@/components/ui/HeroArt";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageShell from "@/components/ui/PageShell";
@@ -9,7 +8,7 @@ import Fold from "@/components/ui/Fold";
 import { LEGENDS, legendBySlug } from "@/content/legends";
 import Icon from "@/components/ui/Icon";
 import { Fig, Vid, VidGone } from "@/components/streams/Vid";
-import { H, Sheet, Tape, Zone } from "@/components/streams/Sheet";
+import { H, Sheet, Zone } from "@/components/streams/Sheet";
 import { ArtBook, ArtCam, ArtMonument, ArtShelf } from "@/components/streams/Art";
 import { legendDays } from "@/content/legendDays";
 import { crumbsOf } from "@/lib/pages";
@@ -75,28 +74,20 @@ export default async function LegendPage({ params }: { params: Promise<{ slug: s
       crumbs={crumbsOf(`/legends/${l.slug}`)}
     >
       <Sheet>
-        {/* 図鑑の1枚。この面の主役は絵1つで、数字はその次
-            （`docs/ac-reference.md` 7章4）。
-
-            前はここだけ `is-dex` を付けていなかったので、絵が 166x168 =
-            1画面の 8.5% しかなく、**縦の2割**で止まっていた。同じ紙の型を
-            使っている料理の詳細（`/kitchen/[品]`）と、絵の扱いだけが違う
-            理由が無い。 */}
+        {/* 扉。その企画の場面の絵を、画面の幅いっぱいに1枚（決定の記録 0166） */}
         <Zone>
-          <div className="zk-hero is-dex">
-            <span className="zk-hero-no">{l.span ?? l.date.replace(/-/g, "/")}</span>
-            <h1 className="zk-tape-h">
-              <Tape>{l.title}</Tape>
-            </h1>
-            <div className="zk-hero-art">
-              {/* 主役の絵は、焼き直したほう（`sprites/hero/`）を直に指す。
-                  1x/2x で配ると、等倍の画面がここだけ小さいほうを選ぶ */}
-              <HeroArt icon={l.icon} alt={`イラスト：${l.title}の記念碑`} />
+          <div className="lg-head">
+            <span className="lg-top-pic">
+              <img src={`/legends/${l.slug}/cover.webp`} alt={`イラスト：${l.title}`} width={1440} height={960} fetchPriority="high" />
+            </span>
+            <div className="lg-top-say">
+              <span className="zk-hero-no">{l.span ?? l.date.replace(/-/g, "/")}</span>
+              <h1 className="lg-top-t">{l.title}</h1>
+              <div className="lg-top-fig">
+                <Fig f={l.figure} />
+              </div>
+              <p className="lg-top-lead">{l.lead}</p>
             </div>
-            <div className="lg-hero-fig">
-              <Fig f={l.figure} />
-            </div>
-            <p className="zk-hero-note">{l.lead}</p>
           </div>
         </Zone>
 

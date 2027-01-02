@@ -1,0 +1,446 @@
+{
+ "ja": "あやと島の部品の絵",
+ "note": "島の部品（site/public/sprites）・宿の料理・伝説の企画の絵の頼み書き。1枚に何品かを格子で描かせ、sprite_art.py が切り分けて焼く。描き直しは sheets.<id>.v を上げる（決定の記録 0166）",
+ "ec2_dir": "/home/ubuntu/chatgpt/sprites-world",
+ "style": {
+  "toy": "STYLE (must match the attached style reference exactly): soft, rounded, high-quality 3D toy render like a modelled clay-and-painted-wood diorama from a premium cozy life-sim game. Chunky friendly proportions, smooth bevelled edges, warm saturated colours, gentle hand-made texture on wood, tile and leaves, soft light from the upper left, strong ambient light, no black outlines, no low-poly facets, no flat vector look. It is a mild sunny season: NO snow, NO Christmas decorations, NO fir garlands, NO red ribbons unless described.",
+  "dish": "STYLE (must match the attached style reference exactly): a detailed, warm, glossy painted 3D food illustration from a premium cozy game's cookbook; appetising, moist, home-made, believable ingredients; soft light from the upper left; no black outlines; no low-poly facets. VIEW: from the front and above at about 50 degrees, the rim of each vessel a wide ellipse, each dish whole and not cropped. Simple home-kitchen vessels. No cloth, no napkin, no table, no hands, no cutlery unless described.",
+  "cover": "STYLE (must match the attached first image exactly): warm, glossy, richly detailed 3D storybook illustration from a premium cozy life-sim game, bright saturated colours, soft golden light, deep inviting background, gentle depth. CHARACTER: the young traveller is the boy in the attached images: big mop of black curly hair, closed happy eyes or bright eyes, big smile, black puffer jacket with silver zip, black trousers, black-and-white canvas sneakers. Same face, same proportions, same outfit. Wide landscape 3:2, 1536x1024. Keep everything important away from the outer 10% of the image. One clear moment that tells the story at a glance, even when shown 300px wide.",
+  "tile": "A seamless, tileable, top-down ground texture for a premium cozy life-sim game, soft hand-painted 3D look, square 1024x1024, filling the whole canvas edge to edge, even lighting with no vignette and no large light or dark areas, so the tile never shows when repeated."
+ },
+ "notext": "Absolutely no text anywhere: no letters, no numbers, no words, no logos, no watermark, no grid lines, no frames, no labels.",
+ "sheets": {
+  "b1": {
+   "grid": [
+    3,
+    3
+   ],
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp"
+   ],
+   "label": "入口の建物",
+   "cells": {
+    "hut-ayato": "a cosy two-storey traveller's home with a terracotta tile roof, pale blue bay window, arched wooden door, a brown travel backpack leaning by the door and a potted plant",
+    "tower-studio": "a tall slender stone clock tower used as a broadcasting studio: golden clock face without digits (only small dots), red tiled cap with a small broadcasting antenna with a red ball, a big friendly round camera lens above the arched wooden door",
+    "hall-museum": "a small round hall of fame in cream stone with a mint-green domed roof, a big golden trophy cup standing on top, columns and two tall arched windows, short red carpet on the steps",
+    "signpost-flags": "a sturdy wooden signpost with three blank arrow boards pointing different ways, a small globe on top, a string of little plain coloured pennants (red, yellow, blue, green), a brown leather suitcase at its foot and a tuft of grass",
+    "hut-workshop": "an app maker's workshop hut with a sky-blue tiled roof, a big window showing a glowing laptop and a lamp, a large brass gear and a smartphone-shaped blank sign board with a plain cyan screen on the front wall",
+    "hut-kitchen": "a cooking cottage with a warm red tiled roof, a smoking stone chimney, an outdoor brick bread oven with fire, a copper pot hanging by the door and a small basket of vegetables",
+    "tent-small": "a cheerful gathering tent in coral red and cream stripes with an open front, warm light inside, two plump cushions, a small campfire pot and bunting: a place where friends gather",
+    "stall-green": "a little souvenir stall with a mint-green and white striped awning, wooden counter with a plush toy, a blank tote bag, a mug and a wrapped gift box",
+    "signboard": "a wooden notice board with a small tiled roof, covered with blank colourful sticky notes (yellow, pink, mint, blue) and one red heart-shaped pin, a small pencil on a string"
+   }
+  },
+  "b2": {
+   "grid": [
+    3,
+    2
+   ],
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp"
+   ],
+   "label": "家・表彰台・郵便受け",
+   "cells": {
+    "hut-home": "a small snug private cottage with a teal roof, round-top yellow door, one glowing window, a tiny picket fence and flowers",
+    "stage-award": "an award ceremony stage: a three-step winners' podium in cream and gold with a big gold trophy on the top step, a standing microphone, red curtain behind and a few confetti pieces",
+    "mailbox": "a red post box on a wooden post with a small roof, a cream envelope with a plain red wax seal sticking out, grass at its foot",
+    "tent": "a classic orange camping tent with open flaps, a rolled sleeping bag and a lantern in front",
+    "signpost": "a simple wooden signpost with two blank arrow boards, a stone and a tuft of grass at its foot",
+    "canoe": "a small wooden rowing boat with two oars resting inside, seen from a three-quarter view"
+   }
+  },
+  "p1": {
+   "grid": [
+    4,
+    4
+   ],
+   "style": "toy",
+   "redraw": [
+    "barrel",
+    "bench",
+    "bridge",
+    "bridge-stone",
+    "bush",
+    "bush-large",
+    "bush-small",
+    "bush-spiky",
+    "campfire",
+    "canoe-paddle",
+    "cart",
+    "crop-corn",
+    "crop-melon",
+    "crop-pumpkin",
+    "crop-wheat",
+    "fence"
+   ],
+   "label": "小物1"
+  },
+  "p2": {
+   "grid": [
+    4,
+    4
+   ],
+   "style": "toy",
+   "redraw": [
+    "fence-gate",
+    "firewood",
+    "firewood-large",
+    "flower-purple",
+    "flower-red",
+    "flower-red-tall",
+    "flower-yellow",
+    "fountain",
+    "fountain-square",
+    "hedge",
+    "lantern",
+    "lantern-hanging",
+    "lily",
+    "log",
+    "mushroom",
+    "mushroom-tan"
+   ],
+   "label": "小物2"
+  },
+  "p3": {
+   "grid": [
+    4,
+    4
+   ],
+   "style": "toy",
+   "redraw": [
+    "crop-row",
+    "crop-row-double",
+    "path-stone",
+    "path-wood",
+    "pier",
+    "pot-plant",
+    "pot-plant-small",
+    "stump",
+    "rock-dry",
+    "rock-dry-large",
+    "rock-dry-tall",
+    "rock-flat",
+    "rock-large",
+    "rock-large-b",
+    "rock-small",
+    "rock-tall"
+   ],
+   "label": "小物3（岩）"
+  },
+  "p4": {
+   "grid": [
+    4,
+    4
+   ],
+   "style": "toy",
+   "redraw": [
+    "rock-tall-b",
+    "rock-top",
+    "rock-wide",
+    "stone-large",
+    "stone-small",
+    "stone-tall",
+    "stall",
+    "stall-bench",
+    "stall-stool",
+    "statue",
+    "statue-block",
+    "statue-column",
+    "statue-column-broken",
+    "statue-head",
+    "statue-ring",
+    "watermill"
+   ],
+   "label": "小物4（石の像）"
+  },
+  "p5": {
+   "grid": [
+    4,
+    4
+   ],
+   "style": "toy",
+   "redraw": [
+    "tree-blocks",
+    "tree-cone",
+    "tree-date",
+    "tree-date-young",
+    "tree-default",
+    "tree-fat",
+    "tree-narrow",
+    "tree-palm",
+    "tree-palm-short",
+    "tree-pine",
+    "tree-pine-round",
+    "tree-pine-round-b",
+    "tree-pine-small",
+    "tree-pine-tall",
+    "tree-plateau",
+    "tree-round"
+   ],
+   "label": "木"
+  },
+  "p6": {
+   "grid": [
+    4,
+    3
+   ],
+   "style": "toy",
+   "snow": true,
+   "redraw": [
+    "tree-tall",
+    "tree-thin",
+    "windmill",
+    "tree-snow",
+    "tree-snow-tall",
+    "rocks-snow",
+    "snow-pile",
+    "snowman",
+    "snowman-hat",
+    "sled",
+    "reindeer",
+    "signpost"
+   ],
+   "drop": [
+    "signpost"
+   ],
+   "label": "雪の小物"
+  },
+  "l1": {
+   "grid": [
+    3,
+    3
+   ],
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp",
+    "site/public/characters/ayato.webp"
+   ],
+   "label": "伝説の記念の置物",
+   "pre": "Each item is a small memorial diorama standing on its own little oval grass or ground base, like a collectible. Where a traveller appears, it is the boy from the second attached image (black curly hair, black puffer jacket, black trousers, canvas sneakers) as a small cheerful figure in the same toy style.",
+   "cells": {
+    "legend-iran-walk": "the boy walking with a trekking pole and a big brown backpack along a winding mountain road beside a stone milestone, dry golden hills with a snow-capped twin-peaked volcano behind",
+    "legend-egypt-festival": "the boy waving in front of a rock-cut temple facade with four seated pharaoh statues, a date palm and a resting camel, golden sand base",
+    "legend-newyear-24h": "a red telephone box beside a brick clock tower with a round face (dots, no digits), fireworks bursting above, light evening mood, the boy holding up a phone",
+    "legend-million-views": "a giant smartphone standing upright showing a plain white triangle play mark on a pink screen, a golden trophy, hearts and confetti flying out",
+    "legend-roulette-georgia": "a big colourful wooden prize wheel with plain coloured segments and a pointer on a stand, the boy spinning it, a small Georgian stone church with a conical roof behind",
+    "legend-kazbegi": "a little stone church with a conical-roofed bell tower on a green mountain ridge, a huge snowy peak behind, tiny hiking path and wild flowers",
+    "legend-iwashi-festival": "a charcoal grill with three shiny grilled sardines, smoke, lemon wedges, a pan of sardine paella and a small paper lantern (blank) festival roof",
+    "legend-thousand-subs": "a tall party cake with candles and a golden star on top, balloons, a phone on a tripod in front of it, party bunting",
+    "legend-nordic": "the boy hitchhiking by the road with thumb up and a blank cardboard sign, a friendly red car stopping, pine trees and a red wooden Swedish cottage"
+   }
+  },
+  "d1": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-egg-sandwich": "egg sandwiches: soft white bread triangles with thick creamy chopped egg filling, stacked on a plain white plate",
+    "dish-roast-chicken": "a whole roast chicken with golden crisp skin on a black oven tray, four hasselback roast potatoes around it, browned pan juices",
+    "dish-tortilla": "a round plate of home-made flour tortillas filled with chopped tomato, avocado, grilled meat, onion and a slice of kiwi fruit at the side",
+    "dish-garlic-tomato": "an oval metal dish of chunky stewed tomatoes in thick red sauce with an enormous amount of whole and sliced garlic cloves"
+   }
+  },
+  "d2": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-az-salad": "a white bowl of fresh Azerbaijani salad: big chunks of tomato, cucumber, white cheese, onion and herbs",
+    "dish-az-curry": "a wide pan of thick reddish-orange waterless chicken spice curry with tender chicken pieces and tomato, a piece of flat bread resting on the rim",
+    "dish-gyoza": "boiled water dumplings with hand-made wrappers, plump and shiny, in a shallow white bowl with a little dish of soy-vinegar dip",
+    "dish-carbonara": "spaghetti carbonara with glossy egg-and-cheese sauce, browned bacon pieces and black pepper on a white plate"
+   }
+  },
+  "d3": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-russian-soup": "a pot of clear Russian-style chicken and vegetable soup with cabbage, carrot, potato, dill and a spoon of sour cream",
+    "dish-kebab": "home-made kebab wrap: grilled meat, crisp lettuce, tomato, onion and thick-cut fries in flat bread, cut open, on a plate",
+    "dish-shkmeruli-pasta": "penne pasta in a creamy white garlic shkmeruli sauce with browned chicken pieces, melted cheese and herbs, in a black frying pan",
+    "dish-tomato-chicken-rice": "tomato chicken rice: orange-red rice cooked with chicken, onion and potato pieces, served in a deep pan"
+   }
+  },
+  "d4": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-french-toast": "French toast made from long rustic Georgian boat-shaped bread, thick slices golden and eggy with honey and a little powdered sugar on a plate",
+    "dish-az-pilaf": "a black pot of golden saffron pilaf with chicken drumsticks, raisins, apricots and chestnuts",
+    "dish-tempura": "a pile of light crisp Japanese tempura: eggplant, pumpkin, green pepper, onion and mushroom, on a wire rack plate with a small bowl of dipping sauce",
+    "dish-kamatama-udon": "thick hand-made udon noodles in a bowl with a raw egg yolk, melted white cheese, chopped spring onion and a dash of soy sauce"
+   }
+  },
+  "d5": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-compote": "peach and apricot compote: glossy fruit halves in light syrup in a glass bowl, a mint leaf on top",
+    "dish-galette": "a French buckwheat galette folded into a square with a sunny egg in the middle, ham, cheese and green leaves on a plate",
+    "dish-crepe": "a dessert crepe folded on a plate with sliced peach and fig, a scoop of chocolate ice cream and chocolate sauce",
+    "dish-korokke": "four Japanese potato croquettes with crisp golden breadcrumbs, one broken open showing creamy potato with olives, next to shredded cabbage on a silver round tray"
+   }
+  },
+  "d6": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-nanban-5": "nanban-zuke assortment of five: fried fish, chicken, eggplant, boiled egg halves and peppers, each marinated in sweet vinegar with shredded carrot and onion, arranged in a large round dish",
+    "dish-iwashi-hiyashi": "hiyashi chuka: cold yellow ramen noodles topped with crisp fried sardine fillets, cucumber strips, tomato wedges and egg strips in a shallow bowl",
+    "dish-iwashi-shioyaki": "three whole salt-grilled sardines with charred silver skin on a rectangular plate with grated daikon and a lemon wedge",
+    "dish-iwashi-paella": "sardine paella: saffron rice in a wide shallow pan with whole sardines arranged like spokes, red pepper, lemon and parsley"
+   }
+  },
+  "d7": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-tamagoyaki": "rolled Japanese omelette cut in slices on a plate with a small bowl of cucumber and wakame vinegar salad",
+    "dish-karaage-teishoku": "a fried chicken set meal on a wooden tray: karaage with lemon, a bowl of white rice, miso soup, corn and tomato salad, sliced omelette",
+    "dish-margherita": "a home-made margherita pizza with an uneven puffy crust, tomato sauce, melted mozzarella and basil, on a wooden board",
+    "dish-german-potato": "German fried potatoes with browned bacon, onion and parsley in a frying pan"
+   }
+  },
+  "d8": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-fruit-juice": "a tall glass of fresh orange-pink fruit juice with a peach slice, surrounded by a peach, grapes and a piece of watermelon",
+    "dish-ojakhuri": "Georgian ojakhuri: browned pork and potato wedges with onion rings and herbs on a round red clay pan",
+    "dish-takikomi-gohan": "Japanese mixed rice with chicken, carrot, mushroom and burdock in a rice bowl, slightly soft and glossy",
+    "dish-chawanmushi": "a smooth savoury steamed egg custard in a small lidless cup, topped with a shrimp, a mushroom slice and a green leaf"
+   }
+  },
+  "d9": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-pot-au-feu": "pot-au-feu: a pot of clear broth with big hand-torn cabbage leaves, potatoes, carrots, onion and sausages",
+    "dish-oshinko": "Japanese lightly salted pickles: sliced cucumber and cabbage in a small ceramic dish",
+    "dish-chicken-katsu-don": "chicken katsu-don: crisp breaded chicken cutlet simmered with onion and soft egg over rice in a deep bowl, a tiny dish of cucumber pickles beside it",
+    "dish-pepper-pot-au-feu": "a pepper stew with lentils, chicken on the bone, carrot and potato in a pale peppery broth, crushed black pepper on top, in a deep white bowl"
+   }
+  },
+  "d10": {
+   "grid": [
+    2,
+    1
+   ],
+   "style": "dish",
+   "cells": {
+    "dish-karaage": "rustic boneless fried chicken pieces, deep golden brown and uneven, heaped on a plate with sliced soy-pickled cucumber beside them",
+    "dish-okonomiyaki": "a thick round Japanese okonomiyaki pancake with dark home-made sauce, mayonnaise lines and green onion, on a white plate"
+   },
+   "drop": [
+    "dish-okonomiyaki"
+   ]
+  },
+  "c-iran-walk": {
+   "cover": "legends/iran-walk",
+   "scene": "The boy walks toward us along a winding road through dry golden-green Armenian mountains in May, big backpack, one hand raised in greeting, sweat drop and huge smile. Two kind local villagers at a roadside fruit stand hold out flat bread and apricots to him. Far behind, a snow-capped double-peaked mountain and a small stone church with a conical roof. The long road he has already walked curves away far into the distance."
+  },
+  "c-egypt-festival": {
+   "cover": "legends/egypt-festival",
+   "scene": "The boy jumps for joy, holding a phone on a selfie stick, in front of a colossal rock-cut temple with four giant seated pharaoh statues, bright blue sky. Beside him a laughing camel with a colourful saddle. The Nile with a white-sailed felucca and date palms on the right."
+  },
+  "c-newyear-24h": {
+   "cover": "legends/newyear-24h",
+   "scene": "Night on New Year's Eve in an old English town: brick terraced houses with glowing windows, a red telephone box, a church clock tower (dots instead of digits), big colourful fireworks. The boy, wearing a woolly scarf, holds a phone on a small tripod at arm's length, live-streaming with sleepy but joyful eyes, a steaming mug in the other hand. Bright and festive, not gloomy."
+  },
+  "c-million-views": {
+   "cover": "legends/million-views",
+   "scene": "The boy leaps up with both arms raised in a cosy rented room at night, in front of his desk with a laptop showing a plain coloured video timeline. From his smartphone bursts a fountain of hearts, stars, confetti and plain white triangle play marks on pink bubbles. Window with a hillside town's lights behind."
+  },
+  "c-roulette-georgia": {
+   "cover": "legends/roulette-georgia",
+   "scene": "On a sunny hill road in Georgia, the boy spins a big colourful wooden prize wheel with plain coloured segments, leaning with full effort, wide excited eyes. Behind: a stone church with a conical roof, vineyards, a small white minibus waiting, roads leading off in several directions toward different tiny towns."
+  },
+  "c-kazbegi": {
+   "cover": "legends/kazbegi",
+   "scene": "The boy stands on a green alpine ridge with arms spread wide, backpack on, looking up at a gigantic snowy pyramid-shaped peak. On the next ridge the small stone Gergeti church with its conical roofs, a waterfall in the valley, wild flowers in front, big clean sky with a few clouds."
+  },
+  "c-iwashi-festival": {
+   "cover": "legends/iwashi-festival",
+   "scene": "In the courtyard of an old brick house, the boy proudly fans a charcoal grill covered with sizzling sardines, smoke rising. On the wooden table in front: cold noodles topped with fried sardines, a plate of salt-grilled sardines, and a big pan of sardine paella. A black-and-white cat on the wall stares at the fish. Festive string lights and plain coloured bunting."
+  },
+  "c-thousand-subs": {
+   "cover": "legends/thousand-subs",
+   "scene": "A party in a cosy room: the boy blows party confetti beside a tall cake with many candles, balloons and plain bunting. On the table a laptop and a phone on a tripod; cute animal friends (a small white-and-blue bird with a yellow satchel, a black cat, a hedgehog, a shiba dog) cheer around him."
+  },
+  "c-nordic": {
+   "cover": "legends/nordic",
+   "scene": "On a road through a Nordic pine forest at golden hour, the boy holds up a blank cardboard sign and sticks out his thumb with a big smile, backpack on. A friendly red car with luggage on the roof has just stopped and the smiling driver waves from the window. Red wooden cottages with white window frames and a lake behind."
+  },
+  "g1": {
+   "grid": [
+    2,
+    1
+   ],
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp",
+    "site/public/play/art/cover.webp"
+   ],
+   "label": "案内鳥",
+   "pre": "Both items show the same mascot: the small round white-and-sky-blue bird with the yellow satchel seen in the second attached image, same face, same colours, same bag, in the same toy style.",
+   "cells": {
+    "guide-bird": "the bird standing on both feet, turned slightly to the right, one wing raised in a friendly greeting, beak a little open as if talking",
+    "guide-bird-fly": "the bird flying to the right with both wings spread upward, satchel swinging"
+   }
+  },
+  "t-grass": {
+   "tile": "grass",
+   "label": "草の地面",
+   "scene": "short soft lawn: overlapping rounded tufts and curved blades in mid green, slightly lighter tips, a few clover leaves, very small fallen petals. Uniform density. No big flowers, no stones, no paths."
+  },
+  "t-path": {
+   "tile": "path",
+   "label": "石畳の道",
+   "scene": "old European cobblestone path seen from directly above: rounded irregular cream, sand and warm grey stones of similar size packed closely, soft bevelled edges, thin sandy joints with a little moss."
+  }
+ },
+ "from_game": [
+  "acqua-pazza",
+  "ajillo",
+  "assassins-pasta",
+  "biryani",
+  "cheese-olive-focaccia",
+  "chicken-couscous",
+  "chicken-cream-stew",
+  "chicken-curry",
+  "chicken-sukiyaki",
+  "choco-cheesecake",
+  "hottarakashi-bread",
+  "okonomiyaki",
+  "olive-margherita",
+  "raisin-walnut-bread",
+  "tavce-gravce"
+ ]
+}

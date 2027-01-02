@@ -52,7 +52,7 @@
   --zk-mark: var(--marker);
   /* 平らなチップ。影を落とさない */
   --zk-chip: var(--chip);
-  --zk-chip-soft: color-mix(in srgb, var(--chip) 40%, #fff8d2);
+  --zk-chip-soft: color-mix(in srgb, var(--chip) 40%, #fffbe8);
   /* 選んでいるもの。塗りは変えず、細い枠だけ */
   --zk-pick: var(--pick);
   /* 字は島ぜんぶと同じ茶を使う。紙の上だけ別の墨にすると、
@@ -77,16 +77,16 @@
 .zk-sheet {
   /* 紙の正本は `pages.css` の `.panel.paper`。同じ値をここにもう一度書くと、
      片方だけ直したときに同じサイトの中で紙が2種類になる。地は --pg-paper-bg を
-     そのまま借りる。枠1px・角8px・影なしも、あちらの実測に合わせる。 */
-  border: 1px solid var(--zk-rule);
-  border-radius: var(--r-0);
+     そのまま借りる。ふち・角・落ち影も、あちらに合わせる（0166）。 */
+  border: 3px solid var(--paper-rim);
+  border-radius: var(--r-3);
   overflow: hidden;
   background: var(--pg-paper-bg);
   /* 配信の型の紙だけ、その型の色でごく薄く染まる（`docs/island-world.md` 3.3）。
      紙の地そのもの（--pg-paper-bg）は21面で共通なので触らない。
      inset の塗りは地の上・中身の下に入るので、1枚重ねるのに1行で足りる。
      染めない面では transparent に落ちて、何も起きない。 */
-  box-shadow: inset 0 0 0 999px var(--zk-tint, transparent);
+  box-shadow: inset 0 0 0 999px var(--zk-tint, transparent), 0 3px 10px rgba(180, 116, 32, 0.14);
 }
 
 /* 紙の中の区切り。影ではなく1本の罫線 */
@@ -179,7 +179,7 @@
   font-size: var(--fs-min);
   font-weight: 900;
   letter-spacing: 0.04em;
-  color: #40390c;
+  color: var(--chip-ink);
   background: var(--zk-chip);
 }
 .zk-chip.is-soft { background: var(--zk-chip-soft); color: var(--zk-ink-2); }
@@ -330,6 +330,8 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, #fffdf0 0%, #fdf8e0 54%, var(--zk-shade) 100%);
 }
+/* 料理は、絵が皿ごと描いてあるので敷かない（0166） */
+.is-dish .zk-hero-art::before { display: none; }
 .zk-hero-art img {
   position: relative;
   max-height: 100%; max-width: 80%;
@@ -813,7 +815,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 .zk .vid-th { border-radius: 5px; background: var(--zk-shade); }
 .zk .vid-b b { color: var(--zk-ink); }
 .zk .vid-m { color: var(--zk-ink-2); }
-.zk .vid-m em { background: var(--zk-chip); color: #40390c; border-radius: 4px; }
+.zk .vid-m em { background: var(--zk-chip); color: var(--chip-ink); border-radius: 4px; }
 .zk .vid-no { background: var(--zk-ink); box-shadow: none; }
 
 /* =========================================================
@@ -951,35 +953,27 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 .kt-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  margin: 0 -1px -1px 0;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
 }
 @media (min-width: 560px) { .kt-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 860px) { .kt-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 860px) { .kt-grid { grid-template-columns: repeat(4, 1fr); gap: var(--sp-4); padding: var(--sp-4) var(--sp-5) var(--sp-5); } }
 /* 空っぽは `ui.css` の `.blank` を使う。紙の端まで敷いた区画の中なので、
    枠が罫線に貼りつかないよう左右だけ空ける。 */
 .zk-zone.is-flush > .blank { margin: var(--sp-4) var(--sp-3); }
 
-/* 1品のマス */
+/* 1品の札。白い札に料理の絵を大きく（前は罫線で仕切ったマス。0166） */
 .dish {
   position: relative;
   display: flex; flex-direction: column;
   padding: var(--sp-3) var(--sp-2) var(--sp-3);
-  border-right: 1px solid var(--zk-rule-soft);
-  border-bottom: 1px solid var(--zk-rule-soft);
-  transition: background 0.13s;
+  border-radius: var(--r-2);
+  background: #fffdf5;
+  box-shadow: inset 0 0 0 2px var(--paper-rim), 0 var(--pop-d4) 0 var(--frame);
+  transition: transform 0.13s, box-shadow 0.13s;
 }
-.dish:hover { background: rgba(255, 255, 255, 0.46); }
-/* 押せる合図は1種類。塗りを変えず、細い枠だけ（本物の図鑑と同じ） */
-.dish::after {
-  content: "";
-  position: absolute; inset: 2px;
-  border: 2.5px solid transparent;
-  border-radius: 4px;
-  pointer-events: none;
-  transition: border-color 0.13s;
-}
-.dish:hover::after,
-.dish:focus-visible::after { border-color: var(--zk-pick); }
+.dish:hover { transform: translateY(-2px); }
+.dish:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px var(--paper-rim), 0 var(--pop-d0) 0 var(--frame); }
 
 /* 何品目か。図鑑の番号。
    **薄めるのに opacity を使わない。** `--zk-ink-2` は「染まった紙の上でも
@@ -998,7 +992,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   border-radius: 4px;
   padding: 2px var(--sp-2);
   font-size: var(--fs-min); font-weight: 900; letter-spacing: 0.03em;
-  color: #40390c;
+  color: var(--chip-ink);
   background: var(--zk-chip);
 }
 
@@ -1010,24 +1004,15 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   position: relative;
   /* 図鑑の面は絵が縦の半分以上を占めている（`docs/ac-reference.md` の 7章）。
      料理の絵がマスの半分を切ると、ただの一覧に戻る */
-  height: 112px;
-  margin: var(--sp-4) 0 var(--sp-3);
+  height: 122px;
+  margin: var(--sp-5) 0 var(--sp-3);
   /* grid だと行が中身の高さに広がって、縦長の料理（グラスなど）がマスから
      はみ出す。flex の definite height なら max-height: 100% がちゃんと効く。 */
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
-@media (min-width: 720px) { .dish-art { height: 132px; } }
-/* 皿。料理の下に必ず1枚敷いて、宙に浮かせない。印刷なので影は付けない */
-.dish-art::before {
-  content: "";
-  position: absolute; left: 50%; bottom: 2px;
-  width: 78%; max-width: 116px; height: 15px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fffdf0 0%, #fdf8e0 56%, var(--zk-shade) 100%);
-}
+@media (min-width: 720px) { .dish-art { height: 146px; } }
 .dish-art img {
   position: relative;
   /* 幅は 84% まで。**焼いてある絵より大きく出さない**（#150）。
@@ -1064,17 +1049,15 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 
 /* 横に流す小さい棚（同じ国・同じ種類の品） */
 .kt-near {
-  display: flex; gap: 0;
+  display: flex; gap: var(--sp-3);
+  padding: 2px 2px var(--sp-2);
   overflow-x: auto; scrollbar-width: none;
-  border-left: 1px solid var(--zk-rule-soft);
   /* 右がまだ続いていることを、紙の色へのぼかしで言う（絞り込みの列と同じ作り） */
   -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
   mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
 }
 .kt-near::-webkit-scrollbar { display: none; }
-.kt-near > a { flex: none; width: 132px; border-bottom: 0; }
-/* 2品しか無い棚では、最後のマスの右の罫が「空のマス」に見えていた */
-.kt-near > a:last-child { border-right: 0; }
+.kt-near > a { flex: none; width: 138px; }
 
 /* 帳面の奥付。格子の下に1行。読むだけなので厚みは付けない */
 .kt-colophon {
@@ -1217,7 +1200,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   border-top: 1px solid var(--zk-rule-soft);
   border-left: 1px solid var(--zk-rule-soft);
 }
-.figs > div {
+.figs > * {
   padding: var(--sp-3) var(--sp-2) var(--sp-3);
   text-align: center;
   border-right: 1px solid var(--zk-rule-soft);
@@ -1227,7 +1210,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 .figs .fig i { font-size: var(--fs-body); }
 .figs .fig.is-word b { font-size: clamp(14px, 4.2vw, 18px); }
 .figs .fig-cap { font-size: var(--fs-min); letter-spacing: 0.06em; }
-@media (max-width: 559px) { .figs > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 559px) { .figs > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 560px) { .figs { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 
 /* いちばん語られている1つ。紙の見開きの上半分を丸ごと使う */
@@ -1236,69 +1219,55 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   border-radius: 5px;
   padding: var(--sp-1) var(--sp-2);
   font-size: var(--fs-min); font-weight: 900; letter-spacing: 0.12em;
-  color: #40390c;
+  color: var(--chip-ink);
   background: var(--zk-chip);
 }
 .lg-hero-tag .art { width: 20px; height: 20px; }
 .lg-hero-fig { margin-top: var(--sp-4); }
 
-/* 記録の一覧。プレートを立てず、罫線で仕切ったマスにする。
-   企画8つには1つずつ絵が焼いてある（道しるべ・遺跡・時計・杯・ルーレット・
-   雪山の礼拝堂・まな板の3尾・お祝いの電飾）。1列の行に 66px で添えると、
-   絵ではなく右の数字が主役に見えていた。マスを2列にして絵を上に載せ、
-   その企画の絵がいちばん大きいものになるようにする。 */
-.lg-wall {
-  display: grid; grid-template-columns: 1fr 1fr;
-  border-top: 1px solid var(--zk-rule-soft);
-  border-left: 1px solid var(--zk-rule-soft);
+/* 伝説の扉と、いちばん語られている1つ。場面の絵を大きく1枚、字はその下の白い札（遊び方の扉と同じ形。0166） */
+.lg-top, .lg-head { display: block; color: var(--zk-ink); text-decoration: none; }
+.lg-top-pic { position: relative; display: block; overflow: hidden; border-radius: var(--r-2); box-shadow: var(--shadow-1); }
+.lg-top-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.35s ease; }
+.lg-top:hover .lg-top-pic img { transform: scale(1.03); }
+.lg-top-pic .lg-hero-tag { position: absolute; left: var(--sp-3); top: var(--sp-3); border-radius: var(--r-pill); padding: var(--sp-1) var(--sp-3); box-shadow: var(--shadow-1); }
+.lg-top-say { display: block; padding: var(--sp-4) var(--sp-1) 0; text-align: center; }
+.lg-top-t { display: block; margin: 0; font-size: clamp(23px, 6.6vw, 34px); font-weight: 900; line-height: 1.35; letter-spacing: var(--ls-head); color: var(--ink); text-wrap: balance; }
+.lg-top-fig { display: block; margin-top: var(--sp-3); }
+.lg-top-lead { display: block; max-width: 34em; margin: var(--sp-3) auto 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.85; color: var(--ink-2); }
+.lg-top .figs { margin-top: var(--sp-4); }
+.lg-top-go {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: 52px; margin: var(--sp-4) 0 6px; padding: 0 var(--sp-5); border-radius: var(--r-pill);
+  background: linear-gradient(180deg, #ffd873 0%, #ffc246 100%);
+  box-shadow: inset 0 0 0 3px #fff3c9, 0 var(--pop-d4) 0 var(--frame-deep);
+  font-size: var(--fs-body); font-weight: 900; color: var(--ink);
 }
-@media (min-width: 720px) { .lg-wall { grid-template-columns: repeat(3, 1fr); } }
+.lg-top:active .lg-top-go { transform: translateY(4px); box-shadow: inset 0 0 0 3px #fff3c9, 0 1px 0 var(--frame-deep); }
+@media (min-width: 860px) {
+  .lg-top, .lg-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
+  .lg-top-say { padding: 0; }
+}
+
+/* 伝説の一覧。1つ1枚の札で、場面の絵が主役（前は罫線で仕切ったマスに小さな部品の絵だった） */
+.lg-wall { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: 0 var(--sp-3) var(--sp-5); }
+@media (min-width: 720px) { .lg-wall { grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); padding: 0 var(--sp-5) var(--sp-6); } }
 @media (min-width: 1080px) { .lg-wall { grid-template-columns: repeat(4, 1fr); } }
 .plaque {
-  position: relative;
-  display: flex; flex-direction: column; gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-3);
-  border-right: 1px solid var(--zk-rule-soft);
-  border-bottom: 1px solid var(--zk-rule-soft);
-  transition: background 0.13s;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: #fffdf5;
+  box-shadow: inset 0 0 0 2px var(--paper-rim), 0 var(--pop-d4) 0 var(--frame);
+  color: var(--zk-ink); text-decoration: none;
+  transition: transform 0.13s, box-shadow 0.13s;
 }
-.plaque:hover { background: rgba(255, 255, 255, 0.46); }
-.plaque::after {
-  content: "";
-  position: absolute; inset: 2px;
-  border: 2.5px solid transparent;
-  border-radius: 4px;
-  pointer-events: none;
-  transition: border-color 0.13s;
-}
-.plaque:hover::after, .plaque:focus-visible::after { border-color: var(--zk-pick); }
-/* その企画の絵。マスの横いっぱいを使い、縦もマスの半分に近づける
-   （`docs/ac-reference.md` 7章 4「主役の絵は大きく、まわりを大きく空ける」）。
-   絵は中身の形に切り出してあるので、縦長・横長が混ざる。高さを決めて
-   下ぞろえにすると、どの企画も同じ高さの台に載っているように見える。 */
-.plaque-badge {
-  position: relative;
-  width: 100%; height: 96px;
-  display: flex; align-items: flex-end; justify-content: center;
-}
-@media (min-width: 720px) { .plaque-badge { height: 118px; } }
-.plaque-badge::before {
-  content: "";
-  position: absolute; left: 50%; bottom: 2px;
-  width: 72%; max-width: 130px; height: 15px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fffdf0 0%, #fdf8e0 56%, var(--zk-shade) 100%);
-}
-.plaque-badge img {
-  position: relative;
-  max-width: 88%; max-height: 100%;
-  width: auto; height: auto;
-  object-fit: contain;
-  filter: drop-shadow(3px 4px 0 rgba(120, 140, 112, 0.24));
-  transition: transform 0.18s cubic-bezier(0.34, 1.5, 0.64, 1);
-}
-.plaque:hover .plaque-badge img { transform: translateY(-4px) scale(1.05); }
+.plaque:hover { transform: translateY(-2px); }
+.plaque:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px var(--paper-rim), 0 var(--pop-d0) 0 var(--frame); }
+.plaque-badge { display: block; overflow: hidden; }
+.plaque-badge img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.35s ease; }
+.plaque:hover .plaque-badge img { transform: scale(1.04); }
+.plaque > .plaque-b { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
 .plaque-b { min-width: 0; display: grid; gap: 3px; }
 .plaque-b > b { font-size: var(--fs-note); font-weight: 900; line-height: 1.45; letter-spacing: 0.02em; color: var(--zk-ink); }
 @media (min-width: 720px) { .plaque-b > b { font-size: var(--fs-body); } }
@@ -1321,7 +1290,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   font-size: var(--fs-note); font-weight: 900;
   line-height: 1.15;
   text-align: center;
-  color: #40390c;
+  color: var(--chip-ink);
   background: var(--zk-chip);
 }
 

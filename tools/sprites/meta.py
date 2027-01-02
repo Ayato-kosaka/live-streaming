@@ -64,7 +64,7 @@ WIDE_SUFFIX = "@2x"
 # 72px は 24px の3倍(3倍の画面でもぼけない)。焼くのは札の絵になる名前だけ(料理と伝説)
 MINI_DIR = "mini"
 MINI_SIDE = 72
-MINI = re.compile(r"^(?:food|legend)-")
+MINI = re.compile(r"^(?:food|dish|legend)-")
 # **1280 まで届くとは限らない。** `shrink` は縮めるだけなので、焼いたものが
 # それより小さければそのまま出る。焼く枠（`manifest.mjs` の HERO_PX = 1280）は
 # 正方形で、その中に絵を余白ごと収めるから、横に長い絵ほど実際の幅は

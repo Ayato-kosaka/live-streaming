@@ -499,7 +499,7 @@
   grid-row: 1 / span 2;
   display: block;
   margin: 0 var(--sp-3) 0 0;
-  width: clamp(68px, 18vw, 88px); height: clamp(68px, 18vw, 88px);
+  width: clamp(84px, 23vw, 120px); height: clamp(84px, 23vw, 120px);
   object-fit: contain;
   object-position: center bottom;
   /* 接地影。1枚だけ。2枚重ねると合成が2回走る。
@@ -619,9 +619,9 @@
      ラジアルを重ねてムラを作る。画像は足さない。 */
   --pg-paper-bg:
     radial-gradient(120% 40% at 8% 0%, rgba(255, 255, 255, 0.18), transparent 56%),
-    radial-gradient(80% 34% at 94% 62%, rgba(118, 110, 68, 0.14), transparent 60%),
+    radial-gradient(80% 34% at 94% 62%, rgba(236, 170, 72, 0.10), transparent 60%),
     radial-gradient(60% 26% at 68% 18%, rgba(255, 255, 255, 0.12), transparent 72%),
-    radial-gradient(50% 22% at 22% 88%, rgba(118, 110, 68, 0.12), transparent 66%),
+    radial-gradient(50% 22% at 22% 88%, rgba(236, 170, 72, 0.08), transparent 66%),
     linear-gradient(180deg, var(--pg-sheet) 0%, var(--pg-sheet-lo) 100%);
   /* 紙の外の地。紙より明るいので、紙が「載っている」ように見える */
   --pg-outer: var(--paper-out);
@@ -673,11 +673,10 @@
    ここを外すと「紙の上に、厚みのある紙がもう1枚」になって、
    ac-reference ⑦が禁じている「同じ形のカードが積まれる」に戻る。
 
-     1. 影を落とさない。紙が載っているのは、影ではなく **明度差** で言う。
-        紙の外 #f4efcf(L88) / 紙 #eee4b3(L82)。差は 6 だけ。それで足りる
-     2. 角は直角に近い。実測 1280px 幅の面で 6px。ここを --r-2(20px) まで
-        丸めると、紙ではなくカードに見える。--r-0(8px) で止める
-     3. 枠は1本の細い罫。2px にすると囲みが強くなって、板の枠に近づく
+     1. 紙のふちは明るい橙で 3px（`--paper-rim`）。応援所・遊び方と同じ（0166）
+     2. 角は丸く（`--r-3`）
+     3. 影はぼけた落ち影を薄く1つだけ。**真下の厚みは付けない**（押せる合図は厚みだけ）
+     図鑑の面をそのまま写した前の作り（直角・1px・影なし・黄土）は、2027-01-02 にやめた
 
    中の区切りも影を使わない。見出しが来たところで罫を1本引く。
    ----------------------------------------------------------------------- */
@@ -687,9 +686,9 @@
   --pg-ground: var(--pg-paper-bg);
   --pg-rim: transparent;
   --pg-edge: transparent;
-  border: 1px solid var(--pg-rule);
-  border-radius: var(--r-0);
-  box-shadow: none;
+  border: 3px solid var(--paper-rim);
+  border-radius: var(--r-3);
+  box-shadow: 0 3px 10px rgba(180, 116, 32, 0.14);
   padding: var(--sp-5) var(--pp-x) var(--sp-5);
 }
 @media (min-width: 720px) {

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { ym } from "@/lib/seoText";
-import HeroArt from "@/components/ui/HeroArt";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
@@ -9,7 +8,7 @@ import { LEGENDS } from "@/content/legends";
 import { courseOf } from "@/content/projects";
 import Icon from "@/components/ui/Icon";
 import { Fig } from "@/components/streams/Vid";
-import { H, Sheet, Tape, Zone } from "@/components/streams/Sheet";
+import { H, Sheet, Zone } from "@/components/streams/Sheet";
 import { ArtMedal, ArtMeeting, ArtMonument } from "@/components/streams/Art";
 import Ask from "@/components/live/Ask";
 import { isoDay } from "@/lib/isoDay";
@@ -77,40 +76,38 @@ export default function LegendsPage() {
         {/* いちばん語られている1つ。紙の上半分を丸ごと使って、数字を先に見せる */}
         <Zone>
           {/* 一覧のぶんは、指が乗ってから読む（prefetch={false}）。画面に入った時点では読まない */}
-          <Link className="zk-hero lg-hero" href={`/legends/${top.slug}`} prefetch={false}>
-            <span className="lg-hero-tag">
-              <ArtMedal size={20} />
-              いちばん語られている
+          <Link className="lg-top" href={`/legends/${top.slug}`} prefetch={false}>
+            <span className="lg-top-pic">
+              <img src={`/legends/${top.slug}/cover.webp`} alt={`イラスト：${top.title}`} width={1440} height={960} fetchPriority="high" />
+              <span className="lg-hero-tag">
+                <ArtMedal size={20} />
+                いちばん語られている
+              </span>
             </span>
-            <div className="zk-tape-h">
-              <Tape>{top.title}</Tape>
-            </div>
-            <div className="zk-hero-art">
-              {/* 主役の絵は、焼き直したほう（`sprites/hero/`）を直に指す。
-                  1x/2x で配ると、等倍の画面がここだけ小さいほうを選ぶ */}
-              <HeroArt icon={top.icon} alt={`イラスト：${top.title}の記念碑`} />
-            </div>
-            <div className="lg-hero-fig">
-              <Fig f={top.figure} />
-            </div>
-            <p className="zk-hero-note">{top.lead}</p>
-            {top.facts && (
-              <div className="figs">
-                {top.facts.map((f) => (
-                  <Fig key={f.cap} f={f} />
-                ))}
-                <div>
-                  <span className="fig">
-                    <b>{top.streams.filter((s) => s.videoId).length}</b>
-                    <i>本</i>
+            <span className="lg-top-say">
+              <b className="lg-top-t">{top.title}</b>
+              <span className="lg-top-fig">
+                <Fig f={top.figure} />
+              </span>
+              <span className="lg-top-lead">{top.lead}</span>
+              {top.facts && (
+                <span className="figs">
+                  {top.facts.map((f) => (
+                    <Fig key={f.cap} f={f} />
+                  ))}
+                  <span>
+                    <span className="fig">
+                      <b>{top.streams.filter((s) => s.videoId).length}</b>
+                      <i>本</i>
+                    </span>
+                    <span className="fig-cap">残っている配信</span>
                   </span>
-                  <span className="fig-cap">残っている配信</span>
-                </div>
-              </div>
-            )}
-            <span className="zk-open">
-              {topDays ? `この${topDays.n}${topDays.unit}を読む` : "この企画を読む"}
-              <Icon name="right" size={14} />
+                </span>
+              )}
+              <span className="lg-top-go">
+                {topDays ? `この${topDays.n}${topDays.unit}を読む` : "この企画を読む"}
+                <Icon name="right" size={16} />
+              </span>
             </span>
           </Link>
         </Zone>
@@ -143,7 +140,7 @@ export default function LegendsPage() {
             {wall.map((l) => (
               <Link className="plaque" key={l.slug} href={`/legends/${l.slug}`} prefetch={false}>
                 <span className="plaque-badge">
-                  <img src={`/sprites/${l.icon}.webp`} alt="" loading="lazy" />
+                  <img src={`/legends/${l.slug}/cover-720.webp`} alt={`イラスト：${l.title}`} width={720} height={480} loading="lazy" />
                 </span>
                 <span className="plaque-b">
                   <b>{l.title}</b>

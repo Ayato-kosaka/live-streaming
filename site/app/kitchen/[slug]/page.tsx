@@ -110,7 +110,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
             h1 が絵より先に来るので、読み上げの順番も画面の順番と合う。
             そのうえで、この面で見るものは絵だと言い切るために `is-dex` で大きく取る。 */}
         <Zone>
-          <div className="zk-hero is-dex">
+          <div className="zk-hero is-dex is-dish">
             <span className="zk-hero-no">
               No.{String(no).padStart(2, "0")} / {total}
             </span>
