@@ -44,6 +44,13 @@ with tempfile.TemporaryDirectory() as t:
     Z.seal(Z.public(t / "k.pem"), t / "in", t / "sealed"); ok("包みに中身が見えない", any("秘密".encode() in p.read_bytes() for p in (t / "sealed").iterdir()), False)
     Z.unseal(t / "sealed", t / "k.pem", t / "w"); ok("開くと元どおり", (t / "w/abcdefghijk/meta.json").read_text() + (t / "w/brief.md").read_text(), "秘密表")
 
+# --- 列の順番 ---
+import os; os.environ.setdefault("GITHUB_REPOSITORY", "a/b")  # noqa: E401,E402
+import turn  # noqa: E402
+J = lambda st, k="in_progress": [{"status": k, "steps": [{"name": "道具を入れる", "status": "completed"}, {"name": "住所をもらう（列のときだけ）", "status": st}]}]
+ok("前の列が住所をもらっている間は待つ", [turn.over(J("in_progress")), turn.over(J("queued")), turn.over([])], [False] * 3); ok("済んだら次・前の列が落ちても次", [turn.over(J("completed")), turn.over(J("queued", "completed"))], [True] * 2)
+ok("段の名前がワークフローに在る", f"- name: {turn.STEP}" in (HERE.parent.parent / ".github/workflows/thumbs_batch.yml").read_text())
+
 # --- 画（道具が在るときだけ） ---
 try:
     import numpy as np

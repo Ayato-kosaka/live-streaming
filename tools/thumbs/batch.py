@@ -52,14 +52,14 @@ def aim(p):
     return {c["id"]: c for c in json.loads(Path(p).read_text())} if p else {}
 
 
-def dispatch(ids, W, ref, shots=None, lane=""):
+def dispatch(ids, W, ref, shots=None, lane="", after=""):
     """Actions で取り、封を開ける。秘密鍵は W の外に出ない"""
     import seal_io
     key = W / "key.pem"
     if not key.exists(): seal_io.newkey(key)
-    tag = os.urandom(4).hex()
+    tag = lane or os.urandom(4).hex()
     gh("-X", "POST", f"repos/{REPO}/actions/workflows/{FLOW}/dispatches", "-f", f"ref={ref}", "-f", "inputs[stage]=frames", "-f", f"inputs[videos]={' '.join(ids)}",
-       "-f", f"inputs[pubkey]={base64.b64encode(seal_io.public(key)).decode()}", "-f", f"inputs[tag]={tag}", *(["-f", f"inputs[lane]={lane}"] if lane else []),
+       "-f", f"inputs[pubkey]={base64.b64encode(seal_io.public(key)).decode()}", "-f", f"inputs[tag]={tag}", *(["-f", f"inputs[lane]={lane}", "-f", f"inputs[after]={after}"] if lane else []),
        # 公開のログに出るので、渡すのは時刻だけ（出来事の言葉は手元に残す）
        *(["-f", "inputs[cards]=" + base64.b64encode(json.dumps({i: [{"t": s["t"]} for s in c["shots"]] for i, c in shots.items() if i in ids and c.get("shots")}).encode()).decode()] if shots else []))
     print("起こした", tag, flush=True); run = None
@@ -134,9 +134,9 @@ def accept(ids, O):
 
 
 def main():
-    a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument("cmd", choices="queue next menu frames grab brief look compose before accept skip".split()); a.add_argument("ids", nargs="*")
+    a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument("cmd", choices="queue next menu frames urls grab brief look compose before accept skip".split()); a.add_argument("ids", nargs="*")
     a.add_argument("--work", default=str(Path(tempfile.gettempdir()) / "thumbs")); a.add_argument("--name", default="", help="担当の名前。表・一覧・出来た絵を W/<名前>/ に分ける"); a.add_argument("-n", type=int, default=15); a.add_argument("--since"); a.add_argument("--least", type=int, default=700)
-    a.add_argument("--ref", default="master"); a.add_argument("--lane", default="", help="frames を並べて起こす列の名前（4本ずつ同時に撮る。列どうしは1分ずつずらして起こす）"); a.add_argument("--why", default="場面が弱い"); a.add_argument("--shots", default="", help="先に決めた出来事（shots.json）"); a.add_argument("--src", help="grab の確かめ用の mp4"); a.add_argument("--mask", nargs=2, metavar=("ID", "x0,y0,x1,y1"))
+    a.add_argument("--ref", default="master"); a.add_argument("--lane", default="", help="frames を並べて起こす列の印（8字の16進。1台で4本ずつ同時に撮る）"); a.add_argument("--after", default="", help="前の列の印。その列が Cookie を使い終わるまで待つ"); a.add_argument("--why", default="場面が弱い"); a.add_argument("--shots", default="", help="先に決めた出来事（shots.json）"); a.add_argument("--src", help="grab の確かめ用の mp4"); a.add_argument("--mask", nargs=2, metavar=("ID", "x0,y0,x1,y1"))
     # 「-」で始まる動画ID を、指定と読み違えない（空白が入った語は位置の引数になる）
     o = a.parse_args([" " + v if re.fullmatch(r"-[\w-]{10}(:[fp]\d+)?", v) else v for v in sys.argv[1:]]); ids = [i for s in o.ids for i in s.split()]
     if o.cmd == "queue":
@@ -149,10 +149,11 @@ def main():
     if o.cmd == "menu":
         import frames
         I = pick(ids); s = frames.shelf(I); t = "\n\n".join(scenes.menu(x, [p["desc"] for p in s[x["id"]]]) for x in I); (O / "menu.md").write_text(t + "\n"); print(O / "menu.md", f"{len(t) // len(I)} 字／本")
-    elif o.cmd == "frames": dispatch([x["id"] for x in pick(ids)], W, o.ref, aim(o.shots), o.lane)
+    elif o.cmd == "frames": dispatch([x["id"] for x in pick(ids)], W, o.ref, aim(o.shots), o.lane, o.after)
+    elif o.cmd == "urls": import frames; frames.urls(pick(ids), os.environ["URLS"])
     elif o.cmd == "grab":
         import frames
-        S = json.loads(base64.b64decode(os.environ.get("SHOTS") or "e30=")); bad = frames.grab_many(pick(ids), W, S) if os.environ.get("LANE") else frames.grab(pick(ids), W, src=o.src, shots=S)
+        S = json.loads(base64.b64decode(os.environ.get("SHOTS") or "e30=")); bad = frames.grab_many(pick(ids), W, S, json.loads(Path(os.environ["URLS"]).read_text())) if os.environ.get("LANE") else frames.grab(pick(ids), W, src=o.src, shots=S)
         if bad: print("取り切れなかった:", " ".join(bad)); sys.exit(1 if len(bad) == len(ids) else 0)
     elif o.cmd == "brief":
         import frames
