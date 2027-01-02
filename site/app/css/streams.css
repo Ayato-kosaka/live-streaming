@@ -21,7 +21,7 @@
    ========================================================= */
 
 /* 自前のイラスト。焼いたスプライトと同じ大きさ・同じ置き方にそろえる。 */
-.art { display: block; flex: none; }
+.art { display: block; flex: none; object-fit: contain; object-position: center bottom; }
 
 /* 台紙の模様。塗りつぶしの1色は「印刷物」に見えるので、
    どうぶつの森のカタログと同じく、ごく薄い点を敷いておく。 */
@@ -134,8 +134,8 @@
 /* 見出しの左に置く小さいイラスト。2行になる見出しでは、真ん中ではなく
    1行目の隣に置く。まん中だと、行と行のあいだに絵が浮いて見える。 */
 .zk-hi { flex: none; align-self: flex-start; margin-top: 3px; }
-.zk-hi .art { width: 28px; height: 28px; }
-@media (min-width: 720px) { .zk-hi .art { width: 32px; height: 32px; } }
+.zk-hi .art { width: 36px; height: 36px; }
+@media (min-width: 720px) { .zk-hi .art { width: 42px; height: 42px; } }
 
 /* 見出しの右に添える数。帯の中に入れると読みにくいので外に出す */
 .zk-hn {
@@ -404,9 +404,8 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   top: -7px;
   width: 34px;
   height: 15px;
-  background: rgba(255, 252, 224, 0.72);
-  border-left: 1px solid rgba(160, 150, 100, 0.3);
-  border-right: 1px solid rgba(160, 150, 100, 0.3);
+  /* 生成りの紙に生成りのテープだと、ふちの細い線だけが残って傷に見える。蛍光ペンの黄で塗る */
+  background: color-mix(in srgb, var(--marker) 78%, transparent);
 }
 .zk-tape::before { left: -11px; transform: rotate(-32deg); }
 .zk-tape::after { right: -11px; transform: rotate(-32deg); }
@@ -479,8 +478,8 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
   width: var(--w);
   left: calc((var(--w) + var(--g)) * var(--i));
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent-deep) 9%, transparent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-deep) 34%, transparent);
+  /* 縁の線は引かない。列の上に「だいたい週の後半」の字が乗るので、線が字を縦に切る */
+  background: color-mix(in srgb, var(--accent-deep) 15%, transparent);
   pointer-events: none;
 }
 .wk-days {
@@ -1251,6 +1250,8 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 
 /* 伝説の一覧。1つ1枚の札で、場面の絵が主役（前は罫線で仕切ったマスに小さな部品の絵だった） */
 .lg-wall { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: 0 var(--sp-3) var(--sp-5); }
+/* ほかの紙の中に置くとき（`/board`）。左右の余白は紙が持っている */
+.lg-wall.is-in { padding: var(--sp-3) 0 0; }
 @media (min-width: 720px) { .lg-wall { grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); padding: 0 var(--sp-5) var(--sp-6); } }
 @media (min-width: 1080px) { .lg-wall { grid-template-columns: repeat(4, 1fr); } }
 .plaque {
@@ -1271,12 +1272,12 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 .plaque-b { min-width: 0; display: grid; gap: 3px; }
 .plaque-b > b { font-size: var(--fs-note); font-weight: 900; line-height: 1.45; letter-spacing: 0.02em; color: var(--zk-ink); }
 @media (min-width: 720px) { .plaque-b > b { font-size: var(--fs-body); } }
-.plaque-b time { font-size: var(--fs-min); font-weight: 900; color: var(--zk-ink-2); }
+.plaque-b time { font-size: var(--fs-min); font-weight: 900; color: var(--zk-ink-2); word-break: keep-all; }
 .plaque-fig { display: flex; align-items: baseline; gap: 3px; font-weight: 900; color: var(--zk-ink); line-height: 1; margin-top: 3px; }
 .plaque-fig b { font-size: 26px; letter-spacing: -0.015em; }
 .plaque-fig i { font-style: normal; font-size: var(--fs-note); }
 .plaque-fig.is-word b { font-size: var(--fs-body); letter-spacing: 0.03em; }
-.plaque-fig span { font-size: var(--fs-min); font-weight: 900; color: var(--zk-ink-2); margin-left: var(--sp-2); letter-spacing: 0.06em; }
+.plaque-fig span { font-size: var(--fs-min); font-weight: 900; color: var(--zk-ink-2); margin-left: var(--sp-2); letter-spacing: 0.06em; word-break: keep-all; }
 .plaque-fig { flex-wrap: wrap; }
 
 /* 伝説1つ。日付の並びを1本の道で見せる */

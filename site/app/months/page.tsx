@@ -63,7 +63,7 @@ export default function MonthsPage() {
         </Zone>
 
         <Zone>
-          <H art={<ArtMedal size={32} />} note="点線が5万">
+          <H art={<ArtMedal size={32} />} note="単位は万。点線が5万">
             タップタップ、どこまで行ったか
           </H>
           <div className="mbars">

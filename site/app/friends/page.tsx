@@ -10,7 +10,6 @@ import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import FriendsWall from "@/components/live/FriendsWall";
 import { DAY_BRIEFS } from "@/lib/cardDays";
-import { FriendsMark } from "@/components/live/art";
 import { SayRoom } from "@/components/ui/Say";
 import { say } from "@/content/nights";
 
@@ -52,7 +51,7 @@ export default function FriendsPage() {
           カモメは遊び方のある面だけに出す決まりなので、ここには出さない
           （`docs/island-ux.md` 5.2）。 */}
       <PageHead
-        mark={<FriendsMark />}
+        icon="friends-ring"
         title={placeById("friends").label}
         /* `/streams` と同じ形。出うる言い方を1マスに重ねて先に場所を取る
            （`docs/island-misses.md` #152）。 */

@@ -62,7 +62,13 @@ export default function UpdatesPage() {
 
       <section className="panel paper">
         <ol className="upd">
-          {UPDATES.map((u, i) => (
+          {UPDATES.map((u, i) => [
+            /* 日付と字だけが何十行も続くので、月の変わり目に札を1枚はさむ */
+            u.on.slice(0, 7) !== UPDATES[i - 1]?.on.slice(0, 7) && (
+              <li className="upd-m" key={u.on.slice(0, 7)}>
+                <h2>{`${Number(u.on.slice(0, 4))}年${Number(u.on.slice(5, 7))}月`}</h2>
+              </li>
+            ),
             /* 同じ日に2つ出る日があるので、日付だけでは鍵にならない。
                並びは `content/updates.ts` の順がそのままなので、
                そこでの位置をいっしょに鍵にする */
@@ -71,8 +77,8 @@ export default function UpdatesPage() {
                 {dayOf(u.on)}
               </time>
               <p className="upd-t">{u.text}</p>
-            </li>
-          ))}
+            </li>,
+          ])}
         </ol>
       </section>
 

@@ -18,6 +18,22 @@
 }
 .upd > li:first-child { border-top: 0; padding-top: 0; }
 
+/* 月の変わり目の札。並びの中の小さな見出しなので、蛍光ペンの帯だけ敷く（ほかのページの小見出しと同じ） */
+.upd > .upd-m { display: block; border-top: 0; padding: var(--sp-5) 0 var(--sp-2); }
+.upd > .upd-m:first-child { padding-top: 0; }
+.upd > .upd-m + li { border-top: 0; }
+.upd-m h2 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  color: var(--marker-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 1.05em;
+  text-underline-offset: -0.72em;
+  text-decoration-skip-ink: none;
+}
+
 /* 日付は添え。**本文より先に目が行かないように**、小さく薄く置く。
    読みに来たのは「何が変わったか」であって、いつかではない。 */
 .upd-on {

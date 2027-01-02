@@ -90,23 +90,21 @@ const CAST = {
     { s: "hero/log", h: 170, cx: 730, y: 58 },
   ],
   legends: [
-    { s: "hero/stage-award", h: 390, cx: 920, y: 66 },
+    { s: "hero/hall-museum", h: 380, cx: 930, y: 66 },
   ],
   months: [
-    { s: "hero/tent-small", h: 380, cx: 940, y: 66 },
-    { s: "hero/lantern", h: 250, cx: 724, y: 58 },
+    { s: "hero/stage-award", h: 390, cx: 920, y: 66 },
   ],
   friends: [
-    { s: "hero/hut-home", h: 350, cx: 960, y: 110 },
-    { s: "hero/guide-bird", h: 230, cx: 746, y: 58 },
+    { s: "hero/friends-ring", h: 330, cx: 930, y: 66 },
   ],
   board: [
     { s: "hero/signboard", h: 360, cx: 944, y: 66 },
     { s: "hero/mailbox", h: 270, cx: 728, y: 58 },
   ],
   cards: [
-    { s: "hero/tree-palm", h: 390, cx: 950, y: 90 },
-    { s: "hero/guide-bird", h: 240, cx: 764, y: 58 },
+    { s: "hero/tent-small", h: 380, cx: 940, y: 66 },
+    { s: "hero/guide-bird", h: 230, cx: 728, y: 58 },
   ],
   nordic: [
     { s: "hero/sled", h: 250, cx: 930, y: 90 },
@@ -237,7 +235,7 @@ const SCENE = {
     person: ["characters/ayato.webp", 706, 88, 312], dim: true,
   },
   about: {
-    bg: "characters/ayato-clay.webp", at: [0, -30, 1200],
+    bg: "about/cover-1200x630.jpg", at: [0, 0, 1200],
     mark: [292, 24, 224], line: CARDS.about.label, plate: [292, 462, 372],
   },
 };

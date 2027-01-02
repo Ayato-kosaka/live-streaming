@@ -7,7 +7,7 @@ import { crumbsOf } from "@/lib/pages";
 import { Panel } from "@/components/ui/Bits";
 import { APPS, PAST_APPS } from "@/content/apps";
 import Icon from "@/components/ui/Icon";
-import { AnvilArt, DishArt, HeadphoneArt } from "@/components/atlas/art";
+import { ArtHeadphones, ArtPot } from "@/components/streams/Art";
 
 export const metadata: Metadata = share({
   key: "apps",
@@ -48,7 +48,7 @@ export default function AppsPage() {
   return (
     <PageShell crumbs={crumbsOf("/apps")}>
       <PageHead
-        mark={<AnvilArt size={74} />}
+        icon="phone-stand"
         title={placeById("apps").label}
         lead="旅をしながらアプリを作っています。目標は食べログ超え。設計も文言も、配信でみんなに相談しながら決めてきました。"
       />
@@ -70,7 +70,7 @@ export default function AppsPage() {
                   <img className="aapp-logo" src={a.logo} alt="" width={72} height={72} />
                 ) : (
                   <span className="aapp-logo aapp-logo-art">
-                    {a.slug === "nanikore" ? <HeadphoneArt size={52} /> : <DishArt size={52} />}
+                    {a.slug === "nanikore" ? <ArtHeadphones size={52} /> : <ArtPot size={52} />}
                   </span>
                 )}
                 <div>

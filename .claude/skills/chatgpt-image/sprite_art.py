@@ -198,9 +198,13 @@ def bake(spec: dict, work: Path, only=None) -> int:
     n = 0
     for _, s, d in pieces(spec, work, only):
         for name, im in d.items():
+            n += 1
+            if name.startswith("art-"):   # 小見出しの絵は 44px までしか出ない。3倍の画面のぶんだけ焼いて、大きい版は置かない
+                im.thumbnail((132, 132), Image.LANCZOS)
+                im.save(SPRITES / "mini" / f"{name}.webp", quality=86, method=6)
+                continue
             im.save(SPRITES / f"{name}.png")
             im.save(SPRITES / "hero" / f"{name}.png")   # 見出しの主役と、共有画像の札（ogcards.mjs）が大きい版を読む
-            n += 1
     for key, s in spec["sheets"].items():
         if not s.get("cover") or (only and key not in only):
             continue

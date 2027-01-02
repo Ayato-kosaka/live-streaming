@@ -22,12 +22,13 @@ import { TAP_GOAL } from "@/content/months";
 export const yen = (n: number) => n.toLocaleString("ja-JP");
 
 /**
- * 「5.3万」。**狭いところで数を並べるとき用。**
+ * 「5.3」（単位は万）。**狭いところで数を並べるとき用。単位は図の見出しに1回だけ書く**
  *
  * 390px に9本の棒を並べると1本 40px しかなく、`103,394` は隣とくっつく
- * （実際にくっついた）。小数1桁の万なら4〜5字で収まる。
+ * （実際にくっついた）。小数1桁の数だけなら4字で収まる。
+ * 「万」まで付けると12本のときに折り返して、点線（5万の目印）が1行ぶん下にずれた（2027-01-02）。
  */
-export const man = (n: number) => `${(n / 10000).toFixed(1)}万`;
+export const man = (n: number) => (n / 10000).toFixed(1);
 
 /** `2026-01` → `2026年1月`。 */
 export const monthLabel = (m: Month) => `${m.year}年${m.month}月`;

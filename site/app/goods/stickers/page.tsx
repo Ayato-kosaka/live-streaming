@@ -61,7 +61,7 @@ export default function StickersPage() {
       crumbs={crumbsOf("/goods/stickers")}
     >
       <PageHead
-        mark={<Icon name="stamp" size={44} />}
+        icon="sticker-board"
         title="あやとステッカー"
         lead="落として、好きなところに貼ってください。"
         /* カモメが言うのは**ここでどう遊ぶか**だけ（`docs/island-design.md` 5章）。

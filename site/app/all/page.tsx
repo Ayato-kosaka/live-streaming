@@ -60,7 +60,7 @@ export default function AllPage() {
   return (
     <PageShell crumbs={[{ label: "島のなか ぜんぶ" }]}>
       <PageHead
-        mark={<Icon name="signpost" size={64} />}
+        icon="signpost"
         title="島のなか ぜんぶ"
         lead={`島にある紙、${DEST_COUNT}枚。ここからどこへでも1回で行ける。`}
       />

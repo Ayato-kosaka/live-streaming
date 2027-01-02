@@ -48,17 +48,13 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -9px;
-  height: 16px;
+  top: -16px;
+  height: 36px;
   z-index: 1;
   pointer-events: none;
-  background:
-    radial-gradient(15px 11px at 11% 100%, var(--foam) 62%, transparent 63%),
-    radial-gradient(21px 13px at 33% 100%, var(--foam) 62%, transparent 63%),
-    radial-gradient(17px 10px at 57% 100%, var(--foam) 62%, transparent 63%),
-    radial-gradient(23px 13px at 79% 100%, var(--foam) 62%, transparent 63%),
-    radial-gradient(14px 9px at 94% 100%, var(--foam) 62%, transparent 63%);
-  opacity: 0.78;
+  /* どの章の境も、島の海と同じ色の水が打ち寄せる1枚にする。前は夜だけ境が濃い紺の帯になり、
+     その上に切れた白い半円が並んで、砂の色から浮いていた（点検 2027-01-02・0166） */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='36' viewBox='0 0 156 36'%3E%3Cpath d='M0 0H156V22C143 22 137 31 117 31S91 19 72 19 46 28 27 28 13 22 0 22Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 0H156V16C143 16 137 25 117 25S91 13 72 13 46 22 27 22 13 16 0 16Z' fill='%236fcbdf'/%3E%3Cpath d='M0 0H156V9C143 9 137 17 117 17S91 7 72 7 46 14 27 14 13 9 0 9Z' fill='%2339a8c7'/%3E%3C/svg%3E") 50% 0 / 156px 36px repeat-x;
 }
 
 /*
@@ -69,12 +65,6 @@
 .hero:has(.gi-frame) ~ .isle-under { background: #39a8c7; }
 /* ページの上の余白（広い画面ほど広い）も同じ水にする。ここが地の色のままだと、波の上に紺の線が残る */
 .hero:has(.gi-frame) ~ .page.home { background: linear-gradient(#39a8c7, #39a8c7) 0 0 / 100% 40px no-repeat; }
-.hero:has(.gi-frame) ~ .page.home > .hchap:first-child > .hchap-foam {
-  top: -16px;
-  height: 36px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='36' viewBox='0 0 156 36'%3E%3Cpath d='M0 0H156V22C143 22 137 31 117 31S91 19 72 19 46 28 27 28 13 22 0 22Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 0H156V16C143 16 137 25 117 25S91 13 72 13 46 22 27 22 13 16 0 16Z' fill='%236fcbdf'/%3E%3Cpath d='M0 0H156V9C143 9 137 17 117 17S91 7 72 7 46 14 27 14 13 9 0 9Z' fill='%2339a8c7'/%3E%3C/svg%3E") 50% 0 / 156px 36px repeat-x;
-  opacity: 1;
-}
 
 /* 砂の帯。ここから下が「浜」。
    砂は docs/island-world.md 3.2 の色の表に無い。意味を持たせていない色で、

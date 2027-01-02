@@ -29,17 +29,17 @@
     "legends": {
       "file": "/og/legends.jpg",
       "label": "伝説の企画",
-      "alt": "島の表彰台"
+      "alt": "島の資料館"
     },
     "months": {
       "file": "/og/months.jpg",
       "label": "ふりかえり",
-      "alt": "灯りのともった島のテント"
+      "alt": "島の表彰台"
     },
     "friends": {
       "file": "/og/friends.jpg",
       "label": "愉快な仲間達",
-      "alt": "島の家と、案内鳥"
+      "alt": "手をふる動物の仲間たち"
     },
     "board": {
       "file": "/og/board.jpg",
@@ -50,7 +50,7 @@
     "cards": {
       "file": "/og/cards.jpg",
       "label": "あやと島カード",
-      "alt": "ヤシの木と、案内鳥",
+      "alt": "島のテントと、案内鳥",
       "wrap": 4
     },
     "nordic": {
@@ -71,7 +71,7 @@
     "about": {
       "file": "/og/ayato-profile.jpg",
       "label": "あやとのこと",
-      "alt": "台所で桃を煮ているあやと"
+      "alt": "宿の台所で、鍋をかきまぜているあやと"
     },
     "all": {
       "file": "/og/all.jpg",

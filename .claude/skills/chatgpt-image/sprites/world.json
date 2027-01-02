@@ -286,11 +286,69 @@
   },
   "c-thousand-subs": {
    "cover": "legends/thousand-subs",
-   "scene": "A party in a cosy room: the boy blows party confetti beside a tall cake with many candles, balloons and plain bunting. On the table a laptop and a phone on a tripod; cute animal friends (a small white-and-blue bird with a yellow satchel, a black cat, a hedgehog, a shiba dog) cheer around him."
+   "scene": "A party in a cosy room: the curly-haired boy (the character in the attached images) blows party confetti beside a tall cake with many candles, balloons and plain bunting. On the table a laptop and a phone on a tripod. Cute animal friends cheer around him: the exact same round bird mascot as in the first attached image (cream-white face and belly, pale sky-blue wings, pink cheeks, a light-blue satchel with a yellow flap), a black cat, a hedgehog and a shiba dog.",
+   "v": 2,
+   "refs": [
+    "site/public/play/art/cover.webp",
+    "site/public/characters/ayato.webp"
+   ]
   },
   "c-nordic": {
    "cover": "legends/nordic",
-   "scene": "On a road through a Nordic pine forest at golden hour, the boy holds up a blank cardboard sign and sticks out his thumb with a big smile, backpack on. A friendly red car with luggage on the roof has just stopped and the smiling driver waves from the window. Red wooden cottages with white window frames and a lake behind."
+   "scene": "On a road through a Nordic pine forest at golden hour, the boy stands at the roadside, holds up a blank cardboard sign and sticks out his thumb with a big smile, backpack on. A friendly red car with luggage on the roof has just stopped, seen from the front three-quarter view. Exactly one driver sits behind the steering wheel, seen through the windscreen: one hand rests on the steering wheel, the other hand waves at the boy through the windscreen. The front side window is closed, no other hands or people appear in the car. Red wooden cottages with white window frames and a lake behind.",
+   "v": 2
+  },
+  "c-about": {
+   "cover": "about",
+   "bias": 0.5,
+   "scene": "In a sunny rustic hostel kitchen, the boy happily stirs a steaming copper pot of stew on the stove with a wooden ladle, apron over his black puffer jacket, sleeves pushed up. Fresh vegetables, bread and a phone on a small tripod filming him stand on the wooden counter. A grey tabby cat watches from the window sill. Warm morning light, hanging herbs and pans, a wide window with a view of an old town."
+  },
+  "b4": {
+   "grid": [
+    2,
+    2
+   ],
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp"
+   ],
+   "label": "見出しの4点",
+   "cells": {
+    "friends-ring": "a cheerful group of three small animal friends standing close together and waving: a brown bear with a yellow scarf, a black cat and a cream rabbit, on a little patch of grass with daisies",
+    "gift-chest": "an open wooden treasure chest overflowing with a folded plain t-shirt, a canvas tote bag, a mug, a round sticker with a simple star and a small gift box with a coral ribbon",
+    "phone-stand": "a big friendly smartphone standing upright on a wooden stand like a little shop, its screen showing a simple pin and a bowl of food, a small potted plant and a pencil beside it",
+    "sticker-board": "a small wooden easel board with five colourful blank round and star-shaped stickers on it and a sheet of stickers leaning at the foot"
+   }
+  },
+  "b5": {
+   "grid": [
+    4,
+    4
+   ],
+   "style": "toy",
+   "refs": [
+    "site/public/tip/station.webp"
+   ],
+   "label": "小見出しの16点",
+   "pre": "These are small icons shown at about 40 pixels: each must be one bold, simple, chunky object with a clear silhouette and few details.",
+   "cells": {
+    "art-meeting": "a small round wooden meeting table with three little colourful stools and an open notebook on top",
+    "art-basket": "a wicker shopping basket full of a tomato, a green leek and a baguette",
+    "art-pot": "a shiny red cooking pot with its lid slightly open and a puff of white steam",
+    "art-flame": "a single friendly orange and yellow flame on two crossed logs",
+    "art-cam": "a chunky sky-blue video camera with a big round lens on a short tripod",
+    "art-medal": "a round gold medal with a plain star in the middle and a coral red ribbon",
+    "art-stamp": "a wooden-handled rubber stamp standing on a small red ink pad",
+    "art-sun": "a cheerful golden sun with short rounded rays, no face",
+    "art-trophy": "a gold trophy cup with two handles on a small wooden base",
+    "art-laptop": "an open silver laptop with a plain sky-blue screen",
+    "art-boots": "a pair of brown hiking boots with coral laces",
+    "art-book": "an open thick album book with a few small blank photo cards on its pages",
+    "art-monument": "a small grey stone monument with a gold star on top, standing on a little green hill with two white daisies",
+    "art-shelf": "a small wooden shelf with two rows holding a jar, a small potted plant and three colourful books",
+    "art-signpost": "a wooden signpost with two blank arrow boards pointing left and right, a tuft of grass at its foot",
+    "art-headphones": "a pair of chunky cream and sky-blue over-ear headphones standing upright"
+   }
   }
  },
  "from_game": [
