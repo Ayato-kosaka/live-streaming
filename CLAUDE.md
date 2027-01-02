@@ -162,5 +162,6 @@
 | `/clip-cut`・`/viral-shorts-creator <URL>` | 配信からショートにする区間の候補を出す（切るところまで。編集はしない）／**配信アーカイブから縦型ショートを作る。** 取り込み → 見どころ → 企画3案 → 企画をあやとに見せる → 本編集 → 完成を見せる → 投稿 → 数字 → 改善。**あやとが「出して」と言う前に投稿しない** |
 | `/youtube-studio`・`/youtube-live-ads` | YouTube Studio を EC2 の Chrome から読む・操作する土台（一覧・収益化・申し立て・動画の編集）。公式の API では申し立てと収益化に触れないので、画面が裏で送る youtubei の要求を使う／ライブアーカイブの申し立てをミュートで片づけ、収益化を戻す見回り。対応中と「見た最新」は `.claude/skills/youtube-live-ads/ledger.json` に控える |
 | `/chatgpt`・`/chatgpt-image` | ChatGPT を EC2 の Chrome から操作する（会話を開く・送る・待つ・読む）。あやとの ChatGPT のプロジェクト「あやと島案内鳥」に入れる／絵の背景透過・描き直し・島の部品と料理と伝説の場面の絵（10章）。**原則は手元で抜き**（元の画素を変えない）、汚れが目立つときだけ ChatGPT に描き直してもらう（#780） |
+| `/archive-thumbs` | **配信アーカイブのサムネイルを、10〜20本ずつまとめて作って替える。** 材料集め・組み立て・検査は道具と Actions（`thumbs_batch.yml`）、AI は言葉と画の番号を選ぶだけ。対象の一覧は `tools/thumbs/queue.json`（決定の記録 0152） |
 | `/line-creators` | **LINE スタンプを LINE Creators Market（creator.line.me）に出す・直す。** 絵を LINE の寸法に落とす道具・新規登録の欄・画像の ZIP・値段・タグ・申請まで。EC2 の Chrome から |
 | `/import-ayatojima-cards` | **Google フォトの旅の写真をまとめてカードにする。** 期間を決める → Takeout（EC2 の Chrome）→ EC2 で数えて選ぶ → 候補を私有の置き場へ → `/cards/import` であやとが要らないものだけ外す → 一括登録。**定期実行はしない。** 仕様は `docs/card-import.md` |
