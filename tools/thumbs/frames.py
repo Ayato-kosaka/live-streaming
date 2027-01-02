@@ -111,7 +111,7 @@ def choose(cand, me=7, view=4):
         got = []
         for c in sorted(L, key=lambda c: -c["score"]):
             c["tiny"] = tiny(c["im"])
-            if sum(g["ev"] is c["ev"] for g in got) < 2 and all(np.abs(c["tiny"] - g["tiny"]).mean() > 13 for g in got): got.append(c)
+            if sum(g["ev"] is c["ev"] for g in got) < 2 and sum("k" in g["ev"] and g["ev"]["k"] == c["ev"].get("k") for g in got) < n // 2 + 1 and all(np.abs(c["tiny"] - g["tiny"]).mean() > 13 for g in got): got.append(c)
             if len(got) == n: break
         out += got
     return sorted(out, key=lambda c: c["t"])
@@ -119,10 +119,11 @@ def choose(cand, me=7, view=4):
 
 def keep(x, work, cand):
     d = Path(work) / x["id"]; d.mkdir(parents=True, exist_ok=True); meta = [m for m in load(x, work) if m["n"][0] == "p"]
-    for i, c in enumerate(choose(cand), 1):
+    aim = any("k" in c["ev"] for c in cand)
+    for i, c in enumerate(choose(cand, 9, 9) if aim else choose(cand), 1):
         cv2.imwrite(str(d / f"f{i}.jpg"), c["im"], [cv2.IMWRITE_JPEG_QUALITY, 93])
         meta.append({"n": f"f{i}", "t": round(c["t"]), "t0": c["ev"]["t"], "text": c["ev"]["text"], "say": c["ev"]["say"], "w": c["im"].shape[1], "h": c["im"].shape[0],
-                     "me": c["me"], "other": c["other"], "band": c["band"], "low": c["low"]})
+                     "me": c["me"], "other": c["other"], "band": c["band"], "low": c["low"], **({"k": c["ev"]["k"]} if aim else {})})
     save(x, work, meta); return sum(m["n"][0] == "f" for m in meta)
 
 
@@ -156,8 +157,9 @@ def moments(u, e, raw):
     return [{"ev": e, "t": t + s, "im": cv2.imread(str(q))} for q, s in zip(sorted(raw.glob("*.png")), at)]
 
 
-def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60):
+def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60, shots=None):
     """動画ごとに、候補の時刻を side か所ずつ同時に読んで選ぶ。src は手元の確かめ用（mp4）。
+    shots={動画ID: [出来事]} があれば、機械の候補ではなくその時刻を撮る。
     until 秒を過ぎたら新しい動画に入らず、取れた分だけで先へ進む（ジョブごと時間切れになると、取れた分も消える）"""
     C = clip(); good = None; bad = []; t0 = time.time()
     for k, x in enumerate(items):
@@ -172,7 +174,7 @@ def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60):
             time.sleep(pause)
         if not u: bad.append(x["id"]); print(f"{x['id']}: 映像の口が通らない", flush=True); continue
         with tempfile.TemporaryDirectory() as raw, ThreadPoolExecutor(side) as ex:
-            cand = [c for L in ex.map(lambda a: moments(u, a[1], Path(raw) / str(a[0])), enumerate(scenes.plan(x))) for c in L if c["im"] is not None]
+            cand = [c for L in ex.map(lambda a: moments(u, a[1], Path(raw) / str(a[0])), enumerate(scenes.aimed(shots[x["id"]]) if (shots or {}).get(x["id"]) else scenes.plan(x))) for c in L if c["im"] is not None]
         got = keep(x, work, cand) if cand else 0; print(f"{x['id']}: コマ {len(cand)} → {got}（{time.time() - t1:.0f}秒）", flush=True)
         if got < 3: bad.append(x["id"])
         if not src and k < len(items) - 1: time.sleep(random.uniform(6, 14))
@@ -180,23 +182,35 @@ def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60):
 
 
 # --- 本人の写真（公開の口から。どこでも動く） -------------------------------
-def photos(items, work, n=4):
+def shelf(items):
+    """{動画ID: その日の写真（よい順に12枚まで）}"""
+    sys.path.insert(0, str(ROOT / "tools/shorts/footage")); import card_photos as P
+    rows = P.rows_of(P.load()); return {x["id"]: sorted([p for p in rows if x["day"] and p["day"] == x["day"] and p["id"] and p["quality"] >= 3], key=lambda p: (-rank(x, p), p["id"]))[:12] for x in items}
+
+
+def rank(x, p):
+    key = scenes.grams(scenes.clean(x["title"]) + scenes.about(x)[0])
+    return p["quality"] + .5 * min(len(key & scenes.grams(p["desc"] + "".join(p["tags"]) + p.get("dish", ""))), 6) - 2 * (p["people"] in ("人が主役", "本人と人")) - bool(p.get("check"))
+
+
+def photos(items, work, n=4, want=None):
+    """want={動画ID: [棚の番号]} があれば、先に選んだ写真だけを入れる"""
     sys.path.insert(0, str(ROOT / "tools/shorts/footage")); import card_photos as P
     rows = P.rows_of(P.load()); live = None
     for x in items:
         r = [p for p in rows if x["day"] and p["day"] == x["day"] and p["id"] and p["quality"] >= 3]
         if not r: continue
-        live = live or P.live(); key = scenes.grams(scenes.clean(x["title"]) + scenes.about(x)[0])
-        def score(p): return p["quality"] + .5 * min(len(key & scenes.grams(p["desc"] + "".join(p["tags"]) + p.get("dish", ""))), 6) - 2 * (p["people"] in ("人が主役", "本人と人")) - bool(p.get("check"))
+        live = live or P.live(); mine = (want or {}).get(x["id"])
+        if mine is not None: s = shelf([x])[x["id"]]; r = [s[i - 1] for i in mine if 0 < i <= len(s)]
         d = Path(work) / x["id"]; d.mkdir(parents=True, exist_ok=True); meta = [m for m in load(x, work) if m["n"][0] != "p"]; got = []
-        for p in sorted(r, key=score, reverse=True):
-            if p["id"] not in live or sum(g["shot"] == p["shot"] and g.get("dish") == p.get("dish") for g in got) > 1: continue
+        for p in r if mine is not None else sorted(r, key=lambda p: -rank(x, p)):
+            if p["id"] not in live or mine is None and sum(g["shot"] == p["shot"] and g.get("dish") == p.get("dish") for g in got) > 1: continue
             i = len(got) + 1; q = urllib.request.Request(live[p["id"]]["url"], headers={"User-Agent": "Mozilla/5.0"})
             im = Image.open(io.BytesIO(urllib.request.urlopen(q, timeout=60).read())).convert("RGB"); im.save(d / f"p{i}.jpg", quality=95); a = bgr(d / f"p{i}.jpg"); fs = faces(a)
             me = next((f for f in fs if is_me(f[1])), None)
             got.append(p); meta.append({"n": f"p{i}", "photo": p["id"], "text": p["desc"], "say": "", "w": im.width, "h": im.height, "me": me and me[0],
                                         "other": [f[0] for f in fs if f is not me], "band": 0, "low": im.height, "people": p["people"]})
-            if len(got) == n: break
+            if len(got) == (n if mine is None else 6): break
         save(x, work, sorted(meta, key=lambda m: (m["n"][0], int(m["n"][1:]))))
 
 
@@ -204,7 +218,7 @@ def photos(items, work, n=4):
 def font(z): return ImageFont.truetype(str(make.fetch(make.GF + make.FONTS["maru"], "fonts/MPLUSRounded1c-Black.ttf")), z)
 
 
-def sheets(items, work, out, per=6, cw=112, cols=15):
+def sheets(items, work, out, per=6, cw=112, cols=24):
     """1本＝1段。コメントの帯は切り落として見せる"""
     res = []; ch = round(cw * 1.6)
     items = [x for x in items if load(x, work)]
