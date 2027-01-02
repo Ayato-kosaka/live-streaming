@@ -410,9 +410,9 @@
   --pap-ink: var(--ink);
   --pap-ink-2: var(--ink-2);
   padding: var(--sp-5) var(--sp-4) var(--sp-5);
-  border: 1px solid var(--pap-line);
-  border-radius: var(--r-0);
-  box-shadow: none;
+  border: 3px solid var(--paper-rim);
+  border-radius: var(--r-3);
+  box-shadow: 0 3px 10px rgba(180, 116, 32, 0.14);
   background: var(--pg-paper-bg);
   color: var(--pap-ink);
 }

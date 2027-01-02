@@ -68,9 +68,11 @@ export function share(opts: {
   path: string;
   /** 別の面を正とするときだけ。既定は `path` */
   canonical?: string;
+  /** その面だけの絵があるとき（伝説の場面絵）。1200×630。無ければ区画の札 */
+  image?: { file: string; alt: string };
   robots?: Metadata["robots"];
 }): Metadata {
-  const card = CARDS[opts.key];
+  const card = opts.image ?? CARDS[opts.key];
   const head = suffix(opts.title);
   return {
     title: opts.title,

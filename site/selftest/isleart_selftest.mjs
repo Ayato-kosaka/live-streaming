@@ -84,7 +84,7 @@ const TOKENS = process.env.TOKENS_CSS || join(SITE, "app", "css", "tokens.css");
 const CHAPTERS = process.env.CHAPTERS_TS || join(SITE, "content", "chapters.ts");
 /** 輪郭を描く道具。**折れ角の弱めを外すと赤くなる**ことを見るために差し替えられる */
 const GEOMETRY = process.env.GEOMETRY_TS || join(ISLAND, "geometry.ts");
-const SPRITES = join(SITE, "public", "sprites");
+const SPRITES = join(SITE, "public", "sprites", "past");
 
 let BAD = 0;
 let OK = 0;

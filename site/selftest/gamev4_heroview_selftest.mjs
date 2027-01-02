@@ -52,7 +52,7 @@ const TS = {
   "v4/district.ts": join(GAME, "v4", "district.ts"),
   "v4/town4.ts": join(GAME, "v4", "town4.ts"),
 };
-const JSONS = { art: join(SITE, "public", "game", "art.json"), sprites: join(SITE, "content", "sprites.json") };
+const JSONS = { art: join(SITE, "public", "game", "art.json"), sprites: join(SITE, "content", "spritesPast.json") };
 for (const [k, p] of Object.entries({ ...TS, ...JSONS })) {
   if (!existsSync(p)) {
     console.log(`見張れません: ${k}（${p}）が無い`);
@@ -150,8 +150,8 @@ const BY_SRC = new Map(Object.values(ART_JSON).filter((e) => e && e.src).map((e)
 /** 絵（`Art`）の、元の画素の寸法。目録の絵か、表紙の島のスプライト */
 function texOf(a) {
   if (!a || !a.src) return null;
-  if (a.src.startsWith("/sprites/")) {
-    const m = SPRITES[a.src.slice("/sprites/".length).replace(/\.webp$/, "")];
+  if (a.src.startsWith("/sprites/past/")) {
+    const m = SPRITES[a.src.slice("/sprites/past/".length).replace(/\.webp$/, "")];
     return m ? { w: m.w, h: m.h } : null;
   }
   const e = BY_SRC.get(a.src);

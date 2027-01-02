@@ -29,7 +29,7 @@ export type AppEntry = {
 export const APPS: AppEntry[] = [
   {
     slug: "nanitabeyo",
-    icon: "food-plate-dinner",
+    icon: "dish-chicken-curry",
     logo: "/logos/nanitabeyo.png",
     name: "なに食べよ",
     emoji: "🍽️",

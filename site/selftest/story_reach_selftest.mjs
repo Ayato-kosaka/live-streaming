@@ -70,7 +70,7 @@ const AIM = await imp("v4/story/aim.ts");
 const SPOTS = await imp("v4/world/cook/spots.ts");
 const { STOVES } = await import(pathToFileURL(join(SITE, "content", "game.ts")).href);
 const MANIFEST = JSON.parse(readFileSync(join(SITE, "public", "game", "art.json"), "utf8"));
-const SPRITES = JSON.parse(readFileSync(join(SITE, "content", "sprites.json"), "utf8"));
+const SPRITES = JSON.parse(readFileSync(join(SITE, "content", "spritesPast.json"), "utf8"));
 
 const TEXT = {
   "scene.ts": readFileSync(join(GAME, "scene.ts"), "utf8"),
@@ -95,7 +95,7 @@ const STEP = 12;
 /** 絵の道 → 画素の幅と背（目録とスプライトの表） */
 const PX = new Map();
 for (const e of Object.values(MANIFEST)) if (e?.src && e.w && e.h && !PX.has(e.src)) PX.set(e.src, [e.w, e.h]);
-for (const [name, m] of Object.entries(SPRITES)) if (m?.w && m?.h) PX.set(`/sprites/${name}.webp`, [m.w, m.h]);
+for (const [name, m] of Object.entries(SPRITES)) if (m?.w && m?.h) PX.set(`/sprites/past/${name}.webp`, [m.w, m.h]);
 
 /**
  * 描いた絵の箱（ワールド単位）。描き手の `fit`（足元の割合 `foot` と縮尺 `k`）と同じ式。

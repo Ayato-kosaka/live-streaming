@@ -304,7 +304,7 @@ async function runLegs(ctl) {
 
   await guard("villager", async () => {
     const A = await mod("art.ts");
-    const bad = (src) => typeof src === "string" && src.includes("/sprites/villager-");
+    const bad = (src) => typeof src === "string" && /\/sprites\/(past\/)?villager-/.test(src);
     const inArt = Object.values(A.ART).filter((a) => bad(a?.src)).length;
     if (inArt) return `絵の表（ART）に箱型の人形の絵が ${inArt} 枚`;
     const art = bare(text["art.ts"]);

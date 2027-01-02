@@ -7,93 +7,93 @@
       "alt": "あやと島 — スマホを片手に、雪のバルカンの街を歩くあやと"
     },
     "streams": {
-      "file": "/og/streams.png",
+      "file": "/og/streams.jpg",
       "label": "配信",
       "alt": "島の配信の塔"
     },
     "kitchen": {
-      "file": "/og/kitchen.png",
+      "file": "/og/kitchen.jpg",
       "label": "クッキング",
       "alt": "島の台所と、作った料理"
     },
     "map": {
-      "file": "/og/map.png",
+      "file": "/og/map.jpg",
       "label": "歩いた国",
-      "alt": "地球儀と、行き先の書かれた道しるべ"
+      "alt": "旗の飾られた道しるべと、小舟"
     },
     "apps": {
-      "file": "/og/apps.png",
+      "file": "/og/apps.jpg",
       "label": "アプリ",
       "alt": "島の工房"
     },
     "legends": {
-      "file": "/og/legends.png",
+      "file": "/og/legends.jpg",
       "label": "伝説の企画",
-      "alt": "島の表彰台"
+      "alt": "島の資料館"
     },
     "months": {
-      "file": "/og/months.png",
+      "file": "/og/months.jpg",
       "label": "ふりかえり",
-      "alt": "島の広場の噴水とベンチ"
+      "alt": "島の表彰台"
     },
     "friends": {
-      "file": "/og/friends.png",
+      "file": "/og/friends.jpg",
       "label": "愉快な仲間達",
-      "alt": "島に住んでいる人たち"
+      "alt": "手をふる動物の仲間たち"
     },
     "board": {
-      "file": "/og/board.png",
+      "file": "/og/board.jpg",
       "label": "やってほしいこと",
       "alt": "付箋の貼られた島の掲示板",
       "wrap": 3
     },
     "cards": {
-      "file": "/og/cards.png",
+      "file": "/og/cards.jpg",
       "label": "あやと島カード",
-      "alt": "島の写真が1枚ずつ並んだ壁",
+      "alt": "島のテントと、案内鳥",
       "wrap": 4
     },
     "nordic": {
-      "file": "/og/nordic.png",
+      "file": "/og/nordic.jpg",
       "label": "ヒッチハイク",
-      "alt": "雪の木とトナカイとそり"
+      "alt": "荷物を積んだそりと、道しるべ"
     },
     "atlas": {
-      "file": "/og/atlas.png",
+      "file": "/og/atlas.jpg",
       "label": "島の地図",
-      "alt": "島の資料館と石柱"
+      "alt": "島の資料館と小舟"
     },
     "goods": {
-      "file": "/og/goods.png",
+      "file": "/og/goods.jpg",
       "label": "あやとグッズ",
       "alt": "島の屋台と荷車"
     },
     "about": {
       "file": "/og/ayato-profile.jpg",
       "label": "あやとのこと",
-      "alt": "台所で桃を煮ているあやと"
+      "alt": "宿の台所で、鍋をかきまぜているあやと"
     },
     "all": {
-      "file": "/og/all.png",
+      "file": "/og/all.jpg",
       "label": "島のなか ぜんぶ",
       "alt": "行き先の書かれた道しるべ",
       "wrap": 4
     },
     "updates": {
-      "file": "/og/updates.png",
+      "file": "/og/updates.jpg",
       "label": "島をなおしたところ",
       "alt": "島の普請道具",
       "wrap": 6
     },
     "northMacedonia": {
-      "file": "/og/north-macedonia.png",
+      "file": "/og/north-macedonia.jpg",
       "label": "北マケドニア",
-      "alt": "山と湖の国"
+      "alt": "湖に浮かべる小舟と、ベンチ"
     },
     "bulgaria": {
-      "file": "/og/bulgaria.png",
+      "file": "/og/bulgaria.jpg",
       "label": "ブルガリア",
-      "alt": "ソフィアの歩きかた"
+      "alt": "石の噴水と、市場の屋台"
     }
   }
 }

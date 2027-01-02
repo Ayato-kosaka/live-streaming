@@ -137,7 +137,7 @@ export const place: Record<string, Draw> = {
    *
    * 前は「端末＋歯車」だった。歯車は**どの設定画面にも付いている記号**で、
    * 場所の名前になっていない。おまけに端末は `misc.phone` と当たる。
-   * `/apps` の顔はもう金床（`components/atlas/art.tsx` の `AnvilArt`）なので、
+   * `/apps` の顔は見出しの絵（`sprites/phone-stand`）が持っているので、
    * 小さいほうもそれに揃える。**屋根の下に金床**、で工房になる。
    */
   workshop: (c) => (

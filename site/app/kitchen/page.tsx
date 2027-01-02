@@ -137,7 +137,7 @@ export default function KitchenPage() {
             >
               <ul className="kt-by">
                 {ranked.map(([slug, n]) => {
-                  const c = COUNTRIES.find((x) => x.slug === slug);
+                  const c = countryNameBySlug(slug);
                   return (
                     <li key={slug}>
                       <Flag slug={slug} size={20} />

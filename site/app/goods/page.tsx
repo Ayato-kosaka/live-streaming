@@ -168,7 +168,7 @@ export default function GoodsPage() {
   return (
     <PageShell crumbs={crumbsOf("/goods")}>
       <PageHead
-        mark={<Icon name="gift" size={44} />}
+        icon="gift-chest"
         title="あやとグッズ"
         /* 「まだ形の決まっていないもの」は外した（2026-10-14）。そう呼べたのは
            カレンダーの欄で、出品して欄ごと消えた。

@@ -256,7 +256,7 @@
   /* 紙の角は直角に近い。--r-1 まで丸めるとカードに見える（ac-reference ⑦）。 */
   border-radius: var(--r-0);
 }
-.folds { display: grid; gap: 0; margin-top: var(--sp-3); overflow: hidden; }
+.folds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--sp-3); overflow: hidden; }
 /* 紙が2枚並ぶときだけ間を空ける。同じ紙の上の段は罫線で分ける。 */
 .fold + .fold { margin-top: var(--sp-2); }
 .folds > .fold + .fold { margin-top: 0; }

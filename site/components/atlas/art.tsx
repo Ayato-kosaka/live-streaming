@@ -106,58 +106,6 @@ export function BootArt({ size = 48, className, style }: ArtProps) {
   );
 }
 
-/** バックパック。旅の話に添える。 */
-export function PackArt({ size = 48, className, style }: ArtProps) {
-  return (
-    <Box size={size} className={className} style={style}>
-      <Ground cy={56} rx={20} ry={4.5} />
-      <path d="M22 12h20q3 0 3 3v6H19v-6q0-3 3-3z" fill="#3f8f70" />
-      <path d="M32 5q7 0 7 7v4h-6v-4q0-1.6-1-1.6T31 12v4h-6v-4q0-7 7-7z" fill="#2f6f57" />
-      <path d="M18 18h28q6 0 6 6v22q0 6-6 6H18q-6 0-6-6V24q0-6 6-6z" fill="#4fb089" />
-      <path d="M12 34h40v12q0 6-6 6H18q-6 0-6-6z" fill="#3f8f70" />
-      <path d="M20 36h24q3 0 3 3v5q0 3-3 3H20q-3 0-3-3v-5q0-3 3-3z" fill="#f6e3b4" />
-      <rect x="28" y="21" width="8" height="10" rx="4" fill="#ffcf4d" />
-      <path d="M18 18h28q6 0 6 6v3H12v-3q0-6 6-6z" fill="#6ec6a0" />
-    </Box>
-  );
-}
-
-/** 鍋。ごはんの話に添える。 */
-export function PotArt({ size = 48, className, style }: ArtProps) {
-  return (
-    <Box size={size} className={className} style={style}>
-      <Ground cy={55} rx={22} ry={5} />
-      {/* 湯気。まっすぐではなく、ゆらいだ形にする */}
-      <path d="M24 16q-3-4 0-8t0-6" stroke="#dbe7d2" strokeWidth="3.4" strokeLinecap="round" fill="none" opacity="0.9" />
-      <path d="M32 13q-3-4 0-8t0-5" stroke="#dbe7d2" strokeWidth="3.4" strokeLinecap="round" fill="none" opacity="0.9" />
-      <path d="M40 16q-3-4 0-8t0-6" stroke="#dbe7d2" strokeWidth="3.4" strokeLinecap="round" fill="none" opacity="0.9" />
-      <rect x="6" y="24" width="10" height="7" rx="3.5" fill="#c8763a" />
-      <rect x="48" y="24" width="10" height="7" rx="3.5" fill="#c8763a" />
-      <path d="M14 22h36q4 0 4 4v18q0 8-8 8H18q-8 0-8-8V26q0-4 4-4z" fill="#ef6f56" />
-      <path d="M10 38h44v6q0 8-8 8H18q-8 0-8-8z" fill="#c9503c" />
-      <path d="M12 18h40q4 0 4 4t-4 4H12q-4 0-4-4t4-4z" fill="#ff8f74" />
-      <rect x="28" y="11" width="8" height="8" rx="4" fill="#ffcf4d" />
-    </Box>
-  );
-}
-
-/** 画面を書いているところ。アプリ作りの話に添える。 */
-export function CodeArt({ size = 48, className, style }: ArtProps) {
-  return (
-    <Box size={size} className={className} style={style}>
-      <Ground cy={55} rx={23} ry={5} />
-      <path d="M12 10h40q5 0 5 5v24q0 5-5 5H12q-5 0-5-5V15q0-5 5-5z" fill="#4a5f78" />
-      <path d="M13 16h38v22H13z" fill="#eaf4fb" />
-      <path d="M7 39h50q0 5-5 5H12q-5 0-5-5z" fill="#36485b" />
-      <path d="M18 46h28q6 0 8 5H10q2-5 8-5z" fill="#8a9a72" opacity="0.35" />
-      <rect x="17" y="20" width="13" height="3.4" rx="1.7" fill="#ff7092" />
-      <rect x="17" y="26" width="20" height="3.4" rx="1.7" fill="#32c1e2" />
-      <rect x="21" y="31.4" width="14" height="3.4" rx="1.7" fill="#a8bccd" />
-      <rect x="39" y="26" width="8" height="3.4" rx="1.7" fill="#ffcf4d" />
-    </Box>
-  );
-}
-
 /** たき火。「あやと島について」の顔。キャラクター紹介とは別の絵にする。 */
 export function CampArt({ size = 64, className, style }: ArtProps) {
   return (
@@ -204,61 +152,6 @@ export function PierArt({ size = 64, className, style }: ArtProps) {
       {/* かもめの気配ではなく、旗を1枚 */}
       <rect x="27" y="6" width="4" height="22" rx="2" fill="#b5793f" />
       <path d="M31 8h17q2 0 1 1.8l-3 5q-.6 1 0 2l3 5q1 1.8-1 1.8H31z" fill="#ff7092" />
-    </Box>
-  );
-}
-
-/** 工房のかなづち。「アプリ」の顔。 */
-export function AnvilArt({ size = 64, className, style }: ArtProps) {
-  return (
-    <Box size={size} className={className} style={style} label="アプリの工房">
-      <Ground cy={55} rx={24} ry={6} />
-      {/* 作業台 */}
-      <rect x="6" y="42" width="52" height="10" rx="5" fill="#a2683a" />
-      <rect x="6" y="42" width="52" height="4.5" rx="2.2" fill="#c98d55" />
-      {/* スマホ */}
-      <rect x="18" y="12" width="28" height="34" rx="8" fill="#4a5f78" />
-      <rect x="21.5" y="16" width="21" height="24" rx="4" fill="#eaf4fb" />
-      <rect x="25" y="20" width="14" height="3.4" rx="1.7" fill="#ff7092" />
-      <rect x="25" y="25.6" width="10" height="3.4" rx="1.7" fill="#32c1e2" />
-      <rect x="25" y="31.2" width="13" height="3.4" rx="1.7" fill="#ffcf4d" />
-      {/* かなづち */}
-      <g transform="rotate(24 44 24)">
-        <rect x="41" y="20" width="6" height="26" rx="3" fill="#b5793f" />
-        <rect x="33" y="12" width="22" height="10" rx="4" fill="#8fa0ae" />
-        <rect x="33" y="12" width="22" height="4.4" rx="2.2" fill="#c2cfd8" />
-      </g>
-    </Box>
-  );
-}
-
-/** ヘッドホン。オーディオガイドの顔。 */
-export function HeadphoneArt({ size = 48, className, style }: ArtProps) {
-  return (
-    <Box size={size} className={className} style={style}>
-      <Ground cy={55} rx={21} ry={5} />
-      <path d="M32 8q20 0 20 20v10h-8V28q0-12-12-12T20 28v10h-8V28Q12 8 32 8z" fill="#5b7f9e" />
-      <path d="M32 8q20 0 20 20v4h-8v-4q0-12-12-12T20 28v4h-8v-4Q12 8 32 8z" fill="#7ba0bd" />
-      <rect x="6" y="30" width="14" height="22" rx="7" fill="#ff8a5c" />
-      <rect x="6" y="30" width="14" height="10" rx="7" fill="#ffab86" />
-      <rect x="44" y="30" width="14" height="22" rx="7" fill="#ff8a5c" />
-      <rect x="44" y="30" width="14" height="10" rx="7" fill="#ffab86" />
-      <path d="M26 44q6-4 12 0" stroke="#ffcf4d" strokeWidth="3.4" strokeLinecap="round" fill="none" />
-    </Box>
-  );
-}
-
-/** 皿とフォーク。なに食べよの顔。 */
-export function DishArt({ size = 48, className, style }: ArtProps) {
-  return (
-    <Box size={size} className={className} style={style}>
-      <Ground cy={52} rx={24} ry={6} />
-      <circle cx="32" cy="32" r="24" fill="#e7d8bd" />
-      <circle cx="32" cy="30" r="24" fill="#fffbf0" />
-      <circle cx="32" cy="30" r="16" fill="#fdf2d8" />
-      <path d="M24 26q8-5 16 0t-2 12q-6 4-12 0t-2-12z" fill="#ff8a5c" />
-      <ellipse cx="27" cy="27" rx="4" ry="3" fill="#ffcf4d" />
-      <ellipse cx="37" cy="32" rx="3.4" ry="2.6" fill="#7be0b1" />
     </Box>
   );
 }

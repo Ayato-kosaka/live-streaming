@@ -102,7 +102,9 @@ PORT=4200 PAGES=/mefoot.html TAG=mefoot360 W=360 DPR=3 node tools/sprites/inkpx.
 python3 tools/sprites/inkpx.py mefoot360 _mefoot
 ```
 
-## スプライトを焼く
+## スプライトを焼く（**もう使わない。** いまの絵は `.claude/skills/chatgpt-image/sprite_art.py`。決定の記録 0168）
+
+`bake.mjs` は止めてある（焼くと、描いた絵を前の角ばった部品で上書きする）。
 
 **焼く前に、元の素材と three を落とす。** どちらも `.gitignore` に入っていて
 clone にも worktree にも無い（`tools/sprites/models/` と `tools/sprites/vendor/`）。

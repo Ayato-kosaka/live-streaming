@@ -93,7 +93,7 @@ export const LINKS: LinkItem[] = [
   },
   {
     id: "app",
-    icon: "food-plate-dinner",
+    icon: "dish-chicken-curry",
     logo: "/logos/nanitabeyo.png",
     label: "なに食べよ（App Store）",
     note: "iPhone / iPad",
@@ -102,7 +102,7 @@ export const LINKS: LinkItem[] = [
   },
   {
     id: "app-android",
-    icon: "food-plate-dinner",
+    icon: "dish-chicken-curry",
     logo: "/logos/nanitabeyo.png",
     label: "なに食べよ（Google Play）",
     note: "Android",

@@ -64,7 +64,7 @@ export default function MonthsPage() {
 
         <Zone>
           <H art={<ArtMedal size={32} />} note="点線が5万">
-            タップタップ、どこまで行ったか
+            タップタップ、何万まで行ったか
           </H>
           <div className="mbars">
             {/* 5万の線。棒の柱（150px）の中に引く。**li にすると列を1つ食う** */}

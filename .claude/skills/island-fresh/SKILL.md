@@ -109,95 +109,25 @@ done
 何を作ったかは、配信を見ないと分からない。**推測で埋めない。**
 分からなければ、そこで止めてあやとに聞く（`docs/island-standards.md` 3）。
 
-### 2-2. スタンプの絵を、まだ使っていない `food-*` から選ぶ
+### 2-2. その料理の絵を描く（1品に1枚。決定の記録 0168）
 
-**1品につき1枚。同じ絵を2品で使わない**（`recipes.ts` の `icon` のコメント）。
-スタンプ帳は押した数だけ違う絵が並ぶから図鑑に見える。
-同じ皿が2つ並んだ瞬間、絵ではなく飾りになる。
+前は出来合いの `food-*` から近い絵を選んでいた。**いまは、その回に作った品の絵を描く。** 画風は
+ゲームの図鑑の料理（`site/public/game/dish/`）と同じ1つだけ。
 
-**料理が写っているものを選ぶ。器だけ・容器だけの絵を選ばない。**
-`food-*` には**中身の無い食器**が混じっている——`food-plate-deep`（空の白い皿）・
-`food-pan`（空の鍋）・`food-frying-pan`（空のフライパン）・`food-bowl`・
-`food-tajine`・`food-glass-wine`・`food-mug`・`food-pizza-box`・
-`food-cutting-board-japanese`。名前は料理に見えるので、**名前だけで選ぶと必ず踏む。**
-図鑑にそれが並ぶと、その品だけ「まだ何も作っていない」に読める。
-**閉じた容器**（`food-dim-sum` のせいろ、`food-steamer` の蒸籠）も、
-中身が1つも出ていないので同じ。**中身が見える絵だけを選ぶ。**
-色が1つしかない絵（`food-cheese` の黄色い塊、`food-mincemeat-pie` の
-のっぺりしたオレンジの六角形、`food-onion` のテラコッタ色の多角形）も、
-輪郭しか情報が無いので落ちる。**2色以上あるかを見る。**
-
-**別の名前の付いた料理の絵を、代わりに置かない。材料か、料理の入った器まで。**
-
-| 写っているもの | 例 | |
-| --- | --- | --- |
-| **材料** | 胡椒のポトフ → 唐辛子／南蛮漬け → 茄子／アクアパッツァ → レモン | **○** |
-| **料理の入った器** | パエリア → 具の入った浅鍋 | **○** |
-| **別の名前の付いた料理** | アクアパッツァ → サーモンの握り | **✕** |
-
-**食い違いの度合いではなく、種類が違う。** 唐辛子が通るのは**材料**だから。
-読む人は「胡椒の効いた鍋なんだな」と読む。握り寿司は材料ではなく
-**それ自体が料理の名前**なので、読む人は「**寿司を作った日なんだ**」と読む。
-**これは弱いのではなく、嘘。**
-
-図鑑は**あやとが何を作ったかの記録**。空の器は「何も言っていない」だけだが、
-別の料理は「**違うことを言っている**」。**記録を汚すほうが、記録が薄いより悪い。**
-置ける絵が1枚も無ければ、**空の器のまま残すほうがまだよい。**
-（2026-09-19。`docs/island-misses.md` #178）
-
-**`sprites.json` の引き算だけで「空き」を数えない。** あの表は素の置き場
-（`site/public/sprites/`）の名簿で、料理の面が読む `hero/` の名簿ではない。
-`/kitchen/<品>` は `HeroArt` 経由で `/sprites/hero/<名前>.webp` を読み、
-そこに焼いてあるのは**いま主役に指定されている絵だけ**。つまり
-**「まだ使っていない絵」は、どれも hero が無い。hero の空きは常に 0 枚。**
-引き算の数字（「73枚空いている」）だけで選ぶと、選んだ瞬間に 404 が確定する
-（2026-09-19 に `food-mortar-pestle` でそうなった。`sprites.json` に在る／
-素の置き場にも在る／**hero だけ無い**）。
-
-**選ぶのは素の置き場から。ただし、選んだら焼くまでが1組。**
+- **ゲームの図鑑に同じ品が在れば描かない。** `world.json` の `from_game` に slug を足すだけ
+- 無ければ、配信で実際に作った姿（器・具・色・盛りかた）を英語で1〜2文にして、`world.json` に
+  シートを1枚足す（`"style": "dish"`、`"grid": [2, 2]`。1品だけなら `[1, 1]`）。鍵は `dish-<slug>`
+- **配信の映像や写真は ChatGPT に渡さない。言葉だけで描かせる。** 分からない具を足さない。布・敷物・
+  英語の字を描かせない（「AI が作った感じ」と言われた元）
+- 別の料理に見える絵は置かない。図鑑は**何を作ったかの記録**なので、違う品に見えたら嘘になる（#178）
 
 ```bash
-cd /home/user/live-streaming
-python3 - <<'PYEOF'
-import json, re, pathlib
-d = json.load(open("site/content/sprites.json"))
-food = sorted(k for k in d if k.startswith("food-"))
-used = set(re.findall(r'icon: "(food-[a-z0-9-]+)"', pathlib.Path("site/content/recipes.ts").read_text(encoding="utf-8")))
-hero = pathlib.Path("site/public/sprites/hero")
-free = [f for f in food if f not in used]
-ready = [f for f in free if (hero / (f + ".webp")).exists()]
-print(f"{len(food)}枚中 {len(used)}枚 使用ずみ / 素の置き場に {len(free)}枚 空き")
-print(f"そのうち hero の実体が在るもの {len(ready)}枚 … **ふつう 0。焼くところまでが仕事**")
-print("\n".join("  " + f for f in free))
-PYEOF
-```
-
-絵は `site/public/sprites/<名前>.webp`。**選ぶ前に見る。**
-名前だけで決めると、料理と関係ない皿が並ぶ。
-
-#### 選んだら hero を焼く。**やらないと面が 404 になる**
-
-何を焼くかは `manifest.mjs` の `heroNames()` が決めている——`recipes.ts` /
-`projects.ts`（伝説の印が付いた企画） / `streamTypes.ts` の `icon:` を読んで `hero/<名前>` を焼く。
-だから **先に `recipes.ts` へ書いてから**回す。
-
-```bash
-cd /home/user/live-streaming/tools/sprites
-python3 -m http.server 8904 &                        # render.html を配る
-node bake.mjs ../../site/public/sprites <選んだ名前>   # 素のぶんと hero/ の2枚
-python3 meta.py                                       # 余白を切って webp・sprites.json を書き直す
-```
-
-`models/` と `vendor/` は git に入っていない（`.gitignore`）。**worktree を
-切った先には無い**ので、元の clone から借りる（`ln -s`）。借りた印は
-commit しない。**元の clone にも無く、この箱から kenney.nl に届かないときは
-Actions で焼く**——`tools/sprites/bake-request.json` の `names` に選んだ名前を書いて
-作業枝に push する（`.github/workflows/bake_sprites.yml`。手順は `tools/sprites/README.md`）。
-
-そろったかどうかは、巡回（`crawl.mjs`）を待たずにここで分かる:
-
-```bash
-node tools/sprites/heroicon_selftest.mjs   # 0=実体がそろっている / 1=足りない
+A=.claude/skills/chatgpt-image/sprite_art.py; W=<スクラッチ>/world-art
+python3 $A kick --work $W --only <シート>     # EC2 の上で描かせて手を離す
+python3 $A take --work $W --wait             # 裏で待って持ち帰る
+python3 $A sheet --work $W --only <シート>    # 切り分けの見え方を1枚に。**焼く前に必ず見る**
+python3 $A bake --work $W --only <シート>     # 島の置き場へ（hero/ と寸法表まで）
+node tools/sprites/heroicon_selftest.mjs      # 0=実体がそろっている / 1=足りない
 ```
 
 ### 2-3. `recipes.ts` に足す
@@ -209,7 +139,7 @@ node tools/sprites/heroicon_selftest.mjs   # 0=実体がそろっている / 1=�
     slug: "takikomi-gohan",         // URL になる。英小文字とハイフンだけ
     name: "炊き込みご飯",
     emoji: "🍚",
-    icon: "food-rice-ball",         // 2-2 で選んだ、まだ使っていないもの
+    icon: "dish-takikomi-gohan",    // 2-2 で描いた絵。`dish-<slug>`
     country: "georgia",             // countries.ts の slug
     kind: "rice",                   // KINDS の7種から。rice/flour/meat/fish/soup/side/sweet
     date: "2026-08-28",             // 完成した日（JST）

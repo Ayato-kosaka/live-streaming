@@ -9,7 +9,8 @@ import { Panel } from "@/components/ui/Bits";
 import Fold from "@/components/ui/Fold";
 import { ALL_APPS, appBySlug, type AppMilestone } from "@/content/apps";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { DishArt, HeadphoneArt, PhoneShot } from "@/components/atlas/art";
+import { PhoneShot } from "@/components/atlas/art";
+import { ArtHeadphones, ArtPot } from "@/components/streams/Art";
 import { isoDay } from "@/lib/isoDay";
 
 export function generateStaticParams() {
@@ -75,7 +76,7 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
     <PageShell crumbs={crumbsOf(`/apps/${a.slug}`)}>
       <PageHead
         logo={a.logo}
-        mark={a.slug === "nanikore" ? <HeadphoneArt size={62} /> : <DishArt size={62} />}
+        mark={a.slug === "nanikore" ? <ArtHeadphones size={62} /> : <ArtPot size={62} />}
         title={a.name}
         lead={a.tagline}
         meta={

@@ -23,7 +23,7 @@ import { GAVE_UP, PROMISE, THAT_DAY, WORDS } from "@/content/aboutWords";
 import HereLink, { HerePlace, HereTrip } from "@/components/home/NowPlace";
 import Say from "@/components/ui/Say";
 import Days from "@/components/atlas/Days";
-import { PackArt, PotArt, CodeArt } from "@/components/atlas/art";
+import { ArtBoots, ArtLaptop, ArtPot } from "@/components/streams/Art";
 import Age from "./parts";
 import "./about.css";
 import { placeById } from "@/components/island/layout";
@@ -297,7 +297,7 @@ const eraOf = (date: string) => {
 const DOING = [
   {
     href: TRAVEL,
-    art: <PackArt size={46} />,
+    art: <ArtBoots size={46} />,
     title: "歩く",
     /* **焼いた数を書かない。** 国境を越えた日の朝、行き先の `/map` だけが
        増えて、この札が前の日の数を出す（`content/walked.ts`）。 */
@@ -306,14 +306,14 @@ const DOING = [
   },
   {
     href: "/kitchen",
-    art: <PotArt size={46} />,
+    art: <ArtPot size={46} />,
     title: "作って食べる",
     note: `その土地の料理を${STATS_FALLBACK.recipes}品`,
     go: placeById("kitchen").label,
   },
   {
     href: "/apps",
-    art: <CodeArt size={46} />,
+    art: <ArtLaptop size={46} />,
     title: "アプリを作る",
     note: "グルメアプリ「なに食べよ」",
     go: placeById("apps").label,
@@ -360,9 +360,8 @@ export default function AboutPage() {
           {/* 写真は「誰かが紙に貼ったもの」として置く（docs/island-world.md 6.2-3）。
               生成りの縁を付けて、わずかに傾ける。写真そのものを裸で置かない。 */}
           <span className="abio-art">
-            {/* 760px の webp。枠は 300px なので、これで dpr2 も dpr3 も足りる
-                （前は 1080px の jpg で 72.7KB 運ばせていた） */}
-            <img src="/characters/ayato-clay.webp" alt="鍋をかきまぜているあやと" width={300} height={169} />
+            {/* 伝説の企画・応援所と同じ画風の場面の絵（0168）。枠は 300px なので 720 で足りる */}
+            <img src="/about/cover-720.webp" alt="宿の台所で、鍋をかきまぜているあやと" width={720} height={480} />
           </span>
           <div className="abio-word">
             <b>{PROFILE.lead}</b>

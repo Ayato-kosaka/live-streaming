@@ -19,7 +19,7 @@
  */
 
 import MANIFEST from "@/public/game/art.json";
-import SPRITE_META from "@/content/sprites.json";
+import SPRITE_META from "@/content/spritesPast.json";
 import type { MaterialId } from "@/content/game";
 import { dishSrc } from "@/lib/held";
 import type { HouseDef } from "./islands/types";
@@ -117,8 +117,8 @@ export const gameSize = (key: string) => GAME[key] ?? null;
  */
 export function spriteArt(name: string, h: number): Art {
   const m = META[name];
-  if (!m) return { src: `/sprites/${name}.webp`, foot: [0.5, 1], k: 1 };
-  return { src: `/sprites/${name}.webp`, foot: [(m.ox + m.ow / 2) / m.w, (m.oy + m.oh) / m.h], k: h / m.oh };
+  if (!m) return { src: `/sprites/past/${name}.webp`, foot: [0.5, 1], k: 1 };
+  return { src: `/sprites/past/${name}.webp`, foot: [(m.ox + m.ow / 2) / m.w, (m.oy + m.oh) / m.h], k: h / m.oh };
 }
 
 /* 縮尺（1px あたりのワールド単位）。仲間ごとに1つ */

@@ -1844,7 +1844,7 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
         <div className={`talkbox${talking.i === GUIDE ? " is-guide" : ""}`} role="status">
           {talking.i === GUIDE && (
             <span className="talkbox-gull" aria-hidden>
-              <Gull size={54} shadow={false} />
+              <Gull size={54} />
             </span>
           )}
           <p>{talking.text}</p>
@@ -1974,7 +1974,7 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
         <div className="arrive" aria-hidden>
           <span className="arrive-flash" />
           <span className="arrive-gull">
-            <Gull size={92} wing="fly" shadow={false} />
+            <Gull size={92} wing="fly" />
           </span>
         </div>
       )}

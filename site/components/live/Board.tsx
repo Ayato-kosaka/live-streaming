@@ -84,21 +84,23 @@ export default function Board() {
             言っていることは面の頭（「むちゃなものほど、だいたい通る」）と
             同じなので、見出しを足すと同じ字が2回出る。 */}
         <p className="muted">どれも思いつきから始まって、本当にやった。</p>
-        <div className="chips" style={{ marginTop: "var(--sp-2)" }}>
+        {/* 題名だけのボタンを縦に並べると、本当にやったことが伝わらない。伝説の面と同じ、場面の絵つきの札にする。
+            「ぜんぶ見る」は、すぐ下の「伝説の企画」の札が持っている */}
+        <div className="lg-wall is-in">
           {PROOF.map((slug) => {
             const l = LEGENDS.find((x) => x.slug === slug);
             if (!l) return null;
             return (
-              <Link className="chip link" href={`/legends/${l.slug}`} key={l.slug} prefetch={false}>
-                {l.title}
-                <Icon name="right" size={12} />
+              <Link className="plaque" href={`/legends/${l.slug}`} key={l.slug} prefetch={false}>
+                <span className="plaque-badge">
+                  <img src={`/legends/${l.slug}/cover-720.webp`} alt="" width={720} height={480} loading="lazy" />
+                </span>
+                <span className="plaque-b">
+                  <b>{l.title}</b>
+                </span>
               </Link>
             );
           })}
-          <Link prefetch={false} className="chip link" href="/legends">
-            ぜんぶ見る
-            <Icon name="right" size={12} />
-          </Link>
         </div>
 
         {/* 読む先。**出す先ではない。** 付箋から育った企画のうち、語り継ぐものが並ぶ所。

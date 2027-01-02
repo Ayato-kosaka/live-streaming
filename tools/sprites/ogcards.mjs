@@ -61,131 +61,80 @@ export function box(c, sizes = SIZES) {
   return { w, h: c.h, left: Math.round(c.cx - w / 2) };
 }
 
+/** 札の背景。配らない（`site/public` に置かない） */
+const STAGE = repoPath("tools/sprites/og-stage.jpg");
+
 const CARDS = JSON.parse(readFileSync(repoPath("site/lib/ogCards.json"), "utf8")).cards;
 
 /**
  * 区画ごとに置く物。**x は左から、y は下から**（1200×630 の中の px）、w は幅。
  *
- * 置く数は3つまで（4つ目を足したくなったら、相手の画面で 300px に縮むことを思い出す）。
- * 絵は `site/public/sprites/`。`hero/` に大きい版があるものはそちらを使う。
+ * 置く数は3つまで。相手の画面で 300px に縮むので、主役を1つ大きく。絵は `site/public/sprites/hero/`（決定の記録 0168）。
  */
 const CAST = {
   streams: [
-    { s: "tower-studio", h: 330, cx: 900, y: 150 },
-    { s: "bench", h: 190, cx: 718, y: 96 },
-    { s: "lantern", h: 230, cx: 1062, y: 104 },
+    { s: "hero/tower-studio", h: 400, cx: 930, y: 70 },
+    { s: "hero/signboard", h: 220, cx: 742, y: 58 },
   ],
   kitchen: [
-    { s: "hero/hut-kitchen", h: 320, cx: 890, y: 150 },
-    { s: "food-pot-stew", h: 170, cx: 713, y: 78 },
-    { s: "food-pizza", h: 120, cx: 1029, y: 66 },
+    { s: "hero/hut-kitchen", h: 340, cx: 930, y: 140 },
+    { s: "hero/dish-chicken-curry", h: 170, cx: 742, y: 58 },
+    { s: "hero/dish-olive-margherita", h: 160, cx: 1040, y: 56 },
   ],
   map: [
-    { s: "globe-stand", h: 330, cx: 760, y: 140 },
-    { s: "signpost-flags", h: 300, cx: 980, y: 130 },
-    { s: "path-stone", h: 110, cx: 870, y: 62 },
+    { s: "hero/signpost-flags", h: 390, cx: 960, y: 70 },
+    { s: "hero/canoe", h: 190, cx: 746, y: 60 },
   ],
   apps: [
-    { s: "hero/hut-workshop", h: 300, cx: 880, y: 150 },
-    { s: "barrel", h: 190, cx: 716, y: 80 },
-    { s: "bush-large", h: 160, cx: 1030, y: 70 },
+    { s: "hero/hut-workshop", h: 370, cx: 930, y: 80 },
+    { s: "hero/log", h: 170, cx: 730, y: 58 },
   ],
   legends: [
-    { s: "hero/stage-award", h: 300, cx: 890, y: 140 },
-    { s: "flower-yellow-tall", h: 180, cx: 1057, y: 90 },
-    { s: "stone-tall", h: 170, cx: 696, y: 84 },
+    { s: "hero/hall-museum", h: 380, cx: 930, y: 66 },
   ],
   months: [
-    { s: "watermill", h: 310, cx: 880, y: 142 },
-    { s: "bench-short", h: 200, cx: 700, y: 110 },
-    { s: "flower-yellow-tall", h: 170, cx: 1062, y: 98 },
+    { s: "hero/stage-award", h: 390, cx: 920, y: 66 },
   ],
   friends: [
-    { s: "villager-female-a", h: 250, cx: 740, y: 120 },
-    { s: "villager-male-d", h: 290, cx: 880, y: 96 },
-    { s: "villager-female-c", h: 250, cx: 1042, y: 122 },
+    { s: "hero/friends-ring", h: 330, cx: 930, y: 66 },
   ],
   board: [
-    { s: "hero/signboard", h: 330, cx: 860, y: 150 },
-    { s: "mailbox", h: 250, cx: 1055, y: 92 },
-    { s: "stump-round", h: 150, cx: 698, y: 72 },
-  ],
-  next: [
-    { s: "tent", h: 280, cx: 791, y: 140 },
-    { s: "stall-green", h: 280, cx: 990, y: 120 },
-    { s: "flower-red-tall", h: 160, cx: 884, y: 76 },
-  ],
-  now: [
-    { s: "tent-small", h: 260, cx: 760, y: 140 },
-    { s: "campfire", h: 200, cx: 940, y: 104 },
-    { s: "log", h: 130, cx: 1046, y: 72 },
+    { s: "hero/signboard", h: 360, cx: 944, y: 66 },
+    { s: "hero/mailbox", h: 270, cx: 728, y: 58 },
   ],
   cards: [
-    { s: "hero/tree-palm", h: 360, cx: 962, y: 160 },
-    { s: "villager-female-b", h: 250, cx: 724, y: 110 },
-    { s: "bench-short", h: 170, cx: 884, y: 76 },
+    { s: "hero/tent-small", h: 380, cx: 940, y: 66 },
+    { s: "hero/guide-bird", h: 230, cx: 728, y: 58 },
   ],
   nordic: [
-    { s: "tree-snow", h: 330, cx: 744, y: 150 },
-    { s: "reindeer", h: 250, cx: 940, y: 104 },
-    { s: "sled", h: 160, cx: 1037, y: 74 },
+    { s: "hero/sled", h: 250, cx: 930, y: 90 },
+    { s: "hero/signpost", h: 280, cx: 744, y: 58 },
   ],
   atlas: [
-    { s: "hall-museum", h: 290, cx: 880, y: 150 },
-    { s: "statue-column", h: 230, cx: 684, y: 92 },
-    { s: "rock-flat", h: 120, cx: 1041, y: 64 },
+    { s: "hero/hall-museum", h: 370, cx: 930, y: 84 },
+    { s: "hero/canoe", h: 170, cx: 730, y: 58 },
   ],
   goods: [
-    { s: "stall", h: 260, cx: 784, y: 140 },
-    { s: "cart", h: 250, cx: 983, y: 110 },
-    { s: "sack", h: 150, cx: 892, y: 70 },
+    { s: "hero/stall-green", h: 370, cx: 930, y: 84 },
+    { s: "hero/cart", h: 190, cx: 734, y: 58 },
   ],
   all: [
-    { s: "signpost", h: 320, cx: 744, y: 140 },
-    { s: "signpost-flags", h: 300, cx: 950, y: 124 },
-    { s: "mushroom-tall", h: 150, cx: 1086, y: 68 },
+    { s: "hero/signpost", h: 380, cx: 960, y: 76 },
+    { s: "hero/bench", h: 190, cx: 750, y: 58 },
   ],
   updates: [
-    { s: "cart", h: 250, cx: 776, y: 130 },
-    { s: "firewood-large", h: 170, cx: 952, y: 90 },
-    { s: "barrel", h: 190, cx: 1043, y: 74 },
+    { s: "hero/cart", h: 290, cx: 930, y: 84 },
+    { s: "hero/hut-workshop", h: 250, cx: 752, y: 66 },
   ],
-  /* ソフィアの3つ。**ローマの柱・湧いている湯・市場**——
-     この街を一言で言うとこの3つで、面の中身（遺跡／温泉／ジェンスキ・パザール）とも合う */
   bulgaria: [
-    { s: "statue-column", h: 300, cx: 762, y: 140 },
-    { s: "fountain-square", h: 220, cx: 946, y: 96 },
-    { s: "stall-green", h: 190, cx: 1052, y: 78 },
+    { s: "hero/fountain", h: 330, cx: 940, y: 80 },
+    { s: "hero/stall", h: 220, cx: 736, y: 58 },
   ],
   northMacedonia: [
-    { s: "rock-tall", h: 290, cx: 764, y: 136 },
-    { s: "tree-pine-tall", h: 250, cx: 946, y: 112 },
-    { s: "lily", h: 130, cx: 1040, y: 60 },
+    { s: "hero/canoe", h: 250, cx: 940, y: 84 },
+    { s: "hero/bench", h: 190, cx: 742, y: 62 },
   ],
 };
-
-/**
- * 地に撒く草花。**物（3つ）とは別**で、どの札にも同じものを撒く。
- * 緑の板に見えないようにするための地の模様で、見るものではない。
- */
-const GARNISH = [
-  { s: "grass-large", h: 70, cx: 130, y: 22 },
-  { s: "flower-yellow", h: 60, cx: 286, y: 30 },
-  { s: "grass", h: 56, cx: 430, y: 24 },
-  { s: "flower-red", h: 62, cx: 560, y: 20 },
-  { s: "grass-leafs", h: 60, cx: 664, y: 302 },
-  { s: "flower-purple", h: 58, cx: 740, y: 256 },
-  { s: "grass", h: 56, cx: 914, y: 278 },
-  { s: "bush-small", h: 66, cx: 1096, y: 252 },
-  { s: "flower-yellow", h: 62, cx: 1140, y: 58 },
-  { s: "grass-large", h: 68, cx: 1142, y: 302 },
-];
-
-/**
- * 地の模様が枠から切れない広さ。**呼び名の札の下に潜らせない**——
- * 札の後ろから草の足だけが出ると、切れた絵に見える（撮って気づいた）。
- */
-const GARNISH_FRAME = { left: 8, right: 1192, bottom: 10, top: 380 };
 
 /**
  * 物が枠から切れない内側の広さ。**ここを外れたら焼かずに落ちる**
@@ -286,7 +235,7 @@ const SCENE = {
     person: ["characters/ayato.webp", 706, 88, 312], dim: true,
   },
   about: {
-    bg: "characters/ayato-clay.webp", at: [0, -30, 1200],
+    bg: "about/cover-1200x630.jpg", at: [0, 0, 1200],
     mark: [292, 24, 224], line: CARDS.about.label, plate: [292, 462, 372],
   },
 };
@@ -347,26 +296,8 @@ function cardHtml(key, card, cssHref) {
   body{
     position:relative;
     font-family:"Maru Island",system-ui,sans-serif;
-    /* 地は島の芝。光は左上から（docs/island-design.md 2章の2・5） */
-    background:
-      radial-gradient(1020px 700px at 16% 104%, rgba(255,255,255,.26), rgba(255,255,255,0) 66%),
-      linear-gradient(176deg,#6fe06f 0%,#54cc5f 46%,#39ae54 100%);
-  }
-  /* 沖。**海が写っていないと島に見えない**（docs/island-design.md 8章の決めごと3） */
-  .sea{
-    position:absolute;left:0;right:0;top:0;height:172px;
-    background:linear-gradient(180deg,#1286d8 0%,#2ea5ef 44%,#4ddaea 82%,#94f4f0 100%);
-  }
-  /* 波打ち際。泡 → 濡れた砂 → 砂。四角い切り替わりを作らない（2章の5） */
-  .foam{
-    position:absolute;left:-70px;right:-70px;top:148px;height:32px;
-    background:#ffffff;
-    border-radius:50% 50% 50% 50% / 44px 44px 28px 28px;
-  }
-  .sand{
-    position:absolute;left:-70px;right:-70px;top:168px;height:76px;
-    background:linear-gradient(180deg,#ecce8d 0%,#f9e4a9 46%,#f2dc9d 100%);
-    border-radius:50% 50% 50% 50% / 34px 34px 52px 52px;
+    /* 地は描いた島の1枚（sprite_art.py の og1。沖・砂浜・空いた芝）。焼くときだけ使い、配らない */
+    background:url(/__stage.jpg) center/cover;
   }
   .mark{position:absolute;left:64px;top:36px;width:236px;filter:drop-shadow(2px 7px 3px rgba(32,54,70,.34))}
   /* 呼び名の札。押せるものではないので厚みは付けない。落ち影だけ（3章の3） */
@@ -381,14 +312,8 @@ function cardHtml(key, card, cssHref) {
     display:block;font-weight:900;color:#5b3f15;
     font-size:${labelSize(ls)}px;line-height:1.14;white-space:nowrap;letter-spacing:.01em;
   }
-  .prop{position:absolute}
-  /* 地の模様。見るものではないので、薄くして後ろへ下げる */
-  .garnish{position:absolute;opacity:.72}
+  .prop{position:absolute;filter:drop-shadow(0 10px 6px rgba(40,70,26,.34))}
 </style></head><body>
-<div class="sea"></div>
-<div class="foam"></div>
-<div class="sand"></div>
-${GARNISH.map((c) => prop(c, "garnish")).join("\n")}
 ${(CAST[key] || []).map((c) => prop(c, "prop")).join("\n")}
 <img class="mark" src="/logos/ayato-island-mark.webp" alt="">
 <div class="plate">${ls.map((l) => `<b>${l}</b>`).join("")}</div>
@@ -397,7 +322,7 @@ ${(CAST[key] || []).map((c) => prop(c, "prop")).join("\n")}
 
 /** `site/public` と、組み立てた HTML を1つの置き場として配る */
 function serve(pub, pages, cssText) {
-  const TYPES = { ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".css": "text/css" };
+  const TYPES = { ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".css": "text/css" };
   const srv = createServer((req, res) => {
     const path = decodeURIComponent(req.url.split("?")[0]);
     if (pages[path]) {
@@ -408,8 +333,8 @@ function serve(pub, pages, cssText) {
       res.writeHead(200, { "content-type": "text/css; charset=utf-8" });
       return res.end(cssText);
     }
-    const f = join(pub, path);
-    if (!f.startsWith(pub) || !existsSync(f)) {
+    const f = path === "/__stage.jpg" ? STAGE : join(pub, path);
+    if ((f !== STAGE && !f.startsWith(pub)) || !existsSync(f)) {
       res.writeHead(404);
       return res.end();
     }
@@ -450,14 +375,13 @@ async function main() {
   const cut = [
     ...clipped(Object.fromEntries(props.map((k) => [k, CAST[k]]))),
     ...unsafe(Object.fromEntries(keys.filter((k) => SCENE[k]).map((k) => [k, SCENE[k]]))),
-    ...clipped({ 地の模様: GARNISH }, GARNISH_FRAME),
   ];
   if (cut.length) {
     for (const c of cut) console.log(`::error::枠から切れる ${c}`);
     return 2;
   }
 
-  const lost = [];
+  const lost = existsSync(STAGE) ? [] : ["札の背景: tools/sprites/og-stage.jpg"];
   for (const k of props) for (const c of CAST[k]) {
     if (!existsSync(join(pub, "sprites", `${c.s}.webp`))) lost.push(`${k}: ${c.s}`);
   }
