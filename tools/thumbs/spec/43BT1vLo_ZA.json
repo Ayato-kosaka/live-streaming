@@ -1,0 +1,8 @@
+{"word": "店の入口の上に竜の頭があった", "card": {"id": "43BT1vLo_ZA", "kind": "split", "a": "店の入口の上に", "b": "竜の頭があった", "hot": "竜の頭", "face": "f11", "bg": "p4", "color": "紺", "flag": ["ro"], "at": [0.62, 0.37], "bgzoom": 2, "lift": 0.6}, "layers": [
+ {"t": "photo", "src": "3guXXKxiIwWEB9hgBnuf.jpg", "crop": [444, 308, 1044, 876], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.6},
+ {"t": "shade", "dir": "b", "c": "#10204a", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "43BT1vLo_ZA_108.jpg", "crop": [0, 139, 720, 902], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.24, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ro", "x": 18, "y": 12, "w": 226, "name": "ルーマニア", "size": 50, "line": "#10204a", "dx": 4},
+ {"t": "text", "x": 22, "y": 483, "size": 187, "font": "pop", "ls": -0.05, "runs": [["竜の頭", 1.1, ["#fff27a", "#ffc400"]], ["があった", 0.84, "#ffffff"]], "line": [[20, "#c3151d"], [28, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 374, "size": 102, "font": "pop", "ls": -0.05, "runs": [["店の入口の上に", 1, "#ffffff"]], "line": [[18, "#10204a"]]}
+]}

@@ -174,12 +174,12 @@ def compose(cards, work, out, faces):
             for m in meta:  # 置き場の名前は、前の版と同じ「写真の id」か「動画ID_秒」
                 m["file"] = f"{m.get('photo') or c['id'] + '_' + str(m['t'])}.jpg"
                 if m["n"] in (c.get("face"), c.get("bg")): shutil.copy(Path(work) / c["id"] / f"{m['n']}.jpg", src / m["file"])
-            spec, box = layers(c, meta, src); p = make.HERE / "spec" / f"{c['id']}.json"
+            spec, box = layers(c, meta, src); p = Path(out).parent / "spec" / f"{c['id']}.json"; p.parent.mkdir(exist_ok=True)  # 下書きは作業箱に。リポジトリに入るのは accept したものだけ
             p.write_text("{" + json.dumps({k: v for k, v in spec.items() if k != "layers"}, ensure_ascii=False)[1:-1] + ', "layers": [\n ' + ",\n ".join(json.dumps(l, ensure_ascii=False) for l in spec["layers"]) + "\n]}\n")
             if c["kind"] == "cut":  # 頭や腕が画の端で切れていると、切り抜いた形がまっすぐになる
                 l = next(l for l in spec["layers"] if l["t"] == "cut"); al = np.asarray(make.matte(make.load(src, l), l).getchannel("A"), float) / 255; h2 = int(al.shape[0] * .55)
                 if al[:4].mean() > .04 or max(al[:h2, :4].mean(), al[:h2, -4:].mean()) > .25: raise AssertionError("頭か腕が画の端で切れていて切り抜けない。split にするか別の f に")
-            make.build(c["id"], src, out); slim(Path(out) / f"{c['id']}.jpg"); q = Path(out) / f"{c['id']}.jpg"; bad, see = check(c, spec, box, q, meta, faces(q))
+            make.build(c["id"], src, out, p.parent); slim(Path(out) / f"{c['id']}.jpg"); q = Path(out) / f"{c['id']}.jpg"; bad, see = check(c, spec, box, q, meta, faces(q))
         except (AssertionError, KeyError, FileNotFoundError, StopIteration) as e: bad, see = [f"組めない: {type(e).__name__} {e}"], []
         res.append({"id": c["id"], "bad": bad, "see": see})
     return res

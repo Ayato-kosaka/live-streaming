@@ -1,0 +1,8 @@
+{"word": "地図どおり行くと線路だった", "card": {"id": "MfQqBEzDou8", "kind": "split", "a": "地図どおり行くと", "b": "線路だった", "hot": "線路", "face": "f21", "bg": "p1", "color": "緑", "flag": ["mk"], "at": [0.45, 0.6], "bgzoom": 1.2}, "layers": [
+ {"t": "photo", "src": "8MC4m2sLuVdednIQgOWG.jpg", "crop": [40, 486, 1040, 1434], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#1d2b05", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "MfQqBEzDou8_8330.jpg", "crop": [0, 164, 720, 927], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.2, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "mk", "x": 18, "y": 12, "w": 226, "name": "北マケドニア", "size": 42, "line": "#1d2b05", "dx": 10},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "dela", "ls": -0.05, "runs": [["線路", 1.1, ["#eaff5a", "#8fd400"]], ["だった", 0.84, "#ffffff"]], "line": [[26, "#1d2b05"], [34, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 376, "size": 98, "font": "dela", "ls": -0.05, "runs": [["地図どおり行くと", 1, "#ffffff"]], "line": [[18, "#1d2b05"]]}
+]}
