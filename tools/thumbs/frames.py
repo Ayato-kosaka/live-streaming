@@ -109,9 +109,9 @@ def choose(cand, me=7, view=4):
     out = []
     for L, n in ((A, me), (B, view)):
         got = []
-        for c in sorted(L, key=lambda c: -c["score"]):
+        for c in sorted(L, key=lambda c: -c["score"]) if n else []:
             c["tiny"] = tiny(c["im"])
-            if sum(g["ev"] is c["ev"] for g in got) < 2 and sum("k" in g["ev"] and g["ev"]["k"] == c["ev"].get("k") for g in got) < n // 2 + 1 and all(np.abs(c["tiny"] - g["tiny"]).mean() > 13 for g in got): got.append(c)
+            if sum(g["ev"] is c["ev"] for g in got) < 2 and sum(g["ev"].get("k", -1) == c["ev"].get("k") != -1 for g in got) < n // 2 + 1 and all(np.abs(c["tiny"] - g["tiny"]).mean() > 13 for g in got): got.append(c)
             if len(got) == n: break
         out += got
     return sorted(out, key=lambda c: c["t"])
@@ -120,7 +120,8 @@ def choose(cand, me=7, view=4):
 def keep(x, work, cand):
     d = Path(work) / x["id"]; d.mkdir(parents=True, exist_ok=True); meta = [m for m in load(x, work) if m["n"][0] == "p"]
     aim = any("k" in c["ev"] for c in cand)
-    for i, c in enumerate(choose(cand, 9, 9) if aim else choose(cand), 1):
+    far = [c for c in cand if c["ev"].get("k") == -1]  # 配信全体から探した顔。出来事の画とは別に、顔だけを残す
+    for i, c in enumerate(choose([c for c in cand if c["ev"].get("k") != -1], 9, 9) + choose(far, 8, 0) if aim else choose(cand), 1):
         cv2.imwrite(str(d / f"f{i}.jpg"), c["im"], [cv2.IMWRITE_JPEG_QUALITY, 93])
         meta.append({"n": f"f{i}", "t": round(c["t"]), "t0": c["ev"]["t"], "text": c["ev"]["text"], "say": c["ev"]["say"], "w": c["im"].shape[1], "h": c["im"].shape[0],
                      "me": c["me"], "other": c["other"], "band": c["band"], "low": c["low"], **({"k": c["ev"]["k"]} if aim else {})})
@@ -151,8 +152,8 @@ def moments(u, e, raw, why=None):
     """候補1か所の前後45秒から、キーフレームだけを取り出す"""
     raw.mkdir(parents=True, exist_ok=True); t = max(0, e["t"] - 6)
     try:
-        p = subprocess.run(["ffmpeg", "-v", "info", "-nostdin", *(["-user_agent", u[1]] if u[1] else []), "-skip_frame", "nokey", "-ss", str(t), "-t", "45", "-i", u[0], "-an",
-                            "-vf", "showinfo", "-fps_mode", "passthrough", "-frames:v", "14", str(raw / "%02d.png")], capture_output=True, text=True, timeout=150)
+        p = subprocess.run(["ffmpeg", "-v", "info", "-nostdin", *(["-user_agent", u[1]] if u[1] else []), "-skip_frame", "nokey", "-ss", str(t), "-t", str(e.get("sec", 45)), "-i", u[0], "-an",
+                            "-vf", "showinfo", "-fps_mode", "passthrough", "-frames:v", str(e.get("max", 14)), str(raw / "%02d.png")], capture_output=True, text=True, timeout=150)
     except subprocess.TimeoutExpired: return []
     if p.returncode and why is not None: why.append(re.sub(r"https?://\S+", "<URL>", (p.stderr.strip().splitlines() or [""])[-1])[:120])  # URL はログに出さない
     at = [float(v) for v in re.findall(r"pts_time:([\d.]+)", p.stderr)]
@@ -166,7 +167,7 @@ def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60, shot
     C = clip(); good = None; bad = []; t0 = time.time()
     for k, x in enumerate(items):
         if time.time() - t0 > until: bad.append(x["id"]); print(f"{x['id']}: 時間なので次の回に回す", flush=True); continue
-        t1 = time.time(); ev = scenes.aimed(shots[x["id"]]) if (shots or {}).get(x["id"]) else scenes.plan(x); cand = []; u = None
+        t1 = time.time(); ev = scenes.aimed(shots[x["id"]]) + scenes.roam(x) if (shots or {}).get(x["id"]) else scenes.plan(x); cand = []; u = None
         with tempfile.TemporaryDirectory() as raw:
             for r in range(1 if src else rounds):
                 for c in ["手元"] if src else dict.fromkeys(([good] if good else []) + C.CLIENTS):
