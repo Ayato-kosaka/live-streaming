@@ -128,7 +128,7 @@ def accept(ids, O):
     for i in ids:
         if chk.get(i, {"bad": ["測っていない"]})["bad"]: sys.exit(f"{i}: 検査に残りがある {chk.get(i)}")
         if not (HERE / "before" / f"{i}.jpg").exists(): sys.exit(f"{i}: before/ が無い")
-        shutil.copy(O / "out" / f"{i}.jpg", HERE / "set" / f"{i}.jpg")
+        shutil.copy(O / "out" / f"{i}.jpg", HERE / "set" / f"{i}.jpg"); shutil.copy(O / "spec" / f"{i}.json", HERE / "spec" / f"{i}.json")
     for x in q["items"]: x["done"] = x["done"] or x["id"] in ids
     (HERE / "queue.json").write_text(listing.dump(q), encoding="utf-8"); print(f"{len(ids)} 本を set/ に置いた。残り {sum(not x['done'] and not x.get('skip') for x in q['items'])} 本")
 

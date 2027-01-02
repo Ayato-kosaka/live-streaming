@@ -33,8 +33,9 @@ def unseal(d, key, into):
         good, why = D.open_one(Path(d), Path(key), D.pub_fp(Path(key)), Path(t))
         if not good: raise SystemExit(f"開けない: {why}")
         for p in (Path(t) / "frames").iterdir():
-            if (Path(into) / p.name).exists(): shutil.rmtree(Path(into) / p.name)
-            shutil.move(str(p), str(Path(into) / p.name))
+            q = Path(into) / p.name  # 動画ごとの置き場と、直下の一覧画（ファイル）の両方が来る
+            if q.is_dir(): shutil.rmtree(q)
+            shutil.move(str(p), str(q))
 
 
 if __name__ == "__main__":

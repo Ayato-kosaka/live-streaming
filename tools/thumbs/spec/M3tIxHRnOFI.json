@@ -1,0 +1,8 @@
+{"word": "ドーナツ食べたら口が真っ白", "card": {"id": "M3tIxHRnOFI", "kind": "split", "a": "ドーナツ食べたら", "b": "口が真っ白", "hot": "真っ白", "face": "f8", "bg": "p2", "color": "青", "flag": ["hr"], "at": [0.5, 0.72], "bgzoom": 1.5}, "layers": [
+ {"t": "photo", "src": "SAZxcx1X141DrZ9OaGTp.jpg", "crop": [200, 773, 1000, 1531], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#0b3a5e", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "M3tIxHRnOFI_1861.jpg", "crop": [0, 236, 720, 999], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.07, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "hr", "x": 18, "y": 12, "w": 226, "name": "クロアチア", "size": 50, "line": "#0b3a5e", "dx": 4},
+ {"t": "text", "x": 22, "y": 508, "size": 167, "font": "pop", "ls": -0.05, "runs": [["口が", 0.84, "#ffffff"], ["真っ白", 1.1, ["#ffffff", "#ffe94a"]]], "line": [[24, "#0b3a5e"]]},
+ {"t": "text", "x": 22, "y": 395, "size": 104, "font": "pop", "ls": -0.05, "runs": [["ドーナツ食べたら", 1, "#ffffff"]], "line": [[19, "#0b3a5e"]]}
+]}

@@ -68,4 +68,20 @@ h = g.copy(); h[150:270, 30:690] = 45; h[190:230, 120:500:9] = 250; ok("コメ�
 ims = [np.random.default_rng(i).integers(0, 255, (1280, 720, 3), "uint8") for i in range(14)]
 for i in ims: i[900:1050, 400:640] = 30; i[930:1010, 440:600:12] = 240
 ok("動かない印（貯金箱）の上で止める", .62 < F.fixed(ims) < .72)
+# --- 403 は待って同じ URL を読み直す・ほかの断りでは待たない ---
+def reads(err, until):
+    """until 回目で読める URL。返すのは (待った秒, 読んだ回数)"""
+    saw = []; slept = []; keep = {k: getattr(F, k) for k in ("clip", "stream_url", "moments", "keep")}; was = F.time.sleep
+    def mom(u, e, raw, why=None):
+        saw.append(u[0])
+        if len(saw) < until: why is not None and why.append(err); return []
+        return [{"im": g}]
+    F.clip = lambda: type("C", (), {"CLIENTS": ["x"]}); F.stream_url = lambda C, v, c: ["u", "", "https 136"]; F.moments = mom; F.keep = lambda *a: 9; F.time.sleep = slept.append
+    try: bad = F.grab([{"id": "v", "len": "1:00:00"}], "", rounds=1, shots={"v": [{"t": 9, "what": "", "say": ""}]})
+    finally: [setattr(F, k, v) for k, v in keep.items()]; F.time.sleep = was
+    return bad, sum(slept[:len(F.WAIT)])
+roam = F.scenes.roam; F.scenes.roam = lambda x: []; aim = F.scenes.aimed; F.scenes.aimed = lambda s: s
+ok("403 は待てば読める", reads("403 Forbidden", 3), ([], sum(F.WAIT[:3])))
+ok("404 では待たない", reads("404 Not Found", 3)[0], ["v"])
+F.scenes.roam = roam; F.scenes.aimed = aim
 print(f"{n} 件 ○")

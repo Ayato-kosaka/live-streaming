@@ -263,8 +263,8 @@ def ring(cv, L, src):
 PART = dict(photo=photo, cut=cut, flag=flag, text=text, shade=shade, plate=plate, arrow=arrow, ring=ring)
 
 
-def build(vid, src, out):
-    d = json.loads((HERE / "spec" / f"{vid}.json").read_text()); cv = Image.new("RGBA", (W * S, H * S), rgb(d.get("bg", "#111111")))
+def build(vid, src, out, spec=HERE / "spec"):
+    d = json.loads((Path(spec) / f"{vid}.json").read_text()); cv = Image.new("RGBA", (W * S, H * S), rgb(d.get("bg", "#111111")))
     for L in d["layers"]: PART[L["t"]](cv, L, src)
     im = cv.convert("RGB").resize((W, H), Image.LANCZOS); p = Path(out) / f"{vid}.jpg"; p.parent.mkdir(parents=True, exist_ok=True)
     im.save(p, quality=93, subsampling=0); print(p, p.stat().st_size // 1024, "KB"); assert p.stat().st_size < 2_000_000

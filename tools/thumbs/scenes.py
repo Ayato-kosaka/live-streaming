@@ -119,6 +119,11 @@ def aimed(shots):
     return [{"t": sec(t), "text": "", "say": "", "w": 6 - k, "k": k} for k, s in enumerate(shots) for t in s["t"][:5]]
 
 
+def roam(x, n=36):
+    """配信全体から本人の顔を探す場所。出来事の時刻は外向きのカメラが多く、顔が写らない（2027-01-02、15本中11本が顔なし）"""
+    end = sec(x["len"]) if x.get("len") else 3600; return [{"t": int(end * (.02 + .95 * i / (n - 1))), "text": "", "say": "", "w": 0, "k": -1, "sec": 8, "max": 2} for i in range(n)]
+
+
 def cut(s, n): return s if len(s) <= n else s[:n - 1] + "…"
 
 
@@ -131,6 +136,7 @@ def brief(x, meta=None, limit=600, shots=None):
     by = {}
     if shots and any("k" in m for m in frames):  # 狙って撮った回: 出来事ごとに、撮れた画の番号を並べる
         for k, s in enumerate(shots): L.append(f"出来事{k + 1} {s['what']}（欲しい画: {s['want']}） → " + (",".join(f"{m['n']}{'顔' if m.get('me') else ''}{'他' if m.get('other') else ''}" for m in frames if m.get("k") == k) or "撮れず"))
+        r = [f"{m['n']}顔({clock(m['t'])})" for m in frames if m.get("k") == -1]; L.append("ほかの時刻の顔 → " + (",".join(r) or "なし"))
         return "\n".join(l for l in L if l)
     for m in frames: by.setdefault(m["t0"], []).append(m)
     ev = [(",".join(m["n"] + ("他" if m.get("other") else "") for m in v), v[0]) for _, v in sorted(by.items())] or [("-", e) for e in sorted(plan(x, 6), key=lambda e: -e["w"])]
