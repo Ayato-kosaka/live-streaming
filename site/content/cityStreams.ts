@@ -3998,6 +3998,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "kyMvnJGr9Bc",
         "title": "🇬🇷ギリシャで10時間W年越し配信2027や！",
         "date": "2026-12-31"
+      },
+      {
+        "videoId": "1j1EgjtsUtY",
+        "title": "🇬🇷ギリシャで2027年はじめまして！",
+        "date": "2027-01-01"
       }
     ]
   }

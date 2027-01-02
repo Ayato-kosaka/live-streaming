@@ -1,6 +1,10 @@
 # 🇦🇱アルバニアで飯食います
 # https://www.youtube.com/watch?v=DendvHn2esw
 # 開始: 2026-12-28 02:11 JST
-# 件数: 0
-# 時刻の出どころ: なし（msec=動画内の時刻 / clock=チャット横の時刻 / diff=書いた時刻−開始）
+# 件数: 4
+# 時刻の出どころ: clock 4（msec=動画内の時刻 / clock=チャット横の時刻 / diff=書いた時刻−開始）
 
+[0:01:38] @まこも-z3i: あやとさ〜ん:milky_way::comet:こんばんは:virtualhug::yougotthis::goodvibes:
+[0:03:15] @もっと豆挽けコーヒー商店: おいてかれる:face_screaming_in_fear:セーフ
+[0:03:41] @まこも-z3i: ただいま:virtualhug::yougotthis::goodvibes:
+[0:04:07] @もっと豆挽けコーヒー商店: バスの休憩って時間直ぐなんよな
