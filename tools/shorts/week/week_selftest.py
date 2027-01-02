@@ -59,8 +59,8 @@ def manuscript(k="a1", vid="kebab9"):
     rows = [{"line": f"{i}行目の、ふつうの字。", "read": "ふつうの、よみ。", "emotion": "excited", "kind": "出来事", "src": "x 0:01", "own": None,
              "pics": [{"file": f"raw/{i}.mp4", "start": 1.0, "dur": 2.0, "crop": [110, 238, 500], "shows": "画"}]} for i in range(1, 13)]
     rows[0]["line"] = "題の字！"
-    return {"k": k, "vid": vid, "date": "2027-01-01", "title": "題の字！", "title_card": "題の\n字！", "story": "話", "answer_line": 9, "fails": 0,
-            "ending": "問い", "persona": "人", "baseline": ["あ"], "titles": [{"title": "題"}], "rows": rows, "voices": [],
+    return {"k": k, "vid": vid, "date": "2027-01-01", "title": "題の字！", "title_card": "題の\n字！", "story": "話", "answer": "自分", "answer_line": 9, "fails": 0,
+            "ending": "問い", "persona": "海外グルメの人", "baseline": ["あ"] * 5, "titles": [{"title": "題"}], "rows": rows, "voices": [],
             "own_note": "ひみつの覚え書き", "facts": ["ひみつの事実"]}
 
 
@@ -395,6 +395,8 @@ def pic(n, **kw):
 
 LEGS = {n[4:]: f for n, f in list(globals().items()) if n.startswith("leg_")}
 LEGS.update(
+    check_answer=check_leg(lambda j: j.update(answer="出来事"), "answer は"),
+    check_persona=check_leg(lambda j: j.update(persona="旅が気になる人"), "persona に"),
     check_back=check_leg(pic(2, file="raw/1.mp4", start=9.0), "戻る"),
     check_lap=check_leg(pic(9, file="raw/1.mp4", start=2.5), "同じ瞬間"),
     check_crop=check_leg(pic(7, crop=[110, 300, 500]), "配信の切り抜き"),

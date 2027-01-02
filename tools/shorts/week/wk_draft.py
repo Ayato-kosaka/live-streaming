@@ -140,8 +140,8 @@ def write_spec(w, k, j, vo, own):
         ov[str(n - 1)] = {"cuts": cuts, **({"highlight": hl} if hl else {}), **({"telop_keep": True} if n in (j.get("telop_keep") or []) else {})}
     spec = {"id": k, "title_card_seconds": 4.0, "shape": "配信", "head": "series", "_note": j.get("note", ""), "title_card": j["title_card"],
             "title": j["title"] + "｜" + series(), "persona": j["persona"], "baseline": j["baseline"],
-            "story": {"answer": j.get("answer", "出来事"), "answer_line": j["answer_line"], "fails": j["fails"]}, "videos": {j["vid"]: j["story"]},
-            "titles": j["titles"], "ending": j["ending"], "narration_cps_target": 9.0, "voice_speed_max": 1.4, "next_stream": "",
+            "story": {"answer": j["answer"], "answer_line": j["answer_line"], "slips": j["fails"]}, "videos": {j["vid"]: j["story"]},
+            "titles": j.get("titles") or [{"title": j["title"]}], "ending": j["ending"], "narration_cps_target": 9.0, "voice_speed_max": 1.4, "next_stream": "",
             "style": "style_p1.json", "tour": False, "rows": R2}
     D = w.home(j, k)
     style = B.read_json(B.VIDEOS / (w.config.get("style") or STYLE))
@@ -264,7 +264,9 @@ def draft(w, k, est=False, step=1.0):
         ng += ["precut " + B.last_line(out)] if rc else []
         rc, out = run(B.py(B.SHORTS / "script/lint.py", edit.parent / "script.txt", "--spec", edit.parent / "spec.json"), log)
         hit = list(dict.fromkeys(x.split()[2] for x in out.splitlines() if x.startswith("✕ ") and len(x.split()) > 2))
-        if rc:   # 2 は原稿が読めない。当てずに通ったことにしない
+        # 題の決まり（T-）は当てない。題はあやとが一覧で承認した字で、変えられない。3案を並べていた頃の決まりなので、1案の週では必ず赤くなる
+        hit = [x for x in hit if not x.startswith("T-")] if rc == 1 else hit
+        if rc == 2 or hit:   # 2 は原稿が読めない。当てずに通ったことにしない
             ng.append("lint " + (",".join(hit) or B.last_line(out)))
         head = f"{k} {info['seconds']:.1f}秒・{info['cuts']}カット・{info['chars']}字"
         ok = "見積りだけ"

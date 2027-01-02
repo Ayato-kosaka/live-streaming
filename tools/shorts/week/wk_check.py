@@ -6,7 +6,8 @@ import subprocess
 
 EMOTIONS = {"excited", "surprised", "delighted", "doubtful", "sarcastic", "embarrassed", "shouting", "sad", "relaxed", "curious"}
 KINDS = {"題", "前置き", "出来事", "反応", "締め"}
-TOP = ("k", "vid", "date", "title", "title_card", "story", "answer_line", "fails", "ending", "persona", "baseline", "titles", "rows")
+TOP = ("k", "vid", "date", "title", "title_card", "story", "answer", "answer_line", "fails", "ending", "persona", "baseline", "rows")
+ANSWERS, PERSONA = ("人", "自分", "物"), ("ハプニング", "トラブル", "情報", "グルメ")   # lint.py の L-STORY・L-BASE と同じ語
 CHARS_MAX, ROWS = 330, (10, 18)     # 14〜18行が目安。画が足りなければ行を減らしてよいので、下の線は緩める
 SECONDS_MAX = 58.0                  # 60秒未満（終わりの余白こみ）
 CUT = (1.0, 3.0)                    # 依頼は 1.0〜2.8秒
@@ -50,6 +51,12 @@ def problems(k, j, base):
     R = j["rows"]
     if j["k"] != k:
         out.append(f"k が {j['k']}（ファイルの名前は {k}）")
+    if j["answer"] not in ANSWERS:
+        out.append(f"answer は {'・'.join(ANSWERS)} のどれか（いまは「{j['answer']}」）")
+    if not any(x in j["persona"] for x in PERSONA):
+        out.append(f"persona に {'・'.join(PERSONA)} のどれも無い（誰に向けた話か）")
+    if not 5 <= len(j["baseline"]) <= 7:
+        out.append(f"baseline が {len(j['baseline'])} 行（5〜7）")
     if R[0].get("line") != j["title"]:
         out.append(f"1行目「{R[0].get('line')}」が、承認された題「{j['title']}」と違う")
     if not ROWS[0] <= len(R) <= ROWS[1]:

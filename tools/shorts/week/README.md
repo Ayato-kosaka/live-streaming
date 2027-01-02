@@ -19,7 +19,7 @@
 
 ## 原稿の形
 
-`k` `vid`（`shorts/videos/<vid>/`）`date` `title`（承認された字）`title_card`（改行つき）`story` `answer_line` `fails` `ending` `persona` `baseline` `titles` `rows`、
+`k` `vid`（`shorts/videos/<vid>/`）`date` `title`（承認された字）`title_card`（改行つき）`story` `answer`（山を言うのは 人・自分・物）`answer_line` `fails` `ending` `persona`（ハプニング・トラブル・情報・グルメのどれかを入れる）`baseline`（5〜7行）`rows`、
 任意で `hl` `br`（行 → 色を付ける字／改行を入れた字幕）`telop_keep` `facts` `note`。`voices` は `voice` が足す。
 `rows[]`: `line` `read`（数字はかな）`emotion` `kind`（題・前置き・出来事・反応・締め）`src` `own`（`{file,start,end}` か null）
 `pics[]`: `{file,start,dur,crop:[x,y,幅],shows}`、任意で `max` `speed` `flip` `eq` `share` `zoom`
