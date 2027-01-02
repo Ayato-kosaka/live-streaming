@@ -405,29 +405,12 @@ def do_jobs(w: Week) -> None:
             add("photo", f"写真 {len(g)}枚（n={a}〜{b}）", g, sheets, str(ph / "context.txt"), res, fill("photo_prompt.md", {
                 "<置き場>/sNNN.jpg": f"{ph}/sheets/sNNN.jpg", "<置き場>/context.txt": f"{ph}/context.txt", "<元の置き場>": f"{ph}/img",
                 "<結果の置き場>": str(res.parent), "<始まり>": str(a), "<終わり>": str(b)}))
-            add("names", f"名前の照合（n={a}〜{b}）", [], sheets, str(ph / "context.txt"), res, NAMES.format(
-                res=res, ok=f"python3 -c \"import json;json.load(open('{res}'))\"", ph=ph))
     rows = [f"| {j['job']} | {j['what']} | `{j['prompt']}` | {j['sheets']} | {j['aid']} | {j['result']} |" for j in jobs]
     (w.out / "jobs.md").write_text("\n".join([
         f"# タグ付けの担当 `{w.batch}`", "",
-        "1行1人。**全員をいちどに立て、渡すのは「依頼文の道を読んで、そのとおりにやる」の1行だけ。** 一覧画は担当だけが開く。", "",
+        "1行1人。**種類は `look`。全員をいちどに立て、渡すのは「依頼文の道を読んで、そのとおりにやる」の1行だけ。** 一覧画は担当だけが開く。", "",
         "| # | 何 | 依頼文 | 一覧画 | 補助 | 結果の置き場 |", "| --- | --- | --- | --- | --- | --- |", *rows]) + "\n", encoding="utf-8")
     w.done("jobs", jobs=jobs)
-
-
-# 名所と料理の名前は、付けていない担当がもう1回画と突き合わせる（2026-12-25 からの手順）。まとめ役の呼び出しを増やさないよう、
-# 付ける担当と同時に立て、結果のファイルが出るまで担当の側で待つ
-NAMES = """写真に付いた**名所と料理の名前だけ**を、画と突き合わせて直してください。ほかの欄は触りません。
-
-1. 結果のファイルが出るまで待つ（別の担当が書いている。10分で切れたら、もう1回打つ）:
-   `until {ok} 2>/dev/null; do sleep 30; done`
-2. `{res}` の行のうち、`place` か `dish` に名前の在る行だけを見る。一覧画は `{ph}/sheets/sNNN.jpg`
-   （n = NNN*10-9 〜 NNN*10。黄色い札が n）。**その行の在る枚だけ開く**。迷った1枚は `{ph}/img/<写真の id>.jpg`（id は `{ph}/context.txt`）
-3. 画か補助（context.txt のその日の滞在と配信）で確かめられない名前は、`dish` なら見て分かる一般名に、`place` なら `null` に直し、
-   `{res}` を上書きする。n を消さない。`desc` と `tags` に同じ誤りの名前が在れば、そこも直す
-
-返すのは、見た行の数と直した行の数だけ。中身を貼らない。
-"""
 
 
 def start(a) -> int:
@@ -485,7 +468,7 @@ def finish(a) -> int:
     w = Week(Path(a.out), a.batch)
     if "jobs" not in w.s["done"]:
         raise Stop("start がまだ終わっていない。同じ start を打ち直す")
-    jobs = [j for j in w.s["jobs"] if j["kind"] != "names"]
+    jobs = w.s["jobs"]
     fix, broken = read_results(jobs)
     lost: list[str] = []      # どの担当のものか決まらない直し
     hidden = 0                # 道具が画面の上限で出し切らなかった直し

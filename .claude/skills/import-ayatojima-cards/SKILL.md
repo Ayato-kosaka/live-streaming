@@ -17,7 +17,7 @@ description: Google フォトの旅の写真をまとめて取り込み、機械
 1. **リンクはファイルにだけ置く。** `<スクラッチパッド>/gphotos_link_<日付>.txt` に1行。チャットに書き戻さない・issue・コミット・PR・ワークフローの入力・依頼文に書かない（知っている人は誰でもアルバムを見られる）
 2. **start**（裏で・`timeout` 7200000。1時間ほど。様子を見に行かない）:
    `python3 python/card_week.py start --batch <YYYY-MM-DD>-album --link-file <1のファイル> --out <スクラッチパッド>/week`
-3. **担当を立てる。** 画面に出た行の数だけ、いちどに。渡すのは「`<依頼文の道>` を読んで、そのとおりにやる」の1行だけ。一覧画も `jobs.md` もこちらでは開かない
+3. **担当を立てる。** 種類は `look`（軽いモデル。決定の記録 0166）。画面に出た行の数だけ、いちどに。渡すのは「`<依頼文の道>` を読んで、そのとおりにやる」の1行だけ。一覧画も `jobs.md` もこちらでは開かない
 4. **finish**（裏で・同じ `timeout`）: `python3 python/card_week.py finish --batch <回> --out <同じ>`。「直しが要る」と出たら `fix_<n>.md` の道を担当 n に渡し、返ったら打ち直す。**元は30日で消えるので、その週のうちに通す**
 5. 画面に出た3つの道をコミットし、`python3 python/card_week.py report --out <同じ>` の3行を週の issue に貼る。ショートの担当には目録の道 `shorts/footage/<回>.md`（枝 `claude/card-import-inbox`）を渡す
 

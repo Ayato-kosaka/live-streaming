@@ -252,8 +252,6 @@ class World:
     def tag(self, **skip) -> None:
         """担当のかわりに結果を置く。"""
         for j in self.jobs():
-            if j["kind"] == "names":
-                continue
             row = {"tags": [WORD], "desc": "街の広場を歩く", "shot": next(iter(V["shot"])), "quality": 3}
             row |= {"country": "ブルガリア", "city": None, "hook": 1, "private": False} if j["kind"] == "video" else \
                    {"mood": [next(iter(V["photo"]["mood"]))], "people": next(iter(V["photo"]["people"])), "use": [next(iter(V["photo"]["use"]))]}
@@ -283,7 +281,7 @@ def order() -> bool:
         return (made == [ALB, "gh register-dry", PHO + " todo", "gh register", PHO + " todo", "gh contents",
                          "git fetch", LIB + " context", PHO + " sheets"]
                 and "inputs[expect]=4" in w.sent[1] and min(w.naps) >= 30
-                and [j["kind"] for j in w.jobs()] == ["video", "photo", "names"] and md.count("\n| ") == 2 + 3
+                and [j["kind"] for j in w.jobs()] == ["video", "photo"] and md.count("\n| ") == 2 + 2
                 and all(Path(j["prompt"]).read_text(encoding="utf-8").count(j["result"].split("/tags/")[0]) for j in w.jobs())
                 and w.calls[len(made):] == [LIB + " build", PHO + " build", LIB + " check", PHO + " check", TAKE + " take"]
                 and b[0] == c[0] == 0 and all(fits(x[1]) for x in (a, b, c)) and len(c[1].splitlines()) == 3
@@ -359,7 +357,7 @@ def fix() -> bool:
         if w.start()[0] != 0:
             return False
         w.tag()
-        js = [j for j in w.jobs() if j["kind"] != "names"]
+        js = w.jobs()
         v, p2 = js[0], js[2]
         rows = json.loads(Path(v["result"]).read_text(encoding="utf-8"))
         Path(v["result"]).write_text(json.dumps(rows[1:]), encoding="utf-8")           # 1本抜けた
