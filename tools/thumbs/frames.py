@@ -160,6 +160,9 @@ def moments(u, e, raw, why=None):
     return [{"ev": e, "t": t + s, "im": cv2.imread(str(q))} for q, s in zip(sorted(raw.glob("*.png")), at)]
 
 
+WAIT = (0, 8, 12, 20)  # 読み直すまでの秒
+
+
 def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60, shots=None):
     """動画ごとに、候補の時刻を side か所ずつ同時に読んで選ぶ。src は手元の確かめ用（mp4）。
     shots={動画ID: [出来事]} があれば、機械の候補ではなくその時刻を撮る。
@@ -174,8 +177,11 @@ def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60, shot
                     try: u = [src, ""] if src else stream_url(C, x["id"], c)
                     except subprocess.TimeoutExpired: u = None
                     if not u: continue
-                    # URL が返っても読めないことがある（2027-01-02、32本中15本が0コマ）。最初の1か所が読めた口だけを使う
-                    why = []; first = [m for m in moments(u, ev[0], Path(raw) / "0", why) if m["im"] is not None]
+                    # URL は、もらった直後は 403 で、数秒〜十数秒たつと同じ URL のまま読めるようになる動画がある
+                    # （2027-01-02、32本中17本がこれで0コマ。口や形式のせいではなかった）。断られたら待って同じ URL を読み直す
+                    for w in WAIT:
+                        time.sleep(0 if src else w); why = []; first = [m for m in moments(u, ev[0], Path(raw) / "0", why) if m["im"] is not None]
+                        if first or src or not any("403" in y for y in why): break
                     if first: good = c; break
                     print(f"{x['id']}: {c} は読めない（{' '.join(u[2:])} {' '.join(why)}）", flush=True); u = None
                 if u or k or src: break  # 2本目からは1周だけ（通る口は分かっている）

@@ -83,6 +83,7 @@ def layers(c, meta, src):
     def pic(n, **k):
         m = M[n]; im = Image.open(Path(src) / m["file"]); return dict(src=m["file"], **({"hide": hide[n]} if hide.get(n) else {}), **k), m, im
     soft = {"contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": .25}
+    if c.get("lift"): soft["lift"] = c["lift"]  # 背景の暗い所だけを持ち上げる（日陰の物が沈むとき）
     if kind in ("split", "cut"):
         f, m, im = pic(c["face"]); assert m["me"], f"{c['face']} に本人の顔が無い"; z = c.get("zoom", 1)
     if kind == "split":
