@@ -113,7 +113,7 @@ jobs:
         env:
           BGUTIL_HOME: /tmp/bgutil/server
           SHOTS: ${{ inputs.cards }}
-        run: python3 tools/thumbs/batch.py grab $VIDEOS --work "$W"
+        run: python3 tools/thumbs/probe.py $VIDEOS
 
       - name: 写真を足して、表と一覧を作る
         if: always() && inputs.stage != 'compose' && !cancelled()
