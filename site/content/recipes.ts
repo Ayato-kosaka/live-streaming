@@ -31,11 +31,11 @@ export type Recipe = {
   name: string;
   emoji: string;
   /**
-   * スタンプに使うスプライト名（`site/public/sprites` の `food-*`。一覧は `content/sprites.json`）。
+   * スタンプに使うスプライト名（`site/public/sprites` の `dish-<品>`。一覧は `content/sprites.json`）。
    *
    * **1品につき1枚。同じ絵を2品で使わない。** スタンプ帳は「押した数だけ違う絵が並ぶ」から
    * 図鑑に見える。同じ皿が2つ並んだ瞬間、絵ではなく飾りになる。
-   * food-* は105枚あるので、料理が増えても使い回す理由はない。
+   * 料理を足したら、その品の絵を1枚描く（`.claude/skills/chatgpt-image/` 10章）。ほかの品の絵を使い回さない。
    */
   icon: string;
   country: string; // countries.slug
