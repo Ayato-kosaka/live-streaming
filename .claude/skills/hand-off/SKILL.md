@@ -31,6 +31,20 @@ description: 作業をエージェントに配るときの依頼文を組み立�
 
 ## 1. 型（この4つが無い依頼文は投げない）
 
+**先に、担当の種類を選ぶ**（決定の記録 0166。起動だけの実測）。
+
+| 種類 | 頼むもの | 起動 | 上限（種類の中に書いてある） |
+| --- | --- | ---: | --- |
+| `look` | 一覧画のタグ付け・コマや画面の写しの読み取り | 約4千 | 絵12枚・25回 |
+| `reader` | 字幕・文字起こし・ログから、型の決まった表を作る | 約4千 | 25回 |
+| `reviewer` | 完成した動画・原稿・資料の見直し（作り手の説明を渡さない） | 約4千 | 絵16枚・40回 |
+| `maker` | 原稿と画の表・記事・道具・手引きを作る | 約8千 | 絵12枚・90回 |
+| `general-purpose` | 外のサービス（Gmail・Drive など）の道具が要るときだけ | 約8万 | — |
+
+- `look`・`reader`・`reviewer` は `CLAUDE.md` を読まない。要る決まりは依頼文に書く
+- 1人に2つの仕事を渡さない。動画2本の見直しを1人に渡したら、絵90枚・72回で、その日いちばん重い担当になった（2026-12-30）。**1本に1人**で立てる
+- 依頼文に渡す物は、道と節の番号で名指しする。「関係する手引きを読んで」と書かない
+
 **決裁で承認された案件を配るときは、説明の字（description・label）に案件番号を入れ、配る前に `python3 python/board_tokens.py check <案件>` を打つ。** 3 が返ったら配らずに報告する（`/board-review` 6・MG-6）。
 
 **ショートの担当へは、あやとの指摘の帳面 `.claude/skills/viral-shorts-creator/references/ayato_feedback.md` を必ず届ける。** 渡さなければ、担当は前に言われたことを知らない。
@@ -137,6 +151,7 @@ description: 作業をエージェントに配るときの依頼文を組み立�
 - 重いものは作業箱で回さない。Actions で回す（確かめ: alert_check.yml、段の動画: alert_fx_render.yml、
   出す: ship.yml、1万円の段: alert_blender.yml）。結果は PR のコメントの表だけ読む
 - ログを丸ごと読まない。mcp__github__get_job_logs は failed_only と tail_lines で、落ちた step の末尾だけ
+- 続けて打てるコマンドは1回の呼び出しにまとめる（1回ごとに、それまでの文脈が全部読み直される）
 - 絵をたくさん開かない。一覧の絵1〜2枚で見る。録画は `git fetch origin review-media/pr-<番号>` で取る
 - 待つときはポーリングしない。send_later と subscribe_pr_activity は使わない（どちらも取りまとめ役のセッションに届く）。
   Actions の待ちは `gh run watch <id> --exit-status` を run_in_background で。手引きに send_later と書いてあっても、担当のときはこちら

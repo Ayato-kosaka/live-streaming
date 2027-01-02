@@ -1,6 +1,6 @@
 ---
 name: cloudflare
-description: Cloudflare（ドメイン ayato-arigato.com の登録と DNS）を、EC2 のログイン済み Chrome（~/cdp-cloudflare）から読む手順。入る（ログイン画面の「覚えたアカウントの行」を当てて押す）・入っているかを見る・いまの DNS を読む・欲しいレコードと比べて、あやとがスマホの Cloudflare で打てる表を出す。DNS を足す・API トークンを作るは道具でやらない（Cloudflare の WAF が止める。あやとの手の仕事として issue にする）。パスワードは打たない。トリガー語:「Cloudflare」「cloudflare」「ayato-arigato.com の DNS」「DNS レコード」「Cloudflare の API トークン」「Cloudflare に入る」。
+description: Cloudflare（ayato-arigato.com の登録と DNS）を、EC2 のログイン済み Chrome から読む手順。いまの DNS を読み、欲しいレコードと比べて、あやとが打てる表を出す。DNS を足す・API トークンを作るは道具でやらない（あやとの手の仕事）。パスワードは打たない。トリガー語:「Cloudflare」「ayato-arigato.com の DNS」「DNS レコード」「Cloudflare の API トークン」「Cloudflare に入る」。
 ---
 
 # Cloudflare を EC2 の Chrome から読む

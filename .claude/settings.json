@@ -7,6 +7,25 @@
       "Bash(cp /home/user/ayato-kosaka/nanitabeyo/.claude/skills/ec2-chrome-operate/ec2_exec.sh .claude/skills/doneru-cookie/:*)",
       "Write(.claude/skills/doneru-cookie/**)",
       "Edit(.claude/skills/doneru-cookie/**)"
+    ],
+    "deny": [
+      "mcp__Vercel__*",
+      "mcp__Slack__*",
+      "mcp__Meetings__*",
+      "mcp__Claude_Data__*",
+      "mcp__Claude_Docs__*",
+      "mcp__Google_Slides__*",
+      "mcp__claude-code-remote__create_environment",
+      "mcp__claude-code-remote__switch_environment",
+      "mcp__claude-code-remote__resolve_project_session",
+      "mcp__claude-code-remote__watch_url",
+      "mcp__claude-code-remote__unwatch_url",
+      "mcp__claude-code-remote__set_session_tags",
+      "SearchPlugins",
+      "SuggestPluginInstall",
+      "SuggestSkills",
+      "ShareOnboardingGuide",
+      "ShowOnboardingRolePicker"
     ]
   },
   "hooks": {
@@ -54,5 +73,6 @@
         ]
       }
     ]
-  }
+  },
+  "autoCompactWindow": 250000
 }

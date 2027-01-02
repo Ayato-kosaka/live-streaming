@@ -5,6 +5,7 @@
     python3 tools/shorts/cost/tally.py --since 2026-10-21       # その日から
     python3 tools/shorts/cost/tally.py --match 'critic|批評'     # 説明の字で絞る
     python3 tools/shorts/cost/tally.py --runs <critic.py の控え.jsonl>   # `claude -p` で回した批評役も並べる
+    python3 tools/shorts/cost/tally.py --short --since 2027-01-06   # 15行だけ。重さの合計・まとめ役の1回の長さ・担当の起動費・重い担当5人
     python3 tools/shorts/cost/tally.py --json                   # 表ではなく1担当1行の JSON
     python3 tools/shorts/cost/tally.py --match 'edit|編集' --by-kind   # 何をした呼び出しに重さが掛かったか（待つ・調べる・素材選び…）
 
@@ -91,6 +92,13 @@ class Call:
         return self.inp + self.cr + self.cw
 
 
+# 重さ: 入力1 を 1 とした費用の比（キャッシュ書き 1.25・読み 0.1・出力 5）。単位は「万」で出す（決定の記録 0166）
+WEIGHT = {"inp": 1.0, "cw": 1.25, "cr": 0.1}
+WEIGHT_OUT = 5.0
+# 2026-12-30（島だよりの1日。写真の取り込み・9本の制作・手順の書き直し）を、同じ数え方で測った値。下げたい先は、この半分
+BASE = {"day": "2026-12-30", "main_ctx": 275_000, "start": 76_000}
+
+
 @dataclass
 class Agent:
     id: str
@@ -105,6 +113,11 @@ class Agent:
     models: set = field(default_factory=set)
     out_true_last: int | None = None
     path: str = ""                  # 担当の記録（--by-kind が道具の呼び出しを読み直す）
+    kind: str = ""                  # 担当の種類（look・maker・general-purpose など）
+
+    @property
+    def weight(self) -> float:
+        return sum(WEIGHT[k] * self.total(k) for k in WEIGHT) + WEIGHT_OUT * self.out
 
     def total(self, k: str) -> int:
         return sum(getattr(c, k) for c in self.calls)
@@ -320,7 +333,8 @@ def load(session: Path, since: str = "", until: str = "", match: str = "", main:
         calls, first, last, models, active = read_calls(Path(real))
         if not calls:
             continue
-        a = Agent(aid, desc, stage_of(desc), calls, first, last, models=models, active=active, path=str(real))
+        a = Agent(aid, desc, stage_of(desc), calls, first, last, models=models, active=active, path=str(real),
+                  kind=kind)
         n = notes.get(aid)
         # 通知の数が最後の呼び出しの入力より小さいなら、途中（裏の仕事を待つあいだ）の通知。表示にも校正にも使わない
         if n and n[0] == "completed" and 0 < n[1] - calls[-1].prompt < 128000:
@@ -466,6 +480,31 @@ def table(agents: list, cal: tuple, title: str) -> str:
     return "\n".join(out)
 
 
+def short(agents: list, title: str) -> str:
+    """15行までの要約。**まとめ役はこれだけを読む。** 何を直せば減るか（回数か・長さか・起動費か）が分かる3つの数を先に出す"""
+    man = lambda x: f"{x / 1e4:,.0f}万"  # noqa: E731
+    mains = [a for a in agents if a.stage == MAIN]
+    subs = [a for a in agents if a.stage != MAIN]
+    out = [f"{title}  重さの合計 {man(sum(a.weight for a in agents))}（入力1=1・キャッシュ書き1.25・読み0.1・出力5）"]
+    for a in mains:
+        n = len(a.calls)
+        out.append(f"まとめ役 {man(a.weight)}: 呼び出し {n:,}回 × 1回の文脈 平均 {man(sum(c.prompt for c in a.calls) / n)}"
+                   f"（{BASE['day']} は {man(BASE['main_ctx'])}）・出力 {man(a.out)}")
+    if subs:
+        out.append(f"担当 {len(subs)}人 {man(sum(a.weight for a in subs))}: 呼び出し {sum(len(a.calls) for a in subs):,}回")
+    kinds: dict = {}
+    for a in subs:
+        kinds.setdefault(a.kind or a.stage, []).append(a)
+    for k, g in sorted(kinds.items(), key=lambda kv: -sum(a.weight for a in kv[1])):
+        st = statistics.median(a.calls[0].prompt for a in g)
+        mark = " ← 起動だけで重い。look・reader・maker・reviewer で足りないかを見る" if st > 50_000 else ""
+        out.append(f"  {k} {len(g)}人 {man(sum(a.weight for a in g))}・起動 {st:,.0f}{mark}")
+    out.append("重い担当:")
+    for a in sorted(subs, key=lambda a: -a.weight)[:5]:
+        out.append(f"  {man(a.weight)}  {len(a.calls)}回・最大 {man(max(c.prompt for c in a.calls))}  {a.desc[:40]}")
+    return "\n".join(out)
+
+
 def session_cwd() -> str:
     """記録の置き場の名前になる作業場所。担当の worktree（`.claude/worktrees/<名>`）から回しても、
     記録はまとめ役のセッションを始めた本体の場所の名前で置かれるので、そこまで戻す。"""
@@ -485,6 +524,7 @@ def main() -> int:
     ap.add_argument("--no-main", action="store_true", help="まとめ役を数えない")
     ap.add_argument("--runs", action="append", default=[], help="critic.py の控え（.jsonl）。何回でも渡せる")
     ap.add_argument("--json", action="store_true", help="1担当1行の JSON")
+    ap.add_argument("--short", action="store_true", help="15行までの要約（重さの合計と、直せば減る所）")
     ap.add_argument("--by-kind", action="store_true", help="担当の道具の呼び出しを、何をしたか（待つ・道具を調べる・素材選び…）で分けた表")
     a = ap.parse_args()
 
@@ -508,6 +548,9 @@ def main() -> int:
             c.out = x.out_true_last if (last and x.out_true_last is not None) else max(0.0, cal[0] * c.sig + cal[1] * c.vis)
     if a.by_kind:
         print(kind_table(by_kind([x.path for x in agents if x.path])))
+        return 0
+    if a.short:
+        print(short(agents, f"{since or '始め'}〜{until or 'いま'}"))
         return 0
     if a.json:
         for x in sorted(agents, key=lambda x: x.start):
