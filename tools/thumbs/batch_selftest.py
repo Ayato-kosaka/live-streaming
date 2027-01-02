@@ -51,6 +51,16 @@ J = lambda st, k="in_progress": [{"status": k, "steps": [{"name": "道具を入�
 ok("前の列が住所をもらっている間は待つ", [turn.over(J("in_progress")), turn.over(J("queued")), turn.over([])], [False] * 3); ok("済んだら次・前の列が落ちても次", [turn.over(J("completed")), turn.over(J("queued", "completed"))], [True] * 2)
 ok("段の名前がワークフローに在る", f"- name: {turn.STEP}" in (HERE.parent.parent / ".github/workflows/thumbs_batch.yml").read_text())
 
+# --- 何十組も並べるとき ---
+import contextlib, io  # noqa: E401,E402
+import mass  # noqa: E402
+ok("12本ずつの組", {k: len(v) for k, v in mass.split(list(range(25))).items()}, {"b01": 12, "b02": 12, "b03": 1})
+with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
+    t = Path(t); (t / "b01").mkdir(); (t / "b01-1").mkdir(); (t / "batches.json").write_text('{"b01": ["a", "b", "c", "d"]}'); (t / "b01-1/judge_key.json").write_text('{"1": "a", "2": "b", "3": "c", "4": "2EKBYEnv850"}')
+    (t / "b01-1/check.json").write_text('[{"id": "a", "bad": []}, {"id": "b", "bad": []}, {"id": "c", "bad": ["字が顔に"]}]'); g = lambda *p: [{"sheet": 1, "n": i + 1, "score": x, "note": ""} for i, x in enumerate(p)]
+    got = mass.score(t, "b01", [g(92, 95, 95, 88), g(90, 89, 95, 88)]); half = mass.score(t, "b01")
+ok("2人とも90点で、機械の検査に残りが無いものだけが合格", [got, half], [{"a": "b01-1"}] * 2)
+
 # --- 画（道具が在るときだけ） ---
 try:
     import numpy as np

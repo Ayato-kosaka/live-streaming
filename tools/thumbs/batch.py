@@ -67,7 +67,7 @@ def dispatch(ids, W, ref, shots=None, lane="", after=""):
         time.sleep(20 if lane else 60)
         try:
             runs = json.loads(gh(f"repos/{REPO}/actions/workflows/{FLOW}/runs?per_page=50"))["workflow_runs"]
-        except subprocess.CalledProcessError: continue
+        except (subprocess.CalledProcessError, ValueError, KeyError): continue  # GitHub がたまに途中で切れた返事を返す
         run = next((r for r in runs if tag in r["display_title"]), None)
         if run and run["status"] == "completed": break
     else: sys.exit("4時間待っても終わらない")
