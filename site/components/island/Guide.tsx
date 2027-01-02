@@ -2,7 +2,7 @@
  * 島の案内役「カモメのミナト」。
  *
  * パリからずっとあやとについてきているカモメ、という設定。
- * 絵は島の部品と同じ注文書（`.claude/skills/chatgpt-image/sprites/world.json` の g1）で描く（決定の記録 0166）。
+ * 絵は島の部品と同じ注文書（`.claude/skills/chatgpt-image/sprites/world.json` の g1）で描く（決定の記録 0168）。
  */
 
 export const GUIDE_NAME = "ミナト";

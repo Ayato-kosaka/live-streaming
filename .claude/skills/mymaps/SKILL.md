@@ -1,6 +1,6 @@
 ---
 name: mymaps
-description: 街の案内の面に埋める Google マイマップ（見たい・食べたい・買いたいの3枚）を、EC2 のログイン済み Chrome（~/cdp-ytstudio）から取り込み直す・新しく作る・リンクで共有する・あやとの Drive のフォルダへ移す・この箱から curl で確かめる。CSV は材料から焼いたもの（bulgaria_mymaps.py / guide_book_check.py --mymaps）。mid は取り込み直しても変えない。パスワードは打たない。トリガー語:「マイマップ」「My Maps」「mymaps」「地図を取り込み直す」「マイマップを作る」「mid」「埋め込みの地図」。
+description: 街の案内の面に埋める Google マイマップ（見たい・食べたい・買いたいの3枚）を、EC2 のログイン済み Chrome から取り込み直す・新しく作る・共有する・確かめる。mid は取り込み直しても変えない。パスワードは打たない。トリガー語:「マイマップ」「My Maps」「mymaps」「地図を取り込み直す」「マイマップを作る」「mid」「埋め込みの地図」。
 ---
 
 # マイマップを EC2 の Chrome から作る・取り込み直す

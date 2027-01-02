@@ -5,7 +5,7 @@
  * **小さなイラスト**を置く（`docs/island-design.md`）。
  *
  * 前はここで1点ずつ SVG を手で描いていた。ページの部品を応援所・遊び方と同じ画風の絵に揃えたら、
- * 見出しの絵だけが平たく淡く残って、何の絵か読めなかった（点検 2027-01-02・0166）。
+ * 見出しの絵だけが平たく淡く残って、何の絵か読めなかった（点検 2027-01-02・0168）。
  * 絵は `sprites/mini/art-*.webp`。描き直しは `.claude/skills/chatgpt-image/sprites/world.json` の `b5`。
  */
 import type { ReactElement } from "react";

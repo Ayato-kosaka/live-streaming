@@ -1027,7 +1027,7 @@ const HERO_BOOKS = [
   ["streamTypes.ts", "STREAM_TYPES"],
 ];
 
-/* 画像生成で描き直した絵（決定の記録 0166）。頼み書きは `chatgpt-image/sprites/world.json` で、
+/* 画像生成で描き直した絵（決定の記録 0168）。頼み書きは `chatgpt-image/sprites/world.json` で、
    `sprite_art.py` が基本の絵も主役の絵も焼く。キットの部品からは焼かないので、ここでは数えない。 */
 const DRAWN = (() => {
   const w = JSON.parse(fs.readFileSync(new URL("../../.claude/skills/chatgpt-image/sprites/world.json", import.meta.url), "utf8"));

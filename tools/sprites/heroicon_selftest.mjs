@@ -115,7 +115,7 @@ if (names.length === 0) {
 
 console.log("# 2. 対照（この見張りが、ほんとうに見ているか）");
 {
-  // 部品は全部 hero にも置くようになった（決定の記録 0166）ので、在庫から「無い名前」は借りられない。作った名前を混ぜる
+  // 部品は全部 hero にも置くようになった（決定の記録 0168）ので、在庫から「無い名前」は借りられない。作った名前を混ぜる
   const ghost = "no-such-sprite";
   if (fs.existsSync(path.join(HERO_DIR, `${ghost}.webp`))) {
     console.log("::error::対照に使う名前の絵が、実在している。");

@@ -15,6 +15,9 @@
     BREAK=order   python3 python/session_start_waits_selftest.py  # 止まっている取り込みを後ろに並べる
     BREAK=anywait python3 python/session_start_waits_selftest.py  # 止まっている取り込みを待ちの札でも絞る
     BREAK=skip    python3 python/session_start_waits_selftest.py  # 1本目が遅くても2本目を引く
+    BREAK=cap     python3 python/session_start_waits_selftest.py  # 本数を絞らない（文脈に残り続ける）
+    BREAK=rest    python3 python/session_start_waits_selftest.py  # 絞った残りを黙る
+    BREAK=compact python3 python/session_start_waits_selftest.py  # 要約のあとも並べ直す
 
 終了コード 0=通った / 1=落ちた / **2=数えるものが無い**（hook が無い・
 壊しかたの当て先が hook に見つからない・偽の gh が組めない・対照が外れた）
@@ -81,8 +84,12 @@ hook の**写し**を字の置き換えで壊して、赤くなるべき場面�
 | `anywait` | 止まっている取り込みを `ingest-down` だけで引くところ | 2本 |
 | `skip` | 1本目が遅かったら2本目を引かないところ | 遅い |
 
+| `cap` | 並べる本数を絞るところ | 多い・再開 |
+| `rest` | 絞った残りの本数を言うところ | 多い・再開 |
+| `compact` | 要約のあとは引かないところ | 要約のあと |
+
 **4通り当てても、同じ足を折っているなら1通り**（`island-misses.md` #128）。
-上の13は、それぞれ別のところを折っている。
+上の16は、それぞれ別のところを折っている。
 """
 
 from __future__ import annotations
@@ -109,11 +116,11 @@ RULE = "────────────────────────
 
 # 並べる2行（`order` が入れ替える）。hook の字と1字でも違えば、当て先を見失って 2
 STUCK_LINE = '  show "止まっている取り込み" "ingest-down" "札が何であっても先に見る。することは本文の「運営へ」"'
-WAITS_LINE = '  show "待ち-システム" "待ち-システム" "あやとが答えて、こちらの番。動いた順"'
+WAITS_LINE = '  show "待ち-システム" "待ち-システム" "あやとが答えて、こちらの番。動いた順" "$top"'
 
 # 壊しかた: 名前 → (置き換える字, 置き換えた字, 赤くなるはずの場面)
 BREAKS: dict[str, tuple[str, str, list[str]]] = {
-    "list": ("printf '%s\\n' \"$wo\" | sed 's/^/     /'", ":", ["2本"]),
+    "list": ("printf '%s\\n' \"$wo\" | sed -n \"1,${max}p\" | sed 's/^/     /'", ":", ["2本"]),
     "zero": ('echo "   $name: 0本"', ":", ["0本"]),
     "fail": ('elif [ "$rc" -ne 0 ]; then', "elif false; then", ["失敗"]),
     "stderr": ('2>"$we")', ")", ["失敗"]),
@@ -129,6 +136,9 @@ BREAKS: dict[str, tuple[str, str, list[str]]] = {
     "anywait": ('show "止まっている取り込み" "ingest-down"',
                 'show "止まっている取り込み" "ingest-down,待ち-システム"', ["2本"]),
     "skip": ("slow=1", "slow=", ["遅い"]),
+    "cap": ('sed -n "1,${max}p"', 'sed -n "1,999p"', ["多い", "再開"]),
+    "rest": ('[ "$n" -gt "$max" ] && echo', ': && : ', ["多い", "再開"]),
+    "compact": ("compact) top=0", "compact) top=10", ["要約のあと"]),
 }
 
 BREAK = os.environ.get("BREAK", "")
@@ -245,7 +255,7 @@ class Box:
         return [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln]
 
     def run(self, hook: Path, mode: str = "list", extra: dict[str, str] | None = None,
-            path: str | None = None) -> subprocess.CompletedProcess:
+            path: str | None = None, source: str = "startup") -> subprocess.CompletedProcess:
         """hook を回す。
 
         **CI と GITHUB_ACTIONS は親から引き継がない**（この見張り自身が CI で走るので、
@@ -260,6 +270,7 @@ class Box:
         env["SESSION_HOOK_PW_ROOT"] = str(self.pw)
         env.update(extra or {})
         return subprocess.run([BASH, str(hook)], cwd=str(self.dir), env=env,
+                              input=json.dumps({"hook_event_name": "SessionStart", "source": source}),
                               capture_output=True, text=True, encoding="utf-8",
                               timeout=60, check=False)
 
@@ -415,7 +426,45 @@ def _on_ci(name: str):
     return case
 
 
+# 20本。出す本数を絞る段が見る（絞らないと、1回で1万字を超えて文脈に残り続ける）
+MANY = [{"number": n, "title": f"題{n}", "labels": [{"name": "待ち-システム"}]} for n in range(1, 21)]
+
+
+def _capped(source: str, top: int):
+    def case(hook: Path, box: Box) -> list[str]:
+        box.issues(MANY + ISSUES[:2])
+        r = box.run(hook, source=source)
+        bad = frame(r)
+        got = sections(r).get(WAITS, [])
+        if not got or not got[0].startswith(f"{WAITS}: 20本"):
+            bad.append(f"全部の本数を言っていない: {got[:1]}")
+        if got[1:] != [f"#{n} 題{n}" for n in range(1, top + 1)]:
+            bad.append(f"上から{top}本でない: {len(got) - 1}本")
+        if f"ほか{20 - top}本" not in r.stdout:
+            bad.append("残りの本数を言っていない（全部だと読み違える）")
+        if len(sections(r).get(STUCK, [])) != 3:
+            bad.append("止まっている取り込みまで絞った")
+        if len(r.stdout) > 1500:
+            bad.append(f"出した字が多い: {len(r.stdout)}字")
+        return bad
+    return case
+
+
+def case_compact(hook: Path, box: Box) -> list[str]:
+    box.issues(MANY)
+    r = box.run(hook, source="compact")
+    bad = frame(r)
+    if box.calls():
+        bad.append("要約のあとなのに gh を起こした")
+    if len(r.stdout) > 400:
+        bad.append(f"出した字が多い: {len(r.stdout)}字")
+    return bad
+
+
 CASES = {
+    "多い": _capped("startup", 10),
+    "再開": _capped("resume", 5),
+    "要約のあと": case_compact,
     "2本": case_two,
     "0本": case_zero,
     "失敗": case_fail,

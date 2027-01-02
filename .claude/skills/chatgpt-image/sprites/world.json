@@ -1,6 +1,6 @@
 {
  "ja": "あやと島の部品の絵",
- "note": "ページの部品（site/public/sprites。過去の島とゲームの中の部品 past/ は描き替えない）・宿の料理・伝説の企画の絵の頼み書き。1枚に何品かを格子で描かせ、sprite_art.py が切り分けて焼く。描き直しは sheets.<id>.v を上げる（決定の記録 0166）",
+ "note": "ページの部品（site/public/sprites。過去の島とゲームの中の部品 past/ は描き替えない）・宿の料理・伝説の企画の絵の頼み書き。1枚に何品かを格子で描かせ、sprite_art.py が切り分けて焼く。描き直しは sheets.<id>.v を上げる（決定の記録 0168）",
  "ec2_dir": "/home/ubuntu/chatgpt/sprites-world",
  "style": {
   "toy": "STYLE (must match the attached style reference exactly): soft, rounded, high-quality 3D toy render like a modelled clay-and-painted-wood diorama from a premium cozy life-sim game. Chunky friendly proportions, smooth bevelled edges, warm saturated colours, gentle hand-made texture on wood, tile and leaves, soft light from the upper left, strong ambient light, no black outlines, no low-poly facets, no flat vector look. It is a mild sunny season: NO snow, NO Christmas decorations, NO fir garlands, NO red ribbons unless described.",

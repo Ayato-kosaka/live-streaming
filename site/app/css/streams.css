@@ -77,7 +77,7 @@
 .zk-sheet {
   /* 紙の正本は `pages.css` の `.panel.paper`。同じ値をここにもう一度書くと、
      片方だけ直したときに同じサイトの中で紙が2種類になる。地は --pg-paper-bg を
-     そのまま借りる。ふち・角・落ち影も、あちらに合わせる（0166）。 */
+     そのまま借りる。ふち・角・落ち影も、あちらに合わせる（0168）。 */
   border: 3px solid var(--paper-rim);
   border-radius: var(--r-3);
   overflow: hidden;
@@ -330,7 +330,7 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, #fffdf0 0%, #fdf8e0 54%, var(--zk-shade) 100%);
 }
-/* 料理は、絵が皿ごと描いてあるので敷かない（0166） */
+/* 料理は、絵が皿ごと描いてあるので敷かない（0168） */
 .is-dish .zk-hero-art::before { display: none; }
 .zk-hero-art img {
   position: relative;
@@ -961,7 +961,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
    枠が罫線に貼りつかないよう左右だけ空ける。 */
 .zk-zone.is-flush > .blank { margin: var(--sp-4) var(--sp-3); }
 
-/* 1品の札。白い札に料理の絵を大きく（前は罫線で仕切ったマス。0166） */
+/* 1品の札。白い札に料理の絵を大きく（前は罫線で仕切ったマス。0168） */
 .dish {
   position: relative;
   display: flex; flex-direction: column;
@@ -1224,7 +1224,7 @@ a.zk-hero:hover .zk-hero-art img { transform: translateY(-5px); }
 .lg-hero-tag .art { width: 20px; height: 20px; }
 .lg-hero-fig { margin-top: var(--sp-4); }
 
-/* 伝説の扉と、いちばん語られている1つ。場面の絵を大きく1枚、字はその下の白い札（遊び方の扉と同じ形。0166） */
+/* 伝説の扉と、いちばん語られている1つ。場面の絵を大きく1枚、字はその下の白い札（遊び方の扉と同じ形。0168） */
 .lg-top, .lg-head { display: block; color: var(--zk-ink); text-decoration: none; }
 .lg-top-pic { position: relative; display: block; overflow: hidden; border-radius: var(--r-2); box-shadow: var(--shadow-1); }
 .lg-top-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.35s ease; }

@@ -69,7 +69,7 @@ const CARDS = JSON.parse(readFileSync(repoPath("site/lib/ogCards.json"), "utf8")
 /**
  * 区画ごとに置く物。**x は左から、y は下から**（1200×630 の中の px）、w は幅。
  *
- * 置く数は3つまで。相手の画面で 300px に縮むので、主役を1つ大きく。絵は `site/public/sprites/hero/`（決定の記録 0166）。
+ * 置く数は3つまで。相手の画面で 300px に縮むので、主役を1つ大きく。絵は `site/public/sprites/hero/`（決定の記録 0168）。
  */
 const CAST = {
   streams: [

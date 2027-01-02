@@ -360,7 +360,7 @@ export default function AboutPage() {
           {/* 写真は「誰かが紙に貼ったもの」として置く（docs/island-world.md 6.2-3）。
               生成りの縁を付けて、わずかに傾ける。写真そのものを裸で置かない。 */}
           <span className="abio-art">
-            {/* 伝説の企画・応援所と同じ画風の場面の絵（0166）。枠は 300px なので 720 で足りる */}
+            {/* 伝説の企画・応援所と同じ画風の場面の絵（0168）。枠は 300px なので 720 で足りる */}
             <img src="/about/cover-720.webp" alt="宿の台所で、鍋をかきまぜているあやと" width={720} height={480} />
           </span>
           <div className="abio-word">

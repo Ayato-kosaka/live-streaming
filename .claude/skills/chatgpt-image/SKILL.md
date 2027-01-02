@@ -311,7 +311,7 @@ python3 $A balkans contact --work $W                 # 描けた品を全部、�
 ## 10. 島の部品・宿の料理・伝説の場面の絵（`sprite_art.py`）
 
 ページで使う `site/public/sprites/` の絵（入口の建物・小物・料理・案内鳥）と、伝説の場面絵を、1つの注文書
-`sprites/world.json` から描いて焼く。**画風は1つ**（応援所・遊び方と同じ。決定の記録 0166・`docs/island-design.md` 2章）。
+`sprites/world.json` から描いて焼く。**画風は1つ**（応援所・遊び方と同じ。決定の記録 0168・`docs/island-design.md` 2章）。
 
 - 手順は `plan` → `kick` → `take` → `sheet`（**必ず見る**）→ `bake`。1枚のシートに4〜30品を格子で描かせて切り分けるので、1品ずつより安い
 - シートの種類: `cells`（格子で何品か）・`cover`（横長の場面絵）

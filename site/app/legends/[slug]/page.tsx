@@ -75,7 +75,7 @@ export default async function LegendPage({ params }: { params: Promise<{ slug: s
       crumbs={crumbsOf(`/legends/${l.slug}`)}
     >
       <Sheet>
-        {/* 扉。その企画の場面の絵を、画面の幅いっぱいに1枚（決定の記録 0166） */}
+        {/* 扉。その企画の場面の絵を、画面の幅いっぱいに1枚（決定の記録 0168） */}
         <Zone>
           <div className="lg-head">
             <span className="lg-top-pic">

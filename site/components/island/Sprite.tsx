@@ -36,7 +36,7 @@ function SpriteRaw({
   style,
   sway,
 }: {
-  /** 部品の名前(site/public/sprites/past/ のファイル名。描き替えない。決定の記録 0166) */
+  /** 部品の名前(site/public/sprites/past/ のファイル名。描き替えない。決定の記録 0168) */
   name: string;
   /** 足元の位置 */
   x: number;

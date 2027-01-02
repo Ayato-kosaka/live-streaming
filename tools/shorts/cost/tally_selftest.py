@@ -43,6 +43,8 @@ CUTS = {
                   {"kind"}, "sleep と run の覗きを「待つ」に数えない"),
     "kind_once": ("tally.py", "                    if key not in seen:\n", "                    if True:\n", {"kind"},
                   "1回の呼び出しの重さを、道具の数だけ足す"),
+    "weight": ("tally.py", '"cr": 0.1}', '"cr": 1.0}', {"short"}, "キャッシュ読みを、入力と同じ重さで数える"),
+    "start": ("tally.py", "a.calls[0].prompt for a in g", "a.calls[-1].prompt for a in g", {"short"}, "起動費に、最後の呼び出しの長さを出す"),
     "calib": ("tally.py", "    a = (sxz * syy - syz * sxy) / det\n", "    a = 0.0\n", {"calibrate"}, "署名の係数を合わせない"),
 }
 
@@ -191,8 +193,22 @@ def leg_kind(c):
             ("表の割合（待つ 42%）", "| 42% |" in T.kind_table(k))]
 
 
+def leg_short(c):
+    T = c.T
+    def ag(kind, stage, prompts, out):
+        cs = [T.Call(str(i), inp=0, cr=p, cw=0) for i, p in enumerate(prompts)]
+        cs[-1].out = out
+        return T.Agent("x", f"仕事 {kind}", stage, cs, kind=kind)
+    t = T.short([ag("", T.MAIN, [200_000, 300_000], 10_000), ag("general-purpose", "その他", [80_000, 90_000], 0),
+                 ag("look", "その他", [4_000, 30_000], 0)], "見本")
+    return [("重さ（読み 70.4万×0.1 ＋ 出力 1万×5 ＝ 12万）", "重さの合計 12万" in t),
+            ("まとめ役の1回の文脈は平均 25万", "2回 × 1回の文脈 平均 25万" in t),
+            ("起動の重い種類だけに印", "general-purpose 1人 2万・起動 80,000 ←" in t and "look 1人 0万・起動 4,000\n" in t),
+            ("15行まで", len(t.splitlines()) <= 15)]
+
+
 LEGS = {"dedupe": leg_dedupe, "long_prefix": leg_long_prefix, "notes": leg_notes, "idle": leg_idle, "stage": leg_stage,
-        "calibrate": leg_calibrate, "runs": leg_runs, "kind": leg_kind}
+        "calibrate": leg_calibrate, "runs": leg_runs, "kind": leg_kind, "short": leg_short}
 
 
 def _setup(cut):
