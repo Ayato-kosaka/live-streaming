@@ -11,7 +11,7 @@
    "title": "🇬🇷ギリシャで10時間W年越し配信2027や！",
    "start": "2026-12-31 22:01",
    "state": "editing",
-   "claims_left": 3,
+   "claims_left": 2,
    "history": [
     {
      "date": "2027-01-02",
@@ -24,9 +24,15 @@
      "claim": "tQLnXzYxX-g",
      "song": "I kiriakes / Hristos Menidiatis",
      "action": "erase"
+    },
+    {
+     "date": "2027-01-02",
+     "claim": "taHpQ9clL_0",
+     "song": "Psihedelia / Anna Vissi",
+     "action": "erase"
     }
    ],
-   "why": "I kiriakes / Hristos Menidiatis"
+   "why": "Psihedelia / Anna Vissi"
   },
   "87Fw3duV6T8": {
    "title": "🇬🇷ギリシャで大晦日イブ",
