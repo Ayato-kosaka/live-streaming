@@ -10,8 +10,8 @@
   "kyMvnJGr9Bc": {
    "title": "🇬🇷ギリシャで10時間W年越し配信2027や！",
    "start": "2026-12-31 22:01",
-   "state": "editing",
-   "claims_left": 1,
+   "state": "enable",
+   "claims_left": 0,
    "history": [
     {
      "date": "2027-01-02",
@@ -38,7 +38,7 @@
      "action": "mute"
     }
    ],
-   "why": "TROPOS / "
+   "why": "申し立ては0件（2027-01-02 15:30 JST に Studio で確認）。収益化をオンにするには、動画の内容の自己評価が要る（#2118）"
   },
   "87Fw3duV6T8": {
    "title": "🇬🇷ギリシャで大晦日イブ",
