@@ -103,16 +103,35 @@ def plan(x, n=12, gap=150):
     return sorted(keep, key=lambda e: e["t"])
 
 
+def menu(x, photos=(), n=34, limit=2300):
+    """先に出来事を決めるための表（文字だけ）。議事録と facts を時刻の順に全部並べ、多ければ弱いものから落とす"""
+    what, place = about(x); c = country(x); L = [f"## {x['id']} {x['day'][5:].replace('-', '/')} 国={'→'.join(c) or '？'} 長さ {x['len']}", f"題 {clean(x['title'])}"]
+    L += [f"場所 {cut(place, 60)}"] * bool(place) + [f"要点 {cut(what, 160)}"] * bool(what) + [f"写真{i} {cut(d, 34)}" for i, d in enumerate(photos, 1)]
+    if x["stem"] and read(x, "transcript.txt"): L.append(f"文字起こし streams/{x['stem']}.transcript.txt")
+    ev = sorted(sorted(plan(x, n, 45), key=lambda e: -e["w"])[:n], key=lambda e: e["t"]); L += [f"{clock(e['t'])} {cut(e['text'], 52)}" for e in ev if e["text"]]
+    while sum(map(len, L)) > limit and len(L) > 12:
+        weak = min((e for e in ev if e["text"]), key=lambda e: e["w"]); ev.remove(weak); L.remove(f"{clock(weak['t'])} {cut(weak['text'], 52)}")
+    return "\n".join(L)
+
+
+def aimed(shots):
+    """先に決めた出来事（shots.json の1本ぶん）→ 撮る場所 [{t, w, k}]。k は何番目の出来事か"""
+    return [{"t": sec(t), "text": "", "say": "", "w": 6 - k, "k": k} for k, s in enumerate(shots) for t in s["t"][:5]]
+
+
 def cut(s, n): return s if len(s) <= n else s[:n - 1] + "…"
 
 
-def brief(x, meta=None, limit=600):
+def brief(x, meta=None, limit=600, shots=None):
     """1本ぶんの表。meta は画を取ってあるときの一覧（f=配信の静止画・p=本人の写真）"""
     what, place = about(x); c = country(x); photos = [m for m in meta or [] if m["n"][0] == "p"]; frames = [m for m in meta or [] if m["n"][0] == "f"]
     L = [f"## {x['id']} {x['day'][5:].replace('-', '/')} 国={'→'.join(c) or '？'} {x['views']}回",
          f"題 {cut(clean(x['title']), 42)}", f"場所 {cut(place, 34)}" if place else "", f"要点 {cut(what, 150)}" if what else "要点 （議事録なし。題と画から）"]
     L += [f"{m['n']}{'＋顔' if m.get('me') else ''}{'＋他人' if m.get('other') else ''} {cut(m['text'], 30)}" for m in photos]
     by = {}
+    if shots and any("k" in m for m in frames):  # 狙って撮った回: 出来事ごとに、撮れた画の番号を並べる
+        for k, s in enumerate(shots): L.append(f"出来事{k + 1} {s['what']}（欲しい画: {s['want']}） → " + (",".join(f"{m['n']}{'顔' if m.get('me') else ''}{'他' if m.get('other') else ''}" for m in frames if m.get("k") == k) or "撮れず"))
+        return "\n".join(l for l in L if l)
     for m in frames: by.setdefault(m["t0"], []).append(m)
     ev = [(",".join(m["n"] + ("他" if m.get("other") else "") for m in v), v[0]) for _, v in sorted(by.items())] or [("-", e) for e in sorted(plan(x, 6), key=lambda e: -e["w"])]
     L = [l for l in L if l]

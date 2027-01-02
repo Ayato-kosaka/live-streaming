@@ -1,0 +1,8 @@
+{"word": "やっと着いたのに豪雨で断念", "card": {"id": "4-62sUYXEIs", "kind": "split", "a": "やっと着いたのに", "b": "豪雨で断念", "hot": "豪雨", "face": "f6", "bg": "p1", "color": "紺", "flag": ["rs"], "at": [0.5, 0.45]}, "layers": [
+ {"t": "photo", "src": "c77M9r1CeFLALn1j2trm.jpg", "crop": [0, 152, 1200, 1288], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#10204a", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "4-62sUYXEIs_2460.jpg", "crop": [0, 219, 720, 983], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.26, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "rs", "x": 18, "y": 12, "w": 226, "name": "セルビア", "size": 50, "line": "#10204a", "dx": 0},
+ {"t": "text", "x": 22, "y": 502, "size": 172, "font": "pop", "ls": -0.05, "runs": [["豪雨", 1.1, ["#fff27a", "#ffc400"]], ["で断念", 0.84, "#ffffff"]], "line": [[20, "#c3151d"], [28, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 393, "size": 101, "font": "pop", "ls": -0.05, "runs": [["やっと着いたのに", 1, "#ffffff"]], "line": [[18, "#10204a"]]}
+]}

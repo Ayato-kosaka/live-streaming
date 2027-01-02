@@ -33,7 +33,7 @@ on:
         required: true
         type: string
       cards:
-        description: "compose だけ: カードの並び（JSON の base64）"
+        description: "compose: カードの並び / frames: 撮る時刻（どちらも JSON の base64）"
         required: false
         type: string
       tag:
@@ -112,6 +112,7 @@ jobs:
         if: inputs.stage == 'frames'
         env:
           BGUTIL_HOME: /tmp/bgutil/server
+          SHOTS: ${{ inputs.cards }}
         run: python3 tools/thumbs/batch.py grab $VIDEOS --work "$W"
 
       - name: 写真を足して、表と一覧を作る

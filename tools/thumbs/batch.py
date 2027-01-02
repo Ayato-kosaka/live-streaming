@@ -3,7 +3,8 @@
 
     python3 tools/thumbs/batch.py queue                       # 対象の一覧（queue.json）を作り直す
     python3 tools/thumbs/batch.py next -n 15                  # 次の15本の動画ID
-    python3 tools/thumbs/batch.py frames <ID…> --work W       # Actions を起こして配信の静止画を取り、封をしたまま持ち帰って開く（終わるまで待つ）
+    python3 tools/thumbs/batch.py menu <ID…> --work W         # 先に出来事を決めるための表（menu.md。文字だけ）→ 担当が shots.json を書く
+    python3 tools/thumbs/batch.py frames <ID…> --work W       # （--shots shots.json で、決めた出来事の時刻だけを撮る） Actions を起こして配信の静止画を取り、封をしたまま持ち帰って開く（終わるまで待つ）
     python3 tools/thumbs/batch.py brief <ID…> --work W        # 写真を足し、表（brief.md）と番号つきの一覧（sheet*.jpg）を作る
     python3 tools/thumbs/batch.py look <ID:f3…> --work W      # 迷った画だけ大きく
     python3 tools/thumbs/batch.py compose cards.json --work W # カードから組んで測り、採点用の1枚（judge.jpg。100点の3枚も混ぜる）を作る
@@ -46,14 +47,21 @@ def outside(w):
 def gh(*a, **k): return subprocess.run(["gh", "api", *a], check=True, capture_output=True, **k).stdout
 
 
-def dispatch(ids, W, ref):
+def aim(p):
+    """shots.json → {動画ID: 1本ぶん}"""
+    return {c["id"]: c for c in json.loads(Path(p).read_text())} if p else {}
+
+
+def dispatch(ids, W, ref, shots=None):
     """Actions で取り、封を開ける。秘密鍵は W の外に出ない"""
     import seal_io
     key = W / "key.pem"
     if not key.exists(): seal_io.newkey(key)
     tag = os.urandom(4).hex()
     gh("-X", "POST", f"repos/{REPO}/actions/workflows/{FLOW}/dispatches", "-f", f"ref={ref}", "-f", "inputs[stage]=frames", "-f", f"inputs[videos]={' '.join(ids)}",
-       "-f", f"inputs[pubkey]={base64.b64encode(seal_io.public(key)).decode()}", "-f", f"inputs[tag]={tag}")
+       "-f", f"inputs[pubkey]={base64.b64encode(seal_io.public(key)).decode()}", "-f", f"inputs[tag]={tag}",
+       # 公開のログに出るので、渡すのは時刻だけ（出来事の言葉は手元に残す）
+       *(["-f", "inputs[cards]=" + base64.b64encode(json.dumps({i: [{"t": s["t"]} for s in c["shots"]] for i, c in shots.items() if i in ids and c.get("shots")}).encode()).decode()] if shots else []))
     print("起こした", tag, flush=True); run = None
     for _ in range(240):  # 取り込みの枠が空くのを待つぶんも込みで4時間
         time.sleep(60)
@@ -126,9 +134,9 @@ def accept(ids, O):
 
 
 def main():
-    a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument("cmd", choices="queue next frames grab brief look compose before accept skip".split()); a.add_argument("ids", nargs="*")
+    a = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__); a.add_argument("cmd", choices="queue next menu frames grab brief look compose before accept skip".split()); a.add_argument("ids", nargs="*")
     a.add_argument("--work", default=str(Path(tempfile.gettempdir()) / "thumbs")); a.add_argument("--name", default="", help="担当の名前。表・一覧・出来た絵を W/<名前>/ に分ける"); a.add_argument("-n", type=int, default=15); a.add_argument("--since"); a.add_argument("--least", type=int, default=700)
-    a.add_argument("--ref", default="master"); a.add_argument("--why", default="場面が弱い"); a.add_argument("--src", help="grab の確かめ用の mp4"); a.add_argument("--mask", nargs=2, metavar=("ID", "x0,y0,x1,y1"))
+    a.add_argument("--ref", default="master"); a.add_argument("--why", default="場面が弱い"); a.add_argument("--shots", default="", help="先に決めた出来事（shots.json）"); a.add_argument("--src", help="grab の確かめ用の mp4"); a.add_argument("--mask", nargs=2, metavar=("ID", "x0,y0,x1,y1"))
     # 「-」で始まる動画ID を、指定と読み違えない（空白が入った語は位置の引数になる）
     o = a.parse_args([" " + v if re.fullmatch(r"-[\w-]{10}(:[fp]\d+)?", v) else v for v in sys.argv[1:]]); ids = [i for s in o.ids for i in s.split()]
     if o.cmd == "queue":
@@ -138,14 +146,17 @@ def main():
         q = queue(); [x.update(skip=o.why) for x in q["items"] if x["id"] in ids]; (HERE / "queue.json").write_text(listing.dump(q), encoding="utf-8"); return
     W = outside(o.work)
     O = W / o.name if o.name else W; O.mkdir(exist_ok=True)
-    if o.cmd == "frames": dispatch([x["id"] for x in pick(ids)], W, o.ref)
+    if o.cmd == "menu":
+        import frames
+        I = pick(ids); s = frames.shelf(I); t = "\n\n".join(scenes.menu(x, [p["desc"] for p in s[x["id"]]]) for x in I); (O / "menu.md").write_text(t + "\n"); print(O / "menu.md", f"{len(t) // len(I)} 字／本")
+    elif o.cmd == "frames": dispatch([x["id"] for x in pick(ids)], W, o.ref, aim(o.shots))
     elif o.cmd == "grab":
         import frames
-        bad = frames.grab(pick(ids), W, src=o.src)
+        bad = frames.grab(pick(ids), W, src=o.src, shots=json.loads(base64.b64decode(os.environ.get("SHOTS") or "e30=")))
         if bad: print("取り切れなかった:", " ".join(bad)); sys.exit(1 if len(bad) == len(ids) else 0)
     elif o.cmd == "brief":
         import frames
-        I = pick(ids); frames.photos(I, W); t = "\n\n".join(scenes.brief(x, frames.load(x, W)) for x in I); (O / "brief.md").write_text(t + "\n"); print(O / "brief.md", f"{len(t) // len(I)} 字／本")
+        I = pick(ids); A = aim(o.shots); frames.photos(I, W, want={i: c.get("photos", []) for i, c in A.items()}); t = "\n\n".join(scenes.brief(x, frames.load(x, W), 600 if x["id"] not in A else 1200, A.get(x["id"], {}).get("shots")) for x in I); (O / "brief.md").write_text(t + "\n"); print(O / "brief.md", f"{len(t) // len(I)} 字／本")
         for p in frames.sheets(I, W, O): print(p)
     elif o.cmd == "look":
         import frames

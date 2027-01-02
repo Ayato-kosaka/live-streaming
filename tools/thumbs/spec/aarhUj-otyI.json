@@ -1,0 +1,7 @@
+{"word": "ATMを探し回りやっと買えた", "card": {"id": "aarhUj-otyI", "kind": "view", "a": "ATMを探し回り", "b": "やっと買えた", "hot": "買えた", "bg": "p1", "color": "紫", "flag": ["rs"], "at": [0.45, 0.78]}, "layers": [
+ {"t": "photo", "src": "cckEuTLsXtcrhOYJA7MT.jpg", "crop": [0, 910, 1200, 1586], "box": [0, 0, 1280, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#2b1050", "a": 0.85, "frm": 0, "to": 0.5},
+ {"t": "flag", "c": "rs", "x": 18, "y": 12, "w": 226, "name": "セルビア", "size": 50, "line": "#2b1050", "dx": 0},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "rock", "ls": -0.05, "runs": [["やっと", 0.84, "#ffffff"], ["買えた", 1.1, ["#fff6c8", "#ffc93c"]]], "line": [[24, "#2b1050"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 368, "size": 104, "font": "rock", "ls": -0.05, "runs": [["ATMを探し回り", 1, "#ffffff"]], "line": [[19, "#2b1050"]]}
+]}

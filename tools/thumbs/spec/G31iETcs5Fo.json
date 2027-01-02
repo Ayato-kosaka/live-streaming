@@ -1,0 +1,8 @@
+{"word": "この巨大ツリー本物の木", "card": {"id": "G31iETcs5Fo", "kind": "split", "a": "この巨大ツリー", "b": "本物の木", "hot": "本物", "face": "f5", "bg": "f4", "color": "緑", "flag": ["rs"], "at": [0.45, 0.5]}, "layers": [
+ {"t": "photo", "src": "G31iETcs5Fo_702.jpg", "crop": [0, 299, 720, 981], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#1d2b05", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "G31iETcs5Fo_1656.jpg", "crop": [14, 192, 579, 792], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.35, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "rs", "x": 18, "y": 12, "w": 226, "name": "セルビア", "size": 50, "line": "#1d2b05", "dx": 0},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "dela", "ls": -0.05, "runs": [["本物", 1.1, ["#eaff5a", "#8fd400"]], ["の木", 0.84, "#ffffff"]], "line": [[26, "#1d2b05"], [34, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 368, "size": 104, "font": "dela", "ls": -0.05, "runs": [["この巨大ツリー", 1, "#ffffff"]], "line": [[19, "#1d2b05"]]}
+]}

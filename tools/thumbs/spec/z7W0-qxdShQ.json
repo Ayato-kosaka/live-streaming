@@ -1,0 +1,8 @@
+{"word": "十字架の下に夕日が沈む", "card": {"id": "z7W0-qxdShQ", "kind": "split", "a": "十字架の下に", "b": "夕日が沈む", "hot": "夕日", "face": "f3", "bg": "p4", "color": "橙", "flag": ["hr"], "at": [0.6, 0.7], "bgzoom": 1.4}, "layers": [
+ {"t": "photo", "src": "0bbjcFcoCj10RceBikKK.jpg", "crop": [291, 714, 1149, 1526], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#4a1d00", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "z7W0-qxdShQ_817.jpg", "crop": [0, 87, 720, 851], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.17, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "hr", "x": 18, "y": 12, "w": 226, "name": "クロアチア", "size": 50, "line": "#4a1d00", "dx": 4},
+ {"t": "text", "x": 22, "y": 511, "size": 164, "font": "dela", "ls": -0.05, "runs": [["夕日", 1.1, ["#ffffff", "#ffe08a"]], ["が沈む", 0.84, "#ffffff"]], "line": [[24, "#b03600"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 398, "size": 104, "font": "dela", "ls": -0.05, "runs": [["十字架の下に", 1, "#ffffff"]], "line": [[19, "#4a1d00"]]}
+]}

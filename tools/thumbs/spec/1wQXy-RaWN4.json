@@ -1,0 +1,8 @@
+{"word": "イチゴかと思えば揚げ菓子", "card": {"id": "1wQXy-RaWN4", "kind": "split", "a": "イチゴかと思えば", "b": "揚げ菓子", "hot": "揚げ菓子", "face": "f1", "bg": "f5", "color": "赤", "flag": ["ro"], "at": [0.5, 0.5]}, "layers": [
+ {"t": "photo", "src": "1wQXy-RaWN4_1722.jpg", "crop": [0, 299, 720, 981], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#4a0a06", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "1wQXy-RaWN4_60.jpg", "crop": [0, 123, 720, 887], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.24, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ro", "x": 18, "y": 12, "w": 226, "name": "ルーマニア", "size": 50, "line": "#4a0a06", "dx": 4},
+ {"t": "text", "x": 22, "y": 484, "size": 187, "font": "rock", "ls": -0.05, "runs": [["揚げ菓子", 1.1, ["#fff3c4", "#ffb52e"]]], "line": [[24, "#a3150c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 374, "size": 103, "font": "rock", "ls": -0.05, "runs": [["イチゴかと思えば", 1, "#ffffff"]], "line": [[18, "#4a0a06"]]}
+]}
