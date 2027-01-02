@@ -4,16 +4,23 @@
   "jst": "2026-12-31 22:01",
   "id": "kyMvnJGr9Bc"
  },
- "last_run": "2027-01-01",
+ "last_run": "2027-01-02",
  "hold": {},
  "videos": {
   "kyMvnJGr9Bc": {
    "title": "🇬🇷ギリシャで10時間W年越し配信2027や！",
    "start": "2026-12-31 22:01",
-   "state": "error",
+   "state": "editing",
    "claims_left": 4,
-   "history": [],
-   "why": "RuntimeError: REAUTH: 本人確認を求められた"
+   "history": [
+    {
+     "date": "2027-01-02",
+     "claim": "AbDcYlCKghw",
+     "song": "Tears Dry On Their Own / Amy Winehouse",
+     "action": "erase"
+    }
+   ],
+   "why": "Tears Dry On Their Own / Amy Winehouse"
   },
   "87Fw3duV6T8": {
    "title": "🇬🇷ギリシャで大晦日イブ",
