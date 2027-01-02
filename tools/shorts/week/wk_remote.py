@@ -12,14 +12,15 @@ import wk_base as B
 from wk_base import Stop, must, run, say
 
 EC2 = B.py(B.ROOT / ".claude/skills/ec2-chrome/ec2.py")
-VOICE = "/home/ubuntu/voice"
+EC2_HOME = "/home/ubuntu"   # EC2 の家。下の道は全部ここから組む（tools/sprites/rootcheck.mjs）
+VOICE = f"{EC2_HOME}/voice"
 GEN = """cat > {V}/{T}.sh <<'X'
-cd /home/ubuntu/cdp
+cd {H}/cdp
 B=$(python3 fish_web.py backup | python3 -c "import sys,json;print(json.load(sys.stdin)['backup'])")
 python3 fish_web.py gen --model {model} --lines {V}/{T}-lines_in.json --out {V}/out/{T} --budget-credits {budget}
 python3 fish_web.py restore --backup $B && rm -f $B
 pkill -f cdp-fish || true
-M=$(find /home/ubuntu -maxdepth 4 -type d -name '*int8*' | head -1)
+M=$(find {H} -maxdepth 4 -type d -name '*int8*' | head -1)
 {V}/asr-venv/bin/python asr_check.py {V}/out/{T} {V}/out/{T}/asr.json --model "$M" --pack 26
 tar czf {V}/{T}.tgz -C {V}/out {T}; echo ALL_DONE
 X
@@ -31,7 +32,7 @@ tail -c 300 {V}/{T}.log
 """
 
 
-KIT = "/home/ubuntu/shorts/week_kit"   # 声のID と曲。リポジトリには置けず、手元の箱は週で消えるので、EC2 に1組だけ置く
+KIT = f"{EC2_HOME}/shorts/week_kit"   # 声のID と曲。リポジトリには置けず、手元の箱は週で消えるので、EC2 に1組だけ置く
 KIT_FILES = {"kit.json": "kit.json", "pocket_csikos.mp3": "bgm/pocket_csikos.mp3"}
 
 
@@ -94,7 +95,7 @@ def voice(w, specs, retake=False, budget=20000):
                     raise Stop(f"声のIDが無い。{w.d}/config.json に {{\"voice_model\": \"<32桁>\"}}（リポジトリには置かない）。先に week.py init", code=2)
                 lin, sh = w.d / "voice" / f"{T}.lines.json", w.d / "voice" / f"{T}.sh"
                 B.write_json(lin, lines)
-                sh.write_text(GEN.format(V=VOICE, T=T, model=model, budget=budget), encoding="utf-8")
+                sh.write_text(GEN.format(H=EC2_HOME, V=VOICE, T=T, model=model, budget=budget), encoding="utf-8")
                 must([*EC2, "start"], log, "EC2 の起動", timeout=900)
                 must([*EC2, "put", lin, f"{VOICE}/{T}-lines_in.json"], log, "原稿を送る段")
                 B.write_json(req, {"at": B.now(), "lines": [x["key"] for x in lines]})   # 頼む前に印を残す（二重に作らない）
