@@ -163,6 +163,40 @@ def moments(u, e, raw, why=None):
 WAIT = (0, 8, 12, 20)  # 読み直すまでの秒
 
 
+def one(a):
+    """並べて撮るときの1本ぶん（別のプロセス）。住所（u）は先にもらってあるので、ここで Cookie は使わない"""
+    x, u, work, side, ev, stop = a; cv2.setNumThreads(1); t1 = time.time(); first = []
+    if t1 > stop: print(f"{x['id']}: 時間なので次の回に回す", flush=True); return x["id"], 0
+    with tempfile.TemporaryDirectory() as raw:
+        for w in WAIT:
+            time.sleep(w); why = []; first = [m for m in moments(u, ev[0], Path(raw) / "0", why) if m["im"] is not None]
+            if first or not any("403" in y for y in why): break
+        if not first: print(f"{x['id']}: 読めない（{' '.join(u[2:])} {' '.join(why)}）", flush=True); return x["id"], 0
+        with ThreadPoolExecutor(side) as ex:
+            cand = first + [c for L in ex.map(lambda b: moments(u, b[1], Path(raw) / str(b[0])), enumerate(ev[1:], 1)) for c in L if c["im"] is not None]
+        got = keep(x, work, cand)
+    print(f"{x['id']}: コマ {len(cand)} → {got}（{time.time() - t1:.0f}秒）", flush=True); return x["id"], got
+
+
+def grab_many(items, work, shots, many=4, side=4, until=40 * 60):
+    """many 本ずつ並べて撮る。**Cookie を使うのは最初に住所を全部もらうところだけ**にして、列（ランナー）どうしはそこが重ならないように起こす
+    （同じログインを2か所から同時に使うと、片方が無効になることがある。`docs/clip-download.md`）。住所は数時間もつので、あとは何台並べてもよい"""
+    from concurrent.futures import ProcessPoolExecutor
+    C = clip(); t0 = time.time()
+    for f in ("face_detection_yunet/face_detection_yunet_2023mar.onnx", "yunet.onnx"), ("face_recognition_sface/face_recognition_sface_2021dec.onnx", "sface.onnx"): make.fetch(ZOO + f[0], f[1])
+
+    def ask(x):
+        for c in C.CLIENTS:
+            try: u = stream_url(C, x["id"], c)
+            except subprocess.TimeoutExpired: u = None
+            if u: return u
+    with ThreadPoolExecutor(4) as ex: U = list(ex.map(ask, items))
+    print(f"住所 {sum(map(bool, U))}／{len(items)} 本（{time.time() - t0:.0f}秒）。ここから先は Cookie を使わない", flush=True)
+    L = [(x, u, work, side, scenes.aimed(shots[x["id"]]) + scenes.roam(x) if shots.get(x["id"]) else scenes.plan(x), t0 + until) for x, u in zip(items, U) if u]
+    with ProcessPoolExecutor(many) as ex: got = dict(ex.map(one, L))
+    return [x["id"] for x in items if got.get(x["id"], 0) < 3]
+
+
 def grab(items, work, rounds=3, pause=120, src=None, side=4, until=55 * 60, shots=None):
     """動画ごとに、候補の時刻を side か所ずつ同時に読んで選ぶ。src は手元の確かめ用（mp4）。
     shots={動画ID: [出来事]} があれば、機械の候補ではなくその時刻を撮る。

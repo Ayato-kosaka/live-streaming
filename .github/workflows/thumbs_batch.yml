@@ -11,6 +11,7 @@ name: サムネイルの材料を取る・組む
 # 静止画には視聴者さんのコメントが写ることがある。成果物は誰でも落とせるので、頼んだ側の公開鍵で包んでから置く（`tools/thumbs/seal_io.py`）。
 # ログに出すのは動画ID と数だけ。
 #
+# 列（lane）: 急ぐときに何台か並べる。Cookie を使うのは各列の最初の数十秒（住所をもらう所）だけなので、**列どうしは1分ずつずらして起こす**。
 # Cookie は `YOUTUBE_COOKIES` を**読むだけ**（`clip_fetch.yml` と同じ。書き換えない）。frames は毎晩の取り込みと同じ枠に入れ、同時に走らせない。
 
 run-name: "サムネイル ${{ inputs.stage }} ${{ inputs.tag }}"
@@ -25,7 +26,7 @@ on:
         type: choice
         options: [frames, brief, compose]
       videos:
-        description: "動画ID（空白で区切る。1回に20本まで）"
+        description: "動画ID（空白で区切る。1回に24本まで）"
         required: true
         type: string
       pubkey:
@@ -34,6 +35,10 @@ on:
         type: string
       cards:
         description: "compose: カードの並び / frames: 撮る時刻（どちらも JSON の base64）"
+        required: false
+        type: string
+      lane:
+        description: "並べて撮るときの列の名前（空なら1本ずつ・取り込みと同じ枠）"
         required: false
         type: string
       tag:
@@ -45,7 +50,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ inputs.stage == 'frames' && format('fetch-chat-{0}', github.ref) || format('thumbs-{0}', github.run_id) }}
+  group: ${{ inputs.stage == 'frames' && format('fetch-chat-{0}{1}', github.ref, inputs.lane) || format('thumbs-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -67,7 +72,7 @@ jobs:
           python3 - <<'PY'
           import os, re, sys
           v = os.environ["VIDEOS"].split()
-          sys.exit(None if 1 <= len(v) <= 20 and all(re.fullmatch(r"[A-Za-z0-9_-]{11}", x) for x in v) else "動画ID は 11 字で 1〜20 本")
+          sys.exit(None if 1 <= len(v) <= 24 and all(re.fullmatch(r"[A-Za-z0-9_-]{11}", x) for x in v) else "動画ID は 11 字で 1〜24 本")
           PY
       - uses: actions/cache@v4
         with:
@@ -113,10 +118,11 @@ jobs:
         env:
           BGUTIL_HOME: /tmp/bgutil/server
           SHOTS: ${{ inputs.cards }}
+          LANE: ${{ inputs.lane }}
         run: python3 tools/thumbs/batch.py grab $VIDEOS --work "$W"
 
       - name: 写真を足して、表と一覧を作る
-        if: always() && inputs.stage != 'compose' && !cancelled()
+        if: always() && inputs.stage != 'compose' && inputs.lane == '' && !cancelled()
         run: python3 tools/thumbs/batch.py brief $VIDEOS --work "$W"
       - name: 組んで測る
         if: inputs.stage == 'compose'
