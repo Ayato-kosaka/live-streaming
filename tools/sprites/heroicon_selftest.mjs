@@ -115,12 +115,10 @@ if (names.length === 0) {
 
 console.log("# 2. 対照（この見張りが、ほんとうに見ているか）");
 {
-  // sprites.json に在って hero に無い名前を1つ借りる。
-  // **借りられなければ対照が組めない**ので、そのときは 2 で落ちる
-  const all = Object.keys(JSON.parse(fs.readFileSync(path.join(CONTENT, "sprites.json"), "utf8")));
-  const ghost = all.find((n) => !fs.existsSync(path.join(HERO_DIR, `${n}.webp`)));
-  if (!ghost) {
-    console.log("::error::対照に使える「hero の無い名前」が1つも無い。");
+  // 部品は全部 hero にも置くようになった（決定の記録 0166）ので、在庫から「無い名前」は借りられない。作った名前を混ぜる
+  const ghost = "no-such-sprite";
+  if (fs.existsSync(path.join(HERO_DIR, `${ghost}.webp`))) {
+    console.log("::error::対照に使う名前の絵が、実在している。");
     process.exit(2);
   }
   check(`実体の無い名前（${ghost}）を混ぜたら落ちる`, missingHeroes([ghost], HERO_DIR).length === 1);
