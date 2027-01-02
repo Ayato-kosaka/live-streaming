@@ -183,6 +183,7 @@ def sheet(spec: dict, work: Path, only=None) -> int:
 def calm_grass(im):
     """描いた芝は黄緑が強く、看板より先に目に入る。黄緑だけ、少し緑に寄せて彩度を落とす"""
     import numpy as np
+    from PIL import Image
     a = np.asarray(im.convert("HSV")).astype(float).copy()
     m = np.clip(1 - np.abs(a[..., 0] - 62) / 22, 0, 1) ** .6
     a[..., 0] += m * 7; a[..., 1] *= 1 - .30 * m; a[..., 2] *= 1 - .03 * m
