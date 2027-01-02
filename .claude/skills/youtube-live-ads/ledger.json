@@ -4,16 +4,41 @@
   "jst": "2026-12-31 22:01",
   "id": "kyMvnJGr9Bc"
  },
- "last_run": "2027-01-01",
+ "last_run": "2027-01-02",
  "hold": {},
  "videos": {
   "kyMvnJGr9Bc": {
    "title": "🇬🇷ギリシャで10時間W年越し配信2027や！",
    "start": "2026-12-31 22:01",
-   "state": "error",
-   "claims_left": 4,
-   "history": [],
-   "why": "RuntimeError: REAUTH: 本人確認を求められた"
+   "state": "enable",
+   "claims_left": 0,
+   "history": [
+    {
+     "date": "2027-01-02",
+     "claim": "AbDcYlCKghw",
+     "song": "Tears Dry On Their Own / Amy Winehouse",
+     "action": "erase"
+    },
+    {
+     "date": "2027-01-02",
+     "claim": "tQLnXzYxX-g",
+     "song": "I kiriakes / Hristos Menidiatis",
+     "action": "erase"
+    },
+    {
+     "date": "2027-01-02",
+     "claim": "taHpQ9clL_0",
+     "song": "Psihedelia / Anna Vissi",
+     "action": "erase"
+    },
+    {
+     "date": "2027-01-02",
+     "claim": "V-tMM29HToU",
+     "song": "TROPOS / ",
+     "action": "mute"
+    }
+   ],
+   "why": "申し立ては0件（2027-01-02 15:30 JST に Studio で確認）。収益化をオンにするには、動画の内容の自己評価が要る（#2118）"
   },
   "87Fw3duV6T8": {
    "title": "🇬🇷ギリシャで大晦日イブ",
