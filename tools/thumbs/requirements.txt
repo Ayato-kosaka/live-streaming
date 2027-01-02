@@ -1,0 +1,6 @@
+numpy
+pillow==11.*
+scipy
+onnxruntime
+pymatting
+opencv-python-headless

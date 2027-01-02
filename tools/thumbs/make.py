@@ -6,7 +6,7 @@
 
 設定は `{"layers": [{…}, …]}`。上から順に重ねる。座標は 1280×720。使える部品（"t"）:
   photo  写真・コマを枠に敷く   src, crop[x0,y0,x1,y1], box[x,y,w,h], flip, poly[[x,y]…], edge[太さ,色], rot, shadow, hide[[x0,y0,x1,y1]…](ナンバーなどをつぶす), 色の直し
-  cut    人・物を切り抜いて置く  src, crop, x, y, h, flip, edge[太さ,色,なだらかさ], cut[下,上](縁の残し方), keep[[x,y]…](残す形), drop[[[x,y]…]…](消す形), poly, whole(形だけで抜く), 色の直し
+  cut    人・物を切り抜いて置く  src, crop, x, y, h, flip, edge[太さ,色,なだらかさ], cut[下,上](縁の残し方), keep[[x,y]…](残す形), drop[[[x,y]…]…](消す形), poly, whole(形だけで抜く), fade(左右の端をぼかす幅), 色の直し
   flag   はためく旗             c(国の2文字), x, y, w, name(下に出す国名), size, ink, line
   text   縁つきの字             s か runs[[字,倍率,色]…], x, y, size, font, fill(色か[上,下]), line[[太さ,色]…], ls, rot, skew, shadow, anchor(l/m/r)
   shade  なだらかな影・色       dir(l/r/t/b), c, a, frm, to ／ plate 板 box,c,a,r,skew,edge,shadow
@@ -165,6 +165,8 @@ def photo(cv, L, src):
 
 def cut(cv, L, src):
     im = load(src, L); m = matte(im, L); h = L["h"] * S; m = m.resize((round(m.width * h / m.height), round(h)), Image.LANCZOS)
+    if L.get("fade"):  # 服が画の端で切れている側を、まっすぐな切り口に見せない（元の画の左右の端から、置いた大きさで何画素か）
+        t = np.linspace(0, 1, m.width); d = np.clip(np.minimum(t, 1 - t) * m.width / (L["fade"] * S), 0, 1); m.putalpha(Image.fromarray((np.asarray(m.getchannel("A")) * (d * d * (3 - 2 * d))[None]).astype("uint8")))
     a = m.getchannel("A"); m = grade(m, L).convert("RGBA"); m.putalpha(a); m = ImageOps.mirror(m) if L.get("flip") else m
     x, y = L["x"] * S, L["y"] * S
     if L.get("poly"):

@@ -1,0 +1,144 @@
+name: サムネイルの材料を取る・組む
+
+# 配信アーカイブのサムネイルを、まとめて安く作るための1本（手順は `.claude/skills/archive-thumbs/SKILL.md`・道具は `tools/thumbs/batch.py`）。
+# **手で押したときだけ走る。** ふだんは `batch.py frames <ID…>` が起こして、終わったら持ち帰る。
+#
+# - frames : 配信の静止画を取り、使えない画を落とし、表（brief）と番号つきの一覧まで作る。**この箱から YouTube の映像は取れないので、ここだけが必ず Actions**
+# - brief  : 表と写真の一覧だけ（映像を取らない）
+# - compose: カード（`cards`。JSON の base64）から組んで測り、採点用の1枚を作る。写真（p…）だけのカード向け。
+#            静止画（f…）を使うカードは、包みを開けた箱で `batch.py compose` を回す（静止画を公開の場所に戻さない）
+#
+# 静止画には視聴者さんのコメントが写ることがある。成果物は誰でも落とせるので、頼んだ側の公開鍵で包んでから置く（`tools/thumbs/seal_io.py`）。
+# ログに出すのは動画ID と数だけ。
+#
+# Cookie は `YOUTUBE_COOKIES` を**読むだけ**（`clip_fetch.yml` と同じ。書き換えない）。frames は毎晩の取り込みと同じ枠に入れ、同時に走らせない。
+
+run-name: "サムネイル ${{ inputs.stage }} ${{ inputs.tag }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "段"
+        required: true
+        default: frames
+        type: choice
+        options: [frames, brief, compose]
+      videos:
+        description: "動画ID（空白で区切る。1回に20本まで）"
+        required: true
+        type: string
+      pubkey:
+        description: "成果物を包む公開鍵（PEM の base64。batch.py が入れる）"
+        required: true
+        type: string
+      cards:
+        description: "compose だけ: カードの並び（JSON の base64）"
+        required: false
+        type: string
+      tag:
+        description: "頼んだ側が run を見分ける印"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ inputs.stage == 'frames' && format('fetch-chat-{0}', github.ref) || format('thumbs-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      VIDEOS: ${{ inputs.videos }}
+      STAGE: ${{ inputs.stage }}
+      W: /tmp/thumbs
+      THUMB_CACHE: /tmp/thumb-cache
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: 頼まれた形を見る
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          v = os.environ["VIDEOS"].split()
+          sys.exit(None if 1 <= len(v) <= 20 and all(re.fullmatch(r"[A-Za-z0-9_-]{11}", x) for x in v) else "動画ID は 11 字で 1〜20 本")
+          PY
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/thumb-cache
+          key: thumb-cache-${{ inputs.stage == 'compose' && 'all' || 'face' }}-1
+      - name: 道具を入れる
+        run: |
+          python3 -m pip install --quiet -r tools/thumbs/requirements.txt
+          python3 tools/thumbs/batch_selftest.py
+
+      # ここから下の5つは clip_fetch.yml と同じ組（2027-01-01 に通っている）
+      - if: inputs.stage == 'frames'
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - if: inputs.stage == 'frames'
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: 映像を取る道具を入れる
+        if: inputs.stage == 'frames'
+        run: |
+          python3 -m pip install --quiet --upgrade 'yt-dlp>=2026.12.12' yt-dlp-ejs bgutil-ytdlp-pot-provider
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version > /dev/null
+          git clone --quiet --depth 1 --branch 2.0.0 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /tmp/bgutil
+          npm --prefix /tmp/bgutil/server install --silent
+          deno run --allow-all /tmp/bgutil/server/src/generate_once.ts --version
+      - name: Cookie があれば置く（読むだけ。中身は出さない）
+        if: inputs.stage == 'frames'
+        env:
+          CK: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          if [ -n "$CK" ]; then
+            printf '%s' "$CK" | base64 -d > /tmp/clip_cookies.txt 2>/dev/null || printf '%s' "$CK" > /tmp/clip_cookies.txt
+            grep -q "youtube" /tmp/clip_cookies.txt || printf '%s' "$CK" > /tmp/clip_cookies.txt
+            echo "CLIP_COOKIES_FILE=/tmp/clip_cookies.txt" >> "$GITHUB_ENV"
+            python3 tools/shorts/ingest/cookie_check.py --live /tmp/clip_cookies.txt
+          fi
+      - name: 静止画を取って選ぶ
+        if: inputs.stage == 'frames'
+        env:
+          BGUTIL_HOME: /tmp/bgutil/server
+        run: python3 tools/thumbs/batch.py grab $VIDEOS --work "$W"
+
+      - name: 写真を足して、表と一覧を作る
+        if: always() && inputs.stage != 'compose' && !cancelled()
+        run: python3 tools/thumbs/batch.py brief $VIDEOS --work "$W"
+      - name: 組んで測る
+        if: inputs.stage == 'compose'
+        env:
+          CARDS: ${{ inputs.cards }}
+        run: |
+          # 写真だけで組めるカード向け。配信の静止画（f…）を使うカードは、静止画が手元に在る箱で組む
+          python3 tools/thumbs/batch.py brief $VIDEOS --work "$W"
+          printf '%s' "$CARDS" | base64 -d > /tmp/cards.json
+          python3 tools/thumbs/batch.py compose /tmp/cards.json --work "$W"
+
+      - name: 封をする
+        if: always() && !cancelled()
+        env:
+          PUBKEY: ${{ inputs.pubkey }}
+        run: |
+          rm -rf "$W/_raw" "$W/_src"
+          python3 tools/thumbs/seal_io.py seal "$W" /tmp/sealed
+          rm -rf "$W"
+      - uses: actions/upload-artifact@v6
+        if: always() && !cancelled()
+        with:
+          name: thumbs-${{ github.run_id }}
+          path: /tmp/sealed
+          retention-days: 7
+          compression-level: 0
