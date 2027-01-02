@@ -1,0 +1,8 @@
+{"word": "すり減った靴とお別れの儀式", "card": {"id": "C1dzddgQr30", "kind": "split", "a": "すり減った靴と", "b": "お別れの儀式", "hot": "お別れ", "face": "f21", "bg": "f16", "color": "紺", "flag": ["al"], "at": [0.5, 0.715], "bgzoom": 1.4, "lift": 1}, "layers": [
+ {"t": "photo", "src": "C1dzddgQr30_6710.jpg", "crop": [103, 665, 617, 1152], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 1},
+ {"t": "shade", "dir": "b", "c": "#10204a", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "C1dzddgQr30_5492.jpg", "crop": [0, 73, 720, 836], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.33, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "al", "x": 18, "y": 12, "w": 226, "name": "アルバニア", "size": 50, "line": "#10204a", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "pop", "ls": -0.05, "runs": [["お別れ", 1.1, ["#fff27a", "#ffc400"]], ["の儀式", 0.84, "#ffffff"]], "line": [[20, "#c3151d"], [28, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 368, "size": 104, "font": "pop", "ls": -0.05, "runs": [["すり減った靴と", 1, "#ffffff"]], "line": [[19, "#10204a"]]}
+]}

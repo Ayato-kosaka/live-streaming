@@ -1,0 +1,8 @@
+{"word": "ホットドッグを犬に狙われた", "card": {"id": "d8UwWnFhjwY", "kind": "split", "a": "ホットドッグを", "b": "犬に狙われた", "hot": "犬", "face": "f17", "bg": "f17", "color": "緑", "flag": ["ge"], "at": [0.28, 0.8], "bgzoom": 2.0}, "layers": [
+ {"t": "photo", "src": "d8UwWnFhjwY_13253.jpg", "crop": [22, 803, 382, 1144], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#1d2b05", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "d8UwWnFhjwY_13253.jpg", "crop": [50, 0, 720, 711], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.35, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#1d2b05", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "dela", "ls": -0.05, "runs": [["犬", 1.1, ["#eaff5a", "#8fd400"]], ["に狙われた", 0.84, "#ffffff"]], "line": [[26, "#1d2b05"], [34, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 368, "size": 104, "font": "dela", "ls": -0.05, "runs": [["ホットドッグを", 1, "#ffffff"]], "line": [[19, "#1d2b05"]]}
+]}

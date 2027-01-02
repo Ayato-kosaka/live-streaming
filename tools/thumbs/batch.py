@@ -130,6 +130,7 @@ def accept(ids, O):
         if not (HERE / "before" / f"{i}.jpg").exists(): sys.exit(f"{i}: before/ が無い")
         shutil.copy(O / "out" / f"{i}.jpg", HERE / "set" / f"{i}.jpg"); shutil.copy(O / "spec" / f"{i}.json", HERE / "spec" / f"{i}.json")
     for x in q["items"]: x["done"] = x["done"] or x["id"] in ids
+    [x.pop("skip", None) for x in q["items"] if x["id"] in ids]  # 一度見送った回が、作り直しで届いたとき
     (HERE / "queue.json").write_text(listing.dump(q), encoding="utf-8"); print(f"{len(ids)} 本を set/ に置いた。残り {sum(not x['done'] and not x.get('skip') for x in q['items'])} 本")
 
 
