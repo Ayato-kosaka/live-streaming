@@ -101,7 +101,20 @@ def before(items, W):
         make.sheet(done, W / "before.jpg", 256, 5); print("↑ 名前・投げ銭・コメントが残っていないかを目で見る。残っていたら: before --mask ID x0,y0,x1,y1")
 
 
+def slot(n=None):
+    """組むのは同時に n 本まで（1本 2.7GB まで使う。2027-01-02 に4コアの箱で25本が重なった）。握ったファイルは終われば離れる"""
+    import fcntl
+    n = n or max(1, min(5, os.cpu_count() or 1)); d = Path(tempfile.gettempdir()) / "ayato-thumbs-slot"; d.mkdir(exist_ok=True)
+    while True:
+        for k in range(n):
+            f = open(d / str(k), "w")
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
+            except OSError: f.close()
+        time.sleep(1)
+
+
 def compose(path, W, O):
+    held = slot()  # noqa: F841（離すまで持つ）
     import card, frames, make
     cards = json.loads(Path(path).read_text()); cards = cards if isinstance(cards, list) else cards["cards"]; [print(c["id"], "－ 作らない:", c["skip"]) for c in cards if c.get("skip")]; cards = [c for c in cards if not c.get("skip")]; out = O / "out"
     see = lambda p: [(f, frames.is_me(v)) for f, v in frames.faces(frames.bgr(p), .12)]

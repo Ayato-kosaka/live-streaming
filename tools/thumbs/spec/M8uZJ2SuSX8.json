@@ -1,0 +1,8 @@
+{"word": "笑ってるうちに夕日が沈んだ", "card": {"id": "M8uZJ2SuSX8", "kind": "split", "a": "笑ってるうちに", "b": "夕日が沈んだ", "hot": "夕日", "face": "f8", "bg": "f7", "color": "橙", "flag": ["ge"], "at": [0.45, 0.43], "bgzoom": 1.6, "lift": 0.5}, "layers": [
+ {"t": "photo", "src": "M8uZJ2SuSX8_2713.jpg", "crop": [99, 337, 549, 764], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.5},
+ {"t": "shade", "dir": "b", "c": "#4a1d00", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "M8uZJ2SuSX8_2737.jpg", "crop": [0, 347, 720, 1110], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.31, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#4a1d00", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "dela", "ls": -0.05, "runs": [["夕日", 1.1, ["#ffffff", "#ffe08a"]], ["が沈んだ", 0.84, "#ffffff"]], "line": [[24, "#b03600"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 379, "size": 95, "font": "dela", "ls": -0.05, "runs": [["笑ってるうちに", 1, "#ffffff"]], "line": [[17, "#4a1d00"]]}
+]}

@@ -1,0 +1,8 @@
+{"word": "教会に入ったら巨大シャンデリア", "card": {"id": "aGOz5otlEs8", "kind": "split", "a": "教会に入ったら", "b": "巨大シャンデリア", "hot": "巨大", "face": "f18", "bg": "p1", "color": "夜", "flag": ["bg"], "at": [0.6, 0.3], "bgzoom": 1.1}, "layers": [
+ {"t": "photo", "src": "ALlnNZybt2OsF00Wzyb8.jpg", "crop": [109, 0, 1200, 1033], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#0e1838", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "aGOz5otlEs8_858.jpg", "crop": [0, 78, 626, 742], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.19, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "bg", "x": 18, "y": 12, "w": 226, "name": "ブルガリア", "size": 50, "line": "#0e1838", "dx": 4},
+ {"t": "text", "x": 22, "y": 501, "size": 172, "font": "maru", "ls": -0.05, "runs": [["巨大", 1.1, ["#e6ff3c", "#d4ff1e"]], ["シャンデリア", 0.84, "#ffffff"]], "line": [[22, "#0e1838"]]},
+ {"t": "text", "x": 22, "y": 402, "size": 92, "font": "maru", "ls": -0.05, "runs": [["教会に入ったら", 1, "#ffffff"]], "line": [[17, "#0e1838"]]}
+]}

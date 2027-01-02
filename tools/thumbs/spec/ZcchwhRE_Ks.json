@@ -1,0 +1,8 @@
+{"word": "唐揚げを揚げたら油が変な色に", "card": {"id": "ZcchwhRE_Ks", "kind": "split", "a": "唐揚げを揚げたら", "b": "油が変な色に", "hot": "変な色", "face": "f14", "bg": "f11", "color": "黒", "flag": ["ge"], "at": [0.42, 0.56], "bgzoom": 1.35, "lift": 1}, "layers": [
+ {"t": "photo", "src": "ZcchwhRE_Ks_5280.jpg", "crop": [36, 464, 569, 969], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 1},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "ZcchwhRE_Ks_6294.jpg", "crop": [91, 0, 574, 512], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.22, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#0c0c0c", "dx": 4},
+ {"t": "text", "x": 22, "y": 549, "size": 133, "font": "maru", "ls": -0.05, "runs": [["油が", 0.84, "#ffffff"], ["変な色", 1.1, ["#fff56b", "#ffb300"]], ["に", 0.84, "#ffffff"]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 443, "size": 96, "font": "maru", "ls": -0.05, "runs": [["唐揚げを揚げたら", 1, "#ffffff"]], "line": [[17, "#0c0c0c"]]}
+]}

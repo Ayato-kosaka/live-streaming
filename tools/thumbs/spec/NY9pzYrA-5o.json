@@ -1,0 +1,8 @@
+{"word": "川の船が実はホテルだった", "card": {"id": "NY9pzYrA-5o", "kind": "split", "a": "川の船が", "b": "実はホテルだった", "hot": "ホテル", "face": "f21", "bg": "p1", "color": "青", "flag": ["mk"], "at": [0.4, 0.58], "bgzoom": 1.0, "zoom": 1.1, "lift": 0.8}, "layers": [
+ {"t": "photo", "src": "OtHW6odCwS5YrZ4RAs1q.jpg", "crop": [0, 360, 1200, 1496], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.8},
+ {"t": "shade", "dir": "b", "c": "#0b3a5e", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "NY9pzYrA-5o_2604.jpg", "crop": [0, 330, 720, 1094], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.34, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "mk", "x": 18, "y": 12, "w": 226, "name": "北マケドニア", "size": 42, "line": "#0b3a5e", "dx": 10},
+ {"t": "text", "x": 22, "y": 508, "size": 166, "font": "pop", "ls": -0.05, "runs": [["実は", 0.84, "#ffffff"], ["ホテル", 1.1, ["#ffffff", "#ffe94a"]], ["だった", 0.84, "#ffffff"]], "line": [[24, "#0b3a5e"]]},
+ {"t": "text", "x": 22, "y": 395, "size": 104, "font": "pop", "ls": -0.05, "runs": [["川の船が", 1, "#ffffff"]], "line": [[19, "#0b3a5e"]]}
+]}

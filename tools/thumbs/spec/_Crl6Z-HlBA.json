@@ -1,0 +1,8 @@
+{"word": "目の前の階段が374段もある", "card": {"id": "_Crl6Z-HlBA", "kind": "split", "a": "目の前の階段が", "b": "374段もある", "hot": "374段", "face": "f1", "bg": "f5", "color": "黒", "flag": ["be"], "at": [0.5, 0.3], "bgzoom": 1.05}, "layers": [
+ {"t": "photo", "src": "_Crl6Z-HlBA_509.jpg", "crop": [17, 59, 703, 709], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "_Crl6Z-HlBA_469.jpg", "crop": [0, 69, 685, 796], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.1, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "be", "x": 18, "y": 12, "w": 226, "name": "ベルギー", "size": 50, "line": "#0c0c0c", "dx": 0},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "maru", "ls": -0.05, "runs": [["374段", 1.1, ["#fff56b", "#ffb300"]], ["もある", 0.84, "#ffffff"]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 388, "size": 88, "font": "maru", "ls": -0.05, "runs": [["目の前の階段が", 1, "#ffffff"]], "line": [[16, "#0c0c0c"]]}
+]}

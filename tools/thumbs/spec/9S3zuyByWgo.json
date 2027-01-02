@@ -1,0 +1,9 @@
+{"word": "広場の噴水がなんか臭い", "card": {"id": "9S3zuyByWgo", "kind": "split", "a": "広場の噴水が", "b": "なんか臭い", "hot": "臭い", "face": "f20", "bg": "f3", "color": "緑", "flag": ["mk"], "at": [0.5, 0.5], "bgzoom": 1.0, "pos": "上"}, "layers": [
+ {"t": "photo", "src": "9S3zuyByWgo_2892.jpg", "crop": [0, 299, 720, 981], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "t", "c": "#1d2b05", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "9S3zuyByWgo_1164.jpg", "crop": [0, 281, 720, 1045], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.24, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "mk", "x": 24, "y": 556, "w": 200},
+ {"t": "text", "s": "北マケドニア", "x": 226, "y": 590, "size": 55, "font": "maru", "line": [[11, "#1d2b05"]]},
+ {"t": "text", "x": 22, "y": 121, "size": 180, "font": "dela", "ls": -0.05, "runs": [["なんか", 0.84, "#ffffff"], ["臭い", 1.1, ["#eaff5a", "#8fd400"]]], "line": [[26, "#1d2b05"], [34, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 9, "size": 104, "font": "dela", "ls": -0.05, "runs": [["広場の噴水が", 1, "#ffffff"]], "line": [[19, "#1d2b05"]]}
+]}
