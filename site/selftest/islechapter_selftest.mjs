@@ -333,7 +333,7 @@ check(
 );
 
 const HAVE = new Set(
-  readdirSync(join(SITE, "public", "sprites"))
+  readdirSync(join(SITE, "public", "sprites", "past"))
     .filter((f) => f.endsWith(".webp"))
     .map((f) => f.slice(0, -5)),
 );
