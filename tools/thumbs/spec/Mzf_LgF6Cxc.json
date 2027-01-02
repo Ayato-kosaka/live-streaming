@@ -1,0 +1,8 @@
+{"word": "宿の水を飲んだらまずすぎた", "card": {"id": "Mzf_LgF6Cxc", "kind": "split", "a": "宿の水を飲んだら", "b": "まずすぎた", "hot": "まずすぎ", "face": "f13", "bg": "f1", "color": "黒", "flag": ["pl"], "at": [0.5, 0.28], "bgzoom": 1.15}, "layers": [
+ {"t": "photo", "src": "Mzf_LgF6Cxc_174.jpg", "crop": [47, 62, 673, 655], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "Mzf_LgF6Cxc_318.jpg", "crop": [0, 270, 720, 1034], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.35, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "pl", "x": 18, "y": 12, "w": 226, "name": "ポーランド", "size": 50, "line": "#0c0c0c", "dx": 4},
+ {"t": "text", "x": 22, "y": 522, "size": 155, "font": "maru", "ls": -0.05, "runs": [["まずすぎ", 1.1, ["#fff56b", "#ffb300"]], ["た", 0.84, "#ffffff"]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 411, "size": 101, "font": "maru", "ls": -0.05, "runs": [["宿の水を飲んだら", 1, "#ffffff"]], "line": [[18, "#0c0c0c"]]}
+]}

@@ -1,0 +1,8 @@
+{"word": "やっと着いたら扉が閉まってた", "card": {"id": "fqk0KVAqMps", "kind": "split", "a": "やっと着いたら", "b": "扉が閉まってた", "hot": "閉まってた", "face": "f11", "bg": "f9", "color": "黒", "flag": ["gb"], "at": [0.6, 0.6], "bgzoom": 1.35, "lift": 0.5}, "layers": [
+ {"t": "photo", "src": "fqk0KVAqMps_6427.jpg", "crop": [165, 515, 699, 1021], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.5},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "fqk0KVAqMps_6453.jpg", "crop": [0, 379, 563, 977], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.02, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "gb", "x": 18, "y": 12, "w": 226, "name": "イギリス", "size": 50, "line": "#0c0c0c", "dx": 0},
+ {"t": "text", "x": 22, "y": 499, "size": 174, "font": "maru", "ls": -0.05, "runs": [["扉が", 0.84, "#ffffff"], ["閉まってた", 1.1, ["#fff56b", "#ffb300"]]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 387, "size": 104, "font": "maru", "ls": -0.05, "runs": [["やっと着いたら", 1, "#ffffff"]], "line": [[19, "#0c0c0c"]]}
+]}

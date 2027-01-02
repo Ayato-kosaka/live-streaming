@@ -1,0 +1,9 @@
+{"word": "空港の売店でパンが800円", "card": {"id": "tXlQDwZQRBE", "kind": "split", "a": "空港の売店で", "b": "パンが800円", "hot": "800円", "face": "f16", "bg": "f7", "color": "夜", "flag": ["pl"], "at": [0.45, 0.95], "bgzoom": 1.05, "pos": "上"}, "layers": [
+ {"t": "photo", "src": "tXlQDwZQRBE_1229.jpg", "crop": [0, 502, 686, 1152], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "t", "c": "#0e1838", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "tXlQDwZQRBE_1073.jpg", "crop": [0, 187, 720, 950], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.18, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "pl", "x": 24, "y": 556, "w": 200},
+ {"t": "text", "s": "ポーランド", "x": 226, "y": 590, "size": 56, "font": "maru", "line": [[11, "#0e1838"]]},
+ {"t": "text", "x": 22, "y": 125, "size": 127, "font": "maru", "ls": -0.05, "runs": [["パンが", 0.84, "#ffffff"], ["800円", 1.1, ["#e6ff3c", "#d4ff1e"]]], "line": [[22, "#0e1838"]]},
+ {"t": "text", "x": 22, "y": 9, "size": 104, "font": "maru", "ls": -0.05, "runs": [["空港の売店で", 1, "#ffffff"]], "line": [[19, "#0e1838"]]}
+]}

@@ -1,0 +1,8 @@
+{"word": "王様の墓に入ると壁が金色", "card": {"id": "2zzbFQe52cc", "kind": "split", "a": "王様の墓に入ると", "b": "壁が金色", "hot": "金色", "face": "f9", "bg": "p1", "color": "黒", "flag": ["eg"], "at": [0.5, 0.62], "bgzoom": 1.15, "lift": 0.5}, "layers": [
+ {"t": "photo", "src": "OBgxzcWDaAl5KzJmIEl8.jpg", "crop": [78, 498, 1122, 1486], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.5},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "2zzbFQe52cc_10224.jpg", "crop": [0, 286, 720, 1050], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.05, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "eg", "x": 18, "y": 12, "w": 226, "name": "エジプト", "size": 50, "line": "#0c0c0c", "dx": 0},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "maru", "ls": -0.05, "runs": [["壁が", 0.84, "#ffffff"], ["金色", 1.1, ["#fff56b", "#ffb300"]]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 389, "size": 87, "font": "maru", "ls": -0.05, "runs": [["王様の墓に入ると", 1, "#ffffff"]], "line": [[16, "#0c0c0c"]]}
+]}

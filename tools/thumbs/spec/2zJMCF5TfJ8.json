@@ -1,0 +1,8 @@
+{"word": "1切れのつもりが丸ごと1枚きた", "card": {"id": "2zJMCF5TfJ8", "kind": "split", "a": "1切れのつもりが", "b": "丸ごと1枚きた", "hot": "1枚", "face": "f9", "bg": "p1", "color": "黒", "flag": ["al"], "at": [0.5, 0.5], "bgzoom": 1.1}, "layers": [
+ {"t": "photo", "src": "rY8Q7wldfPgQoHYrmirA.jpg", "crop": [55, 283, 1145, 1317], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "2zJMCF5TfJ8_4071.jpg", "crop": [0, 52, 720, 816], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.13, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "al", "x": 18, "y": 12, "w": 226, "name": "アルバニア", "size": 50, "line": "#0c0c0c", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "maru", "ls": -0.05, "runs": [["丸ごと", 0.84, "#ffffff"], ["1枚", 1.1, ["#fff56b", "#ffb300"]], ["きた", 0.84, "#ffffff"]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 397, "size": 80, "font": "maru", "ls": -0.05, "runs": [["1切れのつもりが", 1, "#ffffff"]], "line": [[14, "#0c0c0c"]]}
+]}

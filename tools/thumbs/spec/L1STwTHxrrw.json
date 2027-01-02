@@ -1,0 +1,8 @@
+{"word": "宿の晩ごはんが3日連続タダ", "card": {"id": "L1STwTHxrrw", "kind": "split", "a": "宿の晩ごはんが", "b": "3日連続タダ", "hot": "タダ", "face": "f16", "bg": "p1", "color": "赤", "flag": ["ge"], "at": [0.5, 0.42], "bgzoom": 1.0, "lift": 1.0}, "layers": [
+ {"t": "photo", "src": "cCXtHVg8olZAtjgyAjV3.jpg", "crop": [0, 104, 1200, 1240], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 1.0},
+ {"t": "shade", "dir": "b", "c": "#4a0a06", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "L1STwTHxrrw_3249.jpg", "crop": [0, 29, 720, 792], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.02, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#4a0a06", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "rock", "ls": -0.05, "runs": [["3日連続", 0.84, "#ffffff"], ["タダ", 1.1, ["#fff3c4", "#ffb52e"]]], "line": [[24, "#a3150c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 370, "size": 103, "font": "rock", "ls": -0.05, "runs": [["宿の晩ごはんが", 1, "#ffffff"]], "line": [[18, "#4a0a06"]]}
+]}

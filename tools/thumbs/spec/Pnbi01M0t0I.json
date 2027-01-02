@@ -1,0 +1,8 @@
+{"word": "湖まで歩いたら泥だらけ", "card": {"id": "Pnbi01M0t0I", "kind": "split", "a": "湖まで歩いたら", "b": "泥だらけ", "hot": "泥", "face": "f11", "bg": "f3", "color": "黒", "flag": ["ge"], "at": [0.35, 0.82], "bgzoom": 1.4}, "layers": [
+ {"t": "photo", "src": "Pnbi01M0t0I_7568.jpg", "crop": [0, 665, 514, 1152], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25},
+ {"t": "shade", "dir": "b", "c": "#0c0c0c", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "Pnbi01M0t0I_293.jpg", "crop": [0, 165, 720, 929], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.02, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#0c0c0c", "dx": 4},
+ {"t": "text", "x": 22, "y": 480, "size": 190, "font": "maru", "ls": -0.05, "runs": [["泥", 1.1, ["#fff56b", "#ffb300"]], ["だらけ", 0.84, "#ffffff"]], "line": [[24, "#0c0c0c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 368, "size": 104, "font": "maru", "ls": -0.05, "runs": [["湖まで歩いたら", 1, "#ffffff"]], "line": [[19, "#0c0c0c"]]}
+]}

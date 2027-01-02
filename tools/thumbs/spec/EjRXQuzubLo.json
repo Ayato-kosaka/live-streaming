@@ -1,0 +1,8 @@
+{"word": "イワシの皮が全部はがれた", "card": {"id": "EjRXQuzubLo", "kind": "split", "a": "イワシの皮が", "b": "全部はがれた", "hot": "はがれた", "face": "f23", "bg": "f2", "color": "赤", "flag": ["ge"], "at": [0.52, 0.78], "bgzoom": 1.25, "lift": 0.8}, "layers": [
+ {"t": "photo", "src": "EjRXQuzubLo_2672.jpg", "crop": [86, 518, 662, 1064], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 0.8},
+ {"t": "shade", "dir": "b", "c": "#4a0a06", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "EjRXQuzubLo_5290.jpg", "crop": [0, 119, 720, 882], "box": [600, -6, 690, 732], "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.14, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#4a0a06", "dx": 4},
+ {"t": "text", "x": 22, "y": 553, "size": 129, "font": "rock", "ls": -0.05, "runs": [["全部", 0.84, "#ffffff"], ["はがれた", 1.1, ["#fff3c4", "#ffb52e"]]], "line": [[24, "#a3150c"], [32, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 437, "size": 104, "font": "rock", "ls": -0.05, "runs": [["イワシの皮が", 1, "#ffffff"]], "line": [[19, "#4a0a06"]]}
+]}

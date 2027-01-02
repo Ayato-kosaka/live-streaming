@@ -1,0 +1,8 @@
+{"word": "配信してたら猫が割りこんだ", "card": {"id": "WlqTeMt4_80", "kind": "split", "a": "配信してたら", "b": "猫が割りこんだ", "hot": "割りこんだ", "face": "f20", "bg": "f5", "color": "緑", "flag": ["ge"], "at": [0.28, 0.4], "bgzoom": 1.5, "lift": 1.0, "flip": true}, "layers": [
+ {"t": "photo", "src": "WlqTeMt4_80_750.jpg", "crop": [0, 285, 480, 739], "box": [0, 0, 760, 720], "contrast": 1.13, "bright": 1.1, "sat": 1.25, "sharp": 0.25, "lift": 1.0},
+ {"t": "shade", "dir": "b", "c": "#1d2b05", "a": 0.86, "frm": 0, "to": 0.62},
+ {"t": "photo", "src": "WlqTeMt4_80_606.jpg", "crop": [0, 13, 720, 777], "box": [600, -6, 690, 732], "flip": true, "poly": [[690, -6], [1290, -6], [1290, 726], [600, 726]], "edge": [9, "#ffffff"], "shadow": [-4, 0, 14, 0.55], "bright": 1.15, "contrast": 1.1, "sat": 1.12, "sharp": 0.25},
+ {"t": "flag", "c": "ge", "x": 18, "y": 12, "w": 226, "name": "ジョージア", "size": 50, "line": "#1d2b05", "dx": 4},
+ {"t": "text", "x": 22, "y": 499, "size": 174, "font": "dela", "ls": -0.05, "runs": [["猫が", 0.84, "#ffffff"], ["割りこんだ", 1.1, ["#eaff5a", "#8fd400"]]], "line": [[26, "#1d2b05"], [34, "#ffffff"]]},
+ {"t": "text", "x": 22, "y": 387, "size": 104, "font": "dela", "ls": -0.05, "runs": [["配信してたら", 1, "#ffffff"]], "line": [[19, "#1d2b05"]]}
+]}
